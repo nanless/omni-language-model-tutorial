@@ -469,3 +469,34 @@ AudioSAE reaches $R^2=\mathbf{0.9628},\ L_0=\mathbf{3.638},\ \mathrm{MCC}=\mathb
 </details>
 
 ---
+
+## System Design Capstone (CAP-07)
+
+<a id="cap-07"></a>
+
+#### CAP-07 `[T5 · System Design Capstone]`: Anti-Audio-Blind Acoustic Reasoning System for Sarcastic QA Auditing
+
+**Production Scenario & Hard Constraints**: A commercial customer-service QA platform audits `50,000` dual-channel complaint calls daily (`3–15 min` each). High-risk callers routinely deliver biting sarcasm beneath polite literal words—anchored by [`sarcasm_en_ironic.wav`](../assets/audio/v2/scenes/sarcasm_en_ironic.wav) (*"Oh great, you really nailed it!"*)—while agent backgrounds occasionally include alarms or overlapping voices (see [`ch07_scene_alarm_plus_voice.wav`](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav)). Production sets three non-negotiable rules: (1) **clean commercial licensing** (exclude non-commercial `L12` weights; see [HB-06 §3.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-3-3) and [Ecosystem Dashboard · License Matrix](../site_en/ecosystem.html#tab-license)); (2) sarcasm miss rate `< 8%` with `0` benign over-refusal drift; and (3) multi-hop acoustic reasoning backed by exact onset/offset timestamps.
+
+**Complete the following four system design deliverables in order**:
+
+1. **End-to-End Architecture Diagram**: Sketch the full QA pipeline covering the multi-rate acoustic front-end, per-speaker z-norm calibration, dual-granularity paralinguistic branch, order-preserving projector, acoustically grounded reasoning backbone, `replay_segment` tool, and AudioSAE/SARSteer steering layer. Label frame rates (`Hz`), solid data buses, and red/green control feedback paths at every boundary.
+2. **Anti-Blindness & Frame-Rate Ledger**: Derive the upper bound on text-fusion weight $\alpha$ from Eq. `(7-6)` using $\Delta_a=3.2,\ \Delta_t=4.0$. Explain why event counting and timestamp localization forbid global mean pooling and require pulse-detection rate $f_r \ge 2/\Delta t_{\mathrm{event}}$.
+3. **Two Fault-Injection Drills**:
+   - **Fault A (Front-End Downsampling & Pooling Mismatch)**: Before launch, an engineer inserts global temporal mean pooling after the encoder and drops the frame rate to `5 Hz` to cut compute. Quantify the exact failure on `110 ms` pulse counting (`E07-06`), $A\to B$ vs. $B\to A$ order discrimination (Eq. `7-4`), and frame-level IoU on `ch07_scene_alarm_plus_voice.wav`, then specify the minimal fix.
+   - **Fault B (Ungrounded Long CoT + Raw Safety Steering)**: The team enables unanchored `400`-token `<think>` chains, injects safety refusal vector $\mathbf{v}_{\mathrm{ref}}$ without orthogonal projection against benign subspace $\mathbf{Q}_{\mathrm{safe}}$, and sets AudioSAE suppression to $\gamma = 2.1$. Use Eqs. `(7-7)`, `(7-8)`, and `(7-13)` to quantify attention collapse, inverted-scaling loss, and clean-speech WER / over-refusal drift, then write a three-step closed-loop fix.
+4. **Online Evaluation & Anti-Shortcut Suite**: Design offline regression and canary monitoring metrics explaining why WA, UA, Macro-F1, MISHAP-Bench open-ended rubric audits, and counterfactual audio masking must run together.
+
+<details>
+<summary>100-Point Self-Grading Rubric & Reference Architecture Key</summary>
+
+| Grading Dimension | Max | Key Criteria (Self-Check Item by Item) |
+|---|---:|---|
+| **1. Architecture Completeness & Licensing** | **25 pts** | Connects `>= 12.5 Hz` order-preserving front-end + speaker z-norm + frame/utterance paralinguistics + grounded reasoning backbone + `replay_segment(t1, t2, fps=100)` + AudioSAE/SARSteer (15 pts); selects commercially clean components (`MiDashengLM-7B` / `Qwen3-Omni-Captioner` / verified `Step-Audio-R1` path) and explicitly excludes `AF-Next` non-commercial `L12` weights (10 pts). |
+| **2. Mathematical Bounds & Rate Ledger** | **25 pts** | Applies Eq. `(7-6)` cleanly to get flip point $\alpha^* = 3.2/7.2 \approx 0.444$, capping fusion at $\alpha < 0.40$ or adding SECap lexical mutual-information penalty (13 pts); computes `110 ms` pulse floor $f_r \ge 2/0.110 \approx 18.2\ \mathrm{Hz}$ and designs a two-tier `12.5–25 Hz` coarse scan + `100 fps` `replay_segment` zoom (12 pts). |
+| **3. Fault Injection A / B Diagnosis** | **30 pts** | **Fault A** (15 pts): notes global mean pooling locks reversed cosine at `1.0` (Eq. `7-4`), clip broadcast collapses frame IoU below `0.20`, and `5 Hz` shrinks `5` knocks to `1–2`; restores order-preserving frames and `replay_segment`. **Fault B** (15 pts): notes unanchored `L=400` crosses $L^*=44$ and drops to `50.4%` (`1.1%` step audio share at `s=500`), requiring ATT/MGRD floor `>= 0.78` (`81.0%` recovery); flags $\gamma=2.1 > 1.8$ damaging clean ASR (reset to `[1.15, 1.25]`) and applies $(\mathbf{I}-\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top)\mathbf{v}_{\mathrm{ref}}$ to zero benign drift. |
+| **4. Evaluation Rigor & Live Telemetry** | **20 pts** | Reports WA, UA, and Macro-F1 jointly with same-sentence sarcasm pairs (`sarcasm_en_{sincere,ironic}.wav`) in regression (10 pts); adds counterfactual audio masking (flagging TSR shortcuts that still guess right with audio muted) plus open-ended rubric sampling to catch MISHAP hallucinations (10 pts). |
+
+</details>
+
+---

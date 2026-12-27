@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/23_appendix-advanced-math.md) ｜ **English**
 
-> **Companion Handbooks & Labs**: Check [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) for distributed `verl-omni` and `ms-swift` GRPO/GSPO recipes, and [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) for the `appendix_c` zero-GPU verification suite. Explore flow-matching ODE bounds in [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), GRPO collapse and DiffRO in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), and Hessian mixed-precision quantization plus 3D FOA intensity in [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en).
+> **Companion Handbooks & Labs**: Check [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-3-1) for distributed `verl-omni` and `ms-swift` GRPO/GSPO recipes, and [HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md#sec-2-4) for the `appendix_c` zero-GPU verification suite. Explore flow-matching ODE bounds in [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en), GRPO collapse and DiffRO in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), and Hessian mixed-precision quantization plus 3D FOA intensity in [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en).
 
 This appendix collects the Gate-3 proof library by topic. It covers post-training alignment (§23.1 → Ch 12–13), absorbing discrete diffusion and VRPO (§23.2 → Ch 17), and InfoNCE plus PSD-safe FAD (§23.3 → Ch 7–8, 15). It also covers FOA core laws bridged to Ch 18 (§23.4), queueing tail latency and CTMC turn dynamics (§23.5 → Ch 9–10, 14), and second-order Hessian KKT bit allocation (§23.6 → Ch 14). Every equation tag increases strictly monotonically under [Appendix A](21_appendix-symbols-math.md) rules `N1`–`N8`.
 
@@ -13,10 +13,10 @@ Run the [Gate-3 proof verifier](../codes/chapters/appendix_c/verify_gate3.py) to
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Asymmetric PPO clip, DPO partition cancel, $k_3$ KL, GSPO & DiffRO ([§23.1](#sec-23-1)) | Eq. (23-1)–Eq. (23-14) | Fig. 85 | [`E23-01`](#e23-01) |
-| Absorbing discrete-diffusion ELBO cancellation & VRPO variance ([§23.2](#sec-23-2)) | Eq. (23-15)–Eq. (23-23) | Fig. 23-SVG1 | [`E23-02`](#e23-02) |
-| InfoNCE logarithmic ceiling & PSD-safe Bures–Wasserstein FAD ([§23.3](#sec-23-3)) | Eq. (23-24)–Eq. (23-34) | Fig. 23-SVG2 | [`E23-03`](#e23-03) |
-| First-Order Ambisonics (FOA) core laws & Ch 18 equivariance link ([§23.4](#sec-23-4)) | Eq. (23-35)–Eq. (23-42) | Fig. 23-SVG3 | [`E23-04`](#e23-04) |
-| Kingman/P-K tail latency, CTMC turn generator & Hessian KKT ([§23.5](#sec-23-5), [§23.6](#sec-23-6), [§23.7](#sec-23-7)) | Eq. (23-45)–Eq. (23-60) | Fig. 86, Fig. 87, Fig. 142, Fig. 23-SVG4 | [`E23-05`](#e23-05), [`E23-06`](#e23-06) |
+| Absorbing discrete-diffusion ELBO cancellation & VRPO variance ([§23.2](#sec-23-2)) | Eq. (23-15)–Eq. (23-23) | Figure 23-SVG-1 | [`E23-02`](#e23-02) |
+| InfoNCE ceiling, PSD-safe FAD, `SIM-r` bias & Bradley–Terry Elo ([§23.3](#sec-23-3)) | Eq. (23-24)–Eq. (23-34) | Figure 23-SVG-2 | [`E23-03`](#e23-03) |
+| First-Order Ambisonics (FOA), Wigner-D rotation group & FuMa map ([§23.4](#sec-23-4)) | Eq. (23-35)–Eq. (23-42) | Figure 23-SVG-3 | [`E23-04`](#e23-04) |
+| Kingman/P-K tail latency, CTMC turn generator & Hessian KKT ([§23.5](#sec-23-5), [§23.6](#sec-23-6), [§23.7](#sec-23-7)) | Eq. (23-45)–Eq. (23-60) | Fig. 86, Fig. 87, Fig. 142, Figure 23-SVG-4 | [`E23-05`](#e23-05), [`E23-06`](#e23-06) |
 
 ---
 
@@ -33,7 +33,9 @@ This section proves the core post-training results used in [Chapter 12](12_multi
 
 Discrete audio-token sampling is non-differentiable, and utterance rewards $r(x,y)$ such as naturalness, reasoning correctness, or turn timing arrive only at sequence end. Policy gradients rewrite discrete expectations as score-weighted log-likelihood gradients, offline preference methods eliminate the partition function via the Gibbs optimum, and DiffRO propagates gradients through Gumbel-Softmax relaxation.
 
-**Two-action hand-calculation anchor**: Let $\boldsymbol{\pi}=[0.8,0.2]^\top$ and $\mathbf{r}=[2,1]^\top$. Score vectors $\mathbf{s}_y=\mathbf{e}_y-\boldsymbol{\pi}$ have squared norms $\|\mathbf{s}_0\|_2^2=0.08$ and $\|\mathbf{s}_1\|_2^2=1.28$ (`16×` apart). The true gradient is $[0.16,-0.16]^\top$. Unbaselined trace variance is **`0.4608`**, the mean baseline $b_{\mathrm{mean}}=1.8$ reduces it to **`0.1152`**, and the score-norm-weighted baseline $b^*=\frac{0.8\times 2\times 0.08+0.2\times 1\times 1.28}{0.8\times 0.08+0.2\times 1.28}=\mathbf{1.2}$ makes both action gradients equal $[0.16,-0.16]^\top$ with zero variance. On the four-action script benchmark, trace variance drops from `0.3506` to `0.1623` (mean baseline) and `0.1442` (optimal baseline) while remaining strictly unbiased.
+**Two-action mental-math anchor**: Let $\boldsymbol{\pi} = [\frac{4}{5}, \frac{1}{5}]^\top$ and $\mathbf{r} = [2, 1]^\top$. The score vectors are $\mathbf{s}_0 = [\frac{1}{5}, -\frac{1}{5}]^\top$ and $\mathbf{s}_1 = [-\frac{4}{5}, \frac{4}{5}]^\top$, giving squared-norm ratio $\|\mathbf{s}_1\|_2^2 : \|\mathbf{s}_0\|_2^2 = 16 : 1$. Weighting rewards by squared score norm yields the optimal baseline directly by mental math: $b^* = \frac{\frac{4}{5}\cdot 2\cdot 1 + \frac{1}{5}\cdot 1\cdot 16}{\frac{4}{5}\cdot 1 + \frac{1}{5}\cdot 16} = \frac{24/5}{20/5} = \mathbf{\frac{6}{5}}$ (`1.2`, lower than mean baseline $b_{\mathrm{mean}} = \frac{9}{5} = 1.8$).
+
+Plugging $b^*$ back in gives $(2 - \frac{6}{5})\mathbf{s}_0 = [\frac{4}{25}, -\frac{4}{25}]^\top$ for action 0 and $(1 - \frac{6}{5})\mathbf{s}_1 = [\frac{4}{25}, -\frac{4}{25}]^\top$ for action 1. Both branches produce identical gradients, reducing variance exactly to zero, whereas the mean baseline cuts unbaselined trace variance to one quarter. In the four-action `verify_gate3.py` script check, machine trace variance drops from `0.35` (unbaselined) to `0.16` (mean baseline) and `0.14` (optimal baseline), with full precision printed by `--exercise E23-01` and strictly unbiased expectation.
 
 <details data-pdf-mode="open-compact"><summary>Derivation: REINFORCE score identity and unbiased baseline lemma (Eqs. 23-1–23-2)</summary>
 
@@ -337,9 +339,9 @@ $$
 | Shared times (no antithetic) | $(0.20,\ 0.85)$ | $(0.20,\ 0.85)$ | $+0.4025$ | $+0.0025$ |
 | **VRPO shared + antithetic** | $(0.20,\ 0.80)$ | $(0.20,\ 0.80)$ | **`+0.4000`** | **`0.0000` (exact linear cancel)** |
 
-![Fig 23-SVG1 Absorbing black-hole transition matrix and VRPO antithetic cancellation geometry](../figures_en/svg/svg_ch23_ctmc_vrpo.svg)
+![Figure 23-SVG-1: Absorbing black-hole transition matrix and VRPO antithetic cancellation geometry](../figures_en/svg/svg_ch23_ctmc_vrpo.svg)
 
-**How to read Fig. 23-SVG1**: The left panel shows one-way absorption into $\mathrm{[M]}$ via the anti-idempotent generator. The right panel contrasts independent draws against the VRPO antithetic pair `(0.20, 0.80)`, which cancels linear error to zero and cuts nonlinear monotone variance by over four orders of magnitude.
+**How to read Figure 23-SVG-1**: The left panel shows one-way absorption into $\mathrm{[M]}$ via the anti-idempotent generator. The right panel contrasts independent draws against the VRPO antithetic pair `(0.20, 0.80)`, which cancels linear error to zero and cuts nonlinear monotone variance by over four orders of magnitude.
 
 Conditioned on $\mathbf{x}_{\tau_{\mathrm{mask}}}$, unmasking a parallel subset $\mathcal{U}$ independently incurs a KL gap from the true joint posterior equal to conditional total correlation:
 
@@ -390,8 +392,6 @@ The diverging outer weight cancels the marginal mask probability identically in 
 
 This section provides the non-asymptotic mutual-information bound and positive-semidefinite optimal-transport proof supporting CLAP contrastive learning ([Chapter 7](07_audio-understanding-reasoning.md)), audio generation metrics ([Chapter 8](08_music-sfx-av-generation.md)), and the `FAD` matrix square-root trap ([Chapter 15](15_evaluation-benchmarks-selection.md)).
 
-<a id="sec-23-3-2"></a>
-<a id="sec-23-3-3"></a>
 <a name="sec-23-3-1"></a>
 
 ### 23.3.1 InfoNCE Log Ceiling, PSD-Safe FAD & Finite-Sample Positive Bias
@@ -460,7 +460,7 @@ $$
 \mathrm{FAD}(P_r, P_g) = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\operatorname{Tr}\!\left(\bigl(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\bigr)^{1/2}\right) \tag{23-32}
 $$
 
-**Numerical check**: Symmetrizing $\mathbf{M}=\frac{1}{2}(\tilde{\mathbf{M}}+\tilde{\mathbf{M}}^\top)$ for $\tilde{\mathbf{M}}=\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$ guarantees a real spectrum. The diagonal hand check equals **`4.1400`**, and the rank-deficient stress test ($n=5<d=12$) removes negative rounding eigenvalues cleanly to output real **`17.7858`**.
+**Numerical check**: Symmetrizing $\mathbf{M}=\frac{1}{2}(\tilde{\mathbf{M}}+\tilde{\mathbf{M}}^\top)$ for $\tilde{\mathbf{M}}=\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$ guarantees a real spectrum. **Perfect-square diagonal mental-math check**: Set equal means $\boldsymbol{\mu}_r = \boldsymbol{\mu}_g = \mathbf{0}$ with diagonal covariances $\boldsymbol{\Sigma}_r = \operatorname{diag}(4, 1)$ and $\boldsymbol{\Sigma}_g = \operatorname{diag}(1, 4)$. Their product $\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2} = \operatorname{diag}(4, 4)$ has square root $\operatorname{diag}(2, 2)$, yielding $\mathrm{FAD} = 0 + (5 + 5) - 2(2 + 2) = \mathbf{2}$ by mental math. In `verify_gate3.py`, machine diagonal accuracy stays within $10^{-12}$ of exact closed form, and the rank-deficient test ($n = 5 < d = 12$) eliminates negative rounding eigenvalues to output a finite real value (see `--exercise E23-03` output).
 
 With independent finite samples ($n_r,n_g\ge 2$), the sample mean distance adds two positive variance terms:
 
@@ -476,11 +476,88 @@ $$
 
 **Symbols**: $\widehat{\boldsymbol{\Sigma}}_r,\widehat{\boldsymbol{\Sigma}}_g$ are unbiased sample covariances. Drawing two standard-normal samples per side yields exact expected bias $3-4/\pi>0$. When extrapolating against $1/n$, fix the $d/n$ ratio and check intercept stability via resampling.
 
-![Fig 23-SVG2 InfoNCE ln K ceiling and PSD eigenvalue truncation geometry](../figures_en/svg/svg_ch23_infonce_psd.svg)
+![Figure 23-SVG-2: InfoNCE ln K ceiling and PSD eigenvalue truncation geometry](../figures_en/svg/svg_ch23_infonce_psd.svg)
 
-**How to read Fig. 23-SVG2**: Left shows the $\ln K\approx 3.47\ \mathrm{nats}$ ceiling at $K=32$. Right shows how symmetrized `eigvalsh` and $\lambda_k^+=\max(\lambda_k,0)$ project rank-deficient matrices onto the PSD cone, connecting to the positive finite-sample bias in Eq. `(23-34)`.
+**How to read Figure 23-SVG-2**: Left shows the $\ln K\approx 3.47\ \mathrm{nats}$ ceiling at $K=32$. Right shows how symmetrized `eigvalsh` and $\lambda_k^+=\max(\lambda_k,0)$ project rank-deficient matrices onto the PSD cone, connecting to the positive finite-sample bias in Eq. `(23-34)`.
 
 > **Failure boundary**: Small batches cap the InfoNCE bound at $\ln K$, limiting fine-grained acoustic discrimination. FAD relies on a single Gaussian embedding assumption, so multimodal distributions or `16 kHz` VGGish features scored on `48 kHz` music can miss severe perceptual defects.
+
+<a id="sec-23-3-simr"></a>
+
+<a name="sec-23-3-2"></a>
+
+### 23.3.2 Rationalized Derivation of `SIM-r` Vocoder Coloration Bias (Echoing Ch 15 §15.3.3)
+
+**Physical intuition**: Suppose a lossy codec or vocoder injects a shared "metallic" coloration vector $\beta_{\mathrm{col}}\mathbf{c}$ into every reconstructed waveform. Computing cosine similarity against a resynthesized reference (`SIM-r`) pulls both embeddings toward $\mathbf{c}$ and adds a spurious positive inner product $+\beta_{\mathrm{col}}^2$. By contrast, comparing directly against the raw recording (`SIM-o`) omits that shared coloration term and penalizes timbre distortion honestly.
+
+**2D right-triangle mental-math check**: On orthonormal axes $\{\mathbf{u}, \mathbf{c}\}$ ($\mathbf{u}$ for true timbre, $\mathbf{c}$ for coloration), let the raw reference be unit vector $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}$. A lossy vocoder maps audio to $4\mathbf{u} + 3\mathbf{c}$ (norm `5`), normalizing to $\mathbf{e}_{\mathrm{resyn}} = \mathbf{e}_{\mathrm{gen}} = \frac{4}{5}\mathbf{u} + \frac{3}{5}\mathbf{c}$. Mental math gives $\mathrm{SIM\text{-}o} = \frac{4}{5} = \mathbf{0.8}$, penalizing the coloration honestly, while $\mathrm{SIM\text{-}r} = \frac{16+9}{25} = \mathbf{1.0}$ reports a fake perfect score.
+
+**3D orthonormal rationalized proof**: Introduce a third unit axis $\mathbf{v}_1$ orthogonal to $\{\mathbf{u}, \mathbf{c}\}$ for new-sentence lexical content. Set raw reference $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}$, resynthesized reference $\tilde{\mathbf{e}}_{\mathrm{resyn}} = \alpha\mathbf{u} + \beta_{\mathrm{col}}\mathbf{c}$ ($\alpha > 0,\ \beta_{\mathrm{col}} \ge 0$), and cross-sentence generation $\tilde{\mathbf{e}}_{\mathrm{gen}} = \gamma\mathbf{u} + \beta_{\mathrm{col}}\mathbf{c} + \eta\mathbf{v}_1$ ($\gamma > 0,\ \eta \ge 0$). Normalizing and taking orthonormal inner products gives both similarities:
+
+$$
+\mathrm{SIM\text{-}o} = \frac{\gamma}{\sqrt{\gamma^2 + \beta_{\mathrm{col}}^2 + \eta^2}}, \qquad \mathrm{SIM\text{-}r} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \beta_{\mathrm{col}}^2 + \eta^2}}
+$$
+
+Here, $\alpha$ and $\gamma$ are the true-timbre weights of the resynthesized reference and generated utterance, $\beta_{\mathrm{col}}$ is shared vocoder coloration strength, and $\eta$ is new-sentence content shift. Let $D_g = \sqrt{\gamma^2 + \beta_{\mathrm{col}}^2 + \eta^2} > 0$. Combining $\mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}$ over a common denominator and rationalizing $\alpha - \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}$ via its conjugate yields:
+
+$$
+\begin{aligned}
+\alpha - \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}
+&= \frac{\alpha^2 - (\alpha^2 + \beta_{\mathrm{col}}^2)}{\alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}
+= \frac{-\beta_{\mathrm{col}}^2}{\alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}, \\
+D_g\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\bigl(\mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}\bigr)
+&= \beta_{\mathrm{col}}^2 + \gamma\!\left(\alpha - \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\right)
+= \beta_{\mathrm{col}}^2\!\left(1 - \frac{\gamma}{\alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}\right).
+\end{aligned}
+$$
+
+The left-hand prefactor $D_g\sqrt{\alpha^2+\beta_{\mathrm{col}}^2}$ is strictly positive, while the right-hand side factors out the nonnegative coloration square $\beta_{\mathrm{col}}^2$. Three corollaries and degenerate limits follow immediately:
+
+1. **Zero-coloration limit ($\beta_{\mathrm{col}} = 0$)**: The right-hand side vanishes identically, so $\mathrm{SIM\text{-}r} \equiv \mathrm{SIM\text{-}o}$.
+2. **Universal positive bonus ($\beta_{\mathrm{col}} > 0$ and $\gamma \le \alpha$)**: Same-utterance resynthesis retains at least as much true timbre as cross-sentence generation ($\gamma \le \alpha < \alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}$). The bracketed factor stays strictly positive, forcing $\mathrm{SIM\text{-}r} > \mathrm{SIM\text{-}o}$.
+3. **Zero-timbre rank inversion**: When true timbre vanishes ($\alpha,\gamma \to 0^+$), $\mathrm{SIM\text{-}o} \to 0$ flags the failure, whereas $\mathrm{SIM\text{-}r} \to \beta_{\mathrm{col}}/\sqrt{\beta_{\mathrm{col}}^2 + \eta^2} > 0$ stays artificially high. A heavily colored weak model can therefore beat a high-fidelity model on `SIM-r` whenever its coloration bonus outweighs its timbre gap (see [Ch 15 §15.3.3](15_evaluation-benchmarks-selection.md#sec-15-3-3), Figure 15-SVG, and `E15-06`).
+
+> **Failure boundary**: `SIM-r` is admissible only as an auxiliary ablation when two candidate systems share one frozen vocoder verbatim. Cross-model and cross-codec speaker evaluations must standardize exclusively on `SIM-o`.
+
+<a id="sec-23-3-bt-elo"></a>
+
+<a name="sec-23-3-3"></a>
+
+### 23.3.3 Bradley–Terry Win-Probability Model, Elo MLE & Swap-Order Debiasing (Echoing Ch 15 §15.7.1)
+
+**Statistical intuition**: Incremental online Elo scores drift with match ingestion order. Modern blind speech arenas instead fit order-invariant **Bradley–Terry (BT)** maximum likelihood estimates, assigning log-strength vector $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top$ to $M$ systems so pairwise win odds depend only on strength differences.
+
+**Two-system mental-math anchor**: Suppose systems $A$ and $B$ compete in 40 blind trials, with $A$ winning 30 and $B$ winning 10 (empirical win rate $\frac{3}{4}$). Fix zero-sum centering $\beta_A + \beta_B = 0$. Setting the first derivative to zero gives $\sigma_{\mathrm{sig}}(\beta_A - \beta_B) = \frac{3}{4}$, so $\beta_A - \beta_B = \ln 3 \approx 1.10$. Scaling by $400/\ln 10 \approx 173.7$ yields an Elo gap of roughly `191` points (`1095` vs. `905` around center `1000`).
+
+**Log-likelihood concavity, stationary optimality & anchoring uniqueness**: Let $w_{ij}$ count wins of system $i$ over $j$, let $n_{ij} = w_{ij} + w_{ji}$ be total matches between them, and let $p_{ij} = \sigma_{\mathrm{sig}}(\beta_i - \beta_j) = \bigl(1 + e^{-(\beta_i - \beta_j)}\bigr)^{-1}$. The full log-likelihood reads:
+
+$$
+\ell(\boldsymbol{\beta}) = \sum_{i \neq j} w_{ij}\ln p_{ij} = \sum_{i < j}\Bigl(w_{ij}(\beta_i - \beta_j) - n_{ij}\ln\bigl(1 + e^{\beta_i - \beta_j}\bigr)\Bigr)
+$$
+
+Because $\ell(\boldsymbol{\beta})$ depends solely on aggregate counts $w_{ij}$ and $n_{ij}$, it is strictly invariant to match order. Using $\frac{\mathrm{d}}{\mathrm{d}z}\ln(1 + e^z) = \sigma_{\mathrm{sig}}(z)$, differentiating with respect to $\beta_i$ and setting the gradient to zero yields:
+
+$$
+\frac{\partial \ell}{\partial \beta_i} = \sum_{j \neq i}\bigl(w_{ij} - n_{ij}\,p_{ij}\bigr) = 0 \iff \sum_{j \neq i} w_{ij} = \sum_{j \neq i} n_{ij}\,p_{ij}
+$$
+
+At the stationary point, every system's observed total wins match its model-expected total wins exactly. Define nonnegative edge weights $a_{ij} = n_{ij}\,p_{ij}(1 - p_{ij}) \ge 0$. The Hessian $\mathbf{H}_{\mathrm{BT}} = \nabla^2 \ell(\boldsymbol{\beta})$ has diagonal entries $-\sum_{j \neq i} a_{ij}$ and off-diagonal entries $+a_{ij}$, equaling the negative weighted comparison-graph Laplacian $-\mathbf{L}_{\mathrm{BT}}$. For any nonzero vector $\mathbf{v} \in \mathbb{R}^M$:
+
+$$
+\mathbf{v}^\top \mathbf{H}_{\mathrm{BT}} \mathbf{v} = -\mathbf{v}^\top \mathbf{L}_{\mathrm{BT}} \mathbf{v} = -\sum_{i < j} a_{ij}(v_i - v_j)^2 \le 0
+$$
+
+This nonpositive quadratic form proves $\ell(\boldsymbol{\beta})$ is globally concave on $\mathbb{R}^M$. Translation invariance $p_{ij}(\boldsymbol{\beta} + c\mathbf{1}) = p_{ij}(\boldsymbol{\beta})$ makes the all-ones vector $\mathbf{1}$ span the null space. When the directed win graph is strongly connected (ruling out undefeated islands) and anchored by $\sum_{k=1}^M \beta_k = 0$, the negative log-likelihood is strictly convex with a unique global MLE $\hat{\boldsymbol{\beta}}$. Mapping linearly to the 400-point Elo scale via $R_i = R_0 + \frac{400}{\ln 10}\hat{\beta}_i$ matches $p_{ij} = (1 + 10^{(R_j - R_i)/400})^{-1}$ identically (see [Ch 15 §15.7.1](15_evaluation-benchmarks-selection.md#sec-15-7-1)).
+
+**Position-swap dual-order debiasing**: LLM judges often exhibit first-position bias $\delta_{\mathrm{pos}} \in \mathbb{R}$, preferring whichever clip plays first. Write forward $(i, j)$ and reversed $(j, i)$ win probabilities jointly as $p_{i \succ j}^{\mathrm{fwd}} = \sigma_{\mathrm{sig}}(\beta_i - \beta_j + \delta_{\mathrm{pos}})$ and $p_{i \succ j}^{\mathrm{rev}} = \sigma_{\mathrm{sig}}(\beta_i - \beta_j - \delta_{\mathrm{pos}})$. Scoring every pair in both orders ($n_{ij}^{\mathrm{fwd}} = n_{ij}^{\mathrm{rev}}$) cancels position bias exactly in log-odds space:
+
+$$
+\frac{1}{2}\left(\operatorname{logit} p_{i \succ j}^{\mathrm{fwd}} + \operatorname{logit} p_{i \succ j}^{\mathrm{rev}}\right) = \frac{1}{2}\Bigl[(\beta_i - \beta_j + \delta_{\mathrm{pos}}) + (\beta_i - \beta_j - \delta_{\mathrm{pos}})\Bigr] = \beta_i - \beta_j
+$$
+
+Here, $\operatorname{logit}(p) = \ln\frac{p}{1 - p}$ denotes log-odds. In a joint BT MLE that includes intercept $\delta_{\mathrm{pos}}$, symmetric swap-order evaluation absorbs playback-order bias cleanly into $\delta_{\mathrm{pos}}$ without corrupting system rankings.
+
+> **Failure boundary**: The BT model assumes one-dimensional transitive strength. Intransitive cycles (A beats B in quiet speech, B beats C in noise, C beats A on emotion) or `100%` undefeated systems distort or diverge the 1D MLE, requiring per-scenario leaderboards and weak Gaussian prior regularization.
 
 <a id="e23-03"></a>
 
@@ -515,7 +592,7 @@ The InfoNCE lower bound cannot exceed $\ln 32 \approx \mathbf{3.4657\ \mathrm{na
 
 ## 23.4 First-Order Ambisonics (FOA) Core Laws & Ch 18 Equivariance Index
 
-This section shares the right-handed 3D coordinate system of [Chapter 18 §18.3](18_spatial-array-enhancement-bridge.md#sec-18-3) (front $+x$, left $+y$, up $+z$; azimuth $\phi$ positive left, elevation $\theta_{\mathrm{el}}$ positive up). To avoid duplication with Chapter 18, **full linearized Euler derivations, Wigner-D permutation conjugation $\mathbf{D}^{(1)}(\mathbf{R})=\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$, FuMa-to-AmbiX conversions, and HOA block-diagonal extensions live exclusively in [Chapter 18 §18.3](18_spatial-array-enhancement-bridge.md#sec-18-3)**. Below are the five core equations checked by `verify_gate3.py`.
+This section shares the right-handed 3D coordinate system of [Chapter 18 §18.3](18_spatial-array-enhancement-bridge.md#sec-18-3) (front $+x$, left $+y$, up $+z$; azimuth $\phi$ positive left, elevation $\theta_{\mathrm{el}}$ positive up). Engineering interfaces, physical microphone front-ends, and wearable latency walls live in [Chapter 18 §18.3–§18.4](18_spatial-array-enhancement-bridge.md#sec-18-3). This section concentrates the core equations checked by `verify_gate3.py` together with the complete first- and higher-order **Wigner-D spherical-harmonic rotation group and FuMa-to-AmbiX conversion proofs** (§23.4.3).
 
 <a name="sec-23-4-1"></a>
 
@@ -541,7 +618,6 @@ $$
 
 **Symbols**: $W_{\mathrm{FOA}}$ is zero-order pressure and $\vec{V}=[X,Y,Z]^\top$ is first-order particle velocity. By AM-GM, $\|\vec{I}_a\|_2\le E$ always holds: a single free-field plane wave has $\psi=0$, whereas six orthogonal isotropic waves give $\psi=1$. Both Ch 18 §18.3 and `verify_gate3.py` verify exact DOA recovery and energy bounds.
 
-<a id="sec-23-4-3"></a>
 <a id="sec-23-4-4"></a>
 <a name="sec-23-4-2"></a>
 
@@ -557,11 +633,61 @@ $$
 \hat{I}_{a,c} = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\, u_c\, S\, e^{\mathrm{j}\Delta\phi_c}\right\} = \lvert S\rvert^2\, u_c \cos(\Delta\phi_c), \qquad c \in \{x, y, z\} \tag{23-42}
 $$
 
-**Symbols**: $\vec{I}_a'$ is rotated intensity and $\Delta\phi_c$ is dipole phase drift relative to $W_{\mathrm{FOA}}$. At $\pm\pi/2$ drift, localization vanishes on axis $c$; past $\pi/2$, the image mirrors across the origin. Mono downmix collapses $\|\vec{I}_a^{\mathrm{mono}}\|_2=0$ and $\psi=1$. Full proofs and FuMa/HOA matrices live in [Chapter 18 §18.3](18_spatial-array-enhancement-bridge.md#sec-18-3).
+**Symbols**: $\vec{I}_a'$ is rotated intensity and $\Delta\phi_c$ is dipole phase drift relative to $W_{\mathrm{FOA}}$. At $\pm\pi/2$ drift, localization vanishes on axis $c$; past $\pi/2$, the image mirrors across the origin. Mono downmix collapses $\|\vec{I}_a^{\mathrm{mono}}\|_2=0$ and $\psi=1$. Complete first- and higher-order Wigner-D proofs and the FuMa-to-AmbiX linear map follow directly in §23.4.3 below.
 
-![Fig 23-SVG3 FOA spherical harmonic polarity and SO(3) rotation equivariance diagram](../figures_en/svg/svg_ch23_foa_so3.svg)
+<a id="sec-23-4-wigner"></a>
 
-**How to read Fig. 23-SVG3**: Left illustrates how omnidirectional $W_{\mathrm{FOA}}$ plus dipoles $(Y,Z,X)$ break front-back ambiguity in one frame. Right depicts $\mathrm{SO}(3)$ rotation equivariance alongside the cosine phase-drift attenuation law.
+<a name="sec-23-4-3"></a>
+
+### 23.4.3 Wigner-D Rotation Matrices, Closed-Form FOA/HOA Rotation Group & FuMa-to-AmbiX Conversion
+
+**Physical intuition**: When a listener wearing smart glasses rotates their head by $\mathbf{R} \in \mathrm{SO}(3)$, a far-field arrival unit vector transforms in device coordinates from $\vec{u}$ to $\vec{u}' = \mathbf{R}\vec{u}$. Real spherical harmonics decompose by order $n = 0, 1, 2, \dots$ into mutually orthogonal $(2n+1)$-dimensional invariant subspaces, so every 3D rotation mixes channels orthogonally within each order without cross-order leakage.
+
+**90-degree counterclockwise $+z$-rotation mental-math check**: Place a source straight ahead at $\vec{u} = [1, 0, 0]^\top$, encoded in AmbiX as $\mathbf{b}_{\mathrm{AmbiX}} = [W_{\mathrm{FOA}}, Y, Z, X]^\top = [1, 0, 0, 1]^\top$. Rotating $90^\circ$ counterclockwise around $+z$ moves the arrival vector directly left to $\vec{u}' = [0, 1, 0]^\top$, yielding $\mathbf{b}'_{\mathrm{AmbiX}} = [1, 1, 0, 0]^\top$. Zero-order pressure $W_{\mathrm{FOA}} = 1$ stays untouched, dipole energy rotates cleanly from $X = 1$ to $Y = 1$, and total acoustic energy $E = \frac{1}{2}(1^2 + 1^2) = 1$ is exactly conserved.
+
+**First-order real Wigner-D closed form & energy-conservation proof**: Let $\vec{V} = [X, Y, Z]^\top$ be the Cartesian particle-velocity vector, ordered in AmbiX ACN `(0, 1, 2, 3)` as $\mathbf{b}_{\mathrm{AmbiX}} = [W_{\mathrm{FOA}}, Y, Z, X]^\top$. Introduce the $3 \times 3$ orthogonal permutation matrix $\mathbf{P}_{\mathrm{ACN}}$ satisfying $\mathbf{P}_{\mathrm{ACN}}[X, Y, Z]^\top = [Y, Z, X]^\top$ and $\mathbf{P}_{\mathrm{ACN}}^\top \mathbf{P}_{\mathrm{ACN}} = \mathbf{I}_3$. This constructs the first-order Wigner-D block $\mathbf{D}^{(1)}(\mathbf{R})$ and full four-channel operator $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$:
+
+$$
+\mathbf{P}_{\mathrm{ACN}} = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}, \qquad \mathbf{D}^{(1)}(\mathbf{R}) = \mathbf{P}_{\mathrm{ACN}}\,\mathbf{R}\,\mathbf{P}_{\mathrm{ACN}}^\top, \qquad \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) = \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{D}^{(1)}(\mathbf{R}) \end{bmatrix}
+$$
+
+Here, $\mathbf{R} \in \mathrm{SO}(3)$ is a 3D real orthogonal rotation ($\mathbf{R}^\top\mathbf{R} = \mathbf{I}_3,\ \det\mathbf{R} = +1$), and $\mathbf{D}^{(1)}(\mathbf{R})$ is the order-1 real spherical-harmonic Wigner-D matrix. Left-multiplying $\mathbf{b}_{\mathrm{AmbiX}}$ and expanding orthogonality proves three closed-form group properties:
+
+$$
+\begin{aligned}
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\,\mathbf{b}_{\mathrm{AmbiX}}
+&= \begin{bmatrix} W_{\mathrm{FOA}} \\ \mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top (\mathbf{P}_{\mathrm{ACN}}\vec{V}) \end{bmatrix}
+= \begin{bmatrix} W_{\mathrm{FOA}} \\ \mathbf{P}_{\mathrm{ACN}}(\mathbf{R}\vec{V}) \end{bmatrix}
+= \begin{bmatrix} W_{\mathrm{FOA}} \\ Y' \\ Z' \\ X' \end{bmatrix}, \\
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})
+&= \operatorname{diag}\!\left(1,\; \mathbf{P}_{\mathrm{ACN}}\mathbf{R}^\top\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top\right) = \mathbf{I}_4, \\
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2\mathbf{R}_1)
+&= \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\,\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1), \qquad
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}^{-1}) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top.
+\end{aligned}
+$$
+
+The first line proves the order-1 Wigner-D matrix is simply $\mathbf{R}$ conjugated into ACN channel order. The second line proves strict conservation of four-channel Euclidean norm and total energy $E = \frac{1}{2}(\lvert W_{\mathrm{FOA}}\rvert^2 + \|\vec{V}\|_2^2)$. The third line establishes the group homomorphism and shows inverse rotation is an exact matrix transpose requiring no numerical inversion.
+
+**Higher-order HOA ($n \ge 2$) block-diagonal extension**: Across all $(N+1)^2$ ACN/SN3D channels of order-$N$ Ambisonics, each real spherical-harmonic order spans an independent irreducible orthogonal representation $\mathbf{D}^{(n)}(\mathbf{R}) \in \mathrm{SO}(2n+1)$, yielding a strictly block-diagonal rotation operator:
+
+$$
+\mathbf{D}_{\mathrm{HOA}}(\mathbf{R}) = \operatorname{blkdiag}\!\left(1,\; \mathbf{D}^{(1)}(\mathbf{R}),\; \mathbf{D}^{(2)}(\mathbf{R}),\; \dots,\; \mathbf{D}^{(N)}(\mathbf{R})\right)
+$$
+
+Higher-order blocks $\mathbf{D}^{(n)}(\mathbf{R})$ follow directly from $\mathbf{D}^{(1)}(\mathbf{R})$ via the purely real Ivanic–Ruedenberg recurrence. Because every block is orthogonal, each order's energy sum $\sum_{m=-n}^{n}\lvert B_{n,m}\rvert^2$ is conserved independently under arbitrary 3D rotations.
+
+**Exact FuMa-to-AmbiX (ACN/SN3D) linear conversion**: Legacy B-Format follows the FuMa convention $\mathbf{b}_{\mathrm{FuMa}} = [W_{\mathrm{FOA}}/\sqrt{2},\ X,\ Y,\ Z]^\top$, carrying a $-3\ \mathrm{dB}$ attenuation on omnidirectional pressure and `W-X-Y-Z` channel order. Converting to modern AmbiX (ACN/SN3D) requires one $4 \times 4$ sparse linear matrix $\mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}$:
+
+$$
+\mathbf{b}_{\mathrm{AmbiX}} = \begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X \end{bmatrix} = \begin{bmatrix} \sqrt{2} & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 1 & 0 & 0 \end{bmatrix} \begin{bmatrix} W_{\mathrm{FOA}}/\sqrt{2} \\ X \\ Y \\ Z \end{bmatrix} = \mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}\,\mathbf{b}_{\mathrm{FuMa}}
+$$
+
+The first row's $\sqrt{2}$ restores the $-3\ \mathrm{dB}$ FuMa attenuation on $W_{\mathrm{FOA}}$, while the remaining three rows cyclically permute `[X, Y, Z]` to `[Y, Z, X]`. Feeding raw FuMa into an AmbiX pipeline without this map rotates horizontal azimuth by $90^\circ$, scrambles elevation, and shrinks active-intensity norm by $1/\sqrt{2}$ so diffuseness $\psi$ reads artificially high (echoing [Ch 18 §18.4.1](18_spatial-array-enhancement-bridge.md#sec-18-4-1) and `E18-11`).
+
+![Figure 23-SVG-3: FOA spherical harmonic polarity and SO(3) rotation equivariance diagram](../figures_en/svg/svg_ch23_foa_so3.svg)
+
+**How to read Figure 23-SVG-3**: Left illustrates how omnidirectional $W_{\mathrm{FOA}}$ plus dipoles $(Y,Z,X)$ break front-back ambiguity in one frame. Right depicts $\mathrm{SO}(3)$ rotation equivariance alongside the cosine phase-drift attenuation law.
 
 > **Failure boundary**: In near-field speech or strong early reflections, pressure and velocity drift out of phase. Nonzero reactive intensity biases single-frame DOA estimates, requiring diffuseness gating or multi-frame HOA modeling.
 
@@ -821,9 +947,9 @@ $$
 
 **Symbols**: $\mathbf{X},\mathbf{W}$ are activations and weights, and $\alpha_{\mathrm{sq}}\in[0,1]$ controls migration strength. At $\alpha_{\mathrm{sq}}=0.5$, AM-GM proves $s_j^*=\sqrt{M_X/M_W}$ simultaneously minimizes the sum and maximum of rescaled peaks (e.g., $M_X=64, M_W=1 \Rightarrow s_j^*=8$). Skip zero-peak channels by setting $s_j=1$.
 
-![Fig 23-SVG4: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights](../figures_en/svg/svg_ch23_smoothquant_migration.svg)
+![Figure 23-SVG-4: SmoothQuant outlier channel equivalence diagram showing diagonal scaling S^-1 / S migrating activation spikes onto weights](../figures_en/svg/svg_ch23_smoothquant_migration.svg)
 
-*How to read Fig. 23-SVG4*: Left shows sparse activation outlier channels stretching the quantization grid. Center applies $s_j^{-1}$ and $s_j$ while preserving $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ identically. Right equalizes both peak ranges (e.g., `64` and `1` balanced to `8` each) inside the safe INT8 envelope.
+**How to read Figure 23-SVG-4**: Left shows sparse activation outlier channels stretching the quantization grid. Center applies $s_j^{-1}$ and $s_j$ while preserving $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ identically. Right equalizes both peak ranges (e.g., `64` and `1` balanced to `8` each) inside the safe INT8 envelope.
 
 > **Failure boundary**: Eqs. `(23-53)` and `(23-59)` assume a local quadratic basin and independent cross-layer errors. At extreme bit widths ($B_l\le 2\ \mathrm{bit}$), weights jump out of the local basin and static Hessian traces underpredict degradation, requiring QAT and paralinguistic blind tests.
 
@@ -861,7 +987,7 @@ For (1), use the KKT optimal bit difference $\Delta B^* = \frac{1}{2}\log_2(\rho
 
 ## 23.7 Gate-3 Mathematical Unification & Zero-GPU Verification Summary
 
-Dozens of equations across this monograph converge onto three unified pillars: energy and phase conservation in time-frequency and spherical-harmonic space (Gates 1A/1B + §23.4); quantization, mutual-information bounds, and optimal transport under information bottlenecks (Gates 2a/2b + §23.2–§23.3); and online variance control, stochastic turn dynamics, and second-order curvature allocation (§23.1, §23.5–§23.6).
+Dozens of equations across this monograph converge onto three unified pillars. First, energy and phase conservation govern time-frequency and spherical-harmonic space (Gates 1A/1B + §23.4). Second, quantization, mutual-information bounds, and optimal transport anchor information bottlenecks (Gates 2a/2b + §23.2–§23.3). Third, online variance control, stochastic turn dynamics, and second-order curvature allocation govern post-training and serving (§23.1, §23.5–§23.6).
 
 ![Fig 142 Unified theoretical map linking six Gate-3 advanced math pillars to core engineering and frontier chapters](../figures_en/fig142_concept_gate3_math_unification.png)
 
@@ -871,8 +997,8 @@ Dozens of equations across this monograph converge onto three unified pillars: e
 |---|---|---|---|
 | **§23.1 · [`E23-01`](#e23-01)** | REINFORCE baseline, PPO, DPO/SimPO, $k_3$ KL, GSPO & DiffRO | DPO partition cancel; $k_3$ var `-62.5×`; GSPO linear var `-249.5×`; DiffRO matches FD | Ch 12–13 |
 | **§23.2 · [`E23-02`](#e23-02)** | Absorbing CTMC exponential, continuous ELBO & VRPO antithetic | Anti-idempotent matches `expm`; ELBO err `0.0012`; VRPO var `-12,475×` | Ch 17 (DIFFA-2) |
-| **§23.3 · [`E23-03`](#e23-03)** | InfoNCE MI lower bound & PSD-safe Bures–Wasserstein FAD | Bound approaches `1.2819 nats`; diag FAD `4.1400`; rank-def `n=5<d=12` real `17.7858` | Ch 7–8, Ch 15 |
-| **§23.4 · [`E23-04`](#e23-04)** | FOA AmbiX active intensity, diffuseness & $\mathrm{SO}(3)$ equivariance | Exact DOA; free/diffuse $\psi = 0 / 1$; 3D rotation covariance; mono intensity zero | Ch 18 (Arrays) |
+| **§23.3 · [`E23-03`](#e23-03)** | InfoNCE MI bound, PSD-safe FAD, `SIM-r` bias & BT-Elo | Bound approaches `1.28 nats`; perfect-square diagonal hand check equals `2`; rank-def `n=5<d=12` finite real | Ch 7–8, Ch 15 |
+| **§23.4 · [`E23-04`](#e23-04)** | FOA AmbiX intensity, Wigner-D rotation group & FuMa map | Exact DOA; free/diffuse $\psi = 0 / 1$; 3D rotation covariance; mono intensity zero | Ch 18 (Arrays) |
 | **§23.5 · [`E23-05`](#e23-05)** | G/G/1 Kingman tail latency & 4-state turn CTMC forward ODE | M/M/1 `80 ms` vs. M/D/1 `40 ms`; $\rho:0.5\to 0.95$ jumps `19×`; CTMC conservation | Ch 9–10, Ch 14 |
 | **§23.6 · [`E23-06`](#e23-06)** | Second-order Hessian trace, KKT bit allocation & SmoothQuant | Hessian rel err `0.16%`; KKT `-20.42×` loss; heavy-tail 4-bit SQNR `-11.23 dB` | Ch 14, Ch 16/20 |
 

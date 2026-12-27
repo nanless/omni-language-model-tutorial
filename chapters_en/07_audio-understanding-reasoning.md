@@ -15,7 +15,7 @@
 
 Picture a ten-second street recording: an approaching siren rises through steady rain while someone drawls *"Oh great, you really nailed it!"* with a deadpan sigh. Crush that waveform down to plain text, and the sarcastic tone, physical causal cues, and exact event ordering evaporate permanently at the text bottleneck.
 
-Building on the unified omni backbones from [Chapter 6](06_multistream-omni-architectures.md), this chapter answers four questions in order. First, how do we align environmental sounds and text on one hypersphere (§7.1)? Second, which three structural blind spots haunt general audio language models (§7.2)? Third, how does same-sentence sarcasm audio expose literal-text hijacking (§7.3)? Fourth, how do we fix long-chain inverted scaling and run training-free hallucination surgery (§7.4–§7.5)? Reinforcement learning interfaces (RLVR / GRPO) remain black-box contracts owned by [Chapter 13 §13.2](13_audio-reinforcement-learning.md#sec-13-2). Full MMAU/MMAR leaderboards, enterprise specs, and license details live in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+Building on the unified omni backbones from [Chapter 6](06_multistream-omni-architectures.md), this chapter answers four questions in order. First, how do we align environmental sounds and text on one hypersphere (§7.1)? Second, which three structural blind spots haunt general audio language models (§7.2)? Third, how does same-sentence sarcasm audio expose literal-text hijacking (§7.3)? Fourth, how do we fix long-chain inverted scaling and run training-free hallucination surgery (§7.4–§7.5)? Reinforcement learning interfaces (RLVR / GRPO) remain black-box contracts owned by [Chapter 13 §13.2](13_audio-reinforcement-learning.md#sec-13-2). Full MMAU/MMAR leaderboards, enterprise specs, and license details live in [`ecosystem.html#tab-sota`](../site_en/ecosystem.html#tab-sota) and [HB-06 §2.1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-1).
 
 ---
 
@@ -23,9 +23,9 @@ Building on the unified omni backbones from [Chapter 6](06_multistream-omni-arch
 
 ## 7.1 General Acoustic Perception & CLAP Contrastive Alignment
 
-Why can't we reuse Chapter 4's Whisper encoder to understand arbitrary environmental audio? ASR encoders train strictly on vocal formants and phoneme boundaries, treating barking dogs, rain, and instruments as background noise to suppress. Open-world audition spans four tasks of rising temporal precision: **Audio Tagging** identifies which sounds occur in a clip (e.g., 527 AudioSet classes), **Sound Event Detection (SED)** predicts exact onset/offset timestamps, **Acoustic Scene Classification (ASC)** labels the environment, and **Audio–Text Retrieval / Automated Audio Captioning (AAC)** links waveforms to open language (AudioCaps, Clotho, WavCaps).
+Why can't we reuse Chapter 4's Whisper encoder to understand arbitrary environmental audio? ASR encoders train strictly on vocal formants and phoneme boundaries, treating barking dogs, rain, and instruments as background noise to suppress. Open-world audition spans four tasks of rising temporal precision. First, **Audio Tagging** identifies which sounds occur in a clip (e.g., 527 AudioSet classes), while **Sound Event Detection (SED)** predicts exact onset/offset timestamps. Next, **Acoustic Scene Classification (ASC)** labels the environment, and **Audio–Text Retrieval / Automated Audio Captioning (AAC)** links waveforms to open language (AudioCaps, Clotho, WavCaps).
 
-General acoustic encoders grew along two tracks: patch self-attention and masked self-supervision. **AST** (`2104.01778`) slices spectrograms into $16\times 16$ Transformer patches; **PaSST** randomly drops frequency and time bands (Patchout) to accelerate training; **BEATs** (`2212.09058`) refines non-speech semantics via iterative discrete acoustic tokenizers; and **EAT** combines clip-level and frame-level objectives for efficient pretraining.
+General acoustic encoders grew along two tracks: patch self-attention and masked self-supervision. On the patch track, **AST** (`2104.01778`) slices spectrograms into $16\times 16$ Transformer patches, while **PaSST** drops frequency and time bands (Patchout) to speed up training. On the masked track, **BEATs** (`2212.09058`) refines non-speech semantics via iterative discrete tokenizers, and **EAT** joins clip-level and frame-level pretraining.
 
 To break free from closed label taxonomies, the **Contrastive Language–Audio Pretraining (CLAP)** family (original `2206.04769`, **LAION-CLAP** `2211.06687`, and 4.6M-pair **MS-CLAP** `2309.05767`) maps audio and text onto a shared unit hypersphere, turning zero-shot classification into a single dot-product query.
 
@@ -51,7 +51,7 @@ P^{(t\to a)}_{ij} = \frac{\exp(L_{ji})}{\sum_{k=1}^{B}\exp(L_{ki})}, \\
 \tag{7-1}
 $$
 
-**Quick sanity check**: Take $B=2$ with positive cosine `0.8` and hard negative `0.6` (margin `0.2`). At $T_{\mathrm{temp}} = 1.0$, the logit margin stays `0.2` and positive probability sits near a coin flip (`55%`). Lowering temperature to `0.1` (`10×` scaling) expands the margin to **`2.0`**, jumping positive probability to $e^2/(1+e^2) \approx \mathbf{88\%}$ (and `95%` at CLAP's `0.07`, `E07-01`). Limiting check: completely orthogonal pairs ($S_{ij} \equiv 0$) yield exactly the random-guess ceiling $\ln B$.
+Here $\hat{\mathbf{a}}_i$ and $\hat{\mathbf{t}}_j$ denote unit-normalized embeddings for clip $i$ and caption $j$, $S_{ij}$ is cosine similarity, $T_{\mathrm{temp}}$ is temperature, and $P^{(a\to t)}_{ij}, P^{(t\to a)}_{ij}$ are bidirectional match posteriors. **Quick sanity check**: Take $B=2$ with positive cosine `0.8` and hard negative `0.6` (margin `0.2`). At $T_{\mathrm{temp}} = 1.0$, the logit margin stays `0.2` and positive probability sits near a coin flip (`55%`). Lowering temperature to `0.1` (`10×` scaling) expands the margin to **`2.0`**, jumping positive probability to $e^2/(1+e^2) \approx \mathbf{88\%}$ (and `95%` at CLAP's `0.07`, `E07-01`). Limiting check: completely orthogonal pairs ($S_{ij} \equiv 0$) yield exactly the random-guess ceiling $\ln B$.
 
 Differentiating Eq. `(7-1)` through the $L_2$ normalization layer exposes two critical engineering rules (`E07-02`). First, **gradients act strictly tangent to the hypersphere** to rotate angles rather than stretch norms—if unit vector $\hat{\mathbf{a}} = (1, 0)^\top$ receives gradient $(3, 4)^\top$, subtracting its radial projection $(3, 0)^\top$ leaves purely tangential $(0, 4)^\top$. Second, whenever positives beat the batch mean, the temperature derivative stays strictly positive, driving learnable $T_{\mathrm{temp}} \to 0^+$; production code **must clamp a lower bound** (e.g., $\ln(1/T_{\mathrm{temp}}) \le \ln 100$) to prevent gradient blowup:
 
@@ -65,6 +65,8 @@ $$
 \end{aligned}
 \tag{7-2}
 $$
+
+Here $L_{mn} = S_{mn}/T_{\mathrm{temp}}$ denotes scaled logits, $\delta_{mn}$ is the Kronecker delta (`1` when $m=n$), $\mathbf{g}_{\hat{\mathbf{a}}, i}$ is the upstream unit-vector gradient, and $\nabla_{\mathbf{a}_i}\mathcal{L}_{\mathrm{CLAP}}$ is the pure spherical tangent gradient after subtracting the radial component.
 
 <details data-pdf-mode="open-compact">
 <summary>Proof Drawer: 73× Hard-Negative Repulsion Focus & Temperature Lower-Bound Clamping</summary>
@@ -80,6 +82,8 @@ P(c \mid \mathbf{a}) = \frac{\exp\!\left(\hat{\mathbf{a}}^\top \hat{\mathbf{t}}_
 \tag{7-3}
 $$
 
+Here $\hat{\mathbf{t}}_c$ denotes the unit text embedding for candidate class $c$, $C$ is the open-vocabulary class count, and $P(c\mid\mathbf{a})$ is the zero-shot classification posterior from a single dot product.
+
 ![Figure 35: CLAP in-batch cosine similarity matrix and mid/late-stage InfoNCE temperature gradient curves](../figures_en/fig35_ch07_clap_infonce_matrix.png)
 
 In Figure 35, red boxes on the left isolate the hard negatives that define decision boundaries (rain/footsteps, bark/siren), while the right panel shows mid-training hard-negative repulsion peaking near $T_{\mathrm{temp}} \approx 0.12$ and flattening near `0.07` at convergence.
@@ -91,6 +95,17 @@ In Figure 35, red boxes on the left isolate the hard negatives that define decis
 Clip-level contrastive embeddings cannot substitute for Sound Event Detection (SED) because terminal **global temporal pooling** destroys time coordinates permanently.
 
 **Quick integer sanity check**: Suppose a `40`-frame clip contains a target sound on only `8` frames and silence on `32`. Broadcasting a positive clip tag across all `40` frames hits `100%` recall on the `8` active frames, yet turns all `32` silent frames into false positives—crashing frame precision to `8/40 = 20%`, frame `IoU` to `0.20`, and `F1` to `16/48 = 0.33` (`E07-04` reproduces clip `AP = 1.00` alongside frame `IoU = 0.19` across six clips). Dual-encoder pooling also causes **bag-of-sounds collapse**, failing to tell *"bark then bell"* from *"bell then bark."*
+
+Looking past CLAP's global-pooling ceiling, audio understanding and paralinguistics split into four complementary topologies. Inspect the panoramic block diagram first to anchor system intuition before dissecting each route's blind spots and paralinguistic listening tests in §7.2–§7.3:
+
+![Figure 7-ARCH-1: Four-route architecture comparison for audio understanding and paralinguistics (CLAP / SALMONN-Qwen2-Audio / Audio Flamingo 3 / Emotion2Vec-MiDashengLM)](../figures_en/svg/svg_arch_ch07_lalm_clap_af3_emotion2vec.svg)
+
+Reading Figure 7-ARCH-1 left to right gives a compact 1-2-1 anatomy of all four routes:
+
+- **CLAP Dual-Tower**: Encodes audio via HTSAT and text via RoBERTa onto a shared $L_2$ unit hypersphere, using symmetric InfoNCE (Eq. `7-1`) for millisecond zero-shot search—yet global pooling restricts it to clip-level matching.
+- **SALMONN & Qwen2-Audio**: Concatenates Whisper (speech) and BEATs (environmental sound) frame by frame through a window Q-Former or order-preserving projector into the LLM space. Qwen2-Audio drops manual task tags, pairing activation LoRA with natural instruction following.
+- **Audio Flamingo 3 / AF-Next**: Unifies speech, sound, and music inside AF-Whisper (keeping $\ge 12.5\ \mathrm{Hz}$), while AF-Next expands sliding-window context to **30 minutes** across dedicated Caption, Think, and Instruct variants.
+- **Emotion2Vec & MiDashengLM**: Pairs frame-plus-utterance online teacher–student distillation (capturing laughs and sighs while SECap cuts lexical shortcuts) with `5 Hz` `Apache-2.0` efficient open encoding (source recipes in [HB-02 §4.4](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-4-4)).
 
 ---
 
@@ -119,7 +134,7 @@ Between 2023 and 2026, general audio backbones dismantled four consecutive walls
 
 ### 7.2.2 MMAU / MMAR Methodological Guardrails & Frontier Plot
 
-Three benchmarks anchor cross-chapter comparisons: **MMAU** evaluates speech, sound, and music understanding; **MMAU-Pro** filters out text-only shortcut items; and **MMAR** probes 1,000 multi-hop acoustic reasoning questions. Reading any leaderboard requires three strict guardrails: lock split versions (never mix original `test-mini` with patched `v05.15.25`), never pass a single subset (such as Sound alone) as an overall score, and separate sibling model variants (Captioner, Instruct, Think). Complete MMAU, MMAU-Pro, MMAR, and Daily-Omni leaderboards, enterprise model specs (including Nova 2 Omni and Gemini 3.7 Flash), and errata live centrally in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+Three benchmarks anchor cross-chapter comparisons: **MMAU** evaluates speech, sound, and music understanding; **MMAU-Pro** filters out text-only shortcut items; and **MMAR** probes 1,000 multi-hop acoustic reasoning questions. Reading any leaderboard requires three strict guardrails: lock split versions (never mix original `test-mini` with patched `v05.15.25`), never pass a single subset (such as Sound alone) as an overall score, and separate sibling model variants (Captioner, Instruct, Think). Complete MMAU, MMAU-Pro, MMAR, and Daily-Omni leaderboards, enterprise model specs (including Nova 2 Omni and Gemini 3.7 Flash), and errata live centrally in [`ecosystem.html#tab-sota`](../site_en/ecosystem.html#tab-sota) and [HB-06 §2.1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-1).
 
 ![Figure 36: 2025–2026 LALM comparison on MMAU and MMAR plus Step-Audio-R1 five-benchmark reasoning gains](../figures_en/fig36_ch07_mmau_mmar_leaderboard.png)
 
@@ -139,7 +154,7 @@ $$
 \tag{7-4}
 $$
 
-**Quick integer sanity check**: Consider two 2-frame spectrograms: Clip 1 plays `(2, 0)` then `(0, 2)`, while Clip 2 plays `(0, 2)` then `(2, 0)`. Global mean pooling maps both to **`(1, 1)`** (cosine `1.0`, completely blind). Order-preserving flattening produces `(2, 0, 0, 2)` and `(0, 2, 2, 0)` with dot product **`0`** (perfectly orthogonal). Real speech pair `ch07_temporal_order_ab_vs_ba.wav` confirms the same gap: pooled cosine stays `1.00`, while flattened cosine separates to `0.28` (`E07-05`).
+Here $\mathbf{x}_{A\to B}[\ell]$ and $\mathbf{x}_{B\to A}[\ell]$ denote acoustic features at frame $\ell$ for the reversed clips, $T$ is total frame count, and $\bar{\mathbf{x}}$ is the time-averaged pooled vector. **Quick integer sanity check**: Consider two 2-frame spectrograms: Clip 1 plays `(2, 0)` then `(0, 2)`, while Clip 2 plays `(0, 2)` then `(2, 0)`. Global mean pooling maps both to **`(1, 1)`** (cosine `1.0`, completely blind). Order-preserving flattening produces `(2, 0, 0, 2)` and `(0, 2, 2, 0)` with dot product **`0`** (perfectly orthogonal). Real speech pair `ch07_temporal_order_ab_vs_ba.wav` confirms the same gap: pooled cosine stays `1.00`, while flattened cosine separates to `0.28` (`E07-05`).
 
 Second is **rapid pulse-counting collapse**. Counting five knocks spaced `110 ms` apart requires at least `2` frames per cycle (one peak, one valley) to keep gaps distinct, setting a Nyquist-like floor $f_r \ge 2 / \Delta t \approx 18.2\ \mathrm{Hz}$. Downsampling to `12.5 Hz` or `3 Hz` fills in the valleys, collapsing five knocks down to `2` or `1` (`E07-06`).
 
@@ -185,6 +200,8 @@ f_{\mathrm{cent}}[\ell] = \frac{\sum_{k=0}^{N_{\mathrm{fft}}/2} f_k\, |X[k, \ell
 \tag{7-5}
 $$
 
+Here $\mathcal{V}_{\mathrm{pair}}$ denotes consecutive voiced frame indices, $\bar{f}_0$ is speaker mean pitch, $f_k$ and $|X[k,\ell]|^2$ are frequency and power spectrum at bin $k$ and frame $\ell$, and $\epsilon$ prevents division by zero.
+
 **Quick integer sanity check**: First, three consecutive voiced frames at `[100, 106, 100] Hz` (mean `~102 Hz`) jump by `6 Hz` per step, giving `~6%` relative jitter. Second, two spectral tones at `500 Hz` and `1500 Hz` with a `3:1` power ratio balance at `(1500 + 1500)/4 = 750 Hz`; flipping the ratio to `1:3` shifts the centroid right to **`1250 Hz`**. The three `2.4 s` real English clips below (shared gain `0.55`, `E07-07`) show these fingerprints across excited, calm, and hesitant speech (`57%` pause + `0.061` jitter):
 
 | Audio Track (16 kHz, shared gain `0.55`) | RMS / Peak (dBFS) | $\bar{f}_0$ / Centroid (Hz) | Rate / Pause / Jitter | Paralinguistic Cue |
@@ -226,6 +243,8 @@ $$
 \tag{7-6}
 $$
 
+Here $\alpha^*$ denotes the lexical-shortcut flip threshold, $\Delta_a$ and $\Delta_t$ are acoustic and text margins, $H(Y\mid\mathbf{z}_{\mathrm{emo}})$ is conditional emotion entropy, and $I(\mathbf{z}_{\mathrm{emo}};\mathbf{w})$ is lexical mutual information weighted by $\lambda_{\mathrm{mi}}$.
+
 **Quick integer sanity check**: Give ironic acoustics margin $\Delta_a = 4$ (sarcasm over sincere) and literal praise *"Oh great, you really nailed it!"* text margin $\Delta_t = 6$ (sincere over sarcasm). Eq. `(7-6)` immediately puts the flip threshold at $\alpha^* = 4 / (4 + 6) = \mathbf{0.40}$ (`E07-09` measures $\Delta_a=3.2,\; \Delta_t=4.0 \Rightarrow \alpha^* = 4/9 \approx 0.44$):
 
 | Text Weight $\alpha$ | Acoustic Term $(1-\alpha)\Delta_a$ | Text Bias $-\alpha\Delta_t$ | Net Margin (Ironic − Sincere) | Model Verdict |
@@ -260,7 +279,7 @@ Pure-text reasoning operates over clean, unambiguous symbols. Acoustic reasoning
 
 ### 7.4.1 From Audio-CoT to Inverted Scaling: Watching Sarcasm Unravel in `<think>`
 
-Early acoustic reasoning (`Audio-CoT`, `R1-AQA` `2503.11197`, `Omni-R1`) uncovered an anomaly rarely seen in text LLMs: **letting an audio model write longer `<think>` chains often lowers accuracy**. **Step-Audio-R1** (`2511.15848`) calls this **Inverted Scaling**, diagnosed as **Textual Surrogate Reasoning (TSR)** and cured via **Acoustic-Driven Thinking (ATT)**.
+Early acoustic reasoning (`Audio-CoT`, `Audio-Reasoner`, `R1-AQA` `2503.11197`, `Omni-R1`) uncovered an anomaly rarely seen in text LLMs: **letting an audio model write longer `<think>` chains often lowers accuracy**. **Step-Audio-R1** (`2511.15848`) calls this **Inverted Scaling**, diagnosed as **Textual Surrogate Reasoning (TSR)** and cured via **Acoustic-Driven Thinking (ATT)**.
 
 Returning to [`sarcasm_en_ironic.wav`](../assets/audio/v2/scenes/sarcasm_en_ironic.wav) (*"Oh great, you really nailed it!"*—`3.40 s` drawl, `109 Hz` flat pitch, leading sigh, and `380 ms` pause), compare two `<think>` traces side by side to watch long text erase acoustic truth:
 
@@ -291,6 +310,8 @@ A_{\mathrm{aud}}(s) = \frac{T_a}{T_a + s\,\exp\!\left(\Delta_{\mathrm{mod}} + \l
 \tag{7-7}
 $$
 
+Here $T_a$ denotes audio prefix key count, $s$ is the decode step, $\Delta_{\mathrm{mod}}$ is text modality affinity, $\lambda_{\mathrm{echo}}$ is the self-echo growth rate, and $A_{\mathrm{aud}}(s), \bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$ are step and chain-average audio attention shares.
+
 **Quick sanity check & dilution progression**: With $e^{1.6} \approx 5$ and $T_a = 200$, step `1` faces text competition `1 × 5 = 5`, keeping audio at `200 / 205 ≈ 98%`. By step `60`, text competition hits `378` and audio falls to `35%`. By step `500`, self-echo pushes the exponent to $e^{3.6} \approx 37$, exploding competition to `18,300` and crushing audio attention to **`1.1%`**. Turning off self-echo ($\lambda_{\mathrm{echo}} = 0$) leaves `7.5%` at step `500`, proving self-echo drives the cliff (`E07-10`):
 
 | Decode Step $s$ | Multiplier $e^{1.6+0.004s}$ | Text Competition $s\,e^{1.6+0.004s}$ | Step Audio Share $A_{\mathrm{aud}}(s)$ | Chain Mean $\bar{A}_{\mathrm{aud}}(s)$ |
@@ -312,7 +333,7 @@ $$
 \tag{7-8}
 $$
 
-Naive TSR peaks at **`L* = 44`** (`66.2%`) before dilution drags `L = 400` down to **`50.4%`**. Enforcing an MGRD grounding floor $g_{\mathrm{MGRD}} \ge 0.78$ (matching step ATT $\ge 45\%$) climbs steadily to **`81.0%`** at `L = 400`—a **`+30.6 pp`** net swing:
+Here $g(L_{\mathrm{cot}})$ denotes acoustic grounding at chain length $L_{\mathrm{cot}}$, $p_{\mathrm{ideal}}(L_{\mathrm{cot}})$ is the fully grounded reasoning ceiling, and $p_{\mathrm{surr}}$ is the audio-detached text baseline. Naive TSR peaks at **`L* = 44`** (`66.2%`) before dilution drags `L = 400` down to **`50.4%`**. Enforcing an MGRD grounding floor $g_{\mathrm{MGRD}} \ge 0.78$ (matching step ATT $\ge 45\%$) climbs steadily to **`81.0%`** at `L = 400`—a **`+30.6 pp`** net swing:
 
 | Chain Length $L_{\mathrm{cot}}$ | Chain Audio Mean $\bar{A}_{\mathrm{aud}}$ | Grounded Ceiling $p_{\mathrm{ideal}}$ | Naive TSR Accuracy | MGRD Grounded Accuracy (floor `0.78`) |
 |---:|---:|---:|---:|---:|
@@ -347,13 +368,24 @@ Four research routes keep long `<think>` chains anchored to raw sound:
 
 ![Figure 111: TSR failure on a sarcastic utterance and Step-Audio-R1 three-stage MGRD iterative distillation pipeline](../figures_en/fig111_concept_inverted_scaling_mgrd.png)
 
-Figure 111 closes the visual loop between TSR drift on sarcasm (`65% → 13% → 2%` audio attention) and three-stage MGRD distillation (cold start → dual-gate grounding filter → iterative SFT+GRPO).
+Figure 111 closes the visual loop between TSR drift on sarcasm (`65% → 13% → 2%` audio attention) and three-stage MGRD distillation (cold start → dual-gate grounding filter → iterative SFT+GRPO). Connecting front-end acoustics, unanchored long-CoT blindness, Step-Audio-R1/R1.5 grounded reasoning, `replay_segment` inspection, and §7.5's AudioSAE/SARSteer inference surgery exposes both lanes of an anti-blindness system at once:
+
+![Figure 7-ARCH-2: Anti-blindness acoustic reasoning and mechanistic steering loop (Audio-Reasoner / Step-Audio-R1 / AudioSAE-SARSteer)](../figures_en/svg/svg_arch_ch07_audio_reasoning_r1_audiosae.svg)
+
+Following the grounded bottom lane of Figure 7-ARCH-2, trace a **3-step Audio-CoT end-to-end walkthrough (Input → Think → Answer)** on two repository clips—English sarcasm [`sarcasm_en_ironic.wav`](../assets/audio/v2/scenes/sarcasm_en_ironic.wav) (*"Oh great, you really nailed it!"*) and overlapping scene [`ch07_scene_alarm_plus_voice.wav`](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) (open Step-Audio-R1 recipes in [HB-02 §4.6](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-4-6)):
+
+| Reasoning Step | Case A: [`sarcasm_en_ironic.wav`](../assets/audio/v2/scenes/sarcasm_en_ironic.wav) (Sarcasm Verdict) | Case B: [`ch07_scene_alarm_plus_voice.wav`](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) (Scene Grounding) | Anti-Blindness Guardrail |
+|---|---|---|---|
+| **Input Stream** | `16 kHz → 25 Hz` frames (`3.40 s`) + raw waveform kept; prompt: *"Is the speaker giving sincere praise?"* | `16 kHz → 25 Hz` frames (`2.40 s`, siren + male voice) + raw wave; prompt: *"Which starts first, and do they overlap?"* | Never apply terminal global mean pooling (prevents Eq. `7-4` order blindness) |
+| **Step 1 · Coarse Anchor** | Reads literal words *"Oh great, you really nailed it!"* while logging acoustic anchors: `3.40 s` drawl (`2.74×` slower) and `[0.0–0.6 s]` leading sigh | Detects active broadband siren sweep alongside English male speech; flags candidate overlap `[0.2–2.2 s]` | ATT holds per-step audio attention at `>= 45%` |
+| **Step 2 · Replay & Counterfactual Check** | Invokes `replay_segment(0.6, 3.4, fps=100)` confirming median $f_0 = 109\ \mathrm{Hz}$, flat IQR `18 Hz`, and a `380 ms` deadpan pause; MGRD masking verifies audio removal flips verdict to sincere | Invokes `replay_segment(0.0, 1.0, fps=100)` to inspect onset order and spectral separation, avoiding `12.5 Hz` blurring of rapid sweeps | Breaks naive `Audio-Reasoner` TSR collapse past $L^*=44$ and open hallucinations |
+| **Step 3 · Steering & Verdict** | Passes AudioSAE ($\gamma \in [1.15, 1.25]$) to suppress non-speech hallucinations; verdict: **acute acoustic-lexical conflict → deadpan sarcasm** (`81.0%` grounded accuracy at `L=400`) | Passes AudioSAE to block phantom background events; verdict: **siren sweep and male voice overlap linearly with exact onset/offset timestamps** | Keep $\gamma \le 1.8$; always apply benign-subspace orthogonalization in SARSteer |
 
 <a name="sec-7-4-4"></a>
 
 ### 7.4.4 Long-Horizon Multi-Hop, AV Hijacking & Open-Ended Hallucinations
 
-Beyond 30 minutes or inside live video streams, three newer walls appear (full benchmark catalog in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
+Beyond 30 minutes or inside live video streams, three newer walls appear (full benchmark catalog in [`ecosystem.html#tab-sota`](../site_en/ecosystem.html#tab-sota) and [HB-06 §1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-1)):
 
 - **Long-horizon multi-hop breaks**: `AF-Next` pins 30-minute audio with `[t_start, t_end]` anchors, yet hour-scale **VoiceGiraffe** (`2605.27976`) and **SAKURA** (`2505.13237`) reveal models often hear hop 1 correctly but break on hop 2 world knowledge.
 - **Visual hijacking of audio**: At 2 FPS, video tokens outnumber audio by over 10×; when visual plus text margins outweigh audio, models invent sounds to match the frame (`Daily-Omni` exceeds `85%`, while tighter `WorldSense` still hovers at `63%–65%`).
@@ -469,19 +501,19 @@ In `E07-16`, $\gamma = 1.15$ cuts hallucination firing by `95%` with zero clean-
 | Production Need & Core Constraints | Recommended Starting Route | Key Config & Anti-Failure Guardrails | Cross-Chapter Link |
 |---|---|---|---|
 | **Zero-shot retrieval & scoring** | LAION-CLAP / MS-CLAP | Keep large negative batches + temperature clamp; refine near-synonym prompts | Ch. 8 reranking |
-| **Open captioning, long audio & music** | MiDashengLM-7B / Qwen3-Omni-Captioner / AF-Next (NC) / Music-Flamingo | Keep $\ge 12.5\ \mathrm{Hz}$ for counting/timing; avoid NC `L12` commercially | Ch. 8 music gen; [`ecosystem.html`](../site_en/ecosystem.html) |
+| **Open captioning, long audio & music** | MiDashengLM-7B / Qwen3-Omni-Captioner / AF-Next (NC) / Music-Flamingo | Keep $\ge 12.5\ \mathrm{Hz}$ for counting/timing; avoid NC `L12` commercially | Ch. 8 music gen; [`ecosystem.html#tab-license`](../site_en/ecosystem.html#tab-license) |
 | **Emotion & sarcasm recognition** | emotion2vec+ + SECap / Emotion-LLaMA v2 / Omni-Emotion | Report UA + Macro-F1; enable per-speaker z-norm + same-sentence sarcasm pairs | Ch. 4 rich ASR; Ch. 15 |
 | **Multi-hop & live reasoning** | Step-Audio-R1 / Audio-DeepThinker / AudioRubrics-7B / Audio-R1 | Use MGRD, counterfactual checks, or high-fps replay tools against TSR | Ch. 9–10 duplex; Ch. 13 RL |
 | **Hallucination audit & steering** | Ridge probe + LatentLens + Causal Patching + AudioSAE + SARSteer | Verify $\Delta\mathrm{IE}$ first; steer with residual preservation at $\gamma \in [1.15, 1.25]$ | Ch. 4 hallucinations; Ch. 16 |
 
 > **Baton Pass (`Ch 7 → Ch 8`)**: You have now completed the full comprehension pipeline—hearing diverse soundscapes, catching paralinguistic sarcasm, keeping long reasoning chains anchored to raw sound, and opening the black box to steer hallucinations away. Understanding the world naturally leads to creating it. [Chapter 8: Music, Sound Effects & Unified Audiovisual Generation](08_music-sfx-av-generation.md) flips the lens from perception to synthesis, dissecting how Diffusion Transformers (DiTs) compose multi-track music, spatial sound effects, and millisecond-locked audiovisual video—turning this chapter's CLAP scoring and frame-rate bounds directly into Chapter 8's rerankers and quality rulers.
 
-### Hands-On Micro-Toy & Standalone Workbook (E07-01 – E07-16, 16 Exercises)
+### Hands-On Micro-Toy & Standalone Workbook (E07-01 – E07-16, including CAP-07)
 
-> To keep the main text focused on core principles without spoiling answers inline, all **16 zero-GPU exercises (`E07-01 – E07-16`)** live in Volume III.
+> To keep the main text focused on core principles without spoiling answers inline, all **16 zero-GPU exercises (`E07-01 – E07-16`)** and the standalone system design capstone **`CAP-07`** live in Volume III.
 >
-- **10-Second Audible-Collapse Micro-Toy (`toy03`)**: Run `.venv/bin/python scripts/omni_lab.py toy 03` to audition paralinguistic prosody and acoustic feature diagnostics firsthand (supports `--in your_voice.wav` and `--student`).
-- **Open full workbook & step-by-step solutions**: [Chapter 7: General Audio Understanding, Paralinguistics, Acoustic Reasoning & Mechanistic Interpretability Workbook (16 exercises)](../exercises_en/ex07_audio-understanding-reasoning.md)
+- **10-Second Audible-Collapse Micro-Toy (`toy13`)**: Run `.venv/bin/python scripts/omni_lab.py toy 13` to hear identical wording (*"Oh great, you really nailed it!"*) flip from text-only Audio-Blind failure to accurate sarcasm detection using pitch $f_0$, pause ratio, and 4–8 kHz breathiness ratio (supports `--in your_voice.wav` and `--student` check for `E07-01`).
+- **Open full workbook & step-by-step solutions**: [Chapter 7: General Audio Understanding, Paralinguistics, Acoustic Reasoning & Mechanistic Interpretability Workbook (16 exercises + CAP-07)](../exercises_en/ex07_audio-understanding-reasoning.md)
 - **Check student implementation**: `.venv/bin/python scripts/omni_lab.py check E07-01` or `check ch07`
 
 ## Primary Sources & Further Reading

@@ -6,7 +6,7 @@
 >
 > **Skip-to-Audio-Delta for Text-LLM Engineers**: If you already work with text tokenizers and autoregressive decoding, three ideas separate audio tokenization from BPE. First, **audio has no lossless dictionary** (§3.1–§3.2): nearest-neighbor lookup has zero derivative, requiring straight-through gradients, multi-stage RVQ, or dead-code-free FSQ grids. Second, **semantics, acoustics, and lexical tones must not collide** (§3.3): coarse semantic clustering flattens Mandarin four-tone pitch contours, while parallel Split-RVQ and hybrid VQ+FSQ decouple them cleanly. Third, **production omni models converged on asymmetric "continuous input + discrete output"** (§3.3.2 decision card), paired with causal ring buffers that break the `100 ms` first-packet barrier (§3.5).
 >
-> **Prerequisites & Hands-On Entry**: Continuing from [Chapter 2](02_acoustic-frontends-ssl.md), this chapter ships with two 10-second audible micro-toys—`.venv/bin/python scripts/omni_lab.py toy 02` (RVQ `Q=1` metallic buzz and `160 ms` hard-cut clicks) and `omni_lab.py toy 03` (Mandarin four-tone $f_0$ collapse)—powered by Audio Pack v2 [`hero_en_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) and real tonal anchors. Explore [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) alongside the text. Multi-codebook autoregressive layouts live in [Chapter 6](06_multistream-omni-architectures.md), and tokenizer-free continuous backbones live in [Chapter 17](17_continuous-and-diffusion-audio-lm.md).
+> **Prerequisites & Hands-On Entry**: Continuing from [Chapter 2](02_acoustic-frontends-ssl.md), this chapter ships with two 10-second audible micro-toys—`.venv/bin/python scripts/omni_lab.py toy 02` (RVQ `Q=1` metallic buzz and `160 ms` hard-cut clicks) and `omni_lab.py toy 03` (Mandarin four-tone $f_0$ collapse)—powered by Audio Pack v2 [`hero_en_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) and real tonal anchors. Explore [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [HB-01 §1](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-1) alongside the text. Multi-codebook autoregressive layouts live in [Chapter 6](06_multistream-omni-architectures.md), and tokenizer-free continuous backbones live in [Chapter 17](17_continuous-and-diffusion-audio-lm.md).
 
 A continuous waveform sampled at `24,000` points per second cannot let a discrete vocabulary listen and speak directly. A **Neural Audio Codec** builds the bidirectional compression bridge. Its encoder downsamples a `2.0 s · 24 kHz` mono clip `(1, 48000)` causally by `1,920×` into `25` continuous latent frames `(1, 25, 512)` (`80 ms` each) and quantizes them into an integer matrix `(1, 25, Q)`. Its decoder or vocoder then restores crisp `(1, 48000)` audio in tens of milliseconds without clicks.
 
@@ -180,6 +180,10 @@ A single small codebook cannot capture 512-dimensional speech nuances, yet scali
 
 *Figure 3-SVG-1 contrasts four discretization designs from left to right: VQ and RVQ fit learned centroids to data density, FSQ uses a fixed hypercube grid with zero dead codes, and Voxtral's hybrid combines 1 semantic VQ with multi-axis acoustic FSQ.*
 
+![Figure 3-ARCH-1: Three generations of neural audio codec architectures (EnCodec / DAC / S3Tokenizer / X-Codec 2.0 / Voxtral Codec)](../figures_en/svg/svg_arch_ch03_codec_lineage_encodec_dac_s3.svg)
+
+*Figure 3-ARCH-1 compares three codec generations side by side from a full data-flow view. Gen-1 acoustic RVQ (EnCodec and DAC at `50–86 Hz`, `8–9` stages) delivers high fidelity but complicates multi-stream modeling. Gen-2 single-stream FSQ adds ASR supervision in S3Tokenizer (`25/50 Hz`) and fuses WavLM into X-Codec 2.0's zero-dead-code `[4]^8` (`65,536`-entry) grid for plain text LLMs. Gen-3 dual-branch hybrids such as `12.5 Hz` Voxtral route `7.6%` semantic VQ to the backbone and offload 36D acoustic FSQ to a parallel head.*
+
 <a name="sec-3-2-1"></a>
 
 ### 3.2.1 Uniform & Non-Uniform Bitrate Arithmetic and Founding Acoustic Pillars
@@ -212,7 +216,7 @@ $$
 \end{aligned} \tag{3-12}
 $$
 
-Here $\mathbf{r}_q$ is the residual after stage $q$, $\mathcal{Q}_q$ is the level-$q$ quantizer, and $\mathrm{SNR}_q$ tracks reconstruction fidelity (each `10×` drop in error power adds `+10 dB`). On scalar `100`, level 1 picks `90` (residual **`10`**, $\mathrm{SNR}_1 = 10\log_{10}(100^2/10^2) = \mathbf{20\ \mathrm{dB}}$); level 2 picks `9` (sum `99`, residual **`1`**, jumping to **`40 dB`**; see `E03-08`).
+Here $\mathbf{r}_q$ is the residual after stage $q$, $\mathcal{Q}_q$ is the level-$q$ quantizer, and $\mathrm{SNR}_q$ tracks reconstruction fidelity (each `10×` drop in error power adds `+10 dB`). Trace a **2-stage RVQ integer relay** on a 2D vector $\mathbf{z}_e = [10, 6]$. Stage 1 picks nearest coarse centroid $\mathbf{q}_1 = [8, 8]$, leaving residual $\mathbf{r}_1 = [10, 6] - [8, 8] = \mathbf{[+2, -2]}$. Stage 2 ignores the raw input and quantizes only that leftover residual, hitting $\mathbf{q}_2 = [+2, -2]$ cleanly with zero error. At decode time, summing both stages recovers $\hat{\mathbf{z}} = [8, 8] + [+2, -2] = \mathbf{[10, 6]}$ exactly. Scalar intuition works the same way: approximating `100`, level 1 picks `90` (residual **`10`**, $\mathrm{SNR}_1 = \mathbf{20\ \mathrm{dB}}$) and level 2 picks `9` (sum `99`, residual **`1`**, jumping to **`40 dB`**; see `E03-08`).
 
 ![Figure 14: Geometric decay of RVQ residual energy and diminishing cumulative SNR gains across codebook depth](../figures_en/fig14_ch03_rvq_residual_decay.png)
 
@@ -251,7 +255,7 @@ $$
 
 ### 3.2.3 Single-Codebook Sub-Kilobit Codecs
 
-To let standard text LLMs emit speech without multi-head modifications, single-codebook designs ($Q=1$) pair larger vocabularies with stronger decoders at sub-kilobit rates. **BigCodec** (`arXiv:2409.05377`, `80 Hz`, $V=8{,}192$, `1.04 kbps`) reaches `PESQ-WB 2.68` on LibriSpeech `test-clean`. **WavTokenizer** delivers natural single-stream speech at `0.48/0.90 kbps` (`40/75 Hz`), while **Kanade / MioCodec** (`arXiv:2602.00594`) pushes single-layer content-timbre decoupling down to **`171–341 bps`**. Earlier multi-group, spectral-domain, and transitional codec families are archived in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md).
+To let standard text LLMs emit speech without multi-head modifications, single-codebook designs ($Q=1$) pair larger vocabularies with stronger decoders at sub-kilobit rates. **BigCodec** (`arXiv:2409.05377`, `80 Hz`, $V=8{,}192$, `1.04 kbps`) reaches `PESQ-WB 2.68` on LibriSpeech `test-clean`. **WavTokenizer** delivers natural single-stream speech at `0.48/0.90 kbps` (`40/75 Hz`), while **Kanade / MioCodec** (`arXiv:2602.00594`) pushes single-layer content-timbre decoupling down to **`171–341 bps`**. Earlier multi-group, spectral-domain, and transitional codec families are archived in [`ecosystem.html`](../site_en/ecosystem.html#tab-repos) and [HB-01 §4](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-4).
 
 <a name="sec-3-2-4"></a>
 
@@ -342,7 +346,7 @@ Feeding pure acoustic codec tokens into an LLM leads to dropped words: changing 
 
 ### 3.3.1 Mimi Parallel Split-RVQ & WavLM Cosine Distillation
 
-Serial RVQ distills semantics into `CB0` and hands residual $\mathbf{z}_t - \mathbf{q}_0$ to acoustic levels `CB1..7`. Through that subtraction sign, acoustic reconstruction gradients leak backward into `CB0` and pollute semantic codes. To break this conflict, **Mimi** (Kyutai, `arXiv:2410.00037`) introduces strictly causal `12.5 Hz` (stride `1,920`, `80 ms` frames) **parallel Split-RVQ**. Shared latent $\mathbf{z}_t \in \mathbb{R}^{512}$ branches into a 1-VQ semantic head ($q=1$) and an independent acoustic RVQ ($q=2,\dots,Q$) that never subtracts the semantic codeword, then sums both decoded projections before the causal decoder:
+Serial RVQ (such as the early semantic-distillation pioneer **SpeechTokenizer**) distills semantics into `CB0` and hands residual $\mathbf{z}_t - \mathbf{q}_0$ to acoustic levels `CB1..7`. Through that subtraction sign, acoustic reconstruction gradients leak backward into `CB0` and pollute semantic codes. To break this conflict, **Mimi** (Kyutai, `arXiv:2410.00037`) introduces strictly causal `12.5 Hz` (stride `1,920`, `80 ms` frames) **parallel Split-RVQ**. Shared latent $\mathbf{z}_t \in \mathbb{R}^{512}$ branches into a 1-VQ semantic head ($q=1$) and an independent acoustic RVQ ($q=2,\dots,Q$) that never subtracts the semantic codeword, then sums both decoded projections before the causal decoder:
 
 ```text
 Serial RVQ (gradient clash):     z_t ──> CB0 (sem) ──> residual r1 = z_t - q0 ──> CB1..7 (ac)   [acoustic grad leaks into CB0]
@@ -408,6 +412,16 @@ $$
 
 *Figure 16 compares Mimi `6/8/16`-level truncations (anchored to single sources: DualCodec, SAC, and Qwen3-TTS) with a matched `2.20 kbps / 200 tok/s` comparison on the right: `Qwen3-TTS-Tokenizer-12Hz` beats 16-level Mimi by `+0.33` `PESQ-WB` (`3.21` vs. `2.88`).*
 
+![Figure 3-ARCH-2: End-to-end anatomy of Mimi 12.5 Hz Split-RVQ vs. low-frame-rate challengers (Mimi / MOSS / FocalCodec)](../figures_en/svg/svg_arch_ch03_mimi_moss_focalcodec.svg)
+
+*Figure 3-ARCH-2 dissects Mimi's end-to-end causal Split-RVQ signal path and red-line gradient isolation boundary, while contrasting convolution-free pure causal Transformers and single-codebook binary quantization along the bottom panel.*
+
+#### Flagship Anatomy of Mimi & Two Low-Rate Challengers
+
+- **Flagship · Mimi (`12.5 Hz` Causal Split-RVQ)**: Accumulates each `80 ms` (`1,920`-sample) block of `24 kHz` audio into a 10-layer causal SEANet (strides `4×5×6×8` plus tail `2×`; `178.3 ms` pure-conv receptive field) and an 8-layer `10 s` causal sliding-window Transformer, yielding `(B, 12.5T, 512)`. Quantization splits into two parallel branches: the semantic path projects via $\mathbf{W}_{\mathrm{in}}^{\mathrm{sem}}$ to `256` dims through 1-stage `2,048`-entry VQ (`11 bits/frame`, distilled from frozen `WavLM-L6` during training and stripped at deployment), while the acoustic path projects via $\mathbf{W}_{\mathrm{in}}^{\mathrm{ac}}$ into an independent 7-stage RVQ (`77 bits/frame`, red-line isolated from the semantic branch). Decoded projections sum back in `512` dims and pass through a mirrored causal decoder with ring buffers to emit `24 kHz` waveforms. **Failure boundary**: 8-cb `1.1 kbps` prioritizes full-duplex speed at `PESQ-WB 2.25` (16-cb `2.2 kbps` lifts to `2.88`), and sub-1 kbps rates muffle lexical pitch and breathy cues (line-by-line source walkthrough in [`HB-01 §2.1`](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-2-1)).
+- **Challenger A · MOSS-Audio-Tokenizer (Convolution-Free Causal Cat-Transformer)**: Replaces SEANet convolutions entirely with a `1.6B` purely causal patch-plus-Transformer architecture, hitting `PESQ-WB 3.41` at `12.5 Hz / 16-cb / 2.00 kbps` (its `22M Nano` tier still reaches `2.89`). **Failure boundary**: the full-scale checkpoint carries heavier parameter and compute footprints than lightweight convolutional codecs.
+- **Challenger B · FocalCodec (Single-Codebook BSQ, `50 → 12.5 Hz`)**: Uses single-stream Binary Spherical Quantization (`V=8,192 / 65,536`) for both streaming and ultra-low rates: `50 Hz / 0.80 kbps` causal streaming runs at `80 ms` latency, while offline `@12.5 Hz` compresses down to `0.16 kbps` (`UTMOS 4.22 / dWER 7.94%`). **Failure boundary**: ultra-low bitrates suffer markedly higher re-transcription `dWER` than `2 kbps` peers.
+
 <a name="sec-3-3-2"></a>
 
 ### 3.3.2 Asymmetric Consensus Decision Card & Active Codec Pillars
@@ -422,7 +436,7 @@ Having seen continuous encoders in Chapter 2 and discrete codecs here, engineers
 > | **Physical Reason** | Real sound is continuous multi-source superposition. **Zero quantization loss** preserves background scenes, musical harmony, faint sighs, and accents; understanding is many-to-one discrimination and needs no input sampling. | One sentence admits infinitely many valid speeds, pauses, and pitch contours (**multimodal distribution**). Direct MSE regression averages them into muddy hum, whereas discrete Softmax enables temperature sampling, parallel depth heads, and `<100 ms` causal decoding. |
 > | **When to Break Symmetry?** | Pure low-latency speech duplexing can go **symmetric discrete** (Moshi uses Mimi both ways). Seamless audio editing or studio long-form podcasts can use **continuous flow matching** on output (VibeVoice `7.5 Hz` $\sigma$-VAE; see [Chapter 17](17_continuous-and-diffusion-audio-lm.md)). | Same boundary: forcing low-bitrate discrete tokens onto understanding inputs permanently truncates ambient cues and paralinguistics before the LLM ever sees them. |
 
-Across discrete output and duplex tokenizers, active production pillars cluster into four lanes (full 268-repo and 4-layer license ledger in [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md) and [`ecosystem.html`](../site_en/ecosystem.html)):
+Across discrete output and duplex tokenizers, active production pillars cluster into four lanes (full 268-repo and 4-layer license ledger in [HB-01 §5](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-5) and [`ecosystem.html`](../site_en/ecosystem.html#tab-license)):
 
 - **Causal High-Fidelity Multi-Codebook Streaming**: **`MOSS-Audio-Tokenizer`** (Apache-2.0, 1.6B causal Transformer hitting `PESQ-WB 3.41` at `12.5 Hz / 2.00 kbps`, plus a 22M `Nano` tier at `2.89`), **`Qwen3-TTS-Tokenizer-12Hz`** (`arXiv:2601.15621`, 16-cb `2.20 kbps` with 5-layer MTP and causal Code2Wav achieving `97 ms` first packet and `PESQ-WB 3.21 / UTMOS 4.16`), **`Mimi`** (`12.5 Hz` Split-RVQ template), and founding baselines **`EnCodec / DAC`**.
 - **Collapse-Free FSQ & Hybrid Dual-Branch**: **`X-Codec 2.0`** (`50 Hz · 0.80 kbps` flat single-stream FSQ), **`NeuCodec`** (Apache-2.0, `RTF = 0.003`), **`NVIDIA NanoCodec`** (`arXiv:2508.05835`, `12.5 Hz` causal FSQ), and **`Voxtral Codec`** (`12.5 Hz` hybrid 1 semantic VQ + 36D acoustic FSQ at `2.14 kbps`).
@@ -543,7 +557,7 @@ Here $T_{\mathrm{frame}}$ is the single-frame accumulation period and $C_{\mathr
 
 ### 3.4.3 Streaming Jitter Cost of Variable Frame Rates (VFR) & Acoustic BPE
 
-Fixed grids spend identical tokens on silence and sustained vowels. **Variable-Frame-Rate (VFR)** merging collapses 8 frames `[a, a, a, a, b, c, c, d]` into 4 run-length units `[a×4, b×1, c×2, d×1]`, while **Acoustic BPE** iteratively merges frequent adjacent pairs (full variants indexed in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md)). Both excel at offline archival, yet both introduce **variable close-out jitter** in streaming: after seeing the first `a`, the encoder must wait until frame 5 (`b`) arrives before closing out `a×4`.
+Fixed grids spend identical tokens on silence and sustained vowels. **Variable-Frame-Rate (VFR)** merging collapses 8 frames `[a, a, a, a, b, c, c, d]` into 4 run-length units `[a×4, b×1, c×2, d×1]`, while **Acoustic BPE** iteratively merges frequent adjacent pairs (full variants indexed in [`ecosystem.html`](../site_en/ecosystem.html#tab-repos) and [HB-01 §4](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-4)). Both excel at offline archival, yet both introduce **variable close-out jitter** in streaming: after seeing the first `a`, the encoder must wait until frame 5 (`b`) arrives before closing out `a×4`.
 
 <details data-pdf-mode="open-compact"><summary>Derivation: VFR and Acoustic BPE Compression Ratios (Eq. 3-26)</summary>
 
@@ -583,7 +597,7 @@ Here $m[n]$ counts how many shifted kernels cover output sample $n$ (`E03-13`). 
 
 ![Figure 3-SVG-3: Transposed-convolution stamp overlap checkerboard artifacts (K=5, S=2 vs. K=4, S=2) and Vocos frequency-domain iSTFT](../figures_en/svg/svg_ch03_checkerboard_istft.svg)
 
-*Figure 3-SVG-3 contrasts sawtooth overlap (`K=5, S=2`) against uniform overlap (`K=4, S=2`), while the lower track shows Vocos-style spectral vocoders predicting complex STFT coefficients directly and inverting via fixed iSTFT to bypass transposed convolution entirely.*
+*Figure 3-SVG-3 contrasts sawtooth overlap (`K=5, S=2`) against uniform overlap (`K=4, S=2`), while the lower track shows Vocos-style spectral vocoders—built on a 1D depthwise-separable **ConvNeXt** backbone—predicting complex STFT coefficients directly and inverting via fixed iSTFT to bypass transposed convolution entirely. Detailed vocoder and codec parameter red-line cards (`ARCH-32` and streaming contracts) live in [`HB-01 §3`](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-3).*
 
 <details data-pdf-mode="open-compact"><summary>Derivation: BigVGAN Snake Activation & iSTFT Unit-Circle Phase Tail Cache (Eqs. 3-28, 3-29)</summary>
 

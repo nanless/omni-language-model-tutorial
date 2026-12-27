@@ -271,3 +271,31 @@ Battery energy $E_{\mathrm{bat}} = 200\times 3.85 = \mathbf{770.0\ \mathrm{mWh}}
 </details>
 
 ---
+
+<a id="cap-19"></a>
+
+## System Design Capstone (CAP-19)
+
+### Scenario & System Objectives (Continuing Case-09)
+
+Design an end-to-end **dual-track embodied audiovisual interaction system** for a noisy factory-floor service station. The front-end must handle industrial machinery noise and competing talkers; the interaction track drives a real-time `90 Hz` talking avatar for spoken Q&A; and the actuation track interfaces with a collaborative robot arm cruising at $v_0 = 1.0\ \mathrm{m/s}$ with maximum braking deceleration $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$ and a human-robot safety clearance red line of $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$. Deliver a production-ready architecture specification satisfying four hard constraints:
+
+1. **4-Mic Physical Front-End Contract**: Use a clock-synchronized `4`-mic uniform linear array (`4 cm` spacing) wired strictly in the order `coherent PCM -> AEC -> WPE -> MVDR null steering` before any neural audio codec (explain quantitatively why independent per-mic compression followed by cloud beamforming fails).
+2. **`90 Hz` Avatar Lip-Sync & Phase-Locking Gate**: Derive all presentation timestamps (PTS) from the `24 kHz` hardware audio master clock and enforce the unified sign convention $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ within both the **ITU-R BT.1359 safety window `[-125, +45] ms`** and the **EBU R37 strict close-up window `[-60, +40] ms`**. Contrast `3DGS / Blendshape 90 Hz` rendering (`< 45 ms`) against `2-D` pixel video diffusion (`> 350 ms`) on hold buffering and first-packet latency, and specify `120 ms` raised-cosine barge-in damping parameters.
+3. **ISO 13850 Hardware E-Stop Bypass & Dual-Clock Isolation**: Following machinery emergency-stop principles (ISO 13850: keep the E-stop path independent of slow programmable planners and cloud links, routing hard interrupts straight to servo brakes with manual-reset latching), design a `< 50 ms` local hardware E-stop bypass incorporating `> 2 kHz` contact-transient monitoring and multimodal gasp/recoil early warning. Verify total stopping distance and safety margin at a `35 ms` trigger latency.
+4. **Two Mandatory Fault Drills** (supply exact calculations and architectural fixes for both):
+   - **Fault Drill A (Lip-Sync Unlock & `LSE-C` Blind Spot)**: After a release splits audio and video transcoding across separate workers without PTS audio holding, production telemetry shows SyncNet `LSE-C = 1.10` (nominally healthy), yet spot checks find audio lagging video by `120 ms` ($\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$). Evaluate compliance against both BT.1359 and EBU R37, explain why `LSE-C` alone misses the fault, and design a dual-metric release gate plus architectural fix.
+   - **Fault Drill B (Cloud E-Stop Routing + Action-Chunk Blocking Collision)**: Another release moves `"Stop!"` recognition back to the cloud and waits for the active `0.5 s` action chunk to finish, raising total trigger latency to `730 ms`. Given $v_0 = 1.0\ \mathrm{m/s}$, $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$, and $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$, calculate the exact impact timestamp and final overshoot distance, then specify an ISO 13850-compliant local bypass and degraded-mode fallback.
+
+<details><summary>100-Point Grading Rubric (CAP-19) & Reference Points</summary>
+
+| Evaluation Dimension | Points | Full-Credit Criteria (Quantitative & Engineering Essentials) |
+|---|---:|---|
+| **1. 4-Mic Front-End & Multi-Clock Phase Lock** | **25 pts** | Enforces clock-synchronized coherent PCM through `AEC -> WPE -> MVDR` before neural coding; cites the phase-destruction law (`60°` independent jitter costs `14.7 dB` SINR); anchors all PTS ticks on the `24 kHz` audio master clock with PLL/ASRC compensation for `100 ppm` crystal drift (`360 ms/h`). |
+| **2. 90 Hz Lip Sync & Dual-Window Release Gate** | **25 pts** | Applies $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ with correct sign; distinguishes **ITU-R BT.1359 `[-125, +45] ms`** from **EBU R37 `[-60, +40] ms`**; proves why `90 Hz` 3DGS/Blendshape (`< 45 ms`) beats 2-D pixel diffusion (`> 350 ms`) on hold buffering and TTFA; specifies `120 ms` ($K = 3$) raised-cosine barge-in closure. |
+| **3. ISO 13850 Local Hardware E-Stop & Isolation** | **30 pts** | Wires an independent local hardware E-stop bypass around cloud LLMs and `0.5–2.0 s` action chunks; computes $d_{\mathrm{decel}} = 1.0^2 / (2 \times 2.0) = \mathbf{25.0\ \mathrm{cm}}$ plus `35 ms` coast `3.5 cm` = **`28.5 cm`** total stop (**`11.5 cm`** safety margin); layers `> 2 kHz` contact transients plus multimodal gasp/recoil pre-emption, noting formal ISO/TS 15066 and ISO 13850 hardware certification requirements. |
+| **4. Quantitative Fault Drills & Remediation** | **20 pts** | **Drill A (10 pts)**: Shows $\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$ sits near the BT.1359 `-125 ms` edge while breaching EBU R37 `-60 ms` by `60 ms`; explains that `LSE-C` only measures valley sharpness and hides constant offset; requires gating on both signed $\lvert\hat{\Delta}_{\mathrm{AV}}\rvert$ compliance and zero-shift $d(0)$ with shared-PTS holding.<br>**Drill B (10 pts)**: Calculates `730 ms` reaction coast **`73.0 cm`**, breaching the `40.0 cm` red line at **`t = 400 ms`** and halting only at `1,230 ms` after **`98.0 cm`** (**`58.0 cm`** overshoot); moves E-stop to a local hardware interrupt with automatic speed cap or safe brake latching on heartbeat loss or cloud timeout. |
+
+</details>
+
+---

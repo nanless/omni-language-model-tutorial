@@ -43,7 +43,7 @@ $J = 0.053966$ and mean $k_3 = 0.008356$. With all-1 rewards, pure surrogate gra
 
 #### E13-02: `[T3 Experiment · Zero-GPU Sim]` Single-Metric WER Reward Hacking & Prosody Guardrails in Audio RL
 
-Fix the starting point and reference anchor at $(0.10, 0)$ (initial WER `17.73%` under §13.2.1's two-axis "chant-bot" acoustic toy model and Eq. `(13-7)` simulated naturalness scale) and run 90 gradient-ascent steps at learning rate `0.45`, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.
+Fix the starting point and reference anchor at $(0.10, 0)$ (initial WER `17.73%` under §13.2.1's two-axis "chant-bot" toy model and Eq. `(13-7)` simulated naturalness scale). Run 90 gradient-ascent steps at learning rate `0.45`, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against combined guardrails ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$), and predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.
 
 <details><summary>Hint</summary>
 
@@ -96,7 +96,7 @@ In the 128-token simulation, GRPO has std `0.9761`, peak `63.69`, and `4.31%` cl
 
 #### E13-07: `[T4 Systems]` ★ BF16 Distributed VRAM Ledger for 7B Dense & 30B-A3B MoE
 
-Using Eq. `(13-15)` (`16 B`/param, $S=8192, B=1$ with checkpointing), compute per-GPU VRAM (`GiB`) and the 7B decimal static floor for 7B dense (32 layers, $d=4096$) across 1-GPU ZeRO-0, 4-GPU ZeRO-2/3, and 1-GPU 1.5% LoRA, plus 30B-A3B MoE (48 layers, $d=2048$, 88% experts) on 8 GPUs with `EP=4` + ZeRO-2; predict whether `EP=8` fits inside `80 GiB`.
+Using Eq. `(13-15)` (`16 B`/param, $S=8192, B=1$ with checkpointing), compute per-GPU VRAM (`GiB`) and the 7B decimal static floor for 7B dense (32 layers, $d=4096$) across 1-GPU ZeRO-0, 4-GPU ZeRO-2/3, and 1-GPU 1.5% LoRA. Repeat for 30B-A3B MoE (48 layers, $d=2048$, 88% experts) on 8 GPUs with `EP=4` + ZeRO-2, and predict whether `EP=8` fits inside `80 GiB`.
 
 <details><summary>Hint</summary>
 
@@ -149,7 +149,7 @@ Among 8 audio long-CoT rollouts, 5 are answer-correct and well-formatted (first 
 
 #### E13-08: `[T4 Systems]` ★ Differential Cross-Modal Learning Rates & Global Gradient-Norm Clipping Stability
 
-Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic blocks—projector curvature `4`, encoder `35`, pretrained LLM `180`, initial offsets `3.5 / 1.0 / 0.25`—contrasting uniform LR `0.08` (unclipped) against differential LRs `0.08 / 0.015 / 0.004` plus global clip `12.0`. **Try Changing Parameters**: raising only the LLM LR to `0.012` (past the $2/180 = 0.0111$ ceiling) sends the LLM branch back into oscillatory divergence.
+Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic blocks—projector curvature `4`, encoder `35`, pretrained LLM `180`, initial offsets `3.5 / 1.0 / 0.25`—contrasting uniform LR `0.08` (unclipped) against differential LRs `0.08 / 0.015 / 0.004` plus global clip `12.0`. Try changing parameters: raising only the LLM LR to `0.012` (past the $2/180 = 0.0111$ ceiling) sends the LLM branch back into oscillatory divergence.
 
 - **Reference Answer**: Initial total loss is $\mathcal{L}_0 = 47.6250$, with stability ceilings $\eta < 2/H$ at `<0.50`, `<0.057`, and `<0.0111`. Uniform `0.08` gives LLM factor `0.08 × 180 = 14.4 >> 2`, exploding max LLM step to **`3.24e+44`** within 40 steps; differential LRs plus global clipping (active across the first `7` steps) bound peak LLM step to **`0.0367`** and converge loss cleanly to **`0.0003`**.
 
@@ -157,6 +157,35 @@ Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic bloc
 
 ---
 
-**Handbook Handoff & Next Chapter Navigation**: Full multi-GPU recipes live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md), and formal proofs reside in [Appendix C §23.1–§23.2](../chapters_en/23_appendix-advanced-math.md#sec-23-1) and [Chapter 17 §17.3](../chapters_en/17_continuous-and-diffusion-audio-lm.md#sec-17-3). Next, proceed to **[Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization & Edge Deployment](../chapters_en/14_streaming-serving-edge.md)**.
+**Handbook Handoff & Next Chapter Navigation**: Full multi-GPU recipes live in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2), and formal proofs reside in [Appendix C §23.1–§23.2](../chapters_en/23_appendix-advanced-math.md#sec-23-1) and [Chapter 17 §17.3](../chapters_en/17_continuous-and-diffusion-audio-lm.md#sec-17-3). Next, proceed to **[Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization & Edge Deployment](../chapters_en/14_streaming-serving-edge.md)**.
+
+---
+
+<a id="cap-13"></a>
+
+### CAP-13: `[System Design]` Anti-Forgetting SFT + Composite-Judge GRPO/DiffRO Post-Training Stack
+
+**Scenario & Hard Constraints**: You hold two pretrained omni bases—a 7B dense model and a 30B-A3B sparse MoE, both with decoupled Talker audio heads—plus `4×80 GiB` (dense) and `8×80 GiB` (MoE) nodes. Deliver a production speech LLM with natural long-form prosody, low WER, smooth barge-in yield, and zero text regression, using 200k multi-turn speech instructions, 50k preference pairs spanning `2.4×` duration ratios, and unpaired production glitch logs.
+
+**Deliverables**:
+1. **Stage 4 Anti-Forgetting SFT & Multi-Stream Masking**: Select your anti-forgetting defenses (MoLoRA, self-generated KL distillation, `50%` pure-text replay, Thinker–Talker decoupling). Specify `labels = -100` masking, assistant `<PAD> = 0.5`, `10 : 1` semantic-to-residual weighting, and bleed-free packing.
+2. **Stage 5A Offline Preference + Stage 5B Online RL**: Pick offline algorithms for both `2.4×` variable-length pairs and unpaired glitch logs. Design the online RL stack—composite multi-axis judges, discrete vs. continuous speech routes, full-duplex critical windows, and anti-shortcut grounding (reference [HB-03 §2–§3](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2)).
+3. **Distributed VRAM & Parallelism Ledger**: Apply the `16 B`/param static rule plus checkpointed activations to verify per-GPU VRAM for 7B on 4 GPUs and 30B-A3B on 8 GPUs. Specify ZeRO staging for joint Talker tuning and differential learning rates.
+
+**Two Failure Drills (Required)**:
+- **Failure Drill A (DPO Speed-Reading + Bare-WER Chant Bot)**: Running raw DPO on the `2.4×` pairs turns speech rushed and clipped; next, overnight GRPO with a bare Whisper WER judge cuts WER to `3%` yet produces a `142 Hz` chanting robot while `66%` of rollout groups sit idle. Quantify all three root causes and redesign the pipeline.
+- **Failure Drill B (MoE Expert-Switching Spikes + ZeRO-3 Audio-Head Deadlock)**: Moving to 30B-A3B MoE with token-level GRPO and DeepSpeed ZeRO-3 during joint Talker tuning causes `60×+` ratio spikes and a hard hang at step 12 until NCCL Watchdog times out. Trace the 2-GPU deadlock timeline and give a working parallelism recipe.
+
+<details><summary>Grading Rubric & Reference Blueprint (100-Point Rubric)</summary>
+
+| Dimension | Points | Full-Credit Core Criteria | Major Deduction Red Lines |
+|---|---:|---|---|
+| **1. Anti-Forgetting SFT & Multi-Stream Masks** | 20 pts | Pick MoLoRA or self-generated forward-KL distillation for strict zero text drop, or lock `45%–55%` text replay under full unfreezing; mask `system/user` to `labels = -100`, set `<PAD> = 0.5`, weight Layer-1 semantics `10 : 1` over 7 residual layers (stopping `88%` residual hijack), and pack with `cu_seqlens` | Weight all 8 codebooks equally, compute loss on user microphone tokens, or run full SFT without text replay (`>= 10` pts off) |
+| **2. Offline Preference & Online RL Synergy** | 20 pts | Use reference-free length-normalized **SimPO** (small LR + early stop) on `2.4×` pairs and **KTO** (`sg(z_0)` + ratio locked in `[1, 4/3]` + `1.33×` glitch penalty) on unpaired logs; route discrete TTS to **DiffRO** ($T_g \in [0.5, 1.0]$), continuous flows to **`FlowTTS-GRPO` / `DiffusionNFT`**, and duplex/CoT to **DuplexPO** window $W_i$ + **MGRD** + **AudioRubrics** | Run unnormalized DPO on `2.4×` uneven clips, or omit `sg(z_0)` stop-gradient in KTO (`>= 10` pts off) |
+| **3. Failure Drill A Triage** | 20 pts | Pinpoint all three causes: DPO summed negative log-likelihood flips sign on long winners (`40×(-1)=-40` loses to `20×(-1.5)=-30`; fix via SimPO); bare WER rewards rigid-pause chanting (fix via WER + prosody + `SIM-o` + gentle KL + blind listening pinning chant rollouts to `0` advantage); $p=0.95, G=8$ triggers $0.95^8 \approx 66\%$ all-tie idle waste (fix via DAPO tie filtering or `Dr. GRPO`) | Recommend $\beta_{\mathrm{KL}} = 0$ to cure chanting, or fail to explain zero-variance all-tie collapse (`>= 10` pts off) |
+| **4. Failure Drill B Triage** | 20 pts | Identify MoE expert switching as the source of `60×+` token ratio spikes and switch to sequence geometric-mean **GSPO** ($\varepsilon_{\mathrm{GSPO}} \approx 4 \times 10^{-4}$) plus **SAPO / CISPO**; trace the 2-GPU ZeRO-3 deadlock (GPU 0 enters Talker calling `AllGather(Talker_W)`, GPU 1 skips Talker calling `ReduceScatter`), switch joint Talker tuning to **DeepSpeed ZeRO-2**, and set `ENABLE_AUDIO_OUTPUT=0` for Thinker-only ZeRO-3 ([HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2)) | Keep ZeRO-3 enabled for conditional joint Talker tuning, or only lower LR on MoE without switching to GSPO (`>= 10` pts off) |
+| **5. VRAM Ledger & Differential LR** | 20 pts | Apply `16 B`/param (`2W + 2G + 12Opt`) + checkpointed activations to verify 7B 4-GPU ZeRO-2 at `38.9 GiB`/GPU and 30B-A3B 8-GPU `EP=4, DP=2` + ZeRO-2 at `87.5 GiB` (`17.6 GiB` saved by sharding non-experts across 8 GPUs to fit `80 GiB`); set tiered projector/encoder/LLM LRs respecting $\eta < 2/H$ plus global grad clip ([HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03)) | Confuse `GB` vs. `GiB`, omit `12 B`/param optimizer states, or use one uniform high LR across all three modules (`>= 10` pts off) |
+
+</details>
 
 ---

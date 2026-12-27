@@ -248,6 +248,10 @@ Tracing the arc from offline raw waveforms to Mel stems, `12.5 / 6.25 Hz` downsa
 
 ---
 
+> **101 Stepping Stone: The Conformer Four-Part Sandwich (Modern Speech Encoder Workhorse)**
+>
+> Standard Transformers excel at long-range sentence context, yet struggle to catch sharp tens-of-milliseconds consonant bursts. A **Conformer** (Convolution-augmented Transformer) sandwiches local convolutions inside attention across four stages: half-step feed-forward (`½ FFN`), multi-head self-attention for global context, a gated depthwise-separable `Conv1D` module for local acoustic detail, and a second `½ FFN`, ending with layer normalization. `FastConformer` swaps the entry stem for an `8×` depthwise-separable strided convolution, forming the backbone of NEST and modern streaming SSL encoders below.
+
 <a name="sec-2-3"></a>
 
 ## 2.3 Self-Supervised Encoders for Speech, General Audio & Music
@@ -340,7 +344,18 @@ Multi-round offline $k$-means becomes an I/O bottleneck at tens of millions of h
 | **Qwen3 / 3.5 / 3.8-Omni AuT** | 20M-hour speech + general audio, dynamic chunk windows | `16 kHz 128-Mel → 12.5 / 6.25 Hz` | Native low-rate omni hearing backbone (3.8 adds FOA spatial path) |
 | **OpenBEATs / EAT / MERT·MuQ** | 2D patch iterative VQ / EMA latent pred / CQT+RVQ | `16–24 kHz spec → 25–75 Hz` | Soundscapes, music QA, and REPA generation alignment teachers |
 
-Multilingual and long-tail encoder families (XLS-R, MMS, w2v-BERT 2.0, Data2Vec 2.0, mHuBERT-147, XEUS, SPARC, Sylber) and version matrices are maintained in the course [Ecosystem Dashboard (`ecosystem.html`)](../site_en/ecosystem.html) and [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md).
+Multilingual and long-tail encoder families (XLS-R, MMS, w2v-BERT 2.0, Data2Vec 2.0, mHuBERT-147, XEUS, SPARC, Sylber) and version matrices are maintained in the course [Ecosystem Dashboard (`ecosystem.html`)](../site_en/ecosystem.html#tab-repos) and [HB-01 §5](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-5).
+
+![Figure 2-ARCH-1: End-to-end architecture comparison across four SSL auditory front-end families (WavLM / BEST-RQ / BEATs / EAT-MERT)](../figures_en/svg/svg_arch_ch02_ssl_wavlm_beats_mert.svg)
+
+*Figure 2-ARCH-1 compares the end-to-end block diagrams, tensor shapes, and pseudo-label pipelines across four SSL encoder families—helping you match speech backbones, massive multilingual scale, general soundscapes, and music alignment directly.*
+
+#### End-to-End Dissection of Four SSL Front-End Families (WavLM Flagship + Three Compact Cards)
+
+- **Flagship · WavLM (Offline Clustering + Overlapped Denoising Benchmark)**: Mixes `16 kHz` primary speech online with noise or interfering speech (capped below `50%` overlap), then downsamples via a 7-layer strided CNN into `50 Hz` frames `(B, 50T, 768)`. A Transformer backbone with **Gated Relative Position Bias** predicts only the clean primary speaker's offline HuBERT $k$-means labels (two rounds, `K=100 → 500`) through a low-temperature cosine head. One shared checkpoint thus learns phonetics, speaker locking, and single-channel denoising—making WavLM the evergreen teacher for ASR, speaker verification, and Mimi semantic distillation. **Failure boundary**: its 1D single-speaker speech prior hits a structural ceiling on polyphonic soundscapes and orchestral music, and blindly taking the top layer hurts phoneme purity (use Eq. `2-10` SUPERB fusion or probe mid-upper layers).
+- **BEST-RQ / NVIDIA NEST (Clustering-Free Frozen Random Projection)**: Compresses `100 Hz` Mel frames via `8×` FastConformer strides to `12.5–25 Hz` `(B, 12.5T, 512)`, multiplies by a completely frozen random matrix, and picks the nearest entry in a frozen codebook. Single-pass cross-entropy scales straight to tens of millions of multilingual hours without offline clustering I/O. **Failure boundary**: on very small datasets, random quantizers yield slightly lower phoneme purity than multi-round refined clusters.
+- **BEATs / OpenBEATs (Iterative 2D Patch Bootstrapping)**: Slices spectrograms into `16×16` 2D time-frequency patches fed to a bidirectional ViT encoder (`75%` masking), alternating self-distillation with an iterative acoustic tokenizer from random initialization. It emits high-level sound-event tokens capturing polyphonic harmonics and sharp transients (SALMONN's soundscape partner). **Failure boundary**: full-utterance bidirectional attention is non-causal, requiring chunked front-ends for low-latency streaming.
+- **EAT & MERT (EMA Latent Prediction / Music CQT Dual Teacher)**: EAT pairs `80%` large inverse-block masking with a `0.999` EMA teacher under frame-plus-clip MSE alignment for strong general audio understanding. MERT combines an acoustic RVQ teacher with a Constant-Q Transform (`CQT`) teacher spaced at 12 semitones per octave, keeping chord geometry invariant across octaves as the go-to music REPA teacher in Chapter 8. **Failure boundary**: both trail speech-specialized WavLM on fine phoneme boundary precision.
 
 <a name="sec-2-3-5"></a>
 
@@ -360,7 +375,7 @@ $$
 
 Here $\hat{\mathbf{h}}_t^{\mathrm{stu}}, \bar{\mathbf{h}}_t^{\mathrm{tea}} \in \mathbb{R}^{d_a}$ are the student prediction and top-$K_L$ normalized teacher target on masked patch $t \in \mathcal{M}$, and $\hat{\mathbf{g}}^{\mathrm{stu}}, \bar{\mathbf{g}}^{\mathrm{tea}}$ are clip-level mean embeddings (removing this global term weakens clip classification and retrieval). If a masked patch error is `[2, -1, 0, 1]` (squared norm `6`) and the global error is `[1, 1, 0, 0]` (squared norm `2`), total loss is $\mathcal{L}_{\mathrm{EAT}} = 6 + 2 = \mathbf{8}$. At momentum $\eta = 0.999$, each step mixes in only `0.1%` new weight, so `37%` of the initial weight still persists after `1,000` steps.
 
-**Music Self-Supervision (MERT / MuQ)**. Speech Mel filterbanks widen sharply at high frequencies, distorting musical overtones spaced strictly by **12 semitones per octave (ratio $2^{1/12}$)**. To preserve harmonic geometry, **MERT** (`arXiv:2306.00107`) pairs an acoustic RVQ teacher with a **Constant-Q Transform (CQT)** music-theory teacher whose bins align across octaves, making it the standard REPA teacher for music flow matching in [Chapter 8](08_music-sfx-av-generation.md). In parallel, **MuQ and MuQ-MuLan** (`arXiv:2501.01108`) replace offline clustering with learnable Mel-RVQ and align representations with bilingual music descriptions. Earlier 2D spectrogram and contrastive lineages are indexed in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md).
+**Music Self-Supervision (MERT / MuQ)**. Speech Mel filterbanks widen sharply at high frequencies, distorting musical overtones spaced strictly by **12 semitones per octave (ratio $2^{1/12}$)**. To preserve harmonic geometry, **MERT** (`arXiv:2306.00107`) pairs an acoustic RVQ teacher with a **Constant-Q Transform (CQT)** music-theory teacher whose bins align across octaves, making it the standard REPA teacher for music flow matching in [Chapter 8](08_music-sfx-av-generation.md). In parallel, **MuQ and MuQ-MuLan** (`arXiv:2501.01108`) replace offline clustering with learnable Mel-RVQ and align representations with bilingual music descriptions. Earlier 2D spectrogram and contrastive lineages are indexed in [`ecosystem.html`](../site_en/ecosystem.html#tab-repos) and [HB-01 §5](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-5).
 
 ---
 
@@ -412,6 +427,12 @@ $$
 
 Here $\mathbf{H}_a^{(w)} \in \mathbb{R}^{W \times d_a}$ is window $w$, $\mathbf{Q} \in \mathbb{R}^{N_q \times d_q}$ is the shared query bank, and $\mathbf{W}_K, \mathbf{W}_V, \mathbf{W}_O$ are projection matrices totaling only **`5.1M`** parameters (`E02-13`). On `10 s` at `50 Hz` (`500` frames) with $W=17, N_q=1$, output shrinks to $\lceil 500/17 \rceil = \mathbf{30}$ steps (`3.0 Hz`; `102` frames map to exactly `6` steps in `E02-13`). Windows wider than `0.3 s` with a single query blur sub-window syllable timestamps, and long silences still emit empty window tokens.
 
+> **Beginner Shape Check: Who Plays `Q` and Who Plays `K / V`?**
+> Across both Q-Former and gated cross-attention below, beginners routinely wire queries `Q` and keys/values `K/V` backward. Check the matrix shapes using **`10` text tokens (or query slots) `(10, d)`** and **`300` audio frames `(300, d)`**:
+>
+> - **Right wiring (short queries as `Q`, long audio as `K/V`)**: Multiplying `(10, d)` by `K^T` `(d, 300)` gives a **`(10, 300)`** score matrix, and multiplying by `V` `(300, d)` locks the output to **`(10, d)`**. Each query pulls what it needs from `300` frames while keeping sequence length pinned at `10`.
+> - **Reversed wiring (long audio as `Q`, short text as `K/V`)**: Multiplying `(300, d)` by `(d, 10)` and `(10, d)` blows output length up **`30×`** to **`(300, d)`**, defeating compression completely. Keep one rule of thumb: **whoever sets the output step count plays `Q`; whichever audio bank gets searched plays `K` and `V`.**
+
 <a name="sec-2-4-3"></a>
 
 ### 2.4.3 CIF / C-Former Content-Adaptive Soft Integration Water Level
@@ -432,11 +453,11 @@ $$
 
 Here $\mathbf{h}_t \in \mathbb{R}^{d_a}$ is frame $t$, $a$ and $\mathbf{c}$ are the water level and feature accumulator (both initialized to zero), $\mathbf{W}_p \in \mathbb{R}^{d_{\mathrm{llm}} \times d_a}$ is the output projection (`~5.2M` parameters), $\tilde{L} = \lfloor(\sum \alpha_t)/\beta_{\mathrm{cif}}\rfloor$ is the emitted count, and $a_{\mathrm{rem}}$ is the tail remainder. Adding a quantity loss $|\sum \alpha_t - L_{\mathrm{target}}|$ during training compresses a 25-unit `10 s` clip to roughly `25` tokens.
 
-Trace six frames in pure integers by scaling $\beta_{\mathrm{cif}} = 1.0$ by `10×` to cup capacity `10`. Given weights `[1, 4, 7, 1, 5, 5]` (matching Figure 2-SVG, sum `23`): the first two frames fill to `1 + 4 = 5`. Frame 2 adds `7` to reach **`12 ≥ 10`**, using `5` to fire $\mathbf{z}_1$ and spilling **`2`** forward. Frame 3 (pause) nudges it to `3`; frame 4 adds `5` to `8`; frame 5 adds `5` to reach **`13 ≥ 10`**, firing $\mathbf{z}_2$ with remainder **`3`**. Conservation checks out exactly: `2 × 10 + 3 = 23`.
+Trace six frames in pure integers by scaling $\beta_{\mathrm{cif}} = 1.0$ by `10×` to cup capacity `10`. Given weights `[1, 4, 7, 1, 5, 5]` (matching Figure 2-SVG-1, sum `23`): the first two frames fill to `1 + 4 = 5`. Frame 2 adds `7` to reach **`12 ≥ 10`**, using `5` to fire $\mathbf{z}_1$ and spilling **`2`** forward. Frame 3 (pause) nudges it to `3`; frame 4 adds `5` to `8`; frame 5 adds `5` to reach **`13 ≥ 10`**, firing $\mathbf{z}_2$ with remainder **`3`**. Conservation checks out exactly: `2 × 10 + 3 = 23`.
 
-![Figure 2-SVG: CIF soft-integration water level and multi-stage frame-rate compression chain](../figures_en/svg/svg_ch02_cif_waterlevel.svg)
+![Figure 2-SVG-1: CIF soft-integration water level and multi-stage frame-rate compression chain](../figures_en/svg/svg_ch02_cif_waterlevel.svg)
 
-*Figure 2-SVG (top) branches a `10 s` clip after `50 Hz` into fixed-stride downsampling (`125` steps) versus content-adaptive CIF (`~25` steps skipping silence). The bottom panel traces exact threshold firing and overflow carry-over at `t=2` and `t=5`.*
+*Figure 2-SVG-1 (top) branches a `10 s` clip after `50 Hz` into fixed-stride downsampling (`125` steps) versus content-adaptive CIF (`~25` steps skipping silence). The bottom panel traces exact threshold firing and overflow carry-over at `t=2` and `t=5`.*
 
 <a name="sec-2-4-4"></a>
 
@@ -482,6 +503,16 @@ The ledger below compares all five adapters on a **10-minute clip (`600 s`, `50 
 ![Figure 12: Per-minute prefix token counts and quadratic attention savings across seven projectors](../figures_en/fig12_ch02_projector_compression.png)
 
 *Figure 12 plots per-minute prefix tokens and quadratic attention reductions (`4×` saves `16×`, `8×` saves `64×`, Window Q-Former saves `278×`). Yet **Audio Flamingo 3** (`arXiv:2507.08128`) abandoned external cross-attention and returned to a plain MLP prefix, because external audio cannot participate in deep multi-hop alternating reasoning across every LLM layer (see [Chapter 7](07_audio-understanding-reasoning.md)).*
+
+![Figure 2-ARCH-2: Auditory front-end to LLM projector architecture comparison (AuT / SALMONN / Voxtral / SLAM-ASR)](../figures_en/svg/svg_arch_ch02_aut_salmonn_adapters.svg)
+
+*Figure 2-ARCH-2 connects front-end downsampling and five projector families into three complete industrial pipelines, annotating exact 10-minute prefix step counts and backbone KV-cache budgets.*
+
+#### End-to-End Comparison of Three Representative Industrial Pipelines (AuT / SALMONN / Voxtral + SLAM-ASR)
+
+- **Qwen-Omni AuT (Native Entry-Stem Compression)**: Feeds `100 Hz` 128-Mel dynamic windows (chunked to real utterance length without `30 s` padding) through three `Conv2D` stages for `8×` compression down to `12.5 Hz` (`165 ms` waveform span, `70 ms` conv lookahead; four stages reach `6.25 Hz`), followed by chunked Transformer blocks and a light projector. Ten minutes of audio take just `7,500` steps and `953.5 MiB` of backbone KV cache (`484.8 MiB` at `6.25 Hz`). **Failure boundary**: fixed-clock entry downsampling still spends steps on long silence, and streaming retains chunk lookahead.
+- **SALMONN Dual Encoder (Speech + Soundscape Concat + Window Q-Former)**: Concatenates `50 Hz` Whisper speech features with BEATs soundscape features frame by frame, then runs a single-query `W=17` (`0.34 s`) Window Q-Former for `17×` compression to `~3.0 Hz`. Ten minutes shrink to `1,765` steps and `236.6 MiB` KV (`253×` attention reduction). **Failure boundary**: windows wider than `0.3 s` blur syllable timestamps, and long silences still emit empty windows.
+- **Voxtral Realtime + SLAM-ASR Lineage (Zero-Lookahead Causal + Exit Projector)**: Voxtral uses a 2-layer strict causal stem down to `50 Hz` plus 32 layers of `15 s` causal sliding-window attention (`0 ms` lookahead), then applies an `r=4` Frame-Stack MLP at the exit to deliver `12.5 Hz` tokens to the LLM. The right column summarizes the five projector trade-offs led by SLAM-ASR: compressing prefixes by $r\times$ saves $r\times$ KV and $r^2\times$ attention compute, whereas external gated cross-attention weakens deep multi-hop reasoning and overly aggressive Q-Former/CIF compression hurts temporal localization.
 
 ![Figure 13: Native backbone frame rates vs. projected LLM interface rates across major audio encoders](../figures_en/fig13_ch02_audio_encoder_rates.png)
 

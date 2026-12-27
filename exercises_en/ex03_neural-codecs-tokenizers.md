@@ -327,3 +327,37 @@ Coarse single-table semantic VQ keeps just `2.40%` pitch variance, giving RMSE `
 </details>
 
 ---
+
+<a id="cap-03"></a>
+
+## System Design Capstone (CAP-03)
+
+> **Scope Note**: This standalone `[T5]` system design capstone sits outside the CLI exercise IDs `E03-01`–`E03-20`. After finishing the five core drills above, spend 30–45 minutes sketching the block diagram, computing all three budgets, and walking through both fault injections on your own before expanding the 100-point rubric below.
+
+### Scenario & Design Task: End-to-End 12.5 Hz Streaming Codec & Causal Vocoder Architecture
+
+Suppose you are designing the audio tokenization and streaming synthesis stack for a live Mandarin-and-multilingual voice assistant. The microphone streams `24 kHz` mono 16-bit PCM into a 7B–8B GQA-4 omni backbone (32 layers, $H_{\mathrm{kv}} = 8$, $d_h = 128$, BF16). Your hard service targets are: **encoder single-step accumulation `<= 80 ms`, vocoder first-packet latency `<= 100 ms`, backbone audio KV cache near `1 GiB` for a 10-minute call, and zero Mandarin four-tone collapse**. Deliver a complete design package in four parts:
+
+1. **Draw the end-to-end system block diagram**: Trace the full chain from `24 kHz` input waveform → causal encoder (`SEANet` / strided CNN + causal sliding-window Transformer) → parallel semantic-acoustic decoupled quantizer (compare Mimi Split-RVQ vs. Voxtral hybrid VQ+FSQ and add a Mandarin tonal protection branch) → `N9` axis-order bridge `(B, Q, T) ↔ (B, T, Q)` → single-step causal vocoder (`Code2Wav` or ring-buffered decoder) → `24 kHz` output waveform. Label every stage's tensor shape and frame rate, plus three distinct arrow styles: main data flow, training-only teacher distillation control (marking the deployment strip boundary), and the red gradient-isolation line.
+2. **Compute all three hard engineering ledgers (bitrate, latency, and VRAM)**:
+   - **Bitrate ledger**: Using decimal bitrate (`1 kbps = 1,000 bps`), compute `12.5 Hz` bitrates and compression ratios against `24 kHz × 16-bit` PCM (`384 kbps`) for 8-level ($V = 2{,}048$) and 16-level configurations, and compare against Voxtral's hybrid semantic share (`1×8,192` semantic VQ + `36×21` acoustic FSQ).
+   - **Latency ledger**: Break down strict causal encoder frame accumulation (`0 ms` lookahead) alongside first-packet decode latency across `Qwen3-TTS-12Hz / Code2Wav`, `Mimi + Moshi`, and `Qwen2.5-Omni` sliding-window DiT, explaining why live dialogue holds at `12.5 Hz` rather than pushing blindly to `3.125 Hz`.
+   - **VRAM ledger**: Using `128 KiB/token`, compare 10-minute (`600 s`) backbone KV memory between step-parallel `12.5 Hz` (`7,500` steps) and flattened 8-codebook sequences (`60,000` steps), and estimate per-layer causal decoder ring-buffer frames via $C_l = (K_l - 1) d_l$.
+3. **Fault Injection A (Silent `N9` Axis Transpose on Square Tensors)**: Streaming inference batches `8` frames at a time into an `8`-codebook decoder, forming a square `(1, 8, 8)` tensor. The upstream LLM outputs time-first `(B, T, Q)` while the downstream codec expects codebook-first `(B, Q, T)`. Execution finishes with zero exceptions yet emits harsh unintelligible noise. Diagnose the root cause, explain why plain shape assertions miss it, and specify an explicit `src_layout` contract fix (see [`HB-01 §2.3`](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-2-3) and [`HB-01 §3`](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-3)).
+4. **Fault Injection B (Non-Causal Hard-Cut Clicks & Non-Multiple Chunking)**: A team deploys an offline vocoder with zero-padded hard chunks of `2,000` samples (not an integer multiple of stride `1,920`), producing periodic *"tick, tick"* pops and rhythm jitter. Separate both root causes, then quantitatively compare switching to a strict causal ring buffer versus retaining offline weights with complementary Hann OLA (including overlap fraction $\rho$, redundant compute overhead $\Omega(\rho) = \rho / (1 - \rho)$, and out-of-phase midpoint dip risk).
+
+<details><summary>Reference Design Key Points & 100-Point Self-Assessment Rubric (complete independently before expanding)</summary>
+
+#### 100-Point Self-Assessment Rubric (5 criteria; >= 80 points recommended to pass)
+
+| Evaluation Criterion | Max Points | Full-Credit Standard (all items required) | Common Deductions |
+|---|---:|---|---|
+| **1. End-to-End Block Diagram & Three Arrow Classes** | 25 | Complete `24 kHz → 12.5 Hz (S=1920)` causal encoder, parallel decoupled quantizer, `N9` axis bridge, and single-step causal vocoder; accurate `(B, 1, 1920)`, `(B, 12.5T, 512)`, `(B, T, Q)` shapes plus main data, distillation control, and gradient-isolation lines | Missing WavLM teacher strip boundary (-6); missing causal left-padding or `1,920` stride (-5) |
+| **2. Semantic-Acoustic Decoupling & Tonal Fidelity** | 20 | Explains why serial RVQ fails (acoustic residual leaks into semantic layer), specifies parallel Split-RVQ or VQ+FSQ, and adds $f_0$ / tone CTC or ToneUnit protection against Mandarin four-tone flattening | Uses serial CB0 distillation without gradient isolation (-8); omits tonal $f_0$ collapse remedy (-6) |
+| **3. Bitrate, Latency & VRAM Ledgers** | 20 | Exact numbers: `8-cb = 1.10 kbps` (`349×`), `16-cb = 2.20 kbps` (`175×`), Voxtral `2.14 kbps` (`7.6%` semantic); `Code2Wav 97 ms` vs. `Mimi+Moshi 200 ms` vs. `DiT 1,040 ms`; 10-min step-parallel `937.5 MiB` vs. flattened `7.32 GiB` (`8×`) | Binary `1,024` used for bitrate or decimal `MB/GB` for VRAM (-5); confuses physical encode wait with LM TTFP (-5) |
+| **4. Dual Fault-Injection Diagnosis & Closure** | 20 | **Fault A**: identifies `T == Q == 8` defeating shape checks, enforces explicit `src_layout` enum plus non-square `(1, 11, 8)` regression test; **Fault B**: identifies non-multiple `2,000` padding drift plus non-causal boundary phase cliff, computes `+100%` compute tax at `50%` OLA and phase-inversion dip, prefers causal ring cache $C_l = (K_l - 1) d_l$ | Fault A writes only "add transpose" without explaining square-tensor silent failure (-5); Fault B omits OLA compute formula $\rho/(1-\rho)$ (-5) |
+| **5. Failure Boundaries & Architecture Trade-Offs** | 15 | States why production uses asymmetric "continuous input + discrete output", `<1 kbps` breathiness/tone floor, and why offline token-count cropping breaks `6.25 Hz` while live clock locks at `12.5 Hz` (cross-checked via [`HB-01 §3`](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-3) and [`ecosystem.html`](../site_en/ecosystem.html#tab-sota)) | Confuses offline `2606.16969` crop artifact with live physical clock delay (-5); omits OOD music/fricative degradation (-5) |
+
+</details>
+
+---

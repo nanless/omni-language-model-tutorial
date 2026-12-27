@@ -221,6 +221,43 @@ Under §9.4's four-state CTMC turn-hazard model (mean sojourn $1/\lambda_i$, com
 
 </details>
 
-> **Next Chapter Navigation**: With full-duplex turn dynamics, the five-state FSM, and interruption physics in hand, continue directly to **[Chapter 10: End-to-End Voice Agent Engineering & Cost Economics](../chapters_en/10_voice-agent-engineering.md)** to build WebRTC/SIP packet-loss resilience, client AEC3, played-millisecond rollback, and the three-track cost ledger (online RL interruption calibration continues in [Chapter 13 §13.3.1 DuplexPO](../chapters_en/13_audio-reinforcement-learning.md#sec-13-3-1)).
+> **Next Chapter Navigation**: Continue directly to **[Chapter 10: End-to-End Voice Agent Engineering & Cost Economics](../chapters_en/10_voice-agent-engineering.md)** to build WebRTC/SIP resilience, client AEC3, played-millisecond rollback, and the three-track cost ledger. Online RL interruption calibration continues in [Chapter 13 §13.3.1 DuplexPO](../chapters_en/13_audio-reinforcement-learning.md#sec-13-3-1).
+
+---
+
+## System Design Capstone (CAP-09)
+
+<a id="cap-09"></a>
+
+#### CAP-09 `[T5 · System Design Capstone]`: `200 ms`-Class Full-Duplex Speakerphone Architecture & Barge-In / Echo Closed-Loop Design
+
+**Production Scenario & Hard Constraints**: You are architecting a commercial voice assistant for hands-free speakerphone flight rebooking with live order queries. Core acceptance anchors on three repository stereo clips: echo isolation ([`duplex_echo_self_interrupt_stereo.wav`](../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav)), backchannel hold ([`duplex_backchannel_hold_stereo.wav`](../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav)), and firm barge-in yield ([`duplex_bargein_yield_stereo.wav`](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav)). Five hard constraints apply:
+
+- **Echo immunity**: `0` self-interruptions under `-8 dB / +45 ms` speaker leakage.
+- **Pause & stutter restraint**: `< 5%` premature takeover rate across mid-sentence pauses and `1.5 s` stuttering silent blocks, while fluent turn handoffs stay near `200 ms`.
+- **WAN & tool smoothness**: stutter-free calls under `RTT = 320 ms` and `T_tool = 1,400 ms` backend queries.
+- **Dual-tier selection**: cover both a **cloud voice-only phone tier** and a **`16 GiB` edge audiovisual tier**.
+- **License hygiene**: pass **four-layer commercial licensing** across the full stack (see [HB-06 §3.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-3-3) and [Ecosystem Dashboard · License Matrix](../site_en/ecosystem.html#tab-license)).
+
+**Complete the following four system design deliverables in order**:
+
+1. **End-to-End Block Diagram & Three-Bus Loop**: Draw the full `16/24 kHz` mic-to-speaker pipeline separating solid data paths (with frame rates `Hz` and tensor shapes), red emergency stop buses (`Cancel/Flush` / sub-chunk `<|interrupt|>` / played-ms rollback), and green control-reference buses (hardware `AEC Ref`, `Self-Listening`, KV Pinning, or `AdaptDuplex` bias). Justify both tiers by comparing `Moshi / PersonaPlex-7B`, `Freeze-Omni`, `MiniCPM-o 4.5`, `SyncLLM`, and `VoiceChat`.
+2. **Latency, KV & WAN Quantitative Ledger**: Using Eqs. `(9-14)`, `(9-19)`, `(9-20)`, and `(9-21)`, compute: (a) the `12.5 Hz` dual-stream latency floor at $\Delta_a=1$; (b) `MiniCPM-o 4.5` backbone KV growth per minute at `50%` speaking duty cycle; (c) minimum SyncLLM lookahead $L_a$ to survive `RTT = 320 ms` at $T_c=200\ \mathrm{ms},\ T_{\mathrm{infer}}=45\ \mathrm{ms}$; and (d) dead-air reduction from parallel fillers ($T_{\mathrm{TTFP}}=180\ \mathrm{ms},\ T_{\mathrm{hold}}=1{,}100\ \mathrm{ms}$) versus serial lookup.
+3. **Two Fault-Injection Drills**:
+   - **Fault A (Speaker Leakage + Unrolled Phantom Context)**: The client mistakenly places a plain denoiser (DeepFilterNet) in place of hardware AEC on speakerphone, while TTS pre-synthesizes `8.0 s` at `RTF = 0.15` and the caller barges in at `2.0 s` (`t_flush = 80 ms`) with no rollback or Self-Listening. Quantify echo self-interruption and phantom context pollution (`E09-07`, `E09-08`), and design the hardware-boundary AEC + played-ms rollback / `Self-Listening` fix.
+   - **Fault B (Long-Call Persona Eviction + Stale Parallel Tool Receipt)**: A dual-stream window $W = 2{,}048$ with $S_p = 300$ prompt slots omits KV Pinning past `164 s`; simultaneously, while the background tool queries *"tomorrow's flight,"* the caller interrupts mid-filler with *"Wait, make it Wednesday!"* Explain both concurrent failures and specify the `KV Pinning + external state store + generation-tagged receipt check` triple guard.
+4. **Four-Layer Commercial License Traffic-Light Audit**: Classify `Silero VAD`, `FireRedVAD`, `TEN VAD`, `Smart-Turn v3`, `LiveKit Turn Detector`, `Fish ATD`, `MiniCPM-o 4.5`, `PersonaPlex-7B`, and `VoiceChat (11B)` into ship-ready versus legal-review/avoid tiers with exact license reasons.
+
+<details>
+<summary>100-Point Self-Grading Rubric & Reference Architecture Key</summary>
+
+| Grading Dimension | Max | Key Criteria (Self-Check Item by Item) |
+|---|---:|---|
+| **1. Closed-Loop Architecture & Dual-Tier Selection** | **25 pts** | Closes `AEC3/NLMS(+DTLN-aec)` → Schmitt VAD → dual EOT/VAP + `2 s` stutter hold → five-state FSM / native duplex core → red `Cancel/Flush` and green `AEC Ref / Self-Listening` feedback (15 pts); selects `PersonaPlex-7B-v1` (`170 ms`, `4.29` semantics, KV Pinning) + parallel tool track for cloud phone tier and `MiniCPM-o 4.5` (9B `Apache-2.0`, `1 Hz` 76-tok TDM + sub-chunk interrupt; source in [HB-04 §2](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-2)) for `16 GiB` edge audiovisual tier (10 pts). |
+| **2. Four Quantitative Ledger Calculations** | **25 pts** | Moshi $\Delta_a=1$ floor `(1+1)/12.5 = 160 ms` (6 pts); MiniCPM-o 4.5 `50%` duty cycle averages `79.5 tok/s` = **`4,770 tok/min`** (6 pts); `L_a=1` caps at `310 ms < 320 ms`, requiring **`L_a = 2`** (`710 ms` ceiling, `+200 ms` barge-in lag trade-off) (7 pts); parallel filler cuts serial dead air from `1,580 ms` to **`480 ms`** (`69.6%` cut) (6 pts). |
+| **3. Fault Injection A / B Closed-Loop Fixes** | **30 pts** | **Fault A** (15 pts): notes plain denoisers lack a speaker reference and cannot replace hardware-boundary AEC (require DTD-NLMS/AEC3 at `>25 dB` ERLE for zero echo trips); computes `t_end = 2,080 ms` leaving `>72.2%` unheard phantom history without word-level rollback or `Self-Listening`. **Fault B** (15 pts): notes FIFO evicts all $S_p$ prompt slots past window $W$ (`0` persona attention), requiring permanent KV Pinning plus external fact storage; notes parallel tool and foreground tracks do not share newly generated tokens, requiring request-generation verification on tool receipts before reading results aloud. |
+| **4. Four-Layer Commercial License Audit** | **20 pts** | Ship-ready picks: `Silero VAD (MIT)`, `FireRedVAD (Apache-2.0)`, `Smart-Turn v3 (BSD-2-Clause)`, `MiniCPM-o 4.5 (Apache-2.0)`, `PersonaPlex-7B (MIT + NVIDIA Open + Mimi CC-BY-4.0 credit)` (12 pts); flags restricted items: `TEN VAD` (non-OSI anti-compete/device terms), `LiveKit Turn Detector` (platform-locked), `Fish ATD` (FACL `< USD 500k` cap, bars hosted service), `VoiceChat` (`OpenMDW v1.1` requires legal sign-off) (8 pts). |
+
+</details>
 
 ---

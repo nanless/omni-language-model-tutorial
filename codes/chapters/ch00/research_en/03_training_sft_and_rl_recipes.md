@@ -11,7 +11,7 @@
 
 > **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 11](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md), [Chapter 12](../../../../chapters_en/12_multimodal-sft-and-preference.md), [Chapter 13](../../../../chapters_en/13_audio-reinforcement-learning.md), and [Appendix C](../../../../chapters_en/23_appendix-advanced-math.md) `§23.1`. It progresses in four steps: **20-line Hello-World & flag red lines → `ms-swift` source anatomy → production SFT, `verl-omni` RL & data recipes → anti-forgetting diffs & multi-GPU troubleshooting**.
 >
-> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete training framework registries and four-layer licenses live in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) and [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end bilingual LoRA capstone, see [Handbook 07: Workshop 3](07_capstone_voice_agent_and_omni_sft.md).
+> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete training framework registries and four-layer licenses live in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-repos) and [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end bilingual LoRA capstone, see [Handbook 07: Workshop 3](07_capstone_voice_agent_and_omni_sft.md#ws-03).
 
 ---
 
@@ -261,6 +261,12 @@ Tracing `swift/model/models/qwen.py` and `swift/model/utils.py` exposes the exac
 1. **Talker instantiated at config load (`qwen.py` L1654–L1660 and L1861–L1867)**: Both `Qwen2_5OmniLoader.get_config()` and `Qwen3OmniLoader.get_config()` read `get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)`. If unset, the checkpoint's default `enable_audio_output = True` persists, causing `from_pretrained()` to instantiate `model.thinker`, `model.talker`, and `model.token2wav` inside the module tree.
 2. **Forward pass hijacked to Thinker (`qwen.py` L1667, L1876 and `use_submodel_func`)**: Immediately after loading, both loaders invoke `use_submodel_func(base_model, 'thinker')` from `swift/model/utils.py`, redirecting top-level `forward`, `generate`, `get_input_embeddings`, and `gradient_checkpointing_enable` straight to `base_model.thinker`. Consequently, SFT steps traverse only `thinker` and its towers, leaving `talker` and `token2wav` completely untouched.
 3. **Silent tolerance under ZeRO-2 vs. sharding hook deadlock under ZeRO-3**: Under **DeepSpeed ZeRO-2**, parameters are not sharded across ranks, so unused `talker` weights merely waste static VRAM without blocking gradient reduction. Under **DeepSpeed ZeRO-3**, initialization installs parameter-sharding and forward/backward `all-gather` lifecycle hooks on every registered submodule. Because `talker` is sharded yet permanently bypassed by `use_submodel_func`, parameter gather counts, mixed-precision checkpoint saves, and cross-rank barriers desynchronize and deadlock while wasting sharded VRAM.
+
+![Multimodal post-training, distributed RL topology, and the ZeRO-3 cross-rank deadlock boundary](../../../../figures_en/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg)
+
+The three panels contrast process topologies across omni SFT and distributed RL. The left panel traces `ms-swift` SFT/LoRA freezing perception towers, backpropagating solely through Thinker, skipping Talker at build time, and stitching base `talker.*` and `token2wav.*` shards back after export. The right panel shows `verl-omni` HybridFlow decoupling FSDP/Megatron policy workers from asynchronous `vllm-omni` rollout pools synced each step to multi-dimensional judges. The bottom panel marks the sharp line where ZeRO-2 passes safely while ZeRO-3 sharding hooks deadlock on bypassed branches.
+
+> **Failure boundary**: Fine-tuning Qwen-Omni under DeepSpeed ZeRO-3 or Megatron-Core without `ENABLE_AUDIO_OUTPUT=0` deadlocks on the first parameter gather or checkpoint save. Launching `vllm serve --omni` on merged weights without stitching `talker.*` and `token2wav.*` shards per [Handbook 07: Workshop 3](07_capstone_voice_agent_and_omni_sft.md#ws-03) crashes immediately with missing audio towers.
 
 ```python
 # Verified snippet: ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
@@ -573,7 +579,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ## 5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting & Ecosystem Pointer
 
-> **Single-Source Dashboard**: The complete `ms-swift` model family registry and four-layer license comparison across nine training frameworks (`TRL`, `OpenRLHF`, `ESPnet`, `SLAM-LLM`, `Amphion`, `WeNet`, `NeMo`, `LLaMA-Factory`, `Unsloth`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 4 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)**.
+> **Single-Source Dashboard**: The complete `ms-swift` model family registry and four-layer license comparison across nine training frameworks (`TRL`, `OpenRLHF`, `ESPnet`, `SLAM-LLM`, `Amphion`, `WeNet`, `NeMo`, `LLaMA-Factory`, `Unsloth`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-repos)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 4 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**.
 
 <a name="sec-5-1"></a>
 
@@ -606,6 +612,6 @@ Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Act
 
 - Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see [Chapter 11: Audio Data Engineering & Multimodal Pre-Training](../../../../chapters_en/11_data-engineering-and-multimodal-pretraining.md).
 - Alignment math, post-RLVR Audio RLHF, and derivations: see [Chapter 12: Multimodal SFT & Offline Preference Optimization](../../../../chapters_en/12_multimodal-sft-and-preference.md), [Chapter 13: Online Audio Reinforcement Learning](../../../../chapters_en/13_audio-reinforcement-learning.md), and [Appendix C](../../../../chapters_en/23_appendix-advanced-math.md) `§23.1` (figures [`fig123`](../../../../figures_en/fig123_concept_audio_rl_taxonomy.png), [`fig124`](../../../../figures_en/fig124_concept_duplexpo_mgrd_windows.png), [`fig157`](../../../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png), [`fig158`](../../../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png), and [`fig166`](../../../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png)).
-- End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see [Handbook 07: Workshop 3](07_capstone_voice_agent_and_omni_sft.md).
-- Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see [Handbook 05](05_exercises_audio_and_labs.md) exercises `E12-01`–`E12-10` and `E13-01`–`E13-08` and Lab 5.
-- Upstream training framework and license ledger: see [`SOURCES.lock.json`](../SOURCES.lock.json) and [Handbook 06](06_benchmarks_errata_and_licenses.md).
+- End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see [Handbook 07: Workshop 3](07_capstone_voice_agent_and_omni_sft.md#ws-03).
+- Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see [Handbook 05](05_exercises_audio_and_labs.md#sec-2-3) exercises `E12-01`–`E12-10` and `E13-01`–`E13-08` and Lab 5.
+- Upstream training framework and license ledger: see [`SOURCES.lock.json`](../SOURCES.lock.json) and [Handbook 06](06_benchmarks_errata_and_licenses.md#sec-3-3).

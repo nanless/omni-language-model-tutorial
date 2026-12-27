@@ -14,7 +14,7 @@ Push open the studio door and human dialogue is only one corner of the acoustic 
 
 Chapters 5–7 built speech synthesis, multi-stream omni backbones, and audio reasoning. Closing Part II, this chapter follows one unifying architectural spine: a continuous audio Variational Autoencoder (VAE) paired with a zero-initialized Adaptive Layer Norm (`AdaLN-Zero`) Diffusion Transformer (DiT) and Optimal-Transport Conditional Flow Matching (OT-CFM), scaling from 10-second sound effects to four-minute songs, native joint audio-visual diffusion, and dual-stem mix-consistent separation.
 
-> **Prerequisites & Tool Entry**: This chapter belongs to **Gate 2b**, assuming [Chapter 0](00_math-foundations.md) (STFT/RoPE), [Chapter 3](03_neural-codecs-tokenizers.md) (continuous VAEs and neural codecs), and [Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2) (OT-CFM straight flows and classifier-free guidance). All 16 zero-GPU pure-NumPy scripts live in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py) (run any item via `.venv/bin/python scripts/omni_lab.py run E08-YY --trace`). The full model taxonomy, live pricing, and four-layer license matrix reside in the [Ecosystem Dashboard](../site_en/ecosystem.html), [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+> **Prerequisites & Tool Entry**: This chapter belongs to **Gate 2b**, assuming [Chapter 0](00_math-foundations.md) (STFT/RoPE), [Chapter 3](03_neural-codecs-tokenizers.md) (continuous VAEs and neural codecs), and [Chapter 5 §5.2](05_tts-speech-generation.md#sec-5-2) (OT-CFM straight flows and classifier-free guidance). All 16 zero-GPU pure-NumPy scripts live in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py) (run any item via `.venv/bin/python scripts/omni_lab.py run E08-YY --trace`). The full model taxonomy, live pricing, and four-layer license matrix reside in the [Ecosystem Dashboard · SOTA Table](../site_en/ecosystem.html#tab-sota), [HB-02 §4.5](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-4-5), and [HB-06 §2.1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-1).
 
 > **Minimal Metric Box #3 (5 listening rulers before diving in; full red lines in [Chapter 15](15_evaluation-benchmarks-selection.md) and [Appendix C §23.3](23_appendix-advanced-math.md#sec-23-3))**
 >
@@ -116,7 +116,7 @@ $$
 \end{aligned}
 $$
 
-Here $\tilde{\mathbf{v}}_\theta$ is the guided velocity, $w_1$ scales the primary condition $\mathbf{c}_1$, and $w_2$ scales the conditional refinement $\mathbf{c}_2$. Think of scoring a film scene: first the drummer watches the silent cut to lock impact timing ($\mathbf{c}_1$), then the sound designer dials in drumhead texture from text ($\mathbf{c}_2$). Because the chain rule is non-commutative, **the tighter temporal anchor must occupy slot $\mathbf{c}_1$**. Dual-CFG costs 3 forward passes per step (`1.5×` single CFG), and pushing both sliders together drives correlated velocity vectors outside the VAE manifold, causing metallic treble clipping (`E08-05` fixes $w_1=3$ and manifold radius `3.5`: $w_2=1$ gives norm `2.6` with zero clipping, $w_2=6$ overshoots to `6.3`, and $w_2=10$ slams into `9.9`).
+Here $\tilde{\mathbf{v}}_\theta$ is the guided velocity, $w_1$ scales the primary condition $\mathbf{c}_1$, and $w_2$ scales the conditional refinement $\mathbf{c}_2$. Think of scoring a film scene: first the drummer watches the silent cut to lock impact timing ($\mathbf{c}_1$), then the sound designer dials in drumhead texture from text ($\mathbf{c}_2$). Because the chain rule is non-commutative, **the tighter temporal anchor must occupy slot $\mathbf{c}_1$**. Dual-CFG costs 3 forward passes per step (`1.5×` single CFG). Pushing both sliders together drives correlated velocity vectors outside the VAE manifold, causing metallic treble clipping (`E08-05` fixes $w_1=3$ and manifold radius `3.5`: $w_2=1$ gives norm `2.6` cleanly, $w_2=6$ overshoots to `6.3`, and $w_2=10$ slams into `9.9`).
 
 ![Figure 40 Dual-CFG two-condition Pareto contours and three-step velocity vector geometry](../figures_en/fig40_ch08_dual_cfg_pareto.png)
 
@@ -168,7 +168,7 @@ Open [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en) right no
 
 ### 8.1.4 Convergence of General SFX Architectures & Failure Boundaries
 
-General sound-effect generation converged in three clear waves: discrete codebook AR/masked models (AudioGen) $\to$ 2D Mel U-Net latent diffusion (AudioLDM 2, `2308.05734`) $\to$ continuous VAE + 1D DiT flow matching with chain-of-thought audio scripting. Four representative architectures cover the current design space (full lineage, live pricing, and licenses live in the [Ecosystem Dashboard](../site_en/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)):
+General sound-effect generation converged in three clear waves: discrete codebook AR/masked models (AudioGen) $\to$ 2D Mel U-Net latent diffusion (AudioLDM 2, `2308.05734`) $\to$ continuous VAE + 1D DiT flow matching with chain-of-thought audio scripting. Four representative architectures cover the current design space (full lineage, live pricing, and licenses live in the [Ecosystem Dashboard · SOTA Table](../site_en/ecosystem.html#tab-sota) and [HB-02 §4.5](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-4-5)):
 
 | Representative Route | Core Architectural Signature | Engineering Bottleneck Solved |
 |---|---|---|
@@ -176,6 +176,17 @@ General sound-effect generation converged in three clear waves: discrete codeboo
 | **TangoFlux** (`2412.21037`) | Continuous VAE + OT-CFM DiT + CLAP ranking preference tuning | Fast few-step generation with stronger multi-event prompt fidelity |
 | **ThinkSound** (`2506.21448`) | MLLM chain-of-thought audio script + interactive flow-matching DiT | Reduces dropped events and swapped order on composite prompts |
 | **MiDashengLM-Gen** (`2608.11804`) | Audio-understanding LLM driving per-token conditional flow matching (`Apache-2.0`) | Lets an understanding backbone double as a hybrid soundscape generator |
+
+Zooming out across the full span from 10-second SFX to 4-minute songs reveals four distinct architectural routes. Placing delayed discrete AR, latent 1D DiT, ultra-compressed NAR diffusion, and hybrid Planner LM–DiT on one `4-minute (240 s)` ruler clarifies their exact trade-offs:
+
+![Figure 8-ARCH-1: Four-route architecture comparison for full-song music and SFX generation (MusicGen / Stable Audio Open / DiffRhythm / ACE-Step 1.5)](../figures_en/svg/svg_arch_ch08_music_acestep_diffrhythm_musicgen.svg)
+
+Reading Figure 8-ARCH-1 as four compact 1-2-1 cards:
+
+- **MusicGen** (`2306.05284`): Drives `50 Hz × 4` delayed 4-RVQ autoregressive decoding from T5 text and chroma melody, decoded via `32 kHz` EnCodec. Four minutes require **`48,000` steps**; without global anchors, 96-bar drift reaches `276 ms`, making it best for short backing loops.
+- **Stable Audio Open**: Uses `seconds_start / total` timing gates to drive a `21.5 Hz` 1D latent DiT (`5,160` steps, `9.3×` compression) with a `44.1 kHz` stereo VAE. It anchors broadband SFX cleanly (`341M` Small fits edge Arm CPUs), though >3 overlapping events still need explicit scripts.
+- **DiffRhythm / 2**: Feeds lyrics and style references in parallel into a **`5 Hz`** full-song NAR latent diffusion DiT (`1,200` steps, `40×` compression) for fast vocal-plus-accompaniment synthesis, trading away fine onset resolution on rapid notes.
+- **ACE-Step 1.5** (`MIT`, `<2 s/song`): Splits into a `5 Hz` structural Planner LM (BPM, key, verse–chorus grid), a `12.5 Hz` chunked OT-CFM DiT (drift `<= 12 ms`), and a `48 kHz` stereo VAE with `-14 LUFS` mastering—uniting long-form structure, DAW repainting, and clean commercial licensing (dissected in §8.2).
 
 Watch out for one common misconception: `Meta AudioBox` (`arXiv:2312.15821`) released only its reference-free aesthetic scorer **Audiobox-Aesthetics** (`arXiv:2502.05139`), not its closed generator weights. Moreover, **single-prompt global SFX DiTs hit a hard boundary**: beyond three precisely overlapping events they routinely drop or reorder sounds, and pushing single CFG above `7` or Dual-CFG past $w_1+w_2>9$ clips the VAE high end. Complex multi-event scenes require explicit timestamps or chain-of-thought audio scripts.
 
@@ -240,7 +251,7 @@ Open-source music families trade off planning depth against latent compression d
 | **AR–NAR MoE + Symbolic Score** | **YuE2** (`2609.33757`) | Explicit symbolic score protects fast-tempo rhythm and lyric intelligibility (non-commercial research license) |
 | **Ultra-Compressed Latent Direct** | **DiffRhythm 2** (`2510.22950`) | `5 Hz` 48 kHz VAE avoids manual alignment, but default style encoder is non-commercial—swap before shipping |
 
-Commercial full-song engines, live leaderboards, pricing, and service-sunset status are tracked in the [Ecosystem Dashboard](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) rather than hardcoded in textbook prose.
+Commercial full-song engines, live leaderboards, pricing, and service-sunset status are tracked in the [Ecosystem Dashboard · Pricing](../site_en/ecosystem.html#tab-pricing) and [HB-06 §2.1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-1) rather than hardcoded in textbook prose.
 
 Even after a DiT outputs clean stereo waveforms, streaming release still needs three lightweight mastering passes. First, **stem balance and local repainting** separate vocals, drums, bass, and harmony to clear `200–500 Hz` low-mid mud, repainting flawed phrases via Eq. `(8-4)`. Second, **loudness and true-peak limiting** normalize integrated loudness near `-14 LUFS` with true peaks below `-1.0 dBTP` (post-hoc limiters cannot rescue transients already clipped by high CFG). Third, **mono bass summing** collapses energy below `120 Hz` to mono so single-speaker phone playback never cancels out the bass through phase inversion.
 
@@ -288,7 +299,7 @@ Here $\theta_j^{(\mathrm{vid})}$ and $\theta_j^{(\mathrm{aud})}$ are the $j$-th 
 
 Streaming long video hits another subtle snag: the **Attention Sink**. Softmax forces attention weights to sum to `1` at every step; when an audio frame has nothing to do with earlier video frames, leftover probability mass spills into early tokens and injects crosstalk. OmniForcing (`arXiv:2603.11647`) prepends a zero-rotation, zero-value "acoustic wastebasket" slot that absorbs unused mass (`E08-11` drains `74%` of surplus weight and cuts noise norm by nearly three-quarters), satisfying softmax without corrupting valid frames.
 
-![Figure 8-SVG-1 Cross-rate audio-visual Scaled-RoPE phase locking and asymmetric ITU-R sync window](../figures_en/svg/svg_ch08_scaled_rope_av.svg)
+![Figure 8-SVG-1: Cross-rate audio-visual Scaled-RoPE phase locking and asymmetric ITU-R sync window](../figures_en/svg/svg_ch08_scaled_rope_av.svg)
 
 Figure 8-SVG-1 stacks internal clock alignment directly above the perceptual referee. In the top band, scaling `12.5 Hz` audio against `24 fps` video by `24 / 12.5 = 1.92` pins both timelines to the same physical ticks (`0.25 s`, `0.50 s`, `0.80 s`). In the bottom band, the asymmetric ITU-R and EBU R37 bounds show why internal locking matters—any positive drift quickly slams into the `+45 ms` early-audio wall (you can also inspect 3D rotary grids interactively in [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)).
 
@@ -315,11 +326,13 @@ Video-to-audio Foley has moved past frozen audio backbones with bolt-on visual a
 | **ThinkSound** (`2506.21448`, 1.3B) | MLLM chain-of-thought audio script + interactive flow-matching DiT | Drops fewer events on busy multi-object shots (non-commercial research license) |
 | **HunyuanVideo-Foley** (`2508.16930`) | `48 kHz` DAC-VAE + hybrid DiT + SigLIP-2 + ATST-Frame REPA | Strong full-band texture; check regional and MAU community license terms before shipping |
 
+For a side-by-side structural comparison and isolated reproduction scripts covering MMAudio, ThinkSound, and SAM Audio, consult [HB-02 §4.5](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-4-5).
+
 <a name="sec-8-3-3"></a>
 
 ### 8.3.3 Native Joint Audio-Visual Diffusion (JAVG): Why Post-Dubbing Falls Short
 
-Generating silent video first and dubbing sound afterward leaves the visual branch "deaf" while rendering lip closures and rigid collisions, causing subtle mismatches on close-ups. **Native Joint Audio-Visual Generation (JAVG)** evolves 3D spatiotemporal video latents $\mathbf{z}^{(v)}$ and 1D audio latents $\mathbf{z}^{(a)}$ together from noise inside one backbone, locking cause and effect at every denoising step.
+Generating silent video first and dubbing sound afterward leaves the visual branch "deaf" during lip closures and rigid collisions, causing subtle mismatches on close-ups. In contrast, **Native Joint Audio-Visual Generation (JAVG)** evolves 3D spatiotemporal video latents $\mathbf{z}^{(v)}$ and 1D audio latents $\mathbf{z}^{(a)}$ together from noise inside one backbone, locking cause and effect at every denoising step.
 
 Combining both streams immediately exposes a massive token imbalance. On a 2-second `24 FPS` clip, `8×` temporal and spatial compression still leaves `6 × 448 = 2,688` video latent patches, whereas `25 Hz` audio needs only `50` frames—**nearly `54×` more visual tokens than audio tokens**. Averaging one global loss across all tokens starves audio to under `2%` of total gradient energy. JAVG therefore separates per-modality QKV projections and `AdaLN-Zero` layers, allows decoupled flow times $(\tau_v, \tau_a)$ on the shared physical clock of Eq. `(8-9)`, normalizes each modality's loss independently, and balances audio gradients via $\lambda_a$:
 
@@ -327,11 +340,11 @@ $$
 \mathcal{L}_{\mathrm{JAVG}}(\theta) = \mathbb{E}_{\tau_v,\tau_a,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta^{(v)}(\mathbf{z}_{\tau_v}^{(v)}, \mathbf{z}_{\tau_a}^{(a)}, \tau_v, \tau_a, \mathbf{c}) - (\mathbf{z}_1^{(v)} - \mathbf{z}_0^{(v)})\big\|_2^2 + \lambda_a\,\big\|\mathbf{v}_\theta^{(a)}(\mathbf{z}_{\tau_v}^{(v)}, \mathbf{z}_{\tau_a}^{(a)}, \tau_v, \tau_a, \mathbf{c}) - (\mathbf{z}_1^{(a)} - \mathbf{z}_0^{(a)})\big\|_2^2\Big] \tag{8-10}
 $$
 
-Here $\mathbf{v}_\theta^{(v)}$ and $\mathbf{v}_\theta^{(a)}$ are the predicted video and audio velocities conditioned on prompt $\mathbf{c}$, and $\lambda_a$ is the audio loss weight. Pinning clean video ($\tau_v \equiv 1$) and training only the second term reduces Eq. `(8-10)` exactly to synchronized V2A Foley; setting $\lambda_a = 0$ reduces it to silent video generation. Even better, multi-speaker lip sync emerges without face detectors: all `448` spatial patches in one video frame share the same temporal index $p_v = r_v t_v$ while keeping distinct $(h, w)$ spatial coordinates, so time-axis RoPE cross-attention naturally binds audio frame $t_a$ to whichever mouth or colliding object is moving at that exact instant.
+Here $\mathbf{v}_\theta^{(v)}$ and $\mathbf{v}_\theta^{(a)}$ are the predicted video and audio velocities conditioned on prompt $\mathbf{c}$, and $\lambda_a$ is the audio loss weight. Pinning clean video ($\tau_v \equiv 1$) and training only the second term reduces Eq. `(8-10)` exactly to synchronized V2A Foley; setting $\lambda_a = 0$ reduces it to silent video generation. Even better, multi-speaker lip sync emerges without face detectors. All `448` spatial patches in one video frame share the same temporal index $p_v = r_v t_v$ while keeping distinct $(h, w)$ spatial coordinates, so time-axis RoPE cross-attention binds audio frame $t_a$ directly to whichever mouth or object is moving.
 
 ![Figure 114 Native joint audio-visual generation (JAVG): heterogeneous latents, dual-tower phase-locked DiT (unified ITU-R BT.1359 sign), and offline vs. streaming decoding](../figures_en/fig114_concept_joint_av_ltx2.png)
 
-Figure 114 traces the entire path from `~54×` token-imbalanced latents through the dual-tower phase-locked DiT to two deployment tracks. Offline high-fidelity production is anchored by **LTX-2.5** (`22B` unified AV DiT, community license capped at `USD 10M` annual revenue) and **OpenMOSS MOVA** (`32B` sparse MoE, `Apache-2.0`). Streaming low-latency deployment is represented by **OmniForcing** (`arXiv:2603.11647`), which combines block-causal distillation with Audio Sink tokens to reach `~25 FPS` and `~0.7 s` first-chunk latency on one GPU. Closed commercial systems and deprecated API statuses are tracked centrally in the [Ecosystem Dashboard](../site_en/ecosystem.html).
+Figure 114 traces the entire path from `~54×` token-imbalanced latents through the dual-tower phase-locked DiT to two deployment tracks. Offline high-fidelity production is anchored by **LTX-2.5** (`22B` unified AV DiT, community license capped at `USD 10M` annual revenue) and **OpenMOSS MOVA** (`32B` sparse MoE, `Apache-2.0`). Streaming low-latency deployment is represented by **OmniForcing** (`arXiv:2603.11647`), which combines block-causal distillation with Audio Sink tokens to reach `~25 FPS` and `~0.7 s` first-chunk latency on one GPU. Closed commercial systems and deprecated API statuses are tracked centrally in the [Ecosystem Dashboard · SOTA Table](../site_en/ecosystem.html#tab-sota).
 
 > **Cross-Modal Physical Failure Boundary**: Testing multiple JAVG models on 8-second clips, **AV-Phys Bench** (`arXiv:2605.07061`) found that abrupt camera cuts or physical transitions immediately degrade AV sync scores. On **counter-physical prompts** (such as *"a feather landing on cotton makes a sledgehammer clang"*), models still defer to visual priors, and streaming drift past 10 seconds requires dedicated regression checks.
 
@@ -349,7 +362,7 @@ The first three sections built audio from scratch. In post-production and voice-
 
 A single-stem generative separator is like asking an illustrator to turn in only a cut-out foreground without the background: quiet guitar tails quietly vanish into thin air, or hallucinated textures creep in uninvited. To prevent energy leakage, **Meta SAM Audio** forces the DiT to synthesize both the **target stem $\mathbf{z}_{\mathrm{tgt}}$** and the **residual stem $\mathbf{z}_{\mathrm{res}}$** on the same canvas, making every bit of mix energy account for itself.
 
-To remove discrete RVQ bottlenecks from Descript Audio Codec (DAC), SAM Audio adopts a continuous **`48 kHz / 25 Hz` DAC-VAE** (`40 ms` per frame, `128d` per stem) and follows one clean multimodal wiring rule: **every signal aligned frame-by-frame at `25 Hz` concatenates along channels; variable-length text enters through per-layer cross-attention**. Concatenating target (`128d`) and residual (`128d`) gives a `256d` dual-stem state; appending the raw mixture (`128d`), SAM 2 visual mask features (`64d`), and frame-level span switches (`16d`, `+`/`<sil>`) packs each DiT frame into exactly **`464d`** across `500M / 1B / 3B` open checkpoints, regularized at early-middle layers by an auxiliary sound event detection (AED/SED) alignment loss:
+To remove discrete RVQ bottlenecks from Descript Audio Codec (DAC), SAM Audio adopts a continuous **`48 kHz / 25 Hz` DAC-VAE** (`40 ms` per frame, `128d` per stem) and follows one clean multimodal wiring rule: **every signal aligned frame-by-frame at `25 Hz` concatenates along channels; variable-length text enters through per-layer cross-attention**. Concatenating target (`128d`) and residual (`128d`) gives a `256d` dual-stem state. Appending the raw mixture (`128d`), SAM 2 visual mask features (`64d`), and frame-level span switches (`16d`, `+`/`<sil>`) packs each DiT frame into **`464d`** across `500M / 1B / 3B` open checkpoints, regularized early by an auxiliary AED/SED alignment loss:
 
 $$
 \begin{aligned}
@@ -373,13 +386,19 @@ At inference, SAM Audio disables CFG and runs a **16-step second-order Midpoint 
 
 ![Figure 115 Meta SAM Audio trimodal separation pipeline: multimodal encoding, dual-stem flow matching, and dual-stem decoding with reranking](../figures_en/fig115_concept_sam_audio_dual_stem.png)
 
-Figure 115 reads straight left to right: the left block encodes the 48 kHz mix plus visual, span, and text prompts; the middle block feeds `464d` frame-aligned inputs into the dual-stem DiT with T5 cross-attention; and the right block splits the `256d` output into target and residual stems, letting **SAJ + CLAP** pick the cleanest draw among 8 candidates.
+Figure 115 reads straight left to right. The left block encodes the 48 kHz mix plus visual, span, and text prompts, and the middle block feeds `464d` frame-aligned inputs into the dual-stem DiT with T5 cross-attention. On the right, the `256d` output splits into target and residual stems so **SAJ + CLAP** can pick the cleanest draw among 8 candidates. Walk the repository mixture [`ch08_mixture_sum.wav`](../codes/chapters/ch08/audio/ch08_mixture_sum.wav) (Bach piano + African hand drum; clean target [`ch08_chord_target.wav`](../codes/chapters/ch08/audio/ch08_chord_target.wav)) through SAM Audio's **end-to-end tensor and conservation pipeline** (audition the §8.4.2 soft-Wiener teaching proxy [`ch08_sam_separated_target.wav`](../codes/chapters/ch08/audio/ch08_sam_separated_target.wav)):
+
+| Walkthrough Stage | Tensor Shape & Core Operation (at $T_{\mathrm{sec}} = 2.5\ \mathrm{s}$, `25 Hz` $\Rightarrow T \approx 63$ frames) | Physical & Engineering Role |
+|---|---|---|
+| **1. Assemble `464d` canvas** | DAC-VAE encodes mix to `(1, T, 128)`, concatenating dual Gaussian noise `(1, T, 256)` + zero visual pad `(1, T, 64)` + full span `(1, T, 16)` $\to$ **`(1, T, 464)`** | Channel-concatenates all frame-aligned cues for exact millisecond phase lock |
+| **2. 16-step Midpoint ODE** | Prompt `"solo grand piano"` enters per-layer cross-attention via T5; 16 second-order midpoint steps (`32 NFE`/draw) emit clean dual latents `(1, T, 256)` | Target and residual compete on one canvas so soft piano tails never vanish |
+| **3. Best-of-8 & conservation** | Draws 8 candidates (`256 NFE`), splits `2 × (1, T, 128)` into waveforms, reranks with `SAJ + CLAP`, and splits residual $\tfrac{1}{2}\mathbf{e}_{\mathrm{cons}}$ via Eq. `(8-13)` | Enforces zero null-test mix error (proxy lifts SI-SDR from `+1.6` to **`+16.7 dB`**) |
 
 <a name="sec-8-4-2"></a>
 
 ### 8.4.2 Proving the SI-SDR Phase Trap in 4 Numbers, Mix-Conservation Projection & the Best-of-`k` Knee
 
-A separator should not lose points simply for outputting a stem at half volume. **Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)** projects the estimate $\hat{\mathbf{s}}$ orthogonally onto the reference $\mathbf{s}$ to find the optimal gain $\alpha^*$, removing any non-zero scaling factor $c \neq 0$ before taking the log energy ratio of parallel signal to orthogonal error:
+A separator should not lose points simply for outputting a stem at half volume. Accordingly, **Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)** projects estimate $\hat{\mathbf{s}}$ orthogonally onto reference $\mathbf{s}$ to find optimal gain $\alpha^*$, removing any non-zero scale $c \neq 0$ before taking the log energy ratio of parallel signal to orthogonal error:
 
 $$
 \alpha^* = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad
@@ -395,7 +414,7 @@ Here $\alpha^*\mathbf{s}$ is the aligned target projection and $\hat{\mathbf{s}}
 
 With zero inner product, $\alpha^* = 0$, the numerator energy vanishes, and SI-SDR crashes to $-\infty\ \mathrm{dB}$. Watch out for pure polarity inversion ($c = -1$) as well: it leaves the squared ratio unchanged yet cancels on remix, so always verify $\alpha^* > 0$. This phase fragility is exactly why generative separation pairs SI-SDR with reference-free perceptual judge **SAJ** (SAM Audio Judge, 1–5 scale) and human overall listening scores **OVR**.
 
-![Figure 8-SVG-2 SI-SDR orthogonal projection geometry and 250 Hz phase-shift zero-projection trap](../figures_en/svg/svg_ch08_sisdr_phase_trap.svg)
+![Figure 8-SVG-2: SI-SDR orthogonal projection geometry and 250 Hz phase-shift zero-projection trap](../figures_en/svg/svg_ch08_sisdr_phase_trap.svg)
 
 Figure 8-SVG-2 turns both proofs into simple geometry. On the left, stretching $\hat{\mathbf{s}}$ scales the right triangle uniformly without changing its angle, keeping SI-SDR constant. On the right, a `1 ms` lag aligns the `250 Hz` peaks with the reference zero-crossings, turning the two vectors perpendicular so the projection vanishes.
 
@@ -453,7 +472,7 @@ One closing evaluation warning: a [language-queried separation study](https://ar
 
 | Mechanism Module | Valid Regime | Falsifiable One-Line Failure Boundary | Engineering Remedy / Alternative |
 |---|---|---|---|
-| **AdaLN-Zero + OT-CFM + Dual-CFG** | `10–25` step broadband SFX & music | Single CFG $w_{\mathrm{cfg}}>7$ or Dual-CFG $w_1+w_2>9$ clips treble; >3 overlapping events drop or swap | Hold $w_1+w_2\le 9$; add CoT scripts or timestamps; audit licenses in [`ecosystem.html`](../site_en/ecosystem.html) |
+| **AdaLN-Zero + OT-CFM + Dual-CFG** | `10–25` step broadband SFX & music | Single CFG $w_{\mathrm{cfg}}>7$ or Dual-CFG $w_1+w_2>9$ clips treble; >3 overlapping events drop or swap | Hold $w_1+w_2\le 9$; add CoT scripts or timestamps; audit licenses in [`ecosystem.html#tab-license`](../site_en/ecosystem.html#tab-license) |
 | **Open-Loop AR Full-Song LM** | Short/medium lyric passages | Unanchored tempo bias explodes quadratically per Eq. `(8-6)`, derailing past 3 minutes | Switch to hybrid Planner LM + chunked DiT or symbolic score; audit style-encoder licenses |
 | **V2A / JAVG Cross-Rate Sync** | Single-shot clear AV sync | `160 BPM` 32nd notes collide `37.5%` on `12.5 Hz`; counter-physical prompts bow to visual priors | Pair Scaled-RoPE + `25 FPS` sync features + Audio Sink; verify with signed ITU-R windows |
 | **Dual-Stem Flow Separation (SAM Audio)** | Offline trimodal high-precision stems | `Best-of-8` (`256 NFE`) cannot stream live; `1 ms` phase shift collapses SI-SDR; $\rho\to 0$ breaks reranking | Route live denoising to [Ch. 18 §18.2](18_spatial-array-enhancement-bridge.md#sec-18-2); apply Eq. `(8-13)` projection + SAJ + blind test |

@@ -8,7 +8,7 @@
 
 Whisper *"rebook my morning flight"* to your phone, and a modern voice assistant has to do far more than transcribe words. It needs to hear the urgency in your voice, separate you from a boarding announcement in the background, and stop speaking the instant you cut in to change your mind. Built as an open-source course paced like Stanford CS224S, this tutorial starts from raw one-dimensional air-pressure samples and moves in physical causal order through speech, general audio, and omni-modal language models—from mathematical foundations to real-time systems engineering.
 
-Every chapter, zero-GPU Python script, 12 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the [Interactive Plain-Language Glossary (`glossary.html`)](../site_en/glossary.html), the [Ecosystem & Cost Dashboard (`ecosystem.html`)](../site_en/ecosystem.html), and the unified command-line launcher `.venv/bin/python scripts/omni_lab.py list --lang en`.
+Every chapter, zero-GPU Python script, 14 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the [Interactive Plain-Language Glossary (`glossary.html`)](../site_en/glossary.html), the [Ecosystem & Cost Dashboard (`ecosystem.html`)](../site_en/ecosystem.html#tab-wizard), and the unified command-line launcher `.venv/bin/python scripts/omni_lab.py list --lang en`.
 
 ![Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents](../figures_en/svg/svg_overview_roadmap.svg)
 
@@ -30,7 +30,7 @@ Modern speech and omni-modal language models exist to solve the three coupled te
 - **The bitrate–distortion trade-off (Figure 0, center)**: Quantizing continuous acoustics into discrete IDs via Residual Vector Quantization (`RVQ`) obeys diminishing marginal returns. In a controlled `25 Hz` synthetic-vowel experiment where each codebook stage adds `50 bps`, stepping from Stage 1 to Stage 2 lifts signal-to-noise ratio by `+2.97 dB` (`3.35 → 6.32 dB`). Stepping from Stage 3 to Stage 4 yields only `+1.45 dB` (`7.98 → 9.43 dB`), forcing a tight balance between fidelity and token budget.
 - **Real-time conversational latency (Figure 0, right)**: Human face-to-face turn-taking pauses average around `200 ms`. A classic unoptimized cascade stacks silence endpointing (`300 ms`), transcription (`200 ms`), LLM time to first token (`350 ms`), TTS first packet (`220 ms`), and network buffering (`80 ms`) into `1,150 ms` of dead air. Native full-duplex speech-to-speech (`S2S`) drops the text handoff and processes input and output concurrently, cutting first-audio latency to `320 ms` (`3.59×` faster).
 
-> Figure 0's SNR curve uses controlled synthetic vowels strictly to isolate rate–distortion mechanics. For real-model leaderboards and matched selection criteria, see [Chapter 15](15_evaluation-benchmarks-selection.md) and the [Ecosystem Dashboard](../site_en/ecosystem.html).
+> Figure 0's SNR curve uses controlled synthetic vowels strictly to isolate rate–distortion mechanics. For real-model leaderboards and matched selection criteria, see [Chapter 15](15_evaluation-benchmarks-selection.md) and the [Ecosystem Dashboard](../site_en/ecosystem.html#tab-sota).
 
 Throughout the book, end-to-end Voice-to-Voice (`V2V`) latency follows three canonical tiers (production P95 tail breakdowns live in [Chapter 10](10_voice-agent-engineering.md#sec-10-1) and [Appendix B](22_appendix-guide.md#sec-22-3)):
 
@@ -56,7 +56,7 @@ The tutorial separates core principles, frontier recipes, and drills into three 
 
 - **Volume I (Overview, `00a`, and Chapters 0–16)**: builds the beginner-first core spine covering physical intuition, step-by-step derivations, and engineering trade-offs.
 - **Volume II (Chapters 17–20 plus handbooks `HB-00`–`HB-07`)**: pairs frontier audio modalities with multi-GPU training recipes, source walkthroughs, and production deployment checklists.
-- **Volume III (`exercises_en/` plus Appendices A/B/C)**: holds all 338 zero-GPU exercises and 12 micro-toys alongside global notation tables, the six-layer fault triage tree, and on-demand proofs.
+- **Volume III (`exercises_en/` plus Appendices A/B/C)**: holds all 338 zero-GPU exercises and 14 micro-toys alongside global notation tables, the six-layer fault triage tree, and on-demand proofs.
 
 | Course Module | Chapters | Core Problems You Will Solve |
 |---|---|---|
@@ -120,11 +120,11 @@ Once you create the lightweight `.venv` in the [Quickstart](00a_quickstart.md), 
 
 <a id="audio-assets"></a>
 
-> **Audio Assets & Listening Safety**: The repository ships with **Audio Pack v2** (the 3.20 s cafe Hero Clip suite, same-sentence sarcasm and four-emotion clips, stereo full-duplex dialogues, and sibilant stress tests) alongside 18 chapter-matched contrast suites. Browse the full catalog and blind-listening protocol in [`HB-05`](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) or run `.venv/bin/python scripts/omni_lab.py audio all --lang en`. Always lower your playback volume before pressing play—pure tones, splice clicks, high-CFG clipping, and INT4 electrical buzz sound markedly louder than normal speech. Use headphones for stereo full-duplex clips (Ch. 9) and binaural spatial scenes (Ch. 18).
+> **Audio Assets & Listening Safety**: The repository ships with **Audio Pack v2** (the 3.20 s cafe Hero Clip suite, same-sentence sarcasm and four-emotion clips, stereo full-duplex dialogues, and sibilant stress tests) alongside 18 chapter-matched contrast suites. Browse the full catalog and blind-listening protocol in [`HB-05`](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md#sec-3) or run `.venv/bin/python scripts/omni_lab.py audio all --lang en`. Always lower your playback volume before pressing play—pure tones, splice clicks, high-CFG clipping, and INT4 electrical buzz sound markedly louder than normal speech. Use headphones for stereo full-duplex clips (Ch. 9) and binaural spatial scenes (Ch. 18).
 
 ### Four Common Questions Before You Begin
 
-- **Can I finish the course on an ordinary CPU laptop?** Yes. All 26 chapters, standalone workbooks, 12 audible micro-toys, and 14 browser labs run in seconds on CPU. You only need a cloud GPU when fine-tuning multi-billion-parameter checkpoints or stress-testing concurrent serving via [`HB-01`–`HB-07`](../codes/chapters/ch00/research_en/README.md).
+- **Can I finish the course on an ordinary CPU laptop?** Yes. All 26 chapters, standalone workbooks, 14 audible micro-toys, and 14 browser labs run in seconds on CPU. You only need a cloud GPU when fine-tuning multi-billion-parameter checkpoints or stress-testing concurrent serving via [`HB-01`–`HB-07`](../codes/chapters/ch00/research_en/README.md).
 - **What if my math or signal-processing background is rusty?** Listen to the four failure contrasts, run `toy 01 / 02` in the [Quickstart](00a_quickstart.md), and read only the four real-valued sections of [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) before moving into [Chapter 1](01_problem-definition.md). Come back for Gate 1B before Chapter 2, and treat [Appendix C](23_appendix-advanced-math.md) strictly as an on-demand reference.
 - **Why can't I rank papers by raw WER, MOS, or UTMOS?** Text normalization choices alone can shift the same ASR model's word error rate by several percentage points, and different human panels shift absolute MOS scores. Always align test conditions using the four evaluation red lines in [Chapter 15](15_evaluation-benchmarks-selection.md).
 - **Why won't audio scrub bars or embedded simulators work when I open a single Markdown file?** Keep the repository folder structure intact and run `.venv/bin/python scripts/serve_site.py` from the repository root. Opening `http://127.0.0.1:8877/site_en/index.html` enables HTTP `206` range seeking for every WAV file and loads all embedded micro-simulators cleanly; the compiled offline PDF also includes full vector equations and multi-level bookmarks.
@@ -135,7 +135,7 @@ Once you create the lightweight `.venv` in the [Quickstart](00a_quickstart.md), 
 - [ ] **Step 2**: Follow the [Quickstart (`00a`)](00a_quickstart.md) to set up `.venv` and run `omni_lab.py doctor` plus `toy 01 / 02`.
 - [ ] **Step 3**: Run `first_omni_lab --save-wav` and vary all four knobs to see bitrate, frame rate, and first-audio latency move together.
 - [ ] **Step 4**: Read the four real-valued sections of [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1), then step straight into [Chapter 1](01_problem-definition.md) for the field map.
-- [ ] **Step 5**: Bookmark the [Interactive Glossary](../site_en/glossary.html), [Ecosystem Dashboard](../site_en/ecosystem.html), and [Appendix B Triage Tree](22_appendix-guide.md) before entering Week 2.
+- [ ] **Step 5**: Bookmark the [Interactive Glossary](../site_en/glossary.html), [Ecosystem Dashboard](../site_en/ecosystem.html#tab-wizard), and [Appendix B Triage Tree](22_appendix-guide.md) before entering Week 2.
 
 There is no need to memorize jargon or formulas up front. In the [Quickstart](00a_quickstart.md) right ahead, 10 minutes for your first listen and environment check plus 15 minutes for your first pure-NumPy lab is all it takes to hear a 3.20-second cafe order fall apart under bad sampling and single-stage quantization. Whenever you are ready, turn the page and dive in.
 

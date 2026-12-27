@@ -6,10 +6,10 @@
 >
 > - **When to read**: Read this alongside Chapter 15 when designing paper baselines, vetting commercial open-source licenses, or auditing dataset compliance.
 > - **What you gain**: Identify unsaturated benchmarks and commercially clean models across six tracks, apply anti-drift evaluation rules, and audit `L01`–`L29` license traps.
-> - **10-minute minimal path**: Scan the three quick-reference tables in §0 for initial screening, then open the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** to filter all 88 datasets, 88 benchmarks, 7 SOTA matrices, and three-track costs.
-> - **What to skip first**: If you are just starting with waveforms, codecs, or inference scripts, start with `HB-05` (12 micro-toys) or `HB-01`/`HB-02` and return before model selection.
+> - **10-minute minimal path**: Scan the three quick-reference tables in §0 for initial screening, then open the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-wizard)** to filter all 88 datasets, 88 benchmarks, 7 SOTA matrices, and three-track costs.
+> - **What to skip first**: If you are just starting with waveforms, codecs, or inference scripts, start with `HB-05` (micro-toys and hands-on labs) or `HB-01`/`HB-02` and return before model selection.
 
-> **Single-Source Architecture (Information cutoff: 2026-12-25)**: Rather than duplicating fast-aging pricing tables and 176-row corpus lists in Markdown, this handbook focuses on **evaluation methodology, saturated-baseline warnings, anti-drift guardrails, and the `L01`–`L29` four-layer open-source license ledger**. All dynamic tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json) in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)**. Maintainer CI rules (the 21 banned arXiv IDs and citation errata) live exclusively in **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**.
+> **Single-Source Architecture (Information cutoff: 2026-12-25)**: Rather than duplicating fast-aging pricing tables and 176-row corpus lists in Markdown, this handbook focuses on **evaluation methodology, saturated-baseline warnings, anti-drift guardrails, and the `L01`–`L29` four-layer open-source license ledger**. All dynamic tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json) in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)**. Maintainer CI rules (the 21 banned arXiv IDs and citation errata) live exclusively in **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**.
 >
 > **Evidence Scope**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[B-Official Docs & Paper]`**. Always verify split names, text normalizers, and hardware concurrency before citing benchmark numbers.
 
@@ -21,7 +21,7 @@
 
 Pick the shortest route for your immediate task:
 
-- **Paper evaluation**: Lock unsaturated benchmarks in §0.1, review the seven saturated baselines in §1.2, and pull apples-to-apples rows from the [Ecosystem Dashboard](../../../../site_en/ecosystem.html) ([`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)).
+- **Paper evaluation**: Lock unsaturated benchmarks in §0.1, review the seven saturated baselines in §1.2, and pull apples-to-apples rows from the [Ecosystem Dashboard](../../../../site_en/ecosystem.html#tab-sota) ([`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)).
 - **Commercial sign-off**: Filter red-light NC/GPL items with §0.3, check every dependency against `L01`–`L29` in §3.3, and shortlist clean corpora from §0.2.
 - **Citation audit or repo maintenance**: Open [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md) and [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
 
@@ -68,18 +68,24 @@ Pick the shortest route for your immediate task:
 
 ## 1. Corpus & Benchmark Evaluation Methodology (`[B-Official Docs & Paper]`)
 
-> **Interactive Full Registry (Single Source)**: All **88 verified corpora** (ASR/ST, TTS/emotion, full-duplex dialogue, music/SFX/AV, clinical/scientific) and **88 verified benchmarks** (`1,211` fields) live in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and render live with track, license, sample-rate, and metric filters in the **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)**.
+> **Interactive Full Registry (Single Source)**: All **88 verified corpora** (ASR/ST, TTS/emotion, full-duplex dialogue, music/SFX/AV, clinical/scientific) and **88 verified benchmarks** (`1,211` fields) live in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and render live with track, license, sample-rate, and metric filters in the **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-metrics)**.
 
 <a name="sec-1-1"></a>
 
 ### 1.1 Eight Reporting Elements & Four Audio Evaluation Red Lines
 
-Every quantitative audio claim must specify eight elements—**dataset and split, acoustic condition, causal/lookahead setup, metric definition and direction, matched baseline, aggregation and seeds, hardware/latency context, and primary source**—while enforcing four red lines (automated in `workshops/02_codec_eval_and_redlines/` and [HB-07](07_capstone_voice_agent_and_omni_sft.md)):
+Every quantitative audio claim must specify eight elements—**dataset and split, acoustic condition, causal/lookahead setup, metric definition and direction, matched baseline, aggregation and seeds, hardware/latency context, and primary source**—while enforcing four red lines (automated in `workshops/02_codec_eval_and_redlines/` and [HB-07](07_capstone_voice_agent_and_omni_sft.md#ws-02)):
 
 1. **Never compare absolute MOS across different listening panels**: Report same-panel paired blind CMOS, MUSHRA, or confidence intervals.
 2. **Proxy metrics never replace human listening**: `UTMOS`, `FAD`, and LLM judges carry systematic bias. Anchor cross-model voice cloning to raw-audio `SIM-o` (never reconstructed `SIM-r`), and pin identical text normalizers on both reference and hypothesis.
 3. **Separate `streaming`, `strictly causal`, and hop-normalized `RTF`**: Normalize real-time factor strictly by **new hop duration** ($\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} < 1$), stating lookahead $N_{\mathrm{look}}$, GPU SKU, and concurrent streams.
 4. **Always run artifact probes**: After quantization, enhancement, or low-bitrate coding, audit Mandarin four-tone $f_0$, 4–8 kHz fricative retention, and emotion SER alongside clean WER.
+
+![Full-stack contamination-resistant audio evaluation pipeline and 268-repo four-layer license gate](../../../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg)
+
+The diagram distills release verification into two serial gates. The upper track encodes the eight reporting elements and four red lines into a five-stage pipeline (leakage-free base, pinned normalizer, five-axis metrics, statistical confidence verification, and release approval) pinned to hardware SKU and random seed. The lower track runs the fail-closed four-layer license gate over all 268 pinned repositories in `SOURCES.lock.json`, blocking code, weight, `L05–L06` data NC taint, and `L07–L12` bundled dependency traps.
+
+> **Failure boundary**: Mixing one-sided text normalization or cross-panel absolute MOS into an evaluation run—or auditing only root `MIT`/`Apache-2.0` badges while skipping weights and upstream training corpora—produces false SOTA claims or pre-launch legal blocks.
 
 <a name="sec-1-2"></a>
 
@@ -103,14 +109,14 @@ These seven classics are saturated or structurally flawed in 2026; keep them for
 
 ## 2. Closed Systems, SOTA Matrices & Three-Track Cost Anti-Drift Rules (`[B-Official Docs & Paper]`)
 
-> **Single Source & Live Cost Calculator**: All 10 closed-source families / 17 system cards, 2026–2027 Q1 deprecation and price-hike timelines, 7 SOTA matrices (Matrices 1–7), and commercial vs. self-hosted cost tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) inside **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (Tabs 1–4). Interactive dual-H100 HA break-even checks also run in [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
+> **Single Source & Live Cost Calculator**: All 10 closed-source families / 17 system cards, 2026–2027 Q1 deprecation and price-hike timelines, 7 SOTA matrices (Matrices 1–7), and commercial vs. self-hosted cost tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) inside **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-pricing)** (Tabs 1–4). Interactive dual-H100 HA break-even checks also run in [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
 
 Enforce five anti-drift guardrails whenever reading leaderboards, closed APIs, or cost snapshots:
 
 1. **Never merge split revisions or checkpoint sizes**: Keep Open ASR 8-set, 7-set, and 2026 9-set separate; `MMAU` original `test-mini` vs. `v05.15.25` differs by 5–6 pp; split `Video-MME` by `w/ audio`, `w/o sub`, and `w/ sub`; separate `CosyVoice 3` 0.5B vs. 1.5B.
 2. **Track simulator versions and deprecated APIs**: Separate $\tau^3$-Voice `user_sim_v1.1` from `v1.0`. Never carry deprecated `grok-voice-think-fast-1.0` scores onto `Grok Voice 3.0`, and archive `gemini-live-1 / duplex-1` and `gpt-live-1.2` distinctly from earlier previews.
 3. **Verify negative evidence**: As of `2026-12-25`, open **Meta Llama 4** weights include no native audio encoder (and there is no Llama 5 audio); **Apple AFM (`2507.13575`)** is text+vision only (speech lives in `SpeLangy`/`SALAD`); **Gemma 4** supports native audio on `E2B`/`E4B`/`12B Unified` only.
-4. **Check deprecation timelines before sign-off**: Inspect Tab 4 of the [Ecosystem Dashboard](../../../../site_en/ecosystem.html) for sunset dates (OpenAI 2027 Q1 retirements, Google `lyria-realtime-exp` shutdown, `gemini-3.8-flash-tts` 2027-01-01 repricing, and Hume AI EVI permanent sunset).
+4. **Check deprecation timelines before sign-off**: Inspect Tab 4 of the [Ecosystem Dashboard](../../../../site_en/ecosystem.html#tab-pricing) for sunset dates (OpenAI 2027 Q1 retirements, Google `lyria-realtime-exp` shutdown, `gemini-3.8-flash-tts` 2027-01-01 repricing, and Hume AI EVI permanent sunset).
 5. **Compare three tracks on one workload**: Normalize around a 5-minute 10-turn call, account for prefix-cache hit rates (avoiding `3.5×–5.9×` $O(K^2)$ miss bills), and include dual-H100 HA fixed costs (`dual_h100_ha_floor` break-even **`347k–1,119k min/mo`**; unredundant `h_ha_0` floor **`278k–1,071k min/mo`**).
 
 <a name="sec-2-1"></a>
@@ -141,7 +147,7 @@ Enforce five anti-drift guardrails whenever reading leaderboards, closed APIs, o
 
 ### 2.3 Extended Book-Wide Model, Framework & Benchmark Reference Index (88 Entries)
 
-Long-tail models, frameworks, and specialized benchmarks cited across Chapters 1–20 (outside the 268 pinned repositories in `SOURCES.lock.json`, yet cross-referenced to this handbook and the ecosystem board) are indexed below and compiled by `scripts/site_data_bundle.py` into the searchable extended catalog of **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** without altering the 268 pinned repository count. Entries lacking a public arXiv identifier or open weights state verified provenance and licensing boundaries without speculation.
+Long-tail models, frameworks, and specialized benchmarks cited across Chapters 1–20 (outside the 268 pinned repositories in `SOURCES.lock.json`, yet cross-referenced to this handbook and the ecosystem board) are indexed below and compiled by `scripts/site_data_bundle.py` into the searchable extended catalog of **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-repos)** without altering the 268 pinned repository count. Entries lacking a public arXiv identifier or open weights state verified provenance and licensing boundaries without speculation.
 
 | ID | Name | Chapter | Category & Role | Verified Source / arXiv | License & Compliance Boundary | Concise Summary |
 | :-: | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -246,7 +252,7 @@ Checking only a GitHub root `LICENSE` badge invites compliance failures. [`SOURC
 
 ### 3.1 Five-Tier Fetch Policy in `SOURCES.lock.json` (268 Pinned Repositories)
 
-[`SOURCES.lock.json`](../SOURCES.lock.json) (`schema_version: 2.1`, `verified_date: 2026-12-25`) pins **268 repositories** across Cat 1–Cat 9 (`259` GitHub + `9` Hugging Face, 100% locked to 40-char commit SHAs; browse interactively in the [Ecosystem Dashboard](../../../../site_en/ecosystem.html) and [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md)). Sparse checkout permits **201 repos** by default (`197` permissive + `4` weak copyleft) and isolates **67 repos**: **2 `strong_copyleft`** (`Plachtaa/seed-vc` GPL-3.0 and `unslothai/unsloth` AGPL-3.0 Studio/CLI, requiring `--allow-copyleft`) and **65 `non_commercial_research`** (requiring `--allow-non-commercial`), alongside `closed_api_metadata_only`.
+[`SOURCES.lock.json`](../SOURCES.lock.json) (`schema_version: 2.1`, `verified_date: 2026-12-25`) pins **268 repositories** across Cat 1–Cat 9 (`259` GitHub + `9` Hugging Face, 100% locked to 40-char commit SHAs; browse interactively in the [Ecosystem Dashboard](../../../../site_en/ecosystem.html#tab-license) and [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md)). Sparse checkout permits **201 repos** by default (`197` permissive + `4` weak copyleft) and isolates **67 repos**: **2 `strong_copyleft`** (`Plachtaa/seed-vc` GPL-3.0 and `unslothai/unsloth` AGPL-3.0 Studio/CLI, requiring `--allow-copyleft`) and **65 `non_commercial_research`** (requiring `--allow-non-commercial`), alongside `closed_api_metadata_only`.
 
 Separate read-only code checkout from production deployment: `Amphion` and `LivePortrait` have MIT code, yet shipping their pretrained `Emilia` weights (`L05`) or default `InsightFace` detector (`L11`) still triggers non-commercial restrictions.
 
@@ -310,6 +316,12 @@ The table below tracks cross-jurisdiction audio AI compliance and provenance mil
 | **REG-06** | Tennessee, US (US Tennessee) | `Tennessee ELVIS Act` (Ensuring Likeness Voice and Image Security Act) | **In Force** (`2024-07-01` effective) | Explicitly adds voice and AI voice replicas to state publicity-rights protection, imposing liability for unauthorized commercial voice use or tools primarily built to clone voices without authorization | Enforce rights-holder authorization and speaker allowlists for commercial zero-shot voice cloning; block open unauthenticated third-party voice cloning |
 | **REG-07** | United States Federal (US Federal) | `US Federal NO FAKES Act` (S.4591 / H.R.8915 legislative track) | **Pending (Not Enacted)** (passed Senate Judiciary `2026-06-18`; pending full Congressional action as of `2026-12-25`) | Proposes a federal right over digital voice/visual replicas with DMCA-style notice-and-takedown workflows; tracked as a compliance advisory rather than enacted law | Prepare voice-rights verification, speaker blocklists, and rapid notice-and-takedown ticket hooks while tracking final Congressional status |
 
+![Real-time audio defense-in-depth safety guardrails and neural voice anonymization loops](../../../../figures_en/svg/svg_arch_hb06_safety_guardrails_privacy.svg)
+
+Alongside the regulatory timeline, the diagram outlines two pre-launch engineering defenses. The upper loop stacks four real-time safety layers—`CADV` source separation against ambient injection, `AudioGuard` logical-OR audio-text blocking, `SARSteer` inference-time activation steering, and speaker allowlist checks—routing any violation directly to a fail-closed mute or refusal bus. The lower loop contrasts zero-model `McAdams` LPC pole-angle warping $\phi'$ (preserving glottal excitation) against modern `VoicePrivacy` three-way content/timbre/prosody neural resynthesis, which sustains higher anonymization EER against informed attackers.
+
+> **Failure boundary**: Deploying safety classifiers solely on post-ASR text while omitting `CADV`/`AudioGuard` acoustic filters—or relying on a single fixed `McAdams` coefficient against informed attackers—leaves cross-modal prompt injections and adaptive voiceprint recovery unblocked.
+
 ---
 
 <a name="sec-4"></a>
@@ -324,6 +336,6 @@ All 831 verified arXiv entries live in [`reports/reference_titles.json`](../../.
 
 ## Further Navigation
 
-- Interactive leaderboards, 88 datasets / 88 benchmarks explorer, and three-track cost calculator: **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)).
+- Interactive leaderboards, 88 datasets / 88 benchmarks explorer, and three-track cost calculator: **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)** (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)).
 - Evaluation math, Four Red Lines, and selection trees: [Chapter 15](../../../../chapters_en/15_evaluation-benchmarks-selection.md) ([`fig128`](../../../../figures_en/fig128_concept_four_eval_redlines.png), [`fig129`](../../../../figures_en/fig129_concept_selection_decision_tree.png), [`fig160`](../../../../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png)) and [Chapter 16](../../../../chapters_en/16_safety-watermarking-privacy.md).
 - Companion benchmark authority and governance docs: [`docs/benchmark-sources.md`](../../../../docs/benchmark-sources.md), [`docs/source-authority.md`](../../../../docs/source-authority.md#english), [`docs/evidence-review.md`](../../../../docs/evidence-review.md), and [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md).

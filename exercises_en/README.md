@@ -2,7 +2,9 @@
 
 🌐 [简体中文](../exercises/README.md) ｜ **English**
 
-This directory hosts all **332** zero-GPU exercises for Chapters 0–20 and Appendices A–B (the remaining 6 proof-verification exercises remain in [Appendix C](../chapters_en/23_appendix-advanced-math.md), totaling **338**).
+This directory hosts all **332** zero-GPU tiered CLI hands-on exercises for Chapters 0–20 and Appendices A–B (the remaining 6 proof-verification exercises remain in [Appendix C](../chapters_en/23_appendix-advanced-math.md), totaling **338** CLI auto-verified exercises).
+
+> **Two Separate Exercise Pools (Counted Independently)**: Beyond the **338** CLI hands-on exercises verified automatically via `scripts/omni_lab.py check`, twelve core system chapters (Chapters 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 15, and 19) each include one standalone **`CAP-XX` (`[T5]` System Design Capstone + 100-point Rubric)** for end-to-end architecture reviews, tradeoff defense, and design walkthroughs. These 12 capstones are tracked separately from the 338 CLI exercises.
 
 | # | Workbook | Range | Count |
 |---:|---|---|---:|

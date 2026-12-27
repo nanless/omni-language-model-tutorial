@@ -136,6 +136,35 @@ Under Eq. `(11-7)` with $\sigma_0^2 = 1.0, \gamma_{\mathrm{dec}} = 0.85, n_{\mat
 
 </details>
 
-> **Handbook Bridges and Next-Chapter Navigation**: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and `ms-swift` LoRA execution, proceed to **[HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**; consult the **[Ecosystem Dashboard](../site_en/ecosystem.html)** and **[HB-06 §1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** for the 88-corpus ledger and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** for distributed curation scripts. Next, move into **[Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization](../chapters_en/12_multimodal-sft-and-preference.md)**, followed by **[Chapter 13](../chapters_en/13_audio-reinforcement-learning.md)** on online audio reinforcement learning and full-duplex `DuplexPO`.
+> **Handbook Bridges and Next-Chapter Navigation**: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and `ms-swift` LoRA execution, proceed to **[HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03)**; consult the **[Ecosystem Dashboard](../site_en/ecosystem.html#tab-license)** and **[HB-06 §1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-1)** for the 88-corpus ledger and **[HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-4)** for distributed curation scripts. Next, move into **[Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization](../chapters_en/12_multimodal-sft-and-preference.md)**, followed by **[Chapter 13](../chapters_en/13_audio-reinforcement-learning.md)** on online audio reinforcement learning and full-duplex `DuplexPO`.
+
+---
+
+<a id="cap-11"></a>
+
+### CAP-11: `[System Design]` 1M-Hour Multimodal Curation, Decontamination & Lhotse Pretraining Pipeline
+
+**Scenario & Hard Constraints**: Your team acquired `1M hours` of multilingual web podcasts, BGM-backed speech, and dual-speaker short videos mixing `CC-BY-4.0` and `CC-BY-NC-4.0` sources. Starting from an existing 7B text backbone, design a commercially clean omni pretraining pipeline with four hard gates: zero non-commercial taint, quantified clean-hour yield, preserved emotional paralinguistics, and protected text reasoning with zero cross-clip bleed or eval leakage.
+
+**Deliverables**:
+1. **Four-Layer License Gate & Dual-Track Curation**: Define automated `L1–L4` CI manifest fields (reference [HB-06 §3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-3)), estimate net clean hours after `S1–S6` curation plus `S7` dedup on `1M h`, and set separate `DNSMOS` thresholds for general and expressive tracks.
+2. **Two-Tier Decontamination & Zero-Pad Packing**: Specify `b=16, r=8` 4-gram acoustic MinHash LSH and speaker-disjoint cosine filtering. Architect WebDataset `.tar` shards (1,000 clips/shard), Lhotse 8-bucket dynamic sampling, and FlashAttention `varlen` (`cu_seqlens` plus per-segment RoPE resets; scripts in [HB-03 §4](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-4)).
+3. **Five-Stage Freeze/Unfreeze & Mixing Schedule**: Specify module freeze/unfreeze states across Stages 1–5, four-modality loss exponent $\gamma$, domain temperature $T_{\mathrm{mix}}$, and pure-text replay share $\rho_{\mathrm{txt}}$.
+
+**Two Failure Drills (Required)**:
+- **Failure Drill A (Over-Strict Gate + Recursive Synthetic Loop)**: Data engineers raise `DNSMOS` uniformly to `3.6`, while running 6 recursive generations of synthetic speech with transcript-only dedup to inflate hours. Explain both resulting acoustic degradations quantitatively and give the exact fix.
+- **Failure Drill B (Video Drowning + Missing `cu_seqlens` + Low Text Replay)**: In Stage 2 four-modality training, the team uses raw token averaging ($\gamma = 0$), drops `cu_seqlens` during packing, and cuts text replay to `5%`. Diagnose all three concurrent failures and prescribe each fix.
+
+<details><summary>Grading Rubric & Reference Blueprint (100-Point Rubric)</summary>
+
+| Dimension | Points | Full-Credit Core Criteria | Major Deduction Red Lines |
+|---|---:|---|---|
+| **1. Four-Layer License & Yield Budget** | 20 pts | Enforce logical-AND `L1 code / L2 teacher weights / L3 raw audio / L4 consent` per shard (pin `Emilia-YODAS/`, use `Streaming Sortformer v2` or `pyannote 3.1`); budget `25%–36%` `S1–S6` yield (`~28%` post-dedup) on `1M h`; split `DNSMOS = 3.0` (main) vs. `2.6` (expressive + spot-listening) | Approve a repo solely on `MIT` code license, or omit the `3–4×` raw crawl overhead budget (`>= 10` pts off) |
+| **2. Two-Tier Decontamination & `varlen` I/O** | 20 pts | Pair 4-gram acoustic MinHash ($b=16, r=8, s^* \approx 0.71$) against re-encoded reposts with speaker cosine clustering ($\ge 0.75$ edges; strict `> 0.85` veto) against same-speaker leaks; use WebDataset `.tar` (`3,000×` fewer IOPS) and `varlen` (`69.4% -> ~2%` padding) | Deduplicate only by filename, MD5, or transcripts while omitting speaker-disjoint splitting (`>= 10` pts off) |
+| **3. Five-Stage Curriculum & Mixing** | 20 pts | Avoid the 133× textless cold-start tax via text init, low-rate codebooks, and forward KL; freeze text in Stage 1, unfreeze with `45%–55%` text replay in Stage 2, freeze Thinker in Stage 3; set $\gamma = 0.5$ and keep $T_{\mathrm{mix}} \in [1.5, 3.0]$ below the 4-epoch overfitting line | Unfreeze all parameters in Stage 1, or push $T_{\mathrm{mix}} \ge 5.0$ and overfit rare pools (`>= 10` pts off) |
+| **4. Failure Drill A Triage** | 20 pts | Show `DNSMOS = 3.6` crosses the `3.5` cliff, slashing expressive survival (`>95%` false rejection on warm `q=3.2` speech); show 6 pure-synthetic generations at `20%` shrink drop variance to $0.8^6 \approx 26\%$; restore dual-track gates and hold `25%–50%` human anchors with tail-diversity audits | Miss the `3.5` false-rejection cliff, or try to fix recursive collapse by adding more synthetic volume (`>= 10` pts off) |
+| **5. Failure Drill B Triage** | 20 pts | Diagnose all three faults: $\gamma = 0$ hands `~97%` weight to video (fix: $\gamma = 0.5$ for `6.4×` boost); missing `cu_seqlens` leaks `80%–87.5%` cross-clip attention causing timbre bleed (fix: block-diagonal mask + segment RoPE reset); `5%` replay triggers long-run text collapse (fix: `50%` replay or MoLoRA; [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03)) | Miss any of the three concurrent faults or omit per-segment RoPE resets (`7` pts off per omission) |
+
+</details>
 
 ---

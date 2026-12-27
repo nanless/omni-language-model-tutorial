@@ -430,7 +430,7 @@ Summary of all 12 quantitative diagnostic anchors (aligned with the current 26-d
 
 ### 22.4.3 Layer-1 End-to-End Capstone Blueprint & Four-Red-Lines Grading Rubric (Linked to `HB-07`)
 
-This subsection specifies hardware tiers, dual-track Layer-1 specifications, a 30-minute cold-start checklist, and our unified **Four-Red-Lines Pass/Fail Rubric**. Full GPU commands live in **[HB-07 End-to-End Capstones](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**:
+This subsection specifies hardware tiers, dual-track Layer-1 specifications, a 30-minute cold-start checklist, and our unified **Four-Red-Lines Pass/Fail Rubric**. Full GPU commands live in **[HB-07 End-to-End Capstones](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#sec-1)**:
 
 | Hardware Tier | Applicable Track | Compute & Budget Requirements | Estimated Effort (M1→M4) |
 |---|---|---|---|
@@ -441,7 +441,7 @@ This subsection specifies hardware tiers, dual-track Layer-1 specifications, a 3
 > **First-30-Minute Cold-Start Checklist**:
 >
 > 1. Run `.venv/bin/python scripts/omni_lab.py run appendix_b --lang en` (or `run C08 --trace --lang en`) to confirm all 12 fault snapshots pass;
-> 2. Open **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** and complete Workshop 1's Tier 0 zero-cost dry run (`GenerationFence` & `PhantomRollbackController`);
+> 2. Open **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-01)** and complete Workshop 1's Tier 0 zero-cost dry run (`GenerationFence` & `PhantomRollbackController`);
 > 3. Pick your hardware path: configure mic + API key for Track 1 WebRTC calling, or run Track 2's 10-sample overfit check on a 24 GiB GPU.
 
 #### Capstone Track 1: Sub-400 ms WebRTC Full-Duplex Voice Agent (`HB-07 Workshop 1`)

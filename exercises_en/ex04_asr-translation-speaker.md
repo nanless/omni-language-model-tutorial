@@ -316,3 +316,47 @@ Standard MER counts 1 substitution + 1 insertion (`review → rui + wei`), givin
 </details>
 
 ---
+
+<a id="cap-04"></a>
+
+## System Design Capstone (CAP-04): Multilingual Live ASR, Simultaneous Translation & Diarization Architecture
+
+> **Scope Note**: This is a standalone open-ended system-design capstone (separate from numbered exercises `E04-01–E04-20`). It integrates streaming ASR, post-ASR text hygiene, adaptive simultaneous interpretation, and multi-talker diarization or target extraction from Chapter 4.
+
+### Scenario & Hard Constraints
+
+A multinational enterprise must deploy an on-premises live captioning and bilingual simultaneous interpretation service for `60-minute` meetings with `8` speakers (mixing Chinese, English, and German, with `15%–20%` two-party overlap and `500` proprietary product hotwords):
+
+- **Hardware & License Budget**: A single `1×A800-80GB` server must host `16` concurrent meeting streams using commercially permissive open-source components throughout (verify licenses in [`ecosystem.html#tab-license`](../site_en/ecosystem.html#tab-license)).
+- **Latency Ceiling**: Steady-state source-language caption display latency must stay `<= 450 ms` with zero committed-caption rollback, and German-to-English/Chinese simultaneous interpretation must hold `LAAL <= 1.8 s`.
+- **Quality & Anti-Hallucination Redlines**: Silence segments longer than `15 s` must keep hallucination rates `< 2%`. Two-party barge-in spans must avoid the single-speaker clustering overlap floor and be audited jointly via `DER`, `tcpWER` ($\Delta = 5.0\ \mathrm{s}$), and `MER` (for code-switching).
+
+### Deliverables
+
+1. **End-to-End Architecture & Budget Breakdown**: Draw the complete pipeline from `16 kHz` mixed audio through neural VAD, streaming diarization (`Streaming Sortformer` or `DiariZen`), dual-track streaming ASR (`Parakeet-TDT` or `Qwen3-ASR` with a `TCPGen` hotword prefix trie), the post-ASR text layer (LCP stabilizer, reduplication allowlist, and `REQUIRE/FORBID-ITN`), and adaptive simultaneous translation (`AlignAtt` / `EMMA` or `Hibiki`). Assign a per-stage latency budget (`ms`) and VRAM plan.
+2. **Two Production Incident Postmortems (Root Cause & Quantitative Fix)**:
+   - **Incident A (Silence Hallucination Flood + Idiom Corruption)**: During a `25 s` mid-meeting pause, captions repeatedly spam *"Thank you for watching, please subscribe."* When discussion resumes, *"roughly three or four people attended"* is rewritten as *"roughly 34 people attended."* Diagnose both faults via §4.2.3–§4.2.4 and specify a layered fix.
+   - **Incident B (German Verb-Final Mistranslation + Missed Overlapped Speaker)**: A German speaker utters a verb-final clause based on `"Ich habe gestern im Café einen Kaffee getrunken"`, and the interpreter commits `"ordered"` before `"getrunken"` arrives. During a `12 s` bilingual barge-in, post-meeting `cpWER` looks clean even though human reviewers catch a missing talker. Explain both causes via `LAAL`, `AlignAtt/EMMA`, and `tcpWER`, then redesign the pipeline.
+
+<details><summary>100-Point System Design Rubric & Reference Architecture</summary>
+
+```text
+[16 kHz Meeting Stream] -> [Neural VAD Silence Gate] -+-> [Streaming Sortformer / DiariZen Arrival-Order Diarization] -+
+                                                      +-> [Streaming TDT / 12.5 Hz LLM-ASR + TCPGen Hotword Trie]      |
+                                                                       |                                               v
+                                                                       v                                    [Timestamp Alignment]
+                                                           [Post-ASR Text: LCP(W=4,m=2) + Stutter Filter + DF-ITN] -> [Stable Captions]
+                                                                       |
+                                                                       v
+                                                           [AlignAtt / EMMA Adaptive Simul-ST (LAAL <= 1.8 s)] ----> [Live Translation]
+```
+
+| Grading Dimension | Points | Full-Credit Criteria |
+|---|---:|---|
+| **1. End-to-End Topology & Component Choices** | `25` | Chains VAD, arrival-sorted/powerset diarization (avoiding the `16.7%` single-talker overlap floor), streaming ASR + prefix-trie hotwords (never stuffing 500 terms into prompts), post-ASR text hygiene, and adaptive Simul-ST under commercial licenses (see [`HB-02 §3`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-3)). |
+| **2. Latency & VRAM Quantitative Budget** | `25` | Breaks down every stage (e.g., `160–240 ms` chunk + `60 ms` acoustic/decode + `50–80 ms` LCP quorum lag + `40 ms` transport/UI $\le 450\ \mathrm{ms}$); budgets `16` concurrent streams on `80 GiB` with KV headroom; evaluates Simul-ST strictly via `LAAL` (`<= 1.8 s`) rather than gameable `AL`. |
+| **3. Incident A Analysis (Silence Drift & Over-ITN)** | `20` | Identifies acoustic anchor loss on ungated AED/LLM-ASR past `10 s` silence (`AUDIORATIO < 0.2`, entropy near `1.0`), pairing neural VAD, disabled noisy carry-over, and attention probes or Eq. (4-8) subspace projection; enforces `REQUIRE-ITN / FORBID-ITN` to protect idioms from digit corruption. |
+| **4. Incident B Analysis (SOV Blind Spot & Overlap Audit)** | `20` | Shows why small-$k$ `Wait-k` blindly guesses verbs on German SOV clauses and switches to `AlignAtt`/`EMMA` dynamic waiting; explains why time-blind `cpWER` hides displaced hallucinations and upgrades auditing to `tcpWER` ($\Delta = 5\ \mathrm{s}$), powerset diarization, and bilingual `MER`. |
+| **5. Evaluation & Operational Governance** | `10` | Locks one shared text normalizer across models, refuses to mix `8-Set` and `9-Set` scores, and maintains a clean-speech regression suite to guard against hotword false positives. |
+
+</details>

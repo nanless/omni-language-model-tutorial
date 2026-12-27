@@ -83,12 +83,16 @@ pip install -r requirements.txt
 | `10` | `toy10_int4_vocoder_buzz.py` | Ch. 14 | INT4 vocoder tail metallic buzz vs. mixed-precision crisp fricatives | `E14-07` |
 | `11` | `toy11_spatial_comb_se.py` | Ch. 18 | Aggressive SE hollowing + 2 ms dual-mic comb-filter metallic ring | `E18-12` |
 | `12` | `toy12_watermark_wash.py` | Ch. 16/19 | Spread-spectrum watermark RVQ washout vs. latent survival + 120 ms AV skew | `E16-02` |
+| `13` | `toy13_sarcasm_audio_blind.py` | Ch. 7 | Paralinguistic sarcasm vs. audio-blind text failure ($f_0$, pause, and breathy inversion) | `E07-01` |
+| `14` | `toy14_eval_trap_norm_simr.py` | Ch. 15 | Three eval traps: one-sided normalizer phantom WER, silence >100% insertion, `SIM-r` bias | `E15-01` |
+
+> **Micro-Toys & System-Design Capstone Note**: `codes/toys/` has expanded to 14 single-file micro-toys aligned with Chapters 7 and 15 (adding `toy13` paralinguistic sarcasm and `toy14` evaluation traps; see [`codes/toys/README_EN.md`](../../../toys/README_EN.md)). The independent exercise series also adds 12 cross-chapter system design capstones (`CAP-03/04/05/06/07/09/10/11/13/14/15/19`) targeting end-to-end architecture trade-offs, full-duplex latency budgets, and capacity sizing, counted separately from the 338 chapter exercises in §2 below.
 
 <a name="sec-1-4"></a>
 
 ### 1.4 Four Zero-GPU-Compatible Engineering Workshops (`workshops/01..04/`)
 
-[`workshops/`](../../../../workshops/README.md) provides four importable, unit-tested repositories supporting pure CPU offline loops (`--mode cpu-offline`), documented in **[HB-07](07_capstone_voice_agent_and_omni_sft.md)**:
+[`workshops/`](../../../../workshops/README.md) provides four importable, unit-tested repositories supporting pure CPU offline loops (`--mode cpu-offline`), documented in **[HB-07](07_capstone_voice_agent_and_omni_sft.md#sec-1)**:
 
 | Workshop Directory | Core Engineering Loop | Zero-GPU Runner |
 | :--- | :--- | :--- |
@@ -377,7 +381,7 @@ node assets/readme/lab/check-labs-browser.mjs
 ## Further Navigation
 
 - 15-minute quickstart pipeline and zero-GPU lab roadmap: see [`00a_quickstart.md`](../../../../chapters_en/00a_quickstart.md) and [`fig165`](../../../../figures_en/fig165_concept_quickstart_lab_pipeline.png).
-- Advance from zero-GPU exercises to end-to-end production capstones across all four runnable workshops (`workshops/01..04/`): see [Handbook 07: End-to-End Voice Agent & Omni SFT Capstone](07_capstone_voice_agent_and_omni_sft.md).
+- Advance from zero-GPU exercises to end-to-end production capstones across all four runnable workshops (`workshops/01..04/`): see [Handbook 07: End-to-End Voice Agent & Omni SFT Capstone](07_capstone_voice_agent_and_omni_sft.md#sec-1).
 - Single-source manifest for all 26 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`COVERAGE_EN.md`](../COVERAGE_EN.md); companion maintainer docs live in `docs/figure-evidence.md` and `docs/README.md`, with workspace skills at `.agents/skills/omni-audio-lab-authoring/SKILL.md`, `.agents/skills/omni-figure-pipeline/SKILL.md`, and `.agents/skills/omni-exercises-and-kernels/SKILL.md`.
 - Third-party components and real short speech anchor licenses: see [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
-- Evaluation red lines, six-track selector, single-source leaderboards, and four-layer license audit: see [Handbook 06: Evaluation Methodology, Single-Source Leaderboards & Four-Layer License Ledger](06_benchmarks_errata_and_licenses.md).
+- Evaluation red lines, six-track selector, single-source leaderboards, and four-layer license audit: see [Handbook 06: Evaluation Methodology, Single-Source Leaderboards & Four-Layer License Ledger](06_benchmarks_errata_and_licenses.md#sec-0).

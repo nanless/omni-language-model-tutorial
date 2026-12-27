@@ -15,7 +15,7 @@
 
 Picture a live audio-visual conversation. The camera streams two video frames per second, the microphone streams dozens of acoustic tokens per second, and human speech flows at just three to four text tokens per second. The model must watch, listen, and reply within two or three hundred milliseconds—without sacrificing its mathematical or coding ability just to learn how to speak.
 
-The first five chapters assembled every single-module building block: Chapters 2–3 compressed waveforms into continuous features and multi-layer Residual Vector Quantization (RVQ) codebooks, [Chapter 4](04_asr-translation-speaker.md) mastered single-stream listening, and [Chapter 5](05_tts-speech-generation.md) mastered single-stream speaking. This chapter merges listening and speaking into one unified brain. We begin with a first-principles showdown between native early fusion and adapter bridging, then tackle multi-stream scheduling (§6.1), single-stream vocabulary contention (§6.2), dual-brain decoupling and 3D wall-clocks (§6.3), sparse MoE and constant-memory linear recurrence (§6.4), and commercial/open selection with single-GPU VRAM math (§6.5–§6.6). Full 268-repo licenses, commercial pricing, and sunset logs live in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+The first five chapters assembled every single-module building block: Chapters 2–3 compressed waveforms into continuous features and multi-layer Residual Vector Quantization (RVQ) codebooks, [Chapter 4](04_asr-translation-speaker.md) mastered single-stream listening, and [Chapter 5](05_tts-speech-generation.md) mastered single-stream speaking. This chapter merges listening and speaking into one unified brain. We begin with a first-principles showdown between native early fusion and adapter bridging, then tackle multi-stream scheduling (§6.1), single-stream vocabulary contention (§6.2), dual-brain decoupling and 3D wall-clocks (§6.3), sparse MoE and constant-memory linear recurrence (§6.4), and commercial/open selection with single-GPU VRAM math (§6.5–§6.6). Full 268-repo licenses, commercial pricing, and sunset logs live in [`ecosystem.html#tab-sota`](../site_en/ecosystem.html#tab-sota) and [`HB-02 §2`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-2).
 
 ---
 
@@ -52,7 +52,7 @@ $$
 c_{t,q} \in \{1,\dots,V_q\} \quad (t = 1,\dots,T_a,\; q = 1,\dots,Q), \qquad T_a = \lfloor f_r D \rfloor \tag{6-1}
 $$
 
-MusicGen (`arXiv:2306.05284`) unifies single-stage multi-codebook layouts through a **pattern map** $\mathcal{P}$: at each autoregressive step $s \in \{1,\dots,S\}$, $\mathcal{P}(s)$ specifies the subset of $(t,q)$ coordinates predicted in parallel:
+Here $c_{t,q}$ denotes the discrete speech code at frame $t$ and layer $q$, $V_q$ is that layer's vocabulary size, and $T_a$ is the total frame count set by frame rate $f_r$ and duration $D$. MusicGen (`arXiv:2306.05284`) unifies single-stage multi-codebook layouts through a **pattern map** $\mathcal{P}$: at each autoregressive step $s \in \{1,\dots,S\}$, $\mathcal{P}(s)$ specifies the subset of $(t,q)$ coordinates predicted in parallel:
 
 $$
 \begin{aligned}
@@ -60,6 +60,8 @@ P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)}
   P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{\mathcal{P}(<s)}\right)
 \end{aligned} \tag{6-2}
 $$
+
+Here $\mathcal{P}(s)$ denotes the coordinate subset emitted jointly at step $s$, $\mathbf{C}_{\mathcal{P}(<s)}$ holds all previously emitted tokens, and $\theta$ represents the autoregressive parameters.
 
 <a name="sec-6-1-1"></a>
 
@@ -114,6 +116,8 @@ N_{\mathrm{attn}}^{\mathrm{flat}}
 \end{aligned} \tag{6-3}
 $$
 
+Here $Q$ is the number of codebook layers, $T_a$ is total audio frame count, and $N_{\mathrm{attn}}^{\mathrm{flat}}$ counts all lower-triangular causal attention entries after flattening.
+
 <details data-pdf-mode="open-compact">
 <summary>Proof Drawer: Irreducible Mutual-Information Floor of Parallel Independence (Eq. 6-4; E06-03)</summary>
 
@@ -145,13 +149,13 @@ L_{\mathrm{delay}} &= \frac{1 + \max_{1 \le q \le Q}\Delta_q}{f_r}
 \end{aligned} \tag{6-5}
 $$
 
-Ensuring that finer layer $c_{t,q}$ sees every coarser layer $c_{t,q'}$ ($q' < q$) of the same frame holds if and only if delays strictly increase (gaps $\ge 2$ also grant lookahead into future coarse tokens):
+Here $\Delta_q$ is the non-negative step offset of layer $q$, $S_{\mathrm{delay}}$ is total step count, and $L_{\mathrm{delay}}$ is theoretical first-frame completion latency across all $Q$ layers. Ensuring that finer layer $c_{t,q}$ sees every coarser layer $c_{t,q'}$ ($q' < q$) of the same frame holds if and only if delays strictly increase (gaps $\ge 2$ also grant lookahead into future coarse tokens):
 
 $$
 \Delta_{q'} < \Delta_q \quad \forall\, 1 \le q' < q \le Q \tag{6-6}
 $$
 
-The minimal integer solution is MusicGen's linear delay $\Delta_q = q - 1$. At each step, the $Q$ embeddings $\mathbf{E}_q(c_{s-q,q})$ from the prior step sum into $\mathbf{x}_s^{\mathrm{in}} \in \mathbb{R}^{d_{\mathrm{llm}}}$, and $Q$ heads predict $c_{s-q+1,q}$ in parallel:
+Here every coarser layer index $q' < q$ receives a strictly smaller offset $\Delta_{q'} < \Delta_q$, locking intra-frame coarse-to-fine causality. The minimal integer solution is MusicGen's linear delay $\Delta_q = q - 1$. At each step, the $Q$ embeddings $\mathbf{E}_q(c_{s-q,q})$ from the prior step sum into $\mathbf{x}_s^{\mathrm{in}} \in \mathbb{R}^{d_{\mathrm{llm}}}$, and $Q$ heads predict $c_{s-q+1,q}$ in parallel:
 
 $$
 \begin{aligned}
@@ -164,7 +168,7 @@ P_{\mathrm{delay}}(\mathbf{C})
 \end{aligned} \tag{6-7}
 $$
 
-**Quick integer sanity check**: Take `8 s` of audio at `12.5 Hz` (`80 ms/frame`, `100` frames) with $Q = 8$ codebooks (`E06-01`). Flatten demands `100 × 8 = 800` steps. Linear delay needs just `100 + 7 = 107` steps—cutting sequence length by nearly `8×` and attention work to `1.8%`—but forces a `(1 + 7) × 80 = 640 ms` wait for the first complete frame, shattering the `300 ms` live-conversation ceiling.
+Here $\mathbf{E}_q(\cdot)$ is the embedding table of codebook $q$ and $\mathbf{x}_s^{\mathrm{in}}$ is the elementwise-summed backbone input at step $s$. **Quick integer sanity check**: Take `8 s` of audio at `12.5 Hz` (`80 ms/frame`, `100` frames) with $Q = 8$ codebooks (`E06-01`). Flatten demands `100 × 8 = 800` steps. Linear delay needs just `100 + 7 = 107` steps—cutting sequence length by nearly `8×` and attention work to `1.8%`—but forces a `(1 + 7) × 80 = 640 ms` wait for the first complete frame, shattering the `300 ms` live-conversation ceiling.
 
 #### 2. RQ-Transformer (Temporal–Depth Hierarchy)
 
@@ -182,6 +186,8 @@ $$
 \end{aligned} \tag{6-8}
 $$
 
+Here $\mathbf{E}_{\mathrm{txt}}$, $\mathbf{E}_q^{(\mathrm{sys})}$, and $\mathbf{E}_q^{(\mathrm{usr})}$ are the inner-monologue, system-speech, and user-audio embedding tables, and $\mathbf{h}_t$ is the temporal backbone state at beat $t$.
+
 $$
 \begin{aligned}
 P\!\left(W_t, \tilde{\mathbf{c}}_t^{(\mathrm{sys})} \;\middle|\; \mathbf{h}_t\right)
@@ -191,11 +197,29 @@ P\!\left(W_t, \tilde{\mathbf{c}}_t^{(\mathrm{sys})} \;\middle|\; \mathbf{h}_t\ri
 \end{aligned} \tag{6-9}
 $$
 
+Here $P_{\mathrm{temp}}$ emits the current inner-monologue text token $W_t$, while the depth sub-network $P_{\mathrm{dep}}^{(q)}$ predicts system residual codebooks $\tilde{c}_{t,q}^{(\mathrm{sys})}$ sequentially within the same beat.
+
 $$
 L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{6-10}
 $$
 
+Here $\Delta_{\mathrm{ac}}$ is the acoustic residual frame offset relative to the semantic stream, $f_r$ is codec frame rate, and $L_{\mathrm{RQ}}$ is complete first-frame playback latency.
+
 **Quick integer sanity check**: At `12.5 Hz` (`80 ms/frame`) with $\Delta_{\mathrm{ac}} = 1$, beat 1 outputs frame 1's semantic code and beat 2 outputs all seven residual layers—cutting first-frame delay to `(1 + 1) × 80 = 160 ms`, saving `480 ms` over linear delay. The hidden engineering cost is Depth-Transformer weight movement (`E06-04`): Moshi gives each of the 8 micro-steps separate linear projections (`~604 M` total), streaming `1.21 GB` (decimal) of BF16 weights every `80 ms` (`15.1 GB/s` bandwidth per user). **MoshiVis** (`2503.15633`) further attaches ~206M gated cross-attention layers to add vision onto a frozen Moshi core.
+
+#### 3. Early Parallel-Decoupled Real-Time Voice Pioneers: LLaMA-Omni 1/2 & Mini-Omni 1/2
+
+Before multi-stream systems scaled into Thinker–Talker dual brains (§6.3) and native full duplex (Chapter 9), two lightweight open prototypes—**LLaMA-Omni 1 / 2** and **Mini-Omni 1 / 2**—first proved that an LLM can think in text and speak in parallel without waiting for full sentences (Figure 6-ARCH-1):
+
+![Figure 6-ARCH-1: Parallel-decoupled real-time voice dialogue pioneers (LLaMA-Omni 1/2 / Mini-Omni 1/2)](../figures_en/svg/svg_arch_ch06_llama_omni_mini_omni.svg)
+
+*Figure 6-ARCH-1 dissects two early real-time speech pioneers: `LLaMA-Omni 1/2` (top) drives a streaming CTC or AR speech decoder from backbone hidden states, while `Mini-Omni 1/2` (bottom) runs batch-parallel text plus 7 delayed SNAC streams and adds CLIP vision and `stop omni` commands in v2.*
+
+**Parallel-Decoupled Pioneers 1-2-1 Architecture Dissection**:
+
+- **One evolutionary thread**: Neither prototype waits for a full text sentence before invoking TTS; both spin up speech decoding from the very first text token, cutting open real-time TTFA down to `~226 ms`.
+- **Two decisive contrasts**: First, **speech-branch topology**. `LLaMA-Omni 1/2` injects a frozen Whisper encoder and `5×`-downsampling Adaptor into Llama-3.1, feeding step hidden states $\mathbf{H}$ into a separate speech decoder (non-autoregressive CTC over HuBERT units in v1; streaming AR speech decoder in v2). `Mini-Omni 1/2` instead runs "think-while-speaking" batch-parallel decoding on `Qwen2-0.5B`, stepping one text track alongside seven staggered SNAC acoustic codebooks. Second, **multimodal scope and interruption**. `LLaMA-Omni 1/2` targets speech-only turns without native command barge-in, whereas `Mini-Omni 2` integrates CLIP vision and introduces a `stop omni` command trigger.
+- **One historical boundary**: Both prototypes validated low-latency text-guided parallel speech, yet remained limited to half-duplex turns or keyword-triggered stops—paving the way for §6.2's unified/split heads, §6.3's Thinker–Talker decoupling, and Chapter 9's native full duplex.
 
 | Factorization ($T_a=100, Q=8, 12.5\ \mathrm{Hz}$) | Global Steps $S$ | Attention Share | Intra-Frame Causal | First-Frame Delay | Primary Bottleneck |
 |---|---|---|---|---|---|
@@ -248,7 +272,7 @@ When $Q \ge 16$ at `12.5 Hz`, linear delay forces a first-frame wait of at least
 
 ## 6.2 Single-Stream & Interleaved Speech–Text Autoregression: GLM-4-Voice, Step-Audio & Kimi-Audio
 
-An alternative paradigm compresses speech into one or two codebooks and merges them into a unified vocabulary $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V}_{\mathrm{aud}} \cup \mathcal{V}_{\mathrm{ctrl}}$ ($\mathcal{V}_{\mathrm{ctrl}}$ holds modality-switch tokens), trained with a single projection head $\mathbf{W}_{\mathrm{uni}}$ under standard cross-entropy (early transitional prototypes are archived in [`ecosystem.html`](../site_en/ecosystem.html)):
+An alternative paradigm compresses speech into one or two codebooks and merges them into a unified vocabulary $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V}_{\mathrm{aud}} \cup \mathcal{V}_{\mathrm{ctrl}}$ ($\mathcal{V}_{\mathrm{ctrl}}$ holds modality-switch tokens), trained with a single projection head $\mathbf{W}_{\mathrm{uni}}$ under standard cross-entropy (early transitional prototypes are archived in [`ecosystem.html#tab-repos`](../site_en/ecosystem.html#tab-repos)):
 
 $$
 \begin{aligned}
@@ -259,7 +283,17 @@ P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right)
 \end{aligned} \tag{6-11}
 $$
 
-This family evolved across three milestones: **GLM-4-Voice** (`13:26` text-prompted interleaving) $\to$ **Step-Audio** (`2:3` dual-rate harmonic alignment) $\to$ **Kimi-Audio** (continuous+discrete input sum with decoupled output heads to kill vocabulary contention).
+Here $u_m \in \mathcal{V}_{\mathrm{uni}}$ is the $m$-th unified token, $\mathbf{h}_m$ is the backbone hidden state, and $\mathbf{W}_{\mathrm{uni}}$ is the shared cross-modal projection head. This family branched across four milestones: **GLM-4-Voice** (`13:26` text-lead interleaving), **Step-Audio / Step-Audio 2** (`2:3` dual-rate alignment and native tool retrieval), **Kimi-Audio** (continuous+discrete input sum with decoupled output heads), and **MiMo-Audio** (`4×8` temporal-frequency patching, §6.4.4).
+
+![Figure 6-ARCH-2: Unified-backbone interleaved and separate-head omni architectures (GLM-4-Voice / Step-Audio 2 / Kimi-Audio / MiMo-Audio)](../figures_en/svg/svg_arch_ch06_glm4voice_stepaudio2_kimiaudio.svg)
+
+*Figure 6-ARCH-2 compares four unified-backbone designs side by side: unified-vocabulary text-lead interleaving (`GLM-4-Voice`, `Step-Audio 2`), continuous-plus-discrete framewise summation with separate output heads (`Kimi-Audio`), and `4×8` temporal-frequency patch folding (`MiMo-Audio`).*
+
+**Four Unified-Backbone Flagships 1-2-1 Architecture Dissection**:
+
+- **One evolutionary thread**: All four architectures seek to fit speech and text inside one shared backbone while balancing sequence cost, acoustic fidelity, and zero voice tax.
+- **Two decisive contrasts**: First, **fixed vs. harmonic unified interleaving (`GLM-4-Voice` / `Step-Audio 2`)**. `GLM-4-Voice` compresses Whisper states into a `12.5 Hz` single VQ stream (`175 bps`), uses `13:26` text-lead interleaving to begin playback after 10 speech tokens, and relies on streaming CosyVoice for timbre. `Step-Audio` uses `2:3` harmonic alignment (`120 ms` period) to preserve dialect and singing prosody, before `Step-Audio 2` downsamples to `12.5 Hz` with native tool and retrieval calls. Second, **structural decoupling (`Kimi-Audio`) vs. patch compression (`MiMo-Audio`)**. `Kimi-Audio` sums discrete semantic and continuous Whisper features framewise without adding steps and splits output into separate text/audio heads to kill Softmax contention; `MiMo-Audio` folds `4` frames × `8` codebooks into one macro-step (§6.4.4) to slash long-sequence attention cost.
+- **One selection boundary**: Unified interleaving is simplest to wire but requires guarding against Softmax contention and low-bitrate loss; choose `Kimi-Audio` split heads for rich ambient audio tasks, or `MiMo-Audio` patching for long-context audio in-context learning.
 
 <a name="sec-6-2-1"></a>
 
@@ -271,7 +305,7 @@ $$
 R_{\mathrm{GLM}} = f_r \log_2 V_a = 12.5 \times 14 = 175\ \mathrm{bps} \tag{6-12}
 $$
 
-Because natural speech produces 3–5 words per second against 12.5 audio frames, a `1:2` (`13:26`) ratio keeps text slightly ahead as a teleprompter, enabling playback as soon as the first 10 audio tokens arrive at step `23` (`E06-06`):
+Here $f_r = 12.5\ \mathrm{Hz}$ is the single-codebook frame rate, $V_a = 16{,}384$ is codebook capacity, and $R_{\mathrm{GLM}}$ is the semantic bitrate. Because natural speech produces 3–5 words per second against 12.5 audio frames, a `1:2` (`13:26`) ratio keeps text slightly ahead as a teleprompter, enabling playback as soon as the first 10 audio tokens arrive at step `23` (`E06-06`):
 
 $$
 \begin{aligned}
@@ -280,6 +314,8 @@ $$
   &w_{14},\dots,w_{26},\; a_{27},\dots,a_{52},\;\dots\big]
 \end{aligned} \tag{6-13}
 $$
+
+Here $w_i$ denotes leading text tokens and $a_j$ denotes trailing `12.5 Hz` speech tokens, interleaved cyclically at 13 text tokens per 26 speech tokens.
 
 ![Figure 146: Comparison of pure audio single-stream AR, GLM-4-Voice fixed 13:26 text–audio interleaving, and adaptive dynamic interleaving](../figures_en/fig146_concept_interleaved_ar_strip.png)
 
@@ -298,7 +334,7 @@ $$
 \end{aligned} \tag{6-14}
 $$
 
-Later **Step-Audio 2** downsampled to `12.5 Hz` with tool calling, and **StepAudio 3 Realtime** (`2609.14005`) extended to think-while-speaking full duplex.
+Here $\Delta T_{\mathrm{sem}}$ and $\Delta T_{\mathrm{ac}}$ are the physical periods of 2 linguistic tokens and 3 semantic tokens, matching identically to prevent cumulative drift. Later **Step-Audio 2** downsampled to `12.5 Hz` with tool calling, and **StepAudio 3 Realtime** (`2609.14005`) extended to think-while-speaking full duplex.
 
 <a name="sec-6-2-3"></a>
 
@@ -315,11 +351,12 @@ $$
 \end{aligned} \tag{6-15}
 $$
 
+Here $\mathbf{E}_{\mathrm{sem}}$ is the discrete semantic embedding table, $\mathbf{h}_t^{\mathrm{Whisper}}$ is the continuous acoustic state, and $\mathbf{W}_{\mathrm{ac}}$ projects it to backbone width. The three representatives compare as follows:
+
 | Dimension | GLM-4-Voice (`2412.02612`) | Step-Audio (`2502.11946`) | Kimi-Audio (`2504.18425`) |
 |---|---|---|---|
-| **Backbone** | GLM-4-9B | Step-1 130B | Qwen2.5-7B (~9.8B total) |
-| **Input Representation** | `12.5 Hz` single VQ | `16.7 + 25 Hz` dual VQ | **`12.5 Hz` discrete semantic + continuous Whisper** |
-| **Output Rate & Heads** | `175 bps`, unified vocab (`13:26`) | `467 bps`, unified vocab (`2:3`) | `12.5 Hz` semantic, **separate parallel heads** |
+| **Base / Input** | GLM-4-9B · `12.5 Hz` single VQ | Step-1 130B · `16.7+25 Hz` dual VQ | Qwen2.5-7B (~9.8B) · `12.5 Hz` discrete + Whisper |
+| **Output / Heads** | `175 bps` · unified vocab (`13:26`) | `467 bps` · unified vocab (`2:3`) | `12.5 Hz` semantic · **separate parallel heads** |
 
 <a name="sec-6-2-4"></a>
 
@@ -339,7 +376,7 @@ $$
 \end{aligned} \tag{6-16}
 $$
 
-**Quick integer sanity check**: Suppose healthy pools sit at $Z_{\mathrm{txt}} = 20$ and $Z_{\mathrm{aud}} = 10$, so audio takes `10/30 = 33%` of the mass. If audio logits drift upward by just `+2` ($e^2 \approx 7.4\times$), $Z_{\mathrm{aud}}$ balloons to `74` and the total pool hits `94`. Audio now steals nearly **`80%`** of the mass, inflating text loss by $\ln(94/20) \approx 1.55\ \mathrm{nats}$ (`6.24×` loss jump in `E06-08`, while separate heads stay unaffected). That is why unified early-fusion models like Chameleon (`2405.09818`) require **`QK-Norm`** (capping dot-product growth) and **`z-loss`** ($\lambda_z \log^2 Z_{\mathrm{uni}}$ anchoring the partition function), whereas separate parallel heads sever denominator competition structurally.
+Here $Z_{\mathrm{txt}}$ and $Z_{\mathrm{aud}}$ are the exponential partition sums over text and audio vocabularies, and $P_{\mathrm{leak}}^{\mathrm{aud}}$ is both the audio mass share and total leaked gradient. **Quick integer sanity check**: Suppose healthy pools sit at $Z_{\mathrm{txt}} = 20$ and $Z_{\mathrm{aud}} = 10$, so audio takes `10/30 = 33%` of the mass. If audio logits drift upward by just `+2` ($e^2 \approx 7.4\times$), $Z_{\mathrm{aud}}$ balloons to `74` and the total pool hits `94`. Audio now steals nearly **`80%`** of the mass, inflating text loss by $\ln(94/20) \approx 1.55\ \mathrm{nats}$ (`6.24×` loss jump in `E06-08`, while separate heads stay unaffected). That is why unified early-fusion models like Chameleon (`2405.09818`) require **`QK-Norm`** (capping dot-product growth) and **`z-loss`** ($\lambda_z \log^2 Z_{\mathrm{uni}}$ anchoring the partition function), whereas separate parallel heads sever denominator competition structurally.
 
 <a name="sec-6-2-5"></a>
 
@@ -371,7 +408,7 @@ P_{\mathrm{think}}\!\left(w_i \;\middle|\; w_{<i}, \mathbf{Z}_{\mathrm{omni}}\ri
 \end{aligned} \tag{6-17}
 $$
 
-The **Talker** (parameters $\theta_S$, width $d_S$) acts as a dedicated vocal cerebellum. Its bridge $\phi_{\mathrm{bridge}}$ evolved across two generations. **Qwen2.5-Omni** (`2503.20215`) passed Thinker top-layer states $\mathbf{h}_i^{\mathrm{think}}$ alongside text embeddings. [Qwen3-Omni](https://arxiv.org/html/2509.17765v1) (`2509.17765`) instead connects streaming discrete text $w_i$ directly with low-level multimodal front-end features $\mathbf{Z}_{\mathrm{mm}}$—preserving fine acoustic texture before top-layer reasoning washes it out while letting Chapter 5's Pre-TTS text hygiene run cleanly between the two brains:
+Here $\mathbf{Z}_{\mathrm{omni}}$ denotes aligned multimodal input features, $\mathbf{h}_i^{\mathrm{think}}$ is the Thinker hidden state at step $i$, and $\mathbf{W}_{\mathrm{txt}}$ is the text-only classification head. The **Talker** (parameters $\theta_S$, width $d_S$) acts as a dedicated vocal cerebellum. Its bridge $\phi_{\mathrm{bridge}}$ evolved across two generations. **Qwen2.5-Omni** (`2503.20215`) passed Thinker top-layer states $\mathbf{h}_i^{\mathrm{think}}$ alongside text embeddings. [Qwen3-Omni](https://arxiv.org/html/2509.17765v1) (`2509.17765`) instead connects streaming discrete text $w_i$ directly with low-level multimodal front-end features $\mathbf{Z}_{\mathrm{mm}}$—preserving fine acoustic texture before top-layer reasoning washes it out while letting Chapter 5's Pre-TTS text hygiene run cleanly between the two brains:
 
 $$
 \begin{aligned}
@@ -383,7 +420,7 @@ $$
 \end{aligned} \tag{6-18}
 $$
 
-Matching the Qwen3-Omni codebase, we adopt **`0-based CB0 = primary semantic code`** and **`CB1..15 = 15 acoustic residual layers`**. Driven by a streaming read cursor $\pi(t)$, the Talker predicts `CB0`, and a fast 5-layer **MTP (Multi-Token Prediction)** sub-network chains all 15 residual layers sequentially inside the same frame (notice $\prod_{q=1}^{Q-1}$ below—causal inside the frame, never blind parallel):
+Here $\phi_{\mathrm{bridge}}$ merges text token embedding $\mathbf{E}_{\mathrm{txt}}(w_i)$ with continuous multimodal hidden or front-end states into the Talker conditioning vector $\mathbf{c}_i$. Matching the Qwen3-Omni codebase, we adopt **`0-based CB0 = primary semantic code`** and **`CB1..15 = 15 acoustic residual layers`**. Driven by a streaming read cursor $\pi(t)$, the Talker predicts `CB0`, and a fast 5-layer **MTP (Multi-Token Prediction)** sub-network chains all 15 residual layers sequentially inside the same frame (notice $\prod_{q=1}^{Q-1}$ below—causal inside the frame, never blind parallel):
 
 $$
 \begin{aligned}
@@ -395,7 +432,19 @@ P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\righ
 \end{aligned} \tag{6-19}
 $$
 
-**Two 15-second dual-brain sanity checks**: First, under linear mixing $\mathbf{c}_i = \alpha\mathbf{h}_i^{\mathrm{think}} + (1-\alpha)\mathbf{e}_{\mathrm{txt}}$ (`E06-09`), sincere versus sarcastic *"Great job"* sits `2` units apart in hidden space. A pure-text cascade ($\alpha=0$) collapses that gap to **`0`**, whereas a direct bypass ($\alpha=0.5$) preserves a gap of **`1`** while `detach()` blocks vocal gradients from corrupting the Thinker. Second, because the Thinker emits text faster than the Talker speaks, the queue buffers 3–4 words ahead: if the user barges in at `240 ms`, the Thinker thinks it reached word `5` while the speaker finished only word `2`, requiring verified playback write-back (Chapters 9–10).
+Here $\pi(t)$ is the streaming text cursor, $a_{t,0}$ is primary semantic code `CB0`, $\mathbf{h}_t^{\mathrm{talk}}$ is the Talker hidden state at frame $t$, and $\theta_{\mathrm{MTP}}$ holds the 5-layer residual predictor weights.
+
+**Two 15-second dual-brain sanity checks**: First, under linear mixing $\mathbf{c}_i = \alpha\mathbf{h}_i^{\mathrm{think}} + (1-\alpha)\mathbf{e}_{\mathrm{txt}}$ (`E06-09`), sincere versus sarcastic *"Oh great, you really nailed it!"* sits `2` units apart in hidden space. A pure-text cascade ($\alpha=0$) collapses that gap to **`0`**, whereas a direct bypass ($\alpha=0.5$) preserves a gap of **`1`** while `detach()` blocks vocal gradients from corrupting the Thinker. Audition Audio Pack v2 [`sarcasm_en_ironic.wav`](../assets/audio/v2/scenes/sarcasm_en_ironic.wav) (`3.40 s`, `-18.0 dBFS`, deadpan low cadence at `109 Hz` median $f_0$ with a `380 ms` pause; lower volume first) to hear exactly what a text-only bottleneck erases. Second, because the Thinker emits text faster than the Talker speaks, the queue buffers 3–4 words ahead: if the user barges in at `240 ms`, the Thinker thinks it reached word `5` while the speaker finished only word `2`, requiring verified playback write-back (Chapters 9–10).
+
+![Figure 6-ARCH-3: Three-generation Thinker–Talker evolution from Qwen2.5-Omni to Qwen3.5-Omni](../figures_en/svg/svg_arch_ch06_qwen_omni_evolution_25_to_35.svg)
+
+*Figure 6-ARCH-3 traces three Thinker–Talker generations (`Qwen2.5` → `Qwen3` → `Qwen3.5-Omni`) across AV front-end frame rates and TMRoPE clocks, Thinker scaling from dense GQA to sparse MoE and `3:1` Gated DeltaNet + Engram, and Talker acceleration from sliding-window DiT to MTP + Code2Wav with `detach()`/ARIA control.*
+
+**Three-Generation Thinker–Talker 1-2-1 Architecture Dissection**:
+
+- **One evolutionary thread**: All three generations co-evolve along three levers—lower front-end frame rates with longer clock reach, sparser Thinker backbones with bounded long-window VRAM, and diffusion-free millisecond Talker decoding.
+- **Two decisive leaps**: First, **breaking the front-end and KV-memory wall**. Acoustic input rates drop from `25 Hz` (Whisper + `40 ms` contiguous TMRoPE) to `12.5 Hz` (AuT + `80 ms` interleaved TMRoPE spanning `47 min`) and `6.25 Hz` (`160 ms` frames + `256K` window, later extended with FOA Spatial AuT in 3.8). Meanwhile, the Thinker leaps from 7B dense GQA to `30.5B-A3.3B` sparse MoE (8 of 128 experts, 11% active) and `3:1` Gated DeltaNet cutting KV cache by `75%` alongside Engram static lookup memory. Second, **bridge isolation and Talker acceleration**. Bridging shifts from top-layer hidden states to discrete tokens plus low-level bypasses with `detach()` gradient isolation and ARIA dynamic interleaving, while synthesis drops from `~1,040 ms` TTFA (50 Hz sliding-window DiT + BigVGAN) to `234 ms` (`CB0` + 5L MTP + causal-conv Code2Wav) with barge-in cutoff write-back.
+- **One selection boundary**: Pick `Qwen3-Omni-30B-A3B` (Apache-2.0) for open single-card 80 GiB self-hosting; rely on `3:1` hybrid linear backbones or closed long-context APIs for multi-hour continuous audiovisual sessions.
 
 ![Figure 102: Qwen3-Omni sparse MoE Thinker–Talker dataflow with direct discrete text and low-level multimodal feature routing](../figures_en/fig102_concept_thinker_talker_qwen3.png)
 
@@ -416,7 +465,7 @@ $$
 \end{aligned} \tag{6-20}
 $$
 
-All three modalities assign 3D coordinates $\mathbf{p} = (p_t, p_h, p_w)$ against the shared clock (offset by $p_0$ after system prompts to prevent collisions):
+Here $\mathbf{R}_{\Theta^{(t)}}$, $\mathbf{R}_{\Theta^{(h)}}$, and $\mathbf{R}_{\Theta^{(w)}}$ are the block-diagonal rotation matrices for time, height, and width, combining into a 128-dimensional per-head transform. All three modalities assign 3D coordinates $\mathbf{p} = (p_t, p_h, p_w)$ against the shared clock (offset by $p_0$ after system prompts to prevent collisions):
 
 $$
 \begin{aligned}
@@ -429,7 +478,20 @@ p_t(t_{\mathrm{c}})
 \end{aligned} \tag{6-21}
 $$
 
-**Quick integer sanity check**: With a `40 ms` tick, $t_c = 1.0\ \mathrm{s}$ maps to $p_t = 1000/40 = \mathbf{25}$. Audio gets `(25, 25, 25)` while video patch `(row 4, col 8)` gets `(25, 4, 8)`. Under the 3D relative inner product (Eq. 6-22 below), their temporal offset is $\Delta p_t = 25 - 25 = \mathbf{0}$, reducing the time block to the identity matrix with zero phase drift—whereas 1D RoPE rips them `537` positions apart (`E06-11`).
+Here $t_{\mathrm{c}}$ is the physical timestamp, $\Delta t_{\mathrm{tick}}$ is the shared wall-clock tick, $p_0$ is the audiovisual starting offset, and $(r, c)$ indexes the video patch grid. **Quick integer sanity check**: With a `40 ms` tick, $t_c = 1.0\ \mathrm{s}$ maps to $p_t = 1000/40 = \mathbf{25}$. Audio gets `(25, 25, 25)` while video patch `(row 4, col 8)` gets `(25, 4, 8)`. Under the 3D relative inner product (Eq. 6-22 below), their temporal offset is $\Delta p_t = 25 - 25 = \mathbf{0}$, reducing the time block to the identity matrix with zero phase drift—whereas 1D RoPE rips them `537` positions apart (`E06-11`).
+
+**Worked 3D TMRoPE `(t, h, w)` Table (8 Text Tokens + 2 s of 2 fps Video + 50 Audio Frames at 25 Hz, 40 ms Tick)**. Eight leading prompt tokens occupy `(0,0,0)` through `(7,7,7)`, setting $p_0 = 8$. Four video frames land at $t_c \in \{0.0, 0.5, 1.0, 1.5\}\ \mathrm{s}$ (assume a $4\times 4$ patch grid, $r,c \in \{0..3\}$), while 50 audio frames advance every `40 ms` for $k = 0..49$. Audition the CC0 ceramic djembe 0 ms sync track [`av_sync_0ms.wav`](../assets/audio/v2/scenes/av_sync_0ms.wav) (`3.60 s`, `-18.0 dBFS`, drum hits every `500 ms` locked to the `2 fps` visual grid; lower volume first):
+
+| Physical Time $t_c$ | Clock Tick $p_t = \lfloor t_c/0.04 \rfloor + 8$ | Text Track `(t, h, w)` | Video Track (2 fps, 4 frames, $r,c \in \{0..3\}$) | Audio Track (25 Hz, 50 frames, $k=0..49$) | AV Time Delta $\Delta p_t$ |
+|---|---:|---|---|---|---:|
+| Prefix prompt | `0–7` | `(0,0,0)`–`(7,7,7)` (8 tokens) | — | — | — |
+| `0.00 s` (Frame 0) | **`8`** | — | Frame 0: `(8, r, c)` | Frame $k=0$: `(8, 8, 8)` | **`0`** |
+| `0.50 s` (Frame 1) | **`20`** | — | Frame 1: `(20, r, c)` | Frame $k=12$: `(20, 20, 20)` | **`0`** |
+| `1.00 s` (Frame 2) | **`33`** | — | Frame 2: `(33, r, c)` | Frame $k=25$: `(33, 33, 33)` | **`0`** |
+| `1.50 s` (Frame 3) | **`45`** | — | Frame 3: `(45, r, c)` | Frame $k=37$: `(45, 45, 45)` | **`0`** |
+| `1.96 s` (Last audio) | `57` | — | (Next video at `2.00 s`) | Frame $k=49$: `(57, 57, 57)` | Audio reaches `57` |
+
+Whether each frame splits into 16 or 256 patches, concurrent video patches and audio frames lock onto the exact same clock tick ($\Delta p_t = 0$), ending 1D index tearing while $(r, c)$ preserves 2D spatial layout inside every frame.
 
 Two design choices matter deeply. First, **why give audio `(p_t, p_t, p_t)` instead of `(p_t, 0, 0)`?** Zeroing height and width wastes 75% of rotary capacity; marching along the diagonal lets pure audio degenerate cleanly to full-capacity 1D RoPE while preserving $\Delta p_t = 0$ with video. Second, **why did Qwen2.5's contiguous `[16, 24, 24]` wrap around after just `2.18 s`, whereas Qwen3's round-robin interleaved `[24, 20, 20]` spans over `47 min`?** Contiguous slicing gave all 16 fastest "second hands" to time (slowest period `54.4` ticks $\times 40\ \mathrm{ms} \approx 2.18\ \mathrm{s}$). Round-robin dealing spreads the slowest "hour hands" across all three axes, locking `80 ms` ticks 1:1 with `12.5 Hz` AuT without 2-second chunks and stretching temporal wavelength over a thousandfold. Meanwhile, `floor` quantization error `[0, 40) ms` stays neatly inside the broadcast AV-sync tolerance window (EBU R37 `[-60, +40] ms`).
 
@@ -477,6 +539,8 @@ M_{\mathrm{KV}}^{\mathrm{omni}}
 \end{aligned} \tag{6-23}
 $$
 
+Here $L, H_{\mathrm{kv}}, S, d_h$ denote layer count, KV head count, active context length, and head dimension for Thinker ($T$), Talker ($S$), and sliding-window encoder ($E$).
+
 **Quick VRAM ledger (`E06-12`)**: A 48-layer Thinker ($H_{\mathrm{kv}}=4,\; d_h=128$) consumes `96 KiB/token`. One hour of audio-only dialogue (`16 tok/s`) totals **`6.61 GiB`** across all three caches (the sliding encoder stays flat at `15.6 MiB`). Add `2 fps` video (64 tokens/frame = `+128 tok/s`) and the Thinker write rate jumps **`9×`** (`16 → 144 tok/s`), hitting **`8.15 GiB`** in just 10 minutes per stream—8 concurrent sessions instantly overflow a single GPU, motivating §6.4.3's constant-size linear state.
 
 <a name="sec-6-3-4"></a>
@@ -507,7 +571,7 @@ $$
 \end{aligned} \tag{6-24}
 $$
 
-To prevent router collapse onto a few popular experts, the Switch load-balancing loss pairs hard dispatch fraction $f_e$ with differentiable mean probability $P_e$ (`1` at uniform balance, rising toward $E$ on collapse, `E06-13`), yielding ideal FFN active ratio and speedup:
+Here $p_{i,e}$ is the router probability for expert $e$, $\mathcal{S}_k(\mathbf{x}_i)$ is the selected top-$k$ expert set, and $\tilde{g}_{i,e}$ is the renormalized gating weight. To prevent router collapse onto a few popular experts, the Switch load-balancing loss pairs hard dispatch fraction $f_e$ with differentiable mean probability $P_e$ (`1` at uniform balance, rising toward $E$ on collapse, `E06-13`), yielding ideal FFN active ratio and speedup:
 
 $$
 f_e = \frac{1}{k N}\sum_{i=1}^{N}\mathbb{I}\!\left[e \in \mathcal{S}_k(\mathbf{x}_i)\right], \quad
@@ -515,9 +579,13 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \quad
 \mathcal{L}_{\mathrm{aux}} = E \sum_{e=1}^{E} f_e P_e \tag{6-25}
 $$
 
+Here $f_e$ is the batch fraction of $N$ tokens routed to expert $e$, $P_e$ is its mean router probability, and $\mathcal{L}_{\mathrm{aux}}$ is the load-balancing penalty.
+
 $$
 \rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \frac{E}{k} \tag{6-26}
 $$
+
+Here $k$ and $E$ denote active experts per token and total experts, giving theoretical FFN active ratio $\rho_{\mathrm{FFN}}$ and speedup $\mathrm{Speedup}_{\mathrm{FFN}}$.
 
 **Flagship active-parameter math & Engram lookup tables**: `Qwen3-Omni Thinker` (48L, $E=128$, Top-8, `E06-14`) totals `30.5B` parameters with just **`3.35B`** active per step (`11.0%`, `16×` ideal FFN speedup). `Qwen3.8-Omni-Flash` pairs a `125B` backbone (**`~6.0B`** active) with **`51.2B` of Engram static lookup memory**—matching frequent entity N-grams via multi-hash $O(1)$ table lookups gated into the residual stream with zero dense matmuls, pushing active compute down to **`3.41%`** of stored parameters.
 
@@ -553,7 +621,7 @@ $$
 \end{aligned} \tag{6-27}
 $$
 
-Naive write-only accumulation smears repeated updates to the same address. **Gated DeltaNet** (`arXiv:2412.06464`) adds a global decay gate $\alpha_t \in [0, 1]$ and a targeted erase-and-write step $\beta_t \in [0, 1]$ along unit-norm key $\mathbf{k}_t$ ($\Vert\mathbf{k}_t\Vert_2 = 1$ prevents sign-flip blowup), overwriting in place by the delta between the new value and the decayed readout:
+Here $\mathbf{k}_\tau, \mathbf{v}_\tau, \mathbf{q}_t$ are key, value, and query vectors, $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ is the constant-size accumulated state matrix, and $\mathbf{o}_t$ is the linear-attention output. Naive write-only accumulation smears repeated updates to the same address. **Gated DeltaNet** (`arXiv:2412.06464`) adds a global decay gate $\alpha_t \in [0, 1]$ and a targeted erase-and-write step $\beta_t \in [0, 1]$ along unit-norm key $\mathbf{k}_t$ ($\Vert\mathbf{k}_t\Vert_2 = 1$ prevents sign-flip blowup), overwriting in place by the delta between the new value and the decayed readout:
 
 $$
 \begin{aligned}
@@ -567,7 +635,7 @@ $$
 \end{aligned} \tag{6-28}
 $$
 
-**Quick integer sanity check**: Start with a $2\times 2$ state $\mathbf{S}_{t-1} = \begin{bmatrix}2 & -1 \\ 4 & 3\end{bmatrix}$, where slot 1 stores "Beijing" `[2, 4]` and slot 2 stores "tomorrow" `[-1, 3]`. Now update slot 1 ($\mathbf{k}_t=[1,0]^\top$) to "Shanghai" $\mathbf{v}_t=[5, -2]^\top$. Additive accumulation blurs slot 1 into `[7, 2]`. With $\alpha=\beta=1$, Gated DeltaNet adds the delta `[5, -2] - [2, 4] = [3, -6]`, overwriting slot 1 cleanly to **`[5, -2]`** while orthogonal slot 2 stays untouched at **`[-1, 3]`** (`E06-16`).
+Here $\alpha_t$ controls global state decay and $\beta_t$ sets the erase-and-write step size along unit address key $\mathbf{k}_t$ toward new value $\mathbf{v}_t$. **Quick integer sanity check**: Start with a $2\times 2$ state $\mathbf{S}_{t-1} = \begin{bmatrix}2 & -1 \\ 4 & 3\end{bmatrix}$, where slot 1 stores "Beijing" `[2, 4]` and slot 2 stores "tomorrow" `[-1, 3]`. Now update slot 1 ($\mathbf{k}_t=[1,0]^\top$) to "Shanghai" $\mathbf{v}_t=[5, -2]^\top$. Additive accumulation blurs slot 1 into `[7, 2]`. With $\alpha=\beta=1$, Gated DeltaNet adds the delta `[5, -2] - [2, 4] = [3, -6]`, overwriting slot 1 cleanly to **`[5, -2]`** while orthogonal slot 2 stays untouched at **`[-1, 3]`** (`E06-16`).
 
 <details data-pdf-mode="open-compact">
 <summary>Proof Drawer: Delta-Rule Expansion and Orthogonal Key Isolation (Eq. 6-29)</summary>
@@ -600,7 +668,7 @@ M_{\mathrm{KV}}^{\mathrm{hyb}}(S)
 \end{aligned} \tag{6-30}
 $$
 
-On a 48-layer backbone (`2 KiB/tok` per GQA layer, fixed `1 MiB` per FP32 DeltaNet layer), linear layers break even past **`512` tokens** (`~32 s`). At `256k` context, per-stream state plunges from **`24.0 GiB`** (full GQA) to **`6.04 GiB`** (all 36 linear layers total just `36 MiB`, a **`74.9%`** saving, `E06-16`).
+Here $L, B, S$ denote total layers, batch size, and sequence length, $H_{\mathrm{kv}}$ and $H_{\mathrm{lin}}$ count full-attention and linear heads, and $b, b_{\mathrm{state}}$ are element byte widths. On a 48-layer backbone (`2 KiB/tok` per GQA layer, fixed `1 MiB` per FP32 DeltaNet layer), linear layers break even past **`512` tokens** (`~32 s`). At `256k` context, per-stream state plunges from **`24.0 GiB`** (full GQA) to **`6.04 GiB`** (all 36 linear layers total just `36 MiB`, a **`74.9%`** saving, `E06-16`).
 
 ![Figure 6-SVG-2: Gated DeltaNet constant-memory state overwrite and 3:1 hybrid backbone stack](../figures_en/svg/svg_ch06_gated_deltanet.svg)
 
@@ -619,6 +687,8 @@ $$
   = R_{\mathrm{global}}
 \end{aligned} \tag{6-31}
 $$
+
+Here $N_{\mathrm{sp}}(\mathrm{prefix})$ and $N_{\mathrm{txt}}(\mathrm{prefix})$ count speech and text tokens emitted so far, and $R_{\mathrm{global}}$ is the target global speech-to-text ratio.
 
 Separately, [Qwen3.8-Omni-Flash](https://arxiv.org/html/2609.25611v1#S2.SS1) adds a dedicated **Spatial AuT** encoder that ingests First-Order Ambisonics (FOA) to preserve directional phase cues ([Chapter 18 `E18-08`](../exercises_en/ex18_spatial-array-enhancement-bridge.md#e18-08)).
 
@@ -654,19 +724,18 @@ The patch encoder $\mathrm{PatchEnc}$ fuses all 32 tokens inside patch $m$ and p
 
 ### 6.4.5 Open Omni-Modal Workhorse Map (Explicit Architectural Split)
 
-The table below organizes active open workhorses across edge-compact, live-duplex, and sparse cloud MoE tiers—explicitly separating dedicated-encoder bridges from encoder-free early fusion (full 268-repo licenses and archived prototypes live in [`ecosystem.html`](../site_en/ecosystem.html)):
+The table below summarizes active open workhorses across edge-modular, live-duplex, and sparse cloud MoE tiers—explicitly separating dedicated-encoder bridges from encoder-free early fusion (edge modular lineage `ARCH-36` and full 268-repo licenses live in [`HB-02 §5`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-5) and [`ecosystem.html#tab-license`](../site_en/ecosystem.html#tab-license)):
 
-| Open Workhorse (Tier) | License | Total / Active Params | Architectural Signature (Encoder vs. Early Fusion) | Output Modalities |
-|---|---|---|---|---|
-| **Gemma 4 E2B / E4B** (Edge encoder) | Apache-2.0 | `E2B / E4B` | Dedicated **Conformer audio encoder**; single-clip cap $\le 30\ \mathrm{s}$ | Text |
-| **Gemma 4 12B Unified** (Early fusion) | Apache-2.0 | `12B` | **Encoder-free native early fusion** ingesting audio/image patches directly (note: `26B-A4B / 31B` have no native audio) | Text |
-| **MiniCPM-o 4.5** (Edge duplex) | Apache-2.0 | 9B dense | SigLIP 2 + Whisper-medium + Qwen3-8B + CosyVoice2; proactive duplex | Text + streaming audio |
-| **Phi-4-Multimodal** (Edge) | MIT | ~5.6B (128K) | Frozen backbone + multimodal LoRA + `12.5 Hz` audio front-end | Text |
-| **LFM3-Omni-2B** (Edge) | LFM Open (rev. cap) | 2B | Gated short-conv + GQA hybrid with proprietary codec | Text + audio |
-| **Sophon-Realtime v2** (Open live) | **Apache-2.0** | 27B unified + 2B speech head | One 27B weight set handles turns/thinking/reply (`2612.12517`), holding speech until ready | Text + live audio |
-| **Zyphra ZONOS3-Small** | **Apache-2.0** | **61B / 3.9B active** | 48L Gated DeltaNet + Global Attn + `44.1 kHz` ZAC 1; unified TTS+ASR+Omni (plus `Mini` `800M/100M`) | Text + audio + tools |
-| **Qwen3-Omni-30B-A3B** (Generalist) | Apache-2.0 | 30.5B / 3.3B active | Thinker–Talker MoE + 5L MTP + Code2Wav (includes `Captioner`) | Text + streaming audio |
-| **Ming-3.0-audio-flash / LongCat-Flash-Omni** | MIT / CC BY | 126B / 560B-A27B | Cross-modal balanced sparse MoE / zero-compute experts & shortcut MoE | Text + streaming audio |
+| Open Workhorse | License / Scale | Architectural Signature (Encoder vs. Early Fusion) | Output Modalities |
+|---|---|---|---|
+| **Gemma 4 E2B / E4B** | Apache-2.0 · E2B/E4B | Dedicated Conformer audio encoder ($\le 30\ \mathrm{s}$) | Text |
+| **Gemma 4 12B Unified** | Apache-2.0 · 12B | Encoder-free **native early fusion** (`26B/31B` lack audio) | Text |
+| **MiniCPM-o 4.5** | Apache-2.0 · 9B | SigLIP 2 + Whisper + Qwen3-8B + CosyVoice2 full duplex | Text + speech |
+| **Phi-4-Multimodal** / **LFM3-Omni-2B** | MIT / LFM Open · 5.6B / 2B | Multimodal LoRA + `12.5 Hz` / gated short-conv + GQA | Text / text+audio |
+| **Sophon-Realtime v2** | Apache-2.0 · 27B + 2B | Shared weights for turns, thinking, and reply (`2612.12517`) | Text + speech |
+| **Zyphra ZONOS3-Small** | Apache-2.0 · 61B/3.9B | 48L Gated DeltaNet + Global Attn + `44.1 kHz` ZAC 1 | Text + audio + tools |
+| **Qwen3-Omni-30B-A3B** | Apache-2.0 · 30.5B/3.3B | Thinker–Talker MoE + 5L MTP + Code2Wav (incl. Captioner) | Text + speech |
+| **Ming-3.0-audio-flash / LongCat-Flash-Omni** | MIT / CC BY · 126B / 560B-A27B | Cross-modal balanced MoE / zero-compute shortcut MoE | Text + speech |
 
 > **Architecture Pitfall Note**: Open weights for Meta Llama 4 (`109B / 400B-A17B`) support early-fusion vision–text only and contain **no native audio** (Meta moved live voice to closed Muse); audio-understanding specialists like `MiDashengLM` belong to Chapter 7.
 
@@ -686,7 +755,7 @@ Sparse MoE single-GPU serving must still hold all expert weights in VRAM (see §
 
 ### 6.5.1 Two Stable Commercial Patterns & the Frontier Landscape
 
-Beyond vendor version churn and shifting tariffs, commercial real-time AV platforms converged on two durable laws. First, **foreground fast voice decouples from asynchronous background tasks**, separating time-to-first-syllable from heavy reasoning or tool execution. Second, **billing and runtimes converge on high-hit implicit caching and flat per-second pricing**, paired with native proactive audiovisual duplex. As of `2026-12-25`, active cloud leaders include Google `gemini-live-1/duplex-1`, OpenAI `gpt-live-1.2`, Meta `Muse Realtime Voice`, Alibaba `Qwen3.8-Omni-Flash-Realtime`, Amazon `Nova 2.5 Sonic`, xAI `Grok Voice 3.0`, and Mistral `Voxtral 3.1`. Detailed pricing tables across all eight providers, API limits, and sunset records live centrally in [`ecosystem.html`](../site_en/ecosystem.html) and [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
+Beyond vendor version churn and shifting tariffs, commercial real-time AV platforms converged on two durable laws. First, **foreground fast voice decouples from asynchronous background tasks**, separating time-to-first-syllable from heavy reasoning or tool execution. Second, **billing and runtimes converge on high-hit implicit caching and flat per-second pricing**, paired with native proactive audiovisual duplex. As of `2026-12-25`, active cloud leaders include Google `gemini-live-1/duplex-1`, OpenAI `gpt-live-1.2`, Meta `Muse Realtime Voice`, Alibaba `Qwen3.8-Omni-Flash-Realtime`, Amazon `Nova 2.5 Sonic`, xAI `Grok Voice 3.0`, and Mistral `Voxtral 3.1`. Detailed pricing tables across all eight providers, API limits, and sunset records live centrally in [`ecosystem.html#tab-pricing`](../site_en/ecosystem.html#tab-pricing) and [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
 
 <!-- ECOSYSTEM_SLICE: ch06 max=5 -->
 
@@ -708,6 +777,8 @@ $$
    \;\wedge\; \mathrm{Lic}(m) \models \mathcal{C}_{\mathrm{biz}} \Big\}
 \end{aligned} \tag{6-33}
 $$
+
+Here $\mathcal{M}$ is the candidate model pool, $V_{\max}, L_{\max}, H_{\min}$ are hard single-GPU VRAM, latency, and duration limits, and $\mathcal{C}_{\mathrm{biz}}$ denotes four-layer commercial license compliance.
 
 **15-second 80 GiB VRAM check (never size memory by active parameters!)**: Sparse MoE activates few parameters per token, yet **every expert weight must sit in VRAM before inference starts**. Take `ZONOS3-Small` (`61B` total, only `3.9B` active). At 2 bytes per parameter in BF16, raw weights consume $61 \times 10^9 \times 2 / 2^{30} \approx \mathbf{113.6\ \mathrm{GiB}}$—**it does not fit on an 80 GiB GPU at all**. Single-GPU deployment must quantize strictly by hardware architecture:
 

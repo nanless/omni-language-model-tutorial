@@ -251,4 +251,33 @@ Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \
 
 </details>
 
+<a id="cap-15"></a>
+
+#### CAP-15 `[System Design · Capstone]`: Anti-Contamination, Bias-Resistant & Four-Layer Licensed Audio Evaluation Platform
+
+**Engineering Scenario**: Architect an automated release-evaluation and model-selection gate for a commercial speech and omni organization shipping three product lines—**multilingual enterprise meeting ASR**, **commercial zero-shot dubbing TTS**, and a **real-time full-duplex support agent**. Your platform must form an auditable loop from dataset admission and hybrid human-plus-auto judging through four-layer license CI scanning to 3D Pareto selection.
+
+**Required Deliverables**:
+1. Design a dataset admission pipeline covering all five contamination checks, **speaker/device/site triple-isolation splits**, **within-class orthogonal deconfounding** $\mathbf{P}_\perp$, and a shared export-gain rule for audition groups.
+2. Design the hybrid judging core: lock bilateral idempotent normalization (raw + normalized scores, code-switched MER, Paired Bootstrap), cross-model `SIM-o` paired with same-panel CMOS/MUSHRA, order-swapped AudioJudge, `fadtk` $\mathrm{FAD}_\infty$ extrapolation, and Bradley–Terry 95% CI sample-size gates.
+3. Design a fail-closed four-layer license CI gate (code × weights × training-data lineage × hidden runtime dependencies & revenue caps) plus a two-stage "hard-constraint filter → 3D Perceptual × Semantic × Interactive Latency Pareto frontier" selector aligned with [HB-06 §1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-1), [HB-06 §3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-3), and [`ecosystem.html#tab-license`](../site_en/ecosystem.html#tab-license).
+
+**Two Production Post-Mortems (Required)**:
+- **Failure Drill A (High-Scoring Canary Fails Human Listening)**: A zero-shot TTS candidate tops internal auto-eval with `SIM-r = 0.86`, ranks #1 on `UTMOS = 4.38`, and beats the incumbent on naive FAD over 40 test clips—yet canary listeners complain of timbre distortion and flat robotic prosody. Diagnose the mathematical root cause behind all three broken proxies and redesign the gate.
+- **Failure Drill B (`0.00%` Phantom Perfection & MIT License Veto)**: A banking voice assistant logs `WER = 0.00%` on internal ASR tests and ships an upstream TTS repo carrying a root MIT `LICENSE`, yet risk and legal teams jointly halt launch. Explain both the zero-error meaning reversal and how an MIT repo gets vetoed, then write concrete CI blocking rules.
+
+<details>
+<summary>100-Point Self-Grading Rubric & Key Checkpoints (Expand to Verify)</summary>
+
+| Grading Dimension | Max Points | Full-Credit Standard (Deduct for Missing Quantitative Evidence) |
+|---|---:|---|
+| **1. Anti-Contamination, Triple-Isolation & Deconfounding** | `25` | Implements all five contamination checks (including text-only zero-audio ablation and frozen link snapshots); enforces disjoint speaker/device/site splits; writes within-class $\mathbf{P}_\perp$ and explains why global device-mean subtraction fails; mandates shared export gain per comparison group. |
+| **2. Bias-Resistant Metrics & Statistical Power** | `25` | Locks bilateral idempotent normalization + raw/normalized dual scores + MER/cpWER/tcpWER + Paired Bootstrap; replaces cross-model `SIM-r` with `SIM-o`; retires solo UTMOS in the near-human zone for same-panel CMOS/MUSHRA + `TTSDS2`; enforces order-swapped judges, $1/n$ $\mathrm{FAD}_\infty$ with $R^2$, and the `~1,160`-vote floor per 20 Elo. |
+| **3. Four-Layer License CI & 3D Pareto Selection** | `25` | Enforces fail-closed $R_{\mathrm{sys}} = \max_{m,l} r_{m,l}(\mathcal{P})$ vetoing missing evidence; distinguishes the three clean false-alarm cases (`Sortformer v2`, `pyannote/Pocket-TTS`, `Emilia-YODAS`); filters hard constraints (including hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$) before computing the 3D non-dominated frontier with no linear weighting or guessed missing scores. |
+| **4. Two Production Post-Mortems & CI Blocking Rules** | `25` | **Drill A**: Identifies `SIM-r`'s $+\beta_{\mathrm{col}}^2$ coloration bonus, near-human UTMOS oversmoothing inversion ($\rho_S = -1.0$), and $n=40$ naive FAD's `>200%` sampling-variance tax, proposing valid replacements; **Drill B**: Identifies punctuation stripping equating *"No, wire five hundred"* with *"No wire, five hundred"* (requiring raw punctuation + ITN gates plus bilateral matching) and L3 original `Emilia` NC / L4 hidden NC dependencies piercing the MIT shell. |
+
+- **Self-assessment bands**: `90–100` ready to ship; `75–89` tighten statistical power floors or transitive L1–L4 dependency tracing; `< 75` review [Chapter 15 §15.2–§15.7](../chapters_en/15_evaluation-benchmarks-selection.md#sec-15-2) and run `omni_lab.py toy 14` to reproduce each evaluation trap.
+
+</details>
+
 ---

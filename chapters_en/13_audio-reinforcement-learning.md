@@ -23,7 +23,7 @@ Picking up from [Chapter 12](12_multimodal-sft-and-preference.md), we build from
 
 | Chapter Highlight | Core Equations | Figures / Interactive | Exercises & Micro-Toy |
 |---|---|---|---|
-| Policy-gradient intuition, master equation, clipping, and integer GRPO ([§13.1](#sec-13-1)) | Eqs. (13-1)–(13-3) | Fig. 123, Fig. 13-SVG | `E13-01` |
+| Policy-gradient intuition, master equation, clipping, and integer GRPO ([§13.1](#sec-13-1)) | Eqs. (13-1)–(13-3) | Fig. 123, Fig. 13-ARCH-1, Fig. 13-SVG-1 | `E13-01` |
 | Zero-variance collapse, chant-bot hacking, GSPO, DiffRO, and flow RL ([§13.2](#sec-13-2)) | Eqs. (13-4)–(13-6), (13-8)–(13-11b) | Fig. 56, Fig. 151, Fig. 57, Fig. 158, Lab 5 | `omni_lab.py toy 09`, `E13-01`–`E13-04` |
 | `[★★]` DuplexPO, MGRD, Rubric RLHF & `[★]` ZeRO VRAM red lines ([§13.3](#sec-13-3)) | Eqs. (13-12)–(13-15) | Fig. 58, Fig. 124, Fig. 13-SVG-2 | `E13-05`–`E13-08` |
 
@@ -73,7 +73,16 @@ Note that masked discrete diffusion audio models like `DIFFA-2` lack exact per-t
 
 ![Figure 123: Two-dimensional mechanism taxonomy of audio reinforcement learning and preference optimization across sampling regime and gradient granularity](../figures_en/fig123_concept_audio_rl_taxonomy.png)
 
-**Reading Figure 123**: First, the horizontal axis separates rollout source (offline static left, online exploration right), while the vertical axis ascends from black-box advantages to fine-grained masks, straight-through tokens, and continuous flows. Second, the lower half holds the two foundations: offline DPO/SimPO/KTO and online GRPO/GSPO. Third, the upper half holds audio-native breakthroughs: DiffRO skips the vocoder on the left, while `FlowTTS-GRPO`, `DiffusionNFT`, `DuplexPO`, and `MGRD / AudioRubrics` occupy the right.
+In Figure 123, the horizontal axis separates rollout source (offline static left, online exploration right), while the vertical axis ascends from black-box advantages to fine-grained masks, straight-through tokens, and continuous flows. Offline DPO/SimPO/KTO and online GRPO/GSPO anchor the lower half; above them sit audio-native breakthroughs—DiffRO skipping the vocoder on the left, and `FlowTTS-GRPO`, `DiffusionNFT`, `DuplexPO`, and `MGRD / AudioRubrics` on the right.
+
+![Figure 13-ARCH-1: Online audio reinforcement learning architecture overview across four routes (verl-omni GRPO-GSPO / DiffRO / FlowTTS-GRPO / DuplexPO-MGRD)](../figures_en/svg/svg_arch_ch13_audio_rl_verl_diffro_duplexpo.svg)
+
+**Figure 13-ARCH-1 (1-2-1 Architecture Breakdown)**:
+
+- **Global view**: The top row maps `verl-omni`'s critic-free online GRPO/GSPO loop—parallel rollouts, multi-axis verifiable judges, and policy updates; the bottom row lines up the three audio-native tracks for discrete codecs, continuous flows, and full-duplex grounding.
+- **Core online loop**: Each prompt generates $G$ audio rollouts, drops all-tie $\sigma_R = 0$ groups via DAPO, scores survivors with a composite judge (ASR WER + prosody/emotion + `SIM-o` + dynamic Rubric), and updates weights via group-normalized advantages or GSPO sequence ratios anchored to $\pi_{\mathrm{ref}}$.
+- **Three audio-native specializations**: Discrete-codec TTS routes through **DiffRO** (Gumbel-ST into a frozen MTR perceptron); continuous flow-matching TTS uses **`FlowTTS-GRPO`** (noisy steps for tractable ratios) or **`DiffusionNFT`** (forward velocity pull-push preserving fricatives); full-duplex and long reasoning pair **`DuplexPO`** (critical-window FCDR gating) with **`MGRD`** (counterfactual audio masking against text shortcuts).
+- **Engineering red line**: Bare-WER rewards inevitably induce a `142 Hz` robotic chant; joint Talker tuning requires ZeRO-2, and sparse MoE backbones require GSPO plus SAPO/CISPO.
 
 <a name="sec-13-1-2"></a>
 
@@ -134,9 +143,9 @@ Here $r_j$ is the composite return of rollout $j$ and $\delta_r \approx 10^{-8}$
 >   - Subtracting `6` exposes the exact push/pull: **`[+4, +2, 0, -6]`**. Rollouts 1 and 2 get positive push, rollout 3 sits neutral, and rollout 4 gets pushed down hard (dividing by $\sqrt{(16+4+0+36)/4} = \sqrt{14} \approx 3.74$ normalizes scale while keeping the sum at `0`).
 > - **All-tie zero-variance collapse**: Make the prompt too easy or too hard, and scores collapse to **`[10, 10, 10, 10]`** (or all `0`). Mean is `10`, every deviation is **`[0, 0, 0, 0]`**, and the entire surrogate gradient drops dead.
 
-![Figure 13-SVG: Three online audio RL mechanisms—GRPO group advantage, 1±ε ratio clipping, and DiffRO straight-through bypass plus continuous flow routes](../figures_en/svg/svg_ch13_grpo_diffro.svg)
+![Figure 13-SVG-1: Three online audio RL mechanisms—GRPO group advantage, 1±ε ratio clipping, and DiffRO straight-through bypass plus continuous flow routes](../figures_en/svg/svg_ch13_grpo_diffro.svg)
 
-**Reading Figure 13-SVG**: First, left panel `(a)` shows GRPO sampling $G=4$ rollouts and computing `ddof=0` group advantages without a Critic. Note that the diagram uses `[0, 1]`-normalized rewards (`[1.0, 0.8, 0.6, 0.0]`, $\mu=0.60, \sigma=0.374$), which leaves standardized advantages $\hat{A}_j$ identical to `[10, 8, 6, 0]`. Second, center panel `(b)` maps the `1 ± ε` clipping band—capping positive spikes at the top-right while leaving negative spikes unclipped there. Third, right panel `(c)` traces DiffRO's Gumbel-ST token bypass and links down to the two continuous flow-matching routes (`FlowTTS-GRPO` and `DiffusionNFT`).
+In Figure 13-SVG-1(a), GRPO samples $G=4$ rollouts and computes `ddof=0` group advantages without a Critic (the diagram uses `[0, 1]`-normalized rewards `[1.0, 0.8, 0.6, 0.0]` with $\mu=0.60, \sigma=0.374$, yielding identical standardized advantages $\hat{A}_j$ to `[10, 8, 6, 0]`). Panel `(b)` maps the `1 ± ε` clipping band—capping positive spikes at the top-right while leaving negative spikes unclipped there—and panel `(c)` traces DiffRO's Gumbel-ST bypass down into `FlowTTS-GRPO` and `DiffusionNFT`.
 
 ---
 
@@ -205,7 +214,7 @@ Here $R_{\mathrm{pro}}$ rises with clarity yet collapses quadratically under rob
 
 ![Figure 56: GRPO zero-variance collapse U-wall and single-metric WER reward-hacking scissor divergence](../figures_en/fig56_ch11_grpo_zero_variance_collapse.png)
 
-**Reading Figure 56**: First, left panel `(a)`'s U-wall shows `66.3%` of groups losing surrogate gradients at $p=0.95, G=8$. Second, top-right shows bare WER pushing word error lower (`2.9%` vs. `4.4%`). Third, bottom-right exposes the scissor trap: naturalness peaks at step 9 and plunges steadily thereafter unless prosody and KL guardrails are active.
+Figure 56(a)'s U-wall shows `66.3%` of groups losing surrogate gradients at $p=0.95, G=8$. On the right, bare WER pushes word error lower (`2.9%` vs. `4.4%`), yet exposes the scissor trap underneath: naturalness peaks at step 9 and falls steadily unless prosody and KL guardrails stay active.
 
 **Comparative Audio Set 1: Robotic WER-Hacked Drawl vs. Natural Speech** (deterministic edits of `zh_female_clean.wav`, shared gain `1.06`, [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json); lower volume before playback):
 
@@ -213,6 +222,19 @@ Here $R_{\mathrm{pro}}$ rises with clarity yet collapses quadratically under rob
 |---|---:|---|---|
 | [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | `-17.4` / `-4.1` | `1.46×` slowed robotic chant: rigid `240 ms` cuts and `175 Hz` pitch flattening collapse $f_0$ std to **`16.9 Hz`** |
 | [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) | `2.20 s` | `-17.0` / `-1.4` | Natural fluent female reference (`60 ms` nominal pauses) preserving expressive $f_0$ std of **`54.7 Hz`** |
+
+#### Case-05: Single-Step 4-WAV GRPO Group-Normalization Walkthrough (`[10, 6, 2, 6]`)
+
+Score four real WAV rollouts (`o_1–o_4`) from one GRPO step under a bare-WER judge versus a composite judge (`WER + prosody + continuity + KL`). Simple integer arithmetic exposes how omitting one prosody term crowns the chanting robot:
+
+| Rollout (`16 kHz` WAV) | Acoustic Profile | Bare-WER Score / $\hat{A}_{\mathrm{WER}}$ ($\mu=7, \sigma=3$) | Composite Score / $\hat{A}_{\mathrm{multi}}$ ($\mu=6, \sigma\approx 2.83$) |
+|---|---|---:|---:|
+| **`o_1`** [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) (`2.20 s`) | Natural female voice with expressive pitch ($f_0$ std `54.7 Hz`) | `8` / `+0.33` (runner-up) | **`10`** / **`+1.41`** (sole strong boost) |
+| **`o_2`** [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) (`3.20 s`) | Rigid `240 ms` pauses, flat chanting ($f_0$ std `16.9 Hz`) | **`10`** / **`+1.00`** (crowned winner!) | **`6`** / **`0.00`** (pinned to zero advantage) |
+| **`o_3`** [ch10_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav) (`2.56 s`) | High-temp `40 ms` pitch warble and two triple-stutters | `2` / `-1.67` (suppressed) | **`2`** / **`-1.41`** (full negative push) |
+| **`o_4`** [ch10_gspo_aligned_smooth_speech.wav](../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav) (`2.56 s`) | Smooth compliant speech control | `8` / `+0.33` | **`6`** / **`0.00`** (group baseline) |
+
+**10-Second Verification**: Composite scores `[10, 6, 2, 6]` average to $\mu = (10 + 6 + 2 + 6)/4 = \mathbf{6}$ with `ddof=0` standard deviation $\sigma = \sqrt{(16 + 0 + 16 + 0)/4} = \sqrt{8} \approx \mathbf{2.83}$, giving normalized advantages $\hat{A} = [+4/2.83,\ 0,\ -4/2.83,\ 0] \approx [\mathbf{+1.41,\ 0,\ -1.41,\ 0}]$. Bare WER crowns the flat chanting rollout `o_2` at `+1.00`; switching to the composite judge pins `o_2` back to `0` and directs all positive gradient onto natural speech `o_1`.
 
 <details data-pdf-mode="open-compact"><summary>Further Reading: Schulman k3 Variance Properties and 2025–2026 Audio RLVR Systems</summary>
 
@@ -255,7 +277,7 @@ where $\hat{A}_j$ is the group-relative advantage and $\lvert y_j \rvert$ is seq
 
 ![Figure 151: MoE audio RL stability—token-level GRPO routing spikes vs. sequence-level GSPO geometric smoothing](../figures_en/fig151_concept_grpo_vs_gspo_moe_routing.png)
 
-**Reading Figure 151**: First, left panel `(a)` shows just two expert flips (`y3`, `y6`) erupting into `3.28` and `3.22` red spikes that destabilize token GRPO. Second, right panel `(b)` smooths the entire 8-token span to `~1.14` via geometric averaging. Third, production sparse MoE runs pair this with a tight window $\varepsilon_{\mathrm{GSPO}} \approx 4 \times 10^{-4}$.
+In Figure 151(a), just two expert flips (`y3`, `y6`) erupt into `3.28` and `3.22` red spikes that destabilize token-level GRPO. Panel `(b)` smooths the entire 8-token span down to `~1.14` via geometric averaging, which production sparse MoE runs pair with a tight window $\varepsilon_{\mathrm{GSPO}} \approx 4 \times 10^{-4}$.
 
 **Comparative Audio Set 2: Frame-Level Jitter vs. Smooth Speech** (deterministic edits of `en_expressive_fast.wav`, shared gain `0.84`, [`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json), perceptual illustration; lower volume before playback):
 
@@ -278,7 +300,7 @@ where $\hat{A}_j$ is the group-relative advantage and $\lvert y_j \rvert$ is seq
   <div class="sim-embed-stage"></div>
 </div>
 
-> **Lab 5 Three-Step Playbook**: First, trigger **`Counterexample B`** (Tab 1) to compare natural speech with a bare-WER `142 Hz` flat chant. Second, click **`Counterexample A`** (Tab 2) to observe all-tie zero gradients, then switch to Tab 3 to compare GRPO spikes against GSPO smoothing. Third, after §13.2.3, sweep $T_g \in [0.1, 4.0]$ in Tab 4 to find the temperature sweet spot.
+> **Lab 5 Three-Step Playbook**: Start in Tab 1 with **`Counterexample B`** to contrast natural speech against a bare-WER `142 Hz` flat chant. Move to Tab 2 (**`Counterexample A`**) to observe all-tie zero gradients, inspect MoE GSPO smoothing in Tab 3, and after §13.2.3 sweep $T_g \in [0.1, 4.0]$ in Tab 4 to locate the temperature sweet spot.
 
 <a name="sec-13-2-3"></a>
 
@@ -316,7 +338,7 @@ Table 2 of the DiffRO paper cuts English `seed-tts-eval` WER on `CosyVoice 2.0-S
 
 ![Figure 57: DiffRO temperature trade-off (forward discretization vs. backward ST variance) and three audio-native RL routes](../figures_en/fig57_ch11_diffro_gumbel_temp.png)
 
-**Reading Figure 57**: First, left panel `(a)` pits ST/soft variance against the red dashed REINFORCE line—cold $T_g$ explodes variance while hot $T_g$ blurs discrete inputs. Second, the shaded green band $T_g \in [0.5, 1.0]$ undercuts the REINFORCE baseline cleanly. Third, right panel `(b)` contrasts all three audio-native routes: `DiffRO` (discrete tokens), `FlowTTS-GRPO` (noisy continuous steps), and `DiffusionNFT` (forward velocity pull-push).
+Figure 57(a) pits ST and soft variance against the red dashed REINFORCE line: cold $T_g$ explodes variance while hot $T_g$ blurs discrete inputs, leaving the shaded green band $T_g \in [0.5, 1.0]$ safely below REINFORCE. Panel `(b)` places all three audio-native routes side by side: `DiffRO` (discrete tokens), `FlowTTS-GRPO` (noisy continuous steps), and `DiffusionNFT` (forward velocity pull-push).
 
 <a name="sec-13-2-4"></a>
 
@@ -337,7 +359,7 @@ Why the leading factor `4` in SAPO? At $\rho = 1$, $\sigma(0)(1 - \sigma(0)) = 0
 
 ![Figure 158: GRPO, DAPO, SAPO, and CISPO gradient gating curves and Dr. GRPO removing long-error penalty dilution](../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png)
 
-**Reading Figure 158**: First, left panel `(a)` shows the divergence past $\rho > 1.20$—GRPO and DAPO snap to zero, SAPO decays smoothly, and CISPO caps weight while keeping gradients alive. Second, right panel `(b)` shows base GRPO diluting per-token negative penalties `10×` as wrong answers stretch from `40` to `400` tokens, while Dr. GRPO holds a flat line. Third, pair `GSPO + SAPO/CISPO` for sparse MoE reasoning and `Dr. GRPO + multi-axis guardrails` for discrete TTS.
+Figure 158(a) shows how gates diverge past $\rho > 1.20$: GRPO and DAPO snap to zero, SAPO decays smoothly, and CISPO caps weight while keeping gradients alive. Panel `(b)` shows base GRPO diluting per-token negative penalties `10×` as wrong replies stretch from `40` to `400` tokens, whereas Dr. GRPO holds a flat line—motivating `GSPO + SAPO/CISPO` for sparse MoE reasoning and `Dr. GRPO + multi-axis guardrails` for discrete TTS.
 
 **2. Audio-native flow-matching RL: forward-step intuition (`FlowTTS-GRPO` and `DiffusionNFT`)**
 
@@ -410,19 +432,19 @@ Masked discrete diffusion audio models like **DIFFA-2** (`2601.23161`) using **V
 
 ## 13.3 Full-Duplex Alignment, Acoustic Grounding, Post-RLVR RLHF, and Distributed VRAM Ledger
 
-> **Tiered Reading Guide**: **§13.3.1–§13.3.3 `[★★ Advanced]`** cover full-duplex timing surgery, acoustic grounding, and post-RLVR dialogue RLHF—skim the takeaways and figures on a first pass. **§13.3.4 `[★ Essential]` on multi-GPU VRAM accounting and DeepSpeed ZeRO-3 audio-head deadlocks is mandatory for every reader.** Multi-GPU recipes live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+> **Tiered Reading Guide**: Sections **§13.3.1–§13.3.3 `[★★ Advanced]`** cover full-duplex timing surgery, acoustic grounding, and post-RLVR dialogue RLHF—skim the takeaways and figures on a first pass. Section **§13.3.4 `[★ Essential]`** on multi-GPU VRAM accounting and DeepSpeed ZeRO-3 audio-head deadlocks is mandatory for every reader. Multi-GPU recipes live in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03).
 
 <a name="sec-13-3-1"></a>
 
 ### 13.3.1 `[★★ Advanced]` DuplexPO Dynamic Critical Windows for Full-Duplex Timing
 
-Full-duplex RL faces a **reasoning-versus-interactivity tension**: pushing barge-in and turn-taking rewards blindly across an entire response corrupts semantic tokens. Following **WavReward** (`2505.09558`), **ORISE**, **Dual-Axis GRM** (`2604.14920`), and **Multi-Faceted Interactivity Alignment** (`2606.11167`), **DuplexPO** (Li et al., `arXiv:2607.07148`) packs onset error $|e|$, barge-in tail frames $n_{\mathrm{tail}}$, backchannel retention, and chatter penalties into factorized reward **FCDR**, and **restricts policy gradients strictly to dynamic critical windows $W_i$ around turn handoffs and interruptions**, while global KL protects content outside the window.
+Full-duplex RL faces a **reasoning-versus-interactivity tension**: pushing barge-in and turn-taking rewards blindly across an entire response corrupts semantic tokens. Building on **WavReward** (`2505.09558`), **ORISE**, **Dual-Axis GRM** (`2604.14920`), and **Multi-Faceted Interactivity Alignment** (`2606.11167`), **DuplexPO** (Li et al., `arXiv:2607.07148`) packs onset error $|e|$, barge-in tail frames $n_{\mathrm{tail}}$, backchannel retention, and chatter penalties into factorized reward **FCDR**. It **restricts policy gradients strictly to dynamic critical windows $W_i$ around turn handoffs and interruptions**, while global KL protects content outside the window.
 
 On Fisher and Full-Duplex-Bench v3, DuplexPO lifts interruption yield rate to **`98.7%–100%`** while nudging OpenBookQA (`72.2% → 73.7%`) and MMSU (`54.9% → 56.2%`) upward. In `E13-05`, it recovers **`+9.0 pp`** reasoning retention over naive global RL with exact zero direct surrogate leakage on out-of-window semantic tokens.
 
 ![Figure 58: Full-duplex interruption yield vs. reasoning retention simulation and critical-window gradient masking](../figures_en/fig58_ch11_duplexpo_fcdr_pareto.png)
 
-**Reading Figure 58**: First, left panel `(a)` contrasts global RL (red dashed: `97.1%` yield, reasoning drops to `69.1%`) against DuplexPO (green solid: **`99.4%`** yield and **`78.1%`** reasoning). Second, right panel `(b)` lights up only an 8-frame (`640 ms`) gradient window around the `2.56 s` interruption. Third, shared weights can still drift indirectly, so always verify QA retention before shipping.
+Figure 58(a) contrasts global RL (red dashed: `97.1%` yield, reasoning falling to `69.1%`) against DuplexPO (green solid: **`99.4%`** yield and **`78.1%`** reasoning). Panel `(b)` lights up only an 8-frame (`640 ms`) gradient window around the `2.56 s` interruption—though shared weights can still drift indirectly, so always verify QA retention before shipping.
 
 <details data-pdf-mode="open-compact"><summary>Advanced Derivation: DuplexPO Factorized Reward FCDR and Critical-Window Objective (Eqs. 13-12, 13-13)</summary>
 
@@ -468,7 +490,7 @@ In `E13-06` (8 rollouts), accuracy-only GRPO hands full `+0.77` advantage to two
 
 ![Figure 124: Dual-axis gradient gating—DuplexPO frame-level critical window mask (m_t) combined with trajectory-level acoustic judge gate (w_i)](../figures_en/fig124_concept_duplexpo_mgrd_windows.png)
 
-**Reading Figure 124**: First, left panel `(a)` sets frame mask $m_t = 1$ inside the interruption window and `0` elsewhere. Second, right panel `(b)` uses trajectory gate $w_i$ and counterfactual audio-ablation tests to strip text shortcuts and all-tie groups. Third, their product $w_i \cdot m_t$ updates only the right trajectories at the right frames.
+In Figure 124(a), frame mask $m_t = 1$ isolates the interruption window while zeroing out surrounding speech. Panel `(b)` pairs trajectory gate $w_i$ with counterfactual audio-ablation checks to drop text shortcuts and all-tie groups, so the product $w_i \cdot m_t$ updates only the right trajectories at the right frames.
 
 <details data-pdf-mode="open-compact"><summary>Advanced Derivation: MGRD Grounded Composite Reward and Exact Operating Window (Eq. 13-14, E13-06)</summary>
 
@@ -543,13 +565,23 @@ Here $z \in \{0, 1, 2, 3\}$ is the ZeRO stage, $P_{\mathrm{DP}}$ and $P_{\mathrm
 
 ![Figure 13-SVG-2: Audio flow-matching RL routes and ZeRO multi-GPU memory sharding layout](../figures_en/svg/svg_ch13_flow_rl_zero_grid.svg)
 
-**Reading Figure 13-SVG-2**: First, left panel `(a)` compares deterministic ODE rails, `FlowTTS-GRPO` Gaussian exploration, and `DiffusionNFT` forward pull-push. Second, right panel `(b)` highlights that optimizer states hold `75%` of static VRAM—making ZeRO-2 (`38.9 GiB` on 4 GPUs) the cleanest sweet spot while dodging ZeRO-3 deadlocks.
+Figure 13-SVG-2(a) contrasts deterministic ODE rails, `FlowTTS-GRPO` Gaussian exploration, and `DiffusionNFT` forward pull-push. Panel `(b)` shows optimizer states consuming `75%` of static VRAM—making ZeRO-2 (`38.9 GiB` on 4 GPUs) the cleanest sweet spot while steering clear of ZeRO-3 deadlocks.
 
 **2. ZeRO-3 audio-head deadlock guard, differential learning rates, and framework roles**
 
-- **ZeRO-3 audio-head red line**: In `ms-swift`, running **DeepSpeed ZeRO-3** on omni models with decoupled Talker heads triggers cross-rank AllGather deadlocks or gradient mismatches whenever Talker branches are conditionally skipped. Set `ENABLE_AUDIO_OUTPUT=0` explicitly for Thinker-only ZeRO-3 runs; default to **DeepSpeed ZeRO-2** or Megatron `EP` + sequence parallelism for joint Talker tuning.
+- **ZeRO-3 audio-head red line**: In `ms-swift`, running **DeepSpeed ZeRO-3** on omni models with decoupled Talker heads triggers cross-rank AllGather deadlocks or gradient mismatches whenever Talker branches are conditionally skipped (full `ARCH-38` topology and source trace in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2)). Set `ENABLE_AUDIO_OUTPUT=0` explicitly for Thinker-only ZeRO-3 runs; default to **DeepSpeed ZeRO-2** or Megatron `EP` + sequence parallelism for joint Talker tuning:
+
+```text
+Step t (DeepSpeed ZeRO-3 parameter sharding: Talker weights split across GPU 0 / GPU 1):
+  GPU 0 (batch has speech reply): Thinker fwd -> enters Talker -> calls AllGather(Talker_W) -> blocks waiting on GPU 1...
+  GPU 1 (batch is text-only)    : Thinker fwd -> skips Talker  -> enters Loss.backward()    -> calls ReduceScatter(Thinker)
+  Outcome : Mismatched NCCL collective ops deadlock both ranks until NCCL Watchdog times out!
+  Remedy  : Use DeepSpeed ZeRO-2 for joint Talker tuning (full weights per rank, no dynamic AllGather);
+            for Thinker-only runs, explicitly set ENABLE_AUDIO_OUTPUT=0.
+```
+
 - **Differential learning-rate stability ($\eta < 2/H$)**: Picture a local loss basin as a bowl of curvature $H$. Stepping past $2/H$ launches the ball back and forth up opposite walls until divergence (`E13-08` explodes a stiff LLM under uniform large LR, while tiered projector/encoder/LLM rates `0.08 / 0.015 / 0.004` plus clipping converge smoothly).
-- **Online RL framework division** (live versions in the [Ecosystem Dashboard](../site_en/ecosystem.html) and [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)): **`ms-swift`** (Qwen2.5/3-Omni default with GRPO/GSPO/DAPO/SAPO), **`verl` / `verl-omni`** (30B+ MoE and long-audio async rollouts), **`TRL` / `OpenRLHF`** (`AsyncGRPOTrainer` and 30B+ Rubric RM RLHF), and **`Amphion` / `CosyVoice`** (DiffRO and flow-matching TTS alignment).
+- **Online RL framework division** (live versions in the [Ecosystem Dashboard](../site_en/ecosystem.html#tab-repos) and [HB-03 §3](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-3)): **`ms-swift`** (Qwen2.5/3-Omni default with GRPO/GSPO/DAPO/SAPO), **`verl` / `verl-omni`** (30B+ MoE and long-audio async rollouts), **`TRL` / `OpenRLHF`** (`AsyncGRPOTrainer` and 30B+ Rubric RM RLHF), and **`Amphion` / `CosyVoice`** (DiffRO and flow-matching TTS alignment).
 
 <a id="omni-mini-8b"></a>
 

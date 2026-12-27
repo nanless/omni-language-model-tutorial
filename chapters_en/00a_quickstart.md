@@ -52,6 +52,12 @@ To hear conversational dead air and four more production failure modes right awa
 | **Case 03 · Coarse Vocoder Quantization** | Vowel tails and sibilants | Full `INT4` adds constant high-frequency metallic buzz (mixed precision recovers `+27.3 dB`) | [Ch. 14](14_streaming-serving-edge.md) |
 | **Case 04 · Flattened Lexical Tones** | Four consecutive `/ma/` syllables | Pitch contour collapses to a flat line, blurring four distinct Mandarin words into one robotic syllable | [Ch. 3 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) |
 
+> **Three Recurring Acronyms in Plain English**:
+>
+> - **FSQ (Finite Scalar Quantization)** skips learned lookup tables and rounds each feature axis directly onto a fixed tick-mark grid, preventing dead codes by design.
+> - **OLA (Overlap-Add)** leaves a brief cross-fade zone at each audio chunk seam—fading the outgoing chunk down while fading the incoming chunk up—to erase hard-cut clicks.
+> - **INT4 (4-bit integer quantization)** packs 16-bit floating-point weights into just 16 coarse integer levels to save VRAM, though applying it blindly to sensitive vocoder layers introduces high-frequency electrical buzz.
+
 ### Step 2: Build `.venv` in 3 Minutes & Run `omni-lab doctor` + `toy 01 / 02`
 
 Only five top-level folders matter day to day: `chapters_en/` (26 English main chapters; Chinese in `chapters/`), `exercises_en/` (standalone workbooks), `codes/` (pure-NumPy kernels and `HB-00`–`HB-07` in `codes/chapters/`, and 14 standalone audible micro-toys in `codes/toys/`), `assets/audio/v2/` and `assets/readme/lab/` (Audio Pack v2 and 14 browser labs), plus `scripts/` (`omni_lab.py` and the local preview server).
@@ -143,6 +149,8 @@ $$
 
 Here $R$ is total bitrate (`bps`), $f_r$ is token frame rate (`50 Hz` by default), $Q$ is RVQ depth (`1..8`), $V_q$ is per-stage codebook size (`8`), and $L_{\mathrm{buf}}$ is the nominal step between consecutive token frames (`20 ms`). Plugging $Q = 1, 2, 4, 8$ gives **`0.15`, `0.30`, `0.60`, and `1.20 kbps`**—over `200×` smaller than `256 kbps` raw PCM.
 
+Try a quick **10-second industrial division check**. The `12.5 Hz` streaming codec in Section 1 (such as 8-stage Mimi with `2,048` entries, or `11 bits` per stage) runs at $12.5\ \mathrm{Hz} \times 8 \times 11\ \mathrm{bits} = \mathbf{1{,}100\ \mathrm{bps}}$ (`1.1 kbps`). Dividing standard `16 kHz × 16-bit = 256,000 bps` raw PCM by `1,100 bps` gives a compression ratio of $256{,}000 / 1{,}100 \approx \mathbf{233\times}$ (and **`349×`** relative to `24 kHz × 16-bit = 384,000 bps`). That two-hundred-fold compression is what makes raw speech affordable inside a language model.
+
 It also pays to lock down the **unpadded valid frame count** $1 + \lfloor (N - N_{\mathrm{win}}) / H \rfloor$. Picture a tiny 10-sample ruler ($N=10$, window width $4$, hop $2$). Frame 1 occupies the first `4` slots, leaving `6` slots to slide right `6 / 2 = 3` more times for `4` frames total:
 
 ```text
@@ -215,7 +223,7 @@ To scrub every bundled WAV file smoothly and run all 14 embedded browser simulat
 .venv/bin/python scripts/serve_site.py
 ```
 
-Before moving into Chapter 0, run these four checks to confirm a clean workbench (see [Overview Section 3](00_overview.md#sec-3) for study tracks and [`HB-05`](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md) for the complete exercise and audio index):
+Before moving into Chapter 0, run these four checks to confirm a clean workbench (see [Overview Section 3](00_overview.md#sec-3) for study tracks and [`HB-05`](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md#sec-2) for the complete exercise and audio index):
 
 ```bash
 .venv/bin/python scripts/omni_lab.py doctor

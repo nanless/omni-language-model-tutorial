@@ -256,3 +256,32 @@ True V2V is **`560.0 ms`**, server OTel hidden buffer blind spot is $\Delta_{\ma
 </details>
 
 ---
+
+<a id="cap-10"></a>
+
+### CAP-10: `[System Design]` End-to-End Cafe Full-Duplex Voice Agent with Playback Rollback & Idempotent MCP
+
+**Scenario & Hard Constraints**: Design a production full-duplex airline-rebooking Voice Agent across three client profiles: cafe Wi-Fi (`5%` packet loss), laptop speakerphone, and Bluetooth earbuds. The system must handle `2.5 s` flight-search queries and irreversible ticket-issuance writes at `100k min/mo` (`5 min` / `10 turns` per call), meeting `P95 <= 500 ms` with zero phantom confirmation codes and zero duplicate charges.
+
+**Deliverables**:
+1. **Edge Media & Orchestration**: Choose the last-mile transport protocol, orchestration stack (LiveKit, Pipecat, TEN, or Unmute), and first-audio overlap tactics (`EagerEOT` plus short first-chunk TTS). Quantify tail-latency risk for an 8-hop cascade versus optimized or native paths.
+2. **Three-Way Transaction & Idempotent MCP**: Diagram the serialized `EOT -> Lock & Flush -> played_ms Commit Barrier -> Downcast Summary & KV Eviction` loop. Specify the `turn_id` / `TaskLedger` generation fence, two-tier fillers, and write-tool idempotency keys.
+3. **Three-Track Cost & Breakeven Analysis**: At `100k min/mo`, compare Token + Cache, linear per-second billing, and dual-H100 HA self-hosting (cross-check [ecosystem.html Tab 2](../site_en/ecosystem.html#tab-pricing) and [HB-04 §7](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-7)), and state a clear build-vs-buy verdict.
+
+**Two Failure Drills (Required)**:
+- **Failure Drill A (Barge-In + Compaction + Stale Callback Triple Race)**: On `turn_id = 14`, the agent pre-generates a 22-char confirmation containing a 6-digit code. At `played_ms = 2,420 ms` (after character 8), the caller cuts in to reschedule while background sliding-window compaction triggers and a stale `turn_id = 14` lookup returns late. Identify both unguarded data incidents and write the step-by-step fix.
+- **Failure Drill B (Speakerphone Self-Loop + Bluetooth Digit Blur)**: On laptop speakers, the agent cuts itself off mid-sentence repeatedly; on Bluetooth earbuds, *"fifteen"* and *"sixteen"* misrecognize repeatedly. Pinpoint both physical root causes and give end-to-end remediations.
+
+<details><summary>Grading Rubric & Reference Blueprint (100-Point Rubric)</summary>
+
+| Dimension | Points | Full-Credit Core Criteria | Major Deduction Red Lines |
+|---|---:|---|---|
+| **1. Transport & Tail Budget** | 20 pts | Mandate WebRTC (UDP `20 ms` Opus + PLC/DRED, alert on TURN-over-TCP fallback); quantify 8-hop $1 - 0.95^8 = 33.7\%$ tail hit and `llm_ttft` (`47%` of variance); pair read-only `EagerEOT` with 4-word first-chunk TTS | Pick WebSocket (TCP) on wireless last mile, or sum hop medians to claim `P95` compliance (`>= 10` pts off) |
+| **2. Three-Way Rollback & Idempotent MCP** | 25 pts | Enforce `EOT Lock -> played_ms word truncation -> Commit Barrier -> post-barrier summary & KV eviction`; bump `turn_id` on main edits while allowing `is_fork` read-only sidecars; gate irreversible writes with approval, idempotency keys, and `0.35 s / 2.0 s` fillers | Allow write tools during speculative prefill, or summarize unplayed buffers before the Commit Barrier (`>= 15` pts off) |
+| **3. Failure Drill A Triage** | 15 pts | Name both incidents: phantom confirmation code baked into permanent summary and stale `turn_id = 14` callback speaking over the new turn; specify halt-and-lock, truncate from char 9 onward, and bump `turn_id` to `15` to drop stale packets | Omit the compaction write lock, or flush only client playback without trimming server history (`>= 8` pts off) |
+| **4. Failure Drill B Triage** | 15 pts | Pinpoint Chromium Bug 687574 (`AudioWorklet` wired straight to `destination` severs AEC3; route via native WebRTC tracks or `MediaStreamAudioDestinationNode` to an unmuted `<audio>` element) and Bluetooth HFP CVSD `3.4 kHz` fricative wall (negotiate LC3-SWB + RFC 4733 DTMF / explicit digit readback) | Suggest raising VAD thresholds to hide echo loops, or using backend super-resolution to hallucinate lost fricatives (`>= 8` pts off) |
+| **5. Three-Track Ledger & QA Loop** | 25 pts | Show `100k min/mo` sits far below the dual-H100 HA breakeven (`~350k–670k+ min/mo`) and reject early self-hosting; freeze static system prefixes against `3.5×` cache-bust spikes; wire 4-tier voice QA and edge stereo forensics ([HB-07 Workshop 1](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-01)) | Use bare hourly GPU rent to recommend immediate FP16 self-hosting, or omit dual-channel stereo forensics (`>= 12` pts off) |
+
+</details>
+
+---

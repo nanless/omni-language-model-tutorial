@@ -23,10 +23,10 @@ A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-
 
 | Chapter Highlight | Core Equations | Figures / Interactive | Exercises & Workshop |
 |---|---|---|---|
-| Voice tax, five anti-forgetting defenses, and `50%` text replay ([§12.1](#sec-12-1)) | Eq. (12-1) (folded: (12-2)–(12-5)) | Fig. 12-SVG-1, [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) | `E12-01`–`E12-03` |
+| Voice tax, five anti-forgetting defenses, and `50%` text replay ([§12.1](#sec-12-1)) | Eq. (12-1) (folded: (12-2)–(12-5)) | Fig. 12-ARCH-1, Fig. 12-SVG-1, [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) | `E12-01`–`E12-03` |
 | Synthetic dialogue, multi-stream masks, and `varlen` packing ([§12.2](#sec-12-2)) | Eqs. (12-7)–(12-8) | Fig. 166 (links to Fig. 148) | `E12-04`–`E12-07` |
 | Offline preferences: DPO sign flip, SimPO fix, and KTO ([§12.3](#sec-12-3)) | Eqs. (12-9)–(12-12) | Fig. 12-SVG-2, Fig. 157 | `E12-08`–`E12-10` |
-| Offline frameworks & runnable SFT/LoRA workshop ([§12.4](#sec-12-4)) | — | [Ecosystem Dashboard](../site_en/ecosystem.html) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) |
+| Offline frameworks & runnable SFT/LoRA workshop ([§12.4](#sec-12-4)) | — | [Ecosystem Dashboard](../site_en/ecosystem.html#tab-sota) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) |
 
 ---
 
@@ -48,6 +48,12 @@ Engineering teams address this along two fronts:
 <a name="sec-12-1-2"></a>
 
 ### 12.1.2 Five Engineering Defenses Against the "Voice Tax" and Catastrophic Forgetting
+
+> **LoRA 101 Stepping Stone**: Full-parameter fine-tuning updates massive weight matrices $W$, straining GPU VRAM and eroding language priors. Low-Rank Adaptation (LoRA) freezes $W$ and attaches two slim side-branch matrices $A \cdot B$ to learn incremental deltas, cutting training VRAM by `90%+`. Assigning a dedicated branch per modality yields the zero-text-drop **MoLoRA** architecture below.
+
+![Figure 12-ARCH-1: Multimodal anti-forgetting SFT label masking, MoLoRA isolation, and DPO/SimPO/KTO offline preference alignment stack](../figures_en/svg/svg_arch_ch12_sft_dpo_simpo_stack.svg)
+
+**Figure 12-ARCH-1 Overview**: On the left, multi-turn audiovisual instructions pass through `labels = -100` masking, `10 : 1` semantic-to-residual weighting, MoLoRA isolation, and `50%` text replay to protect language reasoning. On the right, the Stage 4 SFT base branches by data shape into **DPO** (equal-length pairs), **SimPO** (variable-length, reference-free default), or **KTO** (unpaired production `±1` thumbs-down logs).
 
 Injecting hearing into a text LLM triggers three coupled failures: the **Voice Tax** (VERA `2509.26542` records math dropping from `74.8%` typed to `6.1%` spoken; see also VoiceBench `2410.17196`), **catastrophic forgetting** (full-parameter audio updates washing out knowledge and safety), and **task overfitting** (long training on short transcripts suppressing multi-step reasoning). Five complementary defenses guard parameter isolation, adapter scale, target distribution, batch mix, and module topology:
 
@@ -142,7 +148,7 @@ Whenever recovery outpaces forgetting ($\eta_r = \gamma_r / \gamma_f > 1$), equi
 
 ![Figure 12-SVG-1: Text-replay forgetting dynamics Pareto knee and architectural placement of the five anti-forgetting defenses](../figures_en/svg/svg_ch12_replay_ode_knee.svg)
 
-**Reading Figure 12-SVG-1**: First, left panel `(a)` plots the trade-off against replay share $\rho$—text retention rises sharply at low $\rho$ before leveling off, forming a broad Pareto knee near $\rho^* \approx 0.55$. Second, `5%` replay hides damage on short runs but collapses over longer horizons. Third, right panel `(b)` maps where each of the five defenses intervenes in the network, letting teams pick rapidly between zero-drop isolation and full-parameter acoustic reasoning.
+In Figure 12-SVG-1(a), text retention climbs sharply at low replay share $\rho$ before leveling into a broad Pareto knee near $\rho^* \approx 0.55$, exposing how `5%` replay masks damage early yet collapses on long runs. Panel `(b)` maps where each of the five defenses intervenes in the network, letting teams pick cleanly between zero-drop isolation and full-parameter acoustic reasoning.
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim09_data_mix_replay.html?lang=en&embed=1" data-sim-title="Sim-09 Live Kernel Lab: Multi-Domain Temperature Mixing, Text-Replay Pareto Knee, and DPO vs. SimPO">
   <div class="sim-embed-bar">
@@ -168,9 +174,27 @@ Whenever recovery outpaces forgetting ($\eta_r = \gamma_r / \gamma_f > 1$), equi
 
 <a name="sec-12-2-1"></a>
 
-### 12.2.1 Handoff from Wild-Audio Quality Gates (Chapter 11)
+### 12.2.1 Handoff from Wild-Audio Quality Gates and Multi-Turn Speech SFT Masking Format
 
 The six-stage wild curation funnel, acoustic deduplication, and four-layer licensing gate were developed in [Chapter 11 §11.2–§11.4 (including Figure 54)](11_data-engineering-and-multimodal-pretraining.md#sec-11-3). Before launching Stage 4 SFT, simply verify per-batch duration yield and purity, respect the `3.0` DNSMOS elbow, and spot-listen to rejected clips so soft voices and dialects are not pruned away (formulas for `E12-04/05` are folded below).
+
+Below is a production multi-turn speech SFT JSONL record formatted for `ms-swift` or `LLaMA-Factory` alongside its `labels = -100` loss mask. Only assistant response spans contribute to cross-entropy gradients; system prompts and user audio frames are masked to `-100` so the model never fits caller background noise:
+
+```json
+{"messages": [
+  {"role": "system",    "content": "You are a concise voice weather assistant. Reply in under 15 words."},
+  {"role": "user",      "audio": "turn1_user.wav", "content": "<|audio|>Will it rain in Shanghai tomorrow?"},
+  {"role": "assistant", "content": "Shanghai will be partly cloudy turning clear tomorrow; bring a light jacket."},
+  {"role": "user",      "audio": "turn2_user.wav", "content": "<|audio|>So do I need an umbrella?"},
+  {"role": "assistant", "content": "Rain chance is below ten percent, so leave the umbrella at home."}
+]}
+```
+
+```text
+Token span  : [system prompt]    [user turn 1 <|audio|>]  [assistant turn 1]   [user turn 2 <|audio|>]  [assistant turn 2]
+labels mask : [-100, ..., -100]  [-100, ..., -100]        [tok_1, ..., <eos>]  [-100, ..., -100]        [tok_k, ..., <eos>]
+Loss status : Ignored (w = 0)    Ignored (no user noise)  Cross-entropy (w=1)  Ignored (no user noise)  Cross-entropy (w=1)
+```
 
 <details data-pdf-mode="open-compact"><summary>Verification Reference: SFT Ingestion Quality Gate Metrics (for E12-04 and E12-05)</summary>
 
@@ -215,7 +239,7 @@ Z_w &= \sum_{t=1}^{T}\alpha_{\mathrm{txt}}\, m_t^{\mathrm{txt}} + \mathbb{I}_{\m
 \tag{12-7}
 $$
 
-Here $\mathcal{H}_{<t}$ is causal multi-stream history, $W_t$ is the assistant text token, $m_t^{\mathrm{txt}} \in \{0, 0.5, 1\}$ is the text/silence mask, $\tilde{V}_{t,1}$ and $\tilde{V}_{t,2..Q}$ are Layer-1 semantic and Layers `2..Q` acoustic residual codes, $\mathbb{I}_{\mathrm{aud}} \in \{0, 1\}$ is a stage audio toggle (off in MiMo-Audio Stage 1, on in Stage 2), typical weights are $\alpha_{\mathrm{txt}} : \alpha_{\mathrm{sem}} : \alpha_{\mathrm{aco}} = 1 : 10 : 1$, and $Z_w$ is the active weight denominator.
+Here $\mathcal{H}_{<t}$ is causal multi-stream history, $W_t$ is the assistant text token, and $m_t^{\mathrm{txt}} \in \{0, 0.5, 1\}$ is the text/silence mask. Terms $\tilde{V}_{t,1}$ and $\tilde{V}_{t,2..Q}$ denote Layer-1 semantic and Layers `2..Q` acoustic residual codes, $\mathbb{I}_{\mathrm{aud}} \in \{0, 1\}$ toggles audio loss (off in MiMo-Audio Stage 1, on in Stage 2), typical weights are $\alpha_{\mathrm{txt}} : \alpha_{\mathrm{sem}} : \alpha_{\mathrm{aco}} = 1 : 10 : 1$, and $Z_w$ normalizes active weight.
 
 > **Quick Mental Math (Why Layer-1 Semantics Needs a `10 : 1` Boost)**: Suppose an 8-codebook audio model already predicts Layer-1 semantics well (cross-entropy `3`), while the other seven high-entropy acoustic residual layers sit at `5`.
 >
@@ -224,7 +248,7 @@ Here $\mathcal{H}_{<t}$ is causal multi-stream history, $W_t$ is the assistant t
 
 ![Figure 166: Multi-stream SFT loss-weight matrix (Eq. 12-7) and global overview of the five anti-forgetting defenses against the voice tax](../figures_en/fig166_concept_multistream_sft_mask_antiforget.png)
 
-**Reading Figure 166**: First, top panel `(a)` grays out the user microphone row at `0.0` so background noise never consumes model capacity. Second, inside the audio block, Layer-1 semantics towers over acoustic residual rows to protect intelligibility. Third, bottom panel `(b)` maps the five defenses—pick MoLoRA or self-distillation for zero text drop, or `50%` text replay plus Thinker–Talker decoupling for deep full-parameter speech tuning.
+In Figure 166(a), the user microphone row is grayed out at `0.0` so background noise never consumes capacity, while Layer-1 semantics towers over acoustic residual rows to protect intelligibility. Panel `(b)` organizes the five defenses—pick MoLoRA or self-distillation for zero text drop, or `50%` text replay plus Thinker–Talker decoupling for deep full-parameter speech tuning.
 
 <a name="sec-12-2-3"></a>
 
@@ -293,17 +317,11 @@ $$
 
 Here $\pi_\theta$ and $\pi_{\mathrm{ref}}$ are joint sequence probabilities under current and frozen policies, $\beta_{\mathrm{DPO}} > 0$ (typically `0.1–0.5`) controls reference tightness, and $\sigma(u) = 1/(1+e^{-u})$ is the sigmoid function. The adaptive weight $\sigma(-\Delta_{\mathrm{DPO}})$ works like a smart brake: when the ranking is inverted ($\Delta_{\mathrm{DPO}} < 0$), push approaches full strength `1`; once a safe positive margin opens up, push fades smoothly toward `0`.
 
-**The lethal audio pitfall: DPO's duration sign-flip trap.** During training, per-step log-probability shifts on both winner and loser often turn **negative together** ("likelihood displacement": pushing down a similar loser drags the winner down too). Because total sequence log-likelihood **sums across every step**, a naturally paced winning utterance with expressive pauses—merely longer than a rushed, clipped loser—flips the margin negative!
+**The lethal audio pitfall: DPO's duration sign-flip trap.** During training, per-step log-probability shifts on both winner and loser often turn **negative together** ("likelihood displacement": pushing down a similar loser drags the winner down too). Because sequence log-likelihood sums across every step, a naturally paced longer winner easily flips negative—for instance, 5 good steps at `-1` sum to `-5` and lose to 2 rushed bad steps at `-2` (`-4`), giving margin `-1 < 0`. At `25 Hz`, a 30-second answer adds `375` extra steps over a 15-second readout, pushing raw DPO into a speed-reading machine.
 
-> **Quick Integer Math (Seeing the DPO Sign Flip in 15 Seconds)**: Set $\beta_{\mathrm{DPO}} = 1$. Suppose the **good clip $y_w$** flows naturally and shifts by only **`-1` per step**, while the **bad clip $y_l$** stumbles and drops twice as hard at **`-2` per step**.
->
-> | Duration Scenario | Good Speech $y_w$ (`-1`/step) | Bad Speech $y_l$ (`-2`/step) | DPO Margin $\Delta_{\mathrm{DPO}}$ (`good − bad`) | What DPO Actually Does |
-> |---|---|---|---:|---|
-> | **Case A: Equal length (2 vs. 2 steps)** | $2 \times (-1) = \mathbf{-2}$ | $2 \times (-2) = \mathbf{-4}$ | $(-2) - (-4) = \mathbf{+2}$ | **Correct**: boosts good speech, suppresses bad |
-> | **Case B: Good clip breathes naturally (4 vs. 2 steps)** | $4 \times (-1) = \mathbf{-4}$ | $2 \times (-2) = \mathbf{-4}$ | $(-4) - (-4) = \mathbf{0}$ | **Advantage erased**: natural winner loses its edge |
-> | **Case C: One more natural pause (5 vs. 2 steps)** | $5 \times (-1) = \mathbf{-5}$ | $2 \times (-2) = \mathbf{-4}$ | $(-5) - (-4) = \mathbf{-1 < 0}$ | **Full sign flip**: DPO punishes natural speech and rewards rushed reading! |
->
-> **Bottom line**: The good utterance never got worse—it simply summed more negative steps. At `25 Hz`, a lively 30-second answer contains `375` more steps than a rushed 15-second readout, so raw summed DPO systematically turns models into fast-talking speed-readers.
+![Figure 12-SVG-2: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin](../figures_en/svg/svg_ch12_dpo_vs_simpo.svg)
+
+In Figure 12-SVG-2(a), raw DPO sums log-likelihoods across a `25 Hz` 30-second winning clip (`750` tokens) against a 15-second loser (`375` tokens), letting double duration pull the better clip into a deep negative margin. Panel `(b)` divides each clip by length to recover a per-token mean scale (`-1.10` vs. `-1.35`, scaling to `-2.20` vs. `-2.70` at $\beta_{\mathrm{SimPO}} = 2.0$), leaving a crisp **`+0.20`** net margin after deducting $\gamma = 0.3$. Default to SimPO whenever utterance duration ratios exceed `1.5×` or GPU memory is tight.
 
 <details data-pdf-mode="open-compact"><summary>Further Reading: Audio DPO Variants and Winner-NLL Displacement Anchoring</summary>
 
@@ -314,9 +332,9 @@ Here $\pi_\theta$ and $\pi_{\mathrm{ref}}$ are joint sequence probabilities unde
 
 <a name="sec-12-3-2"></a>
 
-### 12.3.2 SimPO Length-Normalized Margin Fix and Naming Disambiguation
+### 12.3.2 SimPO Length-Normalized Margin Fix, Case-04 Listening Walkthrough, and Naming Disambiguation
 
-How do you cure the Case B/C sign flip for good? The fix is disarmingly direct: **if two utterances have different lengths, stop comparing totals—divide each by its own step count and compare average score per step.** **Simple Preference Optimization (SimPO, Meng et al., `arXiv:2405.14734`)** uses length-normalized average log-likelihood as the implicit reward minus a positive target margin $\gamma > 0$. It eliminates duration bias and drops the frozen reference model $\pi_{\mathrm{ref}}$, cutting preference VRAM nearly in half:
+How do you cure DPO's duration sign flip for good? The fix is disarmingly direct: **if two utterances have different lengths, stop comparing totals—divide each by its own step count and compare average score per step.** **Simple Preference Optimization (SimPO, Meng et al., `arXiv:2405.14734`)** uses length-normalized average log-likelihood as the implicit reward minus a positive target margin $\gamma > 0$. It eliminates duration bias and drops the frozen reference model $\pi_{\mathrm{ref}}$, cutting preference VRAM nearly in half:
 
 $$
 \mathcal{L}_{\mathrm{SimPO}}(\theta)
@@ -332,17 +350,24 @@ $$
 
 Here $\lvert y_w \rvert$ and $\lvert y_l \rvert$ are winner and loser token lengths, $\beta_{\mathrm{SimPO}}$ (typically `2.0–2.5`) scales sharpness, and $\gamma > 0$ (typically `0.3–1.0`) enforces a clear safety gap so updates do not stop at tiny noisy wins.
 
-> **Quick Integer Math (SimPO Fixes the Exact Same Pair)**: Take the exact pair that flipped DPO upside down—good speech at `-1` per step (`2`, `4`, or `5` steps) versus bad speech at `-2` per step (`2` steps):
+#### Case-04: Real Unequal-Duration Listening Pair and Integer Walkthrough (DPO `-10` → SimPO `+0.3`)
+
+Put on headphones and listen to the five real WAV clips below (lower volume first). Notice the **`2.4×` duration spread** on the exact same sentence across emotions, plus the contrast between natural pacing and robotic flattening:
+
+| Reference Clip (`16 kHz` WAV) | Duration | Preference-Alignment Role & Listening Cues |
+|---|---:|---|
+| [emo_same_text_sad.wav](../assets/audio/v2/scenes/emo_same_text_sad.wav) | **`4.99 s`** | **Long expressive winner**: slow, measured delivery with natural pauses—`2.4×` the frame count of the rushed version |
+| [emo_same_text_angry.wav](../assets/audio/v2/scenes/emo_same_text_angry.wav) | **`2.09 s`** | **Short rushed loser**: clipped, hurried delivery under half the frame count with harsher per-frame quality |
+| [emo_same_text_neutral.wav](../assets/audio/v2/scenes/emo_same_text_neutral.wav) | `3.24 s` | **Neutral pace anchor**: standard speaking rate used to audit post-alignment pacing drift before launch |
+| [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) | `2.20 s` | **Fluent natural winner**: preserves rich intonation contour ($f_0$ std `54.7 Hz`) |
+| [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | **Robotic chant loser**: rigid pauses and flattened pitch ($f_0$ std collapses to `16.9 Hz`) |
+
+> **15-Second Integer Walkthrough (`40`-frame expressive winner vs. `20`-frame rushed loser)**: Consider a `2 : 1` duration pair where the natural winner $y_w$ spans **`40` frames** at **`-1.0`** log-likelihood per frame, while the rushed loser $y_l$ spans **`20` frames** at a clearly worse **`-1.5`** per frame:
 >
-> - **Winner per-step average**: $-5 / 5 = \mathbf{-1}$ (invariant no matter how naturally the speaker pauses!).
-> - **Loser per-step average**: $-4 / 2 = \mathbf{-2}$.
-> - **SimPO average gap**: $(-1) - (-2) = \mathbf{+1}$, permanently positive. Whenever $\gamma < \beta_{\mathrm{SimPO}}$, the net margin stays firmly positive and length can never fool the optimizer (`E12-09` verifies exact invariance across `160 vs 80` and `320 vs 160` lengths).
+> - **Raw DPO flips sign** (aligned reference baseline, $\beta = 1$): winner sum $40 \times (-1.0) = \mathbf{-40}$ vs. loser sum $20 \times (-1.5) = \mathbf{-30}$, yielding margin $\Delta_{\mathrm{DPO}} = (-40) - (-30) = \mathbf{-10 < 0}$. DPO punishes the natural utterance and rewards rushed speech!
+> - **SimPO restores the sign** ($\beta_{\mathrm{SimPO}} = 1$, target margin $\gamma = 0.2$): winner mean $-40 / 40 = \mathbf{-1.0}$ vs. loser mean $-30 / 20 = \mathbf{-1.5}$. The mean gap is $(-1.0) - (-1.5) = +0.5$, and subtracting $\gamma = 0.2$ leaves a positive margin of **`+0.3 > 0`** (`E12-09` verifies exact length invariance across `160 vs 80` and `320 vs 160` pairs).
 
-Keep two boundaries in mind. First, because SimPO drops $\pi_{\mathrm{ref}}$, long training or high learning rates can drift timbre and pacing—use small learning rates and early stopping. Second, **naming disambiguation**: **SimPO** (`2405.14734`) is offline preference optimization, whereas simultaneous translation paper `arXiv:2610.35042` (originally drafted as `SimPOTrans`, now renamed **SimEvolve**) is an unrelated algorithm.
-
-![Figure 12-SVG-2: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin](../figures_en/svg/svg_ch12_dpo_vs_simpo.svg)
-
-**Reading Figure 12-SVG-2**: First, left panel `(a)` sums raw log-likelihoods for a `25 Hz` 30-second winning clip (`750` tokens) against a 15-second loser (`375` tokens), letting double duration drag the better clip into a deep negative margin. Second, right panel `(b)` divides each clip by its length to return to a per-token mean scale (`-1.10` vs. `-1.35`, scaling to `-2.20` vs. `-2.70` after multiplying by $\beta_{\mathrm{SimPO}} = 2.0$), leaving a crisp **`+0.20`** net margin after deducting $\gamma = 0.3$. Third, default to SimPO whenever utterance duration ratios exceed `1.5×` or GPU memory is tight.
+Keep two boundaries in mind. Because SimPO drops $\pi_{\mathrm{ref}}$, long runs or high learning rates can drift timbre and pacing—use small learning rates and early stopping. For **naming disambiguation**, **SimPO** (`2405.14734`) is offline preference optimization, whereas simultaneous translation paper `arXiv:2610.35042` (originally drafted as `SimPOTrans`, now renamed **SimEvolve**) is an unrelated algorithm.
 
 <a name="sec-12-3-3"></a>
 
@@ -367,7 +392,7 @@ In `E12-10` ($\beta_{\mathrm{KTO}}=0.2, z_0=0.25$), a liked sample incurs loss `
 
 ![Figure 157: DPO duration-scaling sign-flip trap vs. SimPO length-invariant margin and KTO asymmetric loss-aversion curves](../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png)
 
-**Reading Figure 157**: First, left panel `(a)` tracks margin as the winner-to-loser duration ratio grows—DPO crosses zero and flips negative past just `1.23×`, penalizing longer speech harder and harder. Second, the green SimPO line stays perfectly flat at `+0.20`, immune to duration spread. Third, right panel `(b)` displays prospect-theory asymmetry: for equal deviations, the red undesirable curve ($\lambda_U = 1.33$) sits consistently above the blue desirable curve ($\lambda_D = 1.0$), hitting glitches harder.
+Figure 157(a) tracks margin as the winner-to-loser duration ratio climbs: DPO crosses zero and flips negative past `1.23×`, while the green SimPO curve stays flat at `+0.20`, immune to length spread. Panel `(b)` displays prospect-theory asymmetry—for equal deviations, the red undesirable curve ($\lambda_U = 1.33$) sits consistently above the blue desirable curve ($\lambda_D = 1.0$), hitting glitches harder.
 
 #### One-Page Selection Table: `DPO / SimPO / KTO`
 
@@ -403,7 +428,7 @@ In `E12-10` ($\beta_{\mathrm{KTO}}=0.2, z_0=0.25$), a liked sample incurs loss `
 
 ### 12.4.2 Offline Fine-Tuning Frameworks and Runnable Workshop
 
-Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md):
+Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html#tab-repos). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03 §2](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-2) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-03):
 
 | Offline Framework | Core Positioning | Best Starting Point |
 |---|---|---|

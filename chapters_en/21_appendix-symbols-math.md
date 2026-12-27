@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/21_appendix-symbols-math.md) ｜ **English**
 
-> **Single Source & Interactive Companions**: All **113 canonical symbols** use [`schema/symbols_ssot.json`](../schema/symbols_ssot.json) as their machine single source of truth, and all **151 bilingual terms** live in the [Interactive Glossary](../site_en/glossary.html) and [`docs/glossary.md`](../docs/glossary.md#english). Pair this pocket guide with [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md), [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), and [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) to verify tensor axes, delay offsets, and binary `GiB` memory budgets.
+> **Single Source & Interactive Companions**: All **113 canonical symbols** use [`schema/symbols_ssot.json`](../schema/symbols_ssot.json) as their machine single source of truth, and all **151 bilingual terms** live in the [Interactive Glossary](../site_en/glossary.html) and [`docs/glossary.md`](../docs/glossary.md#english). Pair this pocket guide with [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-2-3), [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), and [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en) to verify tensor axes, delay offsets, and binary `GiB` memory budgets.
 
 This appendix is the book's **global notation pocket guide**. Section 21.1 locks down rules `N1`–`N9`, red-team disambiguation, and the `A–Z` pocket ledger. Section 21.2 bridges cross-framework tensor axes and six exact conversions, while Section 21.3 points to the single-source glossary. Section 21.4 condenses four formula cheat cards, and Section 21.5 points to the standalone workbook (15 exercises in [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py); run `.venv/bin/python scripts/omni_lab.py run appendix_a` to verify all checks in 40 ms).
 
@@ -23,8 +23,8 @@ This appendix is the book's **global notation pocket guide**. Section 21.1 locks
 
 This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema/symbols_ssot.json) (`schema_version: 2.0.0`). It preserves familiar speech and machine-learning conventions while eliminating three red-team failure classes:
 
-- **Unified flow-time direction**: Forward OT-CFM uses $\tau\in[0,1]$, reverse DDPM/EDM uses $\tau_{\mathrm{rev}}=1-\tau$ with flipped velocity sign, and discrete masking uses $\tau_{\mathrm{mask}}=1-\tau$.
-- **Same-chapter collision disambiguation**: Chapters 13 and 17 separate $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$ from $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$; Chapter 10 separates $M_{\mathrm{hop}}$ from $M_{\mathrm{vol}}$; Chapter 14 separates $S_{\mathrm{step}}/S_{\mathrm{spec}}/S_{\mathrm{LM}}$ and $\mathbf{Q}/\mathbf{Q}_{\mathrm{int}}/\mathbf{Q}_{\mathrm{rot}}$.
+- **Unified flow-time direction**: Forward OT-CFM uses $\tau\in[0,1]$ (noise $0\to$ data $1$), and reverse DDPM/EDM uses $\tau_{\mathrm{rev}}=1-\tau$ with flipped velocity sign. Chapter 17 unifies masked-diffusion reverse time as $\tau_{\mathrm{rev}}$, numerically equivalent to earlier $\tau_{\mathrm{mask}}=1-\tau$ ($0$ clean $\to 1$ fully masked).
+- **Same-chapter collision and cross-chapter acronym disambiguation**: Chapters 13 and 17 separate $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$ from $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$, Chapter 10 separates $M_{\mathrm{hop}}$ from $M_{\mathrm{vol}}$, and Chapter 14 separates $S_{\mathrm{step}}/S_{\mathrm{spec}}/S_{\mathrm{LM}}$ and $\mathbf{Q}/\mathbf{Q}_{\mathrm{int}}/\mathbf{Q}_{\mathrm{rot}}$. Across chapters, `ARIA` in Ch 6 and 11 refers to Adaptive Rate Interleaving Architecture, whereas Ch 19 uses `WAI-ARIA` for the web accessibility tree.
 - **Legacy alias retirement and subscript hygiene**: Legacy aliases converge onto one canonical symbol, and bare temperature, bare CFG weight, bare $\beta$, and bare FOA pressure are prohibited.
 
 <a name="sec-21-1-1"></a>
@@ -34,7 +34,7 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 | Rule | Scope | Canonical Book Notation & Units | Anti-Collision Guard |
 |---|---|---|---|
 | **N1** | Time & indices | Physical time $t_{\mathrm{c}}$; sample $n$; STFT $[k,\ell]$; token step $t$; codebook $q$; text $i$; RNN-T $u$ | Never use $t$ for flow time; index layers by $l\in\{1,\dots,L_{\mathrm{lyr}}\}$, never colliding with STFT frame $\ell$ |
-| **N2** | Flow time & delay | Forward $\tau\in[0,1]$; reverse $\tau_{\mathrm{rev}}=1-\tau$; mask $\tau_{\mathrm{mask}}=1-\tau$; gates $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$; delay $\Delta_q$ | Never mix with $t$, $n$; reverse DDPM/EDM must write $\tau_{\mathrm{rev}}$ and note the negated velocity |
+| **N2** | Flow time & delay | Forward $\tau\in[0,1]$; reverse $\tau_{\mathrm{rev}}=1-\tau$ (Ch 17 masked diffusion unifies on $\tau_{\mathrm{rev}}$, equivalent to earlier $\tau_{\mathrm{mask}}$); gates $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$; delay $\Delta_q$ | Never mix with $t$, $n$; both reverse DDPM/EDM and Ch 17 masked diffusion write $\tau_{\mathrm{rev}}$ and note its inverse relation to $\tau$ |
 | **N3** | Tensors & vocabs | Vectors $\mathbf{h}_t$, $\mathbf{z}_t$, $\mathbf{e}_{q,k}$; matrices $\mathbf{W}$, $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$; Mel $\mathbf{M}_{\mathrm{mel}}$; mask $\mathbf{m}_{\mathrm{bin}}$; vocabs $V_{\mathrm{txt}}$, $V_q$ | Separate $Q$ (codebooks), $\mathbf{Q}$ (query), $\mathbf{Q}_{\mathrm{int}}$ (fixed-point), $\mathbf{Q}_{\mathrm{rot}}$ (rotation), and $\mathbf{Q}_{\mathrm{abs}}$ |
 | **N4** | Dual streams & systems | User/system use superscripts $^{(\mathrm{usr})}$, $^{(\mathrm{sys})}$; Thinker–Talker use $\mathbf{h}^{\mathrm{think}}$, $\mathbf{h}^{\mathrm{talk}}$ | Never use subscripts $u$, $s$, which collide with RNN-T label $u$ and sample-rate subscript $s$ |
 | **N5** | Guidance, temps & RL | $w_{\mathrm{cfg}}\ge 1$; $T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$; $\pi_\theta$, $\pi_{\mathrm{ref}}$, $\pi_{\mathrm{old}}$; $\hat{A}_j$; $\beta_{\mathrm{cmt}}$, $\beta_{\mathrm{KL}}$, $\beta_{\mathrm{DPO}}$, $\beta_\tau$ | Never write bare $T$ for temperature, bare $w$ for CFG, or bare $\beta$ |
@@ -49,7 +49,8 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 
 | Colliding Symbol | Common Conflicts | Canonical Book Convention | Chapters |
 |---|---|---|---|
-| $t,\ \tau$ | Diffusion time / token step / seconds / threshold | $t$: token step; $\tau$, $\tau_{\mathrm{rev}}$, $\tau_{\mathrm{mask}}$: forward/reverse/mask time; $t_{\mathrm{c}}$: seconds; $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$ | All |
+| $t,\ \tau$ | Diffusion time / token step / seconds / threshold | $t$: token step; $\tau$: forward flow time; $\tau_{\mathrm{rev}}=1-\tau$: unified reverse and Ch 17 masked-diffusion time (equivalent to earlier $\tau_{\mathrm{mask}}$); $t_{\mathrm{c}}$: seconds; $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{sapo}}$, $\tau_{\mathrm{lag}}$ | All |
+| `ARIA` | Interleaving architecture / web accessibility tree | Ch 6 and 11 use `ARIA` exclusively for Adaptive Rate Interleaving Architecture; Ch 19 uses `WAI-ARIA` for the web accessibility tree | Ch 6, 11, 19 |
 | $T$ | Length / temperature / reverb time | $T$: frame length; $T_{\mathrm{temp}}$, $T_g$, $T_{\mathrm{mix}}$: temperatures; $T_{60}$: reverb time | Ch 0, 6, 11, 13, 18 |
 | $\sigma$ | Sigmoid / std dev / noise scale | $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$; std dev and diffusion scales $\sigma_R$, $\sigma_{\mathrm{inj}}$, $\sigma_\tau$ | Ch 0, 12, 13, 17 |
 | $w,\ W,\ \mathbf{W}$ | Text / window / CFG / weight / FOA | $w_i$: text; $w_{\mathrm{win}}[n]$: window; $w_{\mathrm{cfg}}$: guidance; $\mathbf{W}$: weight; $W_{\mathrm{FOA}}$: pressure | Ch 0, 2, 5, 8, 18 |
@@ -89,6 +90,7 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 | $\mathbf{a}(\phi,\theta_{\mathrm{el}})$ | Far-field plane-wave mic-array steering vector | $\mathbb{C}^{M_{\mathrm{mic}}}$ | Ch 18 |
 | $\hat{A}_j$ | GRPO group-relative advantage $(r_j-\mu_R)/(\sigma_R+\delta)$ | Dimensionless, zero mean | Ch 13 |
 | $\mathrm{AL},\ \mathrm{LAAL}$ | Simultaneous translation average / length-adaptive lagging | Words or `1.5–3.0 s` | Ch 4 |
+| `ARIA` / `WAI-ARIA` | Cross-chapter acronym split: Adaptive Rate Interleaving vs. web accessibility tree | Ch 6/11 audio-text interleaving; Ch 19 DOM control grounding | Ch 6, 11, 19 |
 | $B_{\mathrm{bit}},\ B_{\mathrm{mel}},\ B_{\mathrm{HBM}}$ | PCM bit depth, Mel band count, HBM bandwidth | `16 bit` / `80,128` / `3.35 TB/s` | Ch 0, 2, 14 |
 | $b_w,\ b_{\mathrm{kv}}$ | Weight and KV-cache quantization bit widths | `4 / 8 / 16 bit` | Ch 14 |
 | $\mathrm{BAR},\ \mathrm{TOR}$ | Full-duplex backchannel acceptance ($\uparrow$) & take-over ($\downarrow$) | $\%$ | Ch 9, 15 |
@@ -136,7 +138,7 @@ This section stays 100% synchronized with [`schema/symbols_ssot.json`](../schema
 | $\theta_{\mathrm{base}}$, $\theta_g$, $\kappa_{\mathrm{raw}}$, $\kappa_{\mathrm{ex}}$, $\kappa_{\mathrm{ref}}$ | RoPE base, MGRD gate, kurtosis, `SPAR-K` reset | $10^6$; `0.65`; Gaussian $3/0$ | Ch 6, 13, 14, 20 |
 | $\pi_\theta$, $\pi_{\mathrm{ref}}$, $\pi_{\mathrm{old}}$, $\rho_{\mathrm{phantom}}$, $\rho_{\mathrm{ref}}$, $\rho_{\mathrm{txt}}$ | Policies, phantom ratio, likelihood ratio, text replay | `15%–50%` replay | Ch 10–13, App C |
 | $\sigma_{\mathrm{sig}}$, $\sigma_R$, $\sigma_{\mathrm{inj}}$, $\sigma_\tau$ | Sigmoid, reward std, VAE injection & diffusion scale | Disambiguated by subscript | Ch 12, 13, 17 |
-| $\tau$, $\tau_{\mathrm{rev}}$, $\tau_{\mathrm{mask}}$, $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{lag}}$, $\tau_{\mathrm{sapo}}$ | Forward/reverse/mask time & four gates/lags | $[0,1]$; $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$ | Ch 5, 8, 11, 13, 17 |
+| $\tau$, $\tau_{\mathrm{rev}}$, $\tau_{\mathrm{mask}}$, $\tau_{\mathrm{dns}}$, $\tau_{\mathrm{lsh}}$, $\tau_{\mathrm{lag}}$, $\tau_{\mathrm{sapo}}$ | Forward/reverse flow time (Ch 17 masked diffusion unifies on $\tau_{\mathrm{rev}}$, equivalent to earlier $\tau_{\mathrm{mask}}$) & four gates/lags | $[0,1]$; $\tau_{\mathrm{rev}}=1-\tau$; $\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$ | Ch 5, 8, 11, 13, 17 |
 | $(\phi,\ \theta_{\mathrm{el}}),\ \psi,\ \varnothing$ | 3D azimuth/elevation, diffuseness, CTC blank token | $[-180^\circ,180^\circ)$; $[0,1]$ | Ch 4, 18, App C |
 
 ---
@@ -249,6 +251,26 @@ where `MiB`/`GiB` denote binary capacity ($2^{20}/2^{30}\ \mathrm{B}$), `MB`/`GB
   </div>
   <div class="sim-embed-stage"></div>
 </div>
+
+<a name="sec-21-2-3"></a>
+
+### 21.2.3 Case-10 Part 1: Nine-Stage End-to-End Tensor Shape Trace on a 2.00 s Real Waveform
+
+To stitch per-chapter tensor shapes into one verifiable physical pipeline, this section takes the **first `2.00 s` (exact `32,000` samples, $B = 1$)** of the bundled master clip [`hero_en_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) (`16 kHz` mono `16-bit PCM`, total length `3.20 s`). The table below tracks every shape transition from raw PCM capture through codec tokenization, multi-stream fusion, and causal `24 kHz` waveform synthesis.
+
+| Stage | Pipeline Module | Tensor Shape | Sample / Frame Rate | Per-Step Granularity | Shape Contract & Home Chapter |
+|---:|---|---|---|---|---|
+| **1** | 16 kHz raw PCM waveform | `(1, 32000)` | `16,000 Hz` | `0.0625 ms` | Mono slice of first `2.00 s` (expanded to `(1, 1, 32000)` under `N9`), Ch 0 / Ch 2 |
+| **2** | Causal STFT & Log-Mel spectrogram | `(1, 80, 200)` | `100 Hz` | `10 ms` | Window `400`, hop `160`, `80` Mel bands; `center=False` prevents future-half-window leakage, Ch 2 |
+| **3** | Whisper / SSL acoustic encoder | `(1, 100, 1280)` | `50 Hz` | `20 ms` | $2\times$ strided conv downsampling transposed to time-first `(B, T, d_model)` with `d_model=1280`, Ch 2 |
+| **4** | AuT / audio adapter compression | `(1, 25, 1280)` | `12.5 Hz` | `80 ms` | Additional $4\times$ temporal pooling aligns audio frames to the low-rate omni LLM clock, Ch 2 / Ch 6 |
+| **5** | Mimi Split-RVQ encoder output | `(1, 8, 25)` | `12.5 Hz` | `80 ms` | Resampled to `24 kHz` (`48,000` samples) and strided by `1920`; upstream returns `(B, Q, T)`, Ch 3 / [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-2-1) |
+| **6** | **Red-light `N9` axis transpose boundary** | `(1, 8, 25) → (1, 25, 8)` | `12.5 Hz` | `80 ms` | Enforce `np.swapaxes(codes, 1, 2)`; `reshape` silently passes at `0.64 s` ($T=Q=8$) while shredding codebooks, §21.2.1 / [HB-01](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md#sec-2-3) |
+| **7** | Moshi multi-stream LM input | `(1, 25, 8)` | `12.5 Hz` | `80 ms` | Time-first `(B, T, Q)` aligned with the 1-step acoustic delay; each step carries 8 codebook tokens, Ch 6 / Ch 9 |
+| **8** | 17-stream backbone fused states | `(1, 25, 4096)` | `12.5 Hz` | `80 ms` | `1` text + `8` system + `8` user streams sum into `d_model=4096` hidden states, Ch 6 / Ch 9 |
+| **9** | Mimi causal decoded 24 kHz audio | `(1, 48000)` | `24,000 Hz` | `0.0417 ms` | `25` frames × `1920` samples restore exact `2.00 s` audio (`(1, 1, 48000)`); requires ring buffers + Hann OLA, Ch 3 |
+
+This nine-stage ruler anchors end-to-end production debugging across the entire book. Stages `1→2` lock sample rate and Mel scale, stages `5→6` guard the `N9` axis red light, stages `7→8` govern 15-minute KV-cache budgets, and stages `8→9` enforce real-time streaming synthesis with zero seam clicks. For multi-alarm production fault localization and closed-loop fixes, continue to [Appendix B §22.3.3 (Case-10 Part 2)](22_appendix-guide.md#sec-22-3-3).
 
 ---
 

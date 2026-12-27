@@ -295,3 +295,47 @@ Stale-window $\mathrm{GOP}_{\mathrm{FA}} = (\ln(0.04/0.82) + 0)/2 = \mathbf{-1.5
 </details>
 
 ---
+
+<a id="cap-05"></a>
+
+## System Design Capstone (CAP-05): High-Concurrency Low-TTFA Zero-Shot Streaming TTS & Watermark Compliance
+
+> **Scope Note**: This is a standalone open-ended system-design capstone (separate from numbered exercises `E05-01–E05-18`). It integrates bidirectional streaming TTS, OT-CFM versus causal waveform decoding, Pre-TTS text hygiene, speaker authorization, and provenance watermarking from Chapter 5.
+
+### Scenario & Hard Constraints
+
+A customer-support and interactive podcast platform must deploy a zero-shot streaming TTS service handling `64` concurrent live dialogues driven by an upstream LLM emitting at $R_{\mathrm{txt}} = 40\ \mathrm{tokens/s}$:
+
+- **Latency & Throughput Redlines**: End-to-end startup latency must satisfy `TTFA <= 180 ms`, steady-state per-stream real-time factor must stay `RTF_steady < 0.45`, and a single `A800-80GB` GPU must sustain high concurrency reliably.
+- **Audio Quality, Stability & Text Hygiene**: Polyphone/heteronym mispronunciation must stay `< 0.5%`, long sessions must emit zero spoken Markdown or raw URLs, and outputs must avoid both low-entropy stutter loops and high-frequency metallic clipping.
+- **Licensing & Governance Redlines**: All runtime weights must carry permissive commercial licenses (excluding `L05` non-commercial weights and `L10/L22` revenue-capped models; audit against [`ecosystem.html#tab-license`](../site_en/ecosystem.html#tab-license)), paired with voiceprint authorization checks and imperceptible provenance watermarking.
+
+### Deliverables
+
+1. **End-to-End Architecture & TTFA Ledger**: Diagram the full pipeline from dual-stream splitting (UI display stream vs. spoken audio stream) through Pre-TTS text hygiene (`forbidden_tokens`, WFST/PolyNorm, `g2pW` candidate masking, and inline pronunciation overrides), bidirectional streaming TTS selection (contrasting `Qwen3-TTS-12Hz` causal-conv output vs. `CosyVoice 3 0.5B-2512` chunked causal CFM; see [`HB-02 §4`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-4)), and real-time voiceprint gating plus watermarking. Verify `TTFA <= 180 ms` using Eqs. (5-7)–(5-8).
+2. **Two Production Incident Postmortems (Root Cause & Quantitative Fix)**:
+   - **Incident A (TTFA Spikes to 520 ms + Harsh Metallic Distortion)**: During rollout, an engineer inserts a comma/period sentence splitter between the LLM and TTS and raises flow-matching `w_cfg` from `2.5` to `7.5` hoping to sharpen articulation. First audio stalls past half a second and users report harsh metallic clipping. Diagnose both faults mathematically and propose exact fixes.
+   - **Incident B (Spoken Asterisks + Stutter Loops + Unauthorized Voice Cloning)**: When the LLM emits `**Urgent**: see https://...` and numeric tables, the TTS reads punctuation aloud and drops into a low-entropy tail stutter. Legal simultaneously mandates blocking unauthorized public-figure voice cloning. Design the closed-loop defense.
+
+<details><summary>100-Point System Design Rubric & Reference Architecture</summary>
+
+```text
+[Upstream LLM 40 tok/s] -+-> [Display Stream: keep Markdown / JSON / tables intact]
+                         +-> [Speech Stream: forbidden_tokens(-inf) + WFST/PolyNorm + g2pW candidate mask]
+                                          | (buffer 2-3 tokens = 50-75 ms to start)
+                                          v
+[3s Authorized Voice Registry + Blocklist] -> [Bidirectional TTS: Qwen3-TTS-12Hz (Code2Wav) or CosyVoice 3 0.5B (Chunked CFM)]
+                                          | (step entropy + RAS guard, causal waveform emission)
+                                          v
+                                   [Streaming Imperceptible Watermark + OLA Cross-Fade] -> [WebRTC / PCM Output]
+```
+
+| Grading Dimension | Points | Full-Credit Criteria |
+|---|---:|---|
+| **1. Engine Selection & Four-Layer License Audit** | `25` | Contrasts `Qwen3-TTS-12Hz` (Apache-2.0, ODE-free causal conv, native vLLM, `~100 ms` single-stream) against `CosyVoice 3 0.5B-2512` (Apache-2.0, 25 Hz FSQ + chunked CFM), explicitly rejecting NC/capped models (`F5-TTS` NC, closed `CosyVoice 3 1.5B`, revenue-capped `KittenTTS 2`). |
+| **2. TTFA & Steady RTF Quantitative Ledger** | `25` | Applies Eqs. (5-7)–(5-8) rigorously (e.g., 2-token wait `50 ms` + initial/lookahead LM `60–70 ms` + Code2Wav/chunk decode `15–40 ms` + OLA `10 ms` = `135–170 ms <= 180 ms`), normalizing `RTF_steady` strictly by newly emitted playable duration excluding reused lookahead frames. |
+| **3. Incident A Analysis (Chunking Lag & CFG Clipping)** | `20` | Shows that punctuation chunking traps $L_{\mathrm{txt\_wait}}$ at `300–500 ms` and switches to `2–5` token bidirectional interleaving; explains why $w_{\mathrm{cfg}} = 7.5$ far exceeds the `[2.0, 3.0]` corridor and drives formants past `0 dBFS`, returning to `2.0–3.0`, Dual-CFG, or CFG-free distillation. |
+| **4. Incident B Analysis (Hygiene, Stutters & Compliance)** | `20` | Separates display and speech streams, masks `forbidden_tokens` to $-\infty$ with exact renormalization (Eq. 5-17), applies `g2pW` candidate masking, adds step-entropy + RAS soft penalty ($M_{\max} \ge 2$), and enforces voiceprint allow/blocklists plus streaming provenance watermarking. |
+| **5. Evaluation & Anti-Hacking Governance** | `10` | Refuses cross-panel absolute MOS comparisons, separates `SIM-o` from `SIM-r`, and enforces a four-dimensional minimum guardrail during post-training alignment to block robotic WER hacking. |
+
+</details>

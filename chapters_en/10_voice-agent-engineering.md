@@ -18,7 +18,7 @@ Between a lab model hitting `200 ms` turn latency and a production **Voice Agent
 
 Once all three reliability incidents are closed, we open finance's **dimensionless three-track billing ledger and GPU breakeven math** (§10.4), then lock down long-term operations with `<100 ms` persistent memory and dual-channel stereo forensics (§10.5).
 
-> **Prerequisites & Tool Entry**: This chapter belongs to **Gate 1A + 2b** (assuming Chapters 0, 6, and 9). **Directory compatibility note: Chapter 10's code kernels and audio clips live at legacy path `codes/chapters/ch12/`** ([`latency_simulator.py`](../codes/chapters/ch12/core/latency_simulator.py), [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py), and [`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)); running `.venv/bin/python scripts/omni_lab.py run E10-YY --trace` routes by current chapter number automatically. Explore interactively in **[Lab 4: FSM, Latency & Three-Track Cost Calculator](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en)**; live framework comparisons, current commercial rates, and API sunset calendars live in **[Ecosystem Dashboard (`ecosystem.html`)](../site_en/ecosystem.html)**; production deployment guides live in [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) and [HB-07 Capstone I](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+> **Prerequisites & Tool Entry**: This chapter belongs to **Gate 1A + 2b** (assuming Chapters 0, 6, and 9). **Directory compatibility note: Chapter 10's code kernels and audio clips live at legacy path `codes/chapters/ch12/`** ([`latency_simulator.py`](../codes/chapters/ch12/core/latency_simulator.py), [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py), and [`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)); running `.venv/bin/python scripts/omni_lab.py run E10-YY --trace` routes by current chapter number automatically. Explore interactively in **[Lab 4: FSM, Latency & Three-Track Cost Calculator](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en)**; live framework comparisons, current commercial rates, and API sunset calendars live in **[Ecosystem Dashboard (`ecosystem.html`)](../site_en/ecosystem.html#tab-pricing)**; production deployment guides live in [HB-04 §7](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-7) and [HB-07 Capstone I](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-01).
 
 > **Minimal Metric Box (full protocols in [Chapter 15](15_evaluation-benchmarks-selection.md))**
 >
@@ -51,7 +51,7 @@ Before opening Ticket #1, map out the three topologies running real production V
 
 ### 10.1.1 Three Topologies & Disentangling Four "First-X" Latencies
 
-Production logs routinely conflate four distinct timers. Keep them straight up front: `TTFT` (Time to First Token from the LLM), `TTFB` (Time to First Byte from streaming TTS), `TTFA` (Time to First Audio frame from a native S2S server), and **`TTFP` / `V2V`**—the end-to-end wall-clock gap including public networks and playback buffers that the caller actually hears.
+Production logs routinely conflate four distinct timers. Keep them straight up front: `TTFT` (Time to First Token from the LLM), `TTFB` (Time to First Byte from streaming TTS), and `TTFA` (Time to First Audio frame from a native S2S server). By contrast, **`TTFP` / `V2V`** is the end-to-end wall-clock gap—including networks and playback buffers—that the caller actually hears.
 
 | Engineering Axis | Standard / Optimized Cascade | Native Speech-to-Speech (Native S2S) | Hybrid Dual-Brain (Fast Forebrain + Async Planner) |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Cascades buy unmatched compliance visibility at the cost of extra hops (`E10-01`
 
 ### 10.1.2 Four Orchestration Framework Invariants
 
-Do not pick an orchestration framework by demo flashiness. Production uptime rests on four invariants: **media topology** (an **SFU**, Selective Forwarding Unit, relays streams without costly transcoding), **frame streaming & backpressure** (throttling upstream synthesis when playback lags), **atomic interruption flushing** (canceling in-flight inference, clearing buffers, and muting playback together), and **open-source licensing** (full matrix in the [Ecosystem Dashboard](../site_en/ecosystem.html) and [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md)):
+Do not pick an orchestration framework by demo flashiness. Production uptime rests on four invariants: **media topology** (an **SFU**, Selective Forwarding Unit, relays streams without transcoding) and **frame streaming & backpressure** (throttling synthesis when playback lags). Add **atomic interruption flushing** (canceling inference, clearing buffers, and muting playback together) plus **open-source licensing** (full matrix in the [Ecosystem Dashboard](../site_en/ecosystem.html#tab-license) and [HB-04 §7.1](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-7-1)):
 
 | Representative Framework | Underlying Media Model | Core Control Primitives & Fit |
 |---|---|---|
@@ -77,11 +77,20 @@ Do not pick an orchestration framework by demo flashiness. Production uptime res
 | **Kyutai Unmute** | WebSocket / WebRTC voice shell | Streaming STT + delayed-stream 1.6B TTS wrapping any text LLM (`MIT` code, `CC-BY-4.0` weights) |
 | **OpenAI Agents SDK / Google ADK** | Realtime WebRTC/WS & `LiveRequestQueue` | Native bindings to commercial duplex APIs plus async slow-thinking graphs (e.g., LangGraph) |
 
+![Figure 10-ARCH-1: Production Voice Agent end-to-end media, orchestration, three-way rollback, and MCP transaction architecture (LiveKit / Pipecat / TEN / Unmute)](../figures_en/svg/svg_arch_ch10_voice_agent_livekit_pipecat_ten.svg)
+
+**Figure 10-ARCH-1 (1-2-1 Architecture Breakdown)**:
+
+- **Global backbone**: Edge transport and four orchestration control planes on the left feed `20 ms` live audio into streaming inference, memory prefetch sidecars, and idempotent MCP tools on the right, while the red interruption bus spans the stack to trigger playback-clock rollback.
+- **Forward low-latency data plane**: Clients upload UDP `20 ms` Opus with PLC and AEC3 into the orchestrator (LiveKit SFU+SIP, Pipecat dual processors, TEN `10 ms` graph, or Kyutai Unmute). Streaming LLM prefill uses `EagerEOT` (saving `144 ms`) and flushes the first 4 words to `RTF ≈ 0.15` streaming TTS, while Mem0/VoiceRAG ring-time warmup and partial-STT prefetch cut memory wait to `24 ms`.
+- **Red interruption & transaction control plane**: A caller cut-in carries client playback timestamp `played_ms` into the three-way Commit Barrier. The barrier flushes TTS and playback queues, truncates history by word timestamps, cancels in-flight MCP calls, bumps the `turn_id` generation fence, and silently drops stale callbacks.
+- **Safety red line**: Speculative pre-generation and read-only sidecars must never invoke irreversible write actions. Always lock the `played_ms` Commit Barrier before summarizing or evicting KV cache so unplayed confirmation codes never enter long-term memory.
+
 <a name="sec-10-1-3"></a>
 
 ### 10.1.3 `[★★ Advanced]` `Gander` Dual-Brain & the 4-Line `TaskLedger` Generation Fence
 
-When an agent needs both full-duplex interruption grace and reliable multi-step async tools, open reference architecture **`Gander`** (`arXiv:2609.08977`, dissected in full here) provides a textbook three-part split. A MiniCPM-o 4.5 **streaming forebrain** runs `1 s` causal audiovisual blocks inside a `128 s` sliding window, while a pluggable **async backbrain** executes slow lookups and writes. Between them sits a **`TaskLedger` generation fence** that prevents stale callbacks from talking over revised user intents.
+When an agent needs both full-duplex interruption grace and reliable multi-step async tools, open reference architecture **`Gander`** (`arXiv:2609.08977`; line-by-line source dissection in [HB-04 §4](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-4)) provides a textbook three-part split. A MiniCPM-o 4.5 **streaming forebrain** runs `1 s` causal audiovisual blocks inside a `128 s` sliding window, while a pluggable **async backbrain** executes slow lookups and writes. Between them sits a **`TaskLedger` generation fence** that prevents stale callbacks from talking over revised user intents.
 
 ![Figure 119 Gander forebrain-backbrain dual-system architecture and TaskLedger generation fence](../figures_en/fig119_concept_gander_dual_brain.png)
 
@@ -245,7 +254,7 @@ With packets flowing smoothly, turn to the two bugs that infuriate callers faste
 
 ### 10.3.1 Non-Blocking Async Tools, Two-Tier Fillers & MCP Timing Conventions
 
-Going silent for `2.5 s` during a flight lookup feels like a dropped call. Production agents split execution into parallel swimlanes: at `t = 0`, `search_flight` fires asynchronously; at `0.35 s`, the forebrain speaks a tier-1 filler (*"Checking tomorrow's 10 AM flights for you"*); if still pending at `2.0 s`, a tier-2 heartbeat (*"One moment, verifying seats"*) keeps the line alive; when results land at `2.6 s`, the reply queues cleanly behind the current sentence:
+Going silent for `2.5 s` during a flight lookup feels like a dropped call. Production agents split execution into parallel swimlanes: at `t = 0`, `search_flight` fires asynchronously, and at `0.35 s` the forebrain speaks a tier-1 filler (*"Checking tomorrow's 10 AM flights for you"*). If still pending at `2.0 s`, a tier-2 heartbeat (*"One moment, verifying seats"*) keeps the line alive until results land at `2.6 s` and queue cleanly behind the active sentence:
 
 ```text
 Timeline (s)   0.0      0.35                  2.0           2.6         3.0
@@ -255,7 +264,7 @@ Lane 2 Voice   ..(gap)..[Tier-1 filler: Checking]..[Tier-2: Seats]->[Read fare s
 Lane 3 Risk    --------------------[If fraud alert at 1.1 s]==> INTERRUPT immediate cut-in
 ```
 
-Native async tool protocols expose three scheduling modes: **`INTERRUPT`** (urgent fraud or safety alert cuts in immediately), **`WHEN_IDLE`** (normal lookup waits for clause end), and **`SILENT`** (logs quietly to CRM context without speaking). When connecting external tools over **MCP (Model Context Protocol)**, keep three timing rules: (1) enumerate tool schemas during call setup rather than mid-call; (2) keep slow calls alive with a `~0.35 s` initial filler plus `~3.0 s` heartbeats; and (3) pair with §10.1.3's generation fence so revised user intents drop stale callbacks. Enforce **three-zone live PII redaction** as well: mask IDs/card numbers inline after ASR before LLM context, route RFC 4733 keypad digits directly to auth without history logging, and mute sensitive spans asynchronously in archival recordings.
+Native async tool protocols expose three scheduling modes: **`INTERRUPT`** (urgent fraud or safety alert cuts in immediately), **`WHEN_IDLE`** (normal lookup waits for clause end), and **`SILENT`** (logs quietly to CRM context without speaking). When connecting external tools over **MCP (Model Context Protocol)**, enumerate schemas during call setup rather than mid-call and keep slow calls alive with a `~0.35 s` filler plus `~3.0 s` heartbeats. Always pair MCP with §10.1.3's generation fence so revised user intents drop stale callbacks. Enforce **three-zone live PII redaction** as well: mask IDs/card numbers inline after ASR before LLM context, route RFC 4733 keypad digits directly to auth without history logging, and mute sensitive spans asynchronously in archival recordings.
 
 <a name="sec-10-3-2"></a>
 
@@ -282,6 +291,26 @@ $$
 
 Here $C_{\mathrm{synth}}$ is synthesized characters and $C_{\mathrm{heard}}$ is actually played characters.
 
+> **Production JSON Diff Walkthrough (22-char pre-generated reply truncated to 8 chars on barge-in)**: Suppose turn `turn_id = 14` streams a 22-character confirmation (`"Wed 10AM, code 839201."`, total playback `6.6 s` at `300 ms/char`) inside `1.1 s` of synthesis. The caller cuts in right after character 8 (`played_ms = 2,420 ms`) with *"No, move it to Thursday afternoon!"* Under Eq. `(10-10)` with $\theta_{\mathrm{cov}} = 50\%$, character 8 ends at `2,400 ms` and stays, while character 9 played only `20 / 300 = 6.7% < 50%` and is cut along with the 14-character phantom tail. Bumping `turn_id` to `15` simultaneously drops the stale MCP callback.
+
+```diff
+--- before_rollback (unrolled: 14 phantom chars left in context)
++++ after_rollback  (word-timestamp cut at played_ms=2420 ms + turn_id=15 fence)
+ {
+-  "turn_id": 14,
++  "turn_id": 15,
+   "messages": [
+     {"role": "user", "content": "Move my flight to Wednesday morning."},
+-    {"role": "assistant", "content": "Wed 10AM, code 839201.", "truncated": false}
++    {"role": "assistant", "content": "Wed 10AM", "truncated": true, "played_ms": 2420},
++    {"role": "user", "content": "No, move it to Thursday afternoon!"}
+   ],
++  "late_mcp_callback": {"tool": "issue_boarding_pass", "call_turn_id": 14, "idempotency_key": "bk-14", "action": "DROP_STALE_GEN (14 != 15)"}
+ }
+```
+
+> **Stereo Barge-In Listening Check**: Put on headphones and play [duplex_bargein_yield_stereo.wav](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav) (`16 kHz` stereo, `6.67 s`). The left channel carries the caller's interruption while the right channel captures the assistant yielding mid-utterance—tracing the exact physical boundary where playback halts, `played_ms` reports back, and the server trims the unheard tail.
+>
 > Watch two field traps: (1) Twilio echoes back cleared pending `mark` events after `clear`, so freeze the acknowledged prefix *before* sending `clear`; (2) when TTS omits word timestamps and you interpolate linearly by character count, speaking-rate swings can misplace confirmation digits by `150–300 ms`.
 
 #### Mandatory Architectural Invariant: The Three-Way Safety Transaction Loop (EOT + `played_ms` Rollback + Context Compression/Summarization & KV Eviction)
@@ -326,7 +355,7 @@ Figure 120(a) closes Ticket #2 by tracing a `4.0 s` reply interrupted at `1,600 
 
 Now crack **Ticket #3 (`INC-03`)**: why does switching a laptop to speakers trap the assistant in an endless self-interruption loop?
 
-Picture a browser audio stack as a **three-station restaurant**: the **UI Main Thread** is the front-of-house host (draws pixels, never touches PCM); the **Web Worker** is the prep kitchen (handles sockets and anti-aliased resampling); and the **`AudioWorklet`** is the high-priority stove (`128`-sample quanta = `2.67 ms` at `48 kHz`, zero heap allocations inside `process()`). Drop the deprecated main-thread `ScriptProcessorNode`, pass audio between Worker and Worklet via lock-free `SharedArrayBuffer + Atomics` rings, and call `await audioCtx.resume()` synchronously inside a user tap gesture to escape iOS Safari suspend deadlocks.
+Picture a browser audio stack as a **three-station restaurant**: the **UI Main Thread** is the front-of-house host (draws pixels, never touches PCM), and the **Web Worker** is the prep kitchen (handles sockets and anti-aliased resampling). The **`AudioWorklet`** is the high-priority stove (`128`-sample quanta = `2.67 ms` at `48 kHz`, zero heap allocations inside `process()`). Drop the deprecated main-thread `ScriptProcessorNode`, pass audio between Worker and Worklet via lock-free `SharedArrayBuffer + Atomics` rings, and call `await audioCtx.resume()` synchronously inside a user tap gesture to escape iOS Safari suspend deadlocks.
 
 Ticket #3's root cause is wiring `AudioWorklet` straight into `audioContext.destination`—triggering classic **Chromium Bug 687574**: Chromium's built-in `libwebrtc` AEC3 receives zero playback reference from WebAudio (`ERLE ≈ 0 dB`). Even 5% speaker bleed trips VAD and locks the agent into a **self-barge-in loop**. Only two clean fixes exist: play audio through native WebRTC `RTCPeerConnection` tracks, or route WebAudio into a `MediaStreamAudioDestinationNode` attached to a hidden yet **unmuted (`muted = false`)** `<audio>` element.
 
@@ -359,9 +388,9 @@ Two mobile quirks also bite regularly: on **iOS**, hardware AEC requires `AVAudi
 | **Check 2 · Narrowband wall**: [ch12_bluetooth_hfp_cvsd_8k.wav](../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav) / [ch12_pstn_g711_mulaw_3k4.wav](../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav) | Bluetooth HFP CVSD and PSTN `3.4 kHz` wipe fricative retention to **`0%`**, instantly muffling consonants |
 | **Check 3 · Browser self-loop**: [ch12_aec_echo_bleed.wav](../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav) | Reproduces Chromium Bug 687574 speaker bleed: **`88.1%`** (`59/67` frames, `echo_gain = 0.52`) trigger false self-barge-ins (vs. `53.2%` in `E10-08` at `echo_gain = 0.40`) |
 
-![Figure 10-SVG Browser AEC / Bluetooth HFP pitfalls and multi-turn O(K^2) cost window capping](../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg)
+![Figure 10-SVG-1: Browser AEC / Bluetooth HFP pitfalls and multi-turn O(K^2) cost window capping](../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg)
 
-Figure 10-SVG wraps up Ticket #3 on top (browser audio rewiring + Bluetooth narrowband) and opens finance's spreadsheet on the bottom—showing how uncapped multi-turn audio history drives costs up quadratically.
+Figure 10-SVG-1 wraps up Ticket #3 on top (browser audio rewiring + Bluetooth narrowband) and opens finance's spreadsheet on the bottom—showing how uncapped multi-turn audio history drives costs up quadratically.
 
 ---
 
@@ -369,7 +398,7 @@ Figure 10-SVG wraps up Ticket #3 on top (browser audio rewiring + Bluetooth narr
 
 ## 10.4 Dimensionless Three-Track Cost Economics & Elementary Integer Breakeven Math
 
-With every reliability ticket closed, unit economics decides whether the service survives. Vendor list prices, promotional tiers, and API deprecation calendars churn every few months and never belong hardcoded in textbook prose—**for live commercial rates, vendor comparisons, and API sunset countdowns, use [Ecosystem Dashboard (`ecosystem.html`) Tab 2](../site_en/ecosystem.html) and [Lab 4 Section 04](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en)**. Here we focus on three timeless billing laws: **asymmetric cascade cost shares**, **multi-turn $O(K^2)$ compounding**, and **self-hosted GPU bandwidth walls & breakeven thresholds**.
+With every reliability ticket closed, unit economics decides whether the service survives. Vendor list prices, promotional tiers, and API deprecation calendars churn every few months and never belong hardcoded in textbook prose—**for live commercial rates, vendor comparisons, and API sunset countdowns, use [Ecosystem Dashboard (`ecosystem.html`) Tab 2](../site_en/ecosystem.html#tab-pricing) and [Lab 4 Section 04](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en)**. Here we focus on three timeless billing laws: **asymmetric cascade cost shares**, **multi-turn $O(K^2)$ compounding**, and **self-hosted GPU bandwidth walls & breakeven thresholds**.
 
 <a name="sec-10-4-1"></a>
 
@@ -414,7 +443,7 @@ $$
 
 Here $p_{\mathrm{in}}, p_{\mathrm{cac}}, p_{\mathrm{out}}$ are uncached input, cached input, and output audio token prices. Equation `(10-15)` hides one of production's costliest one-line bugs: **injecting a live wall-clock timestamp at the start of the system prompt busts the prefix hash every turn ($\xi: 0 \to 1$), inflating a 10-turn call `3.5×`—and nearly `8×` on a chatty 25-turn session!**
 
-For long sessions or uncached endpoints, pair §10.3.2's Commit Barrier with **sliding-window capping (`contextWindowCompression`)**: once history reaches trigger $W_{\mathrm{trig}}$ (at turn $K_c = \lfloor(W_{\mathrm{trig}}-P_0)/\Delta_{\mathrm{hist}}\rfloor + 1$), trim back to window $W_{\mathrm{win}}$ so quadratic replay flattens into a linear bound (`E10-14` cuts 40-turn replay from `819k` to `527k` tokens, saving **`32%`** total cost):
+For long sessions or uncached endpoints, pair §10.3.2's Commit Barrier with **sliding-window capping (`contextWindowCompression`)**. Once history reaches trigger $W_{\mathrm{trig}}$ (at turn $K_c = \lfloor(W_{\mathrm{trig}}-P_0)/\Delta_{\mathrm{hist}}\rfloor + 1$), trim back to window $W_{\mathrm{win}}$ so quadratic replay flattens into a linear bound (`E10-14` cuts 40-turn replay from `819k` to `527k` tokens, saving **`32%`** total cost):
 
 $$
 I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\,(W_{\mathrm{trig}} - P_0), \qquad K > K_c \tag{10-16}
@@ -424,7 +453,7 @@ Here $I_{\mathrm{hist}}^{\mathrm{comp}}(K)$ is the compressed cumulative history
 
 ![Figure 52 Three-track billing curves (uncached O(K^2) dashed warning, 95% cached near-linear solid, and flat per-second line) and unit-cost profiles](../figures_en/fig52_ch10_quadratic_billing_curves.png)
 
-Figure 52 visualizes how the three billing tracks diverge: uncached or cache-busted calls (dashed) climb steeply with turn count $K$, high-hit prefix caching (solid green/gold) flattens the slope, and per-second billing (flat horizontal line) stays completely immune to turn count. Plug current vendor rates directly into [ecosystem.html Tab 2](../site_en/ecosystem.html) or Lab 4 below.
+Figure 52 visualizes how the three billing tracks diverge: uncached or cache-busted calls (dashed) climb steeply with turn count $K$, high-hit prefix caching (solid green/gold) flattens the slope, and per-second billing (flat horizontal line) stays completely immune to turn count. Plug current vendor rates directly into [ecosystem.html Tab 2](../site_en/ecosystem.html#tab-pricing) or Lab 4 below.
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en&embed=1" data-sim-title="Lab 4 Micro-Simulator: Voice Agent Three-Track Cost Calculator & Dual-H100 Breakeven">
   <div class="sim-embed-bar">
@@ -466,7 +495,7 @@ Here $C_{\mathrm{GPU}}$ is hourly GPU cost, $K_{\max}(\mathrm{SLA})$ is SLA-safe
 1. **The permanent-loss zone ($c_{\mathrm{API}} \le c_{\mathrm{comp}} + c_{\mathrm{trans}}$)**: When per-GPU concurrency is too low so variable compute plus transport already exceeds the API price, the denominator turns non-positive and $M^* = +\infty$—**the more calls you run, the more money you lose**. Unquantized FP16 lockstep full-duplex models fall straight into this trap: reading a 7B backbone plus 16 depth steps even during silence caps an H100 around `4–5` safe streams. Switching to decoupled FP8 quantization plus idle-listen continuous batching (such as `vLLM-Omni`) pushes single-GPU capacity to `~42` streams (`~10×` gain), cutting compute cost by an order of magnitude and escaping the permanent-loss zone.
 2. **Elementary-school integer breakeven math**: Once outside the permanent-loss zone, whenever monthly traffic sits below the dual-GPU HA capacity floor, compute is already paid by fixed monthly overhead—turning breakeven into mental division:
    > **Monthly fixed floor (dual-GPU HA hardware + dedicated ops) `~USD 20,000` ÷ net per-minute savings over commercial API `~USD 0.03` $\approx$ `670,000 minutes/month`!**
-   > (Roughly `15` average concurrent calls, or `~50` at evening peak; test live cloud prices and non-redundant allocations anytime in [ecosystem.html Tab 2](../site_en/ecosystem.html) and `E10-15`.)
+   > (Roughly `15` average concurrent calls, or `~50` at evening peak; test live cloud prices and non-redundant allocations anytime in [ecosystem.html Tab 2](../site_en/ecosystem.html#tab-pricing) and `E10-15`.)
 
 Below that threshold—say a startup running `50,000` minutes/month—the dual-GPU HA floor alone destroys unit economics. Regulated banks, hospitals, and agencies self-host at low volume for data residency, domain fine-tuning, or immunity to external API outages, never for headline cost savings.
 
@@ -496,7 +525,7 @@ $$
 \mathbb{E}\!\left[L_{\mathrm{mem,eff}}\right] = p_{\mathrm{hit}}\,\max\!\left(L_{\mathrm{ram}},\; L_{\mathrm{query}} - T_{\mathrm{lead}}\right) + (1 - p_{\mathrm{hit}})\, L_{\mathrm{query}} \tag{10-19}
 $$
 
-With $L_{\mathrm{query}}=155\ \mathrm{ms}$, $T_{\mathrm{lead}}=450\ \mathrm{ms}$, and $L_{\mathrm{ram}}=1\ \mathrm{ms}$, an `85%` prefetch hit rate trims mean synchronous wait to **`24 ms`** (`86%` under `100 ms`). Emerging Voice RAG pipelines (`VoiceAgentRAG` `2603.02206`, `SpeechRAG` `2412.16500`, `WavRAG` `2502.14727`) retrieve directly from audio without transcripts. Observe strict **voiceprint compliance red lines**: extracting speaker embeddings to recognize repeat callers triggers biometric privacy statutes—Illinois BIPA written consent and retention schedules, GDPR explicit consent with cascading deletion of derived embeddings, and EU AI Act workplace emotion-inference bans plus synthetic voice disclosure and watermarking (full governance in [Chapter 16](16_safety-watermarking-privacy.md)).
+With $L_{\mathrm{query}}=155\ \mathrm{ms}$, $T_{\mathrm{lead}}=450\ \mathrm{ms}$, and $L_{\mathrm{ram}}=1\ \mathrm{ms}$, an `85%` prefetch hit rate trims mean synchronous wait to **`24 ms`** (`86%` under `100 ms`). Emerging Voice RAG pipelines (`VoiceAgentRAG` `2603.02206`, `SpeechRAG` `2412.16500`, `WavRAG` `2502.14727`) retrieve directly from audio without transcripts. Observe strict **voiceprint compliance red lines**: extracting speaker embeddings to recognize repeat callers triggers biometric privacy statutes. Illinois BIPA requires written consent and retention schedules, GDPR requires explicit consent with cascading deletion, and the EU AI Act bans workplace emotion inference while mandating synthetic disclosure and watermarking ([Chapter 16](16_safety-watermarking-privacy.md)).
 
 #### 2. Split Backchannel/Barge-In Scoring & Independent Stereo Referee (`E10-17`, `E10-18`)
 
@@ -543,7 +572,7 @@ On `E10-18`'s dual-track ruler, true first audio at `560 ms` minus server OTel's
 | **WebAudio Wired to `destination`** | Headphones with zero speaker bleed | Triggers Chromium Bug 687574 severing AEC reference; >50% (`88%` measured) playback frames self-interrupt | Play over native WebRTC tracks or `MediaStreamAudioDestinationNode` into an unmuted `<audio>` tag |
 | **Compacting Without Commit Barrier** | Uninterruptible half-duplex push-to-talk | Summarizing or evicting KV before `played_ms` rollback permanently poisons memory with unplayed codes | Enforce the strict `EOT Lock -> played_ms Commit Barrier -> Compact & Evict` three-way transaction |
 | **Async Slow Tools Without Fencing** | Blocking single-turn Q&A | After caller revisions or cancellations, stale callbacks speak outdated answers aloud | Add `TaskLedger` 4-line generation fence plus write approval gates and idempotency keys |
-| **Unstable Prefix or Uncapped Long Calls** | Short single-turn chats | Dynamic timestamps bust cache (`3.5×` 10-turn cost spike); uncapped 40-turn audio scales as $O(K^2)$ | Freeze static prefixes, enable sliding-window capping, or pick high-cache / per-second tracks ([ecosystem.html Tab 2](../site_en/ecosystem.html)) |
+| **Unstable Prefix or Uncapped Long Calls** | Short single-turn chats | Dynamic timestamps bust cache (`3.5×` 10-turn cost spike); uncapped 40-turn audio scales as $O(K^2)$ | Freeze static prefixes, enable sliding-window capping, or pick high-cache / per-second tracks ([ecosystem.html Tab 2](../site_en/ecosystem.html#tab-pricing)) |
 | **Low-Volume FP16 Self-Hosting** | Non-financial data-residency mandates | H100 FP16 holds only `~4.5` streams (permanent loss); far below `~670k min/mo` breakeven, HA floors blow up unit cost | Validate on commercial APIs first; migrate to decoupled FP8 batching only past breakeven |
 
 ### Hands-On Micro-Toys & Standalone Workbook (E10-01 – E10-18, 18 Exercises)

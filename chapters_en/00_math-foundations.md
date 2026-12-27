@@ -64,6 +64,8 @@ For any integer $k$, because $2\pi k n$ is an exact multiple of $2\pi$, we have 
 
 Figure 1 (left) shows a high-frequency wave intersecting its inverted low-frequency alias at every sample point. The right panel previews the next section: every extra bit of uniform quantization buys roughly `6 dB` of signal-to-noise ratio.
 
+> **Real Speech vs. Undersampled Aliasing Contrast** (lower your playback volume first): listen to the clean `16 kHz` English reference [hero_en_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav), which keeps the full `0–8 kHz` band and crisp `/s/` sibilants intact. Next, compare it with the `4 kHz` undersampled sweep [ch00_alias_folded_4k.wav](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav), which hits the `2,000 Hz` Nyquist ceiling at `1.0 s` and folds back downward. Run `.venv/bin/python scripts/omni_lab.py toy 01` to hear `hero_en_cafe_clean_3200ms.wav` fold its high-frequency sibilants into low metallic artifacts under naive `4×` decimation.
+
 <a name="sec-0-1-2"></a>
 
 ### 0.1.2 Uniform PCM Quantization, Crest Factor, Bitrate & Decibels
@@ -405,7 +407,10 @@ Here `2` counts both K and V tensors, $L_{\mathrm{lyr}}$ is decoder layer count,
 
 ![Figure 90: Causal attention mask, grouped-query attention (GQA), and incremental KV-cache reuse](../figures_en/fig90_concept_causal_gqa.png)
 
-Stacking `RMSNorm → causal GQA with RoPE → residual add → RMSNorm + FFN → residual add` 32 times yields a complete 32-layer audio language model backbone.
+Stacking `RMSNorm → causal GQA with RoPE → residual add → RMSNorm + SwiGLU → residual add` 32 times yields a complete 32-layer audio language model backbone. Two standard building blocks inside every layer take 30 seconds to master:
+
+- **Root Mean Square Normalization (`RMSNorm`) with a 2D Integer Check**: Compute the root mean square $\mathrm{RMS}(\mathbf{x}) = \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2}$, divide the vector by $\mathrm{RMS}(\mathbf{x})$, and multiply by a learned scale. Test two 2D vectors by hand: for $\mathbf{x}_1 = [4, 4]^\top$, the mean square is $(16 + 16)/2 = 16$, so $\mathrm{RMS} = \mathbf{4}$ and the normalized vector is `[1.0, 1.0]`. For $\mathbf{x}_2 = [6, 8]^\top$, the mean square is $(36 + 64)/2 = 50$, so $\mathrm{RMS} = \sqrt{50} \approx \mathbf{7.07}$ (about `7`) and the normalized vector is roughly `[0.85, 1.13]`. Unlike classic `LayerNorm`, `RMSNorm` **rescales overall magnitude without subtracting the mean**: it drops one cross-dimension reduction while preserving DC offset, making it the default in Qwen, Llama, and Moshi backbones.
+- **Swish-Gated Linear Unit (`SwiGLU`) in Plain English**: A classic feed-forward network (`FFN`) widens and shrinks features along one plain channel. `SwiGLU` splits the widened path into two parallel branches: one linear projection proposes candidate features, while the second passes through smooth `Swish` activation ($\mathrm{SiLU}(x) = x / (1 + e^{-x})$) to act as a bank of continuous mixer faders. Multiplying the two branches element-wise before projecting back lets the model open or mute specific channels dynamically for each acoustic context, extracting sharper speech features at matched compute.
 
 <a name="sec-0-2-5"></a>
 

@@ -11,7 +11,7 @@
 
 > **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 2](../../../../chapters_en/02_acoustic-frontends-ssl.md) and [Chapter 3](../../../../chapters_en/03_neural-codecs-tokenizers.md). It progresses in four steps: **20-line runnable Hello-World → core upstream source anatomy → critical flag red-line table → isolated recipes for seven flagship codecs**.
 >
-> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete codec taxonomies, Pareto leaderboards, and four-layer open-source licenses live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [HB-06](06_benchmarks_errata_and_licenses.md).
+> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete codec taxonomies, Pareto leaderboards, and four-layer open-source licenses live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3).
 
 ---
 
@@ -174,6 +174,12 @@ Memorizing **two layout camps** prevents 90% of tensor-order bugs:
 - **Codebook-first `(B, Q, T)` camp**: `Mimi`, `EnCodec`, `DAC`, `NeuCodec` (single codebook `(B, 1, T)`), and `MOSS-Audio-Tokenizer` (`(Q, B, T)`).
 - **Time-first `(B, T, Q)` camp**: `Qwen-TTS-Tokenizer-12Hz`, MusicGen delay grids, and this book's zero-GPU kernels `ch03`/`ch04` (`(T, Q)`).
 
+![Codec tensor axis contracts and silent N9 transposition gate](../../../../figures_en/svg/svg_arch_hb01_codec_tensor_axis_contract.svg)
+
+Read the diagram from left to right to trace cross-repo axis bridging and contract checks. `Mimi` emits `(B, 8, 25)`, `NeuCodec` emits single-codebook `(B, 1, 50)`, and `S3Tokenizer` emits `(B, 25)` paired with valid lengths `lens`. All three streams must pass through `to_canonical_bqt()` with an explicit `src_layout` before converting to downstream `BTQ`, `BQT`, or masked `BT` formats. The right panel highlights three silent bugs—missing transposes, square-tensor `T = Q = 8` ambiguity, and dropped `lens` masks leaking right-padded frames—that raise no runtime shape errors and require explicit `assert codes.shape` guards.
+
+> **Failure boundary**: Bypassing explicit `src_layout` or valid-length `lens` checks on square `T == Q` chunks or variable-length batches causes downstream decoders to misread codebook indices as time frames or decode zero-padded tails, silently outputting garbage noise with no exception.
+
 The table below lists exact tensor contracts for the seven core targets and our zero-GPU kernel:
 
 | Codec / Wrapper API | Encode Input Waveform | Encode Output Codes | Codebook Depth $Q$ & Index Range | Decode Output Waveform | Frame Hop (Samples) |
@@ -323,6 +329,16 @@ Over half of auditory reproduction failures—pitch shifts, wrong playback speed
 | **Non-commercial weight isolation (`X-Codec 2.0` / `EnCodec`)** | Both ship MIT code, yet official pretrained weights are **CC-BY-NC-4.0** | Commercial deployment of pretrained weights blocks compliance; use Apache-2.0 NC-free **NeuCodec** for commercial single-codebook setups |
 
 > **EnCodec vs. Mimi Stride Cheat Sheet**: `EnCodec` 24 kHz mono causal encoder downsamples by strides `(2, 4, 5, 8)` (decoder reversed `(8, 5, 4, 2)`), and its 48 kHz stereo checkpoint is **non-causal**. `Mimi` downsamples by `(4, 5, 6, 8)` plus a post-Transformer stride `2` for `1920×` total compression.
+
+<a name="sec-3-1"></a>
+
+### 3.1 Four Neural Vocoder Source Architectures: BigVGAN v2, Vocos, HiFTNet & Code2Wav
+
+![Four neural vocoder source architectures: upsampling artifacts, iSTFT synthesis, and causal streaming](../../../../figures_en/svg/svg_arch_hb01_vocoders_bigvgan_vocos_code2wav.svg)
+
+Decoder waveform architecture directly governs high-frequency fidelity and first-packet latency. Time-domain transposed-convolution models like `BigVGAN v2` pair anti-aliased low-pass filtering with periodic `SnakeBeta` activations to suppress harmonic aliasing, though their non-causal receptive fields preclude single-frame streaming. Frequency-domain models like `Vocos` and `HiFTNet` predict magnitude and phase spectra before `iSTFT` inversion to remove checkerboard artifacts, with `HiFTNet` adding an $f_0$ harmonic excitation branch for `CosyVoice 2/3`. Strictly causal streaming decoders like `Qwen-TTS` `Code2Wav` use causal convolutions (`[8, 5, 4, 3] × [2, 2] = 1920×`) to achieve 97 ms first-packet output.
+
+> **Failure boundary**: Hard-chunking non-causal `BigVGAN v2` or `Vocos` across blocks, or quantizing the final two vocoder layers and waveform head to INT4, injects periodic seam clicks at chunk boundaries and irreversible metallic buzzing across 4–8 kHz fricatives.
 
 ---
 
@@ -582,7 +598,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ## 5. Ecosystem Selection, Pareto Leaderboards & Four-Layer Licenses (Single-Source Dashboard)
 
-> **Single-Source Dashboard**: Full codec and SSL encoder taxonomies, LibriSpeech `test-clean` and ultra-low-bitrate Pareto leaderboards, and four-layer license audits (code × weights × upstream data × dependencies) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 and [`SOURCES.lock.json`](../SOURCES.lock.json)). Check commercial traffic lights and `L01`–`L29` traps in **[HB-06](06_benchmarks_errata_and_licenses.md)**, and authoritative retest protocols in [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
+> **Single-Source Dashboard**: Full codec and SSL encoder taxonomies, LibriSpeech `test-clean` and ultra-low-bitrate Pareto leaderboards, and four-layer license audits (code × weights × upstream data × dependencies) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 and [`SOURCES.lock.json`](../SOURCES.lock.json)). Check commercial traffic lights and `L01`–`L29` traps in **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**, and authoritative retest protocols in [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
 
 ---
 

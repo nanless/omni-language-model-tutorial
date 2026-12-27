@@ -11,7 +11,7 @@
 
 > **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 9](../../../../chapters_en/09_full-duplex-dialogue.md), [Chapter 10](../../../../chapters_en/10_voice-agent-engineering.md), and [Chapter 14](../../../../chapters_en/14_streaming-serving-edge.md). It progresses in four steps: **20-line Hello-World & flag red lines → `MiniCPM-o 4.5`, `llama.cpp-omni` & `Gander` source anatomies → cloud serving & heterogeneous quantization recipes → Voice Agent blueprints**.
 >
-> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete edge-runtime taxonomies and four-layer licenses live in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) and [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end sub-400 ms WebRTC + MCP production build, see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
+> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete edge-runtime taxonomies and four-layer licenses live in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-ops) and [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end sub-400 ms WebRTC + MCP production build, see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md#ws-01).
 
 ---
 
@@ -100,6 +100,16 @@ These seven flags account for the most common production outages across serving,
 | **`audioEl.muted = false` (Chromium Bug 687574)** | Bridges WebAudio through `MediaStreamDestination` into a hidden `<audio>` element to activate AEC3 reference | Setting `muted=true` or wiring straight to `audioCtx.destination` breaks echo cancellation, causing howling and self-barge-in |
 | **`generation_id` fencing (`Gander`)** | Increments the task generation token on every user barge-in redirect to invalidate stale background callbacks | Without fencing, late async tool results from an abandoned turn speak outdated facts over the new topic |
 
+<a name="sec-1-4"></a>
+
+### 1.4 Closed-Source Real-Time Omni API Contracts vs. Open Self-Hosted Stacks
+
+![Closed-source real-time omni API black-box contracts vs. open self-hosted stacks](../../../../figures_en/svg/svg_arch_hb04_closed_omni_contracts.svg)
+
+Production voice systems draw a sharp boundary between closed real-time APIs and self-hosted open stacks along protocol contracts and control ownership. OpenAI `gpt-realtime / gpt-live-1.2` decouples a low-latency spoken foreground from slow tools and deep reasoning over session event frames, while Google `gemini-live-1 / gemini-live-duplex-1` streams native bidirectional audio and video over `v1beta`. Both run as black boxes; the white-box open stack below exposes auditable weights, client echo control, and zero vendor lock-in at the cost of owning GPU orchestration and tail-latency SLAs.
+
+> **Failure boundary**: Relying heavily on closed real-time APIs without freezing static system prompts for prefix caching—or without a self-hosted fallback route in the gateway—triggers $O(K^2)$ long-call billing surges and service outages across deprecation windows (see latest sunset schedules in the [Ecosystem Dashboard](../../../../site_en/ecosystem.html#tab-pricing)).
+
 ---
 
 <a name="sec-2"></a>
@@ -181,6 +191,12 @@ For single-GPU deployment, `MiniCPMO` in `modeling_minicpmo_unified.py` composes
 2. **Gateway scheduling & services**: `worker_pool.py` enforces LRU KV-Cache session affinity; a FIFO wait queue capped at `1000` tracks wait time with an EMA estimator; `ref_audio_registry` and `session_recording` handle voice prompts and capture.
 3. **Worker & dual backends**: Requests dispatch to `worker.py` and `runtime/{session,events,protocol}.py`, targeting either **Path A** (`py_backend/server.py` with `UnifiedProcessor` + `SileroVAD`) or **Path B** (C++ `llama-omni-server`, a zero-GIL edge and high-density backend).
 
+![MiniCPM-o 4.5 production Gateway, Worker, and Backend serving topology](../../../../figures_en/svg/svg_arch_hb04_minicpmo45_gateway_worker_deploy.svg)
+
+The three-tier topology isolates concerns across processes. A stateless `:8000` `Gateway` handles WebRTC/WSS ingress, queuing, and session routing so rolling restarts never drop live compute pools. The `Worker` tier owns the 1 Hz TDM session state machine and `< 0.1 ms` simplex/half-duplex/full-duplex mode switches, while the `Backend` tier fits inside ~`21.5 GiB` on a single GPU and swaps cleanly between Python `UnifiedProcessor` and C++ `llama-omni-server`.
+
+> **Failure boundary**: Without `session_id`-keyed LRU affinity in the gateway, sessions drift onto cold workers, forcing full-duplex KV-cache rebuilds that cause multi-second first-packet stalls and broken conversation history.
+
 ---
 
 <a name="sec-3"></a>
@@ -240,6 +256,12 @@ void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, 
 ```
 
 > **Architecture & Unit-Boundary Limits**: `llama_memory_seq_rm` plus `llama_memory_seq_add(-n_discard)` applies only to pure RoPE attention backbones (such as Qwen3-8B) and breaks on hybrid linear-attention/SSM layers (such as Qwen3.5-Omni's 3:1 Gated DeltaNet). Eviction spans must also align strictly to whole `<unit>...</unit>` boundaries so modal delimiters are never orphaned.
+
+![llama.cpp-omni Python-free 16 GiB edge deployment and sliding-window KV anatomy](../../../../figures_en/svg/svg_arch_hb04_llamacpp_omni_gguf_threads.svg)
+
+The three bands summarize how `llama.cpp-omni` achieves full-duplex interaction inside 16 GiB of unified memory. The top band splits weights into five heterogeneous GGUF files (~10–12 GiB total RAM), offloading `#1 VPM` to CoreML/ANE, compressing `#3 LLM` to `Q4_K_M` (~4.9 GiB), and keeping `#5 Token2Wav` on a 28-token sliding window. The middle band isolates `llama_mtx` across three lock-free ring-buffered threads flushing the vocoder every 25 tokens, while the bottom band illustrates 4,000 / 3,500 hysteresis eviction with `n_discard = 500` RoPE left-shifting.
+
+> **Failure boundary**: Aggressively quantizing `#2 APM` or `#5 Token2Wav` to 4-bit collapses high-frequency clarity, while omitting `llama_memory_seq_add(-n_discard)` after eviction corrupts relative RoPE offsets into garbled speech after ~40 s.
 
 <a name="sec-3-3"></a>
 
@@ -334,7 +356,13 @@ Responsibilities across the 26 Python runtime modules split cleanly as follows:
 | `asr_process.py`<br>`media_timeline.py`<br>`screen.py` | `AudioCaptureTimeline`<br>`LatestScreenFrameBuffer`<br>`ScreenFrameRateGate` | **Dual-track trusted binding**: cerebellum listens to raw waveforms for pauses and barge-in while managed `faster-whisper-large-v3` feeds accurate transcripts to the cerebrum, timestamp-binding the latest camera/screen frames to each turn |
 | `providers/codex.py`<br>`worker_tool_router.py`<br>`worker_tools_mcp.py` | Pluggable cerebrum + dependency-free Stdio MCP tool server | Background cerebrum (e.g., `codex app-server --stdio`) invokes three vendor-neutral pull tools through an authenticated router: `context_fetch` (turns/artifacts/frames on demand), `memory_search`, and `share` (pushes verified milestones back to live speech) |
 
-Full benchmark scores for `Gander` on **Full-Duplex-Bench v2/v3** (`arXiv:2510.07838` / `arXiv:2604.04847`), Daily-Omni, and WorldSense are maintained in Chapter 10 `§10.1.3` and [Handbook 06](06_benchmarks_errata_and_licenses.md). Below is the recommended 3-GPU isolated launch topology:
+Full benchmark scores for `Gander` on **Full-Duplex-Bench v2/v3** (`arXiv:2510.07838` / `arXiv:2604.04847`), Daily-Omni, and WorldSense are maintained in Chapter 10 `§10.1.3` and [Handbook 06](06_benchmarks_errata_and_licenses.md#sec-2-1). Below is the recommended 3-GPU isolated launch topology:
+
+![Gander dual-brain coordination, TaskLedger generation fencing, and Stdio MCP topology](../../../../figures_en/svg/svg_arch_hb04_gander_taskledger_mcp_arch.svg)
+
+The diagram traces `Gander`'s non-blocking dual-brain dataflow end to end. Live 16 kHz audio and 1 FPS video feed `lean_realtime.py` for the 1 Hz causal spoken cerebellum, while a parallel branch runs `asr_process.py` to deliver accurate transcripts to the `codex app-server` background cerebrum. Between them, the 2,117-line `TaskLedger` enforces execution-generation fencing (`event_gen == active.gen_id ?`) so background updates and dependency-free `worker_tools_mcp.py` Stdio MCP callbacks reach spoken output only after passing generation checks via `task_resolve` or `share`.
+
+> **Failure boundary**: Allowing the background cerebrum to push text straight to TTS around the `TaskLedger` fence—or omitting `request_id` and active-generation checks during `task_resolve` approvals—lets stale tasks speak over redirected topics or approve obsolete high-risk actions.
 
 ```bash
 # Isolated skeleton: Gander 3-GPU deployment (GPU 0 Thinker / GPU 1 detached Talker / GPU 2 ASR)
@@ -522,13 +550,19 @@ if __name__ == "__main__":
 - **`Align Your Flow`** (`arXiv:2506.14603`): NVIDIA continuous-time flow-map distillation;
 - **`DMD2`** (`arXiv:2405.14867`): improved Distribution Matching Distillation powering `DMOSpeech 1/2` (`2410.11097` / `2507.14988`).
 
+![Heterogeneous quantization, few-step distillation, pruning, and three edge runtime stacks](../../../../figures_en/svg/svg_arch_hb04_quant_distill_edge_stacks.svg)
+
+The diagram connects model compression to heterogeneous edge runtimes across two layers. The upper layer links `QuaRot`/`KIVI` outlier-resistant quantization (enforcing the `sm_80` no-native-FP8 rule), `IntMeanFlow` and distribution-matching 1–4 NFE distillation, and `SPAR-K` periodic full-depth KV resets. The lower layer compares `ExecuTorch` (guarding mobile NPUs against silent CPU fallback), `mlx-audio` (native Apple Silicon unified memory), and `LiteRT` / browser execution (zero-install local inference), converging on vocoder Overlap-Add synthesis for click-free audio.
+
+> **Failure boundary**: Enabling native FP8 on Ampere `sm_80` GPUs raises hardware errors immediately, while unguarded edge compilation that silently falls back to CPU pushes mobile `RTF` above `1.0` and triggers rapid thermal throttling.
+
 ---
 
 <a name="sec-6"></a>
 
 ## 6. On-Device & Mobile Runtimes Pointer (Single-Source Dashboard)
 
-> **Single-Source Dashboard**: Quantization traits, hardware backends, and four-layer license boundaries across nine edge and mobile audio/omni runtimes (`whisper.cpp`, `llama.cpp`, `faster-whisper`, `mlx-audio`, `LiteRT-LM`, `sherpa-onnx`, `ExecuTorch`, `MNN`, `transformers.js`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)** (edge TTS license alerts in `L16`/`L22`). For fast Apple Silicon local testing, install `mlx-audio` in an isolated venv and run `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`.
+> **Single-Source Dashboard**: Quantization traits, hardware backends, and four-layer license boundaries across nine edge and mobile audio/omni runtimes (`whisper.cpp`, `llama.cpp`, `faster-whisper`, `mlx-audio`, `LiteRT-LM`, `sherpa-onnx`, `ExecuTorch`, `MNN`, `transformers.js`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-ops)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)** (edge TTS license alerts in `L16`/`L22`). For fast Apple Silicon local testing, install `mlx-audio` in an isolated venv and run `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`.
 
 ---
 
@@ -648,7 +682,7 @@ if __name__ == "__main__":
     asyncio.run(main(os.environ["DAILY_ROOM_URL"], os.environ["DAILY_TOKEN"]))
 ```
 
-> **Run and verify.** Supply a Daily room URL and token, along with credentials for Deepgram, OpenAI and Cartesia. Set `OPENAI_MODEL` and `CARTESIA_VOICE_ID` to resources available to your account. Interrupt a reply and compare the `agg.assistant()` record with client-reported `played_ms`. An empty output queue can still leave audio on the device. Roll back to the played prefix and isolate late results from the previous turn, as in [HB-07](07_capstone_voice_agent_and_omni_sft.md) §§2.2–2.3.
+> **Run and verify.** Supply a Daily room URL and token, along with credentials for Deepgram, OpenAI and Cartesia. Set `OPENAI_MODEL` and `CARTESIA_VOICE_ID` to resources available to your account. Interrupt a reply and compare the `agg.assistant()` record with client-reported `played_ms`. An empty output queue can still leave audio on the device. Roll back to the played prefix and isolate late results from the previous turn, as in [HB-07](07_capstone_voice_agent_and_omni_sft.md#ws-01) §2.1 and §3.1.
 
 #### Blueprint C: `Kyutai Unmute` (Low-Latency Voice Shell for Any Text LLM)
 
@@ -805,9 +839,9 @@ async def test_barge_in_backchannel_and_generation_fence():
 ## Further Navigation
 
 - Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 9 ([`09_full-duplex-dialogue.md`](../../../../chapters_en/09_full-duplex-dialogue.md)) and VAD Schmitt hysteresis bounds [`fig159`](../../../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png).
-- Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 10 ([`10_voice-agent-engineering.md`](../../../../chapters_en/10_voice-agent-engineering.md)) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md).
+- Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 10 ([`10_voice-agent-engineering.md`](../../../../chapters_en/10_voice-agent-engineering.md)) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md#sec-3-3).
 - Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 14 ([`14_streaming-serving-edge.md`](../../../../chapters_en/14_streaming-serving-edge.md)).
 - Array enhancement and generative SE hallucination boundaries: see Chapter 18 ([`18_spatial-array-enhancement-bridge.md`](../../../../chapters_en/18_spatial-array-enhancement-bridge.md)) and [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png).
 - Embodied audio-visual avatar sync drift and edge paradigms: see Chapter 19 ([`19_embodied-av-avatars-gui-agents.md`](../../../../chapters_en/19_embodied-av-avatars-gui-agents.md)) and [`fig164`](../../../../figures_en/fig164_ch18_avatar_drift_and_paradigms.png).
-- End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
-- Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E09`, `E10`, and `E14`, matching compatibility packages `ch11`, `ch12`, and `ch13`).
+- End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md#ws-01).
+- Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md#sec-5-1) (Labs 4 and 6; exercise sets `E09`, `E10`, and `E14`, matching compatibility packages `ch11`, `ch12`, and `ch13`).

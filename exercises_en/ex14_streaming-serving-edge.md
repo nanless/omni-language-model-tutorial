@@ -196,7 +196,7 @@ Run `E14-15` (seed `1215`, `audiotetris_transition_pruner`, Eq. `14-20`) on a 12
 
 #### E14-16 `[★ Advanced · Hand Calc + Lab]`: `SPAR-K` Periodic Early Exit & Layerwise `AudioKV` Compression
 
-Using Eq. `(14-21)` and `(14-21b)` (`chapter13_experiments.py`): (1) on a 32-layer model over 120 frames ($L_{\mathrm{exit}}=16,\ \delta_{\mathrm{sh}}=0.06,\ \lambda_{\mathrm{kv}}=0.94,\ \kappa_{\mathrm{ref}}=0.08$), compare naive continuous exit vs. periodic full refresh ($P=4$) on peak drift and compute savings; (2) for a 32L, 8-KV-head, $d_k=128, S=16384$ FP16 cache keeping `25%` on the first 12 layers and `60%` on the last 20 layers, find compressed MiB and percent saved.
+Solve two parts using Eq. `(14-21)` and `(14-21b)` (`chapter13_experiments.py`). First, on a 32-layer model over 120 frames ($L_{\mathrm{exit}}=16,\ \delta_{\mathrm{sh}}=0.06,\ \lambda_{\mathrm{kv}}=0.94,\ \kappa_{\mathrm{ref}}=0.08$), compare naive continuous exit against periodic full refresh ($P=4$) on peak drift and compute savings. Second, for a 32L, 8-KV-head, $d_k=128, S=16384$ FP16 cache keeping `25%` on the first 12 layers and `60%` on the last 20 layers, compute compressed MiB and percent saved.
 
 - **Reference answer**: (1) Naive exit climbs toward `1.0` (120-frame peak **`0.9994`**), while `SPAR-K` steady-state peak stays **`0.1815`** (**`5.51×`** lower) with **`37.5%`** layer compute saved; (2) full `2048.0 MiB` shrinks to `15` effective layers = **`960.0 MiB`** (**`53.12%`** saved).
 
@@ -210,6 +210,35 @@ With $N_{\mathrm{keep}}=256$ and watermarks `4000 / 3500`, stream 45 100-token m
 
 </details>
 
-> **Next Chapter Navigation**: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to **[Chapter 15: Datasets, Quantitative Leaderboards, Evaluation Red Lines & System Selection](../chapters_en/15_evaluation-benchmarks-selection.md)** to enforce the four audio evaluation red lines and four-layer commercial license sign-off.
+<a id="cap-14"></a>
+
+#### CAP-14 `[System Design · Capstone]`: H100 & Edge `200 ms` Three-Pool Serving and Heterogeneous Quantization Architecture
+
+**Engineering Scenario**: Design a cloud-edge streaming inference architecture for a live voice assistant team serving two target runtimes. First, a **cloud production rack** built on single-GPU `80 GiB` H100 nodes (scaling to multi-GPU pools) must hold **`TTFA <= 200 ms`** at `B = 32` concurrent streams (`8K` audio context), measured at the first playable PCM sample with at least `15 GiB` of VRAM headroom per card. Second, an **offline edge fallback** on a `16 GiB` laptop (plus a `<= 3 GiB` flagship phone profile) must sustain unbounded full-duplex dialogue without metallic buzz, smeared sibilants, or long-turn attention collapse.
+
+**Required Deliverables**:
+1. Build a **7-stage `200 ms` first-packet time ledger** and a **`B = 32` bandwidth-and-VRAM dual-wall budget**. State the exact boundary between three-pool disaggregation (`vLLM-Omni / SGLang-Omni`) and single-GPU `VoxServe 100/32 SM` spatial partitioning, and justify zero-copy hidden-state transport across pools.
+2. Specify a **three-subsystem heterogeneous quantization plan** across Thinker, audio encoder, and vocoder. Explain why keeping the vocoder in FP16/FP32 is economically tiny using outlier dead-zone math and `Snake` second-harmonic amplification, and place `IntMeanFlow` (`2–4 NFE`) plus `SPAR-K` periodic refresh inside the pipeline.
+3. Design the on-device `llama.cpp-omni` three-thread async pipeline, `4000/3500` dual-watermark sliding eviction, and `-N_disc` RoPE backward rotation (including whole multimodal unit alignment), then list silicon fallback checkpoints against [HB-04 §3](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-3) and [HB-04 §5](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-5).
+
+**Two Production Post-Mortems (Required)**:
+- **Failure Drill A (Fake TTFA + Latency Snowball)**: After canary launch, HTTP dashboards report `TTFB = 14 ms` and mean `RTF = 0.88`, yet agents hear audible clicks every few seconds and p99 throughput collapses under a `116/16 SM` split. Identify every root cause and write verifiable remediation settings.
+- **Failure Drill B (Blanket INT4 + Missing RoPE Shift)**: The mobile team compresses the entire 9B stack to per-tensor INT4 to save RAM. Twenty minutes into a call, sibilants dissolve into gritty hiss, vowels ring with metallic buzz, and responses turn incoherent. Diagnose both acoustic and attention failures and write a step-by-step fix checklist.
+
+<details>
+<summary>100-Point Self-Grading Rubric & Key Checkpoints (Expand to Verify)</summary>
+
+| Grading Dimension | Max Points | Full-Credit Standard (Deduct for Missing Quantitative Evidence) |
+|---|---:|---|
+| **1. Dual-Wall Capacity & `200 ms` Ledger** | `25` | Closes all 7 stages to `200 ms` (client, SFU, encoder, Thinker, Talker, WOLA, downlink/PLC); computes $\min(C_{\max}^{\mathrm{BW}}, C_{\max}^{\mathrm{VRAM}})$ with strict binary `GiB` vs. decimal `GB/s` conversion; defines the three-pool vs. `100/32 SM` boundary and `2,048×` hidden-state SHM/NCCL transport. |
+| **2. Heterogeneous Quantization & Speedup Stack** | `25` | Assigns Thinker (`FP8`/`Q4_K_M` + emotion probe), encoder (`W4A8`/dynamic INT8, banning `W4A4`), and vocoder (`FP16/FP32` or `T-Mimi` FP32 tail); explains `[100,2,1,1]` dead-zone zeroing and `Snake` second-harmonic amplification; integrates `IntMeanFlow` `2–4 NFE` and `SPAR-K` refresh. |
+| **3. Edge Three-Thread & Sliding RoPE Design** | `25` | Maps LLM/TTS/T2W steady-state cadence and `break_event` barge-in; specifies pinned anchors, `4000/3500` hysteresis, whole-unit eviction, and surviving-key rotation $\mathbf{R}(-N_{\mathrm{disc}})$; includes Apple ANE, Hexagon, and Dimensity fallback plus thermal checks. |
+| **4. Two Production Post-Mortems & Fixes** | `25` | **Drill A**: Pinpoints the 44-byte WAV header `TTFB` trap (switch to first playable PCM `TTFA`), single-spike latency snowballs (keep `RTF <= 0.70` + jitter buffer), and `116/16 SM` vocoder starvation (restore async `100/32 SM`); **Drill B**: Pinpoints vocoder INT4 `Snake` buzz, per-tensor outlier sibilant zeroing (switch to per-channel + FP32 tail), and missing RoPE shift flipping relative attention offsets. |
+
+- **Self-assessment bands**: `90–100` ready to ship; `75–89` tighten memory unit conversions or quantitative remediation parameters; `< 75` review [Chapter 14 §14.2–§14.5](../chapters_en/14_streaming-serving-edge.md#sec-14-2) and recompute the dual ledger against [`ecosystem.html#tab-ops`](../site_en/ecosystem.html#tab-ops).
+
+</details>
+
+> **Next Chapter Navigation**: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to **[Chapter 15: Datasets, Quantitative Leaderboards, Evaluation Red Lines & System Selection](../chapters_en/15_evaluation-benchmarks-selection.md)** to enforce the four audio evaluation guardrails and four-layer commercial license sign-off.
 
 ---

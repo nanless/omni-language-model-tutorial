@@ -18,7 +18,7 @@ Moving an aligned multimodal model from [Chapter 12](12_multimodal-sft-and-prefe
 - **Step 2 (Pool disaggregation and SM partitioning tame p99, [§14.2](#sec-14-2))**: Separating Thinker, Talker, and vocoder pools—or slicing one H100's `132` SMs into a `100/32` split plus a full-GPU urgent lane—lifts zero-stall `200 ms` throughput from `4 req/s` to `44 req/s`.
 - **Step 3 (Phone INT4 buzz → heterogeneous quantization law, [§14.3](#sec-14-3))**: Blanket 4-bit quantization fills vocoded speech with metallic buzz and smears crisp sibilants into static. Keeping the backbone compressed, encoder activations at 8-bit, and the vocoder at FP16/FP32 restores clean audio, while few-step distillation ([§14.4](#sec-14-4)) and RoPE-shifted sliding KV caches ([§14.5](#sec-14-5)) fit infinite-turn dialogue into tight mobile RAM.
 
-Zero-GPU NumPy kernels live in [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py), [`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py), and [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py). Explore them interactively in [**Lab 6: Heterogeneous Quantization Audition & VRAM Concurrency Calculator**](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), or browse versioned engine benchmarks in [`ecosystem.html`](../site_en/ecosystem.html) and handbook [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md).
+Zero-GPU NumPy kernels live in [`kv_cache_vram.py`](../codes/chapters/ch13/core/kv_cache_vram.py), [`hetero_quantization.py`](../codes/chapters/ch13/core/hetero_quantization.py), and [`consistency_pruning_toy.py`](../codes/chapters/ch13/core/consistency_pruning_toy.py). Explore them interactively in [**Lab 6: Heterogeneous Quantization Audition & VRAM Concurrency Calculator**](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), or browse versioned engine benchmarks in [`ecosystem.html#tab-ops`](../site_en/ecosystem.html#tab-ops) and handbook [`HB-04 §5`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-5).
 
 ### Core Notation Quick Reference
 
@@ -142,9 +142,9 @@ Chunk 5 (60) :                                    [====> 620ms (still +2ms late)
 Chunks 6..7  :                                           [====] [====] (debt cleared)
 ```
 
-![Figure 14-SVG Streaming chunk latency snowball and BigVGAN Snake quantization amplification cliff](../figures_en/svg/svg_ch14_chunk_snake_cliff.svg)
+![Figure 14-SVG-1: Streaming chunk latency snowball and BigVGAN Snake quantization amplification cliff](../figures_en/svg/svg_ch14_chunk_snake_cliff.svg)
 
-**Reading Figure 14-SVG**: Panel `(a)` shows how even mild sustained overload (`RTF = 1.05`) adds `4 ms` of debt per chunk and drains an `80 ms` buffer by chunk 20, forcing production teams to keep `RTF <= 0.70` headroom. Panel `(b)` previews Step 3's vocoder `Snake` error cliff, anchoring both time-axis and waveform-axis shipping floors.
+**Reading Figure 14-SVG-1**: Panel `(a)` shows how even mild sustained overload (`RTF = 1.05`) adds `4 ms` of debt per chunk and drains an `80 ms` buffer by chunk 20, forcing production teams to keep `RTF <= 0.70` headroom. Panel `(b)` previews Step 3's vocoder `Snake` error cliff, anchoring both time-axis and waveform-axis shipping floors.
 
 In the low-batch bandwidth-bound regime ($I \approx 1 \ll 300$), **speech speculative decoding** puts idle Tensor Cores to work. A tiny draft model guesses $K$ steps ahead (each costing fraction $\gamma$ of a target step), and the main model verifies all $K+1$ positions in a single weight fetch. For independent per-step acceptance rate $\alpha \in [0, 1)$, expected accepted length and net speedup are (`E14-04`):
 
@@ -170,11 +170,21 @@ Step 1 raised average throughput, yet p99 tail latency exploded under load. The 
 
 ### 14.2.1 Three Universal Serving Foundations
 
+> **PagedAttention / Continuous Batching / Chunked Prefill 101 Stepping-Stone**
+>
+> - **PagedAttention**: Splits variable-length key-value caches into fixed-size memory pages, eliminating VRAM fragmentation across concurrent calls.
+> - **Continuous Batching**: Releases each finished utterance immediately and admits a waiting request on the next step, rather than stalling for the longest sentence in a batch.
+> - **Chunked Prefill**: Slices long incoming audio into micro-chunks interleaved with active decode steps, breaking head-of-line (HoL) blocking.
+
 Before splitting GPUs or SMs, every production voice engine builds on three shared foundations:
 
 1. **Paged KV and prefix caching (PagedAttention / RadixAttention)**: Keep system prompts, personas, and zero-shot speaker prompts pinned in reusable prefix blocks (trimming CosyVoice single-stream P50 first chunk from `220 ms` to `185 ms`).
 2. **CUDA Graph capture**: Record hundreds of tiny Talker and vocoder kernel launches per millisecond into bucketed static graphs to eliminate CPU dispatch bubbles.
 3. **Asynchronous micro-chunk handoff**: Remove sentence-level barriers and push acoustic tokens downstream every few frames.
+
+![Figure 14-ARCH-1: Cloud omni streaming serving dual paradigms (vLLM-Omni / SGLang-Omni / TRT-LLM three-pool disaggregation vs. VoxServe 132-SM three-lane partitioning)](../figures_en/svg/svg_arch_ch14_serving_vllm_sglang_voxserve.svg)
+
+**1-2-1 Architecture Breakdown (Figure 14-ARCH-1)**: This diagram contrasts the two cloud topologies that meet a strict `TTFA <= 200 ms` budget. Paradigm A (`vLLM-Omni / SGLang-Omni / TRT-LLM`) places the encoder, Thinker, and Talker/vocoder into three isolated GPU replica pools connected by zero-copy shared memory (SHM), NCCL, or RDMA with barge-in rollback, making it the default for multi-node 10B+ clusters. Paradigm B (`VoxServe`) uses CUDA Green Contexts inside one `80 GiB` H100 to carve `132` SMs into a `100-SM` LM lane and a `32-SM` codec lane, topped by a `132-SM` urgent preemption lane that lifts p99 throughput from `4` to `44 req/s`. Choose single-GPU SM partitioning whenever a 1B–7B model fits comfortably in VRAM, switch to three-pool disaggregation once weights plus KV outgrow one GPU, and always measure `TTFA` at the first playable PCM sample.
 
 <a name="sec-14-2-2"></a>
 
@@ -198,7 +208,7 @@ where $B$ is concurrent streams, $f_r$ is frame rate, $d_{\mathrm{think}}$ is Th
 
 ### 14.2.3 Single-GPU SM Spatial Partitioning: `VoxServe` Three-Lane Preemption
 
-One H100 holds `132` Streaming Multiprocessors (SMs)—like `132` parallel burners. **`VoxServe`** (`arXiv:2602.00269`) uses CUDA Green Contexts to split one GPU into two steady-state lanes—an **LM lane (`100 SMs`)** and a **background codec lane (`32 SMs`)**—plus an **urgent preemption lane across all `132 SMs`** for fresh first chunks and near-deadline audio.
+One H100 holds `132` Streaming Multiprocessors (SMs)—like `132` parallel burners. To exploit that hardware, **`VoxServe`** (`arXiv:2602.00269`) uses CUDA Green Contexts to split one GPU into a `100-SM` **LM lane** and a `32-SM` **background codec lane**. A third **urgent preemption lane across all `132 SMs`** then handles fresh first chunks and near-deadline audio.
 
 Because the LM is bandwidth-bound (weak SM scaling exponent $\beta_{\mathrm{LM}} = 0.55$) while the vocoder is compute-bound (stronger exponent $\beta_{\mathrm{cod}} = 0.82$), coupled pipeline capacity follows a bottleneck power law (`E14-06`):
 
@@ -217,13 +227,13 @@ where $S_{\mathrm{LM}} + S_{\mathrm{cod}} = S_{\mathrm{tot}} = 132$, $R_{\mathrm
 
 ![Figure 60 VoxServe single-H100 SM spatial partitioning (100/32 SMs) and 200 ms TTFA throughput comparison](../figures_en/fig60_ch12_voxserve_sm_partition.png)
 
-**Reading Figure 60**: Panel `(a)` peaks sharply at `100/32 SMs` where LM and codec rates match. Under a strict zero-stall `200 ms TTFA` SLO in panel `(b)`, naive serial serving falls to `4 req/s`, general single-GPU engines reach `10–12 req/s`, and `VoxServe` sustains **`44 req/s`** (`3.7×` over general engines). Once model weights plus KV exceed one GPU, fall back to §14.2.2 multi-GPU disaggregation.
+**Reading Figure 60**: Panel `(a)` peaks sharply at `100/32 SMs` where LM and codec rates match. Under a strict zero-stall `200 ms TTFA` SLO in panel `(b)`, naive serial serving falls to `4 req/s`, general single-GPU engines reach `10–12 req/s`, and `VoxServe` sustains **`44 req/s`** (`3.7×` over general engines). Note on Figure 125: the schematic card in Figure 125's bottom-right corner cites a simplified `34 req/s` figure for an imbalanced `116/16 SM` split, whereas the table above and `E14-06` apply Eq. `(14-8)` with full sublinear exponents and preemption overhead to get **`27.5 / 25.2 req/s`** (`90% / 99% SLO`); both confirm severe vocoder starvation under `116/16`. Once model weights plus KV exceed one GPU, fall back to §14.2.2 multi-GPU disaggregation.
 
 <a name="sec-14-2-4"></a>
 
 ### 14.2.4 Production Streaming Serving Architecture Matrix
 
-Cloud and edge serving engines have converged into four clear architectural tracks. Full version tables live in [`ecosystem.html`](../site_en/ecosystem.html) and [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md); never rank across rows with different hardware or models:
+Cloud and edge serving engines have converged into four clear architectural tracks. Full version tables live in [`ecosystem.html#tab-ops`](../site_en/ecosystem.html#tab-ops) and [`HB-04 §5.1`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-5-1); never rank across rows with different hardware or models:
 
 | Serving Track & Flagship Engine | Core Mechanism | Representative Measured Anchor | Best-Fit Workload |
 |---|---|---|---|
@@ -231,6 +241,22 @@ Cloud and edge serving engines have converged into four clear architectural trac
 | **Control/Data Split (`SGLang-Omni` / `Diffusion`)** | Decoupled control plane + SHM/NCCL/RDMA + `/v1/realtime` rollback | `1×H200` single-stream CFM `RTF = 0.051` (`19.7×` real-time) | Full-duplex voice agents & flow matching |
 | **Single-GPU SM Split (`VoxServe`)** | CUDA Green Contexts `100/32 SMs` + `132-SM` urgent lane | `1×H100` Qwen3-TTS-1.7B `<=200 ms` at **`44 req/s`** (p99) | 1B–7B models under strict tail SLO |
 | **C++ Fusion (`TensorRT-LLM + Triton` / `TRT-Edge-LLM`)** | Decoupled gRPC + zero-copy BLS; pure C++ edge runtime | H100 Whisper `~96 ms` (`2,400×` on 8-MIG); Jetson Thor/Orin | Fixed private-cloud & automotive/robot edge |
+
+> **Case-06 · Full `200 ms` First-Packet Call: 7-Stage Latency & H100 `80 GiB` @ `B=32` VRAM Dual-Ledger Walkthrough**
+>
+> Trace one live full-duplex call from end-of-user-speech to the first playable PCM sample in the headset across seven sequential stages. We track both the **time ledger (closing at exactly `200 ms`)** and the **VRAM ledger on one `80 GiB` H100 running 30B-A3B MoE FP8 at `B=32` streams and `8K` context (`58.6 GiB / 80 GiB`)**, pairing each bottleneck with a real audition probe:
+>
+> | Pipeline Stage (Sequential) | First-Packet Latency | Cumulative Time | `B=32` VRAM / Buffer Ledger (H100 `80 GiB`) | Distortion Boundary & Audition Probe |
+> |---|---:|---:|---|---|
+> | **1. Client capture & Opus framing** | `20 ms` | `20 ms` | On-device ring PCM buffer (`0 GiB` GPU) | `20 ms` hop; source probe [`broadcast_sibilant_en.wav`](../assets/audio/v2/scenes/broadcast_sibilant_en.wav) |
+> | **2. SFU forwarding & uplink** | `28 ms` | `48 ms` | Stateless media gateway (Selective Forwarding Unit) | Keep traffic on regional low-jitter UDP without TCP retries |
+> | **3. Streaming audio encoder** | `28 ms` | `76 ms` | FP16 weights `0.9 GiB` + sliding features `1.4 GiB` | Hold activations at `W4A8/FP8`; ban `W4A4` to protect sibilants |
+> | **4. Thinker first decode step** | `38 ms` | `114 ms` | Full FP8 experts `27.9 GiB` + 32-stream FP8 KV `16.0 GiB` | PagedAttention + Chunked Prefill break head-of-line stalls |
+> | **5. Talker first acoustic block** | `38 ms` | `152 ms` | FP16 weights `0.9 GiB` + acoustic KV `2.1 GiB` | 2-step distillation prevents overshoot: [`ch13_ode_2step_naive_euler_collapse.wav`](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) vs. [`ch13_ode_2step_meanflow_clean.wav`](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav) |
+> | **6. WOLA vocoder synthesis** | `12 ms` | `164 ms` | FP16 weights `0.4 GiB` + CUDA Graph workspace `5.0 GiB` | Weighted Overlap-Add (WOLA) stays FP16/FP32: [`ch13_vocoder_full_int4_buzz.wav`](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav) vs. [`ch13_vocoder_mixed_int8_fp32tail.wav`](../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav) |
+> | **7. Downlink, jitter buffer & PLC** | `36 ms` | **`200 ms`** | Framework & comm reserve `4.0 GiB`; total **`58.6 GiB`** | Zero-fill vs. linear Packet Loss Concealment (PLC) at 5% loss: [`ch12_loss5_zerofill.wav`](../codes/chapters/ch12/audio/ch12_loss5_zerofill.wav) vs. [`ch12_loss5_linear_plc.wav`](../codes/chapters/ch12/audio/ch12_loss5_linear_plc.wav) |
+>
+> **Dual-ledger check**: On the time axis, `20 + 28 + 28 + 38 + 38 + 12 + 36 = 200 ms` leaves zero slack, so any single `25 ms` slip breaches the SLO. On the memory axis, `27.9 + 0.9 + 0.9 + 0.4 + 16.0 + 1.4 + 2.1 + 5.0 + 4.0 = 58.6 GiB` leaves `21.4 GiB` of headroom on an `80 GiB` card, proving that keeping the vocoder in FP16 (`0.4 GiB`, `< 0.7%`) is virtually free compared to risking INT4 metallic buzz.
 
 ---
 
@@ -313,6 +339,10 @@ $$
 $$
 
 where $x$ is pre-activation amplitude and $\alpha \equiv \alpha_{\mathrm{snk}} > 0$ sets harmonic frequency. Expanding a small quantization error $\delta x$ to second order gives $(1 + \sin 2\alpha_{\mathrm{snk}} x)\,\delta x + \alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\,(\delta x)^2$. High-frequency channels ($\alpha_{\mathrm{snk}} = 5.0$) turn a tiny `0.05` INT4 rounding error into a $28.6^\circ$ phase shift: slope peaks nearly **double** error amplitude, while curvature peaks inject `25%` second-harmonic distortion spurs that upsample into piercing metallic buzz.
+
+> **10-Second Mental Math: Why One Outlier Zeroes Out Fricative Channels Under Per-Tensor 4-Bit**
+>
+> Suppose four acoustic hidden channels hold `[100, 2, 1, 1]`, where channel 0 carries a loud vowel outlier and channels 1–3 carry faint voiceless fricatives. Under **per-tensor 4-bit** quantization with 8 signed half-range bins, the shared step stretches to $\Delta = 100 / 8 = \mathbf{12.5}$ (dead-zone radius $\Delta/2 = 6.25$). Rounding yields `round(100/12.5) = 8` (clamped to `+7`, reconstructing `87.5`) followed by `0, 0, 0`—dequantizing to **`[87.5, 0, 0, 0]`** and wiping all three fricative channels into zero. Switching to **per-channel 4-bit** gives each channel its own scale (`100/7, 2/7, 1/7, 1/7`), mapping every entry to `+7` and recovering **`[100, 2, 1, 1]`** without losing a single sibilant cue.
 
 Meta's **`T-Mimi`** (`arXiv:2601.20094`, 12 causal Transformer layers plus a linear waveform head) proves the mobile sweet spot under matched QAT (converged full-precision PESQ-WB reference `3.21`):
 
@@ -486,17 +516,28 @@ where $m$ and $n$ are original query and key positions, $\mathbf{q}, \mathbf{k}$
 
 ![Figure 127 llama.cpp-omni three-thread asynchronous pipeline Gantt chart and 4000/3500 dual-watermark sliding KV with RoPE coordinate shifting](../figures_en/fig127_concept_llamacpp_omni_sliding_kv.png)
 
-**Reading Figure 127**: Panel `(a)` shows three concurrent threads pacing steady output to `240 ms`. Panel `(b)` pairs pinned anchors, `4000/3500` hysteresis eviction, and backward RoPE shifts to support unbounded calls. For M-RoPE or TMRoPE, shift the time axis synchronously, and persist evicted facts to external memory if long-term recall matters.
+**Reading Figure 127**: Panel `(a)` shows three concurrent threads pacing steady output to `240 ms`. Panel `(b)` pairs pinned anchors, `4000/3500` hysteresis eviction, and backward RoPE shifts to support unbounded calls. Note on eviction granularity: Figure 127(b) shows an idealized token-level shift of `-500` (`4000 → 3500`, `llama_memory_seq_add(..., -500)`), whereas live multimodal runs and `E14-17` evict on whole `100-token` audio-visual unit boundaries (6 units, $N_{\mathrm{disc}}=600$) so no multimodal frame is cut in half. For M-RoPE or TMRoPE, shift the time axis synchronously, and persist evicted facts to external memory if long-term recall matters.
 
 <a name="sec-14-5-2"></a>
 
 ### 14.5.2 Three Edge Deployment Tracks & Ultra-Compact Anchors
 
-Edge deployments split cleanly into three RAM tiers (full runtime versions, size snapshots, and commercial checks live in [`ecosystem.html`](../site_en/ecosystem.html) and [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md)):
+Edge deployments split cleanly into three RAM tiers (full runtime versions, size snapshots, and commercial checks live in [`ecosystem.html#tab-ops`](../site_en/ecosystem.html#tab-ops) and [`HB-04 §3`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-3)):
 
 - **Cross-platform offline & browser runtimes**: `whisper.cpp` (cross-vendor Vulkan iGPU acceleration), `sherpa-onnx` (Apache-2.0 offline ASR/TTS/VAD), `ExecuTorch` (direct XNNPACK/CoreML/QNN/Vulkan), and WebGPU-backed `LiteRT-LM.js` for zero-server private browser inference.
 - **Mobile PLE-offloaded multimodal models**: **Gemma 3n** (`E2B/E4B`) streams huge vocabulary embedding tables from storage to hold active RAM within `1.5–3.0 GiB`. **Gemma 4** (`arXiv:2607.02770`) ships fully under **Apache-2.0**, though only `E2B`, `E4B`, and `12B Unified` include native audio.
 - **10–500 MiB ultra-compact speech anchors**: `KittenTTS 2` (1.6-bit ternary package `~469 MiB` / `492 MB`), `Gradium Phonon` (15 languages down to `11.5 MB` / `~11 MiB`), `Kokoro-82M` (Apache-2.0 WebGPU), `Kyutai Pocket-TTS` (`100M`, `6×` real-time on dual-core M4), `Moonshine Tiny` (`27M`), and `SenseVoice-Small` (`234M`). Always audit commercial eligibility under Chapter 15 §15.5 before shipping revenue-capped or NC models such as `Higgs Audio`, `KittenTTS 2`, or `LFM2-Audio`.
+
+**1-2-1 Compact Reference Card · Six Core Quantization, Distillation & Edge Stacks** (cloud quantization and distillation recipes sit in [`HB-04 §5 · ARCH-45`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-5); the 15k-line C++ `llama.cpp-omni` dissection lives in [`HB-04 §3 · ARCH-41`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-3)):
+
+| Technology Stack | One-Line Core Mechanism | Key Engineering Boundaries & Anchors | Primary Recipe Link |
+|---|---|---|---|
+| **`QuaRot`** | Applies online Hadamard orthogonal rotations to flatten activation outliers | Stabilizes 4-bit LLM backbones; still requires emotion and sibilant probes | [`HB-04 §5`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-5) (`ARCH-45`) |
+| **`SPAR-K`** | Forces a full-depth pass every $P$ frames to reset shallow early-exit drift | $P=4$ cuts peak drift `5.5×` and saves `37.5%` layer compute; stacks with `AudioKV` | [`HB-04 §5`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-5) (`ARCH-45`) |
+| **`IntMeanFlow`** | Replaces JVP backprop with interval-averaged velocity for flow distillation | Hits `RTF = 0.08` (`12.5×` real-time) at `2–4 NFE`; 1-step can dull sibilants | [`HB-04 §5`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-5) (`ARCH-45`) |
+| **`ExecuTorch`** | Exports PyTorch directly to XNNPACK, CoreML, QNN, and Vulkan backends | Fits `<= 3 GiB` phones and `T-Mimi` mixed precision; verify static shapes | [`HB-04 §3`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-3) (`ARCH-41`) |
+| **`mlx-audio`** | Native zero-copy unified-memory audio-video runtime for Apple Silicon | Runs quantized 9B stacks without host-device copies; watch ANE FP16/INT8 bias | [`HB-04 §3`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-3) (`ARCH-41`) |
+| **`LiteRT` / `LiteRT-LM.js`** | Lightweight Android NPU and browser WebGPU multimodal runtime | Keeps Gemma 3n/4 PLE within `1.5–3.0 GiB`; browsers enforce `1–2 GiB` quotas | [`HB-04 §3`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-3) (`ARCH-41`) |
 
 <a name="sec-14-5-3"></a>
 
@@ -512,7 +553,7 @@ Edge deployments split cleanly into three RAM tiers (full runtime versions, size
 
 ![Figure 64 Edge and on-device multimodal RAM footprint vs. latency and llama.cpp-omni 4000/3500 sliding-window KV sawtooth](../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png)
 
-**Reading Figure 64**: Panel `(a)` places `T-Mimi` (`65.5 MiB / 4.4 ms`), `Pocket-TTS` (`0.25 GiB / 200 ms`), and `Gemma 3n/4` (`2.2–3.1 GiB`) cleanly inside the `4 GiB` mobile line. Near the `16 GiB` laptop tier sits 9B full-duplex `llama.cpp-omni` (`MiniCPM-o 4.5`: `~6.5 GiB` 4-bit weights, `9.8–10.6 GiB` / `10–12 GiB` active dual-brain KV, fitting `16 GiB` edge devices). Panel `(b)` contrasts un-evicted OOM runaway against the `4000 → 3500` sawtooth loop. End-to-end cloud-to-edge recipes also appear in [`HB-07` Workshop 4](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+**Reading Figure 64**: Panel `(a)` places `T-Mimi` (`65.5 MiB / 4.4 ms`), `Pocket-TTS` (`0.25 GiB / 200 ms`), and `Gemma 3n/4` (`2.2–3.1 GiB`) cleanly inside the `4 GiB` mobile line. Near the `16 GiB` laptop tier sits 9B full-duplex `llama.cpp-omni` (`MiniCPM-o 4.5`: `~6.5 GiB` 4-bit weights, `9.8–10.6 GiB` / `10–12 GiB` active dual-brain KV, fitting `16 GiB` edge devices). Panel `(b)` contrasts un-evicted OOM runaway against the `4000 → 3500` sawtooth loop. End-to-end cloud-to-edge recipes also appear in [`HB-07` Workshop 4](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-04).
 
 <a id="omni-mini-9a"></a>
 
@@ -522,7 +563,7 @@ Edge deployments split cleanly into three RAM tiers (full runtime versions, size
 >
 > - **Verify reference**: `.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --exercise E14-04` and `--exercise E14-07`.
 > - **Implement student stubs**: Complete `todo_e13_04_hop_normalized_rtf` and `todo_e13_07_hetero_quant_sqnr` in `codes/chapters/ch13/student/stubs.py`, then run `--mode student --check-student`.
-> - **Next checkpoint**: Proceed to the finale at [Chapter 15 · Checkpoint 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b) for evaluation red lines and four-layer license sign-off.
+> - **Next checkpoint**: Proceed to the finale at [Chapter 15 · Checkpoint 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b) for evaluation guardrails and four-layer license sign-off.
 
 ---
 

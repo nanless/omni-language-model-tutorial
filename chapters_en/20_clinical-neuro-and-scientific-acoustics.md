@@ -5,7 +5,7 @@
 > **Volume II Positioning & Reading Guide**: This chapter belongs to **Volume II: Interdisciplinary Elective Topics**, an independent advanced module that does not block sequential reading of Volume I. Estimated deep-reading time is **35–50 minutes** (sources verified as of `2026-12-25`).
 >
 > - **General Mechanisms Consolidated into Volume I**: Two widely reusable engineering mechanisms—**stuttered silent-block adaptive hangover** and **within-class orthogonal device debiasing**—have been consolidated directly into Volume I [Chapter 9](09_full-duplex-dialogue.md) (full-duplex endpointing) and [Chapter 15](15_evaluation-benchmarks-selection.md) (evaluation and safety gates); Axis I (tonal languages and code-switching) moved forward to [Chapter 3 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) and [Chapter 4 §4.2.5](04_asr-translation-speaker.md#sec-4-2-5). This chapter focuses on cross-disciplinary physical intuition, compact numerical checks, and research entry maps; §20.1, §20.2, and §20.3 stand independently and can be read in any order.
-> - **Ecosystem & Commercial Offload**: Full milestone pillar tables across all three fields, commercial medical transcription APIs (e.g. ElevenLabs Scribe v3 Live Medical), and four-tier license audits live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+> - **Ecosystem & Commercial Offload**: Full milestone pillar tables across all three fields, commercial medical transcription APIs (e.g. ElevenLabs Scribe v3 Live Medical), and four-tier license audits live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html#tab-repos) and [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-3).
 > - **Code, Audio & Interactive Labs**: Pure-NumPy kernels and listening clips keep the legacy prefix `ch19` (entry [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py), audio [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py)). Chapter exercises and the unified CLI use `E20-01`–`E20-11`, paired with [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) and [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
 
 A speech foundation model that scores near perfection in a quiet studio breaks rapidly when confronting radically different sound sources. When a speaker who stutters pauses tensely for 1 second mid-sentence, a default silence threshold cuts them off immediately. When a user with severe dysarthria takes 40 seconds to finish a sentence, a fixed 30-second encoder window slices off the tail. Feed a `16 kHz / 80-Mel` speech front-end wild birdsong or a spinning factory bearing, and high-frequency chirps fold into phantom bass notes while bearing fault sidebands smear together. Closing Volume II, this chapter maps four orthogonal domain-shift axes that break the "fluent healthy adult airborne speech" assumption—focusing on Axes II through IV:
@@ -17,7 +17,7 @@ A speech foundation model that scores near perfection in a quiet studio breaks r
 | **Axis III: Neural BCI & Articulatory** | Airborne pressure wave, full-utterance buffering | **[§20.2](#sec-20-2)** | `10 ms` microarrays, mental-password gates, SPARC smoothing |
 | **Axis IV: Bioacoustics & Industrial** | Energy in `80 Hz–8 kHz`, stationary single mic | **[§20.3](#sec-20-3)** | `>= 32 kHz` anti-aliasing, `Perch 2.0`, BPFO envelope, dual-mic |
 
-![Fig 138 Four orthogonal domain-shift axes breaking the inductive biases of clean adult speech tokenizers](../figures_en/fig138_concept_four_domain_shift_axes.png)
+![Figure 138: Four orthogonal domain-shift axes breaking the inductive biases of clean adult speech tokenizers](../figures_en/fig138_concept_four_domain_shift_axes.png)
 
 **Figure 138** summarizes the governing boundary of cross-domain audio AI: sample rate $f_s$, filterbank bandwidth, endpoint hangover, and transducer physics must match the underlying phenomenon. Once upstream preprocessing truncates, folds, or confounds the signal, no backend scale can reconstruct it.
 
@@ -42,6 +42,10 @@ A speech foundation model that scores near perfection in a quiet studio breaks r
 
 Even in standard English or Mandarin, speech deviating from fluent young adults—due to stuttering, Parkinson's disease, ALS, or stroke—triggers systematic failures in mainstream ASR and duplex agents. Extending further to cough and respiratory screening introduces a subtler trap: hardware-confounded shortcuts.
 
+![Figure 20-ARCH-1: Four domain-shift closed loops across clinical health, articulatory inversion, 10 ms streaming BCI, and bio/industrial acoustics](../figures_en/svg/svg_arch_ch20_bci_sparc_bio_industrial.svg)
+
+**Figure 20-ARCH-1** unifies clinical acoustics, articulatory inversion, neural BCIs, and scientific sensing around one design principle: match front-end bandwidth, endpointing, and debiasing gates to the physical sensor. The upper two rows cover human speech-production shifts—clinical pipelines apply syntax–SED adaptive hangover to prevent premature VAD cutoffs on stuttering while enforcing VSA/FCR metrics, device-orthogonal debiasing, and non-diagnostic compliance; articulatory coding exploits `5–15 Hz` tongue-lip inertia to invert `50 Hz / 14`-D SPARC tracks and compress them via Sylber 2.0 to `4.5 Hz / 54 bps`. The lower two rows move past airborne human speech: intracortical BCIs drive `10 ms` causal vocoders that retain pitch and singing alongside a `> 98%`-accurate mental-password privacy gate, whereas bioacoustics and factory monitoring pair `>= 32 kHz` anti-aliasing, full-rank `Perch 2.0` transfer, Hilbert envelope demodulation, and DCASE dual-center adaptation against quiet-axis inflation. Verify sample rate, endpoint window, device confounding, and ethical gating before every cross-domain deployment.
+
 <a name="sec-20-1-1"></a>
 
 ### 20.1.1 Interaction Intuition: Exclusion by Fixed VAD & 30-Second Windows
@@ -60,13 +64,13 @@ $$
 P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = 1 - \Phi\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sigma_{\ln}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{20-1}
 $$
 
-Where $T_{\mathrm{block}}$ is silent-block duration, $T_{\mathrm{hang}}$ is fixed silence threshold, $\Phi(\cdot)$ is the standard normal CDF, $\operatorname{erfc}(\cdot)$ is the complementary error function, and $(\mu_{\ln}, \sigma_{\ln})$ parameterize log-duration. Widening hangover blindly to `2,000 ms` would make fluent turns sluggish. Consolidated into Volume I [Chapter 9](09_full-duplex-dialogue.md), adaptive endpointing combines streaming syntactic incompleteness $p_{\mathrm{cont}}(y_{1:t})$ with stuttering event detection (SED) confidence $s_{\mathrm{disf}}$ (`E20-01`):
+Here, $T_{\mathrm{block}}$ is silent-block duration, $T_{\mathrm{hang}}$ is fixed silence threshold, $\Phi(\cdot)$ is the standard normal CDF, $\operatorname{erfc}(\cdot)$ is the complementary error function, and $(\mu_{\ln}, \sigma_{\ln})$ parameterize log-duration. Widening hangover blindly to `2,000 ms` would make fluent turns sluggish. Consolidated into Volume I [Chapter 9](09_full-duplex-dialogue.md), adaptive endpointing combines streaming syntactic incompleteness $p_{\mathrm{cont}}(y_{1:t})$ with stuttering event detection (SED) confidence $s_{\mathrm{disf}}$ (`E20-01`):
 
 $$
 T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max}}\cdot \operatorname{clip}\!\Bigl(p_{\mathrm{cont}}(y_{1:t})\bigl(1 + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\bigr),\; 0,\; 1\Bigr) \tag{20-2}
 $$
 
-Where $T_{\mathrm{base}}$ is fluent baseline wait (`600 ms`), $\Delta T_{\mathrm{max}}$ is max extension (`1,400 ms`, capping at `2,000 ms`), and $\alpha_{\mathrm{sed}}$ is SED gain (`0.5`). At fluent sentence ends ($p_{\mathrm{cont}} \to 0$), wait snaps back to `600 ms`; mid-clause at $p_{\mathrm{cont}} = 0.90, s_{\mathrm{disf}} = 0.80$, the gate saturates at `2,000 ms`. Comparing four policies across `200` simulated blocks (`E20-01`):
+In Eq. `(20-2)`, $T_{\mathrm{base}}$ denotes fluent baseline wait (`600 ms`), $\Delta T_{\mathrm{max}}$ is max extension (`1,400 ms`, capping at `2,000 ms`), and $\alpha_{\mathrm{sed}}$ is SED gain (`0.5`). At fluent sentence ends ($p_{\mathrm{cont}} \to 0$), wait snaps back to `600 ms`; mid-clause at $p_{\mathrm{cont}} = 0.90, s_{\mathrm{disf}} = 0.80$, the gate saturates at `2,000 ms`. Comparing four policies across `200` simulated blocks (`E20-01`):
 
 | Silence Hangover Policy | Normalized Quantile $z$ | Theory Cutoff (Eq. 20-1) | Empirical Cutoff (`E20-01`, `200` blocks) |
 |---|---:|---:|---:|
@@ -89,7 +93,13 @@ $$
 \mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) + F_{1u}(F_{2i}-F_{2a})\Big|, \qquad \mathrm{FCR} = \frac{F_{2u} + F_{2a} + F_{1i} + F_{1u}}{F_{2i} + F_{1a}} \tag{20-3}
 $$
 
-Where the FCR denominator holds the two extreme formant peaks ($F_2$ of `/i/` and $F_1$ of `/a/`) and the numerator holds the four lower coordinates. As weak muscles collapse toward neutral schwa `/ə/`, VSA approaches `0` while FCR climbs toward **`2.0`**—and uniform scaling across children and adults cancels out cleanly. Evaluating healthy adult references directly:
+Here, the FCR denominator holds the two extreme formant peaks ($F_2$ of `/i/` and $F_1$ of `/a/`) while the numerator holds the four lower coordinates. As weak muscles collapse toward neutral schwa `/ə/`, VSA approaches `0` while FCR climbs toward **`2.0`**—and uniform scaling across children and adults cancels out cleanly.
+
+A round-number integer check warms up the geometry immediately. Take clean corner vowels `/a/ = (800, 1200) Hz`, `/i/ = (300, 2300) Hz`, and `/u/ = (300, 800) Hz`: because `/i/` and `/u/` share $F_1 = 300\ \mathrm{Hz}$ along a `1500 Hz` base and `/a/` rises `500 Hz` above it, base-times-height-over-two gives $\mathrm{VSA}_{\mathrm{int}} = \frac{1}{2} \times 1500 \times 500 = \mathbf{375{,}000\ \mathrm{Hz}^2}$ and $\mathrm{FCR} = (800 + 1200 + 300 + 300) / (2300 + 800) = 2600 / 3100 \approx \mathbf{0.839}$.
+
+When dysarthria pulls all three vowels toward central schwa **`(500, 1400) Hz`**—say shrinking to `(580, 1360) / (460, 1520) / (460, 1280)` (`240 Hz` base, `120 Hz` height)—area plunges to **`14,400 Hz²`** (`96.2%` collapse). Full collapse onto `(500, 1400) Hz` zeros the area and drives $\mathrm{FCR} = (1400 + 1400 + 500 + 500) / (1400 + 500) = \mathbf{2.000}$.
+
+Evaluating standard healthy adult reference coordinates directly:
 
 - **VSA**: $\frac{1}{2}\lvert 270(1090-870) + 730(870-2290) + 300(2290-1090) \rvert = \frac{1}{2}\lvert 59{,}400 - 1{,}036{,}600 + 360{,}000 \rvert = \mathbf{308{,}600\ \mathrm{Hz}^2}$.
 - **FCR**: $(870 + 1090 + 270 + 300) / (2290 + 730) = 2530 / 3020 \approx \mathbf{0.838}$.
@@ -98,11 +108,11 @@ Where the FCR denominator holds the two extreme formant peaks ($F_2$ of `/i/` an
 |---|---|---:|---:|---:|
 | **Healthy adult reference** | `(730, 1090)`, `(270, 2290)`, `(300, 870)` | **`308,600`** | `0.0%` | **`0.838`** |
 | **Moderate dysarthria (`E20-02`)** | `(580, 1260)`, `(380, 1790)`, `(400, 1140)` | `59,700` | **`80.7%`** | `1.342` |
-| **Severe dysarthria (Fig. 20-SVG1)** | `(560, 1280)`, `(390, 1760)`, `(410, 1160)` | **`46,200`** | **`85.0%`** | **`1.397`** |
+| **Severe dysarthria (Figure 20-SVG-1)** | `(560, 1280)`, `(390, 1760)`, `(410, 1160)` | **`46,200`** | **`85.0%`** | **`1.397`** |
 
-![Fig 20-SVG1 Sagittal vocal-tract anatomy and dysarthric vowel-space triangle (VSA) collapse toward central schwa](../figures_en/svg/svg_ch20_vocal_tract_vsa.svg)
+![Figure 20-SVG-1: Sagittal vocal-tract anatomy and dysarthric vowel-space triangle (VSA) collapse toward central schwa](../figures_en/svg/svg_ch20_vocal_tract_vsa.svg)
 
-**Figure 20-SVG1** ties anatomy to acoustics directly: tongue elevation governs $F_1$ and front-back reach governs $F_2$, so dysarthria shrinks the triangle radially toward `/ə/` until vowel decision boundaries collide.
+**Figure 20-SVG-1** ties anatomy to acoustics directly: tongue elevation governs $F_1$ and front-back reach governs $F_2$, so dysarthria shrinks the triangle radially toward `/ə/` until vowel decision boundaries collide.
 
 Supporting atypical speakers in production requires three concrete upgrades beyond scaling pretraining. First, drop hard `30 s` audio window truncation in favor of streaming or unbounded chunking. Second, report semantic intent retention (`SemScore`) alongside WER so intelligible non-standard phrasing is not scored as total failure. Third, expose lightweight per-speaker LoRA personalization, as dozens of personal utterances often close most of the formant-collapse gap. When breathiness or aphonia causes LPC trackers to lock onto harmonics, pair automatic metrics with human transcription review.
 
@@ -116,7 +126,7 @@ $$
 \mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(\mathbb{I}\bigl[s(\mathbf{x}_i) > s(\mathbf{x}_j)\bigr] + \frac{1}{2}\mathbb{I}\bigl[s(\mathbf{x}_i) = s(\mathbf{x}_j)\bigr]\Bigr) \tag{20-4}
 $$
 
-Where $s(\mathbf{x}_i)$ is the scalar prediction score and $\mathbb{I}[\cdot]$ is the indicator function. With 2 positives scoring `[0.9, 0.5]` and 2 negatives scoring `[0.7, 0.2]`, 3 of 4 pairs rank properly and `(0.5, 0.7)` swaps, giving exact $\mathrm{AUC} = 3/4 = \mathbf{0.75}$. A pure device shortcut $s = d$ scores expected AUC $\rho_{\mathrm{conf}}$ (`0.90`) on confounded data, falls to chance (`0.50`) on balanced devices, and flips to `0.10` at a new hospital with reversed hardware.
+Here, $s(\mathbf{x}_i)$ is the scalar prediction score and $\mathbb{I}[\cdot]$ is the indicator function. With 2 positives scoring `[0.9, 0.5]` and 2 negatives scoring `[0.7, 0.2]`, 3 of 4 pairs rank properly and `(0.5, 0.7)` swaps, giving exact $\mathrm{AUC} = 3/4 = \mathbf{0.75}$. A pure device shortcut $s = d$ scores expected AUC $\rho_{\mathrm{conf}}$ (`0.90`) on confounded data, falls to chance (`0.50`) on balanced devices, and flips to `0.10` at a new hospital with reversed hardware.
 
 To remove device bias without erasing pathology, **never subtract global device means across mixed classes**. In a 2-D toy space with pathology $\boldsymbol{\delta}_{\mathrm{bio}} = [1, 0]^\top$ and device $\boldsymbol{\delta}_{\mathrm{dev}} = [0, 3]^\top$ under `90%` confounding, global subtraction tilts `14.9°` to $[0.8, 3.0]^\top$, scrubbing real pathology while leaving device leakage behind. Instead, compute the device axis **within each disease class**, average, and project orthogonally (`E20-03`):
 
@@ -124,9 +134,9 @@ $$
 \mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} = \mathbf{x} - \bigl(\hat{\mathbf{u}}_{\mathrm{dev}}^\top \mathbf{x}\bigr)\hat{\mathbf{u}}_{\mathrm{dev}} \tag{20-5}
 $$
 
-Where $\boldsymbol{\mu}_{d,y}$ is the subgroup mean for device $d$ and label $y$, $\hat{\mathbf{u}}_{\mathrm{dev}}$ is the pure unit device vector, and $\mathbf{P}_\perp$ projects features orthogonally to remove device variation. In `E20-03` ($\rho_{\mathrm{conf}} = 0.90, \delta_{\mathrm{dev}} = 3.2, \delta_{\mathrm{bio}} = 0.55$), a naive classifier scores an inflated **`0.865`** on confounded data (`0.985` device leakage) before collapsing to `0.479` (balanced) and `0.107` (reversed hospital). Applying Eq. `(20-5)` knocks device leakage down to `0.576` and restores both out-of-site AUCs above chance (`0.588 / 0.556`).
+In Eq. `(20-5)`, $\boldsymbol{\mu}_{d,y}$ denotes the subgroup mean for device $d$ and label $y$, $\hat{\mathbf{u}}_{\mathrm{dev}}$ is the pure unit device vector, and $\mathbf{P}_\perp$ projects features orthogonally to remove device variation. In `E20-03` ($\rho_{\mathrm{conf}} = 0.90, \delta_{\mathrm{dev}} = 3.2, \delta_{\mathrm{bio}} = 0.55$), a naive classifier scores an inflated **`0.865`** on confounded data (`0.985` device leakage) before collapsing to `0.479` (balanced) and `0.107` (reversed hospital). Applying Eq. `(20-5)` knocks device leakage down to `0.576` and restores both out-of-site AUCs above chance (`0.588 / 0.556`).
 
-![Fig 81 Stuttered silent blocks triggering premature fixed-VAD cutoffs versus adaptive hangover rescue, alongside clinical device-confounded AUC collapse and orthogonal debiasing](../figures_en/fig81_ch18_stutter_vad_and_clinical_confound.png)
+![Figure 81: Stuttered silent blocks triggering premature fixed-VAD cutoffs versus adaptive hangover rescue alongside clinical device-confounded AUC collapse and orthogonal debiasing](../figures_en/fig81_ch18_stutter_vad_and_clinical_confound.png)
 
 **Figure 81** pairs both rescue curves: adaptive hangover slices stutter cutoffs from `> 75%` down to `4.5%` on the left, while within-class orthogonal projection stops cross-hospital collapse (`0.865 -> 0.107`) on the right.
 
@@ -153,7 +163,7 @@ Run a three-step clinical debiasing audit before trusting any health-audio bench
 
 ### 20.1.5 Research Entry Map & Non-Diagnostic Compliance Red Line
 
-Newcomers can enter accessibility and health acoustics along two open tracks. Full milestone pillars, commercial medical APIs, and four-tier licenses live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
+Newcomers can enter accessibility and health acoustics along two open tracks. Full milestone pillars, commercial medical APIs, and four-tier licenses live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html#tab-repos) and [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-3):
 
 - **Accessible Speech Track**: Start with `SEP-28k / TORGO / UASpeech`, then study **Project Euphonia** (`2409.09190`) and the **UIUC Speech Accessibility Project** (`2507.22047`), which spans stuttering and diverse etiologies while pairing WER with semantic `SemScore`.
 - **Clinical Respiratory & Voice Track**: Benchmark against **Google HeAR** (`2403.02522`, HAI-DEF gated weights), **OPERA / RespLLM** (multi-source respiratory embeddings and symptom fusion), and **Bridge2AI-Voice / MARVEL** (operating on derived acoustic features to limit raw-voice privacy exposure).
@@ -174,16 +184,16 @@ Newcomers can enter accessibility and health acoustics along two open tracks. Fu
 
 To grasp the SNR gap across brain-computer interfaces (BCIs), imagine eavesdropping on a busy conference room. Ordinary **scalp EEG** stands in the hallway outside a thick concrete wall (the skull), hearing only blurred hum. Closer in, **subdural ECoG** presses a stethoscope against the door, catching macroscopic regional dynamics. Finally, **intracortical microelectrode arrays** place hundreds of tiny microphones inside the room next to individual speakers, unlocking single-neuron spike precision.
 
-![Fig 20-SVG2 Human cortical areas 6v, 4, and 55b alongside five BCI sensor classes and real-time speech decoding milestones](../figures_en/svg/svg_ch20_bci_cortex_sensors.svg)
+![Figure 20-SVG-2: Human cortical areas 6v, 4, and 55b alongside five BCI sensor classes and real-time speech decoding milestones](../figures_en/svg/svg_ch20_bci_cortex_sensors.svg)
 
-**Figure 20-SVG2** maps cortical anatomy straight onto two clinical breakthroughs: left ventral premotor area `6v` (phoneme gestures), primary motor cortex `4` (lips/tongue), and laryngeal prosody area `55b` (pitch), ranked across `EEG / MEG / fMRI / ECoG / Utah microarrays`.
+**Figure 20-SVG-2** maps cortical anatomy straight onto two clinical breakthroughs: left ventral premotor area `6v` (phoneme gestures), primary motor cortex `4` (lips/tongue), and laryngeal prosody area `55b` (pitch), ranked across `EEG / MEG / fMRI / ECoG / Utah microarrays`.
 
-Building on large-vocabulary `125,000`-word baselines (Willett, Metzger, and Card et al., achieving `2.5%–3.7%` free-speech WER), two landmarks on the right of Figure 20-SVG2 broke the word-latency and mental-privacy barriers:
+Building on large-vocabulary `125,000`-word baselines (Willett, Metzger, and Card et al., achieving `2.5%–3.7%` free-speech WER), two landmarks on the right of Figure 20-SVG-2 broke the word-latency and mental-privacy barriers:
 
 - **Instantaneous Prosodic Voice Synthesis (UC Davis, `Wairagkar et al.`, *Nature*)**: Using `256` intracortical microelectrodes in an `n = 1` ALS participant, the decoder bypassed text completely to drive a neural vocoder causally every **`10 ms`**, enabling real-time rising questions, lexical stress, and three-note singing.
 - **Inner Speech Decoding & Mental-Password Gating (Stanford, `Kunz et al.`, *Cell*)**: Across `n = 4` participants, the system decoded imagined inner speech over a large vocabulary while introducing a **mental-password unlock gate (`> 98%` accuracy)**—keeping private thoughts locked until the user silently thinks an unlock phrase.
 
-Full clinical tables comparing high-density subdural `ECoG` (UCSF `Littlejohn et al.`, `80 ms` incremental personalized synthesis) and non-invasive `MEG / EEG / sEMG` live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+Full clinical tables comparing high-density subdural `ECoG` (UCSF `Littlejohn et al.`, `80 ms` incremental personalized synthesis) and non-invasive `MEG / EEG / sEMG` live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html#tab-repos) and [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-3).
 
 <a name="sec-20-2-2"></a>
 
@@ -195,13 +205,13 @@ $$
 L_{\mathrm{stream}} = T_{\mathrm{inc}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}}, \qquad L_{\mathrm{utt}} = D_{\mathrm{utt}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}} \tag{20-6}
 $$
 
-Where $L_{\mathrm{stream}}$ and $L_{\mathrm{utt}}$ are streaming and offline first-sound latencies (`ms`). To prevent unbounded queue growth, check step-level real-time factor normalized by capture hop $T_{\mathrm{inc}}$:
+Here, $L_{\mathrm{stream}}$ and $L_{\mathrm{utt}}$ are streaming and offline first-sound latencies (`ms`). To prevent unbounded queue growth, check step-level real-time factor normalized by capture hop $T_{\mathrm{inc}}$:
 
 $$
 \mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}}}{T_{\mathrm{inc}}} \tag{20-7}
 $$
 
-Where $T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}$ are per-step compute times. In `E20-05` (fixed backend $28 + 22 + 45 + 35 = 130\ \mathrm{ms}$), a `3,500 ms` offline batch stalls for **`3,630 ms`**, a `500 ms` window drops to `630 ms`, and `80 ms` causal ECoG hits **`210 ms`** (**`17.3×`** faster, well under `1,000 ms` dialogue limits). Although serial $\mathrm{RTF}_{\mathrm{causal}} = 95 / 80 = 1.19 > 1$, three-stage pipelining (like prep, chop, and cook running concurrently) stays backlog-free because the slowest stage (`45 ms`) beats `80 ms`. Shrinking hop to `40 ms` with a `45 ms` vocoder, however, builds `5 ms` of backlog every step and destabilizes. Intracortical `10 ms` synthesis breaks past ECoG's `80 ms` high-gamma (`70–150 Hz`) window floor, closing the auditory self-monitoring loop needed for live singing.
+In Eq. `(20-7)`, $T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}$ denote per-step compute times. In `E20-05` (fixed backend $28 + 22 + 45 + 35 = 130\ \mathrm{ms}$), a `3,500 ms` offline batch stalls for **`3,630 ms`**, a `500 ms` window drops to `630 ms`, and `80 ms` causal ECoG hits **`210 ms`** (**`17.3×`** faster, well under `1,000 ms` dialogue limits). Although serial $\mathrm{RTF}_{\mathrm{causal}} = 95 / 80 = 1.19 > 1$, three-stage pipelining (like prep, chop, and cook running concurrently) stays backlog-free because the slowest stage (`45 ms`) beats `80 ms`. Shrinking hop to `40 ms` with a `45 ms` vocoder, however, builds `5 ms` of backlog every step and destabilizes. Intracortical `10 ms` synthesis breaks past ECoG's `80 ms` high-gamma (`70–150 Hz`) window floor, closing the auditory self-monitoring loop needed for live singing.
 
 Notice how three latency scales govern three distinct feedback loops: Chapter 18's `5 ms` hearing-aid wall prevents ear-canal comb filtering; `210 ms` streaming ECoG sustains conversational turn-taking (`< 1,000 ms`); and `10 ms` microarrays restore real-time pitch self-correction.
 
@@ -217,11 +227,11 @@ $$
 \mathcal{L}_{\mathrm{AAI}}(\mathbf{U}) = \sum_{t=1}^{T}\big\|\mathbf{A}\mathbf{u}_t - \mathbf{y}_t\big\|_2^2 + \lambda_{\mathrm{kin}}\sum_{t=2}^{T-1}\big\|\mathbf{u}_{t+1} - 2\mathbf{u}_t + \mathbf{u}_{t-1}\big\|_2^2 = \big\|\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\big\|_F^2 + \lambda_{\mathrm{kin}}\big\|\mathbf{D}_2\mathbf{U}\big\|_F^2 \tag{20-8}
 $$
 
-Where $\mathbf{U} \in \mathbb{R}^{T \times M}$ is the articulatory trajectory matrix, $\mathbf{Y} \in \mathbb{R}^{T \times D}$ holds noisy acoustic frames, $\mathbf{D}_2$ is the 2nd-difference acceleration operator, and $\lambda_{\mathrm{kin}} \ge 0$ balances smoothness (temporal eigendecomposition decouples the matrix system into $T$ small independent solves; see `E20-06`).
+Here, $\mathbf{U} \in \mathbb{R}^{T \times M}$ is the articulatory trajectory matrix, $\mathbf{Y} \in \mathbb{R}^{T \times D}$ holds noisy acoustic frames, $\mathbf{D}_2$ is the 2nd-difference acceleration operator, and $\lambda_{\mathrm{kin}} \ge 0$ balances smoothness (temporal eigendecomposition decouples the matrix system into $T$ small independent solves; see `E20-06`).
 
 Picking $\lambda_{\mathrm{kin}}$ has a clean physical sweet spot: constant positions and linear glides lie in the null space of $\mathbf{D}_2$ with zero penalty, `2–4.5 Hz` syllables pay almost nothing, and `> 15 Hz` ill-conditioned jitter is crushed by $\omega_k^4$. In `E20-06`, raising $\lambda_{\mathrm{kin}}$ from `0` to `0.35` slashes inversion RMSE **`2.88×`** from `0.759` down to **`0.264`**; pushing $\lambda_{\mathrm{kin}}$ too high over-flattens fast consonant transitions.
 
-![Fig 139 Overview bridging neural silent speech (ECoG/sEMG) and SPARC/Sylber articulatory coding to wideband bioacoustic and industrial domain shifts](../figures_en/fig139_concept_neuro_sparc_bioacoustics.png)
+![Figure 139: Overview bridging neural silent speech (ECoG/sEMG) and SPARC/Sylber articulatory coding to wideband bioacoustic and industrial domain shifts](../figures_en/fig139_concept_neuro_sparc_bioacoustics.png)
 
 **Figure 139** links §20.2 to §20.3: on the left, SPARC/Sylber kinematic compression and `80 ms / 10 ms` BCI latencies; on the right, breaking out of the `0–8 kHz` human speech gate into ecological and industrial acoustics.
 
@@ -229,7 +239,7 @@ Picking $\lambda_{\mathrm{kin}}$ has a clean physical sweet spot: constant posit
 
 ### 20.2.4 Neural BCI Research Entry Map & Failure Boundaries
 
-Full sensor specs and cross-subject benchmarks live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html). The table below summarizes the key trade-offs across four entry paths:
+Full sensor specs and cross-subject benchmarks live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html#tab-repos). The table below summarizes the key trade-offs across four entry paths:
 
 | Sensing / Coding Track | Carrier / Paradigm | Typical Latency & Vocabulary | Primary Research Bottleneck |
 |---|---|---|---|
@@ -261,7 +271,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 \end{aligned} \tag{20-11}
 $$
 
-Where $\Delta m$ is Mel-bin spacing (`~35.1 mel` for `80`-bin speech). Contrasting narrowband speech front-ends against wideband scientific front-ends exposes the trap:
+In Eq. `(20-11)`, $\Delta m$ denotes Mel-bin spacing (`~35.1 mel` for `80`-bin speech). Contrasting narrowband speech front-ends against wideband scientific front-ends exposes the trap:
 
 | Acoustic Phenomenon | Physical Frequency $f$ | Speech Front-End (`16 kHz / 80-Mel`) | Wideband Front-End (`>= 32 kHz / 256-Mel`) |
 |---|---|---|---|
@@ -271,7 +281,7 @@ Where $\Delta m$ is Mel-bin spacing (`~35.1 mel` for `80`-bin speech). Contrasti
 
 Sampling acts like an accordion: every crossing of $f_s / 2$ mirrors frequencies back into baseband, and without an analog anti-aliasing low-pass filter, folded ghosts fuse irreversibly with real signals.
 
-![Fig 82 Comparison of 80 ms causal streaming ECoG onset latency against offline batching and 8 kHz Nyquist aliasing foldback of high-frequency birdsong](../figures_en/fig82_ch18_neuro_bio_domain_shift.png)
+![Figure 82: Comparison of 80 ms causal streaming ECoG onset latency against offline batching and 8 kHz Nyquist aliasing foldback of high-frequency birdsong](../figures_en/fig82_ch18_neuro_bio_domain_shift.png)
 
 **Figure 82** pairs both physical walls: offline vs. `80 ms` ECoG vs. `10 ms` microarray onset latency on the left, and `32 kHz` birdsong (`4.2–6.2 kHz`) mirroring across `4 kHz` into `1.8–3.8 kHz` phantom echoes under unfiltered `8 kHz` capture on the right.
 
@@ -286,7 +296,7 @@ Evaluating effective rank $r_{\mathrm{eff}} = (\sum_j \sigma_j^2)^2 / \sum_j \si
 - **Fine-grained full-rank embeddings**: `16` equal singular values give $r_{\mathrm{eff}} = 16^2 / 16 = \mathbf{16.0}$, achieving **`98.7%`** `5-shot` accuracy (`148 / 150`) on unseen marine classes.
 - **Coarse collapsed embeddings**: two active axes (`1.0`) and 14 shrunken axes (`0.08`) collapse effective rank to **`2.18`**, sinking unseen marine `5-shot` transfer to **`55.3%`** (`83 / 150`, a `43.3 pp` drop).
 
-Full specs and licenses for `DolphinGemma` (`400M` marine research assistant for spotted-dolphin whistles and burst pulses—not a "human-dolphin translator"), `animal2vec`, `BirdMAE / BirdSet`, `AVEX`, and `NatureLM-audio / BEANS-Next` live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html).
+Full specs and licenses for `DolphinGemma` (`400M` marine research assistant for spotted-dolphin whistles and burst pulses—not a "human-dolphin translator"), `animal2vec`, `BirdMAE / BirdSet`, `AVEX`, and `NatureLM-audio / BEANS-Next` live in the [Ecosystem & Compliance Atlas (Repos)](../site_en/ecosystem.html#tab-repos) and [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-3).
 
 <a name="sec-20-3-3"></a>
 
@@ -300,13 +310,26 @@ $$
 \mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\alpha_c\right) \tag{20-12}
 $$
 
-Where $N_b$ is the number of rolling balls, $f_{\mathrm{shaft}} = \mathrm{RPM}/60$ is shaft rotation frequency, $d_b$ and $D_p$ are ball and pitch diameters, and $\alpha_c$ is contact angle. Plugging in typical deep-groove bearing specs—$N_b = 9$, $f_{\mathrm{shaft}} = 30.0\ \mathrm{Hz}$ (`1,800 RPM`), $d_b = 8.2\ \mathrm{mm}$, $D_p = 40.0\ \mathrm{mm}$, $\alpha_c = 0^\circ$—gives theoretical $\mathrm{BPFO} = 4.5 \times 30.0 \times (1 - 0.205) = \mathbf{107.3\ \mathrm{Hz}}$. In `E20-10`, Hilbert demodulation across `2–6.5 kHz` boosts `1× BPFO` SNR from `6.5 dB` (healthy) to **`38.6 dB`** (faulty), lifting excess kurtosis $\kappa_{\mathrm{ex}}$ from `-0.49` to `+1.14`.
+Here, $N_b$ is the number of rolling balls, $f_{\mathrm{shaft}} = \mathrm{RPM}/60$ is shaft rotation frequency, $d_b$ and $D_p$ are ball and pitch diameters, and $\alpha_c$ is contact angle. Plugging in typical deep-groove bearing specs—$N_b = 9$, $f_{\mathrm{shaft}} = 30.0\ \mathrm{Hz}$ (`1,800 RPM`), $d_b = 8.2\ \mathrm{mm}$, $D_p = 40.0\ \mathrm{mm}$, $\alpha_c = 0^\circ$—gives theoretical $\mathrm{BPFO} = 4.5 \times 30.0 \times (1 - 0.205) = \mathbf{107.3\ \mathrm{Hz}}$. In `E20-10`, Hilbert demodulation across `2–6.5 kHz` boosts `1× BPFO` SNR from `6.5 dB` (healthy) to **`38.6 dB`** (faulty), lifting excess kurtosis $\kappa_{\mathrm{ex}}$ from `-0.49` to `+1.14`.
 
 Real vibration measurements from the Case Western Reserve University dataset (CWRU SKF 6205, `1,796 RPM`) match closely: healthy baseline `97.mat` runs smoothly ($\kappa_{\mathrm{raw}} = \mathbf{2.79}$, RMS `0.073 g`), whereas `0.007 in` outer-race spall `135.mat` jumps `17.3×` in RMS (`1.26 g`), spikes kurtosis to **`6.73`**, and peaks at **`107.8 Hz`**—matching theory `107.3 Hz` cleanly. Under light-load slip or variable RPM, fixed-frequency peaks smear and require angular order tracking or learned detectors.
 
-![Fig 20-SVG3 Rolling-element bearing outer-race spall geometry (SKF 6205 BPFO) and three-stage Hilbert envelope demodulation chain](../figures_en/svg/svg_ch20_bearing_bpfo_envelope.svg)
+![Figure 20-SVG-3: Rolling-element bearing outer-race spall geometry (SKF 6205 BPFO) and three-stage Hilbert envelope demodulation chain](../figures_en/svg/svg_ch20_bearing_bpfo_envelope.svg)
 
-**Figure 20-SVG3** diagrams the SKF 6205 bearing alongside the `band-pass -> Hilbert envelope -> envelope FFT` chain: red `135.mat` rings sharply at `107.8 Hz` and its `2× / 3×` harmonics while green healthy `97.mat` stays flat.
+**Figure 20-SVG-3** diagrams the SKF 6205 bearing alongside the `band-pass -> Hilbert envelope -> envelope FFT` chain: red `135.mat` rings sharply at `107.8 Hz` and its `2× / 3×` harmonics while green healthy `97.mat` stays flat.
+
+#### Case-12: Dual-Track Walkthrough of CWRU Bearing Hilbert Envelope Demodulation & Clinical Stutter Hangover
+
+Why does taking the modulus of the analytic signal strip away a high-frequency metallic carrier in one step? Recall the trigonometric identity $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$: writing the band-passed housing resonance as $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$, the Hilbert transform phase-shifts the cosine by $90^\circ$ into $A(t)\sin(\omega_c t)$, so taking the Euclidean magnitude yields $\sqrt{A^2(t)[\cos^2(\omega_c t) + \sin^2(\omega_c t)]} = \lvert A(t) \rvert$—canceling $\omega_c$ cleanly and exposing the `107.4 Hz` impact envelope $A(t)$. Using CWRU SKF 6205 specs (`1,796 RPM ≈ 30 Hz`, `9` balls, $d_b / D_p \approx 0.2034$, giving theoretical $\mathrm{BPFO} \approx \mathbf{107.4\ \mathrm{Hz}}$ via Eq. 20-12), the table below traces industrial bearing diagnostics alongside clinical stutter hangover:
+
+| Walkthrough Stage | Track A · Industrial Bearing Fault (CWRU `1,796 RPM` / 9 Balls) | Track B · Clinical Stutter Silent-Block Hangover (Eq. 20-2) |
+|---|---|---|
+| **Stage 1 · Raw Input** | Faulty `135.mat` hits `1.26 g` RMS (vs. `0.073 g` healthy `97.mat`); raw low-band FFT is buried under shaft harmonics | `0.00–0.46 s` clause onset; streaming syntax flags sentence incomplete ($p_{\mathrm{cont}} = 0.90$) |
+| **Stage 2 · Preset Failure** | `16 kHz / 80-Mel` widens `6.7×` at `6 kHz`, smearing `107.4 Hz` modulation sidebands | `0.46–1.71 s` (`1.25 s`) silent block triggers premature `600 ms` fixed-VAD barge-in at `1.06 s` |
+| **Stage 3 · Physics Fix** | `2–6.5 kHz` band-pass isolates carrier; Hilbert modulus strips $\omega_c$ via $\cos^2 + \sin^2 = 1$ | Syntax incompleteness plus SED score widens hangover to **`2,000 ms`** via Eq. `(20-2)` |
+| **Stage 4 · Verification** | Zero-mean envelope FFT locks onto **`107.8 Hz`** (matching `107.4 Hz`); `1× BPFO` SNR jumps `8.0 -> 52.0 dB` | Preserves `1.71–2.51 s` prolongation and completion; drops cleanly back to `670 ms` at $p_{\mathrm{cont}} = 0.05$ |
+
+Nine bundled WAV clips let you verify both domain shifts and wideband bioacoustics directly by ear: compare real and derived bearing captures in [`ind_machine_healthy_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav), [`ind_machine_fault_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_fault_real.wav), [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav), and [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav); check wideband nightingale chirps in [`bio_birdsong_real.wav`](../assets/audio/real_voice/downloaded/bio_birdsong_real.wav); and audition accessibility and respiratory probes in [`ch19_stutter_block_prolong.wav`](../codes/chapters/ch19/audio/ch19_stutter_block_prolong.wav), [`ch19_dysarthric_slurred.wav`](../codes/chapters/ch19/audio/ch19_dysarthric_slurred.wav), [`ch19_respiratory_dry_cough.wav`](../codes/chapters/ch19/audio/ch19_respiratory_dry_cough.wav), and [`ch19_respiratory_wheeze.wav`](../codes/chapters/ch19/audio/ch19_respiratory_wheeze.wav).
 
 <a name="sec-20-3-4"></a>
 
@@ -318,7 +341,7 @@ $$
 d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{20-13}
 $$
 
-Where $\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}$ are source-domain normal mean and covariance, $\varepsilon > 0$ regularizes inversion, and $\mathbf{V}_r$ spans the top-$r$ principal subspace. Mahalanobis whitening rescales every axis by its variance—so a tiny shift along a **quiet axis** ($\lambda_j \ll 1$) triggers massive false alarms.
+Here, $\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}$ are source-domain normal mean and covariance, $\varepsilon > 0$ regularizes inversion, and $\mathbf{V}_r$ spans the top-$r$ principal subspace. Mahalanobis whitening rescales every axis by its variance—so a tiny shift along a **quiet axis** ($\lambda_j \ll 1$) triggers massive false alarms.
 
 A 2-D check makes this stark: with $\lambda_1 = 1.0$ and quiet axis $\lambda_2 = 0.01$, a mild load-change shift $\boldsymbol{\delta}_{\mathrm{dom}} = [0, 0.8]^\top$ has Euclidean squared length `0.64`, yet Mahalanobis divides by `0.01` and explodes **`100×`** to **`64.0`**. In general, shift inflation equals $\Delta_{\mathrm{shift}} = \sum_j (\mathbf{u}_j^\top \boldsymbol{\delta}_{\mathrm{dom}})^2 / (\lambda_j + \varepsilon)$. In `E20-11`, quiet-axis inflation reaches `62.6` (measured `60.2`), collapsing unadapted $\mathrm{pAUC}_{0.1}$ from `1.000` to **`0.696`**.
 
@@ -328,9 +351,9 @@ $$
 d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{20-15}
 $$
 
-Where $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ is the few-shot target-regime centroid sharing source covariance $\boldsymbol{\Sigma}_{\mathrm{src}}$. In `E20-11`, those `16` normal samples restore mixed-regime $\mathrm{pAUC}_{0.1}$ to **`0.9997`** (PCA-AE AUC `1.000`). Against loud adjacent-machine bursts, the **DCASE 2026 Noise-Aware Track** (`2606.01578`) pairs a near-field target mic with a far-field reference mic (`NA-BEATs` reaches `70.2%` harmonic mean). Dual-mic reference cancellation in `E20-11` rescues burst-degraded single-mic $\mathrm{pAUC}_{0.1}$ from `0.543` back to **`0.994`** (watch that target fault energy does not leak into the reference mic).
+In Eq. `(20-15)`, $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ denotes the few-shot target-regime centroid sharing source covariance $\boldsymbol{\Sigma}_{\mathrm{src}}$. In `E20-11`, those `16` normal samples restore mixed-regime $\mathrm{pAUC}_{0.1}$ to **`0.9997`** (PCA-AE AUC `1.000`). Against loud adjacent-machine bursts, the **DCASE 2026 Noise-Aware Track** (`2606.01578`) pairs a near-field target mic with a far-field reference mic (`NA-BEATs` reaches `70.2%` harmonic mean). Dual-mic reference cancellation in `E20-11` rescues burst-degraded single-mic $\mathrm{pAUC}_{0.1}$ from `0.543` back to **`0.994`** (watch that target fault energy does not leak into the reference mic).
 
-![Fig 82b DCASE 2025 bearing regime-shift collapse and 16-sample dual-center recovery alongside DCASE 2026 dual-mic spatial noise cancellation pAUC](../figures_en/fig82b_ch18_industrial_dcase_shift.png)
+![Figure 82b: DCASE 2025 bearing regime-shift collapse and 16-sample dual-center recovery alongside DCASE 2026 dual-mic spatial noise cancellation pAUC](../figures_en/fig82b_ch18_industrial_dcase_shift.png)
 
 **Figure 82b** distills factory deployment into two rules: few-shot dual-center adaptation cures *machine operating-regime changes* (left), while far-field reference subtraction cures *ambient shop-floor noise bursts* (right).
 
@@ -352,7 +375,7 @@ Where $\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}$ is the few-shot target-regime cent
 
 ### 20.3.5 Bioacoustic & Industrial Research Entry Map
 
-Full parameter tables and license ledgers for `Perch 2.0`, `DolphinGemma`, `animal2vec`, `BirdMAE`, `AVEX`, `NatureLM-audio`, `DCASE NA-BEATs`, and `FD-LLM / AeroGPT` live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md). Align your front-end settings against default speech assumptions before starting experiments:
+Full parameter tables and license ledgers for `Perch 2.0`, `DolphinGemma`, `animal2vec`, `BirdMAE`, `AVEX`, `NatureLM-audio`, `DCASE NA-BEATs`, and `FD-LLM / AeroGPT` live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html#tab-repos) and [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-3). Align your front-end settings against default speech assumptions before starting experiments:
 
 | Front-End Setting | Default Speech Preset | Field Bioacoustics Preset | Industrial Bearing Preset |
 |---|---|---|---|
@@ -361,7 +384,7 @@ Full parameter tables and license ledgers for `Perch 2.0`, `DolphinGemma`, `anim
 | **Domain adaptation** | Speaker adaptation | Fine-grained multi-species pretraining + few-shot probes | 16-clip dual-center adaptation + far-field reference mic |
 | **Primary metrics** | WER / CER / UTMOS | Macro mAP / cross-taxa few-shot accuracy | Low-FPR $\mathrm{pAUC}_{0.1}$ / `1× BPFO` envelope SNR |
 
-With this chapter, **Volume II: Advanced Frontier Topics** concludes. Chapter 17 broke discrete and causal ceilings, Chapter 18 bridged physical arrays and 3-D sound fields, Chapter 19 unified multi-clock audiovisual and embodied safety loops, and Chapter 20 pushed audio foundation models across clinical, neural, ecological, and industrial physics. Continue to Volume III workbooks for hands-on kernels, or check the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html) for live model and license tracking.
+With this chapter, **Volume II: Advanced Frontier Topics** concludes. Chapter 17 broke discrete and causal ceilings, Chapter 18 bridged physical arrays and 3-D sound fields, Chapter 19 unified multi-clock audiovisual and embodied safety loops, and Chapter 20 pushed audio foundation models across clinical, neural, ecological, and industrial physics. Continue to Volume III workbooks for hands-on kernels, or check the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html#tab-sota) for live model and license tracking.
 
 ---
 
@@ -383,7 +406,7 @@ With this chapter, **Volume II: Advanced Frontier Topics** concludes. Chapter 17
 
 > To keep the main text focused on core principles without inline solution spoilers, all **11 zero-GPU exercises (`E20-01–E20-11`)** live in Volume III.
 >
-- **10-Second Audible Failure Micro-Toy (`toy03`)**: Run `.venv/bin/python scripts/omni_lab.py toy 03` to explore pitch and cross-domain acoustic shifts firsthand (supports `--in your_voice.wav` and `--student` self-check).
+- **Cross-Chapter Reused Micro-Toy (Chapter 3 `toy03`, not chapter-specific)**: Running `.venv/bin/python scripts/omni_lab.py toy 03` demonstrates cross-chapter acoustic pitch distortion and four-tone quantization collapse (supports `--in your_voice.wav`; passing `--student` validates Chapter 3's `E03-03` VQ-STE stub). For this chapter's accessibility, BCI, and industrial acoustics checks, audition the dedicated WAV clips above and run `check ch20` below.
 - **Open Full Workbook & Solutions**: [Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics Workbook (11 exercises)](../exercises_en/ex20_clinical-neuro-and-scientific-acoustics.md)
 - **Auto-Grade Student Fill-Ins**: `.venv/bin/python scripts/omni_lab.py check E20-01` or `check ch20`
 
@@ -391,4 +414,4 @@ With this chapter, **Volume II: Advanced Frontier Topics** concludes. Chapter 17
 
 1. **Accessible Speech & Clinical Acoustics**: Project Euphonia (`arXiv:2409.09190`); UIUC Speech Accessibility Project (`arXiv:2507.22047`); Google HeAR (`arXiv:2403.02522`); OPERA (`arXiv:2406.16148`); RespLLM (`arXiv:2410.05361`); Bridge2AI-Voice & MARVEL (`arXiv:2508.20717`); Coppock et al. (2024), *Nature Machine Intelligence*, 6, 229–242.
 2. **Neural BCI Speech & Articulatory Coding**: Willett et al. (*Nature* 2023); Metzger et al. (*Nature* 2023); Card et al. (*NEJM* 2024); Littlejohn et al. (*Nature Neuroscience* 2025); Wairagkar et al. (*Nature* 2025, `doi:10.1038/s41586-025-09127-3`); Kunz et al. (*Cell* 2025, `doi:10.1016/j.cell.2025.06.015`); SPARC (`arXiv:2406.12998`); Sylber / 2.0 (`arXiv:2410.07168`, `2601.22306`).
-3. **Bioacoustics & Industrial Anomaly Detection**: BirdSet (`arXiv:2403.10380`); animal2vec (`arXiv:2406.01253`); NatureLM-audio (`arXiv:2411.07186`); BirdMAE (`arXiv:2504.12880`); Google Perch 2.0 (`arXiv:2508.04665`, `2512.03219`); AVEX (`arXiv:2508.11845`); DCASE Task 2 (`arXiv:2406.07250`, `2506.10097`, `2606.01578`); CWRU Bearing Data Center (`97.mat` & `135.mat`); full milestone ledgers and licenses live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+3. **Bioacoustics & Industrial Anomaly Detection**: BirdSet (`arXiv:2403.10380`); animal2vec (`arXiv:2406.01253`); NatureLM-audio (`arXiv:2411.07186`); BirdMAE (`arXiv:2504.12880`); Google Perch 2.0 (`arXiv:2508.04665`, `2512.03219`); AVEX (`arXiv:2508.11845`); DCASE Task 2 (`arXiv:2406.07250`, `2506.10097`, `2606.01578`); CWRU Bearing Data Center (`97.mat` & `135.mat`); full milestone ledgers and licenses live in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html#tab-repos) and [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-2-3).

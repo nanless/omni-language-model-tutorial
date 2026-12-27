@@ -11,7 +11,7 @@
 
 > **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 4](../../../../chapters_en/04_asr-translation-speaker.md), [Chapter 5](../../../../chapters_en/05_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md). It progresses in four steps: **20-line CPU Hello-World → streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes**.
 >
-> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete four-layer license taxonomies, commercial API pricing, and Matrices 1–7 live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
+> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete four-layer license taxonomies, commercial API pricing, and Matrices 1–7 live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md#sec-0-1) (`HB-06`).
 >
 > **Handbook Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.2](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
 
@@ -37,7 +37,7 @@ source ~/venvs/omni-infer-cuda/bin/activate
 uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=5.16.0" "soundfile" "accelerate"
 ```
 
-> **Environment Isolation Note**: Following [`HB-00`](README.md) and [`HB-03`](03_training_sft_and_rl_recipes.md) §1.2, keep Env A strictly for `Granite 5.0` and newer `transformers>=5.16.0` workloads; install `CosyVoice 3`, `F5-TTS`, and `SAM Audio` in separate virtual environments so their older pinned dependencies never collide.
+> **Environment Isolation Note**: Following [`HB-00`](README.md) and [`HB-03`](03_training_sft_and_rl_recipes.md#sec-1-2) §1.2, keep Env A strictly for `Granite 5.0` and newer `transformers>=5.16.0` workloads; install `CosyVoice 3`, `F5-TTS`, and `SAM Audio` in separate virtual environments so their older pinned dependencies never collide.
 
 Activate Env B, save the 20-line script below as `hello_pocket_tts.py`, and run it (you can replace `"alba"` with any local 16 kHz reference WAV path for zero-shot voice cloning):
 
@@ -205,6 +205,12 @@ Loading `Qwen3-Omni-30B-A3B-Thinking` (which ships without a Talker) or passing 
 
 In [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) (`CosyVoice 3`), `<|endofprompt|>` separates the system style instruction from the reference audio transcript, while inline pinyin annotations (such as `[háng][zhǎng]`) override ambiguous polyphones before the LLM generates 25 Hz 8D FSQ semantic tokens rendered by chunk-aware causal OT-CFM + HiFTNet at 24 kHz.
 
+![Function-level source dataflow across four flagship open-source repositories](../../../../figures_en/svg/svg_arch_hb02_thinker_talker_asr_source_flow.svg)
+
+The diagram condenses all four audited repositories into one function-level flow. `qwen3-asr-streaming` places a VAD silence gate ahead of a four-frame LCP caption stabilizer, while `funasr` compresses acoustic frames into an LLM via `CIF` and three projector adapters in `adaptor.py`. `Qwen3-Omni` chains track extraction, placeholder expansion, and 3D TMRoPE alignment through three synchronized `use_audio_in_video` flags, and `CosyVoice 3` splits prompt instructions at `<|endofprompt|>` before streaming 25 Hz 8D FSQ codes into flow matching.
+
+> **Failure boundary**: Dropping the ingress VAD gate, omitting any of the three synchronized `use_audio_in_video` flags, or leaving out `<|endofprompt|>` triggers silence repetition hallucinations, placeholder-length mismatch crashes, or spoken system prompts.
+
 ---
 
 <a name="sec-3"></a>
@@ -230,6 +236,16 @@ Mastering these eight inference switches prevents 90% of silent outputs, garbled
 2. **TTS reads Markdown asterisks, code blocks, or mispronounces Mandarin polyphones**: Never pass raw written text directly into acoustic synthesis. Mask markup tokens via `forbidden_tokens` during LLM decoding, run pre-TTS text normalization (TN), and apply inline pinyin overrides on error-prone polyphones.
 3. **Flow-matching TTS sounds shrill or clips metallically**: Check whether CFG guidance `w_cfg` exceeds `3.0` or integration steps dropped below `8` on an undistilled model (`SAM Audio` runs without CFG; check `reranking_candidates` and sample rate instead). Pull TTS `w_cfg` back to `1.5–2.5` and inspect reference audio for room reverb or 16 kHz / 48 kHz resampling errors.
 4. **Enabling long `<think>` traces lowers audio reasoning accuracy**: Without acoustically grounded distillation, long chains drift into text-only hallucination disconnected from acoustic evidence. Cap thinking budgets to 64–128 tokens or switch to an MGRD-trained checkpoint such as `Step-Audio-R1`.
+
+<a name="sec-3-1"></a>
+
+### 3.1 End-to-End Simultaneous Speech Translation (S2ST) Flagships: SeamlessStreaming vs. Hibiki
+
+![End-to-end simultaneous speech translation architectures: SeamlessStreaming vs. Hibiki](../../../../figures_en/svg/svg_arch_hb02_s2st_seamless_hibiki.svg)
+
+Real-time speech-to-speech translation follows two contrasting source control flows. `SeamlessStreaming` attaches an `EMMA` monotonic read-write policy behind a multilingual encoder to decide frame by frame when to issue `WRITE` actions for target speech units while a prosody-and-voice branch preserves source speaker timbre. `Hibiki` reuses `Moshi`'s 12.5 Hz dual-stream backbone, driving synchronized target acoustic codebooks from a leading target-language inner-monologue text stream without a cascaded external translator or TTS stage.
+
+> **Failure boundary**: On language pairs with heavy word-order inversion (such as English-to-Chinese or German-to-English), setting the `EMMA` write threshold or `Hibiki` monologue delay too aggressively forces premature verb mistranslations that cannot be retracted. Note also that official `Seamless` pretrained weights carry `CC-BY-NC-4.0`, requiring separate commercial licensing or a clean base model.
 
 ---
 
@@ -319,6 +335,12 @@ f5-tts_infer-cli \
   --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
   --output_dir ./f5_out
 ```
+
+![Conversational and disentangled expressive TTS across four source families](../../../../figures_en/svg/svg_arch_hb02_dialogue_tts_csm_dia_indextts.svg)
+
+Beyond single-utterance cloning, multi-turn dialogue and controllable expressivity span four representative source designs. `Sesame CSM` combines a 12.5 Hz backbone with a depth decoder for two-level autoregressive conversational prosody, while `Dia` uses `[S1]`/`[S2]` speaker tags and inline laughter cues to generate two-speaker exchanges in one pass. `IndexTTS 2` disentangles explicit duration control from timbre and emotion for tight dubbing alignment, whereas `MegaTTS 3` and `Fish S2-Pro` explore sparse latent diffusion and streaming multi-codebook autoregression for timbre fidelity and long-form stability.
+
+> **Failure boundary**: Two-speaker dialogue synthesis without persistent per-role speaker prompts frequently suffers `[S1]`/`[S2]` timbre drift or speaker swaps after three turns. Audit commercial rights before product launch—for example, `Fish S2-Pro` carries a research license with zero free commercial quota (see [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L10`).
 
 <a name="sec-4-4"></a>
 
@@ -437,6 +459,12 @@ python cli.py --configure --config song_config.toml
 python cli.py --config song_config.toml
 ```
 
+![Video-to-audio Foley and prompt-guided source separation across three architectures](../../../../figures_en/svg/svg_arch_hb02_v2a_mmaudio_thinksound_samaudio.svg)
+
+Video-to-audio Foley and general sound separation diverge into three conditioning topologies. `MMAudio` injects 25 Hz video frame offsets into a multimodal OT-CFM velocity field to render frame-aligned stereo Foley in under two seconds on an H100. `ThinkSound` uses a multimodal LM to draft a structured event-script chain of thought that guides a DiT over complex multi-event soundscapes. `Meta SAM Audio` operates inside a 464-dimensional dual-track 48 kHz DAC-VAE latent space, predicting target and residual stems in parallel via a 16-step midpoint ODE with energy-conservation projection.
+
+> **Failure boundary**: Disabling `predict_spans` in `SAM Audio` without explicit time anchors leaks background residuals during silent gaps of sparse events. Both `MMAudio` and `ThinkSound` pretrained weights also carry non-commercial license taint (see [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L06`/`L19`) and require separate compliance clearance before commercial use.
+
 <a name="sec-4-6"></a>
 
 ### 4.6 `[Tier 2 Multi-GPU 80 GiB]` `Qwen3-Omni-30B-A3B` & `Step-Audio-R1` (33B)
@@ -510,13 +538,23 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 > For open-weight Apache-2.0 speech-to-speech dialogue, see **`Fun-Audio-Chat`** ([`FunAudioLLM/Fun-Audio-Chat`](https://github.com/FunAudioLLM/Fun-Audio-Chat), `arXiv:2512.20156`), running `examples/infer_s2s.py` or a local web service on a single 24 GiB GPU.
 
+<a name="sec-4-7"></a>
+
+### 4.7 `[Tier 0/1 Edge & Modular]` `Gemma 3n/4`, `Phi-4-Multimodal` & `Voxtral` Source Architecture Comparison
+
+![Edge and modular omni-modal backbones: Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral](../../../../figures_en/svg/svg_arch_hb02_edge_omni_gemma3n_phi4_voxtral.svg)
+
+Within 8–16 GiB single-GPU or mobile memory budgets, three compact omni-modal backbones adopt distinct parameter-sharing strategies. `Gemma 3n / Gemma 4` uses nested `MatFormer` sub-networks to scale capacity dynamically at inference time without training separate checkpoints per device tier. `Phi-4-Multimodal` (5.6B) freezes its language base and attaches dedicated speech and vision LoRA adapters to prevent cross-modal text forgetting structurally. `Voxtral` couples a low-latency audio encoder directly to a compact LLM backbone, supporting unified edge-to-cloud streaming audio understanding inside open `vLLM` pipelines.
+
+> **Failure boundary**: When deploying `Gemma 4`, verify audio-capable checkpoints (`E2B`, `E4B`, and `12B Unified` only) rather than pulling text-vision-only weights. When adopting `Voxtral`, separate modality licenses strictly: recognition weights are Apache-2.0, whereas `Voxtral-4B-TTS` carries non-commercial `CC-BY-NC-4.0` (see [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L02`/`L03`).
+
 ---
 
 <a name="sec-5"></a>
 
 ## 5. Ecosystem Taxonomy, Benchmarks & Four-Layer Licenses (Single-Source Dashboard)
 
-> **Single-Source Dashboard**: Full ASR, TTS, audio-understanding, omni, and audio-visual model taxonomies, four-layer open-source licenses (including `Kyutai Pocket TTS` MIT code / HF-gated `CC-BY-4.0` weights and `L01`–`L29` traps), and Matrices 1–7 live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md)**. When comparing scores, keep Open ASR 8-set vs. 2026 9-set, CosyVoice 3 0.5B vs. 1.5B, and MMAU `v05.15.25` splits strictly separated, and never treat proxy metrics (`FAD`/`CLAP`/`DeSync`) as substitutes for human blind listening.
+> **Single-Source Dashboard**: Full ASR, TTS, audio-understanding, omni, and audio-visual model taxonomies, four-layer open-source licenses (including `Kyutai Pocket TTS` MIT code / HF-gated `CC-BY-4.0` weights and `L01`–`L29` traps), and Matrices 1–7 live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**. When comparing scores, keep Open ASR 8-set vs. 2026 9-set, CosyVoice 3 0.5B vs. 1.5B, and MMAU `v05.15.25` splits strictly separated, and never treat proxy metrics (`FAD`/`CLAP`/`DeSync`) as substitutes for human blind listening.
 
 ### Further Navigation
 

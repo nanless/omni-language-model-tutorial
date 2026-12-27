@@ -524,3 +524,49 @@ Unique feasible models: (1) **MiniCPM-o-4.5**; (2) **Qwen3-Omni-30B-A3B**; (3) *
 </details>
 
 ---
+
+<a id="cap-06"></a>
+
+## System Design Capstone (CAP-06): Interleaved Backbone vs. Thinker–Talker Selection, Latency & Single-GPU VRAM Design
+
+> **Scope Note**: This is a standalone open-ended system-design capstone (separate from numbered exercises `E06-01–E06-18`). It synthesizes native early fusion versus dual-brain decoupling, multi-codebook scheduling, 3D TMRoPE wall-clock sync, sparse MoE VRAM math, and `3:1` Gated DeltaNet long-context serving from Chapter 6.
+
+### Scenario & Hard Constraints
+
+An ed-tech and smart-hardware team must ship two live audiovisual interaction product lines targeting `TTFA <= 260 ms` with continuous `2 fps` video plus speech:
+
+- **Product Line 1 (On-Premises Cloud `1×A800-80GB`, `sm_80`)**: Requires commercially permissive open weights, `8` concurrent `30-minute` continuous audiovisual tutoring sessions per card, and strong math/coding reasoning with minimal voice tax.
+- **Product Line 2 (Offline Edge Device, `16 GiB` RAM)**: Requires zero-network local execution, commercially permissive open weights, and live audiovisual understanding with streaming voice output.
+
+### Deliverables
+
+1. **Architecture Verdict & Dual-Line Blueprints**:
+   - Argue across all four §6.0 axes (gradient impedance mismatch, sample efficiency and voice tax, shallow cross-modal ceiling, modular heterogeneous quantization) why adapter bridging or Thinker–Talker decoupling fits these two lines—and when early fusion or split heads win instead. Evaluate `Qwen3-Omni-30B-A3B`, `ZONOS3-Small` (`61B/3.9B`), and `MiniCPM-o 4.5` (`9B`) via Eq. (6-33) using [`ecosystem.html#tab-license`](../site_en/ecosystem.html#tab-license) and [`HB-02 §5`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-5).
+   - Diagram the `1×A800-80GB` cloud stack, justify `80 ms` interleaved 3D TMRoPE over `40 ms` contiguous slicing, specify heterogeneous quantization boundaries, and compute the `8`-stream `30-minute` VRAM and bandwidth budget.
+2. **Two Production Incident Postmortems (Root Cause & Quantitative Fix)**:
+   - **Incident A (A800 Single-GPU OOM & `sm_80` Quantization Mismatch)**: Seeing `ZONOS3-Small`'s `3.9B` active parameters, engineers load BF16 weights onto one `A800-80GB` and hit immediate OOM, then force `FP8` weights and trigger kernel errors or slowdowns. Adding `2 fps` video under dual full GQA exhausts VRAM again at minute `20`. Provide exact VRAM math and `sm_80`-native fixes.
+   - **Incident B (Post-Barge-In Amnesia + Multi-Codebook Ghosting)**: The Thinker runs 4 words ahead of the Talker; after a user interrupts at `240 ms`, the assistant continues as if all 5 words were spoken. On a parallel $Q=8,\ 12.5\ \mathrm{Hz}$ prototype using linear delay $\Delta_q = q - 1$, first-frame delay hits `640 ms` and an off-by-one shift adds metallic high-frequency ghosting. Provide structured fixes for both.
+
+<details><summary>100-Point System Design Rubric & Reference Architecture</summary>
+
+```text
+[Cloud 1x A800-80GB (sm_80) Dual-Brain Stack]
+  Mic (16 kHz)  -> [AuT 12.5 Hz (BF16)] --+
+  Cam (2 fps)   -> [ViT Frontend (BF16)] -+-> [80 ms Interleaved 3D TMRoPE] -> [Thinker (W4A16/W8A16 Marlin)]
+                                                                                     | (detach() + text/feature bypass)
+                                                                                     v
+  [Playback-Clock Cutoff Write-Back <-----------------------------------------] [Talker (BF16) + 5L MTP + Code2Wav (234 ms)]
+
+[Offline Edge 16 GiB Stack]
+  MiniCPM-o 4.5 (Apache-2.0, 9B: 4-bit weights ~6.5 GiB + dual-brain KV ~4-5 GiB <= 12 GiB runtime)
+```
+
+| Grading Dimension | Points | Full-Credit Criteria |
+|---|---:|---|
+| **1. Early Fusion vs. Dual-Brain Rationale & Line Selection** | `25` | Covers all four §6.0 axes, showing how `detach()` protects coding/math from the voice tax while unlocking heterogeneous quantization; selects `Qwen3-Omni-30B-A3B` or Marlin-quantized `ZONOS3-Small` for cloud and `MiniCPM-o 4.5` for edge via Eq. (6-33), rejecting research-only models and audio-less Llama 4 / Gemma 4 `26B`. |
+| **2. TMRoPE Wall-Clock & Multi-Stream Latency Budget** | `20` | Proves `80 ms` round-robin TMRoPE (`[24,20,20]`) extends temporal reach from `2.18 s` (`40 ms` contiguous) to `> 47 min` locked 1:1 with `12.5 Hz` AuT; contrasts `5L MTP + Code2Wav` (`234 ms`) against sliding-window DiT (`~1,040 ms`). |
+| **3. Incident A Analysis (A800 VRAM Math & Long-Context KV)** | `25` | Computes `ZONOS3-Small` `61B` BF16 raw weight footprint (`~113.6 GiB > 80 GiB`, proving active params never determine VRAM); notes `A800 sm_80` lacks native FP8 and switches to **`W4A16` (`~31 GiB`) or `W8A16` (`~57 GiB`) Marlin** while keeping front-ends/Talker in BF16; applies `3:1` Gated DeltaNet (`75%` KV saving) or context compression to tame `9×` `2 fps` video KV growth. |
+| **4. Incident B Analysis (Barge-In Write-Back & Codebook Layout)** | `20` | Traces dual-brain desync to Thinker lookahead buffering and enforces client playback-clock truncation write-back; proves $Q=8$ linear delay hits `(1+7)×80 = 640 ms`, switching to RQ-Transformer (`160 ms`) or 5L MTP and adding unit-tested `s - \Delta_q` index assertions to eliminate `80 ms` ghosting. |
+| **5. High-Concurrency & Fallback Governance** | `10` | Accounts for MoE union-of-experts bandwidth saturation $1 - (1 - k/E)^B$ at high concurrency $B$, plus an open self-hosted fallback plan against closed-API outages or data-residency limits. |
+
+</details>

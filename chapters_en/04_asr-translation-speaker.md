@@ -6,7 +6,7 @@
 >
 > **Skip-to-Audio-Delta for Text-LLM Engineers**: If you already work with autoregressive text decoding, four mechanisms here have no pure-text counterpart. First, **CTC blanks and 2D RNN-T/TDT lattices** (§4.1): speech lacks frame-aligned labels, and pure autoregressive decoders hallucinate endless loops over silence without monotonic guardrails. Second, **the streaming engineering layer around ASR** (§4.2): LCP anti-flicker, hotword tries, orthogonal hallucination projection, and `FORBID-ITN`. Third, **simultaneous lag metrics that resist length gaming** (§4.3: `LAAL` and adaptive monotonic read/write). Fourth, **cocktail-party target speaker extraction** (§4.4.4): voiceprint-enrolled PSE, lip-guided zero-enrollment AV-TSE, and dual-stage silence gating against waveform hallucination.
 >
-> **Prerequisites & Hands-On Entry**: This chapter builds on [Chapters 0–2](02_acoustic-frontends-ssl.md) ([Chapter 3](03_neural-codecs-tokenizers.md) discrete codecs are optional for §4.1–§4.2). Run the 10-second micro-toy `.venv/bin/python scripts/omni_lab.py toy 04` (backed by Audio Pack v2 [`hero_en_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) to compare CTC greedy collapse and silence repetition hallucinations), or open [Sim-04](../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en) and [`ecosystem.html`](../site_en/ecosystem.html). Zero-GPU exercises start at `.venv/bin/python scripts/omni_lab.py run E04-02 --trace`.
+> **Prerequisites & Hands-On Entry**: This chapter builds on [Chapters 0–2](02_acoustic-frontends-ssl.md) ([Chapter 3](03_neural-codecs-tokenizers.md) discrete codecs are optional for §4.1–§4.2). Run the 10-second micro-toy `.venv/bin/python scripts/omni_lab.py toy 04` (backed by Audio Pack v2 [`hero_en_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) to compare CTC greedy collapse and silence repetition hallucinations), or open [Sim-04](../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en) and [`ecosystem.html#tab-sota`](../site_en/ecosystem.html#tab-sota). Zero-GPU exercises start at `.venv/bin/python scripts/omni_lab.py run E04-02 --trace`.
 
 Picture a noisy international call: cafe chatter overlaps two people interrupting each other, speakers mix languages and numbers mid-sentence, and live captions cannot invent *"Thank you for watching"* during pauses, flicker back and forth on screen, or mangle idioms like *"three or four people"* into *"34 people"*. Following the real signal path, this chapter clears four single-stream listening stages: `§4.1 Hear the Words` (four ASR paradigms), `§4.2 Stabilize the Stream` (endpointing, hotwords, anti-hallucination, and post-ASR text), `§4.3 Translate Live` (simultaneous interpretation), and `§4.4 Know Who Speaks` (speaker verification, diarization, overlapped ASR, and cocktail-party target speaker extraction).
 
@@ -89,6 +89,18 @@ P(\ell, t-1)\, P(k \mid \mathbf{h}_t), & \text{if } k \ne \ell_{\mathrm{end}}
 $$
 
 Here $\ell_{\mathrm{end}}$ is the last character of prefix $\ell$ and $\ell \oplus k$ appends $k$ (the empty prefix skips line 2 and always takes the $k \ne \ell_{\mathrm{end}}$ branch). On our `[6, 4]` integer table, at $t=1$ empty `""` holds blank-tail `6` and `"a"` holds non-blank-tail `4`. At $t=2$, `"a"` collects blank-tail $4 \times 6 = 24$ (path `a,_`) plus non-blank-tail $6 \times 4 + 4 \times 4 = 40$ (`_,a` and `a,a`), totaling **`64 / 100`**—already far ahead of empty `""` at `36 / 100`. Wide-beam prefix search matches exact forward DP on `E04-02`.
+
+**Beam Width $B=2$ 3-Step Prefix Pruning Tree (Homophone Race)**: With dense homophones, prefix beam search retains only the top-$B$ total-probability prefixes at each frame and prunes all others immediately. Consider spoken `"to buy"` with per-frame core posteriors at $t=1$ (`two:0.45, to:0.40, too:0.15`), $t=2$ (`_:0.80, two:0.10, to:0.10`), and $t=3$ (`buy:0.70, by:0.20, _:0.10`). A lightweight language model leaves `"to buy"` and `"two buy"` unpenalized while multiplying rare `"too by"` by `0.1`:
+
+```text
+t=1 expand:  "two"(0.45)  |  "to"(0.40)  |  "too"(0.15)  --> B=2 prune: keep "two"(0.45), "to"(0.40); drop "too"
+                  |              |
+t=2 absorb:  "two": P_b=0.36 + P_nb=0.045 = 0.405  |  "to": P_b=0.32 + P_nb=0.040 = 0.360  (blank & hold merge)
+                  |              |
+t=3 append:  "two buy"(0.2835) | "to buy"(0.2520) | "two by"(0.0810)  --> B=2 final: keep "two buy"/"to buy"
+```
+
+This 3-step tree highlights two engineering principles. First, at $t=2$, paths `"two,_"` and `"two,two"` merge into one prefix `"two"`, stopping equivalent alignments from crowding out the beam. Second, low-probability `"too"` is pruned at $t=1$ so `"too by"` is never expanded at $t=3$. However, if noisy acoustics knock the true first word outside top-$B$ at $t=1$, no downstream LM can rescue it later—which is why production homophone-rich ASR sets $B \in [8, 16]$.
 
 <a name="sec-4-1-2"></a>
 
@@ -187,21 +199,31 @@ Here $\mathbf{H} = \mathrm{Enc}_\phi(\mathbf{X})$ is the Conformer, FastConforme
 | **TDT** | 2D lattice + duration skip $d$ | Removes $U \le T$; `2–5×` fewer Joiner steps | Very low; high-throughput streaming with native timestamps |
 | **AED / LLM-ASR** | Global attention / prefix fusion | No hard monotonic wall; strongest context LM | High on long silence without VAD; multilingual instruction ASR |
 
+![Figure 4-ARCH-1: Four-generation ASR architecture panorama (Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR)](../figures_en/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg)
+
+*Figure 4-ARCH-1 dissects dataflow, frame-rate compression, and anti-hallucination guards across four ASR flagships: from 30-second full-chunk autoregressive dictation to frame-skipping transducers, single-pass parallel CTC, and 12.5 Hz LLM-ASR with forced alignment and silence gating.*
+
+**Four-Generation Flagship 1-2-1 Architecture Dissection**:
+
+- **One evolutionary thread**: All four models advance toward higher acoustic compression and cleaner separation between monotonic alignment and contextual correction. They progress from 50 Hz full-chunk encoder-decoders to 12.5 Hz frame-skipping transducers, single-pass non-autoregressive CTC, and native LLM projectors.
+- **Two decisive contrasts**: First, **full-chunk AED vs. frame-skipping and parallel NAR**. `Whisper` zero-pads clips to 30 s (`(B, 1500, 1280)`) for out-of-the-box multilingual zero-shot transcription, yet slows short utterances and relies on three heuristics against silence loops. `Parakeet-TDT` pairs 8×-downsampled FastConformer (`12.5 Hz`) with diagonal skips $d\in\{0..4\}$ to hit `14,320×` throughput with native word timestamps. `Granite 5.0 TurboCTC` emits all frame posteriors in one parallel pyramid-Conformer pass, reaching `21,435×` throughput with `< 3%` silence hallucinations (similarly, non-autoregressive multi-task **SenseVoice** runs transcription, LID, and emotion/event recognition in one ~10 ms pass). Second, **cross-modal projectors and closed-loop LLM-ASR**. `Qwen3-ASR` feeds a `12.5 Hz` AuT encoder through frame-stacked linear projection into an LLM (whereas **Q-Former** compresses long audio into fixed sliding-window queries with higher compression but softer timing; see [`HB-02 §2.2`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-2-2)). Contextual correction across 30 languages and 22 dialects lowers 9-Set WER to `6.15%`, while `Qwen3-ForcedAligner-0.6B`, VAD, and LCP lock down timestamps and hallucinations.
+- **One selection boundary**: Choose `Granite 5.0 TurboCTC` or `Parakeet-TDT` for ultra-fast batch transcription, and choose `Qwen3-ASR` with mandatory VAD silence gating for noisy multilingual or dialectal speech. Always keep A100 8-Set and H200 9-Set benchmarks strictly separate.
+
 <a name="sec-4-1-5"></a>
 
 ### 4.1.5 Active Open-Source ASR Pillars (Locked Benchmark Protocols)
 
-Never mix ASR numbers across different test suites or GPUs. The table below isolates active open-source pillars alongside classic A100 anchors (commercial API pricing, 7/8/9-set quarterly matrices, broad-language backbones, and earlier releases live in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)):
+Never mix ASR numbers across different test suites or GPUs. The table below isolates active open-source pillars alongside classic A100 anchors (commercial API pricing, 7/8/9-set quarterly matrices, and reproduction recipes live in [`ecosystem.html#tab-sota`](../site_en/ecosystem.html#tab-sota) and [`HB-02 §4`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-4)):
 
 | Active Open-Source Pillar (Size) | Architecture | Protocol & WER / CER (`%` $\downarrow$) | Throughput $\mathrm{RTFx}$ | License & Role |
 |---|---|---|---|---|
-| **Cohere Transcribe 2** (2B) | FastConformer + light AED | 9-Set: **4.97** (7 public `4.39`) | $8{,}718\times$ (H200) | Apache-2.0; 14-language accuracy leader |
-| **Nemotron 3.5 Transcribe** (30B-A4B) | Long-context enc + MoE | 9-Set: **6.13** (7 public `5.51`) | $473\times$ (H200) | OpenMDW-1.1; 1-hour ASR + AST + diarization |
-| **Qwen3-ASR-1.7B** | AuT 12.5 Hz + Qwen3 | 9-Set: **6.15** (7-Set `5.59`) | $836\times$ (H200) | Apache-2.0; 30 languages + 22 dialects + ForcedAligner |
-| **Granite 5.0 TurboCTC** (470M) | Pyramid Conformer + CTC | 9-Set EN-v1: 7.41 | **$21{,}435\times$** (H200) | Apache-2.0; extreme non-autoregressive throughput |
-| **Parakeet-TDT-0.6B v3** | FastConformer + TDT | 9-Set: 6.95 (8-Set `6.32`) | $14{,}320\times$ (H200) | CC-BY-4.0; 25 European languages frame-skipping |
-| **FireRedASR2S** (LLM stack) | Encoder + LLM + VAD/Punc | 4-Set ZH avg CER: **2.89** | — | Apache-2.0; Mandarin & 19-dialect production stack |
-| **Canary-Qwen-2.5B** (8-Set anchor) | FastConformer + Qwen3 | 8-Set: **5.63** (A100 frontier) | $418\times$ (A100) | CC-BY-4.0; vs. `Whisper-large-v3` (`7.44%`) |
+| **Cohere Transcribe 2** (2B) | FastConformer + light AED | 9-Set: **4.97** (7-Set `4.39`) | $8{,}718\times$ (H200) | Apache-2.0; 14-language accuracy leader |
+| **Nemotron 3.5 Transcribe** (30B-A4B) | Long-window enc + MoE | 9-Set: **6.13** (7-Set `5.51`) | $473\times$ (H200) | OpenMDW-1.1; 1 h multitask context |
+| **Qwen3-ASR-1.7B** | AuT 12.5 Hz + Qwen3 | 9-Set: **6.15** (7-Set `5.59`) | $836\times$ (H200) | Apache-2.0; 30 languages + 22 dialects |
+| **Granite 5.0 TurboCTC** (470M) | Pyramid Conformer + CTC | 9-Set EN-v1: 7.41 | **$21{,}435\times$** (H200) | Apache-2.0; non-autoregressive speed leader |
+| **Parakeet-TDT-0.6B v3** | FastConformer + TDT | 9-Set: 6.95 (8-Set `6.32`) | $14{,}320\times$ (H200) | CC-BY-4.0; 25 European languages streaming |
+| **FireRedASR2S** (LLM stack) | Encoder + LLM + VAD/Punc | 4-Set ZH avg CER: **2.89** | — | Apache-2.0; Mandarin & 19 dialects |
+| **Canary-Qwen-2.5B** (8-Set anchor) | FastConformer + Qwen3 | 8-Set: **5.63** (A100) | $418\times$ (A100) | CC-BY-4.0; vs. `Whisper-v3` (`7.44%`) |
 
 ![Figure 26: Open-source ASR Legacy 8-Set accuracy ranking and accuracy-throughput Pareto frontier](../figures_en/fig26_ch05_open_asr_frontier.png)
 
@@ -367,6 +389,19 @@ $$
 
 Here $|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ are source duration, hypothesis length, and reference length (`E04-12`, `E04-13`). Both classic `AL` slope definitions leak: hypothesis-based $\mathrm{AL}_{\mathrm{hyp}}$ drops below `0 s` on short hypotheses, whereas reference-based $\mathrm{AL}_{\mathrm{ref}}$ reports **`-4.25 s`** when over-generating `20` words at `0.5 s` each on a `10 s` source (`10`-word reference). `LAAL` seals both sides via $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$, setting $\gamma^* = 20/10 = 2$ words/s and exposing the real **`+0.50 s`** positive lag.
 
+**German SOV → English SVO 6-Step Walkthrough: Wait-2 Wrong-Verb Guess vs. AlignAtt / EMMA Dynamic Wait**. Split a German verb-final clause into 6 chunks: `"Ich | gestern | im Café | einen Kaffee | getrunken | habe"` (literal order: `I | yesterday | in-the cafe | a coffee | drunk | have`). The main verb `getrunken` arrives only at chunk 5, whereas natural English SVO places the verb right after the subject: *"Yesterday at the cafe, I **drank** a coffee."* Trace how both policies diverge step by step:
+
+| Step | Incoming German Chunk (SOV) | Fixed Wait-2 Action & Emitted English | AlignAtt / EMMA Adaptive Action & Emitted English | Engineering Consequence |
+|---|---|---|---|---|
+| 1 | `Ich` | `READ` (buffers until $k=2$ chunks arrive) | `READ` (attention stays pinned on trailing edge) | Both wait; matched lag |
+| 2 | `gestern` | `WRITE` → `Yesterday` (reads 2, emits 1) | `WRITE` → `Yesterday,` (time frame stable) | Adaptive policy moves cleanly |
+| 3 | `im Café` | `WRITE` → `Yesterday at the cafe, I` | `WRITE` → `Yesterday at the cafe, I` (locative locked) | Both reach the subject slot |
+| 4 | `einen Kaffee` | `WRITE` → `…**ordered**` (**wrong-verb guess!**) | **`READ` (hold 1 chunk)** (object arrived, verb attention still stuck at tail) | **Wait-2 commits a wrong verb permanently** |
+| 5 | `getrunken` | `WRITE` → `…a coffee` (cannot retract `"ordered"`) | `WRITE` → `…**drank a coffee**` (flushes true verb + object at once) | **AlignAtt/EMMA clears the verb blind spot** |
+| 6 | `habe` | `WRITE` → period (mistranslation locked in) | `WRITE` → period (zero semantic error) | Waiting 1 extra chunk preserves full meaning |
+
+Fixed Wait-$k$ traps cross-order language pairs in a no-win tradeoff. Small $k$ forces blind verb guesses, while large $k$ wastes latency on monotonic clauses. Adaptive policies emit immediately when alignment stabilizes and pause one chunk whenever a verb waits at clause end. For parameter redlines and live troubleshooting of `SeamlessStreaming` and `Hibiki` (`ARCH-34`), see [`HB-02 §3`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-3).
+
 <a name="sec-4-3-3"></a>
 
 ### 4.3.3 Adaptive Read/Write (AlignAtt / EMMA) & Evaluation Protocol
@@ -392,7 +427,7 @@ Here arriving at $(i, j)$ comes either from sliding right past $(i, j-1)$ withou
 
 ### 4.3.4 Active Simultaneous Translation Pillars
 
-Production simultaneous systems center on sparse MoE (`Hy-SimulMT-30B-A3B`), delayed multi-stream duplexing (`Hibiki` / `Hibiki-Zero`, `Seed-LiveInterpret 2.0`), and discrete-unit architectures (`SeamlessStreaming`). Full commercial service tables and language matrices live in [`ecosystem.html`](../site_en/ecosystem.html) and [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md).
+Production simultaneous systems center on sparse MoE (`Hy-SimulMT-30B-A3B`), delayed multi-stream duplexing (`Hibiki` / `Hibiki-Zero`, `Seed-LiveInterpret 2.0`), and discrete-unit architectures (`SeamlessStreaming`). Full commercial service tables and language matrices live in [`ecosystem.html#tab-repos`](../site_en/ecosystem.html#tab-repos), while simultaneous tuning redlines and `ARCH-34` live in [`HB-02 §3`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md#sec-3).
 
 <a name="sec-4-3-5"></a>
 
@@ -406,13 +441,17 @@ Film dubbing enforces lip-open duration ratio $\rho_{\mathrm{iso}} = D_{\mathrm{
 
 ## 4.4 `[★★ Advanced]` Speaker Verification, Diarization & Target Speaker Extraction
 
-Real meetings and edge devices go beyond words to answer four escalating questions: is this the enrolled user (**Speaker Verification, SV**), who spoke when (**Diarization**), what did overlapping talkers each say (**Multi-Talker ASR**), and **how do we pull out only the target talker in a cocktail party without hallucinating speech when they stay quiet (TSE / PSE / AV-TSE)**?
+Real meetings and edge devices go beyond words to answer four escalating questions: is this the enrolled user (**Speaker Verification, SV**), who spoke when (**Diarization**), what did overlapping talkers each say (**Multi-Talker ASR**), and **how do we pull out only the target talker in a cocktail party without hallucinating speech when they stay quiet (TSE / PSE / AV-TSE)**? Figure 4-ARCH-2 maps the end-to-end closed loop first. Stage 1 anchors identity via voiceprints or 25 fps lip motion, Stage 2 runs streaming diarization and target extraction in parallel, and Stage 3 uses four-state occlusion hold plus dual-stage silence gating to feed clean target audio into ASR without bystander hallucinations.
+
+![Figure 4-ARCH-2: Three-stage speaker intelligence closed-loop architecture (ReDimNet2 / ECAPA-TDNN / DiariZen / Sortformer / PSE)](../figures_en/svg/svg_arch_ch04_speaker_redimnet_sortformer_tse.svg)
+
+*Figure 4-ARCH-2 chains three speaker-intelligence stages: Stage 1 locks identity with `ReDimNet2`/`ECAPA-TDNN` or lip ASD, Stage 2 tracks turns via `DiariZen`/`Streaming Sortformer` and extracts target spectra via PSE/AV-TSE, and Stage 3 enforces four-state hold and `-40 dB` closed-mouth gating against hallucination.*
 
 <a name="sec-4-4-1"></a>
 
-### 4.4.1 Speaker Verification: ReDimNet2, ECAPA-TDNN & AAM-Softmax Hypersphere Margins
+### 4.4.1 Speaker Verification: ReDimNet2, ECAPA-TDNN & AAM-Softmax (ArcFace) Hypersphere Margins
 
-Speaker verification maps enrollment and test clips to unit embeddings $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ scored by cosine similarity. Core backbones include variable-length **`ReDimNet2`** (`arXiv:2603.11841`, MIT, `0.287% EER` on VoxCeleb1-O), lightweight **ECAPA-TDNN** (`2005.07143`), noise-robust **WavLM**, and the **WeSpeaker** toolkit. To pack one speaker's utterances tightly on the unit hypersphere, **AAM-Softmax** (`arXiv:1801.07698`) adds an angular penalty $m$ (e.g., `0.2 rad` $\approx 11.5^\circ$) to the true class angle and scales logits by radius $s \in [16, 32]$. Deployment evaluates equal error rate `EER` and cost-weighted `minDCF` across threshold $\eta$:
+Speaker verification maps enrollment and test clips to unit embeddings $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ scored by cosine similarity. Core backbones include variable-length **`ReDimNet2`** (`arXiv:2603.11841`, MIT, `0.287% EER` on VoxCeleb1-O), lightweight **ECAPA-TDNN** (`2005.07143`), noise-robust **WavLM**, and the **WeSpeaker** toolkit. To pack one speaker's utterances tightly on the unit hypersphere, **AAM-Softmax (ArcFace, Additive Angular Margin Softmax, `arXiv:1801.07698`)** adds an angular penalty $m$ (e.g., `0.2 rad` $\approx 11.5^\circ$) to the true class angle and scales logits by radius $s \in [16, 32]$. Deployment evaluates equal error rate `EER` and cost-weighted `minDCF` across threshold $\eta$:
 
 $$
 \begin{aligned}
