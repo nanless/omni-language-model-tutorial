@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 525.5" width="1140" height="525.5" role="img" aria-label="Online Audio RL Panorama: verl-omni GRPO/GSPO, DiffRO, Flow RL &amp; DuplexPO/MGRD">
+  <title>Online Audio RL Panorama: verl-omni GRPO/GSPO, DiffRO, Flow RL &amp; DuplexPO/MGRD</title>
+  <desc>Top row details verl-omni group rollouts + verifiable judge factory (critic-free); bottom contrasts discrete, flow-matching, and duplex/grounded RL</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="524" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Online Audio RL Panorama: verl-omni GRPO/GSPO, DiffRO, Flow RL &amp; DuplexPO/MGRD</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Top row details verl-omni group rollouts + verifiable judge factory (critic-free); bottom contrasts discrete, flow-matching, and duplex/grounded RL</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="124.5" width="1100" height="135.7" fill="#F8F7FC" rx="9" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="28" y="129.5" width="368.24" height="17.5" fill="#E2DDF4" rx="4"/>
+  <text x="35" y="138.3" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Core Online Verifiable RL Loop (verl-omni / GRPO-GSPO)</text>
+  <rect x="20" y="276.2" width="1100" height="121.3" fill="#FFF9F0" rx="9" stroke="#B87314" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="28" y="281.2" width="199.76" height="17.5" fill="#F8E5C5" rx="4"/>
+  <text x="35" y="290" font-size="10.2" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Three Audio-Native RL Tracks</text>
+  <rect x="30" y="146.5" width="204.17" height="107.7" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.45"/>
+  <rect x="31" y="147.5" width="202.17" height="24" fill="#FAF8F3" rx="6"/>
+  <rect x="31" y="165.5" width="202.17" height="6" fill="#FAF8F3"/>
+  <line x1="31" y1="171.5" x2="233.17" y2="171.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="132.08" y="159.5" font-size="11.4" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="132.08" dy="0">Prompt &amp; Audio Cond.</tspan></text>
+  <text x="39" y="183.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Audio QA / TTS / duplex ctx</tspan></text>
+  <text x="39" y="197.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Joint Talker needs ZeRO-2</tspan></text>
+  <rect x="84.35" y="232.7" width="95.47" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="132.08" y="241.2" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ZeRO-2 Joint</text>
+  <rect x="310.56" y="146.5" width="204.17" height="107.7" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="311.56" y="147.5" width="202.17" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="311.56" y="165.5" width="202.17" height="6" fill="#E6F4F5"/>
+  <line x1="311.56" y1="171.5" x2="513.72" y2="171.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="412.64" y="159.5" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="412.64" dy="0">verl-omni Group Rollout</tspan></text>
+  <text x="319.56" y="183.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="319.56" dy="0">Samples G audio trajectories</tspan></text>
+  <text x="319.56" y="197.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="319.56" dy="0">DAPO drops σ_R=0 tie groups</tspan></text>
+  <rect x="364.55" y="232.7" width="96.17" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="412.64" y="241.2" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1 Prompt -&gt; G</text>
+  <rect x="590.86" y="146.5" width="204.17" height="107.7" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
+  <rect x="591.86" y="147.5" width="202.17" height="24" fill="#FDF3E2" rx="6"/>
+  <rect x="591.86" y="165.5" width="202.17" height="6" fill="#FDF3E2"/>
+  <line x1="591.86" y1="171.5" x2="794.03" y2="171.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="692.95" y="159.5" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="692.95" dy="0">Verifiable Judge Factory</tspan></text>
+  <text x="599.86" y="183.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="599.86" dy="0">WER + prosody/emo + SIM-o</tspan></text>
+  <text x="599.86" y="197.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="599.86" dy="0">Rubric prevents flat-pitch</tspan><tspan x="599.86" dy="14.28">hack</tspan></text>
+  <rect x="632.74" y="232.7" width="120.42" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="692.95" y="241.2" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">WER+Prosody+SIM</text>
+  <rect x="895.62" y="146.5" width="214.38" height="107.7" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
+  <rect x="896.62" y="147.5" width="212.38" height="24" fill="#F0EEF9" rx="6"/>
+  <rect x="896.62" y="165.5" width="212.38" height="6" fill="#F0EEF9"/>
+  <line x1="896.62" y1="171.5" x2="1109" y2="171.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="1002.81" y="159.5" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1002.81" dy="0">GRPO / GSPO Policy Update</tspan></text>
+  <text x="904.62" y="183.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="904.62" dy="0">Group-norm A_j drops Critic</tspan></text>
+  <text x="904.62" y="197.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="904.62" dy="0">GSPO + SAPO/CISPO for MoE</tspan></text>
+  <rect x="957.06" y="232.7" width="91.51" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="1002.81" y="241.2" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Critic-Free</text>
+  <rect x="30" y="298.2" width="204.17" height="93.3" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="31" y="299.2" width="202.17" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="31" y="317.2" width="202.17" height="6" fill="#E6F4F5"/>
+  <line x1="31" y1="323.2" x2="233.17" y2="323.2" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="132.08" y="311.2" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="132.08" dy="0">DiffRO (Discrete Diff. RL)</tspan></text>
+  <text x="39" y="335.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Gumbel-ST -&gt; frozen MTR</tspan></text>
+  <text x="39" y="348.95" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">T_g in [0.5, 1.0] ASR/SER/SQA</tspan></text>
+  <rect x="95.19" y="370" width="73.79" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="132.08" y="378.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">WER 2.57%</text>
+  <rect x="310.56" y="298.2" width="484.48" height="93.3" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
+  <rect x="311.56" y="299.2" width="482.48" height="24" fill="#FDF3E2" rx="6"/>
+  <rect x="311.56" y="317.2" width="482.48" height="6" fill="#FDF3E2"/>
+  <line x1="311.56" y1="323.2" x2="794.03" y2="323.2" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="552.79" y="311.2" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="552.79" dy="0">FlowTTS-GRPO &amp; DiffusionNFT (Continuous Flow RL)</tspan></text>
+  <text x="319.56" y="335.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="319.56" dy="0">FlowTTS-GRPO: ODE -&gt; noisy SDE for closed-form Gaussian log-p</tspan></text>
+  <text x="319.56" y="348.95" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="319.56" dy="0">DiffusionNFT: forward velocity pull+/push- with zero SDE noise</tspan></text>
+  <rect x="495.85" y="370" width="113.89" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="552.79" y="378.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ODE-&gt;SDE vs NFT</text>
+  <rect x="895.62" y="298.2" width="214.38" height="93.3" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45"/>
+  <rect x="896.62" y="299.2" width="212.38" height="24" fill="#E7F4EE" rx="6"/>
+  <rect x="896.62" y="317.2" width="212.38" height="6" fill="#E7F4EE"/>
+  <line x1="896.62" y1="323.2" x2="1109" y2="323.2" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="1002.81" y="311.2" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1002.81" dy="0">DuplexPO &amp; MGRD</tspan></text>
+  <text x="904.62" y="335.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="904.62" dy="0">DuplexPO: FCDR in window W_i</tspan></text>
+  <text x="904.62" y="348.95" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="904.62" dy="0">MGRD: counterfactual check</tspan></text>
+  <rect x="938.64" y="370" width="128.35" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1002.81" y="378.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Dual Gate w_i*m_t</text>
+  <line x1="235.17" y1="200.35" x2="308.56" y2="200.35" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="245.76" y="192.35" width="52.2" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="271.86" y="200.35" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Prompt</text>
+  <line x1="515.72" y1="200.35" x2="588.86" y2="200.35" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="523.74" y="192.35" width="57.1" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="552.29" y="200.35" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">G audios</text>
+  <line x1="796.03" y1="200.35" x2="893.62" y2="200.35" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="807.3" y="192.35" width="75.05" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="844.83" y="200.35" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Reward r_j</text>
+  <path d="M 1002.81 145 L 1002.81 114.5 Q 1002.81 108.5 996.81 108.5 L 418.64 108.5 Q 412.64 108.5 412.64 114.5 L 412.64 145" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <rect x="479.52" y="100.25" width="456.42" height="16.5" fill="#E7F4EE" rx="8.25" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="707.73" y="108.5" font-size="9.5" fill="#134A31" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Sync policy weights θ + KL anchor π_ref (prevents speech collapse)</text>
+  <path d="M 132.08 296.7 L 132.08 282.2 Q 132.08 276.2 138.08 276.2 L 406.64 276.2 Q 412.64 276.2 412.64 270.2 L 412.64 255.7" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <rect x="291.75" y="268.2" width="62.23" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="322.86" y="276.2" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Token ST</text>
+  <path d="M 552.79 296.7 L 552.79 282.2 Q 552.79 276.2 558.79 276.2 L 686.95 276.2 Q 692.95 276.2 692.95 270.2 L 692.95 255.7" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <rect x="587.67" y="268.2" width="70.39" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="622.87" y="276.2" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Flow traj.</text>
+  <line x1="1002.81" y1="296.7" x2="1002.81" y2="255.7" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="939.75" y="268.2" width="126.12" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="1002.81" y="276.2" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Window/Ground gate</text>
+  <rect x="20" y="411.5" width="1100" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="420" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="425.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="420" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="166.15" y="425.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="298.12" y="420" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="314.12" y="425.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="433.11" y="420" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="449.11" y="425.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="561.6" y="420" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="577.6" y="425.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="674.69" y1="425.5" x2="695.69" y2="425.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="700.69" y="425.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="792.74" y1="425.5" x2="813.74" y2="425.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="818.74" y="425.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="445.5" x2="53" y2="445.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="445.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="20" y="469.5" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="469.5" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="485.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guardrail: WER-only reward causes 142 Hz robotic-pitch hacking — pair with prosody, SIM-o &amp; Rubric judges; MoE backbones require GSPO + SAPO/CISPO.</tspan></text>
+</svg>

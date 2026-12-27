@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 561" width="1140" height="561" role="img" aria-label="Edge &amp; Modular Omni Backbones: Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral">
+  <title>Edge &amp; Modular Omni Backbones: Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral</title>
+  <desc>HB-02 Sec 5 &amp; Ch 6.4: elastic MatFormer + PLE offload, frozen-core modality LoRA routing, and streaming causal multilingual backbones</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="559.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Edge &amp; Modular Omni Backbones: Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">HB-02 Sec 5 &amp; Ch 6.4: elastic MatFormer + PLE offload, frozen-core modality LoRA routing, and streaming causal multilingual backbones</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="357.33" height="380.5" fill="#FFFFFF" rx="7.5" stroke="#B9B0DE" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="355.33" height="30" fill="#F0EEF9" rx="6.5"/>
+  <rect x="21" y="99.5" width="355.33" height="6" fill="#F0EEF9"/>
+  <line x1="21" y1="105.5" x2="376.33" y2="105.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="198.67" y="90.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gemma 3n / Gemma 4</text>
+  <text x="198.67" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="198.67" dy="0">Nested Subnet + PLE Offload</tspan></text>
+  <rect x="32" y="133" width="333.33" height="53" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="33" y="134" width="331.33" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="33" y="152" width="331.33" height="5" fill="#FAF8F3"/>
+  <line x1="33" y1="157" x2="364.33" y2="157" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="198.67" y="145.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="198.67" dy="0">Unified Front-End (USM + Vision)</tspan></text>
+  <text x="40" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Low-rate USM audio + vision tokens</tspan></text>
+  <rect x="32" y="208" width="333.33" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="33" y="209" width="331.33" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="33" y="227" width="331.33" height="5" fill="#F0EEF9"/>
+  <line x1="33" y1="232" x2="364.33" y2="232" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="198.67" y="220.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="198.67" dy="0">MatFormer Elastic Nested Core</tspan></text>
+  <text x="40" y="242.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Nested sub-models (e.g. 2B/4B active) sliced</tspan><tspan x="40" dy="14.07">on-device by memory and power budget</tspan></text>
+  <rect x="32" y="297" width="333.33" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="33" y="298" width="331.33" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="33" y="316" width="331.33" height="5" fill="#FDF3E2"/>
+  <line x1="33" y1="321" x2="364.33" y2="321" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="198.67" y="309.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="198.67" dy="0">Per-Layer Embeddings (PLE)</tspan></text>
+  <text x="40" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Per-layer embeddings offloaded off VRAM to sharply</tspan><tspan x="40" dy="14.07">cut peak accelerator memory</tspan></text>
+  <line x1="198.67" y1="187" x2="198.67" y2="206" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="198.67" y1="276" x2="198.67" y2="295" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="127.26" y="430.5" width="142.81" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="198.67" y="439" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MatFormer | Elastic</text>
+  <text x="198.67" y="399.68" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="198.67" dy="0">One checkpoint adapts across tiers; PLE relies on fast</tspan><tspan x="198.67" dy="14.07">RAM bus</tspan></text>
+  <rect x="391.33" y="74.5" width="357.33" height="380.5" fill="#FFFFFF" rx="7.5" stroke="#8BC5CB" stroke-width="1.3"/>
+  <rect x="392.33" y="75.5" width="355.33" height="30" fill="#E6F4F5" rx="6.5"/>
+  <rect x="392.33" y="99.5" width="355.33" height="6" fill="#E6F4F5"/>
+  <line x1="392.33" y1="105.5" x2="747.67" y2="105.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="570" y="90.5" font-size="12" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Phi-4-Multimodal</text>
+  <text x="570" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="570" dy="0">Frozen Core + Modality LoRA</tspan></text>
+  <rect x="403.33" y="133" width="333.33" height="53" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="404.33" y="134" width="331.33" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="404.33" y="152" width="331.33" height="5" fill="#FAF8F3"/>
+  <line x1="404.33" y1="157" x2="735.67" y2="157" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="570" y="145.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="570" dy="0">Vision + Conformer Audio Enc</tspan></text>
+  <text x="411.33" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="411.33" dy="0">Dedicated projectors into LLM space</tspan></text>
+  <rect x="403.33" y="208" width="333.33" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="404.33" y="209" width="331.33" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="404.33" y="227" width="331.33" height="5" fill="#F0EEF9"/>
+  <line x1="404.33" y1="232" x2="735.67" y2="232" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="570" y="220.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="570" dy="0">Frozen LLM + Modality LoRA Router</tspan></text>
+  <text x="411.33" y="242.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="411.33" dy="0">Frozen backbone with isolated vision/audio LoRAs</tspan><tspan x="411.33" dy="14.07">routed per modality without interference</tspan></text>
+  <rect x="403.33" y="297" width="333.33" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="404.33" y="298" width="331.33" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="404.33" y="316" width="331.33" height="5" fill="#E7F4EE"/>
+  <line x1="404.33" y1="321" x2="735.67" y2="321" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="570" y="309.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="570" dy="0">Text Output (Understanding Only)</tspan></text>
+  <text x="411.33" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="411.33" dy="0">Preserves text reasoning with cheap modal</tspan><tspan x="411.33" dy="14.07">extension; no speech head, pair external TTS</tspan></text>
+  <line x1="570" y1="187" x2="570" y2="206" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="570" y1="276" x2="570" y2="295" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="500.23" y="430.5" width="139.54" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="570" y="439" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">5.6B | 0 Forgetting</text>
+  <text x="570" y="399.68" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="570" dy="0">Rock-solid zero forgetting; deep fusion bounded by</tspan><tspan x="570" dy="14.07">LoRA rank</tspan></text>
+  <rect x="762.67" y="74.5" width="357.33" height="380.5" fill="#FFFFFF" rx="7.5" stroke="#92CCB1" stroke-width="1.3"/>
+  <rect x="763.67" y="75.5" width="355.33" height="30" fill="#E7F4EE" rx="6.5"/>
+  <rect x="763.67" y="99.5" width="355.33" height="6" fill="#E7F4EE"/>
+  <line x1="763.67" y1="105.5" x2="1119" y2="105.5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="941.33" y="90.5" font-size="12" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Voxtral</text>
+  <text x="941.33" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="941.33" dy="0">Causal Audio + Compact LLM</tspan></text>
+  <rect x="774.67" y="133" width="333.33" height="53" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="775.67" y="134" width="331.33" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="775.67" y="152" width="331.33" height="5" fill="#FAF8F3"/>
+  <line x1="775.67" y1="157" x2="1107" y2="157" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="941.33" y="145.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="941.33" dy="0">Streaming Causal Audio Front-End</tspan></text>
+  <text x="782.67" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="782.67" dy="0">Causal low-rate audio encoder for live use</tspan></text>
+  <rect x="774.67" y="208" width="333.33" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="775.67" y="209" width="331.33" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="775.67" y="227" width="331.33" height="5" fill="#F0EEF9"/>
+  <line x1="775.67" y1="232" x2="1107" y2="232" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="941.33" y="220.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="941.33" dy="0">Compact Multilingual Backbone</tspan></text>
+  <text x="782.67" y="242.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="782.67" dy="0">Native multilingual ASR, long-audio QA &amp;</tspan><tspan x="782.67" dy="14.07">instructions; 3B/24B tiers with 4-bit support</tspan></text>
+  <rect x="774.67" y="297" width="333.33" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="775.67" y="298" width="331.33" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="775.67" y="316" width="331.33" height="5" fill="#E7F4EE"/>
+  <line x1="775.67" y1="321" x2="1107" y2="321" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="941.33" y="309.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="941.33" dy="0">Low-Latency Live Interaction</tspan></text>
+  <text x="782.67" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="782.67" dy="0">Deploys locally on consumer GPU or edge; tight RAM</tspan><tspan x="782.67" dy="14.07">pairs 4-bit weights with KV caps</tspan></text>
+  <line x1="941.33" y1="187" x2="941.33" y2="206" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="941.33" y1="276" x2="941.33" y2="295" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="873.54" y="430.5" width="135.58" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="941.33" y="439" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Low-Latency | Open</text>
+  <text x="941.33" y="399.68" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="941.33" dy="0">Ultra-low latency audio QA/ASR; open weights fit</tspan><tspan x="941.33" dy="14.07">private edge</tspan></text>
+  <rect x="20" y="467" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="475.5" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="481" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="475.5" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="166.15" y="481" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="285.13" y="475.5" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="301.13" y="481" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="413.62" y="475.5" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="429.62" y="481" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="526.72" y1="481" x2="547.72" y2="481" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="552.72" y="481" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <rect x="20" y="505" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="505" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="521" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Trade-offs: Gemma 3n/4 for elastic on-device VRAM budgets; Phi-4-Multimodal for zero-forgetting modular adapters; Voxtral for low-latency open local audio deployment.</tspan></text>
+</svg>

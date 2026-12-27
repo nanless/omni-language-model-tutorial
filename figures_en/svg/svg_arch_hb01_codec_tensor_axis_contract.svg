@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 590" width="1140" height="590" role="img" aria-label="Codec Source Tensor-Axis Contracts &amp; N9 Silent-Transposition Guard">
+  <title>Codec Source Tensor-Axis Contracts &amp; N9 Silent-Transposition Guard</title>
+  <desc>HB-01 Sec 2.3 cross-repo contract: normalize to canonical (B, Q, T) with explicit src_layout and shape assertions</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="588.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Codec Source Tensor-Axis Contracts &amp; N9 Silent-Transposition Guard</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">HB-01 Sec 2.3 cross-repo contract: normalize to canonical (B, Q, T) with explicit src_layout and shape assertions</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="76.5" width="216.71" height="405.5" fill="#F2FAFB" rx="9" stroke="#2A7B88" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="28" y="81.5" width="178.98" height="17.5" fill="#D4ECEE" rx="4"/>
+  <text x="35" y="90.3" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Upstream Encoder Layouts</text>
+  <rect x="635.28" y="76.5" width="212.86" height="405.5" fill="#FFF9F0" rx="9" stroke="#B87314" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="643.28" y="81.5" width="156.2" height="17.5" fill="#F8E5C5" rx="4"/>
+  <text x="650.28" y="90.3" font-size="10.2" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Downstream Contracts</text>
+  <rect x="907.14" y="76.5" width="212.86" height="405.5" fill="#FFF6F5" rx="9" stroke="#B42318" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="915.14" y="81.5" width="169.97" height="17.5" fill="#F8D7D5" rx="4"/>
+  <text x="922.14" y="90.3" font-size="10.2" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3 Silent-Garbage Pitfalls</text>
+  <rect x="30" y="102.5" width="196.71" height="122.1" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="31" y="103.5" width="194.71" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="31" y="121.5" width="194.71" height="6" fill="#E6F4F5"/>
+  <line x1="31" y1="127.5" x2="225.71" y2="127.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="128.36" y="115.5" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="128.36" dy="0">moshi (Mimi) Encoder</tspan></text>
+  <text x="39" y="139.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">24k causal Split-RVQ (12.5</tspan><tspan x="39" dy="14.28">Hz)</tspan></text>
+  <text x="39" y="167.53" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Codebook-first: [B, Q=8,</tspan><tspan x="39" dy="14.28">T=25]</tspan></text>
+  <rect x="82.25" y="203.1" width="92.21" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="128.36" y="211.6" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BQT | V=2048</text>
+  <rect x="30" y="240.6" width="196.71" height="107.7" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="31" y="241.6" width="194.71" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="31" y="259.6" width="194.71" height="6" fill="#E6F4F5"/>
+  <line x1="31" y1="265.6" x2="225.71" y2="265.6" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="128.36" y="253.6" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="128.36" dy="0">NeuCodec Encoder</tspan></text>
+  <text x="39" y="277.85" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">50 Hz single-CB 8D FSQ [4]*8</tspan></text>
+  <text x="39" y="291.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Unit codebook axis: [B, 1,</tspan><tspan x="39" dy="14.28">T=50]</tspan></text>
+  <rect x="78.64" y="326.8" width="99.44" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="128.36" y="335.3" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">B1T | V=65536</text>
+  <rect x="30" y="364.3" width="196.71" height="107.7" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="31" y="365.3" width="194.71" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="31" y="383.3" width="194.71" height="6" fill="#E6F4F5"/>
+  <line x1="31" y1="389.3" x2="225.71" y2="389.3" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="128.36" y="377.3" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="128.36" dy="0">S3Tokenizer (CosyVoice)</tspan></text>
+  <text x="39" y="401.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">25 Hz supervised 8D FSQ</tspan><tspan x="39" dy="14.28">[3]*8</tspan></text>
+  <text x="39" y="429.33" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">No Q dim: [B, T=25] + lens</tspan></text>
+  <rect x="63.83" y="450.5" width="129.05" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="128.36" y="459" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BT + lens | V=6561</text>
+  <rect x="327.97" y="102.5" width="223.71" height="369.5" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
+  <rect x="328.97" y="103.5" width="221.71" height="24" fill="#F0EEF9" rx="6"/>
+  <rect x="328.97" y="121.5" width="221.71" height="6" fill="#F0EEF9"/>
+  <line x1="328.97" y1="127.5" x2="550.68" y2="127.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="439.83" y="115.5" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="439.83" dy="0">N9 Defensive Axis Guard</tspan></text>
+  <text x="336.97" y="139.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">1. Require src_layout (no infer)</tspan></text>
+  <text x="336.97" y="153.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">2. assert codes.ndim == 3</tspan></text>
+  <text x="336.97" y="166.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">3. assert codes.shape[1] == Q</tspan></text>
+  <text x="336.97" y="180.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">4. assert codes.max() &lt; V</tspan></text>
+  <text x="336.97" y="193.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">5. Normalize to canonical (B,Q,T)</tspan></text>
+  <text x="336.97" y="207.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">   - MOSS: permute(1, 0, 2)</tspan></text>
+  <text x="336.97" y="220.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">   - LM path: transpose(1, 2)</tspan></text>
+  <text x="336.97" y="234.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">6. Mask/trim padded tails by lens</tspan></text>
+  <text x="336.97" y="247.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="336.97" dy="0">7. Block square (1,8,8) T==Q</tspan></text>
+  <rect x="368.77" y="450.5" width="142.11" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="439.83" y="459" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">to_canonical_bqt()</text>
+  <rect x="645.28" y="102.5" width="192.86" height="122.1" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
+  <rect x="646.28" y="103.5" width="190.86" height="24" fill="#FDF3E2" rx="6"/>
+  <rect x="646.28" y="121.5" width="190.86" height="6" fill="#FDF3E2"/>
+  <line x1="646.28" y1="127.5" x2="837.14" y2="127.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="741.71" y="115.5" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="741.71" dy="0">Moshi LM / Delay Grid</tspan></text>
+  <text x="654.28" y="139.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="654.28" dy="0">Time-major: [B, T=25, Q=8]</tspan></text>
+  <text x="654.28" y="153.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="654.28" dy="0">Qwen-TTS-12Hz: (B,T,16)</tspan></text>
+  <rect x="693.98" y="203.1" width="95.47" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="741.71" y="211.6" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BTQ Contract</text>
+  <rect x="645.28" y="240.6" width="192.86" height="107.7" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
+  <rect x="646.28" y="241.6" width="190.86" height="24" fill="#FDF3E2" rx="6"/>
+  <rect x="646.28" y="259.6" width="190.86" height="6" fill="#FDF3E2"/>
+  <line x1="646.28" y1="265.6" x2="837.14" y2="265.6" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="741.71" y="253.6" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="741.71" dy="0">Mimi / NeuCodec Decoder</tspan></text>
+  <text x="654.28" y="277.85" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="654.28" dy="0">Codebook-major: [B,Q,T]</tspan></text>
+  <text x="654.28" y="291.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="654.28" dy="0">MOSS-CAT uses (Q,B,T)</tspan></text>
+  <rect x="706.45" y="326.8" width="70.53" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="741.71" y="335.3" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BQT / QBT</text>
+  <rect x="645.28" y="364.3" width="192.86" height="107.7" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45"/>
+  <rect x="646.28" y="365.3" width="190.86" height="24" fill="#E7F4EE" rx="6"/>
+  <rect x="646.28" y="383.3" width="190.86" height="6" fill="#E7F4EE"/>
+  <line x1="646.28" y1="389.3" x2="837.14" y2="389.3" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="741.71" y="377.3" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="741.71" dy="0">CosyVoice Flow-TTS</tspan></text>
+  <text x="654.28" y="401.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="654.28" dy="0">Single stream [B,T] + lens</tspan></text>
+  <text x="654.28" y="415.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="654.28" dy="0">Mask padding for OT-CFM</tspan></text>
+  <rect x="706.45" y="450.5" width="70.53" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="741.71" y="459" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BT + mask</text>
+  <rect x="917.14" y="102.5" width="192.86" height="122.1" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <rect x="918.14" y="103.5" width="190.86" height="24" fill="#FCECEB" rx="6"/>
+  <rect x="918.14" y="121.5" width="190.86" height="6" fill="#FCECEB"/>
+  <line x1="918.14" y1="127.5" x2="1109" y2="127.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="1013.57" y="115.5" font-size="11.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1013.57" dy="0">Pitfall 1: BQT/BTQ Mix</tspan></text>
+  <text x="926.14" y="139.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926.14" dy="0">(1,8,25) read as 25 CB x 8</tspan></text>
+  <text x="926.14" y="153.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926.14" dy="0">0.64 s loud gibberish</tspan></text>
+  <rect x="958.61" y="203.1" width="109.93" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="1013.57" y="211.6" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Silent Failure</text>
+  <rect x="917.14" y="240.6" width="192.86" height="107.7" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <rect x="918.14" y="241.6" width="190.86" height="24" fill="#FCECEB" rx="6"/>
+  <rect x="918.14" y="259.6" width="190.86" height="6" fill="#FCECEB"/>
+  <line x1="918.14" y1="265.6" x2="1109" y2="265.6" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="1013.57" y="253.6" font-size="11.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1013.57" dy="0">Pitfall 2: Square T==Q</tspan></text>
+  <text x="926.14" y="277.85" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926.14" dy="0">0.64 s (8 fr) Q=8 -&gt; (1,8,8)</tspan></text>
+  <text x="926.14" y="291.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926.14" dy="0">Shape auto-infer fails</tspan></text>
+  <rect x="962.22" y="326.8" width="102.7" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="1013.57" y="335.3" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">No Auto-Infer</text>
+  <rect x="917.14" y="364.3" width="192.86" height="107.7" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <rect x="918.14" y="365.3" width="190.86" height="24" fill="#FCECEB" rx="6"/>
+  <rect x="918.14" y="383.3" width="190.86" height="6" fill="#FCECEB"/>
+  <line x1="918.14" y1="389.3" x2="1109" y2="389.3" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="1013.57" y="377.3" font-size="11.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1013.57" dy="0">Pitfall 3: Squeeze / Pad</tspan></text>
+  <text x="926.14" y="401.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926.14" dy="0">squeeze() drops B=1 axis</tspan></text>
+  <text x="926.14" y="415.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926.14" dy="0">Uncropped pad leaks noise</tspan></text>
+  <rect x="969.45" y="450.5" width="88.25" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="1013.57" y="459" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Must Assert</text>
+  <path d="M 227.71 163.55 L 270.84 163.55 Q 276.84 163.55 276.84 169.55 L 276.84 188.88 Q 276.84 194.88 282.84 194.88 L 325.97 194.88" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="241.93" y="170.96" width="69.83" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="276.84" y="179.21" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">(B,8,25)</text>
+  <path d="M 227.71 294.45 L 273.82 294.45 Q 276.84 294.45 276.84 291.43 L 276.84 290.27 Q 276.84 287.25 279.87 287.25 L 325.97 287.25" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="241.93" y="282.6" width="69.83" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="276.84" y="290.85" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">(B,1,50)</text>
+  <path d="M 227.71 418.15 L 270.84 418.15 Q 276.84 418.15 276.84 412.15 L 276.84 385.62 Q 276.84 379.62 282.84 379.62 L 325.97 379.62" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="249.16" y="390.64" width="55.37" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="276.84" y="398.89" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">(B,25)</text>
+  <path d="M 552.68 194.88 L 591.98 194.88 Q 597.98 194.88 597.98 188.88 L 597.98 169.55 Q 597.98 163.55 603.98 163.55 L 643.28 163.55" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="571.93" y="170.96" width="52.1" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="597.98" y="179.21" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-&gt; BTQ</text>
+  <path d="M 552.68 287.25 L 594.96 287.25 Q 597.98 287.25 597.98 290.27 L 597.98 291.43 Q 597.98 294.45 601.01 294.45 L 643.28 294.45" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="571.93" y="282.6" width="52.1" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="597.98" y="290.85" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-&gt; BQT</text>
+  <path d="M 552.68 379.62 L 591.98 379.62 Q 597.98 379.62 597.98 385.62 L 597.98 412.15 Q 597.98 418.15 603.98 418.15 L 643.28 418.15" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <rect x="566.69" y="390.64" width="62.6" height="16.5" fill="#E7F4EE" rx="8.25" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="597.98" y="398.89" font-size="9.5" fill="#134A31" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BT+mask</text>
+  <line x1="839.14" y1="163.55" x2="915.14" y2="163.55" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="857.34" y="155.55" width="39.61" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="877.14" y="163.55" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">No .T</text>
+  <line x1="839.14" y1="294.45" x2="915.14" y2="294.45" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="855" y="286.45" width="44.28" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="877.14" y="294.45" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">T=Q=8</text>
+  <line x1="839.14" y1="418.15" x2="915.14" y2="418.15" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="851.74" y="410.15" width="50.8" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="877.14" y="418.15" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">No lens</text>
+  <rect x="20" y="496" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="504.5" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="510" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="179.97" y="504.5" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="195.97" y="510" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="314.96" y="504.5" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="330.96" y="510" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="443.45" y="504.5" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="459.45" y="510" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="556.55" y1="510" x2="577.55" y2="510" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="582.55" y="510" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="674.59" y1="510" x2="695.59" y2="510" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="700.59" y="510" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="853.73" y1="510" x2="874.73" y2="510" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="879.73" y="510" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="20" y="534" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2"/>
+  <rect x="20" y="534" width="4.5" height="32" fill="#B42318" rx="2"/>
+  <text x="34" y="550" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">N9 red-line rule: never infer BQT vs BTQ from tensor shape alone; require explicit src_layout and assert codes.shape to catch square (1, 8, 8) ambiguities.</tspan></text>
+</svg>

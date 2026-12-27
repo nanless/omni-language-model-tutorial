@@ -88,7 +88,16 @@ RENDERER_MODULES: tuple[tuple[str, list[tuple[str, Callable[[], tuple[str, SvgCa
 #   ("render_arch_m4_serving_frontiers_hb", "SPECS"),
 # where the module attribute exposes:
 #   SPECS: list[tuple[str, Callable[[str], tuple[str, SvgCanvas]]]]
-NATIVE_BILINGUAL_MODULES: list[tuple[str, str]] = []
+NATIVE_BILINGUAL_MODULES: list[tuple[str, str]] = [
+    ("render_arch_01_frontends_codecs", "SPECS"),
+    ("render_arch_02_tts_omni", "SPECS"),
+    ("render_arch_03_duplex_flagship", "SPECS"),
+    ("render_arch_04_reasoning_agent_train", "SPECS"),
+    ("render_arch_05_serving_frontiers", "SPECS"),
+    ("render_arch_06_hb01_hb02_part1", "SPECS"),
+    ("render_arch_07_hb02_hb04_part1", "SPECS"),
+    ("render_arch_08_hb04_hb07_ch18", "SPECS"),
+]
 
 
 def _load_native_module_specs(

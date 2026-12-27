@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 625.8" width="1140" height="625.8" role="img" aria-label="Moshi 12.5 Hz Lockstep Loop &amp; PersonaPlex-7B Three-Cut Overlay">
+  <title>Moshi 12.5 Hz Lockstep Loop &amp; PersonaPlex-7B Three-Cut Overlay</title>
+  <desc>17-stream additive fusion saves 289x attention (160 ms floor); green/violet overlay marks PersonaPlex-7B</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="624.3" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Moshi 12.5 Hz Lockstep Loop &amp; PersonaPlex-7B Three-Cut Overlay</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">17-stream additive fusion saves 289x attention (160 ms floor); green/violet overlay marks PersonaPlex-7B</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="76.5" width="1100" height="116.9" fill="#F3FAF6" rx="9" stroke="#1F6F4A" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="28" y="81.5" width="312.17" height="17.5" fill="#D3EBDF" rx="4"/>
+  <text x="35" y="90.3" font-size="10.2" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">PersonaPlex-7B Three-Cut Overlay (2602.06053)</text>
+  <rect x="460.09" y="209.4" width="659.91" height="288.4" fill="#F8F7FC" rx="9" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="468.09" y="214.4" width="70.33" height="17.5" fill="#E2DDF4" rx="4"/>
+  <text x="475.09" y="223.2" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Moshi-7B</text>
+  <rect x="965.23" y="214.7" width="146.77" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="1038.61" y="223.2" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz · 2410.00037</text>
+  <rect x="28" y="100.5" width="348.61" height="85.9" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <rect x="29" y="101.5" width="346.61" height="24" fill="#E7F4EE" rx="6"/>
+  <rect x="29" y="119.5" width="346.61" height="6" fill="#E7F4EE"/>
+  <line x1="29" y1="125.5" x2="375.61" y2="125.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="202.3" y="113.5" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="202.3" dy="0">[2] 440 Hz Prefill Sentinel</tspan></text>
+  <text x="37" y="137.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">User-track prefill tone</tspan></text>
+  <text x="37" y="151.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">Note: stabilizes dist only</tspan></text>
+  <rect x="468.09" y="100.5" width="149.52" height="85.9" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <rect x="469.09" y="101.5" width="147.52" height="38.6" fill="#E7F4EE" rx="6"/>
+  <rect x="469.09" y="134.1" width="147.52" height="6" fill="#E7F4EE"/>
+  <line x1="469.09" y1="140.1" x2="616.61" y2="140.1" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="542.85" y="113.5" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="542.85" dy="0">[1] Voice+Role</tspan><tspan x="542.85" dy="14.59">Prompt</tspan></text>
+  <text x="477.09" y="152.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="477.09" dy="0">Audio: target voice</tspan></text>
+  <text x="477.09" y="165.85" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="477.09" dy="0">Text: role prompt</tspan></text>
+  <rect x="719.82" y="100.5" width="392.18" height="85.9" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <rect x="720.82" y="101.5" width="390.18" height="24" fill="#E7F4EE" rx="6"/>
+  <rect x="720.82" y="119.5" width="390.18" height="6" fill="#E7F4EE"/>
+  <line x1="720.82" y1="125.5" x2="1111" y2="125.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="915.91" y="113.5" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="915.91" dy="0">[3] Front S</tspan><tspan dy="2.85" font-size="75%">p</tspan><tspan dy="-2.85"> Slot KV Pinning</tspan></text>
+  <text x="728.82" y="137.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.82" dy="0">v1 170 ms | Pause TOR 0.358 | Sem 4.29</tspan></text>
+  <text x="728.82" y="151.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.82" dy="0">Slide W-S</tspan><tspan dy="2.62" font-size="75%">p</tspan><tspan dy="-2.62"> only; zero persona drift</tspan></text>
+  <rect x="28" y="233.4" width="110.97" height="114.7" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.45"/>
+  <rect x="29" y="234.4" width="108.97" height="24" fill="#FAF8F3" rx="6"/>
+  <rect x="29" y="252.4" width="108.97" height="6" fill="#FAF8F3"/>
+  <line x1="29" y1="258.4" x2="137.97" y2="258.4" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="83.49" y="246.4" font-size="11.4" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="83.49" dy="0">Mic 24 kHz</tspan></text>
+  <text x="37" y="270.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">[B, 1, 1920] /</tspan><tspan x="37" dy="14.28">80 ms</tspan></text>
+  <text x="37" y="298.43" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">Causal frame</tspan><tspan x="37" dy="14.28">capture</tspan></text>
+  <rect x="253.95" y="233.4" width="122.65" height="114.7" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="254.95" y="234.4" width="120.65" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="254.95" y="252.4" width="120.65" height="6" fill="#E6F4F5"/>
+  <line x1="254.95" y1="258.4" x2="375.61" y2="258.4" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="315.28" y="246.4" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="315.28" dy="0">Mimi Encoder</tspan></text>
+  <text x="262.95" y="270.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="262.95" dy="0">User 8 RVQ @</tspan><tspan x="262.95" dy="14.28">12.5 Hz</tspan></text>
+  <text x="262.95" y="298.43" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="262.95" dy="0">[B, 8, 1] · 1.1</tspan><tspan x="262.95" dy="14.28">kbps</tspan></text>
+  <rect x="468.09" y="233.4" width="149.52" height="114.7" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="469.09" y="234.4" width="147.52" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="469.09" y="252.4" width="147.52" height="6" fill="#E6F4F5"/>
+  <line x1="469.09" y1="258.4" x2="616.61" y2="258.4" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="542.85" y="246.4" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="542.85" dy="0">17-Way Emb Sum</tspan></text>
+  <text x="477.09" y="270.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="477.09" dy="0">1 text + 8 sys prev</tspan></text>
+  <text x="477.09" y="284.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="477.09" dy="0">+ 8 usr -&gt; [B,1,4096]</tspan></text>
+  <rect x="719.82" y="233.4" width="154.19" height="114.7" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
+  <rect x="720.82" y="234.4" width="152.19" height="24" fill="#F0EEF9" rx="6"/>
+  <rect x="720.82" y="252.4" width="152.19" height="6" fill="#F0EEF9"/>
+  <line x1="720.82" y1="258.4" x2="873.01" y2="258.4" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="796.92" y="246.4" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="796.92" dy="0">32L Temporal TF</tspan></text>
+  <text x="728.82" y="270.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.82" dy="0">d=4096 cross-step</tspan><tspan x="728.82" dy="14.28">core</tspan></text>
+  <text x="728.82" y="298.43" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.82" dy="0">Windowed KV</tspan><tspan x="728.82" dy="14.28">dual-stream</tspan></text>
+  <rect x="989.35" y="233.4" width="122.65" height="114.7" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
+  <rect x="990.35" y="234.4" width="120.65" height="38.6" fill="#F0EEF9" rx="6"/>
+  <rect x="990.35" y="267" width="120.65" height="6" fill="#F0EEF9"/>
+  <line x1="990.35" y1="273" x2="1111" y2="273" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="1050.67" y="246.4" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1050.67" dy="0">Monologue Head</tspan><tspan x="1050.67" dy="14.59">W</tspan><tspan dy="2.85" font-size="75%">t</tspan></text>
+  <text x="998.35" y="285.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="998.35" dy="0">Lexical plan</tspan><tspan x="998.35" dy="14.28">first</tspan></text>
+  <text x="998.35" y="313.03" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="998.35" dy="0">Emits &lt;PAD&gt; to</tspan><tspan x="998.35" dy="14.28">yield</tspan></text>
+  <rect x="468.09" y="376.1" width="405.92" height="114.7" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
+  <rect x="469.09" y="377.1" width="403.92" height="24" fill="#FDF3E2" rx="6"/>
+  <rect x="469.09" y="395.1" width="403.92" height="6" fill="#FDF3E2"/>
+  <line x1="469.09" y1="401.1" x2="873.01" y2="401.1" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="671.05" y="389.1" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="671.05" dy="0">6L Depth TF (d=1024)</tspan></text>
+  <text x="477.09" y="413.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="477.09" dy="0">In-step serial sys q=1..8 RVQ</tspan></text>
+  <text x="477.09" y="426.85" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="477.09" dy="0">Delay Δ</tspan><tspan dy="2.62" font-size="75%">a</tspan><tspan dy="-2.62">=1 step -&gt; 160 ms floor</tspan></text>
+  <rect x="989.35" y="376.1" width="122.65" height="114.7" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45"/>
+  <rect x="990.35" y="377.1" width="120.65" height="38.6" fill="#E7F4EE" rx="6"/>
+  <rect x="990.35" y="409.7" width="120.65" height="6" fill="#E7F4EE"/>
+  <line x1="990.35" y1="415.7" x2="1111" y2="415.7" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="1050.67" y="389.1" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1050.67" dy="0">Mimi Decoder</tspan><tspan x="1050.67" dy="14.59">-&gt; Spk</tspan></text>
+  <text x="998.35" y="427.95" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="998.35" dy="0">[B, 8, 1] -&gt; 24</tspan><tspan x="998.35" dy="14.28">kHz</tspan></text>
+  <text x="998.35" y="455.73" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="998.35" dy="0">Causal live</tspan><tspan x="998.35" dy="14.28">playback</tspan></text>
+  <line x1="139.97" y1="290.75" x2="251.95" y2="290.75" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="168" y="282.75" width="55.93" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="195.96" y="290.75" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">AEC req</text>
+  <line x1="377.61" y1="290.75" x2="466.09" y2="290.75" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="390.55" y="282.5" width="62.6" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="421.85" y="290.75" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[B,8,1]</text>
+  <line x1="618.61" y1="290.75" x2="717.82" y2="290.75" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="626.07" y="282.5" width="84.28" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="668.21" y="290.75" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[B,1,4096]</text>
+  <line x1="875.01" y1="290.75" x2="987.35" y2="290.75" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="918.37" y="282.75" width="25.62" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="931.18" y="290.75" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>W</tspan><tspan dy="2.38" font-size="75%">t</tspan></text>
+  <path d="M 796.92 349.6 L 739.98 349.6 Q 733.98 349.6 733.98 355.6 L 733.98 368.6 Q 733.98 374.6 727.98 374.6 L 671.05 374.6" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="711.73" y="354.1" width="44.51" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="733.98" y="362.1" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>h</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38">+W</tspan><tspan dy="2.38" font-size="75%">t</tspan></text>
+  <line x1="875.01" y1="433.45" x2="987.35" y2="433.45" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="899.88" y="425.2" width="62.6" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="931.18" y="433.45" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[B,8,1]</text>
+  <path d="M 1050.67 349.6 L 917.6 349.6 Q 911.6 349.6 911.6 355.6 L 911.6 368.6 Q 911.6 374.6 905.6 374.6 L 772.53 374.6" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="814.06" y="352.6" width="110.96" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="869.54" y="360.6" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Joint &lt;PAD&gt; yield</text>
+  <path d="M 569.57 374.6 L 561.82 374.6 Q 556.21 374.6 556.21 368.99 L 556.21 355.21 Q 556.21 349.6 550.6 349.6 L 542.85 349.6" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="506.68" y="354.1" width="99.07" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="556.21" y="362.1" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Prev sys 8-RVQ</text>
+  <path d="M 202.3 187.9 L 252.79 187.9 Q 258.79 187.9 258.79 193.9 L 258.79 225.9 Q 258.79 231.9 264.79 231.9 L 315.28 231.9" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <line x1="542.85" y1="187.9" x2="542.85" y2="231.9" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <path d="M 915.91 187.9 L 862.41 187.9 Q 856.41 187.9 856.41 193.9 L 856.41 225.9 Q 856.41 231.9 850.41 231.9 L 796.92 231.9" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <rect x="20" y="511.8" width="1100" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="520.3" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="525.8" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="520.3" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="166.15" y="525.8" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="298.12" y="520.3" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="314.12" y="525.8" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="433.11" y="520.3" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="449.11" y="525.8" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="561.6" y="520.3" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="577.6" y="525.8" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="674.69" y1="525.8" x2="695.69" y2="525.8" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="700.69" y="525.8" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="792.74" y1="525.8" x2="813.74" y2="525.8" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="818.74" y="525.8" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="545.8" x2="53" y2="545.8" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="545.8" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="20" y="569.8" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="569.8" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="585.8" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Latency &amp; trade-off: Δ</tspan><tspan dy="2.7" font-size="75%">a</tspan><tspan dy="-2.7">=1 yields 160 ms floor (~200 ms live); PersonaPlex-v1 pins front S</tspan><tspan dy="2.7" font-size="75%">p</tspan><tspan dy="-2.7"> slots to stop drift, leaving W-S</tspan><tspan dy="2.7" font-size="75%">p</tspan><tspan dy="-2.7"> rolling slots.</tspan></text>
+</svg>

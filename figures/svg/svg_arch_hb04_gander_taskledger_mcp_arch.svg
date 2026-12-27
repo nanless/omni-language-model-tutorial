@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 447.37" width="1140" height="447.37" role="img" aria-label="Gander 双脑协同、TaskLedger 代际围栏与 Stdio MCP 源码拓扑">
+  <title>Gander 双脑协同、TaskLedger 代际围栏与 Stdio MCP 源码拓扑</title>
+  <desc>HB-04 §4 · AEC3+Opus -&gt; 1 s 因果小脑 || 异步前脑三原语 -&gt; TaskLedger (gen_id) 红线拦截旧代回执 -&gt; Stdio MCP 沙盒</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="445.87" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">Gander 双脑协同、TaskLedger 代际围栏与 Stdio MCP 源码拓扑</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">HB-04 §4 · AEC3+Opus -&gt; 1 s 因果小脑 || 异步前脑三原语 -&gt; TaskLedger (gen_id) 红线拦截旧代回执 -&gt; Stdio MCP 沙盒</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="120.23" width="195" height="81.06" fill="#FFFFFF" rx="6.5" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="21" y="121.23" width="193" height="22" fill="#FAF8F3" rx="5.5"/>
+  <rect x="21" y="137.73" width="193" height="5.5" fill="#FAF8F3"/>
+  <line x1="21" y1="143.23" x2="214" y2="143.23" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="117.5" y="132.23" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="117.5" dy="0">客户端 AEC3 + Opus</tspan></text>
+  <text x="28" y="154.18" font-size="9.9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="28" dy="0">WebRTC 语音/屏幕双流</tspan><tspan x="28" dy="13.66">回声消除防自激误打断</tspan></text>
+  <rect x="64.82" y="181.29" width="105.37" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="117.5" y="189.79" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">16 kHz / 1 FPS</text>
+  <rect x="20" y="215.29" width="195" height="94.35" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="21" y="216.29" width="193" height="22" fill="#E6F4F5" rx="5.5"/>
+  <rect x="21" y="232.79" width="193" height="5.5" fill="#E6F4F5"/>
+  <line x1="21" y1="238.29" x2="214" y2="238.29" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="117.5" y="227.29" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="117.5" dy="0">双轨可信时间线</tspan></text>
+  <text x="28" y="249.19" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="28" dy="0">原始波形 -&gt; 因果小脑</tspan><tspan x="28" dy="13.52">faster-whisper-large-v3</tspan><tspan x="28" dy="13.52">media_timeline 对齐帧</tspan></text>
+  <rect x="57.9" y="289.64" width="119.2" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="117.5" y="298.14" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">asr_process.py</text>
+  <line x1="117.5" y1="202.29" x2="117.5" y2="213.29" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="235" y="74.5" width="295" height="280.87" fill="#F8F7FC" rx="8" stroke="#5B4B9E" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="243" y="79.5" width="211.66" height="18" fill="#E2DDF4" rx="4"/>
+  <text x="250" y="88.5" font-size="10.4" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">双脑并行协同（快声 || 慢规划）</text>
+  <rect x="472.21" y="80" width="49.79" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="497.1" y="88.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">无阻塞</text>
+  <rect x="243" y="102.5" width="279" height="80.82" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="244" y="103.5" width="277" height="22" fill="#E6F4F5" rx="5.5"/>
+  <rect x="244" y="120" width="277" height="5.5" fill="#E6F4F5"/>
+  <line x1="244" y1="125.5" x2="521" y2="125.5" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="382.5" y="114.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="382.5" dy="0">1 s 因果小脑（快环 · MiniCPM-o 4.5）</tspan></text>
+  <text x="251" y="136.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="251" dy="0">1 Hz 轮次决策、自然回馈与过渡垫话</tspan><tspan x="251" dy="13.52">~200 ms 抢话退让 (listen/speak/stop)</tspan></text>
+  <rect x="315.24" y="163.32" width="134.51" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="382.5" y="171.82" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">lean_realtime.py</text>
+  <rect x="243" y="251.02" width="279" height="94.35" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="244" y="252.02" width="277" height="22" fill="#F0EEF9" rx="5.5"/>
+  <rect x="244" y="268.52" width="277" height="5.5" fill="#F0EEF9"/>
+  <line x1="244" y1="274.02" x2="521" y2="274.02" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="382.5" y="263.02" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="382.5" dy="0">前脑推理规划（异步慢环 · 2–15 s）</tspan></text>
+  <text x="251" y="284.92" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="251" dy="0">三原语：task_start(启) / task_send(改/叉)</tspan><tspan x="251" dy="13.52">/ task_resolve(消/批)</tspan><tspan x="251" dy="13.52">coordination.py 四策略控制播报/澄清</tspan></text>
+  <rect x="316.97" y="325.37" width="131.05" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="382.5" y="333.87" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">codex app-server</text>
+  <line x1="382.5" y1="184.32" x2="382.5" y2="249.02" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)" marker-start="url(#arrow-arch-control)"/>
+  <rect x="550" y="74.5" width="340" height="280.87" fill="#FFF6F5" rx="8" stroke="#B42318" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="558" y="79.5" width="218.69" height="18" fill="#F8D7D5" rx="4"/>
+  <text x="565" y="88.5" font-size="10.4" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">TaskLedger 代际围栏（gen_id）</text>
+  <rect x="814.92" y="80" width="67.08" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="848.46" y="88.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2,117 行</text>
+  <rect x="558" y="102.5" width="324" height="86.87" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="559" y="103.5" width="322" height="22" fill="#F0EEF9" rx="5.5"/>
+  <rect x="559" y="120" width="322" height="5.5" fill="#F0EEF9"/>
+  <line x1="559" y1="125.5" x2="881" y2="125.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="720" y="114.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="720" dy="0">TaskLedger 事务账本 (supervision.py)</tspan></text>
+  <text x="566" y="136.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="566" dy="0">对象分层：Projects -&gt; Tasks -&gt; Runs -&gt; Events -&gt;</tspan><tspan x="566" dy="13.52">Deliveries</tspan><tspan x="566" dy="13.52">主改向 task_send(main) 递增 gen_id；只读 fork 保持</tspan><tspan x="566" dy="13.52">不变</tspan></text>
+  <rect x="558" y="201.37" width="324" height="144" fill="#FFFFFF" rx="6.5" stroke="#B42318" stroke-width="1.35" stroke-dasharray="5,3"/>
+  <rect x="559" y="202.37" width="322" height="22" fill="#FCECEB" rx="5.5"/>
+  <text x="720" y="213.37" font-size="10" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">执行代际校验门：event_gen == active.gen_id ?</text>
+  <rect x="566" y="229.37" width="308" height="30" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="720" y="238.58" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="720" dy="0">task_start -&gt; gen_id=1  |  用户改口</tspan><tspan x="720" dy="11.59">task_send(main) -&gt; gen_id=2</tspan></text>
+  <rect x="566" y="265.37" width="308" height="34" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="720" y="276.58" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="720" dy="0">[放行] 新代回执 event_gen=2 == 2 -&gt; 写入</tspan><tspan x="720" dy="11.59">Deliveries 回注播报</tspan></text>
+  <rect x="566" y="305.37" width="308" height="34" fill="#FCECEB" rx="4.5" stroke="#B42318" stroke-width="1.05" stroke-dasharray="4,2.5"/>
+  <text x="720" y="316.58" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="720" dy="0">[红线丢弃] 旧代迟到 event_gen=1 != 2 -&gt;</tspan><tspan x="720" dy="11.59">STALE_EVENT_DROPPED</tspan></text>
+  <rect x="910" y="74.5" width="210" height="280.87" fill="#F3FAF6" rx="8" stroke="#1F6F4A" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="918" y="79.5" width="114.86" height="18" fill="#D3EBDF" rx="4"/>
+  <text x="925" y="88.5" font-size="10.4" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Stdio MCP 沙盒</text>
+  <rect x="1049.61" y="80" width="62.39" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1080.81" y="88.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">解耦工具</text>
+  <rect x="918" y="102.5" width="194" height="107.87" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="919" y="103.5" width="192" height="22" fill="#E7F4EE" rx="5.5"/>
+  <rect x="919" y="120" width="192" height="5.5" fill="#E7F4EE"/>
+  <line x1="919" y1="125.5" x2="1111" y2="125.5" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="1015" y="114.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="1015" dy="0">Stdio MCP 工具沙盒</tspan></text>
+  <text x="926" y="136.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="926" dy="0">worker_tool_router 鉴权</tspan><tspan x="926" dy="13.52">[1] context_fetch 拉工件</tspan><tspan x="926" dy="13.52">[2] memory_search 记搜</tspan><tspan x="926" dy="13.52">[3] share 推里程碑播报</tspan></text>
+  <rect x="936.26" y="190.37" width="157.48" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1015" y="198.87" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">worker_tools_mcp.py</text>
+  <rect x="918" y="264.79" width="194" height="80.59" fill="#FFFFFF" rx="6.5" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="919" y="265.79" width="192" height="22" fill="#FDF3E2" rx="5.5"/>
+  <rect x="919" y="282.29" width="192" height="5.5" fill="#FDF3E2"/>
+  <line x1="919" y1="287.79" x2="1111" y2="287.79" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="1015" y="276.79" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="1015" dy="0">权限与写操作护栏</tspan></text>
+  <text x="926" y="298.64" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="926" dy="0">request_permission 绑 gen_id</tspan><tspan x="926" dy="13.39">外部写配幂等键防重放</tspan></text>
+  <rect x="963.06" y="325.37" width="103.88" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="1015" y="333.87" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">task_resolve</text>
+  <line x1="1015" y1="211.37" x2="1015" y2="262.79" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)" marker-start="url(#arrow-arch-control)"/>
+  <path d="M 216 160.76 L 220.93 160.76 Q 224.5 160.76 224.5 157.19 L 224.5 146.48 Q 224.5 142.91 228.07 142.91 L 233 142.91" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 216 262.47 L 220.93 262.47 Q 224.5 262.47 224.5 266.04 L 224.5 294.63 Q 224.5 298.2 228.07 298.2 L 233 298.2" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <line x1="531" y1="142.91" x2="548" y2="142.91" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)" marker-start="url(#arrow-arch-control)"/>
+  <line x1="531" y1="298.2" x2="548" y2="298.2" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="891" y1="145.94" x2="908" y2="145.94" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)" marker-start="url(#arrow-arch-data)"/>
+  <line x1="909" y1="322.37" x2="892" y2="322.37" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="20" y="367.37" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="375.87" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="381.37" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
+  <rect x="123.86" y="375.87" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="139.86" y="381.37" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="215.72" y="375.87" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="231.72" y="381.37" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="307.58" y="375.87" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="323.58" y="381.37" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码/声码</text>
+  <rect x="399.44" y="375.87" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="415.44" y="381.37" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <line x1="491.29" y1="381.37" x2="512.29" y2="381.37" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="517.29" y="381.37" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">数据主干流</text>
+  <line x1="599.27" y1="381.37" x2="620.27" y2="381.37" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="625.27" y="381.37" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">控制/AEC/KV 钉住</text>
+  <line x1="754.38" y1="381.37" x2="775.38" y2="381.37" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="780.38" y="381.37" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">打断/冻结/急停</text>
+  <rect x="20" y="403.37" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2"/>
+  <rect x="20" y="403.37" width="4.5" height="32" fill="#B42318" rx="2"/>
+  <text x="34" y="419.37" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">安全与幂等边界：主重定向 task_send(main) 原子递增 gen_id 并拦截旧代回调（只读 fork 不变）；但外部写操作仍须配幂等键与审批门，围栏无法回滚已落库副作用。</tspan></text>
+</svg>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 502.4" width="1140" height="502.4" role="img" aria-label="Non-AR Alignment-Free Flow Matching &amp; Edge TTS: F5-TTS, MaskGCT, ZipVoice &amp; Kokoro-82M">
+  <title>Non-AR Alignment-Free Flow Matching &amp; Edge TTS: F5-TTS, MaskGCT, ZipVoice &amp; Kokoro-82M</title>
+  <desc>Bypassing explicit duration alignment via OT-CFM velocity fields, two-stage masked generation, and 82M diffusion-free synthesis</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="500.9" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Non-AR Alignment-Free Flow Matching &amp; Edge TTS: F5-TTS, MaskGCT, ZipVoice &amp; Kokoro-82M</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Bypassing explicit duration alignment via OT-CFM velocity fields, two-stage masked generation, and 82M diffusion-free synthesis</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1100" height="97" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="75.5" width="178" height="95" fill="#F8F7FC" rx="6.5"/>
+  <rect x="20" y="74.5" width="5" height="97" fill="#5B4B9E" rx="2.5"/>
+  <line x1="198" y1="75.5" x2="198" y2="170.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="34" y="94.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">F5-TTS</tspan></text>
+  <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Alignment-Free DiT CFM</tspan></text>
+  <rect x="34" y="148" width="113.89" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="90.95" y="156.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Sway + Dual-CFG</text>
+  <rect x="212" y="86.5" width="118.74" height="73" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="87.5" width="116.74" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="105.5" width="116.74" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="110.5" x2="329.74" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="271.37" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="271.37" dy="0">Text + &lt;filler&gt;</tspan></text>
+  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Pad, zero aligner</tspan></text>
+  <rect x="358.74" y="86.5" width="158.64" height="73" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="359.74" y="87.5" width="156.64" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="359.74" y="105.5" width="156.64" height="5" fill="#E6F4F5"/>
+  <line x1="359.74" y1="110.5" x2="516.38" y2="110.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="438.06" y="99" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="438.06" dy="0">ConvNeXt V2 Refiner</tspan></text>
+  <text x="366.24" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="366.24" dy="0">Smooth text feats</tspan></text>
+  <rect x="545.38" y="86.5" width="199.65" height="73" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="546.38" y="87.5" width="197.65" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="546.38" y="105.5" width="197.65" height="5" fill="#F0EEF9"/>
+  <line x1="546.38" y1="110.5" x2="744.03" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="645.21" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.21" dy="0">Masked DiT + Sway</tspan></text>
+  <text x="552.88" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="552.88" dy="0">OT-CFM + Dual-CFG</tspan></text>
+  <rect x="602.72" y="139" width="84.98" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="645.21" y="147.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">32 NFE Flow</text>
+  <rect x="806.82" y="86.5" width="119.18" height="73" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="807.82" y="87.5" width="117.18" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="807.82" y="105.5" width="117.18" height="5" fill="#E7F4EE"/>
+  <line x1="807.82" y1="110.5" x2="925" y2="110.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="866.41" y="99" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="866.41" dy="0">Vocos Vocoder</tspan></text>
+  <text x="814.32" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="814.32" dy="0">Mel -&gt; Hi-Fi PCM</tspan></text>
+  <line x1="331.74" y1="123" x2="356.74" y2="123" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="518.38" y1="123" x2="543.38" y2="123" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="746.03" y1="123" x2="804.82" y2="123" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="758.59" y="114.75" width="33.68" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="775.43" y="123" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Mel</text>
+  <line x1="954" y1="82.5" x2="954" y2="163.5" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="101.27" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Pads text with &lt;filler&gt;</tspan><tspan x="964" dy="14.49">to match mel length;</tspan><tspan x="964" dy="14.49">Sway sampling; 32 NFE</tspan><tspan x="964" dy="14.49">default</tspan></text>
+  <rect x="20" y="182.5" width="1100" height="104.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="183.5" width="178" height="102.4" fill="#F2FAFB" rx="6.5"/>
+  <rect x="20" y="182.5" width="5" height="104.4" fill="#2A7B88" rx="2.5"/>
+  <line x1="198" y1="183.5" x2="198" y2="285.9" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="34" y="202.5" font-size="12" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">MaskGCT</tspan></text>
+  <text x="34" y="217.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Two-Stage Masked Gen</tspan></text>
+  <rect x="34" y="263.4" width="139.54" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="103.77" y="271.9" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Cosine Unmask | NAR</text>
+  <rect x="212" y="194.5" width="122.23" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="195.5" width="120.23" height="36.4" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="226.9" width="120.23" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="231.9" x2="333.23" y2="231.9" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="273.12" y="206.66" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="273.12" dy="0">Text + Ref</tspan><tspan x="273.12" dy="14.08">Prompt</tspan></text>
+  <text x="219.5" y="242.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">No phoneme align</tspan></text>
+  <rect x="362.23" y="194.5" width="181.1" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="363.23" y="195.5" width="179.1" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="363.23" y="213.5" width="179.1" height="5" fill="#F0EEF9"/>
+  <line x1="363.23" y1="218.5" x2="542.34" y2="218.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="452.78" y="207" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="452.78" dy="0">Stage 1: Text -&gt; Sem</tspan></text>
+  <text x="369.73" y="229.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="369.73" dy="0">Bi-Dir unmasking</tspan></text>
+  <rect x="394.2" y="254.4" width="117.16" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="452.78" y="262.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Cosine Schedule</text>
+  <rect x="614.67" y="194.5" width="184.05" height="80.4" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="615.67" y="195.5" width="182.05" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="615.67" y="213.5" width="182.05" height="5" fill="#FDF3E2"/>
+  <line x1="615.67" y1="218.5" x2="797.72" y2="218.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="706.69" y="207" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="706.69" dy="0">Stage 2: Sem -&gt; Acous</tspan></text>
+  <text x="622.17" y="229.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="622.17" dy="0">Parallel multi-CB</tspan></text>
+  <rect x="656.98" y="254.4" width="99.44" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="706.69" y="262.9" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Zero AR Drift</text>
+  <rect x="826.72" y="194.5" width="99.28" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="827.72" y="195.5" width="97.28" height="36.4" fill="#E7F4EE" rx="5"/>
+  <rect x="827.72" y="226.9" width="97.28" height="5" fill="#E7F4EE"/>
+  <line x1="827.72" y1="231.9" x2="925" y2="231.9" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="876.36" y="206.66" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="876.36" dy="0">Codec</tspan><tspan x="876.36" dy="14.08">Waveform</tspan></text>
+  <text x="834.22" y="242.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="834.22" dy="0">High</tspan><tspan x="834.22" dy="14.07">naturalness</tspan></text>
+  <line x1="335.23" y1="234.7" x2="360.23" y2="234.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="544.34" y1="234.7" x2="612.67" y2="234.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="548.84" y="226.45" width="59.33" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="578.5" y="234.7" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Sem tok</text>
+  <line x1="799.72" y1="234.7" x2="824.72" y2="234.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="954" y1="190.5" x2="954" y2="278.9" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="212.96" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Eliminates AR exposure</tspan><tspan x="964" dy="14.49">bias via two-stage</tspan><tspan x="964" dy="14.49">cosine-schedule parallel</tspan><tspan x="964" dy="14.49">unmasking</tspan></text>
+  <rect x="20" y="297.9" width="1100" height="98.5" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="298.9" width="178" height="96.5" fill="#F3FAF6" rx="6.5"/>
+  <rect x="20" y="297.9" width="5" height="98.5" fill="#1F6F4A" rx="2.5"/>
+  <line x1="198" y1="298.9" x2="198" y2="395.4" stroke="#92CCB1" stroke-width="1"/>
+  <text x="34" y="317.9" font-size="12" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">ZipVoice &amp;</tspan><tspan x="34" dy="15.84">Kokoro-82M</tspan></text>
+  <text x="34" y="348.99" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Distilled &amp; 82M Edge</tspan></text>
+  <rect x="34" y="372.9" width="107.37" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="87.68" y="381.4" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4 NFE / 82M CPU</text>
+  <rect x="212" y="310.65" width="116.47" height="73" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="311.65" width="114.47" height="36.4" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="343.05" width="114.47" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="348.05" x2="327.47" y2="348.05" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="270.23" y="322.81" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="270.23" dy="0">Text / G2P</tspan><tspan x="270.23" dy="14.08">Front</tspan></text>
+  <text x="219.5" y="358.8" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Fast text/G2P</tspan></text>
+  <rect x="356.47" y="310.65" width="175.58" height="73" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="357.47" y="311.65" width="173.58" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="357.47" y="329.65" width="173.58" height="5" fill="#E6F4F5"/>
+  <line x1="357.47" y1="334.65" x2="531.05" y2="334.65" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="444.26" y="323.15" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="444.26" dy="0">Path A: ZipVoice CFM</tspan></text>
+  <text x="363.97" y="345.4" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="363.97" dy="0">Mean-flow 4-step</tspan></text>
+  <rect x="396.17" y="363.15" width="96.17" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="444.26" y="371.65" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4 NFE | 23.8x</text>
+  <rect x="617.93" y="310.65" width="161.47" height="73" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="618.93" y="311.65" width="159.47" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="618.93" y="329.65" width="159.47" height="5" fill="#FDF3E2"/>
+  <line x1="618.93" y1="334.65" x2="778.41" y2="334.65" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="698.67" y="323.15" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="698.67" dy="0">Path B: Kokoro-82M</tspan></text>
+  <text x="625.43" y="345.4" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="625.43" dy="0">Diffusion-free 82M</tspan></text>
+  <rect x="640.09" y="363.15" width="117.16" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="698.67" y="371.65" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Apache-2.0 Edge</text>
+  <rect x="807.41" y="310.65" width="118.59" height="73" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="808.41" y="311.65" width="116.59" height="36.4" fill="#E7F4EE" rx="5"/>
+  <rect x="808.41" y="343.05" width="116.59" height="5" fill="#E7F4EE"/>
+  <line x1="808.41" y1="348.05" x2="925" y2="348.05" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="866.7" y="322.81" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="866.7" dy="0">Edge Stream</tspan><tspan x="866.7" dy="14.08">PCM</tspan></text>
+  <text x="814.91" y="358.8" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="814.91" dy="0">Pure CPU &gt;&gt; RT</tspan></text>
+  <line x1="329.47" y1="347.15" x2="354.47" y2="347.15" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="533.05" y1="347.15" x2="615.93" y2="347.15" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="537.55" y="339.15" width="73.89" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="574.49" y="347.15" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">parallel alt</text>
+  <line x1="780.41" y1="347.15" x2="805.41" y2="347.15" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="954" y1="305.9" x2="954" y2="388.4" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="318.17" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">ZipVoice-Distill cuts to</tspan><tspan x="964" dy="14.49">4 NFE (23.8x);</tspan><tspan x="964" dy="14.49">Kokoro-82M runs</tspan><tspan x="964" dy="14.49">faster-than-RT on CPU</tspan><tspan x="964" dy="14.49">(Apache-2.0)</tspan></text>
+  <rect x="20" y="408.4" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="416.9" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="422.4" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="416.9" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="166.15" y="422.4" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="298.12" y="416.9" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="314.12" y="422.4" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="433.11" y="416.9" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="449.11" y="422.4" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="561.6" y="416.9" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="577.6" y="422.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="674.69" y1="422.4" x2="695.69" y2="422.4" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="700.69" y="422.4" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="792.74" y1="422.4" x2="813.74" y2="422.4" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="818.74" y="422.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="446.4" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="446.4" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="462.4" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Selection boundary: use F5-TTS / MaskGCT for zero-shot expressiveness; choose ZipVoice-Distill (4 NFE) or Kokoro-82M (diffusion-free, Apache-2.0) for CPU edge.</tspan></text>
+</svg>

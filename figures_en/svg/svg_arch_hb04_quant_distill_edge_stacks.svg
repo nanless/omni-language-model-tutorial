@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 465.9" width="1140" height="465.9" role="img" aria-label="Quantization, Few-Step Distillation, Dynamic Pruning &amp; 3 Edge Stacks (HB-04 / Ch14)">
+  <title>Quantization, Few-Step Distillation, Dynamic Pruning &amp; 3 Edge Stacks (HB-04 / Ch14)</title>
+  <desc>Top: Orthogonal rotation, arch-routed quantization, few-step flow distillation &amp; SPAR-K/AudioKV; Bottom: 3 edge runtimes + Overlap-Add vocoder</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="464.4" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Quantization, Few-Step Distillation, Dynamic Pruning &amp; 3 Edge Stacks (HB-04 / Ch14)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Top: Orthogonal rotation, arch-routed quantization, few-step flow distillation &amp; SPAR-K/AudioKV; Bottom: 3 edge runtimes + Overlap-Add vocoder</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1100" height="138.7" fill="#F8F7FC" rx="8.5" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="30" y="80.5" width="514.43" height="19" fill="#E2DDF4" rx="4.5"/>
+  <text x="38" y="90" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Top Band: Quantization, Few-Step Distillation &amp; Dynamic Pruning Pipeline</text>
+  <rect x="970.26" y="81" width="139.74" height="18" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="1040.13" y="90" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-04 Sec 5.2 Quant</text>
+  <rect x="32" y="106.5" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="33" y="107.5" width="250.5" height="24" fill="#FAF8F3" rx="5.5"/>
+  <rect x="33" y="125.5" width="250.5" height="6" fill="#FAF8F3"/>
+  <line x1="33" y1="131.5" x2="283.5" y2="131.5" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="158.25" y="119.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="158.25" dy="0">1. Rotation + 2-bit KV</tspan></text>
+  <text x="42" y="143" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">QuaRot Hadamard / SpinQuant outliers</tspan></text>
+  <text x="42" y="155.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">KIVI 2-bit asymmetric KV compression</tspan></text>
+  <rect x="103.82" y="175.2" width="108.87" height="18" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="158.25" y="184.2" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Outlier Smooth</text>
+  <rect x="306.5" y="106.5" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="307.5" y="107.5" width="250.5" height="24" fill="#E6F4F5" rx="5.5"/>
+  <rect x="307.5" y="125.5" width="250.5" height="6" fill="#E6F4F5"/>
+  <line x1="307.5" y1="131.5" x2="558" y2="131.5" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="432.75" y="119.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="432.75" dy="0">2. Arch-Routed Quant</tspan></text>
+  <text x="316.5" y="143" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="316.5" dy="0">A800 (sm_80): W4A16 Marlin / BF16</tspan></text>
+  <text x="316.5" y="155.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="316.5" dy="0">sm_89/90: FP8; Blackwell sm_120: NVFP4</tspan></text>
+  <rect x="383.05" y="175.2" width="99.41" height="18" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="432.75" y="184.2" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">No sm_80 FP8</text>
+  <line x1="285.5" y1="151.85" x2="304.5" y2="151.85" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="581" y="106.5" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="582" y="107.5" width="250.5" height="24" fill="#F0EEF9" rx="5.5"/>
+  <rect x="582" y="125.5" width="250.5" height="6" fill="#F0EEF9"/>
+  <line x1="582" y1="131.5" x2="832.5" y2="131.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="707.25" y="119.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="707.25" dy="0">3. Few-Step &amp; EAGLE-ASR</tspan></text>
+  <text x="591" y="143" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="591" dy="0">IntMeanFlow JVP-free 1-4 NFE flow</tspan></text>
+  <text x="591" y="155.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="591" dy="0">EAGLE-ASR feature-level draft decode</tspan></text>
+  <rect x="638.38" y="175.2" width="137.75" height="18" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="707.25" y="184.2" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1-4 NFE Sweet Spot</text>
+  <line x1="560" y1="151.85" x2="579" y2="151.85" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="855.5" y="106.5" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="856.5" y="107.5" width="250.5" height="24" fill="#FDF3E2" rx="5.5"/>
+  <rect x="856.5" y="125.5" width="250.5" height="6" fill="#FDF3E2"/>
+  <line x1="856.5" y1="131.5" x2="1107" y2="131.5" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="981.75" y="119.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="981.75" dy="0">4. SPAR-K &amp; AudioKV</tspan></text>
+  <text x="865.5" y="143" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="865.5" dy="0">SPAR-K periodic full-depth reset</tspan></text>
+  <text x="865.5" y="155.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="865.5" dy="0">AudioKV 25%/60% saves 53.1% KV</tspan></text>
+  <rect x="929.56" y="175.2" width="104.39" height="18" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="981.75" y="184.2" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Long-Audio KV</text>
+  <line x1="834.5" y1="151.85" x2="853.5" y2="151.85" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="570" y1="212.2" x2="570" y2="228.2" stroke="#1F6F4A" stroke-width="1.6" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="20" y="227.2" width="1100" height="148.7" fill="#F3FAF6" rx="8.5" stroke="#1F6F4A" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="30" y="233.2" width="557.64" height="19" fill="#D3EBDF" rx="4.5"/>
+  <text x="38" y="242.7" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Bottom Band: 3 Heterogeneous Edge Runtimes &amp; Streaming Overlap-Add Vocoder</text>
+  <rect x="968.52" y="233.7" width="141.48" height="18" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1039.26" y="242.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-04 Sec 6 / Ch14.5</text>
+  <rect x="32" y="259.2" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="33" y="260.2" width="250.5" height="24" fill="#E6F4F5" rx="5.5"/>
+  <rect x="33" y="278.2" width="250.5" height="6" fill="#E6F4F5"/>
+  <line x1="33" y1="284.2" x2="283.5" y2="284.2" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="158.25" y="272.2" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="158.25" dy="0">ExecuTorch Delegate</tspan></text>
+  <text x="42" y="295.7" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">Mobile/embedded PyTorch export</tspan></text>
+  <text x="42" y="308.2" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">Route XNNPACK / CoreML / QNN / Vulkan</tspan></text>
+  <rect x="94.35" y="327.9" width="127.79" height="18" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="158.25" y="336.9" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Zero CPU Fallback</text>
+  <rect x="306.5" y="259.2" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="307.5" y="260.2" width="250.5" height="24" fill="#F0EEF9" rx="5.5"/>
+  <rect x="307.5" y="278.2" width="250.5" height="6" fill="#F0EEF9"/>
+  <line x1="307.5" y1="284.2" x2="558" y2="284.2" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="432.75" y="272.2" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="432.75" dy="0">mlx-audio Unified Mem</tspan></text>
+  <text x="316.5" y="295.7" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="316.5" dy="0">Apple Silicon zero-copy shared RAM</tspan></text>
+  <text x="316.5" y="308.2" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="316.5" dy="0">Heterogeneous 4/8-bit Thinker+vocoder</tspan></text>
+  <rect x="385.79" y="327.9" width="93.93" height="18" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="432.75" y="336.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Apple Silicon</text>
+  <text x="295.5" y="304.55" font-size="11.5" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">||</text>
+  <rect x="581" y="259.2" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="582" y="260.2" width="250.5" height="24" fill="#FDF3E2" rx="5.5"/>
+  <rect x="582" y="278.2" width="250.5" height="6" fill="#FDF3E2"/>
+  <line x1="582" y1="284.2" x2="832.5" y2="284.2" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="707.25" y="272.2" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="707.25" dy="0">LiteRT-LM.js Browser</tspan></text>
+  <text x="591" y="295.7" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="591" dy="0">WebGPU local low-bit shader infer</tspan></text>
+  <text x="591" y="308.2" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="591" dy="0">Isolated AudioWorklet audio thread</tspan></text>
+  <rect x="648.21" y="327.9" width="118.08" height="18" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="707.25" y="336.9" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">In-Browser Edge</text>
+  <text x="570" y="304.55" font-size="11.5" fill="#4E5A67" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">||</text>
+  <rect x="855.5" y="259.2" width="252.5" height="90.7" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="856.5" y="260.2" width="250.5" height="24" fill="#E7F4EE" rx="5.5"/>
+  <rect x="856.5" y="278.2" width="250.5" height="6" fill="#E7F4EE"/>
+  <line x1="856.5" y1="284.2" x2="1107" y2="284.2" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="981.75" y="272.2" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="981.75" dy="0">Streaming Overlap-Add</tspan></text>
+  <text x="865.5" y="295.7" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="865.5" dy="0">Hann-windowed overlap-add stitching</tspan></text>
+  <text x="865.5" y="308.2" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="865.5" dy="0">FP32 tail removes chunk-edge clicks</tspan></text>
+  <rect x="922.71" y="327.9" width="118.08" height="18" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="981.75" y="336.9" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Click-Free Audio</text>
+  <line x1="158.25" y1="350.9" x2="158.25" y2="361.9" stroke="#2E3A47" stroke-width="1.6"/>
+  <line x1="432.75" y1="350.9" x2="432.75" y2="361.9" stroke="#2E3A47" stroke-width="1.6"/>
+  <line x1="707.25" y1="350.9" x2="707.25" y2="361.9" stroke="#2E3A47" stroke-width="1.6"/>
+  <path d="M 158.25 361.9 L 977.55 361.9 Q 981.75 361.9 981.75 357.7 L 981.75 351.9" fill="none" stroke="#2E3A47" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="385.9" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="394.4" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="399.9" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="394.4" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="166.15" y="399.9" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="298.12" y="394.4" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="314.12" y="399.9" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="433.11" y="394.4" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="449.11" y="399.9" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="561.6" y="394.4" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="577.6" y="399.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="674.69" y1="399.9" x2="695.69" y2="399.9" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="700.69" y="399.9" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="792.74" y1="399.9" x2="813.74" y2="399.9" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="818.74" y="399.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="421.9" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="421.9" width="4.5" height="32" fill="#2A7B88" rx="2"/>
+  <text x="34" y="437.9" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">3-subsystem rule: validate LLM on non-lexical tasks; keep audio encoder at W4A8/INT8; keep vocoder tail FP32 against INT4 buzz &amp; stitch chunks via Overlap-Add.</tspan></text>
+</svg>

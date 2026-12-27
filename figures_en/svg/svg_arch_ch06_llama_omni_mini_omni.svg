@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 481.9" width="1140" height="481.9" role="img" aria-label="Early Parallel Decoupled Realtime Voice Twins: LLaMA-Omni 1/2 vs Mini-Omni 1/2">
+  <title>Early Parallel Decoupled Realtime Voice Twins: LLaMA-Omni 1/2 vs Mini-Omni 1/2</title>
+  <desc>Contrasting two lightweight think-while-speaking prototypes: NAR CTC/streaming decoder vs 7-layer delayed SNAC &amp; v2 stop-command barge-in</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="480.4" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Early Parallel Decoupled Realtime Voice Twins: LLaMA-Omni 1/2 vs Mini-Omni 1/2</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Contrasting two lightweight think-while-speaking prototypes: NAR CTC/streaming decoder vs 7-layer delayed SNAC &amp; v2 stop-command barge-in</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1100" height="104.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="75.5" width="178" height="102.4" fill="#F2FAFB" rx="6.5"/>
+  <rect x="20" y="74.5" width="5" height="104.4" fill="#2A7B88" rx="2.5"/>
+  <line x1="198" y1="75.5" x2="198" y2="177.9" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="34" y="94.5" font-size="12" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">LLaMA-Omni 1 / 2</tspan></text>
+  <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Parallel Text +</tspan><tspan x="34" dy="14.18">CTC/Stream</tspan></text>
+  <rect x="34" y="155.4" width="117.86" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="92.93" y="163.9" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~226 ms Low TTFA</text>
+  <rect x="212" y="86.5" width="121.16" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="213" y="87.5" width="119.16" height="36.4" fill="#E6F4F5" rx="5"/>
+  <rect x="213" y="118.9" width="119.16" height="5" fill="#E6F4F5"/>
+  <line x1="213" y1="123.9" x2="332.16" y2="123.9" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="272.58" y="98.66" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="272.58" dy="0">Whisper</tspan><tspan x="272.58" dy="14.08">Encoder</tspan></text>
+  <text x="219.5" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Extract user</tspan><tspan x="219.5" dy="14.07">audio</tspan></text>
+  <rect x="361.16" y="86.5" width="107.06" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="362.16" y="87.5" width="105.06" height="36.4" fill="#E6F4F5" rx="5"/>
+  <rect x="362.16" y="118.9" width="105.06" height="5" fill="#E6F4F5"/>
+  <line x1="362.16" y1="123.9" x2="467.23" y2="123.9" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="414.69" y="98.66" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="414.69" dy="0">Speech</tspan><tspan x="414.69" dy="14.08">Adaptor</tspan></text>
+  <text x="368.66" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="368.66" dy="0">5x stride proj</tspan></text>
+  <rect x="496.23" y="86.5" width="161.62" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="497.23" y="87.5" width="159.62" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="497.23" y="105.5" width="159.62" height="5" fill="#F0EEF9"/>
+  <line x1="497.23" y1="110.5" x2="656.85" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="577.04" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="577.04" dy="0">Llama-3.1 Backbone</tspan></text>
+  <text x="503.73" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="503.73" dy="0">Shared hidden state</tspan></text>
+  <rect x="509.25" y="146.4" width="135.58" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="577.04" y="154.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Parallel Text Head</text>
+  <rect x="736.41" y="86.5" width="189.59" height="80.4" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="737.41" y="87.5" width="187.59" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="737.41" y="105.5" width="187.59" height="5" fill="#FDF3E2"/>
+  <line x1="737.41" y1="110.5" x2="925" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="831.2" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="831.2" dy="0">CTC / Stream Decoder</tspan></text>
+  <text x="743.91" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="743.91" dy="0">v1 CTC / v2 stream</tspan></text>
+  <rect x="770.64" y="146.4" width="121.12" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="831.2" y="154.9" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Units -&gt; Vocoder</text>
+  <line x1="334.16" y1="126.7" x2="359.16" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="469.23" y1="126.7" x2="494.23" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="658.85" y1="126.7" x2="734.41" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="663.35" y="118.45" width="66.56" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="696.63" y="126.7" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Hidden H</text>
+  <line x1="954" y1="82.5" x2="954" y2="170.9" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="97.72" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Frozen Whisper +</tspan><tspan x="964" dy="14.49">downsampling adaptor;</tspan><tspan x="964" dy="14.49">v1 NAR CTC speech</tspan><tspan x="964" dy="14.49">units, v2 streaming</tspan><tspan x="964" dy="14.49">speech decoder</tspan></text>
+  <rect x="20" y="190.9" width="1100" height="119" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="191.9" width="178" height="117" fill="#F8F7FC" rx="6.5"/>
+  <rect x="20" y="190.9" width="5" height="119" fill="#5B4B9E" rx="2.5"/>
+  <line x1="198" y1="191.9" x2="198" y2="308.9" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="34" y="210.9" font-size="12" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Mini-Omni 1 / 2</tspan></text>
+  <text x="34" y="226.15" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Think-While-Speak +</tspan><tspan x="34" dy="14.18">SNAC</tspan></text>
+  <rect x="34" y="286.4" width="117.86" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="92.93" y="294.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.5B | stop omni</text>
+  <rect x="212" y="224.9" width="129.65" height="73" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="213" y="225.9" width="127.65" height="36.4" fill="#E6F4F5" rx="5"/>
+  <rect x="213" y="257.3" width="127.65" height="5" fill="#E6F4F5"/>
+  <line x1="213" y1="262.3" x2="340.65" y2="262.3" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="276.82" y="237.06" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="276.82" dy="0">Whisper [+CLIP</tspan><tspan x="276.82" dy="14.08">v2]</tspan></text>
+  <text x="219.5" y="273.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">v2 adds vision</tspan></text>
+  <rect x="369.65" y="224.9" width="153.41" height="73" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="370.65" y="225.9" width="151.41" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="370.65" y="243.9" width="151.41" height="5" fill="#F0EEF9"/>
+  <line x1="370.65" y1="248.9" x2="522.06" y2="248.9" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="446.35" y="237.4" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="446.35" dy="0">Qwen2-0.5B Backbone</tspan></text>
+  <text x="377.15" y="259.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="377.15" dy="0">Text-first thinking</tspan></text>
+  <rect x="395" y="277.4" width="102.7" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="446.35" y="285.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Parallel Text</text>
+  <rect x="604.88" y="224.9" width="162.02" height="73" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="605.88" y="225.9" width="160.02" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="605.88" y="243.9" width="160.02" height="5" fill="#FDF3E2"/>
+  <line x1="605.88" y1="248.9" x2="765.9" y2="248.9" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="685.89" y="237.4" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="685.89" dy="0">7-Layer Delayed SNAC</tspan></text>
+  <text x="612.38" y="259.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="612.38" dy="0">Delayed parallel CB</tspan></text>
+  <rect x="639.44" y="277.4" width="92.91" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="685.89" y="285.9" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1 Txt + 7 Aud</text>
+  <rect x="794.9" y="224.9" width="131.1" height="73" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="795.9" y="225.9" width="129.1" height="36.4" fill="#E7F4EE" rx="5"/>
+  <rect x="795.9" y="257.3" width="129.1" height="5" fill="#E7F4EE"/>
+  <line x1="795.9" y1="262.3" x2="925" y2="262.3" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="860.45" y="237.06" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="860.45" dy="0">Streaming SNAC</tspan><tspan x="860.45" dy="14.08">PCM</tspan></text>
+  <text x="802.4" y="273.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="802.4" dy="0">Live synth &amp; stop</tspan></text>
+  <line x1="342.65" y1="261.4" x2="367.65" y2="261.4" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="524.06" y1="261.4" x2="602.88" y2="261.4" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="528.56" y="253.15" width="69.83" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="563.47" y="261.4" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7-stream</text>
+  <line x1="767.9" y1="261.4" x2="792.9" y2="261.4" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 276.82 223.9 L 276.82 210.9 Q 276.82 204.9 282.82 204.9 L 854.45 204.9 Q 860.45 204.9 860.45 210.9 L 860.45 223.9" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="494.74" y="182.9" width="147.8" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="568.64" y="190.9" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">v2 'stop omni' interrupt</text>
+  <line x1="954" y1="198.9" x2="954" y2="301.9" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="221.42" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Text-guided</tspan><tspan x="964" dy="14.49">batch-parallel audio; v2</tspan><tspan x="964" dy="14.49">adds CLIP vision and</tspan><tspan x="964" dy="14.49">stop-omni command</tspan><tspan x="964" dy="14.49">interruption</tspan></text>
+  <rect x="20" y="321.9" width="1100" height="54" fill="#FFFFFF" rx="6.5" stroke="#B8B09E" stroke-width="1.15"/>
+  <rect x="21" y="322.9" width="1098" height="26" fill="#FAF8F3" rx="5.5"/>
+  <line x1="20" y1="347.9" x2="1120" y2="347.9" stroke="#B8B09E" stroke-width="1"/>
+  <text x="30" y="334.9" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dimension</text>
+  <line x1="155.65" y1="321.9" x2="155.65" y2="375.9" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="396.74" y="334.9" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LLaMA-Omni 1 / 2</text>
+  <line x1="637.83" y1="321.9" x2="637.83" y2="375.9" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="878.91" y="334.9" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Mini-Omni 1 / 2</text>
+  <text x="30" y="361.9" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Speech &amp; Barge-In</tspan></text>
+  <text x="396.74" y="361.9" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="396.74" dy="0">Hidden state drives CTC/stream decoder; no native command barge-in</tspan></text>
+  <rect x="639.83" y="349.9" width="478.17" height="24" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="878.91" y="361.9" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="878.91" dy="0">Text + 7-layer delayed SNAC; v2 triggers barge-in via 'stop omni'</tspan></text>
+  <rect x="20" y="387.9" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="396.4" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="401.9" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="179.97" y="396.4" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="195.97" y="401.9" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="314.96" y="396.4" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="330.96" y="401.9" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="443.45" y="396.4" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="459.45" y="401.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="556.55" y1="401.9" x2="577.55" y2="401.9" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="582.55" y="401.9" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="674.59" y1="401.9" x2="695.59" y2="401.9" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="700.59" y="401.9" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="20" y="425.9" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="425.9" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="441.9" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Historical role: both prototypes proved parallel decoupled speech generation works, before evolving into true full-duplex and Thinker-Talker systems.</tspan></text>
+</svg>

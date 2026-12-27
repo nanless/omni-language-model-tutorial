@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 606.6" width="1140" height="606.6" role="img" aria-label="Cloud Omni Streaming Serving: Multi-GPU Three-Pool Disaggregation vs. VoxServe 132-SM Partitioning">
+  <title>Cloud Omni Streaming Serving: Multi-GPU Three-Pool Disaggregation vs. VoxServe 132-SM Partitioning</title>
+  <desc>Hitting the TTFA &lt;= 200 ms p99 SLO: cross-GPU pool isolation removes HoL blocking; single-GPU SM slicing tames tail jitter</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="605.1" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="18" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="32" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="32" dy="0">Cloud Omni Streaming Serving: Multi-GPU Three-Pool Disaggregation vs. VoxServe 132-SM Partitioning</tspan></text>
+  <text x="32" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="32" dy="0">Hitting the TTFA &lt;= 200 ms p99 SLO: cross-GPU pool isolation removes HoL blocking; single-GPU SM slicing tames tail jitter</tspan></text>
+  <line x1="18" y1="62.5" x2="1122" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="18" y="74.5" width="1104" height="166.9" fill="#F8F7FC" rx="8" stroke="#5B4B9E" stroke-width="1.25"/>
+  <rect x="19" y="75.5" width="1102" height="24" fill="#E2DDF4" rx="7"/>
+  <rect x="19" y="93.5" width="1102" height="6" fill="#E2DDF4"/>
+  <line x1="19" y1="99.5" x2="1121" y2="99.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <rect x="18" y="74.5" width="4.5" height="25" fill="#5B4B9E" rx="2"/>
+  <text x="30" y="87.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm A: Cross-GPU Three-Pool Disaggregation (vLLM-Omni / SGLang-Omni / TRT-LLM)</text>
+  <rect x="911.98" y="78.2" width="200.02" height="18.6" fill="#F0EEF9" rx="4.2" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="1011.99" y="87.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Multi-GPU Fleet / 35-50 FP8</text>
+  <rect x="30" y="106.5" width="195" height="106.9" fill="#FFFFFF" rx="6.5" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="31" y="107.5" width="193" height="23" fill="#FAF8F3" rx="5.5"/>
+  <rect x="31" y="125" width="193" height="5.5" fill="#FAF8F3"/>
+  <line x1="31" y1="130.5" x2="224" y2="130.5" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="127.5" y="119" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="127.5" dy="0">Ingress &amp; Chunked Prefill</tspan></text>
+  <text x="39" y="142.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Micro-chunk long audio</tspan><tspan x="39" dy="14.7">prefill</tspan><tspan x="39" dy="14.7">Breaks decode HoL blocking</tspan></text>
+  <rect x="78.97" y="188.6" width="97.05" height="18.6" fill="#FAF8F3" rx="4.2" stroke="#A89F91" stroke-width="1.05"/>
+  <text x="127.5" y="197.9" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Duplex / SHM</text>
+  <rect x="259" y="106.5" width="222" height="106.9" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="260" y="107.5" width="220" height="23" fill="#E6F4F5" rx="5.5"/>
+  <rect x="260" y="125" width="220" height="5.5" fill="#E6F4F5"/>
+  <line x1="260" y1="130.5" x2="480" y2="130.5" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="370" y="119" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="370" dy="0">Pool 1: Encoder Replicas</tspan></text>
+  <text x="268" y="142.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="268" dy="0">AuT / Whisper audio encoding</tspan><tspan x="268" dy="14.7">Async batching &amp; downsampling</tspan></text>
+  <rect x="325.13" y="188.6" width="89.75" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="370" y="197.9" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">RDMA / NCCL</text>
+  <rect x="515" y="106.5" width="278" height="106.9" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="516" y="107.5" width="276" height="23" fill="#F0EEF9" rx="5.5"/>
+  <rect x="516" y="125" width="276" height="5.5" fill="#F0EEF9"/>
+  <line x1="516" y1="130.5" x2="792" y2="130.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="654" y="119" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="654" dy="0">Pool 2: Thinker LLM Pool</tspan></text>
+  <text x="524" y="142.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="524" dy="0">PagedAttention + Radix prefix reuse</tspan><tspan x="524" dy="14.7">SGLang ctrl/data split + rollback</tspan></text>
+  <rect x="568.6" y="188.6" width="170.8" height="18.6" fill="#F0EEF9" rx="4.2" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="654" y="197.9" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">vLLM / SGLang / TRT-LLM</text>
+  <rect x="827" y="106.5" width="283" height="106.9" fill="#FFFFFF" rx="6.5" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="828" y="107.5" width="281" height="23" fill="#FDF3E2" rx="5.5"/>
+  <rect x="828" y="125" width="281" height="5.5" fill="#FDF3E2"/>
+  <line x1="828" y1="130.5" x2="1109" y2="130.5" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="968.5" y="119" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="968.5" dy="0">Pool 3: Talker + Vocoder</tspan></text>
+  <text x="836" y="142.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="836" dy="0">Streaming tokens + Code2Wav</tspan><tspan x="836" dy="14.7">FP16/FP32 vocoder (no buzz)</tspan></text>
+  <rect x="916.32" y="188.6" width="104.36" height="18.6" fill="#FDF3E2" rx="4.2" stroke="#B87314" stroke-width="1.05"/>
+  <text x="968.5" y="197.9" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">First PCM Out</text>
+  <line x1="226" y1="159.95" x2="257" y2="159.95" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="482" y1="159.95" x2="513" y2="159.95" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="794" y1="159.95" x2="825" y2="159.95" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 127.5 214.4 L 127.5 221.36 Q 127.5 226.4 132.54 226.4 L 624.96 226.4 Q 630 226.4 630 221.36 L 630 214.4" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <rect x="283.96" y="217.9" width="189.58" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="378.75" y="226.4" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Duplex affinity &amp; control plane</text>
+  <path d="M 968.5 214.4 L 968.5 221.36 Q 968.5 226.4 963.46 226.4 L 683.04 226.4 Q 678 226.4 678 221.36 L 678 214.4" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="745.02" y="217.9" width="156.47" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="823.25" y="226.4" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Barge-in rollback &amp; flush</text>
+  <rect x="18" y="251.4" width="1104" height="164" fill="#F2FAFB" rx="8" stroke="#2A7B88" stroke-width="1.25"/>
+  <rect x="19" y="252.4" width="1102" height="24" fill="#D4ECEE" rx="7"/>
+  <rect x="19" y="270.4" width="1102" height="6" fill="#D4ECEE"/>
+  <line x1="19" y1="276.4" x2="1121" y2="276.4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <rect x="18" y="251.4" width="4.5" height="25" fill="#2A7B88" rx="2"/>
+  <text x="30" y="264.4" font-size="11" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm B: VoxServe Single-GPU H100 132-SM Spatial Partitioning &amp; 3-Lane Preemption</text>
+  <rect x="882.76" y="255.1" width="229.24" height="18.6" fill="#E6F4F5" rx="4.2" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="997.38" y="264.4" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">CUDA Green Contexts / Zero-Copy</text>
+  <rect x="30" y="283.4" width="180" height="120" fill="#FFFFFF" rx="6.5" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="31" y="284.4" width="178" height="23" fill="#FAF8F3" rx="5.5"/>
+  <rect x="31" y="301.9" width="178" height="5.5" fill="#FAF8F3"/>
+  <line x1="31" y1="307.4" x2="209" y2="307.4" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="120" y="295.9" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="120" dy="0">Zero-Copy Ingress</tspan></text>
+  <text x="39" y="319.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Unified ring buffer</tspan><tspan x="39" dy="14.7">First-chunk priority tag</tspan></text>
+  <rect x="71.47" y="378.6" width="97.05" height="18.6" fill="#FAF8F3" rx="4.2" stroke="#A89F91" stroke-width="1.05"/>
+  <text x="120" y="387.9" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1x H100 80GB</text>
+  <rect x="236" y="283.4" width="602" height="120" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.4"/>
+  <rect x="237" y="284.4" width="600" height="20" fill="#E6F4F5" rx="6"/>
+  <text x="537" y="294.4" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Single H100 132-SM Spatial Lanes + Zero-Copy Shared VRAM</text>
+  <rect x="244" y="308.4" width="586" height="26" fill="#F8F7FC" rx="5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <rect x="245" y="309.4" width="128" height="24" fill="#F0EEF9" rx="4.2"/>
+  <text x="309" y="321.4" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">LM Lane (100 SM)</text>
+  <text x="382" y="321.4" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="382" dy="0">LM lane: continuous Prefill/Decode isolated from vocoder bursts</tspan></text>
+  <rect x="244" y="340.4" width="586" height="26" fill="#FFF9F0" rx="5" stroke="#B87314" stroke-width="1.15"/>
+  <rect x="245" y="341.4" width="128" height="24" fill="#FDF3E2" rx="4.2"/>
+  <text x="309" y="353.4" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Codec (32 SM)</text>
+  <text x="382" y="353.4" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="382" dy="0">Background Codec lane: parallel vocoding via zero-copy VRAM blocks</tspan></text>
+  <rect x="244" y="372.4" width="586" height="26" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.15" stroke-dasharray="5,3"/>
+  <rect x="245" y="373.4" width="128" height="24" fill="#FCECEB" rx="4.2"/>
+  <text x="309" y="385.4" font-size="9.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Urgent (132 SM)</text>
+  <text x="382" y="385.4" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="382" dy="0">Full-GPU emergency lane: borrows all 132 SMs to rescue near-SLO TTFA</tspan></text>
+  <rect x="864" y="283.4" width="246" height="120" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="865" y="284.4" width="244" height="23" fill="#E7F4EE" rx="5.5"/>
+  <rect x="865" y="301.9" width="244" height="5.5" fill="#E7F4EE"/>
+  <line x1="865" y1="307.4" x2="1109" y2="307.4" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="987" y="295.9" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="987" dy="0">p99 Goodput @ 200 ms</tspan></text>
+  <text x="873" y="319.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="873" dy="0">Naive serial: 4 req/s</tspan><tspan x="873" dy="14.7">Generic engine: 10-12 req/s</tspan><tspan x="873" dy="14.7">VoxServe: 44 req/s (11x)</tspan></text>
+  <rect x="914.91" y="378.6" width="144.18" height="18.6" fill="#E7F4EE" rx="4.2" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="987" y="387.9" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Qwen3-TTS-1.7B p99</text>
+  <line x1="211" y1="343.4" x2="234" y2="343.4" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="839" y1="343.4" x2="862" y2="343.4" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="18" y="425.4" width="1104" height="58" fill="#FFFFFF" rx="6.5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="30" y="438.4" font-size="10.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">End-to-End First-Audio Budget Breakdown (Hard SLO: TTFA &lt;= 200 ms to Playable PCM)</text>
+  <rect x="30" y="449.4" width="133" height="27" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="96.5" y="462.9" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ingress 25 ms</text>
+  <rect x="165" y="449.4" width="295" height="27" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="312.5" y="462.9" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Enc+Prefill 55 ms</text>
+  <rect x="462" y="449.4" width="241" height="27" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="582.5" y="462.9" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Thinker 45 ms</text>
+  <rect x="705" y="449.4" width="295" height="27" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="852.5" y="462.9" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Talker+Voc 55 ms</text>
+  <rect x="1002" y="449.4" width="106" height="27" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1055" y="462.9" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Buf 20 ms</text>
+  <rect x="18" y="493.4" width="1104" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="30" y="501.9" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="46" y="507.4" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="148.15" y="501.9" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="164.15" y="507.4" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="296.12" y="501.9" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="312.12" y="507.4" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="431.11" y="501.9" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="447.11" y="507.4" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="559.6" y="501.9" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="575.6" y="507.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="672.69" y1="507.4" x2="693.69" y2="507.4" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="698.69" y="507.4" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="790.74" y1="507.4" x2="811.74" y2="507.4" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="816.74" y="507.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="30" y1="527.4" x2="51" y2="527.4" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="56" y="527.4" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="18" y="549.4" width="1104" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="18" y="549.4" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
+  <text x="32" y="564.55" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="32" dy="0">Rule: choose vLLM-Omni/SGLang-Omni three-pool disaggregation for large multi-GPU fleets; choose VoxServe 100/32-SM slicing for 1B-7B single-GPU 200 ms SLOs; always</tspan><tspan x="32" dy="14.9">measure playable PCM TTFA (not 14 ms WAV headers).</tspan></text>
+</svg>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 512.99" width="1140" height="512.99" role="img" aria-label="MiniCPM-o 4.5 Production Deployment: Gateway, Worker &amp; Backend">
+  <title>MiniCPM-o 4.5 Production Deployment: Gateway, Worker &amp; Backend</title>
+  <desc>HB-04 Sec 2.2-2.3 | Browser WebRTC/WS -&gt; Stateless Gateway -&gt; 1 Hz Worker Loop &amp; Barge-In -&gt; Qwen3-8B + tts_thread/t2w_thread</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="511.49" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">MiniCPM-o 4.5 Production Deployment: Gateway, Worker &amp; Backend</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">HB-04 Sec 2.2-2.3 | Browser WebRTC/WS -&gt; Stateless Gateway -&gt; 1 Hz Worker Loop &amp; Barge-In -&gt; Qwen3-8B + tts_thread/t2w_thread</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="165.3" width="186" height="108.9" fill="#FFFFFF" rx="6.5" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="21" y="166.3" width="184" height="22" fill="#FAF8F3" rx="5.5"/>
+  <rect x="21" y="182.8" width="184" height="5.5" fill="#FAF8F3"/>
+  <line x1="21" y1="188.3" x2="205" y2="188.3" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="113" y="177.3" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="113" dy="0">Browser Client</tspan></text>
+  <text x="28" y="199.3" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="28" dy="0">WebRTC / WSS AV capture</tspan><tspan x="28" dy="13.8">16 kHz PCM + 1 FPS frame</tspan><tspan x="28" dy="13.8">24 kHz playout + client AEC</tspan><tspan x="28" dy="13.8">Port: HTTPS/WSS :443</tspan></text>
+  <rect x="66.9" y="254.2" width="92.21" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="113" y="262.7" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">WebRTC / WSS</text>
+  <rect x="228" y="74.5" width="248" height="290.49" fill="#F2FAFB" rx="8" stroke="#2A7B88" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="236" y="79.5" width="97.98" height="18" fill="#D4ECEE" rx="4"/>
+  <text x="243" y="88.5" font-size="10.4" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gateway Tier</text>
+  <rect x="419.86" y="80" width="48.14" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="443.93" y="88.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">:8000</text>
+  <rect x="236" y="102.5" width="232" height="60.3" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="237" y="103.5" width="230" height="22" fill="#E6F4F5" rx="5.5"/>
+  <rect x="237" y="120" width="230" height="5.5" fill="#E6F4F5"/>
+  <line x1="237" y1="125.5" x2="467" y2="125.5" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="352" y="114.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="352" dy="0">gateway.py (1,574 LOC)</tspan></text>
+  <text x="244" y="136.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="244" dy="0">Auth, TLS &amp; session routing</tspan><tspan x="244" dy="13.8">FastAPI / WSS :8000</tspan></text>
+  <rect x="236" y="260.27" width="232" height="94.72" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="237" y="261.27" width="230" height="22" fill="#E6F4F5" rx="5.5"/>
+  <rect x="237" y="277.77" width="230" height="5.5" fill="#E6F4F5"/>
+  <line x1="237" y1="283.27" x2="467" y2="283.27" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="352" y="272.27" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="352" dy="0">worker_pool.py Scheduler</tspan></text>
+  <text x="244" y="294.22" font-size="9.9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="244" dy="0">LRU KV-Cache affinity</tspan><tspan x="244" dy="13.66">FIFO cap 1000 + EMA ETA</tspan><tspan x="244" dy="13.66">ref_audio_registry + rec</tspan></text>
+  <rect x="313.47" y="334.99" width="77.05" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="352" y="343.49" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Stateless</text>
+  <line x1="352" y1="163.8" x2="352" y2="258.27" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)" marker-start="url(#arrow-arch-control)"/>
+  <rect x="498" y="74.5" width="274" height="290.49" fill="#F8F7FC" rx="8" stroke="#5B4B9E" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="506" y="79.5" width="89.56" height="18" fill="#E2DDF4" rx="4"/>
+  <text x="513" y="88.5" font-size="10.4" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Worker Tier</text>
+  <rect x="700.7" y="80" width="63.3" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="732.35" y="88.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1 Hz TDM</text>
+  <rect x="506" y="102.5" width="258" height="94.72" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="507" y="103.5" width="256" height="22" fill="#F0EEF9" rx="5.5"/>
+  <rect x="507" y="120" width="256" height="5.5" fill="#F0EEF9"/>
+  <line x1="507" y1="125.5" x2="763" y2="125.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="635" y="114.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="635" dy="0">1 Hz &lt;unit&gt; Main Loop</tspan></text>
+  <text x="514" y="136.45" font-size="9.9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="514" dy="0">Stream Whisper KV + Pool(5)</tspan><tspan x="514" dy="13.66">duplex_prefill -&gt; action gate</tspan><tspan x="514" dy="13.66">Speak &lt;=20 tok/s, no MD</tspan></text>
+  <rect x="563.6" y="177.22" width="142.81" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="635" y="185.72" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">worker.py / runtime</text>
+  <rect x="506" y="273.93" width="258" height="81.06" fill="#FFFFFF" rx="6.5" stroke="#B42318" stroke-width="1.35" stroke-dasharray="5,3"/>
+  <rect x="507" y="274.93" width="256" height="22" fill="#FCECEB" rx="5.5"/>
+  <rect x="507" y="291.43" width="256" height="5.5" fill="#FCECEB"/>
+  <line x1="507" y1="296.93" x2="763" y2="296.93" stroke="#E9A9A4" stroke-width="0.9"/>
+  <text x="635" y="285.93" font-size="11" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="635" dy="0">break_event Sub-Chunk Stop</tspan></text>
+  <text x="514" y="307.88" font-size="9.9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="514" dy="0">Barge-in sets atomic stop flag</tspan><tspan x="514" dy="13.66">Flush audio + restore KV snap</tspan></text>
+  <rect x="568.84" y="334.99" width="132.31" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="635" y="343.49" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&lt;0.1 ms hot switch</text>
+  <line x1="635" y1="272.93" x2="635" y2="199.22" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="794" y="74.5" width="326" height="290.49" fill="#FFF9F0" rx="8" stroke="#B87314" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="802" y="79.5" width="139.33" height="18" fill="#F8E5C5" rx="4"/>
+  <text x="809" y="88.5" font-size="10.4" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backend Engine Tier</text>
+  <rect x="1041.47" y="80" width="70.53" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="1076.74" y="88.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">GPU / C++</text>
+  <rect x="802" y="102.5" width="310" height="81.06" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="803" y="103.5" width="308" height="22" fill="#F0EEF9" rx="5.5"/>
+  <rect x="803" y="120" width="308" height="5.5" fill="#F0EEF9"/>
+  <line x1="803" y1="125.5" x2="1111" y2="125.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="957" y="114.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="957" dy="0">Qwen3-8B Backbone + Sliding KV</tspan></text>
+  <text x="810" y="136.45" font-size="9.9" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="810" dy="0">Persistent KV + enforce_window</tspan><tspan x="810" dy="13.66">_realign_rotary_suffix align</tspan></text>
+  <rect x="900.05" y="163.56" width="113.89" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="957" y="172.06" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1xGPU ~21.5 GiB</text>
+  <rect x="802" y="197.56" width="151" height="59.59" fill="#FFFFFF" rx="6.5" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="803" y="198.56" width="149" height="22" fill="#FDF3E2" rx="5.5"/>
+  <rect x="803" y="215.06" width="149" height="5.5" fill="#FDF3E2"/>
+  <line x1="803" y1="220.56" x2="952" y2="220.56" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="877.5" y="209.56" font-size="10.3" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="877.5" dy="0">tts_thread</tspan></text>
+  <text x="810" y="231.41" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="810" dy="0">20L TTS LM + RAS</tspan><tspan x="810" dy="13.39">Flush 25+1 codes</tspan></text>
+  <rect x="961" y="197.56" width="151" height="59.59" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="962" y="198.56" width="149" height="22" fill="#E7F4EE" rx="5.5"/>
+  <rect x="962" y="215.06" width="149" height="5.5" fill="#E7F4EE"/>
+  <line x1="962" y1="220.56" x2="1111" y2="220.56" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="1036.5" y="209.56" font-size="10.3" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1036.5" dy="0">t2w_thread</tspan></text>
+  <text x="969" y="231.41" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="969" dy="0">Causal CFM + HiFT</tspan><tspan x="969" dy="13.39">Emit 24 kHz PCM</tspan></text>
+  <rect x="802" y="269.15" width="310" height="85.84" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="803" y="270.15" width="308" height="22" fill="#E7F4EE" rx="5.5"/>
+  <rect x="803" y="286.65" width="308" height="5.5" fill="#E7F4EE"/>
+  <line x1="803" y1="292.15" x2="1111" y2="292.15" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="957" y="281.15" font-size="10.2" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="957" dy="0">Dual Backend (Internal RPC :9000+)</tspan></text>
+  <text x="810" y="302.95" font-size="9.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="810" dy="0">Path A: py_backend/server.py (UnifiedProcessor +</tspan><tspan x="810" dy="13.25">SileroVAD)</tspan><tspan x="810" dy="13.25">Path B: C++ llama-omni-server (zero-GIL</tspan><tspan x="810" dy="13.25">edge/server)</tspan></text>
+  <line x1="877.5" y1="184.56" x2="877.5" y2="195.56" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="954" y1="227.36" x2="959" y2="227.36" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 207 203.41 L 212.51 203.41 Q 216.5 203.41 216.5 199.42 L 216.5 136.64 Q 216.5 132.65 220.49 132.65 L 226 132.65" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)" marker-start="url(#arrow-arch-data)"/>
+  <line x1="477" y1="132.65" x2="496" y2="132.65" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)" marker-start="url(#arrow-arch-data)"/>
+  <line x1="773" y1="143.03" x2="792" y2="143.03" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)" marker-start="url(#arrow-arch-data)"/>
+  <path d="M 765 314.46 L 772.83 314.46 Q 778.5 314.46 778.5 308.79 L 778.5 240.18 Q 778.5 234.51 784.17 234.51 L 792 234.51" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="20" y="374.99" width="456" height="28" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1.05" stroke-dasharray="5,3"/>
+  <text x="248" y="388.99" font-size="9.7" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="248" dy="0">Stateless Edge &amp; Gateway: Horizontal scale | zero KV | fast failover</tspan></text>
+  <rect x="498" y="374.99" width="622" height="28" fill="#FFF6F5" rx="4.5" stroke="#B42318" stroke-width="1.05" stroke-dasharray="5,3"/>
+  <text x="809" y="388.99" font-size="9.7" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="809" dy="0">Stateful GPU Session Boundary: Per-worker KV isolation | health-check restart</tspan></text>
+  <rect x="20" y="412.99" width="1100" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="421.49" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="426.99" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="421.49" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="166.15" y="426.99" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="298.12" y="421.49" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="314.12" y="426.99" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="433.11" y="421.49" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="449.11" y="426.99" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="561.6" y="421.49" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="577.6" y="426.99" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="674.69" y1="426.99" x2="695.69" y2="426.99" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="700.69" y="426.99" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="792.74" y1="426.99" x2="813.74" y2="426.99" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="818.74" y="426.99" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="446.99" x2="53" y2="446.99" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="446.99" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="20" y="468.99" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="468.99" width="4.5" height="32" fill="#2A7B88" rx="2"/>
+  <text x="34" y="484.99" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Fault Boundary: Stateless Gateway scales horizontally; each Worker pins a ~21.5 GiB GPU KV session so crashes stay isolated per worker and auto-recover via health checks.</tspan></text>
+</svg>

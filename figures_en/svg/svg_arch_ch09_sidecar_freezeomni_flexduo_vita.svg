@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 528.3" width="1140" height="528.3" role="img" aria-label="Frozen Sidecar, Dual-Instance Hot-Swap &amp; External Filter: Freeze-Omni / VITA-1.5 / FlexDuo">
+  <title>Frozen Sidecar, Dual-Instance Hot-Swap &amp; External Filter: Freeze-Omni / VITA-1.5 / FlexDuo</title>
+  <desc>Three routes that preserve text LLM intelligence: frozen sidecar, dual-instance swap, and pluggable Idle filter</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="526.8" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Frozen Sidecar, Dual-Instance Hot-Swap &amp; External Filter: Freeze-Omni / VITA-1.5 / FlexDuo</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Three routes that preserve text LLM intelligence: frozen sidecar, dual-instance swap, and pluggable Idle filter</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1100" height="104.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="75.5" width="178" height="102.4" fill="#F8F7FC" rx="6.5"/>
+  <rect x="20" y="74.5" width="5" height="104.4" fill="#5B4B9E" rx="2.5"/>
+  <line x1="198" y1="75.5" x2="198" y2="177.9" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="34" y="94.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Freeze-Omni</tspan></text>
+  <text x="34" y="109.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Frozen Sidecar</tspan><tspan x="34" dy="14.18">(2411.00774)</tspan></text>
+  <rect x="34" y="155.4" width="125.09" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="96.54" y="163.9" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Frozen · Sem 3.62</text>
+  <rect x="212" y="86.5" width="101.32" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="213" y="87.5" width="99.32" height="36.4" fill="#E6F4F5" rx="5"/>
+  <rect x="213" y="118.9" width="99.32" height="5" fill="#E6F4F5"/>
+  <line x1="213" y1="123.9" x2="312.32" y2="123.9" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="262.66" y="98.66" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="262.66" dy="0">12.5 Hz</tspan><tspan x="262.66" dy="14.08">Encoder</tspan></text>
+  <text x="219.5" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">~350M</tspan><tspan x="219.5" dy="14.07">streaming</tspan></text>
+  <rect x="387.46" y="86.5" width="120.16" height="80.4" fill="#FFFFFF" rx="6" stroke="#B42318" stroke-width="1.35" stroke-dasharray="5,3"/>
+  <rect x="388.46" y="87.5" width="118.16" height="36.4" fill="#FCECEB" rx="5"/>
+  <rect x="388.46" y="118.9" width="118.16" height="5" fill="#FCECEB"/>
+  <line x1="388.46" y1="123.9" x2="506.62" y2="123.9" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="447.54" y="98.66" font-size="11" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="447.54" dy="0">Frozen</tspan><tspan x="447.54" dy="14.08">Qwen2-7B</tspan></text>
+  <text x="394.96" y="134.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="394.96" dy="0">Frozen, zero</tspan><tspan x="394.96" dy="14.07">forget</tspan></text>
+  <rect x="580.01" y="86.5" width="127.48" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="581.01" y="87.5" width="125.48" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="581.01" y="105.5" width="125.48" height="5" fill="#F0EEF9"/>
+  <line x1="581.01" y1="110.5" x2="706.49" y2="110.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="643.75" y="99" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="643.75" dy="0">3-State + 2-Buf</tspan></text>
+  <text x="587.51" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="587.51" dy="0">Listen/Speak/Sto</tspan><tspan x="587.51" dy="14.07">p</tspan></text>
+  <rect x="779.88" y="86.5" width="146.12" height="80.4" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="780.88" y="87.5" width="144.12" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="780.88" y="105.5" width="144.12" height="5" fill="#FDF3E2"/>
+  <line x1="780.88" y1="110.5" x2="925" y2="110.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="852.94" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="852.94" dy="0">~120M AR + TiCodec</tspan></text>
+  <text x="787.38" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="787.38" dy="0">Prefix KV · 40 tok/s</tspan></text>
+  <line x1="314.32" y1="126.7" x2="385.46" y2="126.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="320.22" y="118.45" width="59.33" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="349.89" y="126.7" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz</text>
+  <line x1="508.62" y1="126.7" x2="578.01" y2="126.7" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="518.73" y="118.7" width="49.17" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="543.31" y="126.7" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frozen</text>
+  <line x1="708.49" y1="126.7" x2="777.88" y2="126.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="715.1" y="118.7" width="56.17" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="743.18" y="126.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Buf Flip</text>
+  <line x1="954" y1="82.5" x2="954" y2="170.9" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="112.21" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Keeps text IQ (3.62/5),</tspan><tspan x="964" dy="14.49">but chunk buffering</tspan><tspan x="964" dy="14.49">lifts lag to 953 ms.</tspan></text>
+  <rect x="20" y="189.9" width="1100" height="104.4" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="190.9" width="178" height="102.4" fill="#F2FAFB" rx="6.5"/>
+  <rect x="20" y="189.9" width="5" height="104.4" fill="#2A7B88" rx="2.5"/>
+  <line x1="198" y1="190.9" x2="198" y2="293.3" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="34" y="209.9" font-size="12" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">VITA / VITA-1.5</tspan></text>
+  <text x="34" y="225.15" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Dual-Instance</tspan><tspan x="34" dy="14.18">(2408.05211)</tspan></text>
+  <rect x="34" y="270.8" width="109.93" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="88.97" y="279.3" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Wake-Free Swap</text>
+  <rect x="212" y="201.9" width="106.61" height="80.4" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="202.9" width="104.61" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="220.9" width="104.61" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="225.9" x2="317.61" y2="225.9" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="265.3" y="214.4" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="265.3" dy="0">Always-On AV</tspan></text>
+  <text x="219.5" y="236.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Wake-free</tspan><tspan x="219.5" dy="14.07">capture</tspan></text>
+  <rect x="346.61" y="201.9" width="136.32" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="347.61" y="202.9" width="134.32" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="347.61" y="220.9" width="134.32" height="5" fill="#E6F4F5"/>
+  <line x1="347.61" y1="225.9" x2="481.93" y2="225.9" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="414.77" y="214.4" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="414.77" dy="0">State &lt;1&gt;/&lt;2&gt;</tspan></text>
+  <text x="354.11" y="236.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="354.11" dy="0">&lt;1&gt; Query / &lt;2&gt;</tspan><tspan x="354.11" dy="14.07">Noise</tspan></text>
+  <rect x="549.14" y="201.9" width="184.77" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="550.14" y="202.9" width="182.77" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="550.14" y="220.9" width="182.77" height="5" fill="#F0EEF9"/>
+  <line x1="550.14" y1="225.9" x2="732.91" y2="225.9" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="641.53" y="214.4" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="641.53" dy="0">Inst A Speak || B Listen</tspan></text>
+  <text x="556.64" y="236.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="556.64" dy="0">A speaks while B checks</tspan></text>
+  <rect x="806.3" y="201.9" width="119.7" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="807.3" y="202.9" width="117.7" height="36.4" fill="#E7F4EE" rx="5"/>
+  <rect x="807.3" y="234.3" width="117.7" height="5" fill="#E7F4EE"/>
+  <line x1="807.3" y1="239.3" x2="925" y2="239.3" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="866.15" y="214.06" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="866.15" dy="0">Hot-Swap</tspan><tspan x="866.15" dy="14.08">Output</tspan></text>
+  <text x="813.8" y="250.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="813.8" dy="0">Halt A, B takes</tspan><tspan x="813.8" dy="14.07">over</tspan></text>
+  <line x1="319.61" y1="242.1" x2="344.61" y2="242.1" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="483.93" y1="242.1" x2="547.14" y2="242.1" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="489.67" y="234.1" width="51.74" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="515.54" y="242.1" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">&lt;1&gt;/&lt;2&gt;</text>
+  <line x1="734.91" y1="242.1" x2="804.3" y2="242.1" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="749.8" y="234.1" width="39.61" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="769.61" y="242.1" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Swap</text>
+  <line x1="954" y1="197.9" x2="954" y2="286.3" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="227.61" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Two live instances swap</tspan><tspan x="964" dy="14.49">roles on barge-in at 2x</tspan><tspan x="964" dy="14.49">VRAM cost.</tspan></text>
+  <rect x="20" y="305.3" width="1100" height="97" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
+  <rect x="21" y="306.3" width="178" height="95" fill="#F3FAF6" rx="6.5"/>
+  <rect x="20" y="305.3" width="5" height="97" fill="#1F6F4A" rx="2.5"/>
+  <line x1="198" y1="306.3" x2="198" y2="401.3" stroke="#92CCB1" stroke-width="1"/>
+  <text x="34" y="325.3" font-size="12" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">FlexDuo</tspan></text>
+  <text x="34" y="340.55" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Pluggable Gate</tspan><tspan x="34" dy="14.18">(2502.13472)</tspan></text>
+  <rect x="34" y="378.8" width="121.12" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="94.56" y="387.3" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">False Cut -23.1%</text>
+  <rect x="212" y="320.3" width="107.78" height="67" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="213" y="321.3" width="105.78" height="36.4" fill="#FAF8F3" rx="5"/>
+  <rect x="213" y="352.7" width="105.78" height="5" fill="#FAF8F3"/>
+  <line x1="213" y1="357.7" x2="318.78" y2="357.7" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="265.89" y="332.46" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="265.89" dy="0">Sliding</tspan><tspan x="265.89" dy="14.08">Window</tspan></text>
+  <text x="219.5" y="368.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">Rolling audio</tspan></text>
+  <rect x="347.78" y="320.3" width="173.36" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="348.78" y="321.3" width="171.36" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="348.78" y="339.3" width="171.36" height="5" fill="#E6F4F5"/>
+  <line x1="348.78" y1="344.3" x2="520.13" y2="344.3" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="434.46" y="332.8" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="434.46" dy="0">Context / State Mgr</tspan></text>
+  <text x="355.28" y="355.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="355.28" dy="0">External state router</tspan></text>
+  <rect x="593.52" y="320.3" width="136.52" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="594.52" y="321.3" width="134.52" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="594.52" y="339.3" width="134.52" height="5" fill="#E7F4EE"/>
+  <line x1="594.52" y1="344.3" x2="729.05" y2="344.3" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="661.78" y="332.8" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="661.78" dy="0">Idle Filter State</tspan></text>
+  <text x="601.02" y="355.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="601.02" dy="0">Absorbs BC &amp; noise</tspan></text>
+  <rect x="805.44" y="320.3" width="120.56" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="806.44" y="321.3" width="118.56" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="806.44" y="339.3" width="118.56" height="5" fill="#F0EEF9"/>
+  <line x1="806.44" y1="344.3" x2="925" y2="344.3" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="865.72" y="332.8" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="865.72" dy="0">Any Half-Duplex</tspan></text>
+  <text x="812.94" y="355.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="812.94" dy="0">Plug-and-play</tspan><tspan x="812.94" dy="14.07">core</tspan></text>
+  <line x1="320.78" y1="353.8" x2="345.78" y2="353.8" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="522.13" y1="353.8" x2="591.52" y2="353.8" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="529.09" y="345.8" width="55.47" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="556.83" y="353.8" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3-State</text>
+  <line x1="731.05" y1="353.8" x2="803.44" y2="353.8" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="735.55" y="345.8" width="63.4" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="767.24" y="353.8" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pluggable</text>
+  <line x1="954" y1="313.3" x2="954" y2="394.3" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="964" y="332.06" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="964" dy="0">Plugs onto any</tspan><tspan x="964" dy="14.49">half-duplex LLM; Idle</tspan><tspan x="964" dy="14.49">state cuts false</tspan><tspan x="964" dy="14.49">barge-in 23.1%.</tspan></text>
+  <rect x="20" y="414.3" width="1100" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="422.8" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="428.3" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="422.8" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="166.15" y="428.3" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="298.12" y="422.8" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="314.12" y="428.3" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="433.11" y="422.8" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="449.11" y="428.3" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="561.6" y="422.8" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="577.6" y="428.3" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="674.69" y1="428.3" x2="695.69" y2="428.3" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="700.69" y="428.3" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="792.74" y1="428.3" x2="813.74" y2="428.3" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="818.74" y="428.3" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="448.3" x2="53" y2="448.3" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="448.3" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="20" y="472.3" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="472.3" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="488.3" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Selection guide: Freeze-Omni preserves frozen LLM IQ; FlexDuo retrofits any half-duplex LLM; VITA trades 2x VRAM for instant hot-swap.</tspan></text>
+</svg>

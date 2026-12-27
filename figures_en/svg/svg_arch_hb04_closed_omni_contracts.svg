@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 534.57" width="1140" height="534.57" role="img" aria-label="Closed Realtime Omni API Black-Box Contracts vs. Open Cascade">
+  <title>Closed Realtime Omni API Black-Box Contracts vs. Open Cascade</title>
+  <desc>HB-04 Sec 1 | Strict Black-Box Boundary (No Weight Speculation): Public Transport, Event Protocol, VAD Barge-In &amp; Tool Callbacks</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="533.07" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Closed Realtime Omni API Black-Box Contracts vs. Open Cascade</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">HB-04 Sec 1 | Strict Black-Box Boundary (No Weight Speculation): Public Transport, Event Protocol, VAD Barge-In &amp; Tool Callbacks</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="542" height="240.57" fill="#F8F7FC" rx="8" stroke="#5B4B9E" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="28" y="79.5" width="375.19" height="18" fill="#E2DDF4" rx="4"/>
+  <text x="35" y="88.5" font-size="10.4" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">OpenAI: gpt-realtime / gpt-live-1.2 (Black-Box Contract)</text>
+  <rect x="476.95" y="80" width="77.05" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="515.47" y="88.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Decoupled</text>
+  <rect x="30" y="101.5" width="270" height="80.82" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35" stroke-dasharray="5,3"/>
+  <rect x="31" y="102.5" width="268" height="22" fill="#F0EEF9" rx="5.5"/>
+  <rect x="31" y="119" width="268" height="5.5" fill="#F0EEF9"/>
+  <line x1="31" y1="124.5" x2="299" y2="124.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="165" y="113.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="165" dy="0">Realtime AV Frontend [Black Box]</tspan></text>
+  <text x="38" y="135.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">WebRTC/WS full-duplex audio+video</tspan><tspan x="38" dy="13.52">Per-sec: $0.05 audio / $0.07 AV / $0.02 idle</tspan></text>
+  <rect x="64.68" y="162.32" width="200.63" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="165" y="170.82" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">gpt-realtime / gpt-live-1.2</text>
+  <rect x="322" y="101.5" width="230" height="80.82" fill="#FFFFFF" rx="6.5" stroke="#B87314" stroke-width="1.35" stroke-dasharray="5,3"/>
+  <rect x="323" y="102.5" width="228" height="22" fill="#FDF3E2" rx="5.5"/>
+  <rect x="323" y="119" width="228" height="5.5" fill="#FDF3E2"/>
+  <line x1="323" y1="124.5" x2="551" y2="124.5" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="437" y="113.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="437" dy="0">Decoupled Backend LLM</tspan></text>
+  <text x="330" y="135.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="330" dy="0">Decoupled slow reasoning</tspan><tspan x="330" dy="13.52">Billed separately / token</tspan></text>
+  <rect x="392.88" y="162.32" width="88.25" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="437" y="170.82" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Deep Reason</text>
+  <line x1="301" y1="141.91" x2="320" y2="141.91" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)" marker-start="url(#arrow-arch-control)"/>
+  <rect x="30" y="204.32" width="522" height="99.74" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="31" y="205.32" width="520" height="22" fill="#E6F4F5" rx="5.5"/>
+  <rect x="31" y="221.82" width="520" height="5.5" fill="#E6F4F5"/>
+  <line x1="31" y1="227.32" x2="551" y2="227.32" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="291" y="216.32" font-size="10.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291" dy="0">OpenAI Realtime Public Event Contract</tspan></text>
+  <text x="38" y="238.17" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="38" dy="0">[Ctrl/Stream] session.update | input_audio_buffer.append | response.create</tspan><tspan x="38" dy="13.39">[VAD/Barge-In] speech_started -&gt; response.cancel +</tspan><tspan x="38" dy="13.39">conversation.item.truncate</tspan><tspan x="38" dy="13.39">[Tool Callback] response.function_call_arguments.done -&gt;</tspan><tspan x="38" dy="13.39">conversation.item.create</tspan></text>
+  <line x1="176.16" y1="203.32" x2="176.16" y2="184.32" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)" marker-start="url(#arrow-arch-data)"/>
+  <line x1="405.84" y1="203.32" x2="405.84" y2="184.32" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="578" y="74.5" width="542" height="240.57" fill="#F2FAFB" rx="8" stroke="#2A7B88" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="586" y="79.5" width="365.23" height="18" fill="#D4ECEE" rx="4"/>
+  <text x="593" y="88.5" font-size="10.4" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Google: gemini-live-1 / gemini-live-duplex-1 (Black-Box)</text>
+  <rect x="1009.3" y="80" width="102.7" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="1060.65" y="88.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Duplex Stream</text>
+  <rect x="588" y="101.5" width="280" height="80.82" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35" stroke-dasharray="5,3"/>
+  <rect x="589" y="102.5" width="278" height="22" fill="#F0EEF9" rx="5.5"/>
+  <rect x="589" y="119" width="278" height="5.5" fill="#F0EEF9"/>
+  <line x1="589" y1="124.5" x2="867" y2="124.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="728" y="113.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728" dy="0">Live Interactions API v1beta [Black Box]</tspan></text>
+  <text x="596" y="135.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="596" dy="0">Bidirectional WebRTC/WS AV streams</tspan><tspan x="596" dy="13.52">gemini-live-1: 95% cache; duplex-1: $0.09/$0.105</tspan></text>
+  <rect x="638.53" y="162.32" width="178.95" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="728" y="170.82" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">gemini-live-1 / duplex-1</text>
+  <rect x="890" y="101.5" width="220" height="80.82" fill="#FFFFFF" rx="6.5" stroke="#B87314" stroke-width="1.35" stroke-dasharray="5,3"/>
+  <rect x="891" y="102.5" width="218" height="22" fill="#FDF3E2" rx="5.5"/>
+  <rect x="891" y="119" width="218" height="5.5" fill="#FDF3E2"/>
+  <line x1="891" y1="124.5" x2="1109" y2="124.5" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="1000" y="113.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1000" dy="0">Session &amp; Async Think</tspan></text>
+  <text x="898" y="135.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="898" dy="0">2,000+ voices / 70+ langs</tspan><tspan x="898" dy="13.52">Bg thinking tokens sep.</tspan></text>
+  <rect x="959.49" y="162.32" width="81.02" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="1000" y="170.82" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">v1beta API</text>
+  <line x1="869" y1="141.91" x2="888" y2="141.91" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)" marker-start="url(#arrow-arch-control)"/>
+  <rect x="588" y="204.32" width="522" height="99.74" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="589" y="205.32" width="520" height="22" fill="#E6F4F5" rx="5.5"/>
+  <rect x="589" y="221.82" width="520" height="5.5" fill="#E6F4F5"/>
+  <line x1="589" y1="227.32" x2="1109" y2="227.32" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="849" y="216.32" font-size="10.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="849" dy="0">Gemini Live Public Event Contract</tspan></text>
+  <text x="596" y="238.17" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="596" dy="0">[Ctrl/Stream] setup / client_content | realtime_input (PCM + 1 FPS frame)</tspan><tspan x="596" dy="13.39">[VAD/Barge-In] server_content.interrupted=true (flush audio) /</tspan><tspan x="596" dy="13.39">turn_complete</tspan><tspan x="596" dy="13.39">[Tool Callback] tool_call (async) -&gt; tool_response | tool_call_cancellation</tspan></text>
+  <line x1="734.16" y1="203.32" x2="734.16" y2="184.32" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)" marker-start="url(#arrow-arch-data)"/>
+  <line x1="963.84" y1="203.32" x2="963.84" y2="184.32" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="20" y="327.07" width="1100" height="84.3" fill="#F3FAF6" rx="8" stroke="#1F6F4A" stroke-width="1.3" stroke-dasharray="6,3.5"/>
+  <rect x="28" y="332.07" width="612.83" height="18" fill="#D3EBDF" rx="4"/>
+  <text x="35" y="341.07" font-size="10.4" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">White-Box Baseline: Open Cascade / Self-Hosted OLM (Full Weight Control, Self-Managed GPU)</text>
+  <rect x="1005.33" y="332.57" width="106.67" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1058.67" y="341.07" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">On-Prem / Open</text>
+  <rect x="30" y="354.07" width="255" height="46.3" fill="#FFFFFF" rx="6.5" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="31" y="355.07" width="253" height="22" fill="#FAF8F3" rx="5.5"/>
+  <rect x="31" y="371.57" width="253" height="5.5" fill="#FAF8F3"/>
+  <line x1="31" y1="377.07" x2="284" y2="377.07" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="157.5" y="366.07" font-size="10.3" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="157.5" dy="0">WebRTC + AEC3</tspan></text>
+  <text x="38" y="387.97" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Custom mic-array front</tspan></text>
+  <rect x="305" y="354.07" width="255" height="46.3" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="306" y="355.07" width="253" height="22" fill="#E6F4F5" rx="5.5"/>
+  <rect x="306" y="371.57" width="253" height="5.5" fill="#E6F4F5"/>
+  <line x1="306" y1="377.07" x2="559" y2="377.07" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="432.5" y="366.07" font-size="10.3" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="432.5" dy="0">Open VAD + Stream ASR</tspan></text>
+  <text x="313" y="387.97" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="313" dy="0">Whisper / FireRed / Turn</tspan></text>
+  <rect x="580" y="354.07" width="255" height="46.3" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="581" y="355.07" width="253" height="22" fill="#F0EEF9" rx="5.5"/>
+  <rect x="581" y="371.57" width="253" height="5.5" fill="#F0EEF9"/>
+  <line x1="581" y1="377.07" x2="834" y2="377.07" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="707.5" y="366.07" font-size="10.3" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="707.5" dy="0">Self-Hosted LLM / OLM</tspan></text>
+  <text x="588" y="387.97" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="588" dy="0">White-box | data on-prem</tspan></text>
+  <rect x="855" y="354.07" width="255" height="46.3" fill="#FFFFFF" rx="6.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="856" y="355.07" width="253" height="22" fill="#E7F4EE" rx="5.5"/>
+  <rect x="856" y="371.57" width="253" height="5.5" fill="#E7F4EE"/>
+  <line x1="856" y1="377.07" x2="1109" y2="377.07" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="982.5" y="366.07" font-size="10.3" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="982.5" dy="0">Streaming TTS / Vocoder</tspan></text>
+  <text x="863" y="387.97" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="863" dy="0">TTFA 0.7-1.5 s (cascade)</tspan></text>
+  <line x1="286" y1="377.22" x2="303" y2="377.22" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="561" y1="377.22" x2="578" y2="377.22" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="836" y1="377.22" x2="853" y2="377.22" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="421.37" width="1100" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="429.87" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="435.37" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="150.15" y="429.87" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="166.15" y="435.37" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="298.12" y="429.87" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="314.12" y="435.37" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="433.11" y="429.87" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="449.11" y="435.37" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="561.6" y="429.87" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="577.6" y="435.37" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="674.69" y1="435.37" x2="695.69" y2="435.37" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="700.69" y="435.37" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="792.74" y1="435.37" x2="813.74" y2="435.37" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="818.74" y="435.37" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="455.37" x2="53" y2="455.37" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="455.37" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt / Freeze</text>
+  <rect x="20" y="477.37" width="1100" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="477.37" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="492.52" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Boundary: Closed APIs offload GPU serving with strong AV sync, but internal weights remain opaque; retain open self-hosted fallbacks for privacy, custom mic arrays, and</tspan><tspan x="34" dy="14.9">API deprecation resilience.</tspan></text>
+</svg>

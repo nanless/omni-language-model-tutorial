@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 560.5" width="1140" height="560.5" role="img" aria-label="Four Unified Backbone Topologies: GLM-4-Voice, Step-Audio 2, Kimi-Audio, and MiMo-Audio">
+  <title>Four Unified Backbone Topologies: GLM-4-Voice, Step-Audio 2, Kimi-Audio, and MiMo-Audio</title>
+  <desc>Comparing unified-vocab interleaving, native tool retrieval, continuous+discrete sum with split heads, and 4x8 patching</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="559" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Four Unified Backbone Topologies: GLM-4-Voice, Step-Audio 2, Kimi-Audio, and MiMo-Audio</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Comparing unified-vocab interleaving, native tool retrieval, continuous+discrete sum with split heads, and 4x8 patching</tspan></text>
+  <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="265.25" height="380" fill="#FFFFFF" rx="7.5" stroke="#8BC5CB" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="263.25" height="30" fill="#E6F4F5" rx="6.5"/>
+  <rect x="21" y="99.5" width="263.25" height="6" fill="#E6F4F5"/>
+  <line x1="21" y1="105.5" x2="284.25" y2="105.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="152.62" y="90.5" font-size="12" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">GLM-4-Voice</text>
+  <text x="152.62" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="152.62" dy="0">12.5 Hz 1-VQ | 13:26</tspan></text>
+  <rect x="32" y="133" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="33" y="134" width="239.25" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="33" y="152" width="239.25" height="5" fill="#E6F4F5"/>
+  <line x1="33" y1="157" x2="272.25" y2="157" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="152.62" y="145.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="152.62" dy="0">Whisper Mid Single-VQ</tspan></text>
+  <text x="40" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">12.5 Hz | 16,384 vocab, ultra-low 175</tspan><tspan x="40" dy="14.07">bps</tspan></text>
+  <rect x="32" y="222" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="33" y="223" width="239.25" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="33" y="241" width="239.25" height="5" fill="#F0EEF9"/>
+  <line x1="33" y1="246" x2="272.25" y2="246" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="152.62" y="234.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="152.62" dy="0">GLM-4-9B Unified Vocab</tspan></text>
+  <text x="40" y="256.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Fixed 13 txt : 26 aud, text leads as</tspan><tspan x="40" dy="14.07">prompter</tspan></text>
+  <rect x="32" y="311" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="33" y="312" width="239.25" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="33" y="330" width="239.25" height="5" fill="#FDF3E2"/>
+  <line x1="33" y1="335" x2="272.25" y2="335" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="152.62" y="323.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="152.62" dy="0">Streaming CosyVoice</tspan></text>
+  <text x="40" y="345.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Starts on 10 aud tokens, vocoder</tspan><tspan x="40" dy="14.07">adds timbre</tspan></text>
+  <line x1="152.62" y1="201" x2="152.62" y2="220" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="122.96" y="202.25" width="59.33" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="152.62" y="210.5" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">175 bps</text>
+  <line x1="152.62" y1="290" x2="152.62" y2="309" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="70.03" y="430" width="165.19" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="152.62" y="438.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">175 bps | 23-step start</text>
+  <text x="152.62" y="413.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="152.62" dy="0">Fixed text prompt, vocoder timbre</tspan></text>
+  <rect x="298.25" y="74.5" width="265.25" height="380" fill="#FFFFFF" rx="7.5" stroke="#B9B0DE" stroke-width="1.3"/>
+  <rect x="299.25" y="75.5" width="263.25" height="30" fill="#F0EEF9" rx="6.5"/>
+  <rect x="299.25" y="99.5" width="263.25" height="6" fill="#F0EEF9"/>
+  <line x1="299.25" y1="105.5" x2="562.5" y2="105.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="430.88" y="90.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Step-Audio 2</text>
+  <text x="430.88" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="430.88" dy="0">2:3 Ratio + Native Tools</tspan></text>
+  <rect x="310.25" y="133" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="311.25" y="134" width="239.25" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="311.25" y="152" width="239.25" height="5" fill="#E6F4F5"/>
+  <line x1="311.25" y1="157" x2="550.5" y2="157" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="430.88" y="145.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="430.88" dy="0">Dual-CB / v2 12.5Hz</tspan></text>
+  <text x="318.25" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="318.25" dy="0">16.7+25 Hz exact 120 ms; v2 unifies</tspan><tspan x="318.25" dy="14.07">12.5 Hz</tspan></text>
+  <rect x="310.25" y="222" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="311.25" y="223" width="239.25" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="311.25" y="241" width="239.25" height="5" fill="#F0EEF9"/>
+  <line x1="311.25" y1="246" x2="550.5" y2="246" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="430.88" y="234.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="430.88" dy="0">2:3 Interleaved + Tools</tspan></text>
+  <text x="318.25" y="256.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="318.25" dy="0">Native tool/search calls, zero</tspan><tspan x="318.25" dy="14.07">multi-min drift</tspan></text>
+  <rect x="310.25" y="311" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="311.25" y="312" width="239.25" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="311.25" y="330" width="239.25" height="5" fill="#FDF3E2"/>
+  <line x1="311.25" y1="335" x2="550.5" y2="335" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="430.88" y="323.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="430.88" dy="0">Stream Vocoder / Song</tspan></text>
+  <text x="318.25" y="345.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="318.25" dy="0">Preserves dialect prosody &amp; singing</tspan><tspan x="318.25" dy="14.07">quality</tspan></text>
+  <line x1="430.88" y1="201" x2="430.88" y2="220" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="401.21" y="202.25" width="59.33" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="430.88" y="210.5" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2:3 mix</text>
+  <line x1="430.88" y1="290" x2="430.88" y2="309" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="355.51" y="430" width="150.73" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="430.88" y="438.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">120 ms | Tool Calling</text>
+  <text x="430.88" y="413.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="430.88" dy="0">Keeps singing &amp; native retrieval</tspan></text>
+  <rect x="576.5" y="74.5" width="265.25" height="380" fill="#FFFFFF" rx="7.5" stroke="#E5BE84" stroke-width="1.3"/>
+  <rect x="577.5" y="75.5" width="263.25" height="30" fill="#FDF3E2" rx="6.5"/>
+  <rect x="577.5" y="99.5" width="263.25" height="6" fill="#FDF3E2"/>
+  <line x1="577.5" y1="105.5" x2="840.75" y2="105.5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="709.12" y="90.5" font-size="12" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Kimi-Audio</text>
+  <text x="709.12" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="709.12" dy="0">Cont+Disc Sum | 2 Heads</tspan></text>
+  <rect x="588.5" y="133" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="589.5" y="134" width="239.25" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="589.5" y="152" width="239.25" height="5" fill="#E6F4F5"/>
+  <line x1="589.5" y1="157" x2="828.75" y2="157" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="709.12" y="145.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="709.12" dy="0">12.5Hz Disc + Whisper</tspan></text>
+  <text x="596.5" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="596.5" dy="0">Frame-wise sum fusion; no seq bloat,</tspan><tspan x="596.5" dy="14.07">keeps SFX</tspan></text>
+  <rect x="588.5" y="222" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="589.5" y="223" width="239.25" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="589.5" y="241" width="239.25" height="5" fill="#F0EEF9"/>
+  <line x1="589.5" y1="246" x2="828.75" y2="246" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="709.12" y="234.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="709.12" dy="0">Qwen2.5-7B Backbone</tspan></text>
+  <text x="596.5" y="256.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="596.5" dy="0">~9.8B unified multitask, speech &amp;</tspan><tspan x="596.5" dy="14.07">acoustic cues</tspan></text>
+  <rect x="588.5" y="311" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="589.5" y="312" width="239.25" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="589.5" y="330" width="239.25" height="5" fill="#E7F4EE"/>
+  <line x1="589.5" y1="335" x2="828.75" y2="335" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="709.12" y="323.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="709.12" dy="0">Split Parallel Txt/Aud</tspan></text>
+  <text x="596.5" y="345.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="596.5" dy="0">Blocks softmax denominator clash &amp;</tspan><tspan x="596.5" dy="14.07">speech tax</tspan></text>
+  <line x1="709.12" y1="201" x2="709.12" y2="220" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="679.46" y="202.25" width="59.33" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="709.12" y="210.5" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz</text>
+  <line x1="709.12" y1="290" x2="709.12" y2="309" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="641.34" y="430" width="135.58" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="709.12" y="438.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Zero Softmax Clash</text>
+  <text x="709.12" y="413.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="709.12" dy="0">Additive input, split output heads</tspan></text>
+  <rect x="854.75" y="74.5" width="265.25" height="380" fill="#FFFFFF" rx="7.5" stroke="#92CCB1" stroke-width="1.3"/>
+  <rect x="855.75" y="75.5" width="263.25" height="30" fill="#E7F4EE" rx="6.5"/>
+  <rect x="855.75" y="99.5" width="263.25" height="6" fill="#E7F4EE"/>
+  <line x1="855.75" y1="105.5" x2="1119" y2="105.5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="987.38" y="90.5" font-size="12" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MiMo-Audio</text>
+  <text x="987.38" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="987.38" dy="0">4x8 Patching Sequence</tspan></text>
+  <rect x="866.75" y="133" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="867.75" y="134" width="239.25" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="867.75" y="152" width="239.25" height="5" fill="#E6F4F5"/>
+  <line x1="867.75" y1="157" x2="1107" y2="157" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="987.38" y="145.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="987.38" dy="0">Multi-CB Audio Seq</tspan></text>
+  <text x="874.75" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="874.75" dy="0">8 RVQ layers x 4 frames, preserves</tspan><tspan x="874.75" dy="14.07">fine detail</tspan></text>
+  <rect x="866.75" y="222" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="867.75" y="223" width="239.25" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="867.75" y="241" width="239.25" height="5" fill="#F0EEF9"/>
+  <line x1="867.75" y1="246" x2="1107" y2="246" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="987.38" y="234.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="987.38" dy="0">4x8 Patching + LLM</tspan></text>
+  <text x="874.75" y="256.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="874.75" dy="0">4-to-1 step compression cuts</tspan><tspan x="874.75" dy="14.07">backbone attn cost</tspan></text>
+  <rect x="866.75" y="311" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="867.75" y="312" width="239.25" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="867.75" y="330" width="239.25" height="5" fill="#FDF3E2"/>
+  <line x1="867.75" y1="335" x2="1107" y2="335" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="987.38" y="323.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="987.38" dy="0">Patch Unpack + Vocoder</tspan></text>
+  <text x="874.75" y="345.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="874.75" dy="0">Lightweight unpack expands patch to</tspan><tspan x="874.75" dy="14.07">RVQ audio</tspan></text>
+  <line x1="987.38" y1="201" x2="987.38" y2="220" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="950.48" y="202.25" width="73.79" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="987.38" y="210.5" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4x8 Patch</text>
+  <line x1="987.38" y1="290" x2="987.38" y2="309" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="919.59" y="430" width="135.58" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="987.38" y="438.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4x8 Patch Compress</text>
+  <text x="987.38" y="413.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="987.38" dy="0">Folds time &amp; CBs to shrink steps</tspan></text>
+  <rect x="20" y="466.5" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="475" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="480.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="179.97" y="475" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="195.97" y="480.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="314.96" y="475" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="330.96" y="480.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="443.45" y="475" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="459.45" y="480.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="556.55" y1="480.5" x2="577.55" y2="480.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="582.55" y="480.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <rect x="20" y="504.5" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#E5BE84" stroke-width="1.2"/>
+  <rect x="20" y="504.5" width="4.5" height="32" fill="#B87314" rx="2"/>
+  <text x="34" y="520.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Key trade-off: unified vocab interleaving risks Softmax competition; Kimi-Audio isolates text/audio heads, while MiMo-Audio compresses step length via 4x8 patching.</tspan></text>
+</svg>
