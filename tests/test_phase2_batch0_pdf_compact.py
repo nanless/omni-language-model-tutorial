@@ -703,8 +703,14 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
 
         orig_root = build_pdf.ROOT
         orig_css = build_pdf.PDF_CSS
+        orig_resolve = build_pdf.resolve_volume_documents
         try:
             build_pdf.ROOT = tree_root
+            build_pdf.resolve_volume_documents = (
+                lambda m, volume=build_pdf.DEFAULT_PDF_VOLUME, *, english=False, root=tree_root: orig_resolve(
+                    m, volume=volume, english=english, root=tree_root
+                )
+            )
             if css_override is not None:
                 build_pdf.PDF_CSS = css_override
             html_text, outline = build_pdf.build_combined_html_for_edition(
@@ -713,6 +719,7 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
                 english=True,
                 digest="b0cafefeed12",
                 extra_css=PORTABLE_FIXTURE_EXTRA_CSS,
+                volume="legacy",
             )
             identity = build_pdf.html_input_identity(html_text.encode("utf-8"))
 
@@ -733,11 +740,13 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
                 creator_tool="scripts/build_pdf_en.py",
                 expected_font_size=15.5,
                 min_pages=1,
+                volume="legacy",
             )
             return fin_pdf, PdfReader(io.BytesIO(fin_pdf.read_bytes())), int(stats["pages"]["pages"])
         finally:
             build_pdf.ROOT = orig_root
             build_pdf.PDF_CSS = orig_css
+            build_pdf.resolve_volume_documents = orig_resolve
 
     def test_live_chromium_open_compact_eliminates_blank_page_orphan_lead_and_h4_inversion(self) -> None:
         if not self.runnable_chrome:

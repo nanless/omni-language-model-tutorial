@@ -126,6 +126,27 @@
     return q === "1" || q === "true";
   }
 
+  function getRequestedTab(validTabs, aliases, fallbackTab) {
+    var raw = String(getSearchParams().get("tab") || "").trim().toLowerCase();
+    var validList = Array.isArray(validTabs) ? validTabs : [];
+    var aliasMap = (aliases && typeof aliases === "object") ? aliases : {};
+    var mapped = raw && Object.prototype.hasOwnProperty.call(aliasMap, raw) ? String(aliasMap[raw]).toLowerCase() : raw;
+    if (mapped && validList.indexOf(mapped) !== -1) {
+      if (typeof document !== "undefined" && document.documentElement) {
+        if (document.documentElement.classList) {
+          document.documentElement.classList.add("lab-tab-focused");
+        } else {
+          var cls = document.documentElement.getAttribute("class") || "";
+          if (cls.indexOf("lab-tab-focused") === -1) {
+            document.documentElement.setAttribute("class", (cls + " lab-tab-focused").trim());
+          }
+        }
+      }
+      return mapped;
+    }
+    return fallbackTab !== undefined ? fallbackTab : (validList[0] || "");
+  }
+
   function getTheme() {
     if (typeof document !== "undefined" && document.documentElement) {
       if (document.documentElement.dataset && document.documentElement.dataset.theme === "dark") {
@@ -455,7 +476,7 @@
 
     var wrap = document.createElement("div");
     wrap.id = "labSwitcherGroup";
-    wrap.className = "top-nav-group lab-switcher-group hide-in-embed";
+    wrap.className = "top-nav-group lab-switcher-group lab-embed-nav-hide";
 
     var overview = document.createElement("a");
     overview.id = "labOverviewLink";
@@ -508,7 +529,7 @@
 
     var github = document.createElement("a");
     github.id = "labGithubLink";
-    github.className = "lab-overview-link lab-github-link hide-in-embed";
+    github.className = "lab-overview-link lab-github-link lab-embed-nav-hide";
     github.setAttribute("href", GITHUB_REPO_URL);
     github.setAttribute("target", "_blank");
     github.setAttribute("rel", "noopener noreferrer");
@@ -623,6 +644,7 @@
     formatNum: formatNum,
     detectLang: detectLang,
     isEmbed: isEmbed,
+    getRequestedTab: getRequestedTab,
     getTheme: getTheme,
     applyTheme: applyTheme,
     onThemeChange: onThemeChange,

@@ -329,37 +329,19 @@ class TestHB07AndHB05BeginnerGuideParity(unittest.TestCase):
             self.assertNotIn(calque, zh_text, f"HB-07 ZH contains forbidden calque: {calque}")
 
         for label, text in (("HB-07 ZH", zh_text), ("HB-07 EN", en_text)):
-            self.assertIn("phantom_rollback.py", text, f"{label} missing phantom_rollback.py instructions")
-            self.assertIn("ModuleNotFoundError", text, f"{label} missing ModuleNotFoundError guard")
-            py_blocks = re.findall(r"```python\n(.*?)```", text, flags=re.DOTALL)
-            ws1_blocks = [b for b in py_blocks if "class BargeInFenceProcessor" in b]
-            self.assertEqual(len(ws1_blocks), 1, f"{label}: expected 1 BargeInFenceProcessor block")
-            ws1_tree = ast.parse(ws1_blocks[0])
-            has_mnf_handler = any(
-                isinstance(node, ast.Try)
-                and any(isinstance(st, ast.ImportFrom) and st.module == "phantom_rollback" for st in node.body)
-                and any(isinstance(h.type, ast.Name) and h.type.id == "ModuleNotFoundError" for h in node.handlers)
-                for node in ast.walk(ws1_tree)
-            )
-            self.assertTrue(
-                has_mnf_handler,
-                f"{label}: §2.2 must wrap 'from phantom_rollback import ...' in try/except ModuleNotFoundError",
-            )
-            with tempfile.TemporaryDirectory() as empty_dir:
-                script_file = Path(empty_dir) / "voice_agent_mcp.py"
-                script_file.write_text(ws1_blocks[0], encoding="utf-8")
-                p_guard = subprocess.run(
-                    [sys.executable, str(script_file)],
-                    cwd=empty_dir,
-                    text=True,
-                    capture_output=True,
-                    check=False,
-                )
-                self.assertNotEqual(p_guard.returncode, 0)
-                self.assertIn("ModuleNotFoundError", p_guard.stderr)
-                self.assertIn("phantom_rollback.py", p_guard.stderr)
-            for stage in ("Stage A", "Stage B", "Stage C", "Stage D"):
-                self.assertIn(stage, text, f"{label} missing {stage}")
+            # v2.0 HB-07 delegates runnable workshop code to standalone workshops/01..04/ source packages
+            for ws_rel in (
+                "workshops/01_voice_agent_duplex/src/rollback.py",
+                "workshops/01_voice_agent_duplex/src/duplex_pipeline.py",
+                "workshops/01_voice_agent_duplex/src/run_agent.py",
+                "workshops/02_codec_eval_and_redlines/src/run_eval_suite.py",
+                "workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py",
+                "workshops/04_streaming_edge_and_safety/src/run_edge_gate.py",
+            ):
+                self.assertIn(ws_rel, text, f"{label} missing workshop entrypoint link {ws_rel}")
+                ws_path = ROOT / ws_rel
+                self.assertTrue(ws_path.is_file(), f"Missing workshop source file {ws_rel}")
+                ast.parse(ws_path.read_text(encoding="utf-8"), filename=ws_rel)
             for line in text.splitlines():
                 if line.startswith("|") and line.endswith("|") and "---" not in line:
                     cols = len(line.strip("|").split("|"))

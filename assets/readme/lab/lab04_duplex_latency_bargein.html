@@ -100,7 +100,7 @@
     <p class="sub" data-i18n="intro">人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线、FireRedVAD / Parakeet-Realtime-EOU 端点预设与原生全双工，观察播放头推进与打断回滚，并在下方用 2026-12-25 公开费率快照核算三轨实时账单与双 H100 HA 盈亏平衡。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" aria-label="3 步引导探索" id="guideCard">
+  <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
     <p class="guide-title" data-i18n="guideTitle">3 步引导探索（看懂 1 秒冷场、端点预设与三轨实时计费账单）</p>
     <div class="guide-grid">
       <div class="guide-step">
@@ -292,6 +292,31 @@
       <tbody id="billingTableBody"></tbody>
     </table>
     <div id="billingSummary" class="note-box info" aria-live="polite"></div>
+  </section>
+
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 真实人声对比听诊条（Audio Pack v2 · 双声道全双工抢话与回声）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · Stereo 16 kHz</span>
+    </div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">建议佩戴耳机试听（左声道 Ch0 = 用户麦克风，右声道 Ch1 = 助手播报）：亲耳对比「回馈词不抢话」、「170 ms 真打断停嘴」与「无 AEC 回声漏回引发自打断」三种真实双工状态。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2DupHoldCap">1. 回馈词不抢话（Backchannel Hold · 立体声）</p>
+        <p class="v2-audio-meta" data-i18n="v2DupHoldMeta">1.40 s 左耳用户轻声「嗯嗯」，右耳助手保持 DUAL 续说不中断。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/duplex_backchannel_hold_stereo.wav" aria-label="立体声全双工回馈词不抢话" data-aria-zh="立体声全双工回馈词不抢话" data-aria-en="Stereo full-duplex backchannel hold clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2DupBargeCap">2. 真打断 170 ms 迅速停嘴（Barge-In Yield · 立体声）</p>
+        <p class="v2-audio-meta" data-i18n="v2DupBargeMeta">1.50 s 左耳用户喊「等等，改地址！」，右耳助手 170 ms 内收声并改口确认。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/duplex_bargein_yield_stereo.wav" aria-label="立体声全双工真打断停嘴" data-aria-zh="立体声全双工真打断停嘴" data-aria-en="Stereo full-duplex barge-in yield clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2DupEchoCap">3. 无 AEC 回声自打断反例（Echo Self-Interrupt · 立体声）</p>
+        <p class="v2-audio-meta" data-i18n="v2DupEchoMeta">无人发言，仅 +45 ms / -8 dB 扬声器回声漏进 Ch0 即触发两次误自打断。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav" aria-label="立体声无回声消除自打断反例" data-aria-zh="立体声无回声消除自打断反例" data-aria-en="Stereo no-AEC echo self-interrupt failure clip"></audio>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -579,6 +604,14 @@ const Lab4 = (function () {
   const I18N = {
     zh: {
       pageTitle: "Lab 4 · 全双工打断、V2V 延迟瀑布与三轨实时计费实验室",
+      v2Title: "🎧 真实人声对比听诊条（Audio Pack v2 · 双声道全双工抢话与回声）",
+      v2Desc: "建议佩戴耳机试听（左声道 Ch0 = 用户麦克风，右声道 Ch1 = 助手播报）：亲耳对比「回馈词不抢话」、「170 ms 真打断停嘴」与「无 AEC 回声漏回引发自打断」三种真实双工状态。",
+      v2DupHoldCap: "1. 回馈词不抢话（Backchannel Hold · 立体声）",
+      v2DupHoldMeta: "1.40 s 左耳用户轻声「嗯嗯」，右耳助手保持 DUAL 续说不中断。",
+      v2DupBargeCap: "2. 真打断 170 ms 迅速停嘴（Barge-In Yield · 立体声）",
+      v2DupBargeMeta: "1.50 s 左耳用户喊「等等，改地址！」，右耳助手 170 ms 内收声并改口确认。",
+      v2DupEchoCap: "3. 无 AEC 回声自打断反例（Echo Self-Interrupt · 立体声）",
+      v2DupEchoMeta: "无人发言，仅 +45 ms / -8 dB 扬声器回声漏进 Ch0 即触发两次误自打断。",
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
@@ -648,6 +681,14 @@ const Lab4 = (function () {
     },
     en: {
       pageTitle: "Lab 4 · Full-Duplex Barge-In, V2V Latency & 3-Track Billing Lab",
+      v2Title: "🎧 Real Stereo Full-Duplex Comparison Strip (Audio Pack v2)",
+      v2Desc: "Use headphones (Left Ch0 = User mic, Right Ch1 = Assistant speaker) to compare backchannel floor holding, a 170 ms barge-in yield, and a no-AEC echo self-interrupt failure.",
+      v2DupHoldCap: "1. Backchannel Hold (Stereo)",
+      v2DupHoldMeta: "User says a short backchannel at 1.40 s on Left; Assistant keeps speaking smoothly on Right.",
+      v2DupBargeCap: "2. True Barge-In Yield in 170 ms (Stereo)",
+      v2DupBargeMeta: "User interrupts at 1.50 s on Left; Assistant yields within 170 ms (<200 ms target) and confirms.",
+      v2DupEchoCap: "3. No-AEC Echo Self-Interrupt Failure (Stereo)",
+      v2DupEchoMeta: "No human speech: +45 ms / -8 dB speaker echo leaks into Ch0 and causes two false dropouts.",
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",

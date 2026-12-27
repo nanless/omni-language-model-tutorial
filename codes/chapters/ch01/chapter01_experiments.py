@@ -54,14 +54,14 @@ def _run_e01_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
     if trace:
         rows = [
-            ("([A,T]->[T], duplex=none)", res["env_audio_qa"]),
-            ("([S]->[S], duplex=none)", res["textless_speech"]),
-            ("([S]->[S,T], duplex=L2)", res["full_duplex_chat"]),
-            ("([T,A,I,V]->[T,S], duplex=L1)", res["av_omni_model"]),
-            ("([S,T]->[S,T], tools=True)", res["booking_voice_agent"]),
+            ("([A,T]->[T], duplex=none)", "环境声问答 ([A,T]->[T], 无双工)", res["env_audio_qa"]),
+            ("([S]->[S], duplex=none)", "纯语音模型 ([S]->[S], 无双工)", res["textless_speech"]),
+            ("([S]->[S,T], duplex=L2)", "全双工对话 ([S]->[S,T], L2 全双工)", res["full_duplex_chat"]),
+            ("([T,A,I,V]->[T,S], duplex=L1)", "音视频全模态 ([T,A,I,V]->[T,S], L1 半双工)", res["av_omni_model"]),
+            ("([S,T]->[S,T], tools=True)", "外接工具语音智能体 ([S,T]->[S,T], 含工具)", res["booking_voice_agent"]),
         ]
-        for idx, (contract, cls_name) in enumerate(rows, start=1):
-            print(format_trace_step(idx, contract, cls_name))
+        for idx, (lbl_en, lbl_zh, cls_name) in enumerate(rows, start=1):
+            print(format_trace_step(idx, lbl_en if lang == "en" else lbl_zh, cls_name))
     return res
 
 
@@ -141,13 +141,22 @@ def _run_e01_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     by_rate = {r["rate_hz"]: r for r in attn_rows}
     if trace:
         for idx, row in enumerate(attn_rows, start=1):
-            print(
-                format_trace_step(
-                    idx,
-                    f"f_r={row['rate_hz']:5.1f} Hz (N={row['seq_len']:,})",
-                    f"N^2={int(row['attn_pairs']):,}, per-layer={row['per_layer_attn_gflops']:,.2f} GFLOPs ({row['quadratic_ratio_vs_ref']:.2f}x vs 4Hz)",
+            if lang == "en":
+                print(
+                    format_trace_step(
+                        idx,
+                        f"f_r={row['rate_hz']:5.1f} Hz (N={row['seq_len']:,})",
+                        f"N^2={int(row['attn_pairs']):,}, per-layer={row['per_layer_attn_gflops']:,.2f} GFLOPs ({row['quadratic_ratio_vs_ref']:.2f}x vs 4Hz)",
+                    )
                 )
-            )
+            else:
+                print(
+                    format_trace_step(
+                        idx,
+                        f"帧率 f_r={row['rate_hz']:5.1f} Hz (步数 N={row['seq_len']:,})",
+                        f"注意力对 N^2={int(row['attn_pairs']):,}, 单层算力={row['per_layer_attn_gflops']:,.2f} GFLOPs (相对 4 Hz 为 {row['quadratic_ratio_vs_ref']:.2f}x)",
+                    )
+                )
     return {
         "mel_100hz_pairs": int(by_rate[100.0]["attn_pairs"]),
         "mimi_12p5hz_pairs": int(by_rate[12.5]["attn_pairs"]),
@@ -169,15 +178,18 @@ def _run_e01_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     wavtok_comp = compression_ratio_vs_pcm(r_wavtok, sample_rate_hz=24000.0, bits_per_sample=16)
     dual_comp = compression_ratio_vs_pcm(r_dual, sample_rate_hz=24000.0, bits_per_sample=16)
     if trace:
-        for idx, (name, bps, comp) in enumerate(
+        for idx, (name_en, name_zh, bps, comp) in enumerate(
             [
-                ("MOSS-Audio-Tokenizer 16-cb (12.5 Hz, 16x1024)", r_moss, moss_comp),
-                ("WavTokenizer single-cb (40 Hz, V=4096)", r_wavtok, wavtok_comp),
-                ("DualCodec 6-cb (12.5 Hz, 16384 + 5x1024)", r_dual, dual_comp),
+                ("MOSS-Audio-Tokenizer 16-cb (12.5 Hz, 16x1024)", "MOSS-Audio-Tokenizer 16 码本 (12.5 Hz, 16x1024)", r_moss, moss_comp),
+                ("WavTokenizer single-cb (40 Hz, V=4096)", "WavTokenizer 单码本 (40 Hz, V=4096)", r_wavtok, wavtok_comp),
+                ("DualCodec 6-cb (12.5 Hz, 16384 + 5x1024)", "DualCodec 6 码本 (12.5 Hz, 16384 + 5x1024)", r_dual, dual_comp),
             ],
             start=1,
         ):
-            print(format_trace_step(idx, name, f"{bps:.1f} bps ({comp:.1f}x vs 24k 16-bit PCM)"))
+            if lang == "en":
+                print(format_trace_step(idx, name_en, f"{bps:.1f} bps ({comp:.1f}x vs 24k 16-bit PCM)"))
+            else:
+                print(format_trace_step(idx, name_zh, f"{bps:.1f} bps (相对 24 kHz 16-bit PCM 压缩 {comp:.1f}x)"))
     return {
         "moss_16cb_bps": round(r_moss, 4),
         "wavtokenizer_bps": round(r_wavtok, 4),
@@ -221,13 +233,22 @@ def _run_e01_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     p_rows = paradigm_af_budget(duration_s=600.0)
     if trace:
         for idx, row in enumerate(p_rows, start=1):
-            print(
-                format_trace_step(
-                    idx,
-                    f"Paradigm {row['paradigm']} ({row['name']})",
-                    f"10m steps={row['input_steps_for_duration']:,}, TTFA={row['ttfa_range_ms']}, duplex={row['duplex_support']}",
+            if lang == "en":
+                print(
+                    format_trace_step(
+                        idx,
+                        f"Paradigm {row['paradigm']} ({row['name']})",
+                        f"10m steps={row['input_steps_for_duration']:,}, TTFA={row['ttfa_range_ms']}, duplex={row['duplex_support']}",
+                    )
                 )
-            )
+            else:
+                print(
+                    format_trace_step(
+                        idx,
+                        f"范式 {row['paradigm']} ({row['name']})",
+                        f"10 分钟输入步数={row['input_steps_for_duration']:,}, 首包延迟 TTFA={row['ttfa_range_ms']}, 双工支持={row['duplex_support']}",
+                    )
+                )
     return {
         row["paradigm"]: {
             "input_steps_10m": row["input_steps_for_duration"],
@@ -391,8 +412,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e01_02,
         section="§1.2.1",
         kernel="ch01/core/rate_mismatch.py",
-        try_it_zh="对比 24 kHz PCM 与 12.5 Hz Mimi 相对 4 tok/s 文本的 6000x 与 3.125x 倍率鸿沟。",
-        try_it_en="Contrast the 6000x PCM-to-text gap with Mimi's 3.125x temporal ratio.",
+        try_it_zh="调节口语文本速率参数 text_rate_tps（默认 4.0 tok/s），对比 24 kHz PCM 与 12.5 Hz Mimi 相对文本的倍率鸿沟。",
+        try_it_en="Adjust text_rate_tps (default 4.0 tok/s) to contrast the 6000x PCM-to-text gap with Mimi's 3.125x temporal ratio.",
     ),
     ExerciseSpec(
         id="E01-03",
@@ -417,8 +438,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e01_04,
         section="§1.2.3",
         kernel="ch01/core/rate_mismatch.py",
-        try_it_zh="核验帧率从 100 Hz 压缩 8 倍到 12.5 Hz 如何直接砍掉 64 倍自注意力算力。",
-        try_it_en="Verify how an 8x rate drop (100 -> 12.5 Hz) yields a 64x quadratic attention saving.",
+        try_it_zh="调整音频时长参数 duration_s（默认 600.0 s），核验帧率从 100 Hz 降 8 倍到 12.5 Hz 如何始终砍掉 64 倍注意力算力。",
+        try_it_en="Sweep duration_s (default 600.0 s) to verify an 8x rate drop (100 -> 12.5 Hz) always yields a 64x quadratic attention saving.",
     ),
     ExerciseSpec(
         id="E01-05",

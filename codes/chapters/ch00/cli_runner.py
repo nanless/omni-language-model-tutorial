@@ -674,6 +674,97 @@ def _extract_runtime_error_details(exc: BaseException, stub_file: str = "") -> d
     return details
 
 
+def _format_param_cli_literal(val: Any, kind: ParamKind) -> str:
+    """Format a validated ParamSpec value into a clean CLI literal for ``--param KEY=VAL``."""
+    if kind == "bool":
+        return "true" if bool(val) else "false"
+    if kind == "int":
+        return str(int(val))
+    if kind == "float":
+        return _format_float(float(val))
+    return str(val)
+
+
+def _pick_example_param_value(spec: ParamSpec, *, prefer_alt: bool = True) -> str:
+    """Choose a guaranteed-valid CLI example value for *spec* (preferring a non-default value)."""
+    default = spec.default
+    if not prefer_alt:
+        return _format_param_cli_literal(default, spec.kind)
+
+    if spec.kind == "bool":
+        return _format_param_cli_literal(not bool(default), "bool")
+
+    if spec.choices:
+        for choice in spec.choices:
+            if choice != default:
+                return _format_param_cli_literal(choice, spec.kind)
+        return _format_param_cli_literal(spec.choices[0], spec.kind)
+
+    if spec.kind == "int":
+        d = int(default)
+        lo = int(spec.min_val) if spec.min_val is not None else None
+        hi = int(spec.max_val) if spec.max_val is not None else None
+        candidates: list[int] = [
+            int(round(d * 1.5)),
+            d * 2,
+            d + 1,
+            int(round(d * 0.5)),
+            d - 1,
+        ]
+        if lo is not None and hi is not None:
+            candidates.extend([(lo + hi) // 2, hi, lo])
+        elif hi is not None:
+            candidates.append(hi)
+        elif lo is not None:
+            candidates.append(lo)
+        for cand in candidates:
+            if cand == d:
+                continue
+            if lo is not None and cand < lo:
+                continue
+            if hi is not None and cand > hi:
+                continue
+            return str(cand)
+        return str(d)
+
+    if spec.kind == "float":
+        d = float(default)
+        lo = float(spec.min_val) if spec.min_val is not None else None
+        hi = float(spec.max_val) if spec.max_val is not None else None
+        candidates_f: list[float] = []
+        if d != 0.0:
+            candidates_f.extend([round(d * 1.5, 4), round(d * 0.5, 4), round(d * 2.0, 4)])
+        else:
+            candidates_f.extend([0.5, 1.0, 0.25])
+        if lo is not None and hi is not None:
+            candidates_f.extend([round((lo + hi) * 0.5, 4), round(lo + (hi - lo) * 0.25, 4), hi, lo])
+        elif hi is not None:
+            candidates_f.append(hi)
+        elif lo is not None:
+            candidates_f.append(lo)
+        for cand_f in candidates_f:
+            if not math.isfinite(cand_f) or math.isclose(cand_f, d, rel_tol=1e-9, abs_tol=1e-12):
+                continue
+            if lo is not None and cand_f < lo:
+                continue
+            if hi is not None and cand_f > hi:
+                continue
+            return _format_float(cand_f)
+        return _format_float(d)
+
+    return str(default)
+
+
+def _build_param_cli_command(spec_id: str, params: Sequence[ParamSpec]) -> str:
+    """Build a copy-pasteable ``omni_lab.py`` command exposing every registered ``ParamSpec``."""
+    parts = [".venv/bin/python", "scripts/omni_lab.py", "run", spec_id]
+    for idx, pspec in enumerate(params):
+        val_lit = _pick_example_param_value(pspec, prefer_alt=(idx == 0))
+        parts.extend(["--param", f"{pspec.name}={val_lit}"])
+    parts.append("--trace")
+    return " ".join(parts)
+
+
 def _parse_param_value(raw_val: str, spec: ParamSpec, lang: str) -> Any:
     """Parse and validate a single ``KEY=VAL`` string according to ``ParamSpec``."""
     stripped = raw_val.strip()
@@ -1904,6 +1995,12 @@ class ChapterCLI:
         if try_prompt:
             prompt_label = "Try it" if lang == "en" else "试一试"
             lines.append(f"  {prompt_label}: {try_prompt}")
+
+        task = self._get_student_tasks().get(spec.id)
+        if task is not None and task.params and task.ref_param_fn is not None:
+            run_label = "Try running" if lang == "en" else "可直接运行"
+            cmd_str = _build_param_cli_command(spec.id, task.params)
+            lines.append(f"  {run_label}: {cmd_str}")
 
         return "\n".join(lines)
 

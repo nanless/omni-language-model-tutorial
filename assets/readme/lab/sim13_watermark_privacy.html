@@ -82,7 +82,7 @@
     <p class="sub" data-i18n="intro">将第 16 章三大可验证安全与隐私核心放入同一实验台：扩频/心理声学/Codec-in-the-loop 三代水印的精确二项显著性 p 值、香农容量与 Deepfake-Eval-2024 野外 AUC 暴跌 48% 压测；McAdams 声道极角 φ^α 实时弯曲；以及 2026-12-25 全球音频 AI 法规合规审计器。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+  <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
     <div class="guide-head">
       <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（从“洗白崩溃”到“声道匿名”再到“合规核验”）</p>
       <span id="statusBadge" class="badge">RVQ Washout · α=0.80 · 2026-12-25 Audit</span>
@@ -384,6 +384,32 @@
             <tbody id="lawTbody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 真实人声对比听诊条（Audio Pack v2 · 水印抗噪与声纹母源）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · 16 kHz PCM16</span>
+    </div>
+    <div class="vol-warn" style="margin:.35rem 0 .45rem" data-i18n="v2VolWarn">🔊 音量安全提示：请先调低音量再试听。所有音频禁用自动播放（preload="none"）。</div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">实听干净人声与 +5 dB 咖啡馆强噪声降质母源：对照上方水印 BER 二项检验与 McAdams 共振峰弯曲实验，直观理解为什么“实验室干净录音”与“野外噪声/重编码”之间存在巨大鲁棒性落差。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2ZhCleanCap">1. 3.20 s 中文干净母源（水印与匿名化基线）</p>
+        <p class="v2-audio-meta" data-i18n="v2ZhCleanMeta">清晰共振峰与四声包络，便于听辨水印隐蔽度与 McAdams α 弯曲失真。</p>
+        <audio controls preload="none" src="../../audio/v2/hero/hero_zh_cafe_clean_3200ms.wav" aria-label="3.20 秒中文干净母源" data-aria-zh="3.20 秒中文干净母源" data-aria-en="3.20 s Mandarin clean speech baseline"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2NoiseCap">2. 3.20 s 咖啡馆 +5 dB 野外噪声对照</p>
+        <p class="v2-audio-meta" data-i18n="v2NoiseMeta">真实餐厅环境底噪压低信噪比，直接模拟野外水印提取 BER 飙升工况。</p>
+        <audio controls preload="none" src="../../audio/v2/hero/hero_cafe_mix_snr5db.wav" aria-label="咖啡馆 +5 dB 野外噪声对照" data-aria-zh="咖啡馆 +5 dB 野外噪声对照" data-aria-en="3.20 s cafe +5 dB noisy channel stress clip"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EnCleanCap">3. 3.20 s 英文干净母源对照（Hero Clip EN）</p>
+        <p class="v2-audio-meta" data-i18n="v2EnCleanMeta">"Please cancel order forty-two... wait, actually send it to the third-floor cafe."</p>
+        <audio controls preload="none" src="../../audio/v2/hero/hero_en_cafe_clean_3200ms.wav" aria-label="3.20 秒英文干净母源" data-aria-zh="3.20 秒英文干净母源" data-aria-en="3.20 s English clean speech baseline"></audio>
       </div>
     </div>
   </section>
@@ -828,6 +854,15 @@ const Sim13 = (function () {
   const I18N = {
     zh: {
       pageTitle: "Sim-13 · 三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 合规检查台",
+      v2Title: "🎧 真实人声对比听诊条（Audio Pack v2 · 水印抗噪与声纹母源）",
+      v2VolWarn: "🔊 音量安全提示：请先调低音量再试听。所有音频禁用自动播放（preload=\"none\"）。",
+      v2Desc: "实听干净人声与 +5 dB 咖啡馆强噪声降质母源：对照上方水印 BER 二项检验与 McAdams 共振峰弯曲实验，直观理解为什么“实验室干净录音”与“野外噪声/重编码”之间存在巨大鲁棒性落差。",
+      v2ZhCleanCap: "1. 3.20 s 中文干净母源（水印与匿名化基线）",
+      v2ZhCleanMeta: "清晰共振峰与四声包络，便于听辨水印隐蔽度与 McAdams α 弯曲失真。",
+      v2NoiseCap: "2. 3.20 s 咖啡馆 +5 dB 野外噪声对照",
+      v2NoiseMeta: "真实餐厅环境底噪压低信噪比，直接模拟野外水印提取 BER 飙升工况。",
+      v2EnCleanCap: "3. 3.20 s 英文干净母源对照（Hero Clip EN）",
+      v2EnCleanMeta: "\"Please cancel order forty-two... wait, actually send it to the third-floor cafe.\"",
       navLabel: "课程导航",
       ceGroupLabel: "快捷反例触发器",
       tablistLabel: "实验模块切换",
@@ -937,6 +972,15 @@ const Sim13 = (function () {
     },
     en: {
       pageTitle: "Sim-13 · 3-Gen Watermark BER, McAdams Pole Warping & 2026-12-25 Compliance Workbench",
+      v2Title: "🎧 Real Speech Comparison Strip (Audio Pack v2 · Watermark & Privacy Baselines)",
+      v2VolWarn: "🔊 Volume Safety: Lower device volume before playing. Autoplay is disabled (preload=\"none\").",
+      v2Desc: "Compare clean speech against a +5 dB noisy cafe channel to hear why in-the-wild environmental degradation drives up watermark bit-error rate and challenges McAdams anonymization.",
+      v2ZhCleanCap: "1. 3.20 s Mandarin Clean Baseline (Hero Clip ZH)",
+      v2ZhCleanMeta: "Clean vocal tract formants serving as a watermark imperceptibility and McAdams reference.",
+      v2NoiseCap: "2. 3.20 s Cafe +5 dB Noisy Channel Stress Clip",
+      v2NoiseMeta: "Real ambient babble illustrating field degradation that spikes watermark BER.",
+      v2EnCleanCap: "3. 3.20 s English Clean Baseline (Hero Clip EN)",
+      v2EnCleanMeta: "\"Please cancel order forty-two... wait, actually send it to the third-floor cafe.\"",
       navLabel: "Course navigation",
       ceGroupLabel: "Quick counterexample triggers",
       tablistLabel: "Simulator module tabs",
@@ -1741,7 +1785,10 @@ const Sim13 = (function () {
     update();
   });
 
-  setActiveTab("wm", false);
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(TAB_IDS, { watermark: "wm", ber: "wm", mcadams: "mc", privacy: "mc", compliance: "law", eu: "law" }, "wm")
+    : "wm";
+  setActiveTab(initialTab, false);
   applyLang();
   update();
 })();

@@ -11,7 +11,7 @@ description: >-
 
 # Omni Chapter & Evidence Sync Runbook
 
-Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **169 + 169** PNG figures + **39 + 39** pedagogical chapter SVGs (`figures/svg/*.svg` & `figures_en/svg/*.svg`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **831** active arXiv IDs (`reports/reference_titles.json` & `802` `reports/paper_readings.tsv` rows), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,211** benchmark fields.
+Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **23 + 23** standalone exercise workbooks (`exercises/` & `exercises_en/`, 332 chapter exercises + 6 Appendix C checks = 338), **169 + 169** PNG figures + **45 + 45** pedagogical chapter SVGs (`figures/svg/*.svg` & `figures_en/svg/*.svg`), **138** language-bar docs, `docs/beginner_qa.json` (96 questions), `docs/maintainers/denylist-and-governance.md`, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **443** numbered `\tag` equations in chapter prose (`min_equations: 420`; `bilingual_triage`: `205` H2 sections, `463` display blocks, `272` tables), **831** active arXiv IDs (`reports/reference_titles.json` & `802` `reports/paper_readings.tsv` rows), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,211** benchmark fields.
 
 ## 1. Two-Phase Bilingual Sync (`zh_rewrite` vs `bilingual_release`)
 
@@ -19,7 +19,7 @@ Bilingual synchronization follows two explicit workflow stages tracked by `workf
 
 - **Phase A (`zh_rewrite` / `--profile zh-dev`)**: edit `chapters/*.md` and `codes/chapters/ch00/research/*.md` cleanly without blocking on immediate 1:1 EN mirroring (`scripts/bilingual_triage.py`, `scripts/review_bilingual.py`, and EN strict parity gates are deferred to Phase B). Preserve factual fidelity via `scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check` (MUST pass `--baseline-ref HEAD --mode check` to enable per-chapter number+unit diffing and Formula Diff Guard; omitting `--baseline-ref` skips Section `[C]` baseline diffing) plus `scripts/style_lint.py --strict` and `edition_cutoff_date: "2026-12-25"` cross-file consistency.
 - **Phase B (`bilingual_release` / `--profile full-release`)**: mirror every `chapters/*.md` change into `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`), restoring full 1:1 bilingual parity:
-  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (`scripts/book_manifest.json:quality_floors.min_equations: 480` is active and strictly enforced by `scripts/quality_check{,_en}.py`).
+  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (currently **443** numbered `\tag` equations; `scripts/book_manifest.json:quality_floors.min_equations: 420` is active and strictly enforced by `scripts/quality_check{,_en}.py`).
   - **H2 sections & equation notes**: `reports/bilingual_readings.json` tracks H2 section parity and SHA-256-keyed `display_differences` notes—whenever you add, remove, or rename an H2 heading in ANY chapter or `HB-00`–`HB-07` handbook (e.g., `HB-05` `codes/chapters/ch00/research{,_en}/05_exercises_audio_and_labs.md`), you MUST update `reports/bilingual_readings.json` in lockstep; `reports/bilingual_conditions.tsv` (`1,912` rows, archival snapshot from commit `f81f88c4`) is NOT a live sync target.
   - **EN interactive tool links & TeX CJK**: every EN Markdown link to any of the **14** offline interactive tools (`assets/readme/lab/lab0*.html` and `assets/readme/lab/sim*.html`) MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
 - **Single-chapter budget & no hardcoded PDF page counts**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**; visible prose follows zero-Emoji Chinese semantic callout prefixes and `<details data-pdf-mode="open-compact">` for long proofs. **Never hardcode exact current PDF page counts in PDF-compiled `chapters/*.md` or `chapters_en/*.md` prose** (page numbers drift across typesetting rebuilds and belong only in release notes, README summaries, or the PDF's generated TOC).
@@ -54,19 +54,21 @@ Hard invariants ALWAYS enforced across both stages: zero `denylisted_arxiv_ids` 
 
 ## 4. Structural Metadata Sync & Validation Gates
 
-After any heading, exercise anchor, glossary, or chapter-list edit, sync anchors and check all 86 bilingual language bars plus bilingual glossary sync:
+After any heading, exercise anchor, glossary, or chapter-list edit, sync anchors and check all 138 bilingual language bars plus bilingual glossary and v2 SSOT sync:
 ```bash
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/chapter_anchors.py --check
 .venv/bin/python scripts/language_bars.py --check
 .venv/bin/python scripts/sync_glossary.py --check
+.venv/bin/python scripts/sync_ssot_artifacts.py --check
 ```
 
 Run full editorial, parity, and cryptographic ledger gates:
 ```bash
-# 1. Strict editorial & notation lint (ZH and EN; soft warnings are telemetry unless --fail-on-soft is passed)
+# 1. Strict editorial, notation & native-English prose lint (ZH and EN; soft warnings are telemetry unless --fail-on-soft is passed)
 .venv/bin/python scripts/style_lint.py --strict chapters codes/chapters/ch00/research codes/chapters/ch00/COVERAGE.md codes/chapters/ch00/THIRD_PARTY.md README.md scripts/README.md codes/chapters/README.md codes/chapters/ch00/upstream/README.md
 .venv/bin/python scripts/style_lint.py --strict --en chapters_en codes/chapters/ch00/research_en codes/chapters/ch00/COVERAGE_EN.md codes/chapters/ch00/THIRD_PARTY_EN.md README_EN.md scripts/README_EN.md codes/chapters/README_EN.md codes/chapters/ch00/upstream/README_EN.md
+.venv/bin/python scripts/prose_lint_en.py --strict
 
 # 2. Cryptographic citation, claim, line-relocation, bilingual & benchmark ledgers
 .venv/bin/python scripts/relocate_evidence_lines.py --check
@@ -93,7 +95,7 @@ Run full editorial, parity, and cryptographic ledger gates:
 # 3. Full ZH/EN publication gates & unit tests
 .venv/bin/python scripts/quality_check.py
 .venv/bin/python scripts/quality_check_en.py
-.venv/bin/python -m unittest tests/test_claim_evidence.py tests/test_paper_readings.py tests/test_relocate_evidence_lines.py tests/test_style_lint_thresholds.py tests/test_bilingual_triage.py tests/test_pedagogical_guardrails.py tests/test_benchmark_sources.py tests/test_benchmark_followup.py
+.venv/bin/python -m unittest tests/test_claim_evidence.py tests/test_paper_readings.py tests/test_relocate_evidence_lines.py tests/test_style_lint_thresholds.py tests/test_v2_ssot_and_lint.py tests/test_bilingual_triage.py tests/test_pedagogical_guardrails.py tests/test_benchmark_sources.py tests/test_benchmark_followup.py
 ```
 
 ## 5. Equation Sub-Tags (`\tag{c-ka}`) & Real Human Speech Anchors

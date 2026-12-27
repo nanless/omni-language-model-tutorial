@@ -124,8 +124,12 @@ def _run_e18_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     theory_p_cut_1500 = analytical_vad_cutoff_prob(1500.0, mu_log=6.75, sigma_log=0.45)
     theory_p_cut_1800 = analytical_vad_cutoff_prob(1800.0, mu_log=6.75, sigma_log=0.45)
     if trace:
-        print(format_trace_step(1, "Analytic log-normal tail P(T>hang)", f"600 ms={theory_p_cut_600*100:.1f}% -> 1500 ms={theory_p_cut_1500*100:.2f}% (sample={np.mean(blocks_ms > 1500)*100:.1f}%) -> 1800 ms={theory_p_cut_1800*100:.1f}%"))
-        print(format_trace_step(2, "Adaptive patient-hangover rescue", f"cutoff {vad_res['default_cutoff_rate']*100:.1f}% -> {vad_res['adaptive_cutoff_rate']*100:.1f}% (rescued {vad_res['rescued_fraction_of_cutoffs']*100:.1f}%, fluent end={vad_res['fluent_turn_end_hangover_ms']:.0f} ms)"))
+        if lang == "en":
+            print(format_trace_step(1, "Analytic log-normal tail P(T>hang)", f"600 ms={theory_p_cut_600*100:.1f}% -> 1500 ms={theory_p_cut_1500*100:.2f}% (sample={np.mean(blocks_ms > 1500)*100:.1f}%) -> 1800 ms={theory_p_cut_1800*100:.1f}%"))
+            print(format_trace_step(2, "Adaptive patient-hangover rescue", f"cutoff {vad_res['default_cutoff_rate']*100:.1f}% -> {vad_res['adaptive_cutoff_rate']*100:.1f}% (rescued {vad_res['rescued_fraction_of_cutoffs']*100:.1f}%, fluent end={vad_res['fluent_turn_end_hangover_ms']:.0f} ms)"))
+        else:
+            print(format_trace_step(1, "口吃静默阻塞对数正态尾概率 P(T>hang)", f"600 ms 误截={theory_p_cut_600*100:.1f}% -> 1500 ms={theory_p_cut_1500*100:.2f}%（样本实测={np.mean(blocks_ms > 1500)*100:.1f}%）-> 1800 ms={theory_p_cut_1800*100:.1f}%"))
+            print(format_trace_step(2, "自适应宽容挂起救援效果", f"误截率从 {vad_res['default_cutoff_rate']*100:.1f}% 降至 {vad_res['adaptive_cutoff_rate']*100:.1f}%（挽救 {vad_res['rescued_fraction_of_cutoffs']*100:.1f}%，流利句尾挂起={vad_res['fluent_turn_end_hangover_ms']:.0f} ms）"))
     return {
         "theory_cutoff_prob_600ms": round(theory_p_cut_600, 4),
         "theory_cutoff_prob_1500ms": round(theory_p_cut_1500, 6),
@@ -146,8 +150,12 @@ def _run_e18_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     w_healthy = whisper_chunk_truncation_audit(n_words=35, speaking_rate_wpm=140.0, chunk_sec=30.0)
     w_dys = whisper_chunk_truncation_audit(n_words=35, speaking_rate_wpm=48.0, chunk_sec=30.0)
     if trace:
-        print(format_trace_step(1, "VSA collapse & FCR elevation", f"VSA {healthy_v['vsa_hz2']:.0f} -> {dys_v['vsa_hz2']:.0f} Hz^2 (-{100*(1-vsa_retention):.1f}%), FCR {healthy_v['fcr']:.3f} -> {dys_v['fcr']:.3f}"))
-        print(format_trace_step(2, "Whisper 30 s window (35 words)", f"healthy {w_healthy['utterance_sec']:.1f} s vs dysarthric {w_dys['utterance_sec']:.1f} s (truncated {w_dys['truncated_fraction']*100:.1f}%)"))
+        if lang == "en":
+            print(format_trace_step(1, "VSA collapse & FCR elevation", f"VSA {healthy_v['vsa_hz2']:.0f} -> {dys_v['vsa_hz2']:.0f} Hz^2 (-{100*(1-vsa_retention):.1f}%), FCR {healthy_v['fcr']:.3f} -> {dys_v['fcr']:.3f}"))
+            print(format_trace_step(2, "Whisper 30 s window (35 words)", f"healthy {w_healthy['utterance_sec']:.1f} s vs dysarthric {w_dys['utterance_sec']:.1f} s (truncated {w_dys['truncated_fraction']*100:.1f}%)"))
+        else:
+            print(format_trace_step(1, "构音障碍元音空间塌缩与 FCR 抬升", f"元音空间面积 VSA 从 {healthy_v['vsa_hz2']:.0f} 缩至 {dys_v['vsa_hz2']:.0f} Hz^2（-{100*(1-vsa_retention):.1f}%），FCR 从 {healthy_v['fcr']:.3f} 升至 {dys_v['fcr']:.3f}"))
+            print(format_trace_step(2, "Whisper 30 秒滑窗截断审计 (35 词)", f"健康语速={w_healthy['utterance_sec']:.1f} s vs 构音障碍={w_dys['utterance_sec']:.1f} s（被截断比例 {w_dys['truncated_fraction']*100:.1f}%）"))
     return {
         "healthy_vsa_hz2": round(healthy_v["vsa_hz2"], 1),
         "dysarthric_vsa_hz2": round(dys_v["vsa_hz2"], 1),
@@ -165,8 +173,12 @@ def _run_e18_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         n_train=400, n_test=400, bio_effect=0.55, confound_prob=0.90, device_shift=3.2, seed=1806
     )
     if trace:
-        print(format_trace_step(1, "Naive classifier under device confounding", f"random={conf_res['naive_spurious_auc_random_split']:.4f}, balanced={conf_res['naive_auc_balanced_deconfounded']:.4f}, inverted={conf_res['naive_auc_device_inverted_site']:.4f} (device leak={conf_res['naive_device_leakage_auc']:.4f})"))
-        print(format_trace_step(2, "Orthogonal de-confounded projection", f"random={conf_res['deconfounded_auc_random_split']:.4f}, device leak={conf_res['deconfounded_device_leakage_auc']:.4f}, balanced={conf_res['deconfounded_auc_balanced']:.4f}, inverted={conf_res['deconfounded_auc_device_inverted']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Naive classifier under device confounding", f"random={conf_res['naive_spurious_auc_random_split']:.4f}, balanced={conf_res['naive_auc_balanced_deconfounded']:.4f}, inverted={conf_res['naive_auc_device_inverted_site']:.4f} (device leak={conf_res['naive_device_leakage_auc']:.4f})"))
+            print(format_trace_step(2, "Orthogonal de-confounded projection", f"random={conf_res['deconfounded_auc_random_split']:.4f}, device leak={conf_res['deconfounded_device_leakage_auc']:.4f}, balanced={conf_res['deconfounded_auc_balanced']:.4f}, inverted={conf_res['deconfounded_auc_device_inverted']:.4f}"))
+        else:
+            print(format_trace_step(1, "设备混杂下的朴素分类器捷径崩塌", f"随机切分虚高 AUC={conf_res['naive_spurious_auc_random_split']:.4f}，均衡集={conf_res['naive_auc_balanced_deconfounded']:.4f}，设备反转院区跌至 {conf_res['naive_auc_device_inverted_site']:.4f}（设备泄漏 AUC={conf_res['naive_device_leakage_auc']:.4f}）"))
+            print(format_trace_step(2, "正交投影去混杂后稳健表现", f"随机集={conf_res['deconfounded_auc_random_split']:.4f}，设备泄漏降至 {conf_res['deconfounded_device_leakage_auc']:.4f}，均衡集={conf_res['deconfounded_auc_balanced']:.4f}，反转院区={conf_res['deconfounded_auc_device_inverted']:.4f}"))
     return {
         "naive_spurious_auc_random": round(conf_res["naive_spurious_auc_random_split"], 4),
         "naive_auc_balanced_deconf": round(conf_res["naive_auc_balanced_deconfounded"], 4),
@@ -184,8 +196,12 @@ def _run_e18_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     fc = respiratory_acoustic_features(cough_wav, SAMPLE_RATE)
     fw = respiratory_acoustic_features(wheeze_wav, SAMPLE_RATE)
     if trace:
-        print(format_trace_step(1, "Dry cough impulsive broadband", f"kurtosis={fc['excess_kurtosis']:.2f}, flatness={fc['spectral_flatness']:.4f}, tonal_peak={fc['tonal_peak_to_median_db']:.2f} dB"))
-        print(format_trace_step(2, "Expiratory wheeze narrowband", f"kurtosis={fw['excess_kurtosis']:.2f}, flatness={fw['spectral_flatness']:.4f}, tonal_peak={fw['tonal_peak_to_median_db']:.2f} dB"))
+        if lang == "en":
+            print(format_trace_step(1, "Dry cough impulsive broadband", f"kurtosis={fc['excess_kurtosis']:.2f}, flatness={fc['spectral_flatness']:.4f}, tonal_peak={fc['tonal_peak_to_median_db']:.2f} dB"))
+            print(format_trace_step(2, "Expiratory wheeze narrowband", f"kurtosis={fw['excess_kurtosis']:.2f}, flatness={fw['spectral_flatness']:.4f}, tonal_peak={fw['tonal_peak_to_median_db']:.2f} dB"))
+        else:
+            print(format_trace_step(1, "干咳瞬态宽带冲击特征", f"超额峰度={fc['excess_kurtosis']:.2f}，谱平坦度={fc['spectral_flatness']:.4f}，窄带音调峰={fc['tonal_peak_to_median_db']:.2f} dB"))
+            print(format_trace_step(2, "呼气哮鸣音窄带谐波特征", f"超额峰度={fw['excess_kurtosis']:.2f}，谱平坦度={fw['spectral_flatness']:.4f}，窄带音调峰={fw['tonal_peak_to_median_db']:.2f} dB"))
     return {
         "cough_excess_kurtosis": round(fc["excess_kurtosis"], 3),
         "wheeze_excess_kurtosis": round(fw["excess_kurtosis"], 3),
@@ -204,7 +220,12 @@ def _run_e18_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         vocoder_ms=45.0, playback_buf_ms=35.0, utterance_dur_ms=3500.0, hearing_aid_wall_ms=5.0,
     )
     if trace:
-        print(format_trace_step(1, "80 ms causal streaming vs 3.5 s batch", f"{ecog['streaming_onset_ms']:.1f} ms vs {ecog['utterance_batch_ms']:.1f} ms ({ecog['latency_reduction_ratio']:.2f}x faster, {ecog['exceeds_hearing_aid_wall_ratio']:.1f}x hearing-aid 5 ms wall)"))
+        if lang == "en":
+            print(format_trace_step(1, "80 ms causal streaming vs 3.5 s utterance batch", f"streaming_onset={ecog['streaming_onset_ms']:.1f} ms vs batch={ecog['utterance_batch_ms']:.1f} ms ({ecog['latency_reduction_ratio']:.2f}x faster)"))
+            print(format_trace_step(2, "Real-time & hearing-aid physical wall check", f"sub_1s={ecog['sub_1s_streaming']}, exceeds 5 ms hearing-aid wall by {ecog['exceeds_hearing_aid_wall_ratio']:.1f}x"))
+        else:
+            print(format_trace_step(1, "80 ms 因果流式 ECoG 对比 3.5 s 整句缓存", f"流式首音延迟={ecog['streaming_onset_ms']:.1f} ms vs 整句批处理={ecog['utterance_batch_ms']:.1f} ms（提速 {ecog['latency_reduction_ratio']:.2f} 倍）"))
+            print(format_trace_step(2, "亚秒级实时性与 5 ms 助听器物理墙对比", f"满足亚秒流式={ecog['sub_1s_streaming']}，仍为 5 ms 助听器梳状滤波红线的 {ecog['exceeds_hearing_aid_wall_ratio']:.1f} 倍"))
     return {
         "streaming_onset_ms": round(float(ecog["streaming_onset_ms"]), 1),
         "utterance_batch_ms": round(float(ecog["utterance_batch_ms"]), 1),
@@ -234,7 +255,12 @@ def _run_e18_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     rmse_unreg = float(np.sqrt(np.mean((inv_unreg["u_hat"] - u_true) ** 2)))
     rmse_smooth = float(np.sqrt(np.mean((inv_smooth["u_hat"] - u_true) ** 2)))
     if trace:
-        print(format_trace_step(1, "Ill-conditioned A (cond=25) AAI", f"unreg RMSE={rmse_unreg:.4f} -> smooth RMSE={rmse_smooth:.4f} ({rmse_unreg/rmse_smooth:.2f}x drop), KKT grad={inv_smooth['kkt_grad_norm']:.2e}"))
+        if lang == "en":
+            print(format_trace_step(1, "Ill-conditioned forward matrix A (cond=25)", f"unregularized AAI RMSE={rmse_unreg:.4f} (noise amplified by small singular value)"))
+            print(format_trace_step(2, "2nd-order kinematic smoothing (lambda=0.35)", f"smooth RMSE={rmse_smooth:.4f} ({rmse_unreg/rmse_smooth:.2f}x drop), KKT grad={inv_smooth['kkt_grad_norm']:.2e}"))
+        else:
+            print(format_trace_step(1, "病态声学前向矩阵反演 (条件数 cond=25)", f"无正则 AAI 均方根误差 RMSE={rmse_unreg:.4f}（小奇异值剧烈放大观测噪声）"))
+            print(format_trace_step(2, "二阶差分运动学平滑解 (lambda=0.35)", f"平滑后 RMSE 降至 {rmse_smooth:.4f}（误差缩减 {rmse_unreg/rmse_smooth:.2f} 倍），KKT 梯度残差={inv_smooth['kkt_grad_norm']:.2e}"))
     return {
         "forward_cond_number": round(float(s_vals[0] / s_vals[-1]), 2),
         "unreg_aai_rmse": round(rmse_unreg, 4),
@@ -248,7 +274,12 @@ def _run_e18_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     rates = articulatory_rate_comparison(duration_s=60.0)
     comp_x = rates["ssl_hubert_50hz"]["tokens_or_frames"] / rates["sylber2_4p5hz_syllabic"]["tokens_or_frames"]
     if trace:
-        print(format_trace_step(1, "60 s sequence count ladder", f"50 Hz SSL={int(rates['ssl_hubert_50hz']['tokens_or_frames'])} -> Mimi 12.5 Hz={int(rates['mimi_12p5hz_8cb']['tokens_or_frames'])} -> Sylber 2.0 4.5 Hz={int(rates['sylber2_4p5hz_syllabic']['tokens_or_frames'])} ({comp_x:.2f}x)"))
+        if lang == "en":
+            print(format_trace_step(1, "60 s frame/unit count ladder", f"50 Hz SSL={int(rates['ssl_hubert_50hz']['tokens_or_frames'])} -> Mimi 12.5 Hz={int(rates['mimi_12p5hz_8cb']['tokens_or_frames'])} -> Sylber 2.0 4.5 Hz={int(rates['sylber2_4p5hz_syllabic']['tokens_or_frames'])}"))
+            print(format_trace_step(2, "Syllabic compression & bitrate", f"{comp_x:.2f}x shorter than 50 Hz SSL, est bitrate={rates['sylber2_4p5hz_syllabic']['bps']:.1f} bps"))
+        else:
+            print(format_trace_step(1, "60 秒音频序列长度阶梯对比", f"50 Hz SSL={int(rates['ssl_hubert_50hz']['tokens_or_frames'])} 帧 -> Mimi 12.5 Hz={int(rates['mimi_12p5hz_8cb']['tokens_or_frames'])} 帧 -> Sylber 2.0 4.5 Hz={int(rates['sylber2_4p5hz_syllabic']['tokens_or_frames'])} 音节单元"))
+            print(format_trace_step(2, "音节级压缩比与估算信息率", f"较 50 Hz SSL 缩短 {comp_x:.2f} 倍，估算比特率={rates['sylber2_4p5hz_syllabic']['bps']:.1f} bps"))
     return {
         "ssl_50hz_frames_60s": int(rates["ssl_hubert_50hz"]["tokens_or_frames"]),
         "sparc_50hz_frames_60s": int(rates["sparc_50hz_14ch"]["tokens_or_frames"]),
@@ -267,8 +298,12 @@ def _run_e18_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     alias_bird = nyquist_foldover_hz(6200.0, 8000.0)
     alias_bat = nyquist_foldover_hz(45000.0, 16000.0)
     if trace:
-        print(format_trace_step(1, "80-bin HTK Mel bin width", f"300 Hz={bw_300:.2f} Hz -> 6000 Hz={bw_6000:.2f} Hz ({bw_6000/bw_300:.3f}x coarser); 256-bin={bw_perch_256:.2f} Hz"))
-        print(format_trace_step(2, "Nyquist aliasing foldover", f"bird 6.2 kHz @ 8 kHz -> {alias_bird:.0f} Hz; bat 45 kHz @ 16 kHz -> {alias_bat:.0f} Hz"))
+        if lang == "en":
+            print(format_trace_step(1, "80-bin HTK Mel bin width", f"300 Hz={bw_300:.2f} Hz -> 6000 Hz={bw_6000:.2f} Hz ({bw_6000/bw_300:.3f}x coarser); 256-bin={bw_perch_256:.2f} Hz"))
+            print(format_trace_step(2, "Nyquist aliasing foldover", f"bird 6.2 kHz @ 8 kHz -> {alias_bird:.0f} Hz; bat 45 kHz @ 16 kHz -> {alias_bat:.0f} Hz"))
+        else:
+            print(format_trace_step(1, "80 维 HTK 梅尔局部带宽展宽", f"300 Hz 处={bw_300:.2f} Hz -> 6000 Hz 处={bw_6000:.2f} Hz（粗糙 {bw_6000/bw_300:.3f} 倍）；256 维梅尔={bw_perch_256:.2f} Hz"))
+            print(format_trace_step(2, "奈奎斯特欠采样频率混叠折叠", f"6.2 kHz 鸟鸣在 8 kHz 采样下折返至 {alias_bird:.0f} Hz；45 kHz 蝙蝠超声在 16 kHz 下折返至 {alias_bat:.0f} Hz"))
     return {
         "mel80_bw_300hz": round(bw_300, 2),
         "mel80_bw_6000hz": round(bw_6000, 2),
@@ -286,7 +321,12 @@ def _run_e18_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         shots_per_class=5, n_query_per_class=25, seed=1812,
     )
     if trace:
-        print(format_trace_step(1, "Projection effective rank & unseen marine 5-shot acc", f"fine rank={perch['fine_grained_effective_rank']:.1f} (acc {perch['fine_grained_unseen_acc']*100:.1f}%) vs coarse rank={perch['coarse_effective_rank']:.1f} (acc {perch['coarse_unseen_acc']*100:.1f}%, gain=+{perch['transfer_gain_pp']:.1f} pp)"))
+        if lang == "en":
+            print(format_trace_step(1, "Embedding subspace effective rank", f"fine-grained 48-species rank={perch['fine_grained_effective_rank']:.1f} vs coarse rank={perch['coarse_effective_rank']:.1f}"))
+            print(format_trace_step(2, "Unseen marine 5-shot prototype transfer", f"fine={perch['fine_grained_unseen_acc']*100:.1f}% vs coarse={perch['coarse_unseen_acc']*100:.1f}% (transfer gain=+{perch['transfer_gain_pp']:.1f} pp)"))
+        else:
+            print(format_trace_step(1, "嵌入子空间有效秩对比", f"48 细粒度物种训练有效秩={perch['fine_grained_effective_rank']:.1f} vs 粗粒度训练有效秩={perch['coarse_effective_rank']:.1f}"))
+            print(format_trace_step(2, "未见海洋生物 5-shot 原型迁移准确率", f"细粒度嵌入={perch['fine_grained_unseen_acc']*100:.1f}% vs 粗粒度={perch['coarse_unseen_acc']*100:.1f}%（跨类群迁移增益 +{perch['transfer_gain_pp']:.1f} pp）"))
     return {
         "fine_effective_rank": round(float(perch["fine_grained_effective_rank"]), 2),
         "coarse_effective_rank": round(float(perch["coarse_effective_rank"]), 2),
@@ -303,8 +343,12 @@ def _run_e18_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     pr_h = envelope_spectrum_bpfo_probe(sig_h, SAMPLE_RATE, bpfo)
     pr_f = envelope_spectrum_bpfo_probe(sig_f, SAMPLE_RATE, bpfo)
     if trace:
-        print(format_trace_step(1, "Analytic vs detected BPFO", f"{bpfo:.3f} Hz vs {pr_f['detected_bpfo_hz']:.3f} Hz"))
-        print(format_trace_step(2, "Envelope 1x BPFO SNR", f"healthy={pr_h['bpfo_1x_snr_db']:.2f} dB -> fault={pr_f['bpfo_1x_snr_db']:.2f} dB (2x={pr_f['bpfo_2x_snr_db']:.2f} dB)"))
+        if lang == "en":
+            print(format_trace_step(1, "Analytic vs detected BPFO", f"{bpfo:.3f} Hz vs {pr_f['detected_bpfo_hz']:.3f} Hz"))
+            print(format_trace_step(2, "Envelope 1x BPFO SNR", f"healthy={pr_h['bpfo_1x_snr_db']:.2f} dB -> fault={pr_f['bpfo_1x_snr_db']:.2f} dB (2x={pr_f['bpfo_2x_snr_db']:.2f} dB)"))
+        else:
+            print(format_trace_step(1, "外圈故障特征频率 BPFO 解析对比检出", f"理论解析={bpfo:.3f} Hz vs 希尔伯特包络谱检出={pr_f['detected_bpfo_hz']:.3f} Hz"))
+            print(format_trace_step(2, "包络谱 1 倍频 BPFO 信噪比跃升", f"健康轴承={pr_h['bpfo_1x_snr_db']:.2f} dB -> 剥落故障={pr_f['bpfo_1x_snr_db']:.2f} dB（2 倍频={pr_f['bpfo_2x_snr_db']:.2f} dB）"))
     return {
         "analytic_bpfo_hz": round(bpfo, 3),
         "detected_fault_bpfo_hz": round(pr_f["detected_bpfo_hz"], 3),
@@ -319,8 +363,12 @@ def _run_e18_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 def _run_e18_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     dc = dcase_domain_shift_anomaly_eval(seed=1814)
     if trace:
-        print(format_trace_step(1, "Mahalanobis domain-shift collapse & adapt", f"src pAUC={dc['src_mahal_pauc01']:.4f} -> unadapt={dc['mixed_unadapt_mahal_pauc01']:.4f} -> adapt={dc['mixed_adapt_mahal_pauc01']:.4f} (inflation {dc['empirical_mahal_shift_inflation']:.1f} vs theory {dc['analytic_mahal_shift_inflation']:.1f})"))
-        print(format_trace_step(2, "DCASE 2026 dual-mic ambient cancellation", f"single-mic pAUC={dc['dcase26_single_mic_noisy_pauc01']:.4f} -> dual-mic={dc['dcase26_dual_mic_clean_pauc01']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Mahalanobis domain-shift collapse & adapt", f"src pAUC={dc['src_mahal_pauc01']:.4f} -> unadapt={dc['mixed_unadapt_mahal_pauc01']:.4f} -> adapt={dc['mixed_adapt_mahal_pauc01']:.4f} (inflation {dc['empirical_mahal_shift_inflation']:.1f} vs theory {dc['analytic_mahal_shift_inflation']:.1f})"))
+            print(format_trace_step(2, "DCASE 2026 dual-mic ambient cancellation", f"single-mic pAUC={dc['dcase26_single_mic_noisy_pauc01']:.4f} -> dual-mic={dc['dcase26_dual_mic_clean_pauc01']:.4f}"))
+        else:
+            print(format_trace_step(1, "马氏距离域偏移崩塌与目标域适配", f"源域 pAUC={dc['src_mahal_pauc01']:.4f} -> 未适配混合域={dc['mixed_unadapt_mahal_pauc01']:.4f} -> 适配后={dc['mixed_adapt_mahal_pauc01']:.4f}（距离膨胀实测 {dc['empirical_mahal_shift_inflation']:.1f} vs 理论 {dc['analytic_mahal_shift_inflation']:.1f}）"))
+            print(format_trace_step(2, "DCASE 2026 双麦克风背景噪声抵消", f"单麦带噪 pAUC={dc['dcase26_single_mic_noisy_pauc01']:.4f} -> 双麦抵消后={dc['dcase26_dual_mic_clean_pauc01']:.4f}"))
     return {
         "src_mahal_auc": round(dc["src_mahal_auc"], 4),
         "src_mahal_pauc01": round(dc["src_mahal_pauc01"], 4),
@@ -347,8 +395,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="Stuttering Silent-Block Default VAD Cutoff vs. Adaptive Patient Hangover",
         equations=("Eq. 20-1", "Eq. 20-2"), epistemic="mechanistic_toy",
         section="§20.1.2", kernel="ch19/core/clinical_stutter_respiratory.py", fn=_run_e18_04,
-        try_it_zh="将 default_hangover_ms 提高到 1000 ms，比较固定延迟代价与自适应救援收益。",
-        try_it_en="Raise default_hangover_ms to 1000 ms to compare fixed lag cost vs. adaptive rescue.",
+        try_it_zh="将挂起时长 hangover_ms 提高到 1000 ms 或 1500 ms，比较固定延迟代价与自适应救援收益。",
+        try_it_en="Raise hangover_ms to 1000 ms or 1500 ms to compare fixed lag cost vs. adaptive rescue.",
     ),
     ExerciseSpec(
         id="E20-02",
@@ -437,8 +485,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="Rolling-Bearing BPFO Analytical Calculation and Hilbert Envelope Detection",
         equations=("Eq. 20-12",), epistemic="exact",
         section="§20.3.3", kernel="ch19/core/neuro_bio_industrial.py", fn=_run_e18_13,
-        try_it_zh="把 fault_severity 降至 0.25，验证高频包络解调在早期微弱剥落时的灵敏度。",
-        try_it_en="Lower fault_severity to 0.25 to test envelope demodulation on early micro-spalls.",
+        try_it_zh="调整主轴转速 shaft_hz（如 50 Hz）与接触角 contact_angle_deg（如 15 度），观察外圈故障特征频率 BPFO 的解析变化。",
+        try_it_en="Vary shaft speed shaft_hz (e.g., 50 Hz) and contact angle contact_angle_deg (e.g., 15 deg) to observe how analytic BPFO shifts.",
     ),
     ExerciseSpec(
         id="E20-11",

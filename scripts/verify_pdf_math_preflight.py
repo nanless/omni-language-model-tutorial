@@ -50,6 +50,8 @@ _HAN_LABELS_CACHE: frozenset[str] | None = None
 MARKDOWN_SCAN_DIRS = (
     "chapters",
     "chapters_en",
+    "exercises",
+    "exercises_en",
     "codes/chapters/ch00/research",
     "codes/chapters/ch00/research_en",
     "docs",
@@ -381,7 +383,10 @@ def scan_markdown_tree_math(root: Path = ROOT) -> tuple[int, list[str]]:
     total_spans = 0
     errors: list[str] = []
     for doc_dir in MARKDOWN_SCAN_DIRS:
-        for md_p in sorted((root / doc_dir).glob("*.md")):
+        target_dir = root / doc_dir
+        if not target_dir.is_dir():
+            continue
+        for md_p in sorted(target_dir.glob("*.md")):
             if md_p.name.startswith("._"):
                 continue
             txt = md_p.read_text(encoding="utf-8")
@@ -398,36 +403,64 @@ def scan_markdown_tree_math(root: Path = ROOT) -> tuple[int, list[str]]:
     return total_spans, errors
 
 
-def run_readonly_edition_preflight(build_date: str, *, english: bool = False) -> dict[str, object]:
-    """Build combined HTML in memory (zero disk writes) and verify TeX + Han labels + MathJax 3.2.2 Node."""
+def run_readonly_edition_preflight(
+    build_date: str,
+    *,
+    english: bool = False,
+    volumes: tuple[str, ...] | list[str] | None = None,
+) -> dict[str, object]:
+    """Build combined HTML in memory (zero disk writes) across all volumes and verify TeX + Han labels + MathJax 3.2.2 Node."""
     build_pdf.check_mathjax_assets()
-    if english:
-        html_text, outline = build_pdf_en.build_combined_html_en(build_date)
-        source_digest = build_pdf_en.pdf_en_source_digest()
-    else:
-        html_text, outline = build_pdf.build_combined_html(build_date)
-        source_digest = build_pdf.pdf_source_digest()
+    target_vols = tuple(volumes) if volumes is not None else build_pdf.THREE_VOLUME_KEYS
+    per_volume: dict[str, dict[str, object]] = {}
+    total_spans = 0
+    total_unique = 0
+    total_bookmarks = 0
 
-    html_bytes = html_text.encode("utf-8")
-    html_sha256 = hashlib.sha256(html_bytes).hexdigest()
-    sources = build_pdf.pdf_math_sources(html_text)
-    validate_pdf_math_sources_tex(sources, check_han_labels=True)
-    unique_checked = verify_math_sources_with_mathjax_node(sources, require_node=True)
+    for vol in target_vols:
+        if english:
+            html_text, outline = build_pdf_en.build_combined_html_en(build_date, volume=vol)
+            source_digest = build_pdf_en.pdf_en_source_digest(volume=vol)
+        else:
+            html_text, outline = build_pdf.build_combined_html(build_date, volume=vol)
+            source_digest = build_pdf.pdf_source_digest(volume=vol)
 
-    flat_bookmarks = build_pdf._flatten_outline_items(outline)
-    h1 = len(outline)
-    h2 = sum(len(ch.get("children", [])) for ch in outline)
-    h3 = sum(len(sec.get("children", [])) for ch in outline for sec in ch.get("children", []))
+        html_bytes = html_text.encode("utf-8")
+        html_sha256 = hashlib.sha256(html_bytes).hexdigest()
+        sources = build_pdf.pdf_math_sources(html_text)
+        validate_pdf_math_sources_tex(sources, check_han_labels=True)
+        unique_checked = verify_math_sources_with_mathjax_node(sources, require_node=True)
+
+        flat_bookmarks = build_pdf._flatten_outline_items(outline)
+        h1 = len(outline)
+        h2 = sum(len(ch.get("children", [])) for ch in outline)
+        h3 = sum(len(sec.get("children", [])) for ch in outline for sec in ch.get("children", []))
+        per_volume[vol] = {
+            "source_digest": source_digest,
+            "html_input_sha256": html_sha256,
+            "html_bytes": len(html_bytes),
+            "bookmarks_h1_h2_h3": (h1, h2, h3),
+            "bookmarks_total": len(flat_bookmarks),
+            "formula_spans_total": len(sources),
+            "formula_unique_mathjax_checked": unique_checked,
+        }
+        total_spans += len(sources)
+        total_unique += unique_checked
+        total_bookmarks += len(flat_bookmarks)
+
+    primary = per_volume.get(build_pdf.DEFAULT_PDF_VOLUME) or next(iter(per_volume.values()))
     return {
         "edition": "en" if english else "zh",
         "build_date": build_date,
-        "source_digest": source_digest,
-        "html_input_sha256": html_sha256,
-        "html_bytes": len(html_bytes),
-        "bookmarks_h1_h2_h3": (h1, h2, h3),
-        "bookmarks_total": len(flat_bookmarks),
-        "formula_spans_total": len(sources),
-        "formula_unique_mathjax_checked": unique_checked,
+        "volumes_checked": list(target_vols),
+        "source_digest": primary["source_digest"],
+        "html_input_sha256": primary["html_input_sha256"],
+        "html_bytes": primary["html_bytes"],
+        "bookmarks_h1_h2_h3": primary["bookmarks_h1_h2_h3"],
+        "bookmarks_total": total_bookmarks,
+        "formula_spans_total": total_spans,
+        "formula_unique_mathjax_checked": total_unique,
+        "volumes": per_volume,
     }
 
 

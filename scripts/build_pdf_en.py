@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manifest-driven English A4 tagged PDF monograph builder (dist/omni-lm-tutorial-en.pdf).
+"""Manifest-driven English A4 tagged PDF hardcover builder (3-volume + legacy).
 
 Uses offline MathJax 3.2.2 SVG + SRE 4.0.6 MathSpeak + Chrome --export-tagged-pdf
 + PDF/UA accessibility post-processing (/Formula, /ActualText, /LBody, /RoleMap, XMP)
@@ -7,14 +7,12 @@ Uses offline MathJax 3.2.2 SVG + SRE 4.0.6 MathSpeak + Chrome --export-tagged-pd
 
 Usage (from repository root):
     .venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-25
+    .venv/bin/python scripts/build_pdf_en.py --volume all --build-date 2026-12-25
     .venv/bin/python scripts/build_pdf_en.py --html-only --build-date 2026-12-25
 """
 from __future__ import annotations
 
 import argparse
-import datetime
-import hashlib
-import os
 from pathlib import Path
 import sys
 
@@ -23,21 +21,17 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.build_pdf import (
+    DEFAULT_PDF_VOLUME,
     OUT,
+    THREE_VOLUME_KEYS,
+    VOLUME_CHOICES,
+    _build_single_volume,
+    _resolve_build_date,
     build_combined_html_for_edition,
     check_mathjax_assets,
-    publish_edition,
+    pdf_source_digest,
 )
-from scripts.publication_inputs import publication_assets
-from scripts.manifest_utils import (
-    authored_chapters,
-    load_manifest,
-    pdf_manifest_digest_bytes,
-)
-from scripts.pdf_input_identity import (
-    html_input_identity,
-    verify_canonical_html_input,
-)
+from scripts.manifest_utils import load_manifest
 
 SRC_EN = ROOT / "chapters_en"
 
@@ -56,43 +50,30 @@ mjx-container[jax="SVG"] svg text {
 """
 
 
-def pdf_en_source_digest(manifest: dict | None = None, *, root: Path = ROOT) -> str:
-    base = Path(root)
-    cfg = manifest if manifest is not None else load_manifest(base)
-    h = hashlib.sha256()
-    h.update(b"scripts/book_manifest.json\0")
-    h.update(pdf_manifest_digest_bytes(cfg))
-    h.update(b"\0")
-    paths = [
-        base / "scripts" / "build_pdf.py",
-        base / "scripts" / "build_pdf_en.py",
-        base / "scripts" / "shared_content_render.py",
-        base / "scripts" / "build_markdown_helpers.py",
-        base / "scripts" / "pdf_optimize.py",
-        base / "scripts" / "pdf_input_identity.py",
-        base / "scripts" / "pdf_math.js",
-        base / "scripts" / "inline_layout.js",
-    ]
-    for ch in authored_chapters(cfg):
-        paths.append(base / "chapters_en" / ch["file"])
-    paths.extend(publication_assets(base, cfg, english=True))
-    for p in paths:
-        h.update(p.relative_to(base).as_posix().encode("utf-8"))
-        h.update(b"\0")
-        h.update(p.read_bytes())
-        h.update(b"\0")
-    return h.hexdigest()[:12]
+def pdf_en_source_digest(
+    manifest: dict | None = None,
+    *,
+    root: Path = ROOT,
+    volume: str = DEFAULT_PDF_VOLUME,
+) -> str:
+    return pdf_source_digest(manifest, root=root, volume=volume, english=True)
 
 
-def build_combined_html_en(build_date: str, manifest: dict | None = None) -> tuple[str, list[dict]]:
+def build_combined_html_en(
+    build_date: str,
+    manifest: dict | None = None,
+    *,
+    volume: str = DEFAULT_PDF_VOLUME,
+) -> tuple[str, list[dict]]:
     cfg = manifest or load_manifest()
-    digest = pdf_en_source_digest(cfg)
+    digest = pdf_en_source_digest(cfg, volume=volume)
     return build_combined_html_for_edition(
         build_date,
         cfg,
         english=True,
         digest=digest,
         extra_css=PDF_EN_EXTRA_CSS,
+        volume=volume,
     )
 
 
@@ -101,6 +82,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--html-only", action="store_true")
     parser.add_argument("--build-date", default=None)
     parser.add_argument("--min-pages", type=int, default=1)
+    parser.add_argument(
+        "--volume",
+        choices=VOLUME_CHOICES,
+        default=DEFAULT_PDF_VOLUME,
+        help="Target hardcover volume (vol1_core|vol2_frontiers_handbooks|vol3_workbook_reference|all|legacy)",
+    )
     parser.add_argument("--fast", action="store_true",
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-en.pdf")
     parser.add_argument("--skip-if-unchanged", action="store_true",
@@ -110,30 +97,25 @@ def main(argv: list[str] | None = None) -> int:
 
     check_mathjax_assets()
     manifest = load_manifest()
-    if args.build_date:
-        build_date = args.build_date
-    elif os.environ.get("SOURCE_DATE_EPOCH"):
-        build_date = datetime.datetime.fromtimestamp(
-            int(os.environ["SOURCE_DATE_EPOCH"]), tz=datetime.timezone.utc
-        ).strftime("%Y-%m-%d")
-    else:
-        build_date = datetime.date.today().isoformat()
-
+    build_date = _resolve_build_date(args)
     OUT.mkdir(parents=True, exist_ok=True)
-    html_text, outline = build_combined_html_en(build_date, manifest)
-    html_bytes = html_text.encode("utf-8")
-    if args.fast:
-        identity = html_input_identity(html_bytes)
-    else:
-        identity = verify_canonical_html_input(
-            html_bytes,
-            lambda d: build_combined_html_en(d, manifest),
-            lambda: pdf_en_source_digest(manifest),
-        )
 
-    return publish_edition(
-        args, manifest, identity, html_text, outline, "en", lambda: pdf_en_source_digest(manifest)
-    )
+    volumes = list(THREE_VOLUME_KEYS) if args.volume == "all" else [args.volume]
+    for vol in volumes:
+        min_p = args.min_pages if (len(volumes) == 1 or vol == "vol1_core") else min(args.min_pages, 20)
+        rc = _build_single_volume(
+            args,
+            manifest,
+            build_date,
+            volume=vol,
+            english=True,
+            html_builder=build_combined_html_en,
+            digest_builder=pdf_en_source_digest,
+            min_pages_override=min_p,
+        )
+        if rc != 0:
+            return rc
+    return 0
 
 
 if __name__ == "__main__":

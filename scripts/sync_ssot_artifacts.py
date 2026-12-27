@@ -1,0 +1,534 @@
+#!/usr/bin/env python3
+"""Validate and synchronize v2 bilingual SSOT artifacts (symbols, glossary, beginner Q&A).
+
+Capabilities:
+  1. Validate ``schema/symbols_ssot.json``, ``schema/glossary_ssot.json``, and
+     ``docs/beginner_qa.json`` against repository sources (``docs/glossary.md``,
+     ``chapters/*.md``, ``chapters_en/*.md``, and interactive lab IDs).
+  2. Render ``schema/symbols_ssot.json`` into a clean Markdown quick-reference
+     table fragment (ZH or EN) ready for Appendix A or chapter embeds.
+  3. Export a deterministic, XSS-safe web bundle (``ssot_v2_data.js`` plus
+     rendered Markdown fragments) into an explicitly specified directory for
+     offline site consumption.
+
+Usage:
+    python scripts/sync_ssot_artifacts.py --check
+    python scripts/sync_ssot_artifacts.py --render-symbols-md --lang zh
+    python scripts/sync_ssot_artifacts.py --export-dir /tmp/v2_ssot_export
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+
+VALID_LABS = {"lab01", "lab02", "lab03", "lab04", "lab05", "lab06"}
+VALID_TOYS = {"sim01", "sim02", "sim04", "sim09", "sim12", "sim13", "sim14", "sim16"}
+VALID_TOOLS = VALID_LABS | VALID_TOYS
+
+SYMBOL_REQUIRED_FIELDS = (
+    "id",
+    "latex",
+    "role",
+    "name_zh",
+    "name_en",
+    "plain_zh",
+    "plain_en",
+    "unit_zh",
+    "unit_en",
+    "forbidden_bare",
+    "primary_chapter",
+    "disambiguation_zh",
+    "disambiguation_en",
+)
+
+GLOSSARY_REQUIRED_FIELDS = (
+    "id",
+    "anchor",
+    "group_id",
+    "term_zh",
+    "term_en",
+    "definition_zh",
+    "definition_en",
+    "plain_zh",
+    "plain_en",
+    "canonical_chapter",
+    "related_labs",
+    "avoid_en",
+)
+
+QA_REQUIRED_FIELDS = (
+    "id",
+    "stage",
+    "q_zh",
+    "q_en",
+    "aliases_zh",
+    "aliases_en",
+    "answer_1line_zh",
+    "answer_1line_en",
+    "target_href_zh",
+    "target_href_en",
+    "related_lab",
+    "related_toy",
+)
+
+RED_TEAM_REQUIRED_SYMBOL_IDS = (
+    "tau_flow",
+    "tau_rev",
+    "tau_mask",
+    "sigma_r_std",
+    "sigmoid_fn",
+    "sigma_inj",
+    "m_hops",
+    "m_vol",
+    "s_step",
+    "s_spec",
+    "s_sm_part",
+    "q_attn",
+    "q_int_tensor",
+    "q_rot_matrix",
+    "n_h",
+    "n_kv",
+    "vram_kv",
+    "t_temp",
+)
+
+REQUIRED_AVOID_EN_GLOBAL = (
+    "Six Gauntlet Gates",
+    "curved marginal road",
+    "sole primary home",
+)
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _escape_md_cell(text: str) -> str:
+    return (text or "").replace("|", "\\|").replace("\n", " ").strip()
+
+
+def render_symbols_markdown(
+    symbols_data: dict[str, Any],
+    *,
+    lang: str = "zh",
+    include_red_team: bool = True,
+) -> str:
+    """Render schema/symbols_ssot.json into a clean Markdown quick-reference fragment."""
+    if lang not in {"zh", "en"}:
+        raise ValueError(f"Unsupported lang: {lang!r}")
+
+    symbols = symbols_data.get("symbols", [])
+    lines: list[str] = []
+
+    if lang == "zh":
+        lines.append("## 全书核心符号速查表（由 `schema/symbols_ssot.json` 自动生成）")
+        lines.append("")
+        lines.append(
+            f"> 收录 **{len(symbols)}** 组核心数学与系统符号（版本 `{symbols_data.get('schema_version', '2.0.0')}`，"
+            f"截止 `{symbols_data.get('cutoff_date', '2026-12-25')}`）。"
+        )
+        if include_red_team and symbols_data.get("red_team_ruling", {}).get("summary_zh"):
+            lines.append("")
+            lines.append(
+                f"**红队符号裁决**：{symbols_data['red_team_ruling']['summary_zh']}"
+            )
+        lines.append("")
+        lines.append("| 符号 | 名称 | 零基础一句人话 | 单位 / 范围 | 禁裸写 | 主讲章节 | 消歧与防撞车说明 |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for sym in symbols:
+            bare_flag = "是" if sym.get("forbidden_bare") else "否"
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        f"${sym['latex']}$",
+                        _escape_md_cell(sym["name_zh"]),
+                        _escape_md_cell(sym["plain_zh"]),
+                        _escape_md_cell(sym["unit_zh"]),
+                        bare_flag,
+                        f"`{sym['primary_chapter']}`",
+                        _escape_md_cell(sym["disambiguation_zh"]),
+                    ]
+                )
+                + " |"
+            )
+    else:
+        lines.append("## Core Notation Quick Reference (Generated from `schema/symbols_ssot.json`)")
+        lines.append("")
+        lines.append(
+            f"> Catalogs **{len(symbols)}** canonical math and system symbols "
+            f"(schema `{symbols_data.get('schema_version', '2.0.0')}`, cutoff `{symbols_data.get('cutoff_date', '2026-12-25')}`)."
+        )
+        if include_red_team and symbols_data.get("red_team_ruling", {}).get("summary_en"):
+            lines.append("")
+            lines.append(
+                f"**Red-Team Notation Policy**: {symbols_data['red_team_ruling']['summary_en']}"
+            )
+        lines.append("")
+        lines.append("| Symbol | Name | Plain-English Intuition | Units / Range | No Bare Form | Primary Ch. | Disambiguation |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for sym in symbols:
+            bare_flag = "Yes" if sym.get("forbidden_bare") else "No"
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        f"${sym['latex']}$",
+                        _escape_md_cell(sym["name_en"]),
+                        _escape_md_cell(sym["plain_en"]),
+                        _escape_md_cell(sym["unit_en"]),
+                        bare_flag,
+                        f"`{sym['primary_chapter']}`",
+                        _escape_md_cell(sym["disambiguation_en"]),
+                    ]
+                )
+                + " |"
+            )
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _parse_glossary_md(glossary_md: Path) -> tuple[dict[str, tuple[str, str]], dict[str, tuple[str, str]]]:
+    txt = glossary_md.read_text(encoding="utf-8")
+    zh_rows = re.findall(
+        r"^\|\s*`(\d{3})`\s*\|\s*\*\*(.+?)\*\*\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*`(.+?)`\s*\|$",
+        txt,
+        re.M,
+    )
+    en_rows = re.findall(
+        r"^\|\s*`#(\d{3})`\s*\|\s*\*\*(.+?)\*\*\s*\|\s*(.+?)\s*\|\s*`(.+?)`\s*\|$",
+        txt,
+        re.M,
+    )
+    zh_map = {r[0]: (r[1], r[3]) for r in zh_rows}
+    en_map = {r[0]: (r[1], r[2]) for r in en_rows}
+    return zh_map, en_map
+
+
+def _load_chapter_anchors(chapters_dir: Path) -> dict[str, set[str]]:
+    anchors: dict[str, set[str]] = {}
+    if not chapters_dir.is_dir():
+        return anchors
+    for md in sorted(chapters_dir.glob("*.md")):
+        txt = md.read_text(encoding="utf-8")
+        anchors[md.stem + ".html"] = set(re.findall(r'<a (?:name|id)="(sec-[^"]+)"', txt))
+    return anchors
+
+
+def validate_symbols_ssot(symbols_data: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    symbols = symbols_data.get("symbols")
+    if not isinstance(symbols, list) or len(symbols) < 60:
+        errors.append(f"symbols_ssot: expected >= 60 symbols, got {len(symbols) if isinstance(symbols, list) else type(symbols)}")
+        return errors
+
+    seen_ids: set[str] = set()
+    by_id: dict[str, dict[str, Any]] = {}
+    for idx, sym in enumerate(symbols):
+        if not isinstance(sym, dict):
+            errors.append(f"symbols_ssot[{idx}]: entry is not an object")
+            continue
+        for key in SYMBOL_REQUIRED_FIELDS:
+            if key not in sym:
+                errors.append(f"symbols_ssot[{idx}]: missing key {key!r}")
+            elif key == "forbidden_bare":
+                if not isinstance(sym[key], bool):
+                    errors.append(f"symbols_ssot[{sym.get('id', idx)}]: forbidden_bare must be bool")
+            elif not isinstance(sym[key], str) or not sym[key].strip():
+                errors.append(f"symbols_ssot[{sym.get('id', idx)}]: {key!r} must be a non-empty string")
+        sid = sym.get("id")
+        if isinstance(sid, str):
+            if sid in seen_ids:
+                errors.append(f"symbols_ssot: duplicate symbol id {sid!r}")
+            seen_ids.add(sid)
+            by_id[sid] = sym
+
+    for req_id in RED_TEAM_REQUIRED_SYMBOL_IDS:
+        if req_id not in by_id:
+            errors.append(f"symbols_ssot: missing required red-team symbol id {req_id!r}")
+
+    if "t_temp" in by_id and not by_id["t_temp"].get("forbidden_bare"):
+        errors.append("symbols_ssot: t_temp must set forbidden_bare=true")
+    if "tau_rev" in by_id and not by_id["tau_rev"].get("forbidden_bare"):
+        errors.append("symbols_ssot: tau_rev must set forbidden_bare=true")
+
+    return errors
+
+
+def validate_glossary_ssot(glossary_data: dict[str, Any], *, root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    terms = glossary_data.get("terms")
+    if not isinstance(terms, list) or len(terms) < 151:
+        errors.append(f"glossary_ssot: expected >= 151 terms, got {len(terms) if isinstance(terms, list) else type(terms)}")
+        return errors
+
+    avoid_global = glossary_data.get("avoid_en_global", [])
+    for phrase in REQUIRED_AVOID_EN_GLOBAL:
+        if phrase not in avoid_global:
+            errors.append(f"glossary_ssot: avoid_en_global missing required phrase {phrase!r}")
+
+    seen_ids: set[str] = set()
+    by_id: dict[str, dict[str, Any]] = {}
+    for idx, term in enumerate(terms):
+        if not isinstance(term, dict):
+            errors.append(f"glossary_ssot[{idx}]: entry is not an object")
+            continue
+        for key in GLOSSARY_REQUIRED_FIELDS:
+            if key not in term:
+                errors.append(f"glossary_ssot[{idx}]: missing key {key!r}")
+            elif key in {"related_labs", "avoid_en"}:
+                if not isinstance(term[key], list):
+                    errors.append(f"glossary_ssot[{term.get('id', idx)}]: {key!r} must be a list")
+            elif not isinstance(term[key], str) or not term[key].strip():
+                errors.append(f"glossary_ssot[{term.get('id', idx)}]: {key!r} must be non-empty string")
+        for lab in term.get("related_labs", []):
+            if lab not in VALID_TOOLS:
+                errors.append(f"glossary_ssot[{term.get('id', idx)}]: unknown lab/sim id {lab!r}")
+        tid = term.get("id")
+        if isinstance(tid, str):
+            if tid in seen_ids:
+                errors.append(f"glossary_ssot: duplicate term id {tid!r}")
+            seen_ids.add(tid)
+            by_id[tid] = term
+
+    glossary_md = root / "docs" / "glossary.md"
+    if glossary_md.is_file():
+        zh_map, en_map = _parse_glossary_md(glossary_md)
+        for tid, (zh_term, zh_def) in zh_map.items():
+            if tid not in by_id:
+                errors.append(f"glossary_ssot: missing docs/glossary.md term id {tid}")
+                continue
+            if by_id[tid]["term_zh"] != zh_term:
+                errors.append(f"glossary_ssot[{tid}]: term_zh mismatch with docs/glossary.md")
+            if by_id[tid]["definition_zh"] != zh_def:
+                errors.append(f"glossary_ssot[{tid}]: definition_zh mismatch with docs/glossary.md")
+        for tid, (en_term, en_def) in en_map.items():
+            if tid not in by_id:
+                continue
+            if by_id[tid]["term_en"] != en_term:
+                errors.append(f"glossary_ssot[{tid}]: term_en mismatch with docs/glossary.md")
+            if by_id[tid]["definition_en"] != en_def:
+                errors.append(f"glossary_ssot[{tid}]: definition_en mismatch with docs/glossary.md")
+
+    return errors
+
+
+def validate_beginner_qa(qa_data: dict[str, Any], *, root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    items = qa_data.get("items")
+    if not isinstance(items, list) or len(items) < 65:
+        errors.append(f"beginner_qa: expected >= 65 items, got {len(items) if isinstance(items, list) else type(items)}")
+        return errors
+
+    zh_anchors = _load_chapter_anchors(root / "chapters")
+    en_anchors = _load_chapter_anchors(root / "chapters_en")
+    stages_seen: set[int] = set()
+    seen_ids: set[str] = set()
+
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            errors.append(f"beginner_qa[{idx}]: item is not an object")
+            continue
+        for key in QA_REQUIRED_FIELDS:
+            if key not in item:
+                errors.append(f"beginner_qa[{idx}]: missing key {key!r}")
+        iid = item.get("id")
+        if isinstance(iid, str):
+            if iid in seen_ids:
+                errors.append(f"beginner_qa: duplicate id {iid!r}")
+            seen_ids.add(iid)
+        stage = item.get("stage")
+        if isinstance(stage, int):
+            stages_seen.add(stage)
+        for text_k in ("q_zh", "q_en", "answer_1line_zh", "answer_1line_en", "target_href_zh", "target_href_en"):
+            val = item.get(text_k)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"beginner_qa[{iid}]: {text_k!r} must be a non-empty string")
+        for list_k in ("aliases_zh", "aliases_en"):
+            val = item.get(list_k)
+            if not isinstance(val, list) or not val:
+                errors.append(f"beginner_qa[{iid}]: {list_k!r} must be a non-empty list")
+
+        lab = item.get("related_lab")
+        if lab is not None and lab != "" and lab not in VALID_LABS:
+            errors.append(f"beginner_qa[{iid}]: invalid related_lab {lab!r}")
+        toy = item.get("related_toy")
+        if toy is not None and toy != "" and toy not in VALID_TOYS:
+            errors.append(f"beginner_qa[{iid}]: invalid related_toy {toy!r}")
+
+        for href_k, anchor_map in (("target_href_zh", zh_anchors), ("target_href_en", en_anchors)):
+            href = item.get(href_k, "")
+            if "#" not in href:
+                errors.append(f"beginner_qa[{iid}]: {href_k} missing #anchor ({href!r})")
+                continue
+            page, anchor = href.split("#", 1)
+            if anchor_map:
+                if page not in anchor_map:
+                    errors.append(f"beginner_qa[{iid}]: {href_k} unknown page {page!r}")
+                elif anchor not in anchor_map[page]:
+                    errors.append(f"beginner_qa[{iid}]: {href_k} unknown anchor #{anchor} in {page}")
+
+    for s in range(0, 7):
+        if s not in stages_seen:
+            errors.append(f"beginner_qa: missing coverage for Stage {s}")
+
+    return errors
+
+
+def validate_all_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
+    symbols_path = root / "schema" / "symbols_ssot.json"
+    glossary_path = root / "schema" / "glossary_ssot.json"
+    qa_path = root / "docs" / "beginner_qa.json"
+
+    errors: list[str] = []
+    for p in (symbols_path, glossary_path, qa_path):
+        if not p.is_file():
+            errors.append(f"Missing required SSOT file: {p}")
+    if errors:
+        return errors, {}
+
+    symbols_data = load_json(symbols_path)
+    glossary_data = load_json(glossary_path)
+    qa_data = load_json(qa_path)
+
+    errors.extend(validate_symbols_ssot(symbols_data))
+    errors.extend(validate_glossary_ssot(glossary_data, root=root))
+    errors.extend(validate_beginner_qa(qa_data, root=root))
+
+    return errors, {
+        "symbols": symbols_data,
+        "glossary": glossary_data,
+        "beginner_qa": qa_data,
+    }
+
+
+def _escape_js_json(serialized: str) -> str:
+    return (
+        serialized.replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def build_site_payload(datasets: dict[str, Any]) -> dict[str, Any]:
+    symbols_data = datasets["symbols"]
+    glossary_data = datasets["glossary"]
+    qa_data = datasets["beginner_qa"]
+
+    core = {
+        "schema_version": "2.0.0",
+        "cutoff_date": symbols_data.get("cutoff_date", "2026-12-25"),
+        "counts": {
+            "symbols": len(symbols_data["symbols"]),
+            "glossary_terms": len(glossary_data["terms"]),
+            "beginner_qa": len(qa_data["items"]),
+        },
+        "symbols": symbols_data["symbols"],
+        "red_team_ruling": symbols_data.get("red_team_ruling", {}),
+        "glossary_terms": glossary_data["terms"],
+        "avoid_en_global": glossary_data.get("avoid_en_global", []),
+        "beginner_qa": qa_data["items"],
+    }
+    canonical = json.dumps(core, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    core["bundle_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return core
+
+
+def export_site_artifacts(datasets: dict[str, Any], out_dir: Path) -> dict[str, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    payload = build_site_payload(datasets)
+    raw_json = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    js_text = (
+        "/* Auto-generated by scripts/sync_ssot_artifacts.py; DO NOT EDIT */\n"
+        f"window.OMNI_V2_SSOT_DATA = {_escape_js_json(raw_json)};\n"
+    )
+    js_path = out_dir / "ssot_v2_data.js"
+    js_path.write_text(js_text, encoding="utf-8")
+
+    md_zh_path = out_dir / "symbols_quickref_zh.md"
+    md_zh_path.write_text(render_symbols_markdown(datasets["symbols"], lang="zh"), encoding="utf-8")
+
+    md_en_path = out_dir / "symbols_quickref_en.md"
+    md_en_path.write_text(render_symbols_markdown(datasets["symbols"], lang="en"), encoding="utf-8")
+
+    return {
+        "js_bundle": js_path,
+        "symbols_md_zh": md_zh_path,
+        "symbols_md_en": md_en_path,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate, render, and export v2 bilingual SSOT artifacts."
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=ROOT,
+        help="Repository root directory (default: auto-detected).",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate all three SSOT artifacts and exit non-zero on error.",
+    )
+    parser.add_argument(
+        "--render-symbols-md",
+        action="store_true",
+        help="Render schema/symbols_ssot.json to a Markdown quick-reference fragment.",
+    )
+    parser.add_argument(
+        "--lang",
+        choices=("zh", "en"),
+        default="zh",
+        help="Language for --render-symbols-md (default: zh).",
+    )
+    parser.add_argument(
+        "--export-dir",
+        type=Path,
+        default=None,
+        help="Export validated site JS bundle and ZH/EN Markdown fragments into this directory.",
+    )
+    args = parser.parse_args(argv)
+
+    errors, datasets = validate_all_ssot(args.root)
+    if errors:
+        for err in errors:
+            print(f"[ERROR] {err}", file=sys.stderr)
+        return 1
+
+    if args.render_symbols_md:
+        print(render_symbols_markdown(datasets["symbols"], lang=args.lang))
+        return 0
+
+    if args.export_dir is not None:
+        written = export_site_artifacts(datasets, args.export_dir)
+        for label, path in written.items():
+            print(f"exported {label}: {path}")
+        return 0
+
+    counts = {
+        "symbols": len(datasets["symbols"]["symbols"]),
+        "glossary_terms": len(datasets["glossary"]["terms"]),
+        "beginner_qa": len(datasets["beginner_qa"]["items"]),
+    }
+    print(
+        f"sync_ssot_artifacts: OK | symbols={counts['symbols']} | "
+        f"glossary={counts['glossary_terms']} | beginner_qa={counts['beginner_qa']}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

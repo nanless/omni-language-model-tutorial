@@ -86,8 +86,12 @@ def _run_e15_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         cont_latent_dim=32, latent_snr_db=20.0, duration_s=10.0,
     )
     if trace:
-        print(format_trace_step(1, "Discrete 8-cb Mimi (12.5 Hz)", f"{cap['discrete_bitrate_bps']:.1f} bps, delay_lag={cap['delay_pattern_lag_ms']:.1f} ms, 10s flat={cap['flattened_token_count']} tokens"))
-        print(format_trace_step(2, "Continuous 32-d latent (20 dB SNR)", f"{cap['continuous_capacity_bps']:.1f} bps, 10s={cap['continuous_frame_count']} frames ({cap['capacity_ratio_cont_to_disc']:.3f}x capacity)"))
+        if lang == "en":
+            print(format_trace_step(1, "Discrete 8-cb Mimi (12.5 Hz)", f"{cap['discrete_bitrate_bps']:.1f} bps, delay_lag={cap['delay_pattern_lag_ms']:.1f} ms, 10s flat={cap['flattened_token_count']} tokens"))
+            print(format_trace_step(2, "Continuous 32-d latent (20 dB SNR)", f"{cap['continuous_capacity_bps']:.1f} bps, 10s={cap['continuous_frame_count']} frames ({cap['capacity_ratio_cont_to_disc']:.3f}x capacity)"))
+        else:
+            print(format_trace_step(1, "离散 8 码本 Mimi (12.5 Hz)", f"码率={cap['discrete_bitrate_bps']:.1f} bps，延迟模式滞后={cap['delay_pattern_lag_ms']:.1f} ms，10 秒展平={cap['flattened_token_count']} tokens"))
+            print(format_trace_step(2, "连续 32 维潜空间 (20 dB SNR)", f"信道容量={cap['continuous_capacity_bps']:.1f} bps，10 秒仅={cap['continuous_frame_count']} 帧（容量为离散流的 {cap['capacity_ratio_cont_to_disc']:.3f} 倍）"))
 
     return {
         "compression_ratio": int(cap["compression_ratio"]),
@@ -133,10 +137,16 @@ def _run_e15_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     iso_err = abs(float(g_diag["mean_nll"]) - nll_iso_closed)
 
     if trace:
-        print(format_trace_step(1, "Diagonal->Isotropic NLL error", f"{iso_err:.3e}"))
-        print(format_trace_step(2, "KL prior N(y_t,I): mu=y_gt vs mu=0 (sigma=1)", f"{kl_at_gt:.6f} vs {kl_at_zero:.4f}"))
-        print(format_trace_step(3, "Stagnant copy mu[t]=y_gt[t-1]", f"L_flux={loss_stag['l_flux']:.6f}, total={loss_stag['total_loss']:.4f}"))
-        print(format_trace_step(4, "Dynamic trajectory prediction", f"L_flux={loss_dyn['l_flux']:.6f}, total={loss_dyn['total_loss']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Diagonal->Isotropic NLL error", f"{iso_err:.3e}"))
+            print(format_trace_step(2, "KL prior N(y_t,I): mu=y_gt vs mu=0 (sigma=1)", f"{kl_at_gt:.6f} vs {kl_at_zero:.4f}"))
+            print(format_trace_step(3, "Stagnant copy mu[t]=y_gt[t-1]", f"L_flux={loss_stag['l_flux']:.6f}, total={loss_stag['total_loss']:.4f}"))
+            print(format_trace_step(4, "Dynamic trajectory prediction", f"L_flux={loss_dyn['l_flux']:.6f}, total={loss_dyn['total_loss']:.4f}"))
+        else:
+            print(format_trace_step(1, "对角高斯退化至各向同性 NLL 误差", f"{iso_err:.3e}"))
+            print(format_trace_step(2, "MELLE 先验 N(y_t,I) 下 KL 散度 (sigma=1)", f"mu=y_gt 时={kl_at_gt:.6f} vs mu=0 时={kl_at_zero:.4f}"))
+            print(format_trace_step(3, "帧复制停滞解 mu[t]=y_gt[t-1]", f"通量损失 L_flux={loss_stag['l_flux']:.6f}，总损失={loss_stag['total_loss']:.4f}"))
+            print(format_trace_step(4, "动态轨迹预测解", f"通量损失 L_flux={loss_dyn['l_flux']:.6f}，总损失={loss_dyn['total_loss']:.4f}（严格优于停滞复制）"))
 
     return {
         "iso_reduction_err": iso_err,
@@ -166,10 +176,16 @@ def _run_e15_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sv_enc = sigma_vae_encode(z_clean, c_sigma=0.35, rng=np.random.default_rng(15031))
 
     if trace:
-        print(format_trace_step(1, "Lyapunov stability threshold", f"sigma_min={r_no_sig['critical_sigma_min']:.4f}"))
-        print(format_trace_step(2, "No sigma-VAE (sigma=0.00)", f"lambda_cl={r_no_sig['lambda_closed_loop']:.4f} (>1!), final_rms={r_no_sig['final_rms']:.4f}"))
-        print(format_trace_step(3, "sigma-VAE (sigma=0.35)", f"lambda_cl={r_opt_sig['lambda_closed_loop']:.4f} (<1), final_rms={r_opt_sig['final_rms']:.4f}, SNR={sv_enc['latent_snr_db']:.2f} dB"))
-        print(format_trace_step(4, "Posterior collapse (sigma=2.0)", f"capacity={r_huge_sig['capacity_bits_per_dim']:.4f} bits/dim"))
+        if lang == "en":
+            print(format_trace_step(1, "Lyapunov stability threshold", f"sigma_min={r_no_sig['critical_sigma_min']:.4f}"))
+            print(format_trace_step(2, "No sigma-VAE (sigma=0.00)", f"lambda_cl={r_no_sig['lambda_closed_loop']:.4f} (>1!), final_rms={r_no_sig['final_rms']:.4f}"))
+            print(format_trace_step(3, "sigma-VAE (sigma=0.35)", f"lambda_cl={r_opt_sig['lambda_closed_loop']:.4f} (<1), final_rms={r_opt_sig['final_rms']:.4f}, SNR={sv_enc['latent_snr_db']:.2f} dB"))
+            print(format_trace_step(4, "Posterior collapse (sigma=2.0)", f"capacity={r_huge_sig['capacity_bits_per_dim']:.4f} bits/dim"))
+        else:
+            print(format_trace_step(1, "李雅普诺夫稳定阈值", f"临界噪声标准差 sigma_min={r_no_sig['critical_sigma_min']:.4f}"))
+            print(format_trace_step(2, "未加 sigma-VAE (c_sigma=0.00)", f"闭环谱半径 lambda_cl={r_no_sig['lambda_closed_loop']:.4f} (>1 发散)，末帧误差 RMS={r_no_sig['final_rms']:.4f}"))
+            print(format_trace_step(3, "适度 sigma-VAE (c_sigma=0.35)", f"闭环谱半径 lambda_cl={r_opt_sig['lambda_closed_loop']:.4f} (<1 收敛)，末帧 RMS={r_opt_sig['final_rms']:.4f}，潜空间 SNR={sv_enc['latent_snr_db']:.2f} dB"))
+            print(format_trace_step(4, "过强噪声后验塌陷 (c_sigma=2.0)", f"信道容量跌至 {r_huge_sig['capacity_bits_per_dim']:.4f} bits/dim"))
 
     return {
         "critical_sigma_min": round(float(r_no_sig["critical_sigma_min"]), 4),
@@ -188,9 +204,14 @@ def _run_e15_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         sample_rate=24000, strides=(8, 5, 5, 4, 2, 2), context_tokens=65536, text_overhead_fraction=0.20
     )
     if trace:
-        print(format_trace_step(1, "Stride product", f"8*5*5*4*2*2={vv['compression_ratio']} -> {vv['frame_rate_hz']} Hz ({vv['frame_duration_ms']:.3f} ms/frame)"))
-        print(format_trace_step(2, "90-minute podcast frames", int(vv["frames_for_90min"])))
-        print(format_trace_step(3, "64k context max audio duration", f"VibeVoice={vv['max_minutes_vibevoice_7p5hz']:.2f} min vs 12.5Hz={vv['max_minutes_12p5hz_single_stream']:.2f} min vs 50Hz-8RVQ={vv['max_minutes_50hz_8rvq_flat']:.2f} min"))
+        if lang == "en":
+            print(format_trace_step(1, "Stride product", f"8*5*5*4*2*2={vv['compression_ratio']} -> {vv['frame_rate_hz']} Hz ({vv['frame_duration_ms']:.3f} ms/frame)"))
+            print(format_trace_step(2, "90-minute podcast frames", int(vv["frames_for_90min"])))
+            print(format_trace_step(3, "64k context max audio duration", f"VibeVoice={vv['max_minutes_vibevoice_7p5hz']:.2f} min vs 12.5Hz={vv['max_minutes_12p5hz_single_stream']:.2f} min vs 50Hz-8RVQ={vv['max_minutes_50hz_8rvq_flat']:.2f} min"))
+        else:
+            print(format_trace_step(1, "下采样步幅链乘积", f"8×5×5×4×2×2={vv['compression_ratio']} -> 帧率 {vv['frame_rate_hz']} Hz（每帧 {vv['frame_duration_ms']:.3f} ms）"))
+            print(format_trace_step(2, "90 分钟播客所需帧数", f"{int(vv['frames_for_90min'])} 帧"))
+            print(format_trace_step(3, "64k 上下文最长音频时长", f"VibeVoice={vv['max_minutes_vibevoice_7p5hz']:.2f} 分钟 vs 12.5Hz 单流={vv['max_minutes_12p5hz_single_stream']:.2f} 分钟 vs 50Hz 8-RVQ={vv['max_minutes_50hz_8rvq_flat']:.2f} 分钟"))
 
     return {
         "compression_ratio": int(vv["compression_ratio"]),
@@ -207,9 +228,14 @@ def _run_e15_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E16-05: Kyutai CALM LSD 1-step flow map vs. multi-step CFM ODE."""
     lsd = _cached_lsd_eval()
     if trace:
-        print(format_trace_step(1, "LSD 1-step & semigroup errors", f"1step={lsd['lsd_1step_err']:.2e}, semigroup={lsd['semigroup_err']:.2e}, PDE={lsd['lagrangian_pde_err']:.2e}"))
-        print(format_trace_step(2, "CFM Euler error (1/4/16 steps)", f"{lsd['cfm_errors'][1]['euler_err']:.4f} -> {lsd['cfm_errors'][4]['euler_err']:.4f} -> {lsd['cfm_errors'][16]['euler_err']:.4f}"))
-        print(format_trace_step(3, "CFM Midpoint error (4/16 steps)", f"{lsd['cfm_errors'][4]['midpoint_err']:.4f} -> {lsd['cfm_errors'][16]['midpoint_err']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "LSD 1-step & semigroup errors", f"1step={lsd['lsd_1step_err']:.2e}, semigroup={lsd['semigroup_err']:.2e}, PDE={lsd['lagrangian_pde_err']:.2e}"))
+            print(format_trace_step(2, "CFM Euler error (1/4/16 steps)", f"{lsd['cfm_errors'][1]['euler_err']:.4f} -> {lsd['cfm_errors'][4]['euler_err']:.4f} -> {lsd['cfm_errors'][16]['euler_err']:.4f}"))
+            print(format_trace_step(3, "CFM Midpoint error (4/16 steps)", f"{lsd['cfm_errors'][4]['midpoint_err']:.4f} -> {lsd['cfm_errors'][16]['midpoint_err']:.4f}"))
+        else:
+            print(format_trace_step(1, "LSD 单步流映射与半群一致性误差", f"单步误差={lsd['lsd_1step_err']:.2e}，半群误差={lsd['semigroup_err']:.2e}，拉格朗日 PDE 误差={lsd['lagrangian_pde_err']:.2e}"))
+            print(format_trace_step(2, "CFM 欧拉法积分误差 (1/4/16 步)", f"{lsd['cfm_errors'][1]['euler_err']:.4f} -> {lsd['cfm_errors'][4]['euler_err']:.4f} -> {lsd['cfm_errors'][16]['euler_err']:.4f}"))
+            print(format_trace_step(3, "CFM 中点法积分误差 (4/16 步)", f"{lsd['cfm_errors'][4]['midpoint_err']:.4f} -> {lsd['cfm_errors'][16]['midpoint_err']:.4f}"))
 
     return {
         "lsd_1step_err": float(lsd["lsd_1step_err"]),
@@ -227,9 +253,14 @@ def _run_e15_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E16-06: Pocket-TTS Gaussian temperature prior (T=0.7), latent CFG & CPU real-time RTF."""
     lsd = _cached_lsd_eval()
     if trace:
-        print(format_trace_step(1, "Temperature prior std (T=0.7)", round(float(lsd["temp_std"]), 6)))
-        print(format_trace_step(2, "Latent CFG velocity norm (w=2.0)", round(float(lsd["cfg_velocity_norm"]), 4)))
-        print(format_trace_step(3, "CPU RTF (LSD 1-step vs 16-step CFG)", f"LSD={lsd['rtf_lsd_1step']:.4f} ({lsd['rtfx_lsd_1step']:.2f}x RT) vs CFM={lsd['rtf_cfm_16step_cfg']:.4f} ({lsd['speedup_ratio']:.2f}x speedup)"))
+        if lang == "en":
+            print(format_trace_step(1, "Temperature prior std (T=0.7)", round(float(lsd["temp_std"]), 6)))
+            print(format_trace_step(2, "Latent CFG velocity norm (w=2.0)", round(float(lsd["cfg_velocity_norm"]), 4)))
+            print(format_trace_step(3, "CPU RTF (LSD 1-step vs 16-step CFG)", f"LSD={lsd['rtf_lsd_1step']:.4f} ({lsd['rtfx_lsd_1step']:.2f}x RT) vs CFM={lsd['rtf_cfm_16step_cfg']:.4f} ({lsd['speedup_ratio']:.2f}x speedup)"))
+        else:
+            print(format_trace_step(1, "高斯温度先验标准差 (T=0.7)", round(float(lsd["temp_std"]), 6)))
+            print(format_trace_step(2, "潜空间 CFG 速度场范数 (w=2.0)", round(float(lsd["cfg_velocity_norm"]), 4)))
+            print(format_trace_step(3, "CPU 实时率对比 (单步 LSD vs 16 步 CFG)", f"LSD RTF={lsd['rtf_lsd_1step']:.4f}（{lsd['rtfx_lsd_1step']:.2f}x 实时）vs CFM RTF={lsd['rtf_cfm_16step_cfg']:.4f}（提速 {lsd['speedup_ratio']:.2f} 倍）"))
 
     return {
         "temp_0p7_std": round(float(lsd["temp_std"]), 6),
@@ -251,8 +282,12 @@ def _run_e15_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     fsq_res = voxcpm_fsq_quantize_ste(rng7.standard_normal((16, 512)) * 1.4, levels=9)
 
     if trace:
-        print(format_trace_step(1, "Asymmetric stride chains", f"R_enc={vox['r_enc']} (25 Hz) -> R_dec={vox['r_dec']} (48 kHz), ratio={vox['asymmetry_ratio']}x (+{vox['bandwidth_extension_khz']} kHz)"))
-        print(format_trace_step(2, "LocEnc patch & 512-d L=9 FSQ", f"patch_rate={vox['lm_patch_rate_hz']} Hz, {vox['fsq_bits_per_patch']:.2f} bits/patch, levels_used={fsq_res['unique_levels_used']}/9"))
+        if lang == "en":
+            print(format_trace_step(1, "Asymmetric stride chains", f"R_enc={vox['r_enc']} (25 Hz) -> R_dec={vox['r_dec']} (48 kHz), ratio={vox['asymmetry_ratio']}x (+{vox['bandwidth_extension_khz']} kHz)"))
+            print(format_trace_step(2, "LocEnc patch & 512-d L=9 FSQ", f"patch_rate={vox['lm_patch_rate_hz']} Hz, {vox['fsq_bits_per_patch']:.2f} bits/patch, levels_used={fsq_res['unique_levels_used']}/9"))
+        else:
+            print(format_trace_step(1, "非对称编解码步幅链", f"编码步幅 R_enc={vox['r_enc']} (25 Hz) -> 解码步幅 R_dec={vox['r_dec']} (48 kHz)，扩展比 {vox['asymmetry_ratio']}x（+{vox['bandwidth_extension_khz']} kHz 带宽）"))
+            print(format_trace_step(2, "LocEnc 分块与 512 维 9 级 FSQ", f"主干块率={vox['lm_patch_rate_hz']} Hz，每块容量={vox['fsq_bits_per_patch']:.2f} bits，已用量化级={fsq_res['unique_levels_used']}/9"))
 
     return {
         "r_enc": int(vox["r_enc"]),
@@ -277,9 +312,14 @@ def _run_e15_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     _, is_m_cos = absorbing_forward_corrupt(x0_big, tau=0.50, mask_id=16, rng=rng8, schedule="cosine")
 
     if trace:
-        print(format_trace_step(1, "Linear tau=0.25", f"mask_p={lin_025['mask_prob']:.4f}, w(tau)={lin_025['elbo_weight']:.4f}"))
-        print(format_trace_step(2, "Cosine tau=0.25 / 0.50", f"mask_p(0.25)={cos_025['mask_prob']:.4f} (w={cos_025['elbo_weight']:.4f}), mask_p(0.50)={cos_050['mask_prob']:.4f}"))
-        print(format_trace_step(3, "Empirical 20k forward corruption", f"lin(0.40)={float(np.mean(is_m_lin)):.4f}, cos(0.50)={float(np.mean(is_m_cos)):.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Linear tau=0.25", f"mask_p={lin_025['mask_prob']:.4f}, w(tau)={lin_025['elbo_weight']:.4f}"))
+            print(format_trace_step(2, "Cosine tau=0.25 / 0.50", f"mask_p(0.25)={cos_025['mask_prob']:.4f} (w={cos_025['elbo_weight']:.4f}), mask_p(0.50)={cos_050['mask_prob']:.4f}"))
+            print(format_trace_step(3, "Empirical 20k forward corruption", f"lin(0.40)={float(np.mean(is_m_lin)):.4f}, cos(0.50)={float(np.mean(is_m_cos)):.4f}"))
+        else:
+            print(format_trace_step(1, "线性调度 tau=0.25", f"掩码概率 mask_p={lin_025['mask_prob']:.4f}，ELBO 权重 w(tau)={lin_025['elbo_weight']:.4f}"))
+            print(format_trace_step(2, "余弦调度 tau=0.25 / 0.50", f"mask_p(0.25)={cos_025['mask_prob']:.4f}（权重 w={cos_025['elbo_weight']:.4f}），mask_p(0.50)={cos_050['mask_prob']:.4f}"))
+            print(format_trace_step(3, "2 万样本前向吸收破坏实测掩码率", f"线性(0.40)={float(np.mean(is_m_lin)):.4f}，余弦(0.50)={float(np.mean(is_m_cos)):.4f}"))
 
     return {
         "linear_tau025_weight": round(float(lin_025["elbo_weight"]), 4),
@@ -318,8 +358,13 @@ def _run_e15_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     ]))
 
     if trace:
-        print(format_trace_step(1, "Confidence unmasking S=1..16", acc_by_steps))
-        print(format_trace_step(2, "S=8 strategy comparison", f"confidence={acc_by_steps[8]:.4f} > entropy={ent_8:.4f} > random={rnd_8:.4f}"))
+        steps_str = ", ".join(f"S={s}: {a:.4f}" for s, a in acc_by_steps.items())
+        if lang == "en":
+            print(format_trace_step(1, "Confidence unmasking S=1..16", steps_str))
+            print(format_trace_step(2, "S=8 strategy comparison", f"confidence={acc_by_steps[8]:.4f} > entropy={ent_8:.4f} > random={rnd_8:.4f}"))
+        else:
+            print(format_trace_step(1, "置信度并行解蔽步数曲线 (S=1..16)", steps_str))
+            print(format_trace_step(2, "S=8 步三种排序策略对比", f"置信度={acc_by_steps[8]:.4f} > 负熵={ent_8:.4f} > 随机={rnd_8:.4f}"))
 
     return {
         "confidence_acc_by_steps": acc_by_steps,
@@ -350,8 +395,12 @@ def _run_e15_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
 
     if trace:
-        print(format_trace_step(1, "Omni-Diffusion tail unmask step", f"gamma=0 -> {tail_step_no_pen:.3f} vs gamma=0.5 -> {tail_step_with_pen:.3f}"))
-        print(format_trace_step(2, "LLaDA-TTS edit span [40,52) C=5", f"span={int(np.sum(edit_m))} tok, outside_changes={edit_res['outside_changes']}, infill_acc={edit_res['token_accuracy']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Omni-Diffusion tail unmask step", f"gamma=0 -> {tail_step_no_pen:.3f} vs gamma=0.5 -> {tail_step_with_pen:.3f}"))
+            print(format_trace_step(2, "LLaDA-TTS edit span [40,52) C=5", f"span={int(np.sum(edit_m))} tok, outside_changes={edit_res['outside_changes']}, infill_acc={edit_res['token_accuracy']:.4f}"))
+        else:
+            print(format_trace_step(1, "Omni-Diffusion 尾段平均解蔽步序", f"无惩罚 gamma=0 -> 第 {tail_step_no_pen:.3f} 步 vs gamma=0.5 -> 第 {tail_step_with_pen:.3f} 步（显著延后）"))
+            print(format_trace_step(2, "LLaDA-TTS 局部编辑窗口 [40,52) 边距 C=5", f"重绘长度={int(np.sum(edit_m))} tokens，窗口外改动={edit_res['outside_changes']}，填充准确率={edit_res['token_accuracy']:.4f}"))
 
     return {
         "tail_unmask_step_no_penalty": round(tail_step_no_pen, 3),
@@ -377,9 +426,14 @@ def _run_e15_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     bl_err = abs(float(bd_as_full["block_diff_ttfa_ms"]) - float(bd_as_full["full_diff_ttfa_ms"]))
 
     if trace:
-        print(format_trace_step(1, "TTFA comparison (L=128, B=16)", f"Full={bd['full_diff_ttfa_ms']:.2f} ms vs Block={bd['block_diff_ttfa_ms']:.2f} ms ({bd['ttfa_speedup_block_vs_full']:.2f}x faster) vs AR={bd['ar_ttfa_ms']:.2f} ms"))
-        print(format_trace_step(2, "Attention FLOPs reduction", f"{bd['attn_flops_reduction_block_vs_full']:.2f}x vs full diffusion"))
-        print(format_trace_step(3, "Dual-limit exact reductions", f"(B=1,S=1->AR) err={b1_err:.1e}, (B=L,S=S_full->Full) err={bl_err:.1e}"))
+        if lang == "en":
+            print(format_trace_step(1, "TTFA comparison (L=128, B=16)", f"Full={bd['full_diff_ttfa_ms']:.2f} ms vs Block={bd['block_diff_ttfa_ms']:.2f} ms ({bd['ttfa_speedup_block_vs_full']:.2f}x faster) vs AR={bd['ar_ttfa_ms']:.2f} ms"))
+            print(format_trace_step(2, "Attention FLOPs reduction", f"{bd['attn_flops_reduction_block_vs_full']:.2f}x vs full diffusion"))
+            print(format_trace_step(3, "Dual-limit exact reductions", f"(B=1,S=1->AR) err={b1_err:.1e}, (B=L,S=S_full->Full) err={bl_err:.1e}"))
+        else:
+            print(format_trace_step(1, "首包音频延迟 TTFA 对比 (L=128, B=16)", f"全序列扩散={bd['full_diff_ttfa_ms']:.2f} ms vs 块扩散={bd['block_diff_ttfa_ms']:.2f} ms（提速 {bd['ttfa_speedup_block_vs_full']:.2f} 倍）vs 自回归={bd['ar_ttfa_ms']:.2f} ms"))
+            print(format_trace_step(2, "注意力计算量缩减", f"相对全序列扩散节省 {bd['attn_flops_reduction_block_vs_full']:.2f} 倍 FLOPs"))
+            print(format_trace_step(3, "双极限精确退化检验", f"(B=1,S=1->AR) 误差={b1_err:.1e}，(B=L,S=S_full->全扩散) 误差={bl_err:.1e}"))
 
     return {
         "full_diff_ttfa_ms": round(float(bd["full_diff_ttfa_ms"]), 2),
@@ -431,8 +485,12 @@ def _run_e15_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         max_fd_err = max(max_fd_err, abs(float(vrpo_res["grad_theta_l"][idx_tuple]) - fd_l))
 
     if trace:
-        print(format_trace_step(1, "DPO-ELBO loss & margin", f"loss={vrpo_res['loss']:.6f}, margin={vrpo_res['elbo_margin']:.6f}"))
-        print(format_trace_step(2, "Central finite-diff gradient error", f"max_err={max_fd_err:.2e} (< 1e-8 PASS)"))
+        if lang == "en":
+            print(format_trace_step(1, "DPO-ELBO loss & margin", f"loss={vrpo_res['loss']:.6f}, margin={vrpo_res['elbo_margin']:.6f}"))
+            print(format_trace_step(2, "Central finite-diff gradient error", f"max_err={max_fd_err:.2e} (< 1e-8 PASS)"))
+        else:
+            print(format_trace_step(1, "VRPO DPO-ELBO 损失与偏好间隔", f"loss={vrpo_res['loss']:.6f}，ELBO margin={vrpo_res['elbo_margin']:.6f}"))
+            print(format_trace_step(2, "中心有限差分梯度检验", f"最大误差={max_fd_err:.2e}（< 1e-8 通过）"))
 
     return {
         "dpo_elbo_loss": round(float(vrpo_res["loss"]), 6),
@@ -445,9 +503,14 @@ def _run_e15_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E16-13: VRPO variance & Jensen-bias reduction under fixed budget N=8."""
     vrpo_var = vrpo_variance_reduction_audit(seq_len=16, vocab_size=8, budget_n=8, beta=0.25, n_trials=240, seed=1513)
     if trace:
-        print(format_trace_step(1, "Naive 1x8 allocation", f"var={vrpo_var['var_naive_1x8']:.4f}, Jensen_bias={vrpo_var['jensen_bias_naive']:.5f}"))
-        print(format_trace_step(2, "Optimal 8x1 allocation", f"var={vrpo_var['var_optimal_8x1']:.4f}"))
-        print(format_trace_step(3, "VRPO Antithetic 8x1", f"var={vrpo_var['var_vrpo_antithetic']:.4f} ({vrpo_var['var_reduction_anti_vs_naive']:.2f}x cut), rho={vrpo_var['antithetic_pair_corr']:.4f}, Jensen_bias={vrpo_var['jensen_bias_anti']:.5f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Naive 1x8 allocation", f"var={vrpo_var['var_naive_1x8']:.4f}, Jensen_bias={vrpo_var['jensen_bias_naive']:.5f}"))
+            print(format_trace_step(2, "Optimal 8x1 allocation", f"var={vrpo_var['var_optimal_8x1']:.4f}"))
+            print(format_trace_step(3, "VRPO Antithetic 8x1", f"var={vrpo_var['var_vrpo_antithetic']:.4f} ({vrpo_var['var_reduction_anti_vs_naive']:.2f}x cut), rho={vrpo_var['antithetic_pair_corr']:.4f}, Jensen_bias={vrpo_var['jensen_bias_anti']:.5f}"))
+        else:
+            print(format_trace_step(1, "朴素 1×8 采样分配", f"估计方差={vrpo_var['var_naive_1x8']:.4f}，琴生偏差={vrpo_var['jensen_bias_naive']:.5f}"))
+            print(format_trace_step(2, "最优 8×1 时间步分层分配", f"估计方差={vrpo_var['var_optimal_8x1']:.4f}"))
+            print(format_trace_step(3, "VRPO 对偶配对 8×1 采样", f"方差降至 {vrpo_var['var_vrpo_antithetic']:.4f}（缩减 {vrpo_var['var_reduction_anti_vs_naive']:.2f} 倍），配对相关系数 rho={vrpo_var['antithetic_pair_corr']:.4f}，琴生偏差={vrpo_var['jensen_bias_anti']:.5f}"))
 
     return {
         "var_naive_1x8": round(vrpo_var["var_naive_1x8"], 4),
@@ -476,9 +539,14 @@ def _run_e15_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     mi_err = abs(elbo_lin["factorized_excess_over_h_joint"] - elbo_lin["expected_excess_mi"])
 
     if trace:
-        print(format_trace_step(1, "Correlated 4x4 joint H & MI", f"H(X1,X2)={elbo_lin['exact_nll_h_joint']:.6f} nats, I(X1;X2)={elbo_lin['mutual_info_nats']:.6f} nats"))
-        print(format_trace_step(2, "Bayes-optimal ELBO gap (400-pt GL)", f"linear={elbo_lin['bayes_elbo_gap']:.2e}, cosine={elbo_cos['bayes_elbo_gap']:.2e} (schedule-invariant 0!)"))
-        print(format_trace_step(3, "Factorized excess vs exact MI", f"ELBO_fact={elbo_lin['elbo_factorized']:.6f}, |excess - MI|={mi_err:.2e}"))
+        if lang == "en":
+            print(format_trace_step(1, "Correlated 4x4 joint H & MI", f"H(X1,X2)={elbo_lin['exact_nll_h_joint']:.6f} nats, I(X1;X2)={elbo_lin['mutual_info_nats']:.6f} nats"))
+            print(format_trace_step(2, "Bayes-optimal ELBO gap (400-pt GL)", f"linear={elbo_lin['bayes_elbo_gap']:.2e}, cosine={elbo_cos['bayes_elbo_gap']:.2e} (schedule-invariant 0!)"))
+            print(format_trace_step(3, "Factorized excess vs exact MI", f"ELBO_fact={elbo_lin['elbo_factorized']:.6f}, |excess - MI|={mi_err:.2e}"))
+        else:
+            print(format_trace_step(1, "相关 4×4 双 token 联合熵与互信息", f"联合熵 H(X1,X2)={elbo_lin['exact_nll_h_joint']:.6f} nats，互信息 I(X1;X2)={elbo_lin['mutual_info_nats']:.6f} nats"))
+            print(format_trace_step(2, "贝叶斯最优连续时间 ELBO 间隙 (400 点高斯积分)", f"线性={elbo_lin['bayes_elbo_gap']:.2e}，余弦={elbo_cos['bayes_elbo_gap']:.2e}（调度无关精确归零）"))
+            print(format_trace_step(3, "因子分解超额损失对比精确互信息", f"因子分解 ELBO={elbo_lin['elbo_factorized']:.6f}，|超额量 - MI|={mi_err:.2e}"))
 
     return {
         "exact_nll_h_joint_nats": round(elbo_lin["exact_nll_h_joint"], 6),
@@ -530,8 +598,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "mechanistic_toy",
         "section": "§17.2.2",
         "kernel": "ch16/core/continuous_ar_vae.py",
-        "try_it_zh": "对比 sigma=0（指数失稳）、0.35（稳定稳态）与 2.0（信道容量塌陷）三段区间。",
-        "try_it_en": "Contrast sigma=0 (blowup), 0.35 (Lyapunov stable), and 2.0 (posterior capacity collapse).",
+        "try_it_zh": "调整 c_sigma（如 0.0、0.35 与 2.0），对比指数失稳、李雅普诺夫稳态与后验容量塌陷三段区间。",
+        "try_it_en": "Vary c_sigma (e.g., 0.0, 0.35, 2.0) to contrast blowup, Lyapunov stability, and posterior capacity collapse.",
         "fn": _run_e15_03,
     },
     {
@@ -595,8 +663,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§17.3.1",
         "kernel": "ch16/core/absorbing_mdlm_block.py",
-        "try_it_zh": "对比线性权重 w(0.25)=4.0 与余弦权重 7.89，理解余弦调度如何加密低噪声收尾精修。",
-        "try_it_en": "Compare linear w(0.25)=4.0 vs cosine w(0.25)=7.89 concentrating refinement at low noise.",
+        "try_it_zh": "调整 tau（如 0.25、0.50）与 schedule（linear 或 cosine），对比线性权重 4.0 与余弦权重 7.89 如何加密低噪声精修。",
+        "try_it_en": "Vary tau (e.g., 0.25, 0.50) and schedule (linear or cosine) to compare linear w=4.0 vs cosine w=7.89 low-noise refinement.",
         "fn": _run_e15_08,
     },
     {

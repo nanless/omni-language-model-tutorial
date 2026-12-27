@@ -65,13 +65,14 @@ class ReaderRoutes(unittest.TestCase):
             for number, path in re.findall(r"\[(\d+)\]\(chapters(?:_en)?/(\d+)_", intro):
                 self.assertEqual(int(number), int(path))
             track = next(line for line in intro.splitlines() if line.startswith("- **Track B"))
-            home = template.split(">TRACK B<", 1)[1].split("</li>", 1)[0]
             for anchor in ("#sec-3-3-4", "#sec-4-2-5", "#sec-4-3"):
                 self.assertIn(anchor + ")", track)
-                self.assertIn(anchor + '"', home)
+            # v2.0 course_home provides the unified 3-track guided cards (weekend / agent / research)
+            for track_id in ("weekend", "agent", "research"):
+                self.assertIn(f'data-track-card="{track_id}"', template)
+                self.assertIn(f'data-start-track="{track_id}"', template)
             lesson = "learning-path-en.md" if suffix else "learning-path.md"
             self.assertIn(lesson, intro)
-            self.assertIn(lesson, home)
             self.assertTrue((ROOT / "docs" / lesson).is_file())
 
     def test_offline_link_rewrite_preserves_fragments_and_external_urls(self):

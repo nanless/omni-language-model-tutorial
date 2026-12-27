@@ -3003,6 +3003,10 @@ if (typeof window !== "undefined") {
 
   // Initial boot
   applyLanguage(lang);
+  const initialTab = (Core && typeof Core.getRequestedTab === "function")
+    ? Core.getRequestedTab(["ctc", "rnnt"], { tdt: "rnnt", lattice: "rnnt", align: "ctc" }, "ctc")
+    : "ctc";
+  if (initialTab !== "ctc") switchTab(initialTab);
 })();
 </script>
 </body>

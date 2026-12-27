@@ -164,6 +164,10 @@ def _print_report(res: dict, lang: str) -> None:
         print("4. End-to-end voice-to-voice (V2V) latency comparison:")
         print(f"   Cascaded pipeline (VAD+ASR+LLM+TTS+network): {res['total_cascaded_ms']:.0f} ms")
         print(f"   Native full-duplex (Codec+dual-stream+causal vocoder+network): {res['total_duplex_ms']:.0f} ms ({res['speedup']:.2f}x faster)")
+        print("Takeaways (what these 4 numbers mean for beginners):")
+        print("  - Rate gap & compression: raw audio is 16,000 samples/s, so 100 Hz Mel -> 25 Hz pooling + RVQ compresses speech into compact discrete tokens.")
+        print("  - Diminishing returns & duplex speedup: early RVQ stages deliver the largest SNR jump, while native full-duplex cuts V2V delay by skipping VAD+ASR+TTS waiting.")
+        print("  - Next hands-on steps: .venv/bin/python -m codes.chapters.ch00.first_omni_lab --pool 8  |  .venv/bin/python scripts/omni_lab.py run E00-01 --trace")
         return
 
     print("=== 15 分钟零 GPU 入门实验（seed=2026）===")
@@ -175,6 +179,10 @@ def _print_report(res: dict, lang: str) -> None:
     print("4. 语音到语音端到端延迟 (V2V) 对比:")
     print(f"   级联管线 (VAD+ASR+LLM+TTS+网络): {res['total_cascaded_ms']:.0f} ms")
     print(f"   原生全双工 (Codec+双流+因果声码+网络): {res['total_duplex_ms']:.0f} ms ({res['speedup']:.2f}x 更快)")
+    print("这 4 组数字说明了什么（零基础直觉结论）:")
+    print("  - 采样率鸿沟与压缩：原始波形每秒 16,000 点，经 100 Hz 梅尔谱再 4 倍池化到 25 Hz 与 RVQ 量化后，才能变成大模型可处理的紧凑离散 token。")
+    print("  - 边际收益与全双工提速：RVQ 前两级贡献最大信噪比增益；原生全双工省去 VAD+ASR+TTS 串联等待，把端到端响应压低到约 1/3.6。")
+    print("  - 下一步推荐动手命令：.venv/bin/python -m codes.chapters.ch00.first_omni_lab --pool 8  |  .venv/bin/python scripts/omni_lab.py run E00-01 --trace")
 
 
 def main(argv: list[str] | None = None) -> int:

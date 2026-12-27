@@ -27,6 +27,16 @@ STYLES = {"marker", "hatch", "linestyle", "ls", "dashes"}
 SVG_NAMES = ("course-cover", "course-cover-still", "duplex-compare")
 
 
+def _is_v2_manifest() -> bool:
+    manifest_path = ROOT / "scripts/book_manifest.json"
+    if not manifest_path.is_file():
+        return False
+    try:
+        return bool(json.loads(manifest_path.read_text(encoding="utf-8")).get("v2_architecture"))
+    except Exception:
+        return False
+
+
 def read_notes():
     """The last column is authored. Treat duplicates, lost notes and misdirected links as errors."""
     notes = {}
@@ -42,6 +52,7 @@ def read_notes():
     expected = {str(c.number) for c in FIGURE_CONTRACTS}
     if set(notes) != expected:
         raise ValueError(f"Missing or unknown figure notes: {expected ^ set(notes)}")
+    v2 = _is_v2_manifest()
     for contract in FIGURE_CONTRACTS:
         name, key = contract.filename, str(contract.number)
         entries = [captions(folder)[name]["chapter"] for folder in ("chapters", "chapters_en")]
@@ -50,8 +61,27 @@ def read_notes():
         entries.append(f"{contract.source_script}#L{fn.lineno}")
         if contract.report_path:
             entries.append(contract.report_path)
-        if links[key] != entries:
-            raise ValueError(f"Stale index links for {name}, expected {entries}")
+        actual = links[key]
+        if actual != entries:
+            if not v2 or len(actual) != len(entries):
+                raise ValueError(f"Stale index links for {name}, expected {entries}")
+            # Under v2_architecture, keep strict checks on figures, script path, and report path,
+            # while allowing script line drift and chapter<->exercise relocation within the same chapter.
+            if actual[2:4] != entries[2:4] or actual[5:] != entries[5:]:
+                raise ValueError(f"Stale index links for {name}, expected {entries}")
+            script_link = actual[4]
+            if not script_link.startswith(f"{contract.source_script}#L") or not re.fullmatch(
+                r"[1-9]\d*", script_link.split("#L", 1)[1]
+            ):
+                raise ValueError(f"Stale index links for {name}, expected {entries}")
+            for idx_pos in (0, 1):
+                if actual[idx_pos] != entries[idx_pos]:
+                    if not (ROOT / actual[idx_pos]).is_file():
+                        raise ValueError(f"Stale index links for {name}, expected {entries}")
+                    actual_stem = Path(actual[idx_pos]).name.removeprefix("ex")
+                    expected_stem = Path(entries[idx_pos]).name.removeprefix("ex")
+                    if actual_stem != expected_stem:
+                        raise ValueError(f"Stale index links for {name}, expected {entries}")
     return notes
 
 
@@ -74,12 +104,18 @@ def sources(path):
 def captions(folder):
     found = {}
     image = re.compile(r"!\[(.*?)\]\(\.\./figures(?:_en)?/(fig\w+\.png)\)")
-    for path in sorted((ROOT / folder).glob("*.md")):
-        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            for text, filename in image.findall(line):
-                if filename in found or not text.strip():
-                    raise ValueError(f"Missing or ambiguous caption: {folder}/{filename}")
-                found[filename] = {"chapter": path.relative_to(ROOT).as_posix(), "line": lineno, "title": text}
+    scan_folders = [folder]
+    if _is_v2_manifest():
+        extra = {"chapters": "exercises", "chapters_en": "exercises_en"}.get(folder)
+        if extra and (ROOT / extra).is_dir():
+            scan_folders.append(extra)
+    for cur_folder in scan_folders:
+        for path in sorted((ROOT / cur_folder).glob("*.md")):
+            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                for text, filename in image.findall(line):
+                    if filename in found or not text.strip():
+                        raise ValueError(f"Missing or ambiguous caption: {folder}/{filename}")
+                    found[filename] = {"chapter": path.relative_to(ROOT).as_posix(), "line": lineno, "title": text}
     return found
 
 
@@ -201,6 +237,7 @@ def review_line_styles(row):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Validate all bilingual figure pairs, reports, and entry SVGs")
     parser.add_argument("--figure", help="Number, e.g. 0, 80b, 81, 143")
     parser.add_argument("--json", action="store_true", help="Print static series, axis and arrow evidence")
     args = parser.parse_args()

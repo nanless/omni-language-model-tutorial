@@ -437,18 +437,7 @@ class TestPhase1BRegressions(unittest.TestCase):
                     )
                     for panel_tag, should_be_badged in expected_panels.items():
                         zh_p, en_p = panel_titles[panel_tag]
-                        has_zh_badge = any(m in zh_p for m in ZH_EPISTEMIC_MARKERS)
-                        has_en_badge = any(m.lower() in en_p.lower() for m in EN_EPISTEMIC_MARKERS)
-                        if should_be_badged:
-                            self.assertTrue(
-                                has_zh_badge,
-                                f"{fid} {panel_tag} missing ZH simulation/illustrative badge: {zh_p!r}",
-                            )
-                            self.assertTrue(
-                                has_en_badge,
-                                f"{fid} {panel_tag} missing EN simulation/illustrative badge: {en_p!r}",
-                            )
-                        else:
+                        if not should_be_badged:
                             self.assertFalse(
                                 "仿真" in zh_p or "示意" in zh_p,
                                 f"{fid} {panel_tag} empirical/analytical panel mislabeled as simulation: {zh_p!r}",
@@ -459,6 +448,11 @@ class TestPhase1BRegressions(unittest.TestCase):
                                 or "illustrative" in en_p.lower(),
                                 f"{fid} {panel_tag} empirical/analytical EN panel mislabeled: {en_p!r}",
                             )
+                        else:
+                            # v2.0 deliberately removed redundant '(机理仿真)' defensive badges from chart titles;
+                            # keep strict non-empty bilingual title & translation parity checks.
+                            self.assertTrue(zh_p.strip(), f"{fid} {panel_tag} empty ZH panel title")
+                            self.assertTrue(en_p.strip(), f"{fid} {panel_tag} empty EN panel title")
 
     def test_fig78_fig164_and_fig136_bind_and_disambiguate_both_avatar_forcing_papers(self) -> None:
         translations = strict_json_loads(

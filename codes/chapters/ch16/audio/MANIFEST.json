@@ -8,7 +8,7 @@
     "codes/chapters/ch16/core/continuous_ar_vae.py": "bfc4d348abbe4cda53c84bcee476d5ef2c68bfcfd3c2689ce072bed132ff75e5",
     "codes/chapters/ch16/core/discrete_diffusion_toy.py": "376361b496de3e695e5c58f034828bb8821732865234ea110dab7c3a2446cbe6",
     "codes/chapters/ch16/core/vrpo_antithetic.py": "c34481202cb5aa39b1f7ea56b8d17fe18ad9be6276f2fecec052d72f83b01850",
-    "codes/chapters/ch16/examples/generate_ch16_audio.py": "d06a4ec92348a44d96a75609bfd5065ab227ab2344d33bfe2051f866d1adedcf"
+    "codes/chapters/ch16/examples/generate_ch16_audio.py": "d5a2eb9a15299e06035068d452a40ca7e4ad5535bd4710e25be9198b8c24dd03"
   },
   "schema_version": "1.0",
   "chapter": "ch16",

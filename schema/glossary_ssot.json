@@ -1,0 +1,3376 @@
+{
+  "schema_version": "2.0.0",
+  "ssot_id": "omni-lm-glossary-ssot",
+  "cutoff_date": "2026-12-25",
+  "source_reference": "docs/glossary.md",
+  "count": 151,
+  "avoid_en_global": [
+    "Six Gauntlet Gates",
+    "curved marginal road",
+    "sole primary home",
+    "30-Second Hand Calculation",
+    "30-Second Plug-In Check",
+    "30-Second Numerical Check",
+    "30-Second Worked Calculation",
+    "Three Questions to Read Fig",
+    "hard red line",
+    "iron law",
+    "hit a pitfall"
+  ],
+  "terms": [
+    {
+      "id": "001",
+      "anchor": "term-001",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "奈奎斯特采样定理",
+      "term_en": "Nyquist Sampling Theorem",
+      "abbrev": "",
+      "definition_zh": "采样率须严格大于信号最高频率的两倍（$f_s > 2 f_{\\max}$），否则高频分量将混叠折返为低频伪影。",
+      "definition_en": "Requires sampling rate $f_s > 2 f_{\\max}$ strictly above twice the highest signal frequency; otherwise high-frequency energy folds irreversibly into false low-frequency aliases.",
+      "plain_zh": "就像拍旋转车轮至少每转半圈拍一张，每秒拍照数必须超过最高音调的两倍，否则高频会变成假怪音。",
+      "plain_en": "Like filming a spinning wheel fast enough to avoid backward-spin illusions, you must sample more than twice per cycle of the highest tone.",
+      "canonical_chapter": "Ch 0 §0.1",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "sampling iron law"
+      ]
+    },
+    {
+      "id": "002",
+      "anchor": "term-002",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "频谱混叠",
+      "term_en": "Spectral Aliasing",
+      "abbrev": "",
+      "definition_zh": "欠采样导致高于奈奎斯特频率 $f_s/2$ 的频谱周期镜像折叠进基带的不可逆失真现象。",
+      "definition_en": "Irreversible distortion where undersampled frequencies above the Nyquist limit $f_s/2$ mirror periodically back into the baseband and masquerade as lower tones.",
+      "plain_zh": "拍快转风扇时快门太慢，镜头里扇叶看起来像在倒转——录音采样太慢时尖锐高频也会伪装成低频杂音。",
+      "plain_en": "The audio equivalent of wagon wheels appearing to spin backward on film: undersampled high tones fold down as fake low tones.",
+      "canonical_chapter": "Ch 0 §0.1",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "frequency folding trap"
+      ]
+    },
+    {
+      "id": "003",
+      "anchor": "term-003",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "脉冲编码调制",
+      "term_en": "Pulse-Code Modulation (PCM)",
+      "abbrev": "PCM",
+      "definition_zh": "将连续时间与连续幅值的模拟声波按固定采样率与均匀量化阶梯编码为离散整数序列的数字音频格式。",
+      "definition_en": "Digital audio format that samples a continuous waveform at a fixed rate and uniformly quantizes each amplitude into discrete integer levels.",
+      "plain_zh": "把连绵起伏的声波按固定节拍切成一个个竖条，再四舍五入记成一长串整数，这就是电脑里的原味录音。",
+      "plain_en": "Measuring air pressure on a steady clock and rounding each height to an integer—the raw spreadsheet format of digital audio.",
+      "canonical_chapter": "Ch 0 §0.1",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "pulse code modulation format rule"
+      ]
+    },
+    {
+      "id": "004",
+      "anchor": "term-004",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "信号量化噪声比",
+      "term_en": "Signal-to-Quantization-Noise Ratio (SQNR)",
+      "abbrev": "SQNR",
+      "definition_zh": "有效信号功率与均匀量化舍入噪声功率的分贝比值，位深每增加 1 bit 理论提升约 $6.02\\ \\mathrm{dB}$。",
+      "definition_en": "Ratio in dB of signal power to uniform rounding-noise power, gaining roughly $6.02\\ \\mathrm{dB}$ per additional bit of PCM precision (`16-bit` reaches `~98.09 dB`).",
+      "plain_zh": "尺子刻度越细，量身高四舍五入的误差越小；音频位深每多 1 bit，有用声音就比量化底噪响约 6 分贝。",
+      "plain_en": "Finer ruler ticks mean smaller rounding errors; every extra bit of PCM depth pushes quantization hiss down by ~6 dB.",
+      "canonical_chapter": "Ch 0 §0.1",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "quantization noise ceiling"
+      ]
+    },
+    {
+      "id": "005",
+      "anchor": "term-005",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "峰均比（波峰因数）",
+      "term_en": "Crest Factor (CF)",
+      "abbrev": "CF",
+      "definition_zh": "波形峰值幅度与均方根（RMS）幅度之比，真实口语因停顿与爆破音常比满幅正弦高出 $9\\sim 15\\ \\mathrm{dB}$。",
+      "definition_en": "Ratio of peak waveform amplitude to RMS amplitude; natural speech with pauses and plosives typically exceeds a full-scale sine wave by $9\\text{–}15\\ \\mathrm{dB}$.",
+      "plain_zh": "平时说话轻重起伏很大、还有停顿，偶尔一声爆破音尖峰比平均音量高出一大截，这个尖峰与平均的比值就是峰均比。",
+      "plain_en": "Natural speech has quiet pauses and sudden loud bursts, so its peaks tower far above its average loudness.",
+      "canonical_chapter": "Ch 0 §0.1",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "wave peak factor"
+      ]
+    },
+    {
+      "id": "006",
+      "anchor": "term-006",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "数值稳定 Softmax",
+      "term_en": "Numerically Stable Softmax",
+      "abbrev": "",
+      "definition_zh": "求指数前先减去最大对数几率 $m = \\max_k z_k$ 的等价恒等变换，彻底消除半精度浮点 `exp` 上溢。",
+      "definition_en": "Exact identity subtracting $m = \\max_k z_k$ from logits before exponentiation, eliminating half-precision floating-point `exp` overflow without altering probabilities.",
+      "plain_zh": "算指数前先统一减去全班最高分，大家相对差距丝毫不变，却能彻底避免电脑算 e 的几百次方直接溢出崩溃。",
+      "plain_en": "Subtracting the largest score before exponentiating keeps probabilities identical while stopping half-precision exp() from overflowing.",
+      "canonical_chapter": "Ch 0 §0.1",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "stable soft-max trick"
+      ]
+    },
+    {
+      "id": "007",
+      "anchor": "term-007",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "Kullback–Leibler 散度",
+      "term_en": "Kullback–Leibler Divergence (KL)",
+      "abbrev": "KL",
+      "definition_zh": "衡量近似分布相对目标分布额外编码代价的非对称信息散度，前向重覆盖、反向重峰值集中。",
+      "definition_en": "Asymmetric information divergence measuring extra coding cost of an approximation relative to a target distribution; forward KL is mass-covering while reverse KL is mode-seeking.",
+      "plain_zh": "用两本不同的字典去给同一批声音编码，错用近似字典平均多花的比特数就是 KL 散度，方向不同惩罚重点完全不同。",
+      "plain_en": "Extra bits wasted when coding data with the wrong probability table—asymmetric depending on whether you hate missing modes or inventing fake ones.",
+      "canonical_chapter": "Ch 0 §0.1",
+      "related_labs": [
+        "lab05",
+        "sim09"
+      ],
+      "avoid_en": [
+        "KL distance symmetry"
+      ]
+    },
+    {
+      "id": "008",
+      "anchor": "term-008",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "短时傅里叶变换",
+      "term_en": "Short-Time Fourier Transform (STFT)",
+      "abbrev": "STFT",
+      "definition_zh": "通过滑动加窗将非平稳一维声波映射为复数时频谱矩阵 $X[k,\\ell]$ 的线性时频变换。",
+      "definition_en": "Linear time–frequency transform applying a sliding analysis window to map a non-stationary 1D waveform into complex spectral matrix $X[k,\\ell]$.",
+      "plain_zh": "拿一个小窗口顺着录音一路滑过去，把每一小片声音拆成低音到高音的成分，拼起来就得到带时间轴的频谱乐谱。",
+      "plain_en": "Sliding a short window across audio and taking a spectrum of each slice, turning a 1D wave into a readable time-frequency sheet.",
+      "canonical_chapter": "Ch 0 §0.2",
+      "related_labs": [
+        "sim01",
+        "sim02"
+      ],
+      "avoid_en": [
+        "short time Fourier map"
+      ]
+    },
+    {
+      "id": "009",
+      "anchor": "term-009",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "非零重叠相加条件",
+      "term_en": "Nonzero Overlap-Add (NOLA)",
+      "abbrev": "NOLA",
+      "definition_zh": "加权逆短时傅里叶变换完美重建时域波形的充要分母条件 $\\sum_\\ell w^2[n - \\ell H] > 0$。",
+      "definition_en": "Necessary and sufficient denominator condition $\\sum_\\ell w^2[n - \\ell H] > 0$ ensuring weighted inverse STFT can reconstruct the time-domain waveform everywhere.",
+      "plain_zh": "把切碎的音频切片重新粘回整段声音时，只要每个瞬间至少有一张窗片盖住（分母不为零），就能严丝合缝还原。",
+      "plain_en": "When stitching windowed audio slices back together, every sample needs nonzero window coverage so division never blows up.",
+      "canonical_chapter": "Ch 0 §0.2",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "non-zero overlap rule"
+      ]
+    },
+    {
+      "id": "010",
+      "anchor": "term-010",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "恒定重叠相加条件",
+      "term_en": "Constant Overlap-Add (COLA)",
+      "abbrev": "COLA",
+      "definition_zh": "相邻帧窗函数权重（或平方窗权重）逐点累加恒等于常数的特殊无波纹重叠条件。",
+      "definition_en": "Special overlap condition where shifted analysis/synthesis window weights (or squared weights) sum to a flat constant, guaranteeing ripple-free reconstruction.",
+      "plain_zh": "相邻切片的淡出淡入窗口刚好严丝合缝加起来处处等于常数 1，粘回波形时音量丝滑平直、没有任何波纹起伏。",
+      "plain_en": "Overlapping fade-out and fade-in windows that sum to a flat constant everywhere, guaranteeing ripple-free reconstruction.",
+      "canonical_chapter": "Ch 0 §0.2",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "constant overlap sum law"
+      ]
+    },
+    {
+      "id": "011",
+      "anchor": "term-011",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "对数梅尔频谱图",
+      "term_en": "Log-Mel Spectrogram",
+      "abbrev": "",
+      "definition_zh": "将功率谱经模拟人耳临界频带的低密高疏三角滤波器组聚合并取对数压缩的经典听觉时频表征。",
+      "definition_en": "Classic auditory time–frequency representation aggregating power spectra through a triangular Mel filterbank (fine at lows, coarse at highs) followed by logarithmic compression.",
+      "plain_zh": "模仿人耳“对低音挑剔、对高音粗糙”的习惯，把频谱画成一张听觉热力图，横轴是时间、纵轴是音高、颜色深浅是响度。",
+      "plain_en": "An ear-shaped heatmap of sound: fine pitch stripes at low frequencies, broader stripes at high frequencies, and log-scaled loudness.",
+      "canonical_chapter": "Ch 0 §0.2",
+      "related_labs": [
+        "lab01",
+        "sim02"
+      ],
+      "avoid_en": [
+        "logarithmic Mel picture"
+      ]
+    },
+    {
+      "id": "012",
+      "anchor": "term-012",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "一维因果空洞卷积",
+      "term_en": "Causal Dilated 1D Convolution",
+      "abbrev": "",
+      "definition_zh": "仅向过去历史侧填充零点并按空洞率跨步采样的时序卷积算子，兼具严格因果性与大感受野。",
+      "definition_en": "Sequence convolution that left-pads only past samples and skips inputs by a dilation factor, combining strict streaming causality with a wide receptive field.",
+      "plain_zh": "只往过去偷看、绝不偷看未来的“跳格子”卷积，既能边听边实时输出，又能一眼照顾到很久以前的上下文。",
+      "plain_en": "A leapfrogging 1D filter that looks strictly backward in time, combining instant streaming causality with a long memory span.",
+      "canonical_chapter": "Ch 0 §0.2",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "causal hole convolution"
+      ]
+    },
+    {
+      "id": "013",
+      "anchor": "term-013",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "缩放点积注意力",
+      "term_en": "Scaled Dot-Product Attention",
+      "abbrev": "",
+      "definition_zh": "按查询与键的内积除以 $\\sqrt{d_k}$ 归一化权重并聚合值向量的序列交互核心算子。",
+      "definition_en": "Core sequence-mixing operator normalizing query–key inner products by $1/\\sqrt{d_k}$ before aggregating value vectors; omitting the scale saturates softmax gradients.",
+      "plain_zh": "拿当前问题去和历史每一帧算相似度打分，除以根号维度防止分数爆表，再按权重把最相关的记忆打包取回来。",
+      "plain_en": "Matching the current query against every past key, scaling by 1/√d_k so softmax stays sharp, then blending the retrieved values.",
+      "canonical_chapter": "Ch 0 §0.2",
+      "related_labs": [
+        "sim01"
+      ],
+      "avoid_en": [
+        "zoomed dot-product attention"
+      ]
+    },
+    {
+      "id": "014",
+      "anchor": "term-014",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "旋转位置编码",
+      "term_en": "Rotary Position Embedding (RoPE)",
+      "abbrev": "RoPE",
+      "definition_zh": "将查询与键按二维复平面坐标对旋转位置角，使注意力内积仅依赖于相对位置偏移的位置编码机制。",
+      "definition_en": "Rotates paired query and key dimensions in the 2D complex plane by position-dependent angles so attention dot products depend solely on relative offset.",
+      "plain_zh": "给每个位置的向量装上一枚旋转指针，两个词算相似度时只看指针夹角差，自然就知道彼此相隔了多少步。",
+      "plain_en": "Rotating query and key pairs like clock hands by position so their dot product depends only on how far apart they sit.",
+      "canonical_chapter": "Ch 0 §0.2",
+      "related_labs": [
+        "sim01",
+        "lab02"
+      ],
+      "avoid_en": [
+        "rotating position code"
+      ]
+    },
+    {
+      "id": "015",
+      "anchor": "term-015",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "听觉语言模型",
+      "term_en": "Audio Language Model (ALM)",
+      "abbrev": "ALM",
+      "definition_zh": "原生接收并生成包含人类语音、音乐与自然环境声在内的广义音频序列的基础生成模型。",
+      "definition_en": "Foundation generative model that natively ingests and outputs general audio sequences encompassing speech, music, and environmental sound events.",
+      "plain_zh": "不只听懂人话，连音乐旋律、雨声、警报声都能一起听懂并直接生成声音的通用听觉大模型。",
+      "plain_en": "A generalist audio foundation model that understands and generates speech, music, and everyday soundscapes alike.",
+      "canonical_chapter": "Ch 1 §1.1",
+      "related_labs": [
+        "lab01",
+        "lab02"
+      ],
+      "avoid_en": [
+        "hearing language model"
+      ]
+    },
+    {
+      "id": "016",
+      "anchor": "term-016",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "语音语言模型",
+      "term_en": "Speech Language Model (SLM)",
+      "abbrev": "SLM",
+      "definition_zh": "聚焦于人类口语波形或离散口语表征输入输出的序列理解与生成模型。",
+      "definition_en": "Sequence understanding and generation model focused specifically on human speech waveforms or discrete spoken representations.",
+      "plain_zh": "专攻人类口语的语言模型：把人说的话直接消化成语音表征，并能用自然语音接着聊下去。",
+      "plain_en": "A language model specialized in human speech—ingesting spoken audio directly and continuing in spoken form.",
+      "canonical_chapter": "Ch 1 §1.1",
+      "related_labs": [
+        "lab01",
+        "lab04"
+      ],
+      "avoid_en": [
+        "voice language model"
+      ]
+    },
+    {
+      "id": "017",
+      "anchor": "term-017",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "口语对话模型",
+      "term_en": "Spoken Dialogue Model (SDM)",
+      "abbrev": "SDM",
+      "definition_zh": "面向实时双向口语轮次、停顿、插话与副语言线索建模的端到端交互式对话模型。",
+      "definition_en": "Interactive end-to-end conversational model tailored for live bidirectional turn-taking, pauses, barge-ins, and paralinguistic cues.",
+      "plain_zh": "像真人打电话一样的口语对话模型：会听语气、懂停顿、能附和“嗯嗯”，你一插话它立刻停嘴倾听。",
+      "plain_en": "A phone-call-native dialogue model built for live pauses, backchannels, interruptions, and spoken prosody.",
+      "canonical_chapter": "Ch 1 §1.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "oral chat model"
+      ]
+    },
+    {
+      "id": "018",
+      "anchor": "term-018",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "全模态语言模型",
+      "term_en": "Omni Language Model (OLM)",
+      "abbrev": "OLM",
+      "definition_zh": "在单一统一主干内原生对齐并实时生成文本、语音、通用音频、图像与视频流的任意到任意模型。",
+      "definition_en": "Any-to-any foundation model aligning and generating text, speech, general audio, images, and video streams inside a single unified backbone.",
+      "plain_zh": "装在同一个大脑里的全能选手：同时看懂画面、听懂声音、读懂文字，并能按需同步吐出文字、声音和视频。",
+      "plain_en": "One unified backbone that sees video, hears audio, reads text, and responds natively across any combination of modalities.",
+      "canonical_chapter": "Ch 1 §1.1",
+      "related_labs": [
+        "lab02",
+        "lab04"
+      ],
+      "avoid_en": [
+        "all-modal big model"
+      ]
+    },
+    {
+      "id": "019",
+      "anchor": "term-019",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "模态速率鸿沟",
+      "term_en": "Modality Rate Mismatch",
+      "abbrev": "",
+      "definition_zh": "原始波形（上万 Hz）、声学帧（$12.5\\sim 100\\ \\mathrm{Hz}$）与文本（$2\\sim 5\\ \\mathrm{tok/s}$）之间跨越数个数量级的序列密度落差。",
+      "definition_en": "Multi-order-of-magnitude sequence density gap separating raw waveforms (tens of kHz), acoustic frames ($12.5\\text{–}100\\ \\mathrm{Hz}$), and text ($2\\text{–}5\\ \\mathrm{tok/s}$).",
+      "plain_zh": "同样说 1 秒钟的话，文字只有约 4 个字，原始录音却有 24,000 个采样点——声音和文字在序列长度上隔着几千倍鸿沟。",
+      "plain_en": "One second of speech is ~4 text words yet 24,000 raw audio samples—a multi-thousand-fold sequence density gap.",
+      "canonical_chapter": "Ch 1 §1.2",
+      "related_labs": [
+        "lab01",
+        "lab02"
+      ],
+      "avoid_en": [
+        "modal speed chasm"
+      ]
+    },
+    {
+      "id": "020",
+      "anchor": "term-020",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "实时率",
+      "term_en": "Real-Time Factor (RTF)",
+      "abbrev": "RTF",
+      "definition_zh": "模型生成或处理一段音频所耗费的物理挂钟时间与该段音频自身物理时长之比（流式按新增帧移时长 $D_{\\mathrm{hop}}$ 归一化，服务要求 $\\mathrm{RTF} < 1$）。",
+      "definition_en": "Wall-clock compute time divided by audio duration (normalized strictly by new hop duration $D_{\\mathrm{hop}}$ in streaming mode); real-time serving requires $\\mathrm{RTF} < 1$.",
+      "plain_zh": "算 1 秒新声音花了多少秒时间：小于 1 说明算得比播得快、能顺滑直播，大于 1 就会越播越卡。",
+      "plain_en": "Wall-clock compute time divided by new audio duration: under 1.0 streams smoothly, over 1.0 falls behind.",
+      "canonical_chapter": "Ch 1 §1.4",
+      "related_labs": [
+        "lab04",
+        "lab06"
+      ],
+      "avoid_en": [
+        "real-time rate ratio"
+      ]
+    },
+    {
+      "id": "021",
+      "anchor": "term-021",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "端到端语音往返延迟",
+      "term_en": "Voice-to-Voice Latency (V2V)",
+      "abbrev": "V2V",
+      "definition_zh": "从用户说完最后一个音节到听见系统回复首个可感知语音样本之间的端到端物理等待时间。",
+      "definition_en": "End-to-end physical wait time from the user's final syllable to the first audible sample of the system's spoken reply (`<500 ms` natural target).",
+      "plain_zh": "从你最后一个字说完，到耳朵听见 AI 开口吐出第一口声音之间等待的总毫秒数，超过半秒就会觉得“卡顿冷场”。",
+      "plain_en": "The full pause from your last syllable to the AI's first audible word—crossing 500 ms starts feeling like a walkie-talkie.",
+      "canonical_chapter": "Ch 1 §1.4",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "voice-to-voice round trip delay"
+      ]
+    },
+    {
+      "id": "022",
+      "anchor": "term-022",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "语音税",
+      "term_en": "Voice Tax",
+      "abbrev": "",
+      "definition_zh": "同一多模态基座在口语音频输入下的逻辑推理与指令遵循准确率显著低于等价纯文本输入的退化差值。",
+      "definition_en": "Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text.",
+      "plain_zh": "同一个聪明的大模型，打字问它答得头头是道，换成开口语音问它却突然变笨答错——白白交掉的这截智商差就是语音税。",
+      "plain_en": "The accuracy penalty when the same LLM answers worse over spoken audio than over the exact same question typed as text.",
+      "canonical_chapter": "Ch 1 §1.4",
+      "related_labs": [
+        "sim09"
+      ],
+      "avoid_en": [
+        "speech IQ tax"
+      ]
+    },
+    {
+      "id": "023",
+      "anchor": "term-023",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "倒谱均值方差归一化",
+      "term_en": "Cepstral Mean and Variance Normalization (CMVN)",
+      "abbrev": "CMVN",
+      "definition_zh": "沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。",
+      "definition_en": "Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt.",
+      "plain_zh": "把不同麦克风忽大忽小的底噪和音量拉回统一零均值、单位方差的标准起跑线，防止换个话筒模型就认不出。",
+      "plain_en": "Recentering and rescaling audio features to zero mean and unit variance so microphone gain shifts do not confuse the model.",
+      "canonical_chapter": "App A §21.3 / App B §22.3",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "cepstral mean variance rule"
+      ]
+    },
+    {
+      "id": "024",
+      "anchor": "term-024",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "梅尔频率倒谱系数",
+      "term_en": "Mel-Frequency Cepstral Coefficients (MFCC)",
+      "abbrev": "MFCC",
+      "definition_zh": "对对数梅尔谱施加正交离散余弦变换（DCT-II）去相关后截取低阶包络分量的紧凑声学特征。",
+      "definition_en": "Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients.",
+      "plain_zh": "把梅尔频谱再压一遍去相关、只留最粗轮廓的经典老派特征，省算力但丢掉了精细音色与相位。",
+      "plain_en": "A compressed, decorrelated summary of the Log-Mel envelope—compact for classic ASR, though too coarse for rich voice synthesis.",
+      "canonical_chapter": "Ch 2 §2.1",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "Mel cepstrum feature"
+      ]
+    },
+    {
+      "id": "025",
+      "anchor": "term-025",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "频谱增强掩码（频谱增强）",
+      "term_en": "SpecAugment",
+      "abbrev": "",
+      "definition_zh": "在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。",
+      "definition_en": "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.",
+      "plain_zh": "训练时故意在频谱图上随机涂掉几道竖条（静音）和横条（缺频段），逼着模型靠上下文把残缺声音听懂。",
+      "plain_en": "Randomly blacking out time stripes and frequency bands on the spectrogram during training so the model learns robustness to noise.",
+      "canonical_chapter": "Ch 2 §2.1 (Glossary)",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "spectrum masking trick"
+      ]
+    },
+    {
+      "id": "026",
+      "anchor": "term-026",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "自监督语音表征学习",
+      "term_en": "Self-Supervised Speech Representation Learning (Speech SSL)",
+      "abbrev": "Speech SSL",
+      "definition_zh": "无需人工转写标签、依靠掩码帧预测或聚类伪标签从海量无标注语音中学习音素与语义结构的预训练范式。",
+      "definition_en": "Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering.",
+      "plain_zh": "不靠人工敲字幕，直接遮住录音里的一段让模型猜回来，像做海量听写完形填空一样自学出语音规律。",
+      "plain_en": "Learning speech structure from huge unlabeled audio by masking segments and predicting what was hidden—fill-in-the-blank for sound.",
+      "canonical_chapter": "Ch 2 §2.3",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "self-supervised voice learning"
+      ]
+    },
+    {
+      "id": "027",
+      "anchor": "term-027",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "二维卷积下采样前端",
+      "term_en": "2D Convolutional Subsampling Front-End",
+      "abbrev": "",
+      "definition_zh": "沿梅尔谱时间轴与频率轴同步跨步卷积降采样，将 $100\\ \\mathrm{Hz}$ 帧流压缩至 $25\\sim 6.25\\ \\mathrm{Hz}$ 的编码器入口模块。",
+      "definition_en": "Encoder entry block applying strided 2D convolutions across Mel time and frequency axes to compress $100\\ \\mathrm{Hz}$ frames down to $25\\text{–}6.25\\ \\mathrm{Hz}$.",
+      "plain_zh": "在梅尔谱入口放几层跨步 2D 卷积，像把 100 帧/秒的厚相册直接抽帧压成 25 帧/秒的精简版再送进大模型。",
+      "plain_en": "Strided 2D convolutions at the encoder entrance that shrink 100 Hz spectrogram frames down to manageable rates before self-attention.",
+      "canonical_chapter": "Ch 2 §2.2",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "2D conv down-sampling head"
+      ]
+    },
+    {
+      "id": "028",
+      "anchor": "term-028",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "跨模态投影适配器",
+      "term_en": "Cross-Modal Audio Adapter / Projector",
+      "abbrev": "",
+      "definition_zh": "通过帧堆叠线性映射、卷积或交叉注意力将声学编码器特征下采样并对齐至语言模型隐空间的桥接层。",
+      "definition_en": "Bridge module using frame-stacking linear layers, convolutions, or cross-attention to downsample acoustic encoder features into the LLM embedding space.",
+      "plain_zh": "装在听觉编码器和文本大模型之间的“同声翻译转接头”，把声学特征维度和步长对齐成大模型能直接吃懂的向量。",
+      "plain_en": "A lightweight bridge translating acoustic encoder frames into the embedding space and frame rate expected by the LLM.",
+      "canonical_chapter": "Ch 2 §2.4",
+      "related_labs": [
+        "sim02",
+        "lab02"
+      ],
+      "avoid_en": [
+        "cross-modal adapter plug"
+      ]
+    },
+    {
+      "id": "029",
+      "anchor": "term-029",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "连续积分激发机制",
+      "term_en": "Continuous Integrate-and-Fire (CIF)",
+      "abbrev": "CIF",
+      "definition_zh": "逐帧累加非负信息权重并在累积值跨过阈值 $1.0$ 时触发软对齐声学边界的动态帧压缩机制。",
+      "definition_en": "Dynamic frame-compression mechanism that accumulates nonnegative frame weights until crossing threshold $1.0$, emitting soft-aligned acoustic token boundaries.",
+      "plain_zh": "像水桶接水：每一帧往桶里倒一点信息量，水一满到 1.0 就倒出来切成一个语义 token，说话快慢都能自动伸缩。",
+      "plain_en": "A leaky-bucket counter that accumulates frame weights until hitting 1.0, emitting one token per spoken unit regardless of speaking speed.",
+      "canonical_chapter": "Ch 2 §2.4",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "continuous integrate fire gate"
+      ]
+    },
+    {
+      "id": "030",
+      "anchor": "term-030",
+      "group_id": "group-1",
+      "en_group_id": "en-group-1",
+      "group_zh": "一、信号处理、数学底座与听觉前端",
+      "group_en": "1. Signal Processing, Math Foundations & Acoustic Front-Ends",
+      "term_zh": "滑动窗口查询变换器",
+      "term_en": "Window-Level Querying Transformer (Q-Former)",
+      "abbrev": "Q-Former",
+      "definition_zh": "在固定长度局部声学窗口内利用少量可学习查询向量经交叉注意力提取定长瓶颈表征的适配器。",
+      "definition_en": "Adapter that applies cross-attention with a few learnable query vectors inside fixed local audio windows to emit compact fixed-size bottleneck tokens.",
+      "plain_zh": "派几位固定数量的“速记员”（可学习查询向量）逐段听完局部音频，只把精华笔记交给后面的大模型，防止序列过长。",
+      "plain_en": "A small team of learnable query tokens that summarize each fixed audio window into a compact fixed-length digest for the LLM.",
+      "canonical_chapter": "Ch 2 §2.4",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "window query converter"
+      ]
+    },
+    {
+      "id": "031",
+      "anchor": "term-031",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "神经音频编解码器",
+      "term_en": "Neural Audio Codec",
+      "abbrev": "",
+      "definition_zh": "利用编码器-量化器-解码器神经网络在低比特率下将波形压缩为紧凑离散音频 token 并高保真还原的模型。",
+      "definition_en": "Encoder–quantizer–decoder neural network compressing waveforms into low-bitrate discrete audio tokens while reconstructing high-fidelity audio.",
+      "plain_zh": "把连续声波压成一串极省空间的整数编号，播的时候再高保真变回波形的神经网络压缩解压器。",
+      "plain_en": "A neural zip/unzip engine that packs raw waveforms into compact discrete token IDs and reconstructs natural sound on playback.",
+      "canonical_chapter": "Ch 3 §3.1",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "neural sound compressor"
+      ]
+    },
+    {
+      "id": "032",
+      "anchor": "term-032",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "多分辨率短时谱损失",
+      "term_en": "Multi-Resolution STFT Loss (MR-STFT)",
+      "abbrev": "MR-STFT",
+      "definition_zh": "联合多个不同窗长与帧移的频谱收敛度与对数幅度误差，兼顾精细谐波与瞬态冲击的波形重建损失。",
+      "definition_en": "Waveform reconstruction loss combining spectral convergence and log-magnitude errors across multiple window and hop sizes to balance harmonics and transients.",
+      "plain_zh": "同时拿放大镜（短窗抓清脆瞬态）和广角镜（长窗抓低音谐波）去挑重建波形的毛病，兼顾清晰度和细腻度。",
+      "plain_en": "Checking audio quality through multiple window sizes at once—short windows catch crisp clicks, long windows catch smooth pitch.",
+      "canonical_chapter": "Ch 3 §3.1",
+      "related_labs": [
+        "lab01",
+        "sim01"
+      ],
+      "avoid_en": [
+        "multi-resolution spectrum penalty"
+      ]
+    },
+    {
+      "id": "033",
+      "anchor": "term-033",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "多周期/多尺度判别器",
+      "term_en": "Multi-Period & Multi-Scale Discriminator (MPD/MSD)",
+      "abbrev": "MPD/MSD",
+      "definition_zh": "分别按不同素数采样周期折叠波形与不同降采样尺度判别真伪，消除声码器周期相位伪影的对抗网络。",
+      "definition_en": "Adversarial discriminators folding waveforms by prime periods and downsampling across scales to eliminate periodic phase artifacts in neural vocoders.",
+      "plain_zh": "两组“挑刺裁判”：一组按不同素数步长抽查波形周期细节，一组按不同缩放尺度听整体，联手干掉机械金属味。",
+      "plain_en": "Two rival critics—one checking periodic waveform rhythms and one checking coarse-to-fine scales—pushing vocoders to sound human.",
+      "canonical_chapter": "Ch 3 §3.1",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "multi-period scale judge"
+      ]
+    },
+    {
+      "id": "034",
+      "anchor": "term-034",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "向量量化变分自编码器",
+      "term_en": "Vector-Quantized Variational Autoencoder (VQ-VAE)",
+      "abbrev": "VQ-VAE",
+      "definition_zh": "通过最近邻码本查表将连续隐向量映射为离散索引以构建有限音频词表的自编码架构。",
+      "definition_en": "Autoencoder mapping continuous latent vectors to discrete indices in a finite codebook via nearest-neighbor lookup to construct an audio vocabulary.",
+      "plain_zh": "先把声音压缩成连续向量，再从有限字典里挑最像的那一页编号记下来，给大模型造出一本“音频词典”。",
+      "plain_en": "Compressing audio into vectors and snapping each to its nearest entry in a finite dictionary so an LLM can model sound as tokens.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "vector quantized auto-encoder"
+      ]
+    },
+    {
+      "id": "035",
+      "anchor": "term-035",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "直通梯度估计器",
+      "term_en": "Straight-Through Estimator (STE)",
+      "abbrev": "STE",
+      "definition_zh": "前向执行不可导最近邻离散取整、反向传播将解码器输入梯度恒等复制回编码器输出的梯度近似算子。",
+      "definition_en": "Gradient approximation running non-differentiable nearest-neighbor rounding in the forward pass while copying decoder input gradients directly back to the encoder.",
+      "plain_zh": "“查字典取整”没法求导，反向传播时就直接把梯度原封不动跨过取整步骤抄回编码器，让整个网络照样能训练。",
+      "plain_en": "Because nearest-neighbor lookup has zero gradient, STE simply copies the decoder's gradient straight back to the encoder.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "straight through gradient hack"
+      ]
+    },
+    {
+      "id": "036",
+      "anchor": "term-036",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "指数滑动平均码本更新",
+      "term_en": "EMA Codebook Update",
+      "abbrev": "",
+      "definition_zh": "利用落入各码字簇的特征计数与特征和的指数滑动均值直接更新码本质心以稳定离散训练的策略。",
+      "definition_en": "Training update replacing raw codebook gradients with exponential moving averages of assigned vector counts and sums to stabilize discrete latent learning.",
+      "plain_zh": "不靠抖动的反向梯度硬拽字典，而是用每条码字近期匹配样本的滑动平均值温柔更新质心，训练稳得多。",
+      "plain_en": "Updating codebook entries with a smooth running average of the vectors assigned to them instead of noisy gradient steps.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "moving average dictionary update"
+      ]
+    },
+    {
+      "id": "037",
+      "anchor": "term-037",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "码本坍塌与死码重启",
+      "term_en": "Codebook Collapse & Dead-Code Reset",
+      "abbrev": "",
+      "definition_zh": "码本中大量码字长期零命中致使有效词表熵骤降的退化现象，常通过将闲置码字重置到活跃样本来修复。",
+      "definition_en": "Degeneration where most codebook entries go unused and effective vocabulary entropy collapses, mitigated by re-seeding idle entries near active batch samples.",
+      "plain_zh": "字典里绝大部分词条积灰没人用，模型只会反复念叨少数几个编号；死码重启会把闲置词条搬到热门区域重新上岗。",
+      "plain_en": "When most codebook entries sit unused like dusty library books; dead-code reset moves idle entries back near active audio features.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "codebook death and revival"
+      ]
+    },
+    {
+      "id": "038",
+      "anchor": "term-038",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "残差向量量化",
+      "term_en": "Residual Vector Quantization (RVQ)",
+      "abbrev": "RVQ",
+      "definition_zh": "级联 $Q$ 层码本令第 $q$ 层专门量化前 $q-1$ 层重建残差，以线性码本开销实现指数级组合表征精度的机制。",
+      "definition_en": "Cascaded $Q$-stage quantizer where stage $q$ encodes the residual error left by stages $1\\dots q-1$, achieving exponential capacity at linear codebook cost.",
+      "plain_zh": "像画家分层画画：第 1 层码本先画大轮廓，第 2 层专门修补第 1 层画漏的误差，层层叠加用小字典拼出超高精细度。",
+      "plain_en": "Sketching in passes: codebook 1 captures the rough outline, codebook 2 fixes what layer 1 missed, and deeper layers add fine polish.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "residual vector coding"
+      ]
+    },
+    {
+      "id": "039",
+      "anchor": "term-039",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "有限标量量化",
+      "term_en": "Finite Scalar Quantization (FSQ)",
+      "abbrev": "FSQ",
+      "definition_zh": "在低维潜空间逐维有界舍入到固定整数格点、以隐式笛卡尔积消除显式码本查表与坍塌的无码本量化器。",
+      "definition_en": "Codebook-free quantizer bounding and rounding each low-dimensional latent coordinate onto fixed integer levels, eliminating lookup tables and codebook collapse.",
+      "plain_zh": "干脆取消显式查表字典，把每个低维坐标直接四舍五入卡进固定整数格子，天生不会出现码本坍塌和死码。",
+      "plain_en": "Ditching lookup tables altogether by rounding each compact latent coordinate onto fixed integer ticks—immune to codebook collapse.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "finite scalar rounding"
+      ]
+    },
+    {
+      "id": "040",
+      "anchor": "term-040",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "无查表二值量化",
+      "term_en": "Lookup-Free Quantization (LFQ)",
+      "abbrev": "LFQ",
+      "definition_zh": "将潜空间每维独立映射为二值符号 $\\{-1, +1\\}$ 并辅以熵正则激发全词表利用率的标量积量化方法。",
+      "definition_en": "Scalar-product quantizer projecting each dimension independently onto binary signs $\\{-1, +1\\}$ with entropy regularization to drive full implicit vocabulary usage.",
+      "plain_zh": "每个维度只留正负两个符号（+1 或 −1），像用一排开关灯组合出庞大词表，简单高效还省显存。",
+      "plain_en": "Reducing every latent dimension to a single on/off sign bit ({−1, +1}) to form huge implicit vocabularies with zero lookup tables.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "table-free binary coding"
+      ]
+    },
+    {
+      "id": "041",
+      "anchor": "term-041",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "二值球面量化",
+      "term_en": "Binary Spherical Quantization (BSQ)",
+      "abbrev": "BSQ",
+      "definition_zh": "先将特征投影至单位超球面再在归一化超立方体顶点执行二值量化的有界失真隐式量化机制。",
+      "definition_en": "Implicit bounded-distortion quantizer projecting features onto the unit hypersphere before applying binary quantization at normalized hypercube vertices.",
+      "plain_zh": "先把特征向量压到单位球面上再取正负二值顶点，把量化误差牢牢锁在有界范围内。",
+      "plain_en": "Projecting vectors onto a unit sphere before taking binary signs, keeping distortion strictly bounded across every token.",
+      "canonical_chapter": "Ch 3 §3.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "binary ball quantization"
+      ]
+    },
+    {
+      "id": "042",
+      "anchor": "term-042",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "分裂残差向量量化",
+      "term_en": "Split Residual Vector Quantization (Split-RVQ)",
+      "abbrev": "Split-RVQ",
+      "definition_zh": "将首层语义蒸馏码本与并行多级声学残差码本在梯度路径上解耦，兼顾语言建模友好度与音质的架构。",
+      "definition_en": "Architecture separating the first semantic-distillation codebook from parallel acoustic residual codebooks along distinct gradient paths (e.g., Mimi).",
+      "plain_zh": "把第 1 层专管“说什么字”的语义码本和后面专管“像谁声音”的声学残差码本分家并行，两头不打架（如 Mimi）。",
+      "plain_en": "Giving semantic meaning its own dedicated codebook branch alongside parallel acoustic residual layers so language and timbre stop fighting.",
+      "canonical_chapter": "Ch 3 §3.3",
+      "related_labs": [
+        "lab01",
+        "lab02"
+      ],
+      "avoid_en": [
+        "split residual coding"
+      ]
+    },
+    {
+      "id": "043",
+      "anchor": "term-043",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "语义-声学解耦蒸馏",
+      "term_en": "Semantic-Acoustic Distillation",
+      "abbrev": "",
+      "definition_zh": "使用 WavLM 等自监督教师约束首层码本聚焦语义内容，释放后续码本编码音色、韵律与环境的训练机制。",
+      "definition_en": "Training scheme using SSL teachers such as WavLM to steer early codebook layers toward semantic content while freeing deeper layers for timbre and room tone.",
+      "plain_zh": "请 WavLM 等懂语音的老师带着第 1 层码本专心学字义，解放后面几层码本专心记音色、语气和房间环境。",
+      "plain_en": "Using a pretrained speech teacher like WavLM to steer layer 1 toward words while letting deeper layers capture voice and acoustics.",
+      "canonical_chapter": "Ch 3 §3.3",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "meaning-sound distillation"
+      ]
+    },
+    {
+      "id": "044",
+      "anchor": "term-044",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "极低码率声调基频坍塌",
+      "term_en": "Ultra-Low-Bitrate Tonal $f_0$ Collapse",
+      "abbrev": "",
+      "definition_zh": "码率过度下探时语义瓶颈抹平基频斜率与拐点，导致汉语等声调语言四声混淆产生词义反转的失真陷阱。",
+      "definition_en": "Distortion trap at extreme bitrates where semantic bottlenecks flatten pitch slopes and contours, causing lexical tone confusion in languages like Mandarin.",
+      "plain_zh": "码率压得太狠时，音高曲线被粗暴磨平成台阶，普通话的一二三四声混成一团，“妈麻马骂”听起来分不清。",
+      "plain_en": "At extreme compression, pitch contours flatten into coarse steps—blurring Mandarin's four tones and flipping word meanings.",
+      "canonical_chapter": "Ch 3 §3.3",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "low bitrate four-tone collapse"
+      ]
+    },
+    {
+      "id": "045",
+      "anchor": "term-045",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "棋盘格上采样伪影",
+      "term_en": "Checkerboard Upsampling Artifact",
+      "abbrev": "",
+      "definition_zh": "转置卷积核宽不能被步幅整除时因重叠覆盖不均引入周期性高频金属谐波杂音的声码器伪影。",
+      "definition_en": "Periodic high-frequency metallic buzz caused by uneven overlap when transposed-convolution kernel width is not divisible by its stride.",
+      "plain_zh": "用反卷积放大波形时如果核宽和步幅没对齐，有些采样点被叠加两遍、有些只叠一遍，听起来像高频滋滋金属声。",
+      "plain_en": "Uneven overlap from mismatched transposed-convolution kernel and stride sizes, leaving a periodic metallic buzz in synthesized audio.",
+      "canonical_chapter": "Ch 14 §14.3 / App A §21.3",
+      "related_labs": [
+        "lab01",
+        "lab06"
+      ],
+      "avoid_en": [
+        "chessboard upsampling noise"
+      ]
+    },
+    {
+      "id": "046",
+      "anchor": "term-046",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "蛇形周期激活函数",
+      "term_en": "Snake Periodic Activation",
+      "abbrev": "",
+      "definition_zh": "在单调线性趋势上叠加可学习正弦平方项以赋予声码器基频谐波外推归纳偏置的激活函数。",
+      "definition_en": "Activation function $x + \\alpha^{-1}\\sin^2(\\alpha x)$ adding a learnable periodic bias so neural vocoders extrapolate fundamental pitch harmonics cleanly.",
+      "plain_zh": "自带正弦波周期律的激活函数，让声码器天生擅长延续人类声带那种有规律震动的谐波波形。",
+      "plain_en": "An activation function with a built-in periodic ripple that helps vocoders extrapolate natural vocal-cord harmonics cleanly.",
+      "canonical_chapter": "Ch 3 §3.5",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "snake wave activation"
+      ]
+    },
+    {
+      "id": "047",
+      "anchor": "term-047",
+      "group_id": "group-2",
+      "en_group_id": "en-group-2",
+      "group_zh": "二、神经音频编解码器、离散化与流式声码器",
+      "group_en": "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders",
+      "term_zh": "互补重叠相加流式解码",
+      "term_en": "Complementary Overlap-Add Streaming Decoding",
+      "abbrev": "",
+      "definition_zh": "流式分块声码器在相邻块交叠区施加和为 1 的淡入淡出窗以消除块边界相位跳变咔嗒声的拼接协议。",
+      "definition_en": "Chunked streaming vocoder protocol applying fade-out/fade-in windows summing to `1` across chunk overlaps to suppress boundary phase clicks.",
+      "plain_zh": "一块块流式播放时，让上一块末尾淡出和下一块开头淡入权重之和刚好等于 1，无缝粘合、绝无边界咔嗒爆音。",
+      "plain_en": "Cross-fading consecutive streamed chunks with complementary weights summing to 1 so chunk seams never click or pop.",
+      "canonical_chapter": "Ch 3 §3.5",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "complementary overlap stitching"
+      ]
+    },
+    {
+      "id": "048",
+      "anchor": "term-048",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "分组查询注意力",
+      "term_en": "Grouped-Query Attention (GQA)",
+      "abbrev": "GQA",
+      "definition_zh": "令多个查询头共享同一组键值投影头，在保持推理精度的同时成倍削减流式 KV 缓存容量与访存带宽。",
+      "definition_en": "Shares one key–value head across multiple query heads, slashing streaming KV-cache memory and bandwidth while preserving accuracy; expand with `repeat`, never `tile`.",
+      "plain_zh": "让好几个注意力查询头拼桌共用一套键值缓存，对话长了显存和带宽直接砍掉几倍，精度几乎不掉。",
+      "plain_en": "Letting multiple query heads share one key-value cache head, slashing streaming VRAM and HBM traffic with minimal accuracy loss.",
+      "canonical_chapter": "Ch 0 §0.2 / Ch 6 §6.4",
+      "related_labs": [
+        "lab02",
+        "lab06"
+      ],
+      "avoid_en": [
+        "grouped query cache"
+      ]
+    },
+    {
+      "id": "049",
+      "anchor": "term-049",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "多流展平交错模式",
+      "term_en": "Flattened Multi-Codebook Interleaving",
+      "abbrev": "",
+      "definition_zh": "将每帧 $Q$ 层音频码本展开为单条长度为 $T\\cdot Q$ 的一维因果序列，代价是注意力复杂度膨胀 $Q^2$ 倍。",
+      "definition_en": "Unrolls $Q$ codec streams per frame into one causal sequence of length $T\\cdot Q$, trading simplicity for quadratic $Q^2$ attention growth.",
+      "plain_zh": "把同一时刻的 8 层音频码本硬拆成一长串单排队伍喂给模型，写起来省事，但注意力计算量暴涨 64 倍。",
+      "plain_en": "Unrolling all Q parallel codebooks into one long single-file queue—simple to code, but quadratic attention cost explodes by Q².",
+      "canonical_chapter": "Ch 6 §6.1",
+      "related_labs": [
+        "lab02"
+      ],
+      "avoid_en": [
+        "flat multi-stream shuffle"
+      ]
+    },
+    {
+      "id": "050",
+      "anchor": "term-050",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "多码本延迟排布模式",
+      "term_en": "Multi-Stream Delay Pattern",
+      "abbrev": "",
+      "definition_zh": "令第 $q$ 层声学码本相对第 1 层顺延 $q-1$ 个时间步并行输出，在不拉长主干步数的前提下保留层间条件依赖。",
+      "definition_en": "Staggers acoustic codebook stream $q$ by $q-1$ steps relative to stream 1 so parallel generation preserves causal inter-codebook conditioning without lengthening $T$.",
+      "plain_zh": "让第 2、3、4 层码本像楼梯一样各晚 1 拍并行出场，不用拉长总步数也能让细声学层看到粗语义层刚刚决定的内容。",
+      "plain_en": "Staggering finer codebooks by one step each like a staircase so parallel generation preserves causal conditioning without elongating the sequence.",
+      "canonical_chapter": "Ch 6 §6.1",
+      "related_labs": [
+        "lab02"
+      ],
+      "avoid_en": [
+        "delayed codebook staircase"
+      ]
+    },
+    {
+      "id": "051",
+      "anchor": "term-051",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "层次时间-深度变换器",
+      "term_en": "RQ-Transformer (Temporal + Depth Transformer)",
+      "abbrev": "",
+      "definition_zh": "用慢速时间主干建模跨帧上下文、再用轻量深度变换器在单帧内自回归展开 $Q$ 层码本的双级架构。",
+      "definition_en": "Two-level hierarchy pairing a slow temporal Transformer across frames with a lightweight depth Transformer expanding $Q$ codebooks inside each frame.",
+      "plain_zh": "大小双脑接力：慢主干按时间帧往前推大局，每推一帧再交给轻量的深度小网络把这一帧的 8 层码本一口气展开。",
+      "plain_en": "A two-speed hierarchy: a heavy backbone advances frame by frame while a nimble inner Transformer unpacks all Q codebooks inside each frame.",
+      "canonical_chapter": "Ch 6 §6.1",
+      "related_labs": [
+        "lab02"
+      ],
+      "avoid_en": [
+        "time-depth two-stage transformer"
+      ]
+    },
+    {
+      "id": "052",
+      "anchor": "term-052",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "内部独白文本前缀",
+      "term_en": "Inner Monologue Text Prefix",
+      "abbrev": "",
+      "definition_zh": "在同一时间步先预测对齐的文本 token 再以此为条件生成语义与声学音频 token，锚定长程语义连贯性。",
+      "definition_en": "Predicts aligned text tokens just before semantic and acoustic audio tokens at each step, anchoring long-horizon semantic coherence and spelling accuracy.",
+      "plain_zh": "开口发声前先在心里把对应的文字默念出来当拐杖，既保住逻辑和拼写准确，又让说出来的语音连贯不跑题。",
+      "plain_en": "Predicting aligned text tokens silently right ahead of audio tokens so speech generation stays coherent and factually anchored.",
+      "canonical_chapter": "Ch 6 §6.1 / Ch 9 §9.3",
+      "related_labs": [
+        "lab02",
+        "lab04"
+      ],
+      "avoid_en": [
+        "inner voice text prefix"
+      ]
+    },
+    {
+      "id": "053",
+      "anchor": "term-053",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "思考者-发声者解耦架构",
+      "term_en": "Thinker–Talker Decoupled Architecture",
+      "abbrev": "",
+      "definition_zh": "将负责跨模态推理与文本生成的重型主干（Thinker）同负责低延迟流式声学合成的轻量模块（Talker）解耦。",
+      "definition_en": "Separates the heavy cross-modal reasoning backbone (Thinker) from the lightweight low-latency acoustic synthesis module (Talker) for independent scaling.",
+      "plain_zh": "把擅长深度思考的“大脑（Thinker）”和擅长快速开口发声的“嘴巴（Talker）”拆开设计，互不拖累又能各自升级。",
+      "plain_en": "Separating the heavy multimodal reasoning brain (Thinker) from the low-latency speech synthesis mouth (Talker).",
+      "canonical_chapter": "Ch 6 §6.3",
+      "related_labs": [
+        "lab02",
+        "lab06"
+      ],
+      "avoid_en": [
+        "brain-mouth split architecture"
+      ]
+    },
+    {
+      "id": "054",
+      "anchor": "term-054",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "三维时间对齐旋转位置编码",
+      "term_en": "Time-Aligned Multimodal RoPE (TMRoPE)",
+      "abbrev": "TMRoPE",
+      "definition_zh": "把位置通道拆分为绝对物理时间轴与画面高宽三维并按真实毫秒时钟同步文本、音频与视频的旋转位置编码。",
+      "definition_en": "Splits rotary dimensions across shared physical wall-clock time plus spatial height/width axes so text, audio, and video align on one real-time grid.",
+      "plain_zh": "给文字、声音和视频画面发同一块挂钟时间戳外加画面行列坐标，让全模态模型清清楚楚知道哪一帧声音对哪一帧嘴型。",
+      "plain_en": "Tagging text, audio, and video tokens with one shared physical clock plus 2D image coordinates so lips and sound stay locked in time.",
+      "canonical_chapter": "Ch 6 §6.3",
+      "related_labs": [
+        "lab02",
+        "sim16"
+      ],
+      "avoid_en": [
+        "3D time-sync rotary code"
+      ]
+    },
+    {
+      "id": "055",
+      "anchor": "term-055",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "稀疏混合专家路由",
+      "term_en": "Sparse Mixture-of-Experts (MoE)",
+      "abbrev": "MoE",
+      "definition_zh": "每步仅由门控网络激活 Top-$k$ 个前馈专家子网，以恒定单步激活算力换取数倍模型参数容量的稀疏架构。",
+      "definition_en": "Routes each token to only Top-$k$ feed-forward experts, multiplying parameter capacity while keeping per-token active FLOPs roughly constant.",
+      "plain_zh": "模型里养了几十位细分专家，但每个字只唤醒最对口的 2 位干活——知识容量大好几倍，单步算力却几乎没涨。",
+      "plain_en": "A large panel of specialist sub-networks where each token activates only the top-k experts, scaling capacity without blowing up compute.",
+      "canonical_chapter": "Ch 6 §6.4",
+      "related_labs": [
+        "lab02",
+        "lab05"
+      ],
+      "avoid_en": [
+        "sparse expert routing"
+      ]
+    },
+    {
+      "id": "056",
+      "anchor": "term-056",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "门控增量网络混合注意力",
+      "term_en": "Gated DeltaNet Hybrid Attention",
+      "abbrev": "",
+      "definition_zh": "将线性复杂度状态空间增量更新层与周期性全局注意力层交替堆叠以支撑超长音视频上下文的混合主干。",
+      "definition_en": "Interleaves linear-time gated state-space delta updates with periodic global attention layers to support ultra-long audio-visual contexts efficiently.",
+      "plain_zh": "大部分层用固定大小的磁力黑板边擦边写记历史（不爆显存），隔几层插一层全局注意力回头精查，兼顾超长音视频与精准回忆。",
+      "plain_en": "Mixing fixed-memory erasable state layers with periodic full-attention checkpoints so hour-long audio-video streams stay fast and sharp.",
+      "canonical_chapter": "Ch 6 §6.4",
+      "related_labs": [
+        "lab02",
+        "lab06"
+      ],
+      "avoid_en": [
+        "gated delta hybrid net"
+      ]
+    },
+    {
+      "id": "057",
+      "anchor": "term-057",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "连接主义时序分类",
+      "term_en": "Connectionist Temporal Classification (CTC)",
+      "abbrev": "CTC",
+      "definition_zh": "引入空白符 $\\varnothing$ 并通过前向动态规划对所有折叠等价单调帧路径边缘化求和的无强制对齐序列损失。",
+      "definition_en": "Alignment-free sequence loss introducing a blank symbol $\\varnothing$ and summing all monotonic frame paths that collapse to the target transcript via dynamic programming.",
+      "plain_zh": "不用人工标出每个字在音频第几毫秒起止，靠插入空白隔板把所有合法帧路径概率加总，直接端到端学会听写。",
+      "plain_en": "Training ASR without millisecond word timestamps by inserting a blank spacer and summing every frame path that collapses to the transcript.",
+      "canonical_chapter": "Ch 4 §4.1",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "connectionist time labeling"
+      ]
+    },
+    {
+      "id": "058",
+      "anchor": "term-058",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "循环神经网络换能器",
+      "term_en": "Recurrent Neural Network Transducer (RNN-T)",
+      "abbrev": "RNN-T",
+      "definition_zh": "通过声学编码器、预测网络与二维时间-标签联合网格支持单帧吐出多字的低延迟流式语音识别架构。",
+      "definition_en": "Low-latency streaming ASR architecture combining acoustic encoder, prediction network, and 2D time–label joint grid to emit multiple tokens per frame.",
+      "plain_zh": "在“时间×文字”二维网格里边听边走，同一帧可以连续吐出好几个字，是流式实时字幕的经典主力架构。",
+      "plain_en": "Walking a 2D audio-time-by-text grid so a streaming ASR model can emit multiple words from a single frame with minimal delay.",
+      "canonical_chapter": "Ch 4 §4.1",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "recurrent transducer net"
+      ]
+    },
+    {
+      "id": "059",
+      "anchor": "term-059",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "词与时长联合换能器",
+      "term_en": "Token-and-Duration Transducer (TDT)",
+      "abbrev": "TDT",
+      "definition_zh": "在换能器输出端联合预测识别 token 与跨帧跳跃步长，跳过连续空白帧以成倍减少解码步数的加速机制。",
+      "definition_en": "Jointly predicts output tokens and frame-skip durations, jumping past consecutive blanks to accelerate decoding steps substantially.",
+      "plain_zh": "识别出字的同时顺手预测接下来有多少帧空白可以直接跨过去，不用傻傻一帧一帧挪，流式解码速度翻倍。",
+      "plain_en": "Predicting both the next word and how many silent/repeated frames to skip over in one jump, multiplying streaming ASR throughput.",
+      "canonical_chapter": "Ch 4 §4.1",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "word duration jumper"
+      ]
+    },
+    {
+      "id": "060",
+      "anchor": "term-060",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "逆文本归一化",
+      "term_en": "Inverse Text Normalization (ITN)",
+      "abbrev": "ITN",
+      "definition_zh": "将口语读音形式的数字、日期、金额与缩略词确定性还原为标准书面符号格式的后处理模块。",
+      "definition_en": "Deterministic post-processing stage converting spoken ASR phrases for numbers, dates, currencies, and acronyms into standard written notation.",
+      "plain_zh": "把听写出来的口语“二零二六年十二月”规整成书面格式“2026年12月”，让字幕和下游系统直接能用。",
+      "plain_en": "Converting spoken-form transcripts like 'twenty twenty-six' into clean written formats like '2026' for subtitles and tools.",
+      "canonical_chapter": "Ch 4 §4.2",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "reverse text normalization"
+      ]
+    },
+    {
+      "id": "061",
+      "anchor": "term-061",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "中英混说语码转换与混合错误率",
+      "term_en": "Code-Switching & Mixed Error Rate (MER)",
+      "abbrev": "MER",
+      "definition_zh": "针对句内多语种交替发言，按汉字单字与英文整词混合切分编辑单元以避免空格切分失真的评测与建模体系。",
+      "definition_en": "Modeling and evaluation framework for intra-sentence multilingual speech, scoring Chinese characters individually and English words whole to avoid tokenization bias.",
+      "plain_zh": "针对“这个 API 很稳定”这种中英混说句子，按中文单字、英文整词混合算错率，避免空格规则把中文整句判成 1 个大词。",
+      "plain_en": "Scoring mixed-language speech fairly by counting Chinese characters individually and English words whole.",
+      "canonical_chapter": "Ch 4 §4.2",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "Chinese-English mixed word error"
+      ]
+    },
+    {
+      "id": "062",
+      "anchor": "term-062",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "置换不变训练",
+      "term_en": "Permutation Invariant Training (PIT)",
+      "abbrev": "PIT",
+      "definition_zh": "对多说话人输出通道的所有排列枚举损失并取最小配对反传梯度，化解鸡尾酒会标签归属歧义的训练准则。",
+      "definition_en": "Resolves multi-speaker label ambiguity by evaluating all output-to-target channel permutations and backpropagating only the minimum-loss pairing.",
+      "plain_zh": "两人同时说话分不清谁算通道 1 谁算通道 2，就把所有配对组合都算一遍误差、只按最匹配的那种来更新参数。",
+      "plain_en": "Solving speaker-channel ambiguity in overlapping speech by trying every output-to-target pairing and backpropagating only the best match.",
+      "canonical_chapter": "Ch 4 §4.4",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "orderless training trick"
+      ]
+    },
+    {
+      "id": "063",
+      "anchor": "term-063",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "串行输出训练",
+      "term_en": "Serialized Output Training (SOT)",
+      "abbrev": "SOT",
+      "definition_zh": "将重叠多说话人转写按首次开口时间顺序以特殊分隔符拼接为单条序列供注意力解码器生成的识别范式。",
+      "definition_en": "Concatenates overlapping multi-speaker transcripts chronologically by utterance onset with special separators into a single sequence for attention decoders.",
+      "plain_zh": "多人重叠聊天时不用开多条轨道，按大家开口先后顺序加个“换人分隔符”拼成一条文字序列让模型依次写出来。",
+      "plain_en": "Flattening overlapping multi-speaker speech into one chronological transcript separated by speaker-change tokens.",
+      "canonical_chapter": "Ch 4 §4.4",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "serial text output training"
+      ]
+    },
+    {
+      "id": "064",
+      "anchor": "term-064",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "说话人日志",
+      "term_en": "Speaker Diarization (SD)",
+      "abbrev": "SD",
+      "definition_zh": "在多人对话录音中自动切分时间区间并聚类标注“谁在什么时间段说话”的时序归属任务。",
+      "definition_en": "Task of partitioning multi-speaker recordings into time segments and clustering them to answer 'who spoke when'.",
+      "plain_zh": "给一场多人会议录音自动画时间线，标清楚“哪一分哪一秒是甲在说、哪一段是乙在说”。",
+      "plain_en": "Automatically labeling a group recording with timestamps showing who spoke when.",
+      "canonical_chapter": "Ch 4 §4.4",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "speaker diary"
+      ]
+    },
+    {
+      "id": "065",
+      "anchor": "term-065",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "重复感知采样抑制",
+      "term_en": "Repetition-Aware Sampling (RAS)",
+      "abbrev": "RAS",
+      "definition_zh": "监测离散语音生成窗口内近期高频重复 token 并动态退避采样，阻断自回归合成死循环卡顿的解码策略。",
+      "definition_en": "Decoding guard monitoring recent token repetition windows and dynamically backing off sampling probabilities to prevent autoregressive speech loops.",
+      "plain_zh": "语音合成时一旦发现最近窗口里老抽到同一个重复编号，就临时压低它的中签率，防止合成声音像唱片卡带一样无限复读。",
+      "plain_en": "Detecting recent token loops during autoregressive speech synthesis and backing off their probabilities before the voice gets stuck.",
+      "canonical_chapter": "Ch 5 §5.1",
+      "related_labs": [
+        "lab03"
+      ],
+      "avoid_en": [
+        "repeat aware sampler"
+      ]
+    },
+    {
+      "id": "066",
+      "anchor": "term-066",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "最优传输条件流匹配",
+      "term_en": "Optimal-Transport Conditional Flow Matching (OT-CFM)",
+      "abbrev": "OT-CFM",
+      "definition_zh": "构造标准高斯噪声到目标声学特征的直线恒速条件概率路径，令网络直接回归确定性速度向量场的生成框架。",
+      "definition_en": "Generative framework defining straight constant-velocity paths from Gaussian noise to target audio features so networks regress velocity fields directly.",
+      "plain_zh": "在随机噪音和目标声音之间拉一条笔直匀速高速公路，让模型学路上的指路速度，寥寥几步就能把噪音变成清晰语音。",
+      "plain_en": "Drawing a straight, constant-speed highway from Gaussian noise to target audio so a few Euler steps produce crisp speech.",
+      "canonical_chapter": "Ch 5 §5.2",
+      "related_labs": [
+        "lab03"
+      ],
+      "avoid_en": [
+        "curved marginal road",
+        "optimal transport stream matching"
+      ]
+    },
+    {
+      "id": "067",
+      "anchor": "term-067",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "摇摆时间步调度",
+      "term_en": "Sway Sampling Schedule",
+      "abbrev": "",
+      "definition_zh": "将流匹配推理的均匀积分步向高曲率起音初段非线性加密，在少步欧拉积分下提升合成清晰度的采样调度。",
+      "definition_en": "Non-uniform ODE time schedule concentrating integration steps near high-curvature onset regions to boost clarity during few-step Euler flow sampling.",
+      "plain_zh": "把少步流匹配的采样点往前段弯道最急的起音区加密、后段放疏，步数不变却能让辅音和音色更清晰。",
+      "plain_en": "Front-loading ODE integration steps into the high-curvature early region so few-step speech synthesis sounds sharper.",
+      "canonical_chapter": "Ch 5 §5.2",
+      "related_labs": [
+        "lab03"
+      ],
+      "avoid_en": [
+        "swing step schedule"
+      ]
+    },
+    {
+      "id": "068",
+      "anchor": "term-068",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "无分类器引导",
+      "term_en": "Classifier-Free Guidance (CFG)",
+      "abbrev": "CFG",
+      "definition_zh": "推理时将有条件预测沿偏离无条件预测的方向线性外推 $w_{\\mathrm{cfg}}$ 倍以强化文本与音色依从性的机制。",
+      "definition_en": "Inference extrapolation pushing conditional predictions away from unconditional predictions by scale $w_{\\mathrm{cfg}}$ to strengthen text and timbre adherence.",
+      "plain_zh": "同时算一遍“看提示词”和“不看提示词”的预测，把两者差值放大几倍往提示方向推，让声音更听话、吐字更稳。",
+      "plain_en": "Amplifying the difference between conditioned and unconditioned predictions to steer audio generation more tightly toward the prompt.",
+      "canonical_chapter": "Ch 5 §5.2",
+      "related_labs": [
+        "lab03"
+      ],
+      "avoid_en": [
+        "classifier-free pulling force"
+      ]
+    },
+    {
+      "id": "069",
+      "anchor": "term-069",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "零样本音色克隆",
+      "term_en": "Zero-Shot Voice Cloning",
+      "abbrev": "",
+      "definition_zh": "无需梯度微调，仅凭数秒参考语音提示即可提取或上下文延续说话人音色与韵律合成任意新文本的能力。",
+      "definition_en": "Synthesizing arbitrary new text in an unseen speaker's timbre and prosody from just a few seconds of reference audio without gradient fine-tuning.",
+      "plain_zh": "不用重新训练模型，只需给它听 3～10 秒某人的录音当样本，它就能立刻模仿这个人的嗓音念出任何新句子。",
+      "plain_en": "Imitating an unseen speaker's voice and style on brand-new text from just a few seconds of reference audio with zero fine-tuning.",
+      "canonical_chapter": "Ch 5 §5.1",
+      "related_labs": [
+        "lab03"
+      ],
+      "avoid_en": [
+        "zero-sample voice copy"
+      ]
+    },
+    {
+      "id": "070",
+      "anchor": "term-070",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "字素到音素转换",
+      "term_en": "Grapheme-to-Phoneme Conversion (G2P)",
+      "abbrev": "G2P",
+      "definition_zh": "结合词法上下文将书面字符消歧映射为精确发音音素与声调序列（如多音字消歧）的前端语言学模块。",
+      "definition_en": "Linguistic front-end disambiguating written text in context (e.g., polyphones and heteronyms) into exact pronunciation phoneme and tone sequences.",
+      "plain_zh": "结合上下文把书面字转成准确读音和声调——比如分清“银行”念 háng 还是“行走”念 xíng，防止 TTS 念错多音字。",
+      "plain_en": "Translating written words into context-aware phonemes and tones so TTS pronounces heteronyms like 'read' or Mandarin polyphones right.",
+      "canonical_chapter": "Ch 5 §5.3",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "character-to-sound front end"
+      ]
+    },
+    {
+      "id": "071",
+      "anchor": "term-071",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "无强制切分发音优度",
+      "term_en": "Segmentation-Free Goodness of Pronunciation (GOP-SF)",
+      "abbrev": "GOP-SF",
+      "definition_zh": "免除脆弱的外部音素边界硬切分，直接在帧级声学后验格点上边缘化评估非母语发音准确度的评分指标。",
+      "definition_en": "Non-native pronunciation metric marginalizing frame-level acoustic posteriors directly without brittle external forced phoneme boundaries.",
+      "plain_zh": "给外语学习者纠音时，不用先硬切每个音素起止毫秒，直接在帧级概率网格上汇总打分，不怕连读吞音把切分搞崩。",
+      "plain_en": "Scoring non-native pronunciation directly over frame posteriors without brittle forced alignment boundaries.",
+      "canonical_chapter": "Ch 5 §5.4",
+      "related_labs": [
+        "sim04"
+      ],
+      "avoid_en": [
+        "cut-free pronunciation score"
+      ]
+    },
+    {
+      "id": "072",
+      "anchor": "term-072",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "对比语言-音频预训练",
+      "term_en": "Contrastive Language-Audio Pretraining (CLAP)",
+      "abbrev": "CLAP",
+      "definition_zh": "利用对称批内 InfoNCE 损失将配对音频与文本投影到共享单位超球面的跨模态检索与零样本分类基座。",
+      "definition_en": "Dual-encoder cross-modal retrieval and zero-shot classification backbone aligning paired audio and text onto a shared unit hypersphere via symmetric InfoNCE.",
+      "plain_zh": "把配对的声音和文字描述拉进同一个球面空间里挨在一起，像“音频版 CLIP”，支持直接拿文字搜任何环境音或零样本分类。",
+      "plain_en": "An audio counterpart to CLIP that maps matching sounds and text descriptions to the same neighborhood for zero-shot retrieval.",
+      "canonical_chapter": "Ch 7 §7.1",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "contrastive sound-text model"
+      ]
+    },
+    {
+      "id": "073",
+      "anchor": "term-073",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "声学思维链倒置扩展",
+      "term_en": "Audio Chain-of-Thought Inverted Scaling",
+      "abbrev": "",
+      "definition_zh": "冗长无声学锚定的纯文本推理链反而冲淡早期听觉注意力权重、导致音频问答准确率随链长下降的现象。",
+      "definition_en": "Failure mode where verbose ungrounded text reasoning chains dilute early acoustic attention weights, lowering audio QA accuracy as chain length grows.",
+      "plain_zh": "音频大模型如果自言自语写太长的纯文字思考草稿，注意力会渐渐忘了最开头听到的真实声音，越想越长反而越答越错。",
+      "plain_en": "When an audio LLM writes overly long text reasoning chains, attention drifts away from the original sound and accuracy actually drops.",
+      "canonical_chapter": "Ch 7 §7.4",
+      "related_labs": [
+        "lab05"
+      ],
+      "avoid_en": [
+        "audio thought chain upside-down scaling"
+      ]
+    },
+    {
+      "id": "074",
+      "anchor": "term-074",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "音频稀疏自编码器",
+      "term_en": "Audio Sparse Autoencoder (AudioSAE)",
+      "abbrev": "AudioSAE",
+      "definition_zh": "将混叠的多义隐藏层激活分解为过完备单义稀疏字典特征，用于幻觉诊断与免重训概念钳制的机理工具。",
+      "definition_en": "Mechanistic interpretability tool decomposing polysemantic hidden activations into overcomplete sparse dictionary features for hallucination diagnosis and steering.",
+      "plain_zh": "给音频大模型做“神经拆解CT”，把纠缠在一起的隐藏神经元拆成成千上万个专管单一概念（比如笑声、汽笛）的稀疏开关。",
+      "plain_en": "An interpretability microscope decomposing tangled hidden neurons into clean, single-concept sparse features for diagnosing hallucinations.",
+      "canonical_chapter": "Ch 7 §7.5",
+      "related_labs": [],
+      "avoid_en": [
+        "audio sparse self-encoder"
+      ]
+    },
+    {
+      "id": "075",
+      "anchor": "term-075",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "正交安全拒绝投影",
+      "term_en": "Orthogonal Safety Refusal Steering (SARSteer)",
+      "abbrev": "SARSteer",
+      "definition_zh": "从拒绝引导向量中投影剔除良性音频任务子空间分量，在不误伤正常语音识别的前提下阻断越狱的干预法。",
+      "definition_en": "Intervention projecting benign audio task subspaces out of refusal vectors so jailbreaks are blocked without degrading normal speech recognition.",
+      "plain_zh": "做安全拦截时，把拒绝方向里与正常听写重叠的部分投影剔除，做到精准拦住恶意音频越狱、却不误伤正常对话。",
+      "plain_en": "Projecting benign speech tasks out of refusal steering vectors so safety guards block audio jailbreaks without hurting normal ASR.",
+      "canonical_chapter": "Ch 7 §7.5",
+      "related_labs": [
+        "sim13"
+      ],
+      "avoid_en": [
+        "vertical safety rejection steering"
+      ]
+    },
+    {
+      "id": "076",
+      "anchor": "term-076",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "自适应层归一化零门控扩散变换器",
+      "term_en": "Diffusion Transformer with AdaLN-Zero (DiT)",
+      "abbrev": "DiT",
+      "definition_zh": "以时间步与条件嵌入回归层归一化缩放偏置并将残差门控初始化为零的大规模连续音频/音视频生成主干。",
+      "definition_en": "Scalable continuous audio/AV generation backbone modulating layer norm scale/shift from time and conditions with zero-initialized residual gates.",
+      "plain_zh": "把扩散/流匹配和时间条件接进 Transformer，并用零初始化“水阀”让残差块从恒等映射起步，稳健扩展到大规模音效与视频生成。",
+      "plain_en": "A scalable Transformer backbone for continuous audio/video diffusion whose time-conditioned residual gates start closed at zero for stability.",
+      "canonical_chapter": "Ch 8 §8.1",
+      "related_labs": [
+        "lab03"
+      ],
+      "avoid_en": [
+        "zero-gate diffusion transformer"
+      ]
+    },
+    {
+      "id": "077",
+      "anchor": "term-077",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "双条件无分类器引导",
+      "term_en": "Dual Classifier-Free Guidance (Dual-CFG)",
+      "abbrev": "Dual-CFG",
+      "definition_zh": "分别赋予文本语义条件与视频/参考音频同步条件独立引导系数，精细平衡语义遵循度与视听卡点精度的机制。",
+      "definition_en": "Assigns separate guidance weights to text semantics and video/reference-audio sync conditions to balance prompt fidelity against audiovisual alignment.",
+      "plain_zh": "给“文字提示”和“视频画面/参考音频”各配一把独立引导旋钮，既不丢文字内容，又能严丝合缝卡住画面动作节拍。",
+      "plain_en": "Two separate guidance knobs—one for text semantics and one for video/reference sync—so prompt fidelity and visual timing stay balanced.",
+      "canonical_chapter": "Ch 8 §8.1",
+      "related_labs": [
+        "lab03",
+        "sim16"
+      ],
+      "avoid_en": [
+        "double classifier-free pulling"
+      ]
+    },
+    {
+      "id": "078",
+      "anchor": "term-078",
+      "group_id": "group-3",
+      "en_group_id": "en-group-3",
+      "group_zh": "三、多流全模态主干、识别翻译、语音合成与音视频生成",
+      "group_en": "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation",
+      "term_zh": "提示驱动通用声源分离",
+      "term_en": "Promptable Universal Audio Separation",
+      "abbrev": "",
+      "definition_zh": "支持通过自然语言描述、视频目标掩码或时间锚点提示从复杂混音中任意提取目标声源的通用分离范式。",
+      "definition_en": "General separation paradigm isolating arbitrary target sound sources from complex mixtures using text prompts, visual masks, or temporal anchor points.",
+      "plain_zh": "像音频版抠图工具：在嘈杂混音里，你说一句“只留吉他”或框一下视频里说话的人，就能把目标声音干干净净剥离出来。",
+      "plain_en": "Like Photoshop masking for sound—isolating any target instrument or voice from a messy mix via text, visual mask, or time cue.",
+      "canonical_chapter": "Ch 8 §8.4",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "prompt universal sound divider"
+      ]
+    },
+    {
+      "id": "079",
+      "anchor": "term-079",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "四层商用许可传染门禁",
+      "term_en": "Four-Layer Commercial License Gate (L1–L4)",
+      "abbrev": "L1–L4",
+      "definition_zh": "逐层核查代码、权重、原始音频分片与第四层合规边界（入库审说话人知情同意 `consent_proof`，仓审审第三方依赖 `embedded_deps`），遵循最短板逻辑与拦截污染的合规体系。",
+      "definition_en": "Weakest-link compliance audit screening code, weights, raw audio shards, and layer-4 boundaries (`consent_proof` at data intake; `embedded_deps` in repo audits).",
+      "plain_zh": "商用开源语音模型不能只看代码写着 MIT，必须按“代码 → 权重 → 训练数据 → 同意书/嵌套依赖”四道关卡查最短板。",
+      "plain_en": "Commercial safety follows the weakest link across code, weights, training audio shards, and consent/embedded dependencies—never trust a repo badge alone.",
+      "canonical_chapter": "Ch 11 §11.2",
+      "related_labs": [
+        "sim13"
+      ],
+      "avoid_en": [
+        "Six Gauntlet Gates",
+        "four-layer license infection gate"
+      ]
+    },
+    {
+      "id": "080",
+      "anchor": "term-080",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "声学 MinHash 近似去重与 LSH",
+      "term_en": "Acoustic MinHash Near-Deduplication & LSH",
+      "abbrev": "",
+      "definition_zh": "提取梅尔指纹近似 Jaccard 相似度并经局部敏感哈希分桶碰撞，在线性时间内剔除百万小时重复音频片段的算法。",
+      "definition_en": "Computes compact Mel-shingle fingerprints approximating Jaccard similarity and bucket-collides via LSH to deduplicate million-hour audio corpora in linear time.",
+      "plain_zh": "给每段录音提取紧凑的梅尔指纹再按哈希分桶碰撞，不用两两暴力比对就能在海量语料里飞快揪出重复和近似录音。",
+      "plain_en": "Turning audio clips into compact Mel fingerprints and hashing them into buckets so near-duplicates collide in linear time.",
+      "canonical_chapter": "Ch 11 §11.4",
+      "related_labs": [
+        "sim09"
+      ],
+      "avoid_en": [
+        "acoustic mini-hash deduplication"
+      ]
+    },
+    {
+      "id": "081",
+      "anchor": "term-081",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "零填充变长序列打包",
+      "term_en": "Zero-Padding Variable-Length Sequence Packing",
+      "abbrev": "",
+      "definition_zh": "将多条不等长音频-文本样本紧凑拼接进定长上下文窗并用块对角因果掩码严格阻断跨样本注意力泄漏的加载层。",
+      "definition_en": "Concatenates unequal-length audio–text samples into fixed context windows with block-diagonal causal masks (`cu_seqlens`) to prevent cross-sample leakage.",
+      "plain_zh": "把长短不一的录音头尾紧挨着塞满训练窗口、省去浪费算力的空白填充，同时拉上隔离墙防止不同说话人互相偷看。",
+      "plain_en": "Packing variable-length clips end-to-end with zero pad waste while block-diagonal masks keep different utterances strictly isolated.",
+      "canonical_chapter": "Ch 11 §11.3",
+      "related_labs": [
+        "sim09"
+      ],
+      "avoid_en": [
+        "zero-pad length packing"
+      ]
+    },
+    {
+      "id": "082",
+      "anchor": "term-082",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "温度缩放多域混合采样",
+      "term_en": "Temperature-Scaled Multi-Domain Mixing",
+      "abbrev": "",
+      "definition_zh": "按各语料域规模的 $1/T_{\\mathrm{mix}}$ 次幂重标采样概率，兼顾头部语料吞吐效率与稀缺语种不过拟合的配比法则。",
+      "definition_en": "Reweights corpus sampling probabilities proportional to domain size raised to $1/T_{\\mathrm{mix}}$, balancing high-resource throughput against low-resource overfitting.",
+      "plain_zh": "调节混合温度来平衡大语种和小语种的抽签概率：既让海量中文英语吃饱吞吐，又让稀缺小语种露面且不被背到过拟合。",
+      "plain_en": "Dialing a mixing temperature so rare languages get upweighted enough to learn without overfitting while big corpora keep throughput high.",
+      "canonical_chapter": "Ch 11 §11.5",
+      "related_labs": [
+        "sim09"
+      ],
+      "avoid_en": [
+        "temperature multi-domain mixing"
+      ]
+    },
+    {
+      "id": "083",
+      "anchor": "term-083",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "灾难性遗忘与文本回放锚定",
+      "term_en": "Catastrophic Forgetting & Text Replay Anchoring",
+      "abbrev": "",
+      "definition_zh": "接入声学模态训练时按比例混入高质量纯文本指令与预训练语料（均衡 SFT 取 `15%～30%`，持续预训练或重音频 LoRA 约 `50%`），锁住基座语言推理能力的防退化策略。",
+      "definition_en": "Anti-regression strategy mixing high-quality pure text back during audio training (`15–30%` for balanced SFT; `~50%` for continual pretraining or heavy-audio LoRA) to preserve base reasoning.",
+      "plain_zh": "猛灌语音数据时模型容易忘掉原本聪明的文本推理，按比例混回纯文本语料就像给船加压舱石，牢牢稳住基础智商。",
+      "plain_en": "Mixing clean text back into audio training like ship ballast so adding speech skills does not erase the LLM's core reasoning.",
+      "canonical_chapter": "Ch 11 §11.5",
+      "related_labs": [
+        "sim09"
+      ],
+      "avoid_en": [
+        "catastrophic amnesia and text playback"
+      ]
+    },
+    {
+      "id": "084",
+      "anchor": "term-084",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "模态隔离混合低秩专家",
+      "term_en": "Modality-Routed Mixture of LoRA Experts (MoLoRA)",
+      "abbrev": "MoLoRA",
+      "definition_zh": "冻结预训练文本主干权重，仅为音频与跨模态通路挂载独立低秩增量旁路以根除梯度冲突的参数高效架构。",
+      "definition_en": "Freezes pretrained text backbone weights and attaches separate low-rank adapter pathways for audio and cross-modal routing to prevent gradient interference.",
+      "plain_zh": "锁死原本聪明的纯文本大模型主干不动，只给音频和跨模态支路单独挂低秩外挂专家，避免语音梯度把文本权重撞坏。",
+      "plain_en": "Freezing the text backbone and routing audio through dedicated low-rank LoRA adapters so multimodal gradients never corrupt text skills.",
+      "canonical_chapter": "Ch 12 §12.1",
+      "related_labs": [
+        "sim09"
+      ],
+      "avoid_en": [
+        "modal isolated LoRA group"
+      ]
+    },
+    {
+      "id": "085",
+      "anchor": "term-085",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "直接偏好优化",
+      "term_en": "Direct Preference Optimization (DPO)",
+      "abbrev": "DPO",
+      "definition_zh": "利用最优策略与奖励函数的闭式映射消去配分函数，直接在胜负成对语音样本上以二元交叉熵对齐偏好的算法。",
+      "definition_en": "Aligns preferences directly on chosen-vs-rejected speech pairs via binary cross-entropy by eliminating the partition function using the closed-form optimal reward mapping.",
+      "plain_zh": "不用单独训奖励打分模型，直接拿“好回答 vs 坏回答”成对录音做二分类推拉，但长语音不做长度归一容易越说越快。",
+      "plain_en": "Aligning speech directly on chosen-vs-rejected pairs without a separate reward model—watch out for unnormalized length bias speeding up speech.",
+      "canonical_chapter": "Ch 12 §12.3",
+      "related_labs": [
+        "sim09",
+        "lab05"
+      ],
+      "avoid_en": [
+        "direct preference tuning"
+      ]
+    },
+    {
+      "id": "086",
+      "anchor": "term-086",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "无参考长度归一化偏好优化",
+      "term_en": "Simple Preference Optimization (SimPO)",
+      "abbrev": "SimPO",
+      "definition_zh": "省去高显存参考模型前向开销，直接以序列长度归一化的平均对数似然加目标间隔构造隐式奖励的对齐方法。",
+      "definition_en": "Reference-free alignment objective saving reference-model VRAM by using length-normalized average log-likelihood plus a target reward margin.",
+      "plain_zh": "省掉占显存的参考模型，直接按每个 token 的平均对数概率比胜负，天然治好长音频里 DPO 偏爱短促抢话的毛病。",
+      "plain_en": "A reference-free preference loss that averages log-probs by sequence length, saving VRAM while curing DPO's length-bias flip.",
+      "canonical_chapter": "Ch 12 §12.3",
+      "related_labs": [
+        "sim09",
+        "lab05"
+      ],
+      "avoid_en": [
+        "simple reference-free preference"
+      ]
+    },
+    {
+      "id": "087",
+      "anchor": "term-087",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "群体相对策略优化",
+      "term_en": "Group Relative Policy Optimization (GRPO)",
+      "abbrev": "GRPO",
+      "definition_zh": "免除独立价值评论家网络，对同一提示并行采样一组轨迹并以组内标准化相对得分作为优势估计的强化学习算法。",
+      "definition_en": "Critic-free RL algorithm sampling a group of rollouts per prompt and estimating advantages from group-standardized relative rewards.",
+      "plain_zh": "不用养高显存的打分评论家网络，同一道题一口气采样一组回答，谁得分高于同组平均就奖励谁，但要防单一指标刷分变念经。",
+      "plain_en": "Critic-free RL that samples a group of replies per prompt and rewards above-average ones—needs composite rewards to avoid flat robotic speech.",
+      "canonical_chapter": "Ch 13 §13.2",
+      "related_labs": [
+        "lab05"
+      ],
+      "avoid_en": [
+        "group relative policy tuning"
+      ]
+    },
+    {
+      "id": "088",
+      "anchor": "term-088",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "群体序列策略优化",
+      "term_en": "Group Sequence Policy Optimization (GSPO)",
+      "abbrev": "GSPO",
+      "definition_zh": "将重要性采样比率与裁剪提升至长度归一化的序列几何均值，滤除稀疏 MoE 逐步专家路由跳变毛刺的强化学习算法。",
+      "definition_en": "Replaces noisy token-level importance ratios with length-normalized sequence geometric means, filtering sparse-MoE expert routing jitter.",
+      "plain_zh": "把重要性比率从单步抖动的 token 级提升成整句几何平均，专门治好稀疏 MoE 模型每步切换专家引起的策略梯度炸裂。",
+      "plain_en": "Averaging importance ratios geometrically across the full sequence so sparse-MoE expert switches do not destabilize RL updates.",
+      "canonical_chapter": "Ch 13 §13.2",
+      "related_labs": [
+        "lab05"
+      ],
+      "avoid_en": [
+        "group sequence policy tuning"
+      ]
+    },
+    {
+      "id": "089",
+      "anchor": "term-089",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "零方差梯度坍塌",
+      "term_en": "Zero-Variance Advantage Collapse",
+      "abbrev": "",
+      "definition_zh": "同组采样轨迹在二值奖励下全对或全错导致组内标准差为零、优势与策略梯度整批消失的强化学习退化现象。",
+      "definition_en": "RL degeneration under binary rewards when every rollout in a group succeeds or fails identically, driving within-group std and policy gradients to zero.",
+      "plain_zh": "一道题采样出来的 8 个回答要么全对、要么全错，组内标准差直接归零，模型完全分不出好坏，这批算力白白空转。",
+      "plain_en": "When every rollout in a binary-reward group gets the same score, within-group variance hits zero and the entire batch produces zero gradient.",
+      "canonical_chapter": "Ch 13 §13.2",
+      "related_labs": [
+        "lab05"
+      ],
+      "avoid_en": [
+        "zero-variance gradient death"
+      ]
+    },
+    {
+      "id": "090",
+      "anchor": "term-090",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "可微奖励直通优化",
+      "term_en": "Differentiable Reward Optimization (DiffRO)",
+      "abbrev": "DiffRO",
+      "definition_zh": "借助直通 Gumbel-Softmax 将离散音频 token 采样松弛为可微通路，直接反传冻结多任务判别奖励梯度的后训练方法。",
+      "definition_en": "Relaxes discrete audio token sampling via straight-through Gumbel-Softmax so frozen multi-task discriminative reward gradients flow directly into the LM.",
+      "plain_zh": "用可微的 Gumbel-Softmax 搭起一座软桥，让听写错率、情感判别器等奖励模型的梯度直接穿透离散音频 token 传回主干。",
+      "plain_en": "Using straight-through Gumbel-Softmax so gradients from frozen ASR or emotion scorers flow directly through discrete audio tokens.",
+      "canonical_chapter": "Ch 13 §13.2",
+      "related_labs": [
+        "lab05"
+      ],
+      "avoid_en": [
+        "differentiable reward bypass"
+      ]
+    },
+    {
+      "id": "091",
+      "anchor": "term-091",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "模态锚定推理蒸馏",
+      "term_en": "Modality-Grounded Reasoning Distillation (MGRD)",
+      "abbrev": "MGRD",
+      "definition_zh": "强制要求推理链每一步显式引用可验证的局部声学时间戳与听觉证据，抑制纯文本先验幻觉的蒸馏框架。",
+      "definition_en": "Distillation framework requiring each reasoning step to cite verifiable acoustic timestamps and heard cues, curbing hallucination from text priors alone.",
+      "plain_zh": "强迫模型在推理每一步都指明“我在第几秒听到了什么声音证据”，堵死模型不听音频、纯靠文字常识瞎蒙的捷径。",
+      "plain_en": "Forcing every reasoning step to cite verifiable audio timestamps and cues, stopping the model from guessing from text priors alone.",
+      "canonical_chapter": "Ch 13 §13.3",
+      "related_labs": [
+        "lab05"
+      ],
+      "avoid_en": [
+        "modal anchored reasoning distillation"
+      ]
+    },
+    {
+      "id": "092",
+      "anchor": "term-092",
+      "group_id": "group-4",
+      "en_group_id": "en-group-4",
+      "group_zh": "四、数据工程、多模态预训练、偏好优化与音频强化学习",
+      "group_en": "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL",
+      "term_zh": "关键窗口因子化全双工策略优化",
+      "term_en": "Dynamics-Critical Window Duplex Policy Optimization (DuplexPO)",
+      "abbrev": "DuplexPO",
+      "definition_zh": "仅在打断、接话与回馈等毫秒级关键交互窗口内激活四因子对话动力学强化学习梯度以保护语义智商的对齐法。",
+      "definition_en": "Activates four-factor turn-dynamics RL gradients strictly inside millisecond-level barge-in, handoff, and backchannel windows to protect semantic QA quality.",
+      "plain_zh": "只在打断、接话和附和那几百毫秒的关键窗口打开全双工强化学习梯度，其余时间不动语义主干，既礼貌又不掉智商。",
+      "plain_en": "Applying full-duplex RL gradients strictly inside millisecond turn-taking windows so interruption etiquette improves without hurting QA smarts.",
+      "canonical_chapter": "Ch 13 §13.3",
+      "related_labs": [
+        "lab05",
+        "lab04"
+      ],
+      "avoid_en": [
+        "key-window duplex policy tuning"
+      ]
+    },
+    {
+      "id": "093",
+      "anchor": "term-093",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "轮次构造单元与转换相关位置",
+      "term_en": "Turn-Constructional Unit & Transition-Relevance Place (TCU/TRP)",
+      "abbrev": "TCU/TRP",
+      "definition_zh": "会话分析学中构成完整语用意义的最小话语片段及其末尾最自然、低冲突的发言权交接时刻窗口。",
+      "definition_en": "Minimal pragmatically complete utterance span and the natural low-friction seam at its end where speaker handoff occurs smoothly.",
+      "plain_zh": "人说话时意思完整的最小句段（TCU）以及句尾最自然、不抢话的接棒时机窗口（TRP）。",
+      "plain_en": "A pragmatically complete spoken phrase (TCU) and the natural seam at its end (TRP) where a listener can jump in without feeling rude.",
+      "canonical_chapter": "Ch 9 §9.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "turn unit and switch spot"
+      ]
+    },
+    {
+      "id": "094",
+      "anchor": "term-094",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "全双工五态决策状态机",
+      "term_en": "Five-State Full-Duplex FSM",
+      "abbrev": "",
+      "definition_zh": "显式刻画空闲、倾听、等待、发言与双讲重叠五种瞬时会话态势及转移护栏的全双工形式化控制模型。",
+      "definition_en": "Formal control model tracking idle, listening, waiting, speaking, and dual-talk overlap states with guarded transitions to prevent deadlocks or rude cut-ins.",
+      "plain_zh": "把全双工对话拆成“空闲、倾听、等待、发言、双讲重叠”五个明确状态和切换规则，防止死锁或乱插话。",
+      "plain_en": "A five-state traffic controller (idle, listen, wait, speak, dual-talk) with explicit guardrails preventing deadlocks and rude barge-ins.",
+      "canonical_chapter": "Ch 9 §9.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "five-state duplex machine"
+      ]
+    },
+    {
+      "id": "095",
+      "anchor": "term-095",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "非打断倾听回馈词",
+      "term_en": "Backchanneling (BC)",
+      "abbrev": "BC",
+      "definition_zh": "听者在对方连续陈述间隙发出的“嗯、明白”等短促附和声，仅传递积极倾听信号而不争夺主发言权。",
+      "definition_en": "Brief listener acknowledgments ('uh-huh', 'got it') delivered during a speaker's ongoing turn to signal engagement without taking the floor.",
+      "plain_zh": "你正讲到兴头上，听众顺口轻声回一句“嗯”“对”“明白”表示在认真听，并不是要抢你的话筒。",
+      "plain_en": "Short listener cues like 'uh-huh' or 'right' that show active attention without trying to steal the speaking turn.",
+      "canonical_chapter": "Ch 9 §9.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "non-interrupt feedback words"
+      ]
+    },
+    {
+      "id": "096",
+      "anchor": "term-096",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "声学语音活动检测",
+      "term_en": "Voice Activity Detection (VAD)",
+      "abbrev": "VAD",
+      "definition_zh": "逐帧实时判别输入音频流中是否包含有效人声并触发端点起止事件的超轻量前端分类器。",
+      "definition_en": "Ultra-lightweight frame-level classifier detecting human speech presence versus silence or noise to emit utterance onset/offset triggers.",
+      "plain_zh": "守在麦克风最前线的轻量小哨兵，每几毫秒判断一下当前帧里到底是人在说话还是纯静音/背景噪音。",
+      "plain_en": "An ultra-fast front-door sensor checking frame by frame whether a human is speaking or the room is just noise/silence.",
+      "canonical_chapter": "Ch 9 §9.2",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "acoustic voice activity sensor"
+      ]
+    },
+    {
+      "id": "097",
+      "anchor": "term-097",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "语义轮次结束预测",
+      "term_en": "Semantic End-of-Turn Prediction (EOT)",
+      "abbrev": "EOT",
+      "definition_zh": "综合句法完整度、尾音降调与停顿时长区分句中思考换气与真正提问完毕，避免半路抢话的判别机制。",
+      "definition_en": "Combines syntactic completeness, falling pitch, and pause length to separate mid-thought breath pauses from finished questions and prevent premature cut-ins.",
+      "plain_zh": "听懂句子说没说完、尾音降没降，分清用户是在“边想边喘口气”还是“真的问完了”，大幅减少半路抢话。",
+      "plain_en": "Using grammar, intonation, and pause length to tell a mid-thought breath apart from a finished question so the AI stops cutting in early.",
+      "canonical_chapter": "Ch 9 §9.2",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "semantic turn-end detector"
+      ]
+    },
+    {
+      "id": "098",
+      "anchor": "term-098",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "用户打断与即时退让",
+      "term_en": "Barge-In & Immediate Yielding",
+      "abbrev": "",
+      "definition_zh": "用户在系统播报中途突然插话时，系统在百毫秒级延迟内立刻清空下行播放缓冲并转入倾听的交互机制。",
+      "definition_en": "Mechanism flushing downlink playback buffers within ~100 ms when the user interrupts mid-utterance and smoothly pivoting back to listening.",
+      "plain_zh": "AI 正在滔滔不绝播报，用户突然开口插话改口时，系统在百毫秒内立刻掐断喇叭播音并切回倾听。",
+      "plain_en": "Flushing the playback queue within ~100 ms the instant a user speaks over the AI, yielding the floor gracefully.",
+      "canonical_chapter": "Ch 9 §9.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "user cut-in and retreat"
+      ]
+    },
+    {
+      "id": "099",
+      "anchor": "term-099",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "双通道并行全双工流",
+      "term_en": "Dual-Channel Parallel Full-Duplex Stream",
+      "abbrev": "",
+      "definition_zh": "在同一固定帧时钟上同步输入用户上行音频流与系统下行音频流，原生支持重叠双讲建模的架构范式。",
+      "definition_en": "Architecture ingesting user uplink and system downlink audio streams simultaneously on a fixed frame clock to model overlapping double-talk natively.",
+      "plain_zh": "按同一帧时钟把“麦克风听到的你”和“模型正在说的自己”两条轨道并排喂进网络，原生学会边听边说。",
+      "plain_en": "Running user uplink and AI downlink audio side-by-side on one frame clock so overlapping speech is modeled natively.",
+      "canonical_chapter": "Ch 9 §9.3",
+      "related_labs": [
+        "lab04",
+        "lab02"
+      ],
+      "avoid_en": [
+        "dual-channel parallel duplex"
+      ]
+    },
+    {
+      "id": "100",
+      "anchor": "term-100",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "时分复用单流全双工",
+      "term_en": "Time-Division Multiplexing Full-Duplex (TDM)",
+      "abbrev": "TDM",
+      "definition_zh": "在单条自回归因果序列内按固定微时间片交替编排用户监听槽与系统发声槽以复用单流主干的全双工方案。",
+      "definition_en": "Interleaves user-listening and system-speaking micro-slots along one causal autoregressive sequence so a single-stream backbone supports full-duplex interaction.",
+      "plain_zh": "只有一条单行道序列时，按极短时间片轮流交替安排“听你一格、说我一格”，用单流主干模拟出全双工体验。",
+      "plain_en": "Alternating short user-listening and system-speaking time slices inside one causal sequence to achieve duplex behavior on a single-stream LLM.",
+      "canonical_chapter": "Ch 9 §9.3",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "time-division single-stream duplex"
+      ]
+    },
+    {
+      "id": "101",
+      "anchor": "term-101",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "连续时间马尔可夫轮次风险模型",
+      "term_en": "Continuous-Time Markov Chain Turn-Taking Hazard (CTMC)",
+      "abbrev": "CTMC",
+      "definition_zh": "以四状态无穷小生成元速率矩阵解析刻画双人对话沉默、单讲、抢话与稳态驻留分布的随机过程模型。",
+      "definition_en": "Four-state infinitesimal generator rate-matrix model describing silence, single-talk, overlap, and stationary dwell distributions analytically.",
+      "plain_zh": "用四状态转移速率矩阵算清双人对话里沉默、单讲、抢话各自平均持续多久，像给聊天节奏装上随机过程仪表盘。",
+      "plain_en": "A four-state rate-matrix model quantifying how long silence, single-talk, and overlap last in natural conversation.",
+      "canonical_chapter": "Ch 9 §9.4",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "Markov turn risk model"
+      ]
+    },
+    {
+      "id": "102",
+      "anchor": "term-102",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "语音活动未来投影分布",
+      "term_en": "Voice Activity Projection (VAP)",
+      "abbrev": "VAP",
+      "definition_zh": "将未来数秒双人发声活跃度离散化为 $2^8 = 256$ 种组合状态并预测边缘交权与保持概率的前瞻轮次模型。",
+      "definition_en": "Lookahead turn-taking model discretizing future dual-speaker activity into $2^8 = 256$ joint states to estimate marginal shift versus hold probabilities.",
+      "plain_zh": "提前预测接下来两秒里双方谁会开口、谁会沉默，让系统提前做好接话或礼让准备，而不是傻等静音超时。",
+      "plain_en": "Forecasting both speakers' activity a couple seconds ahead so the agent prepares to take or hold the floor before silence even hits.",
+      "canonical_chapter": "Ch 9 §9.4",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "voice future projection"
+      ]
+    },
+    {
+      "id": "103",
+      "anchor": "term-103",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "实时语音智能体",
+      "term_en": "Real-Time Voice Agent",
+      "abbrev": "",
+      "definition_zh": "将低延迟双工传输、语音理解合成、外部工具状态治理与打断一致性回滚闭环耦合的生产级交互系统。",
+      "definition_en": "Production interactive system closing the loop across low-latency duplex transport, speech understanding/synthesis, tool state governance, and barge-in rollback.",
+      "plain_zh": "把低延迟通话传输、能听会说的模型、外部查库调工具和打断回滚严密闭环起来的线上可商用语音助手。",
+      "plain_en": "A production voice system uniting low-latency streaming transport, speech models, async tool calls, and clean barge-in state rollback.",
+      "canonical_chapter": "Ch 10 §10.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "live voice agent system"
+      ]
+    },
+    {
+      "id": "104",
+      "anchor": "term-104",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "小脑-大脑解耦双系统智能体",
+      "term_en": "Cerebellum–Brain Dual-System Voice Agent",
+      "abbrev": "",
+      "definition_zh": "由前端全双工小脑负责百毫秒级即时应答与打断控制、后台推理大脑异步执行慢工具与深度规划的协同架构。",
+      "definition_en": "Splits fast sub-second conversational reflexes and interruption control ('cerebellum') from asynchronous slow tool execution and deep planning ('brain').",
+      "plain_zh": "分工协作：反应极快的“小脑”百毫秒内先开口垫话控场，后台聪明的“大脑”慢慢查数据库、调工具，结果到了再自然接入。",
+      "plain_en": "Splitting a fast reflex 'cerebellum' for instant responses and barge-in from a slower 'brain' handling deep reasoning and external tools.",
+      "canonical_chapter": "Ch 10 §10.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "small-brain big-brain agent"
+      ]
+    },
+    {
+      "id": "105",
+      "anchor": "term-105",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "执行代际围栏与任务账本",
+      "term_en": "Execution-Generation Fencing & TaskLedger",
+      "abbrev": "",
+      "definition_zh": "每次主意图改口递增任务代际号 $g_j$，在投递闸口静默丢弃所有旧代际 $r < g_j$ 迟到异步回包的并发安全机制。",
+      "definition_en": "Concurrency safety guard incrementing task generation $g_j$ on every user pivot and silently discarding late async tool replies with stale $r < g_j$.",
+      "plain_zh": "给每次用户指令发一个递增的代际号，用户一旦改口，旧指令晚半拍返回的查询结果在门口直接按过期版本号丢弃，绝不串台。",
+      "plain_en": "Stamping every user intent with a rising generation ID so stale replies from canceled async tool calls are silently dropped at the gate.",
+      "canonical_chapter": "Ch 10 §10.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "generation fence ledger"
+      ]
+    },
+    {
+      "id": "106",
+      "anchor": "term-106",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "自适应抖动缓冲与丢包隐藏",
+      "term_en": "Adaptive Jitter Buffer & Packet-Loss Concealment (JB/PLC)",
+      "abbrev": "JB/PLC",
+      "definition_zh": "吸收弱网数据包到达时间波动并在丢包间隙平滑外推波形以防止实时通话卡顿爆音的传输层恢复机制。",
+      "definition_en": "Transport recovery layers absorbing variable packet arrival times and smoothly extrapolating waveforms across dropped packets to prevent audio dropouts.",
+      "plain_zh": "在弱网下备一个小蓄水池抹平数据包到达的忽快忽慢，万一丢包就平滑补一段过渡波形，耳朵几乎听不出卡顿爆音。",
+      "plain_en": "A tiny shock absorber smoothing erratic network arrivals plus waveform extrapolation that hides dropped packets from the ear.",
+      "canonical_chapter": "Ch 10 §10.2",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "jitter pool and packet repair"
+      ]
+    },
+    {
+      "id": "107",
+      "anchor": "term-107",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "蓝牙免提窄带降级陷阱",
+      "term_en": "Bluetooth Hands-Free Profile Downsampling Trap (HFP)",
+      "abbrev": "HFP",
+      "definition_zh": "蓝牙耳机启用上行麦克风时从高保真 A2DP 自动切换至 `8/16 kHz` 窄带通话编码导致音质骤降的硬件协议限制。",
+      "definition_en": "Hardware protocol limitation dropping Bluetooth headsets from wideband A2DP down to `8/16 kHz` narrowband mode whenever the uplink mic activates.",
+      "plain_zh": "蓝牙耳机一打开麦克风就自动从高清音乐模式降级成老式电话窄带模式，声音瞬间发闷变糊、高频细节全灭。",
+      "plain_en": "Bluetooth's classic trap: activating the headset mic forces a drop from crisp wideband A2DP audio down to muffled 8/16 kHz phone quality.",
+      "canonical_chapter": "Ch 10 §10.2",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "Bluetooth phone mode trap"
+      ]
+    },
+    {
+      "id": "108",
+      "anchor": "term-108",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "声学回声消除与返回损耗增强",
+      "term_en": "Acoustic Echo Cancellation & Echo Return Loss Enhancement (AEC/ERLE)",
+      "abbrev": "AEC/ERLE",
+      "definition_zh": "利用扬声器参考信号自适应滤除麦克风拾取的自发声回声，并以 `ERLE`（dB）度量回声抑制深度的前端处理。",
+      "definition_en": "Adaptively subtracts loudspeaker playback from the microphone signal using the reference feed; `ERLE` (dB) measures echo suppression depth (`>15–20 dB` target).",
+      "plain_zh": "拿着喇叭正要放的声音当参考底稿，实时从麦克风里把 AI 自己的回声扣掉，防止 AI 听见自己声音引发自我打断或啸叫。",
+      "plain_en": "Using the speaker feed as a reference to subtract the AI's own voice from the microphone so it never interrupts itself or howls.",
+      "canonical_chapter": "Ch 10 §10.3",
+      "related_labs": [
+        "lab04",
+        "lab06"
+      ],
+      "avoid_en": [
+        "echo cancel gain metric"
+      ]
+    },
+    {
+      "id": "109",
+      "anchor": "term-109",
+      "group_id": "group-5",
+      "en_group_id": "en-group-5",
+      "group_zh": "五、全双工口语对话与实时语音智能体工程",
+      "group_en": "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering",
+      "term_zh": "幻影未播上下文精确回滚",
+      "term_en": "Phantom Unplayed Context Rollback",
+      "abbrev": "",
+      "definition_zh": "发生打断时依据声卡或网关播放确认游标，将服务端已生成但用户耳中尚未播出的文本与音频从历史中裁剪的同步协议。",
+      "definition_en": "Synchronization protocol consulting sound-card playback cursors on barge-in to trim generated-but-unheard text and audio tokens from dialogue history.",
+      "plain_zh": "被打断时问清楚声卡实际播到第几毫秒，把模型早就写好却还没播进用户耳朵的“幽灵后半句”从对话记忆里精准剪掉。",
+      "plain_en": "Checking the speaker playback cursor on interruption and trimming generated-but-unheard tokens from chat history so the AI does not think it said them.",
+      "canonical_chapter": "Ch 10 §10.3",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "ghost context rewind"
+      ]
+    },
+    {
+      "id": "110",
+      "anchor": "term-110",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "计算-访存硬件瓶颈分析模型",
+      "term_en": "Prefill–Decode Hardware Roofline Model",
+      "abbrev": "",
+      "definition_zh": "根据算术强度与硬件峰值算力/显存带宽拐点 $I^*$ 判定推理受限于矩阵算力还是显存带宽的性能边界模型。",
+      "definition_en": "Performance-bound model using arithmetic intensity versus ridge point $I^*$ to diagnose whether serving is compute-bound or HBM memory-bandwidth-bound.",
+      "plain_zh": "一张看透 GPU 瓶颈的“屋顶线图”：单路解码每搬 1 字节只算寥寥几次，被显存水管口径死死卡住，算力利用率连 1% 都不到。",
+      "plain_en": "A hardware ceiling chart showing why single-stream decoding wastes >99% of H100 compute—it is starved waiting on HBM memory bandwidth.",
+      "canonical_chapter": "Ch 14 §14.1",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "compute-memory roof model"
+      ]
+    },
+    {
+      "id": "111",
+      "anchor": "term-111",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "首音频帧抵达时间",
+      "term_en": "Time-to-First-Audio (TTFA)",
+      "abbrev": "TTFA",
+      "definition_zh": "从服务端收到请求结束标记到吐出首个可播放音频分片之间的首包响应延迟，直接决定对话开口敏捷度。",
+      "definition_en": "First-packet latency from end-of-request receipt at the server to emitting the first playable audio chunk, governing perceived conversational responsiveness.",
+      "plain_zh": "从服务器收到用户提问完毕，到往外吐出第一包可播放声音的响应耗时——决定了用户觉得 AI “开口反应快不快”。",
+      "plain_en": "Server responsiveness from end-of-user-turn to emitting the first playable audio chunk—the anchor of perceived snappiness.",
+      "canonical_chapter": "Ch 14 §14.1",
+      "related_labs": [
+        "lab04",
+        "lab06"
+      ],
+      "avoid_en": [
+        "first audio arrive time"
+      ]
+    },
+    {
+      "id": "112",
+      "anchor": "term-112",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "分块间抖动延迟",
+      "term_en": "Inter-Chunk Audio Jitter / Time-Between-Chunks",
+      "abbrev": "",
+      "definition_zh": "流式合成连续音频块之间的生成间隔波动，一旦超过单块物理播放时长即引发客户端缓冲区欠载断音。",
+      "definition_en": "Variance in inter-chunk generation interval during streaming synthesis; exceeding a chunk's physical playback duration triggers client buffer underrun glitches.",
+      "plain_zh": "流式吐出相邻两包音频之间的间隔波动：哪怕平均速度够快，只要偶尔卡顿超过一包的播放时长，听筒就会噗嗤断音。",
+      "plain_en": "Timing wobble between consecutive streamed chunks; even one spike longer than a chunk's playback time causes an audible glitch.",
+      "canonical_chapter": "Ch 14 §14.1",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "chunk-to-chunk shake delay"
+      ]
+    },
+    {
+      "id": "113",
+      "anchor": "term-113",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "解耦服务与流多处理器空间切分",
+      "term_en": "Disaggregated Serving & SM Spatial Partitioning",
+      "abbrev": "",
+      "definition_zh": "将重 Prefill 的思考主干与高节拍声码模块拆分至独立设备或独立 GPU SM 分区以消除队头阻塞的服务架构。",
+      "definition_en": "Separates heavy prefill reasoning from high-cadence vocoding across separate devices or GPU SM partitions to eliminate head-of-line tail-latency blocking.",
+      "plain_zh": "把吃重算力的长输入预填充和讲究匀速节拍的声码器拆到不同卡或不同 GPU 核心专区，避免大请求堵死实时通话快车道。",
+      "plain_en": "Splitting heavy prefill from rhythmic streaming vocoding across dedicated GPUs or SM partitions so big prompts never stall live audio.",
+      "canonical_chapter": "Ch 14 §14.2",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "split serving and SM slicing"
+      ]
+    },
+    {
+      "id": "114",
+      "anchor": "term-114",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "三子系统异构混合精度量化",
+      "term_en": "Three-Subsystem Heterogeneous Mixed-Precision Quantization",
+      "abbrev": "",
+      "definition_zh": "依据听觉编码器、语言主干与声码器二阶曲率敏感度差异分配 `FP16 / INT4–8 / W8A16` 异构位宽的压缩策略。",
+      "definition_en": "Assigns `FP16 / INT4–8 / W8A16` bit widths independently to audio encoder, language backbone, and vocoder according to second-order curvature sensitivity.",
+      "plain_zh": "按各模块抗压能力精准分配精度：语言主干可放心压到 INT4/8 省显存，但最怕微扰的神经声码器必须保留高精度防电流声。",
+      "plain_en": "Matching bit width to sensitivity—quantizing the LLM down to INT4–8 while keeping delicate vocoders at higher precision to prevent buzz.",
+      "canonical_chapter": "Ch 14 §14.3",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "three-part mixed bit quantization"
+      ]
+    },
+    {
+      "id": "115",
+      "anchor": "term-115",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "激活异常值平滑量化",
+      "term_en": "Activation-Weight SmoothQuant Equalization",
+      "abbrev": "",
+      "definition_zh": "按通道几何均值缩放因子将激活尖峰平滑转移至静态权重，实现低损 `W8A8` 整数量化的等价重参数化技术。",
+      "definition_en": "Exact reparameterization shifting outlier activation spikes into static weights via per-channel geometric-mean scaling to enable low-loss `W8A8` quantization.",
+      "plain_zh": "把激活值里少数吓人的超高尖刺按通道缩放匀给静态权重扛一半，两边都平缓了，才能无损压进 W8A8 整数运算。",
+      "plain_en": "Mathematically shifting rare activation spikes onto static weights per channel so both become smooth enough for clean W8A8 quantization.",
+      "canonical_chapter": "App C §23.6",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "smooth activation-weight shift"
+      ]
+    },
+    {
+      "id": "116",
+      "anchor": "term-116",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "量化词义盲点",
+      "term_en": "Quantization Lexical Blindspot",
+      "abbrev": "",
+      "definition_zh": "激进低比特量化下转写词错率（WER）保持平稳，但音高声调、情绪起伏与音色相似度已严重塌缩的评测盲区。",
+      "definition_en": "Evaluation blindspot under aggressive low-bit quantization where clean ASR WER looks flat while pitch contours, emotion, and speaker similarity quietly collapse.",
+      "plain_zh": "模型压到 INT4 后跑语音识别字错率看着纹丝不动，结果一听实测录音——声调变平、情绪没了、还带着嘶嘶电流声。",
+      "plain_en": "A deceptive INT4 trap where text WER looks untouched while pitch, emotion, and voice timbre quietly fall apart on listening.",
+      "canonical_chapter": "Ch 14 §14.3",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "quantization word-meaning blind spot"
+      ]
+    },
+    {
+      "id": "117",
+      "anchor": "term-117",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "均值流少步蒸馏",
+      "term_en": "MeanFlow / Consistency Few-Step Distillation",
+      "abbrev": "",
+      "definition_zh": "直接学习时间区间上的平均速度场积分算子，将数十步流匹配 ODE 推理无损折叠为 `1～4` 步的实时加速技术。",
+      "definition_en": "Learns interval-averaged velocity operators to fold multi-dozen-step flow-matching ODE sampling into `1–4` real-time inference steps.",
+      "plain_zh": "让模型直接学习整段区间上的平均速度，把原本要走 30 步的流匹配去噪折叠成 1～4 步一步到位，延迟骤降。",
+      "plain_en": "Training a flow model on interval-averaged velocities so a 30-step ODE collapses into 1–4 real-time generation steps.",
+      "canonical_chapter": "Ch 14 §14.4",
+      "related_labs": [
+        "lab03",
+        "lab06"
+      ],
+      "avoid_en": [
+        "mean stream few-step distillation"
+      ]
+    },
+    {
+      "id": "118",
+      "anchor": "term-118",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "注意力沉降锚点与滑窗 KV 淘汰",
+      "term_en": "Attention Sink & Sliding-Window KV Eviction",
+      "abbrev": "",
+      "definition_zh": "淘汰陈旧中间 KV 缓存时永久保留起始数个沉降锚点并同步重对齐剩余缓存 RoPE 相角的无限流式推理机制。",
+      "definition_en": "Infinite-streaming KV management keeping the first few sink anchor tokens permanently while evicting stale middle keys and re-aligning remaining RoPE phases.",
+      "plain_zh": "无限长通话淘汰老记忆时，死死钉住最开头几个吸引注意力的“锚点 token”不删、同时调准剩下记忆的位置相角，聊几小时都不崩。",
+      "plain_en": "Streaming forever without OOM by keeping the first few attention-sink tokens pinned while sliding out middle keys and re-indexing RoPE.",
+      "canonical_chapter": "Ch 14 §14.5",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "attention sinkhole KV eviction"
+      ]
+    },
+    {
+      "id": "119",
+      "anchor": "term-119",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "词错率 / 字错率",
+      "term_en": "Word Error Rate / Character Error Rate (WER/CER)",
+      "abbrev": "WER/CER",
+      "definition_zh": "基于动态规划最小编辑距离统计替换、删除与插入操作总数并除以参考序列长度的标准转写误差指标。",
+      "definition_en": "Standard transcription error metric dividing minimum dynamic-programming edit counts (substitutions + deletions + insertions) by reference length.",
+      "plain_zh": "把听写结果和标准答案逐字对齐，数出改错、漏掉、多写的总次数再除以标准答案总字数，是最通用的听写错率尺子。",
+      "plain_en": "Minimum edits (substitutions, deletions, insertions) divided by reference length—the universal ruler for transcription accuracy.",
+      "canonical_chapter": "Ch 15 §15.3",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "word mistake ratio"
+      ]
+    },
+    {
+      "id": "120",
+      "anchor": "term-120",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "多说话人拼接最小置换词错率",
+      "term_en": "Concatenated Minimum-Permutation WER (cpWER)",
+      "abbrev": "cpWER",
+      "definition_zh": "遍历预测说话人与真实说话人的全部一一配对并在最优置换下汇总拼接文本计算编辑距离的多人识别指标。",
+      "definition_en": "Multi-speaker ASR metric evaluating all one-to-one predicted-to-reference speaker permutations and reporting edit distance on the optimal concatenated pairing.",
+      "plain_zh": "多人会议转写既考听得准又考分得清谁说的，把所有可能的说话人编号配对试一遍，取总错词率最低的那个成绩。",
+      "plain_en": "Multi-speaker ASR accuracy under the best speaker-to-transcript matching, penalizing both wrong words and speaker swaps.",
+      "canonical_chapter": "Ch 15 §15.3",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "multi-speaker minimum swap WER"
+      ]
+    },
+    {
+      "id": "121",
+      "anchor": "term-121",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "编解码染色相似度偏置",
+      "term_en": "Codec Coloration Similarity Bias (SIM-o vs. SIM-r)",
+      "abbrev": "SIM-o / SIM-r",
+      "definition_zh": "用重合成参考语音（`SIM-r`）代替原始录音（`SIM-o`）评测音色克隆时因共享编解码器伪影导致劣质模型反超的偏置。",
+      "definition_en": "Evaluation bias where scoring cloned speaker similarity against codec-resynthesized prompts (`SIM-r`) instead of raw recordings (`SIM-o`) artificially favors shared codec artifacts.",
+      "plain_zh": "测音色克隆像不像时，必须拿“真原声”当标准（SIM-o）；如果偷换成编解码压缩过的音频（SIM-r），劣质模型会靠同类失真占便宜。",
+      "plain_en": "Always score voice cloning against raw recordings (SIM-o); scoring against codec-reconstructed prompts (SIM-r) rewards shared artifacts.",
+      "canonical_chapter": "Ch 15 §15.3",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "codec dye similarity bias"
+      ]
+    },
+    {
+      "id": "122",
+      "anchor": "term-122",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "无偏渐近弗雷歇音频距离",
+      "term_en": "Unbiased Asymptotic Fréchet Audio Distance (FAD-inf)",
+      "abbrev": "FAD-inf",
+      "definition_zh": "沿样本量倒数 $1/n \\to 0$ 做线性回归外推，消除有限测试集样本协方差迹估计正偏置的生成音质评估指标。",
+      "definition_en": "Linearly extrapolates FAD along $1/n \\to 0$ to remove finite-sample covariance-trace positive bias on small evaluation sets.",
+      "plain_zh": "样本太少时直接算音频分布距离会虚高，画一条随 1/n 变化的直线外推到无穷大样本，就能还原真实无偏的音质差距。",
+      "plain_en": "Extrapolating Fréchet Audio Distance linearly as 1/n → 0 so small test sets no longer inflate distribution error.",
+      "canonical_chapter": "Ch 15 §15.7",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "unbiased infinite FAD"
+      ]
+    },
+    {
+      "id": "123",
+      "anchor": "term-123",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "停顿误接管率与回馈恢复率",
+      "term_en": "Pause Take-Over Rate & Backchannel Resumption Rate (TOR/BAR)",
+      "abbrev": "TOR/BAR",
+      "definition_zh": "分别量化全双工系统在用户句中换气时误抢话频率（越低越好）及发出附和词后不打断用户的礼仪指标。",
+      "definition_en": "Full-duplex etiquette metrics measuring false interruptions during mid-sentence breaths (`TOR`, lower better) and smooth resumption after backchannels (`BAR`).",
+      "plain_zh": "全双工礼仪双指标：TOR 测用户刚喘口气 AI 就抢话的频率（越低越礼貌），BAR 测听见“嗯/好”附和后能顺畅续说的比例。",
+      "plain_en": "Conversational manners in two numbers: TOR tracks rude cut-ins on pauses (↓) and BAR tracks smooth continuation after backchannels (↑).",
+      "canonical_chapter": "Ch 15 §15.3 / Ch 9 §9.1",
+      "related_labs": [
+        "lab04"
+      ],
+      "avoid_en": [
+        "pause grab rate and feedback resume"
+      ]
+    },
+    {
+      "id": "124",
+      "anchor": "term-124",
+      "group_id": "group-6",
+      "en_group_id": "en-group-6",
+      "group_zh": "六、流式推理服务、边缘异构量化与评测基准体系",
+      "group_en": "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks",
+      "term_zh": "Bradley–Terry 成对竞技场等级分",
+      "term_en": "Bradley–Terry Pairwise Arena Rating",
+      "abbrev": "Bradley–Terry",
+      "definition_zh": "由盲测成对胜负矩阵经极大似然拟合模型潜在实力对数几率并给出置信区间的众包主观评测统计模型。",
+      "definition_en": "Statistical ranking model fitting latent log-odds strengths and confidence intervals via MLE from blind pairwise win–loss comparisons.",
+      "plain_zh": "把大量人工盲听“A 和 B 谁更好听”的两两胜负票汇总，用统计模型算出类似象棋天梯 Elo 的排名分和置信区间。",
+      "plain_en": "Turning blind A-vs-B human listening votes into chess-like Elo ratings complete with statistical confidence intervals.",
+      "canonical_chapter": "Ch 15 §15.7",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "arena pairing score"
+      ]
+    },
+    {
+      "id": "125",
+      "anchor": "term-125",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "双耳时间差与双耳声级差",
+      "term_en": "Interaural Time & Level Difference (ITD/ILD)",
+      "abbrev": "ITD/ILD",
+      "definition_zh": "声波抵达左右耳的微秒级传播时差（低频主导）与头影遮挡幅度差（高频主导），构成双耳空间定位物理线索。",
+      "definition_en": "Microsecond arrival-time lag (low frequencies) and head-shadow amplitude gap (high frequencies) between left and right ears enabling binaural localization.",
+      "plain_zh": "声音从右边传来时会早几十微秒到右耳（低频靠时间差），同时被脑袋挡住让左耳听着更小声（高频靠音量差），大脑靠这两招听声辨位。",
+      "plain_en": "Your brain locates sounds using microsecond arrival lags between ears at low frequencies and head-shadow volume drops at high frequencies.",
+      "canonical_chapter": "Ch 18 §18.3",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "two-ear time and volume gap"
+      ]
+    },
+    {
+      "id": "126",
+      "anchor": "term-126",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "前后锥混淆",
+      "term_en": "Cone of Confusion (Front–Back Ambiguity)",
+      "abbrev": "",
+      "definition_zh": "刚性球或双麦克风轴对称几何下前向角 $\\theta$ 与后向角 $\\pi - \\theta$ 产生完全相同双耳时差导致的方位模糊。",
+      "definition_en": "Azimuthal ambiguity under rigid-sphere or two-mic symmetry where front angle $\\theta$ and rear angle $\\pi - \\theta$ produce identical interaural time differences.",
+      "plain_zh": "不动头只靠两只对称耳朵听时，正前方和正后方传来的声音到达两耳的时间差完全一样，容易分不清声音在前面还是背后。",
+      "plain_en": "Without head motion, symmetric points in front of and behind the ears share identical arrival-time cues, causing front-back confusion.",
+      "canonical_chapter": "Ch 18 §18.3",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "front-back cone mix-up"
+      ]
+    },
+    {
+      "id": "127",
+      "anchor": "term-127",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "一阶全景声（AmbiX 标准）",
+      "term_en": "First-Order Ambisonics (FOA)",
+      "abbrev": "FOA",
+      "definition_zh": "利用全向声压通道 $W_{\\mathrm{FOA}}$ 与三个正交偶极梯度通道 $(Y, Z, X)$ 表征完整三维球谐声场的四通道编码标准。",
+      "definition_en": "Four-channel 3D spherical-harmonic format (AmbiX ACN/SN3D) pairing omnidirectional pressure $W_{\\mathrm{FOA}}$ with three orthogonal dipoles $(Y, Z, X)$.",
+      "plain_zh": "用 4 路标准通道（1 路全向总声压 + 3 路前后左右上下方向梯度）打包完整三维声场，转头时做一次 4×4 矩阵旋转就能实时跟着转。",
+      "plain_en": "A four-channel 3D audio format (omnidirectional pressure plus X/Y/Z dipoles) that rotates smoothly in 3D when a listener turns their head.",
+      "canonical_chapter": "Ch 18 §18.3",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "first-level surround sound"
+      ]
+    },
+    {
+      "id": "128",
+      "anchor": "term-128",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "有功声强向量与声场扩散度",
+      "term_en": "Active Sound Intensity Vector & Diffuseness",
+      "abbrev": "",
+      "definition_zh": "由全向声压与偶极通道共轭互谱实部导出的三维能量传播方向向量及衡量混响各向同性程度的无量纲比例。",
+      "definition_en": "3D energy-flow direction vector derived from real-part cross-spectra of pressure and dipoles, paired with a dimensionless ratio measuring isotropic reverb vs. direct sound.",
+      "plain_zh": "由四通道全景声算出一支指向声源的“三维指南针”，顺带算清房间里直达声和四面八方反弹回声各占几成。",
+      "plain_en": "A 3D energy compass pointing straight at the dominant sound source, paired with a 0-to-1 meter of how reverberant the room is.",
+      "canonical_chapter": "Ch 18 §18.3",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "active sound strength arrow"
+      ]
+    },
+    {
+      "id": "129",
+      "anchor": "term-129",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "空间声源定位与事件检测",
+      "term_en": "Sound Event Localization and Detection (SELD)",
+      "abbrev": "SELD",
+      "definition_zh": "在多通道空间音频中同步识别活跃声音事件类别并连续追踪其三维方位角与俯仰角轨迹的空间听觉任务。",
+      "definition_en": "Spatial listening task jointly identifying active sound event classes and tracking their continuous 3D azimuth and elevation trajectories in multichannel audio.",
+      "plain_zh": "戴上多麦“空间耳朵”，一边认出听见了什么事件（如敲门、狗叫），一边实时追踪它在三维空间里飞到了哪个方位角和高度。",
+      "plain_en": "Simultaneously recognizing what sound events are happening and tracking their 3D azimuth and elevation paths over time.",
+      "canonical_chapter": "Ch 18 §18.3",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "sound location and event hunt"
+      ]
+    },
+    {
+      "id": "130",
+      "anchor": "term-130",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "增强-识别失配与观测叠加",
+      "term_en": "SE–ASR Mismatch & Observation Adding (OA)",
+      "abbrev": "OA",
+      "definition_zh": "针对单通道激进降噪非线性伪影恶化下游识别的问题，按比例线性混回原始带噪语音以恢复识别鲁棒性的桥接技术。",
+      "definition_en": "Remediation for aggressive single-channel denoising artifacts that hurt ASR by linearly mixing back a small fraction of the raw noisy waveform.",
+      "plain_zh": "把单麦降噪开太猛虽然听着干净，但非线性失真反而让语音识别认错字；按小比例把原始带噪录音混回一点，识别率立刻回升。",
+      "plain_en": "Aggressive denoisers can introduce artifacts that hurt ASR; blending a tiny fraction of raw noisy audio back restores recognition accuracy.",
+      "canonical_chapter": "Ch 18 §18.1",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "enhance-recognize mismatch fix"
+      ]
+    },
+    {
+      "id": "131",
+      "anchor": "term-131",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "无离散分词连续自回归音频语言模型",
+      "term_en": "Tokenizer-Free Continuous Latent Audio LM (CALM)",
+      "abbrev": "CALM",
+      "definition_zh": "摒弃离散码本瓶颈，由因果主干直接配合局部流匹配或高斯采样头逐帧自回归生成连续声学潜向量的范式。",
+      "definition_en": "Bypasses discrete codebook bottlenecks by letting a causal backbone predict continuous acoustic latent frames autoregressively via local flow or Gaussian heads.",
+      "plain_zh": "干脆绕开离散码本字典，让自回归大模型每一步直接配合小流匹配头吐出连续声学向量，免受离散量化信息瓶口限制。",
+      "plain_en": "Skipping discrete audio tokens altogether so an autoregressive backbone predicts continuous latent audio frames directly via a local flow head.",
+      "canonical_chapter": "Ch 17 §17.2",
+      "related_labs": [
+        "sim14"
+      ],
+      "avoid_en": [
+        "no-token continuous audio model"
+      ]
+    },
+    {
+      "id": "132",
+      "anchor": "term-132",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "吸收态掩码离散扩散音频语言模型",
+      "term_en": "Absorbing-Mask Discrete Diffusion Audio LM (MDLM)",
+      "abbrev": "MDLM",
+      "definition_zh": "从全吸收态 `[MASK]` 序列出发经多步并行置信度去掩码双向生成离散音频 token 的非自回归语言模型。",
+      "definition_en": "Non-autoregressive LM starting from all `[MASK]` tokens and unmasking high-confidence discrete audio tokens iteratively in parallel.",
+      "plain_zh": "像玩并行猜词游戏：开局把整段音频 token 全盖成 [MASK]，每轮同时揭开最有把握的一批位置，几轮就能双向并行生成整段声音。",
+      "plain_en": "Starting from an all-[MASK] canvas and revealing the highest-confidence audio tokens in parallel waves instead of one token at a time.",
+      "canonical_chapter": "Ch 17 §17.3",
+      "related_labs": [
+        "sim14"
+      ],
+      "avoid_en": [
+        "absorbing mask discrete audio diffusion"
+      ]
+    },
+    {
+      "id": "133",
+      "anchor": "term-133",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "对偶采样方差缩减偏好优化",
+      "term_en": "Variance-Reduced Preference Optimization (VRPO)",
+      "abbrev": "VRPO",
+      "definition_zh": "在离散扩散偏好对齐中令胜负样本共享掩码时间步并配对对偶均匀随机数 $(u, 1-u)$ 以数量级压缩梯度方差的算法。",
+      "definition_en": "Discrete-diffusion preference alignment sharing mask timesteps across winner/loser pairs with antithetic uniforms $(u, 1-u)$ to slash gradient variance.",
+      "plain_zh": "给离散扩散做偏好对齐时，让好样本和坏样本共用同一套掩码进度并配对互补随机数，把剧烈抖动的估计方差压低一个量级。",
+      "plain_en": "Pairing winner and loser samples on shared mask times with antithetic random draws so discrete-diffusion preference gradients stay calm.",
+      "canonical_chapter": "Ch 17 §17.3",
+      "related_labs": [
+        "sim14",
+        "lab05"
+      ],
+      "avoid_en": [
+        "paired variance-cut preference"
+      ]
+    },
+    {
+      "id": "134",
+      "anchor": "term-134",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "音频越狱与声学提示注入",
+      "term_en": "Audio Jailbreak & Acoustic Prompt Injection",
+      "abbrev": "",
+      "definition_zh": "借助对抗频谱微扰、极端语速腔调或环境背景隐蔽混音绕过文本安全护栏诱导全模态模型违规输出的攻击向量。",
+      "definition_en": "Attack vector embedding adversarial spectral perturbations, extreme prosody, or covert background speech to bypass text guardrails in omni models.",
+      "plain_zh": "在录音里藏进人耳几乎听不出的对抗微噪、怪异腔调或低声背景指令，绕过纯文本安全审查诱骗全模态模型违规作答。",
+      "plain_en": "Sneaking adversarial noise, unusual prosody, or covert background speech past text safety filters to hijack an omni model.",
+      "canonical_chapter": "Ch 16 §16.1",
+      "related_labs": [
+        "sim13"
+      ],
+      "avoid_en": [
+        "sound prison break"
+      ]
+    },
+    {
+      "id": "135",
+      "anchor": "term-135",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "综合检测代价函数与对数似然比代价",
+      "term_en": "Detection Cost Function & Log-Likelihood-Ratio Cost (minDCF)",
+      "abbrev": "minDCF",
+      "definition_zh": "结合先验攻击率与误报/漏报商业罚金评估鉴伪系统阈值校准质量的贝叶斯决策与信息论严格评分规则。",
+      "definition_en": "Bayesian decision and proper-scoring calibration metrics weighting spoof priors against false-alarm and miss business costs.",
+      "plain_zh": "不只看防伪准确率，而是把现实中遭遇伪造的先验概率和“误杀真客户 vs 放进假骗子”的真实赔付账单一起算进综合代价。",
+      "plain_en": "A business-aware anti-spoofing metric weighting false alarms and missed deepfakes by their real operational costs and attack priors.",
+      "canonical_chapter": "Ch 16 §16.2",
+      "related_labs": [
+        "sim13"
+      ],
+      "avoid_en": [
+        "minimum detection cost rule"
+      ]
+    },
+    {
+      "id": "136",
+      "anchor": "term-136",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "局部伪造篡改时间定位",
+      "term_en": "Partial-Spoof Temporal Forgery Localization",
+      "abbrev": "",
+      "definition_zh": "配合双阈值滞回状态机在真实长录音中帧级与段级精确定位被剪接替换伪造片段起止边界的鉴伪任务。",
+      "definition_en": "Anti-spoofing task using frame-level scores and dual-threshold hysteresis to locate exact spliced or synthetic spans inside genuine recordings.",
+      "plain_zh": "面对真录音里偷偷插了 2 秒 AI 换声的“拼贴伪造”，不只判整条真假，而是用双门槛滞回开关精准框出被篡改的起止秒数。",
+      "plain_en": "Pinpointing the exact start and end timestamps of a short spliced deepfake hidden inside an otherwise genuine recording.",
+      "canonical_chapter": "Ch 16 §16.2",
+      "related_labs": [
+        "sim13"
+      ],
+      "avoid_en": [
+        "partial fake time finder"
+      ]
+    },
+    {
+      "id": "137",
+      "anchor": "term-137",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "潜空间内生音频水印",
+      "term_en": "Codec-Latent / Token-Intrinsic Audio Watermarking",
+      "abbrev": "",
+      "definition_zh": "在声码器潜特征或离散采样分布内原生嵌入抗重压缩、抗裁剪且听觉透明的加密比特溯源签名的防护技术。",
+      "definition_en": "Embeds imperceptible cryptographic provenance signatures directly inside codec latents or token sampling so marks survive re-compression and cropping.",
+      "plain_zh": "在生成声音的编码潜空间或采样分布里自带加密隐形签名，人耳听不出来，录音经微信转发压缩或裁剪后依然能验出 AI 来源。",
+      "plain_en": "Weaving an inaudible cryptographic signature directly into codec latents or token choices so provenance survives re-compression and edits.",
+      "canonical_chapter": "Ch 16 §16.3",
+      "related_labs": [
+        "sim13"
+      ],
+      "avoid_en": [
+        "latent inside sound watermark"
+      ]
+    },
+    {
+      "id": "138",
+      "anchor": "term-138",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "说话人声纹匿名化",
+      "term_en": "Speaker Anonymization",
+      "abbrev": "",
+      "definition_zh": "在完整保留语音语义内容与自然韵律的前提下不可逆抹除并替换原始说话人生物声纹身份特征的隐私保护技术。",
+      "definition_en": "Privacy transformation irreversibly suppressing and replacing biometric speaker identity while preserving linguistic content and natural prosody.",
+      "plain_zh": "像给声音戴上不可逆的“声纹面具”：完整保留你说的内容和喜怒哀乐，但抹掉能认出你真实身份的生物声纹特征。",
+      "plain_en": "Putting an irreversible biometric mask on a voice—keeping every word and emotion intact while hiding who actually spoke.",
+      "canonical_chapter": "Ch 16 §16.5",
+      "related_labs": [
+        "sim13"
+      ],
+      "avoid_en": [
+        "voiceprint hiding"
+      ]
+    },
+    {
+      "id": "139",
+      "anchor": "term-139",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "视听唇音同步偏移窗口",
+      "term_en": "Audio-Visual Lip-Sync Asynchrony Window",
+      "abbrev": "",
+      "definition_zh": "人类视听感知对画面口型与语音包络时间错位的不对称容忍区间（音频超前严于音频滞后）及同步判别准则。",
+      "definition_en": "Asymmetric human perceptual tolerance for audio–lip misalignment (audio leading is penalized more strictly than audio lagging) and sync acceptance bounds.",
+      "plain_zh": "看视频时人眼对音画错位天生不对称：声音比嘴型早到一点就浑身难受，声音稍微晚几十毫秒反而不太察觉。",
+      "plain_en": "Our asymmetric sensitivity to lip-sync lag: audio arriving slightly early feels jarring fast, while a small audio delay goes unnoticed.",
+      "canonical_chapter": "Ch 19 §19.2",
+      "related_labs": [
+        "sim16"
+      ],
+      "avoid_en": [
+        "lip-sound sync miss window"
+      ]
+    },
+    {
+      "id": "140",
+      "anchor": "term-140",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "流式音频驱动数字人",
+      "term_en": "Streaming Audio-Driven Talking Avatar",
+      "abbrev": "",
+      "definition_zh": "在百毫秒因果前瞻预算内由实时语音流同步驱动三维高斯或扩散人脸口型、头部姿态与倾听微表情的生成系统。",
+      "definition_en": "Real-time system driving 3D Gaussian or diffusion facial lip motion, head pose, and listening micro-expressions from live speech within ~100 ms lookahead.",
+      "plain_zh": "一边收到实时语音流，一边在百毫秒内同步驱动 3D 数字人的嘴型开合、点头姿态和听人说话时的微表情。",
+      "plain_en": "Driving a photorealistic 3D avatar's lips, head motion, and listening expressions live from streaming audio within a ~100 ms budget.",
+      "canonical_chapter": "Ch 19 §19.2",
+      "related_labs": [
+        "sim16"
+      ],
+      "avoid_en": [
+        "streaming voice avatar"
+      ]
+    },
+    {
+      "id": "141",
+      "anchor": "term-141",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "多时钟漂移重采样同步",
+      "term_en": "Multi-Clock Drift Compensation & Resampling",
+      "abbrev": "",
+      "definition_zh": "消除声卡晶振、摄像头帧钟与网络包时钟微小频偏长期累积失步的自适应滑窗相位锁相与分数阶重采样机制。",
+      "definition_en": "Adaptive phase-locked sliding window and fractional resampling correcting long-term drift between audio crystal oscillators, camera frame clocks, and network clocks.",
+      "plain_zh": "声卡芯片、摄像头和网络各自的晶振走表总差那么一丁点，播久了就会慢慢漂移不同步，需要用动态微调重采样实时校准。",
+      "plain_en": "Correcting tiny clock-rate drifts between microphone crystals, cameras, and network packets via continuous fractional resampling.",
+      "canonical_chapter": "Ch 19 §19.1",
+      "related_labs": [
+        "sim16"
+      ],
+      "avoid_en": [
+        "multi-clock drift resampler"
+      ]
+    },
+    {
+      "id": "142",
+      "anchor": "term-142",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "语音驱动图形界面与代码智能体",
+      "term_en": "Voice-Driven GUI & Software Engineering Agent",
+      "abbrev": "",
+      "definition_zh": "将口语指代与屏幕视觉接地、浏览器 DOM 树或终端工具闭环结合并配备高危写操作语音确认闸门的智能体。",
+      "definition_en": "Agent grounding spoken references in screen vision, browser DOM trees, or terminal tools with mandatory spoken confirmation gates for destructive writes.",
+      "plain_zh": "用嘴巴指挥电脑或手机干活的智能体：听懂“点右上角那个蓝色按钮”并结合屏幕视觉定位，但在删除或付款前必须口头二次确认。",
+      "plain_en": "A hands-free assistant that grounds spoken commands onto live screen elements and requires explicit voice confirmation before risky writes.",
+      "canonical_chapter": "Ch 19 §19.4",
+      "related_labs": [
+        "sim16"
+      ],
+      "avoid_en": [
+        "voice screen robot agent"
+      ]
+    },
+    {
+      "id": "143",
+      "anchor": "term-143",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "具身听觉-视觉-语言-动作策略",
+      "term_en": "Embodied Audio-Vision-Language-Action Policy (Audio-VLA)",
+      "abbrev": "Audio-VLA",
+      "definition_zh": "融合接触碰撞声、摩擦纹理声与视觉观测以弥补遮挡盲区并指导机器人精细力控操作的具身多模态模型。",
+      "definition_en": "Multimodal robotics policy fusing contact impacts, friction textures, and vision to overcome visual occlusion during fine force-controlled manipulation.",
+      "plain_zh": "给机器人装上“顺风耳”：当机械臂视线被物体挡住时，靠听指尖碰触、摩擦和咔哒卡扣声完成精细装配和急停保护。",
+      "plain_en": "Giving robots ears alongside eyes so contact clicks, friction, and impact sounds guide dexterous manipulation even under visual occlusion.",
+      "canonical_chapter": "Ch 19 §19.5",
+      "related_labs": [
+        "sim16"
+      ],
+      "avoid_en": [
+        "embodied sound-vision action policy"
+      ]
+    },
+    {
+      "id": "144",
+      "anchor": "term-144",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "元音空间三角形面积",
+      "term_en": "Vowel Space Area (VSA)",
+      "abbrev": "VSA",
+      "definition_zh": "由极限角元音 `/a/, /i/, /u/` 在第一、第二共振峰 $(F_1, F_2)$ 平面围成的三角形面积，定量表征构音障碍清晰度塌缩。",
+      "definition_en": "Area of the triangle spanned by corner vowels `/a/, /i/, /u/` in the $(F_1, F_2)$ formant plane, quantifying articulatory collapse in dysarthria.",
+      "plain_zh": "把人发 /a/、/i/、/u/ 三个极限元音的口腔共振峰连成一个三角形，面积越小说明舌头活动越僵硬、构音越含糊。",
+      "plain_en": "The triangle spanned by /a/, /i/, and /u/ formants—when it shrinks, speech articulation is becoming slurred or restricted.",
+      "canonical_chapter": "Ch 20 §20.1",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "vowel triangle size"
+      ]
+    },
+    {
+      "id": "145",
+      "anchor": "term-145",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "临床声学设备混杂捷径",
+      "term_en": "Clinical Acoustic Hardware Confounding Shortcut",
+      "abbrev": "",
+      "definition_zh": "医疗声学模型误将诊室麦克风频响或病房底噪当作疾病生物标志物而在跨院外部验证时彻底失效的统计陷阱。",
+      "definition_en": "Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation.",
+      "plain_zh": "医疗 AI 在本院测得极准，换家医院就彻底失灵——因为它偷偷记住的是“重症病房麦克风的底噪特征”而非真正的病理声音。",
+      "plain_en": "A clinical ML pitfall where models cheat by recognizing a hospital's microphone coloration or room noise instead of true disease markers.",
+      "canonical_chapter": "Ch 20 §20.1",
+      "related_labs": [
+        "sim12"
+      ],
+      "avoid_en": [
+        "hospital mic shortcut bug"
+      ]
+    },
+    {
+      "id": "146",
+      "anchor": "term-146",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "皮层脑机语音神经假体",
+      "term_en": "Intracortical / ECoG Speech Neuroprosthesis",
+      "abbrev": "",
+      "definition_zh": "实时解码运动皮层微电极阵列或皮层脑电神经脉冲以高语速恢复失语患者音素文本及个性化合成语音的脑机系统。",
+      "definition_en": "Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients.",
+      "plain_zh": "把电极放在大脑运动皮层上，实时读懂失语患者“心里想说却发不出声”的神经脉冲，直接合成出患者自己音色的流畅语音。",
+      "plain_en": "Decoding motor-cortex neural signals in real time to turn an anarthria patient's intended words back into fluent personalized speech.",
+      "canonical_chapter": "Ch 20 §20.2",
+      "related_labs": [
+        "lab01"
+      ],
+      "avoid_en": [
+        "brain-computer speech implant"
+      ]
+    },
+    {
+      "id": "147",
+      "anchor": "term-147",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "被动声学监测与工业异常声检测",
+      "term_en": "Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)",
+      "abbrev": "PAM/ASD",
+      "definition_zh": "利用自监督声学基础模型在野外生态录音与工业旋转机械工况噪声中开展零样本物种普查与早期故障预警。",
+      "definition_en": "Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts.",
+      "plain_zh": "在热带雨林或工厂车间放上常年监听麦克风，靠通用音频大模型零样本数清野生鸟兽种类，或提前揪出轴承异响故障。",
+      "plain_en": "Deploying always-on microphones with audio foundation models to census wildlife species or catch early rotating-machine bearing faults.",
+      "canonical_chapter": "Ch 20 §20.3",
+      "related_labs": [
+        "sim02"
+      ],
+      "avoid_en": [
+        "wild listening and machine noise alarm"
+      ]
+    },
+    {
+      "id": "148",
+      "anchor": "term-148",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "全局符号与张量轴序消歧基准",
+      "term_en": "Global Notation & Tensor Axis Bridge (N1–N9)",
+      "abbrev": "N1–N9",
+      "definition_zh": "严格隔离采样点、STFT 帧、token 步与连续流匹配时间并对齐跨开源仓库张量内存轴序的全书符号契约。",
+      "definition_en": "Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos.",
+      "plain_zh": "全书统一的“数学交通规则”：把采样点、频谱帧、音频 token 和连续流时间彻底分道，并给出跨开源仓安全转换张量维度的标准桥梁。",
+      "plain_en": "The tutorial's unified notation and tensor-layout contract keeping time indices distinct and preventing silent shape bugs across repos.",
+      "canonical_chapter": "App A §21.1",
+      "related_labs": [
+        "lab01",
+        "lab02"
+      ],
+      "avoid_en": [
+        "sole primary home",
+        "global symbol iron rule"
+      ]
+    },
+    {
+      "id": "149",
+      "anchor": "term-149",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "值班线上故障症状分诊卡",
+      "term_en": "On-Call Production Symptom Triage Playbook",
+      "abbrev": "",
+      "definition_zh": "从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。",
+      "definition_en": "Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes.",
+      "plain_zh": "给值班工程师备好的“线上急诊分诊手册”：看到首包超时、爆音、声调变平或打断串台，顺着症状直达根因和最小修复开关。",
+      "plain_en": "An on-call emergency chart mapping live symptoms—TTFA spikes, clicks, tone flips, crosstalk—directly to root math causes and fixes.",
+      "canonical_chapter": "App B §22.3",
+      "related_labs": [
+        "lab04",
+        "lab06"
+      ],
+      "avoid_en": [
+        "Six Gauntlet Gates",
+        "on-call symptom cheat card"
+      ]
+    },
+    {
+      "id": "150",
+      "anchor": "term-150",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "Pollaczek–Khinchine 排队尾延迟定律",
+      "term_en": "Pollaczek–Khinchine M/G/1 Queueing Waiting Law",
+      "abbrev": "",
+      "definition_zh": "揭示流式推理排队等待与服务耗时方差线性正相关、证明消除内核抖动可直接砍半排队延迟的排队论定理。",
+      "definition_en": "Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency.",
+      "plain_zh": "排队论硬规律：哪怕平均处理速度足够，只要单次推理耗时忽快忽慢方差大，排队尾延迟就会暴涨；抹平抖动就能直接把排队砍半。",
+      "plain_en": "Queueing math proving that erratic service-time jitter inflates waiting queues—smoothing kernel variance alone can cut queueing latency in half.",
+      "canonical_chapter": "App C §23.5",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "queueing tail wait iron law"
+      ]
+    },
+    {
+      "id": "151",
+      "anchor": "term-151",
+      "group_id": "group-7",
+      "en_group_id": "en-group-7",
+      "group_zh": "七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理",
+      "group_en": "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs",
+      "term_zh": "海森迹拉格朗日最优位宽分配律",
+      "term_en": "Hessian-Trace KKT Optimal Bit-Allocation Law",
+      "abbrev": "",
+      "definition_zh": "证明最小化二阶扰动损失下各子系统最优量化位宽差与海森曲率迹灵敏度对数成正比的混合精度分配定理。",
+      "definition_en": "Mixed-precision theorem proving optimal inter-subsystem bit-width differences scale logarithmically with Hessian-trace curvature sensitivity under second-order loss.",
+      "plain_zh": "用二阶曲率灵敏度证明省比特的最优账本：越不敏感的模块压得越狠，最敏感的声码器多留比特，才能在总显存预算下音质损失最小。",
+      "plain_en": "Second-order optimization proving that optimal mixed-precision bit budgets scale logarithmically with each layer's Hessian curvature sensitivity.",
+      "canonical_chapter": "App C §23.6",
+      "related_labs": [
+        "lab06"
+      ],
+      "avoid_en": [
+        "Hessian bit split iron law"
+      ]
+    }
+  ]
+}

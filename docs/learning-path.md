@@ -8,7 +8,7 @@
 
 ## 开始
 
-在仓库或完整解压的课程包根目录操作。脚本只需要 Python 3.12 或更高版本和 NumPy。先看下方第一条命令的版本。若环境不存在或版本过低，按[前哨](../chapters/00a_quickstart.md)建立环境。Windows PowerShell 把下方的 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
+在仓库或完整解压的课程包根目录操作。脚本只需要 Python 3.10 或更高版本（推荐 3.12+）和 NumPy。先看下方第一条命令的版本。若环境不存在或版本过低，按[前哨](../chapters/00a_quickstart.md)建立环境。Windows PowerShell 把下方的 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
 
 ```bash
 .venv/bin/python --version
@@ -35,7 +35,7 @@
 
 ## 2　打断查单，迟到的结果怎么办？
 
-先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../chapters/09_full-duplex-dialogue.md#sec-9-2)，再区分[播放回滚](../chapters/10_voice-agent-engineering.md#sec-10-3-2)与[任务代际](../chapters/10_voice-agent-engineering.md#e10-11)。若试听，请先调低音量。第三篇按现行章节顺序 `Ch09 → Ch10` 推进即可：先掌握 `Ch09` 的轮次与打断物理量，再读 `Ch10` 的代际回滚，并在第四篇 `Ch13 §13.3.1 DuplexPO` 衔接在线强化学习对齐。
+先看 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 和[打断条件](../chapters/09_full-duplex-dialogue.md#sec-9-2)，再区分[播放回滚](../chapters/10_voice-agent-engineering.md#sec-10-3-2)与[任务代际](../exercises/ex10_voice-agent-engineering.md#e10-11)。若试听，请先调低音量。第三篇按现行章节顺序 `Ch09 → Ch10` 推进即可：先掌握 `Ch09` 的轮次与打断物理量，再读 `Ch10` 的代际回滚，并在第四篇 `Ch13 §13.3.1 DuplexPO` 衔接在线强化学习对齐。
 
 两块音频在 300 和 500 ms 结束，停止播放时走到 350 ms。按整块回执只保留第一块。第二块已播的 50 ms 不能凭这份回执判断是否被听懂。两轮的播放结果相同，差别在用户请求。
 
@@ -46,7 +46,7 @@
 
 ## 3　逐字听对，意图就一定对吗？
 
-复习[反讽例题](../chapters/01_problem-definition.md#e01-11)和[副语言线索](../chapters/07_audio-understanding-reasoning.md#sec-7-3)。字面正负各半，反讽独立翻转意图，转写无误。只看文本时，比较照字面猜和反着猜的命中率。
+复习[反讽例题](../exercises/ex01_problem-definition.md#e01-11)和[副语言线索](../chapters/07_audio-understanding-reasoning.md#sec-7-3)。字面正负各半，反讽独立翻转意图，转写无误。只看文本时，比较照字面猜和反着猜的命中率。
 
 反讽占 25% 时照字面猜，对 75%。占 50% 时两种都只对 50%，互信息为 0 bit。占 75% 时反着猜能对 75%，互信息回到约 0.1887 bit。第一种与第三种准确率相同，采用的规则却相反。
 
@@ -54,7 +54,7 @@
 
 ## 4　换到野外录音，峰值能证明什么？
 
-先读[采样](../chapters/00_math-foundations.md#sec-0-1-1)和[鸟鸣混叠](../chapters/20_clinical-neuro-and-scientific-acoustics.md#e20-08)。原题用 6200 Hz，直接以 8 kHz 采样得到 1800 Hz。这里用 1 秒整数频率的余弦模拟鸟鸣单音，直接采样，不加抗混叠滤波。程序把频谱峰与折叠公式对照。
+先读[采样](../chapters/00_math-foundations.md#sec-0-1-1)和[鸟鸣混叠](../exercises/ex20_clinical-neuro-and-scientific-acoustics.md#e20-08)。原题用 6200 Hz，直接以 8 kHz 采样得到 1800 Hz。这里用 1 秒整数频率的余弦模拟鸟鸣单音，直接采样，不加抗混叠滤波。程序把频谱峰与折叠公式对照。
 
 6412 Hz 在 8 和 16 kHz 采样下分别得到 1588 和 6412 Hz。改成 9600 Hz 后两次都折叠，分别得到 1600 和 6400 Hz。若原录音已被低通滤波，高频峰可能消失；给 8 kHz 文件升采样也无法恢复丢失的频率。
 

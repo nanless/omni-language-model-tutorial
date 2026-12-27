@@ -834,61 +834,79 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide(lang: str = "zh") -> str:
+def _load_or_synthesize_manifest(output_dir: Path = AUDIO_DIR) -> dict:
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        return strict_json_loads(manifest_path.read_bytes())
+    _, manifest = synthesize_all_ch13_assets()
+    return manifest
+
+
+def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> str:
     """Return structured blind-listening guide & timestamps for all 8 Chapter 14 (package ch13) WAVs."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    manifest = _load_or_synthesize_manifest(output_dir)
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    gains = manifest["shared_group_gains"]
+    vmix = by_name["ch13_vocoder_mixed_int8_fp32tail.wav"]
+    vint4 = by_name["ch13_vocoder_full_int4_buzz.wav"]
+    ew8 = by_name["ch13_encoder_w4a8_fricative_clean.wav"]
+    ew4 = by_name["ch13_encoder_w4a4_fricative_degraded.wav"]
+    oref = by_name["ch13_ode_16step_reference.wav"]
+    oeul = by_name["ch13_ode_2step_naive_euler_collapse.wav"]
+    omf = by_name["ch13_ode_2step_meanflow_clean.wav"]
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 14 章盲听指南（16 kHz 单声道，2.56 s，3 组增益匹配对比）===",
+                "=== 第 14 章盲听指南（16 kHz 单声道，2.56 s，真实英/中文女声母源，3 组增益匹配对比）===",
                 "  提示：组内保持音量恒定（A/B/C 各组仅使用一个共享导出增益，零逐文件归一化）。",
                 "",
-                "[组 A：子系统 III 声码器量化悬崖 — FP32 vs. T-Mimi 混合 INT8+FP32 尾部 vs. 全 INT4 蜂鸣]",
+                f"[组 A：子系统 III 声码器量化悬崖（共享增益 = {gains['vocoder_quant_cliff']:.4f}，母源 en_female_clean.wav）]",
                 "  文件：ch13_ref_fp32_speech.wav -> ch13_vocoder_mixed_int8_fp32tail.wav -> ch13_vocoder_full_int4_buzz.wav",
-                "  1. 五个音节位于 0.08-0.52 s（/a/，5.5 kHz 擦音）、0.58-1.02 s（/i/，4.3 kHz）、1.10-1.54 s（/e/，5.7 kHz）、1.62-2.04 s（/u/，4.4 kHz）及 2.12-2.48 s（无擦音纯净 /o/）。",
-                "  2. 仔细辨听 0.08-0.18 s 与 1.10-1.20 s 的擦音起振，然后直接跳听 2.12-2.48 s 的纯净元音 /o/。",
-                "  3. ch13_vocoder_full_int4_buzz.wav 在纯净 /o/ 元音上叠加了刺耳的高频金属蜂鸣（Snake 相位偏移与多相棋盘格失配，SI-SDR 骤降至约 10.1 dB），而 ch13_vocoder_mixed_int8_fp32tail.wav 几乎与 FP32 难以区分（第 14 章 §14.3.4，式 14-13，E14-10）。",
+                "  1. 固定音量依次播放 ch13_ref_fp32_speech.wav、ch13_vocoder_mixed_int8_fp32tail.wav 与 ch13_vocoder_full_int4_buzz.wav，覆盖整段 2.56 s 真实英文女声（en_female_clean.wav）。",
+                f"  2. 重点辨听有声元音与字尾停顿处的高频底噪：ch13_vocoder_mixed_int8_fp32tail.wav 与 FP32 参考几乎难以区分（实测 SI-SDR = {vmix['si_sdr_db']:.2f} dB，高频蜂鸣比 = {vmix['hf_buzz_db']:.2f} dB），而 ch13_vocoder_full_int4_buzz.wav 在全句上叠加了刺耳的高频金属蜂鸣与颗粒失真（实测 SI-SDR = {vint4['si_sdr_db']:.2f} dB，高频蜂鸣比 = {vint4['hf_buzz_db']:+.2f} dB）。",
+                "  3. Snake 周期激活与多相上采样尾部对 4-bit 舍入误差极度敏感，因此 T-Mimi 等端侧部署采用“内层 INT8 + 贴近波形输出尾部保留 FP32”的异构混合精度（第 14 章 §14.3.4，式 14-13，E14-10）。",
                 "",
-                "[组 B：子系统 II 音频编码器激活悬崖 — 8 dB SNR 噪声擦音下 W4A8 vs. W4A4]",
+                f"[组 B：子系统 II 音频编码器激活悬崖（共享增益 = {gains['encoder_w4a8_vs_w4a4']:.4f}，母源 zh_female_clean.wav，8 dB SNR）]",
                 "  文件：ch13_encoder_w4a8_fricative_clean.wav -> ch13_encoder_w4a4_fricative_degraded.wav",
-                "  1. 五个擦音领起音节（188 Hz 基频）在 8 dB 背景噪声下位于 0.08-0.50 s、0.56-1.00 s、1.08-1.52 s、1.60-2.02 s 与 2.10-2.48 s。",
-                "  2. 重点关注每个音节前 95 ms 的爆破擦音（0.08、0.56、1.08、1.60、2.10 s）：W4A8 保持了清晰的 4.6-5.9 kHz 辅音边缘。",
-                "  3. 切换至 W4A4：4-bit 逐张量激活量化（含零共 15 个对称量化级）将弱擦音涂抹为颗粒状嘶嘶声并推高高频频谱误差（第 14 章 §14.3.3，E14-09）。",
+                "  1. 先播放 ch13_encoder_w4a8_fricative_clean.wav 再切至 ch13_encoder_w4a4_fricative_degraded.wav，跟踪 8 dB SNR 噪声背景下整段 2.56 s 真实普通话女声（zh_female_clean.wav）。",
+                f"  2. 盯紧句中清脆的齿擦音与辅音起音：W4A8 仍完整保留高频辅音边缘（实测 SI-SDR = {ew8['si_sdr_db']:.2f} dB，擦音高频误差 = {ew8['fricative_err_db']:.2f} dB）；切至 W4A4 后擦音被明显涂抹成颗粒嘶嘶声且背景粗糙度骤增（实测 SI-SDR = {ew4['si_sdr_db']:.2f} dB，擦音高频误差恶化至 {ew4['fricative_err_db']:.2f} dB）。",
+                "  3. 4-bit 逐张量激活量化仅有 15 个对称量化级（含零），会迅速吞噬弱能量高频辅音，因此音频编码器在生产量化中通常保留 8-bit 激活（W4A8）（第 14 章 §14.3.3，E14-09）。",
                 "",
-                "[组 C：少步曲线流 ODE — 16 步参考 vs. 2 步朴素欧拉坍缩 vs. 2 步 MeanFlow 蒸馏]",
+                f"[组 C：少步曲线流 ODE 蒸馏（共享增益 = {gains['fewstep_ode_distill']:.4f}，母源 en_female_clean.wav）]",
                 "  文件：ch13_ode_16step_reference.wav -> ch13_ode_2step_naive_euler_collapse.wav -> ch13_ode_2step_meanflow_clean.wav",
-                "  1. 由二维曲线螺旋 ODE 终点直接渲染的五个元音音节位于 0.08-0.49 s、0.56-0.97 s、1.04-1.45 s、1.52-1.93 s 与 2.00-2.41 s（152 Hz 基频）。",
-                "  2. 对比 ch13_ode_16step_reference.wav 与 ch13_ode_2step_naive_euler_collapse.wav：朴素 2 步欧拉法冲过曲线轨迹，使 F1/F2 共振峰畸变为闷糊空洞音色。",
-                "  3. 切换至 ch13_ode_2step_meanflow_clean.wav：MeanFlow/Shortcut 平均速度蒸馏在步数减少 8 倍的情况下恢复了与 16 步一致的共振峰清晰度（第 14 章 §14.4.1，式 14-16–14-18，E14-12/E14-13）。",
+                "  1. 按顺序播放 ch13_ode_16step_reference.wav、ch13_ode_2step_naive_euler_collapse.wav 与 ch13_ode_2step_meanflow_clean.wav（真实英文女声经 5 段曲线流 ODE 终端误差 STFT 映射，2.56 s）。",
+                f"  2. 对比前两段：2 步朴素欧拉法冲过曲线轨迹（潜空间平均 L2 误差 = {oeul['mean_latent_l2_err']:.4f}），导致真实女声共振峰严重扭曲、高频发闷且响度塌陷（RMS 从 {oref['rms_dbfs']:.2f} dBFS 跌至 {oeul['rms_dbfs']:.2f} dBFS，相对 16 步 SI-SDR = {oeul['si_sdr_vs_16step_db']:.2f} dB）。",
+                f"  3. 切换至 ch13_ode_2step_meanflow_clean.wav：MeanFlow/Shortcut 平均速度蒸馏将潜空间终端误差压至 {omf['mean_latent_l2_err']:.4f}，以 8 倍更少步数恢复清晰自然的真实女声（相对 16 步 SI-SDR = {omf['si_sdr_vs_16step_db']:.2f} dB；第 14 章 §14.4.1，式 14-16–14-18，E14-12/E14-13）。",
                 "",
-                "自检：能否在组 A 的纯净 /o/ 尾段（2.12-2.48 s）辨出金属蜂鸣，并确认组 C 的 2 步 MeanFlow 还原了 16 步元音音色？",
+                f"自检：能否在组 A 辨出全 INT4 的金属蜂鸣（SI-SDR = {vint4['si_sdr_db']:.2f} dB），并确认组 C 的 2 步 MeanFlow 完整还原了 16 步真实女声清晰度？",
             ]
         )
     return "\n".join(
         [
-            "=== Chapter 14 Blind-Listening Guide (Mono 16 kHz, 2.56 s, 3 gain-matched comparison groups) ===",
+            "=== Chapter 14 Blind-Listening Guide (Mono 16 kHz, 2.56 s, real EN/ZH female speech, 3 gain-matched groups) ===",
             "  Tip: Keep volume constant within each group (Groups A/B/C each use one shared export gain with zero per-file normalization).",
             "",
-            "[Group A: Subsystem III Vocoder Quantization Cliff — FP32 vs. T-Mimi Mixed INT8+FP32 Tail vs. Full-INT4 Buzz]",
+            f"[Group A: Subsystem III Vocoder Quantization Cliff (shared gain = {gains['vocoder_quant_cliff']:.4f}, source: en_female_clean.wav)]",
             "  Files: ch13_ref_fp32_speech.wav -> ch13_vocoder_mixed_int8_fp32tail.wav -> ch13_vocoder_full_int4_buzz.wav",
-            "  1. Five syllables sit at 0.08-0.52 s (/a/, 5.5 kHz sibilant), 0.58-1.02 s (/i/, 4.3 kHz), 1.10-1.54 s (/e/, 5.7 kHz), 1.62-2.04 s (/u/, 4.4 kHz), and 2.12-2.48 s (pure fricative-free /o/).",
-            "  2. Listen closely to 0.08-0.18 s and 1.10-1.20 s fricative onsets, then jump straight to the clean vowel /o/ at 2.12-2.48 s.",
-            "  3. In ch13_vocoder_full_int4_buzz.wav, harsh metallic HF buzz rides right on top of the pure /o/ vowel (Snake phase shift + polyphase checkerboard mismatch; SI-SDR collapses to ~10.1 dB), whereas ch13_vocoder_mixed_int8_fp32tail.wav stays virtually indistinguishable from FP32 (Ch. 14 §14.3.4, Eq. 14-13, E14-10).",
+            "  1. Play ch13_ref_fp32_speech.wav, then ch13_vocoder_mixed_int8_fp32tail.wav, then ch13_vocoder_full_int4_buzz.wav at fixed volume across the 2.56 s real English female clip (en_female_clean.wav).",
+            f"  2. Focus on voiced vowels and utterance tails: ch13_vocoder_mixed_int8_fp32tail.wav stays virtually indistinguishable from FP32 (SI-SDR = {vmix['si_sdr_db']:.2f} dB, HF buzz = {vmix['hf_buzz_db']:.2f} dB), whereas ch13_vocoder_full_int4_buzz.wav overlays harsh metallic high-frequency buzz across the entire clip (SI-SDR = {vint4['si_sdr_db']:.2f} dB, HF buzz = {vint4['hf_buzz_db']:+.2f} dB).",
+            "  3. Snake periodic activations and polyphase upsampling amplify 4-bit rounding errors near the waveform output, motivating T-Mimi mixed precision (INT8 inner layers + FP32 waveform-adjacent tail; Ch. 14 §14.3.4, Eq. 14-13, E14-10).",
             "",
-            "[Group B: Subsystem II Audio Encoder Activation Cliff — W4A8 vs. W4A4 on 8 dB SNR Noisy Fricatives]",
+            f"[Group B: Subsystem II Audio Encoder Activation Cliff (shared gain = {gains['encoder_w4a8_vs_w4a4']:.4f}, source: zh_female_clean.wav, 8 dB SNR)]",
             "  Files: ch13_encoder_w4a8_fricative_clean.wav -> ch13_encoder_w4a4_fricative_degraded.wav",
-            "  1. Five sibilant-led syllables (188 Hz pitch) appear at 0.08-0.50 s, 0.56-1.00 s, 1.08-1.52 s, 1.60-2.02 s, and 2.10-2.48 s under 8 dB background noise.",
-            "  2. Focus on the first 95 ms burst of each syllable (0.08, 0.56, 1.08, 1.60, 2.10 s): W4A8 keeps the crisp 4.6-5.9 kHz consonant edges intact.",
-            "  3. Switch to W4A4: 4-bit per-tensor activation quantization (15 symmetric levels including zero) smears weak fricatives into granular hiss and raises high-frequency spectral error (Ch. 14 §14.3.3, E14-09).",
+            "  1. Play ch13_encoder_w4a8_fricative_clean.wav then ch13_encoder_w4a4_fricative_degraded.wav across the 2.56 s noisy real Mandarin female utterance (zh_female_clean.wav at 8 dB SNR).",
+            f"  2. Track high-frequency sibilants and consonant onsets: W4A8 keeps consonant edges crisp (SI-SDR = {ew8['si_sdr_db']:.2f} dB, fricative error = {ew8['fricative_err_db']:.2f} dB), whereas W4A4 smears weak sibilants into granular hiss (SI-SDR = {ew4['si_sdr_db']:.2f} dB, fricative error = {ew4['fricative_err_db']:.2f} dB).",
+            "  3. 4-bit per-tensor activation quantization leaves only 15 symmetric levels (including zero), crushing low-energy fricatives and making W4A8 the safer production floor for audio encoders (Ch. 14 §14.3.3, E14-09).",
             "",
-            "[Group C: Few-Step Curved Flow ODE — 16-Step Reference vs. 2-Step Naive Euler Collapse vs. 2-Step MeanFlow]",
+            f"[Group C: Few-Step Curved Flow ODE Distillation (shared gain = {gains['fewstep_ode_distill']:.4f}, source: en_female_clean.wav)]",
             "  Files: ch13_ode_16step_reference.wav -> ch13_ode_2step_naive_euler_collapse.wav -> ch13_ode_2step_meanflow_clean.wav",
-            "  1. Five vowel syllables rendered directly from 2D curved spiral ODE endpoints sit at 0.08-0.49 s, 0.56-0.97 s, 1.04-1.45 s, 1.52-1.93 s, and 2.00-2.41 s (152 Hz pitch).",
-            "  2. Compare ch13_ode_16step_reference.wav to ch13_ode_2step_naive_euler_collapse.wav: naive 2-step Euler overshoots the curved trajectory, distorting F1/F2 vowel identity into muffled, hollow timbre.",
-            "  3. Switch to ch13_ode_2step_meanflow_clean.wav: MeanFlow/Shortcut average-velocity distillation restores exact 16-step formant clarity at 8x fewer ODE steps (Ch. 14 §14.4.1, Eq. 14-16–14-18, E14-12/E14-13).",
+            "  1. Play ch13_ode_16step_reference.wav, then ch13_ode_2step_naive_euler_collapse.wav, then ch13_ode_2step_meanflow_clean.wav (real English female speech modulated by 5-segment curved-flow ODE terminal error).",
+            f"  2. Compare the first two clips: naive 2-step Euler overshoots the curved trajectory (mean latent L2 error = {oeul['mean_latent_l2_err']:.4f}), severely warping formants and collapsing energy (RMS drops from {oref['rms_dbfs']:.2f} to {oeul['rms_dbfs']:.2f} dBFS; SI-SDR vs 16-step = {oeul['si_sdr_vs_16step_db']:.2f} dB).",
+            f"  3. Switch to ch13_ode_2step_meanflow_clean.wav: MeanFlow/Shortcut average-velocity distillation drives terminal latent error to {omf['mean_latent_l2_err']:.4f}, recovering natural 16-step speech clarity at 8x fewer steps (SI-SDR vs 16-step = {omf['si_sdr_vs_16step_db']:.2f} dB; Ch. 14 §14.4.1, Eqs. 14-16 to 14-18, E14-12/E14-13).",
             "",
-            "Self-check: Can you hear metallic buzz during the pure /o/ tail (2.12-2.48 s) in Group A, and verify that 2-step MeanFlow matches the 16-step vowel timbre in Group C?",
+            f"Self-check: Can you hear the full-INT4 metallic buzz in Group A (SI-SDR = {vint4['si_sdr_db']:.2f} dB) and confirm that 2-step MeanFlow restores the 16-step real-speech clarity in Group C?",
         ]
     )
 
@@ -933,7 +951,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"--custom-ode-steps must be in [1, 32], got {args.custom_ode_steps}")
 
     if args.guide:
-        print(format_listening_guide(args.lang))
+        print(format_listening_guide(args.lang, output_dir=args.output_dir))
         return 0
 
     if args.custom_vocoder_bits is not None or args.custom_ode_steps is not None:

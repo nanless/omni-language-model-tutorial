@@ -72,7 +72,7 @@
     <p class="sub" data-i18n="intro">将第 11–12 章三套核心数学模型放入同一浏览器实验台：在线求解温度缩放多域混合（p_i ∝ D_i^(1/T_mix)）与香农有效熵、闭式文本回放防遗忘 ODE 与式 (11-10) 漂移上界，以及长语音场景下 DPO 长度偏置翻号与 SimPO 长度归一化对照。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+  <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
     <div class="guide-head">
       <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（看清多模态继续预训练与离线偏好对齐的三道数学门槛）</p>
       <span id="statusBadge" class="badge">T_mix=2.00 · ρ_txt=0.55 · Δ_DPO=-1.84 vs Δ_SimPO=+0.20</span>
@@ -1504,7 +1504,10 @@ const Sim09 = (function () {
     update();
   });
 
-  setActiveTab("mix", false);
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(TAB_IDS, { domain: "mix", temp: "mix", forgetting: "replay", ode: "replay", simpo: "dpo", length: "dpo" }, "mix")
+    : "mix";
+  setActiveTab(initialTab, false);
   applyLang();
   update();
 })();

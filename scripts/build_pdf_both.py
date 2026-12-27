@@ -147,54 +147,111 @@ def _replace_pair(staged: Path, names: list[str], output: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from scripts.build_pdf import (
+        DEFAULT_PDF_VOLUME,
+        THREE_VOLUME_KEYS,
+        VOLUME_CHOICES,
+        pdf_source_digest,
+        volume_pdf_filename,
+        volume_sync_default_filename,
+    )
+    from scripts.build_pdf_en import pdf_en_source_digest
+    from scripts.manifest_utils import load_manifest
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-date", default=None)
     parser.add_argument("--min-pages", type=int, default=1)
+    parser.add_argument(
+        "--volume",
+        choices=VOLUME_CHOICES,
+        default=DEFAULT_PDF_VOLUME,
+        help="Target hardcover volume (vol1_core|vol2_frontiers_handbooks|vol3_workbook_reference|all|legacy)",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Max concurrent Chrome/Python builder subprocesses (default: 2 for single volume, up to 4 for --volume all)",
+    )
     parser.add_argument("--fast", action="store_true")
     parser.add_argument("--skip-if-unchanged", action="store_true")
     args = parser.parse_args(argv)
 
-    passthrough: list[str] = []
     if not args.build_date and not os.environ.get("SOURCE_DATE_EPOCH"):
         args.build_date = datetime.date.today().isoformat()
-    if args.build_date:
-        passthrough += ["--build-date", args.build_date]
-    if args.min_pages != 1:
-        passthrough += ["--min-pages", str(args.min_pages)]
-    if args.fast:
-        passthrough.append("--fast")
-    if args.skip_if_unchanged:
-        passthrough.append("--skip-if-unchanged")
 
+    base_passthrough: list[str] = []
+    if args.build_date:
+        base_passthrough += ["--build-date", args.build_date]
+    if args.fast:
+        base_passthrough.append("--fast")
+    if args.skip_if_unchanged:
+        base_passthrough.append("--skip-if-unchanged")
+
+    volumes = list(THREE_VOLUME_KEYS) if args.volume == "all" else [args.volume]
     started = time.monotonic()
-    from scripts.build_pdf import pdf_source_digest
-    from scripts.build_pdf_en import pdf_en_source_digest
-    from scripts.manifest_utils import load_manifest
 
     DIST_DIR.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=DIST_DIR, prefix=".pair-") as temp:
         staged = Path(temp)
+        manifest = load_manifest()
+        stage_args: list[str] = []
+        before_digests: list[tuple[str, str]] = []
+        staged_names: list[str] = []
         if not args.fast:
-            manifest = load_manifest()
-            before = (pdf_source_digest(), pdf_en_source_digest())
-            passthrough += ["--stage-directory", str(staged)]
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [
-                pool.submit(run, "build_pdf.py", passthrough, "zh"),
-                pool.submit(run, "build_pdf_en.py", passthrough, "en"),
-            ]
+            stage_args = ["--stage-directory", str(staged)]
+            for vol in volumes:
+                before_digests.append(
+                    (
+                        pdf_source_digest(manifest, volume=vol),
+                        pdf_en_source_digest(manifest, volume=vol),
+                    )
+                )
+                for is_en in (False, True):
+                    primary = volume_pdf_filename(manifest, vol, english=is_en)
+                    if primary not in staged_names:
+                        staged_names.append(primary)
+                    synced = volume_sync_default_filename(manifest, vol, english=is_en)
+                    if synced and synced not in staged_names:
+                        staged_names.append(synced)
+
+        jobs: list[tuple[str, list[str], str]] = []
+        for vol in volumes:
+            vol_min_pages = args.min_pages if (len(volumes) == 1 or vol == "vol1_core") else min(args.min_pages, 20)
+            vol_args = [*base_passthrough, "--volume", vol, *stage_args]
+            if vol_min_pages != 1:
+                vol_args += ["--min-pages", str(vol_min_pages)]
+            jobs.append(("build_pdf.py", vol_args, f"zh:{vol}"))
+            jobs.append(("build_pdf_en.py", vol_args, f"en:{vol}"))
+
+        default_workers = min(len(jobs), 4 if len(volumes) > 1 else 2)
+        max_workers = max(1, args.workers if args.workers is not None else default_workers)
+
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = [pool.submit(run, script, job_argv, label) for script, job_argv, label in jobs]
             results = [f.result() for f in futures]
+
         if not args.fast and all(result[1] == 0 for result in results):
             def verify_inputs():
-                if before != (pdf_source_digest(), pdf_en_source_digest()):
+                after_digests = [
+                    (
+                        pdf_source_digest(manifest, volume=vol),
+                        pdf_en_source_digest(manifest, volume=vol),
+                    )
+                    for vol in volumes
+                ]
+                if before_digests != after_digests:
                     raise RuntimeError("Publication inputs changed during bilingual build")
-            publish_pair(staged, [manifest["pdf_filename_zh"], manifest["pdf_filename_en"]],
-                         DIST_DIR, verify=verify_inputs)
+
+            publish_pair(staged, staged_names, DIST_DIR, verify=verify_inputs)
 
     total = time.monotonic() - started
     failed = [r[0] for r in results if r[1] != 0]
-    print(f"PARALLEL PDF BUILD {'FAILED: ' + ','.join(failed) if failed else 'OK'} in {total:.1f}s "
-          f"(zh {results[0][2]:.0f}s, en {results[1][2]:.0f}s)")
+    summary = ", ".join(f"{r[0]} {r[2]:.0f}s" for r in results)
+    print(
+        f"PARALLEL PDF BUILD {'FAILED: ' + ','.join(failed) if failed else 'OK'} "
+        f"in {total:.1f}s ({summary})"
+    )
     return 1 if failed else 0
 
 

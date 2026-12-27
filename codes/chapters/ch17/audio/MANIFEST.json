@@ -11,7 +11,7 @@
     "codes/chapters/ch17/core/privacy_fingerprint.py": "9961db6217d5134210ab71de1dd85f12001ece83ff05f71dff4cd04c579e26e3",
     "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "8a14e5e2e6715871126354d1ed5cfdacaed5cfce31f98a55c5e414f9bb34a53a",
     "codes/chapters/ch17/core/watermark_forgery_toy.py": "94b636de072ecdaaf12428357c915517b5356ee51a402af896d9e723190dbe90",
-    "codes/chapters/ch17/examples/generate_ch17_audio.py": "fcaae3b0cb05861871c9837aaf992f1a07d2b13e26cf797305a0807c750275ee"
+    "codes/chapters/ch17/examples/generate_ch17_audio.py": "53bfc6df9061eb4dc73b4cfef1442a6e8d420af033680232aa8e858fc9e68a2a"
   },
   "schema_version": "1.0",
   "chapter": "ch17",

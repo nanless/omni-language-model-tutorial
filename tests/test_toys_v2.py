@@ -1,0 +1,298 @@
+"""Phase 2 regression suite: light packaging, 12 <=120-line audible toys, and omni_lab.py 2.0."""
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+import wave
+
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+TOYS_DIR = REPO_ROOT / "codes" / "toys"
+OMNI_LAB = REPO_ROOT / "scripts" / "omni_lab.py"
+
+
+def _read_wav_float(path: Path) -> tuple[np.ndarray, int, int]:
+    with wave.open(str(path), "rb") as wf:
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        raw = wf.readframes(wf.getnframes())
+    if sw != 2:
+        raise AssertionError(f"Expected 16-bit PCM WAV, got sampwidth={sw} for {path}")
+    arr = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
+    if ch > 1:
+        arr = arr.reshape(-1, ch)
+    return arr, sr, ch
+
+
+class TestPhase2PackagingAndToys(unittest.TestCase):
+    def test_pyproject_light_core_and_ci_requirements_compat(self) -> None:
+        cfg = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        proj = cfg["project"]
+        self.assertEqual(proj["requires-python"], ">=3.10")
+        self.assertEqual(proj["dependencies"], ["numpy>=1.26"])
+
+        extras = proj.get("optional-dependencies", {})
+        for group in ("publish", "dev", "workshops", "gpu-handbooks"):
+            self.assertIn(group, extras, f"Missing optional-dependencies group: {group}")
+        pub_pkgs = {dep.split("==")[0].split(">=")[0].strip() for dep in extras["publish"]}
+        for required_pub in ("matplotlib", "Markdown", "pypdf", "pillow", "fonttools"):
+            self.assertIn(required_pub, pub_pkgs)
+        self.assertEqual(extras["gpu-handbooks"], ["torch", "torchaudio"])
+
+        # requirements.txt stays intact for GitHub Actions CI (`pip install -r requirements.txt`)
+        req_lines = [
+            ln.strip()
+            for ln in (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        ]
+        req_pkgs = {ln.split("==")[0].strip() for ln in req_lines}
+        for pkg in ("numpy", "matplotlib", "Markdown", "pypdf", "pillow", "fonttools"):
+            self.assertIn(pkg, req_pkgs)
+
+    def test_all_12_toys_line_limit_and_stdlib_numpy_only(self) -> None:
+        from codes.toys import TOY_REGISTRY
+
+        self.assertEqual(len(TOY_REGISTRY), 12)
+        expected_ids = [f"{i:02d}" for i in range(1, 13)]
+        self.assertEqual([t.id for t in TOY_REGISTRY], expected_ids)
+
+        allowed = set(sys.stdlib_module_names) | {"numpy"}
+        for spec in TOY_REGISTRY:
+            path = TOYS_DIR / spec.filename
+            self.assertTrue(path.is_file(), f"Missing toy script: {path}")
+            src = path.read_text(encoding="utf-8")
+            lines = src.splitlines()
+            self.assertLessEqual(
+                len(lines),
+                120,
+                f"{spec.filename} has {len(lines)} lines (> 120 line hard cap)",
+            )
+            self.assertNotIn("cli_runner", src, f"{spec.filename} must not depend on cli_runner")
+            tree = ast.parse(src)
+            imports: set[str] = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    imports.update(a.name.split(".")[0] for a in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    imports.add(node.module.split(".")[0])
+            disallowed = sorted(imports - allowed)
+            self.assertEqual(disallowed, [], f"{spec.filename} has disallowed imports: {disallowed}")
+
+    def test_all_12_toys_run_generate_clean_shared_gain_wavs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "toy", "all", "--out", tmp, "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["total"], 12)
+            self.assertEqual(payload["failed"], 0)
+
+            for item in payload["results"]:
+                self.assertEqual(item["returncode"], 0, item)
+                out_dir = Path(item["out_dir"])
+                wavs = sorted(out_dir.glob("*.wav"))
+                self.assertGreaterEqual(len(wavs), 2, f"{item['slug']} generated fewer than 2 WAVs")
+                peaks: list[float] = []
+                for wav_path in wavs:
+                    arr, sr, ch = _read_wav_float(wav_path)
+                    self.assertEqual(sr, 16000)
+                    if item["slug"] == "toy07":
+                        self.assertEqual(ch, 2, "toy07 full-duplex output must be stereo (2ch)")
+                    else:
+                        self.assertEqual(ch, 1)
+                    rms = float(np.sqrt(np.mean(arr ** 2)))
+                    peak = float(np.max(np.abs(arr)))
+                    peaks.append(peak)
+                    self.assertGreater(rms, 1e-4, f"Silent WAV: {wav_path}")
+                    self.assertLess(peak, 0.985, f"Clipped WAV (peak={peak:.4f}): {wav_path}")
+                    # Verify 15 ms edge fade prevents boundary clicks
+                    self.assertLess(float(np.max(np.abs(arr[:4]))), 0.05, f"Missing fade-in: {wav_path}")
+                    self.assertLess(float(np.max(np.abs(arr[-4:]))), 0.05, f"Missing fade-out: {wav_path}")
+
+                # Confirm shared-gain (not independent per-file peak normalization) on dynamic contrast toys
+                if item["slug"] in ("toy02", "toy03", "toy05", "toy08", "toy11"):
+                    self.assertGreater(
+                        max(peaks) - min(peaks),
+                        0.05,
+                        f"{item['slug']} peaks look independently normalized: {peaks}",
+                    )
+
+    def test_toy_student_hook_user_input_and_standalone_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            # 1. --student hook triggers helpful TODO hint on unimplemented stub
+            out_st = tmp_path / "toy06_student"
+            p_st = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "toy", "06", "--out", str(out_st), "--student"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p_st.returncode, 0, p_st.stderr)
+            self.assertIn("[STUDENT TODO]", p_st.stdout)
+            self.assertIn("todo_e04_02_delay_grid_and_causality", p_st.stdout)
+            self.assertGreaterEqual(len(list(out_st.glob("*.wav"))), 3)
+
+            # 2. Custom --in WAV input (non-16kHz stereo WAV) resamples cleanly
+            user_wav = tmp_path / "user_24k_stereo.wav"
+            t = np.arange(24000) / 24000.0
+            sig = (0.3 * np.sin(2 * np.pi * 260 * t) * 32767).astype(np.int16)
+            stereo = np.stack([sig, sig], axis=1)
+            with wave.open(str(user_wav), "wb") as wf:
+                wf.setnchannels(2)
+                wf.setsampwidth(2)
+                wf.setframerate(24000)
+                wf.writeframes(stereo.tobytes())
+            out_in = tmp_path / "toy01_user"
+            p_in = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "toy", "01", "--in", str(user_wav), "--out", str(out_in)],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p_in.returncode, 0, p_in.stderr)
+            self.assertIn("user_24k_stereo.wav", p_in.stdout)
+            self.assertGreaterEqual(len(list(out_in.glob("*.wav"))), 4)
+
+            # 3. Standalone out-of-repo copy falls back cleanly to built-in waveform
+            iso_dir = tmp_path / "standalone_iso"
+            iso_dir.mkdir()
+            copied = iso_dir / "toy03_tonal_collapse.py"
+            shutil.copy2(TOYS_DIR / "toy03_tonal_collapse.py", copied)
+            out_iso = iso_dir / "out"
+            p_iso = subprocess.run(
+                [sys.executable, str(copied), "--out", str(out_iso)],
+                cwd=iso_dir,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p_iso.returncode, 0, p_iso.stderr)
+            self.assertIn("builtin_four_tones", p_iso.stdout)
+            self.assertEqual(len(list(out_iso.glob("*.wav"))), 3)
+
+    def test_omni_lab_v2_doctor_check_workshop_and_legacy_subcommands(self) -> None:
+        # doctor
+        p_doc = subprocess.run(
+            [sys.executable, str(OMNI_LAB), "doctor", "--json"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(p_doc.returncode, 0, p_doc.stderr or p_doc.stdout)
+        doc = json.loads(p_doc.stdout)
+        self.assertTrue(doc["ok"], doc)
+        self.assertTrue(doc["python"]["ok"])
+        self.assertTrue(doc["numpy"]["ok"])
+        self.assertEqual(doc["toys"]["count"], 12)
+        self.assertTrue(doc["toys"]["ok"])
+
+        # toy list
+        p_tlist = subprocess.run(
+            [sys.executable, str(OMNI_LAB), "toy", "list", "--json"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(p_tlist.returncode, 0, p_tlist.stderr)
+        self.assertEqual(json.loads(p_tlist.stdout)["count"], 12)
+
+        # check --progress
+        p_prog = subprocess.run(
+            [sys.executable, str(OMNI_LAB), "check", "--progress", "--json"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(p_prog.returncode, 0, p_prog.stderr)
+        prog = json.loads(p_prog.stdout)
+        self.assertGreaterEqual(prog["total"], 48)
+        self.assertEqual(prog["passed"] + prog["incomplete"] + prog["failed"], prog["total"])
+
+        # check E06-02 transparently maps current ID to physical code_pkg=ch04
+        p_e06 = subprocess.run(
+            [sys.executable, str(OMNI_LAB), "check", "E06-02", "--json"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertIn(p_e06.returncode, (0, 1), p_e06.stderr)
+        e06_json = json.loads(p_e06.stdout)
+        self.assertIn("E06-02", e06_json)
+        self.assertEqual(e06_json["E06-02"]["todo_fn"], "todo_e04_02_delay_grid_and_causality")
+
+        # check ch12 isolates E12-* tasks from shared code_pkg=ch10 (which also holds E13-01)
+        p_ch12 = subprocess.run(
+            [sys.executable, str(OMNI_LAB), "check", "ch12", "--json"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertIn(p_ch12.returncode, (0, 1), p_ch12.stderr)
+        ch12_keys = set(json.loads(p_ch12.stdout).keys())
+        self.assertEqual(ch12_keys, {"E12-02", "E12-08"})
+
+        # workshop list
+        p_ws = subprocess.run(
+            [sys.executable, str(OMNI_LAB), "workshop", "list", "--json"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(p_ws.returncode, 0, p_ws.stderr)
+        self.assertIn("workshops", json.loads(p_ws.stdout))
+
+        # Legacy subcommands remain 100% compatible: list / labs / run / audio
+        for cmd in (
+            ["list", "--json"],
+            ["labs", "--json"],
+            ["run", "--quiet-route", "E00-01", "--json"],
+            ["audio", "all", "--json"],
+        ):
+            p = subprocess.run(
+                [sys.executable, str(OMNI_LAB), *cmd],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p.returncode, 0, f"Legacy command {cmd} failed: {p.stderr or p.stdout}")
+            parsed = json.loads(p.stdout)
+            self.assertTrue(bool(parsed), f"Empty JSON for {cmd}")
+
+
+if __name__ == "__main__":
+    unittest.main()

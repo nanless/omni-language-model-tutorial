@@ -102,7 +102,7 @@
     <p class="sub" data-i18n="intro">将第 17 章两条突破离散自回归瓶颈的核心机理放入同一验证台：Tab 1 逐步可视化吸收态掩码离散扩散（MDLM）的并行解蔽与置信度重掩码，并精确验证 4 字短语在任意遮罩率 τ 下的裸交叉熵与 1/τ 加权考分恒等拉平（2.7726 nats）；Tab 2 检核 σ-VAE 在单路 1 kbps 严带 [0.1414, 0.172] 与 VibeVoice 双路 500 bps 残差带 [0.172, 0.393] 之间的稳定性与信息率边界。</p>
   </header>
 
-  <div class="guide-card hide-in-embed" role="region" aria-labelledby="guide-h" id="guideCard">
+  <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
     <div class="guide-head">
       <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（并行解蔽 → 1/τ 考分拉平 → σ-VAE 双级稳定走廊）</p>
       <span id="statusBadge" class="badge">S=8 · ELBO=2.7726 nats · σ=0.160</span>
@@ -2005,7 +2005,10 @@ if (typeof window !== "undefined") window.Sim14 = Sim14;
     update();
   });
 
-  setActiveTab("mdlm", false);
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(TAB_IDS, { diffusion: "mdlm", mask: "mdlm", vae: "sigma", continuous: "sigma" }, "mdlm")
+    : "mdlm";
+  setActiveTab(initialTab, false);
   applyLang();
   update();
 })();

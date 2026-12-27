@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from scripts.manifest_utils import authored_chapters, load_manifest
+from scripts.manifest_utils import authored_chapters, authored_exercise_docs, load_manifest
 
 LEGACY_REDIRECTS_PATH = ROOT / "scripts" / "legacy_redirects.json"
 
@@ -363,6 +363,9 @@ def load_redirect_spec(
     if manifest is not None or path is None:
         m = manifest or load_manifest()
         canon: set[str] | None = {str(ch["html"]) for ch in authored_chapters(m)}
+        for ex_doc in authored_exercise_docs(m):
+            if ex_doc.get("html"):
+                canon.add(str(ex_doc["html"]))
     else:
         canon = None
 

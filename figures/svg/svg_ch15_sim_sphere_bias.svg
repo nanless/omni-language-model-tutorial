@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 611" width="1140" height="611" role="img" aria-label="单位超球面说话人向量几何：Codec 染色偏置为何导致 SIM-r 虚高反超 SIM-o（Ch15 §15.3.3）">
-  <title>单位超球面说话人向量几何：Codec 染色偏置为何导致 SIM-r 虚高反超 SIM-o（Ch15 §15.3.3）</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 598" width="1140" height="598" role="img" aria-label="单位超球面说话人向量几何：Codec 染色偏置为何导致 SIM-r 虚高反超 SIM-o">
+  <title>单位超球面说话人向量几何：Codec 染色偏置为何导致 SIM-r 虚高反超 SIM-o</title>
   <desc>左栏为球面截面示意（正交维 v1 指向纸外），展示 e_ref、e_resyn 与 e_gen 的染色偏转；右栏对照高保真编解码器 A 与强染色编解码器 B 的严格线性排名反转</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
@@ -12,9 +12,9 @@
     <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
     <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="609.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="596.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">单位超球面说话人向量几何：Codec 染色偏置为何导致 SIM-r 虚高反超 SIM-o（Ch15 §15.3.3）</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">单位超球面说话人向量几何：Codec 染色偏置为何导致 SIM-r 虚高反超 SIM-o</text>
   <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">左栏为球面截面示意（正交维 v1 指向纸外），展示 e_ref、e_resyn 与 e_gen 的染色偏转；右栏对照高保真编解码器 A 与强染色编解码器 B 的严格线性排名反转</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="22" y="80" width="558.96" height="446" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35"/>
@@ -38,15 +38,15 @@
   <circle cx="291.09" cy="350.91" r="5.2" fill="#B42318" stroke="#FFFFFF" stroke-width="1.5"/>
   <path d="M 248.06 275.28 A 220 220 0 0 0 115.35 218.54" fill="none" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4,3"/>
   <text x="205.87" y="218.28" font-size="9" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Codec 染色将 e_resyn 向东掰弯</text>
-  <rect x="114" y="232" width="124" height="34" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1"/>
+  <rect x="114" y="232" width="128" height="34" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1"/>
   <text x="122" y="243" font-size="9.4" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_ref = u_s</text>
-  <text x="122" y="257" font-size="8.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">原始真实参考</text>
-  <rect x="264.55" y="267.6" width="198" height="36" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1"/>
-  <text x="272.55" y="279.6" font-size="8.6" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_resyn (α=0.70, β_col = 0.72)</text>
-  <text x="272.55" y="294.6" font-size="8.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">重编码参考已染电子味</text>
-  <rect x="305.09" y="328.91" width="192" height="36" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
-  <text x="313.09" y="340.91" font-size="8.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_gen (γ=0.65, β_col = 0.72)</text>
-  <text x="313.09" y="355.91" font-size="8.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">生成语音携同源染色</text>
+  <text x="122" y="257" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">原始真实参考</text>
+  <rect x="264.55" y="267.6" width="206" height="36" fill="#FDF3E2" rx="4" stroke="#E8C38A" stroke-width="1"/>
+  <text x="272.55" y="279.6" font-size="8.8" fill="#803905" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_resyn (α=0.70, β_col = 0.72)</text>
+  <text x="272.55" y="294.6" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">重编码参考已染电子味</text>
+  <rect x="305.09" y="328.91" width="198" height="36" fill="#FCECEB" rx="4" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="313.09" y="340.91" font-size="8.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e_gen (γ=0.65, β_col = 0.72)</text>
+  <text x="313.09" y="355.91" font-size="8.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">生成语音携同源染色</text>
   <rect x="110" y="294" width="126" height="34" fill="#FFFFFF" rx="4" stroke="#92CCB1" stroke-width="1" fill-opacity="0.96"/>
   <text x="118" y="305" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">θ_o = 53.4° (偏大)</text>
   <text x="118" y="319" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SIM-o = 0.596</text>
@@ -63,7 +63,7 @@
   <rect x="599.96" y="106" width="517.04" height="7" fill="#B42318"/>
   <text x="858.48" y="97" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">(b) 高保真 Codec A vs 强染色 Codec B 排名反转与防作弊红线</text>
   <rect x="610.96" y="128" width="495.04" height="206" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
-  <text x="622.96" y="144" font-size="9.6" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">严格线性余弦相似度对比（0.00 – 1.00 · Ch15 §15.3.3 闭式算例）</text>
+  <text x="622.96" y="144" font-size="9.6" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">严格线性余弦相似度对比（0.00 – 1.00 闭式算例）</text>
   <line x1="736.96" y1="160" x2="736.96" y2="302" stroke="#ECE8DE" stroke-width="0.9"/>
   <text x="736.96" y="315" font-size="8.6" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.0</text>
   <line x1="806.37" y1="160" x2="806.37" y2="302" stroke="#ECE8DE" stroke-width="0.9"/>
@@ -80,26 +80,26 @@
   <line x1="736.96" y1="302" x2="1088" y2="302" stroke="#333E4A" stroke-width="1.1" marker-end="url(#arrow-ink)"/>
   <text x="728.96" y="177.75" font-size="9.1" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">高保真 A · SIM-o</text>
   <rect x="736.96" y="165" width="285.01" height="25.5" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.4"/>
-  <text x="1014.97" y="177.75" font-size="8.6" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.821 ✓ 真冠军</text>
+  <text x="1014.97" y="177.75" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.821 ✓ 真冠军</text>
   <text x="728.96" y="213.25" font-size="9.1" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">强染色 B · SIM-o</text>
   <rect x="736.96" y="200.5" width="206.71" height="25.5" fill="#E6F4F5" rx="3" stroke="#0F6A73" stroke-width="1.4"/>
-  <text x="936.67" y="213.25" font-size="8.6" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.596 (落后 −0.226)</text>
+  <text x="936.67" y="213.25" font-size="8.8" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.596 (落后 −0.226)</text>
   <text x="728.96" y="248.75" font-size="9.1" fill="#26313E" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">高保真 A · SIM-r</text>
   <rect x="736.96" y="236" width="286.39" height="25.5" fill="#EFECE5" rx="3" stroke="#475569" stroke-width="1.4"/>
-  <text x="1016.35" y="248.75" font-size="8.6" fill="#26313E" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.825 (+0.004)</text>
+  <text x="1016.35" y="248.75" font-size="8.8" fill="#26313E" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.825 (+0.004)</text>
   <text x="728.96" y="284.25" font-size="9.1" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">强染色 B · SIM-r</text>
   <rect x="736.96" y="271.5" width="308.26" height="25.5" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.4"/>
-  <text x="1038.22" y="284.25" font-size="8.6" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.888 ✗ 反超 +0.063!</text>
+  <text x="1038.22" y="284.25" font-size="8.8" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.888 ✗ 反超 +0.063!</text>
   <line x1="618.96" y1="231" x2="1084" y2="231" stroke="#B8B09E" stroke-width="1" stroke-dasharray="4,3"/>
   <rect x="610.96" y="348" width="495.04" height="166" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.35"/>
   <rect x="610.96" y="348" width="5" height="166" fill="#B42318" rx="2"/>
-  <text x="626.96" y="368" font-size="10.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">严格评测防作弊红线（四条音频评测红线 #2）</text>
+  <text x="626.96" y="368" font-size="10.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">说话人相似度评测防偏置红线</text>
   <line x1="626.96" y1="380" x2="1092" y2="380" stroke="#E9A9A4" stroke-width="0.9"/>
   <text x="626.96" y="394.65" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="626.96" dy="0">① 跨模型榜单只认 SIM-o：生成语音必须直接与未经过编解码器的原始参考 e_ref 算余</tspan><tspan x="626.96" dy="12.46">弦。</tspan></text>
   <text x="626.96" y="422.41" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="626.96" dy="0">② 严禁混用口径：把自家 SIM-r（含染色红利）与竞品 SIM-o 并排对比属于典型病态榜</tspan><tspan x="626.96" dy="12.46">单。</tspan></text>
   <text x="626.96" y="450.17" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="626.96" dy="0">③ 极端退化警示：即使目标音色彻底丢失（SIM-o = 0.00），共同染色仍可把 SIM-r 刷</tspan><tspan x="626.96" dy="12.46">至 0.78。</tspan></text>
   <text x="626.96" y="477.94" font-size="9.3" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="626.96" dy="0">④ 唯一合规用途：SIM-r 仅限固定同一 Codec 内部的消融诊断，且必须同步披露 SIM-o。</tspan></text>
-  <rect x="22" y="540" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2"/>
-  <rect x="22" y="540" width="4.5" height="49" fill="#5B4B9A" rx="2"/>
-  <text x="37" y="556.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">严格评测防作弊红线（对齐 Ch15 §15.2.2 &amp; §15.3.3）：同一 Codec 把参考重建 e_resyn 与生成语音 e_gen 同步向染色轴 c 拉偏，余弦点积凭空多出 +β_col² 交叉染色红</tspan><tspan x="37" dy="15.9">利；跨模型排名必须唯一采用 SIM-o（对齐原始真值 e_ref），严禁用 SIM-r 冒充音色保真度。</tspan></text>
+  <rect x="22" y="540" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2"/>
+  <rect x="22" y="540" width="4.5" height="34" fill="#5B4B9A" rx="2"/>
+  <text x="37" y="557" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">评测红线：同源 Codec 染色为 SIM-r 凭空注入 +β_col² 红利，跨模型音色排名必须唯一采用对齐原始真值的 SIM-o。</tspan></text>
 </svg>

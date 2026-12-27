@@ -445,6 +445,10 @@
         </div>
 
         <div class="vol-warn" data-i18n="volWarnB">🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +90° L / -90° R 再点“反例 B”听声像瞬间塌缩正中。</div>
+        <div class="actions" style="margin:.42rem 0 .25rem;align-items:center">
+          <button type="button" id="btnLiveSpatialAudio" class="btn-webaudio" aria-pressed="false" data-i18n="btnLiveSpatial">▶ 听声源方位移动（StereoPanner / ITD-ILD）</button>
+          <span id="liveSpatialStatus" class="metric-gloss" style="margin:0" aria-live="polite" data-i18n="liveSpatialIdle">点击后拖动方位角滑块或罗盘，实时听声像左右移动与单声道坍缩（8 秒自动停止）。</span>
+        </div>
         <audio id="foaPlayer" controls preload="metadata" aria-label="双耳立体声 FOA 试听播放器"></audio>
       </div>
 
@@ -1256,6 +1260,9 @@ const Lab6 = (function () {
       hintAz: "试试交替点击 +45° FL 与 +135° BL：ITD 完全相等，但 X 通道从 +0.71 翻转为 -0.71！",
       lblEl: "仰角 θ（决定上下垂直通道 Z = sin θ）",
       volWarnB: "🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +90° L / -90° R 再点“反例 B”听声像瞬间塌缩正中。",
+      btnLiveSpatial: "▶ 听声源方位移动（StereoPanner / ITD-ILD）",
+      btnStopSpatial: "■ 停止实时空间声源",
+      liveSpatialIdle: "点击后拖动方位角滑块或罗盘，实时听声像左右移动与单声道坍缩（8 秒自动停止）。",
       mDoa: "有功声强估计 DOA",
       gDoa: "模型从声场反推的声源方向；单声道混缩后彻底无解。",
       mItdIld: "双耳 ITD / ILD",
@@ -1378,6 +1385,9 @@ const Lab6 = (function () {
       hintAz: "Toggle +45° FL vs +135° BL: identical ITD (+0.381 ms), yet X flips from +0.71 to -0.71!",
       lblEl: "Elevation θ (controls vertical channel Z = sin θ)",
       volWarnB: "🎧 Binaural Headphone Notice: Use headphones and lower volume before playing. Autoplay is disabled with fixed export gain (0.24). Compare +90° L / -90° R, then click Counterexample B to hear total center collapse.",
+      btnLiveSpatial: "▶ Listen: Live Spatial Panning (StereoPanner / ITD-ILD)",
+      btnStopSpatial: "■ Stop Live Spatial Audio",
+      liveSpatialIdle: "Click then drag the azimuth slider or compass to hear live L/R panning and mono collapse (auto-stops in 8 s).",
       mDoa: "Active Intensity DOA",
       gDoa: "Estimated sound arrival angle; becomes undefined (N/A) under mono collapse.",
       mItdIld: "Binaural ITD / ILD",
@@ -1598,6 +1608,7 @@ const Lab6 = (function () {
 
   function setActiveTab(tabId, focusTab) {
     if (!TAB_IDS.includes(tabId)) return;
+    if (tabId !== "6b" && typeof stopLiveSpatialAudio === "function") stopLiveSpatialAudio();
     state.activeTab = tabId;
     TAB_IDS.forEach(id => {
       const active = id === tabId;
@@ -2317,6 +2328,7 @@ const Lab6 = (function () {
     const zh = state.lang === "zh";
     const { ht } = updatePanelA(rebuildVocAudio);
     const foa = updatePanelB(rebuildFoaAudio);
+    if (typeof syncLiveSpatialParams === "function") syncLiveSpatialParams(foa);
 
     document.getElementById("ceABtn").setAttribute("aria-pressed", String(state.ceA));
     document.getElementById("ceBBtn").setAttribute("aria-pressed", String(state.ceB));
@@ -2505,6 +2517,7 @@ const Lab6 = (function () {
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
+    if (typeof stopLiveSpatialAudio === "function") stopLiveSpatialAudio();
     state.model = "7b"; state.llmPrec = "int8"; state.encPrec = "int8"; state.vocPrec = "tmimi";
     state.vocProtectFp16 = false;
     state.deployPreset = "kittentts2";
@@ -2564,8 +2577,153 @@ const Lab6 = (function () {
       if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
     });
 
+    if (typeof syncLiveSpatialUi === "function") syncLiveSpatialUi();
     Core.syncSiteLinks(state.lang);
   }
+
+  // ---- Real-Time WebAudio Spatial Panning (StereoPanner + ITD/ILD, Click-Only) ----
+  let spatialCtx = null;
+  let spatialRig = null;
+  let spatialAutoStop = null;
+
+  function syncLiveSpatialUi() {
+    const btn = document.getElementById("btnLiveSpatialAudio");
+    const st = document.getElementById("liveSpatialStatus");
+    const dict = I18N[state.lang];
+    const active = Boolean(spatialRig);
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(active));
+      btn.classList.toggle("is-playing", active);
+      btn.textContent = active ? dict.btnStopSpatial : dict.btnLiveSpatial;
+    }
+    if (st) {
+      if (!active) {
+        st.textContent = dict.liveSpatialIdle;
+      } else {
+        const foa = Lab6.computeFOA(state.azDeg, state.elDeg, state.monoDownmix);
+        const zh = state.lang === "zh";
+        st.textContent = foa.collapsed
+          ? (zh ? "实时声像：单声道塌缩正中 (pan=0.00, ITD=0 ms)" : "Live spatial: MONO CENTER COLLAPSE (pan=0.00, ITD=0 ms)")
+          : (zh
+              ? `实时声像：φ=${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}° · ITD ${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(2)} ms · ILD ${foa.ildDb >= 0 ? "+" : ""}${foa.ildDb.toFixed(1)} dB`
+              : `Live spatial: φ=${foa.azDeg >= 0 ? "+" : ""}${Math.round(foa.azDeg)}° · ITD ${foa.itdMs >= 0 ? "+" : ""}${foa.itdMs.toFixed(2)} ms · ILD ${foa.ildDb >= 0 ? "+" : ""}${foa.ildDb.toFixed(1)} dB`);
+      }
+    }
+  }
+
+  function syncLiveSpatialParams(foa) {
+    if (!spatialRig || !spatialCtx) return;
+    const now = Number.isFinite(spatialCtx.currentTime) ? spatialCtx.currentTime : 0;
+    const panVal = foa.collapsed ? 0 : Math.max(-1, Math.min(1, -Math.sin((foa.azDeg * Math.PI) / 180) * Math.cos((foa.elDeg * Math.PI) / 180)));
+    const itdSec = foa.collapsed ? 0 : (foa.itdMs / 1000);
+    const delayL = itdSec < 0 ? Math.min(0.002, -itdSec) : 0;
+    const delayR = itdSec > 0 ? Math.min(0.002, itdSec) : 0;
+    const ildLin = foa.collapsed ? 1 : Math.pow(10, Math.max(-8, Math.min(8, foa.ildDb)) / 40);
+    const setParam = (param, val) => {
+      if (!param) return;
+      if (typeof param.setTargetAtTime === "function") param.setTargetAtTime(val, now, 0.02);
+      else param.value = val;
+    };
+    if (spatialRig.panner && spatialRig.panner.pan) setParam(spatialRig.panner.pan, panVal);
+    if (spatialRig.delayL && spatialRig.delayL.delayTime) setParam(spatialRig.delayL.delayTime, delayL);
+    if (spatialRig.delayR && spatialRig.delayR.delayTime) setParam(spatialRig.delayR.delayTime, delayR);
+    if (spatialRig.gainL && spatialRig.gainL.gain) setParam(spatialRig.gainL.gain, Math.min(1.5, ildLin));
+    if (spatialRig.gainR && spatialRig.gainR.gain) setParam(spatialRig.gainR.gain, Math.min(1.5, 1 / ildLin));
+    syncLiveSpatialUi();
+  }
+
+  function stopLiveSpatialAudio() {
+    clearTimeout(spatialAutoStop);
+    spatialAutoStop = null;
+    if (!spatialRig) return;
+    const rig = spatialRig;
+    spatialRig = null;
+    try {
+      if (spatialCtx && rig.master && rig.master.gain && typeof rig.master.gain.linearRampToValueAtTime === "function") {
+        const now = Number.isFinite(spatialCtx.currentTime) ? spatialCtx.currentTime : 0;
+        rig.master.gain.setValueAtTime(rig.master.gain.value || 0.08, now);
+        rig.master.gain.linearRampToValueAtTime(0.0001, now + 0.015);
+      }
+    } catch (_) {}
+    setTimeout(() => {
+      rig.nodes.forEach(n => {
+        try { if (typeof n.stop === "function") n.stop(); } catch (_) {}
+        try { if (typeof n.disconnect === "function") n.disconnect(); } catch (_) {}
+      });
+    }, 25);
+    syncLiveSpatialUi();
+  }
+
+  function toggleLiveSpatialAudio() {
+    if (spatialRig) { stopLiveSpatialAudio(); return; }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!spatialCtx) spatialCtx = new AudioCtx();
+    if (typeof spatialCtx.resume === "function") {
+      try { spatialCtx.resume(); } catch (_) {}
+    }
+    const now = Number.isFinite(spatialCtx.currentTime) ? spatialCtx.currentTime + 0.01 : 0.01;
+    const osc1 = spatialCtx.createOscillator();
+    const osc2 = spatialCtx.createOscillator();
+    const lfo = spatialCtx.createOscillator();
+    const lfoGain = spatialCtx.createGain();
+    const pulseGain = spatialCtx.createGain();
+    const master = spatialCtx.createGain();
+    osc1.type = "triangle"; osc1.frequency.value = 240;
+    osc2.type = "sine"; osc2.frequency.value = 480;
+    lfo.type = "sine"; lfo.frequency.value = 2.5;
+    if (lfoGain.gain) lfoGain.gain.value = 0.045;
+    if (pulseGain.gain) pulseGain.gain.value = 0.075;
+    if (master.gain && typeof master.gain.setValueAtTime === "function") {
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.95, now + 0.015);
+    } else if (master.gain) {
+      master.gain.value = 0.95;
+    }
+    const nodes = [osc1, osc2, lfo, lfoGain, pulseGain, master];
+    osc1.connect(pulseGain);
+    osc2.connect(pulseGain);
+    lfo.connect(lfoGain);
+    if (pulseGain.gain) {
+      try { lfoGain.connect(pulseGain.gain); } catch (_) {}
+    }
+    pulseGain.connect(master);
+
+    let panner = null, delayL = null, delayR = null, gainL = null, gainR = null;
+    if (typeof spatialCtx.createChannelMerger === "function" && typeof spatialCtx.createDelay === "function") {
+      delayL = spatialCtx.createDelay(0.02);
+      delayR = spatialCtx.createDelay(0.02);
+      gainL = spatialCtx.createGain();
+      gainR = spatialCtx.createGain();
+      const merger = spatialCtx.createChannelMerger(2);
+      master.connect(delayL); delayL.connect(gainL); gainL.connect(merger, 0, 0);
+      master.connect(delayR); delayR.connect(gainR); gainR.connect(merger, 0, 1);
+      if (typeof spatialCtx.createStereoPanner === "function") {
+        panner = spatialCtx.createStereoPanner();
+        merger.connect(panner);
+        panner.connect(spatialCtx.destination);
+        nodes.push(panner);
+      } else {
+        merger.connect(spatialCtx.destination);
+      }
+      nodes.push(delayL, delayR, gainL, gainR, merger);
+    } else if (typeof spatialCtx.createStereoPanner === "function") {
+      panner = spatialCtx.createStereoPanner();
+      master.connect(panner);
+      panner.connect(spatialCtx.destination);
+      nodes.push(panner);
+    } else {
+      master.connect(spatialCtx.destination);
+    }
+
+    osc1.start(now); osc2.start(now); lfo.start(now);
+    spatialRig = { master, panner, delayL, delayR, gainL, gainR, nodes };
+    syncLiveSpatialParams(Lab6.computeFOA(state.azDeg, state.elDeg, state.monoDownmix));
+    spatialAutoStop = setTimeout(() => { stopLiveSpatialAudio(); }, 8000);
+  }
+
+  const liveSpatialBtn = document.getElementById("btnLiveSpatialAudio");
+  if (liveSpatialBtn) liveSpatialBtn.addEventListener("click", toggleLiveSpatialAudio);
 
   const themeBtnEl = document.getElementById("themeBtn");
   if (themeBtnEl) {
@@ -2592,7 +2750,10 @@ const Lab6 = (function () {
     updateAll(false, false);
   });
 
-  setActiveTab("6a", false);
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(TAB_IDS, { quant: "6a", vram: "6a", kurtosis: "6a", spatial: "6b", foa: "6b", doa: "6b", mono: "6b" }, "6a")
+    : "6a";
+  setActiveTab(initialTab, false);
   applyLang();
   updateAll(true, true);
 })();

@@ -1,14 +1,18 @@
 /* ==========================================================================
-   omni-language-model-tutorial — Core Course Site Runtime
+   omni-language-model-tutorial — Core Course Site Runtime v2.0
    - Strict escHtml() / fmtRich() isolation (never swallows <BOS>/<0>/<1>)
-   - Dark mode & Beginner/Full mode toggles (localStorage persisted)
+   - Dark mode (omni_tutorial_theme) + 3-Tier Reading Depth (beginner/delta/full)
+   - Offline Progress & Guided Tracks (localStorage.omni_progress_v1):
+     sprint (6), builder (12), research (25) + URL ?track= + Track-Aware Pager
+   - Dark Left Rail Accordion Sidebar (59 links -> 8-12 visible) + Badges
+   - 3px Reading Progress Bar + Section ScrollSpy + 80% Auto-Mastery
+   - Zero-Dependency Fullscreen Zoomable Lightbox (Wheel + Pinch + Pan + Esc)
+   - <OmniAcousticDeck> 2.0 Unified Acoustic Stethoscope:
+     Liberated <td> Table Dock, Canvas Envelope + Red Playhead, ±0.5s, A-B Loop,
+     0.75x/1x/1.25x, & 15ms Crossfade Same-Timestamp A/B Blind Hot-Switch
    - All-path ensureArchiveOpenForTarget(el) + serialized MathJax relayout +
      fitWideDisplayMath() + beforeprint/afterprint disclosure & math handling
-   - Canonical cross-language #hash preservation across language switchers
-   - Interactive Canvas Waveform Audio Player (60fps rAF, readyState=0 seek,
-     global mutex, 0.75x/1x/1.25x speed, Left/Right seek, file:// notice)
-   - Inline Glossary & Symbol Hover/Click Tooltip
-   - Click-to-Activate Micro-Simulator (?embed=1) + Controls & Mobile Drawer
+   - Canonical cross-language #hash preservation, Glossary Tooltips, Micro-Sims
    ========================================================================== */
 (function (root) {
   "use strict";
@@ -16,9 +20,114 @@
   var IS_EN = /^en/i.test(document.documentElement.lang || "");
   var THEME_KEY = "omni_tutorial_theme";
   var BEGINNER_KEY = "omni_tutorial_beginner";
+  var PROGRESS_KEY = "omni_progress_v1";
   var CANONICAL_CROSS_LANG_HASH_RE =
     /^#(?:sec-[A-Za-z0-9_-]+|eq-[A-Za-z0-9_-]+|fig-[A-Za-z0-9_-]+|e\d{2}[a-z]?-\d{2}|tab-[A-Za-z0-9_-]+|gl-[A-Za-z0-9_-]+|sym-[A-Za-z0-9_-]+|col-[A-Za-z0-9_-]+|course-[A-Za-z0-9_-]+|audio-assets|main-content)$/i;
   root.__omniAudioExclusiveBound = true;
+
+  /* ---------------- 0. Guided Tracks & Chapter Catalog ---------------- */
+
+  var CHAPTER_TITLES = {
+    "00_overview.html": { zh: "导读与课程大纲", en: "Overview & Syllabus" },
+    "00a_quickstart.html": { zh: "入门前哨：15 分钟零 GPU 上手", en: "Quickstart: 15-Min Zero-GPU Onboarding" },
+    "00_math-foundations.html": { zh: "第 0 章 · 信号与注意力按需基石", en: "Ch 0 · Signal & Attention Foundations" },
+    "01_problem-definition.html": { zh: "第 1 章 · 速率失配与六大范式", en: "Ch 1 · Rate Mismatch & Six Paradigms" },
+    "02_acoustic-frontends-ssl.html": { zh: "第 2 章 · 听觉前端与 SSL 编码器", en: "Ch 2 · Acoustic Front-Ends & SSL" },
+    "03_neural-codecs-tokenizers.html": { zh: "第 3 章 · 神经编解码器与流式声码器", en: "Ch 3 · Neural Codecs & Vocoders" },
+    "04_asr-translation-speaker.html": { zh: "第 4 章 · 语音识别、同传与说话人", en: "Ch 4 · ASR, Translation & Speaker" },
+    "05_tts-speech-generation.html": { zh: "第 5 章 · 语音合成、克隆与流匹配", en: "Ch 5 · TTS, Cloning & Flow Matching" },
+    "06_multistream-omni-architectures.html": { zh: "第 6 章 · 多流自回归与全模态主干", en: "Ch 6 · Multi-Stream & Omni Backbones" },
+    "07_audio-understanding-reasoning.html": { zh: "第 7 章 · 音频理解、副语言与推理", en: "Ch 7 · Audio Understanding & Reasoning" },
+    "08_music-sfx-av-generation.html": { zh: "第 8 章 · 音乐、音效与音画生成", en: "Ch 8 · Music, SFX & AV Generation" },
+    "09_full-duplex-dialogue.html": { zh: "第 9 章 · 全双工对话与自然打断", en: "Ch 9 · Full-Duplex Dialogue & Barge-In" },
+    "10_voice-agent-engineering.html": { zh: "第 10 章 · Voice Agent 工程与成本", en: "Ch 10 · Voice Agent Engineering" },
+    "11_data-engineering-and-multimodal-pretraining.html": { zh: "第 11 章 · 数据治理与多模态预训练", en: "Ch 11 · Data & Multimodal Pretraining" },
+    "12_multimodal-sft-and-preference.html": { zh: "第 12 章 · 多模态 SFT 与偏好对齐", en: "Ch 12 · Multimodal SFT & Preference" },
+    "13_audio-reinforcement-learning.html": { zh: "第 13 章 · 在线音频强化学习", en: "Ch 13 · Online Audio RL" },
+    "14_streaming-serving-edge.html": { zh: "第 14 章 · 流式推理、量化与端侧", en: "Ch 14 · Streaming Serving & Edge" },
+    "15_evaluation-benchmarks-selection.html": { zh: "第 15 章 · 评测红线、榜单与选型", en: "Ch 15 · Evaluation & Model Selection" },
+    "16_safety-watermarking-privacy.html": { zh: "第 16 章 · 音频安全、水印与隐私", en: "Ch 16 · Safety, Watermarking & Privacy" },
+    "17_continuous-and-diffusion-audio-lm.html": { zh: "第 17 章 · 连续潜空间与扩散音频 LM", en: "Ch 17 · Continuous & Diffusion Audio LM" },
+    "18_spatial-array-enhancement-bridge.html": { zh: "第 18 章 · 空间音频与阵列增强", en: "Ch 18 · Spatial Audio & Array Front-Ends" },
+    "19_embodied-av-avatars-gui-agents.html": { zh: "第 19 章 · 具身音画与 Voice-to-GUI", en: "Ch 19 · Embodied AV & GUI Agents" },
+    "20_clinical-neuro-and-scientific-acoustics.html": { zh: "第 20 章 · 临床神经与科学声学", en: "Ch 20 · Clinical, Neuro & Bioacoustics" },
+    "21_appendix-symbols-math.html": { zh: "附录 A · 全局符号与数值陷阱", en: "Appendix A · Symbols & Numerical Traps" },
+    "22_appendix-guide.html": { zh: "附录 B · 选路卡与六级排障树", en: "Appendix B · Tracks & Fault Triage" },
+    "23_appendix-advanced-math.html": { zh: "附录 C · 关卡 3 进阶数学工具箱", en: "Appendix C · Advanced Math Proofs" }
+  };
+
+  var TRACKS = {
+    sprint: {
+      id: "sprint",
+      labelZh: "极速轨 · 周末速览（6 站）",
+      shortZh: "极速轨",
+      labelEn: "Sprint · Weekend (6 stops)",
+      shortEn: "Sprint Track",
+      chapters: [
+        "00a_quickstart.html",
+        "01_problem-definition.html",
+        "03_neural-codecs-tokenizers.html",
+        "06_multistream-omni-architectures.html",
+        "09_full-duplex-dialogue.html",
+        "15_evaluation-benchmarks-selection.html"
+      ]
+    },
+    builder: {
+      id: "builder",
+      labelZh: "实战轨 · Voice Agent（12 站）",
+      shortZh: "实战轨",
+      labelEn: "Builder · Voice Agent (12 stops)",
+      shortEn: "Builder Track",
+      chapters: [
+        "00a_quickstart.html",
+        "00_math-foundations.html",
+        "01_problem-definition.html",
+        "02_acoustic-frontends-ssl.html",
+        "03_neural-codecs-tokenizers.html",
+        "04_asr-translation-speaker.html",
+        "05_tts-speech-generation.html",
+        "06_multistream-omni-architectures.html",
+        "09_full-duplex-dialogue.html",
+        "10_voice-agent-engineering.html",
+        "14_streaming-serving-edge.html",
+        "15_evaluation-benchmarks-selection.html"
+      ]
+    },
+    research: {
+      id: "research",
+      labelZh: "深研轨 · 全量精读（25 站）",
+      shortZh: "深研轨",
+      labelEn: "Research · Full Track (25 stops)",
+      shortEn: "Research Track",
+      chapters: [
+        "00a_quickstart.html",
+        "00_math-foundations.html",
+        "01_problem-definition.html",
+        "02_acoustic-frontends-ssl.html",
+        "03_neural-codecs-tokenizers.html",
+        "04_asr-translation-speaker.html",
+        "05_tts-speech-generation.html",
+        "06_multistream-omni-architectures.html",
+        "07_audio-understanding-reasoning.html",
+        "08_music-sfx-av-generation.html",
+        "09_full-duplex-dialogue.html",
+        "10_voice-agent-engineering.html",
+        "11_data-engineering-and-multimodal-pretraining.html",
+        "12_multimodal-sft-and-preference.html",
+        "13_audio-reinforcement-learning.html",
+        "14_streaming-serving-edge.html",
+        "15_evaluation-benchmarks-selection.html",
+        "16_safety-watermarking-privacy.html",
+        "17_continuous-and-diffusion-audio-lm.html",
+        "18_spatial-array-enhancement-bridge.html",
+        "19_embodied-av-avatars-gui-agents.html",
+        "20_clinical-neuro-and-scientific-acoustics.html",
+        "21_appendix-symbols-math.html",
+        "22_appendix-guide.html",
+        "23_appendix-advanced-math.html"
+      ]
+    }
+  };
 
   /* ---------------- 1. Safe Escaping & Rich Formatting ---------------- */
 
@@ -69,7 +178,7 @@
     return out;
   }
 
-  /* ---------------- Toast ---------------- */
+  /* ---------------- Toast & Path Helpers ---------------- */
 
   var toastEl = null;
   var toastTimer = null;
@@ -86,10 +195,8 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.classList.remove("show");
-    }, 2200);
+    }, 2400);
   }
-
-  /* ---------------- Path Helpers ---------------- */
 
   function getMeta(name, fallback) {
     var m = document.querySelector('meta[name="' + name + '"]');
@@ -114,7 +221,236 @@
     return getSiteRootPrefix() + "../";
   }
 
-  /* ---------------- 2. Theme, Beginner Mode & Proof Toggle ---------------- */
+  function getCurrentPageKey() {
+    var path = (window.location && window.location.pathname) ? window.location.pathname : "";
+    path = path.replace(/\\/g, "/");
+    var m = path.match(/(?:^|\/)(research\/[^/]+\.html)$/i);
+    if (m) return m[1];
+    var parts = path.split("/");
+    var last = parts[parts.length - 1] || "index.html";
+    return last.indexOf(".html") !== -1 ? last : "index.html";
+  }
+
+  function normalizeChapterHrefKey(rawHref) {
+    if (!rawHref) return "";
+    var clean = String(rawHref).split(/[?#]/)[0].replace(/\\/g, "/");
+    var rm = clean.match(/(?:^|\/)(research\/[^/]+\.html)$/i);
+    if (rm) return rm[1];
+    var parts = clean.split("/");
+    return parts[parts.length - 1] || "";
+  }
+
+  function getChapterTitle(pageKey) {
+    var rec = CHAPTER_TITLES[pageKey];
+    if (rec) return IS_EN ? rec.en : rec.zh;
+    var link = document.querySelector('.sidebar .nav-list a[href$="' + pageKey + '"]');
+    if (link) {
+      var txtNode = link.querySelector(".nav-link-text") || link;
+      return (txtNode.textContent || pageKey).trim();
+    }
+    return pageKey.replace(/\.html$/i, "");
+  }
+
+  /* ---------------- 2. Offline Progress & Guided Tracks (omni_progress_v1) ---------------- */
+
+  var progressState = null;
+
+  function defaultProgressState() {
+    return {
+      version: 1,
+      activeTrack: "research",
+      readingDepth: "full",
+      completedChapters: [],
+      lastVisited: null,
+      updatedAt: Date.now()
+    };
+  }
+
+  function loadProgressState() {
+    if (progressState) return progressState;
+    var base = defaultProgressState();
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.activeTrack && TRACKS[parsed.activeTrack]) {
+            base.activeTrack = parsed.activeTrack;
+          }
+          if (parsed.readingDepth === "beginner" || parsed.readingDepth === "delta" || parsed.readingDepth === "full") {
+            base.readingDepth = parsed.readingDepth;
+          }
+          if (Array.isArray(parsed.completedChapters)) {
+            var dedup = [];
+            for (var i = 0; i < parsed.completedChapters.length; i++) {
+              var k = String(parsed.completedChapters[i] || "").trim();
+              if (k && dedup.indexOf(k) === -1) dedup.push(k);
+            }
+            base.completedChapters = dedup;
+          }
+          if (parsed.lastVisited && typeof parsed.lastVisited === "object" && parsed.lastVisited.page) {
+            base.lastVisited = parsed.lastVisited;
+          }
+          if (Number(parsed.updatedAt) > 0) base.updatedAt = Number(parsed.updatedAt);
+        }
+      } else if (localStorage.getItem(BEGINNER_KEY) === "1") {
+        base.readingDepth = "beginner";
+      }
+    } catch (_e) {}
+    progressState = base;
+    return progressState;
+  }
+
+  function saveProgressState() {
+    if (!progressState) return;
+    progressState.updatedAt = Date.now();
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressState));
+      localStorage.setItem(BEGINNER_KEY, progressState.readingDepth === "beginner" ? "1" : "0");
+    } catch (_e) {}
+  }
+
+  function getActiveTrackObj() {
+    var st = loadProgressState();
+    return TRACKS[st.activeTrack] || TRACKS.research;
+  }
+
+  function isChapterCompleted(pageKey) {
+    var st = loadProgressState();
+    return st.completedChapters.indexOf(pageKey) !== -1;
+  }
+
+  function setChapterCompleted(pageKey, done, silent) {
+    if (!pageKey || pageKey === "index.html" || pageKey === "labs.html" ||
+        pageKey === "ecosystem.html" || pageKey === "glossary.html") {
+      return false;
+    }
+    var st = loadProgressState();
+    var idx = st.completedChapters.indexOf(pageKey);
+    var changed = false;
+    if (done && idx === -1) {
+      st.completedChapters.push(pageKey);
+      changed = true;
+    } else if (!done && idx !== -1) {
+      st.completedChapters.splice(idx, 1);
+      changed = true;
+    }
+    if (changed) {
+      saveProgressState();
+      refreshSidebarTrackUI();
+      refreshCompletionBarUI();
+      if (!silent) {
+        showToast(IS_EN
+          ? (done ? "Chapter marked as mastered ✓" : "Chapter completion cleared")
+          : (done ? "已标记本章已掌握 ✓" : "已取消本章掌握标记"));
+      }
+    }
+    return changed;
+  }
+
+  function setActiveTrack(trackId, silent) {
+    var id = String(trackId || "").toLowerCase().trim();
+    if (!TRACKS[id]) return false;
+    var st = loadProgressState();
+    st.activeTrack = id;
+    saveProgressState();
+    refreshSidebarTrackUI();
+    refreshCompletionBarUI();
+    updateTrackAwarePager();
+    if (!silent) {
+      var tr = TRACKS[id];
+      showToast(IS_EN
+        ? ("Active track: " + tr.labelEn)
+        : ("已切换学习轨道：" + tr.labelZh));
+    }
+    return true;
+  }
+
+  function recordLastVisited(scrollPct) {
+    var pageKey = getCurrentPageKey();
+    if (!pageKey || pageKey === "index.html" || pageKey === "labs.html" ||
+        pageKey === "ecosystem.html" || pageKey === "glossary.html") {
+      return;
+    }
+    var st = loadProgressState();
+    var h1 = document.querySelector(".main h1, .content h1");
+    var title = h1 ? (h1.textContent || "").trim() : getChapterTitle(pageKey);
+    st.lastVisited = {
+      page: pageKey,
+      title: title || pageKey,
+      scrollPct: Math.max(0, Math.min(100, Math.round(Number(scrollPct) || 0))),
+      timestamp: Date.now()
+    };
+    saveProgressState();
+  }
+
+  function applyTrackFromUrl() {
+    try {
+      var search = window.location && window.location.search ? window.location.search : "";
+      if (!search || search.indexOf("track=") === -1) return;
+      var params = new URLSearchParams(search);
+      var t = (params.get("track") || "").toLowerCase().trim();
+      if (TRACKS[t]) {
+        var st = loadProgressState();
+        var changed = st.activeTrack !== t;
+        st.activeTrack = t;
+        saveProgressState();
+        if (changed) {
+          var tr = TRACKS[t];
+          setTimeout(function () {
+            showToast(IS_EN
+              ? ("Activated " + tr.labelEn)
+              : ("已按链接激活：" + tr.labelZh));
+          }, 120);
+        }
+      }
+    } catch (_e) {}
+  }
+
+  function renderHomeResumeBanner() {
+    var pageKey = getCurrentPageKey();
+    if (pageKey !== "index.html") return;
+    var st = loadProgressState();
+    if (!st.lastVisited || !st.lastVisited.page || st.lastVisited.page === "index.html") return;
+    var targetHref = getSiteRootPrefix() + st.lastVisited.page;
+    if (!isSafeHref(targetHref)) return;
+
+    var slot = document.getElementById("omni-resume-bar");
+    var track = getActiveTrackObj();
+    var doneCount = 0;
+    for (var i = 0; i < track.chapters.length; i++) {
+      if (isChapterCompleted(track.chapters[i])) doneCount++;
+    }
+    var pct = st.lastVisited.scrollPct || 0;
+    var html =
+      '<div class="omni-resume-banner" role="region" aria-label="' + escHtml(IS_EN ? "Continue reading" : "上次阅读进度") + '">' +
+        '<div>' +
+          '<strong>' + escHtml(IS_EN ? "Continue Reading: " : "上次读到：") + '</strong>' +
+          '<span>' + escHtml(st.lastVisited.title || getChapterTitle(st.lastVisited.page)) + '</span>' +
+          ' <span style="opacity:0.8">(' + escHtml(pct + "%") + ' · ' +
+            escHtml(IS_EN ? (track.shortEn + " " + doneCount + "/" + track.chapters.length) : (track.shortZh + " " + doneCount + "/" + track.chapters.length)) +
+          ')</span>' +
+        '</div>' +
+        '<div class="omni-resume-banner-actions">' +
+          '<a class="omni-resume-cta" href="' + escHtml(targetHref) + '">' +
+            escHtml(IS_EN ? "Resume Chapter →" : "继续阅读 →") +
+          '</a>' +
+        '</div>' +
+      '</div>';
+
+    if (slot) {
+      if (!slot.innerHTML.trim()) slot.innerHTML = html;
+      return;
+    }
+    var main = document.querySelector(".main");
+    if (main && !main.querySelector(".omni-resume-banner")) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = html;
+      if (wrap.firstChild) main.insertBefore(wrap.firstChild, main.firstChild);
+    }
+  }
+
+  /* ---------------- 3. Theme, 3-Tier Reading Depth & Proof Toggle ---------------- */
 
   function applyTheme(theme, persist) {
     var t = theme === "dark" ? "dark" : "light";
@@ -137,23 +473,164 @@
     redrawAllWaveforms();
   }
 
-  function applyBeginnerMode(enabled, persist) {
-    var on = Boolean(enabled);
-    document.documentElement.classList.toggle("beginner-mode", on);
-    if (persist) {
-      try { localStorage.setItem(BEGINNER_KEY, on ? "1" : "0"); } catch (_e) {}
+  var depthAnnotated = false;
+
+  function annotateReadingDepthBlocks() {
+    if (depthAnnotated) return;
+    depthAnnotated = true;
+    var content = document.querySelector(".main .content, .content");
+    if (!content) return;
+
+    var deltaRe = /LLM\s*工程师快速差分通道|Skip-to-Audio-Delta|LLM\s+Engineer.*Delta|Audio-Delta\s+Fast\s+Track|Fast\s+Delta\s+Lane/i;
+    var basicLeadRe = /^(?:前置与阅读指引|基础概念回顾|零基础|生活类比|一句话直觉|物理直觉|直觉类比|Prerequisites|Reading Guide|Basic Recap|Intuition|Quick Recap)/i;
+
+    var quotes = content.querySelectorAll("blockquote");
+    for (var i = 0; i < quotes.length; i++) {
+      var bq = quotes[i];
+      var text = (bq.textContent || "").trim();
+      var lead = bq.querySelector("strong");
+      var leadTxt = lead ? (lead.textContent || "").trim() : text.slice(0, 60);
+      if (bq.dataset.deltaCard === "1" || bq.classList.contains("callout-delta") || deltaRe.test(text.slice(0, 120))) {
+        bq.classList.add("omni-delta-card");
+        bq.dataset.depthRole = "delta";
+        bq.setAttribute("data-delta-badge", IS_EN ? "LLM ENGINEER AUDIO-DELTA" : "LLM 工程师 AUDIO-DELTA 通道");
+        continue;
+      }
+      if (bq.dataset.level === "basic" || bq.dataset.tier === "L1" ||
+          bq.classList.contains("callout-intuition") || bq.classList.contains("callout-guide") ||
+          basicLeadRe.test(leadTxt)) {
+        attachDeltaBasicToggle(bq, leadTxt);
+      }
     }
+
+    content.querySelectorAll('[data-level="basic"], [data-tier="L1"]').forEach(function (el) {
+      if (el.dataset.depthRole === "delta" || el.dataset.deltaBasicBound === "1") return;
+      attachDeltaBasicToggle(el, el.getAttribute("data-title") || "");
+    });
+  }
+
+  function attachDeltaBasicToggle(el, labelHint) {
+    if (!el || el.dataset.deltaBasicBound === "1" || !el.parentNode) return;
+    el.dataset.deltaBasicBound = "1";
+    el.dataset.depthRole = "basic";
+    el.classList.add("is-delta-hidden-basic");
+
+    var shortLbl = String(labelHint || "").replace(/[：:]+$/, "").trim();
+    if (shortLbl.length > 36) shortLbl = shortLbl.slice(0, 36) + "…";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "delta-basic-toggle";
+    btn.setAttribute("aria-expanded", "false");
+    var closedTxt = IS_EN
+      ? ("Basic recap collapsed" + (shortLbl ? " (" + shortLbl + ")" : "") + " · Click to expand")
+      : ("已折叠基础概念回顾" + (shortLbl ? "（" + shortLbl + "）" : "") + " · 点击按需展开");
+    var openTxt = IS_EN
+      ? ("Hide basic recap" + (shortLbl ? " (" + shortLbl + ")" : ""))
+      : ("收起基础概念回顾" + (shortLbl ? "（" + shortLbl + "）" : ""));
+    btn.innerHTML = '<span>' + escHtml(closedTxt) + '</span><span>▸</span>';
+    btn.addEventListener("click", function () {
+      var opened = el.classList.toggle("is-delta-user-open");
+      btn.setAttribute("aria-expanded", String(opened));
+      btn.innerHTML = '<span>' + escHtml(opened ? openTxt : closedTxt) + '</span><span>' + (opened ? "▾" : "▸") + "</span>";
+      if (opened) reflowMath(el);
+    });
+    el.parentNode.insertBefore(btn, el);
+  }
+
+  function ensureReadingDepthBar() {
+    if (document.querySelector(".reading-depth-bar")) return;
+    var toolsInline = document.querySelector(".page-tools-inline");
+    if (!toolsInline || !toolsInline.parentNode) return;
+
+    var bar = document.createElement("div");
+    bar.className = "page-tools-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", IS_EN ? "Reading depth and page tools" : "阅读深度与页面工具");
+    bar.innerHTML =
+      '<div class="reading-depth-bar">' +
+        '<span class="reading-depth-label">' + escHtml(IS_EN ? "Reading Depth" : "阅读深度") + "</span>" +
+        '<div class="depth-capsule" role="radiogroup" aria-label="' + escHtml(IS_EN ? "Select reading depth tier" : "切换阅读深度档位") + '">' +
+          '<button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">' + escHtml(IS_EN ? "Foundations" : "零基础精读") + "</button>" +
+          '<button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">' + escHtml(IS_EN ? "LLM Delta" : "LLM 工程师 Delta") + "</button>" +
+          '<button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">' + escHtml(IS_EN ? "Full Research" : "研究全量") + "</button>" +
+        "</div>" +
+      "</div>";
+    toolsInline.parentNode.insertBefore(bar, toolsInline);
+    bar.appendChild(toolsInline);
+
+    var banner = document.querySelector(".beginner-banner");
+    if (banner) {
+      banner.classList.add("depth-banner");
+      var span = banner.querySelector("span");
+      if (span && !span.classList.contains("depth-banner-text")) {
+        span.classList.add("depth-banner-text");
+      }
+    }
+  }
+
+  function applyReadingDepth(depth, persist) {
+    var mode = (depth === "beginner" || depth === "delta" || depth === "full") ? depth : "full";
+    annotateReadingDepthBlocks();
+    document.documentElement.dataset.readingDepth = mode;
+    document.documentElement.classList.toggle("beginner-mode", mode === "beginner");
+
+    var st = loadProgressState();
+    st.readingDepth = mode;
+    if (persist) saveProgressState();
+
+    document.querySelectorAll("[data-reading-depth]").forEach(function (btn) {
+      var active = btn.getAttribute("data-reading-depth") === mode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-checked", String(active));
+    });
+
     document.querySelectorAll("[data-toggle-beginner]").forEach(function (btn) {
+      var on = mode === "beginner";
       btn.setAttribute("aria-pressed", String(on));
       btn.textContent = IS_EN
         ? (on ? "Full Mode" : "Beginner")
         : (on ? "完整推导" : "新手模式");
     });
-    if (on) {
+
+    var bannerTxt = document.querySelector(".depth-banner .depth-banner-text, .beginner-banner span");
+    if (bannerTxt) {
+      if (mode === "beginner") {
+        bannerTxt.textContent = IS_EN
+          ? "Foundations mode active: advanced proofs and extended readings are collapsed."
+          : "当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。";
+      } else if (mode === "delta") {
+        bannerTxt.textContent = IS_EN
+          ? "LLM Engineer Audio-Delta mode active: Audio-Delta cards are spotlighted and basic recaps are collapsed."
+          : "当前为「LLM 工程师 Delta」模式：已高亮每章顶部 Audio-Delta 差分通道并折叠基础概念回顾。";
+      }
+    }
+
+    if (mode === "beginner") {
       document.querySelectorAll("details.details-proof, details.details-reading, details.details-script").forEach(function (d) {
         d.open = false;
       });
+    } else if (mode === "delta") {
+      document.querySelectorAll(".is-delta-hidden-basic").forEach(function (el) {
+        el.classList.remove("is-delta-user-open");
+      });
+      document.querySelectorAll(".delta-basic-toggle").forEach(function (btn) {
+        btn.setAttribute("aria-expanded", "false");
+      });
+    } else if (mode === "full") {
+      document.querySelectorAll(".beginner-force-show").forEach(function (el) {
+        el.classList.remove("beginner-force-show");
+      });
+      if (persist) {
+        document.querySelectorAll("details.details-proof, details.details-reading, details.details-keystep").forEach(function (d) {
+          d.open = true;
+        });
+        reflowMath();
+      }
     }
+  }
+
+  function applyBeginnerMode(enabled, persist) {
+    applyReadingDepth(enabled ? "beginner" : "full", persist);
   }
 
   function togglePageProofs(btn) {
@@ -167,8 +644,8 @@
       if (!list[i].open) { anyClosed = true; break; }
     }
     var targetOpen = anyClosed;
-    if (targetOpen && document.documentElement.classList.contains("beginner-mode")) {
-      applyBeginnerMode(false, true);
+    if (targetOpen && document.documentElement.dataset.readingDepth === "beginner") {
+      applyReadingDepth("full", true);
     }
     list.forEach(function (d) { d.open = targetOpen; });
     if (btn) {
@@ -183,7 +660,757 @@
       : (targetOpen ? "已展开本页全部推导与折叠块" : "已收起本页全部推导与折叠块"));
   }
 
-  /* ---------------- 3. All-Path ensureArchiveOpenForTarget + MathJax Reflow + Wide Math Fit ---------------- */
+  /* ---------------- 4. Dark Left Rail Accordion Sidebar & Track-Aware Pager ---------------- */
+
+  var sidebarUi = {
+    selectEl: null,
+    countEl: null,
+    fillEl: null,
+    groups: []
+  };
+
+  function refreshSidebarTrackUI() {
+    var track = getActiveTrackObj();
+    var trackSet = Object.create(null);
+    for (var i = 0; i < track.chapters.length; i++) {
+      trackSet[track.chapters[i]] = true;
+    }
+    var doneInTrack = 0;
+    for (var j = 0; j < track.chapters.length; j++) {
+      if (isChapterCompleted(track.chapters[j])) doneInTrack++;
+    }
+    var totalInTrack = track.chapters.length || 1;
+    var pct = Math.round((doneInTrack / totalInTrack) * 100);
+
+    if (sidebarUi.selectEl && sidebarUi.selectEl.value !== track.id) {
+      sidebarUi.selectEl.value = track.id;
+    }
+    if (sidebarUi.countEl) {
+      sidebarUi.countEl.textContent = IS_EN
+        ? ("Done " + doneInTrack + " / " + totalInTrack)
+        : ("已完成 " + doneInTrack + " / " + totalInTrack);
+    }
+    if (sidebarUi.fillEl) {
+      sidebarUi.fillEl.style.width = pct + "%";
+    }
+
+    var isFocusedTrack = track.id !== "research";
+    document.querySelectorAll(".sidebar .nav-list a[data-chapter-key]").forEach(function (a) {
+      var key = a.dataset.chapterKey || "";
+      var inTrack = Boolean(trackSet[key]);
+      var done = isChapterCompleted(key);
+      var badges = a.querySelector(".nav-link-badges");
+      if (!badges) return;
+      var html = "";
+      if (inTrack && isFocusedTrack) {
+        html += '<span class="nav-track-dot" title="' + escHtml(IS_EN ? "Required in active track" : "当前轨道必读") + '" aria-label="' + escHtml(IS_EN ? "Track required" : "轨道必读") + '"></span>';
+      }
+      if (done) {
+        html += '<span class="nav-done-badge" title="' + escHtml(IS_EN ? "Mastered" : "已掌握") + '" aria-label="' + escHtml(IS_EN ? "Completed" : "已读") + '">✓</span>';
+      }
+      badges.innerHTML = html;
+      a.classList.toggle("nav-link-dim", isFocusedTrack && !inTrack && Boolean(CHAPTER_TITLES[key]));
+    });
+
+    for (var g = 0; g < sidebarUi.groups.length; g++) {
+      var grp = sidebarUi.groups[g];
+      if (!grp.metaEl) continue;
+      var total = grp.chapterKeys.length;
+      var doneCnt = 0;
+      for (var c = 0; c < total; c++) {
+        if (isChapterCompleted(grp.chapterKeys[c])) doneCnt++;
+      }
+      grp.metaEl.textContent = total > 0 ? (doneCnt + "/" + total) : String(grp.linkCount);
+    }
+  }
+
+  function initAccordionSidebar() {
+    var nav = document.querySelector(".sidebar .sidebar-nav, .rail .sidebar-nav");
+    if (!nav || nav.dataset.accordionReady === "1") return;
+    nav.dataset.accordionReady = "1";
+
+    var prefix = getSiteRootPrefix();
+    var curPage = getCurrentPageKey();
+
+    // Mobile-only 5-tab quick links (when <= 640px hides topbar links)
+    var mobileTabs = document.createElement("div");
+    mobileTabs.className = "sidebar-mobile-tabs";
+    mobileTabs.setAttribute("aria-label", IS_EN ? "Quick navigation" : "快捷导航");
+    var tabs = IS_EN
+      ? [
+          ["index.html", "Home"],
+          ["00_overview.html", "Syllabus"],
+          ["labs.html", "Labs"],
+          ["ecosystem.html", "Ecosystem"],
+          ["glossary.html", "Glossary"]
+        ]
+      : [
+          ["index.html", "首页"],
+          ["00_overview.html", "课程大纲"],
+          ["labs.html", "实验室"],
+          ["ecosystem.html", "生态选型"],
+          ["glossary.html", "术语问答"]
+        ];
+    mobileTabs.innerHTML = tabs.map(function (t) {
+      var cls = curPage === t[0] ? ' class="is-active"' : "";
+      return '<a href="' + escHtml(prefix + t[0]) + '"' + cls + ">" + escHtml(t[1]) + "</a>";
+    }).join("");
+    nav.insertBefore(mobileTabs, nav.firstChild);
+
+    // Top Track Selector & Live Progress Bar
+    var widget = document.createElement("div");
+    widget.className = "sidebar-track-widget";
+    widget.innerHTML =
+      '<div class="sidebar-track-head">' +
+        '<label class="sidebar-track-label" for="omni-sidebar-track-select">' + escHtml(IS_EN ? "Guided Track" : "学习轨道") + "</label>" +
+        '<span class="sidebar-track-count">0 / 0</span>' +
+      "</div>" +
+      '<select id="omni-sidebar-track-select" class="sidebar-track-select" aria-label="' + escHtml(IS_EN ? "Select guided study track" : "选择学习轨道") + '">' +
+        '<option value="sprint">' + escHtml(IS_EN ? TRACKS.sprint.labelEn : TRACKS.sprint.labelZh) + "</option>" +
+        '<option value="builder">' + escHtml(IS_EN ? TRACKS.builder.labelEn : TRACKS.builder.labelZh) + "</option>" +
+        '<option value="research">' + escHtml(IS_EN ? TRACKS.research.labelEn : TRACKS.research.labelZh) + "</option>" +
+      "</select>" +
+      '<div class="sidebar-progress-track" aria-hidden="true"><div class="sidebar-progress-fill"></div></div>' +
+      '<div class="sidebar-track-legend">' +
+        '<span class="sidebar-legend-item"><span class="nav-track-dot"></span> ' + escHtml(IS_EN ? "Track stop" : "轨道必读") + "</span>" +
+        '<span class="sidebar-legend-item"><span class="nav-done-badge">✓</span> ' + escHtml(IS_EN ? "Mastered" : "已掌握") + "</span>" +
+      "</div>";
+    nav.insertBefore(widget, mobileTabs.nextSibling);
+
+    sidebarUi.selectEl = widget.querySelector(".sidebar-track-select");
+    sidebarUi.countEl = widget.querySelector(".sidebar-track-count");
+    sidebarUi.fillEl = widget.querySelector(".sidebar-progress-fill");
+    sidebarUi.selectEl.addEventListener("change", function () {
+      setActiveTrack(sidebarUi.selectEl.value, false);
+    });
+
+    // Convert each .nav-part + ul.nav-list pair into a collapsible accordion group
+    var partHeaders = Array.prototype.slice.call(nav.querySelectorAll(":scope > .nav-part"));
+    var activeGroupIdx = -1;
+    var groups = [];
+
+    for (var i = 0; i < partHeaders.length; i++) {
+      var header = partHeaders[i];
+      var ul = header.nextElementSibling;
+      if (!ul || ul.tagName !== "UL" || !ul.classList.contains("nav-list")) continue;
+
+      var groupEl = document.createElement("div");
+      groupEl.className = "nav-group";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-part-btn";
+      var titleTxt = (header.textContent || "").trim();
+      btn.innerHTML =
+        '<span class="nav-part-title">' + escHtml(titleTxt) + "</span>" +
+        '<span class="nav-part-right">' +
+          '<span class="nav-part-meta"></span>' +
+          '<span class="nav-part-chevron" aria-hidden="true">▸</span>' +
+        "</span>";
+
+      var chapterKeys = [];
+      var links = ul.querySelectorAll(":scope > li > a");
+      var containsActive = false;
+      for (var k = 0; k < links.length; k++) {
+        var a = links[k];
+        if (a.classList.contains("active")) containsActive = true;
+        var key = normalizeChapterHrefKey(a.getAttribute("href"));
+        if (key && CHAPTER_TITLES[key]) {
+          a.dataset.chapterKey = key;
+          chapterKeys.push(key);
+        }
+        if (!a.querySelector(".nav-link-text")) {
+          var rawLabel = (a.textContent || "").trim();
+          a.innerHTML =
+            '<span class="nav-link-text">' + escHtml(rawLabel) + "</span>" +
+            '<span class="nav-link-badges"></span>';
+        }
+      }
+      if (containsActive) activeGroupIdx = groups.length;
+
+      header.parentNode.insertBefore(groupEl, header);
+      groupEl.appendChild(btn);
+      groupEl.appendChild(ul);
+      header.remove();
+
+      var grpObj = {
+        el: groupEl,
+        btn: btn,
+        ul: ul,
+        metaEl: btn.querySelector(".nav-part-meta"),
+        chapterKeys: chapterKeys,
+        linkCount: links.length
+      };
+      groups.push(grpObj);
+
+      (function (gRef) {
+        gRef.btn.addEventListener("click", function () {
+          var nextOpen = gRef.ul.classList.contains("is-collapsed");
+          setGroupOpen(gRef, nextOpen);
+        });
+      })(grpObj);
+    }
+
+    function setGroupOpen(gRef, open) {
+      gRef.el.classList.toggle("is-open", open);
+      gRef.ul.classList.toggle("is-collapsed", !open);
+      gRef.btn.setAttribute("aria-expanded", String(open));
+    }
+
+    // Default open: ONLY the group containing the current active page (or first chapter group)
+    var defaultIdx = activeGroupIdx;
+    if (defaultIdx === -1) {
+      for (var m = 0; m < groups.length; m++) {
+        if (groups[m].chapterKeys.length > 0) {
+          defaultIdx = m;
+          break;
+        }
+      }
+      if (defaultIdx === -1 && groups.length > 0) defaultIdx = 0;
+    }
+    for (var n = 0; n < groups.length; n++) {
+      setGroupOpen(groups[n], n === defaultIdx);
+    }
+
+    sidebarUi.groups = groups;
+    refreshSidebarTrackUI();
+  }
+
+  /* ---------------- Chapter Mastery Bar & Track-Aware Pager ---------------- */
+
+  var completionBarEl = null;
+  var origPagerCache = null;
+
+  function refreshCompletionBarUI() {
+    if (!completionBarEl) return;
+    var pageKey = getCurrentPageKey();
+    var done = isChapterCompleted(pageKey);
+    var track = getActiveTrackObj();
+    var doneCnt = 0;
+    for (var i = 0; i < track.chapters.length; i++) {
+      if (isChapterCompleted(track.chapters[i])) doneCnt++;
+    }
+    completionBarEl.classList.toggle("is-completed", done);
+    var btn = completionBarEl.querySelector(".omni-complete-btn");
+    var meta = completionBarEl.querySelector(".omni-complete-meta");
+    if (btn) {
+      btn.classList.toggle("is-done", done);
+      btn.setAttribute("aria-pressed", String(done));
+      btn.textContent = IS_EN
+        ? (done ? "✓ Chapter Mastered (Undo)" : "Mark Chapter Mastered ✓")
+        : (done ? "✓ 本章已掌握（点击撤销）" : "标记本章已掌握 ✓");
+    }
+    if (meta) {
+      var trName = IS_EN ? track.shortEn : track.shortZh;
+      meta.innerHTML = IS_EN
+        ? ("<strong>" + escHtml(trName) + "</strong> · Progress: <strong>" + doneCnt + " / " + track.chapters.length + "</strong> stops" + (done ? " · Completed" : " · Auto-marks at 80% scroll"))
+        : ("<strong>" + escHtml(trName) + "</strong> · 当前进度：<strong>" + doneCnt + " / " + track.chapters.length + " 站</strong>" + (done ? " · 本章已计入完成" : " · 滚过 80% 或手动点击记入进度"));
+    }
+  }
+
+  function initChapterCompletionBar() {
+    var pageKey = getCurrentPageKey();
+    if (!CHAPTER_TITLES[pageKey] && pageKey.indexOf("research/") !== 0) return;
+    var pager = document.querySelector(".main .pager, nav.pager");
+    var anchorTarget = pager || document.querySelector(".main .footer-meta");
+    if (!anchorTarget || !anchorTarget.parentNode) return;
+    if (document.querySelector(".omni-chapter-complete-bar")) return;
+
+    var bar = document.createElement("div");
+    bar.className = "omni-chapter-complete-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", IS_EN ? "Chapter mastery status" : "本章学习进度");
+    bar.innerHTML =
+      '<div class="omni-complete-meta"></div>' +
+      '<button type="button" class="omni-complete-btn" aria-pressed="false"></button>';
+    anchorTarget.parentNode.insertBefore(bar, anchorTarget);
+    completionBarEl = bar;
+
+    bar.querySelector(".omni-complete-btn").addEventListener("click", function () {
+      var nowDone = !isChapterCompleted(pageKey);
+      setChapterCompleted(pageKey, nowDone, false);
+    });
+    refreshCompletionBarUI();
+  }
+
+  function updateTrackAwarePager() {
+    var pager = document.querySelector(".main .pager, nav.pager");
+    if (!pager) return;
+    var pageKey = getCurrentPageKey();
+    if (pageKey.indexOf("research/") === 0) return;
+
+    if (!origPagerCache) {
+      var origLinks = Array.prototype.slice.call(pager.querySelectorAll("a"));
+      var origPrev = null;
+      var origNext = null;
+      for (var i = 0; i < origLinks.length; i++) {
+        var txt = (origLinks[i].textContent || "").trim();
+        var href = origLinks[i].getAttribute("href") || "";
+        if (txt.indexOf("←") !== -1) origPrev = { href: href, text: txt };
+        else if (txt.indexOf("→") !== -1) origNext = { href: href, text: txt };
+        else if (!origPrev && i === 0) origPrev = { href: href, text: txt };
+        else origNext = { href: href, text: txt };
+      }
+      origPagerCache = { prev: origPrev, next: origNext, rawHtml: pager.innerHTML };
+    }
+
+    var track = getActiveTrackObj();
+    if (track.id === "research") {
+      pager.innerHTML = origPagerCache.rawHtml;
+      return;
+    }
+
+    var list = track.chapters;
+    var idx = list.indexOf(pageKey);
+    var trackShort = IS_EN ? track.shortEn : track.shortZh;
+    var prefix = getSiteRootPrefix();
+
+    var prevTrack = null;
+    var nextTrack = null;
+    if (idx !== -1) {
+      if (idx > 0) prevTrack = list[idx - 1];
+      if (idx < list.length - 1) nextTrack = list[idx + 1];
+    } else {
+      // Off-track chapter: point reader to the next uncompleted stop on active track
+      for (var u = 0; u < list.length; u++) {
+        if (!isChapterCompleted(list[u])) {
+          nextTrack = list[u];
+          break;
+        }
+      }
+      if (!nextTrack && list.length) nextTrack = list[0];
+    }
+
+    var leftHtml = '<div class="pager-col pager-col--prev">';
+    if (prevTrack) {
+      leftHtml +=
+        '<a class="pager-track-btn" href="' + escHtml(prefix + prevTrack) + '">' +
+          escHtml("← " + (IS_EN ? (trackShort + " Prev: ") : (trackShort + "上一站：")) + getChapterTitle(prevTrack)) +
+        "</a>";
+    }
+    if (origPagerCache.prev && isSafeHref(origPagerCache.prev.href)) {
+      leftHtml +=
+        '<span class="pager-seq-sub">' +
+          escHtml(IS_EN ? "Sequential: " : "顺序上一章：") +
+          '<a href="' + escHtml(origPagerCache.prev.href) + '">' + escHtml(origPagerCache.prev.text.replace(/^←\s*/, "")) + "</a>" +
+        "</span>";
+    }
+    leftHtml += "</div>";
+
+    var rightHtml = '<div class="pager-col pager-col--next">';
+    if (nextTrack) {
+      var nextLabel = idx === -1
+        ? (IS_EN ? ("Return to " + trackShort + ": ") : ("回到" + trackShort + "下一站："))
+        : (IS_EN ? (trackShort + " Next: ") : (trackShort + "下一站："));
+      rightHtml +=
+        '<a class="pager-track-btn" href="' + escHtml(prefix + nextTrack) + '">' +
+          escHtml(nextLabel + getChapterTitle(nextTrack) + " →") +
+        "</a>";
+    } else if (idx === list.length - 1) {
+      var finishHref = prefix + (track.id === "sprint" ? "00_overview.html?track=builder" : "ecosystem.html");
+      var finishText = track.id === "sprint"
+        ? (IS_EN ? "Sprint Complete! Switch to Builder Track →" : "已完成极速轨全部 6 站 · 进阶实战轨 →")
+        : (IS_EN ? "Builder Complete! Open Ecosystem & Selection →" : "已完成实战轨全部 12 站 · 前往生态选型 →");
+      rightHtml += '<a class="pager-track-btn" href="' + escHtml(finishHref) + '">' + escHtml(finishText) + "</a>";
+    }
+    if (origPagerCache.next && isSafeHref(origPagerCache.next.href)) {
+      rightHtml +=
+        '<span class="pager-seq-sub">' +
+          escHtml(IS_EN ? "Sequential: " : "顺序下一章：") +
+          '<a href="' + escHtml(origPagerCache.next.href) + '">' + escHtml(origPagerCache.next.text.replace(/\s*→$/, "")) + "</a>" +
+        "</span>";
+    }
+    rightHtml += "</div>";
+
+    pager.innerHTML = leftHtml + rightHtml;
+  }
+
+  /* ---------------- 5. 3px Reading Progress Bar + Section ScrollSpy ---------------- */
+
+  function initReadingProgressAndScrollSpy() {
+    var progressHost = document.createElement("div");
+    progressHost.className = "omni-read-progress";
+    progressHost.setAttribute("aria-hidden", "true");
+    progressHost.innerHTML = '<div class="omni-read-progress-bar"></div>';
+    document.body.appendChild(progressHost);
+    var progressFill = progressHost.querySelector(".omni-read-progress-bar");
+
+    var content = document.querySelector(".main .content, .content");
+    var headings = content ? Array.prototype.slice.call(content.querySelectorAll("h2[id], h3[id]")) : [];
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".sidebar .toc-sub a[href^='#']"));
+    var tocMap = Object.create(null);
+    for (var t = 0; t < tocLinks.length; t++) {
+      var hid = (tocLinks[t].getAttribute("href") || "").slice(1);
+      if (hid) tocMap[hid] = tocLinks[t];
+    }
+
+    var spyBar = null;
+    var spyText = null;
+    var spyPct = null;
+    var spySelect = null;
+    var topbar = document.querySelector(".site-topbar");
+    if (headings.length >= 2 && topbar && topbar.parentNode) {
+      spyBar = document.createElement("div");
+      spyBar.className = "omni-scrollspy-bar is-hidden";
+      spyBar.setAttribute("aria-label", IS_EN ? "Current section" : "当前阅读小节");
+      var opts = headings.map(function (h) {
+        var prefix = h.tagName === "H3" ? "· " : "";
+        return '<option value="' + escHtml(h.id) + '">' + escHtml(prefix + (h.textContent || "").trim()) + "</option>";
+      }).join("");
+      spyBar.innerHTML =
+        '<div class="omni-scrollspy-current">' +
+          '<span class="omni-scrollspy-dot" aria-hidden="true"></span>' +
+          '<span class="omni-scrollspy-text"></span>' +
+        "</div>" +
+        '<div class="omni-scrollspy-right">' +
+          '<span class="omni-scrollspy-pct">0%</span>' +
+          '<select class="omni-scrollspy-select" aria-label="' + escHtml(IS_EN ? "Jump to section" : "快速跳转小节") + '">' + opts + "</select>" +
+        "</div>";
+      topbar.parentNode.insertBefore(spyBar, topbar.nextSibling);
+      spyText = spyBar.querySelector(".omni-scrollspy-text");
+      spyPct = spyBar.querySelector(".omni-scrollspy-pct");
+      spySelect = spyBar.querySelector(".omni-scrollspy-select");
+      spySelect.addEventListener("change", function () {
+        if (spySelect.value) jumpToTarget(spySelect.value);
+      });
+    }
+
+    var pageKey = getCurrentPageKey();
+    var h1 = document.querySelector(".main h1, .content h1");
+    var scrollRaf = 0;
+    var lastRecordedPct = -1;
+    var autoCompleted = isChapterCompleted(pageKey);
+    var activeHeadingId = "";
+
+    function updateOnScroll() {
+      scrollRaf = 0;
+      var docEl = document.documentElement;
+      var scrollTop = window.scrollY || docEl.scrollTop || 0;
+      var maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      var ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
+      var pct = Math.round(ratio * 100);
+      progressFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+
+      if (spyPct) spyPct.textContent = pct + "%";
+
+      // Record lastVisited progress periodically
+      if (Math.abs(pct - lastRecordedPct) >= 10) {
+        lastRecordedPct = pct;
+        recordLastVisited(pct);
+      }
+
+      // Auto-mark chapter mastered once reader genuinely scrolls past 80%
+      if (!autoCompleted && scrollTop > 160 && pct >= 80 &&
+          (CHAPTER_TITLES[pageKey] || pageKey.indexOf("research/") === 0)) {
+        autoCompleted = true;
+        setChapterCompleted(pageKey, true, true);
+        showToast(IS_EN
+          ? "Reached 80% — chapter marked mastered ✓"
+          : "已读过 80%，自动标记本章已掌握 ✓");
+      }
+
+      if (headings.length) {
+        var topOffset = (topbar ? topbar.offsetHeight : 54) + 52;
+        var current = headings[0];
+        for (var i = 0; i < headings.length; i++) {
+          var rect = headings[i].getBoundingClientRect();
+          if (rect.top <= topOffset) {
+            current = headings[i];
+          } else {
+            break;
+          }
+        }
+        if (current && current.id !== activeHeadingId) {
+          activeHeadingId = current.id;
+          if (spyText) spyText.textContent = (current.textContent || "").trim();
+          if (spySelect && spySelect.value !== current.id) spySelect.value = current.id;
+          for (var k = 0; k < tocLinks.length; k++) {
+            tocLinks[k].classList.remove("is-scrollspy-active");
+          }
+          var activeLink = tocMap[current.id];
+          if (activeLink) activeLink.classList.add("is-scrollspy-active");
+        }
+        if (spyBar) {
+          var pastH1 = h1 ? (h1.getBoundingClientRect().bottom < (topbar ? topbar.offsetHeight : 52)) : (scrollTop > 220);
+          spyBar.classList.toggle("is-hidden", !pastH1);
+        }
+      }
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateOnScroll);
+    }, { passive: true });
+    window.addEventListener("resize", function () {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateOnScroll);
+    }, { passive: true });
+    window.addEventListener("pagehide", function () {
+      var docEl = document.documentElement;
+      var maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      var pct = Math.round(Math.max(0, Math.min(1, (window.scrollY || 0) / maxScroll)) * 100);
+      recordLastVisited(pct);
+    });
+    updateOnScroll();
+  }
+
+  /* ---------------- 6. Zero-Dependency Fullscreen Zoomable Lightbox ---------------- */
+
+  var lightboxState = {
+    backdrop: null,
+    captionEl: null,
+    zoomEl: null,
+    stageEl: null,
+    mediaWrap: null,
+    scale: 1,
+    tx: 0,
+    ty: 0,
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    pinchStartDist: 0,
+    pinchStartScale: 1,
+    lastTrigger: null
+  };
+
+  function applyLightboxTransform() {
+    if (!lightboxState.mediaWrap) return;
+    lightboxState.mediaWrap.style.transform =
+      "translate(" + lightboxState.tx.toFixed(1) + "px, " + lightboxState.ty.toFixed(1) + "px) scale(" + lightboxState.scale.toFixed(3) + ")";
+    if (lightboxState.zoomEl) {
+      lightboxState.zoomEl.textContent = Math.round(lightboxState.scale * 100) + "%";
+    }
+  }
+
+  function setLightboxZoom(nextScale) {
+    var clamped = Math.max(0.5, Math.min(5, Number(nextScale) || 1));
+    lightboxState.scale = clamped;
+    if (clamped <= 1.02) {
+      lightboxState.tx = 0;
+      lightboxState.ty = 0;
+    }
+    applyLightboxTransform();
+  }
+
+  function closeLightbox() {
+    if (!lightboxState.backdrop || lightboxState.backdrop.hidden) return;
+    lightboxState.backdrop.hidden = true;
+    document.documentElement.classList.remove("omni-search-open");
+    if (lightboxState.mediaWrap) lightboxState.mediaWrap.innerHTML = "";
+    if (lightboxState.lastTrigger && typeof lightboxState.lastTrigger.focus === "function") {
+      try { lightboxState.lastTrigger.focus(); } catch (_e) {}
+    }
+    lightboxState.lastTrigger = null;
+  }
+
+  function ensureLightboxDom() {
+    if (lightboxState.backdrop) return lightboxState.backdrop;
+    var el = document.createElement("div");
+    el.className = "omni-lightbox-backdrop";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", IS_EN ? "Image zoom viewer" : "图表全屏缩放灯箱");
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="omni-lightbox-toolbar">' +
+        '<div class="omni-lightbox-caption"></div>' +
+        '<div class="omni-lightbox-actions">' +
+          '<button type="button" class="omni-lb-btn" data-lb-zoom="out" aria-label="' + escHtml(IS_EN ? "Zoom out" : "缩小") + '">−</button>' +
+          '<span class="omni-lb-zoom-readout">100%</span>' +
+          '<button type="button" class="omni-lb-btn" data-lb-zoom="in" aria-label="' + escHtml(IS_EN ? "Zoom in" : "放大") + '">+</button>' +
+          '<button type="button" class="omni-lb-btn" data-lb-zoom="reset" aria-label="' + escHtml(IS_EN ? "Reset zoom" : "重置比例") + '">1:1</button>' +
+          '<button type="button" class="omni-lb-btn" data-lb-close aria-label="' + escHtml(IS_EN ? "Close viewer" : "关闭灯箱") + '">✕</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="omni-lightbox-stage">' +
+        '<div class="omni-lightbox-media-wrap"></div>' +
+      "</div>" +
+      '<div class="omni-lightbox-hint">' +
+        escHtml(IS_EN ? "Scroll or pinch to zoom · Drag to pan · Double-click to toggle 2.2× · Esc or click backdrop to close" : "滚轮或双指缩放 · 拖拽平移 · 双击切换 2.2× · 按 Esc 或点击暗色遮罩关闭") +
+      "</div>";
+    document.body.appendChild(el);
+
+    lightboxState.backdrop = el;
+    lightboxState.captionEl = el.querySelector(".omni-lightbox-caption");
+    lightboxState.zoomEl = el.querySelector(".omni-lb-zoom-readout");
+    lightboxState.stageEl = el.querySelector(".omni-lightbox-stage");
+    lightboxState.mediaWrap = el.querySelector(".omni-lightbox-media-wrap");
+
+    el.querySelector('[data-lb-zoom="out"]').addEventListener("click", function () {
+      setLightboxZoom(lightboxState.scale / 1.25);
+    });
+    el.querySelector('[data-lb-zoom="in"]').addEventListener("click", function () {
+      setLightboxZoom(lightboxState.scale * 1.25);
+    });
+    el.querySelector('[data-lb-zoom="reset"]').addEventListener("click", function () {
+      lightboxState.tx = 0;
+      lightboxState.ty = 0;
+      setLightboxZoom(1);
+    });
+    el.querySelector("[data-lb-close]").addEventListener("click", closeLightbox);
+
+    var stage = lightboxState.stageEl;
+    stage.addEventListener("click", function (e) {
+      if (e.target === stage) closeLightbox();
+    });
+    stage.addEventListener("dblclick", function (e) {
+      e.preventDefault();
+      if (lightboxState.scale > 1.2) {
+        lightboxState.tx = 0;
+        lightboxState.ty = 0;
+        setLightboxZoom(1);
+      } else {
+        setLightboxZoom(2.2);
+      }
+    });
+    stage.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      var factor = e.deltaY < 0 ? 1.15 : 0.87;
+      setLightboxZoom(lightboxState.scale * factor);
+    }, { passive: false });
+
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch") return;
+      if (lightboxState.scale <= 1.02) return;
+      lightboxState.dragging = true;
+      lightboxState.startX = e.clientX - lightboxState.tx;
+      lightboxState.startY = e.clientY - lightboxState.ty;
+      stage.classList.add("is-dragging");
+      try { stage.setPointerCapture(e.pointerId); } catch (_e) {}
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!lightboxState.dragging) return;
+      lightboxState.tx = e.clientX - lightboxState.startX;
+      lightboxState.ty = e.clientY - lightboxState.startY;
+      applyLightboxTransform();
+    });
+    var endDrag = function () {
+      lightboxState.dragging = false;
+      stage.classList.remove("is-dragging");
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+
+    // Two-finger pinch-to-zoom & single-finger pan on touch devices
+    var touchPan = null;
+    stage.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) {
+        touchPan = null;
+        var dx = e.touches[0].clientX - e.touches[1].clientX;
+        var dy = e.touches[0].clientY - e.touches[1].clientY;
+        lightboxState.pinchStartDist = Math.hypot(dx, dy) || 1;
+        lightboxState.pinchStartScale = lightboxState.scale;
+      } else if (e.touches.length === 1 && lightboxState.scale > 1.02) {
+        touchPan = {
+          sx: e.touches[0].clientX - lightboxState.tx,
+          sy: e.touches[0].clientY - lightboxState.ty
+        };
+      }
+    }, { passive: true });
+    stage.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 2 && lightboxState.pinchStartDist > 0) {
+        e.preventDefault();
+        var dx = e.touches[0].clientX - e.touches[1].clientX;
+        var dy = e.touches[0].clientY - e.touches[1].clientY;
+        var dist = Math.hypot(dx, dy);
+        setLightboxZoom(lightboxState.pinchStartScale * (dist / lightboxState.pinchStartDist));
+      } else if (e.touches.length === 1 && touchPan) {
+        e.preventDefault();
+        lightboxState.tx = e.touches[0].clientX - touchPan.sx;
+        lightboxState.ty = e.touches[0].clientY - touchPan.sy;
+        applyLightboxTransform();
+      }
+    }, { passive: false });
+    stage.addEventListener("touchend", function () {
+      lightboxState.pinchStartDist = 0;
+      touchPan = null;
+    }, { passive: true });
+
+    document.addEventListener("keydown", function (e) {
+      if (!lightboxState.backdrop || lightboxState.backdrop.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeLightbox();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        setLightboxZoom(lightboxState.scale * 1.25);
+      } else if (e.key === "-") {
+        e.preventDefault();
+        setLightboxZoom(lightboxState.scale / 1.25);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        lightboxState.tx = 0;
+        lightboxState.ty = 0;
+        setLightboxZoom(1);
+      }
+    });
+    return el;
+  }
+
+  function openLightboxForElement(el) {
+    var backdrop = ensureLightboxDom();
+    lightboxState.lastTrigger = el;
+    lightboxState.scale = 1;
+    lightboxState.tx = 0;
+    lightboxState.ty = 0;
+
+    var fig = el.closest ? el.closest("figure, .book-figure") : null;
+    var cap = fig && fig.querySelector("figcaption")
+      ? (fig.querySelector("figcaption").textContent || "").trim()
+      : (el.getAttribute("alt") || el.getAttribute("aria-label") || (IS_EN ? "Figure preview" : "图表放大预览"));
+    lightboxState.captionEl.textContent = cap;
+    lightboxState.mediaWrap.innerHTML = "";
+
+    if (el.tagName === "IMG") {
+      var img = document.createElement("img");
+      img.src = el.currentSrc || el.getAttribute("src") || "";
+      img.alt = el.getAttribute("alt") || cap;
+      lightboxState.mediaWrap.appendChild(img);
+    } else if (el.tagName && el.tagName.toLowerCase() === "svg") {
+      var clone = el.cloneNode(true);
+      clone.removeAttribute("class");
+      lightboxState.mediaWrap.appendChild(clone);
+    }
+
+    applyLightboxTransform();
+    backdrop.hidden = false;
+    document.documentElement.classList.add("omni-search-open");
+    var closeBtn = backdrop.querySelector("[data-lb-close]");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function initImageLightbox() {
+    var bindZoomable = function (el) {
+      if (!el || el.dataset.omniLightboxBound === "1") return;
+      if (el.closest("a, mjx-container, .MathJax, .site-topbar, .sidebar, .omni-lightbox-backdrop")) return;
+      el.dataset.omniLightboxBound = "1";
+      el.classList.add("omni-zoomable");
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+      if (!el.getAttribute("title")) {
+        el.setAttribute("title", IS_EN ? "Click to open fullscreen zoom" : "点击全屏缩放查看");
+      }
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        openLightboxForElement(el);
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLightboxForElement(el);
+        }
+      });
+    };
+
+    document.querySelectorAll(".main .content img, .book-figure img, .content figure img").forEach(bindZoomable);
+    document.querySelectorAll(".main .content svg").forEach(function (svg) {
+      if (svg.closest("mjx-container, .MathJax, button, .callout-icon, .details-icon")) return;
+      var r = svg.getBoundingClientRect();
+      var vb = svg.getAttribute("viewBox");
+      if ((r.width >= 90 && r.height >= 60) || (vb && !svg.classList.contains("callout-icon") && !svg.classList.contains("details-icon"))) {
+        bindZoomable(svg);
+      }
+    });
+  }
+
+  /* ---------------- 7. All-Path ensureArchiveOpenForTarget + MathJax Reflow + Wide Math Fit ---------------- */
 
   var mathReflowChain = Promise.resolve();
   var mathPendingScopes = [];
@@ -338,7 +1565,6 @@
       plans[p].c.style.setProperty("font-size", (plans[p].scale * 100).toFixed(2) + "%", "important");
     }
 
-    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
     for (var l = 0; l < labeledItems.length; l++) {
       var lItem = labeledItems[l];
       var lScale = lItem.scale;
@@ -375,7 +1601,6 @@
           var shiftPx = Math.min(MATH_FIT_TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
           if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
         } else {
-          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
           var minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + MATH_FIT_TARGET_TAG_GAP_PX));
           if (minSvgW > floorOuter.width + 1) {
             lItem.svg.style.width = minSvgW + "px";
@@ -384,8 +1609,6 @@
       }
     }
 
-    // Preserve MathJax's own label (including the assistive tree). If only
-    // reserving the side columns causes overflow, show its tag on a second line.
     for (var s = 0; s < items.length; s++) {
       var eqC = items[s].c;
       var eqSvg = items[s].svg;
@@ -501,7 +1724,6 @@
     var mjx = window.MathJax;
     var startupPromise = watchMathStartup();
 
-    // Never fire a concurrent typesetPromise() while MathJax startup typesetting is still running.
     if (startupPromise && !mathStartupSettled) {
       return;
     }
@@ -583,9 +1805,14 @@
         cur.open = true;
         changed = true;
       }
-      if (document.documentElement.classList.contains("beginner-mode") &&
+      if ((document.documentElement.classList.contains("beginner-mode") ||
+           document.documentElement.dataset.readingDepth === "beginner") &&
           cur.matches && cur.matches("details.details-proof, details.details-reading, details.details-script, [data-level='advanced'], [data-tier='L3']")) {
         cur.classList.add("beginner-force-show");
+        changed = true;
+      }
+      if (cur.classList && cur.classList.contains("is-delta-hidden-basic")) {
+        cur.classList.add("is-delta-user-open");
         changed = true;
       }
       cur = cur.parentElement;
@@ -609,7 +1836,7 @@
     ensureArchiveOpenForTarget(el);
     requestAnimationFrame(function () {
       var topbar = document.querySelector(".site-topbar");
-      var offset = (topbar ? topbar.offsetHeight : 54) + 14;
+      var offset = (topbar ? topbar.offsetHeight : 54) + 28;
       var y = el.getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top: Math.max(0, y), left: 0, behavior: "smooth" });
     });
@@ -706,13 +1933,17 @@
     }, true);
   }
 
-  /* ---------------- 4. Interactive Waveform Audio Player Engine ---------------- */
+  /* ---------------- 8. <OmniAcousticDeck> 2.0 Unified Acoustic Stethoscope ---------------- */
 
   var audioPeaksMap = null;
   var activeAwp = null;
   var awpRafId = 0;
   var awpPlayIntentSeq = 0;
   var awpInstances = [];
+  var sharedAudioCtx = null;
+  var audioGainMap = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  var crossfadingAudio = typeof WeakSet !== "undefined" ? new WeakSet() : null;
+  var CROSSFADE_SEC = 0.015; // 15 ms click-free smooth crossfade
 
   function normalizeAudioKey(src) {
     if (!src) return "";
@@ -734,17 +1965,85 @@
     }
   }
 
-  function pauseAllAudioExcept(exceptInst) {
+  function getSharedAudioCtx() {
+    if (window.location.protocol === "file:") return null;
+    if (sharedAudioCtx) return sharedAudioCtx;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      sharedAudioCtx = new Ctx();
+      return sharedAudioCtx;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function ensureGainNodeForAudio(audioEl) {
+    if (!audioEl || !audioGainMap) return null;
+    if (audioGainMap.has(audioEl)) return audioGainMap.get(audioEl);
+    var ctx = getSharedAudioCtx();
+    if (!ctx) return null;
+    try {
+      var src = ctx.createMediaElementSource(audioEl);
+      var gain = ctx.createGain();
+      gain.gain.value = 1;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      var entry = { ctx: ctx, src: src, gain: gain };
+      audioGainMap.set(audioEl, entry);
+      return entry;
+    } catch (_e) {
+      audioGainMap.set(audioEl, null);
+      return null;
+    }
+  }
+
+  function decodeDynamicPeaksIfNeeded(inst) {
+    if (!inst || inst.peaksHydrated || inst.dynamicDecoding) return;
+    if (window.location.protocol === "file:" || typeof fetch !== "function") return;
+    var src = inst.audio && (inst.audio.currentSrc || inst.audio.getAttribute("src"));
+    if (!src) return;
+    var ctx = getSharedAudioCtx();
+    if (!ctx || typeof ctx.decodeAudioData !== "function") return;
+    inst.dynamicDecoding = true;
+    fetch(src)
+      .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+      .then(function (buf) { return buf ? ctx.decodeAudioData(buf) : null; })
+      .then(function (audioBuf) {
+        if (!audioBuf || !audioBuf.length) return;
+        var ch = audioBuf.getChannelData(0);
+        var bins = 160;
+        var step = Math.max(1, Math.floor(ch.length / bins));
+        var peaks = [];
+        var maxPeak = 1e-6;
+        for (var b = 0; b < bins; b++) {
+          var start = b * step;
+          var end = Math.min(ch.length, start + step);
+          var pk = 0;
+          for (var j = start; j < end; j++) {
+            var v = Math.abs(ch[j]);
+            if (v > pk) pk = v;
+          }
+          if (pk > maxPeak) maxPeak = pk;
+          peaks.push(pk);
+        }
+        inst.peaks = peaks.map(function (v) { return Math.round((v / maxPeak) * 100); });
+        inst.peaksHydrated = true;
+        if (!inst.metaDur && audioBuf.duration > 0) inst.metaDur = audioBuf.duration;
+        syncPlayhead(inst);
+      })
+      .catch(function () {});
+  }
+
+  function pauseAllAudioExcept(exceptInst, keepCrossfading) {
     for (var i = 0; i < awpInstances.length; i++) {
       var inst = awpInstances[i];
-      if (inst !== exceptInst && inst.audio && !inst.audio.paused) {
+      if (inst === exceptInst) continue;
+      if (keepCrossfading && crossfadingAudio && crossfadingAudio.has(inst.audio)) continue;
+      if (inst.audio && !inst.audio.paused) {
         try { inst.audio.pause(); } catch (_e) {}
       }
-      if (inst !== exceptInst) {
-        inst.root.classList.remove("is-playing");
-        inst.playBtn.textContent = "▶";
-        inst.playBtn.setAttribute("aria-label", IS_EN ? "Play audio" : "播放音频");
-      }
+      setInstancePlayingVisual(inst, false);
     }
     if (!exceptInst) {
       ++awpPlayIntentSeq;
@@ -771,17 +2070,87 @@
     var rate = Number(sr) || 0;
     if (rate > 0) {
       return rate + " Hz · " + (Number(channels) || 1) + "ch · " +
-        (IS_EN ? "Click waveform to seek, ←/→ nudge" : "点击波形跳播 · ←/→ 微调");
+        (IS_EN ? "Click wave to seek · ±0.5s · A-B loop" : "点击波形跳播 · ±0.5s 微调 · A-B 循环");
     }
-    return IS_EN ? "Click waveform to seek · ←/→ nudge" : "点击波形任意位置跳播 · ←/→ 键盘微调";
+    return IS_EN ? "Click wave to seek · ±0.5s · A-B loop" : "点击波形任意位置跳播 · ±0.5s 微调 · A-B 循环";
+  }
+
+  function setInstancePlayingVisual(inst, playing) {
+    if (!inst) return;
+    if (inst.root) inst.root.classList.toggle("is-playing", playing);
+    if (inst.playBtn) {
+      inst.playBtn.textContent = playing ? "❚❚" : "▶";
+      inst.playBtn.setAttribute("aria-label", IS_EN ? (playing ? "Pause audio" : "Play audio") : (playing ? "暂停音频" : "播放音频"));
+    }
+    if (inst.tdTrigger) {
+      inst.tdTrigger.classList.toggle("is-playing", playing);
+      if (inst.tdPlayBtn) {
+        inst.tdPlayBtn.textContent = playing ? "❚❚" : "▶";
+        inst.tdPlayBtn.setAttribute("aria-label", IS_EN ? (playing ? "Pause audio" : "Play audio") : (playing ? "暂停音频" : "播放音频"));
+      }
+    }
+    if (inst.dockRef) {
+      inst.dockRef.syncVisuals();
+    }
+  }
+
+  function updateLoopButtonUI(inst) {
+    if (!inst || !inst.loopBtn) return;
+    inst.loopBtn.classList.remove("is-armed", "is-active");
+    if (inst.loopEnabled && inst.loopA !== null && inst.loopB !== null) {
+      inst.loopBtn.classList.add("is-active");
+      inst.loopBtn.setAttribute("aria-pressed", "true");
+      inst.loopBtn.textContent = "A-B " + inst.loopA.toFixed(1) + "–" + inst.loopB.toFixed(1) + "s";
+    } else if (inst.loopA !== null) {
+      inst.loopBtn.classList.add("is-armed");
+      inst.loopBtn.setAttribute("aria-pressed", "true");
+      inst.loopBtn.textContent = IS_EN
+        ? ("A:" + inst.loopA.toFixed(1) + "s → Set B")
+        : ("A:" + inst.loopA.toFixed(1) + "s → 设B");
+    } else {
+      inst.loopBtn.setAttribute("aria-pressed", "false");
+      inst.loopBtn.textContent = IS_EN ? "A-B Loop" : "A-B 循环";
+    }
+  }
+
+  function cycleABLoop(inst) {
+    if (!inst) return;
+    var cur = inst.audio ? (inst.audio.currentTime || 0) : 0;
+    var dur = getInstDur(inst);
+    if (inst.loopEnabled) {
+      inst.loopA = null;
+      inst.loopB = null;
+      inst.loopEnabled = false;
+    } else if (inst.loopA === null) {
+      inst.loopA = Math.max(0, Math.min(dur, cur));
+      inst.loopB = null;
+      inst.loopEnabled = false;
+    } else {
+      var a = inst.loopA;
+      var b = cur;
+      if (Math.abs(b - a) < 0.08) {
+        b = Math.min(dur, a + Math.max(0.5, dur * 0.25));
+      }
+      inst.loopA = Math.min(a, b);
+      inst.loopB = Math.max(a, b);
+      if (inst.loopB - inst.loopA < 0.05) {
+        inst.loopA = 0;
+        inst.loopB = dur;
+      }
+      inst.loopEnabled = true;
+      seekAndPlay(inst, inst.loopA, true);
+    }
+    updateLoopButtonUI(inst);
+    syncPlayhead(inst);
   }
 
   function drawWaveform(inst, progressRatio) {
     var canvas = inst.canvas;
     var stage = inst.stage;
+    if (!canvas || !stage) return;
     var rect = stage.getBoundingClientRect();
     var w = Math.max(120, Math.floor(rect.width || 360));
-    var h = Math.max(36, Math.floor(rect.height || 58));
+    var h = Math.max(36, Math.floor(rect.height || 60));
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
       canvas.width = w * dpr;
@@ -793,9 +2162,26 @@
     ctx.clearRect(0, 0, w, h);
 
     var cs = getComputedStyle(document.documentElement);
+    var isDark = document.documentElement.dataset.theme === "dark";
     var playedCol = (cs.getPropertyValue("--cobalt") || "#1C4A86").trim();
-    var restCol = document.documentElement.dataset.theme === "dark" ? "#3B4757" : "#C9C2B3";
-    var midCol = document.documentElement.dataset.theme === "dark" ? "#26303D" : "#E6E1D5";
+    var restCol = isDark ? "#3B4757" : "#C9C2B3";
+    var midCol = isDark ? "#26303D" : "#E6E1D5";
+    var tealCol = (cs.getPropertyValue("--teal") || "#0C6B64").trim();
+
+    // Draw A-B loop region shading & pins if armed/active
+    var dur = getInstDur(inst);
+    if (dur > 0 && inst.loopA !== null) {
+      var xA = Math.max(0, Math.min(1, inst.loopA / dur)) * w;
+      if (inst.loopEnabled && inst.loopB !== null) {
+        var xB = Math.max(0, Math.min(1, inst.loopB / dur)) * w;
+        ctx.fillStyle = isDark ? "rgba(73, 184, 174, 0.22)" : "rgba(12, 107, 100, 0.14)";
+        ctx.fillRect(xA, 0, Math.max(2, xB - xA), h);
+        ctx.fillStyle = tealCol;
+        ctx.fillRect(xB - 1, 0, 2, h);
+      }
+      ctx.fillStyle = tealCol;
+      ctx.fillRect(xA, 0, 2, h);
+    }
 
     var midY = h / 2;
     ctx.fillStyle = midCol;
@@ -818,6 +2204,7 @@
   }
 
   function syncPlayhead(inst, forcedTime) {
+    if (!inst) return;
     var known = hasKnownDur(inst);
     var dur = known ? getInstDur(inst) : 0;
     var rawCur = forcedTime !== undefined && forcedTime !== null
@@ -825,10 +2212,15 @@
       : ((inst.audio && inst.audio.currentTime) || 0);
     var cur = known ? Math.max(0, Math.min(dur, rawCur)) : Math.max(0, rawCur);
     var ratio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
-    inst.playhead.style.left = (ratio * 100).toFixed(3) + "%";
-    inst.timeEl.textContent = fmtSec(cur) + " / " + (known ? fmtSec(dur) : "--");
-    inst.stage.setAttribute("aria-valuemax", known ? dur.toFixed(2) : "0");
-    inst.stage.setAttribute("aria-valuenow", cur.toFixed(2));
+    if (inst.playhead) inst.playhead.style.left = (ratio * 100).toFixed(3) + "%";
+    if (inst.timeEl) inst.timeEl.textContent = fmtSec(cur) + " / " + (known ? fmtSec(dur) : "--");
+    if (inst.stage) {
+      inst.stage.setAttribute("aria-valuemax", known ? dur.toFixed(2) : "0");
+      inst.stage.setAttribute("aria-valuenow", cur.toFixed(2));
+    }
+    if (inst.tdDurEl && known) {
+      inst.tdDurEl.textContent = fmtSec(dur);
+    }
     drawWaveform(inst, ratio);
   }
 
@@ -838,11 +2230,17 @@
       stopAwpRaf();
       return;
     }
+    if (activeAwp.loopEnabled && activeAwp.loopA !== null && activeAwp.loopB !== null) {
+      if (activeAwp.audio.currentTime >= activeAwp.loopB - 0.012) {
+        try { activeAwp.audio.currentTime = activeAwp.loopA; } catch (_e) {}
+      }
+    }
     syncPlayhead(activeAwp);
     awpRafId = requestAnimationFrame(awpTickRaf);
   }
 
   function seekAndPlay(inst, targetSec, shouldPlay) {
+    if (!inst || !inst.audio) return;
     var mySeq = ++awpPlayIntentSeq;
     var dur = getInstDur(inst);
     var clamped = Math.max(0, Math.min(dur, Number(targetSec) || 0));
@@ -856,7 +2254,15 @@
       try { inst.audio.currentTime = safeT; } catch (_e) {}
       syncPlayhead(inst, safeT);
       if (wantPlay && intentSeq === awpPlayIntentSeq) {
-        pauseAllAudioExcept(inst);
+        pauseAllAudioExcept(inst, false);
+        var gn = ensureGainNodeForAudio(inst.audio);
+        if (gn) {
+          if (gn.ctx.state === "suspended") gn.ctx.resume().catch(function () {});
+          gn.gain.cancelScheduledValues(gn.ctx.currentTime);
+          gn.gain.setValueAtTime(1, gn.ctx.currentTime);
+        } else {
+          inst.audio.volume = 1;
+        }
         var p = inst.audio.play();
         if (p && typeof p.catch === "function") p.catch(function () {});
       }
@@ -880,6 +2286,117 @@
     }
   }
 
+  /* 15 ms Click-Free Smooth Crossfade Hot-Switch between two instances at exact same timestamp */
+  function crossfadeSwitch(fromInst, toInst) {
+    if (!toInst || !toInst.audio) return;
+    if (fromInst === toInst) {
+      if (toInst.audio.paused) {
+        seekAndPlay(toInst, toInst.audio.currentTime || 0, true);
+      }
+      return;
+    }
+
+    var wasPlaying = Boolean(fromInst && fromInst.audio && !fromInst.audio.paused);
+    var syncTime = fromInst && fromInst.audio ? (fromInst.audio.currentTime || 0) : 0;
+    var rate = fromInst && fromInst.audio ? (fromInst.audio.playbackRate || 1) : 1;
+
+    // Transfer playback rate & A-B loop bounds seamlessly
+    toInst.audio.playbackRate = rate;
+    toInst.audio.defaultPlaybackRate = rate;
+    if (fromInst) {
+      toInst.loopA = fromInst.loopA;
+      toInst.loopB = fromInst.loopB;
+      toInst.loopEnabled = fromInst.loopEnabled;
+      updateLoopButtonUI(toInst);
+    }
+    if (toInst.root) {
+      toInst.root.querySelectorAll(".awp-rate-btn").forEach(function (b) {
+        var match = Math.abs(Number(b.dataset.rate) - rate) < 0.01;
+        b.classList.toggle("active", match);
+        b.setAttribute("aria-pressed", String(match));
+      });
+    }
+
+    if (!wasPlaying) {
+      seekAndPlay(toInst, syncTime, true);
+      return;
+    }
+
+    var mySeq = ++awpPlayIntentSeq;
+    var fromAudio = fromInst.audio;
+    var toAudio = toInst.audio;
+
+    var startFade = function () {
+      if (mySeq !== awpPlayIntentSeq) return;
+      var liveTime = (fromAudio && !fromAudio.paused && Number.isFinite(fromAudio.currentTime))
+        ? fromAudio.currentTime
+        : syncTime;
+      var realToDur = getInstDur(toInst);
+      var liveTargetT = Math.max(0, Math.min(Math.max(0, realToDur - 0.03), liveTime));
+      if (crossfadingAudio) {
+        crossfadingAudio.add(fromAudio);
+        crossfadingAudio.add(toAudio);
+      }
+      try { toAudio.currentTime = liveTargetT; } catch (_e) {}
+
+      var fromGn = ensureGainNodeForAudio(fromAudio);
+      var toGn = ensureGainNodeForAudio(toAudio);
+
+      if (fromGn && toGn && fromGn.ctx === toGn.ctx) {
+        var ctx = toGn.ctx;
+        if (ctx.state === "suspended") ctx.resume().catch(function () {});
+        var now = ctx.currentTime;
+        fromGn.gain.cancelScheduledValues(now);
+        toGn.gain.cancelScheduledValues(now);
+        fromGn.gain.setValueAtTime(Math.max(0.0001, fromGn.gain.value || 1), now);
+        fromGn.gain.linearRampToValueAtTime(0.0001, now + CROSSFADE_SEC);
+        toGn.gain.setValueAtTime(0.0001, now);
+        toGn.gain.linearRampToValueAtTime(1.0, now + CROSSFADE_SEC);
+        var p = toAudio.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+        setTimeout(function () {
+          try { fromAudio.pause(); } catch (_e) {}
+          fromGn.gain.cancelScheduledValues(ctx.currentTime);
+          fromGn.gain.setValueAtTime(1.0, ctx.currentTime);
+          if (crossfadingAudio) {
+            crossfadingAudio.delete(fromAudio);
+            crossfadingAudio.delete(toAudio);
+          }
+          setInstancePlayingVisual(fromInst, false);
+        }, Math.ceil(CROSSFADE_SEC * 1000) + 8);
+      } else {
+        // Fallback smooth volume crossfade (e.g. file:// or restricted AudioContext)
+        toAudio.volume = 0.05;
+        var pf = toAudio.play();
+        if (pf && typeof pf.catch === "function") pf.catch(function () {});
+        setTimeout(function () {
+          try { fromAudio.volume = 0.45; toAudio.volume = 0.55; } catch (_e) {}
+        }, 5);
+        setTimeout(function () {
+          try { fromAudio.volume = 0.05; toAudio.volume = 1.0; } catch (_e) {}
+        }, 11);
+        setTimeout(function () {
+          try { fromAudio.pause(); fromAudio.volume = 1.0; } catch (_e) {}
+          if (crossfadingAudio) {
+            crossfadingAudio.delete(fromAudio);
+            crossfadingAudio.delete(toAudio);
+          }
+          setInstancePlayingVisual(fromInst, false);
+        }, 18);
+      }
+      activeAwp = toInst;
+      setInstancePlayingVisual(toInst, true);
+      syncPlayhead(toInst, liveTargetT);
+    };
+
+    if (toAudio.readyState === 0) {
+      toAudio.addEventListener("loadedmetadata", startFade, { once: true });
+      try { toAudio.load(); } catch (_e) {}
+    } else {
+      startFade();
+    }
+  }
+
   function redrawAllWaveforms() {
     for (var i = 0; i < awpInstances.length; i++) {
       syncPlayhead(awpInstances[i]);
@@ -895,24 +2412,10 @@
     return arr;
   }
 
-  function upgradeAudioElement(audioEl) {
-    if (!audioEl || audioEl.dataset.awpReady === "1") return null;
-    audioEl.dataset.awpReady = "1";
-
-    var rawSrc = audioEl.getAttribute("src") || (audioEl.querySelector("source") && audioEl.querySelector("source").getAttribute("src")) || "";
-    var relKey = normalizeAudioKey(rawSrc);
-    var label = audioEl.getAttribute("aria-label") || relKey.split("/").pop() || (IS_EN ? "Audio sample" : "音频样本");
-    var rec = audioPeaksMap && audioPeaksMap[relKey] ? audioPeaksMap[relKey] : null;
-    var peaks = rec && Array.isArray(rec.peaks) && rec.peaks.length ? rec.peaks : fallbackPeaks(160);
-    var metaDur = rec && Number(rec.duration_sec) > 0 ? Number(rec.duration_sec) : 0;
-    var sr = rec && rec.sample_rate ? rec.sample_rate : 0;
-
+  function buildDeckShell(label, metaDur, metaText) {
     var wrap = document.createElement("div");
-    wrap.className = "audio-wave-player";
-    wrap.dataset.audioKey = relKey;
-
-    var metaText = formatAudioMeta(sr, rec && rec.channels);
-
+    wrap.className = "audio-wave-player omni-acoustic-deck";
+    wrap.dataset.component = "OmniAcousticDeck";
     wrap.innerHTML =
       '<div class="awp-header">' +
         '<div class="awp-left">' +
@@ -921,6 +2424,11 @@
         "</div>" +
         '<div class="awp-controls">' +
           '<span class="awp-time">0.00s / ' + escHtml(metaDur > 0 ? fmtSec(metaDur) : "--") + "</span>" +
+          '<span class="awp-nudge-group" role="group" aria-label="' + escHtml(IS_EN ? "Step seek" : "微调跳播") + '">' +
+            '<button type="button" class="oad-ctrl-btn" data-nudge="-0.5" title="' + escHtml(IS_EN ? "Back 0.5s" : "快退 0.5 秒") + '">−0.5s</button>' +
+            '<button type="button" class="oad-ctrl-btn" data-nudge="0.5" title="' + escHtml(IS_EN ? "Forward 0.5s" : "快进 0.5 秒") + '">+0.5s</button>' +
+          "</span>" +
+          '<button type="button" class="oad-ctrl-btn oad-loop-btn" data-ab-loop aria-pressed="false" title="' + escHtml(IS_EN ? "Click to set A, click again to set B loop, third click clears" : "第 1 次设起点 A，第 2 次设终点 B 循环，第 3 次清除") + '">' + escHtml(IS_EN ? "A-B Loop" : "A-B 循环") + "</button>" +
           '<span class="awp-rates" role="group" aria-label="' + escHtml(IS_EN ? "Playback speed" : "播放倍速") + '">' +
             '<button type="button" class="awp-rate-btn" data-rate="0.75" aria-pressed="false">0.75×</button>' +
             '<button type="button" class="awp-rate-btn active" data-rate="1" aria-pressed="true">1×</button>' +
@@ -935,44 +2443,61 @@
         '<span class="awp-hover-tip" aria-hidden="true">0.00s</span>' +
       "</div>" +
       '<div class="awp-meta"><span>' + escHtml(metaText) + "</span></div>";
+    return wrap;
+  }
 
-    audioEl.parentNode.insertBefore(wrap, audioEl);
-    audioEl.classList.add("awp-native-audio");
-    audioEl.removeAttribute("controls");
-    wrap.appendChild(audioEl);
+  function bindDeckControls(wrap, getActiveInst) {
+    var playBtn = wrap.querySelector(".awp-play-btn");
+    var stage = wrap.querySelector(".awp-wave-stage");
+    var hoverLine = wrap.querySelector(".awp-hover-line");
+    var hoverTip = wrap.querySelector(".awp-hover-tip");
+    var loopBtn = wrap.querySelector("[data-ab-loop]");
 
-    var inst = {
-      root: wrap,
-      audio: audioEl,
-      relKey: relKey,
-      peaks: peaks,
-      metaDur: metaDur,
-      playBtn: wrap.querySelector(".awp-play-btn"),
-      timeEl: wrap.querySelector(".awp-time"),
-      metaEl: wrap.querySelector(".awp-meta span"),
-      stage: wrap.querySelector(".awp-wave-stage"),
-      canvas: wrap.querySelector(".awp-canvas"),
-      playhead: wrap.querySelector(".awp-playhead"),
-      hoverLine: wrap.querySelector(".awp-hover-line"),
-      hoverTip: wrap.querySelector(".awp-hover-tip")
-    };
-
-    inst.playBtn.addEventListener("click", function () {
+    playBtn.addEventListener("click", function () {
+      var inst = getActiveInst();
+      if (!inst || !inst.audio) return;
       ++awpPlayIntentSeq;
-      if (audioEl.paused) {
-        pauseAllAudioExcept(inst);
-        var p = audioEl.play();
+      if (inst.audio.paused) {
+        decodeDynamicPeaksIfNeeded(inst);
+        pauseAllAudioExcept(inst, false);
+        var gn = ensureGainNodeForAudio(inst.audio);
+        if (gn) {
+          if (gn.ctx.state === "suspended") gn.ctx.resume().catch(function () {});
+          gn.gain.cancelScheduledValues(gn.ctx.currentTime);
+          gn.gain.setValueAtTime(1, gn.ctx.currentTime);
+        } else {
+          inst.audio.volume = 1;
+        }
+        var p = inst.audio.play();
         if (p && typeof p.catch === "function") p.catch(function () {});
       } else {
-        audioEl.pause();
+        inst.audio.pause();
       }
     });
 
+    wrap.querySelectorAll("[data-nudge]").forEach(function (nb) {
+      nb.addEventListener("click", function () {
+        var inst = getActiveInst();
+        if (!inst || !inst.audio) return;
+        var delta = Number(nb.dataset.nudge) || 0;
+        var cur = inst.audio._pendingSeek ? inst.audio._pendingSeek.target : (inst.audio.currentTime || 0);
+        seekAndPlay(inst, cur + delta, !inst.audio.paused);
+      });
+    });
+
+    if (loopBtn) {
+      loopBtn.addEventListener("click", function () {
+        cycleABLoop(getActiveInst());
+      });
+    }
+
     wrap.querySelectorAll(".awp-rate-btn").forEach(function (rb) {
       rb.addEventListener("click", function () {
+        var inst = getActiveInst();
+        if (!inst || !inst.audio) return;
         var r = Number(rb.dataset.rate) || 1;
-        audioEl.playbackRate = r;
-        audioEl.defaultPlaybackRate = r;
+        inst.audio.playbackRate = r;
+        inst.audio.defaultPlaybackRate = r;
         wrap.querySelectorAll(".awp-rate-btn").forEach(function (b) {
           var match = b === rb;
           b.classList.toggle("active", match);
@@ -982,82 +2507,427 @@
     });
 
     var ratioFromClientX = function (clientX) {
-      var rect = inst.stage.getBoundingClientRect();
+      var rect = stage.getBoundingClientRect();
       if (!rect.width) return 0;
       return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     };
 
-    inst.stage.addEventListener("mousemove", function (e) {
+    stage.addEventListener("mousemove", function (e) {
+      var inst = getActiveInst();
+      if (!inst) return;
       var ratio = ratioFromClientX(e.clientX);
       var sec = ratio * getInstDur(inst);
-      inst.stage.classList.add("is-hovering");
-      inst.hoverLine.style.left = (ratio * 100).toFixed(2) + "%";
-      inst.hoverTip.textContent = fmtSec(sec);
-      inst.hoverTip.style.left = (ratio * 100).toFixed(2) + "%";
-      inst.hoverTip.style.transform = ratio < 0.12 ? "translateX(4px)" : (ratio > 0.88 ? "translateX(calc(-100% - 4px))" : "translateX(-50%)");
+      stage.classList.add("is-hovering");
+      hoverLine.style.left = (ratio * 100).toFixed(2) + "%";
+      hoverTip.textContent = fmtSec(sec);
+      hoverTip.style.left = (ratio * 100).toFixed(2) + "%";
+      hoverTip.style.transform = ratio < 0.12 ? "translateX(4px)" : (ratio > 0.88 ? "translateX(calc(-100% - 4px))" : "translateX(-50%)");
     });
-    inst.stage.addEventListener("mouseleave", function () {
-      inst.stage.classList.remove("is-hovering");
+    stage.addEventListener("mouseleave", function () {
+      stage.classList.remove("is-hovering");
     });
-    inst.stage.addEventListener("click", function (e) {
+    stage.addEventListener("click", function (e) {
+      var inst = getActiveInst();
+      if (!inst) return;
       var ratio = ratioFromClientX(e.clientX);
+      decodeDynamicPeaksIfNeeded(inst);
       seekAndPlay(inst, ratio * getInstDur(inst), true);
     });
-    inst.stage.addEventListener("keydown", function (e) {
-      var cur = audioEl._pendingSeek ? audioEl._pendingSeek.target : (audioEl.currentTime || 0);
-      var step = e.shiftKey ? 5 : 1;
+    stage.addEventListener("keydown", function (e) {
+      var inst = getActiveInst();
+      if (!inst || !inst.audio) return;
+      var cur = inst.audio._pendingSeek ? inst.audio._pendingSeek.target : (inst.audio.currentTime || 0);
+      var step = e.shiftKey ? 2 : 0.5;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        seekAndPlay(inst, cur - step, !audioEl.paused);
+        seekAndPlay(inst, cur - step, !inst.audio.paused);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        seekAndPlay(inst, cur + step, !audioEl.paused);
+        seekAndPlay(inst, cur + step, !inst.audio.paused);
       } else if (e.key === "Home") {
         e.preventDefault();
-        seekAndPlay(inst, 0, !audioEl.paused);
+        seekAndPlay(inst, 0, !inst.audio.paused);
       } else if (e.key === "End") {
         e.preventDefault();
         seekAndPlay(inst, getInstDur(inst), false);
       } else if (e.key === " ") {
         e.preventDefault();
-        inst.playBtn.click();
+        playBtn.click();
       }
     });
+  }
 
+  function bindAudioEvents(inst) {
+    var audioEl = inst.audio;
     audioEl.addEventListener("play", function () {
-      pauseAllAudioExcept(inst);
+      decodeDynamicPeaksIfNeeded(inst);
+      pauseAllAudioExcept(inst, true);
       activeAwp = inst;
-      wrap.classList.add("is-playing");
-      inst.playBtn.textContent = "❚❚";
-      inst.playBtn.setAttribute("aria-label", IS_EN ? "Pause audio" : "暂停音频");
+      setInstancePlayingVisual(inst, true);
       syncPlayhead(inst);
       stopAwpRaf();
       awpRafId = requestAnimationFrame(awpTickRaf);
     });
     audioEl.addEventListener("pause", function () {
-      wrap.classList.remove("is-playing");
-      inst.playBtn.textContent = "▶";
-      inst.playBtn.setAttribute("aria-label", IS_EN ? "Play audio" : "播放音频");
+      setInstancePlayingVisual(inst, false);
       if (activeAwp === inst) stopAwpRaf();
       syncPlayhead(inst);
     });
     audioEl.addEventListener("ended", function () {
-      wrap.classList.remove("is-playing");
-      inst.playBtn.textContent = "▶";
+      if (inst.loopEnabled && inst.loopA !== null) {
+        seekAndPlay(inst, inst.loopA, true);
+        return;
+      }
+      setInstancePlayingVisual(inst, false);
       if (activeAwp === inst) { stopAwpRaf(); activeAwp = null; }
       syncPlayhead(inst);
     });
     audioEl.addEventListener("timeupdate", function () { syncPlayhead(inst); });
     audioEl.addEventListener("seeked", function () { syncPlayhead(inst); });
     audioEl.addEventListener("loadedmetadata", function () { syncPlayhead(inst); });
+  }
 
+  function createAudioRecord(audioEl) {
+    var rawSrc = audioEl.getAttribute("src") || (audioEl.querySelector("source") && audioEl.querySelector("source").getAttribute("src")) || "";
+    var relKey = normalizeAudioKey(rawSrc);
+    var label = audioEl.getAttribute("aria-label") || relKey.split("/").pop() || (IS_EN ? "Audio sample" : "音频样本");
+    var rec = audioPeaksMap && audioPeaksMap[relKey] ? audioPeaksMap[relKey] : null;
+    var hasRealPeaks = Boolean(rec && Array.isArray(rec.peaks) && rec.peaks.length);
+    return {
+      relKey: relKey,
+      label: label,
+      peaks: hasRealPeaks ? rec.peaks : fallbackPeaks(160),
+      peaksHydrated: hasRealPeaks,
+      metaDur: rec && Number(rec.duration_sec) > 0 ? Number(rec.duration_sec) : 0,
+      sr: rec && rec.sample_rate ? rec.sample_rate : 0,
+      channels: rec && rec.channels ? rec.channels : 1
+    };
+  }
+
+  function upgradeStandaloneAudio(audioEl) {
+    if (!audioEl || audioEl.dataset.awpReady === "1") return null;
+    audioEl.dataset.awpReady = "1";
+    var info = createAudioRecord(audioEl);
+    var metaText = formatAudioMeta(info.sr, info.channels);
+    var wrap = buildDeckShell(info.label, info.metaDur, metaText);
+    wrap.dataset.audioKey = info.relKey;
+
+    audioEl.parentNode.insertBefore(wrap, audioEl);
+    audioEl.classList.add("awp-native-audio");
+    audioEl.removeAttribute("controls");
+    wrap.appendChild(audioEl);
+
+    var inst = {
+      root: wrap,
+      audio: audioEl,
+      relKey: info.relKey,
+      label: info.label,
+      peaks: info.peaks,
+      peaksHydrated: info.peaksHydrated,
+      metaDur: info.metaDur,
+      loopA: null,
+      loopB: null,
+      loopEnabled: false,
+      playBtn: wrap.querySelector(".awp-play-btn"),
+      timeEl: wrap.querySelector(".awp-time"),
+      titleEl: wrap.querySelector(".awp-title"),
+      metaEl: wrap.querySelector(".awp-meta span"),
+      stage: wrap.querySelector(".awp-wave-stage"),
+      canvas: wrap.querySelector(".awp-canvas"),
+      playhead: wrap.querySelector(".awp-playhead"),
+      loopBtn: wrap.querySelector("[data-ab-loop]")
+    };
+
+    bindDeckControls(wrap, function () { return inst; });
+    bindAudioEvents(inst);
     awpInstances.push(inst);
     syncPlayhead(inst, 0);
     return inst;
   }
 
+  function upgradeTableAudioGroup(tableEl, tableAudios) {
+    if (!tableEl || !tableAudios.length || tableEl.dataset.oadDockReady === "1") return;
+    tableEl.dataset.oadDockReady = "1";
+
+    var hostTarget = tableEl.closest(".table-wrap") || tableEl;
+    var dock = document.createElement("div");
+    dock.className = "oad-table-dock";
+    dock.setAttribute("role", "region");
+    dock.setAttribute("aria-label", IS_EN ? "Acoustic comparison stethoscope deck" : "表格音频声学听诊对比台");
+
+    var trackEntries = [];
+    var activeIdx = 0;
+    var altIdx = tableAudios.length > 1 ? 1 : 0;
+
+    var firstInfo = createAudioRecord(tableAudios[0]);
+    var deckWrap = buildDeckShell(firstInfo.label, firstInfo.metaDur, formatAudioMeta(firstInfo.sr, firstInfo.channels));
+
+    var dockTop = document.createElement("div");
+    dockTop.className = "oad-dock-top";
+    dockTop.innerHTML =
+      '<span class="oad-dock-badge">' +
+        escHtml(IS_EN ? ("Acoustic Stethoscope · " + tableAudios.length + " Tracks") : ("声学听诊对比台 · 共 " + tableAudios.length + " 轨")) +
+      "</span>" +
+      (tableAudios.length >= 2
+        ? '<button type="button" class="oad-ab-hot-btn" data-hot-switch title="' + escHtml(IS_EN ? "Switch A/B at the exact same timestamp with 15 ms crossfade" : "同时间戳 15 ms 无爆音热切 A/B 盲听") + '">' +
+            escHtml(IS_EN ? "⇄ A/B Hot-Switch (15ms)" : "⇄ 同时间戳 A/B 热切 (15ms)") +
+          "</button>"
+        : "");
+
+    var chipRow = document.createElement("div");
+    chipRow.className = "oad-dock-tracks";
+
+    dock.appendChild(dockTop);
+    if (tableAudios.length >= 2) dock.appendChild(chipRow);
+    dock.appendChild(deckWrap);
+
+    if (hostTarget.parentNode) {
+      hostTarget.parentNode.insertBefore(dock, hostTarget.nextSibling);
+    }
+
+    var dockApi = {
+      selectTrack: function (idx, autoPlayCrossfade) {
+        if (idx < 0 || idx >= trackEntries.length) return;
+        var prevInst = trackEntries[activeIdx];
+        if (idx !== activeIdx) {
+          altIdx = activeIdx;
+          activeIdx = idx;
+        }
+        var curInst = trackEntries[activeIdx];
+        // Bind shared deck DOM refs to active track
+        for (var i = 0; i < trackEntries.length; i++) {
+          var t = trackEntries[i];
+          var isSel = i === activeIdx;
+          t.root = isSel ? deckWrap : null;
+          t.playBtn = isSel ? deckWrap.querySelector(".awp-play-btn") : null;
+          t.timeEl = isSel ? deckWrap.querySelector(".awp-time") : null;
+          t.titleEl = isSel ? deckWrap.querySelector(".awp-title") : null;
+          t.metaEl = isSel ? deckWrap.querySelector(".awp-meta span") : null;
+          t.stage = isSel ? deckWrap.querySelector(".awp-wave-stage") : null;
+          t.canvas = isSel ? deckWrap.querySelector(".awp-canvas") : null;
+          t.playhead = isSel ? deckWrap.querySelector(".awp-playhead") : null;
+          t.loopBtn = isSel ? deckWrap.querySelector("[data-ab-loop]") : null;
+        }
+        var titleEl = deckWrap.querySelector(".awp-title");
+        if (titleEl) {
+          titleEl.textContent = curInst.label;
+          titleEl.title = curInst.label;
+        }
+        var metaEl = deckWrap.querySelector(".awp-meta span");
+        if (metaEl) metaEl.textContent = formatAudioMeta(curInst.sr, curInst.channels);
+        updateLoopButtonUI(curInst);
+        dockApi.syncVisuals();
+        syncPlayhead(curInst);
+
+        if (autoPlayCrossfade) {
+          if (prevInst && prevInst !== curInst && prevInst.audio && !prevInst.audio.paused) {
+            crossfadeSwitch(prevInst, curInst);
+          } else if (curInst.audio.paused) {
+            seekAndPlay(curInst, curInst.audio.currentTime || 0, true);
+          } else {
+            curInst.audio.pause();
+          }
+        }
+      },
+      syncVisuals: function () {
+        var anyPlaying = false;
+        for (var i = 0; i < trackEntries.length; i++) {
+          var t = trackEntries[i];
+          var isCur = i === activeIdx;
+          var isAlt = i === altIdx && trackEntries.length >= 2;
+          var isPl = Boolean(t.audio && !t.audio.paused);
+          if (isPl) anyPlaying = true;
+          if (t.tdTrigger) {
+            t.tdTrigger.classList.toggle("is-active-track", isCur);
+            t.tdTrigger.classList.toggle("is-playing", isPl);
+          }
+          if (t.tdPlayBtn) {
+            t.tdPlayBtn.textContent = isPl ? "❚❚" : "▶";
+          }
+          if (t.trEl) t.trEl.classList.toggle("oad-row-active", isCur);
+          if (t.chipBtn) {
+            t.chipBtn.classList.toggle("is-active", isCur);
+            t.chipBtn.classList.toggle("is-playing", isPl);
+            t.chipBtn.classList.toggle("is-slot-b", isAlt && !isCur);
+            t.chipBtn.setAttribute("aria-pressed", String(isCur));
+          }
+        }
+        dock.classList.toggle("is-playing", anyPlaying);
+        deckWrap.classList.toggle("is-playing", anyPlaying);
+        var playBtn = deckWrap.querySelector(".awp-play-btn");
+        if (playBtn) {
+          playBtn.textContent = anyPlaying ? "❚❚" : "▶";
+        }
+        var hotBtn = dockTop.querySelector("[data-hot-switch]");
+        if (hotBtn && trackEntries.length >= 2) {
+          var aLbl = String.fromCharCode(65 + activeIdx);
+          var bLbl = String.fromCharCode(65 + altIdx);
+          hotBtn.textContent = IS_EN
+            ? ("⇄ Hot-Switch " + aLbl + " ⇄ " + bLbl + " (15ms)")
+            : ("⇄ 同时间戳热切 " + aLbl + " ⇄ " + bLbl + " (15ms)");
+        }
+      }
+    };
+
+    for (var idx = 0; idx < tableAudios.length; idx++) {
+      (function (i, audioEl) {
+        audioEl.dataset.awpReady = "1";
+        var info = createAudioRecord(audioEl);
+        var shortName = info.label.replace(/\.wav$/i, "");
+        var tagChar = String.fromCharCode(65 + (i % 26));
+        var tr = audioEl.closest("tr");
+
+        // Compact zero-overflow inline trigger inside <td>
+        var trig = document.createElement("span");
+        trig.className = "oad-td-trigger";
+        trig.innerHTML =
+          '<button type="button" class="oad-td-play" aria-label="' + escHtml((IS_EN ? "Play " : "播放 ") + info.label) + '">▶</button>' +
+          '<span class="oad-td-dur">' + escHtml(info.metaDur > 0 ? fmtSec(info.metaDur) : "--") + "</span>" +
+          '<button type="button" class="oad-td-inspect" title="' + escHtml(IS_EN ? "Open in stethoscope deck below" : "在下方声学听诊台查看波形") + '">' +
+            escHtml(IS_EN ? ("Deck " + tagChar) : ("听诊 " + tagChar)) +
+          "</button>";
+
+        audioEl.parentNode.insertBefore(trig, audioEl);
+        audioEl.classList.add("awp-native-audio");
+        audioEl.removeAttribute("controls");
+        trig.appendChild(audioEl);
+
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "oad-track-chip";
+        chip.setAttribute("aria-pressed", String(i === 0));
+        chip.textContent = tagChar + ": " + shortName;
+        chipRow.appendChild(chip);
+
+        var inst = {
+          root: i === 0 ? deckWrap : null,
+          audio: audioEl,
+          relKey: info.relKey,
+          label: info.label,
+          peaks: info.peaks,
+          peaksHydrated: info.peaksHydrated,
+          metaDur: info.metaDur,
+          sr: info.sr,
+          channels: info.channels,
+          loopA: null,
+          loopB: null,
+          loopEnabled: false,
+          tdTrigger: trig,
+          tdPlayBtn: trig.querySelector(".oad-td-play"),
+          tdDurEl: trig.querySelector(".oad-td-dur"),
+          trEl: tr,
+          chipBtn: chip,
+          dockRef: dockApi,
+          playBtn: i === 0 ? deckWrap.querySelector(".awp-play-btn") : null,
+          timeEl: i === 0 ? deckWrap.querySelector(".awp-time") : null,
+          titleEl: i === 0 ? deckWrap.querySelector(".awp-title") : null,
+          metaEl: i === 0 ? deckWrap.querySelector(".awp-meta span") : null,
+          stage: i === 0 ? deckWrap.querySelector(".awp-wave-stage") : null,
+          canvas: i === 0 ? deckWrap.querySelector(".awp-canvas") : null,
+          playhead: i === 0 ? deckWrap.querySelector(".awp-playhead") : null,
+          loopBtn: i === 0 ? deckWrap.querySelector("[data-ab-loop]") : null
+        };
+
+        inst.tdPlayBtn.addEventListener("click", function () {
+          dockApi.selectTrack(i, true);
+        });
+        trig.querySelector(".oad-td-inspect").addEventListener("click", function () {
+          dockApi.selectTrack(i, false);
+          dock.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        chip.addEventListener("click", function () {
+          dockApi.selectTrack(i, true);
+        });
+
+        bindAudioEvents(inst);
+        trackEntries.push(inst);
+        awpInstances.push(inst);
+      })(idx, tableAudios[idx]);
+    }
+
+    bindDeckControls(deckWrap, function () { return trackEntries[activeIdx]; });
+
+    var hotSwitchBtn = dockTop.querySelector("[data-hot-switch]");
+    if (hotSwitchBtn) {
+      hotSwitchBtn.addEventListener("click", function () {
+        if (trackEntries.length < 2) return;
+        var next = altIdx === activeIdx ? ((activeIdx + 1) % trackEntries.length) : altIdx;
+        dockApi.selectTrack(next, true);
+      });
+    }
+
+    dockApi.selectTrack(0, false);
+  }
+
+  function wireStandaloneABGroups(standaloneList) {
+    if (!standaloneList || standaloneList.length < 2) return;
+    var groupsByKey = Object.create(null);
+    var groupOrder = [];
+    var parentMap = typeof Map !== "undefined" ? new Map() : null;
+
+    for (var i = 0; i < standaloneList.length; i++) {
+      var inst = standaloneList[i];
+      var explicitGrp = (inst.audio && (inst.audio.dataset.audioGroup || inst.audio.dataset.abGroup)) || "";
+      if (explicitGrp) {
+        if (!groupsByKey[explicitGrp]) {
+          groupsByKey[explicitGrp] = [];
+          groupOrder.push(explicitGrp);
+        }
+        groupsByKey[explicitGrp].push(inst);
+      } else if (parentMap && inst.root && inst.root.parentElement) {
+        var par = inst.root.parentElement;
+        if (!parentMap.has(par)) parentMap.set(par, []);
+        parentMap.get(par).push(inst);
+      }
+    }
+
+    var allGroups = [];
+    for (var g = 0; g < groupOrder.length; g++) {
+      if (groupsByKey[groupOrder[g]].length >= 2) allGroups.push(groupsByKey[groupOrder[g]]);
+    }
+    if (parentMap) {
+      parentMap.forEach(function (arr) {
+        if (arr.length >= 2) allGroups.push(arr);
+      });
+    }
+
+    for (var k = 0; k < allGroups.length; k++) {
+      (function (grp) {
+        var firstWrap = grp[0].root;
+        if (!firstWrap || !firstWrap.parentNode || firstWrap.previousElementSibling && firstWrap.previousElementSibling.classList.contains("oad-inline-ab-bar")) {
+          return;
+        }
+        var cur = 0;
+        var bar = document.createElement("div");
+        bar.className = "oad-inline-ab-bar";
+        bar.innerHTML =
+          '<span class="oad-inline-ab-info">' +
+            escHtml(IS_EN ? ("A/B Blind Comparison (" + grp.length + " tracks)") : ("同组 A/B 盲听对照（共 " + grp.length + " 段）")) +
+          "</span>" +
+          '<button type="button" class="oad-ab-hot-btn">' +
+            escHtml(IS_EN ? "⇄ Hot-Switch A ⇄ B (15ms)" : "⇄ 一键同时间戳 A/B 热切 (15ms)") +
+          "</button>";
+        firstWrap.parentNode.insertBefore(bar, firstWrap);
+
+        bar.querySelector(".oad-ab-hot-btn").addEventListener("click", function () {
+          var activeNow = -1;
+          for (var j = 0; j < grp.length; j++) {
+            if (grp[j].audio && !grp[j].audio.paused) { activeNow = j; break; }
+          }
+          var fromIdx = activeNow !== -1 ? activeNow : cur;
+          var toIdx = (fromIdx + 1) % grp.length;
+          cur = toIdx;
+          crossfadeSwitch(grp[fromIdx], grp[toIdx]);
+          showToast(IS_EN
+            ? ("Switched to " + grp[toIdx].label + " (15ms crossfade)")
+            : ("已同时间戳热切至：" + grp[toIdx].label));
+        });
+      })(allGroups[k]);
+    }
+  }
+
   function initAudioPlayers() {
-    var audios = document.querySelectorAll("audio");
+    var audios = Array.prototype.slice.call(document.querySelectorAll("audio"));
     if (!audios.length) return;
 
     if (!document._omniAudioPlayMutexBound) {
@@ -1065,8 +2935,9 @@
       document.addEventListener("play", function (e) {
         var target = e.target;
         if (!target || target.tagName !== "AUDIO") return;
+        if (crossfadingAudio && crossfadingAudio.has(target)) return;
         document.querySelectorAll("audio").forEach(function (other) {
-          if (other !== target && !other.paused) {
+          if (other !== target && !other.paused && !(crossfadingAudio && crossfadingAudio.has(other))) {
             try { other.pause(); } catch (_e) {}
           }
         });
@@ -1079,8 +2950,37 @@
       warn.innerHTML = IS_EN
         ? 'Opened via <code>file://</code>: some browsers restrict local audio seeking. Run <code>python3 scripts/serve_site.py</code> for full HTTP 206 waveform scrubbing.'
         : '当前通过 <code>file://</code> 打开页面，部分浏览器不支持本地音频拖动跳播；建议运行 <code>python3 scripts/serve_site.py</code> 启动支持 HTTP 206 的本地预览服务。';
-      audios[0].parentNode.insertBefore(warn, audios[0]);
+      var warnAnchor = audios[0].closest(".table-wrap") || audios[0];
+      if (warnAnchor && warnAnchor.parentNode) {
+        warnAnchor.parentNode.insertBefore(warn, warnAnchor);
+      }
     }
+
+    var upgradeAll = function () {
+      var tableMap = typeof Map !== "undefined" ? new Map() : null;
+      var standalones = [];
+
+      for (var i = 0; i < audios.length; i++) {
+        var a = audios[i];
+        if (a.dataset.awpReady === "1") continue;
+        var td = a.closest ? a.closest("td") : null;
+        var tbl = td ? td.closest("table") : null;
+        if (tbl && tableMap) {
+          if (!tableMap.has(tbl)) tableMap.set(tbl, []);
+          tableMap.get(tbl).push(a);
+        } else {
+          var inst = upgradeStandaloneAudio(a);
+          if (inst) standalones.push(inst);
+        }
+      }
+
+      if (tableMap) {
+        tableMap.forEach(function (tblAudios, tblEl) {
+          upgradeTableAudioGroup(tblEl, tblAudios);
+        });
+      }
+      wireStandaloneABGroups(standalones);
+    };
 
     var applyPeaks = function (payload) {
       if (payload && payload.files && typeof payload.files === "object") {
@@ -1088,7 +2988,7 @@
       } else if (payload && typeof payload === "object") {
         audioPeaksMap = payload;
       }
-      audios.forEach(upgradeAudioElement);
+      upgradeAll();
       if (audioPeaksMap) {
         for (var i = 0; i < awpInstances.length; i++) {
           var inst = awpInstances[i];
@@ -1096,12 +2996,15 @@
           if (rec) {
             if (Array.isArray(rec.peaks) && rec.peaks.length) {
               inst.peaks = rec.peaks;
+              inst.peaksHydrated = true;
             }
             if (Number(rec.duration_sec) > 0) {
               inst.metaDur = Number(rec.duration_sec);
             }
-            if (inst.metaEl && Number(rec.sample_rate) > 0) {
-              inst.metaEl.textContent = formatAudioMeta(rec.sample_rate, rec.channels);
+            if (Number(rec.sample_rate) > 0) {
+              inst.sr = Number(rec.sample_rate);
+              inst.channels = Number(rec.channels) || 1;
+              if (inst.metaEl) inst.metaEl.textContent = formatAudioMeta(inst.sr, inst.channels);
             }
             syncPlayhead(inst);
           }
@@ -1114,8 +3017,7 @@
       return;
     }
 
-    // Upgrade immediately so UI is responsive, then hydrate exact 160-bin peaks when fetch resolves
-    audios.forEach(upgradeAudioElement);
+    upgradeAll();
     if (typeof fetch === "function" && window.location.protocol !== "file:") {
       fetch(getSiteRootPrefix() + "assets/audio_peaks.json")
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -1128,7 +3030,7 @@
     });
   }
 
-  /* ---------------- 5. Glossary & Symbol Hover Tooltip ---------------- */
+  /* ---------------- 9. Glossary & Symbol Hover Tooltip ---------------- */
 
   var glossaryIndex = Object.create(null);
   var glossaryCatLabels = Object.create(null);
@@ -1303,7 +3205,6 @@
       bindTrigger(el, key);
     });
 
-    // Safely auto-tag exact glossary acronyms & terms inside prose .content code capsules
     document.querySelectorAll(".content code").forEach(function (codeEl) {
       if (!codeEl || codeEl.dataset.termBound === "1") return;
       if (codeEl.closest("pre, a, #glossary-app, #ecosystem-app, .no-term-tooltip")) return;
@@ -1327,7 +3228,7 @@
     }, { passive: true });
   }
 
-  /* ---------------- 6. Click-to-Activate Micro-Simulators ---------------- */
+  /* ---------------- 10. Click-to-Activate Micro-Simulators ---------------- */
 
   var simHeightListenerBound = false;
   var simResizeTimer = null;
@@ -1414,39 +3315,64 @@
     });
   }
 
-  /* ---------------- 7. Topbar Controls & Mobile Drawer ---------------- */
+  /* ---------------- 11. Topbar Controls & Mobile Drawer ---------------- */
 
   function initSiteControls() {
-    // Bind topbar controls
     document.querySelectorAll("[data-toggle-theme]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var cur = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
         applyTheme(cur, true);
       });
     });
-    document.querySelectorAll("[data-toggle-beginner]").forEach(function (btn) {
+
+    ensureReadingDepthBar();
+    document.querySelectorAll("[data-reading-depth]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var on = !document.documentElement.classList.contains("beginner-mode");
-        applyBeginnerMode(on, true);
-        var hasBeginnerTargets = Boolean(
-          document.querySelector("details.details-proof, details.details-reading, details.details-script")
-        );
-        if (on && !hasBeginnerTargets) {
-          showToast(IS_EN
-            ? "Beginner concise preference saved; it will apply on chapter pages"
-            : "已保存新手精简偏好，将在进入章节页时生效");
-        } else {
-          showToast(IS_EN
-            ? (on ? "Beginner mode: hiding advanced proofs" : "Full mode: showing all derivations")
-            : (on ? "已切至新手精简模式（隐藏高阶推导与扩展阅读）" : "已切回完整推导模式"));
-        }
+        var mode = btn.getAttribute("data-reading-depth");
+        applyReadingDepth(mode, true);
+        var msgMap = IS_EN
+          ? {
+              beginner: "Foundations mode: hiding advanced derivations",
+              delta: "LLM Delta mode: spotlighting Audio-Delta & collapsing basic recaps",
+              full: "Full Research mode: expanded all technical details"
+            }
+          : {
+              beginner: "已切换「零基础精读」：自动折叠高阶推导与扩展块",
+              delta: "已切换「LLM 工程师 Delta」：高亮差分通道并折叠基础回顾",
+              full: "已切换「研究全量」：展开完整推导与全部技术细节"
+            };
+        showToast(msgMap[mode] || "");
       });
     });
+
+    document.querySelectorAll("[data-reading-depth-reset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyReadingDepth(btn.getAttribute("data-reading-depth-reset") || "full", true);
+        showToast(IS_EN ? "Switched to Full Research mode" : "已切回「研究全量」模式");
+      });
+    });
+
+    document.querySelectorAll("[data-toggle-beginner]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var on = document.documentElement.dataset.readingDepth !== "beginner";
+        applyReadingDepth(on ? "beginner" : "full", true);
+        showToast(IS_EN
+          ? (on ? "Foundations mode active" : "Full Research mode active")
+          : (on ? "已切至零基础精读模式" : "已切回研究全量模式"));
+      });
+    });
+
     document.querySelectorAll("[data-toggle-proofs]").forEach(function (btn) {
       btn.addEventListener("click", function () { togglePageProofs(btn); });
     });
 
-    // Exclusive topbar dropdowns + Escape close
+    document.querySelectorAll("[data-select-track]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setActiveTrack(btn.getAttribute("data-select-track"), false);
+      });
+    });
+
+    // Exclusive topbar dropdowns (retained if any page uses them) + Escape close
     document.addEventListener("click", function (e) {
       var openMenus = document.querySelectorAll("details.topnav-dropdown[open]");
       openMenus.forEach(function (m) {
@@ -1501,38 +3427,69 @@
   /* ---------------- Boot ---------------- */
 
   function boot() {
+    applyTrackFromUrl();
+    var st = loadProgressState();
     var savedTheme = "light";
-    var savedBeginner = false;
     try {
       savedTheme = localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || "light";
-      savedBeginner = localStorage.getItem(BEGINNER_KEY) === "1" || document.documentElement.classList.contains("beginner-mode");
     } catch (_e) {}
-    applyTheme(savedTheme, false);
-    applyBeginnerMode(savedBeginner, false);
 
+    applyTheme(savedTheme, false);
     initSiteControls();
+    applyReadingDepth(st.readingDepth, false);
+
+    initAccordionSidebar();
+    initChapterCompletionBar();
+    updateTrackAwarePager();
+    recordLastVisited(0);
+    renderHomeResumeBanner();
+
     bindPrintAndMathFit();
     if (!watchMathStartup()) {
       scheduleFitWideDisplayMath();
     }
     bindAnchorNavigation();
+    initReadingProgressAndScrollSpy();
+    initImageLightbox();
     initAudioPlayers();
     initGlossaryTooltips();
     initSimEmbeds();
   }
 
+  var OmniAcousticDeck = {
+    init: initAudioPlayers,
+    pauseAll: function () { pauseAllAudioExcept(null, false); },
+    crossfadeSwitch: crossfadeSwitch,
+    getInstances: function () { return awpInstances.slice(); }
+  };
+
+  var OmniProgress = {
+    STORAGE_KEY: PROGRESS_KEY,
+    TRACKS: TRACKS,
+    getState: loadProgressState,
+    setTrack: setActiveTrack,
+    setDepth: applyReadingDepth,
+    markCompleted: setChapterCompleted,
+    isCompleted: isChapterCompleted
+  };
+
+  root.OmniAcousticDeck = OmniAcousticDeck;
+  root.OmniProgress = OmniProgress;
   root.OmniSite = {
     escHtml: escHtml,
     fmtRich: fmtRich,
     showToast: showToast,
     applyTheme: applyTheme,
     applyBeginnerMode: applyBeginnerMode,
+    applyReadingDepth: applyReadingDepth,
     togglePageProofs: togglePageProofs,
     fitWideDisplayMath: fitWideDisplayMath,
     ensureArchiveOpenForTarget: ensureArchiveOpenForTarget,
     jumpTo: jumpToTarget,
-    pauseAllAudio: function () { pauseAllAudioExcept(null); },
-    initAudioPlayers: initAudioPlayers
+    pauseAllAudio: function () { pauseAllAudioExcept(null, false); },
+    initAudioPlayers: initAudioPlayers,
+    OmniAcousticDeck: OmniAcousticDeck,
+    OmniProgress: OmniProgress
   };
   root.escHtml = root.escHtml || escHtml;
   root.fmtRich = root.fmtRich || fmtRich;

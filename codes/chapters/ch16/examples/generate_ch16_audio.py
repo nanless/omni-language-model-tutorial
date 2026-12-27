@@ -591,55 +591,73 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide(lang: str = "zh") -> str:
+def _load_or_synthesize_manifest(output_dir: Path = AUDIO_DIR) -> dict:
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        return strict_json_loads(manifest_path.read_bytes())
+    _, manifest = synthesize_all_ch16_assets()
+    return manifest
+
+
+def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> str:
     """Return concise 3-sentence blind-listening guides for every Chapter 17 (package ch16) audio comparison pair."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    manifest = _load_or_synthesize_manifest(output_dir)
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    gain = manifest["shared_group_gains"]["paradigm_f_comparison"]
+    diag = manifest["diagnostics"]
+    qctrl = diag["quantization_controls_log_mel_rmse"]
+    f_buzz = by_name["ch16_discrete_low_bitrate_buzz.wav"]
+    f_drift = by_name["ch16_cont_ar_drift_no_sigma.wav"]
+    f_stab = by_name["ch16_cont_ar_sigma_vae_stable.wav"]
+    f_d2 = by_name["ch16_discrete_diff_2step.wav"]
+    f_d8 = by_name["ch16_discrete_diff_8step.wav"]
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 17 章盲听指南（单一共享导出增益，16 kHz 单声道）===",
+                f"=== 第 17 章盲听指南（单一共享导出增益 = {gain:.4f}，16 kHz 单声道，真实英文男声母源 en_male_clean.wav）===",
                 "",
-                "[对比 A：干净连续参考 vs. 低码率离散单 VQ 蜂鸣伪影]",
+                "[对比 A：干净真实男声参考 vs. 低码率离散粗量化蜂鸣伪影]",
                 "  文件：ch16_ref_clean_phrase.wav -> ch16_discrete_low_bitrate_buzz.wav",
-                "  1. 固定音量先播放 ch16_ref_clean_phrase.wav 再播放 ch16_discrete_low_bitrate_buzz.wav，跟踪 0.08-2.48 s 间五音节元音滑移（/a/ -> /i/ -> /e/ -> /u/ -> /o/）。",
-                "  2. 编码仅在 32 个槽位的第 8、16 与 25 处（从 0 计数）切换；生成器另外施加幅值取整并叠加 26 与 31 次谐波。",
-                "  3. 对照 quantization_controls() 或清单：coarse-only 与 buzz-only 在相同导出增益下将两项退化因素解耦。",
+                "  1. 固定音量先播放 ch16_ref_clean_phrase.wav 再播放 ch16_discrete_low_bitrate_buzz.wav，跟踪整段 2.56 s 真实英文男声短语（en_male_clean.wav）。",
+                f"  2. 12.5 Hz 帧保持与 4 质心粗 VQ 谱坍缩叠加幅值取整及 >4.2 kHz（4.65/5.45/6.35 kHz）高频金属蜂鸣，使真实男声出现明显发虚与金属刺耳感（实测 log-Mel RMSE = {f_buzz['log_mel_rmse_vs_ref']:.4f}）。",
+                f"  3. 对照 quantization_controls() 或清单：同增益下两因素解耦结果为 coarse_only = {qctrl['coarse_only']:.4f}、buzz_only = {qctrl['buzz_only']:.4f}、coarse_plus_buzz = {qctrl['coarse_plus_buzz']:.4f}。",
                 "",
                 "[对比 B：连续自回归暴露偏差漂移（无 sigma-VAE）vs. sigma-VAE 稳定]",
                 "  文件：ch16_cont_ar_drift_no_sigma.wav -> ch16_cont_ar_sigma_vae_stable.wav（参考：ch16_ref_clean_phrase.wav）",
-                "  1. 播放 ch16_cont_ar_drift_no_sigma.wav，重点比较前两音节 [0.08-1.02 s] 与后两音节 [1.58-2.48 s]，随后立即播放 ch16_cont_ar_sigma_vae_stable.wav。",
-                "  2. 缺乏 sigma-VAE 噪声注入（lambda_cl > 1）时，前半段尚可而下半段滚雪球般出现严重音高偏移与离流形金属粗糙感；ch16_cont_ar_sigma_vae_stable.wav 则直至末音节仍紧贴参考。",
-                "  3. 该仿真同时改变了反馈增益与附加粗糙度，并不直接测量真实训练模型的可生成时长。",
+                "  1. 播放 ch16_cont_ar_drift_no_sigma.wav，重点对比前半段 [0.00-1.28 s] 与后半段 [1.28-2.56 s] 的清晰度变化，随后立即播放 ch16_cont_ar_sigma_vae_stable.wav。",
+                f"  2. 缺乏 sigma-VAE 噪声注入时（闭环特征值 lambda_cl = {diag['no_sigma_lambda_cl']:.4f} > 1），前半段尚可（log-Mel RMSE = {diag['drift_early_half_mel_rmse']:.4f}）而后半段滚雪球般出现严重音色畸变与离流形金属粗糙杂音（后半段 RMSE 升至 {diag['drift_late_half_mel_rmse']:.4f}）；加入 sigma = 0.40 噪声注入后（lambda_cl = {diag['sigma_vae_lambda_cl']:.4f} < 1），后半段 RMSE 压回 {diag['sigma_vae_late_half_mel_rmse']:.4f}（整段 {f_stab['log_mel_rmse_vs_ref']:.4f}），直至句尾仍紧贴原始真实男声。",
+                "  3. 该仿真同时改变了闭环反馈增益与附加粗糙度，用于直观展示暴露偏差放大机理，并不直接测量真实训练模型的可生成时长。",
                 "",
                 "[对比 C：吸收掩码离散扩散 — 2 步粗解码 vs. 8 步迭代精化]",
                 "  文件：ch16_discrete_diff_2step.wav -> ch16_discrete_diff_8step.wav（参考：ch16_ref_clean_phrase.wav）",
-                "  1. 交替播放 ch16_discrete_diff_2step.wav 与 ch16_discrete_diff_8step.wav，重点辨听音节内部的共振峰跳变与帧间连贯度。",
-                "  2. ch16_discrete_diff_2step.wav 同时解掩码过多耦合 token，造成突兀的元音毛刺与断续音色；ch16_discrete_diff_8step.wav 则恢复平滑音节轨迹。",
+                "  1. 交替播放 ch16_discrete_diff_2step.wav 与 ch16_discrete_diff_8step.wav，重点辨听真实男声短语内部的频谱跳变与帧间连贯度。",
+                f"  2. ch16_discrete_diff_2step.wav 一次同时解掩码过多耦合 token，实测 token 准确率仅 {100.0 * f_d2['token_accuracy']:.2f}%（转移准确率 {100.0 * f_d2['transition_accuracy']:.2f}%，log-Mel RMSE = {f_d2['log_mel_rmse_vs_ref']:.4f}），导致突兀的音色错配毛刺与相位断续；ch16_discrete_diff_8step.wav 将 token 准确率与转移准确率恢复至 {100.0 * f_d8['token_accuracy']:.1f}%（log-Mel RMSE = {f_d8['log_mel_rmse_vs_ref']:.4f}），流畅还原原始真实男声。",
                 "  3. 置信度引导的迭代解掩码借助双向上下文先锁定锚点帧，从而仅用 8 步并行迭代替代 64 步串行 AR 解码。",
             ]
         )
     return "\n".join(
         [
-            "=== Chapter 17 Blind-Listening Guide (Single Shared Export Gain, 16 kHz Mono) ===",
+            f"=== Chapter 17 Blind-Listening Guide (Single Shared Export Gain = {gain:.4f}, 16 kHz Mono, Real Male Speech en_male_clean.wav) ===",
             "",
             "[Pair A: Clean Continuous Reference vs. Low-Bitrate Discrete Single-VQ Buzz]",
             "  Files: ch16_ref_clean_phrase.wav -> ch16_discrete_low_bitrate_buzz.wav",
-            "  1. Play ch16_ref_clean_phrase.wav first and then ch16_discrete_low_bitrate_buzz.wav at fixed volume, tracking the smooth 5-syllable vowel glide (/a/ -> /i/ -> /e/ -> /u/ -> /o/) across 0.08-2.48 s.",
-            "  2. The code changes only at slots 8, 16 and 25 of 32 (zero-based). The generator separately rounds amplitudes and adds harmonics 26 and 31.",
-            "  3. Compare quantization_controls() or the manifest. Coarse-only and buzz-only runs isolate each factor at the same export gain.",
+            "  1. Play ch16_ref_clean_phrase.wav first and then ch16_discrete_low_bitrate_buzz.wav at fixed volume across the 2.56 s real English male phrase (en_male_clean.wav).",
+            f"  2. Coarse 12.5 Hz frame-hold with 4-centroid spectral VQ combined with waveform rounding and >4.2 kHz (4.65/5.45/6.35 kHz) metallic codec buzz yields hollow, buzzy speech (measured log-Mel RMSE = {f_buzz['log_mel_rmse_vs_ref']:.4f}).",
+            f"  3. Compare quantization_controls() or the manifest: at the same export gain, the decoupled two-factor RMSEs are coarse_only = {qctrl['coarse_only']:.4f}, buzz_only = {qctrl['buzz_only']:.4f}, and coarse_plus_buzz = {qctrl['coarse_plus_buzz']:.4f}.",
             "",
             "[Pair B: Continuous AR Exposure-Bias Drift (No sigma-VAE) vs. sigma-VAE Stabilization]",
             "  Files: ch16_cont_ar_drift_no_sigma.wav -> ch16_cont_ar_sigma_vae_stable.wav (ref: ch16_ref_clean_phrase.wav)",
-            "  1. Play ch16_cont_ar_drift_no_sigma.wav and focus specifically on how syllables 1-2 [0.08-1.02 s] compare against syllables 4-5 [1.58-2.48 s], then immediately play ch16_cont_ar_sigma_vae_stable.wav.",
-            "  2. Without sigma-VAE noise injection (lambda_cl > 1), the early syllables start reasonable but the late half snowballs into severe pitch warp and metallic off-manifold roughness, whereas ch16_cont_ar_sigma_vae_stable.wav stays cleanly locked to the reference through the final syllable.",
-            "  3. This simulation changes both feedback and added roughness. It does not measure the duration a trained model can generate.",
+            "  1. Play ch16_cont_ar_drift_no_sigma.wav and compare the first half [0.00-1.28 s] against the second half [1.28-2.56 s], then immediately play ch16_cont_ar_sigma_vae_stable.wav.",
+            f"  2. Without sigma-VAE noise injection (lambda_cl = {diag['no_sigma_lambda_cl']:.4f} > 1), the early half starts fairly clean (log-Mel RMSE = {diag['drift_early_half_mel_rmse']:.4f}) before compounding into severe spectral warp and metallic roughness in the late half (late RMSE = {diag['drift_late_half_mel_rmse']:.4f}); with sigma = 0.40 noise injection (lambda_cl = {diag['sigma_vae_lambda_cl']:.4f} < 1), late-half RMSE drops to {diag['sigma_vae_late_half_mel_rmse']:.4f} (full-clip RMSE = {f_stab['log_mel_rmse_vs_ref']:.4f}) and stays locked to the real male reference.",
+            "  3. This simulation varies both feedback stability and added roughness to illustrate exposure-bias compounding; it does not directly measure the rollout duration of a trained model.",
             "",
             "[Pair C: Absorbing-Mask Discrete Diffusion — 2-Step Coarse vs. 8-Step Iterative Refinement]",
             "  Files: ch16_discrete_diff_2step.wav -> ch16_discrete_diff_8step.wav (ref: ch16_ref_clean_phrase.wav)",
-            "  1. Alternate between ch16_discrete_diff_2step.wav and ch16_discrete_diff_8step.wav, paying close attention to mid-syllable formant jumps and frame-to-frame continuity.",
-            "  2. In ch16_discrete_diff_2step.wav, unmasking too many coupled tokens simultaneously causes abrupt vowel glitches and choppy timbral stutters, while ch16_discrete_diff_8step.wav restores smooth syllable trajectories.",
-            "  3. Confidence-guided iterative unmasking lets bidirectional context lock in anchor frames first so neighboring tokens resolve coherently in just 8 parallel steps instead of 64 sequential AR steps.",
+            "  1. Alternate between ch16_discrete_diff_2step.wav and ch16_discrete_diff_8step.wav, paying close attention to abrupt spectral glitches and frame-to-frame continuity across the real male utterance.",
+            f"  2. In ch16_discrete_diff_2step.wav, unmasking too many coupled tokens simultaneously drops token accuracy to {100.0 * f_d2['token_accuracy']:.2f}% (transition accuracy {100.0 * f_d2['transition_accuracy']:.2f}%, log-Mel RMSE = {f_d2['log_mel_rmse_vs_ref']:.4f}) with audible timbral stutters, while ch16_discrete_diff_8step.wav restores {100.0 * f_d8['token_accuracy']:.1f}% token and transition accuracy (log-Mel RMSE = {f_d8['log_mel_rmse_vs_ref']:.4f}).",
+            "  3. Confidence-guided iterative unmasking lets bidirectional context lock in anchor frames first so neighboring tokens resolve coherently in 8 parallel steps instead of 64 sequential AR steps.",
         ]
     )
 
@@ -653,7 +671,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide(args.lang))
+        print(format_listening_guide(args.lang, output_dir=args.output_dir))
         return 0
 
     if args.check:

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 435" width="1140" height="435" role="img" aria-label="声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线">
-  <title>声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线</title>
-  <desc>对照 first_omni_lab.py 15 分钟零 GPU 首实验，一图串联全书从波形采样、离散压缩到低延迟发声的主干路径</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 420" width="1140" height="420" role="img" aria-label="声音怎样变成大模型的 Token 并说出口：快速上手全景流水线">
+  <title>声音怎样变成大模型的 Token 并说出口：快速上手全景流水线</title>
+  <desc>对照 first_omni_lab.py 15 分钟零 GPU 首实验，一图串联波形采样、离散压缩到低延迟发声的主干路径</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
@@ -12,17 +12,17 @@
     <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
     <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="433.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="418.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2"/>
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">对照 first_omni_lab.py 15 分钟零 GPU 首实验，一图串联全书从波形采样、离散压缩到低延迟发声的主干路径</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif">声音怎样变成大模型的 Token 并说出口：快速上手全景流水线</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">对照 first_omni_lab.py 15 分钟零 GPU 首实验，一图串联波形采样、离散压缩到低延迟发声的主干路径</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="15" y="80" width="435.6" height="276" fill="#F2F9FA" rx="8" stroke="#8BC5CB" stroke-width="1.1" stroke-dasharray="5,3"/>
-  <text x="25" y="94" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">声学前端域 (Ch00 / Ch02)</text>
+  <text x="25" y="94" font-size="11" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">声学前端域</text>
   <rect x="464.6" y="80" width="435.6" height="276" fill="#F8F7FC" rx="8" stroke="#BEB5E0" stroke-width="1.1" stroke-dasharray="5,3"/>
-  <text x="474.6" y="94" font-size="11" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">编解码与主干域 (Ch03 / Ch06)</text>
+  <text x="474.6" y="94" font-size="11" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">编解码与主干域</text>
   <rect x="914.2" y="80" width="210.8" height="276" fill="#F3FAF6" rx="8" stroke="#92CCB1" stroke-width="1.1" stroke-dasharray="5,3"/>
-  <text x="924.2" y="94" font-size="11" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">实时交互域 (Ch09)</text>
+  <text x="924.2" y="94" font-size="11" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">实时交互域</text>
   <rect x="22" y="108" width="196.8" height="236" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35"/>
   <rect x="23" y="109" width="194.8" height="30" fill="#0F6A73" rx="6"/>
   <rect x="23" y="132" width="194.8" height="7" fill="#0F6A73"/>
@@ -141,11 +141,11 @@
   <rect x="945.2" y="202.32" width="41.66" height="10" fill="#1F6F4A" rx="2.5"/>
   <text x="991.33" y="207.32" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">320 ms 全双工</text>
   <rect x="945.2" y="216.32" width="148.8" height="8" fill="#FCECEB" rx="2" stroke="#E9A9A4" stroke-width="0.9"/>
-  <text x="1019.6" y="220.32" font-size="8.2" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">级联 1150 ms</text>
+  <text x="1019.6" y="220.32" font-size="8.6" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">级联 1150 ms</text>
   <text x="933.2" y="245.5" font-size="11" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="933.2" dy="0">因果声码器边吐码边合成波</tspan><tspan x="933.2" dy="15.95">形；原生全双工首响 320</tspan><tspan x="933.2" dy="15.95">ms，较传统级联 1150 ms 提</tspan><tspan x="933.2" dy="15.95">速 3.59×。</tspan></text>
   <rect x="974.96" y="318.1" width="89.29" height="17.8" fill="#E7F4EE" rx="4" stroke="#92CCB1" stroke-width="1"/>
   <text x="1019.6" y="327" font-size="9.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">TTFA 320 ms</text>
-  <rect x="22" y="368" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
-  <rect x="22" y="368" width="4.5" height="49" fill="#1F6F4A" rx="2"/>
-  <text x="37" y="384.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">动手观察锚点：先运行 00a 纯 NumPy 脚本（--q-max 1）对比 Q=8 → Q=1（1.20 → 0.15 kbps）的 Log-Mel 重建 SNR 暴跌（15.19 → 6.86 dB），再打开浏览器 Lab 1 亲耳</tspan><tspan x="37" dy="15.9">听清“语义尚存但音色变闷”。</tspan></text>
+  <rect x="22" y="368" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="22" y="368" width="4.5" height="34" fill="#1F6F4A" rx="2"/>
+  <text x="37" y="385" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">实验洞察：将残差级数从 Q=8 降至 Q=1（1.20 → 0.15 kbps），Log-Mel 重建 SNR 由 15.19 跌至 6.86 dB——语义尚存但音色明显发闷。</tspan></text>
 </svg>

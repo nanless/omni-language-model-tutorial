@@ -361,41 +361,16 @@ def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     exercise = summarize_hours(multimodal_license_and_contamination_audit())
     extension = summarize_hours(audit)
     if trace:
-        print("Six-source exercise" if lang == "en" else "六源题面", exercise)
-        print("Five-source extension" if lang == "en" else "五源扩展", extension)
-        hdr = (
-            "  Source          | Raw(h)   | L3 Audio License               | L4 Ok | Decision           | Clean(h) | Leak%"
-            if lang == "en"
-            else "  语料来源        | 原始时长 | L3 音源许可与评测重叠          | L4合规| 门禁判定           | 洁净时长 | 泄露%"
-        )
-        print(hdr)
-        print("  " + "-" * 100)
-        for r in audit["source_reports"]:
-            l4 = "Y" if r["l4_consent_ok"] else "N"
-            print(
-                f"  {r['name']:<15} | {r['raw_hours']:8.1f} | {r['l3_audio']:<30} |   {l4}   | "
-                f"{r['gate_decision']:<18} | {r['commercial_clean_hours']:8.1f} | {r['clip_leakage_rate']*100:4.1f}%"
-            )
-        print("")
-        print(
-            format_trace_step(
-                1,
-                "2026 commercial & decontam gate" if lang == "en" else "2026 商用与评测防污门禁",
-                f"naive_safe={audit['naive_mix_commercial_safe']}, clean={audit['commercial_clean_hours_after_filter']:.1f}h / {audit['total_raw_hours']:.1f}h ({audit['clean_hour_fraction']*100:.2f}%)",
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "Speaker-disjoint vs LSH-only toy" if lang == "en" else "说话人互斥 vs 仅 LSH 对比",
-                (
-                    f"max_eval_cos={[round(x, 3) for x in audit['toy_max_eval_cos']]}, "
-                    f"raw_leak={audit['toy_raw_leak_rate']*100:.2f}%, "
-                    f"lsh_only_residual={audit['toy_lsh_only_residual_leak_rate']*100:.2f}%, "
-                    f"full_gate_residual={audit['toy_post_full_gate_leak_rate']*100:.2f}%"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Six-source textbook audit (total vs commercial-clean)", f"{exercise['commercial_clean_hours_after_filter']:.3f} h / {exercise['total_raw_hours']:.1f} h ({exercise['clean_hour_fraction']*100:.2f}% clean after blocking NC/TOS sources)"))
+            print(format_trace_step(2, "Five-source 2026 extension (total vs commercial-clean)", f"{extension['commercial_clean_hours_after_filter']:.1f} h / {extension['total_raw_hours']:.1f} h ({extension['clean_hour_fraction']*100:.2f}% clean after stripping eval overlap)"))
+            print(format_trace_step(3, "Per-source 2026 gate decisions", "; ".join(f"{r['name']}: {r['gate_decision']} ({r['commercial_clean_hours']:.0f}h/{r['raw_hours']:.0f}h)" for r in audit["source_reports"])))
+            print(format_trace_step(4, "Speaker-disjoint vs LSH-only contamination toy", f"raw_leak={audit['toy_raw_leak_rate']*100:.2f}% -> LSH-only={audit['toy_lsh_only_residual_leak_rate']*100:.2f}% -> full speaker+LSH gate={audit['toy_post_full_gate_leak_rate']*100:.2f}%"))
+        else:
+            print(format_trace_step(1, "六源主练习商用洁净时长核验", f"{exercise['commercial_clean_hours_after_filter']:.3f} h / {exercise['total_raw_hours']:.1f} h（拦截非商/禁止再分发语料后仅留 {exercise['clean_hour_fraction']*100:.2f}%）"))
+            print(format_trace_step(2, "五源 2026 扩展场景洁净时长核验", f"{extension['commercial_clean_hours_after_filter']:.1f} h / {extension['total_raw_hours']:.1f} h（剔除评测重叠后保留 {extension['clean_hour_fraction']*100:.2f}%）"))
+            print(format_trace_step(3, "五源逐项门禁判定与留存时长", "；".join(f"{r['name']}: {r['gate_decision']} ({r['commercial_clean_hours']:.0f}h/{r['raw_hours']:.0f}h)" for r in audit["source_reports"])))
+            print(format_trace_step(4, "说话人互斥门禁 vs 仅文本/声学 LSH 对比", f"原始泄露={audit['toy_raw_leak_rate']*100:.2f}% -> 仅 LSH 残余={audit['toy_lsh_only_residual_leak_rate']*100:.2f}% -> 完整说话人+LSH 门禁={audit['toy_post_full_gate_leak_rate']*100:.2f}%"))
 
     return {
         "exercise_six_sources": exercise,
@@ -785,14 +760,24 @@ def _run_e09_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             "rare_epochs": round(rare_epochs, 3),
         }
         if trace:
-            flag = "BREACH >4 ep!" if rare_epochs > 4.0 else "SAFE <=4 ep"
-            print(
-                format_trace_step(
-                    idx,
-                    f"T_mix={t_mix:.1f}",
-                    f"H={entropy_bits:.4f} bits, rare_share={probs[-1]*100:.2f}%, rare_epochs={rare_epochs:.2f}x ({flag})",
+            if lang == "en":
+                flag = "BREACH >4 ep!" if rare_epochs > 4.0 else "SAFE <=4 ep"
+                print(
+                    format_trace_step(
+                        idx,
+                        f"T_mix={t_mix:.1f}",
+                        f"H={entropy_bits:.4f} bits, rare_share={probs[-1]*100:.2f}%, rare_epochs={rare_epochs:.2f}x ({flag})",
+                    )
                 )
-            )
+            else:
+                flag_zh = "超过 4 轮过拟合红线！" if rare_epochs > 4.0 else "安全 <=4 轮"
+                print(
+                    format_trace_step(
+                        idx,
+                        f"采样温度 T_mix={t_mix:.1f}",
+                        f"域分布熵 H={entropy_bits:.4f} bits，稀缺域占比={probs[-1]*100:.2f}%，有效复读={rare_epochs:.2f} 轮（{flag_zh}）",
+                    )
+                )
 
     return {
         "entropy_bits_t1": rows["T1"]["entropy_bits"],
@@ -837,9 +822,13 @@ def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             if is_clean:
                 joint_true_clean += 1
         if trace:
-            verdict = "KEEP" if joint_ok else "REJECT_HALLUC"
             ratio = "N/A" if unique_4gram_ratio is None else f"{unique_4gram_ratio:.2f}"
-            print(format_trace_step(idx, cid, f"DNSMOS={mos:.2f}, CPS={cps:.2f} ch/s, uniq4g={ratio} -> {verdict}"))
+            if lang == "en":
+                verdict = "KEEP" if joint_ok else "REJECT_HALLUC"
+                print(format_trace_step(idx, cid, f"DNSMOS={mos:.2f}, CPS={cps:.2f} ch/s, uniq4g={ratio} -> {verdict}"))
+            else:
+                verdict_zh = "保留" if joint_ok else "拦截幻觉"
+                print(format_trace_step(idx, f"样本 {cid}", f"DNSMOS={mos:.2f}，字速={cps:.2f} 字/秒，4-gram 唯一比={ratio} -> {verdict_zh}"))
 
     return {
         "total_candidates": len(candidates),
@@ -861,9 +850,14 @@ def _run_e09_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     b16 = sequence_packing_and_varlen_calculator(durs, token_rate_hz=12.5, fixed_batch_size=16, max_duration_s=60.0, pack_context_tokens=2048, n_buckets=16)
 
     if trace:
-        print(format_trace_step(1, "Naive fixed padding (60 s max)", f"pad_waste={b1['naive_pad_waste']*100:.2f}%"))
-        print(format_trace_step(2, "Dynamic length bucketing (B=4 -> B=16)", f"waste={b4['bucket_pad_waste']*100:.2f}% -> {b16['bucket_pad_waste']*100:.2f}% (attn {b16['attn_flop_speedup_bucket']:.2f}x)"))
-        print(format_trace_step(3, "Varlen cu_seqlens stream packing (2048)", f"waste={b16['varlen_pad_waste']*100:.2f}%, attn_speedup={b16['attn_flop_speedup_varlen']:.2f}x, leakage={b16['cross_example_leakage']:.1f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Naive fixed padding (60 s max)", f"pad_waste={b1['naive_pad_waste']*100:.2f}%"))
+            print(format_trace_step(2, "Dynamic length bucketing (B=4 -> B=16)", f"waste={b4['bucket_pad_waste']*100:.2f}% -> {b16['bucket_pad_waste']*100:.2f}% (attn {b16['attn_flop_speedup_bucket']:.2f}x)"))
+            print(format_trace_step(3, "Varlen cu_seqlens stream packing (2048)", f"waste={b16['varlen_pad_waste']*100:.2f}%, attn_speedup={b16['attn_flop_speedup_varlen']:.2f}x, leakage={b16['cross_example_leakage']:.1f}"))
+        else:
+            print(format_trace_step(1, "朴素定长填充（按 60 s 上限补零）", f"填充浪费率={b1['naive_pad_waste']*100:.2f}%"))
+            print(format_trace_step(2, "动态分桶打包（B=4 -> B=16 桶）", f"浪费率由 {b4['bucket_pad_waste']*100:.2f}% 降至 {b16['bucket_pad_waste']*100:.2f}%（注意力提速 {b16['attn_flop_speedup_bucket']:.2f}x）"))
+            print(format_trace_step(3, "Varlen cu_seqlens 流式打包（上限 2048）", f"浪费率={b16['varlen_pad_waste']*100:.2f}%，注意力提速={b16['attn_flop_speedup_varlen']:.2f}x，跨样本泄漏={b16['cross_example_leakage']:.1f}"))
 
     return {
         "naive_pad_waste": round(float(b1["naive_pad_waste"]), 4),
@@ -903,8 +897,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§11.3",
         "kernel": "ch09/core/data_pretraining.py",
-        "try_it_zh": "对比 DNSMOS 门限 tau=3.0 与 3.5，定位情绪人声 C09 遭误杀的召回断崖。",
-        "try_it_en": "Compare DNSMOS threshold tau=3.0 vs 3.5 to see expressive voice C09 falsely dropped.",
+        "try_it_zh": "调节 DNSMOS 门限参数 dnsmos_threshold（如 3.0 与 3.5），定位情绪人声 C09 遭误杀的召回断崖。",
+        "try_it_en": "Sweep dnsmos_threshold (e.g., 3.0 vs. 3.5) to locate the recall cliff where expressive voice C09 is falsely dropped.",
         "fn": _run_e09_02,
     },
     {
@@ -918,8 +912,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§11.4.1",
         "kernel": "ch09/core/data_pretraining.py",
-        "try_it_zh": "对比配置 (b=16, r=8) 与 (b=32, r=4) 在无关语音 s=0.30 上的误碰撞率差异。",
-        "try_it_en": "Compare (b=16, r=8) vs (b=32, r=4) false collision rates on unrelated speech (s=0.30).",
+        "try_it_zh": "调节 LSH 分带数 bands（默认 16，可改 8 或 32），对比不同分带配置在无关语音 s=0.30 上的误碰撞率。",
+        "try_it_en": "Sweep LSH band count bands (default 16, try 8 or 32) to compare false collision rates on unrelated speech (s=0.30).",
         "fn": _run_e09_03,
     },
     {
@@ -957,8 +951,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§11.4.3",
         "kernel": "ch09/core/data_pretraining.py",
-        "try_it_zh": "对比纯合成 rho=0.00 韵律归零与混入 25%/50% 真人锚定后收敛至非零不动点。",
-        "try_it_en": "Contrast rho=0.00 collapse to zero vs 25%/50% human anchoring stabilizing prosody variance.",
+        "try_it_zh": "调节合成方差衰减系数 gamma_dec（0.50–0.99，默认 0.85），对比纯合成 rho=0.00 韵律归零与混入 25%/50% 真人锚定后的稳态不动点。",
+        "try_it_en": "Sweep synthetic variance decay gamma_dec (0.50-0.99, default 0.85) to contrast rho=0.00 collapse vs. 25%/50% human-anchored fixed points.",
         "fn": _run_e09_06,
     },
     {

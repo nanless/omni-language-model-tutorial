@@ -159,7 +159,10 @@ async function replay(toolId, lang) {
     require(!/\b(?:NaN|Infinity)\b/.test(body), "Nonfinite " + name);
     require(document.documentElement.scrollWidth <= innerWidth + 1, "Page overflow " + name);
     for (const player of document.querySelectorAll("audio")) {
-      require(player.paused && !player.autoplay && player.src.startsWith("blob:"), "Audio " + player.id);
+      const rawSrc = player.getAttribute("src") || "";
+      const isV2Static = rawSrc.startsWith("../../audio/v2/") && player.getAttribute("preload") === "none";
+      const isBlob = player.src.startsWith("blob:");
+      require(player.paused && !player.autoplay && (isBlob || isV2Static), "Audio " + (player.id || rawSrc));
     }
     if (!opts.skipPlotCheck) {
       const plots = [...document.querySelectorAll("canvas")].filter(visible);
@@ -314,6 +317,9 @@ async function replay(toolId, lang) {
     slide("targetRange", 141);
     state("over-budget", { ...baseline, outTarget: /141.*(超出|exceeds)/ });
     click("#tab-6b"); tab("6b"); state("FOA", { outDoa: "+45.0°" });
+    click("#btnLiveSpatialAudio"); state("live-spatial-on");
+    slide("azRange", -45); state("live-spatial-pan");
+    click("#btnLiveSpatialAudio"); state("live-spatial-off");
     click("#ceBBtn"); tab("6b"); state("ceB-mono", { outDoa: /无解|N\/A/, outInt: "0.000" });
     click("#ceABtn"); tab("6a"); state("ceA-INT4", { outPesq: "2.32", outSisdr: "15.82 dB", outStreams: /^140\b/ });
     click("#resetBtn"); state("reset", { ...baseline, outTarget: /^140 / });
@@ -321,6 +327,8 @@ async function replay(toolId, lang) {
     state("default");
     click("#tabBtnA"); state("tabA");
     click("#presetACh00"); state("presetCh00");
+    click("#btnPlayAliasAudio"); state("alias-audio-on");
+    click("#btnPlayAliasAudio"); state("alias-audio-off");
     click("#tabBtnB"); state("tabB");
     click("#tabBtnC"); state("tabC");
     click("#tabBtnAll");
@@ -377,6 +385,44 @@ async function replay(toolId, lang) {
   return names;
 }
 
+// Verifies ?embed=1 compact focus mode (concise .guide-card visible, 0 overflow, ?tab=... activation).
+function verifyEmbedFocus(toolId, focusTab) {
+  const require = (ok, message) => { if (!ok) throw new Error(message); };
+  const visible = e => Boolean(e) && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none";
+  require(document.documentElement.classList.contains("lab-embed"), toolId + " missing html.lab-embed");
+  require(document.documentElement.scrollWidth <= innerWidth + 1, toolId + " embed overflow (" + document.documentElement.scrollWidth + " > " + innerWidth + ")");
+  require(!/\b(?:NaN|Infinity)\b/.test(document.body.innerText), toolId + " nonfinite in embed");
+  const guide = document.querySelector(".guide-card");
+  if (guide) {
+    require(visible(guide), toolId + " .guide-card must remain visible (concise hint) in ?embed=1");
+  }
+  for (const player of document.querySelectorAll("audio")) {
+    const rawSrc = player.getAttribute("src") || "";
+    const isV2Static = rawSrc.startsWith("../../audio/v2/") && player.getAttribute("preload") === "none";
+    const isBlob = player.src.startsWith("blob:");
+    require(player.paused && !player.autoplay && (isBlob || isV2Static), toolId + " embed audio " + (player.id || rawSrc));
+  }
+  if (focusTab) {
+    const btn = document.getElementById(focusTab.tabId);
+    const panel = document.getElementById(focusTab.panelId);
+    require(btn && btn.getAttribute("aria-selected") === "true", toolId + " ?tab=" + focusTab.query + " did not select " + focusTab.tabId);
+    require(visible(panel), toolId + " ?tab=" + focusTab.query + " panel not visible: " + focusTab.panelId);
+  }
+  return focusTab ? `embed+tab=${focusTab.query}` : "embed";
+}
+
+const EMBED_FOCUS_TABS = {
+  lab05: { query: "gspo", tabId: "tab-gspo", panelId: "panel-gspo" },
+  lab06: { query: "spatial", tabId: "tab-6b", panelId: "panel-6b" },
+  sim01: { query: "stft", tabId: "tabBtnB", panelId: "modB" },
+  sim02: { query: "rf", tabId: "tab-rf", panelId: "panel-rf" },
+  sim04: { query: "rnnt", tabId: "tab-rnnt", panelId: "panel-rnnt" },
+  sim09: { query: "replay", tabId: "tab-replay", panelId: "panel-replay" },
+  sim13: { query: "mc", tabId: "tab-mc", panelId: "panel-mc" },
+  sim14: { query: "sigma", tabId: "tab-sigma", panelId: "panel-sigma" },
+  sim16: { query: "estop", tabId: "tab-estop", panelId: "panel-estop" },
+};
+
 try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
@@ -423,8 +469,47 @@ try {
       console.log(width, lang, tool.file, result.result.value.join(","));
     }
   }
+
+  // Embed + ?tab=... focus pass across all 14 tools at desktop (1366) & mobile (390)
+  for (const width of [390, 1366]) {
+    await page("Emulation.setDeviceMetricsOverride", { width, height: 850, mobile: width === 390, deviceScaleFactor: 1 });
+    for (const tool of allTools) {
+      runs++;
+      const focusTab = EMBED_FOCUS_TABS[tool.id] || null;
+      const qs = focusTab ? `?embed=1&tab=${focusTab.query}` : "?embed=1";
+      const url = new URL(tool.file + qs, here).href;
+      const nav = await page("Page.navigate", { url });
+      assert(!nav.errorText, nav.errorText);
+      let loaded = false;
+      for (let retry = 0; retry < 120 && !loaded; retry++) {
+        await delay(40);
+        const res = await page("Runtime.evaluate", { expression: "document.readyState === 'complete' && location.href === " + JSON.stringify(url) });
+        loaded = res.result.value;
+      }
+      assert(loaded, "Loading " + url);
+      const result = await page("Runtime.evaluate", {
+        expression: "(" + verifyEmbedFocus.toString() + ")(" + JSON.stringify(tool.id) + ", " + JSON.stringify(focusTab) + ")",
+        awaitPromise: true, returnByValue: true, userGesture: true
+      });
+      if (errors.length > 0) {
+        const errMsg = [width, "embed", tool.file, "RUNTIME/NET:", JSON.stringify(errors)].join(" ");
+        failures.push(errMsg);
+        console.error(errMsg);
+        errors.length = 0;
+        continue;
+      }
+      if (result.exceptionDetails) {
+        const message = [width, "embed", tool.file, result.exceptionDetails.exception?.description].join(" ");
+        failures.push(message);
+        console.error(message);
+        continue;
+      }
+      count++;
+      console.log(width, "embed", tool.file, result.result.value);
+    }
+  }
   assert.deepEqual(failures, []);
-  console.log(`PASS: ${runs} muted offline runs (${allTools.length} tools × 2 widths × 2 langs), ${count} states`);
+  console.log(`PASS: ${runs} muted offline runs (${allTools.length} tools × (2 widths × 2 langs + 2 embed widths)), ${count} states`);
 } finally {
   if (proc.exitCode === null && !proc.signalCode) {
     // Let Chrome drain its renderer processes before releasing the temporary profile.

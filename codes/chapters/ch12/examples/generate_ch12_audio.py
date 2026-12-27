@@ -708,76 +708,92 @@ def generate_custom_plc_audio(
     return manifest
 
 
-def format_listening_guide(lang: str = "zh") -> str:
+def _load_or_synthesize_manifest(output_dir: Path = AUDIO_DIR) -> dict:
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        return strict_json_loads(manifest_path.read_bytes())
+    _, manifest = synthesize_all_ch12_assets()
+    return manifest
+
+
+def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> str:
     """Return structured blind-listening guide & timestamps for all 6 Chapter 10 (package ch12) WAVs."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}")
+    manifest = _load_or_synthesize_manifest(output_dir)
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    diag = manifest["diagnostics"]
+    gain = manifest["shared_group_gains"]["voice_transport_client_suite"]
+    wb = by_name["ch12_clean_16k_wideband.wav"]
+    zfill = by_name["ch12_loss5_zerofill.wav"]
+    plc = by_name["ch12_loss5_linear_plc.wav"]
+    hfp = by_name["ch12_bluetooth_hfp_cvsd_8k.wav"]
+    pstn = by_name["ch12_pstn_g711_mulaw_3k4.wav"]
+    aec = by_name["ch12_aec_echo_bleed.wav"]
     lost, changed, all_edges, visible = _loss_guide_metrics()
     if lang == "en":
         return "\n".join(
             [
-                "=== Chapter 10 Blind-Listening Guide (Mono 16 kHz, 2.56 s, shared explicit export gain) ===",
+                f"=== Chapter 10 Blind-Listening Guide (Mono 16 kHz, 2.56 s, real Mandarin speech, shared gain = {gain:.4f}) ===",
                 "  Tip: Use closed-back headphones at fixed volume; all 6 files share one gain so loudness differences reflect real signal physics.",
                 "",
-                "[Group 1: Clean 16 kHz Wideband Reference & 4.4-6.8 kHz Fricative Onsets]",
-                "  File: ch12_clean_16k_wideband.wav",
-                "  1. Five vowel syllables sit at 0.08-0.50 s (/i/), 0.56-0.98 s (/a/), 1.06-1.48 s (/e/), 1.56-1.98 s (/o/), and 2.06-2.48 s (/u/) on a 132 Hz pitch contour.",
-                "  2. Focus on the crisp 95 ms sibilant hiss ('s'/'f' burst in 4.4-6.8 kHz) leading EVERY syllable onset -- this is your high-frequency reference anchor.",
+                "[Group 1: Clean 16 kHz Wideband Reference & >4 kHz Natural Fricatives]",
+                "  File: ch12_clean_16k_wideband.wav (source: zh_female_clean.wav)",
+                "  1. Play ch12_clean_16k_wideband.wav first and follow the two natural Mandarin female clauses across [0.08-0.50 s] and [0.56-2.48 s] separated by a 60 ms breath pause.",
+                f"  2. Anchor your ear on the crisp >4 kHz natural Mandarin sibilants and fricatives (4.4-6.8 kHz band share = {wb['fricative_band_ratio_pct']:.3f}%, RMS = {wb['rms_dbfs']:.2f} dBFS).",
+                "  3. This clean 16 kHz wideband real-voice track serves as the reference baseline for packet loss and narrowband telephony degradation below (Ch. 10 §10.2.4).",
                 "",
                 "[Group 2: Opus 5% Bursty 20 ms Packet Loss -- Naive Zero-Fill vs. Causal Linear PLC]",
                 "  Files: ch12_loss5_zerofill.wav -> ch12_loss5_linear_plc.wav (identical drop mask)",
-                "  1. In ch12_loss5_zerofill.wav, listen for sharp broadband pops/clicks and choppy 20-40 ms silent holes slicing across the sustained vowels.",
-                f"  2. Switch to ch12_loss5_linear_plc.wav. The mask selects {lost} frames, including {lost-changed} silent ones. "
-                f"Zero-fill changes {changed} PCM frames. Boundary click MSE drops {all_edges[1]:.2f}% on all {all_edges[0]} edges "
-                f"and {visible[1]:.2f}% on the {visible[0]} edges of changed frames.",
-                "  3. Notice this requires zero lookahead beyond the past 20 ms frame (Ch. 10 §10.2.4, Eq. 10-8, E10-05).",
+                f"  1. Play ch12_loss5_zerofill.wav then ch12_loss5_linear_plc.wav; both share the exact same 5% bursty mask ({zfill['lost_frames']}/{zfill['total_frames']} lost 20 ms frames, {changed} active PCM frames altered, {lost - changed} silent).",
+                f"  2. In ch12_loss5_zerofill.wav, listen for sharp broadband pops/clicks and choppy silent dropouts (SNR = {zfill['snr_db']:.3f} dB, LSD = {zfill['lsd_db']:.3f} dB, click MSE = {zfill['boundary_click_mse']:.6f}); switching to ch12_loss5_linear_plc.wav smooths the discontinuities (SNR = {plc['snr_db']:.3f} dB, +{diag['plc_snr_gain_db']:.3f} dB gain, LSD = {plc['lsd_db']:.3f} dB).",
+                f"  3. Causal pitch-extrapolated crossfade PLC cuts boundary click MSE by {diag['plc_click_reduction_pct']:.2f}% ({all_edges[1]:.2f}% over all {all_edges[0]} edges; {visible[1]:.2f}% over the {visible[0]} active edges) with zero lookahead beyond the prior 20 ms frame (Ch. 10 §10.2.4, Eq. 10-8, E10-05).",
                 "",
                 "[Group 3: Narrowband Fricative Destruction -- Bluetooth HFP CVSD vs. PSTN G.711 mu-law]",
                 "  Files: ch12_clean_16k_wideband.wav -> ch12_bluetooth_hfp_cvsd_8k.wav -> ch12_pstn_g711_mulaw_3k4.wav",
-                "  1. Compare each syllable's first 95 ms (0.08, 0.56, 1.06, 1.56, 2.06 s) against the clean reference: the 300-3400 Hz brick-wall wipes out ~100% of 4.4-6.8 kHz fricative energy.",
-                "  2. Between the two narrowband codecs, ch12_bluetooth_hfp_cvsd_8k.wav sounds fuzzier and grittier due to CVSD slope-overload & granular noise, whereas ch12_pstn_g711_mulaw_3k4.wav is cleaner on low-level vowels thanks to ITU-T mu-law logarithmic companding (+17.5 dB soft-level SQNR advantage).",
-                "  3. This explains why ASR/S2S models mishear 'six/fix' or 'fifty/sixty' over PSTN and Bluetooth HFP hands-free headsets (Ch. 10 §10.2.4 & §10.3.3, Eq. 10-9, E10-06/E10-07).",
+                "  1. Play ch12_clean_16k_wideband.wav, then switch to ch12_bluetooth_hfp_cvsd_8k.wav and ch12_pstn_g711_mulaw_3k4.wav across the same Mandarin female clauses ([0.08-0.50 s] and [0.56-2.48 s]).",
+                f"  2. Notice how the 300-3400 Hz brick-wall strips 4.4-6.8 kHz fricative survival down to {hfp['fricative_survival_vs_clean_pct']:.1f}% (HFP, wideband SNR = {hfp['snr_vs_wideband_db']:.3f} dB) and {pstn['fricative_survival_vs_clean_pct']:.1f}% (PSTN, SNR = {pstn['snr_vs_wideband_db']:.3f} dB), while HFP CVSD adds grittier slope-overload noise than ITU-T mu-law companding.",
+                "  3. Stripping >3.4 kHz energy destroys consonant contrast (e.g. 'six/fix' or Mandarin sibilants), causing severe ASR/S2S confusion over PSTN and Bluetooth HFP headsets (Ch. 10 §10.2.4 & §10.3.3, Eq. 10-9, E10-06/E10-07).",
                 "",
                 "[Group 4: Chromium Bug 687574 Unreferenced WebAudio AEC Echo Bleed]",
-                "  File: ch12_aec_echo_bleed.wav",
-                "  1. From 0.10-1.92 s, a higher-pitched far-end agent voice (225 Hz) bleeds straight into the microphone capture at a 24 ms room delay because WebAudio output bypassed WebRTC AEC3.",
-                "  2. At 1.56-2.46 s, the lower-pitched near-end user (132 Hz) barges in over the tail of the agent echo, creating double-talk between 1.56 s and 1.94 s.",
-                "  3. Before 1.56 s, the near-end user is completely silent -- yet a naive energy VAD fires false self-barge-ins on the leaked agent TTS (Ch. 10 §10.3.3, Eq. 10-12, E10-08).",
+                "  File: ch12_aec_echo_bleed.wav (sources: zh_female_clean.wav + zh_male_clean.wav)",
+                "  1. Listen across the full 2.56 s timeline of ch12_aec_echo_bleed.wav, tracking the transition at t = 1.56 s.",
+                "  2. From 0.10-1.92 s, the far-end Mandarin female agent voice (zh_female_clean.wav) leaks straight into the mic at a 24 ms room delay (bypassing WebRTC AEC3); at 1.56-2.46 s, the near-end Mandarin male user (zh_male_clean.wav) barges in, creating female+male double-talk over 1.56-1.94 s.",
+                f"  3. Even though the near-end male user is silent before 1.56 s, the uncancelled female echo triggers false energy-VAD self-barge-ins on {aec['false_barge_in_frames']}/{aec['far_only_frames']} far-only frames (rate = {100.0 * diag['aec_bleed_false_barge_in_rate']:.2f}%; Ch. 10 §10.3.3, Eq. 10-12, E10-08).",
                 "",
-                "Self-check: Can you hear the 95 ms sibilant hiss disappear completely in Group 3, and tell the exact second when the near-end user enters over the leaked far-end voice in Group 4?",
+                "Self-check: Can you hear the natural >4 kHz Mandarin fricatives vanish in Group 3, and pinpoint t = 1.56 s when the near-end male user enters over the leaked female TTS in Group 4?",
             ]
         )
     return "\n".join(
         [
-            "=== 第 10 章盲听指南（单声道 16 kHz，2.56 s，共享显式导出增益）===",
+            f"=== 第 10 章盲听指南（单声道 16 kHz，2.56 s，真实普通话人声母源，共享显式导出增益 = {gain:.4f}）===",
             "  提示：请佩戴封闭式耳机并固定音量；全部 6 条文件共享同一增益，响度差异反映真实信号物理特性。",
             "",
-            "[Group 1：16 kHz 宽带干净参考与 4.4-6.8 kHz 擦音起音]",
-            "  文件：ch12_clean_16k_wideband.wav",
-            "  1. 五个元音音节位于 0.08-0.50 s (/i/)、0.56-0.98 s (/a/)、1.06-1.48 s (/e/)、1.56-1.98 s (/o/) 与 2.06-2.48 s (/u/)，基频轮廓约 132 Hz。",
-            "  2. 重点关注每个音节起音前 95 ms 的清脆齿擦音（4.4-6.8 kHz 的 's'/'f' 爆发），这是后续对比的高频参考锚点。",
+            "[Group 1：16 kHz 宽带干净参考与 >4 kHz 自然齿擦音]",
+            "  文件：ch12_clean_16k_wideband.wav（母源：zh_female_clean.wav）",
+            "  1. 先播放 ch12_clean_16k_wideband.wav，跟踪真实普通话女声的两段自然语句（0.08-0.50 s 与 0.56-2.48 s，中间有 60 ms 气口停顿）。",
+            f"  2. 重点记住句中清脆的 >4 kHz 自然齿擦音与高频辅音（4.4-6.8 kHz 擦音能量占比 = {wb['fricative_band_ratio_pct']:.3f}%，RMS = {wb['rms_dbfs']:.2f} dBFS）。",
+            "  3. 该条 16 kHz 宽带真实女声将作为后续丢包修复与窄带通话退化的统一对比基准（第 10 章 §10.2.4）。",
             "",
             "[Group 2：Opus 5% 突发 20 ms 丢包 -- 朴素补零对比因果线性 PLC]",
             "  文件：ch12_loss5_zerofill.wav -> ch12_loss5_linear_plc.wav（完全相同的丢包掩码）",
-            "  1. 在 ch12_loss5_zerofill.wav 中留意切碎持续元音的尖锐宽带爆音与 20-40 ms 静音空洞。",
-            f"  2. 切换至 ch12_loss5_linear_plc.wav。掩码共选中 {lost} 帧，其中 {lost-changed} 帧原本为静音。"
-            f"补零实际改动了 {changed} 个 PCM 帧。边界爆音 MSE 在全部 {all_edges[0]} 条边界上降低 {all_edges[1]:.2f}%，"
-            f"在发生改动的 {visible[0]} 条边界上降低 {visible[1]:.2f}%。",
-            "  3. 该修复仅需上一个 20 ms 帧，零前瞻延迟（第 10 章 §10.2.4，式 10-8，E10-05）。",
+            f"  1. 先听 ch12_loss5_zerofill.wav 再切至 ch12_loss5_linear_plc.wav；两者共用同一 5% 突发丢包掩码（共丢 {zfill['lost_frames']}/{zfill['total_frames']} 帧，其中 {lost - changed} 帧为静音，补零实际改动 {changed} 个有声 PCM 帧）。",
+            f"  2. 在 ch12_loss5_zerofill.wav 中留意刺耳的宽带爆音与语音中断空洞（SNR = {zfill['snr_db']:.3f} dB，LSD = {zfill['lsd_db']:.3f} dB，边界爆音 MSE = {zfill['boundary_click_mse']:.6f}）；切至 ch12_loss5_linear_plc.wav 后断续爆音明显抹平（SNR = {plc['snr_db']:.3f} dB，增益 +{diag['plc_snr_gain_db']:.3f} dB，LSD = {plc['lsd_db']:.3f} dB）。",
+            f"  3. 因果线性基音外推交叉淡入 PLC 使边界爆音 MSE 降低 {diag['plc_click_reduction_pct']:.2f}%（全部 {all_edges[0]} 条边界降幅 {all_edges[1]:.2f}%，改动 {visible[0]} 条边界降幅 {visible[1]:.2f}%），且仅依赖上一个 20 ms 帧、零前瞻延迟（第 10 章 §10.2.4，式 10-8，E10-05）。",
             "",
             "[Group 3：窄带擦音毁灭 -- 蓝牙 HFP CVSD 对比 PSTN G.711 mu-law]",
             "  文件：ch12_clean_16k_wideband.wav -> ch12_bluetooth_hfp_cvsd_8k.wav -> ch12_pstn_g711_mulaw_3k4.wav",
-            "  1. 将每个音节前 95 ms（0.08、0.56、1.06、1.56、2.06 s）与干净参考对比：300-3400 Hz 砖墙滤波抹除了约 100% 的 4.4-6.8 kHz 擦音能量。",
-            "  2. 两种窄带编解码中，ch12_bluetooth_hfp_cvsd_8k.wav 因 CVSD 斜率过载与颗粒噪声更粗糙，而 ch12_pstn_g711_mulaw_3k4.wav 凭借 ITU-T mu-law 对数压扩在弱音段更清晰（+17.5 dB 弱电平 SQNR 优势）。",
-            "  3. 这解释了为何 ASR/S2S 在 PSTN 与蓝牙免提耳机上容易混淆 'six/fix' 或 'fifty/sixty'（第 10 章 §10.2.4 与 §10.3.3，式 10-9，E10-06/E10-07）。",
+            "  1. 依次播放 ch12_clean_16k_wideband.wav、ch12_bluetooth_hfp_cvsd_8k.wav 与 ch12_pstn_g711_mulaw_3k4.wav，盯住 0.08-0.50 s 与 0.56-2.48 s 中的普通话清擦音字头。",
+            f"  2. 300-3400 Hz 窄带砖墙滤波将 4.4-6.8 kHz 擦音留存率直接压至 {hfp['fricative_survival_vs_clean_pct']:.1f}%（HFP 宽带 SNR = {hfp['snr_vs_wideband_db']:.3f} dB）与 {pstn['fricative_survival_vs_clean_pct']:.1f}%（PSTN SNR = {pstn['snr_vs_wideband_db']:.3f} dB）；两者相比，HFP CVSD 因斜率过载与颗粒噪声更粗糙，PSTN G.711 mu-law 依靠对数压扩在弱音段更干净。",
+            "  3. 失去 >3.4 kHz 擦音能量会直接削弱辅音区分度，这解释了为何 ASR/S2S 在 PSTN 电话与蓝牙 HFP 免提场景下极易误识清擦音词汇（第 10 章 §10.2.4 与 §10.3.3，式 10-9，E10-06/E10-07）。",
             "",
             "[Group 4：Chromium Bug 687574 未引用 WebAudio AEC 回声泄露]",
-            "  文件：ch12_aec_echo_bleed.wav",
-            "  1. 在 0.10-1.92 s 内，高音调远端代理语音（225 Hz）因 WebAudio 输出绕过 WebRTC AEC3 而以 24 ms 房间延迟直接泄露进麦克风。",
-            "  2. 在 1.56-2.46 s 内，低音调近端用户（132 Hz）在远端回声尾段打断切入，在 1.56-1.94 s 形成双讲。",
-            "  3. 1.56 s 之前近端用户完全静音，但朴素能量 VAD 会对泄露的代理 TTS 误触发自打断（第 10 章 §10.3.3，式 10-12，E10-08）。",
+            "  文件：ch12_aec_echo_bleed.wav（母源：zh_female_clean.wav + zh_male_clean.wav）",
+            "  1. 从头至尾播放 ch12_aec_echo_bleed.wav（2.56 s），重点紧盯 t = 1.56 s 处第二位说话人切入的瞬间。",
+            "  2. 在 0.10-1.92 s 内，远端普通话女声智能体（zh_female_clean.wav）因 WebAudio 输出绕过 WebRTC AEC3 而经 24 ms 房间延迟直接泄露进麦克风；1.56-2.46 s 期间近端普通话男声用户（zh_male_clean.wav）打断切入，在 1.56-1.94 s 形成男女声重叠双讲。",
+            f"  3. 1.56 s 之前近端用户完全静音，但未消除的女声回声已在 {aec['far_only_frames']} 个仅远端帧中触发 {aec['false_barge_in_frames']} 帧能量 VAD 假自打断（误触发率 = {100.0 * diag['aec_bleed_false_barge_in_rate']:.2f}%；第 10 章 §10.3.3，式 10-12，E10-08）。",
             "",
-            "自检：你能否听出 Group 3 中 95 ms 擦音嘶嘶声完全消失，并在 Group 4 中准确指出近端用户切入的时刻？",
+            "自检：你能否听出 Group 3 中真实女声的高频齿擦音几乎被抹平，并在 Group 4 中准确辨出 t = 1.56 s 近端男声切入远端女声回声的时刻？",
         ]
     )
 
@@ -845,7 +861,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.guide:
-        print(format_listening_guide(lang=args.lang))
+        print(format_listening_guide(lang=args.lang, output_dir=args.output_dir))
         return 0
 
     if args.check:

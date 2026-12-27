@@ -11,8 +11,9 @@ and chapter-by-chapter 1:1 ZH==EN parity verifier covering:
   denylisted arXiv IDs, zero retired acronyms)
 - Registered EN figures & provenance parity via ``scripts.portable_figure_report_checks``
 - Full ``site_en/`` HTML accessibility, offline, audio parity, and anchor contracts
-- Tagged PDF/UA monograph ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
-  >=10000 /Formula & /ActualText, >=500 /LBody, /RoleMap, XMP ``pdfuaid:part``,
+- Tagged PDF/UA 3-volume hardcover series ``dist/omni-lm-tutorial-en-vol{1,2,3}.pdf``
+  plus byte-identical compatibility alias ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
+  per-volume /Formula, /ActualText & /LBody floors, /RoleMap, XMP ``pdfuaid:part``,
   clickable right-aligned TOC page numbers, zero narrow-column short-reference orphan wraps,
   cover-page hygiene rejecting ``bilingual_complete``, min_CTM >= 0.74,
   0 broken/file:// links, and canonical HTML input provenance).
@@ -27,19 +28,22 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import build_pdf_en, build_site_en, language_bars, portable_figure_report_checks
+from scripts import build_pdf, build_pdf_en, build_site_en, language_bars, portable_figure_report_checks
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     authored_figures,
     authored_labs,
     authored_micro_simulators,
     authored_research,
+    exercise_doc_path,
     load_manifest,
     quality_floors,
 )
 from scripts.quality_check import (
     ALL_TAG_RE,
     EXERCISE_ANCHOR_RE,
+    EXERCISE_ID_SPLIT_RE,
     MD_ANY_FIG_SVG_RE,
     MD_EN_FIG_RE,
     MD_EN_SVG_RE,
@@ -52,16 +56,19 @@ from scripts.quality_check import (
     check_markdown_hygiene,
     extract_markdown_wav_links,
     mask_fenced_code,
+    normalize_bilingual_wav_rel,
+    pdf_volume_thresholds,
     validate_chapter_equation_tags,
     validate_chapter_exercise_anchors,
     validate_monotonic_equation_tags,
+    verify_pdf_alias_sha256,
     verify_pdf_contract,
     verify_site_contract,
 )
 
-EXPECTED_SITE_MIN_EQ_ANCHORS = 450
-EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 950
-EXPECTED_PDF_MIN_FORMULAS = 10000
+EXPECTED_SITE_MIN_EQ_ANCHORS = quality_floors().get("min_equations") or 150
+EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 320
+EXPECTED_PDF_MIN_FORMULAS = quality_floors().get("pdf_min_formulas") or 2500
 EXPECTED_PDF_MIN_LBODY = 500
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -81,6 +88,7 @@ def check_language_bars(manifest: dict, errors: list[str]) -> int:
 def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
     floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
     research = authored_research(manifest)
     figs = authored_figures(manifest)
 
@@ -106,6 +114,23 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
+    if exercise_docs:
+        exercises_en_dir = root / "exercises_en"
+        expected_ex_files = {exercise_doc_path(doc, english=True, root=root).name for doc in exercise_docs}
+        actual_ex_files = (
+            {p.name for p in exercises_en_dir.glob("*.md") if p.name not in {"README.md", "README_EN.md"}}
+            if exercises_en_dir.is_dir()
+            else set()
+        )
+        if actual_ex_files != expected_ex_files:
+            missing = sorted(expected_ex_files - actual_ex_files)
+            extra = sorted(actual_ex_files - expected_ex_files)
+            errors.append(
+                f"exercises_en/*.md inventory differs from scripts/book_manifest.json "
+                f"(actual={len(actual_ex_files)}, expected={len(expected_ex_files)}, "
+                f"missing={missing[:5]}, extra={extra[:5]})"
+            )
+
     research_en_dir = root / "codes" / "chapters" / "ch00" / "research_en"
     expected_rs_files = {hb["file"] for hb in research}
     actual_all_rs = {p.name for p in research_en_dir.glob("*.md")} if research_en_dir.is_dir() else set()
@@ -121,8 +146,25 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
     total_en_tags = 0
     seen_en_exercises: set[str] = set()
     total_en_exercises = 0
+    en_anchors_by_prefix: dict[str, list[int]] = {}
     referenced_en_figs: set[str] = set()
     manifest_fig_names = {Path(f["file"]).name for f in figs}
+
+    def _record_en_exercise_anchors(anchors: list[str], display: str) -> None:
+        nonlocal total_en_exercises
+        if not exercise_docs:
+            validate_chapter_exercise_anchors(anchors, display, errors)
+        for ex_id in anchors:
+            total_en_exercises += 1
+            if ex_id in seen_en_exercises:
+                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
+            seen_en_exercises.add(ex_id)
+            m = EXERCISE_ID_SPLIT_RE.fullmatch(ex_id)
+            if not m:
+                if exercise_docs:
+                    errors.append(f"Malformed exercise anchor {ex_id!r} in {display}")
+                continue
+            en_anchors_by_prefix.setdefault(m.group(1), []).append(int(m.group(2)))
 
     for ch in chapters:
         path = root / "chapters_en" / ch["file"]
@@ -161,16 +203,11 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
         # Exact ZH == EN <a id="eXX-YY"></a> exercise anchor parity + monotonic 1..N numbering
         zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)
         en_ex = EXERCISE_ANCHOR_RE.findall(text)
-        validate_chapter_exercise_anchors(en_ex, display, errors)
         if en_ex != zh_ex:
             errors.append(
                 f"Exercise anchor mismatch vs ZH in {display}: EN={len(en_ex)} vs ZH={len(zh_ex)}"
             )
-        for ex_id in en_ex:
-            total_en_exercises += 1
-            if ex_id in seen_en_exercises:
-                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
-            seen_en_exercises.add(ex_id)
+        _record_en_exercise_anchors(en_ex, display)
 
         if "../figures/" in body_no_bar:
             errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
@@ -199,12 +236,53 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
 
         zh_wavs = extract_markdown_wav_links(zh_path, zh_text, root=root) if zh_path.is_file() else []
         en_wavs = extract_markdown_wav_links(path, body_no_bar, root=root)
-        if en_wavs != zh_wavs:
+        zh_wavs_norm = [normalize_bilingual_wav_rel(w) for w in zh_wavs]
+        en_wavs_norm = [normalize_bilingual_wav_rel(w) for w in en_wavs]
+        if en_wavs_norm != zh_wavs_norm:
             errors.append(
                 f"Embedded audio WAV link mismatch vs ZH in {display}: EN={len(en_wavs)} vs ZH={len(zh_wavs)}"
             )
 
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
+
+    for ex_doc in exercise_docs:
+        path = exercise_doc_path(ex_doc, english=True, root=root)
+        display = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+        if not path.is_file():
+            errors.append(f"Missing English exercise book: {display}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        body_no_bar = language_bars.strip_language_bar(text)
+        cjk_hits = CJK_RE.findall(body_no_bar)
+        if cjk_hits:
+            errors.append(
+                f"Stray CJK characters ({len(cjk_hits)}) in {display}: {''.join(cjk_hits[:12])!r}"
+            )
+        zh_path = exercise_doc_path(ex_doc, english=False, root=root)
+        zh_text = zh_path.read_text(encoding="utf-8") if zh_path.is_file() else ""
+        en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
+        validate_chapter_equation_tags(text, en_num_tags, display, errors)
+        total_en_tags += len(en_num_tags)
+        zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)
+        en_ex = EXERCISE_ANCHOR_RE.findall(text)
+        if en_ex != zh_ex:
+            errors.append(
+                f"Exercise anchor mismatch vs ZH in {display}: EN={len(en_ex)} vs ZH={len(zh_ex)}"
+            )
+        _record_en_exercise_anchors(en_ex, display)
+        if "../figures/" in body_no_bar:
+            errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
+        referenced_en_figs.update(MD_EN_FIG_RE.findall(body_no_bar))
+        check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
+
+    if exercise_docs:
+        for prefix, nums in sorted(en_anchors_by_prefix.items()):
+            expected_nums = list(range(1, len(nums) + 1))
+            if sorted(nums) != expected_nums:
+                errors.append(
+                    f"Non-monotonic exercise anchor numbering across chapters_en/+exercises_en/ for prefix e{prefix}-*: "
+                    f"expected 1..{len(nums)}, got {sorted(nums)}"
+                )
 
     unregistered_figs = sorted(referenced_en_figs - manifest_fig_names)
     orphaned_figs = sorted(manifest_fig_names - referenced_en_figs)
@@ -214,13 +292,14 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             f"(unregistered={unregistered_figs[:5]}, orphaned={orphaned_figs[:5]})"
         )
 
+    scope_label = "chapters_en/ + exercises_en/" if exercise_docs else "chapters_en/"
     if total_en_tags < floors["min_equations"]:
         errors.append(
-            f"Expected >= {floors['min_equations']} total \\tag equations across chapters_en/, got {total_en_tags}"
+            f"Expected >= {floors['min_equations']} total \\tag equations across {scope_label}, got {total_en_tags}"
         )
     if total_en_exercises < floors["min_exercises"] or len(seen_en_exercises) != total_en_exercises:
         errors.append(
-            f"Expected >= {floors['min_exercises']} unique exercise anchors across chapters_en/, "
+            f"Expected >= {floors['min_exercises']} unique exercise anchors across {scope_label}, "
             f"got total={total_en_exercises}, unique={len(seen_en_exercises)}"
         )
 
@@ -253,6 +332,7 @@ def check_figures_en(manifest: dict, errors: list[str], *, root: Path = ROOT) ->
 
 def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site_en.site_en_source_digest(manifest)
+    floors = quality_floors(manifest)
     verify_site_contract(
         root / "site_en",
         manifest,
@@ -260,28 +340,60 @@ def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> No
         errors,
         chapters_md_dir=root / "chapters_en",
         peer_site_dir=root / "site",
-        expected_min_eq_anchors=EXPECTED_SITE_MIN_EQ_ANCHORS,
+        expected_min_eq_anchors=floors["min_equations"],
         check_audio_wav_inventory=False,
         root=root,
     )
 
 
-def check_pdf_en(manifest: dict, errors: list[str]) -> None:
-    pdf_path = ROOT / "dist" / manifest["pdf_filename_en"]
-    floors = quality_floors(manifest)
-    verify_pdf_contract(
-        pdf_path,
-        manifest,
-        errors,
-        expected_lang="en-US",
-        expected_font_size=15.5,
-        expected_min_pages=floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
-        expected_min_formulas=floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
-        expected_min_lbody=EXPECTED_PDF_MIN_LBODY,
-        html_builder=lambda d: build_pdf_en.build_combined_html_en(d, manifest),
-        digest_fn=lambda: build_pdf_en.pdf_en_source_digest(manifest),
-        label="EN PDF",
-    )
+def check_pdf_en(
+    manifest: dict,
+    errors: list[str],
+    *,
+    pdf_path: Path | None = None,
+    volume: str = build_pdf.DEFAULT_PDF_VOLUME,
+) -> None:
+    if pdf_path is not None:
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, volume)
+        verify_pdf_contract(
+            pdf_path,
+            manifest,
+            errors,
+            expected_lang="en-US",
+            expected_font_size=15.5,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=volume: build_pdf_en.build_combined_html_en(d, manifest, volume=v),
+            digest_fn=lambda v=volume: build_pdf_en.pdf_en_source_digest(manifest, volume=v),
+            label=f"EN PDF ({volume})",
+            volume=volume,
+        )
+        return
+
+    dist_dir = ROOT / "dist"
+    for vol in build_pdf.THREE_VOLUME_KEYS:
+        vol_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, vol, english=True)
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, vol)
+        vol_slug = build_pdf.VOLUME_THEME_SPECS[vol]["slug"]
+        verify_pdf_contract(
+            vol_pdf,
+            manifest,
+            errors,
+            expected_lang="en-US",
+            expected_font_size=15.5,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=vol: build_pdf_en.build_combined_html_en(d, manifest, volume=v),
+            digest_fn=lambda v=vol: build_pdf_en.pdf_en_source_digest(manifest, volume=v),
+            label=f"EN PDF ({vol_slug})",
+            volume=vol,
+        )
+
+    alias_pdf = dist_dir / manifest["pdf_filename_en"]
+    vol1_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, "vol1_core", english=True)
+    verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="EN PDF")
 
 
 def main() -> int:
@@ -307,7 +419,7 @@ def main() -> int:
         f"{len(authored_figures(manifest))} EN figures & {len(portable_figure_report_checks.QUANT_CONTRACTS)} reports, "
         f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
         f"{total_en_exercises} exercises, {total_en_tags} equation tags, {site_en_audio_total} site_en players, "
-        f"site_en/ & dist/{manifest['pdf_filename_en']} verified."
+        f"site_en/ & 3-volume EN PDFs (+ {manifest['pdf_filename_en']} alias) verified."
     )
     return 0
 

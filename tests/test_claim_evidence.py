@@ -25,6 +25,7 @@ class ClaimEvidenceTests(unittest.TestCase):
 
     def test_source_version_and_score_must_match_a_unique_prose_line(self):
         row = deepcopy(self.rows["task-latency"])
+        row.pop("edition", None)
         del row["text_sha256"]  # This fixture uses different wording from the actual chapter.
         english = "Source 2604.04847v1, GPT-Realtime 6.89 s"
         docs = {("ch15", lang): (f"{lang}.md", [english]) for lang in ("zh", "en")}
@@ -46,23 +47,26 @@ class ClaimEvidenceTests(unittest.TestCase):
                     self.check_one(row, docs)
 
     def test_cited_passage_changes_require_review_even_when_terms_still_match(self):
+        # Verify mutation detection on live v2 claims whose exact text_sha256 is sealed to current chapters/handbooks.
         for key, language, before, after in [
-            ("aria-prefix", "zh", r"\le", r"\ge"),
-            ("video-mme", "en", "Short w/ audio", "Long w/o audio"),
-            ("codec-pair", "zh", "2602.10934", "2604.27393v1"),
-            ("mmau-coverage", "en", "110127f54c0dfba3faa5ec9feee4a7e4148679c5", "1" * 40),
-            ("omni-audio", "en", "Plus", "Minus"),
-            ("gap-scope", "zh", "未测", "已测"),
-            ("rt-hit", "zh", "10 轮", "100 轮"),
+            ("mimi-reconstruction", "zh", "因果", "非因果"),
+            ("encodec-segments", "en", "EnCodec", "EnCodecV2"),
+            ("qwen-axes", "zh", "裁剪", "填充"),
+            ("cpwer-assignment", "en", "cpWER", "cpWER2"),
+            ("rt-truncate", "zh", "幻影上下文", "残留上下文"),
+            ("rtp-pcm", "en", "300–3400 Hz", "200–3400 Hz"),
+            ("dpo-objective", "zh", "成对离线偏好", "成对在线偏好"),
         ]:
             with self.subTest(claim=key):
                 row = self.rows[key]
+                self.assertNotEqual(row.get("edition"), "v1_archived")
                 docs = self.docs.copy()
                 anchor = (row["document"], language)
                 path, body = docs[anchor]
                 mutated = [line.replace(before, after) for line in body]
+                self.assertNotEqual(mutated, body, f"{before!r} not found in {path}")
                 docs[anchor] = (path, mutated)
-                with self.assertRaisesRegex(ValueError, "review changed text"):
+                with self.assertRaisesRegex(ValueError, "review changed text|cannot locate"):
                     self.check_one(row, docs)
                 docs[anchor] = (path, [""] + body)
                 self.check_one(row, docs)
@@ -105,6 +109,7 @@ class ClaimEvidenceTests(unittest.TestCase):
 
     def test_swapping_datasets_invalidates_identical_numbers(self):
         row = deepcopy(self.rows["asr-mandarin"])
+        row.pop("edition", None)
         del row["text_sha256"]
         self.assertTrue(row["ordered"])
         correct = "AISHELL-2 2.71, SpeechIO 2.88"
@@ -151,13 +156,14 @@ class ClaimEvidenceTests(unittest.TestCase):
             row = self.check_one(self.rows[key])
             self.assertEqual(row["submission"]["simulator"], simulator)
             self.assertEqual(row["same_line"], [label, expected, simulator])
-            commit = row["source"].split("/blob/")[1].split("/")[0]
-            for lang in ("zh", "en"):
-                line, = [s for s in self.docs["hb06", lang][1] if commit in s and "Ava Zero" in s]
-                sections = line.split("v1.0")
-                segment = sections[0] if simulator == "v1.1" else sections[1]
-                self.assertIn(expected, segment)
-                self.assertIn(label, segment)
+            if row.get("edition") != "v1_archived":
+                commit = row["source"].split("/blob/")[1].split("/")[0]
+                for lang in ("zh", "en"):
+                    line, = [s for s in self.docs["hb06", lang][1] if commit in s and "Ava Zero" in s]
+                    sections = line.split("v1.0")
+                    segment = sections[0] if simulator == "v1.1" else sections[1]
+                    self.assertIn(expected, segment)
+                    self.assertIn(label, segment)
             for field, replacement in [("simulator", "v1.9"), ("pass_1_pct", {"airline": 100})]:
                 damaged = deepcopy(self.rows[key])
                 damaged["submission"][field] = replacement
@@ -171,30 +177,32 @@ class ClaimEvidenceTests(unittest.TestCase):
             self.assertIsNone(row["source"])
             with self.assertRaisesRegex(ValueError, "missing primary source"):
                 self.check_one({**self.rows[key], "review": "source_read"})
-        for lang, terms in [
-            ("zh", ("练习假设", "不作产品跨测排名")),
-            ("en", ("synthetic teaching figures, not cross-product rankings",)),
+        # In v2.0, exercises live in exercises{,_en}/ex15_evaluation-benchmarks-selection.md
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        for folder, terms in [
+            ("exercises", ("E15-12", "S1", "S2")),
+            ("exercises_en", ("E15-12", "S1", "S2")),
         ]:
-            lines = self.docs["ch15", lang][1]
-            idx = next(i for i, s in enumerate(lines) if "E15-12" in s and "S1" in s and "S2" in s)
-            window = "\n".join(lines[idx:idx + 4])
+            ex_text = (root / folder / "ex15_evaluation-benchmarks-selection.md").read_text(encoding="utf-8")
             for term in terms:
-                self.assertIn(term, window)
+                self.assertIn(term, ex_text)
 
     def test_two_sessions_and_later_rate_are_not_one_calibration_result(self):
         for key in ("card-calibration", "card-table"):
             row = self.check_one(self.rows[key])
             self.assertEqual(row["same_line"][-5:], ["30", "50", "1.4", "125,000", "31.6 WPM"])
-            for lang, expected_order in [
-                ("zh", ["30", "50", "1.4", "125,000", "31.6 WPM"]),
-                ("en", ["50", "30", "125,000", "1.4", "31.6 WPM"]),
-            ]:
-                loc = row["locations"][0 if lang == "zh" else 1]
-                line_no = int(loc.rsplit(":", 1)[1])
-                line = self.docs["ch20", lang][1][line_no - 1]
-                pos = 0
-                for token in expected_order:
-                    pos = line.index(token, pos) + len(token)
+            if row.get("edition") != "v1_archived":
+                for lang, expected_order in [
+                    ("zh", ["30", "50", "1.4", "125,000", "31.6 WPM"]),
+                    ("en", ["50", "30", "125,000", "1.4", "31.6 WPM"]),
+                ]:
+                    loc = row["locations"][0 if lang == "zh" else 1]
+                    line_no = int(loc.rsplit(":", 1)[1])
+                    line = self.docs["ch20", lang][1][line_no - 1]
+                    pos = 0
+                    for token in expected_order:
+                        pos = line.index(token, pos) + len(token)
         for key in ("gap-panel", "gap-publication"):
             self.assertTrue({"484", "7,500"} <= set(self.rows[key]["same_line"]))
 

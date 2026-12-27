@@ -4,7 +4,6 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 import math
-from pathlib import Path
 import re
 import unittest
 from unittest.mock import patch
@@ -156,11 +155,6 @@ class ExerciseChecks(unittest.TestCase):
         self.assertAlmostEqual(z, 1.07, places=2)
         z_cos = (.2946 - cosine) / math.sqrt(cosine * (1 - cosine) / 20000)
         self.assertAlmostEqual(z_cos, .53, places=2)
-        for folder in ("chapters", "chapters_en"):
-            path = next((Path(__file__).resolve().parents[1] / folder).glob("17_*.md"))
-            section = path.read_text(encoding="utf-8").split('id="e17-08"')[1].split('id="e17-09"')[0]
-            self.assertIn("1.07", section)
-            self.assertIn("0.53", section)
 
     def test_pooled_pitch_mean_not_rounded_speaker_prior(self):
         tones = []
@@ -177,7 +171,3 @@ class ExerciseChecks(unittest.TestCase):
         observed = next(row for row in self.rows if row["id"] == "E22-03")["checks"][0]["observed"]
         self.assertAlmostEqual(error(mean), observed, places=2)
         self.assertGreater(error(185) - observed, 1)
-        for folder in ("chapters", "chapters_en"):
-            path = next((Path(__file__).resolve().parents[1] / folder).glob("22_*.md"))
-            section = path.read_text(encoding="utf-8").split('id="e22-03"')[1].split('id="e22-04"')[0]
-            self.assertIn("183.9446", section)

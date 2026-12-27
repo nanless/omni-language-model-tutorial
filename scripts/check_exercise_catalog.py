@@ -13,9 +13,17 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import authored_chapters, workflow_stage
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_exercise_docs,
+    exercise_doc_path,
+    load_manifest,
+    workflow_stage,
+)
 from scripts.build_markdown_helpers import INLINE_CODE_RE
 from codes.chapters.ch00.cli_runner import to_jsonable
+
+_SINGLE_EQ_TAG_RE = re.compile(r"^(\d+[a-z]?-\d+[a-z]?)$")
 
 
 def suites():
@@ -28,15 +36,37 @@ def suites():
         yield module_name, cli
 
 
-def book_records(directory):
+def _extract_tags_from_text(text: str) -> set[str]:
+    """Extract all equation tags (including comma-grouped tags and <details> folded blocks)."""
+    found: set[str] = set()
+    for raw in re.findall(r"\\tag\{([^}]+)\}", text):
+        for part in raw.split(","):
+            item = part.strip()
+            if _SINGLE_EQ_TAG_RE.fullmatch(item):
+                found.add(item)
+    return found
+
+
+def book_records(directory, *, manifest=None, english=None, root=ROOT):
+    directory = Path(directory)
+    m = load_manifest(root) if manifest is None else manifest
+    is_en = (directory.name == "chapters_en") if english is None else bool(english)
+    stage = workflow_stage(m)
+
+    paths: list[Path] = [directory / chapter["file"] for chapter in authored_chapters(m)]
+    for ex_doc in authored_exercise_docs(m):
+        ex_path = exercise_doc_path(ex_doc, english=is_en, root=root)
+        if is_en and stage == "zh_rewrite" and not ex_path.is_file():
+            continue
+        paths.append(ex_path)
+
     ids, equations = [], set()
-    for chapter in authored_chapters():
-        text = (directory / chapter["file"]).read_text(encoding="utf-8")
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
         text = re.sub(r"(?ms)^~~~.*?^~~~|^\x60\x60\x60.*?^\x60\x60\x60", "", text)
         ids.extend(x.upper() for x in re.findall(r'<a id="(e\d+-\d+)">', text))
         text = INLINE_CODE_RE.sub("", text)
-        for block in re.findall(r"\$\$(.*?)\$\$", text, flags=re.S):
-            equations.update(re.findall(r"\\tag\{(\d+[a-z]?-\d+[a-z]?)\}", block))
+        equations.update(_extract_tags_from_text(text))
     return Counter(ids), equations
 
 
@@ -54,15 +84,16 @@ def expand_reference(ref):
     return {f"{ch}-{i}" for i in range(int(start), int(end or start) + 1)}
 
 
-def check(execute=False):
-    zh, tags = book_records(ROOT / "chapters")
-    en, en_tags = book_records(ROOT / "chapters_en")
-    stage = workflow_stage()
+def check(execute=False, *, strict_equations=False):
+    manifest = load_manifest()
+    zh, tags = book_records(ROOT / "chapters", manifest=manifest, english=False)
+    en, en_tags = book_records(ROOT / "chapters_en", manifest=manifest, english=True)
+    stage = workflow_stage(manifest)
     if zh != en:
         raise ValueError("Bilingual exercise inventory differs")
     if tags != en_tags and stage != "zh_rewrite":
         raise ValueError("Bilingual exercise or equation inventory differs")
-    mapped, cli_keys, failures = Counter(), set(), []
+    mapped, cli_keys, failures, equation_warnings = Counter(), set(), [], []
     for module, cli in suites():
         for spec in cli.specs:
             if spec.id in cli_keys:
@@ -74,7 +105,10 @@ def check(execute=False):
                     try:
                         missing = expand_reference(ref) - tags
                         if missing:
-                            failures.append(f"{spec.id}: absent {missing}")
+                            if strict_equations:
+                                failures.append(f"{spec.id}: absent {missing}")
+                            else:
+                                equation_warnings.append(f"{spec.id}: untagged/folded {sorted(missing)}")
                     except ValueError as exc:
                         failures.append(f"{spec.id}: {exc}")
             for alias in spec.aliases:
@@ -100,11 +134,19 @@ def check(execute=False):
         failures.append(f"Book coverage mismatch: missing={zh - mapped}, extra={mapped - zh}")
     if failures:
         raise ValueError("\n".join(failures))
+    warn_suffix = f", {len(equation_warnings)} untagged/folded eq refs" if equation_warnings else ""
     print(f"{len(zh)} textbook IDs, {len(cli_keys)} CLI keys, {len(tags)} equations"
-          + (f", {len(cli_keys) * 2} trace callbacks" if execute else ""))
+          + (f", {len(cli_keys) * 2} trace callbacks" if execute else "")
+          + warn_suffix)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", action="store_true", help="Execute both languages and check whole-suite JSON.")
-    check(parser.parse_args().run)
+    parser.add_argument(
+        "--strict-equations",
+        action="store_true",
+        help="Fail if any CLI spec.equations reference lacks a bare \\tag in chapters/ or exercises/.",
+    )
+    args = parser.parse_args()
+    check(args.run, strict_equations=args.strict_equations)

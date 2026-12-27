@@ -73,19 +73,22 @@ class TestLegacyRedirectsInfrastructure(unittest.TestCase):
             for t_html, _ in entry["parsed_fragments"].values():
                 self.assertNotIn(t_html, staged, old_html)
 
-        # Cross-file split & transitive closure verification
+        # Cross-file split & transitive closure verification (v2 flattens exercises directly to exXX_*.html)
         ch10_split = staged["10_sft-preference-and-audio-rl.html"]
         self.assertEqual(ch10_split["default"], "12_multimodal-sft-and-preference.html")
         self.assertEqual(ch10_split["fragments"]["sec-10-1-2"], "sec-12-1-2")
         self.assertEqual(ch10_split["fragments"]["sec-10-6-2"], "sec-12-4-2")
-        self.assertEqual(ch10_split["fragments"]["e10-10"], "e12-10")
+        self.assertEqual(
+            ch10_split["fragments"]["e10-10"],
+            "ex12_multimodal-sft-and-preference.html#e12-10",
+        )
         self.assertEqual(
             ch10_split["fragments"]["sec-10-4-1"],
             "13_audio-reinforcement-learning.html#sec-13-2-1",
         )
         self.assertEqual(
             ch10_split["fragments"]["e10-15"],
-            "13_audio-reinforcement-learning.html#e13-05",
+            "ex13_audio-reinforcement-learning.html#e13-05",
         )
 
         # 2-generation transitive split: pre-b8e6827 11_sft -> v4 10_sft -> Option C 12_sft / 13_rl

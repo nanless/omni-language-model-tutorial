@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 597" width="1140" height="597" role="img" aria-label="Audio Reasoning Distortions: &lt;think&gt; Acoustic Attention Dilution vs. Mean-Pool Temporal Blindness (Ch07)">
-  <title>Audio Reasoning Distortions: &lt;think&gt; Acoustic Attention Dilution vs. Mean-Pool Temporal Blindness (Ch07)</title>
-  <desc>Left: Eq. (7-7) quantifies how long CoT dilutes audio attention from 97.6% to 1.08% vs. the ATT floor. Right: why mean pooling flattens "laugh-then-insult" into neutral.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 584" width="1140" height="584" role="img" aria-label="Two Root Causes of Audio Reasoning Distortion: &lt;think&gt; Attention Dilution vs. Mean-Pooling Blind Spot">
+  <title>Two Root Causes of Audio Reasoning Distortion: &lt;think&gt; Attention Dilution vs. Mean-Pooling Blind Spot</title>
+  <desc>Left: how long CoT dilutes audio attention from 97.6% to 1.08% vs. the ATT floor. Right: why mean pooling flattens 'laugh-then-scold' into neutral.</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
@@ -28,18 +28,18 @@
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
     </marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="595.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="1138.5" height="582.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Audio Reasoning Distortions: &lt;think&gt; Acoustic Attention Dilution vs. Mean-Pool Temporal Blindness (Ch07)</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: Eq. (7-7) quantifies how long CoT dilutes audio attention from 97.6% to 1.08% vs. the ATT floor. Right: why mean pooling flattens "laugh-then-insult" into neutral.</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Two Root Causes of Audio Reasoning Distortion: &lt;think&gt; Attention Dilution vs. Mean-Pooling Blind Spot</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: how long CoT dilutes audio attention from 97.6% to 1.08% vs. the ATT floor. Right: why mean pooling flattens 'laugh-then-scold' into neutral.</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="560.56" height="432" fill="#FFFFFF" rx="7" stroke="#E9A9A4" stroke-width="1.35" />
   <rect x="23" y="81" width="558.56" height="32" fill="#B42318" rx="6" />
   <rect x="23" y="106" width="558.56" height="7" fill="#B42318" />
-  <text x="302.28" y="97" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) &lt;think&gt; Steps s Dilute Audio Attn vs. ATT Floor (Eq. 7-7)</text>
+  <text x="302.28" y="97" font-size="11.6" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) &lt;think&gt; Step Count s Dilutes Audio Attention vs. ATT Floor</text>
   <text x="302.28" y="130" font-size="9.6" fill="#333E4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Calibrated params: T_a=200, Δ_mod=1.6, λ_echo=0.004</text>
   <rect x="80" y="148" width="57.19" height="190" fill="#F3FAF6" />
-  <text x="108.59" y="316.2" font-size="8.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="108.59" dy="0">Anchor</tspan><tspan x="108.59" dy="10.75">L*≈44</tspan></text>
+  <text x="108.59" y="316.4" font-size="8.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="108.59" dy="0">Anchor</tspan><tspan x="108.59" dy="11.26">L*≈44</tspan></text>
   <line x1="80" y1="338" x2="556.56" y2="338" stroke="#ECE8DE" stroke-width="0.9" />
   <text x="74" y="338" font-size="9.2" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0%</text>
   <line x1="80" y1="290.5" x2="556.56" y2="290.5" stroke="#ECE8DE" stroke-width="0.9" />
@@ -105,7 +105,7 @@
   <rect x="601.56" y="81" width="515.44" height="32" fill="#5B4B9A" rx="6" />
   <rect x="601.56" y="106" width="515.44" height="7" fill="#5B4B9A" />
   <text x="859.28" y="97" font-size="11.8" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) Mean-Pool Blindness: Commutativity Erases Order</text>
-  <text x="859.28" y="132" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">x̄ = (1/T) Σ x[ℓ] is commutative: order &amp; opposite polarities cancel (Eq. 7-4)</text>
+  <text x="859.28" y="132" font-size="9" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">x̄ = (1/T) Σ x[ℓ] is commutative: temporal order and opposing emotions cancel out</text>
   <rect x="612.56" y="148" width="493.44" height="84" fill="#FAF8F3" rx="6" stroke="#B8B09E" stroke-width="1" />
   <text x="622.56" y="163" font-size="10.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sample A: Laugh then Insult (true = sudden hostility / high-risk)</text>
   <rect x="622.56" y="176" width="234.72" height="34" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.2" />
@@ -129,7 +129,7 @@
   <rect x="612.56" y="450" width="493.44" height="44" fill="#F2F9FA" rx="5" stroke="#8BC5CB" stroke-width="1.1" />
   <text x="624.56" y="465" font-size="9.8" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">✓ Fix: keep frame sequence + time PE (e.g. 12.5 Hz causal proj.)</text>
   <text x="624.56" y="483" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">   Pair with segment timestamps to capture emotion shifts and event order.</text>
-  <rect x="22" y="526" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2" />
-  <rect x="22" y="526" width="4.5" height="49" fill="#B42318" rx="2" />
-  <text x="37" y="542.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Engineering takeaway: for sarcasm or emotion-shift audio, ① never stack hundreds of text-only &lt;think&gt; steps (sweet spot L* ≈ 44 with ATT acoustic re-anchoring floor); ② never apply</tspan><tspan x="37" dy="15.9">unordered temporal mean pooling over emotion/event features—preserve frame-level sequence and relative positional encoding.</tspan></text>
+  <rect x="22" y="526" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2" />
+  <rect x="22" y="526" width="4.5" height="34" fill="#B42318" rx="2" />
+  <text x="37" y="536.62" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Anti-distortion rule: keep CoT near the short-chain sweet spot (L* ≈ 44 steps) with ATT re-anchoring (floor ≥45%), and preserve frame-level order and positional encoding so mean</tspan><tspan x="37" dy="12.77">pooling cannot erase emotional shifts.</tspan></text>
 </svg>

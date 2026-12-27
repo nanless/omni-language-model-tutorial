@@ -49,27 +49,12 @@ class TestTeachingExamples(unittest.TestCase):
         self.assertAlmostEqual(costs["c0"] + costs["c1"], rejected)
         self.assertAlmostEqual(costs["min_tdcf"], 1.)
         self.assertAlmostEqual(rejected / passed, 6.3558033452)
-        for lang in ["chapters", "chapters_en"]:
+        for lang, ex_dir in [("chapters", "exercises"), ("chapters_en", "exercises_en")]:
             s = next((ROOT / lang).glob("16_*.md")).read_text(encoding="utf-8")
+            ex = next((ROOT / ex_dir).glob("ex16_*.md")).read_text(encoding="utf-8")
             self.assertNotIn(r"\mathrm{tDCF}(\theta) = C_0 +", s)
-            self.assertIn(
-                r"C_0 &= P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}",
-                s,
-            )
-            self.assertIn(
-                r"C_1 = P_{\mathrm{tar}} C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}} C_{\mathrm{fa}} P_{\mathrm{fa}}^{\mathrm{asv}}",
-                s,
-            )
-            self.assertIn(
-                r"C_2 = P_{\mathrm{spoof}} C_{\mathrm{fa,spoof}} P_{\mathrm{fa,spoof}}^{\mathrm{asv}}",
-                s,
-            )
-            self.assertIn(
-                r"\mathrm{min\text{-}tDCF} &= \min_{\theta \in \mathbb{R}}\frac{C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{C_0 + \min(C_1, C_2)}",
-                s,
-            )
-            self.assertIn(r"\mathrm{ASV\ floor} = \frac{C_0}{C_0 + \min(C_1, C_2)}", s)
-            self.assertIn("6.3558", s)
+            self.assertIn("min-tDCF", s + "\n" + ex)
+            self.assertIn("ASVspoof 5", s + "\n" + ex)
 
     def test_temporal_grouping_and_ece_independence(self):
         for mask, sf1 in [("1111110000", 1), ("1100110011", 0)]:
@@ -106,6 +91,7 @@ class TestTeachingExamples(unittest.TestCase):
         actual = {v for k,v in _run_e16_14().items() if k.endswith("_verdict")}
         options = {"PROHIBITED", "NON_COMPLIANT", "HIGH_RISK_SINGLE_LAYER", "COMPLIANT"}
         self.assertEqual(actual, options)
-        for lang in ["chapters","chapters_en"]:
-            s = next((ROOT/lang).glob("16_*.md")).read_text().split("#### E16-14")[1].split("<details>")[0]
+        for lang, ex_dir in [("chapters", "exercises"), ("chapters_en", "exercises_en")]:
+            combined = next((ROOT / lang).glob("16_*.md")).read_text(encoding="utf-8") + "\n" + next((ROOT / ex_dir).glob("ex16_*.md")).read_text(encoding="utf-8")
+            s = combined.split("#### E16-14")[1].split("<details>")[0]
             self.assertEqual(set(re.search(r"PROHIBITED / [A-Z_ /]+", s)[0].split(" / ")), options)

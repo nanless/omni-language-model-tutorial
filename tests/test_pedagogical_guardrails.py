@@ -28,7 +28,7 @@ from unittest import mock
 
 from PIL import Image
 
-from scripts.manifest_utils import authored_figures, load_manifest
+from scripts.manifest_utils import authored_figures, load_manifest, workflow_stage
 from scripts.portable_figure_report_checks import CONCEPT_CONTRACTS, QUANT_CONTRACTS
 from scripts.quality_check import mask_fenced_code
 from scripts.quant_style import RGB_EXEMPT_QUANT_PREFIXES
@@ -36,8 +36,16 @@ from scripts.quant_style import RGB_EXEMPT_QUANT_PREFIXES
 ROOT = Path(__file__).resolve().parent.parent
 CHAPTERS_ZH = ROOT / "chapters"
 CHAPTERS_EN = ROOT / "chapters_en"
+EXERCISES_ZH = ROOT / "exercises"
+EXERCISES_EN = ROOT / "exercises_en"
 RESEARCH_ZH = ROOT / "codes" / "chapters" / "ch00" / "research"
 RESEARCH_EN = ROOT / "codes" / "chapters" / "ch00" / "research_en"
+
+
+def _active_chapter_folders() -> tuple[Path, ...]:
+    if workflow_stage(load_manifest()) == "zh_rewrite":
+        return (CHAPTERS_ZH,)
+    return (CHAPTERS_ZH, CHAPTERS_EN)
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 TABLE_SEP_RE = re.compile(r"\|(?:\s*:?-{2,}:?\s*\|)+")
@@ -85,17 +93,24 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         self.assertGreaterEqual(len(figs), floors["min_figures"])
         self.assertEqual(len(figs), len(QUANT_CONTRACTS) + len(CONCEPT_CONTRACTS))
 
-        zh_corpus = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CHAPTERS_ZH.glob("*.md")))
-        en_corpus = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CHAPTERS_EN.glob("*.md")))
-
+        zh_paths = list(sorted(CHAPTERS_ZH.glob("*.md")))
+        if EXERCISES_ZH.is_dir():
+            zh_paths.extend(sorted(EXERCISES_ZH.glob("*.md")))
+        zh_corpus = "\n".join(p.read_text(encoding="utf-8") for p in zh_paths)
         orphan_zh = [f["file"] for f in figs if f["file"] not in zh_corpus]
-        orphan_en = [
-            f["file"].replace("figures/", "figures_en/", 1)
-            for f in figs
-            if f["file"].replace("figures/", "figures_en/", 1) not in en_corpus
-        ]
         self.assertEqual(orphan_zh, [], f"Orphaned ZH figures not embedded in chapters/: {orphan_zh}")
-        self.assertEqual(orphan_en, [], f"Orphaned EN figures not embedded in chapters_en/: {orphan_en}")
+
+        if workflow_stage(manifest) != "zh_rewrite":
+            en_paths = list(sorted(CHAPTERS_EN.glob("*.md")))
+            if EXERCISES_EN.is_dir():
+                en_paths.extend(sorted(EXERCISES_EN.glob("*.md")))
+            en_corpus = "\n".join(p.read_text(encoding="utf-8") for p in en_paths)
+            orphan_en = [
+                f["file"].replace("figures/", "figures_en/", 1)
+                for f in figs
+                if f["file"].replace("figures/", "figures_en/", 1) not in en_corpus
+            ]
+            self.assertEqual(orphan_en, [], f"Orphaned EN figures not embedded in chapters_en/: {orphan_en}")
 
     # Continuous spectrogram / heatmap quantitative figures (explicitly exempted
     # prefixes in quant_style.RGB_EXEMPT_QUANT_PREFIXES unioned with all imshow /
@@ -187,6 +202,8 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         heatmap_prefixes = tuple(sorted(self.CONTINUOUS_HEATMAP_QUANT_PREFIXES))
         heatmap_count = 0
         quant_palette_count = 0
+        zh_only = workflow_stage(manifest) == "zh_rewrite"
+        fig_folders = ("figures",) if zh_only else ("figures", "figures_en")
 
         for contract in QUANT_CONTRACTS:
             is_heatmap = contract.filename.startswith(heatmap_prefixes)
@@ -194,18 +211,19 @@ class TestPedagogicalGuardrails(unittest.TestCase):
                 heatmap_count += 1
             kind = "quant_heatmap" if is_heatmap else "quant_plot"
             modes_by_edition: dict[str, str] = {}
-            for folder in ("figures", "figures_en"):
+            for folder in fig_folders:
                 path = ROOT / folder / contract.filename
                 modes_by_edition[folder] = self._validate_png_color_and_dpi_contract(
                     path,
                     label=f"{folder}/{contract.filename}",
                     kind=kind,
                 )
-            self.assertEqual(
-                modes_by_edition["figures"],
-                modes_by_edition["figures_en"],
-                f"ZH/EN color mode mismatch on {contract.filename}: {modes_by_edition}",
-            )
+            if not zh_only:
+                self.assertEqual(
+                    modes_by_edition["figures"],
+                    modes_by_edition["figures_en"],
+                    f"ZH/EN color mode mismatch on {contract.filename}: {modes_by_edition}",
+                )
             if not is_heatmap and modes_by_edition["figures"] == "P":
                 quant_palette_count += 1
 
@@ -221,7 +239,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         )
 
         for contract in CONCEPT_CONTRACTS:
-            for folder in ("figures", "figures_en"):
+            for folder in fig_folders:
                 path = ROOT / folder / contract.filename
                 self._validate_png_color_and_dpi_contract(
                     path,
@@ -266,7 +284,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
 
     def test_zero_overly_wide_tables_across_all_52_chapters(self) -> None:
         wide_hits: list[tuple[str, int]] = []
-        for folder in (CHAPTERS_ZH, CHAPTERS_EN):
+        for folder in _active_chapter_folders():
             for path in sorted(folder.glob("*.md")):
                 masked = mask_fenced_code(path.read_text(encoding="utf-8"))
                 for lineno, line in enumerate(masked.splitlines(), 1):
@@ -279,7 +297,12 @@ class TestPedagogicalGuardrails(unittest.TestCase):
 
     def test_zero_broken_url_spaces_across_chapters_and_handbooks(self) -> None:
         bad_urls: list[tuple[str, str]] = []
-        for folder in (CHAPTERS_ZH, CHAPTERS_EN, RESEARCH_ZH, RESEARCH_EN):
+        folders = (
+            (CHAPTERS_ZH, RESEARCH_ZH)
+            if workflow_stage(load_manifest()) == "zh_rewrite"
+            else (CHAPTERS_ZH, CHAPTERS_EN, RESEARCH_ZH, RESEARCH_EN)
+        )
+        for folder in folders:
             for path in sorted(folder.glob("*.md")):
                 masked = mask_fenced_code(path.read_text(encoding="utf-8"))
                 for match in BROKEN_URL_SPACE_RE.finditer(masked):
@@ -328,6 +351,8 @@ class TestPedagogicalGuardrails(unittest.TestCase):
                 )
 
     def test_all_en_markdown_browser_lab_links_include_lang_en(self) -> None:
+        if workflow_stage(load_manifest()) == "zh_rewrite":
+            self.skipTest("EN browser-lab ?lang=en sync check deferred during zh_rewrite stage")
         lab_link_re = re.compile(r"\]\(([^)\n]*assets/readme/lab/lab0[1-6]_[^)\n]*\.html(?:\?[^)\n]*)?)\)")
         en_docs = [
             ROOT / "README_EN.md",
@@ -373,7 +398,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         from scripts import build_pdf
 
         hits: list[tuple[str, str]] = []
-        for folder in (CHAPTERS_ZH, CHAPTERS_EN):
+        for folder in _active_chapter_folders():
             for path in sorted(folder.glob("*.md")):
                 body = build_pdf.render_markdown(path.read_text(encoding="utf-8"))
                 doc = f"<!doctype html><html><head><title>T</title></head><body>{body}</body></html>"
@@ -402,7 +427,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
 
         text_brace_re = re.compile(r"\\text\{([^{}]*)\}")
         bad_escapes: list[tuple[str, str]] = []
-        for folder in (CHAPTERS_ZH, CHAPTERS_EN):
+        for folder in _active_chapter_folders():
             for path in sorted(folder.glob("*.md")):
                 body = build_pdf.render_markdown(path.read_text(encoding="utf-8"))
                 doc = f"<!doctype html><html><head><title>T</title></head><body>{body}</body></html>"
@@ -440,7 +465,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
             re.IGNORECASE,
         )
         hits: list[tuple[str, int, str]] = []
-        for folder in (CHAPTERS_ZH, CHAPTERS_EN):
+        for folder in _active_chapter_folders():
             for path in sorted(folder.glob("*.md")):
                 masked = mask_fenced_code(path.read_text(encoding="utf-8"))
                 for idx, line in enumerate(masked.splitlines(), start=1):

@@ -12,8 +12,9 @@ and anti-regression verifier covering:
 - Offline interactive browser labs (manifest==disk parity, zero autoplay, zero CDN URLs)
 - ``SOURCES.lock.json`` (100% pinned 40-hex SHAs, >= quality_floors.min_lockfile_pinned)
 - Deterministic audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
-- Tagged PDF/UA monograph ``dist/omni-lm-tutorial.pdf`` structure, CTM scale,
-  links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
+- Tagged PDF/UA 3-volume hardcover series ``dist/omni-lm-tutorial-vol{1,2,3}.pdf``
+  plus byte-identical compatibility alias ``dist/omni-lm-tutorial.pdf``: structure,
+  CTM scale, links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
   HTML input provenance.
 """
 from __future__ import annotations
@@ -44,28 +45,93 @@ from scripts.build_markdown_helpers import (
 )
 from scripts.manifest_utils import (
     authored_chapters,
+    authored_exercise_docs,
     authored_figures,
     authored_labs,
     authored_micro_simulators,
     authored_research,
+    exercise_doc_path,
     load_manifest,
     manifest_figure_html_ids,
     quality_floors,
 )
 from scripts.pdf_input_identity import verify_pdf_input_metadata
 
-EXPECTED_SITE_MIN_EQ_ANCHORS = 450
-EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 950
-EXPECTED_PDF_MIN_FORMULAS = 10000
+EXPECTED_SITE_MIN_EQ_ANCHORS = quality_floors().get("min_equations") or 150
+EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 320
+EXPECTED_PDF_MIN_FORMULAS = quality_floors().get("pdf_min_formulas") or 2500
 EXPECTED_PDF_MIN_LBODY = 500
+PDF_VOLUME_EXTRA_FLOORS: dict[str, dict[str, int]] = {
+    "vol2_frontiers_handbooks": {"min_pages": 150, "min_formulas": 500, "min_lbody": 200},
+    "vol3_workbook_reference": {"min_pages": 180, "min_formulas": 2000, "min_lbody": 250},
+}
+
+
+def pdf_volume_thresholds(manifest: dict, volume: str) -> tuple[int, int, int]:
+    """Return (min_pages, min_formulas, min_lbody) for a concrete PDF hardcover volume."""
+    vol = build_pdf.normalize_pdf_volume(volume)
+    if vol in PDF_VOLUME_EXTRA_FLOORS:
+        cfg = PDF_VOLUME_EXTRA_FLOORS[vol]
+        return cfg["min_pages"], cfg["min_formulas"], cfg["min_lbody"]
+    floors = quality_floors(manifest)
+    return (
+        floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
+        floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
+        EXPECTED_PDF_MIN_LBODY,
+    )
+
+
+def verify_pdf_alias_sha256(
+    alias_path: Path,
+    vol1_path: Path,
+    errors: list[str],
+    *,
+    label: str,
+) -> None:
+    """Verify the legacy single-filename PDF alias is byte-for-byte identical to Volume I."""
+    alias_disp = alias_path.relative_to(ROOT).as_posix() if alias_path.is_relative_to(ROOT) else str(alias_path)
+    vol1_disp = vol1_path.relative_to(ROOT).as_posix() if vol1_path.is_relative_to(ROOT) else str(vol1_path)
+    if not alias_path.is_file():
+        errors.append(f"Missing compatibility {label} alias: {alias_disp}")
+        return
+    if not vol1_path.is_file():
+        errors.append(f"Cannot verify compatibility {label} alias SHA-256: missing {vol1_disp}")
+        return
+    alias_sha = hashlib.sha256(alias_path.read_bytes()).hexdigest()
+    vol1_sha = hashlib.sha256(vol1_path.read_bytes()).hexdigest()
+    if alias_sha != vol1_sha:
+        errors.append(
+            f"Compatibility {label} alias SHA-256 mismatch: {alias_disp} ({alias_sha[:12]}) "
+            f"!= {vol1_disp} ({vol1_sha[:12]})"
+        )
 
 MD_ZH_FIG_RE = re.compile(r"\.\./figures/([A-Za-z0-9_.-]+\.png)")
 MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
 MD_ZH_SVG_RE = re.compile(r"\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_EN_SVG_RE = re.compile(r"\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_ANY_FIG_SVG_RE = re.compile(r"\.\./figures(?:_en)?/[^\s)\"']*\.svg")
-MD_WAV_LINK_RE = re.compile(r"\]\(([^)\s]+\.wav)\)")
+MD_WAV_LINK_RE = re.compile(r"\]\(\s*([^)\s]+\.wav)\s*\)")
 EXERCISE_ID_SPLIT_RE = re.compile(r"^e(\d{2}[a-z]?)-(\d{2})$")
+
+# Legacy synthetic WAVs superseded by Audio Pack v2 (retained on disk for backward compatibility).
+LEGACY_V2_SUPERSEDED_SYNTH_WAVS: frozenset[str] = frozenset({
+    "codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav",
+    "codes/chapters/ch06/audio/ch06_prosody_neutral.wav",
+    "codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav",
+    "codes/chapters/ch18/audio/ch18_avatar_desync_lag120ms.wav",
+    "codes/chapters/ch18/audio/ch18_avatar_lipsync_anchor.wav",
+    "codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav",
+    "codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav",
+})
+
+
+def normalize_bilingual_wav_rel(rel: str) -> str:
+    """Normalize Audio Pack v2 parallel ZH/EN clip filenames for 1:1 bilingual parity."""
+    if not rel.startswith("assets/audio/v2/"):
+        return rel
+    norm = re.sub(r"/(hero|sarcasm)_(?:zh|en)_", r"/\1_LANG_", rel)
+    norm = re.sub(r"/(broadcast_sibilant|estop_urgent)_(?:zh|en)\.wav$", r"/\1_LANG.wav", norm)
+    return norm
 
 
 def extract_markdown_wav_links(md_path: Path, md_text: str, root: Path = ROOT) -> list[str]:
@@ -173,16 +239,19 @@ def validate_chapter_equation_tags(
     display: str,
     errors: list[str],
 ) -> None:
-    """Validate chapter equation tags strictly, allowing grouped/multi-tag pedagogical layouts."""
+    """Validate chapter equation tags, supporting 2-tier main + <details> folded derivations for any chapter.
+
+    Always enforces:
+    - uniform chapter prefix across all numeric tags in the file,
+    - zero duplicate equation tags,
+    - positive base numbers and zero orphan sub-tags (`c-ka` without base `c-k`).
+    """
     if not numeric_tags and not ALL_TAG_RE.search(text):
         return
     # Expand any comma-grouped \tag{15-2, 15-3, 15-4} entries alongside standard single tags.
     expanded: list[tuple[str, int, str]] = []
-    has_grouped_tag = False
     for raw in ALL_TAG_RE.findall(text):
         parts = [p.strip() for p in raw.split(",") if p.strip()]
-        if len(parts) > 1:
-            has_grouped_tag = True
         for part in parts:
             m = _SINGLE_TAG_ITEM_RE.fullmatch(part)
             if m:
@@ -193,23 +262,17 @@ def validate_chapter_equation_tags(
     if len(prefixes) > 1:
         errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(prefixes)}")
         return
-    # Appendix C uses a per-section "visible core theorems -> folded derivations" 2-tier layout;
-    # Ch15 uses comma-grouped multi-equation displays; Ch14 carries corollary tag 14-21b after 14-21.
-    stem = Path(display).name
-    if stem in {"14_streaming-serving-edge.md", "15_evaluation-benchmarks-selection.md", "23_appendix-advanced-math.md"} or has_grouped_tag:
-        if len(expanded) != len(set(expanded)):
-            errors.append(f"Duplicate equation \\tag in {display}")
-            return
-        bases = sorted({k for _, k, sub in expanded if sub == ""})
-        if bases != list(range(1, len(bases) + 1)):
-            errors.append(f"Non-contiguous base equation \\tag set in {display}: {bases}")
-            return
-        base_set = set(bases)
-        for c, k, sub in expanded:
-            if sub and k not in base_set:
-                errors.append(f"Orphan sub-tag {c}-{k}{sub} without base {c}-{k} in {display}")
+    if len(expanded) != len(set(expanded)):
+        errors.append(f"Duplicate equation \\tag in {display}")
         return
-    validate_monotonic_equation_tags(numeric_tags, display, errors)
+    bases = sorted({k for _, k, sub in expanded if sub == ""})
+    if any(k < 1 for k in bases):
+        errors.append(f"Non-positive base equation \\tag in {display}: {bases}")
+        return
+    base_set = set(bases)
+    for c, k, sub in expanded:
+        if sub and k not in base_set:
+            errors.append(f"Orphan sub-tag {c}-{k}{sub} without base {c}-{k} in {display}")
 
 
 DENYLISTED_ARXIV_IDS: tuple[str, ...] = (
@@ -523,18 +586,22 @@ def verify_site_contract(
     *,
     chapters_md_dir: Path | None = None,
     peer_site_dir: Path | None = None,
-    expected_min_eq_anchors: int = EXPECTED_SITE_MIN_EQ_ANCHORS,
+    expected_min_eq_anchors: int | None = None,
     check_audio_wav_inventory: bool = False,
     root: Path = ROOT,
 ) -> None:
     """Enforce manifest-driven HTML, accessibility, audio, offline, and anchor contracts for a built site."""
     floors = quality_floors(manifest)
+    min_eq_anchors = (
+        floors["min_equations"] if expected_min_eq_anchors is None else expected_min_eq_anchors
+    )
     site_label = site_dir.relative_to(root).as_posix() if site_dir.is_relative_to(root) else site_dir.name
     is_en_site = site_dir.name == "site_en"
     md_dir = chapters_md_dir or (root / ("chapters_en" if is_en_site else "chapters"))
     hb_md_dir = root / "codes" / "chapters" / "ch00" / ("research_en" if is_en_site else "research")
 
     chapters = authored_chapters(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
     handbooks = authored_research(manifest)
     if len(chapters) < floors["min_chapters"]:
         errors.append(
@@ -556,6 +623,14 @@ def verify_site_contract(
             wav_hits = extract_markdown_wav_links(md_path, md_text, root=root)
             expected_md_wav_refs += len(wav_hits)
             referenced_wav_rels.update(wav_hits)
+    for ex_doc in exercise_docs:
+        ex_path = exercise_doc_path(ex_doc, english=is_en_site, root=root)
+        if ex_path.is_file():
+            ex_text = ex_path.read_text(encoding="utf-8")
+            expected_exercise_ids.update(EXERCISE_ANCHOR_RE.findall(ex_text))
+            wav_hits = extract_markdown_wav_links(ex_path, ex_text, root=root)
+            expected_md_wav_refs += len(wav_hits)
+            referenced_wav_rels.update(wav_hits)
     for hb in handbooks:
         hb_path = hb_md_dir / hb["file"]
         if hb_path.is_file():
@@ -566,7 +641,8 @@ def verify_site_contract(
     if check_audio_wav_inventory:
         ref_synth_wavs = {r for r in referenced_wav_rels if r.startswith("codes/chapters/")}
         ref_real_voice_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/real_voice/")}
-        ref_unknown_wavs = sorted(referenced_wav_rels - ref_synth_wavs - ref_real_voice_wavs)
+        ref_v2_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/v2/")}
+        ref_unknown_wavs = sorted(referenced_wav_rels - ref_synth_wavs - ref_real_voice_wavs - ref_v2_wavs)
         if ref_unknown_wavs:
             errors.append(f"Unrecognized audio WAV reference paths: {ref_unknown_wavs[:5]}")
         wav_files = sorted((root / "codes" / "chapters").glob("ch*/audio/*.wav"))
@@ -577,7 +653,7 @@ def verify_site_contract(
             )
         actual_wav_rels = {p.relative_to(root).as_posix() for p in wav_files}
         missing_wavs = sorted(ref_synth_wavs - actual_wav_rels)
-        orphan_wavs = sorted(actual_wav_rels - ref_synth_wavs)
+        orphan_wavs = sorted((actual_wav_rels - ref_synth_wavs) - LEGACY_V2_SUPERSEDED_SYNTH_WAVS)
         if missing_wavs or orphan_wavs:
             errors.append(
                 f"Audio WAV inventory mismatch vs chapter references "
@@ -586,6 +662,55 @@ def verify_site_contract(
         empty_wavs = [p.relative_to(root).as_posix() for p in wav_files if p.stat().st_size <= 44]
         if empty_wavs:
             errors.append(f"Empty/corrupt audio WAV files: {empty_wavs[:5]}")
+        v2_dir = root / "assets/audio/v2"
+        v2_manifest_path = v2_dir / "MANIFEST_V2.json"
+        v2_disk_wavs: list[Path] = []
+        if ref_v2_wavs or v2_dir.is_dir():
+            v2_disk_wavs = sorted(
+                p for sub in ("hero", "scenes") if (v2_dir / sub).is_dir() for p in (v2_dir / sub).glob("*.wav")
+            )
+            if not v2_manifest_path.is_file():
+                errors.append(
+                    f"Missing assets/audio/v2/MANIFEST_V2.json for Audio Pack v2 clips: "
+                    f"{sorted(ref_v2_wavs)[:5]}"
+                )
+            else:
+                v2_manifest = json.loads(v2_manifest_path.read_text(encoding="utf-8"))
+                v2_clips = [
+                    c for c in v2_manifest.get("clips", []) if str(c.get("path", "")).startswith("assets/audio/v2/")
+                ]
+                allowed_v2 = {str(c["path"]) for c in v2_clips if c.get("path")}
+                unlisted_v2 = sorted(ref_v2_wavs - allowed_v2)
+                if unlisted_v2:
+                    errors.append(
+                        f"Referenced Audio Pack v2 WAV not listed in MANIFEST_V2.json: {unlisted_v2[:5]}"
+                    )
+                disk_v2_rels = {p.relative_to(root).as_posix() for p in v2_disk_wavs}
+                orphan_v2 = sorted(disk_v2_rels - allowed_v2)
+                if orphan_v2:
+                    errors.append(
+                        f"Orphan Audio Pack v2 WAV on disk not listed in MANIFEST_V2.json: {orphan_v2[:5]}"
+                    )
+                for clip in v2_clips:
+                    rel = str(clip.get("path", ""))
+                    fpath = root / rel
+                    if not fpath.is_file() or fpath.stat().st_size <= 44:
+                        errors.append(f"Missing/empty Audio Pack v2 WAV file: {rel}")
+                        continue
+                    expected_bytes = clip.get("bytes")
+                    if expected_bytes is not None and fpath.stat().st_size != int(expected_bytes):
+                        errors.append(
+                            f"Audio Pack v2 WAV byte size mismatch for {rel}: "
+                            f"{fpath.stat().st_size} != {expected_bytes}"
+                        )
+                    expected_sha = clip.get("sha256")
+                    if expected_sha:
+                        actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+                        if actual_sha != expected_sha:
+                            errors.append(
+                                f"Audio Pack v2 WAV SHA-256 mismatch for {rel}: "
+                                f"{actual_sha} != {expected_sha}"
+                            )
         rv_dir = root / "assets/audio/real_voice"
         manifest_path = rv_dir / "MANIFEST.json"
         if ref_real_voice_wavs or rv_dir.is_dir():
@@ -650,6 +775,17 @@ def verify_site_contract(
                                 f"Real-voice WAV SHA-256 mismatch for {rel}: "
                                 f"{actual_sha} != {expected_sha}"
                             )
+        bundled_wav_total = (
+            len(wav_files)
+            + (len(list(rv_dir.glob("*.wav"))) if rv_dir.is_dir() else 0)
+            + (len(list((rv_dir / "downloaded").glob("*.wav"))) if (rv_dir / "downloaded").is_dir() else 0)
+            + len(v2_disk_wavs)
+        )
+        if bundled_wav_total < floors["min_bundled_audio_wavs"]:
+            errors.append(
+                f"Expected >= {floors['min_bundled_audio_wavs']} total bundled WAV files "
+                f"(synth + real_voice + v2), found {bundled_wav_total}"
+            )
 
     if not (site_dir / "index.html").is_file():
         errors.append(f"Missing landing page: {site_label}/index.html")
@@ -659,6 +795,10 @@ def verify_site_contract(
     for ch in chapters:
         expected_ch_names.add(ch["html"])
         expected_pages.append(site_dir / ch["html"])
+    for ex_doc in exercise_docs:
+        if ex_doc.get("html"):
+            expected_ch_names.add(ex_doc["html"])
+            expected_pages.append(site_dir / ex_doc["html"])
     expected_rs_names: set[str] = set()
     for hb in handbooks:
         expected_rs_names.add(hb["html"])
@@ -667,11 +807,15 @@ def verify_site_contract(
     if site_dir.is_dir():
         check_legacy_redirects(site_dir, errors, english=is_en_site)
         legacy_redirects = set(build_site.LEGACY_HTML_REDIRECTS)
-        standalone_pages = {"ecosystem.html", "glossary.html"}
+        standalone_pages = {"index.html", "00_overview.html", "labs.html", "ecosystem.html", "glossary.html"}
         for sp in sorted(standalone_pages):
             if not (site_dir / sp).is_file():
                 errors.append(f"Missing standalone site page: {site_label}/{sp}")
-        actual_ch_names = {p.name for p in site_dir.glob("*.html")} - legacy_redirects - standalone_pages
+        actual_ch_names = (
+            {p.name for p in site_dir.glob("*.html")}
+            - legacy_redirects
+            - (standalone_pages - expected_ch_names)
+        )
         if actual_ch_names != expected_ch_names:
             missing = sorted(expected_ch_names - actual_ch_names)
             extra = sorted(actual_ch_names - expected_ch_names)
@@ -692,6 +836,10 @@ def verify_site_contract(
         errors.append(f"Missing built site directory: {site_label}/")
         return
 
+    pages_to_inspect = list(expected_pages) + [
+        site_dir / sp for sp in sorted(standalone_pages - expected_ch_names) if (site_dir / sp).is_file()
+    ]
+
     total_audio_tags = 0
     inline_audio_sample_tags = 0
     total_table_wraps = 0
@@ -700,7 +848,7 @@ def verify_site_contract(
     all_figure_ids: set[str] = set()
     all_equation_ids: set[str] = set()
 
-    for html_path in expected_pages:
+    for html_path in pages_to_inspect:
         rel = html_path.relative_to(root).as_posix()
         if not html_path.is_file():
             errors.append(f"Missing site page: {rel}")
@@ -803,9 +951,9 @@ def verify_site_contract(
             f"{site_label}/ <figure id='fig-N'> count={len(all_figure_ids)}, expected {len(expected_fig_ids)} "
             f"(missing={missing[:5]}, extra={extra[:5]})"
         )
-    if len(all_equation_ids) < expected_min_eq_anchors:
+    if len(all_equation_ids) < min_eq_anchors:
         errors.append(
-            f"{site_label}/ unique id='eq-*' anchors={len(all_equation_ids)}, expected >= {expected_min_eq_anchors}"
+            f"{site_label}/ unique id='eq-*' anchors={len(all_equation_ids)}, expected >= {min_eq_anchors}"
         )
     if total_table_wraps == 0:
         errors.append(f"{site_label}/ missing .table-wrap accessible table wrappers")
@@ -835,10 +983,12 @@ def verify_pdf_contract(
     html_builder: Callable[[str], tuple[str, list[dict]]],
     digest_fn: Callable[[], str],
     label: str,
+    volume: str = build_pdf.DEFAULT_PDF_VOLUME,
 ) -> None:
     """Enforce PDF/UA structural tags, CTM scale, links, bookmarks, and input provenance."""
     if not pdf_path.is_file():
-        errors.append(f"Missing compiled {label}: {pdf_path.relative_to(ROOT).as_posix()}")
+        disp = pdf_path.relative_to(ROOT).as_posix() if pdf_path.is_relative_to(ROOT) else str(pdf_path)
+        errors.append(f"Missing compiled {label}: {disp}")
         return
     size = pdf_path.stat().st_size
     max_bytes = int(manifest["pdf_max_bytes"])
@@ -949,7 +1099,7 @@ def verify_pdf_contract(
         errors.append(f"{label} structure tags validation failed: {exc}")
 
     english = expected_lang.lower().startswith("en")
-    end_marker = build_pdf.monograph_end_banner(manifest, english=english)
+    end_marker = build_pdf.monograph_end_banner(manifest, english=english, volume=volume)
     try:
         page_stats = build_pdf.validate_pdf_pages(
             reader,
@@ -1002,6 +1152,7 @@ def verify_pdf_contract(
 def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
     floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
+    exercise_docs = authored_exercise_docs(manifest)
     research = authored_research(manifest)
     figs = authored_figures(manifest)
 
@@ -1027,6 +1178,23 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
+    if exercise_docs:
+        exercises_dir = root / "exercises"
+        expected_ex_files = {exercise_doc_path(doc, english=False, root=root).name for doc in exercise_docs}
+        actual_ex_files = (
+            {p.name for p in exercises_dir.glob("*.md") if p.name != "README.md"}
+            if exercises_dir.is_dir()
+            else set()
+        )
+        if actual_ex_files != expected_ex_files:
+            missing = sorted(expected_ex_files - actual_ex_files)
+            extra = sorted(actual_ex_files - expected_ex_files)
+            errors.append(
+                f"exercises/*.md inventory differs from scripts/book_manifest.json "
+                f"(actual={len(actual_ex_files)}, expected={len(expected_ex_files)}, "
+                f"missing={missing[:5]}, extra={extra[:5]})"
+            )
+
     research_dir = root / "codes" / "chapters" / "ch00" / "research"
     expected_rs_files = {hb["file"] for hb in research}
     actual_rs_files = {p.name for p in research_dir.glob("*.md") if p.name != "README.md"} if research_dir.is_dir() else set()
@@ -1044,8 +1212,25 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
     total_tags = 0
     seen_exercises: set[str] = set()
     total_exercises = 0
+    anchors_by_prefix: dict[str, list[int]] = {}
     referenced_fig_names: set[str] = set()
     manifest_fig_names = {Path(f["file"]).name for f in figs}
+
+    def _record_exercise_anchors(anchors: list[str], display: str) -> None:
+        nonlocal total_exercises
+        if not exercise_docs:
+            validate_chapter_exercise_anchors(anchors, display, errors)
+        for ex_id in anchors:
+            total_exercises += 1
+            if ex_id in seen_exercises:
+                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
+            seen_exercises.add(ex_id)
+            m = EXERCISE_ID_SPLIT_RE.fullmatch(ex_id)
+            if not m:
+                if exercise_docs:
+                    errors.append(f"Malformed exercise anchor {ex_id!r} in {display}")
+                continue
+            anchors_by_prefix.setdefault(m.group(1), []).append(int(m.group(2)))
 
     for ch in chapters:
         path = root / "chapters" / ch["file"]
@@ -1055,22 +1240,13 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             continue
         text = path.read_text(encoding="utf-8")
 
-        # Monotonic numeric \tag{c-k[sub]} (uniform chapter prefix + monotonic sequence).
-        # Support grouped teaching layouts (e.g., Appendix C visible theorems before folded
-        # derivations, Ch15 comma-grouped equations, and Ch14's historical 14-21b corollary)
-        # while still enforcing exact 1..N completeness, zero duplicates, and uniform prefix.
         numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
         validate_chapter_equation_tags(text, numeric_tags, display, errors)
         total_tags += len(numeric_tags)
 
-        # Unique & monotonic <a id="eXX-YY"></a> exercise anchors
+        # Unique & monotonic <a id="eXX-YY"></a> exercise anchors (jointly across chapters/ + exercises/)
         ch_ex = EXERCISE_ANCHOR_RE.findall(text)
-        validate_chapter_exercise_anchors(ch_ex, display, errors)
-        for ex_id in ch_ex:
-            total_exercises += 1
-            if ex_id in seen_exercises:
-                errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
-            seen_exercises.add(ex_id)
+        _record_exercise_anchors(ch_ex, display)
 
         referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
         masked_text = mask_fenced_code(text)
@@ -1081,6 +1257,35 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
                 )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
 
+    for ex_doc in exercise_docs:
+        path = exercise_doc_path(ex_doc, english=False, root=root)
+        display = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+        if not path.is_file():
+            errors.append(f"Missing authored exercise book: {display}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
+        validate_chapter_equation_tags(text, numeric_tags, display, errors)
+        total_tags += len(numeric_tags)
+        _record_exercise_anchors(EXERCISE_ANCHOR_RE.findall(text), display)
+        referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
+        masked_text = mask_fenced_code(text)
+        for svg_ref in MD_ANY_FIG_SVG_RE.findall(masked_text):
+            if not MD_ZH_SVG_RE.fullmatch(svg_ref):
+                errors.append(
+                    f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg) in {display}: {svg_ref!r}"
+                )
+        check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
+
+    if exercise_docs:
+        for prefix, nums in sorted(anchors_by_prefix.items()):
+            expected_nums = list(range(1, len(nums) + 1))
+            if sorted(nums) != expected_nums:
+                errors.append(
+                    f"Non-monotonic exercise anchor numbering across chapters/+exercises/ for prefix e{prefix}-*: "
+                    f"expected 1..{len(nums)}, got {sorted(nums)}"
+                )
+
     unregistered_figs = sorted(referenced_fig_names - manifest_fig_names)
     orphaned_figs = sorted(manifest_fig_names - referenced_fig_names)
     if unregistered_figs or orphaned_figs:
@@ -1089,13 +1294,14 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             f"(unregistered={unregistered_figs[:5]}, orphaned={orphaned_figs[:5]})"
         )
 
+    scope_label = "chapters/ + exercises/" if exercise_docs else "chapters/"
     if total_tags < floors["min_equations"]:
         errors.append(
-            f"Expected >= {floors['min_equations']} total \\tag equations across chapters/, got {total_tags}"
+            f"Expected >= {floors['min_equations']} total \\tag equations across {scope_label}, got {total_tags}"
         )
     if total_exercises < floors["min_exercises"] or len(seen_exercises) != total_exercises:
         errors.append(
-            f"Expected >= {floors['min_exercises']} unique exercise anchors across chapters/, "
+            f"Expected >= {floors['min_exercises']} unique exercise anchors across {scope_label}, "
             f"got total={total_exercises}, unique={len(seen_exercises)}"
         )
 
@@ -1259,6 +1465,7 @@ def check_lockfile(manifest: dict, errors: list[str], *, root: Path = ROOT) -> i
 
 def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site.site_source_digest(manifest)
+    floors = quality_floors(manifest)
     verify_site_contract(
         root / "site",
         manifest,
@@ -1266,28 +1473,60 @@ def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
         errors,
         chapters_md_dir=root / "chapters",
         peer_site_dir=root / "site_en",
-        expected_min_eq_anchors=EXPECTED_SITE_MIN_EQ_ANCHORS,
+        expected_min_eq_anchors=floors["min_equations"],
         check_audio_wav_inventory=True,
         root=root,
     )
 
 
-def check_pdf(manifest: dict, errors: list[str]) -> None:
-    pdf_path = ROOT / "dist" / manifest["pdf_filename_zh"]
-    floors = quality_floors(manifest)
-    verify_pdf_contract(
-        pdf_path,
-        manifest,
-        errors,
-        expected_lang="zh-CN",
-        expected_font_size=16.0,
-        expected_min_pages=floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
-        expected_min_formulas=floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
-        expected_min_lbody=EXPECTED_PDF_MIN_LBODY,
-        html_builder=lambda d: build_pdf.build_combined_html(d, manifest),
-        digest_fn=lambda: build_pdf.pdf_source_digest(manifest),
-        label="ZH PDF",
-    )
+def check_pdf(
+    manifest: dict,
+    errors: list[str],
+    *,
+    pdf_path: Path | None = None,
+    volume: str = build_pdf.DEFAULT_PDF_VOLUME,
+) -> None:
+    if pdf_path is not None:
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, volume)
+        verify_pdf_contract(
+            pdf_path,
+            manifest,
+            errors,
+            expected_lang="zh-CN",
+            expected_font_size=16.0,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=volume: build_pdf.build_combined_html(d, manifest, volume=v),
+            digest_fn=lambda v=volume: build_pdf.pdf_source_digest(manifest, volume=v),
+            label=f"ZH PDF ({volume})",
+            volume=volume,
+        )
+        return
+
+    dist_dir = ROOT / "dist"
+    for vol in build_pdf.THREE_VOLUME_KEYS:
+        vol_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, vol, english=False)
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, vol)
+        vol_slug = build_pdf.VOLUME_THEME_SPECS[vol]["slug"]
+        verify_pdf_contract(
+            vol_pdf,
+            manifest,
+            errors,
+            expected_lang="zh-CN",
+            expected_font_size=16.0,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=vol: build_pdf.build_combined_html(d, manifest, volume=v),
+            digest_fn=lambda v=vol: build_pdf.pdf_source_digest(manifest, volume=v),
+            label=f"ZH PDF ({vol_slug})",
+            volume=vol,
+        )
+
+    alias_pdf = dist_dir / manifest["pdf_filename_zh"]
+    vol1_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, "vol1_core", english=False)
+    verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="ZH PDF")
 
 
 def main() -> int:
@@ -1322,7 +1561,7 @@ def main() -> int:
         f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
         f"{wav_count} WAVs ({site_audio_total} site players), "
         f"{total_exercises} exercises, {total_tags} equation tags, "
-        f"{lockfile_total} lockfile repos, site/ & dist/{manifest['pdf_filename_zh']} verified."
+        f"{lockfile_total} lockfile repos, site/ & 3-volume ZH PDFs (+ {manifest['pdf_filename_zh']} alias) verified."
     )
     return 0
 

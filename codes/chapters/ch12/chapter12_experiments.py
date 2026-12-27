@@ -248,18 +248,12 @@ def _run_e10_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "p95_blowup_5pct_x": round(net_5["p95_blowup_ratio"], 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "UDP 定长抖动缓冲 vs TCP 队头阻塞雪崩" if lang == "zh" else "UDP jitter buffer vs. TCP HoL freeze cascade",
-                (
-                    f"WebRTC P95={res['webrtc_p95_ms']:.1f} ms | "
-                    f"TCP 2% loss P95={res['tcp_2pct_p95_ms']:.1f} ms | "
-                    f"TCP 5% loss P95={res['tcp_5pct_p95_ms']:.1f} ms ({res['p95_blowup_5pct_x']:.2f}x), "
-                    f"P99={res['tcp_5pct_p99_ms']:.1f} ms, freezes={res['tcp_5pct_freezes']}"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "WebRTC UDP fixed jitter buffer baseline", f"P95={res['webrtc_p95_ms']:.1f} ms (drops late packets instead of stalling)"))
+            print(format_trace_step(2, "TCP HoL cascade under 2% vs 5% packet loss", f"2% loss P95={res['tcp_2pct_p95_ms']:.1f} ms -> 5% loss P95={res['tcp_5pct_p95_ms']:.1f} ms ({res['p95_blowup_5pct_x']:.2f}x blowup), P99={res['tcp_5pct_p99_ms']:.1f} ms, freezes={res['tcp_5pct_freezes']}"))
+        else:
+            print(format_trace_step(1, "WebRTC (UDP) 定长抖动缓冲基线", f"P95={res['webrtc_p95_ms']:.1f} ms（超时丢包而非阻塞后续帧）"))
+            print(format_trace_step(2, "TCP 队头阻塞雪崩（2% vs 5% 丢包）", f"2% 丢包 P95={res['tcp_2pct_p95_ms']:.1f} ms -> 5% 丢包 P95={res['tcp_5pct_p95_ms']:.1f} ms（放大 {res['p95_blowup_5pct_x']:.2f}x），P99={res['tcp_5pct_p99_ms']:.1f} ms，冻结 {res['tcp_5pct_freezes']} 次"))
     return res
 
 
@@ -278,17 +272,12 @@ def _run_e10_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "click_mse_reduction_pct": round(click_red_pct, 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "5% 突发 20 ms 丢包：零填充 vs 因果线性 PLC" if lang == "zh" else "5% bursty 20 ms loss: zero-fill vs. causal linear PLC",
-                (
-                    f"lost={res['lost_frames']} frames | SNR: {res['zero_snr_db']:.2f} -> {res['linear_plc_snr_db']:.2f} dB "
-                    f"(+{res['snr_gain_db']:.2f} dB) | LSD: {res['zero_lsd_db']:.2f} -> {res['linear_plc_lsd_db']:.2f} dB | "
-                    f"click MSE -{res['click_mse_reduction_pct']:.2f}%"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Bursty 5% 20 ms packet loss SNR recovery", f"lost={res['lost_frames']} frames | zero-fill={res['zero_snr_db']:.2f} dB -> linear PLC={res['linear_plc_snr_db']:.2f} dB (+{res['snr_gain_db']:.2f} dB)"))
+            print(format_trace_step(2, "Spectral distortion (LSD) & boundary click suppression", f"LSD {res['zero_lsd_db']:.2f} -> {res['linear_plc_lsd_db']:.2f} dB | seam click MSE cut by {res['click_mse_reduction_pct']:.2f}%"))
+        else:
+            print(format_trace_step(1, "5% 突发 20 ms 丢包信噪比挽回", f"丢包 {res['lost_frames']} 帧 | 零填充={res['zero_snr_db']:.2f} dB -> 因果线性 PLC={res['linear_plc_snr_db']:.2f} dB (+{res['snr_gain_db']:.2f} dB)"))
+            print(format_trace_step(2, "频谱失真 LSD 与帧边界爆音压制", f"LSD 由 {res['zero_lsd_db']:.2f} 降至 {res['linear_plc_lsd_db']:.2f} dB | 边界咔哒 MSE 压减 {res['click_mse_reduction_pct']:.2f}%"))
     return res
 
 
@@ -306,17 +295,12 @@ def _run_e10_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "pstn_fricative_loss_db": round(10.0 * math.log10(max(fric_pstn, 1e-12) / max(fric_wb, 1e-12)), 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "3.8–7.6 kHz 清擦音能量留存审计" if lang == "zh" else "3.8–7.6 kHz voiceless fricative energy audit",
-                (
-                    f"Wideband share={res['wideband_fricative_share_pct']:.2f}% | "
-                    f"HFP mSBC 7 kHz survival={res['msbc_7k_survival_pct']:.2f}% | "
-                    f"PSTN/CVSD 3.4 kHz survival={res['pstn_cvsd_3k4_survival_pct']:.3f}% ({res['pstn_fricative_loss_db']:.2f} dB)"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Wideband 16 kHz baseline & HFP mSBC 7 kHz survival", f"3.8-7.6 kHz fricative share={res['wideband_fricative_share_pct']:.2f}% | mSBC 7 kHz survival={res['msbc_7k_survival_pct']:.2f}%"))
+            print(format_trace_step(2, "PSTN/CVSD 3.4 kHz narrowband collapse", f"fricative survival={res['pstn_cvsd_3k4_survival_pct']:.3f}% ({res['pstn_fricative_loss_db']:.2f} dB loss; /s,f,sh/ obliterated)"))
+        else:
+            print(format_trace_step(1, "宽带 16 kHz 基线与蓝牙 HFP mSBC 7 kHz 留存", f"3.8–7.6 kHz 清擦音占比={res['wideband_fricative_share_pct']:.2f}% | mSBC 7 kHz 留存率={res['msbc_7k_survival_pct']:.2f}%"))
+            print(format_trace_step(2, "PSTN/CVSD 3.4 kHz 窄带高频截断毁灭", f"清擦音能量留存暴跌至 {res['pstn_cvsd_3k4_survival_pct']:.3f}%（衰减 {res['pstn_fricative_loss_db']:.2f} dB，/s,f,sh/ 几乎抹平）"))
     return res
 
 
@@ -336,17 +320,12 @@ def _run_e10_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "soft_mulaw_advantage_db": round(sqnr_soft_mu - sqnr_soft_lin, 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "响音 (-6 dBFS) vs 轻声辅音 (-32 dBFS) 量化信噪比" if lang == "zh" else "Loud (-6 dBFS) vs. soft (-32 dBFS) SQNR",
-                (
-                    f"Loud: mu-law={res['loud_mulaw_sqnr_db']:.2f} dB vs lin8={res['loud_lin8_sqnr_db']:.2f} dB | "
-                    f"Soft: mu-law={res['soft_mulaw_sqnr_db']:.2f} dB vs lin8={res['soft_lin8_sqnr_db']:.2f} dB "
-                    f"(mu-law advantage +{res['soft_mulaw_advantage_db']:.2f} dB)"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Loud vowel (-6 dBFS) quantization SQNR", f"G.711 mu-law={res['loud_mulaw_sqnr_db']:.2f} dB vs linear 8-bit PCM={res['loud_lin8_sqnr_db']:.2f} dB"))
+            print(format_trace_step(2, "Soft consonant (-32 dBFS) companding advantage", f"mu-law holds {res['soft_mulaw_sqnr_db']:.2f} dB vs linear 8-bit collapse to {res['soft_lin8_sqnr_db']:.2f} dB (+{res['soft_mulaw_advantage_db']:.2f} dB gain)"))
+        else:
+            print(format_trace_step(1, "响亮元音 (-6 dBFS) 8-bit 量化信噪比", f"G.711 μ-law={res['loud_mulaw_sqnr_db']:.2f} dB vs 线性 8-bit PCM={res['loud_lin8_sqnr_db']:.2f} dB"))
+            print(format_trace_step(2, "轻声辅音 (-32 dBFS) 对数压扩保底优势", f"μ-law 稳守 {res['soft_mulaw_sqnr_db']:.2f} dB vs 线性 8-bit 骤跌至 {res['soft_lin8_sqnr_db']:.2f} dB（净胜 +{res['soft_mulaw_advantage_db']:.2f} dB）"))
     return res
 
 
@@ -583,16 +562,12 @@ def _run_e10_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "high_barge_35pct_per_min": round(c_pstn_high_barge["total_per_min"], 4),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "经济型 WebRTC vs 标准 PSTN 单分钟账单" if lang == "zh" else "Budget WebRTC vs. standard PSTN per-minute receipt",
-                (
-                    f"Budget=${res['budget_webrtc_per_min']:.4f}/min (TTS={res['budget_tts_share_pct']:.1f}%, LLM={res['budget_llm_share_pct']:.2f}%) | "
-                    f"PSTN=${res['standard_pstn_per_min']:.4f}/min (TTS={res['pstn_tts_share_pct']:.1f}%, 35% barge-in=${res['high_barge_35pct_per_min']:.4f}/min)"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Budget WebRTC stack per-minute cost", f"${res['budget_webrtc_per_min']:.4f}/min (TTS dominates at {res['budget_tts_share_pct']:.1f}%, LLM only {res['budget_llm_share_pct']:.2f}%)"))
+            print(format_trace_step(2, "Standard PSTN stack & 35% high-barge-in TTS tax", f"20% barge-in=${res['standard_pstn_per_min']:.4f}/min (TTS {res['pstn_tts_share_pct']:.1f}%) -> 35% barge-in=${res['high_barge_35pct_per_min']:.4f}/min"))
+        else:
+            print(format_trace_step(1, "经济型 WebRTC 级联单分钟成本拆解", f"${res['budget_webrtc_per_min']:.4f}/分钟（TTS 独占 {res['budget_tts_share_pct']:.1f}%，LLM 仅占 {res['budget_llm_share_pct']:.2f}%）"))
+            print(format_trace_step(2, "标准 PSTN 线路与 35% 高频打断 TTS 税", f"20% 打断=${res['standard_pstn_per_min']:.4f}/分钟（TTS 占 {res['pstn_tts_share_pct']:.1f}%）-> 35% 打断升至 ${res['high_barge_35pct_per_min']:.4f}/分钟"))
     return res
 
 
@@ -690,17 +665,12 @@ def _run_e10_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "video_1fps_surcharge_per_min": round(gem_10_vid["per_min_usd"] - gem_10_uncomp["per_min_usd"], 4),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "无缓存 S2S 长通话复利膨胀 vs 滑窗压缩封顶" if lang == "zh" else "Uncached S2S compounding vs. sliding-window compression",
-                (
-                    f"10t=${res['gemini_10t_uncomp_per_min']:.4f}/min -> 40t uncomp=${res['gemini_40t_uncomp_per_min']:.4f}/min "
-                    f"vs compressed=${res['gemini_40t_compressed_per_min']:.4f}/min (-{res['compression_savings_40t_pct']:.2f}%) | "
-                    f"1 FPS video surcharge=+${res['video_1fps_surcharge_per_min']:.4f}/min"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Uncached S2S quadratic compounding (10 -> 40 turns)", f"10t=${res['gemini_10t_uncomp_per_min']:.4f}/min -> 40t=${res['gemini_40t_uncomp_per_min']:.4f}/min (O(K^2) context growth)"))
+            print(format_trace_step(2, "Sliding-window compression cap & 1 FPS video surcharge", f"40t compressed=${res['gemini_40t_compressed_per_min']:.4f}/min (-{res['compression_savings_40t_pct']:.2f}%) | 1 FPS video adds +${res['video_1fps_surcharge_per_min']:.4f}/min"))
+        else:
+            print(format_trace_step(1, "无缓存原生 S2S 长通话复利膨胀（10 轮 -> 40 轮）", f"10 轮=${res['gemini_10t_uncomp_per_min']:.4f}/分钟 -> 40 轮飙至 ${res['gemini_40t_uncomp_per_min']:.4f}/分钟"))
+            print(format_trace_step(2, "滑窗压缩封顶节流与 1 FPS 视频附加税", f"40 轮滑窗压缩=${res['gemini_40t_compressed_per_min']:.4f}/分钟（节省 {res['compression_savings_40t_pct']:.2f}%）| 1 FPS 视频另加 +${res['video_1fps_surcharge_per_min']:.4f}/分钟"))
     return res
 
 
@@ -763,18 +733,12 @@ def _run_e10_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "mc_under_100ms_pct": round(100.0 * mc_85["under_100ms_rate"], 2),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "部分 STT 投机记忆预取解析与蒙特卡洛验证" if lang == "zh" else "Partial-STT speculative memory prefetch analytical vs. MC",
-                (
-                    f"fixed sync={res['sync_graph_ms']:.1f} ms -> hit50%={res['eff_wait_hit50_ms']:.1f} ms, "
-                    f"hit85%={res['eff_wait_hit85_ms']:.1f} ms | "
-                    f"lognormal mean={res['lognormal_hit85']['expected_wait_ms']:.4f} ms | MC mean={res['mc_hit85_mean_ms']:.1f} ms, "
-                    f"P50={res['mc_hit85_p50_ms']:.1f} ms (<100 ms: {res['mc_under_100ms_pct']:.2f}%)"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Analytical effective memory wait (sync=155 ms, lead=450 ms)", f"hit50%={res['eff_wait_hit50_ms']:.1f} ms -> hit85%={res['eff_wait_hit85_ms']:.1f} ms (lognormal mean={res['lognormal_hit85']['expected_wait_ms']:.4f} ms)"))
+            print(format_trace_step(2, "4,000-turn Monte Carlo validation (hit=85%)", f"MC mean={res['mc_hit85_mean_ms']:.1f} ms, P50={res['mc_hit85_p50_ms']:.1f} ms (<100 ms SLA rate={res['mc_under_100ms_pct']:.2f}%)"))
+        else:
+            print(format_trace_step(1, "投机记忆预取解析有效等待（同步 155 ms，提前量 450 ms）", f"命中 50%={res['eff_wait_hit50_ms']:.1f} ms -> 命中 85%={res['eff_wait_hit85_ms']:.1f} ms（对数正态均值={res['lognormal_hit85']['expected_wait_ms']:.4f} ms）"))
+            print(format_trace_step(2, "4,000 轮蒙特卡洛仿真校验（命中率 85%）", f"MC 均值={res['mc_hit85_mean_ms']:.1f} ms，中位 P50={res['mc_hit85_p50_ms']:.1f} ms（<100 ms 达标率 {res['mc_under_100ms_pct']:.2f}%）"))
     return res
 
 
@@ -794,24 +758,15 @@ def _run_e10_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "slug_080_bargein_miss_pct": round(100.0 * cm_slug["bargein_miss_rate"], 1),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "4 层 QA 金字塔失效覆盖率" if lang == "zh" else "4-tier QA pyramid failure coverage",
-                f"{res['tier_coverage_pct']}",
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "回馈词误停 vs 真打断漏检阈值扫描" if lang == "zh" else "Backchannel false-stop vs. barge-in miss sweep",
-                (
-                    f"th=0.35 bc_false_stop={res['agg_035_bc_false_stop_pct']:.1f}% | "
-                    f"th=0.55 bc_false_stop={res['opt_055_bc_false_stop_pct']:.1f}% & recall={res['opt_055_bargein_recall_pct']:.1f}% | "
-                    f"th=0.80 miss={res['slug_080_bargein_miss_pct']:.1f}%"
-                ),
-            )
-        )
+        cov_str = ", ".join(f"{k}={v:.1f}%" for k, v in res["tier_coverage_pct"].items())
+        if lang == "en":
+            print(format_trace_step(1, "4-tier QA pyramid cumulative failure coverage", cov_str))
+            print(format_trace_step(2, "Aggressive (th=0.35) vs balanced (th=0.55) interrupt gate", f"th=0.35 bc_false_stop={res['agg_035_bc_false_stop_pct']:.1f}% -> th=0.55 bc_false_stop={res['opt_055_bc_false_stop_pct']:.1f}%, bargein_recall={res['opt_055_bargein_recall_pct']:.1f}%"))
+            print(format_trace_step(3, "Sluggish (th=0.80) high-threshold failure mode", f"bargein_miss_rate={res['slug_080_bargein_miss_pct']:.1f}% (fails to stop on true user barge-in)"))
+        else:
+            print(format_trace_step(1, "4 层语音 QA 金字塔各层故障捕获覆盖率", cov_str))
+            print(format_trace_step(2, "激进门限 (th=0.35) vs 平衡门限 (th=0.55)", f"th=0.35 回馈词误停={res['agg_035_bc_false_stop_pct']:.1f}% -> th=0.55 误停降至 {res['opt_055_bc_false_stop_pct']:.1f}%，真打断召回={res['opt_055_bargein_recall_pct']:.1f}%"))
+            print(format_trace_step(3, "迟钝门限 (th=0.80) 漏检失效边界", f"真打断漏检率={res['slug_080_bargein_miss_pct']:.1f}%（用户真实插话未能及时停播）"))
     return res
 
 
@@ -833,17 +788,12 @@ def _run_e10_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "double_talk_overlap_ms": round(float(forensics["double_talk_overlap_ms"]), 1),
     }
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "双声道立体声独立裁判时钟与边缘盲区" if lang == "zh" else "Edge dual-channel referee clock & server blindspot",
-                (
-                    f"true_v2v={res['true_v2v_ms']:.1f} ms vs server_otel={res['server_reported_v2v_ms']:.1f} ms "
-                    f"-> blindspot=+{res['edge_blindspot_ms']:.1f} ms | "
-                    f"barge_in_stop={res['barge_in_stop_ms']:.1f} ms, overlap={res['double_talk_overlap_ms']:.1f} ms"
-                ),
-            )
-        )
+        if lang == "en":
+            print(format_trace_step(1, "Dual-channel referee V2V vs server telemetry blindspot", f"true_v2v={res['true_v2v_ms']:.1f} ms vs server_otel={res['server_reported_v2v_ms']:.1f} ms -> hidden edge blindspot=+{res['edge_blindspot_ms']:.1f} ms"))
+            print(format_trace_step(2, "Barge-in audio stop latency & double-talk overlap", f"barge_in_stop={res['barge_in_stop_ms']:.1f} ms, double_talk_overlap={res['double_talk_overlap_ms']:.1f} ms"))
+        else:
+            print(format_trace_step(1, "双声道立体声裁判真值对比服务端遥测盲区", f"真实端到端 V2V={res['true_v2v_ms']:.1f} ms vs 服务端上报={res['server_reported_v2v_ms']:.1f} ms -> 暴露边缘盲区 +{res['edge_blindspot_ms']:.1f} ms"))
+            print(format_trace_step(2, "打断停播响应时长与双讲重叠窗口", f"打断停播耗时={res['barge_in_stop_ms']:.1f} ms，双讲重叠时长={res['double_talk_overlap_ms']:.1f} ms"))
     return res
 
 
@@ -859,8 +809,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e10_01,
         section="§10.1.1 / §10.2.2",
         kernel="analytic_stage_sum_moments",
-        try_it_zh="将常规级联的 LLM TTFT 从 190 ms 降至 90 ms，观察端到端总中位延迟缩减是否能赶上原生 S2S。",
-        try_it_en="Cut Typical Cascade LLM TTFT from 190 ms to 90 ms and check whether it closes the gap to Native S2S.",
+        try_it_zh="调节延迟缩放系数 typical_scale 与 s2s_scale（0.5–2.0，默认 1.0），观察常规级联加速后能否追平原生 S2S。",
+        try_it_en="Sweep latency multipliers typical_scale and s2s_scale (0.5-2.0, default 1.0) to test whether a faster cascade closes the gap to Native S2S.",
     ),
     ExerciseSpec(
         id="E10-02",
@@ -915,8 +865,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e10_05,
         section="§10.2.4",
         kernel="simulate_packet_loss_plc",
-        try_it_zh="提高 burst_prob 到 0.65，比较连续双帧丢包下零填充与线性 PLC 的 SNR 和边界爆音差距。",
-        try_it_en="Increase burst_prob to 0.65 and compare zero-fill vs. linear PLC SNR and boundary click MSE.",
+        try_it_zh="调节丢包率 loss_rate、突发概率 burst_prob（如 0.65）与帧长 frame_ms（10/20/40 ms），对比零填充与线性 PLC 的 SNR 及爆音差距。",
+        try_it_en="Sweep loss_rate, burst_prob (e.g., 0.65), and frame_ms (10/20/40 ms) to compare zero-fill vs. linear PLC SNR and boundary click MSE.",
     ),
     ExerciseSpec(
         id="E10-06",
@@ -971,8 +921,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e10_09,
         section="§10.3.2",
         kernel="PlaybackSyncTracker, truncate_context_on_barge_in",
-        try_it_zh="把打断时刻提前到 1000 ms，观察 Twilio mark 粗粒度回滚与 OpenAI 毫秒截断的偏差及 TTS 浪费率飙升。",
-        try_it_en="Move barge-in earlier to 1000 ms and compare Twilio mark granularity, OpenAI ms truncation, and TTS waste.",
+        try_it_zh="调节已播时长 played_audio_ms（如提前至 1000 ms）与合成速度 tts_rtf（默认 0.15），观察截断回滚词数与 TTS 浪费率飙升。",
+        try_it_en="Sweep played_audio_ms (e.g., 1000 ms) and tts_rtf (default 0.15) to compare Twilio mark granularity, OpenAI ms truncation, and TTS waste.",
     ),
     ExerciseSpec(
         id="E10-10",

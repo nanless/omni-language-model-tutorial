@@ -4,800 +4,310 @@
     <a class="course-lang" tabindex="0" href="../site_en/index.html" lang="en" hreflang="en">English</a>
     <button type="button" class="course-theme-btn" data-course-theme-toggle aria-pressed="false" aria-label="切换暗黑模式">暗黑</button>
     <nav aria-label="课程入口">
-      <a href="#course-three-tracks">三轨入口</a>
-      <a href="#course-cases">反例试听</a>
-      <a href="#course-tasks">六大支柱</a>
-      <a href="#course-labs">14 枚实验室</a>
-      <a href="#course-path">阅读路线</a>
-      <a href="#course-engineering">生产落地</a>
-      <a href="research/index.html">实战手册</a>
-      <a href="glossary.html">术语表</a>
+      <a href="#course-tracks">选学习路线</a>
+      <a href="#course-play">先玩再学</a>
+      <a href="#course-roadmap">六阶段大纲</a>
+      <a href="labs.html">实验室大厅</a>
       <a href="ecosystem.html">生态看板</a>
-      <a href="#main-content">全书导读</a>
-      <a href="../dist/omni-lm-tutorial.pdf">合订本 PDF</a>
+      <a href="glossary.html">术语词典</a>
+      <a href="00_overview.html">完整大纲</a>
       <a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）">GitHub</a>
     </nav>
   </header>
 
+  <section class="course-resume course-width" id="course-resume-bar" hidden aria-label="继续上次学习进度">
+    <div class="course-resume-main">
+      <span class="course-resume-pill" id="course-resume-track">已开启路线</span>
+      <div class="course-resume-copy">
+        <strong id="course-resume-title">欢迎回来，继续你的学习进度</strong>
+        <span id="course-resume-meta">已读 0 / 26 篇</span>
+      </div>
+      <div class="course-resume-meter" aria-hidden="true"><span id="course-resume-fill" style="width:0%"></span></div>
+    </div>
+    <div class="course-resume-actions">
+      <a class="course-resume-go" id="course-resume-link" href="00a_quickstart.html">继续阅读 →</a>
+      <button type="button" class="course-resume-switch" data-scroll-tracks>切换路线</button>
+    </div>
+  </section>
+
   <section class="course-hero course-width" aria-labelledby="course-title">
     <div class="course-intro">
-      <p class="course-kicker"><span>开源系统专著 · 15 分钟上手 × 四级数学阶梯 × 纯 NumPy 零 GPU</span><span class="course-cutoff-pill">信息截止 2026-12-25</span></p>
-      <h1 id="course-title" tabindex="-1">全模态与语音语言模型教程<br><span>从底层原理到 Voice Agent 实践</span></h1>
-      <p class="course-online-note">单文件便携版已内置交互机制图与模式切换。章节正文、14 枚交互实验室/微模拟器与 4 组试听 WAV 需联网打开；离线完整阅读请克隆仓库并打开本地 <code>site/index.html</code>。</p>
-      <p class="course-deck">原始麦克风每秒送来 16,000～48,000 个采样点，而人类开口说话每秒只有约 3～5 个文本 token。本书从这道跨越三个数量级的速率鸿沟出发，由浅入深讲清神经编解码、多流全模态主干、语音生成、全双工实时打断、音频强化学习与低显存流式部署。</p>
+      <p class="course-kicker">
+        <span>开源双语系统课程 2.0 · 纯 NumPy 零 GPU</span>
+        <span class="course-cutoff-pill">信息截止 2026-12-25</span>
+      </p>
+      <h1 id="course-title" tabindex="-1">听懂语音里的潜台词，<br><span>造出 320 ms 全双工语音智能体</span></h1>
+      <p class="course-online-note">单文件便携版已内置声学对照与模式切换；进入在线课程站可打开 14 枚免安装实验室、23 份独立习题册与全套中英章节。</p>
+      <p class="course-deck">传统“识别 → 大模型 → 合成”级联像对讲机一样死等 1.15 秒，还把反讽、叹气与停顿压成苍白的纯文字。这门课从一维声波出发，用普通笔记本就能跑通的纯 NumPy 实验，带你贯通神经编解码、原生全模态主干、实时全双工打断与低显存流式部署。</p>
       <div class="course-actions">
-        <a class="course-cta" href="00a_quickstart.html">15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
-        <a class="course-secondary" href="00_math-foundations.html">第 0 章关卡 1A–1B 底座</a>
-        <a class="course-secondary" href="#course-labs">▶ 14 枚免安装实验室与微模拟器</a>
-        <a class="course-secondary" href="../dist/omni-lm-tutorial.pdf">⬇ 合订本 PDF（1,031 页）</a>
-        <a class="course-secondary" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）">GitHub 开源仓库 ↗</a>
-        <a class="course-quiet" href="#course-cases">🔊 听 4 组失效反例对照 <span aria-hidden="true">↓</span></a>
+        <a class="course-cta" href="#course-tracks">🚀 选我的学习路线 <span aria-hidden="true">↓</span></a>
+        <a class="course-secondary" href="00a_quickstart.html">⏱️ 15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
       </div>
-      <div class="course-stats" aria-label="全书规模概览">
-        <div><strong>26 篇主文档 + 8 篇实战手册</strong><span>导读、前哨、第 0～20 章、附录 A/B/C 与端到端实战</span></div>
-        <div><strong>338 道零 GPU 练习 · 36 个核</strong><span>纯 NumPy 逐行可复算，普通笔记本即可跑通</span></div>
-        <div><strong>139 段随仓 WAV + 14 枚实验室</strong><span>18 段真实音频母源 + 9 段 LibriVox 切片 + 112 段对照 WAV（站点 165 播放器）· 6 综合实验室 + 8 微模拟器</span></div>
-        <div><strong>39 对教学 SVG + 169 对双语 PNG</strong><span>自带中英离线课程站与标签化 A4 合订本 PDF（1,031 页 · 44.10 MiB · 575 书签）</span></div>
+      <p class="course-trust">
+        <span>普通 CPU 笔记本即可跑通</span>
+        <span aria-hidden="true">·</span>
+        <span>14 枚免安装浏览器实验室</span>
+        <span aria-hidden="true">·</span>
+        <span>中英双语开源（MIT / CC BY-NC-SA）</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+      </p>
+    </div>
+
+    <aside class="course-hook" aria-label="30 秒声学互动体验">
+      <div class="course-hook-tabs" role="tablist" aria-label="切换首屏声学体验主题">
+        <button type="button" class="course-hook-tab is-active" role="tab" aria-selected="true" aria-controls="hook-panel-sarcasm" id="hook-tab-sarcasm" data-hook-tab="sarcasm">🎭 反讽 vs 真诚</button>
+        <button type="button" class="course-hook-tab" role="tab" aria-selected="false" aria-controls="hook-panel-duplex" id="hook-tab-duplex" data-hook-tab="duplex">⚡ 320 ms 全双工 vs 1,150 ms 对讲机</button>
       </div>
-      <p class="course-note"><span><strong>信息截止日期：2026-12-25</strong>。新增研究和接口变更按此日期核对；模型、基准与许可快照见 <a href="ecosystem.html">生态看板</a> 与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 榜单与许可审计</a>。基准与成本示例沿用各自的数据、版本和测量条件。</span></p>
-    </div>
 
-    <figure class="course-demo" data-mode="duplex">
-      <div class="course-demo-heading">
-        <span>从“对讲机等待”到“打电话式全双工”</span>
-        <span>16 kHz 波形 → 12.5 Hz 双流 → 响应延迟与打断回滚</span>
+      <div class="course-hook-panel" id="hook-panel-sarcasm" role="tabpanel" aria-labelledby="hook-tab-sarcasm" data-hook-panel="sarcasm">
+        <div class="course-hook-head">
+          <span class="course-hook-badge">30 秒亲耳对比 · 同字不同意</span>
+          <span class="course-hook-vol">提示：点击前请先调低音量</span>
+        </div>
+        <p class="course-hook-quote">同一句话：“<strong>行啊，那你可真棒！</strong>”</p>
+        <p class="course-hook-sub">字面 100% 一模一样，但基频走势与句首轻叹把语义彻底反转。先听 A，再听 B：</p>
+        <div class="course-hook-tracks">
+          <div class="course-hook-track is-clean">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">A · 真诚夸奖</span>
+              <span class="course-hook-metric">短促高扬 · f0 303 Hz · 1.22 s</span>
+            </div>
+            <audio controls preload="none" aria-label="A 轨：真诚夸奖——行啊，那你可真棒！" src="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav"></audio>
+          </div>
+          <div class="course-hook-track is-warn">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">B · 语气反讽</span>
+              <span class="course-hook-metric">轻叹降调拖长 · f0 139 Hz · 3.14 s</span>
+            </div>
+            <audio controls preload="none" aria-label="B 轨：语气反讽——行啊，那你可真棒！" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav"></audio>
+          </div>
+        </div>
+        <div class="course-hook-verdict">
+          <div class="course-verdict-box is-fail">
+            <strong>传统级联（ASR → LLM）</strong>
+            <span>ASR 0% 错字，却猜错 81% 真实意图——文本窄口不可逆抹平了叹气与降调。</span>
+          </div>
+          <div class="course-verdict-box is-pass">
+            <strong>原生全模态（Omni LM）</strong>
+            <span>保留 12.5 Hz 因果声学流，直接听懂副语言语气反讽。<a href="01_problem-definition.html">读第 1 章 →</a></span>
+          </div>
+        </div>
       </div>
-      <p class="course-plot-caption">传统级联就像对讲机——你说完停住，对方听写、思考再念出来，得等 1.15 秒；原生全双工就像打电话——边听边说，0.32 秒就能接话，你一插嘴它 0.15 秒就收声。点击下方按钮切换对比三种模式。</p>
-      <div class="course-plot-scroll" tabindex="0" role="region" aria-label="语音与全模态实时交互机制示意图">
-      <svg class="course-plot" viewBox="0 0 860 444" role="img" aria-labelledby="course-plot-title course-plot-desc">
-        <title id="course-plot-title">全模态语音语言模型的级联管线、全双工双流与打断回滚机制对比图</title>
-        <desc id="course-plot-desc">左上展示用户与系统双声道 0 至 2000 毫秒时序波形，左下展示对应的因果编解码双流、三级串行管线或五态打断状态机，右侧汇总端到端语音到语音延迟分解与核心定量指标。</desc>
-        <defs>
-          <pattern id="course-dots" width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="#8D8577" opacity=".24"/>
-          </pattern>
-        </defs>
-        <rect x="1" y="1" width="858" height="442" rx="10" fill="#FAF8F3" stroke="#D5CFC2" stroke-width="1.5"/>
-        <rect x="2" y="2" width="856" height="440" rx="9" fill="url(#course-dots)"/>
 
-        <!-- Top 3-step pipeline banner -->
-        <rect x="16" y="14" width="828" height="32" rx="6" fill="#F1EDE4" stroke="#DDD7CB"/>
-        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700">
-          <text x="28" y="34.5" fill="#1F5A92">01 · 16 kHz 波形 → 12.5 Hz Codec</text>
-          <text x="256" y="34.5" fill="#8A8275">──▶</text>
-          <text x="294" y="34.5" fill="#237263">02 · Thinker–Talker 双流 / 级联主干</text>
-          <text x="546" y="34.5" fill="#8A8275">──▶</text>
-          <text x="584" y="34.5" fill="#B84A2E">03 · V2V 延迟与打断回滚</text>
-        </g>
-
-        <!-- Panel 1 (Top-Left): Dual-Channel Real-Time Timeline (0-2000 ms, x=68..488, 0.21 px/ms) -->
-        <rect x="16" y="56" width="496" height="198" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#4A4640">
-          <text class="mode-duplex" x="30" y="77">双声道实时时序 · Thinker–Talker 原生全双工（320 ms 开口）</text>
-          <text class="mode-cascade" x="30" y="77">双声道实时时序 · 传统三级级联管线（1150 ms 串行等待）</text>
-          <text class="mode-bargein" x="30" y="77">双声道实时时序 · 回馈词 DUAL 不断流 + 150 ms 真实打断回滚</text>
-        </g>
-
-        <!-- Time grid lines -->
-        <g stroke="#E6E1D6" stroke-width="1">
-          <path d="M68 88V226M173 88V226M278 88V226M383 88V226M488 88V226" stroke-dasharray="3 3"/>
-          <path d="M68 124H488M68 188H488"/>
-        </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#5D5951">
-          <text x="26" y="122" fill="#1F5A92">Ch0</text>
-          <text x="26" y="135" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" fill="#6E695F">用户麦</text>
-          <text x="26" y="186" fill="#237263">Ch1</text>
-          <text x="26" y="199" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" fill="#6E695F">系统播</text>
-        </g>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#6E695F" text-anchor="middle">
-          <text x="68" y="241">0 ms</text>
-          <text x="173" y="241">500 ms</text>
-          <text x="278" y="241">1000 ms</text>
-          <text x="383" y="241">1500 ms</text>
-          <text x="482" y="241">2000 ms</text>
-        </g>
-
-        <!-- Mode A: Duplex waveform + 320 ms latency band -->
-        <g class="mode-duplex">
-          <rect x="205" y="92" width="67" height="132" rx="4" fill="#237263" fill-opacity=".12"/>
-          <path d="M205 90V226M272 90V226" stroke="#237263" stroke-width="1.4" stroke-dasharray="4 3"/>
-          <path d="M89 124l6-9 6 18 7-24 7 30 7-26 7 20 7-16 7 25 7-28 7 24 7-18 7 14 7-22 7 18 6-12 7 8 6-6 3 3" fill="none" stroke="#1F5A92" stroke-width="2.1" stroke-linejoin="round"/>
-          <path d="M272 188l6-12 7 24 7-28 7 26 7-22 7 25 7-27 7 21 7-19 7 26 7-24 7 20 7-25 7 23 7-19 7 22 7-18 7 15 7-18 7 14 7-12 7 10 7-8 6 6 5-4 5 2" fill="none" stroke="#237263" stroke-width="2.2" stroke-linejoin="round"/>
-          <g stroke="#237263" stroke-width="1.2" opacity=".6">
-            <path d="M272 213v6M289 213v6M306 213v6M323 213v6M340 213v6M357 213v6M374 213v6M391 213v6M408 213v6"/>
-          </g>
-          <rect x="190" y="95" width="98" height="20" rx="4" fill="#237263"/>
-          <text x="239" y="109" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">Δt = 320 ms</text>
-          <text x="358" y="160" text-anchor="middle" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10.8" font-weight="700">12.5 Hz 因果帧连续流式输出</text>
-          <circle class="course-pulse course-pulse-dot" cx="272" cy="188" r="5" fill="#237263"/>
-        </g>
-
-        <!-- Mode B: Cascade waveform + 1150 ms dead air -->
-        <g class="mode-cascade">
-          <rect x="205" y="92" width="241" height="132" rx="4" fill="#B84A2E" fill-opacity=".10"/>
-          <path d="M205 90V226M446 90V226" stroke="#B84A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
-          <path d="M89 124l6-9 6 18 7-24 7 30 7-26 7 20 7-16 7 25 7-28 7 24 7-18 7 14 7-22 7 18 6-12 7 8 6-6 3 3" fill="none" stroke="#1F5A92" stroke-width="2.1" stroke-linejoin="round"/>
-          <path d="M446 188l5-11 6 22 6-24 6 20 6-18 6 16 5-10 2 5" fill="none" stroke="#A8761A" stroke-width="2.2" stroke-linejoin="round"/>
-          <rect x="249" y="95" width="154" height="20" rx="4" fill="#B84A2E"/>
-          <text x="326" y="109" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">死寂等待 Δt = 1150 ms</text>
-          <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700" text-anchor="middle">
-            <rect x="209" y="148" width="58" height="20" rx="3" fill="#B84A2E" fill-opacity=".18" stroke="#B84A2E"/>
-            <text x="238" y="161.5" fill="#8C331D">VAD 300</text>
-            <rect x="270" y="148" width="40" height="20" rx="3" fill="#A8761A" fill-opacity=".18" stroke="#A8761A"/>
-            <text x="290" y="161.5" fill="#7D5611">ASR</text>
-            <rect x="313" y="148" width="69" height="20" rx="3" fill="#1F5A92" fill-opacity=".16" stroke="#1F5A92"/>
-            <text x="347.5" y="161.5" fill="#16436E">LLM 350</text>
-            <rect x="385" y="148" width="57" height="20" rx="3" fill="#6F4B7E" fill-opacity=".16" stroke="#6F4B7E"/>
-            <text x="413.5" y="161.5" fill="#51345D">TTS+Net</text>
-          </g>
-          <circle class="course-pulse course-pulse-dot" cx="446" cy="188" r="5" fill="#B84A2E"/>
-        </g>
-
-        <!-- Mode C: Barge-in & Backchannel -->
-        <g class="mode-bargein">
-          <rect x="163" y="92" width="67.2" height="132" rx="4" fill="#A8761A" fill-opacity=".13"/>
-          <rect x="272" y="92" width="31" height="132" rx="4" fill="#B84A2E" fill-opacity=".15"/>
-          <path d="M272 90V226M303 90V226" stroke="#B84A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
-          <!-- User gentle backchannel at 450-770ms (320ms) -->
-          <path d="M163 124l6-7 6 14 6-12 6 11 6-10 6 12 6-11 6 10 6-9 6 7 4-5 3.2 0" fill="none" stroke="#A8761A" stroke-width="2.1" stroke-linejoin="round"/>
-          <!-- User decisive barge-in at 970-1620ms -->
-          <path d="M272 124l6-12 7 25 7-29 7 27 7-24 7 26 7-22 7 24 7-26 7 20 7-18 7 22 7-19 7 14 7-12 7 9 7-7 6 5 4-3" fill="none" stroke="#B84A2E" stroke-width="2.2" stroke-linejoin="round"/>
-          <!-- System fluent -> holds through backchannel -> yields at 1120ms -> new answer at 1780ms -->
-          <path d="M98 188l7-12 7 24 7-26 7 23 7-22 7 24 7-25 7 22 7-21 7 25 7-24 7 20 7-22 7 24 7-23 7 21 7-20 7 22 7-19 7 17 7-18 7 15 7-14 7 11 7-8 7 6 7-4 6 2" fill="none" stroke="#237263" stroke-width="2.1" stroke-linejoin="round"/>
-          <path d="M306 188H438" stroke="#9C9588" stroke-width="1.4" stroke-dasharray="4 4"/>
-          <path d="M438 188l6-11 6 22 7-24 7 20 6-16 6 14 5-8 3 3" fill="none" stroke="#237263" stroke-width="2.2" stroke-linejoin="round"/>
-          <rect x="132" y="94" width="128" height="19" rx="4" fill="#A8761A"/>
-          <text x="196" y="107" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="700">“嗯”回馈词 · DUAL 保流</text>
-          <rect x="260" y="203" width="146" height="19" rx="4" fill="#B84A2E"/>
-          <text x="333" y="216" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="700">150 ms 收声 + KV 精确回滚</text>
-          <circle class="course-pulse course-pulse-dot" cx="303" cy="188" r="5" fill="#B84A2E"/>
-        </g>
-
-        <!-- Animated time scanline -->
-        <line class="course-pulse course-pulse-scan" x1="74" y1="90" x2="74" y2="224" stroke="#1F5A92" stroke-width="1.8" stroke-dasharray="4 3"/>
-
-        <!-- Panel 2 (Bottom-Left): Internal Architecture Flow -->
-        <rect x="16" y="264" width="496" height="166" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-
-        <g class="mode-duplex">
-          <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">因果双流架构 · Thinker（文本）// Talker（声学）并行推进</text>
-          <g font-family="system-ui,-apple-system,'PingFang SC',sans-serif" text-anchor="middle">
-            <rect x="28" y="304" width="94" height="62" rx="6" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
-            <text x="75" y="328" font-size="11.5" font-weight="700" fill="#1F5A92">因果 Codec</text>
-            <text x="75" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">12.5 Hz / 80ms</text>
-
-            <path d="M122 335H142" stroke="#8A8275" stroke-width="1.8"/>
-            <polygon points="142,335 136,331.5 136,338.5" fill="#8A8275"/>
-
-            <rect x="144" y="302" width="136" height="30" rx="5" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
-            <text x="212" y="321" font-size="11" font-weight="700" fill="#1F5A92">Thinker · 文本隐态</text>
-            <rect x="144" y="338" width="136" height="30" rx="5" fill="#EAF4F2" stroke="#237263" stroke-width="1.4"/>
-            <text x="212" y="357" font-size="11" font-weight="700" fill="#237263">Talker · 因果 RVQ</text>
-
-            <path d="M280 335H300" stroke="#8A8275" stroke-width="1.8"/>
-            <polygon points="300,335 294,331.5 294,338.5" fill="#8A8275"/>
-
-            <rect x="302" y="304" width="96" height="62" rx="6" fill="#FBF4E7" stroke="#A8761A" stroke-width="1.4"/>
-            <text x="350" y="328" font-size="11.5" font-weight="700" fill="#8A5F12">因果声码器</text>
-            <text x="350" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">Code2Wav 60ms</text>
-
-            <path d="M398 335H416" stroke="#8A8275" stroke-width="1.8"/>
-            <polygon points="416,335 410,331.5 410,338.5" fill="#8A8275"/>
-
-            <rect x="418" y="304" width="80" height="62" rx="6" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
-            <text x="458" y="328" font-size="11.5" font-weight="700" fill="#6F4B7E">WebRTC</text>
-            <text x="458" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">80 ms 抖动</text>
-          </g>
-          <text x="30" y="395" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.2" font-weight="700">无文本窄口阻塞 · 声学副语言与文本语义在 3D TMRoPE 时钟上同步推进</text>
-          <text x="30" y="414" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.6">80 (Codec) + 100 (Thinker//Talker) + 60 (Vocoder) + 80 (Net) = 320 ms</text>
-        </g>
-
-        <g class="mode-cascade">
-          <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">传统三级串行管线 · 每级必须等待上游完整边界</text>
-          <g font-family="system-ui,-apple-system,'PingFang SC',sans-serif" text-anchor="middle">
-            <rect x="28" y="306" width="82" height="54" rx="5" fill="#FBECE8" stroke="#B84A2E" stroke-width="1.4"/>
-            <text x="69" y="329" font-size="11.2" font-weight="700" fill="#B84A2E">VAD 端点</text>
-            <text x="69" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">300 ms</text>
-
-            <rect x="124" y="306" width="82" height="54" rx="5" fill="#FBF4E7" stroke="#A8761A" stroke-width="1.4"/>
-            <text x="165" y="329" font-size="11.2" font-weight="700" fill="#8A5F12">ASR 转写</text>
-            <text x="165" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">200 ms</text>
-
-            <rect x="220" y="306" width="86" height="54" rx="5" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
-            <text x="263" y="329" font-size="11.2" font-weight="700" fill="#1F5A92">LLM 首词</text>
-            <text x="263" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">350 ms</text>
-
-            <rect x="320" y="306" width="84" height="54" rx="5" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
-            <text x="362" y="329" font-size="11.2" font-weight="700" fill="#6F4B7E">TTS 首包</text>
-            <text x="362" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">220 ms</text>
-
-            <rect x="418" y="306" width="80" height="54" rx="5" fill="#F1EDE4" stroke="#5A554D" stroke-width="1.4"/>
-            <text x="458" y="329" font-size="11.2" font-weight="700" fill="#323539">网络缓冲</text>
-            <text x="458" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.2" fill="#4A4640">80 ms</text>
-
-            <path d="M110 333H124M206 333H220M306 333H320M404 333H418" stroke="#B84A2E" stroke-width="1.8"/>
-          </g>
-          <rect x="28" y="372" width="470" height="24" rx="4" fill="#FBECE8" stroke="#E6BFB5"/>
-          <text x="40" y="388" fill="#8C331D" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">文本窄口不可逆擦除语气、笑声、犹豫停顿与背景声；五段尾延迟线性累加</text>
-          <text x="30" y="415" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4">300 + 200 + 350 + 220 + 80 = 1150 ms（约人类 200 ms 对话节拍的 5.75×）</text>
-        </g>
-
-        <g class="mode-bargein">
-          <text x="30" y="285" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">五态全双工控制与 NLMS-AEC 防回声自打断闭环</text>
-          <g font-family="system-ui,-apple-system,'PingFang SC',sans-serif" text-anchor="middle">
-            <rect x="28" y="305" width="104" height="58" rx="6" fill="#EEF3F8" stroke="#1F5A92" stroke-width="1.4"/>
-            <text x="80" y="328" font-size="11.2" font-weight="700" fill="#1F5A92">NLMS-AEC</text>
-            <text x="80" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">ERLE 32.38 dB</text>
-
-            <path d="M132 334H148" stroke="#8A8275" stroke-width="1.8"/>
-            <polygon points="148,334 142,330.5 142,337.5" fill="#8A8275"/>
-
-            <rect x="150" y="305" width="106" height="58" rx="6" fill="#EAF4F2" stroke="#237263" stroke-width="1.4"/>
-            <text x="203" y="328" font-size="11.2" font-weight="700" fill="#237263">DUAL 保流态</text>
-            <text x="203" y="346" font-size="10" fill="#4A4640">放行“嗯/对”回馈</text>
-
-            <path d="M256 334H272" stroke="#8A8275" stroke-width="1.8"/>
-            <polygon points="272,334 266,330.5 266,337.5" fill="#8A8275"/>
-
-            <rect x="274" y="305" width="106" height="58" rx="6" fill="#FBECE8" stroke="#B84A2E" stroke-width="1.4"/>
-            <text x="327" y="328" font-size="11.2" font-weight="700" fill="#B84A2E">BARGE-IN</text>
-            <text x="327" y="346" font-size="10" fill="#4A4640">语义抢话触发</text>
-
-            <path d="M380 334H396" stroke="#8A8275" stroke-width="1.8"/>
-            <polygon points="396,334 390,330.5 390,337.5" fill="#8A8275"/>
-
-            <rect x="398" y="305" width="100" height="58" rx="6" fill="#F3EEF6" stroke="#6F4B7E" stroke-width="1.4"/>
-            <text x="448" y="328" font-size="11.2" font-weight="700" fill="#6F4B7E">KV 精确回滚</text>
-            <text x="448" y="346" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#4A4640">≤ 150 ms 收声</text>
-          </g>
-          <text x="30" y="394" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11.2" font-weight="700">按客户端已播时间戳裁剪未出口文本与音频 Token，避免上下文幻觉记忆</text>
-          <text x="30" y="414" fill="#5D5951" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.4">无 AEC 时喇叭回声以 −8 dB 串入麦克风 → 引发系统反复自我打断</text>
-        </g>
-
-        <!-- Panel 3 (Right): End-to-End V2V Latency Waterfall & Quantitative Ledger -->
-        <rect x="524" y="56" width="320" height="374" rx="8" fill="#FFFFFF" stroke="#DDD7CB"/>
-        <text x="540" y="77" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="12" font-weight="700">端到端 V2V 延迟瀑布与定量账本</text>
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.6" fill="#6B655B">
-          <text class="mode-duplex" x="540" y="95">V2V_duplex = 80+100+60+80 = 320 ms</text>
-          <text class="mode-cascade" x="540" y="95">V2V_cascade = 300+200+350+220+80 = 1150 ms</text>
-          <text class="mode-bargein" x="540" y="95">t_yield = 150 ms · NLMS ERLE = 32.38 dB</text>
-        </g>
-
-        <!-- Waterfall axes (x=548..818 -> 0..1200 ms, 0.225 px/ms) -->
-        <g stroke="#E6E1D6" stroke-width="1">
-          <path d="M548 118V312M615.5 118V312M683 118V312M750.5 118V312M818 118V312" stroke-dasharray="2 3"/>
-        </g>
-        <!-- Human 200ms reference line (x=593), segmented cleanly around bar title bands -->
-        <path d="M593 116V131M593 147V171M593 190V219M593 238V267M593 286V312" stroke="#237263" stroke-width="1.4" stroke-dasharray="4 3"/>
-        <rect x="595" y="116" width="132" height="14" rx="2" fill="#FFFFFF"/>
-        <text x="597" y="126" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10" font-weight="700">人类自然节拍 200 ms</text>
-
-        <!-- Bar 1: Human baseline (200 ms = 45px) -->
-        <rect x="546" y="132" width="276" height="14" fill="#FFFFFF"/>
-        <text x="548" y="143" fill="#4A4640" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10.8" font-weight="700">人类面对面轮次间隙</text>
-        <rect x="548" y="148" width="45" height="18" rx="3" fill="#237263" fill-opacity=".28" stroke="#237263"/>
-        <rect x="596" y="150" width="54" height="14" rx="2" fill="#FFFFFF"/>
-        <text x="599" y="161" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">~200 ms</text>
-
-        <!-- Bar 2: Native Full-Duplex (320 ms = 72px) -->
-        <rect x="546" y="174" width="276" height="15" fill="#FFFFFF"/>
-        <text x="548" y="186" fill="#1F5A92" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">Thinker–Talker 原生全双工（3.59×）</text>
-        <g>
-          <rect x="548" y="192" width="18" height="22" fill="#1F5A92"/>
-          <rect x="566" y="192" width="22.5" height="22" fill="#237263"/>
-          <rect x="588.5" y="192" width="13.5" height="22" fill="#A8761A"/>
-          <rect x="602" y="192" width="18" height="22" fill="#6F4B7E"/>
-          <rect class="mode-duplex" x="546.5" y="190.5" width="75" height="25" rx="3" fill="none" stroke="#1F5A92" stroke-width="2"/>
-        </g>
-        <rect x="624" y="196" width="48" height="14" rx="2" fill="#FFFFFF"/>
-        <text x="627" y="207" fill="#1F5A92" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">320 ms</text>
-
-        <!-- Bar 3: Cascaded Pipeline (1150 ms = 258.75px) -->
-        <rect x="546" y="222" width="276" height="15" fill="#FFFFFF"/>
-        <text x="548" y="234" fill="#B84A2E" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="11" font-weight="700">三级级联（VAD+ASR+LLM+TTS）</text>
-        <g>
-          <rect x="548" y="240" width="67.5" height="22" fill="#B84A2E"/>
-          <rect x="615.5" y="240" width="45" height="22" fill="#A8761A"/>
-          <rect x="660.5" y="240" width="78.8" height="22" fill="#1F5A92"/>
-          <rect x="739.3" y="240" width="49.5" height="22" fill="#6F4B7E"/>
-          <rect x="788.8" y="240" width="18" height="22" fill="#5A554D"/>
-          <rect class="mode-cascade" x="546.5" y="238.5" width="261.8" height="25" rx="3" fill="none" stroke="#B84A2E" stroke-width="2"/>
-        </g>
-        <text x="822" y="234" text-anchor="end" fill="#B84A2E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">1150 ms</text>
-
-        <!-- Bar 4: Barge-In Yield Budget (150 ms = 33.75px) -->
-        <rect x="546" y="270" width="276" height="15" fill="#FFFFFF"/>
-        <text x="548" y="282" fill="#237263" font-family="system-ui,-apple-system,'PingFang SC',sans-serif" font-size="10.8" font-weight="700">真实打断收声 + KV 回滚预算</text>
-        <rect x="548" y="287" width="33.8" height="18" rx="3" fill="#237263"/>
-        <rect class="mode-bargein" x="546.5" y="285.5" width="36.8" height="21" rx="3" fill="none" stroke="#B84A2E" stroke-width="2"/>
-        <rect x="596" y="289" width="48" height="14" rx="2" fill="#FFFFFF"/>
-        <text x="599" y="300" fill="#237263" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">150 ms</text>
-
-        <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#7D766B" text-anchor="middle">
-          <text x="548" y="321">0</text>
-          <text x="615.5" y="321">300</text>
-          <text x="683" y="321">600</text>
-          <text x="750.5" y="321">900</text>
-          <text x="815" y="321">1200ms</text>
-        </g>
-
-        <!-- Mode Summary Ledger Box -->
-        <rect x="540" y="330" width="288" height="84" rx="6" fill="#F6F3EC" stroke="#DDD7CB"/>
-        <g class="mode-duplex" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
-          <text x="553" y="352" fill="#237263" font-size="11.4" font-weight="700">● 320 ms vs 1150 ms：端到端提速 3.59×</text>
-          <text x="553" y="374" fill="#1F5A92" font-size="11.4" font-weight="700">● 12.5 Hz 双流保留声调、情绪与笑声</text>
-          <text x="553" y="396" fill="#5D5951" font-size="10.8">关联章节：第 6 章多流主干 · 第 9 章全双工</text>
-        </g>
-        <g class="mode-cascade" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
-          <text x="553" y="352" fill="#B84A2E" font-size="11.4" font-weight="700">● 核心瓶颈：VAD 300 ms + LLM 首词 350 ms</text>
-          <text x="553" y="374" fill="#8A5F12" font-size="11.4" font-weight="700">● 信息折损：纯文本窄口抹平语气与停顿</text>
-          <text x="553" y="396" fill="#5D5951" font-size="10.8">关联章节：第 1 章范式 · 第 10 章关键路径</text>
-        </g>
-        <g class="mode-bargein" font-family="system-ui,-apple-system,'PingFang SC',sans-serif">
-          <text x="553" y="352" fill="#237263" font-size="11.4" font-weight="700">● 回馈词保流：320 ms 轻声“嗯”维持 DUAL</text>
-          <text x="553" y="374" fill="#B84A2E" font-size="11.4" font-weight="700">● 真实抢话：150 ms 收声并精确回滚 KV</text>
-          <text x="553" y="396" fill="#5D5951" font-size="10.8">前端底线：NLMS-AEC 压回声 32.38 dB</text>
-        </g>
-      </svg>
+      <div class="course-hook-panel" id="hook-panel-duplex" role="tabpanel" aria-labelledby="hook-tab-duplex" data-hook-panel="duplex" hidden>
+        <div class="course-hook-head">
+          <span class="course-hook-badge">立体声对照 · 左耳=你 / 右耳=助手</span>
+          <span class="course-hook-vol">推荐戴耳机试听</span>
+        </div>
+        <div class="course-duplex-switch" role="group" aria-label="切换延迟与打断模式">
+          <button type="button" data-duplex-mode="duplex" aria-pressed="true">全双工 320 ms</button>
+          <button type="button" data-duplex-mode="cascade" aria-pressed="false">对讲机级联 1,150 ms</button>
+          <button type="button" data-duplex-mode="bargein" aria-pressed="false">打断回滚 150 ms</button>
+        </div>
+        <div class="course-latency-bars" data-duplex-bars="duplex">
+          <div class="course-lbar is-duplex">
+            <div class="course-lbar-top"><span>Thinker–Talker 原生全双工（快 3.59×）</span><strong>320 ms</strong></div>
+            <div class="course-lbar-track"><span class="course-lbar-fill" style="width:27.8%"></span></div>
+          </div>
+          <div class="course-lbar is-cascade">
+            <div class="course-lbar-top"><span>传统三级级联（VAD+ASR+LLM+TTS）</span><strong>1,150 ms</strong></div>
+            <div class="course-lbar-track"><span class="course-lbar-fill" style="width:100%"></span></div>
+          </div>
+          <div class="course-lbar is-bargein">
+            <div class="course-lbar-top"><span>真实插话收声 + KV Cache 回滚</span><strong>150 ms</strong></div>
+            <div class="course-lbar-track"><span class="course-lbar-fill" style="width:13%"></span></div>
+          </div>
+        </div>
+        <p class="course-duplex-note" id="course-duplex-note" aria-live="polite">原生全双工以 12.5 Hz 双流边听边说，320 ms 即可开口，逼近人类约 200 ms 的面对面接话节拍。</p>
+        <div class="course-hook-tracks">
+          <div class="course-hook-track is-clean">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">双声道 A · 听懂“嗯嗯”附和不断流</span>
+              <span class="course-hook-metric">DUAL 保流</span>
+            </div>
+            <audio controls preload="none" aria-label="双声道 A：用户轻声附和嗯嗯，助手流畅不断流" src="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav"></audio>
+          </div>
+          <div class="course-hook-track is-warn">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">双声道 B · 真实插话改口立刻停嘴</span>
+              <span class="course-hook-metric">170 ms 让权</span>
+            </div>
+            <audio controls preload="none" aria-label="双声道 B：用户抢话改地址，助手在 170 毫秒内停嘴改口" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"></audio>
+          </div>
+        </div>
+        <p class="course-hook-foot"><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">打开 Lab 4 亲手触发回馈与打断 →</a> · <a href="09_full-duplex-dialogue.html">读第 9 章</a></p>
       </div>
-      <figcaption>
-        <div class="course-switch" role="group" aria-label="切换实时语音交互机制模式" hidden>
-          <button type="button" data-course-mode="duplex" aria-pressed="true">Thinker–Talker 全双工 320 ms</button>
-          <button type="button" data-course-mode="cascade" aria-pressed="false">级联管线 1150 ms</button>
-          <button type="button" data-course-mode="bargein" aria-pressed="false">打断回滚 Barge-In</button>
-          <button type="button" data-course-replay aria-label="重播机制扫描脉冲">重播脉冲</button>
-        </div>
-        <p class="course-arrival" aria-live="polite">当前模式：Thinker–Talker 原生全双工（320 ms）。12.5 Hz 因果编解码帧与文本/声学双流并行推进，比级联快 3.59×，并保留语气、笑声与声调线索。</p>
-      </figcaption>
-    </figure>
+    </aside>
   </section>
 
-  <section class="course-width course-tracks3" id="course-three-tracks" aria-label="按目标三选一起步：三轨学习入口">
-    <div class="course-tracks3-head">
-      <p class="course-kicker">三选一快速起步 · 兼容全站 Track A–D</p>
-      <h2>按目标三选一起步：三轨学习入口</h2>
-      <p class="course-tracks3-sub">将既有 <strong>Track A–D</strong> 收拢为三个顶层入口，30 秒内锁定起点。信息截止日期：2026-12-25。</p>
+  <section class="course-section course-width" id="course-tracks" aria-labelledby="course-tracks-title">
+    <div class="course-sec-head">
+      <p class="course-kicker">三选一 · 一键开启 Guided Track</p>
+      <h2 id="course-tracks-title">按你的目标选一条学习路线</h2>
+      <p class="course-section-intro">点击即可在浏览器记住当前轨道与已读进度，全站侧栏自动高亮你的下一站。</p>
     </div>
-    <div class="course-tracks3-grid">
-      <article class="course-track3-card">
-        <div class="course-track3-eyebrow">轨道一 · Track A 起步 · 2～3 小时</div>
-        <h3>一页速览与架构选型</h3>
-        <p class="course-track3-who">面向产品与系统架构师、工程负责人，以及想先看全局标尺再看推导的新手。</p>
-        <ol class="course-track3-steps">
-          <li>免安装试听 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>（声调坍缩）与 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>（级联对全双工与打断），再完成 <a href="00a_quickstart.html">00a 快速上手</a>（15 分钟纯 NumPy 首跑）。</li>
-          <li>精读 <a href="01_problem-definition.html">Ch01</a>（五类模型、6,000× 速率阶梯、范式 A–F 与语音税）及 <a href="01_problem-definition.html#sec-1-4-5">§1.4.5 标尺与许可门禁</a>（4 组核心红线标尺与 4 层开源许可）。</li>
-          <li>按 Track A 跳读 <a href="00_math-foundations.html#sec-0-1">Ch00 关卡 1A</a> → <a href="09_full-duplex-dialogue.html">Ch09</a>–<a href="10_voice-agent-engineering.html">Ch10</a> → <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-2">§11.2</a> → <a href="14_streaming-serving-edge.html#sec-14-2">§14.2–§14.3</a> → <a href="15_evaluation-benchmarks-selection.html">Ch15</a> 完成选型与红线审计。</li>
-        </ol>
-        <div class="course-track3-cta">
-          <a href="00a_quickstart.html">从 00a 开始</a>
-          <a href="01_problem-definition.html#sec-1-4-5">§1.4.5 速查卡</a>
+    <div class="course-tracks-grid">
+      <article class="course-track-card" data-track-card="weekend">
+        <div class="course-track-head">
+          <span class="course-track-badge">⚡ 周末速览 · 6 站</span>
+          <span class="course-track-time">约 2～3 小时</span>
         </div>
+        <h3>建立全局标尺与技术选型</h3>
+        <p class="course-track-who">适合技术负责人、产品架构师，或想在周末快速看懂全模态语音体系的读者。</p>
+        <ul class="course-track-stops">
+          <li><code>00a</code> 15 分钟听懂声音崩塌与速率鸿沟</li>
+          <li><code>Ch01</code> + <code>Ch06</code> 六大范式与多流全模态主干</li>
+          <li><code>Ch09</code> + <code>Ch15</code> + <code>生态看板</code> 全双工延迟、评测红线与成本选型</li>
+        </ul>
+        <button type="button" class="course-track-btn" data-start-track="weekend" data-track-entry="00a_quickstart.html">开启周末速览路线 →</button>
       </article>
-      <article class="course-track3-card is-core">
-        <div class="course-track3-eyebrow">轨道二 · Track B + Track C · 无需 GPU</div>
-        <h3>零基础系统学习主干</h3>
-        <p class="course-track3-who">面向初学者、学生与语音或纯文本 LLM 工程师，从原始波形系统通关到实时智能体。</p>
-        <ol class="course-track3-steps">
-          <li><a href="00a_quickstart.html">00a</a> → <a href="00_math-foundations.html">Ch00</a>：<strong>关卡 1A</strong> 采样与 KL → <strong>关卡 1B</strong> STFT/GQA/RoPE（背景跳读查双背景表）。</li>
-          <li>顺序通关 Ch01–Ch03 与 <a href="04_asr-translation-speaker.html">Ch04</a>–<a href="06_multistream-omni-architectures.html">Ch06</a>（前端、RVQ/FSQ、单流 ASR/ST、OT-CFM TTS 与多流 Thinker–Talker）。</li>
-          <li><strong>主干自然线性直通</strong>：<a href="09_full-duplex-dialogue.html">Ch09</a> 全双工 → <a href="10_voice-agent-engineering.html">Ch10</a> Agent → <a href="11_data-engineering-and-multimodal-pretraining.html">Ch11</a> 数据预训练 → <a href="12_multimodal-sft-and-preference.html">Ch12</a> SFT/偏好 → <a href="13_audio-reinforcement-learning.html">Ch13</a> 在线 RL → <a href="14_streaming-serving-edge.html">Ch14</a>–<a href="16_safety-watermarking-privacy.html">Ch16</a> 部署评测与安全。</li>
-        </ol>
-        <div class="course-track3-cta">
-          <a href="00_math-foundations.html">进入 Ch00 地基</a>
-          <a href="09_full-duplex-dialogue.html">第三篇 Ch09</a>
+
+      <article class="course-track-card is-featured" data-track-card="agent">
+        <div class="course-track-head">
+          <span class="course-track-badge is-primary">🛠️ 实战做 Voice Agent · 12 站</span>
+          <span class="course-track-time">推荐工程主线</span>
         </div>
+        <h3>从零跑通亚 400 ms 实时语音智能体</h3>
+        <p class="course-track-who">适合语音、后端与 LLM 工程师，目标是理解全链路原理并亲手搭出可打断、低延迟的 Voice Agent。</p>
+        <ul class="course-track-stops">
+          <li><code>00a</code> → <code>Ch01–Ch06</code> 前端、神经 Codec、ASR/TTS 与多流主干</li>
+          <li><code>Ch09–Ch10</code> 全双工打断、回声消除与通话成本账本</li>
+          <li><code>Ch14–Ch15</code> → <code>HB-07</code> 异构量化流式部署与端到端毕业实战</li>
+        </ul>
+        <button type="button" class="course-track-btn is-primary" data-start-track="agent" data-track-entry="00a_quickstart.html">开启 Voice Agent 实战 →</button>
       </article>
-      <article class="course-track3-card">
-        <div class="course-track3-eyebrow">轨道三 · Track D + HB-00–HB-07</div>
-        <h3>前沿研究与生产实战</h3>
-        <p class="course-track3-who">面向学术研究者、后训练与推理专家，以及复现开源权重或上线子 400 ms 语音智能体的团队。</p>
-        <ol class="course-track3-steps">
-          <li>精读 Ch07–Ch08 与前沿四篇（Ch17–Ch20），并按需查 <a href="23_appendix-advanced-math.html">附录 C（Ch23）</a> 关卡 3 严格证明。</li>
-          <li>查阅 <a href="research/index.html">HB-00</a>–<a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>（<code>268</code> 个 SHA 固定仓库）：<a href="research/01_codecs_and_tokenizers.html">HB-01</a> 编解码、<a href="research/02_asr_tts_and_omni_models.html">HB-02</a> 配方、<a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> SFT/RL、<a href="research/04_serving_edge_and_voice_agents.html">HB-04</a> 部署、<a href="research/05_exercises_audio_and_labs.html">HB-05</a> 练习。</li>
-          <li>完成 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>：含 MCP 工具链的子 400 ms WebRTC 智能体工坊与双语 Omni LoRA SFT 部署工坊。</li>
-        </ol>
-        <div class="course-track3-cta">
-          <a href="research/index.html">手册总入口</a>
-          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
+
+      <article class="course-track-card" data-track-card="research">
+        <div class="course-track-head">
+          <span class="course-track-badge">🔬 算法深研 · 26 篇全通关</span>
+          <span class="course-track-time">系统深度路线</span>
         </div>
+        <h3>零跳步推导、音频 RL 与前沿专题</h3>
+        <p class="course-track-who">适合算法研究员与硕博研究生，打通数学推导、后训练对齐、连续潜空间与多卡源码复现。</p>
+        <ul class="course-track-stops">
+          <li><code>Ch00</code> → <code>Ch16</code> 按需数学底座到数据、SFT、GRPO 音频 RL 与安全</li>
+          <li><code>Ch17–Ch20</code> 无 Tokenizer 扩散、空间阵列、具身音画与科学声学</li>
+          <li>配套 <code>23 份独立习题册</code> + <code>HB-00–HB-07</code> 源码复现手册</li>
+        </ul>
+        <button type="button" class="course-track-btn" data-start-track="research" data-track-entry="00_math-foundations.html">开启 26 篇深研路线 →</button>
       </article>
     </div>
   </section>
 
-  <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
-    <p class="course-kicker">精选 4 组 A/B 失效对照 · 组内锁定统一音量</p>
-    <h2 id="course-cases-title">先用耳朵听清“为什么会出问题”</h2>
-    <p class="course-section-intro">四组对照音频均由仓内纯 NumPy 脚本确定性生成，组内锁定统一导出增益。先听接缝，再比较两种不同的对话响应，然后听量化伪影。最后一组先听原始声调，后听平调。</p>
-    <p class="course-safety-banner" role="note"><strong>安全音量提示：</strong>点击播放前请先调低设备音量；本页禁用任何自动播放，一次仅播放一条音轨。第 2 组为左右耳双声道（左耳 = 你说话，右耳 = 助手播报），推荐佩戴耳机试听。</p>
-    <p class="course-section-intro"><a href="../docs/audio-listening.md">核对试听来源与盲听记录</a> · <a href="../docs/replay-duplex.md">静音验证双声道回放</a></p>
-    <div class="course-ab-grid">
-      <article class="course-ab-card" data-accent="blue">
-        <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 01 · 第 3 章流式拼接</p>
-          <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
-        </div>
-        <h3>为什么语音流一卡顿就发出“咔哒”爆音？</h3>
-        <p class="course-ab-desc">为了边生成边播放，系统会把声音切成 0.16 秒的小块。在真实 16 kHz 人声母源上直接硬拼时，接头处波形突然断开，耳朵立刻听到规律的“咔哒”爆音（爆音比 94.71）；改用淡入淡出重叠拼接（Hann OLA）后，爆音比降至 3.48（降 27.2×）。先听 A 里的咔哒杂音，再切 B 听平滑过渡。</p>
-        <div class="course-ab-pair">
-          <div class="course-ab-track">
-            <div class="course-ab-track-head">
-              <h4 id="case01-a">A · 出错现象：0.16 秒小块硬拼的“咔哒”爆音</h4>
-              <span class="course-ab-metric">爆音比 94.71</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case01-a" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"></audio>
-          </div>
-          <div class="course-ab-track is-clean">
-            <div class="course-ab-track-head">
-              <h4 id="case01-b">B · 修复效果：淡入淡出重叠拼接（Hann OLA）</h4>
-              <span class="course-ab-metric">爆音比 3.48（降 27.2×）</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case01-b" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"></audio>
-          </div>
-        </div>
-        <div class="course-ab-links">
-          <a href="03_neural-codecs-tokenizers.html#sec-3-5">读第 3 章 · 流式声码器 →</a>
-          <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">打开 Lab 1</a>
-          <a href="../codes/chapters/ch03/audio/MANIFEST.json">本组音频清单（ch03 目录）</a>
-        </div>
-      </article>
-
-      <article class="course-ab-card" data-accent="green">
-        <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 02 · 第 9 章全双工对话</p>
-          <span class="course-ab-badge">立体声 左=你 / 右=助手 · 推荐戴耳机</span>
-        </div>
-        <h3>边听边说时，助手怎么分辨“嗯”与真实插话？</h3>
-        <p class="course-ab-desc">左声道代表用户，右声道代表助手。A 轨中用户在 1.10～1.42 秒轻声附和，助手继续说。B 轨中用户在 1.30 秒插话，助手在 1.45 秒停下。两个片段分别演示预设的应答方式。</p>
-        <div class="course-ab-pair">
-          <div class="course-ab-track is-clean">
-            <div class="course-ab-track-head">
-              <h4 id="case02-a">A · 轻声附和：听懂“嗯”并流畅讲完（DUAL）</h4>
-              <span class="course-ab-metric">320 ms 附和不断流</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case02-a" src="../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav"></audio>
-          </div>
-          <div class="course-ab-track">
-            <div class="course-ab-track-head">
-              <h4 id="case02-b">B · 真实插话：0.15 秒迅速收声让出话筒</h4>
-              <span class="course-ab-metric">收声延迟 150 ms</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case02-b" src="../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav"></audio>
-          </div>
-        </div>
-        <div class="course-ab-links">
-          <a href="09_full-duplex-dialogue.html#sec-9-2">读第 9 章 · 轮次与打断回滚 →</a>
-          <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">打开 Lab 4</a>
-          <a href="../codes/chapters/ch11/audio/MANIFEST.json">本组音频清单（ch11 目录）</a>
-        </div>
-      </article>
-
-      <article class="course-ab-card" data-accent="red">
-        <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 03 · 第 14 章低精度压缩</p>
-          <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
-        </div>
-        <h3>为什么一压到 4 比特，人声就冒出刺耳电流声？</h3>
-        <p class="course-ab-desc">这组声码器教学模拟基于同一段真实 16 kHz 人声母源与 Snake 系数 5，同时改变内部与尾段位宽。全 4 比特（INT4）下量化台阶经周期激活与上采样放大，SI-SDR 跌至 7.43 dB、高频杂音 5.10 dB；改为“内部 INT8 + 波形临近尾段 FP32”异构量化后，SI-SDR 升至 34.72 dB（+27.29 dB），高频杂音压至 −21.28 dB。</p>
-        <div class="course-ab-pair">
-          <div class="course-ab-track">
-            <div class="course-ab-track-head">
-              <h4 id="case03-a">A · 出错现象：声码器全 4 比特（INT4）金属蜂鸣</h4>
-              <span class="course-ab-metric">SI-SDR 7.43 dB · 高频杂音 5.10 dB</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case03-a" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav"></audio>
-          </div>
-          <div class="course-ab-track is-clean">
-            <div class="course-ab-track-head">
-              <h4 id="case03-b">B · 修复效果：内部 INT8 + 尾段 FP32</h4>
-              <span class="course-ab-metric">SI-SDR 34.72 dB（+27.29 dB）</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case03-b" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav"></audio>
-          </div>
-        </div>
-        <div class="course-ab-links">
-          <a href="14_streaming-serving-edge.html#sec-14-3">读第 14 章 · 三子系统异构量化 →</a>
-          <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">打开 Lab 6</a>
-          <a href="../codes/chapters/ch13/audio/MANIFEST.json">本组音频清单（ch13 目录）</a>
-        </div>
-      </article>
-
-      <article class="course-ab-card" data-accent="plum">
-        <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 04 · 第 3 章中文声调线索</p>
-          <span class="course-ab-badge">16 kHz 普通话 /ma/ 四声 · 组内等音量</span>
-        </div>
-        <h3>去掉音高起伏，四声听起来有何变化？</h3>
-        <p class="course-ab-desc">基于真实普通话四声录音 <code>zh_four_tones.wav</code>，先听 A 轨中四个音节的原始音高走向，再听 B 轨。脚本以零相位 LPC 保留原声道共振峰，并将基频压平至恒定 192 Hz，直观分辨基频变化提供了哪些声调线索。</p>
-        <div class="course-ab-pair">
-          <div class="course-ab-track is-clean">
-            <div class="course-ab-track-head">
-              <h4 id="case04-a">A · 干净参考：普通话 /ma/ 四声起伏清晰</h4>
-              <span class="course-ab-metric">一声 55 · 二声 35 · 三声 214 · 四声 51</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case04-a" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav"></audio>
-          </div>
-          <div class="course-ab-track">
-            <div class="course-ab-track-head">
-              <h4 id="case04-b">B · 固定基频 192 Hz</h4>
-              <span class="course-ab-metric">固定基频 · 无音高起伏</span>
-            </div>
-            <audio controls preload="none" aria-labelledby="case04-b" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav"></audio>
-          </div>
-        </div>
-        <div class="course-ab-links">
-          <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">读第 3 章 · 声调线索 →</a>
-          <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">打开 Lab 1</a>
-          <a href="../codes/chapters/ch19/audio/MANIFEST.json">本组音频清单（ch19 目录）</a>
-        </div>
-      </article>
+  <section class="course-section course-width" id="course-play" aria-labelledby="course-play-title">
+    <div class="course-sec-head">
+      <p class="course-kicker">先玩再学 · 浏览器免安装交互</p>
+      <h2 id="course-play-title">先动手拖滑块，亲耳听见原理为什么成立</h2>
+      <p class="course-section-intro">精选 4 枚高频核心实验室，全部离线运行、零配环境；点开拉动参数，30 秒听清声调坍缩、打断回滚、CFG 过冲与 INT4 电流声。</p>
     </div>
-    <p class="course-lab-footer">
-      <span>想继续听多流错位、模型塌缩、reward hacking、咖啡馆误打断、蓝牙窄带失真与 3D 空间坍缩？全书 18 套共收录 112 段对照音频（全书随仓共 139 段 WAV）。</span>
-      <a href="#audio-assets">浏览全书 139 段随仓音频地图 ↓</a>
-    </p>
+    <div class="course-play-grid">
+      <a class="course-play-card" href="../assets/readme/lab/lab01_mel_rvq_codec.html">
+        <span class="course-play-tag">Lab 1 · 第 3 章</span>
+        <h3>Mel 谱与 RVQ 码率失真</h3>
+        <p>压低码本层数与比特率，实时听见金属电音、普通话四声拉平与分块硬切咔哒爆音。</p>
+        <span class="course-play-go">打开实验室 →</span>
+      </a>
+      <a class="course-play-card" href="../assets/readme/lab/lab04_duplex_latency_bargein.html">
+        <span class="course-play-tag">Lab 4 · 第 9 章</span>
+        <h3>全双工打断与 V2V 延迟瀑布</h3>
+        <p>实时发送“嗯”回馈词或真实插话，观察五态状态机切换、回声自打断与 KV 回滚。</p>
+        <span class="course-play-go">打开实验室 →</span>
+      </a>
+      <a class="course-play-card" href="../assets/readme/lab/lab03_flow_matching_ode.html">
+        <span class="course-play-tag">Lab 3 · 第 5 章</span>
+        <h3>OT-CFM 流匹配与 CFG 过冲</h3>
+        <p>对比欧拉步数 NFE 与引导系数 w，亲耳听出 w 过低发闷与 w 过高共振峰过冲削波。</p>
+        <span class="course-play-go">打开实验室 →</span>
+      </a>
+      <a class="course-play-card" href="../assets/readme/lab/lab06_quantization_vram_spatial.html">
+        <span class="course-play-tag">Lab 6 · 第 14 / 18 章</span>
+        <h3>异构量化、显存与空间坍缩</h3>
+        <p>感受声码器压到 INT4 时的刺耳高频电流声，切换尾段 FP32 保真并算清显存账本。</p>
+        <span class="course-play-go">打开实验室 →</span>
+      </a>
+    </div>
+    <p class="course-play-more"><a href="labs.html">进入实验室大厅：浏览全部 14 枚交互工具 + 12 套可听崩塌微玩具 + Audio Pack v2 试听馆 →</a></p>
   </section>
 
-  <section class="course-tasks course-width" id="course-tasks" aria-labelledby="course-tasks-title">
-    <p class="course-kicker">全书知识架构与六大核心支柱</p>
-    <h2 id="course-tasks-title">从一维声波到实时全双工智能体：六大技术支柱</h2>
-    <p class="course-section-intro">音频与全模态大模型不只是“在文本大模型外面挂一个麦克风”。全书把这套跨越三个数量级速率鸿沟的系统拆成六根清晰支柱，每根支柱都配齐物理直觉、零跳步推导与纯 NumPy 可复算代码。</p>
-    <div class="course-task-grid">
-      <article class="course-task-card">
-        <div class="course-task-meta"><span>01 · 第 2～3 章</span><strong>波形 → 低帧率序列</strong></div>
-        <h3>听觉前端与神经编解码</h3>
-        <p>讲透声音如何从每秒数万点的波形变成梅尔频谱与自监督语音特征，再通过残差向量量化（RVQ / FSQ）压成每秒仅十余帧的离散 token，并由因果声码器无卡顿还原成清晰人声。</p>
-        <div class="course-task-links">
-          <a href="02_acoustic-frontends-ssl.html">第 2 章 · 前端与 SSL →</a>
-          <a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经编解码 →</a>
-        </div>
-      </article>
-      <article class="course-task-card">
-        <div class="course-task-meta"><span>02 · 第 4～5、7～8 章</span><strong>单流听与说、推理与生成</strong></div>
-        <h3>语音识别、流匹配合成与通用音频任务</h3>
-        <p>先学单流怎么听与怎么说：系统贯通流式语音识别与同声传译、零样本声音克隆与流匹配合成（OT-CFM），并在合脑后延伸到情绪副语言与声学思维链、音乐音效及原生音视频同步。</p>
-        <div class="course-task-links">
-          <a href="04_asr-translation-speaker.html">第 4 章 ASR</a>
-          <a href="05_tts-speech-generation.html">第 5 章 TTS</a>
-          <a href="07_audio-understanding-reasoning.html">第 7 章理解推理</a>
-          <a href="08_music-sfx-av-generation.html">第 8 章音乐/AV →</a>
-        </div>
-      </article>
-      <article class="course-task-card">
-        <div class="course-task-meta"><span>03 · 第 6 章</span><strong>听说合脑与时空对齐</strong></div>
-        <h3>多流自回归与统一全模态主干</h3>
-        <p>在掌握单流 ASR 与 TTS 后解决文字（约 4 Hz）、语音（12.5～75 Hz）和视频帧率悬殊的排布难题：对比展平、并行、斜梯延迟模式（Delay Pattern）、Thinker–Talker 双脑解耦与 3D 时钟位置编码（TMRoPE）。</p>
-        <div class="course-task-links">
-          <a href="06_multistream-omni-architectures.html">进入第 6 章 · 多流全模态架构 →</a>
-        </div>
-      </article>
-      <article class="course-task-card">
-        <div class="course-task-meta"><span>04 · 第 9～10 章</span><strong>320 ms 边听边说</strong></div>
-        <h3>全双工对话与 Voice Agent</h3>
-        <p>拆解人类 200 ms 接话节拍、五态全双工对话机、语义停顿预测与回馈词判别；落到工程端，走通 WebRTC 弱网传输、打断历史精准回滚、蓝牙窄带避坑与每分钟通话成本模型。</p>
-        <div class="course-task-links">
-          <a href="09_full-duplex-dialogue.html">第 9 章 · 全双工 →</a>
-          <a href="10_voice-agent-engineering.html">第 10 章 · Voice Agent →</a>
-        </div>
-      </article>
-      <article class="course-task-card">
-        <div class="course-task-meta"><span>05 · 第 11～14 章</span><strong>数据、微调、RL 与端侧推理</strong></div>
-        <h3>数据预训练、偏好微调、音频 RL 与流式部署</h3>
-        <p>第 11 章讲清野生音频清洗、去重防污染与四模态预训练；第 12 章拆解防遗忘微调与离线偏好；第 13 章攻克在线音频强化学习（GRPO / DiffRO / DuplexPO）；第 14 章打通阶段解耦推理、少步蒸馏与三子系统异构量化。</p>
-        <div class="course-task-links">
-          <a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 数据与预训练 →</a>
-          <a href="12_multimodal-sft-and-preference.html">第 12 章 · SFT 与离线偏好 →</a>
-          <a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频 RL →</a>
-          <a href="14_streaming-serving-edge.html">第 14 章 · Serving 与量化 →</a>
-        </div>
-      </article>
-      <article class="course-task-card">
-        <div class="course-task-meta"><span>06 · 第 15～20 章</span><strong>红线评测、安全与前沿专题</strong></div>
-        <h3>客观评测、安全治理与跨学科前沿</h3>
-        <p>建立四条评测红线、同口径选型决策树与四层开源许可边界，落地抗重编码潜空间水印与隐私合规，并延伸至无 Tokenizer 连续与扩散模型、麦克风阵列前端衔接、数字人具身控制及临床与科学声学。</p>
-        <div class="course-task-links">
-          <a href="15_evaluation-benchmarks-selection.html">第 15 章 · 评测选型 →</a>
-          <a href="16_safety-watermarking-privacy.html">第 16 章 · 安全水印 →</a>
-          <a href="17_continuous-and-diffusion-audio-lm.html">第 17～20 章前沿 →</a>
-        </div>
-      </article>
+  <section class="course-section course-width" id="course-roadmap" aria-labelledby="course-roadmap-title">
+    <div class="course-sec-head">
+      <p class="course-kicker">六阶段精简路线 · 与全站侧栏完全同步</p>
+      <h2 id="course-roadmap-title">从一维波形到生产上线：六个学习阶段</h2>
     </div>
-    <div class="course-frontier-bar" aria-label="四大前沿扩展专题">
-      <span>扩展专题 Ⅰ～Ⅳ：</span>
-      <a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 连续潜空间与扩散 Audio LM</a>
-      <a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 空间音频与阵列衔接</a>
-      <a href="19_embodied-av-avatars-gui-agents.html">第 19 章 · 数字人、GUI 与具身 Audio-VLA</a>
-      <a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 临床、神经与生物工业声学</a>
-    </div>
-  </section>
-
-  <section class="course-width course-labs" id="course-labs" aria-labelledby="course-labs-title">
-    <p class="course-kicker">单文件离线 HTML5 + WebAudio · 一键触发关键反例</p>
-    <h2 id="course-labs-title">14 枚免安装浏览器交互实验室与章节微模拟器</h2>
-    <p class="course-section-intro">无需显卡、无需装 Python，点开网页就能拖滑块、看实时波形与频谱，并用一键“反例开关”亲手把系统弄坏再修好（含 6 个综合浏览器实验室 + 8 个章节专题微模拟器，均支持页内中英切换）。</p>
-    <div class="course-labs-grid">
-      <a class="course-lab-card" href="../assets/readme/lab/lab01_mel_rvq_codec.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 01</span><span class="course-lab-ch">前哨 · 第 2、3、20 章</span></div>
-        <strong>压缩越狠，声音为什么会变糊、变调？</strong>
-        <span class="course-lab-desc">逐级增减残差码本层数（Q=1～8），边听边看码率压缩与音质恢复之间的拉锯战。</span>
-        <span class="course-lab-fail">一键反例：极低码率下普通话四声拉成同一平调</span>
-      </a>
-      <a class="course-lab-card" href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 02</span><span class="course-lab-ch">第 6 章</span></div>
-        <strong>文字、语音、画面不同步，怎么排进同一个模型？</strong>
-        <span class="course-lab-desc">逐格演示展平、并行、斜梯延迟（Delay Pattern）与 3D 物理时钟如何平衡步数与显存。</span>
-        <span class="course-lab-fail">一键反例：10 分钟多码本直接展平撑爆 GPU 显存</span>
-      </a>
-      <a class="course-lab-card" href="../assets/readme/lab/lab03_flow_matching_ode.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 03</span><span class="course-lab-ch">第 5、8、14 章</span></div>
-        <strong>把纯噪声雕成人声：为何直线比弯路快 10 倍？</strong>
-        <span class="course-lab-desc">拖动采样步数与听话旋钮（CFG），对比直线流匹配、弯曲扩散与 2 步蒸馏并实时试听。</span>
-        <span class="course-lab-fail">一键反例：引导过猛出现金属破音 &amp; 2 步弯曲扩散糊掉</span>
-      </a>
-      <a class="course-lab-card" href="../assets/readme/lab/lab04_duplex_latency_bargein.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 04</span><span class="course-lab-ch">前哨 · 第 9、10 章</span></div>
-        <strong>为什么超过 1 秒的等待会毁掉自然聊天？</strong>
-        <span class="course-lab-desc">对比 1150 ms 对讲机级联与 320 ms 电话式全双工，点按钮模拟插话抢麦与历史回滚。</span>
-        <span class="course-lab-fail">一键反例：咖啡馆背景噪声加一声“嗯”误打断播报</span>
-      </a>
-      <a class="course-lab-card" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 05</span><span class="course-lab-ch">第 13 章 · 附录 C</span></div>
-        <strong>强化学习训语音，为什么越训越像“机器人腔”？</strong>
-        <span class="course-lab-desc">调节采样组大小与韵律护栏，亲耳听单盯字错率（WER）如何把抑扬顿挫磨成机械平调。</span>
-        <span class="course-lab-fail">一键反例：奖励全同致梯度归零 &amp; 单 WER 变平调机械音</span>
-      </a>
-      <a class="course-lab-card" href="../assets/readme/lab/lab06_quantization_vram_spatial.html">
-        <div class="course-lab-top"><span class="course-lab-id">LAB 06</span><span class="course-lab-ch">第 14、18 章</span></div>
-        <strong>怎么省显存又不毁音质？单声道为何抹杀方位感？</strong>
-        <span class="course-lab-desc">核算大模型不同精度下的显卡并发路数，并戴上耳机拖拽 2D 声源罗盘体验 3D 环绕定位。</span>
-        <span class="course-lab-fail">一键反例：声码器全 INT4 电流蜂鸣 &amp; 混成单声道声像坍缩正中</span>
-      </a>
-    </div>
-    <div class="course-frontier-bar" aria-label="8 个章节专题微模拟器">
-      <span>8 个章节微模拟器（Sim-01～Sim-16）：</span>
-      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html">Sim-01 · 第 0 章采样/STFT/RoPE</a>
-      <a href="../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02 · 第 2 章梅尔谱与感受野</a>
-      <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04 · 第 4 章 CTC/RNN-T/TDT 格点</a>
-      <a href="../assets/readme/lab/sim09_data_mix_replay.html">Sim-09 · 第 11–12 章混合配比与遗忘</a>
-      <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html">Sim-12 · 第 15 章混说 WER/CER/MER</a>
-      <a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 · 第 16 章三代水印与合规</a>
-      <a href="../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 · 第 17 章掩码扩散与 σ-VAE</a>
-      <a href="../assets/readme/lab/sim16_av_lipsync_estop.html">Sim-16 · 第 19 章音画同步与急停</a>
-    </div>
-    <p class="course-lab-footer">
-      <span>全部 14 枚实验室与微模拟器零外部依赖，双击本地 HTML 即可离线运行。</span>
-      <a href="../assets/readme/lab/README.md">查看实验室完整实验清单与使用说明 →</a>
-    </p>
-  </section>
-
-  <section class="course-width course-path" id="course-path" aria-labelledby="course-path-title">
-    <p class="course-kicker">全站统一四条轨道 · 按背景与时间切入</p>
-    <h2 id="course-path-title">四条阅读轨道（Track A–D）：选最顺手的起点</h2>
-    <p class="course-section-intro">全书刻意把“零门槛线性主干（关卡 1A→2b）”与“按需高阶推导（关卡 3 / 附录 C）”清晰分开。无论你只有周末 6 小时、已有传统语音或纯文本 LLM 经验，还是准备完整复现与上线系统，都能直接对号入座。</p>
-    <ol class="course-routes">
-      <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK A</span><span class="course-route-time">周末 · 6～8 小时</span></div>
-        <h3>周末全景速览</h3>
-        <p>适合产品架构师、技术负责人与想先看全局的读者：按 <code>00a → 第 0 章关卡 1A → 第 1、9～10、11.2、14.2～14.3、15 章</code> 跑通入门前哨与 Lab 1 / Lab 4，吃透六大范式、端到端延迟、数据许可、量化部署与四条评测红线。</p>
-        <div class="course-route-chips">
+    <div class="course-roadmap-grid">
+      <article class="course-stage-card">
+        <span class="course-stage-num">阶段 1</span>
+        <h3>入门与声音底座</h3>
+        <p>15 分钟首跑、按需数学基石、6,000× 速率鸿沟与六大系统范式。</p>
+        <div class="course-stage-links">
           <a href="00a_quickstart.html">00a 上手</a>
-          <a href="00_math-foundations.html#sec-0-1">关卡 1A</a>
-          <a href="01_problem-definition.html">01 范式</a>
-          <a href="09_full-duplex-dialogue.html">09 全双工</a>
-          <a href="10_voice-agent-engineering.html">10 Agent</a>
-          <a href="11_data-engineering-and-multimodal-pretraining.html#sec-11-2">11.2 许可数据</a>
-          <a href="14_streaming-serving-edge.html#sec-14-2">14.2–14.3 量化</a>
-          <a href="15_evaluation-benchmarks-selection.html">15 评测选型</a>
+          <a href="00_math-foundations.html">Ch00 数学</a>
+          <a href="01_problem-definition.html">Ch01 范式</a>
         </div>
-      </li>
-      <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 约 6 周</span></div>
-        <h3>核心算法与 Voice Agent 主线</h3>
-        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 按自然章序线性通关第 0～16 章（<code>Ch09–10 → Ch11 → Ch12 → Ch13 → Ch14–16</code>，首遍跳过附录 C），把声调轮廓（§3.3.4）、语码转换（§4.2.5）和同声传译（§4.3）联系起来，最后完成 HB-07 双工坊毕业实战。</p>
-        <div class="course-route-chips">
-          <a href="00_math-foundations.html">00 关卡 1A–1B</a>
-          <a href="02_acoustic-frontends-ssl.html">02–03 编解码</a>
-          <a href="04_asr-translation-speaker.html#sec-4-3">4.3 同声传译</a>
-          <a href="05_tts-speech-generation.html">05 TTS</a>
-          <a href="06_multistream-omni-architectures.html">06 主干</a>
-          <a href="09_full-duplex-dialogue.html">09 全双工</a>
-          <a href="10_voice-agent-engineering.html">10 Agent</a>
-          <a href="11_data-engineering-and-multimodal-pretraining.html">11 数据/预训练</a>
-          <a href="12_multimodal-sft-and-preference.html">12 SFT/偏好</a>
-          <a href="13_audio-reinforcement-learning.html">13 音频 RL</a>
-          <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 声调</a>
-          <a href="04_asr-translation-speaker.html#sec-4-2-5">4.2.5 语码转换</a>
-          <a href="../docs/learning-path.md">四站练习</a>
-          <a href="../docs/evidence-review.md">查找原始依据</a>
-          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">阶段 2</span>
+        <h3>听觉前端与编解码</h3>
+        <p>STFT/Mel、自监督语音编码器、神经 Codec、RVQ/FSQ 与流式声码器。</p>
+        <div class="course-stage-links">
+          <a href="02_acoustic-frontends-ssl.html">Ch02 前端</a>
+          <a href="03_neural-codecs-tokenizers.html">Ch03 Codec</a>
         </div>
-      </li>
-      <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK C</span><span class="course-route-time">按盲区定制 · 2～4 周</span></div>
-        <h3>DSP / LLM 双背景直通</h3>
-        <p>适合已有传统语音 DSP 或纯文本 LLM 背景的工程师：跳过已熟入门，直攻第 3、5～6、9～14 章并衔接 HB-07——DSP 背景补第 18 章，纯文本 LLM 背景补第 1～2 章（第 4 章按需选读）。</p>
-        <div class="course-route-chips">
-          <a href="00_math-foundations.html">00 双背景自检</a>
-          <a href="01_problem-definition.html">01–02 LLM 补课</a>
-          <a href="03_neural-codecs-tokenizers.html">03 编解码</a>
-          <a href="05_tts-speech-generation.html">05–06 TTS/主干</a>
-          <a href="09_full-duplex-dialogue.html">09–10 全双工/Agent</a>
-          <a href="11_data-engineering-and-multimodal-pretraining.html">11–13 预训练/RL</a>
-          <a href="14_streaming-serving-edge.html">14 异构量化</a>
-          <a href="18_spatial-array-enhancement-bridge.html">18 DSP 补阵列</a>
-          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">阶段 3</span>
+        <h3>核心任务与全模态主干</h3>
+        <p>ASR/同传、OT-CFM 语音合成、Thinker–Talker 多流主干、听觉推理与音画生成。</p>
+        <div class="course-stage-links">
+          <a href="04_asr-translation-speaker.html">Ch04 ASR</a>
+          <a href="05_tts-speech-generation.html">Ch05 TTS</a>
+          <a href="06_multistream-omni-architectures.html">Ch06 主干</a>
+          <a href="07_audio-understanding-reasoning.html">Ch07 理解</a>
+          <a href="08_music-sfx-av-generation.html">Ch08 音画</a>
         </div>
-      </li>
-      <li>
-        <div class="course-route-meta"><span class="course-route-id">TRACK D</span><span class="course-route-time">全书深研 · 10～14 周</span></div>
-        <h3>前沿深研与毕业实战</h3>
-        <p>适合科研人员与全栈主力：在 Track B 基础上精读附录 C 关卡 3 与第 17～20 章四大前沿专题，结合 8 篇源码与实战手册完成多卡复现、前沿探索与 HB-07 生产级部署。</p>
-        <div class="course-route-chips">
-          <a href="23_appendix-advanced-math.html">附录 C 关卡 3</a>
-          <a href="17_continuous-and-diffusion-audio-lm.html">17 连续/扩散</a>
-          <a href="18_spatial-array-enhancement-bridge.html">18 空间阵列</a>
-          <a href="19_embodied-av-avatars-gui-agents.html">19 具身 AV</a>
-          <a href="20_clinical-neuro-and-scientific-acoustics.html">20 临床与生物声学</a>
-          <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>
-          <a href="research/index.html">8 篇实战手册</a>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">阶段 4</span>
+        <h3>全双工与 Voice Agent</h3>
+        <p>轮次预测、附和词保流、150 ms 打断回滚、WebRTC 传输与通话成本经济学。</p>
+        <div class="course-stage-links">
+          <a href="09_full-duplex-dialogue.html">Ch09 全双工</a>
+          <a href="10_voice-agent-engineering.html">Ch10 Agent</a>
         </div>
-      </li>
-    </ol>
-    <p class="course-extra">
-      <span>常备检索工具箱：</span>
-      <a href="00_math-foundations.html#sec-0-3-1">§0.3.1 全书数学检索表</a>
-      <a href="11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 数据工程与预训练</a>
-      <a href="21_appendix-symbols-math.html">附录 A · 全局符号与张量轴序</a>
-      <a href="22_appendix-guide.html">附录 B · 学习路线与六级排障树</a>
-      <a href="23_appendix-advanced-math.html">附录 C · 关卡 3 高阶推导</a>
-      <a href="glossary.html">互动白话术语表</a>
-      <a href="ecosystem.html">全景生态看板</a>
-      <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · 端到端 Voice Agent 与全模态微调实战</a>
-      <a href="research/index.html">源码与实战手册总索引（8 篇）</a>
-      <a href="../dist/omni-lm-tutorial.pdf">下载中文合订本 PDF（1,031 页 · 44.10 MiB · 575 书签）</a>
-      <a href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库与源码（新标签页）">GitHub 开源仓库与源码 ↗</a>
-    </p>
-  </section>
-
-  <section class="course-engineering" id="course-engineering" aria-labelledby="course-engineering-title">
-    <div class="course-width">
-      <p class="course-kicker">从原理验证走向真实线上服务</p>
-      <h2 id="course-engineering-title">生产级 Voice Agent 与流式 Serving 落地闭环</h2>
-      <p class="course-section-intro">笔记本上跑通 Demo 只是第一步。把语音与全模态模型交付到真实电话、会议与端侧设备前，必须先算清延迟瓶颈、显存与精度平衡、同口径验收红线和线上排障路径。</p>
-      <div class="course-engineering-grid">
-        <article>
-          <h3>01 · 弱网传输、打断回滚与通话成本</h3>
-          <p>对比 WebRTC、SIP 与 WebSocket 在丢包下的卡顿表现，拆解端到端关键延迟与异步工具打断回滚，避开蓝牙通话 3.4 kHz 窄带陷阱，并按 2026-12 快照测算每分钟成本与自建显卡盈亏平衡。</p>
-          <div>
-            <a href="10_voice-agent-engineering.html">进入第 10 章 →</a>
-            <a href="10_voice-agent-engineering.html#sec-10-3">打断回滚与客户端陷阱</a>
-            <a href="10_voice-agent-engineering.html#sec-10-4">成本经济学</a>
-          </div>
-        </article>
-        <article>
-          <h3>02 · 解耦推理引擎与异构量化上线</h3>
-          <p>看清编码器、Thinker Prefill/Decode、Talker 与声码器各自的算力与显存带宽瓶颈（Roofline），落地多阶段解耦推理、少步蒸馏提速与保护声码器末层的混合精度量化方案。</p>
-          <div>
-            <a href="14_streaming-serving-edge.html">进入第 14 章 →</a>
-            <a href="14_streaming-serving-edge.html#sec-14-2">阶段解耦引擎</a>
-            <a href="14_streaming-serving-edge.html#sec-14-3">异构量化铁律</a>
-          </div>
-        </article>
-        <article>
-          <h3>03 · 四条评测红线、合规选型与六级排障</h3>
-          <p>识别文本归一化偏差与代理指标虚高，按硬约束决策树与四层开源许可清单稳妥选型；线上遇到延迟飙升、回声自打断或量化掉质时，直接照着附录 B 六级排障树逐层锁定根因。</p>
-          <div>
-            <a href="15_evaluation-benchmarks-selection.html">第 15 章 · 评测与选型 →</a>
-            <a href="22_appendix-guide.html">附录 B · 六级排障树 →</a>
-            <a href="22_appendix-guide.html#sec-22-3">直达 §22.3 排障表</a>
-          </div>
-        </article>
-      </div>
-      <div class="course-bridge">
-        <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战 · WebRTC 全双工 Voice Agent + 全模态微调闭环 →</a>
-        <a href="research/04_serving_edge_and_voice_agents.html">HB-04 实战手册 · 流式 Serving、端侧部署与实时通话框架剖析 →</a>
-        <a class="course-bridge-down" href="#main-content">↓ 继续向下阅读：全书 26 篇详细导读、插图地图与 139 段随仓音频总览</a>
-      </div>
-      <p class="course-cutoff-note"><strong>信息截止日期：2026-12-25</strong> · 模型与接口可能继续变更。部署前请查看供应商当前文档。</p>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">阶段 5</span>
+        <h3>训练对齐与生产部署</h3>
+        <p>数据治理与预训练、SFT 反遗忘、在线音频 RL、异构量化、评测红线与安全水印。</p>
+        <div class="course-stage-links">
+          <a href="11_data-engineering-and-multimodal-pretraining.html">Ch11 数据</a>
+          <a href="12_multimodal-sft-and-preference.html">Ch12 SFT</a>
+          <a href="13_audio-reinforcement-learning.html">Ch13 RL</a>
+          <a href="14_streaming-serving-edge.html">Ch14 部署</a>
+          <a href="15_evaluation-benchmarks-selection.html">Ch15 评测</a>
+          <a href="16_safety-watermarking-privacy.html">Ch16 安全</a>
+        </div>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">阶段 6</span>
+        <h3>前沿专题与工具附录</h3>
+        <p>连续/扩散音频 LM、空间阵列与增强、具身数字人、科学声学，及按需附录与源码手册。</p>
+        <div class="course-stage-links">
+          <a href="17_continuous-and-diffusion-audio-lm.html">Ch17 扩散</a>
+          <a href="18_spatial-array-enhancement-bridge.html">Ch18 空间</a>
+          <a href="19_embodied-av-avatars-gui-agents.html">Ch19 具身</a>
+          <a href="20_clinical-neuro-and-scientific-acoustics.html">Ch20 科学</a>
+          <a href="research/index.html">源码手册</a>
+        </div>
+      </article>
     </div>
+
+    <div class="course-bottom-hub" aria-label="深入浏览与离线阅读入口">
+      <a class="course-hub-btn is-outline" href="00_overview.html">📖 查看完整课程大纲 (00_overview.html) →</a>
+      <a class="course-hub-btn is-outline" href="labs.html">🧪 进入实验室大厅 (labs.html) →</a>
+      <a class="course-hub-btn is-solid" href="../dist/omni-lm-tutorial.pdf">⬇ 下载三卷离线 PDF →</a>
+    </div>
+    <p class="course-cutoff-note">信息更新截止：2026-12-25 · 生态选型与价目快照见 <a href="ecosystem.html">生态看板</a>，符号与术语速查见 <a href="glossary.html">术语词典</a>，23 份独立习题册从 <a href="ex00_math-foundations.html">第 0 章习题册</a> 起步。</p>
   </section>
 </div>

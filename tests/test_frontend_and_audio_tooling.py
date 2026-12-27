@@ -388,11 +388,14 @@ class TestSiteShell(unittest.TestCase):
         self.assertEqual(site_shell._norm_prefix(r"sub\dir"), "sub/dir/")
 
     def test_render_topbar_zh_and_en_entries_menus_and_semantics(self) -> None:
+        import re
+
         manifest = load_manifest()
         expected_labels = {
-            "zh": ("首页", "实战手册", "实验室", "生态图谱", "术语词典"),
-            "en": ("Home", "Handbooks", "Labs", "Ecosystem", "Glossary"),
+            "zh": ("首页", "课程大纲", "实验室", "生态选型", "术语问答"),
+            "en": ("Home", "Syllabus", "Labs", "Ecosystem", "Glossary"),
         }
+        expected_hrefs = ("index.html", "00_overview.html", "labs.html", "ecosystem.html", "glossary.html")
 
         for lang in ("zh", "en"):
             with self.subTest(lang=lang):
@@ -412,11 +415,13 @@ class TestSiteShell(unittest.TestCase):
                 self.assertIn("header", tag_names)
                 self.assertIn("nav", tag_names)
 
-                # Exactly 5 primary top-bar entries
+                # v2.0 flat top-bar: exactly 5 direct <a> links, zero nested dropdown walls
                 self.assertEqual(len(inspector.top_links_children), 5)
-                self.assertEqual([t for t, _ in inspector.top_links_children], ["a", "details", "details", "a", "a"])
+                self.assertEqual([t for t, _ in inspector.top_links_children], ["a", "a", "a", "a", "a"])
+                self.assertEqual([a.get("href") for _, a in inspector.top_links_children], list(expected_hrefs))
                 for lbl in expected_labels[lang]:
                     self.assertIn(lbl, html_out)
+                self.assertEqual(inspector.menus, {})
 
                 # Right-side GitHub repository link is present with safe external attributes
                 self.assertIn('class="topnav-github"', html_out)
@@ -430,37 +435,12 @@ class TestSiteShell(unittest.TestCase):
                 self.assertIn("is-active", glossary_attrs.get("class", "").split())
                 self.assertEqual(glossary_attrs.get("aria-current"), "page")
 
-                # Handbooks dropdown: 8 authored handbooks (HB-00..HB-07), all role="menuitem"
-                hb_children = inspector.menus["handbooks"]
-                hb_items = [(t, a, txt) for t, a, txt in hb_children if t == "a"]
-                self.assertEqual(len(hb_items), 8)
-                for _, attrs, _ in hb_items:
-                    self.assertEqual(attrs.get("role"), "menuitem")
-                    self.assertTrue(attrs.get("href", "").startswith("research/"))
-                for idx in range(8):
-                    self.assertIn(f"HB-{idx:02d}", html_out)
+                # EN topbar has zero CJK outside the explicit language-switcher link
+                if lang == "en":
+                    without_lang_link = re.sub(r'<a class="topnav-lang"[^>]*>.*?</a>', "", html_out)
+                    self.assertIsNone(mse.CJK_RE.search(without_lang_link))
 
-                # Labs dropdown: 6 Labs + 8 Sims = 14 menu items + 2 group headings
-                lab_children = inspector.menus["labs"]
-                lab_items = [(t, a, txt) for t, a, txt in lab_children if t == "a"]
-                lab_groups = [(t, a, txt) for t, a, txt in lab_children if t == "div"]
-                self.assertEqual(len(lab_items), 14)
-                self.assertEqual(len(lab_groups), 2)
-                for _, attrs, _ in lab_items:
-                    self.assertEqual(attrs.get("role"), "menuitem")
-                    href = attrs.get("href", "")
-                    if lang == "en":
-                        self.assertTrue(href.endswith("?lang=en"), f"EN lab link missing ?lang=en: {href}")
-                    else:
-                        self.assertNotIn("?lang=en", href, f"ZH lab link should not carry ?lang=en: {href}")
-                # Any non-menuitem child inside role="menu" must be a group header (and if it declares a role,
-                # it must be a valid presentation/none/group role).
-                for _, attrs, _ in lab_groups:
-                    self.assertIn("topnav-menu-group", attrs.get("class", "").split())
-                    if "role" in attrs:
-                        self.assertIn(attrs["role"], ("presentation", "none", "group"))
-
-        # Inside research/ subdirectory, handbook links resolve cleanly without double research/
+        # Inside research/ subdirectory, topbar links resolve cleanly via ../ prefix without double research/
         nested_html = site_shell.render_topbar(
             active_tab="handbooks",
             lang="zh",
@@ -468,7 +448,8 @@ class TestSiteShell(unittest.TestCase):
             manifest=manifest,
             current_html="05_exercises_audio_and_labs.html",
         )
-        self.assertIn('href="05_exercises_audio_and_labs.html" aria-current="page"', nested_html)
+        self.assertIn('href="../index.html"', nested_html)
+        self.assertIn('href="../labs.html"', nested_html)
         self.assertNotIn("research/research/", nested_html)
 
     def test_copy_site_assets_head_links_and_page_tools_bar(self) -> None:

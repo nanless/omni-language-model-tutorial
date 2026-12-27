@@ -722,79 +722,98 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide(lang: str = "zh") -> str:
+def _load_or_synthesize_manifest(output_dir: Path = AUDIO_DIR) -> dict:
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        return strict_json_loads(manifest_path.read_bytes())
+    _, manifest = synthesize_all_ch19_assets()
+    return manifest
+
+
+def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> str:
     """Return concise 3-sentence blind-listening guides for all 5 Chapter 20 (package ch19) audio groups."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    manifest = _load_or_synthesize_manifest(output_dir)
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    gains = manifest["shared_group_gains"]
+    pdiag = manifest["physical_diagnostics"]
+    f_stut = by_name["ch19_stutter_block_prolong.wav"]
+    f_cough = by_name["ch19_respiratory_dry_cough.wav"]
+    f_wheeze = by_name["ch19_respiratory_wheeze.wav"]
+    f_bird = by_name["ch19_birdsong_fm_chirp.wav"]
+    f_alias = by_name["ch19_birdsong_aliased_8k.wav"]
+    f_bh = by_name["ch19_bearing_healthy.wav"]
+    f_bf = by_name["ch19_bearing_fault_bpfo.wav"]
+    rms_gap_resp = abs(f_cough["rms_dbfs"] - f_wheeze["rms_dbfs"])
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 20 章盲听指南（组内共享导出增益，16 kHz 单声道）===",
+                "=== 第 20 章盲听指南（组内共享导出增益，16 kHz 单声道，真实语音/夜莺/CWRU 轴承 + 呼吸机制探针）===",
                 "",
-                "[组 A：普通话四声基频量化坍缩]",
+                f"[组 A：普通话四声基频量化坍缩（共享增益 = {gains['tonal_f0_collapse']:.4f}，母源 zh_four_tones.wav）]",
                 "  文件：ch19_mandarin_4tones_clean.wav -> ch19_mandarin_4tones_collapsed.wav",
-                "  1. 先播放 ch19_mandarin_4tones_clean.wav 再播放 ch19_mandarin_4tones_collapsed.wav，跟踪 0.08、0.72、1.36 与 2.00 s 四个 /ma/ 音节。",
-                "  2. 辨听清晰的阴平/阳平/上声/去声（T1/T2/T3/T4）音高曲线如何在坍缩片段中扁平化为四个完全相同的 192 Hz 机械单音。",
+                "  1. 先播放 ch19_mandarin_4tones_clean.wav 再播放 ch19_mandarin_4tones_collapsed.wav，跟踪 0.08、0.72、1.36 与 2.00 s 四个基于真实四声声道包络（zh_four_tones.wav）合成的 /ma/ 音节。",
+                "  2. 辨听清晰的阴平/阳平/上声/去声（T1 55 / T2 35 / T3 214 / T4 51）音高曲线如何在坍缩片段中扁平化为四个完全相同的 192 Hz 机械单音。",
                 "  3. 以英语为中心的语义 K-means 会丢弃声调基频变化，因此声调语言模型需要显式音高监督或残差 f0 码本（ToneUnit FSQ）。",
                 "",
-                "[组 B：口吃静音卡顿 vs. 构音障碍共振峰含糊]",
+                f"[组 B：口吃静音卡顿 vs. 构音障碍共振峰含糊（共享增益 = {gains['accessibility_atypical']:.4f}，母源 zh_male_clean.wav + en_calm_slow.wav）]",
                 "  文件：ch19_stutter_block_prolong.wav -> ch19_dysarthric_slurred.wav",
-                "  1. 播放 ch19_stutter_block_prolong.wav，注意 0.46-1.71 s 长达 1.25 s 的静音声门阻塞及随后 1.71 s 处的拉长 /s/ 与元音，再播放 ch19_dysarthric_slurred.wav（0.12-2.44 s）。",
-                "  2. 对比口吃片段中的紧绷停顿与擦音拖长，以及构音障碍片段中缓慢、闷糊、向央元音集中的共振峰过渡与轻微震颤。",
+                f"  1. 播放 ch19_stutter_block_prolong.wav（基于真实普通话男声 zh_male_clean.wav），注意 0.46-1.71 s 长达 {f_stut['silent_block_duration_s']:.2f} s 的静音声门阻塞（静音段 RMS = {f_stut['silent_block_rms_dbfs']:.2f} dBFS）及 1.71 s 后的拖长擦音与颤音元音，再播放 ch19_dysarthric_slurred.wav（0.12-2.44 s，基于真实慢速英文 en_calm_slow.wav）。",
+                "  2. 对比口吃片段中的紧绷停顿与擦音拖长，以及构音障碍片段中 1.55x 放慢、向央元音集中且带 5.2 Hz 轻微震颤的闷糊过渡。",
                 "  3. 常规 600 ms VAD 截断会过早打断口吃阻塞，而集中化的元音空间会降低 ASR 可懂度，因此需要更有耐心的自适应轮次切换与异常语音适配。",
                 "",
-                "[组 C：临床呼吸声机制演示 — 干咳 vs. 呼气相哮鸣音（非临床）]",
+                f"[组 C：临床呼吸声机制演示 — 干咳 vs. 呼气相哮鸣音（共享增益 = {gains['clinical_respiratory']:.4f}，纯物理机理探针、非临床录音）]",
                 "  文件：ch19_respiratory_dry_cough.wav -> ch19_respiratory_wheeze.wav",
-                "  1. 在相同增益下先播放 ch19_respiratory_dry_cough.wav（0.14、0.90 与 1.66 s 三次爆发性干咳），再播放 ch19_respiratory_wheeze.wav（0.16-2.40 s 连续呼吸）。",
-                "  2. 对比干咳短促的宽带气流爆破与哮鸣音连续平滑的约 450 Hz 单音调哨响（整段 RMS 差 <= 7 dB）。",
+                "  1. 在相同增益下先播放 ch19_respiratory_dry_cough.wav（0.14、0.90 与 1.66 s 三次爆发性干咳），再播放 ch19_respiratory_wheeze.wav（0.16-2.40 s 连续呼气相）。",
+                f"  2. 对比干咳短促的宽带气流爆破（实测超额峭度 = {pdiag['cough_excess_kurtosis']:.3f}，频谱平坦度 = {pdiag['cough_spectral_flatness']:.4f}）与哮鸣音连续平滑的约 450 Hz 单音哨响（超额峭度 = {pdiag['wheeze_excess_kurtosis']:.3f}，窄带峰中值比 = {pdiag['wheeze_tonal_peak_to_median_db']:.3f} dB，整段 RMS 差 = {rms_gap_resp:.2f} dB <= 7 dB）。",
                 "  3. 时域冲击性（峭度）与窄带频谱调性可清晰区分两类呼吸事件，但真实临床部署仍须排除麦克风与设备混杂。",
                 "",
-                "[组 D：高频鸟鸣调频啁啾 vs. 8 kHz 混叠折叠]",
+                f"[组 D：真实野生夜莺高频鸣唱 vs. 8 kHz 无抗混叠折返（共享增益 = {gains['bioacoustic_highfreq']:.4f}，母源 bio_birdsong_real.wav）]",
                 "  文件：ch19_birdsong_fm_chirp.wav -> ch19_birdsong_aliased_8k.wav",
-                "  1. 依次播放 ch19_birdsong_fm_chirp.wav 与 ch19_birdsong_aliased_8k.wav，关注 0.12、0.76、1.40 与 2.04 s 四声啁啾。",
-                "  2. 第一声啁啾上扫穿过 4 kHz 后在 8 kHz 采样下向下折叠；第二声自高频下扫。清单中的高频能量占比基于整段单汉宁窗及 >= 4 kHz 频点统计。",
+                "  1. 固定音量依次播放 ch19_birdsong_fm_chirp.wav（16 kHz 真实野生夜莺近场录音 bio_birdsong_real.wav，2.56 s）与 ch19_birdsong_aliased_8k.wav（同一段夜莺录音未经抗混叠滤波直接 8 kHz 抽取）。",
+                f"  2. 原始录音中高亢清脆的夜莺高频颤音有 {100.0 * f_bird['energy_above_4khz_ratio']:.2f}% 的能量集中在 >= 4 kHz（整段单汉宁窗统计）；无抗混叠 8 kHz 抽取后 >= 4 kHz 能量占比降至 {100.0 * f_alias['energy_above_4khz_ratio']:.2f}%，原本 4-8 kHz 鸣叫全部不可逆地向下折返到 0-4 kHz，听感变得低沉畸变且音高走向反转。",
                 "  3. 面向语音的 8-16 kHz 前端与粗粒度高频 Mel 滤波器会混叠或模糊生物声学叫声，因此需要宽带高分辨率频谱编码器（Perch 2.0）。",
                 "",
-                "[组 E：工业旋转轴承 — 健康 vs. 外圈 BPFO 故障]",
+                f"[组 E：真实 CWRU SKF 6205 工业旋转轴承 — 健康 vs. 外圈 BPFO 故障（共享增益 = {gains['industrial_bearing']:.4f}，母源 ind_machine_healthy_real.wav + ind_machine_fault_real.wav）]",
                 "  文件：ch19_bearing_healthy.wav -> ch19_bearing_fault_bpfo.wav",
-                "  1. 在完整的 2.56 s 稳态旋转窗口内先后播放 ch19_bearing_healthy.wav 与 ch19_bearing_fault_bpfo.wav。",
-                "  2. 故障轴承在平稳低频轴嗡鸣之上叠加了尖锐密集的 107.3 Hz 金属敲击振铃，并激发 3.4 kHz 壳体共振。",
+                "  1. 在完整的 2.56 s 稳态旋转窗口内先后播放 ch19_bearing_healthy.wav（CWRU 健康轴承 97.mat）与 ch19_bearing_fault_bpfo.wav（CWRU 外圈故障轴承 135.mat）。",
+                f"  2. 对比健康轴承平稳的旋转振动底噪（超额峭度 = {f_bh['excess_kurtosis']:.3f}，BPFO 1x 包络 SNR = {pdiag['bearing_healthy_bpfo_snr_db']:.2f} dB）与故障轴承清晰的周期金属冲击调制（超额峭度 = {f_bf['excess_kurtosis']:.3f}，BPFO = {pdiag['bearing_bpfo_hz']:.3f} Hz，包络 1x SNR 跃升至 {pdiag['bearing_fault_bpfo_snr_db']:.2f} dB）。",
                 "  3. 解调高频载波包络可在工厂噪声下准确提取运动学 BPFO 故障谱线，支撑工业声学异常检测（DCASE）。",
             ]
         )
     return "\n".join(
         [
-            "=== Chapter 20 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== Chapter 20 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz, Real Speech/Nightingale/CWRU Bearing + Respiratory Probes) ===",
             "",
-            "[Group A: Mandarin 4-Tone Pitch Quantization Collapse]",
+            f"[Group A: Mandarin 4-Tone Pitch Quantization Collapse (shared gain = {gains['tonal_f0_collapse']:.4f}, source: zh_four_tones.wav)]",
             "  Files: ch19_mandarin_4tones_clean.wav -> ch19_mandarin_4tones_collapsed.wav",
-            "  1. Play ch19_mandarin_4tones_clean.wav then ch19_mandarin_4tones_collapsed.wav, tracking the four /ma/ syllables at 0.08, 0.72, 1.36, and 2.00 s.",
-            "  2. Notice how the clear level-rising-dipping-falling pitch melodies (T1/T2/T3/T4) flatten into four identical robotic 192 Hz syllables in the collapsed clip.",
+            "  1. Play ch19_mandarin_4tones_clean.wav then ch19_mandarin_4tones_collapsed.wav, tracking the four /ma/ syllables at 0.08, 0.72, 1.36, and 2.00 s resynthesized from real vocal-tract envelopes (zh_four_tones.wav).",
+            "  2. Notice how the clear level-rising-dipping-falling pitch contours (T1 55 / T2 35 / T3 214 / T4 51) flatten into four identical robotic 192 Hz syllables in the collapsed clip.",
             "  3. English-centric semantic K-means discards lexical f0 variation, which is why tonal speech models require explicit pitch supervision or residual f0 codebooks (ToneUnit FSQ).",
             "",
-            "[Group B: Stuttering Silent Block vs. Dysarthric Formant Slurring]",
+            f"[Group B: Stuttering Silent Block vs. Dysarthric Formant Slurring (shared gain = {gains['accessibility_atypical']:.4f}, sources: zh_male_clean.wav + en_calm_slow.wav)]",
             "  Files: ch19_stutter_block_prolong.wav -> ch19_dysarthric_slurred.wav",
-            "  1. Play ch19_stutter_block_prolong.wav and notice the 1.25 s silent glottal block across 0.46-1.71 s before the prolonged /s/ and vowel resume at 1.71 s, then play ch19_dysarthric_slurred.wav (0.12-2.44 s).",
-            "  2. Listen for the tense mid-word silence and fricative stretch in the stutter clip versus the slow, muffled, centralized vowel transitions with subtle tremor in the dysarthric clip.",
+            f"  1. Play ch19_stutter_block_prolong.wav (derived from real Mandarin speech zh_male_clean.wav) and notice the {f_stut['silent_block_duration_s']:.2f} s silent glottal block across 0.46-1.71 s (block RMS = {f_stut['silent_block_rms_dbfs']:.2f} dBFS) before prolonged frication and stretched voiced vowel at 1.71 s, then play ch19_dysarthric_slurred.wav (0.12-2.44 s, from en_calm_slow.wav).",
+            "  2. Listen for the tense mid-word silence and fricative stretch in the stutter clip versus the 1.55x slowed, muffled, centralized vowel transitions with subtle 5.2 Hz tremor in the dysarthric clip.",
             "  3. Standard 600 ms VAD cutoffs prematurely interrupt stuttering blocks while centralized vowel spaces shrink ASR intelligibility, motivating patient adaptive turn-taking and disordered-speech adaptation.",
             "",
-            "[Group C: Clinical Respiratory Dry Cough vs. Expiratory Wheeze (Non-Clinical Mechanism Demo)]",
+            f"[Group C: Clinical Respiratory Dry Cough vs. Expiratory Wheeze (shared gain = {gains['clinical_respiratory']:.4f}, Non-Clinical Mechanism Probe)]",
             "  Files: ch19_respiratory_dry_cough.wav -> ch19_respiratory_wheeze.wav",
-            "  1. Play ch19_respiratory_dry_cough.wav (three crisp explosive bursts at 0.14, 0.90, and 1.66 s) then ch19_respiratory_wheeze.wav (continuous breath across 0.16-2.40 s) at identical gain.",
-            "  2. Contrast the sharp broadband air blasts of the dry cough against the smooth, continuous ~450 Hz musical whistling tone of the expiratory wheeze (whole-clip RMS gap <= 7 dB).",
+            "  1. Play ch19_respiratory_dry_cough.wav (three explosive bursts at 0.14, 0.90, and 1.66 s) then ch19_respiratory_wheeze.wav (continuous breath across 0.16-2.40 s) at identical gain.",
+            f"  2. Contrast the sharp broadband dry-cough blasts (excess kurtosis = {pdiag['cough_excess_kurtosis']:.3f}, spectral flatness = {pdiag['cough_spectral_flatness']:.4f}) against the continuous ~450 Hz whistling wheeze (excess kurtosis = {pdiag['wheeze_excess_kurtosis']:.3f}, peak-to-median = {pdiag['wheeze_tonal_peak_to_median_db']:.3f} dB, whole-clip RMS gap = {rms_gap_resp:.2f} dB <= 7 dB).",
             "  3. Time-domain impulsiveness (kurtosis) and narrowband spectral tonality separate respiratory events cleanly, yet real clinical deployment must de-confound microphone/device shortcuts.",
             "",
-            "[Group D: High-Frequency Birdsong FM Chirp vs. 8 kHz Aliasing]",
+            f"[Group D: Real Wild Nightingale Birdsong vs. 8 kHz Nyquist Aliasing (shared gain = {gains['bioacoustic_highfreq']:.4f}, source: bio_birdsong_real.wav)]",
             "  Files: ch19_birdsong_fm_chirp.wav -> ch19_birdsong_aliased_8k.wav",
-            "  1. Play ch19_birdsong_fm_chirp.wav then ch19_birdsong_aliased_8k.wav across the four chirps at 0.12, 0.76, 1.40, and 2.04 s.",
-            "  2. The first chirp rises through 4 kHz, then folds downward at 8 kHz sampling. The second chirp starts high and sweeps downward.",
-            "     The reported high-band share uses one Hann window over the entire clip and bins at or above 4 kHz.",
+            "  1. Play ch19_birdsong_fm_chirp.wav (16 kHz real wild nightingale near-field recording bio_birdsong_real.wav, 2.56 s) then ch19_birdsong_aliased_8k.wav (same recording decimated to 8 kHz without an anti-aliasing filter).",
+            f"  2. In the 16 kHz recording, {100.0 * f_bird['energy_above_4khz_ratio']:.2f}% of spectral energy sits at >= 4 kHz (single clip-wide Hann window); naive 8 kHz decimation drives >= 4 kHz share to {100.0 * f_alias['energy_above_4khz_ratio']:.2f}%, folding 4-8 kHz trills irreversibly below 4 kHz into lower, pitch-inverted artifacts.",
             "  3. Speech-centric 8-16 kHz front-ends and coarse high-frequency Mel bins alias or smear bioacoustic calls, motivating wideband high-resolution spectral encoders (Perch 2.0).",
             "",
-            "[Group E: Industrial Bearing Healthy vs. Outer-Race BPFO Fault]",
+            f"[Group E: Real CWRU SKF 6205 Industrial Bearing Healthy vs. Outer-Race BPFO Fault (shared gain = {gains['industrial_bearing']:.4f}, sources: ind_machine_healthy_real.wav + ind_machine_fault_real.wav)]",
             "  Files: ch19_bearing_healthy.wav -> ch19_bearing_fault_bpfo.wav",
-            "  1. Play ch19_bearing_healthy.wav then ch19_bearing_fault_bpfo.wav across the full 2.56 s steady-state rotation window.",
-            "  2. Hear the smooth low-frequency shaft hum gain a sharp, rapid 107.3 Hz metallic rattling buzz exciting a 3.4 kHz housing resonance in the faulty bearing.",
+            "  1. Play ch19_bearing_healthy.wav (CWRU healthy bearing 97.mat) then ch19_bearing_fault_bpfo.wav (CWRU outer-race fault 135.mat) across the full 2.56 s steady-state rotation window.",
+            f"  2. Contrast the steady healthy vibration floor (excess kurtosis = {f_bh['excess_kurtosis']:.3f}, BPFO 1x envelope SNR = {pdiag['bearing_healthy_bpfo_snr_db']:.2f} dB) against the periodic metallic fault modulation (excess kurtosis = {f_bf['excess_kurtosis']:.3f}, BPFO = {pdiag['bearing_bpfo_hz']:.3f} Hz, 1x envelope SNR jumping to {pdiag['bearing_fault_bpfo_snr_db']:.2f} dB).",
             "  3. Demodulating the high-frequency carrier envelope reveals the exact kinematic BPFO fault line even under factory noise, powering industrial acoustic anomaly detection (DCASE).",
         ]
     )
@@ -809,7 +828,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.guide:
-        print(format_listening_guide(args.lang))
+        print(format_listening_guide(args.lang, output_dir=args.output_dir))
         return 0
 
     if args.check:

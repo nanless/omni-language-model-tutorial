@@ -932,57 +932,73 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
             raise ValueError(f"WAV byte digest mismatch for {fname}")
 
 
-def format_listening_guide(lang: str = "zh") -> str:
+def _load_or_synthesize_manifest(output_dir: Path = AUDIO_DIR) -> dict:
+    manifest_path = output_dir / MANIFEST_NAME
+    if manifest_path.exists():
+        return strict_json_loads(manifest_path.read_bytes())
+    _, manifest = synthesize_all_ch15_assets()
+    return manifest
+
+
+def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> str:
     """Return concise 3-sentence blind-listening guides for every Chapter 18 (package ch15) stereo/binaural audio group."""
     if lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang: {lang!r}; expected 'zh' or 'en'")
+    manifest = _load_or_synthesize_manifest(output_dir)
+    by_name = {item["filename"]: item for item in manifest["files"]}
+    gains = manifest["shared_group_gains"]
+    diag = manifest["diagnostics"]
+    se_d = diag["se_opd_oa"]
+    left_ild = by_name["ch15_05_binaural_left_45deg_foa.wav"]["ild_left_minus_right_db"]
+    right_ild = by_name["ch15_06_binaural_right_45deg_foa.wav"]["ild_left_minus_right_db"]
+    mono_ild = by_name["ch15_07_mono_downmix_spatial_collapse.wav"]["ild_left_minus_right_db"]
     # EXPECTED_WAVS follows the listening order and also defines the asset contract.
     clips = EXPECTED_WAVS
     if lang == "zh":
         return "\n".join(
             [
-                "=== 第 18 章盲听指南（组内共享增益，16 kHz 立体声/双耳）===",
+                "=== 第 18 章盲听指南（组内共享增益，16 kHz 立体声/双耳，真实普通话女声 + 咖啡馆噪母源）===",
                 "",
-                "[组 A：SE-ASR OPD 失配、观测回混（OA）与干声参考]",
-                f"  文件：{clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}",
-                f"  1. 佩戴耳机并保持音量不变，按顺序播放 {clips[0]} 至 {clips[3]}，同时比较背景室内混响噪声与 0.18-3.04 s 六个元音音节的清晰度。",
-                f"  2. 注意 {clips[1]} 虽压制了稳态噪声，却引入颤动“音乐噪声”与被挖空的频谱孔洞；而 {clips[2]}（Observation Adding，alpha=0.60）平滑掩蔽了非线性伪影并将 SAR 提升 >4 dB。",
-                f"  3. 将 {clips[2]} 与原始干声参考 {clips[3]} 对比；后者仅展示理想上界，并非生成式增强模型的输出。",
+                f"[组 A：SE-ASR OPD 失配、观测回混（OA）与干声参考（共享增益 = {gains['se_opd_oa_gen']:.4f}）]",
+                f"  文件：{clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}（母源：zh_female_clean.wav + env_cafe_babble_real.wav）",
+                f"  1. 佩戴耳机并保持音量不变，按顺序播放 {clips[0]} 至 {clips[3]}（3.20 s），同时比较真实咖啡馆人群底噪（+2 dB SNR，RT60 ~ 0.35 s）与真实普通话女声（zh_female_clean.wav）的语音清晰度。",
+                f"  2. 注意 {clips[1]} 虽压制了稳态咖啡馆噪，却引入颤动“音乐噪声”与被挖空的频谱孔洞（实测 SAR = {se_d['aggressive_se_sar_target_db']:.2f} dB，AB-SDR = {se_d['aggressive_se_ab_sdr_db']:.2f} dB）；切至 {clips[2]}（Observation Adding，alpha = {se_d['oa_alpha']:.2f}）后伪影明显缓和，实测 SAR 提升 +{se_d['oa_sar_gain_db']:.2f} dB 至 {se_d['oa_balanced_sar_target_db']:.2f} dB（AB-SDR = {se_d['oa_balanced_ab_sdr_db']:.2f} dB）。",
+                f"  3. 将 {clips[2]} 与未加混响和咖啡馆噪的原始干声参考 {clips[3]} 对比；后者仅展示理想干声上界，并非生成式增强模型的输出。",
                 "",
-                "[组 B：双耳 AmbiX FOA 空间定位 vs. 单声道混缩坍缩（必须佩戴耳机）]",
-                f"  文件：{clips[4]} -> {clips[5]} -> {clips[6]}",
+                f"[组 B：双耳 AmbiX FOA 空间定位 vs. 单声道混缩坍缩（共享增益 = {gains['foa_binaural_spatial']:.4f}，必须佩戴耳机）]",
+                f"  文件：{clips[4]} -> {clips[5]} -> {clips[6]}（母源：zh_female_clean.wav）",
                 f"  1. 戴上立体声耳机，在舒适音量下交替播放 {clips[4]}（+45° 左侧）、{clips[5]}（-45° 右侧）与 {clips[6]}（单声道 W_FOA 坍缩）。",
-                f"  2. {clips[4]} 中明亮的共振峰短句牢牢锁定在左侧（+3.17 dB ILD，+0.38 ms ITD），{clips[5]} 对称镜像到右侧（-3.17 dB ILD），而 {clips[6]} 瞬间坍缩至颅内正中（0.00 dB ILD，0.00 ms ITD）。",
+                f"  2. {clips[4]} 中真实普通话女声牢牢锁定在左侧（实测 ILD = {left_ild:+.2f} dB，+0.38 ms ITD），{clips[5]} 对称镜像到右侧（实测 ILD = {right_ild:+.2f} dB，-0.38 ms ITD），而 {clips[6]} 瞬间坍缩至颅内正中（实测 ILD = {mono_ild:.2f} dB，0.00 ms ITD）。",
                 "  3. 将 (Y, Z, X) 偶极子通道清零会彻底摧毁方向 Fisher 信息，证明 Spatial-Omni 前端必须保留相位相干的 4 通道 FOA 而非单声道下混。",
                 "",
-                "[组 C：开放式助听器 <5 ms 梳状滤波墙（同段内 12 ms vs. 2 ms A/B 对比）]",
-                f"  文件：{clips[7]}",
-                f"  1. 完整连续播放 {clips[7]}，直接对比前三音节 [0.10-1.432 s]（12 ms 处理延迟）与完全相同的重复段 [1.78-3.102 s]（2 ms 处理延迟）。",
-                "  2. 前半段因 300-4000 Hz 范围内 44 条密集相消陷波而呈现明显的空洞金属“铁皮管”听感；后半段仅剩 7 条宽缓波纹，音色立即敞亮自然。",
+                f"[组 C：开放式助听器 <5 ms 梳状滤波墙（共享增益 = {gains['hearing_aid_comb']:.4f}，同段内 12 ms vs. 2 ms A/B 对比）]",
+                f"  文件：{clips[7]}（母源：zh_female_clean.wav）",
+                f"  1. 完整连续播放 {clips[7]}（3.20 s），直接对比前半段 [0.10-1.432 s]（12 ms 延迟）与后半段 [1.78-3.102 s]（2 ms 延迟）里完全相同的 1.32 s 真实普通话女声语句（中间 1.432-1.78 s 为静音分隔）。",
+                f"  2. 前半段因 300-4000 Hz 范围内 {diag['comb_12ms_speech_notches']} 条密集相消陷波而呈现明显的空洞金属“铁皮管”听感；后半段仅剩 {diag['comb_2ms_speech_notches']} 条宽缓波纹，真实人声音色立即敞亮自然。",
                 "  3. 两组对比仅隔离了增益 0.85 的单次拷贝延迟差异，不能用于确定个体感知阈值。",
             ]
         )
     return "\n".join(
         [
-            "=== Chapter 18 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural) ===",
+            "=== Chapter 18 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural, Real Mandarin Speech + Cafe Babble) ===",
             "",
-            "[Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference]",
-            f"  Files: {clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}",
-            f"  1. Play {clips[0]} through {clips[3]} in order on headphones without changing volume, comparing both the background room ambience and the crispness of the six vowel syllables across 0.18-3.04 s.",
-            f"  2. Notice how {clips[1]} strips steady noise yet introduces warbling 'musical-noise' chirps and punched spectral holes, whereas {clips[2]} (Observation Adding, alpha=0.60) smoothly masks those nonlinear artifacts and lifts SAR by >4 dB.",
-            f"  3. Compare {clips[2]} with {clips[3]}, the original dry reference. It illustrates an ideal upper bound, not the output of a generative model.",
+            f"[Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference (shared gain = {gains['se_opd_oa_gen']:.4f})]",
+            f"  Files: {clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]} (sources: zh_female_clean.wav + env_cafe_babble_real.wav)",
+            f"  1. Play {clips[0]} through {clips[3]} in order on headphones without changing volume (3.20 s), comparing real cafe babble ambience (+2 dB SNR, RT60 ~ 0.35 s) against the clarity of real Mandarin female speech (zh_female_clean.wav).",
+            f"  2. Notice how {clips[1]} suppresses steady babble yet injects warbling 'musical-noise' artifacts and spectral holes (measured SAR = {se_d['aggressive_se_sar_target_db']:.2f} dB, AB-SDR = {se_d['aggressive_se_ab_sdr_db']:.2f} dB), whereas {clips[2]} (Observation Adding, alpha = {se_d['oa_alpha']:.2f}) smoothly masks those artifacts and lifts SAR by +{se_d['oa_sar_gain_db']:.2f} dB to {se_d['oa_balanced_sar_target_db']:.2f} dB (AB-SDR = {se_d['oa_balanced_ab_sdr_db']:.2f} dB).",
+            f"  3. Compare {clips[2]} with {clips[3]}, the original dry real-speech reference before reverb and cafe noise; it illustrates an ideal upper bound rather than a generative enhancer output.",
             "",
-            "[Group B: Binaural AmbiX FOA Spatial Localization vs. Mono-Downmix Collapse (HEADPHONES REQUIRED)]",
-            f"  Files: {clips[4]} -> {clips[5]} -> {clips[6]}",
+            f"[Group B: Binaural AmbiX FOA Spatial Localization vs. Mono-Downmix Collapse (shared gain = {gains['foa_binaural_spatial']:.4f}, HEADPHONES REQUIRED)]",
+            f"  Files: {clips[4]} -> {clips[5]} -> {clips[6]} (source: zh_female_clean.wav)",
             f"  1. Put on stereo headphones and alternate {clips[4]} (+45 deg Left), {clips[5]} (-45 deg Right), and {clips[6]} (mono W_FOA collapse) at a comfortable level.",
-            f"  2. In {clips[4]} the bright formant phrase locks firmly to the left (+3.17 dB ILD, +0.38 ms ITD) and mirrors cleanly to the right in {clips[5]} (-3.17 dB ILD), while {clips[6]} collapses instantly into a dead-center point inside the head (0.00 dB ILD, 0.00 ms ITD).",
+            f"  2. In {clips[4]} the real Mandarin female utterance locks firmly to the left (measured ILD = {left_ild:+.2f} dB, +0.38 ms ITD) and mirrors cleanly to the right in {clips[5]} (ILD = {right_ild:+.2f} dB, -0.38 ms ITD), while {clips[6]} collapses instantly to dead-center inside the head (ILD = {mono_ild:.2f} dB, 0.00 ms ITD).",
             "  3. Zeroing the (Y, Z, X) dipole channels destroys directional Fisher information completely, proving why Spatial-Omni front-ends must preserve phase-coherent 4-channel FOA rather than feeding a mono downmix.",
             "",
-            "[Group C: Open-Fit Hearing-Aid <5 ms Comb-Filtering Wall (12 ms vs. 2 ms A/B in One Clip)]",
-            f"  Files: {clips[7]}",
-            f"  1. Listen continuously to {clips[7]} from start to finish, contrasting the first three syllables [0.10-1.432 s] (12 ms processed delay) directly against the identical repeat [1.78-3.102 s] (2 ms processed delay).",
-            "  2. The first half sounds unmistakably hollow, metallic, and 'inside a tin pipe' due to 44 dense destructive comb notches across 300-4000 Hz, whereas the second half snaps open into crisp, natural timbre with only 7 broad ripples.",
-            "  3. The two examples isolate the delay of a single copy at gain 0.85. They cannot establish an individual perceptual threshold.",
+            f"[Group C: Open-Fit Hearing-Aid <5 ms Comb-Filtering Wall (shared gain = {gains['hearing_aid_comb']:.4f}, 12 ms vs. 2 ms A/B in One Clip)]",
+            f"  File: {clips[7]} (source: zh_female_clean.wav)",
+            f"  1. Listen continuously to {clips[7]} (3.20 s), contrasting the identical 1.32 s real Mandarin female phrase in the first half [0.10-1.432 s] (12 ms processed delay) directly against its repeat in [1.78-3.102 s] (2 ms processed delay; strict silence across 1.432-1.78 s).",
+            f"  2. The first half sounds unmistakably hollow and metallic ('inside a tin pipe') due to {diag['comb_12ms_speech_notches']} dense destructive comb notches across 300-4000 Hz, whereas the second half snaps open into crisp, natural speech with only {diag['comb_2ms_speech_notches']} broad ripples.",
+            "  3. The two segments isolate the delay of a single copy at gain 0.85 and cannot establish an individual perceptual threshold.",
         ]
     )
 
@@ -1037,7 +1053,7 @@ def main(argv: list[str] | None = None) -> int:
     _validate_float_range(parser, "--custom-comb-ms", args.custom_comb_ms, 0.5, 25.0)
 
     if args.guide:
-        print(format_listening_guide(args.lang))
+        print(format_listening_guide(args.lang, output_dir=args.output_dir))
         return 0
 
     if has_custom_param:

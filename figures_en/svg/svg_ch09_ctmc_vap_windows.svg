@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 633" width="1140" height="633" role="img" aria-label="Full-Duplex 4-State CTMC Rate Ring &amp; VAP Future 2.0 s Windows (Ch09 §9.4)">
-  <title>Full-Duplex 4-State CTMC Rate Ring &amp; VAP Future 2.0 s Windows (Ch09 §9.4)</title>
-  <desc>Left: 4-state transition hazards and mean holding times from generator Q (Eq. 9-22); Right: VAP 4-window 8-bit 256-state aggregation</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 622" width="1140" height="622" role="img" aria-label="Full-Duplex 4-State CTMC Rate Loop &amp; VAP Next-2.0 s Non-Uniform Window Encoding">
+  <title>Full-Duplex 4-State CTMC Rate Loop &amp; VAP Next-2.0 s Non-Uniform Window Encoding</title>
+  <desc>Left: 4-state hazard rates and mean dwell times from generator Q. Right: VAP 4-window 8-bit code and 256 joint-state aggregation.</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
@@ -28,15 +28,15 @@
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
     </marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="631.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="1138.5" height="620.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="16" width="5" height="42" fill="#0F6A73" rx="2" />
-  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Full-Duplex 4-State CTMC Rate Ring &amp; VAP Future 2.0 s Windows (Ch09 §9.4)</text>
-  <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: 4-state transition hazards and mean holding times from generator Q (Eq. 9-22); Right: VAP 4-window 8-bit 256-state aggregation</text>
+  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Full-Duplex 4-State CTMC Rate Loop &amp; VAP Next-2.0 s Non-Uniform Window Encoding</text>
+  <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: 4-state hazard rates and mean dwell times from generator Q. Right: VAP 4-window 8-bit code and 256 joint-state aggregation.</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="539" height="468" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="81" width="537" height="30" fill="#0F6A73" rx="6" />
   <rect x="23" y="104" width="537" height="7" fill="#0F6A73" />
-  <text x="291.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) 4-State CTMC Transition-Rate Ring (Generator Q, s^−1, Eq. 9-22)</text>
+  <text x="291.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(a) 4-State CTMC Transition-Rate Loop (Generator Q, in s^−1)</text>
   <path d="M 223.5 162 Q 118 182 102 268" fill="none" stroke="#0F6A73" stroke-width="1.9" marker-end="url(#arrow-teal)" />
   <rect x="114" y="182" width="48" height="20" fill="#FFFFFF" rx="4" stroke="#8BC5CB" stroke-width="1" />
   <text x="138" y="192" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.5</text>
@@ -77,12 +77,12 @@
   <text x="291.5" y="422" font-size="10.2" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3:(1,1) Overlap</text>
   <text x="291.5" y="443" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Hold 0.200 s</text>
   <rect x="34" y="476" width="515" height="60" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="1" />
-  <text x="46" y="495" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Competing-Risk Jump Ratios R_ij = Q_ij / (−Q_ii) (Eq. 9-22, E09-17):</text>
+  <text x="46" y="495" font-size="9.6" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">First-jump competing risk R_ij = Q_ij / (−Q_ii):</text>
   <text x="46" y="517" font-size="9.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Silence exit: System 66.7% vs. User 33.3% | • Overlap: User barge-in 56.0%</text>
   <rect x="579" y="80" width="539" height="468" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="580" y="81" width="537" height="30" fill="#5B4B9A" rx="6" />
   <rect x="580" y="104" width="537" height="7" fill="#5B4B9A" />
-  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) VAP Future 2.0 s Non-Uniform 4 Windows, 8-bit &amp; 256-State Sum (Eq. 9-25)</text>
+  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) VAP Next-2.0 s Non-Uniform 4 Windows, 8-Bit Code &amp; 256-State Aggregation</text>
   <line x1="673" y1="138" x2="673" y2="286" stroke="#B42318" stroke-width="2" stroke-dasharray="4,2" />
   <text x="673" y="132" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Now t</text>
   <text x="663" y="160" font-size="9.4" fill="#4E5A67" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Window</text>
@@ -125,15 +125,15 @@
   <text x="706.67" y="424" font-size="8.9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">usr &gt; sys (44.9%)</text>
   <rect x="822.35" y="392" width="52.3" height="44" fill="#FDF3E2" rx="2" stroke="#B45309" stroke-width="1.4" />
   <text x="848.5" y="407" font-size="9.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">26</text>
-  <text x="848.5" y="424" font-size="8.6" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Tie</text>
+  <text x="848.5" y="424" font-size="8.8" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Tie</text>
   <rect x="874.65" y="392" width="231.35" height="44" fill="#F0EEF9" rx="5" stroke="#5B4B9A" stroke-width="1.4" />
   <text x="990.33" y="407" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">115 Shift States</text>
   <text x="990.33" y="424" font-size="8.9" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">sys &gt; usr (44.9%)</text>
   <rect x="591" y="452" width="515" height="78" fill="#F3FAF6" rx="6" stroke="#92CCB1" stroke-width="1.15" />
-  <text x="603" y="472" font-size="9.6" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">TRP Yielding Anchor (E09-18, Exact Sum = 1.0000):</text>
+  <text x="603" y="472" font-size="9.6" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Example TRP turn-yield distribution (exact sum = 1.0000):</text>
   <text x="603" y="494" font-size="9.6" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">P_shift = 0.9074   &gt;&gt;   P_hold = 0.0570   |   P_tie = 0.0355</text>
   <text x="603" y="514" font-size="9.1" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">One joint distribution captures mutual exclusion, avoiding 8 independent Sigmoids.</text>
-  <rect x="22" y="562" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
-  <rect x="22" y="562" width="4.5" height="49" fill="#0F6A73" rx="2" />
-  <text x="37" y="578.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Complementary models: 4-state CTMC solves sub-second turn competition via p(t) = p(0)exp(tQ) (from silence, system takes floor 66.7% vs. user 33.3%); VAP predicts future 2.0 s joint</tspan><tspan x="37" dy="15.9">activity via one 256-state Softmax split into 115 Hold / 115 Shift / 26 Tie states.</tspan></text>
+  <rect x="22" y="562" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
+  <rect x="22" y="562" width="4.5" height="34" fill="#0F6A73" rx="2" />
+  <text x="37" y="579" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">CTMC models sub-second turn competition via matrix exponentials (switch 66.7% vs. hold 33.3% from mutual silence); VAP captures next-2.0 s holds and shifts over 256 joint states.</tspan></text>
 </svg>

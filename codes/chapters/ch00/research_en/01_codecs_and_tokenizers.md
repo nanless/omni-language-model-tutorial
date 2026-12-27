@@ -2,9 +2,16 @@
 
 🌐 [简体中文](../research/01_codecs_and_tokenizers.md) ｜ **English**
 
-> **Handbook Scope**: Companion to [Chapter 2](../../../../chapters_en/02_acoustic-frontends-ssl.md) and [Chapter 3](../../../../chapters_en/03_neural-codecs-tokenizers.md), organized in a four-step progressive arc—**20-line minimal runnable Hello-World → line-by-line core upstream source anatomy → critical flag red-line table → postponed flagship selection & license dictionary**—so beginners first compress a 24 kHz waveform into a `(1, 8, 25)` discrete code matrix on an everyday laptop before mastering seven flagship codecs, cross-repo tensor bridging, and SSL encoder lineages.
+> **Beginner Four-Question Orientation Card**
 >
-> **Evidence Badges & Canonical Sources (Information cutoff: 2026-12-25)**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all repositories and licenses match [`SOURCES.lock.json`](../SOURCES.lock.json) (268 locked repositories), and canonical metrics follow [`docs/source-authority.md`](../../../../docs/source-authority.md#english) and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3. In §6.1, **Mimi 8-cb** is anchored to **Llasa Tab. 1** (`PESQ-WB 2.25 / NB 2.80 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`), with the SAC Tab. 1 retest (`2.26 / 2.80 / 0.91 / 3.63 / 0.74`) listed separately as a cross-protocol reference.
+> - **When to read**: Read this after Chapters 2–3 when you want to inspect real discrete code matrices from open codecs or debug sample-rate, axis-order, and audio-quality issues.
+> - **What you gain**: Compress a 24 kHz clip into a `(1, 8, 25)` code matrix on an everyday laptop, and master tensor contracts and commercial license boundaries for seven flagship codecs.
+> - **10-minute minimal path**: Run only the 20-line `kyutai/mimi` Hello-World in §1 (CPU-friendly) and compare `Q=8` vs. `Q=16` bitrate and reconstruction quality.
+> - **What to skip first**: If you only call cloud omni APIs or run text-side fine-tuning, skip §4.2–§4.7 and return when choosing a custom codec.
+
+> **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 2](../../../../chapters_en/02_acoustic-frontends-ssl.md) and [Chapter 3](../../../../chapters_en/03_neural-codecs-tokenizers.md). It progresses in four steps: **20-line runnable Hello-World → core upstream source anatomy → critical flag red-line table → isolated recipes for seven flagship codecs**.
+>
+> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete codec taxonomies, Pareto leaderboards, and four-layer open-source licenses live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [HB-06](06_benchmarks_errata_and_licenses.md).
 
 ---
 
@@ -543,90 +550,13 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ---
 
-## 5. Postponed Reference Catalog: Flagship Selection & Four-Layer License Audit (As of 2026-12-25)
+## 5. Ecosystem Selection, Pareto Leaderboards & Four-Layer Licenses (Single-Source Dashboard)
 
-> **Cross-Reference**: This section is the **Layer-2 extended source & license archive** for Chapter 3's 16-model tokenizer matrix ([§3.3.2](../../../../chapters_en/03_neural-codecs-tokenizers.md#sec-3-3-2)) and ultra-low fixed-rate frontier ([§3.4.2](../../../../chapters_en/03_neural-codecs-tokenizers.md#sec-3-4-2)). Beginners can read Chapter 3's slimmed decision table first and return here on demand during selection or reproduction.
-
-In open-source speech and omni audio, inspecting only a GitHub root `LICENSE` badge misses major commercial risks. Use these lookup tables on demand to audit **code license, weight license, upstream data/teacher lineage, and commercial verdict** across seven core targets, extended codecs, continuous VAEs, and SSL encoders.
-
-### 5.1 Seven Core Reproduction Targets (`[B-Official Docs & Paper]`)
-
-| Model / Repo & Primary Paper | Sample & Frame Rate | Quantizer ($Q \times V$) & Bitrate | Streaming & Algo Delay | Code / Weight License | Upstream Lineage & Commercial Verdict |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| **Mimi**<br>[kyutai-labs/moshi](https://github.com/kyutai-labs/moshi)<br>`arXiv:2410.00037` | 24 kHz<br>12.5 Hz | Split-RVQ: 1 semantic + 7–31 acoustic<br>$V=2048$; default 8-cb = **1.10 kbps** | Strictly causal<br>**80 ms** frame (25 Hz 250-frame window = **10 s**) | MIT (Py) / Apache-2.0 (Rust)<br>Weights **CC-BY-4.0** | WavLM-Large L6 distillation; no NC taint; **commercial OK (attribution required)** |
-| **S3 Tokenizer / CosyVoice 3**<br>[FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice)<br>[xingchensong/S3Tokenizer](https://github.com/xingchensong/S3Tokenizer)<br>`2407.05407` / `2412.10117` / `2505.17589` | 16 kHz in /<br>24 kHz out<br>25 Hz | Supervised speech encoder bottleneck<br>v1 VQ-4096 → v2/v3 8D FSQ ($3^8=6561$), **0.32 kbps** | Chunk-aware causal flow matching<br>~150 ms TTFA | Code Apache-2.0<br>Weights Apache-2.0 | v2 uses SenseVoice-Large and v3 uses MinMo. See [CosyVoice 3 Figure 2(a)](https://arxiv.org/html/2505.17589v2) |
-| **X-Codec 2.0**<br>[zhenye234/X-Codec-2.0](https://github.com/zhenye234/X-Codec-2.0)<br>Hub: [HKUSTAudio/xcodec2](https://huggingface.co/HKUSTAudio/xcodec2)<br>`arXiv:2502.04128` | 16 kHz<br>50 Hz | Single-layer 8D FSQ `(4,4,4,4,4,4,4,4)`<br>$4^8=65{,}536$, **0.80 kbps** | Non-streaming offline<br>(w2v-BERT2 + Vocos) | Code MIT<br>Weights **CC-BY-NC-4.0** | Inherits public speech + Emilia NC restriction; **academic research only** (use NeuCodec commercially) |
-| **Qwen-TTS-Tokenizer-12Hz**<br>[QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)<br>`arXiv:2601.15621`, `2509.17765` | 24 kHz<br>12.5 Hz | 16-level multi-codebook (1 semantic + 15 residual)<br>$V=2048$, **2.20 kbps** + Code2Wav | Strictly causal conv<br>80 ms frame (~97 ms TTS) | Code Apache-2.0<br>Weights Apache-2.0 | Qwen multilingual speech pipeline, end-to-end causal decoder; **commercial-friendly** |
-| **FocalCodec / -Stream**<br>[lucadellalib/focalcodec](https://github.com/lucadellalib/focalcodec)<br>`arXiv:2502.04465`, `2509.16195` | 16 kHz<br>50 / 25 / 12.5 Hz | Single-codebook BSQ<br>$V=2^{13}=8192$ / $2^{16}=65536$, **0.16–0.80 kbps** | Offline / causal Stream<br>**80 ms** delay | Code Apache-2.0<br>Weights Apache-2.0 | WavLM-Large teacher (MIT) extraction and multi-stage causal distillation; **commercial-friendly** |
-| **MOSS-Audio-Tokenizer (CAT)**<br>[OpenMOSS/MOSS-Audio-Tokenizer](https://github.com/OpenMOSS/MOSS-Audio-Tokenizer)<br>`arXiv:2602.10934` (v1); v2/Nano on 2026-04/06 official releases | 24 kHz mono (v1)<br>48 kHz stereo (v2)<br>**12.5 Hz** | 32-layer factorized RVQ ($V=1024$/layer)<br>Variable **0.125–4.0 kbps** | CNN-free strictly causal Transformer<br>**80 ms** frame (v1 1.6B; later v2 2B / Nano) | Code Apache-2.0<br>Weights Apache-2.0 | Trained from scratch on 3M hrs speech + SFX + music; **commercial-friendly (unified causal flagship)** |
-| **NeuCodec**<br>[neuphonic/neucodec](https://github.com/neuphonic/neucodec)<br>`arXiv:2509.09550` | 16 kHz in /<br>24 kHz out<br>50 Hz | Single-codebook 8D FSQ `(4,4,4,4,4,4,4,4)`<br>$4^8=65{,}536$, **800 bps (0.80 kbps)** | Low-latency / includes 42M `Distill-NeuCodec` | Code Apache-2.0<br>Weights Apache-2.0 | NC-free commercial speech, bit-flip transmission robust; **commercial-friendly** |
-
-### 5.2 Extended Codecs, Continuous VAEs, Benchmarks & Quantization Libraries (`[B-Official Docs & Paper]`)
-
-Beyond the seven core reproduction scripts, production selection benefits from tracking these 2023–2026 discrete codecs, continuous VAEs, classic baselines, and standardized evaluation suites:
-
-| Model / Repository | Paper & Architectural Role | Code / Weight License | Key Engineering & Compliance Notes |
-| :--- | :--- | :--- | :--- |
-| **MingTok-Audio (`AudioVAE`)**<br>[inclusionAI/MingTok-Audio](https://github.com/inclusionAI/MingTok-Audio) | `arXiv:2511.05516`; ~1B CNN-free strictly causal Transformer continuous VAE (50 Hz) | Apache-2.0 / Apache-2.0 | Unified understanding, generation, and editing continuous benchmark against 1B+ discrete RVQ codecs |
-| **LongCat-Audio-Codec**<br>[meituan-longcat/LongCat-Audio-Codec](https://github.com/meituan-longcat/LongCat-Audio-Codec) | `arXiv:2510.15227`; 16.67 Hz, 0.43–0.87 kbps, decoupled 1 semantic + parallel/residual acoustic codebooks | MIT / MIT | Streaming low-latency detokenizer (~100 ms) designed specifically for speech LLMs; clean MIT terms |
-| **FlowDec**<br>[facebookresearch/FlowDec](https://github.com/facebookresearch/FlowDec) | `arXiv:2503.01485` (ICLR 2025); 48 kHz full-band non-adversarial discrete codec + few-step CFM postfilter | **CC-BY-NC-4.0** (code & weights, non-commercial) | Bridges classical discrete coding with stochastic conditional flow-matching refinement; academic non-commercial research only |
-| **Higgs Audio v2 Tokenizer**<br>HF: `bosonai/higgs-audio-v2-tokenizer` | [boson-ai/higgs-audio](https://github.com/boson-ai/higgs-audio); 24 kHz, **25 Hz** (hop 960) unified speech + music + SFX RVQ | **Boson Higgs Audio 2 Community License (`<= 100k` AAU free commercial, plus Meta Llama 3 terms)** | Fast non-diffusion transposed-conv decoder; exceeding 100k AAU or hosted commercial service requires a separate Boson AI license |
-| **FACodec (NaturalSpeech 3)**<br>[open-mmlab/Amphion](https://github.com/open-mmlab/Amphion) | `arXiv:2403.03100` (Microsoft Research); Factorized VQ disentangling content, prosody, timbre, and acoustic detail | Code MIT (Amphion) / pretrained weights **CC-BY-NC-4.0** (research) | Supervised losses + gradient reversal establish orthogonal four-attribute disentanglement; retrain on clean data for commercial use |
-| **LFSC (NVIDIA)**<br>[NVIDIA/NeMo](https://github.com/NVIDIA/NeMo) | `arXiv:2409.12117`; 21.5 Hz, 1.89 kbps FSQ + adversarial low-frame-rate speech codec | Code Apache-2.0 / official NeMo weights **CC-BY-4.0** (succeeded by 12.5 Hz `NanoCodec`) | Demonstrates fast Speech LLM training and inference convergence via low-rate FSQ |
-| **SoundStorm / AudioLM** | `arXiv:2305.09636` / `2209.03143` (Google); MaskGIT-style parallel non-AR RVQ acoustic token generation | Closed weights (community reimpls) | Established hierarchical semantic + acoustic coding and parallel masked decoding (precursor to MaskGCT) |
-| **Stable Audio Open (`Oobleck VAE`)**<br>[Stability-AI/stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools) | `arXiv:2407.14358`; canonical 44.1 kHz stereo continuous Audio-VAE | MIT / **Stability Community License (<1M USD ARR)** | Continuous-latent general-audio counterpart to discrete DAC/EnCodec; observe ARR revenue ceiling |
-| **ZipCodec**<br>[lucadellalib/zipcodec](https://github.com/lucadellalib/zipcodec) | `arXiv:2609.11642`; 16 kHz, **6.25 Hz** (160 ms causal hop, 0.80 kbps) scalar spherical quantization | Apache-2.0 / Apache-2.0 | 842M research ultra-low-frame-rate codec, single-stream CPU real-time; verify exported API class |
-| **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325` (12.5 Hz 8-RVQ 1.00 kbps); `arXiv:2509.02020` (12.5 Hz 16-RVQ 2.20 kbps) | **XY-Tokenizer**: **Apache-2.0** stated in README & HF model card (no root `LICENSE` file on GitHub; archive the notice for enterprise audits); **FireRedTTS-2**: **Apache-2.0** | `XY-Tokenizer` (LibriSpeech unified `PESQ-WB 2.41` / `SIM 0.83`, author subset `2.49`; Seed-EN/ZH `2.14/2.24`) mitigates semantic-acoustic conflict; `FireRedTTS-2` streams at ~140 ms TTFA |
-| **DAC**<br>[descriptinc/descript-audio-codec](https://github.com/descriptinc/descript-audio-codec) | `arXiv:2306.06546`; 44.1 kHz high-fidelity general audio & music baseline (9-RVQ, ~8 kbps) | MIT / MIT | Non-causal default; Snake activations and factorized $\ell_2$-normalized codebooks |
-| **EnCodec**<br>[facebookresearch/encodec](https://github.com/facebookresearch/encodec) | `arXiv:2210.13438`; 24 kHz mono (75 Hz, **causal**) / 48 kHz stereo (150 Hz, **non-causal**) | MIT / **CC-BY-NC-4.0** | Encoder strides are **`(2, 4, 5, 8)`** (decoder reversed `(8, 5, 4, 2)`); weights are non-commercial |
-| **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377` (**Univ. of Tokyo & Microsoft Research**); 159M single-codebook (80 Hz, 1.04 kbps) | MIT / MIT | The [encoder](https://arxiv.org/html/2409.05377v1) has two unidirectional LSTM layers. The full configuration is noncausal. Check convolutions and padding when assessing lookahead. |
-| **SpeechTokenizer / WavTokenizer / DualCodec / MiMo** | `SpeechTokenizer` (50 Hz 8-RVQ); `WavTokenizer` (single-codebook iSTFT); `DualCodec` (`Amphion`); `MiMo-Audio-Tokenizer` (1.2B 25 Hz) | Apache-2.0 / MIT (watch `DualCodec` Emilia NC) | `MiMo-Audio-Tokenizer` pairs with 4× patch aggregation (6.25 Hz) in MiMo-Audio-7B |
-| **Codec-SUPERB, DASB & VQ Library** | `Codec-SUPERB` (`arXiv:2402.13071`); `DASB` (`arXiv:2406.14294`); [`vector-quantize-pytorch`](https://github.com/lucidrains/vector-quantize-pytorch) | Apache-2.0 / MIT | Multi-task codec evaluation suites beyond raw LibriSpeech PESQ plus pure-PyTorch quantization reference code |
-
-### 5.3 SSL Encoder Taxonomy: Music, Massively Multilingual, JEPA & Syllabic (`[B-Official Docs & Paper]`)
-
-Complementing Chapter 2's speech SSL coverage (`HuBERT`, `WavLM`, `Whisper`), the table below indexes four essential encoder lineages:
-
-| Encoder Lineage | Landmark Models & Verified Papers | Official Repos / Ecosystem | Architectural Significance |
-| :--- | :--- | :--- | :--- |
-| **Music SSL & Cross-Modal MIR** | **MERT** (`2306.00107`), **MuQ / MuQ-MuLan** (`2501.01108`), **CLaMP 2** (`2410.13267`), **CLaMP 3** (`2502.10362`) | `yizhilll/MERT`, `tencent-ailab/MuQ`, `sanderwood/clamp3` | `MERT` blends acoustic RVQ-VAE + music-theory CQT teachers; `MuQ` adds bilingual music-text alignment; `CLaMP 3` unifies audio, MIDI, sheet music, and text |
-| **Massively Multilingual Speech SSL** | **Google USM** (`2303.01037`, 2B / 12M h / 300+ langs), **XLS-R** (`2111.09296`, 128 langs), **Meta MMS** (`2305.13516`, 1,000+ langs), **Omnilingual ASR** (`2511.09690`, 7B / 1,600+ langs) | `facebookresearch/omnilingual-asr` (**Apache-2.0**), HF `facebook/mms-*` | Maps SSL scaling from 1k h English to 12M h and 1,600+ languages; `Omnilingual ASR` ships Apache-2.0 weights |
-| **General Audio JEPA & Event Probing** | **Audio-JEPA** (`2507.02915`), **WavJEPA** (`2509.23238`, raw-waveform latent prediction), **Whisper-AT** (`2307.03183`) | `LudovicTuncay/Audio-JEPA`, `labhamlet/wavjepa`, `YorickHe/Whisper-AT` | `Audio-JEPA`/`WavJEPA` predict abstract latents without waveform reconstruction; `Whisper-AT` proves frozen Whisper encoders retain strong audio event cues |
-| **Syllabic & Articulatory Coding** | **Sylber** (`2410.07168`, ~4–5 Hz syllabic embeddings), **SPARC** (`2406.12998`, 14-ch 50 Hz vocal-tract kinematics) | `Berkeley-Speech-Group/sylber`, `Berkeley-Speech-Group/Speech-Articulatory-Coding` | Compresses speech to near-text syllabic or articulatory rates, linking Chapter 3 ultra-low rates and Chapter 20 clinical speech |
+> **Single-Source Dashboard**: Full codec and SSL encoder taxonomies, LibriSpeech `test-clean` and ultra-low-bitrate Pareto leaderboards, and four-layer license audits (code × weights × upstream data × dependencies) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 and [`SOURCES.lock.json`](../SOURCES.lock.json)). Check commercial traffic lights and `L01`–`L29` traps in **[HB-06](06_benchmarks_errata_and_licenses.md)**, and authoritative retest protocols in [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
 
 ---
 
-## 6. Reproduction Pareto Anchors & Canonical Benchmark Pointer (`[B-Official Docs & Paper]`)
-
-Check the paper and configuration in the [metric ledger](../../../../docs/source-authority.md#english) and [HB-06](06_benchmarks_errata_and_licenses.md). This section shares one canonical baseline with the header: the **Mimi (8 codebooks)** primary row below anchors to the [Llasa Table 1](https://arxiv.org/html/2502.04128v1) retest (`PESQ-WB 2.25 / NB 2.80 / STOI 0.91 / UTMOS 3.56 / SIM 0.73`). The 16 kHz resampled [SAC Table 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6) retest (`PESQ-WB 2.26 / NB 2.80 / STOI 0.91 / UTMOS 3.63 / SIM 0.74`, plotted in Figures 16 and 17) is kept separately as a cross-protocol reference, and [Moshi](https://arxiv.org/html/2410.00037v1) additionally reports ViSQOL, MOSNet, and MUSHRA.
-
-### 6.1 LibriSpeech `test-clean` Signal & Perceptual Anchors (Compare with `2026-12.json` Matrix 3)
-
-| Codec & Primary Source Table | Streaming Rate / Codebook Config & Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Ground Truth (Reference)**<br>X-Codec2 / BigCodec | 16 kHz original reference | 4.64 | 1.00 | 4.09 | 1.00 |
-| **MOSS-Audio-Tokenizer (32-cb)**<br>`arXiv:2602.10934` Tab. 2 | Causal 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **3.69** | **0.97** | N/A | **0.97** |
-| **Qwen-TTS-Tokenizer-12Hz**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | Causal 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | **3.21** | **0.96** | **4.16** | **0.95** |
-| **Mimi (16-cb)**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | Causal 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | 2.88 | 0.94 | 3.87 | 0.87 |
-| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` Tab. 2 | Causal 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
-| **X-Codec 2.0** *(NC weights)*<br>`2502.04128` / Qwen3-TTS Tab. 4 | Non-streaming 50.0 Hz · 8D FSQ `[4]*8` · **0.80 kbps** | 2.43 | 0.92 | 4.13 | 0.82 |
-| **XY-Tokenizer**<br>`2506.23325` / Qwen3-TTS Tab. 4 | Non-streaming 12.5 Hz · 8-RVQ ($V=1024$) · **1.00 kbps** | 2.41 | 0.91 | 3.98 | 0.83 |
-| **Mimi (8 codebooks)**<br>[Llasa Table 1](https://arxiv.org/html/2502.04128v1) labels it Mini and cites Défossez et al. (`2410.00037`) in §3.1.2 | Causal 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.25 | 0.91 | 3.56 | 0.73 |
-
-> **NeuCodec Separate Protocol Note (`arXiv:2509.09550` Tab. 2)**: The paper reports clean reconstruction on a **CMU-Arctic subset**—`NeuCodec` (635M, 24 kHz decode) scores STOI `0.90`, PESQ `2.04`, WER `2.6%`, `encRTF = 0.018`, while `Distill-NeuCodec` (42M, 24 kHz) achieves STOI `0.91`, PESQ `2.12`, WER `2.8%`, `encRTF = 0.003`. LibriSpeech `test-clean` is evaluated under 10%–20% bit-flip channel noise; keep protocols separate from clean LibriSpeech rows.
-
-### 6.2 Ultra-Low-Bitrate Generative Pareto Pair (UTMOS / `Whisper-small` dWER / SIM)
-
-At ultra-low bitrates, `FocalCodec` relaxes sample-level phase alignment. We retain strictly two Pareto anchors—the **offline extreme** and **80 ms causal streaming** checkpoints (see `2026-12.json` Matrix 3, `Codec-SUPERB`, and `DASB` for full sweeps):
-
-| Codec Anchor & Source Paper | Streaming Delay & Frame Rate | Bitrate (kbps) | UTMOS $\uparrow$ | dWER (%) $\downarrow$ | SIM (%) $\uparrow$ |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **FocalCodec @12.5 (Offline Extreme)**<br>`arXiv:2502.04465` | Offline non-streaming · 12.5 Hz | **0.16** | **4.22** | 7.94 | 93.9 |
-| **FocalCodec-S@50-65k (Causal Stream)**<br>`arXiv:2509.16195` | Causal streaming **80 ms** · 50.0 Hz | 0.80 | 3.85 | **3.68** | **97.0** |
-
----
-
-## 7. Engineering Selection Checklist
+## 6. Engineering Selection Checklist
 
 Filter candidates top-down by hard product constraints rather than chasing a single leaderboard headline score:
 

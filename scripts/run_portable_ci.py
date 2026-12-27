@@ -21,7 +21,7 @@ EXPECTED_EXPERIMENT_SCRIPTS = 19
 EXPECTED_APPENDIX_SCRIPTS = 3
 EXPECTED_AUDIO_GENERATORS = 18
 
-# C-class tests (27 suites) deferred during Phase A `zh-dev` rewrite and restored in `full-release`.
+# C-class tests (31 suites) deferred during Phase A `zh-dev` rewrite and restored in `full-release`.
 PHASE_BC_RELEASE_ONLY_TESTS: frozenset[str] = frozenset({
     # C1: legacy Phase 2 conservation & exact equation-count matrix locks
     "test_phase2_conservation.py",
@@ -43,13 +43,17 @@ PHASE_BC_RELEASE_ONLY_TESTS: frozenset[str] = frozenset({
     "test_benchmark_followup.py",  # Frozen historical followup benchmark snapshot (`2026-12-13` SHA-256 & 176-row catalog lock)
     "test_claim_evidence.py",
     "test_evidence_search.py",  # Live `relocate_evidence_lines` line-number fingerprint & 1154/866/176/92 frozen index lock
+    "test_paper_readings.py",  # Live line-number bindings for paper_readings.tsv; deferred during Chinese rewrite
     "test_relocate_evidence_lines.py",
     "test_revision_evidence.py",
     "test_revision_figure_evidence.py",
     # C4: mixed bilingual/legacy prose-coupled suites
+    "test_phase1a_regressions.py",  # Legacy 1.x Ch17 top-25-line `#sec-5-2` header & bilingual README/site prose lock
     "test_phase2_regressions.py",  # Legacy Ch00 135 KB byte floor, legacy emoji `'🌱'`, bilingual `site_en/` & `relocate_evidence_lines` locks
     "test_phase3_regressions.py",  # Bilingual `site_en/`, legacy patch equation tag `eq-6-27a`, legacy `[合成机理听觉示意]` literal & `relocate_evidence_lines` locks
+    "test_phase4_regressions.py",  # Legacy 1.x HB-05 literal H2 heading list & bilingual site parity lock
     "test_revision_a.py",
+    "test_revision_contracts.py",  # Legacy 1.x bilingual Ch15 table row & ch05 CLI trace literal wording lock
     "test_revision_handbooks.py",
     "test_revision_c09.py",
     "test_revision_ch16_18.py",
@@ -180,6 +184,17 @@ def resolve_ci_profile(cli_profile: str, manifest: dict | None = None) -> str:
     return "zh-dev" if stage == "zh_rewrite" else "full-release"
 
 
+def should_run_legacy_phase2_conservation(manifest: dict | None = None, root: Path = ROOT) -> bool:
+    """Run legacy 1.x `verify_phase2_conservation.py` only when legacy markers exist and v2 refactor is inactive."""
+    data = manifest if manifest is not None else load_manifest(root)
+    if isinstance(data.get("v2_architecture"), dict) and data["v2_architecture"]:
+        return False
+    return (
+        (root / "reports" / "phase2_conservation_baseline_2996be9.json").is_file()
+        and (root / "reports" / "phase2_conservation_batch5.json").is_file()
+    )
+
+
 def discover_evergreen_test_modules(root: Path = ROOT) -> list[str]:
     """Return dotted unittest module names for A+B evergreen suites (excluding Phase B/C locks)."""
     tests_dir = root / "tests"
@@ -189,6 +204,23 @@ def discover_evergreen_test_modules(root: Path = ROOT) -> list[str]:
             continue
         modules.append(f"tests.{path.stem}")
     return modules
+
+
+def collect_prose_lint_en_targets(root: Path = ROOT) -> list[str]:
+    """Expand EN Markdown files in Python (Windows-safe, no shell globbing required)."""
+    targets: list[str] = []
+    for rel_dir in ("chapters_en", "codes/chapters/ch00/research_en", "exercises_en"):
+        base_dir = root / rel_dir
+        if not base_dir.is_dir():
+            continue
+        for md_path in sorted(base_dir.glob("*.md")):
+            if md_path.name.startswith("._"):
+                continue
+            targets.append(md_path.relative_to(root).as_posix())
+    readme_en = root / "README_EN.md"
+    if readme_en.is_file():
+        targets.append("README_EN.md")
+    return targets
 
 
 def run_step(label: str, cmd: list[str]) -> None:
@@ -308,6 +340,15 @@ def main(argv: list[str] | None = None) -> int:
     run_step("Site Data Bundle Check", [py, "scripts/site_data_bundle.py", "--check"])
     run_step("Real-Voice Fade & SHA Check", [py, "scripts/apply_real_voice_fade.py", "--check"])
     run_step("Bilingual Glossary Sync Check", [py, "scripts/sync_glossary.py", "--check"])
+    run_step("v2.0 SSOT Artifacts Sync Check", [py, "scripts/sync_ssot_artifacts.py", "--check"])
+    run_step("v2.0 Audio Pack v2 Acoustic & Provenance Audit", [py, "scripts/audit_audio_v2.py"])
+    prose_en_files = collect_prose_lint_en_targets(ROOT)
+    if not prose_en_files:
+        raise SystemExit("CI step failed: no English Markdown targets discovered for prose_lint_en.py")
+    run_step(
+        f"v2.0 Native-English Prose Lint ({len(prose_en_files)} files)",
+        [py, "scripts/prose_lint_en.py", "--strict", "--files", *prose_en_files],
+    )
 
     node_bin = shutil.which("node")
     if node_bin:
@@ -346,34 +387,40 @@ def main(argv: list[str] | None = None) -> int:
             f"(non-canonical CI runner font stack: {fonts_detail}; "
             "run on canonical authoring host or pass --require-figure-layout-audit to enforce)"
         )
-    run_step(
-        "Phase 2 Conservation vs 2996be9 (Migration + Approved Deltas)",
-        [
-            py,
-            "scripts/verify_phase2_conservation.py",
-            "--verify",
-            "--mode",
-            "migration",
-            "--baseline",
-            "reports/phase2_conservation_baseline_2996be9.json",
-            "--chapter-mapping",
-            "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
-            "--allow-approved-deltas",
-            "reports/phase2_batch5_approved_deltas.json",
-        ],
-    )
-    run_step(
-        "Phase 2 Conservation vs Batch 5 Snapshot (Exact Baseline Lock)",
-        [
-            py,
-            "scripts/verify_phase2_conservation.py",
-            "--verify",
-            "--mode",
-            "baseline",
-            "--baseline",
-            "reports/phase2_conservation_batch5.json",
-        ],
-    )
+    if should_run_legacy_phase2_conservation(manifest, ROOT):
+        run_step(
+            "Phase 2 Conservation vs 2996be9 (Migration + Approved Deltas)",
+            [
+                py,
+                "scripts/verify_phase2_conservation.py",
+                "--verify",
+                "--mode",
+                "migration",
+                "--baseline",
+                "reports/phase2_conservation_baseline_2996be9.json",
+                "--chapter-mapping",
+                "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
+                "--allow-approved-deltas",
+                "reports/phase2_batch5_approved_deltas.json",
+            ],
+        )
+        run_step(
+            "Phase 2 Conservation vs Batch 5 Snapshot (Exact Baseline Lock)",
+            [
+                py,
+                "scripts/verify_phase2_conservation.py",
+                "--verify",
+                "--mode",
+                "baseline",
+                "--baseline",
+                "reports/phase2_conservation_batch5.json",
+            ],
+        )
+    else:
+        print(
+            "\n>>> [Phase 2 Conservation (Legacy 1.x 2996be9/Batch5)] SKIPPED "
+            "(v2_architecture active in scripts/book_manifest.json)"
+        )
 
     # 3. Executable Zero-GPU Labs, Experiments & Audio Manifests
     run_step("Quickstart Demo", [py, "-m", "codes.chapters.ch00.quickstart_demo"])

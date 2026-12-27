@@ -257,6 +257,7 @@ def export_queue(result, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Validate bilingual readings and alignment without writing files.")
     parser.add_argument("--root", type=Path, default=ROOT, help="Alternative tree with the same chapter inventory.")
     parser.add_argument("--legacy-markers", action="store_true",
                         help="Replay the pre-fix list marker parser for historical queue counts.")

@@ -1,12 +1,15 @@
-/* Offline Site Search Engine & UI v2 (dependency-free, zero-CDN, XSS-hardened, synonym-aware) */
+/* Offline Site Search Engine & UI v3 (dependency-free, zero-CDN, XSS-hardened, BM25 + 2-gram + QA direct) */
 (function (root) {
   "use strict";
 
-  var UI = {"dialog_label": "Offline Site Search", "input_placeholder": "Search chapters, glossary, ecosystem/APIs, exercises (E00-07), handbooks, or labs...", "close_label": "Close search (Esc)", "clear_label": "Clear", "loading": "Loading offline search index...", "load_error": "Failed to load the offline search index. Verify that search_index.js is accessible.", "retry": "Retry", "empty_hint": "Type keywords to search, or try a quick query:", "no_results": "No matching entries found for your query.", "result_count_prefix": "", "result_count_suffix": " matching results", "result_count_singular": " matching result", "result_truncated_prefix": " (showing top ", "result_truncated_suffix": ")", "keyboard_hint": "Up/Down navigate | Enter open | Esc close | Ctrl/Cmd+K or / open", "filter_all": "All", "filter_chapter_section": "Chapters", "filter_glossary": "Glossary", "filter_ecosystem": "Ecosystem", "filter_exercise": "Exercises", "filter_handbook_section": "Handbooks", "filter_lab": "Labs", "quick_queries": ["Gibbs", "SEANet", "GQA", "FCDR", "E00-07", "Lab 1", "importance sampling"], "synonyms": [["spectrogram", "mel", "log-mel", "stft"], ["barge-in", "bargein", "interrupt", "rollback", "duplex"], ["pitch", "f0", "tone", "fundamental"], ["wer", "cer", "mer", "cpwer"], ["quantization", "rvq", "fsq", "int4", "int8", "sqnr"], ["flow matching", "ot-cfm", "diffusion", "ode"], ["sunset", "deprecated", "shutdown", "eol"]]};
+  var UI = {"dialog_label": "Offline Site Search", "input_placeholder": "Ask a plain question or search chapters, glossary, APIs, exercises (E00-07), or labs...", "close_label": "Close search (Esc)", "clear_label": "Clear", "loading": "Loading offline search index...", "load_error": "Failed to load the offline search index. Verify that search_index.js is accessible.", "retry": "Retry", "empty_hint": "Ask a beginner question (96 instant FAQ answers included) or try a quick topic:", "no_results": "No matching entries found. Try shorter core terms (e.g., sarcasm, blank, 4-bit, barge-in).", "result_count_prefix": "", "result_count_suffix": " matching results", "result_count_singular": " matching result", "result_truncated_prefix": " (showing top ", "result_truncated_suffix": ")", "keyboard_hint": "Up/Down navigate | Enter open | Esc close | Ctrl/Cmd+K or / open", "filter_all": "All", "filter_qa": "💡 FAQ Direct", "filter_chapter_section": "Chapters", "filter_glossary": "Glossary", "filter_ecosystem": "Ecosystem", "filter_exercise": "Exercises", "filter_handbook_section": "Handbooks", "filter_lab": "Labs", "quick_queries": ["detect sarcasm", "CTC blank", "4-bit buzz", "full-duplex barge-in", "cost per minute", "commercial license"], "stopwords": ["why", "how", "what", "when", "where", "does", "do", "did", "is", "are", "can", "could", "should", "would", "the", "a", "an", "to", "of", "in", "for", "on", "with", "about"], "synonyms": [["spectrogram", "mel", "log-mel", "stft"], ["barge-in", "bargein", "interrupt", "rollback", "duplex", "full-duplex"], ["pitch", "f0", "tone", "fundamental"], ["wer", "cer", "mer", "cpwer"], ["quantization", "rvq", "fsq", "int4", "int8", "4-bit", "4bit", "sqnr"], ["4-bit", "4bit", "int4", "w4a16"], ["buzz", "static", "artifact", "hiss", "metallic", "distortion"], ["sarcasm", "irony", "prosody", "tone", "emotion", "paralinguistic"], ["blank", "epsilon", "ctc"], ["cost", "pricing", "price", "usd/min", "breakeven"], ["license", "commercial", "apache", "gpl", "non-commercial", "traffic-light"], ["flow matching", "ot-cfm", "diffusion", "ode"], ["sunset", "deprecated", "shutdown", "eol"]]};
   var MAX_RESULTS = 40;
-  var SNIPPET_RADIUS = 64;
+  var SNIPPET_RADIUS = 72;
+  var CJK_CHAR_RE = /[\u3400-\u4dbf\u4e00-\u9fff]/;
+  var CJK_ONLY_RE = /^[\u3400-\u4dbf\u4e00-\u9fff]+$/;
   var FILTER_KINDS = [
     { key: "all", label: UI.filter_all },
+    { key: "qa", label: UI.filter_qa || "FAQ" },
     { key: "chapter_section", label: UI.filter_chapter_section },
     { key: "glossary", label: UI.filter_glossary },
     { key: "ecosystem", label: UI.filter_ecosystem || "Ecosystem" },
@@ -14,6 +17,40 @@
     { key: "handbook_section", label: UI.filter_handbook_section },
     { key: "lab", label: UI.filter_lab }
   ];
+
+  var STOPWORDS_LIST = (function () {
+    var raw = Array.isArray(UI.stopwords) ? UI.stopwords : [];
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var w = String(raw[i] || "").toLowerCase().trim();
+      if (w) out.push(w);
+    }
+    out.sort(function (a, b) {
+      return b.length - a.length;
+    });
+    return out;
+  })();
+
+  var STOPWORDS_ASCII = (function () {
+    var set = Object.create(null);
+    for (var i = 0; i < STOPWORDS_LIST.length; i++) {
+      if (!CJK_CHAR_RE.test(STOPWORDS_LIST[i])) {
+        set[STOPWORDS_LIST[i]] = true;
+      }
+    }
+    return set;
+  })();
+
+  var STOPWORDS_CJK = (function () {
+    var arr = [];
+    for (var i = 0; i < STOPWORDS_LIST.length; i++) {
+      if (CJK_CHAR_RE.test(STOPWORDS_LIST[i])) {
+        arr.push(STOPWORDS_LIST[i]);
+      }
+    }
+    return arr;
+  })();
+
   var SYNONYM_LOOKUP = (function () {
     var map = Object.create(null);
     var groups = Array.isArray(UI.synonyms) ? UI.synonyms : [];
@@ -36,6 +73,20 @@
       }
     }
     return map;
+  })();
+
+  var DOMAIN_CJK_TERMS = (function () {
+    var keys = Object.keys(SYNONYM_LOOKUP);
+    var out = [];
+    for (var i = 0; i < keys.length; i++) {
+      if (CJK_ONLY_RE.test(keys[i]) && keys[i].length >= 2) {
+        out.push(keys[i]);
+      }
+    }
+    out.sort(function (a, b) {
+      return b.length - a.length;
+    });
+    return out;
   })();
 
   function expandTokenVariants(tok) {
@@ -72,7 +123,6 @@
     if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) {
       return false;
     }
-    /* Guard against percent-encoded control chars or scheme tricks in prefix */
     var pathPart = url.split(/[?#]/)[0];
     if (pathPart.indexOf(":") !== -1 && pathPart.indexOf(":") < (pathPart.indexOf("/") === -1 ? pathPart.length : pathPart.indexOf("/"))) {
       return false;
@@ -122,7 +172,7 @@
     return isSafeRelativeUrl(combined) ? combined : null;
   }
 
-  /* ---------------- Normalization, Tokenization & Ranking ---------------- */
+  /* ---------------- Normalization, Boundary Split, Stopwords & BM25 Ranking ---------------- */
 
   function normalizeText(value) {
     if (value === null || value === undefined) {
@@ -135,22 +185,118 @@
     return s.toLowerCase();
   }
 
+  function splitCjkLatinBoundaries(str) {
+    var s = String(str || "");
+    s = s.replace(/([\u3400-\u4dbf\u4e00-\u9fff])([a-z0-9#])/g, "$1 $2");
+    s = s.replace(/([a-z0-9])([\u3400-\u4dbf\u4e00-\u9fff])/g, "$1 $2");
+    return s;
+  }
+
+  function cleanPunctuation(str) {
+    return String(str || "")
+      .replace(/[?!,;:"'()\[\]{}<>|~\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65\u2018-\u201f\u2026\u00b7]/g, " ")
+      .replace(/(?:^|\s)[-+./]+(?:\s|$)/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function stripStopwords(normStr) {
+    var s = splitCjkLatinBoundaries(cleanPunctuation(normStr));
+    if (!s) {
+      return "";
+    }
+    if (CJK_CHAR_RE.test(s) && STOPWORDS_CJK.length) {
+      for (var i = 0; i < STOPWORDS_CJK.length; i++) {
+        var sw = STOPWORDS_CJK[i];
+        if (sw.length === 1) {
+          /* Strip single-char modal/structural particles only at segment edges or surrounded by CJK */
+          s = s.split(sw).join(" ");
+        } else if (s.indexOf(sw) !== -1) {
+          s = s.split(sw).join(" ");
+        }
+      }
+    }
+    var parts = s.split(/\s+/);
+    var kept = [];
+    for (var j = 0; j < parts.length; j++) {
+      var p = parts[j].replace(/^[-+./]+|[-+./]+$/g, "");
+      if (!p) continue;
+      if (parts.length > 1 && STOPWORDS_ASCII[p]) continue;
+      kept.push(p);
+    }
+    return kept.join(" ").trim();
+  }
+
   function tokenize(query) {
     var norm = normalizeText(query).trim();
     if (!norm) {
       return [];
     }
-    var parts = norm.split(/\s+/);
+    var stripped = stripStopwords(norm);
+    var base = stripped || splitCjkLatinBoundaries(cleanPunctuation(norm));
+    if (!base) {
+      return [];
+    }
+    var parts = base.split(/\s+/);
     var seen = Object.create(null);
     var tokens = [];
     for (var i = 0; i < parts.length; i++) {
-      var t = parts[i];
+      var t = parts[i].replace(/^[-+./]+|[-+./]+$/g, "");
       if (t && !seen[t]) {
         seen[t] = true;
         tokens.push(t);
       }
     }
     return tokens;
+  }
+
+  function extractCjkBigrams(tok) {
+    var out = [];
+    if (!tok || !CJK_ONLY_RE.test(tok) || tok.length < 2) {
+      return out;
+    }
+    var seen = Object.create(null);
+    for (var i = 0; i <= tok.length - 2; i++) {
+      var bg = tok.slice(i, i + 2);
+      if (!seen[bg]) {
+        seen[bg] = true;
+        out.push(bg);
+      }
+    }
+    return out;
+  }
+
+  function extractDomainSubterms(tok) {
+    var out = [];
+    if (!tok || !CJK_ONLY_RE.test(tok) || tok.length < 3) {
+      return out;
+    }
+    var seen = Object.create(null);
+    for (var i = 0; i < DOMAIN_CJK_TERMS.length; i++) {
+      var term = DOMAIN_CJK_TERMS[i];
+      if (term.length < tok.length && tok.indexOf(term) !== -1 && !seen[term]) {
+        seen[term] = true;
+        out.push(term);
+      }
+    }
+    return out;
+  }
+
+  function extractQueryUnits(tokens) {
+    var units = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      var variants = expandTokenVariants(tok);
+      var subterms = extractDomainSubterms(tok);
+      var bigrams = (CJK_ONLY_RE.test(tok) && tok.length >= 3) ? extractCjkBigrams(tok) : [];
+      units.push({
+        tok: tok,
+        variants: variants,
+        subterms: subterms,
+        bigrams: bigrams
+      });
+    }
+    return units;
   }
 
   function extractIdCodes(entry) {
@@ -163,10 +309,13 @@
         codes.push(idNorm.slice(colonIdx + 1));
       }
     }
+    if (entry.code) {
+      codes.push(normalizeText(entry.code).trim());
+    }
     if (entry.badge) {
       var badgeNorm = normalizeText(entry.badge).trim();
       codes.push(badgeNorm);
-      var segs = badgeNorm.split(/[·|\s,/]+/);
+      var segs = badgeNorm.split(/[\u00b7|\s,/]+/);
       for (var i = 0; i < segs.length; i++) {
         if (segs[i]) {
           codes.push(segs[i]);
@@ -182,9 +331,9 @@
     }
     var idx = 0;
     while ((idx = haystack.indexOf(token, idx)) !== -1) {
-      var beforeOk = idx === 0 || /[\s,;:()\[\]{}<>"'`/|·]/.test(haystack.charAt(idx - 1));
+      var beforeOk = idx === 0 || /[\s,;:()\[\]{}<>"'`/|·\u3000-\u303f\uff01-\uff20]/.test(haystack.charAt(idx - 1));
       var end = idx + token.length;
-      var afterOk = end === haystack.length || /[\s,;:()\[\]{}<>"'`/|·]/.test(haystack.charAt(end));
+      var afterOk = end === haystack.length || /[\s,;:()\[\]{}<>"'`/|·\u3000-\u303f\uff01-\uff20]/.test(haystack.charAt(end));
       if (beforeOk && afterOk) {
         return true;
       }
@@ -193,9 +342,23 @@
     return false;
   }
 
-  function scoreEntry(entry, tokens, fullQueryNorm) {
-    if (!entry || !tokens || !tokens.length) {
+  function countOccurrences(haystack, needle) {
+    if (!haystack || !needle) {
       return 0;
+    }
+    var count = 0;
+    var pos = 0;
+    while ((pos = haystack.indexOf(needle, pos)) !== -1) {
+      count += 1;
+      pos += needle.length;
+      if (count >= 6) break;
+    }
+    return count;
+  }
+
+  function prepareEntryCache(entry) {
+    if (entry._normCache) {
+      return entry._normCache;
     }
     var title = normalizeText(entry.title);
     var docTitle = normalizeText(entry.doc_title);
@@ -203,103 +366,260 @@
     var text = normalizeText(entry.text);
     var badge = normalizeText(entry.badge);
     var idNorm = normalizeText(entry.id);
-    var idCodes = extractIdCodes(entry);
-
     var combined = title + " " + docTitle + " " + keywords + " " + text + " " + badge + " " + idNorm;
-    var matchedTerms = [];
-    /* Multi-token AND matching with synonym expansion per token */
-    for (var k = 0; k < tokens.length; k++) {
-      var variants = expandTokenVariants(tokens[k]);
-      var hitVariant = null;
-      var isDirect = false;
-      for (var v = 0; v < variants.length; v++) {
-        if (combined.indexOf(variants[v]) !== -1) {
-          hitVariant = variants[v];
-          isDirect = (v === 0);
-          break;
+    var cache = {
+      title: title,
+      docTitle: docTitle,
+      keywords: keywords,
+      text: text,
+      badge: badge,
+      idNorm: idNorm,
+      idCodes: extractIdCodes(entry),
+      combined: combined,
+      docLen: Math.max(20, title.length + text.length)
+    };
+    entry._normCache = cache;
+    return cache;
+  }
+
+  function computeIdfMap(entries, units) {
+    var N = entries.length || 1;
+    var idfMap = Object.create(null);
+    var keysToCheck = [];
+    var seen = Object.create(null);
+
+    function register(term) {
+      if (term && !seen[term]) {
+        seen[term] = true;
+        keysToCheck.push(term);
+      }
+    }
+
+    for (var i = 0; i < units.length; i++) {
+      register(units[i].tok);
+      for (var s = 0; s < units[i].subterms.length; s++) {
+        register(units[i].subterms[s]);
+      }
+      for (var b = 0; b < units[i].bigrams.length; b++) {
+        register(units[i].bigrams[b]);
+      }
+    }
+
+    for (var k = 0; k < keysToCheck.length; k++) {
+      var term = keysToCheck[k];
+      var variants = expandTokenVariants(term);
+      var df = 0;
+      for (var e = 0; e < entries.length; e++) {
+        var c = prepareEntryCache(entries[e]);
+        for (var v = 0; v < variants.length; v++) {
+          if (c.combined.indexOf(variants[v]) !== -1) {
+            df += 1;
+            break;
+          }
         }
       }
-      if (!hitVariant) {
-        return 0;
-      }
-      matchedTerms.push({ tok: hitVariant, direct: isDirect });
+      idfMap[term] = Math.log(1 + (N - df + 0.5) / (df + 0.5));
     }
+    return idfMap;
+  }
+
+  function bm25FieldScore(cache, term, avgDocLen) {
+    var tfTitle = countOccurrences(cache.title, term);
+    var tfKw = countOccurrences(cache.keywords, term);
+    var tfBadge = countOccurrences(cache.badge, term) + countOccurrences(cache.idNorm, term);
+    var tfDoc = countOccurrences(cache.docTitle, term);
+    var tfText = countOccurrences(cache.text, term);
+    var k1 = 1.2;
+    /* BM25F: normalize title length independently and weight title field above body */
+    var titleLenNorm = 1 - 0.72 + 0.72 * (Math.max(8, cache.title.length) / 22);
+    var titleSat = tfTitle > 0 ? (2.8 * (tfTitle * (k1 + 1)) / (tfTitle + k1 * titleLenNorm)) : 0;
+    var bodyTf = tfKw * 2.4 + tfBadge * 1.8 + tfDoc * 1.1 + tfText * 1.0;
+    var bodyLenNorm = 1 - 0.45 + 0.45 * (cache.docLen / (avgDocLen || 220));
+    var bodySat = bodyTf > 0 ? ((bodyTf * (k1 + 1)) / (bodyTf + k1 * bodyLenNorm)) : 0;
+    var total = titleSat + bodySat;
+    if (total <= 0) {
+      return 0;
+    }
+    var bonus = 0;
+    if (tfTitle > 0) {
+      bonus += (cache.title.indexOf(term) === 0 ? 1.8 : 1.0);
+      if (hasExactWord(cache.title, term)) bonus += 1.2;
+    } else if (tfKw > 0 && hasExactWord(cache.keywords, term)) {
+      bonus += 0.7;
+    }
+    return total + bonus;
+  }
+
+  function scoreEntry(entry, tokens, fullQueryNorm, idfMap, avgDocLen) {
+    if (!entry || !tokens || !tokens.length) {
+      return 0;
+    }
+    var cache = prepareEntryCache(entry);
+    var kind = entry.kind || "";
+    var units = extractQueryUnits(tokens);
+    var idf = idfMap || Object.create(null);
+    var avgDl = avgDocLen || 220;
+    var cleanedFull = stripStopwords(fullQueryNorm || "");
 
     var score = 0;
-    var kind = entry.kind || "";
+    var exactIdHit = false;
 
-    /* Full-query exact ID match */
-    if (fullQueryNorm) {
-      for (var c = 0; c < idCodes.length; c++) {
-        if (idCodes[c] === fullQueryNorm) {
-          score += 200;
+    /* 1. Exact ID / code / full-query phrase boosts */
+    var rawFullClean = cleanPunctuation(fullQueryNorm || "");
+    if (rawFullClean) {
+      for (var c = 0; c < cache.idCodes.length; c++) {
+        if (cache.idCodes[c] === rawFullClean || (cleanedFull && cache.idCodes[c] === cleanedFull)) {
+          score += 280;
+          exactIdHit = true;
           break;
         }
       }
-      if (title.indexOf(fullQueryNorm) === 0) {
-        score += 40;
-      } else if (tokens.length > 1 && title.indexOf(fullQueryNorm) !== -1) {
-        score += 35;
+      if (cache.title.indexOf(rawFullClean) !== -1) {
+        score += (cache.title.indexOf(rawFullClean) === 0 ? 140 : 105);
+      } else if (cleanedFull && cleanedFull.length >= 2 && cache.title.indexOf(cleanedFull) !== -1) {
+        score += (cache.title.indexOf(cleanedFull) === 0 ? 120 : 95);
       }
-      if (tokens.length > 1 && text.indexOf(fullQueryNorm) !== -1) {
-        score += 15;
+      if (cleanedFull && cleanedFull.length >= 2 && cache.keywords.indexOf(cleanedFull) !== -1) {
+        score += 72;
+      }
+      if (cleanedFull && cleanedFull.length >= 2 && cache.text.indexOf(cleanedFull) !== -1) {
+        score += 36;
       }
     }
 
-    for (var i = 0; i < matchedTerms.length; i++) {
-      var tok = matchedTerms[i].tok;
-      var factor = matchedTerms[i].direct ? 1 : 0.72;
-      var tokScore = 0;
-      var tokMatchedExactCode = false;
-      for (var j = 0; j < idCodes.length; j++) {
-        if (idCodes[j] === tok) {
-          tokMatchedExactCode = true;
+    /* 2. Per-token relaxed BM25 + 2-gram + domain subterm scoring */
+    var matchedPrimary = 0;
+    var directPrimary = 0;
+    var titleHitPrimary = 0;
+
+    for (var u = 0; u < units.length; u++) {
+      var unit = units[u];
+      var tok = unit.tok;
+      var unitIdf = typeof idf[tok] === "number" ? Math.max(0.6, idf[tok]) : 2.0;
+
+      /* Exact ID code hit per token */
+      for (var jc = 0; jc < cache.idCodes.length; jc++) {
+        if (cache.idCodes[jc] === tok) {
+          score += 240;
+          exactIdHit = true;
           break;
         }
       }
-      if (tokMatchedExactCode) {
-        tokScore += 200;
-      } else if (idNorm.indexOf(tok) !== -1) {
-        tokScore += 40;
-      }
 
-      if (title.indexOf(tok) === 0) {
-        tokScore += 100;
-      } else if (title.indexOf(tok) !== -1) {
-        tokScore += 80;
-      }
-
-      if (keywords.indexOf(tok) !== -1) {
-        tokScore += 50;
-      }
-
-      if (kind === "glossary" || kind === "exercise" || kind === "ecosystem") {
-        if (title === tok || hasExactWord(title, tok) || hasExactWord(keywords, tok)) {
-          tokScore += 60;
+      var bestVarScore = 0;
+      var matchedDirect = false;
+      for (var v = 0; v < unit.variants.length; v++) {
+        var variant = unit.variants[v];
+        if (cache.combined.indexOf(variant) === -1) continue;
+        var fs = bm25FieldScore(cache, variant, avgDl);
+        var mult = (v === 0 ? 1.0 : 0.76);
+        var candScore = fs * unitIdf * 18.0 * mult;
+        if (candScore > bestVarScore) {
+          bestVarScore = candScore;
+          matchedDirect = (v === 0);
         }
       }
 
-      if (docTitle.indexOf(tok) !== -1) {
-        tokScore += 20;
+      if (bestVarScore > 0) {
+        score += bestVarScore;
+        matchedPrimary += 1;
+        if (matchedDirect) directPrimary += 1;
+        if (cache.title.indexOf(tok) !== -1) titleHitPrimary += 1;
+        if ((kind === "glossary" || kind === "exercise" || kind === "ecosystem" || kind === "qa") &&
+            (cache.title === tok || hasExactWord(cache.title, tok) || hasExactWord(cache.keywords, tok))) {
+          score += 26;
+        }
+        continue;
       }
 
-      if (badge.indexOf(tok) !== -1) {
-        tokScore += 25;
+      /* Fallback for compound CJK queries: domain subterms + Chinese 2-grams */
+      var subScore = 0;
+      var subHits = 0;
+      for (var si = 0; si < unit.subterms.length; si++) {
+        var st = unit.subterms[si];
+        var stVars = expandTokenVariants(st);
+        var stIdf = typeof idf[st] === "number" ? Math.max(0.8, idf[st]) : 2.2;
+        for (var sv = 0; sv < stVars.length; sv++) {
+          if (cache.combined.indexOf(stVars[sv]) !== -1) {
+            subScore += bm25FieldScore(cache, stVars[sv], avgDl) * stIdf * 15.0 * (sv === 0 ? 1.0 : 0.78);
+            subHits += 1;
+            break;
+          }
+        }
       }
 
-      if (text.indexOf(tok) !== -1) {
-        tokScore += 20;
+      var bgScore = 0;
+      var bgHits = 0;
+      var bgMaxIdf = 0;
+      for (var bi = 0; bi < unit.bigrams.length; bi++) {
+        var bg = unit.bigrams[bi];
+        if (cache.combined.indexOf(bg) !== -1) {
+          var bgIdf = typeof idf[bg] === "number" ? Math.max(0.5, idf[bg]) : 1.6;
+          if (bgIdf > bgMaxIdf) bgMaxIdf = bgIdf;
+          bgScore += bm25FieldScore(cache, bg, avgDl) * bgIdf * 7.5;
+          bgHits += 1;
+        }
       }
-      score += Math.round(tokScore * factor);
+
+      var bgRatio = unit.bigrams.length ? (bgHits / unit.bigrams.length) : 0;
+      if (subHits > 0 || bgRatio >= 0.34 || (bgHits >= 1 && bgMaxIdf >= 3.0)) {
+        score += subScore + bgScore;
+        matchedPrimary += (subHits > 0 || bgRatio >= 0.5) ? 1.0 : 0.65;
+        if (subHits > 0 && cache.title.indexOf(unit.subterms[0]) !== -1) {
+          titleHitPrimary += 0.7;
+        }
+      }
     }
 
-    /* Slight deterministic nudge for curated definitions/chapters on ties */
-    if (kind === "glossary" || kind === "chapter_section") {
+    if (matchedPrimary <= 0 && !exactIdHit) {
+      return 0;
+    }
+
+    var coverage = Math.min(1.0, matchedPrimary / units.length);
+    if (!exactIdHit && units.length >= 3 && coverage < 0.34) {
+      return 0;
+    }
+
+    /* Smooth relaxed coverage curve: rewards full coverage strongly without hard 0-hit cliff */
+    var covFactor = 0.32 + 0.68 * coverage * coverage;
+    if (coverage >= 0.99 && units.length >= 2) {
+      covFactor *= 1.48;
+    }
+    score *= covFactor;
+
+    if (titleHitPrimary >= units.length && units.length >= 2) {
+      score += 48;
+      /* Title proximity & conciseness bonus: reward titles where query terms sit close together */
+      var firstPos = cache.title.indexOf(units[0].tok);
+      var lastPos = cache.title.indexOf(units[units.length - 1].tok);
+      if (firstPos !== -1 && lastPos !== -1) {
+        var span = Math.abs(lastPos - firstPos);
+        if (span <= 14) {
+          score += 55;
+        }
+      }
+      /* Soft intent alignment: if raw query prefix (e.g. interrogative lead) also starts title */
+      if (rawFullClean && rawFullClean.length >= 3 && cache.title.indexOf(rawFullClean.slice(0, 3)) === 0) {
+        score += 48;
+      }
+    }
+
+    /* High-priority boost for curated beginner QA direct answers (when not overridden by exact ID) */
+    if (kind === "qa") {
+      if (!exactIdHit) {
+        if (coverage >= 0.8 || directPrimary >= 1) {
+          score = score * 1.38 + 40;
+        } else {
+          score += 18;
+        }
+      }
+    } else if (kind === "glossary" || kind === "chapter_section") {
       score += 2;
     } else if (kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {
       score += 1;
     }
-    return score;
+
+    return Math.round(score * 10) / 10;
   }
 
   function searchIndex(indexData, query, activeKind) {
@@ -308,6 +628,7 @@
     var entries = indexData && Array.isArray(indexData.entries) ? indexData.entries : [];
     var counts = {
       all: 0,
+      qa: 0,
       chapter_section: 0,
       glossary: 0,
       ecosystem: 0,
@@ -326,19 +647,35 @@
       };
     }
 
+    var units = extractQueryUnits(tokens);
+    var idfMap = computeIdfMap(entries, units);
+    var totalLen = 0;
+    for (var l = 0; l < entries.length; l++) {
+      totalLen += prepareEntryCache(entries[l]).docLen;
+    }
+    var avgDocLen = entries.length ? (totalLen / entries.length) : 220;
+
     var highlightTokens = [];
-    for (var ti = 0; ti < tokens.length; ti++) {
-      var vars = expandTokenVariants(tokens[ti]);
-      for (var vi = 0; vi < vars.length; vi++) {
-        if (highlightTokens.indexOf(vars[vi]) === -1) {
-          highlightTokens.push(vars[vi]);
-        }
+    function pushHl(t) {
+      if (t && highlightTokens.indexOf(t) === -1) {
+        highlightTokens.push(t);
+      }
+    }
+    for (var ti = 0; ti < units.length; ti++) {
+      for (var vi = 0; vi < units[ti].variants.length; vi++) {
+        pushHl(units[ti].variants[vi]);
+      }
+      for (var si = 0; si < units[ti].subterms.length; si++) {
+        pushHl(units[ti].subterms[si]);
+      }
+      for (var bi = 0; bi < units[ti].bigrams.length; bi++) {
+        pushHl(units[ti].bigrams[bi]);
       }
     }
 
     for (var i = 0; i < entries.length; i++) {
       var entry = entries[i];
-      var s = scoreEntry(entry, tokens, fullQueryNorm);
+      var s = scoreEntry(entry, tokens, fullQueryNorm, idfMap, avgDocLen);
       if (s > 0) {
         counts.all += 1;
         if (Object.prototype.hasOwnProperty.call(counts, entry.kind)) {
@@ -373,7 +710,6 @@
     var map = [];
     for (var i = 0; i < raw.length; i++) {
       var ch = raw.charAt(i);
-      /* Handle surrogate pairs cleanly */
       var code = raw.charCodeAt(i);
       if (code >= 0xd800 && code <= 0xdbff && i + 1 < raw.length) {
         var next = raw.charCodeAt(i + 1);
@@ -640,7 +976,6 @@
     s = s.replace(/\\\(([\s\S]*?)\\\)/g, function (_m, inner) {
       return flattenTexMath(inner);
     });
-    /* Protect genuine USD currency literals before stripping inline LaTeX */
     var protectedCurrencies = [];
     s = s.replace(CURRENCY_TOKEN_RE, function (_full, lead, tok) {
       var idx = protectedCurrencies.length;
@@ -653,7 +988,6 @@
     if (/\\(?:begin|end|tag|mathrm|text|mathbf|boldsymbol|frac|dfrac|tfrac|sigma|alpha|beta|gamma|delta|Delta|eta|theta|lambda|mu|pi|omega|top|langle|rangle|lVert|rVert|lvert|rvert|lfloor|rfloor|lceil|rceil|odot|middle|mid|varnothing|emptyset|times|cdot|to|approx|le|leq|ge|geq|neq|sum|sqrt|log|ln|exp|sin|cos|tan|left|right|uparrow|downarrow|%|,|\s)/.test(s)) {
       s = flattenTexMath(s);
     }
-    /* Strip dangling math delimiters (including orphan $ before math fractions, parens, brackets, or trailing = $) */
     s = s.replace(/\$(?=[\\A-Za-z_^{(\[\u0370-\u03ff\u2200-\u22ff])/g, "");
     s = s.replace(/\$(?=[0-9][0-9.,]*\/[\\A-Za-z\u0370-\u03ff\u2200-\u22ff0-9])/g, "");
     s = s.replace(/([A-Za-z0-9)\u0370-\u03ff\u2200-\u22ff])\$/g, "$1");
@@ -673,7 +1007,7 @@
     if (!text) {
       return "";
     }
-    if (text.length <= SNIPPET_RADIUS * 2 + 20) {
+    if (text.length <= SNIPPET_RADIUS * 2 + 24) {
       return text;
     }
     var intervals = findHighlightIntervals(text, tokens);
@@ -682,7 +1016,7 @@
     }
     var first = intervals[0][0];
     var start = Math.max(0, first - SNIPPET_RADIUS);
-    var end = Math.min(text.length, start + SNIPPET_RADIUS * 2 + 20);
+    var end = Math.min(text.length, start + SNIPPET_RADIUS * 2 + 24);
     if (end - start < SNIPPET_RADIUS * 2 && start > 0) {
       start = Math.max(0, end - SNIPPET_RADIUS * 2);
     }
@@ -712,8 +1046,13 @@
       resolveBasePrefixFromSrc: resolveBasePrefixFromSrc,
       resolveEntryUrl: resolveEntryUrl,
       normalizeText: normalizeText,
+      splitCjkLatinBoundaries: splitCjkLatinBoundaries,
+      stripStopwords: stripStopwords,
       tokenize: tokenize,
+      extractCjkBigrams: extractCjkBigrams,
+      extractQueryUnits: extractQueryUnits,
       expandTokenVariants: expandTokenVariants,
+      computeIdfMap: computeIdfMap,
       scoreEntry: scoreEntry,
       searchIndex: searchIndex,
       cleanLatexForDisplay: cleanLatexForDisplay,
@@ -1222,7 +1561,7 @@
         var safeHref = resolveEntryUrl(entry.url, basePrefix);
         var link = doc.createElement("a");
         link.id = "omni-search-opt-" + idx;
-        link.className = "omni-search-item" + (idx === activeIndex ? " is-active" : "");
+        link.className = "omni-search-item" + (entry.kind === "qa" ? " omni-search-item--qa" : "") + (idx === activeIndex ? " is-active" : "");
         link.setAttribute("role", "option");
         link.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");
         if (safeHref) {
@@ -1244,7 +1583,7 @@
 
         if (entry.badge) {
           var badge = doc.createElement("span");
-          badge.className = "omni-search-badge";
+          badge.className = "omni-search-badge" + (entry.kind === "qa" ? " omni-search-badge--qa" : "");
           badge.textContent = String(entry.badge);
           meta.appendChild(badge);
         }
@@ -1350,7 +1689,6 @@
       }
     });
 
-    /* Auto-open if URL carries ?q=... */
     try {
       var search = root.location && root.location.search ? root.location.search : "";
       if (search && search.indexOf("q=") !== -1) {

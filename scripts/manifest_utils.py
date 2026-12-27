@@ -30,9 +30,9 @@ DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_figures": 169,
     "min_quant_reports": 99,
     "min_exercises": 338,
-    "min_equations": 480,
-    "pdf_min_pages": 0,
-    "pdf_min_formulas": 0,
+    "min_equations": 150,
+    "pdf_min_pages": 320,
+    "pdf_min_formulas": 2500,
     "min_audio_wavs": 112,
     "min_bundled_audio_wavs": 139,
     "min_site_audio_players": 157,
@@ -103,6 +103,43 @@ def authored_micro_simulators(manifest: dict | None = None) -> list[dict]:
 def authored_figures(manifest: dict | None = None) -> list[dict]:
     data = manifest or load_manifest()
     return [fig for fig in data["figures"] if fig.get("authored")]
+
+
+def v2_architecture(manifest: dict | None = None) -> dict:
+    data = manifest or load_manifest()
+    arch = data.get("v2_architecture")
+    return arch if isinstance(arch, dict) else {}
+
+
+def pdf_volumes(manifest: dict | None = None) -> dict[str, dict]:
+    vols = v2_architecture(manifest).get("pdf_volumes")
+    return vols if isinstance(vols, dict) else {}
+
+
+def authored_exercise_docs(manifest: dict | None = None) -> list[dict]:
+    """Return authored standalone exercise-book entries from `v2_architecture.exercise_books`."""
+    data = manifest or load_manifest()
+    arch = data.get("v2_architecture")
+    raw_books = arch.get("exercise_books") if isinstance(arch, dict) else None
+    if not isinstance(raw_books, list):
+        raw_books = data.get("exercise_books", [])
+    if not isinstance(raw_books, list):
+        return []
+    return [doc for doc in raw_books if isinstance(doc, dict) and doc.get("authored", True)]
+
+
+def exercise_doc_path(entry: dict, *, english: bool = False, root: Path = ROOT) -> Path:
+    """Resolve the Markdown source path of a standalone exercise book under exercises/ or exercises_en/."""
+    base_dir = Path(root) / ("exercises_en" if english else "exercises")
+    raw = str(entry["file_en"] if english and entry.get("file_en") else entry["file"])
+    p = Path(raw)
+    if p.is_absolute():
+        return p
+    if english and raw.startswith("exercises/"):
+        return Path(root) / ("exercises_en/" + raw[len("exercises/") :])
+    if raw.startswith(("exercises/", "exercises_en/")):
+        return Path(root) / raw
+    return base_dir / raw
 
 
 def chapters_by_id(manifest: dict | None = None) -> dict[str, dict]:

@@ -741,7 +741,114 @@ canvas {
   border-radius: 0.22rem;
 }
 
-/* ---------------- Compact Embed Mode (?embed=1) ---------------- */
+/* ---------------- Real Audio Pack v2 Comparison Strip ---------------- */
+
+.v2-audio-strip {
+  background: var(--lab-card);
+  border: 1px solid var(--lab-line);
+  border-left: 4px solid var(--lab-indigo);
+  border-top: 1px solid var(--lab-line);
+  border-radius: var(--lab-radius);
+  padding: 0.85rem 1.02rem;
+  margin: 0.9rem 0 1rem;
+  box-shadow: var(--lab-shadow-sm);
+}
+
+.v2-audio-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  margin-bottom: 0.35rem;
+}
+
+.v2-audio-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 740;
+  color: var(--lab-indigo);
+}
+
+.v2-audio-badge {
+  display: inline-block;
+  font-family: var(--lab-font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  background: var(--lab-indigo-soft);
+  border: 1px solid var(--lab-indigo-border);
+  color: var(--lab-indigo);
+}
+
+.v2-audio-desc {
+  margin: 0 0 0.58rem;
+  font-size: 0.83rem;
+  color: var(--lab-muted);
+  line-height: 1.48;
+}
+
+.v2-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.58rem;
+}
+
+.v2-audio-item {
+  background: var(--lab-soft);
+  border: 1px solid var(--lab-line);
+  border-radius: var(--lab-radius-sm);
+  padding: 0.55rem 0.68rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.v2-audio-cap {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--lab-ink);
+  line-height: 1.35;
+}
+
+.v2-audio-meta {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--lab-muted);
+  line-height: 1.4;
+}
+
+.v2-audio-item audio {
+  width: 100%;
+  height: 34px;
+  margin: 0.25rem 0 0;
+}
+
+/* Live WebAudio Audition Button */
+button.btn-webaudio {
+  border-color: var(--lab-teal);
+  background: var(--lab-teal-soft);
+  color: var(--lab-teal);
+  font-weight: 700;
+}
+
+button.btn-webaudio:hover:not(:disabled) {
+  background: var(--lab-teal);
+  color: var(--lab-on-accent);
+  border-color: var(--lab-teal);
+}
+
+button.btn-webaudio.is-playing,
+button.btn-webaudio[aria-pressed="true"] {
+  background: var(--lab-red);
+  border-color: var(--lab-red);
+  color: var(--lab-on-accent);
+}
+
+/* ---------------- Compact Embed Mode (?embed=1 & ?tab=...) ---------------- */
 
 html.lab-embed body {
   background: transparent;
@@ -749,29 +856,74 @@ html.lab-embed body {
 
 html.lab-embed main {
   max-width: 100%;
-  padding: 0.65rem 0.75rem 0.9rem;
+  padding: 0.5rem 0.65rem 0.78rem;
 }
 
 html.lab-embed #topNav,
-html.lab-embed .hide-in-embed {
+html.lab-embed .lab-embed-nav-hide,
+html.lab-embed .embed-hide-table {
   display: none !important;
 }
 
+html.lab-embed header .kicker,
+html.lab-embed header .lab-tier-row,
+html.lab-embed header .badge-row,
+html.lab-embed header > .sub,
+html.lab-embed .hero-sub-full {
+  display: none !important;
+}
+
+html.lab-embed header,
+html.lab-embed header.hero {
+  margin-bottom: 0.45rem;
+}
+
 html.lab-embed h1 {
-  font-size: clamp(1.25rem, 2.6vw, 1.55rem);
-  margin-top: 0.15rem;
+  font-size: clamp(1.18rem, 2.3vw, 1.44rem);
+  margin: 0.08rem 0 0.28rem;
 }
 
 html.lab-embed section,
 html.lab-embed .lab-card {
-  padding: 0.82rem 0.92rem;
-  margin-bottom: 0.78rem;
+  padding: 0.76rem 0.88rem;
+  margin-bottom: 0.7rem;
   box-shadow: var(--lab-shadow-sm);
 }
 
+/* Keep a concise 1-sentence guided hint visible in ?embed=1 instead of tearing off .guide-card */
 html.lab-embed .guide-card {
-  margin: 0.55rem 0 0.78rem;
-  padding: 0.65rem 0.8rem;
+  display: block !important;
+  margin: 0.35rem 0 0.62rem;
+  padding: 0.48rem 0.74rem;
+}
+
+html.lab-embed .guide-card .guide-head {
+  margin-bottom: 0.24rem;
+}
+
+html.lab-embed .guide-card .guide-title {
+  margin: 0 0 0.24rem;
+  font-size: 0.82rem;
+}
+
+html.lab-embed .guide-card .guide-grid {
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+}
+
+html.lab-embed .guide-card .guide-grid > .guide-step:nth-child(n+2) {
+  display: none;
+}
+
+html.lab-embed .guide-card .guide-step {
+  padding: 0.32rem 0.54rem;
+  font-size: 0.81rem;
+  line-height: 1.42;
+}
+
+html.lab-embed .v2-audio-strip {
+  padding: 0.68rem 0.82rem;
+  margin: 0.68rem 0 0.72rem;
 }
 
 /* ---------------- Responsive Breakpoints ---------------- */

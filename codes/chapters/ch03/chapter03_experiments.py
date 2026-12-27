@@ -611,9 +611,14 @@ def _run_e03_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "sem_share_q8_pct": round(100.0 * r_sem / r_8, 4),
     }
     if trace:
-        print(format_trace_step(1, "Mimi Q=32 / 16 / 8 / 6 @ 12.5 Hz", f"{res['mimi_32cb_kbps']} / {res['mimi_16cb_kbps']} / {res['mimi_8cb_kbps']} / {res['mimi_6cb_kbps']} kbps"))
-        print(format_trace_step(2, "Qwen3-TTS / Single / S3 / Focal / TaDi (bps)", rates))
-        print(format_trace_step(3, "Payload B/s & semantic CB0 share (Q=32/16/8)", f"{res['mimi_32cb_bytes_per_s']}/{res['mimi_16cb_bytes_per_s']}/{res['mimi_8cb_bytes_per_s']} B/s | sem={res['sem_share_q32_pct']}%/{res['sem_share_q16_pct']}%/{res['sem_share_q8_pct']}%"))
+        if lang == "en":
+            print(format_trace_step(1, "Mimi Q=32 / 16 / 8 / 6 @ 12.5 Hz", f"{res['mimi_32cb_kbps']} / {res['mimi_16cb_kbps']} / {res['mimi_8cb_kbps']} / {res['mimi_6cb_kbps']} kbps"))
+            print(format_trace_step(2, "Qwen3-TTS / Single / S3 / Focal / TaDi (bps)", rates))
+            print(format_trace_step(3, "Payload B/s & semantic CB0 share (Q=32/16/8)", f"{res['mimi_32cb_bytes_per_s']}/{res['mimi_16cb_bytes_per_s']}/{res['mimi_8cb_bytes_per_s']} B/s | sem={res['sem_share_q32_pct']}%/{res['sem_share_q16_pct']}%/{res['sem_share_q8_pct']}%"))
+        else:
+            print(format_trace_step(1, "Mimi 12.5 Hz 截断码本 Q=32/16/8/6 码率", f"{res['mimi_32cb_kbps']} / {res['mimi_16cb_kbps']} / {res['mimi_8cb_kbps']} / {res['mimi_6cb_kbps']} kbps"))
+            print(format_trace_step(2, "Qwen3-TTS 与四款单流分词器理论码率 (bps)", rates))
+            print(format_trace_step(3, "每秒载荷字节与语义第 0 层占比 (Q=32/16/8)", f"{res['mimi_32cb_bytes_per_s']}/{res['mimi_16cb_bytes_per_s']}/{res['mimi_8cb_bytes_per_s']} B/s | 语义占比={res['sem_share_q32_pct']}%/{res['sem_share_q16_pct']}%/{res['sem_share_q8_pct']}%"))
     return res
 
 
@@ -626,9 +631,14 @@ def _run_e03_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     tok_seq = [1, 2, 3, 1, 2, 3, 4, 1, 2, 3, 5, 1, 2, 3]
     merged_seq = merge_acoustic_bigram(tok_seq, pair=(1, 2), new_id=100)
     if trace:
-        print(format_trace_step(1, "Fixed-rate algorithmic floor 1000/f_r", floor_ms))
-        print(format_trace_step(2, f"VFR run-length merge ({len(seq_fixed)} -> {len(vfr_units)} units)", f"ratio={len(seq_fixed)/len(vfr_units):.4f}x"))
-        print(format_trace_step(3, f"Acoustic BPE bigram (1,2)->100 ({len(tok_seq)} -> {len(merged_seq)} tokens)", f"ratio={len(tok_seq)/len(merged_seq):.4f}x"))
+        if lang == "en":
+            print(format_trace_step(1, "Fixed-rate algorithmic floor 1000/f_r", floor_ms))
+            print(format_trace_step(2, f"VFR run-length merge ({len(seq_fixed)} -> {len(vfr_units)} units)", f"ratio={len(seq_fixed)/len(vfr_units):.4f}x"))
+            print(format_trace_step(3, f"Acoustic BPE bigram (1,2)->100 ({len(tok_seq)} -> {len(merged_seq)} tokens)", f"ratio={len(tok_seq)/len(merged_seq):.4f}x"))
+        else:
+            print(format_trace_step(1, "固定帧率单帧物理延迟底线 1000/f_r (ms)", floor_ms))
+            print(format_trace_step(2, f"变帧率 (VFR) 游程合并 ({len(seq_fixed)} -> {len(vfr_units)} 单元)", f"序列压缩比={len(seq_fixed)/len(vfr_units):.4f}x"))
+            print(format_trace_step(3, f"声学 BPE 二元组 (1,2)->100 合并 ({len(tok_seq)} -> {len(merged_seq)} 步)", f"序列压缩比={len(tok_seq)/len(merged_seq):.4f}x"))
     return {
         "frame_floor_ms": floor_ms,
         "vfr_compression_ratio": round(len(seq_fixed) / len(vfr_units), 4),
@@ -645,9 +655,14 @@ def _run_e03_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     x_sn = np.linspace(-2.0, 2.0, 9)
     y_sn = snake_activation(x_sn, alpha=2.0)
     if trace:
-        print(format_trace_step(1, "k=5, s=2 interior overlap (checkerboard!)", interior_bad.astype(int).tolist()))
-        print(format_trace_step(2, "k=4, s=2 interior overlap (uniform)", interior_good.astype(int).tolist()))
-        print(format_trace_step(3, "BigVGAN Snake(x, alpha=2.0) monotone check", f"f(0)={y_sn[4]:.6f}, strictly_inc={bool(np.all(np.diff(y_sn) > 0.0))}"))
+        if lang == "en":
+            print(format_trace_step(1, "k=5, s=2 interior overlap (checkerboard!)", interior_bad.astype(int).tolist()))
+            print(format_trace_step(2, "k=4, s=2 interior overlap (uniform)", interior_good.astype(int).tolist()))
+            print(format_trace_step(3, "BigVGAN Snake(x, alpha=2.0) monotone check", f"f(0)={y_sn[4]:.6f}, strictly_inc={bool(np.all(np.diff(y_sn) > 0.0))}"))
+        else:
+            print(format_trace_step(1, "不可整除转置卷积 k=5, s=2 内部重叠计数（棋盘格混叠）", interior_bad.astype(int).tolist()))
+            print(format_trace_step(2, "可整除转置卷积 k=4, s=2 内部重叠计数（均匀平滑）", interior_good.astype(int).tolist()))
+            print(format_trace_step(3, "BigVGAN Snake(x, alpha=2.0) 周期激活单调性", f"f(0)={y_sn[4]:.6f}, 严格单调递增={bool(np.all(np.diff(y_sn) > 0.0))}"))
     return {
         "uneven_k5_s2_interior_min_max": [float(np.min(interior_bad)), float(np.max(interior_bad))],
         "divisible_k4_s2_interior_min_max": [float(np.min(interior_good)), float(np.max(interior_good))],
@@ -661,9 +676,14 @@ def _run_e03_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     max_stream_err = _run_causal_stream_fixture()
     tail_len = istft_streaming_tail_samples(1024, 256)
     if trace:
-        print(format_trace_step(1, "Irregular chunk schedule [1, 3, 5, 7, 11, 13] max |offline - stream|", max_stream_err))
-        print(format_trace_step(2, "Ring-buffer cache frames (k=3, d=1 & d=2)", [(3 - 1) * 1, (3 - 1) * 2]))
-        print(format_trace_step(3, "Streaming iSTFT OLA tail (N_fft=1024, H=256)", tail_len, unit="samples"))
+        if lang == "en":
+            print(format_trace_step(1, "Irregular chunk schedule [1, 3, 5, 7, 11, 13] max |offline - stream|", max_stream_err))
+            print(format_trace_step(2, "Ring-buffer cache frames (k=3, d=1 & d=2)", [(3 - 1) * 1, (3 - 1) * 2]))
+            print(format_trace_step(3, "Streaming iSTFT OLA tail (N_fft=1024, H=256)", tail_len, unit="samples"))
+        else:
+            print(format_trace_step(1, "非均匀分块 [1, 3, 5, 7, 11, 13] 流式与离线最大绝对误差", max_stream_err))
+            print(format_trace_step(2, "双层空洞卷积环形缓存帧数 (k=3, d=1 与 d=2)", [(3 - 1) * 1, (3 - 1) * 2]))
+            print(format_trace_step(3, "流式 iSTFT 重叠相加尾长 (N_fft=1024, H=256)", tail_len, unit="采样点"))
     return {
         "max_abs_err": max_stream_err,
         "cache_frames_l1_l2": [(3 - 1) * 1, (3 - 1) * 2],
@@ -676,8 +696,12 @@ def _run_e03_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     unity_err, m_hard, m_ola = _run_ola_vs_hard_fixture()
     supp = m_hard["max_seam_diff"] / max(m_ola["max_seam_diff"], 1e-12)
     if trace:
-        print(format_trace_step(1, "Complementary Hann unity err max |w_out + w_in - 1|", unity_err))
-        print(format_trace_step(2, "Hard cut vs 128-sample OLA max seam jump", f"{m_hard['max_seam_diff']:.4f} -> {m_ola['max_seam_diff']:.4f} ({supp:.2f}x suppression)"))
+        if lang == "en":
+            print(format_trace_step(1, "Complementary Hann unity err max |w_out + w_in - 1|", unity_err))
+            print(format_trace_step(2, "Hard cut vs 128-sample OLA max seam jump", f"{m_hard['max_seam_diff']:.4f} -> {m_ola['max_seam_diff']:.4f} ({supp:.2f}x suppression)"))
+        else:
+            print(format_trace_step(1, "互补 Hann 窗归一性误差 max |w_out + w_in - 1|", unity_err))
+            print(format_trace_step(2, "硬拼接 vs 128 采样点 OLA 交叉淡化接缝跳变", f"{m_hard['max_seam_diff']:.4f} -> {m_ola['max_seam_diff']:.4f} (咔哒声压制 {supp:.2f}x)"))
     return {
         "ola_unity_err": unity_err,
         "hard_max_seam_diff": round(m_hard["max_seam_diff"], 4),
@@ -697,8 +721,12 @@ def _run_e03_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     # Qwen2.5-Omni DiT blocks are 50 Hz mel frames (HF dit_config repeats=2), 24 + 24 frames, ~80 ms ODE.
     lat_qwen25_dit = streaming_latency_budget_ms(50.0, block_size_frames=24.0, lookahead_frames=24.0, compute_ms=80.0)
     if trace:
-        print(format_trace_step(1, "Upsampling chains (Code2Wav vs Mimi)", f"{code2wav_up}x vs {mimi_up}x (12.5 Hz -> 24 kHz)"))
-        print(format_trace_step(2, "First-packet latency comparison", f"Code2Wav={lat_code2wav['total_latency_ms']:.1f} ms | Mimi/Moshi={lat_mimi['algorithmic_latency_ms']:.1f} ms | CosyVoice2={lat_cosy2['algorithmic_latency_ms']:.1f} ms | Qwen2.5-DiT={lat_qwen25_dit['total_latency_ms']:.1f} ms"))
+        if lang == "en":
+            print(format_trace_step(1, "Upsampling chains (Code2Wav vs Mimi)", f"{code2wav_up}x vs {mimi_up}x (12.5 Hz -> 24 kHz)"))
+            print(format_trace_step(2, "First-packet latency comparison", f"Code2Wav={lat_code2wav['total_latency_ms']:.1f} ms | Mimi/Moshi={lat_mimi['algorithmic_latency_ms']:.1f} ms | CosyVoice2={lat_cosy2['algorithmic_latency_ms']:.1f} ms | Qwen2.5-DiT={lat_qwen25_dit['total_latency_ms']:.1f} ms"))
+        else:
+            print(format_trace_step(1, "上采样倍率链校验 (Code2Wav vs Mimi)", f"{code2wav_up}x vs {mimi_up}x (12.5 Hz -> 24 kHz)"))
+            print(format_trace_step(2, "四类流式声码器首包延迟对比", f"Code2Wav={lat_code2wav['total_latency_ms']:.1f} ms | Mimi/Moshi={lat_mimi['algorithmic_latency_ms']:.1f} ms | CosyVoice2={lat_cosy2['algorithmic_latency_ms']:.1f} ms | Qwen2.5-DiT={lat_qwen25_dit['total_latency_ms']:.1f} ms"))
     return {
         "code2wav_upsample": code2wav_up,
         "mimi_upsample": mimi_up,
@@ -722,8 +750,12 @@ def _run_e03_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     snr_music_ood = 10.0 * math.log10(float(np.mean(music_ood ** 2)) / max(float(np.mean((music_ood - q_mu) ** 2)), 1e-12))
     drop_db = snr_speech - snr_music_ood
     if trace:
-        print(format_trace_step(1, "Speech-trained 16-codebook in-domain SNR", round(snr_speech, 3), unit="dB"))
-        print(format_trace_step(2, "Music/sibilant OOD SNR & drop", f"{snr_music_ood:.3f} dB (drop = -{drop_db:.3f} dB)"))
+        if lang == "en":
+            print(format_trace_step(1, "Speech-trained 16-codebook in-domain SNR", round(snr_speech, 3), unit="dB"))
+            print(format_trace_step(2, "Music/sibilant OOD SNR & drop", f"{snr_music_ood:.3f} dB (drop = -{drop_db:.3f} dB)"))
+        else:
+            print(format_trace_step(1, "纯语音训练 16 码本在域内语音上的重建 SNR", round(snr_speech, 3), unit="dB"))
+            print(format_trace_step(2, "面对音乐/高频擦音域外输入 SNR 骤降", f"{snr_music_ood:.3f} dB (跌落 -{drop_db:.3f} dB)"))
     return {
         "speech_in_domain_snr_db": round(snr_speech, 3),
         "music_ood_snr_db": round(snr_music_ood, 3),
@@ -740,9 +772,14 @@ def _run_e03_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     cap_util = codebook_utilization_and_perplexity(fsq_cap["token_ids"], int(fsq_cap["vocab_size"]))
     cap_lat = streaming_latency_budget_ms(12.5, block_size_frames=1.0, lookahead_frames=0.0, compute_ms=17.0)
     if trace:
-        print(format_trace_step(1, "Split-RVQ MSE & 6D FSQ [4]^6 active codes", f"MSE={split_res['recon_mse']:.6f}, active={int(cap_util['active_codes'])}/{int(fsq_cap['vocab_size'])}"))
-        print(format_trace_step(2, "Causal Conv1D stream err & OLA vs Hard click ratio", f"err={max_stream_err:.2e}, click={m_ola['click_ratio']:.3f}x vs {m_hard['click_ratio']:.3f}x"))
-        print(format_trace_step(3, "12.5 Hz E2E first-packet latency", round(cap_lat["total_latency_ms"], 2), unit="ms"))
+        if lang == "en":
+            print(format_trace_step(1, "Split-RVQ MSE & 6D FSQ [4]^6 active codes", f"MSE={split_res['recon_mse']:.6f}, active={int(cap_util['active_codes'])}/{int(fsq_cap['vocab_size'])}"))
+            print(format_trace_step(2, "Causal Conv1D stream err & OLA vs Hard click ratio", f"err={max_stream_err:.2e}, click={m_ola['click_ratio']:.3f}x vs {m_hard['click_ratio']:.3f}x"))
+            print(format_trace_step(3, "12.5 Hz E2E first-packet latency", round(cap_lat["total_latency_ms"], 2), unit="ms"))
+        else:
+            print(format_trace_step(1, "Split-RVQ 重建 MSE 与 6 维 FSQ [4]^6 活跃码字", f"MSE={split_res['recon_mse']:.6f}, 活跃={int(cap_util['active_codes'])}/{int(fsq_cap['vocab_size'])}"))
+            print(format_trace_step(2, "因果 Conv1D 流式误差与 OLA 抗爆音比", f"误差={max_stream_err:.2e}, OLA 咔哒比={m_ola['click_ratio']:.3f}x vs 硬切 {m_hard['click_ratio']:.3f}x"))
+            print(format_trace_step(3, "12.5 Hz 端到端首包延迟闭环", round(cap_lat["total_latency_ms"], 2), unit="ms"))
     return {
         "split_rvq_mse": round(float(split_res["recon_mse"]), 6),
         "fsq_active_codes": int(cap_util["active_codes"]),
@@ -767,7 +804,12 @@ def _run_e03_19(trace: bool = False, lang: str = "zh") -> dict:
         for t in ("T1_55", "T2_35", "T3_214", "T4_51")
     )
     if trace:
-        print(format_trace_step(1, "4-tone moments (st)", f"T1={c_male['T1_55']['mean_st']:.2f}, T2={c_male['T2_35']['slope_st']:+.2f}, T3={c_male['T3_214']['curv_st']:+.2f}, T4={c_male['T4_51']['slope_st']:+.2f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Mandarin 4-tone orthogonal moments (semitones)", f"T1_mean={c_male['T1_55']['mean_st']:.2f}, T2_slope={c_male['T2_35']['slope_st']:+.2f}, T3_curv={c_male['T3_214']['curv_st']:+.2f}, T4_slope={c_male['T4_51']['slope_st']:+.2f}", unit="st"))
+            print(format_trace_step(2, "Speaker transposition check (male 130 Hz vs female 230 Hz)", f"T1 start={c_male['T1_55']['f0_hz'][0]:.2f} vs {c_female['T1_55']['f0_hz'][0]:.2f} Hz -> max semitone diff={err:.2e}", unit="st"))
+        else:
+            print(format_trace_step(1, "普通话四声正交多项式矩（半音刻度）", f"阴平均值={c_male['T1_55']['mean_st']:.2f}, 阳平斜率={c_male['T2_35']['slope_st']:+.2f}, 上声曲率={c_male['T3_214']['curv_st']:+.2f}, 去声斜率={c_male['T4_51']['slope_st']:+.2f}", unit="st"))
+            print(format_trace_step(2, "跨说话人半音平移不变性（男 130 Hz vs 女 230 Hz）", f"阴平起频={c_male['T1_55']['f0_hz'][0]:.2f} vs {c_female['T1_55']['f0_hz'][0]:.2f} Hz -> 最大半音偏差={err:.2e}", unit="st"))
     return {
         "t1_mean_st": round(float(c_male["T1_55"]["mean_st"]), 4),
         "t2_slope_st": round(float(c_male["T2_35"]["slope_st"]), 4),
@@ -786,7 +828,12 @@ def _run_e03_20(trace: bool = False, lang: str = "zh") -> dict:
         pitch_weight_semantic=0.05, fsq_levels=(5, 5, 5), n_residual_codes=16, seed=1802,
     )
     if trace:
-        print(format_trace_step(1, "Semantic K-means vs ToneUnit FSQ vs Residual Pitch VQ", f"acc: {res['semantic_tone_acc']:.4f} -> {res['toneunit_fsq_tone_acc']:.4f} -> {res['residual_vq_tone_acc']:.4f}"))
+        if lang == "en":
+            print(format_trace_step(1, "Low-bitrate semantic K-means baseline (pitch weight=0.05)", f"tone_acc={res['semantic_tone_acc']:.4f} (tone collapsed into semantic clusters)"))
+            print(format_trace_step(2, "ToneUnit FSQ [5,5,5] vs Residual Pitch VQ (16 codes)", f"FSQ_acc={res['toneunit_fsq_tone_acc']:.4f} -> Residual_VQ_acc={res['residual_vq_tone_acc']:.4f} (pitch contour recovered)"))
+        else:
+            print(format_trace_step(1, "低码率语义 K-means 基线（基频权重 0.05）", f"四声辨识率={res['semantic_tone_acc']:.4f}（声调信息被语义聚类淹没）"))
+            print(format_trace_step(2, "ToneUnit FSQ [5,5,5] 与残差基频 VQ (16 码字) 恢复对比", f"FSQ={res['toneunit_fsq_tone_acc']:.4f} -> 残差基频 VQ={res['residual_vq_tone_acc']:.4f}（声调辨义成功恢复）"))
     return res
 
 EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
@@ -891,8 +938,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e03_08,
         section="§3.2.1",
         kernel="ch03/core/vq_rvq_fsq.py",
-        try_it_zh="配合试听 ch03_rvq_q1/q2/q4 WAV，亲耳验证前两级贡献最大、后级边际递减。",
-        try_it_en="Listen to ch03_rvq_q1/q2/q4 WAVs to hear diminishing residual returns across Q.",
+        try_it_zh="调整截断码本数 active_q（1–8），并配合试听 ch03_rvq_q1/q2/q4 WAV 验证前两级贡献最大、后级边际递减。",
+        try_it_en="Sweep active_q (1-8) and listen to ch03_rvq_q1/q2/q4 WAVs to observe diminishing residual returns.",
     ),
     ExerciseSpec(
         id="E03-09",
@@ -930,8 +977,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e03_11,
         section="§3.3.1",
         kernel="ch03/core/vq_rvq_fsq.py",
-        try_it_zh="将 S3 的理论位数换成逐码整位打包，再看 Mimi 32 层扩展。",
-        try_it_en="Round S3 up to whole bits per index and check the 32-codebook Mimi extension.",
+        try_it_zh="调整帧率参数 frame_rate_hz（默认 12.5 Hz），观察码率线性缩放，再核对 Mimi 32 层与 S3 整位打包扩展。",
+        try_it_en="Vary frame_rate_hz (default 12.5 Hz) to watch linear bitrate scaling alongside S3 whole-bit rounding and Mimi 32-codebook extension.",
     ),
     ExerciseSpec(
         id="E03-12",

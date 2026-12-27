@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 517.8" width="1140" height="517.8" role="img" aria-label="Fig. 168 · Uniform PCM Quantization, ±Δ/2 Sawtooth Error &amp; Clipping (Ch00 §0.1.2)">
-  <title>Fig. 168 · Uniform PCM Quantization, ±Δ/2 Sawtooth Error &amp; Clipping (Ch00 §0.1.2)</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 517.8" width="1140" height="517.8" role="img" aria-label="Uniform Quantization Staircase, ±Δ/2 Sawtooth Error, and Overload Clipping">
+  <title>Uniform Quantization Staircase, ±Δ/2 Sawtooth Error, and Overload Clipping</title>
   <desc>Why 16-bit audio needs bit depth to lower floor noise yet avoids 0 dBFS: a 3-panel geometric view</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -30,13 +30,13 @@
   </defs>
   <rect x="0.75" y="0.75" width="1138.5" height="516.3" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
-  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Fig. 168 · Uniform PCM Quantization, ±Δ/2 Sawtooth Error &amp; Clipping (Ch00 §0.1.2)</text>
+  <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Uniform Quantization Staircase, ±Δ/2 Sawtooth Error, and Overload Clipping</text>
   <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Why 16-bit audio needs bit depth to lower floor noise yet avoids 0 dBFS: a 3-panel geometric view</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="354.67" height="367.8" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="81" width="352.67" height="32" fill="#0F6A73" rx="6" />
   <rect x="23" y="106" width="352.67" height="7" fill="#0F6A73" />
-  <text x="199.33" y="97" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">① Uniform PCM Quantization</text>
+  <text x="199.33" y="97" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1. Uniform PCM Quantization</text>
   <text x="199.33" y="128" font-size="10.4" fill="#0A4C53" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Δ = 2·Amax / 2^B (shown: B = 3 bit)</text>
   <rect x="34" y="142" width="330.67" height="142" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="47" y1="165.48" x2="353.67" y2="165.48" stroke="#ECE8DE" stroke-width="0.8" />
@@ -62,7 +62,7 @@
   <rect x="392.67" y="80" width="354.67" height="367.8" fill="#FFFFFF" rx="7" stroke="#E8C38A" stroke-width="1.35" />
   <rect x="393.67" y="81" width="352.67" height="32" fill="#B45309" rx="6" />
   <rect x="393.67" y="106" width="352.67" height="7" fill="#B45309" />
-  <text x="570" y="97" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">② ±Δ/2 Sawtooth Quant. Error</text>
+  <text x="570" y="97" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2. ±Δ/2 Sawtooth Quantization Error</text>
   <text x="570" y="128" font-size="10.4" fill="#803905" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">e[n] ∈ [-Δ/2, +Δ/2], var. σ_e² = Δ²/12</text>
   <rect x="404.67" y="142" width="330.67" height="142" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
   <line x1="421.67" y1="215.64" x2="722.33" y2="215.64" stroke="#B8B09E" stroke-width="1" />
@@ -80,7 +80,7 @@
   <rect x="763.33" y="80" width="354.67" height="367.8" fill="#FFFFFF" rx="7" stroke="#E9A9A4" stroke-width="1.35" />
   <rect x="764.33" y="81" width="352.67" height="32" fill="#B42318" rx="6" />
   <rect x="764.33" y="106" width="352.67" height="7" fill="#B42318" />
-  <text x="940.67" y="97" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">③ Clipping &amp; Crest Factor Tradeoff</text>
+  <text x="940.67" y="97" font-size="12.2" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3. Clipping &amp; Crest Factor Tradeoff</text>
   <text x="940.67" y="128" font-size="10.4" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Speech crest factor CF ≈ 12–15 dB</text>
   <rect x="775.33" y="142" width="330.67" height="142" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
   <rect x="790.33" y="180" width="300.67" height="71.28" fill="#F3FAF6" />
@@ -98,5 +98,5 @@
   <text x="940.67" y="429.8" font-size="8.25" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Headroom &gt; Full Scale</text>
   <rect x="22" y="459.8" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
   <rect x="22" y="459.8" width="4.5" height="34" fill="#0F6A73" rx="2" />
-  <text x="37" y="476.8" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Formula note: Full-scale sine SQNR = 6.02·B + 1.76 dB; with speech crest factor CF ≈ 12 dB (9 dB above a 3 dB sine), reserve matching headroom in effective dynamic range.</tspan></text>
+  <text x="37" y="476.8" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Key formula: Full-scale sine SQNR = 6.02·B + 1.76 dB; real speech has a 12–15 dB crest factor, requiring headroom to avoid clipping.</tspan></text>
 </svg>

@@ -10,29 +10,32 @@ description: >-
 
 # Omni Release & CI Runbook
 
-Ground truth: **36** live HTML pages + **28** redirects per site (`site/`, `site_en/`), **86** language-bar docs, `edition_cutoff_date: "2026-12-25"`, **2** portable course intros, **2** tagged PDF/UA-1 volumes (`dist/omni-lm-tutorial.pdf` & `dist/omni-lm-tutorial-en.pdf`; 2026-12-25 measured baseline: ZH **1,031** pages / **44.10 MiB** / `/Formula=16,967`, EN **1,105** pages / **40.59 MiB** / `/Formula=16,638`, **575** bookmarks each, `min_CTM = 0.7500`; hard limits `< 50 MiB`, `min_CTM >= 0.74`, release floor `pdf_min_pages: 950` via `--min-pages 950`, clickable right-aligned TOC page numbers), and **80** unit test suites / **847** test cases (tiered into **53** always-green Class A+B suites and **27** Phase B release-restored Class C suites).
+Ground truth: **61** live HTML pages + **28** redirects = **89** HTML per site (`site/`, `site_en/`, incl. `00_overview.html`, `labs.html`, `ex00..ex22*.html`, 6-Tab ecosystem dashboard, 96-question search, and **212** `<audio>` players/site), **138** language-bar docs, **45 + 45** pedagogical SVGs, **162** bundled WAVs (`assets/audio/audio_peaks.json`: `89.8 KiB`), **69** top-level scripts under `scripts/`, `edition_cutoff_date: "2026-12-25"`, **2** portable course intros, tagged three-volume PDF/UA-1 publications (8 committed PDFs in `git ls-files dist/`: 6 three-volume editions `dist/omni-lm-tutorial-vol{1,2,3}.pdf` & `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf` plus 2 compatible default volumes `dist/omni-lm-tutorial.pdf` & `dist/omni-lm-tutorial-en.pdf`; 2026-12-25 measured baseline: ZH 3-volume total **901** pp / **42.31 MiB** / **735** bookmarks / **8,005** formulas—Vol. I `406` pp / `24.65 MiB` / `427` bookmarks / `/Formula=3,517`, Vol. II `219` pp / `9.06 MiB` / `232` bookmarks / `/Formula=973`, Vol. III `276` pp / `8.60 MiB` / `76` bookmarks / `/Formula=3,515`; EN 3-volume total **934** pp / **36.79 MiB** / **735** bookmarks / **8,170** formulas—Vol. I `438` pp / `21.75 MiB` / `427` bookmarks / `/Formula=3,733`, Vol. II `226` pp / `7.57 MiB` / `232` bookmarks / `/Formula=939`, Vol. III `272` pp / `7.47 MiB` / `76` bookmarks / `/Formula=3,498`, `min_CTM = 0.7500`; hard limits `< 50 MiB`, `min_CTM >= 0.74`, release floor `pdf_min_pages: 320` & `pdf_min_formulas: 2500`, built with `--volume all`), and **86** unit test suites / **893** test cases under `tests/` plus **4** workshops / **20** smoke tests under `workshops/`.
 
-> **Active gates & floor contracts**: `scripts/verify_phase2_conservation.py` (dual `migration` + `baseline` guards) and the PDF lower-bound constants in `scripts/quality_check{,_en}.py` (`EXPECTED_PDF_MIN_PAGES=950` read from `scripts/book_manifest.json:quality_floors.pdf_min_pages` with `950` fallback, `EXPECTED_PDF_MIN_FORMULAS=10000`, `EXPECTED_PDF_MIN_LBODY=500`) remain **active** in release verification alongside semantic fact preservation (`scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check` + Formula Diff Guard) and real browser CDP verification (`scripts/verify_site_browser.mjs`); `min_equations: 480` in `scripts/book_manifest.json:quality_floors` is strictly enforced by `scripts/quality_check.py` and `scripts/quality_check_en.py`.
+> **Active gates & floor contracts**: `scripts/verify_phase2_conservation.py` (dual `migration` + `baseline` guards) and the PDF lower-bound constants in `scripts/quality_check{,_en}.py` (`EXPECTED_PDF_MIN_PAGES=320` read from `scripts/book_manifest.json:quality_floors.pdf_min_pages` with `320` fallback, `EXPECTED_PDF_MIN_FORMULAS=2500` read from `pdf_min_formulas`, `EXPECTED_PDF_MIN_LBODY=500`) remain **active** in release verification alongside semantic fact preservation (`scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check` + Formula Diff Guard) and real browser CDP verification (`scripts/verify_site_browser.mjs`); `min_equations: 420` (443 numbered `\tag` equations) and `min_bundled_audio_wavs: 162` in `scripts/book_manifest.json:quality_floors` are strictly enforced by `scripts/quality_check.py` and `scripts/quality_check_en.py`.
 
 ## 1. Strict Upstream-to-Downstream Rebuild Order
 
 Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML assets, PDF `/SourceDigest` & `/HTMLInputSHA256`) depend strictly on upstream outputs:
 
-1. **18 Audio Manifests & Waveform Peaks** (if any audio script, `core/*.py`, or bundled WAV changed):
+1. **18 Audio Manifests, Audio Pack v2 & Waveform Peaks** (if any audio script, `core/*.py`, or bundled WAV changed):
    ```bash
    for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
      mod="${s%.py}"; mod="${mod//\//.}"
      .venv/bin/python -m "$mod" && .venv/bin/python -m "$mod" --check
    done
+   .venv/bin/python scripts/build_audio_pack_v2.py --check
+   .venv/bin/python scripts/audit_audio_v2.py
    .venv/bin/python scripts/build_audio_peaks.py
    .venv/bin/python scripts/build_audio_peaks.py --check
    ```
-2. **Anchors & 86 Language Bars** (if chapters/handbooks changed):
+2. **Anchors, 138 Language Bars & v2 SSOT** (if chapters/handbooks/exercises changed):
    ```bash
    .venv/bin/python scripts/chapter_anchors.py --write
    .venv/bin/python scripts/language_bars.py --check
+   .venv/bin/python scripts/sync_ssot_artifacts.py --check
    ```
-3. **169 ZH + 169 EN Figures & 39 ZH + 39 EN Pedagogical SVGs** (if plot scripts, `quant_style.py`, `book_manifest.json`, `SOURCES.lock.json`, snapshots, `core/*.py`, `figure_en_translations.json`, `scripts/svg_kit/*.py`, `scripts/make_svgs_en.py`, or `scripts/svg_en_translations.json` changed):
+3. **169 ZH + 169 EN Figures & 45 ZH + 45 EN Pedagogical SVGs** (if plot scripts, `quant_style.py`, `book_manifest.json`, `SOURCES.lock.json`, snapshots, `core/*.py`, `figure_en_translations.json`, `scripts/svg_kit/*.py`, `scripts/make_svgs_en.py`, or `scripts/svg_en_translations.json` changed):
    ```bash
    .venv/bin/python scripts/make_quant_part1.py
    .venv/bin/python scripts/make_quant_part2.py
@@ -48,7 +51,7 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
    .venv/bin/python scripts/generate_readme_svgs.py
    .venv/bin/python scripts/generate_readme_svgs.py --check
    ```
-5. **Static Course Sites** (`site/` + `site_en/`, 36 live HTML + 28 redirects each):
+5. **Static Course Sites** (`site/` + `site_en/`, 61 live HTML + 28 redirects = 89 HTML each):
    ```bash
    .venv/bin/python scripts/build_site.py
    .venv/bin/python scripts/build_site_en.py
@@ -60,13 +63,13 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
    .venv/bin/python scripts/course_home/export_portable.py --check
    .venv/bin/python scripts/course_home_en/export_portable.py --check
    ```
-7. **Tagged PDF/UA-1 Volumes** (release date aligned to `edition_cutoff_date: "2026-12-25"`, release floor `--min-pages 950`):
+7. **Tagged Three-Volume PDF/UA-1 Publications** (release date aligned to `edition_cutoff_date: "2026-12-25"`, `--volume all` with dynamic `book_manifest.json` per-volume gates):
    ```bash
    # Local interactive release builds MUST use fault-isolated dual-process parallel rebuild
    # (each process commits independently through dist/.publication.lock; --fast is draft-only, never for releases).
    # Note: scripts/build_pdf_both.py is restricted to stateless CI workflows (e.g., .github/workflows/candidate.yml).
-   .venv/bin/python scripts/build_pdf.py --build-date 2026-12-25 --min-pages 950 &
-   .venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-25 --min-pages 950 &
+   .venv/bin/python scripts/build_pdf.py --volume all --build-date 2026-12-25 &
+   .venv/bin/python scripts/build_pdf_en.py --volume all --build-date 2026-12-25 &
    wait
    ```
 
@@ -88,12 +91,12 @@ Never invert stages—downstream digests (`MANIFEST.json`, PNG `tEXt`, HTML asse
 - **Site-wide GitHub repository link contract & local `/docs/<stem>.html` preview**: `scripts/site_shell.py` renders **5** right-side topbar controls (`全文搜索 /` | GitHub button `class="topnav-github"` with `target="_blank" rel="noopener noreferrer"` | `EN`/`ZH` | `暗黑` | `新手模式`). Keep the GitHub repository entry link (`https://github.com/nanless/omni-language-model-tutorial`, `target="_blank" rel="noopener noreferrer"`) synchronized across the topbar, both bilingual home pages (`scripts/course_home{,_en}/index.html` & `assets/readme/course-intro{,-en}.html`), all 8 compiled `docs/*.html` guides, the Pages root portal `index.html` generated by `scripts/stage_pages.py`, both PDF covers (`scripts/build_pdf{,_en}.py`), and all 14 interactive browser tools (`assets/readme/lab/`). Local previews via `scripts/serve_site.py` render `/docs/<stem>.html` on demand in memory from `docs/<stem>.md` (and `302`-redirect registered `/docs/<stem>.md` requests to `/docs/<stem>.html` unless `?raw=1` is passed) to match the staged Pages output; `tests/test_frontend_and_audio_tooling.py` verifies `serve_site.py`, `site_data_bundle.py`, `site_shell.py` (including the 5 right-side topbar controls and `topnav-github`), `build_audio_peaks.py`, `apply_real_voice_fade.py`, and `make_svgs_en.py` offline in memory.
 - **Frontend runtime regression guardrails (`scripts/site_assets/site.js`)**: `site.js` serializes MathJax startup and post-toggle/resize typesetting through a `mathReflowChain` promise queue + `watchMathStartup()`, calling `window.fitWideDisplayMath()` (including labeled-equation tag collision refinement) to prevent horizontal overflow; auto-opens collapsed ancestor `<details>` on `#hash` navigation via `ensureArchiveOpenForTarget` (`hashchange` + `toggle` scoped reflow); enforces mutually exclusive audio playback with deterministic fallback waveforms when `assets/audio/audio_peaks.json` is unavailable; enforces mutually exclusive topbar dropdowns + `Escape` dismissal and auto-dismisses glossary tooltips on scroll/Escape; displays a clear preference-saved toast when toggling Beginner mode on pages without collapsible proof/reading blocks; and wraps `localStorage` access plus print-mode `<details>` open/restore safely.
 - **macOS `PingFang SC`/`Songti SC` Kangxi radical corruption gate**: on macOS, Chrome PDF export with `PingFang SC` or `Songti SC` corrupts `/ToUnicode` maps into Kangxi radicals (`U+2E80..U+2FDF`). `scripts/build_pdf.py` MUST bridge HTML and embedded SVG CJK fonts to `STHeiti` and enforce its hard radical-corruption check rejecting any `U+2E80..U+2FDF` codepoints.
-- **Keep `dist/` clean, MathJax untouched & `reports/` 21-file red line**: only `dist/omni-lm-tutorial.pdf` and `dist/omni-lm-tutorial-en.pdf` belong in Git (never commit `dist/combined*.html`, `printed-*.pdf`, `validated-*.pdf`, or `draft-*.pdf`); keep `scripts/vendor/mathjax-3.2.2/` byte-identical and never drop stray files inside it. Under `reports/`, keep ONLY the **13 core evidence ledgers** (including `reports/snapshots/2026-12.json`) + **8 Phase 2 conservation JSONs** (`reports/carbon_phase2_chapter_mapping_2026-12-21.json` and the 7 `reports/phase2_*.json` files — **21 files total**): NEVER write process review Markdown into `reports/`, and NEVER delete any of these 21 files.
-- **PDF hard gates & mandatory rendered-image visual inspection (2026-12-25 baseline: ZH `1,031` pp / `44.10 MiB` / `/Formula=16,967`, EN `1,105` pp / `40.59 MiB` / `/Formula=16,638`, `575` bookmarks each, `min_CTM = 0.7500`)**: size `< 50 MiB`, `min_CTM >= 0.74`, release build floor `pdf_min_pages: 950` (`--min-pages 950`), `EXPECTED_PDF_MIN_FORMULAS=10000`, `/DisplayDocTitle=true`, clickable right-aligned TOC page numbers (`validate_pdf_toc_page_numbers`, currently `575/575` H1/H2/H3 entries—conserved dynamically with authored chapter headings—with embedded `/FontFile2` + `/ToUnicode` TrueType digits and `/Artifact /Layout` vector dotted leaders), zero narrow-column short-reference orphan wraps (`validate_pdf_no_orphan_wraps`), valid `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` (verified by `tests/test_phase5_pdf_regressions.py` + `scripts/quality_check{,_en}.py`). **Mandatory post-export PDF-to-image visual QA**: after compiling release PDFs, render representative pages (cover, TOC, dense math/table pages, SVG figures, CJK headings) to images and visually inspect them to verify zero global scale-factor anomalies, zero page clipping, zero broken SVGs, and zero CJK / Kangxi radical (`U+2E80–U+2FDF`) corruption before sign-off.
+- **Keep `dist/` clean (8 tracked PDFs), MathJax untouched & `reports/` 21-file red line**: `git ls-files dist/` tracks exactly 8 release PDFs—the 6 three-volume editions (`dist/omni-lm-tutorial-vol{1,2,3}.pdf`, `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`) plus 2 compatible default volumes (`dist/omni-lm-tutorial.pdf`, `dist/omni-lm-tutorial-en.pdf`); never commit `dist/combined*.html`, `printed-*.pdf`, `validated-*.pdf`, or `draft-*.pdf`. Keep `scripts/vendor/mathjax-3.2.2/` byte-identical and never drop stray files inside it. Under `reports/`, keep ONLY the **13 core evidence ledgers** (including `reports/snapshots/2026-12.json`) + **8 Phase 2 conservation JSONs** (`reports/carbon_phase2_chapter_mapping_2026-12-21.json` and the 7 `reports/phase2_*.json` files — **21 files total**): NEVER write process review Markdown into `reports/`, and NEVER delete any of these 21 files.
+- **PDF hard gates & mandatory rendered-image visual inspection (2026-12-25 three-volume baseline: ZH `901` pp / `42.31 MiB` / `735` bookmarks / `8,005` formulas [Vol. I `406` pp / `24.65 MiB` / `/Formula=3,517`, Vol. II `219` pp / `9.06 MiB` / `/Formula=973`, Vol. III `276` pp / `8.60 MiB` / `/Formula=3,515`]; EN `934` pp / `36.79 MiB` / `735` bookmarks / `8,170` formulas [Vol. I `438` pp / `21.75 MiB` / `/Formula=3,733`, Vol. II `226` pp / `7.57 MiB` / `/Formula=939`, Vol. III `272` pp / `7.47 MiB` / `/Formula=3,498`], `min_CTM = 0.7500`)**: per-volume size `< 50 MiB`, `min_CTM >= 0.74`, release floors `pdf_min_pages: 320` and `pdf_min_formulas: 2500` (`EXPECTED_PDF_MIN_LBODY=500`), `/DisplayDocTitle=true`, clickable right-aligned TOC page numbers (`validate_pdf_toc_page_numbers`, conserved dynamically with authored headings across all 3 volumes: `427` Vol. I + `232` Vol. II + `76` Vol. III = `735` bookmarks, with embedded `/FontFile2` + `/ToUnicode` TrueType digits and `/Artifact /Layout` vector dotted leaders), zero narrow-column short-reference orphan wraps (`validate_pdf_no_orphan_wraps`), valid `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` (verified by `tests/test_phase5_pdf_regressions.py` + `scripts/quality_check{,_en}.py`). **Mandatory post-export PDF-to-image visual QA**: after compiling release PDFs, render representative pages (cover, TOC, dense math/table pages, SVG figures, CJK headings) to images and visually inspect them to verify zero global scale-factor anomalies, zero page clipping, zero broken SVGs, and zero CJK / Kangxi radical (`U+2E80–U+2FDF`) corruption before sign-off.
 - **Equation sub-tags & `real_voice` whitelist**: `build_site.py`, `quality_check{,_en}.py`, `review_bilingual.py`, and `check_exercise_catalog.py` enforce the `\tag{c-ka}` monotonic sub-tag and `assets/audio/real_voice/MANIFEST.json` contracts—see [`omni-chapter-evidence-sync`](../omni-chapter-evidence-sync/SKILL.md) §5 and [`omni-audio-lab-authoring`](../omni-audio-lab-authoring/SKILL.md) §2 for full rules.
 - **Portable home authoring**: edit `scripts/course_home{,_en}/{index.html,home.css,home.js}` and validate via `export_portable.py --check` (zero autoplay, valid `site/` links, zero EN CJK outside the `简体中文` switcher).
 - **PDF regression diffing**: run `scripts/compare_pdf_editions.py` after changing `scripts/pdf_math.js` or `scripts/pdf_optimize.py`, and verify visual checklists in `docs/pdf-reading-check.md` and `docs/pdf-reading-check-en.md`.
-- **GitHub Actions runtime & candidate pre-print guardrails**: `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, and `.github/workflows/candidate.yml` pin Node 24 native Actions (`actions/checkout@v6`, `actions/setup-python@v6`, `actions/setup-node@v6`, `actions/configure-pages@v6`, `actions/upload-artifact@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`) with Python `3.13` and Node `22`. `.github/workflows/candidate.yml` runs a mandatory pre-print fast-check stage (fact preservation, anchors, language bars, `scripts/verify_pdf_math_preflight.py`, `quality_check.check_chapters` / `quality_check_en.check_chapters_en`, forbidden-term unit test, and headless Chrome `assets/readme/lab/check-labs-browser.mjs`) before invoking Chromium PDF compilation (`build_pdf_both.py ... --min-pages 950`), then runs the full unmodified `scripts/run_portable_ci.py` gate stack.
+- **GitHub Actions runtime & candidate pre-print guardrails**: `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, and `.github/workflows/candidate.yml` pin Node 24 native Actions (`actions/checkout@v6`, `actions/setup-python@v6`, `actions/setup-node@v6`, `actions/configure-pages@v6`, `actions/upload-artifact@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`) with Python `3.13` and Node `22`. `.github/workflows/candidate.yml` runs a mandatory pre-print fast-check stage (fact preservation, anchors, language bars, `scripts/verify_pdf_math_preflight.py`, `quality_check.check_chapters` / `quality_check_en.check_chapters_en`, forbidden-term unit test, and headless Chrome `assets/readme/lab/check-labs-browser.mjs`) before invoking Chromium PDF compilation (`build_pdf_both.py --volume all --build-date ... --min-pages "$MIN_PAGES"` using dynamic `book_manifest.json` thresholds), then runs the full unmodified `scripts/run_portable_ci.py` gate stack.
 - **Operational gotchas & `stage_pages.py` whitelist**: `scripts/run_portable_ci.py` skips `export-labs.mjs --check` locally if `node` is absent from `PATH` (hard-fails only when `CI` is set), so always run Tier 3 explicitly; `scripts/stage_pages.py` packages a strict whitelist—including `assets/audio/audio_peaks.json`, `assets/audio/real_voice/downloaded/*.{wav,json}`, `assets/readme/lab/lab_core.{css,js}`, `scripts/omni_lab.py`, and 8 compiled `docs/*.html` guides (`glossary`, `learning-path`, `learning-path-en`, `audio-listening`, `evidence-review`, `replay-duplex`, `source-authority`, `benchmark-sources`) wrapped with `enhance_tables()` and `THEME_INIT_SCRIPT` so both the 8 guides and root `index.html` inherit main-site dark theme & dark-mode button/card styling from `localStorage['omni_tutorial_theme']`—and verifies every local `href`/`src`/`poster`/`meta refresh` URL and `#fragment` resolves inside the staged bundle (NEVER author relative links in chapters or handbooks such as `codes/chapters/ch00/research{,_en}/README.md` pointing to unstaged directories outside this whitelist); `scripts/release_record.py _pages <record.json> --create` opens its target with mode `"x"` and fails if the file already exists.
 
 ## 3. Full Release Gate Stack (`--profile zh-dev | full-release`, 8-Way Review & Browser CDP)
@@ -106,24 +109,29 @@ Run verification matching the active workflow profile (`zh-dev` during Phase A C
 # 1. Master portable CI with explicit profile selection:
 #    --profile zh-dev       : Phase A fast gate (ZH style_lint, fact preservation via audit_fact_preservation.py,
 #                             G3/G7 hard checks, 53 Class A+B unit test suites, skips EN 1:1 & PDF locks)
-#    --profile full-release : Full bilingual gate (fact preservation, anchors, 86 language bars, ZH/EN style_lint
-#                             --strict, portable course homes, README SVGs, svg_kit/build_all.py --check,
-#                             make_svgs_en.py --check, build_audio_peaks.py --check, site_data_bundle.py --check,
-#                             apply_real_voice_fade.py --check, sync_glossary.py --check, export-labs --check,
-#                             268-repo lockfile, benchmark/bilingual/figure/duplex/audio/evidence/exercise gates,
-#                             99 reports, audit_figure_layout.py --lang both --fail-on-error (enforced whenever
-#                             the canonical authoring font stack is active, or forced via --require-figure-layout-audit),
-#                             dual Phase 2 conservation migration+baseline guards, all 80 unit test suites / 847 test cases,
-#                             ZH/EN quality_check)
+#    --profile full-release : Full bilingual gate (fact preservation, anchors, 138 language bars, ZH/EN style_lint
+#                             --strict, prose_lint_en --strict, sync_ssot_artifacts --check, portable course homes,
+#                             README SVGs, svg_kit/build_all.py --check, make_svgs_en.py --check,
+#                             build_audio_pack_v2.py --check, audit_audio_v2.py, build_audio_peaks.py --check,
+#                             site_data_bundle.py --check, apply_real_voice_fade.py --check, sync_glossary.py --check,
+#                             export-labs --check, 268-repo lockfile, benchmark/bilingual/figure/duplex/audio/evidence/
+#                             exercise gates, 99 reports, audit_figure_layout.py --lang both --fail-on-error,
+#                             dual Phase 2 conservation migration+baseline guards, all 86 unit test suites / 893 test
+#                             cases + 4 workshops / 20 smoke tests, ZH/EN quality_check)
 .venv/bin/python scripts/run_portable_ci.py --profile zh-dev
 .venv/bin/python scripts/run_portable_ci.py --profile full-release
+.venv/bin/python scripts/omni_lab.py workshop smoke
 
 # 2. Semantic fact preservation, standalone CI sync guards & dual Phase 2 conservation guards (migration + baseline)
 #    MUST pass --baseline-ref HEAD --mode check to enable per-chapter number+unit diffing
 #    and Formula Diff Guard (omitting --baseline-ref skips Section [C] baseline diffing).
 .venv/bin/python scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check
+.venv/bin/python scripts/prose_lint_en.py --strict
+.venv/bin/python scripts/sync_ssot_artifacts.py --check
 .venv/bin/python scripts/site_data_bundle.py --check
 .venv/bin/python scripts/apply_real_voice_fade.py --check
+.venv/bin/python scripts/build_audio_pack_v2.py --check
+.venv/bin/python scripts/audit_audio_v2.py
 .venv/bin/python scripts/sync_glossary.py --check
 .venv/bin/python scripts/svg_kit/build_all.py --check
 .venv/bin/python scripts/make_svgs_en.py --check

@@ -19,16 +19,33 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.check_exercise_catalog import suites, to_jsonable
-from scripts.manifest_utils import authored_chapters
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_exercise_docs,
+    exercise_doc_path,
+    load_manifest,
+    workflow_stage,
+)
 
 ANCHOR = re.compile(r'<a id="(e\d+-\d+)"></a>')
 LABELS = {"paper": "纸笔复算", "run": "可执行复现", "transfer": "参数迁移", "proof": "条件证明"}
 
 
-def prompts(directory):
+def prompts(directory, *, manifest=None, root=ROOT):
+    directory = Path(directory)
+    m = load_manifest(root) if manifest is None else manifest
+    is_en = directory.name == "chapters_en"
+    stage = workflow_stage(m)
+
+    paths: list[Path] = [directory / item["file"] for item in authored_chapters(m)]
+    for ex_doc in authored_exercise_docs(m):
+        ex_path = exercise_doc_path(ex_doc, english=is_en, root=root)
+        if is_en and stage == "zh_rewrite" and not ex_path.is_file():
+            continue
+        paths.append(ex_path)
+
     result = {}
-    for item in authored_chapters():
-        path = directory / item["file"]
+    for path in paths:
         text = path.read_text(encoding="utf-8")
         for match in ANCHOR.finditer(text):
             start = match.end()
@@ -38,7 +55,7 @@ def prompts(directory):
             if key in result or not block.strip():
                 raise ValueError(f"Duplicate or empty {key} in {path}")
             result[key] = {
-                "source": f"{path.relative_to(ROOT)}:{text.count(chr(10), 0, start) + 1}",
+                "source": f"{path.relative_to(root)}:{text.count(chr(10), 0, start) + 1}",
                 "prompt": block.strip(),
             }
     return result

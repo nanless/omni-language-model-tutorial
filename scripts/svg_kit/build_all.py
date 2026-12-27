@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Unified renderer and read-only byte-parity verifier for all 39 instructional SVGs.
+"""Unified renderer and read-only byte-parity verifier for all 45 instructional SVGs.
 
-Aggregates all five upstream SVG builder modules in scripts/svg_kit/:
+Aggregates all six upstream SVG builder modules in scripts/svg_kit/:
   - render_mvp_svgs.py      (8 SVGs)
   - render_pedagogy_svgs.py (8 SVGs)
   - render_wave2_svgs.py    (8 SVGs)
   - render_wave3_svgs.py    (6 SVGs)
   - render_wave4_svgs.py    (9 SVGs)
+  - render_wave5_svgs.py    (6 SVGs)
 
 Usage (from repository root):
-    .venv/bin/python scripts/svg_kit/build_all.py          # Render all 39 SVGs into figures/svg/
+    .venv/bin/python scripts/svg_kit/build_all.py          # Render all 45 SVGs into figures/svg/
     .venv/bin/python scripts/svg_kit/build_all.py --check  # Read-only in-memory byte-parity check
 """
 from __future__ import annotations
@@ -31,6 +32,7 @@ from scripts.svg_kit import (
     render_wave2_svgs,
     render_wave3_svgs,
     render_wave4_svgs,
+    render_wave5_svgs,
 )
 from scripts.svg_kit.layouts import SvgCanvas, validate_svg_xml
 
@@ -53,6 +55,7 @@ RENDERER_MODULES: tuple[tuple[str, list[tuple[str, Callable[[], tuple[str, SvgCa
     ("render_wave2_svgs", render_wave2_svgs.WAVE2_SPECS),
     ("render_wave3_svgs", render_wave3_svgs.WAVE3_SPECS),
     ("render_wave4_svgs", render_wave4_svgs.WAVE4_SPECS),
+    ("render_wave5_svgs", render_wave5_svgs.WAVE5_SPECS),
 )
 
 
@@ -148,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Read-only mode: render all 39 SVGs in memory and verify byte parity with figures/svg/*.svg",
+        help="Read-only mode: render all 45 SVGs in memory and verify byte parity with figures/svg/*.svg",
     )
     args = parser.parse_args(argv)
     return run(check=args.check)

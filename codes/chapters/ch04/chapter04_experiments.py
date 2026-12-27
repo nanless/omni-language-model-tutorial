@@ -74,18 +74,21 @@ def _run_e04_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     stride2_first_frame_ms = (int(np.max(stride2_delays)) + 1) * frame_ms
     rq_zero_delay_ms = 1 * frame_ms
     if trace:
-        print("题面" if lang == "zh" else "Worked example", "T=100, Q=8, 12.5 Hz", paper)
-        print("扩展" if lang == "zh" else "Extension", "T=300, Q=16, 25 Hz")
-        for idx, name in enumerate(("flatten", "parallel", "delay", "rq_transformer"), start=1):
-            p = pats[name]
-            print(
-                format_trace_step(
-                    idx,
-                    f"{name:<14}",
-                    f"S={p['global_steps']:4d}, attn_ratio={p['attn_ratio_vs_flatten']:.6f}, lag={p['first_complete_frame_lag_ms']:.1f} ms, exact_coupling={p['exact_intraframe_coupling']}",
-                )
-            )
-        print(format_trace_step(5, "stride2_delay ", f"S={stride2_steps:4d} (+{(stride2_steps-300)*frame_ms:.0f} ms tail), first_frame_lag={stride2_first_frame_ms:.1f} ms, RQ_tau0={rq_zero_delay_ms:.1f} ms"))
+        pf = paper["flatten"]
+        pd = paper["delay"]
+        prq = paper["rq_transformer"]
+        if lang == "en":
+            print(format_trace_step(1, "Worked example (T=100, Q=8, 12.5 Hz) Flatten vs Delay", f"Flatten S={pf['global_steps']} (pairs={pf['causal_attn_pairs']:,}, lag={pf['first_complete_frame_lag_ms']:.1f} ms) vs Delay S={pd['global_steps']} (attn_ratio={pd['attn_ratio_vs_flatten']:.6f}, lag={pd['first_complete_frame_lag_ms']:.1f} ms)"))
+            print(format_trace_step(2, "Worked example RQ-Transformer (T=100, Q=8, 12.5 Hz)", f"S={prq['global_steps']}, causal_pairs={prq['causal_attn_pairs']:,}, first_frame_lag={prq['first_complete_frame_lag_ms']:.1f} ms"))
+            print(format_trace_step(3, "Extension (T=300, Q=16, 25 Hz) Flatten vs Parallel", f"Flatten S={pats['flatten']['global_steps']} (lag={pats['flatten']['first_complete_frame_lag_ms']:.1f} ms) vs Parallel S={pats['parallel']['global_steps']} (attn_ratio={pats['parallel']['attn_ratio_vs_flatten']:.6f}, exact_coupling=False)"))
+            print(format_trace_step(4, "Extension Delay vs RQ-Transformer (T=300, Q=16, 25 Hz)", f"Delay S={pats['delay']['global_steps']} (lag={pats['delay']['first_complete_frame_lag_ms']:.1f} ms) vs RQ S={pats['rq_transformer']['global_steps']} (lag={pats['rq_transformer']['first_complete_frame_lag_ms']:.1f} ms, exact_coupling=True)"))
+            print(format_trace_step(5, "Extension Stride-2 Delay vs RQ tau=0", f"Stride-2 S={stride2_steps} (+{(stride2_steps-300)*frame_ms:.0f} ms tail, first_frame_lag={stride2_first_frame_ms:.1f} ms) vs RQ_tau0={rq_zero_delay_ms:.1f} ms"))
+        else:
+            print(format_trace_step(1, "题面算例 (T=100, Q=8, 12.5 Hz) 展平对比延迟", f"展平 S={pf['global_steps']} 步 (注意力对={pf['causal_attn_pairs']:,}, 首帧={pf['first_complete_frame_lag_ms']:.1f} ms) vs 延迟 S={pd['global_steps']} 步 (注意力比={pd['attn_ratio_vs_flatten']:.6f}, 首帧={pd['first_complete_frame_lag_ms']:.1f} ms)"))
+            print(format_trace_step(2, "题面算例 RQ-Transformer (T=100, Q=8, 12.5 Hz)", f"全局步数 S={prq['global_steps']}，因果注意力对={prq['causal_attn_pairs']:,}，首帧延迟={prq['first_complete_frame_lag_ms']:.1f} ms"))
+            print(format_trace_step(3, "扩展算例 (T=300, Q=16, 25 Hz) 展平对比并行", f"展平 S={pats['flatten']['global_steps']} 步 (首帧={pats['flatten']['first_complete_frame_lag_ms']:.1f} ms) vs 并行 S={pats['parallel']['global_steps']} 步 (注意力比={pats['parallel']['attn_ratio_vs_flatten']:.6f}，牺牲帧内精确耦合)"))
+            print(format_trace_step(4, "扩展算例 标准延迟对比 RQ-Transformer", f"延迟 S={pats['delay']['global_steps']} 步 (首帧={pats['delay']['first_complete_frame_lag_ms']:.1f} ms) vs RQ S={pats['rq_transformer']['global_steps']} 步 (首帧={pats['rq_transformer']['first_complete_frame_lag_ms']:.1f} ms，保留帧内精确耦合)"))
+            print(format_trace_step(5, "扩展算例 跨步延迟 (stride=2) 对比零延迟 RQ", f"跨步延迟 S={stride2_steps} 步 (尾拖 +{(stride2_steps-300)*frame_ms:.0f} ms，首帧={stride2_first_frame_ms:.1f} ms) vs RQ_tau0={rq_zero_delay_ms:.1f} ms"))
     return {
         "worked_example": paper,
         "flatten_steps": pats["flatten"]["global_steps"],
@@ -134,8 +137,12 @@ def _run_e04_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     joint_p = np.array([[0.45, 0.05], [0.05, 0.45]], dtype=np.float64)
     gap = evaluate_two_codebook_factorization_gap(joint_p)
     if trace:
-        print(format_trace_step(1, "Coupled joint P(c1, c2) [[0.45, 0.05], [0.05, 0.45]]", f"H_joint={gap['h_joint_nats']:.6f} nats (PPL={gap['ppl_exact']:.4f})"))
-        print(format_trace_step(2, "Parallel P(c1)P(c2) irreducible KL = I(c1;c2)", f"{gap['irreducible_kl_bits']:.6f} bits -> PPL={gap['ppl_parallel']:.4f} ({gap['ppl_inflation_ratio']:.4f}x inflation)"))
+        if lang == "en":
+            print(format_trace_step(1, "Coupled joint P(c1, c2) [[0.45, 0.05], [0.05, 0.45]]", f"H_joint={gap['h_joint_nats']:.6f} nats (PPL={gap['ppl_exact']:.4f})"))
+            print(format_trace_step(2, "Parallel P(c1)P(c2) irreducible KL = I(c1;c2)", f"{gap['irreducible_kl_bits']:.6f} bits -> PPL={gap['ppl_parallel']:.4f} ({gap['ppl_inflation_ratio']:.4f}x inflation)"))
+        else:
+            print(format_trace_step(1, "耦合联合分布 P(c1, c2) [[0.45, 0.05], [0.05, 0.45]]", f"联合熵 H={gap['h_joint_nats']:.6f} nats (精确困惑度 PPL={gap['ppl_exact']:.4f})"))
+            print(format_trace_step(2, "并行条件独立不可消除 KL = I(c1;c2)", f"{gap['irreducible_kl_bits']:.6f} bits -> 并行 PPL={gap['ppl_parallel']:.4f}（困惑度膨胀 {gap['ppl_inflation_ratio']:.4f}x）"))
     return {
         "h_joint_nats": round(gap["h_joint_nats"], 6),
         "ce_parallel_nats": round(gap["ce_parallel_nats"], 6),
@@ -163,8 +170,12 @@ def _run_e04_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sum_err = abs((rq_res["text_logprob"] + sum(rq_res["audio_codebook_logprobs"])) - rq_res["joint_frame_logprob"])
     one_step_dep_params = 6 * 12 * (1024 ** 2)
     if trace:
-        print(format_trace_step(1, "Chain-rule log P(W_t, c_{t,0..3} | h_t)", f"{rq_res['joint_frame_logprob']:.6f} nats (sum_err={sum_err:.2e})"))
-        print(format_trace_step(2, "6L d=1024 Depth Transformer weights", f"shared={one_step_dep_params/1e6:.2f}M vs 8-way depthwise={8*one_step_dep_params/1e6:.2f}M"))
+        if lang == "en":
+            print(format_trace_step(1, "Chain-rule log P(W_t, c_{t,0..3} | h_t)", f"{rq_res['joint_frame_logprob']:.6f} nats (sum_err={sum_err:.2e})"))
+            print(format_trace_step(2, "6L d=1024 Depth Transformer weights", f"shared={one_step_dep_params/1e6:.2f}M vs 8-way depthwise={8*one_step_dep_params/1e6:.2f}M"))
+        else:
+            print(format_trace_step(1, "链式法则对数似然 log P(W_t, c_{t,0..3} | h_t)", f"{rq_res['joint_frame_logprob']:.6f} nats（求和校验误差={sum_err:.2e}）"))
+            print(format_trace_step(2, "6 层 d=1024 Depth Transformer 参数量对比", f"权重共享={one_step_dep_params/1e6:.2f}M vs 8 步独立线性层={8*one_step_dep_params/1e6:.2f}M（放大 8 倍）"))
     return {
         "joint_frame_logprob": round(float(rq_res["joint_frame_logprob"]), 6),
         "factorization_sum_err": sum_err,
@@ -182,8 +193,12 @@ def _run_e04_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     w_up_mimo = rng_m.standard_normal((24, 12)) * 0.2
     patch_res = patch_encoder_group(codes_mimo, emb_mimo, w_up_mimo, patch_size=p_mimo)
     if trace:
-        print(format_trace_step(1, "8s 25Hz x 8RVQ (200 tok/s) -> P=4 patches", f"{patch_res['n_patches']} patches @ 6.25 Hz ({patch_res['codes_per_patch']} codes/patch)", shape=patch_res["patches_llm"].shape))
-        print(format_trace_step(2, "Quadratic attention savings", f"{patch_res['frame_level_attn_reduction']:.0f}x vs frames, {patch_res['flatten_level_attn_reduction']:.0f}x vs flattened"))
+        if lang == "en":
+            print(format_trace_step(1, "8s 25Hz x 8RVQ (200 tok/s) -> P=4 patches", f"{patch_res['n_patches']} patches @ 6.25 Hz ({patch_res['codes_per_patch']} codes/patch)", shape=patch_res["patches_llm"].shape))
+            print(format_trace_step(2, "Quadratic attention savings", f"{patch_res['frame_level_attn_reduction']:.0f}x vs frames, {patch_res['flatten_level_attn_reduction']:.0f}x vs flattened"))
+        else:
+            print(format_trace_step(1, "8 秒 25 Hz x 8 RVQ (200 tok/s) -> P=4 分块打包", f"{patch_res['n_patches']} 个块 @ 6.25 Hz（每块含 {patch_res['codes_per_patch']} 个码字）", shape=patch_res["patches_llm"].shape))
+            print(format_trace_step(2, "二次自注意力算力削减倍率", f"相对帧级节省 {patch_res['frame_level_attn_reduction']:.0f}x，相对展平节省 {patch_res['flatten_level_attn_reduction']:.0f}x"))
     return {
         "input_rate_tok_per_s": 25 * q_mimo,
         "patch_llm_rate_hz": 25.0 / p_mimo,
@@ -203,8 +218,12 @@ def _run_e04_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     glm_bps = 12.5 * glm_bits
     first_10_speech_idx = [idx for idx, (kind, _) in enumerate(glm_seq) if kind == "speech"][9]
     if trace:
-        print(format_trace_step(1, "Single-codebook V=16384 @ 12.5 Hz", f"{int(glm_bits)} bits/tok -> {glm_bps:.1f} bps"))
-        print(format_trace_step(2, "13:26 interleave start-of-playback buffer (10 speech tok)", f"stream pos={first_10_speech_idx + 1} (13 txt + 10 sp), audio={10.0/12.5*1000.0:.0f} ms"))
+        if lang == "en":
+            print(format_trace_step(1, "Single-codebook V=16384 @ 12.5 Hz", f"{int(glm_bits)} bits/tok -> {glm_bps:.1f} bps"))
+            print(format_trace_step(2, "13:26 interleave start-of-playback buffer (10 speech tok)", f"stream pos={first_10_speech_idx + 1} (13 txt + 10 sp), audio={10.0/12.5*1000.0:.0f} ms"))
+        else:
+            print(format_trace_step(1, "单码本 V=16384 @ 12.5 Hz 理论码率", f"每步 {int(glm_bits)} bits -> {glm_bps:.1f} bps"))
+            print(format_trace_step(2, "13:26 交错流起播缓冲（攒满 10 个语音 token）", f"流位置第 {first_10_speech_idx + 1} 步（13 文本 + 10 语音），首段音频={10.0/12.5*1000.0:.0f} ms"))
     return {
         "bits_per_token": int(glm_bits),
         "bitrate_bps": round(glm_bps, 2),
@@ -223,8 +242,12 @@ def _run_e04_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         sem_rate_hz=16.7, sem_vocab=1024, ac_rate_hz=25.0, ac_vocab=4096, sem_chunk=2, ac_chunk=3
     )
     if trace:
-        print(format_trace_step(1, "Exact 2:3 harmonic alignment (50/3 Hz vs 25 Hz)", f"block={step_exact['sem_block_sec']*1000.0:.2f} ms, mismatch={step_exact['period_mismatch_ms']:.2e} ms"))
-        print(format_trace_step(2, "Combined bitrate (exact vs 16.7 Hz rounded)", f"{step_exact['total_bps']:.2f} bps vs {step_rounded['total_bps']:.2f} bps"))
+        if lang == "en":
+            print(format_trace_step(1, "Exact 2:3 harmonic alignment (50/3 Hz vs 25 Hz)", f"block={step_exact['sem_block_sec']*1000.0:.2f} ms, mismatch={step_exact['period_mismatch_ms']:.2e} ms"))
+            print(format_trace_step(2, "Combined bitrate (exact vs 16.7 Hz rounded)", f"{step_exact['total_bps']:.2f} bps vs {step_rounded['total_bps']:.2f} bps"))
+        else:
+            print(format_trace_step(1, "精确 2:3 谐频对齐（50/3 Hz 语义 vs 25 Hz 声学）", f"块周期={step_exact['sem_block_sec']*1000.0:.2f} ms，周期错配={step_exact['period_mismatch_ms']:.2e} ms"))
+            print(format_trace_step(2, "合并总码率对比（精确值 vs 16.7 Hz 近似）", f"精确={step_exact['total_bps']:.2f} bps vs 近似={step_rounded['total_bps']:.2f} bps"))
     return {
         "exact_period_ms": round(step_exact["sem_block_sec"] * 1000.0, 4),
         "exact_mismatch_ms": round(step_exact["period_mismatch_ms"], 8),
@@ -247,17 +270,22 @@ def _run_e04_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "audio_leak_base": round(base["unified_audio_leak_prob"], 6),
         "audio_leak_drift2": round(drift["unified_audio_leak_prob"], 6),
     }
-    if trace:
-        print("题面" if lang == "zh" else "Worked example", "text=4, audio=6", paper)
-        print("扩展" if lang == "zh" else "Extension", "text=3, audio=4")
     lt = np.array([3.0, 1.5, 0.0], dtype=np.float64)
     la = np.array([3.0, 2.5, 2.0, 1.5], dtype=np.float64)
     uni_base = unified_vs_parallel_softmax_competition(lt, la, target_text_idx=0, audio_shift=0.0)
     uni_drift = unified_vs_parallel_softmax_competition(lt, la, target_text_idx=0, audio_shift=2.0)
     sep_err = abs(uni_base["nll_separate_nats"] - uni_drift["nll_separate_nats"])
     if trace:
-        print(format_trace_step(1, "Separate text head NLL (z_T=[3.0, 1.5, 0.0])", f"{uni_base['nll_separate_nats']:.6f} nats (drift_err={sep_err:.1e})"))
-        print(format_trace_step(2, "Unified softmax NLL & audio prob leak (shift=0 -> +2)", f"{uni_base['nll_unified_nats']:.6f} (penalty=+{uni_base['excess_nll_nats']:.6f}, {uni_base['unified_audio_leak_prob']*100:.2f}% leak) -> {uni_drift['nll_unified_nats']:.6f} ({uni_drift['unified_audio_leak_prob']*100:.2f}% leak)"))
+        if lang == "en":
+            print(format_trace_step(1, "Worked example (4 text + 6 audio) separate vs unified base", f"NLL_sep={paper['nll_sep_nats']:.6f} nats vs NLL_uni={paper['nll_uni_base_nats']:.6f} nats (audio leak={paper['audio_leak_base']*100:.2f}%)"))
+            print(format_trace_step(2, "Worked example under +2.0 audio logit drift", f"NLL_uni surges to {paper['nll_uni_drift2_nats']:.6f} nats (audio leak={paper['audio_leak_drift2']*100:.2f}%)"))
+            print(format_trace_step(3, "Extension (3 text + 4 audio) separate text head", f"NLL_sep={uni_base['nll_separate_nats']:.6f} nats (drift invariance err={sep_err:.1e})"))
+            print(format_trace_step(4, "Extension unified softmax under shift=0 -> +2.0", f"NLL_uni {uni_base['nll_unified_nats']:.6f} (+{uni_base['excess_nll_nats']:.6f}, {uni_base['unified_audio_leak_prob']*100:.2f}% leak) -> {uni_drift['nll_unified_nats']:.6f} ({uni_drift['unified_audio_leak_prob']*100:.2f}% leak)"))
+        else:
+            print(format_trace_step(1, "题面算例（4 文本 + 6 音频）独立头对比统一 Softmax", f"独立头 NLL={paper['nll_sep_nats']:.6f} nats vs 统一词表 NLL={paper['nll_uni_base_nats']:.6f} nats（音频分流占比={paper['audio_leak_base']*100:.2f}%）"))
+            print(format_trace_step(2, "题面算例施加 +2.0 音频 logit 漂移后", f"统一词表 NLL 恶化至 {paper['nll_uni_drift2_nats']:.6f} nats（音频分流飙升至 {paper['audio_leak_drift2']*100:.2f}%）"))
+            print(format_trace_step(3, "扩展算例（3 文本 + 4 音频）独立文本头", f"NLL={uni_base['nll_separate_nats']:.6f} nats（跨模态漂移误差={sep_err:.1e}，完全免疫）"))
+            print(format_trace_step(4, "扩展算例统一 Softmax 漂移对比（shift=0 -> +2.0）", f"NLL 由 {uni_base['nll_unified_nats']:.6f}（惩罚 +{uni_base['excess_nll_nats']:.6f}，分流 {uni_base['unified_audio_leak_prob']*100:.2f}%）恶化至 {uni_drift['nll_unified_nats']:.6f}（分流 {uni_drift['unified_audio_leak_prob']*100:.2f}%）"))
     return {
         "worked_example": paper,
         "nll_sep_nats": round(uni_base["nll_separate_nats"], 6),
@@ -284,8 +312,12 @@ def _run_e04_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sep_br = float(np.linalg.norm(c_bridge_1 - c_bridge_2))
     sep_raw = float(np.linalg.norm(h_sincere - h_sarcastic))
     if trace:
-        print(format_trace_step(1, "Hard text bottleneck (alpha=0.0) L2 separation", f"{sep_txt:.6f} (sincere & sarcastic collapse identically!)"))
-        print(format_trace_step(2, "Continuous bridge (alpha=0.5) vs raw Thinker separation", f"{sep_br:.6f} (50% of raw {sep_raw:.6f})"))
+        if lang == "en":
+            print(format_trace_step(1, "Hard text bottleneck (alpha=0.0) L2 separation", f"{sep_txt:.6f} (sincere & sarcastic collapse identically!)"))
+            print(format_trace_step(2, "Continuous bridge (alpha=0.5) vs raw Thinker separation", f"{sep_br:.6f} (50% of raw {sep_raw:.6f})"))
+        else:
+            print(format_trace_step(1, "硬文本瓶颈 (alpha=0.0) 隐态 L2 距离", f"{sep_txt:.6f}（真诚与反讽同文坍缩为完全一致）"))
+            print(format_trace_step(2, "连续隐态桥接 (alpha=0.5) 对比原始 Thinker 间距", f"{sep_br:.6f}（完整保留 50% 原始间距 {sep_raw:.6f}）"))
     return {
         "text_only_l2_sep": round(sep_txt, 6),
         "continuous_bridge_l2_sep": round(sep_br, 6),
@@ -314,9 +346,14 @@ def _run_e04_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     dot_err = abs(dot_a - dot_b)
     if trace:
-        print(format_trace_step(1, "Text (37,37,37) vs 1D RoPE(37) max diff", degen_err))
-        print(format_trace_step(2, "Euclidean norm preservation error", norm_err))
-        print(format_trace_step(3, "3D relative offset (+15,+4,+7) inner-product err", dot_err))
+        if lang == "en":
+            print(format_trace_step(1, "Text (37,37,37) vs 1D RoPE(37) max diff", degen_err))
+            print(format_trace_step(2, "Euclidean norm preservation error", norm_err))
+            print(format_trace_step(3, "3D relative offset (+15,+4,+7) inner-product err", dot_err))
+        else:
+            print(format_trace_step(1, "纯文本三维坐标 (37,37,37) 退化为一维 RoPE(37) 最大误差", degen_err))
+            print(format_trace_step(2, "旋转后欧氏模长守恒误差", norm_err))
+            print(format_trace_step(3, "三维相对平移 (+15,+4,+7) 内积不变性误差", dot_err))
     return {
         "text_1d_degen_max_err": degen_err,
         "norm_preservation_err": norm_err,
@@ -331,9 +368,14 @@ def _run_e04_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     pair_1s = [p for p in av_sched["matched_pairs"] if math.isclose(float(p["timestamp_sec"]), 1.0)][0]
     if trace:
-        print(format_trace_step(1, "4 s AV stream (2 blocks x 2 s, 25 Hz aud + 2 fps 16x16 vid)", f"aud={av_sched['n_audio_tokens']}, vid={av_sched['n_video_tokens']}"))
-        print(format_trace_step(2, "Co-occurring t=1.0 s pair (tick=25)", f"1D index gap={pair_1s['gap_1d_tokens']} tokens vs 3D TMRoPE skew={pair_1s['gap_tmrope_ticks']} ticks"))
-        print(format_trace_step(3, "Worst-case across all 8 frames", f"max 1D gap={av_sched['max_1d_index_gap']} vs max TMRoPE skew={av_sched['max_tmrope_tick_skew']}"))
+        if lang == "en":
+            print(format_trace_step(1, "4 s AV stream (2 blocks x 2 s, 25 Hz aud + 2 fps 16x16 vid)", f"aud={av_sched['n_audio_tokens']}, vid={av_sched['n_video_tokens']}"))
+            print(format_trace_step(2, "Co-occurring t=1.0 s pair (tick=25)", f"1D index gap={pair_1s['gap_1d_tokens']} tokens vs 3D TMRoPE skew={pair_1s['gap_tmrope_ticks']} ticks"))
+            print(format_trace_step(3, "Worst-case across all 8 frames", f"max 1D gap={av_sched['max_1d_index_gap']} vs max TMRoPE skew={av_sched['max_tmrope_tick_skew']}"))
+        else:
+            print(format_trace_step(1, "4 秒音视频流（2 个 2 秒块，25 Hz 音频 + 2 fps 16x16 视频）", f"音频={av_sched['n_audio_tokens']} 步，视频={av_sched['n_video_tokens']} 步"))
+            print(format_trace_step(2, "同拍时刻 t=1.0 s (时钟刻度=25)", f"一维序列间距={pair_1s['gap_1d_tokens']} 步 vs 三维 TMRoPE 偏斜={pair_1s['gap_tmrope_ticks']} 刻度"))
+            print(format_trace_step(3, "全部 8 帧最坏偏移审计", f"最大一维间距={av_sched['max_1d_index_gap']} 步 vs TMRoPE 最大偏斜={av_sched['max_tmrope_tick_skew']} 刻度"))
     return {
         "n_blocks": av_sched["n_blocks"],
         "n_audio_tokens": av_sched["n_audio_tokens"],
@@ -356,8 +398,12 @@ def _run_e04_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     b_10m = dual_system_kv_budget(thinker_full, talker_full, aut_enc, duration_sec=600.0)
     b_60m = dual_system_kv_budget(thinker_full, talker_full, aut_enc, duration_sec=3600.0)
     if trace:
-        print(format_trace_step(1, "Total KV across 1m / 10m / 60m", f"{b_1m['total_mib']:.2f} MiB | {b_10m['total_mib']:.2f} MiB | {b_60m['total_gib']:.4f} GiB"))
-        print(format_trace_step(2, "60m share breakdown & O(1) encoder window", f"Thinker={b_60m['thinker_share']*100:.1f}%, Talker={b_60m['talker_share']*100:.1f}%, Encoder={b_60m['encoder']['total_mib']:.2f} MiB fixed"))
+        if lang == "en":
+            print(format_trace_step(1, "Total KV across 1m / 10m / 60m", f"{b_1m['total_mib']:.2f} MiB | {b_10m['total_mib']:.2f} MiB | {b_60m['total_gib']:.4f} GiB"))
+            print(format_trace_step(2, "60m share breakdown & O(1) encoder window", f"Thinker={b_60m['thinker_share']*100:.1f}%, Talker={b_60m['talker_share']*100:.1f}%, Encoder={b_60m['encoder']['total_mib']:.2f} MiB fixed"))
+        else:
+            print(format_trace_step(1, "1 分钟 / 10 分钟 / 60 分钟双系统 KV 总显存", f"{b_1m['total_mib']:.2f} MiB | {b_10m['total_mib']:.2f} MiB | {b_60m['total_gib']:.4f} GiB"))
+            print(format_trace_step(2, "60 分钟显存构成与编码器 O(1) 滑窗", f"Thinker={b_60m['thinker_share']*100:.1f}%，Talker={b_60m['talker_share']*100:.1f}%，音频编码器锁定 {b_60m['encoder']['total_mib']:.2f} MiB"))
     return {
         "bundle_bf16_weights_gib": round(weights_gib, 4),
         "nonweight_budget_80gib": round(80.0 - weights_gib, 4),
@@ -391,9 +437,14 @@ def _run_e04_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                                        np.zeros((8, 1, 8)), np.zeros((8, 8, 1)), top_k=1)
     w_err = float(np.max(np.abs(np.sum(moe_bal["topk_weights"], axis=-1) - 1.0)))
     if trace:
-        print(format_trace_step(1, "Balanced routing across E=8 experts", f"L_aux={moe_bal['aux_load_balance_loss']:.6f} (uniform reference = 1.0)"))
-        print(format_trace_step(2, "Total collapse onto expert 0", f"L_aux={moe_col['aux_load_balance_loss']:.6f} (theoretical upper bound = E = 8.0)"))
-        print(format_trace_step(3, "Top-1 counterexample", counter["aux_load_balance_loss"]))
+        if lang == "en":
+            print(format_trace_step(1, "Balanced routing across E=8 experts", f"L_aux={moe_bal['aux_load_balance_loss']:.6f} (uniform reference = 1.0)"))
+            print(format_trace_step(2, "Total collapse onto expert 0", f"L_aux={moe_col['aux_load_balance_loss']:.6f} (theoretical upper bound = E = 8.0)"))
+            print(format_trace_step(3, "Top-1 counterexample", counter["aux_load_balance_loss"]))
+        else:
+            print(format_trace_step(1, "E=8 专家均衡路由负载均衡损失", f"L_aux={moe_bal['aux_load_balance_loss']:.6f}（理想均匀基准=1.0）"))
+            print(format_trace_step(2, "全部坍缩至 0 号单专家", f"L_aux={moe_col['aux_load_balance_loss']:.6f}（触及理论上界 E=8.0）"))
+            print(format_trace_step(3, "Top-1 分派不均反例损失", counter["aux_load_balance_loss"]))
     return {
         "counterexample_aux_loss": round(counter["aux_load_balance_loss"], 6),
         "balanced_aux_loss": round(float(moe_bal["aux_load_balance_loss"]), 6),
@@ -416,8 +467,12 @@ def _run_e04_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "LongCat-Flash-Omni": round(27.0 / 560.0, 4),
     }
     if trace:
-        print(format_trace_step(1, "Qwen3-Omni Thinker 48L 128E top-8", f"total={qwen3_thinker['total_params_b']:.2f}B, active={qwen3_thinker['active_params_b']:.2f}B, FFN speedup={qwen3_thinker['ffn_speedup_vs_dense']:.1f}x"))
-        print(format_trace_step(2, "Flagship Omni MoE active ratios", flagship_ratios))
+        if lang == "en":
+            print(format_trace_step(1, "Qwen3-Omni Thinker 48L 128E top-8", f"total={qwen3_thinker['total_params_b']:.2f}B, active={qwen3_thinker['active_params_b']:.2f}B, FFN speedup={qwen3_thinker['ffn_speedup_vs_dense']:.1f}x"))
+            print(format_trace_step(2, "Flagship Omni MoE active ratios", flagship_ratios))
+        else:
+            print(format_trace_step(1, "Qwen3-Omni Thinker (48 层 128 专家 Top-8)", f"总参={qwen3_thinker['total_params_b']:.2f}B，活跃参={qwen3_thinker['active_params_b']:.2f}B，FFN 稀疏加速={qwen3_thinker['ffn_speedup_vs_dense']:.1f}x"))
+            print(format_trace_step(2, "旗舰全模态 MoE 活跃参数占比对照", flagship_ratios))
     return {
         "qwen3_calc_total_b": round(float(qwen3_thinker["total_params_b"]), 2),
         "qwen3_calc_active_b": round(float(qwen3_thinker["active_params_b"]), 2),
@@ -436,8 +491,12 @@ def _run_e04_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     dit_rf_blocks = 2 + 1 + 1
     dit_wait_tokens_first_chunk = dit_block_tokens * 2
     if trace:
-        print(format_trace_step(1, "Code2Wav causal chain (8*5*4*3)*(2*2)", f"total={total_up}x -> 12.5 Hz * {total_up} = {code2wav_sr:.0f} Hz (starts in 1 frame = 80 ms)"))
-        print(format_trace_step(2, "Sliding-Window DiT (block=24, lookahead=1 block)", f"RF={dit_rf_blocks} blocks, first-chunk wait={dit_wait_tokens_first_chunk} toks ({dit_wait_tokens_first_chunk*20.0:.0f} ms @ 50 Hz)"))
+        if lang == "en":
+            print(format_trace_step(1, "Code2Wav causal chain (8*5*4*3)*(2*2)", f"total={total_up}x -> 12.5 Hz * {total_up} = {code2wav_sr:.0f} Hz (starts in 1 frame = 80 ms)"))
+            print(format_trace_step(2, "Sliding-Window DiT (block=24, lookahead=1 block)", f"RF={dit_rf_blocks} blocks, first-chunk wait={dit_wait_tokens_first_chunk} toks ({dit_wait_tokens_first_chunk*20.0:.0f} ms @ 50 Hz)"))
+        else:
+            print(format_trace_step(1, "Code2Wav 严格因果上采样链 (8*5*4*3)*(2*2)", f"总倍率={total_up}x -> 12.5 Hz * {total_up} = {code2wav_sr:.0f} Hz（1 帧=80 ms 即起播）"))
+            print(format_trace_step(2, "滑窗 DiT 声码器（块长 24，前瞻 1 块）", f"感受野={dit_rf_blocks} 块，首块等待={dit_wait_tokens_first_chunk} 步（50 Hz 下 {dit_wait_tokens_first_chunk*20.0:.0f} ms）"))
     return {
         "code2wav_total_upsample": total_up,
         "code2wav_output_sr_hz": code2wav_sr,
@@ -470,8 +529,12 @@ def _run_e04_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     kv_saving_pct = 100.0 * (1.0 - float(hybrid_256k["total_bytes"]) / float(full_256k["total_bytes"]))
     if trace:
-        print(format_trace_step(1, "Decay-erase-write identity err & overwrite L2", f"decomp={step_check['decomposition_max_err']:.2e}, DeltaNet={ov['deltanet_l2_error']:.1e} vs Additive={ov['additive_l2_error']:.4f}"))
-        print(format_trace_step(2, "256k context VRAM: Full 48L GQA vs 3:1 Hybrid", f"{full_256k['total_gib']:.2f} GiB -> {hybrid_256k['total_gib']:.2f} GiB (saves {kv_saving_pct:.2f}%)"))
+        if lang == "en":
+            print(format_trace_step(1, "Decay-erase-write identity err & overwrite L2", f"decomp={step_check['decomposition_max_err']:.2e}, DeltaNet={ov['deltanet_l2_error']:.1e} vs Additive={ov['additive_l2_error']:.4f}"))
+            print(format_trace_step(2, "256k context VRAM: Full 48L GQA vs 3:1 Hybrid", f"{full_256k['total_gib']:.2f} GiB -> {hybrid_256k['total_gib']:.2f} GiB (saves {kv_saving_pct:.2f}%)"))
+        else:
+            print(format_trace_step(1, "衰减-擦除-写入恒等式与同键复写 L2 误差", f"分解误差={step_check['decomposition_max_err']:.2e}，DeltaNet={ov['deltanet_l2_error']:.1e} vs 加法覆盖={ov['additive_l2_error']:.4f}"))
+            print(format_trace_step(2, "256k 长上下文显存对比（全 48 层 GQA vs 3:1 混合）", f"{full_256k['total_gib']:.2f} GiB -> {hybrid_256k['total_gib']:.2f} GiB（节省显存 {kv_saving_pct:.2f}%）"))
     return {
         "decomp_max_err": step_check["decomposition_max_err"],
         "additive_overwrite_err": round(float(ov["additive_l2_error"]), 6),
@@ -487,8 +550,12 @@ def _run_e04_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     aria_dense_txt = compare_aria_vs_fixed_interleave(40, 50, fixed_text_chunk=1, fixed_speech_chunk=2)
     aria_slow_sp = compare_aria_vs_fixed_interleave(20, 85, fixed_text_chunk=1, fixed_speech_chunk=2)
     if trace:
-        print(format_trace_step(1, "Dense-text regime (40 txt, 50 sp, R=1.25)", f"ARIA overshoot={aria_dense_txt['aria_max_overshoot']:.1f} vs Fixed 1:2 overshoot=+{aria_dense_txt['fixed_max_overshoot']:.2f}"))
-        print(format_trace_step(2, "Slow-prosody regime (20 txt, 85 sp, R=4.25)", f"ARIA trailing speech tail={aria_slow_sp['aria_trailing_speech_tail']} vs Fixed 1:2 tail={aria_slow_sp['fixed_trailing_speech_tail']}"))
+        if lang == "en":
+            print(format_trace_step(1, "Dense-text regime (40 txt, 50 sp, R=1.25)", f"ARIA overshoot={aria_dense_txt['aria_max_overshoot']:.1f} vs Fixed 1:2 overshoot=+{aria_dense_txt['fixed_max_overshoot']:.2f}"))
+            print(format_trace_step(2, "Slow-prosody regime (20 txt, 85 sp, R=4.25)", f"ARIA trailing speech tail={aria_slow_sp['aria_trailing_speech_tail']} vs Fixed 1:2 tail={aria_slow_sp['fixed_trailing_speech_tail']}"))
+        else:
+            print(format_trace_step(1, "高密文本场景（40 文本 / 50 语音，R=1.25）", f"ARIA 最大超前={aria_dense_txt['aria_max_overshoot']:.1f} vs 固定 1:2 超前=+{aria_dense_txt['fixed_max_overshoot']:.2f}"))
+            print(format_trace_step(2, "慢速韵律场景（20 文本 / 85 语音，R=4.25）", f"ARIA 尾段语音积压={aria_slow_sp['aria_trailing_speech_tail']} 步 vs 固定 1:2 尾积压={aria_slow_sp['fixed_trailing_speech_tail']} 步"))
     return {
         "dense_txt_aria_invariant": aria_dense_txt["aria_invariant_holds"],
         "dense_txt_aria_overshoot": round(float(aria_dense_txt["aria_max_overshoot"]), 6),
@@ -521,7 +588,12 @@ def _run_e04_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         )
         matched[pname] = cands
         if trace:
-            print(format_trace_step(idx, f"{pname} (VRAM<={v_lim}GiB, TTFA<={l_lim}ms)", cands))
+            lbl = (
+                f"{pname} (VRAM<={v_lim}GiB, TTFA<={l_lim}ms)"
+                if lang == "en"
+                else f"部署档位 {pname} (显存<={v_lim} GiB, 首包<={l_lim} ms)"
+            )
+            print(format_trace_step(idx, lbl, cands))
     return matched
 
 
@@ -555,8 +627,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e04_02,
         section="§6.1.3",
         kernel="ch04/core/delay_pattern.py",
-        try_it_zh="试听 ch04_multistream_aligned.wav vs ch04_multistream_misaligned.wav 感受 1 帧 (80 ms) 错位伪影。",
-        try_it_en="Listen to ch04 audio demos (--guide) to hear 1-frame (80 ms) codebook slip echo.",
+        try_it_zh="调整声学延迟帧数 acoustic_delay（0–8，默认 1 帧=80 ms），并配合试听 ch04_multistream_aligned/misaligned.wav 感受错位伪影。",
+        try_it_en="Sweep acoustic_delay (0-8, default 1 frame = 80 ms) and listen to ch04 audio demos (--guide) to hear codebook slip artifacts.",
     ),
     ExerciseSpec(
         id="E06-03",
@@ -667,8 +739,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e04_10,
         section="§6.3.2",
         kernel="ch04/core/rope_tmrope.py",
-        try_it_zh="任意更改三维平移量 shift，确认旋转后内积误差始终保持在 1e-13 机器零级别。",
-        try_it_en="Vary the 3D shift tuple arbitrarily and verify inner products remain invariant to ~1e-13.",
+        try_it_zh="调整时间位置参数 pos_t（默认 37），确认 3D TMRoPE 退化到 1D RoPE 与三维相对平移不变性误差始终在 1e-13 量级。",
+        try_it_en="Vary time position parameter pos_t (default 37) to confirm exact 1D RoPE reduction and ~1e-13 3D shift invariance.",
     ),
     ExerciseSpec(
         id="E06-11",
@@ -751,8 +823,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e04_16,
         section="§6.4.3",
         kernel="ch04/core/attention_kv_cache.py",
-        try_it_zh="观察 3:1 混合注意力在 256k 上下文将 KV 显存砍掉 ~70%+ 且同键复写误差精确为 0.0。",
-        try_it_en="Verify exact 0.0 overwrite error and >70% VRAM reduction at 256k via 3:1 hybrid layers.",
+        try_it_zh="调整全注意力层数 full_attn_layers（0–48，默认 12 即 3:1 混合），观察 256k 上下文 KV 显存削减幅度与精确零误差覆写。",
+        try_it_en="Vary full_attn_layers (0-48, default 12 for 3:1 hybrid) to observe 256k KV VRAM savings alongside exact 0.0 overwrite error.",
     ),
     ExerciseSpec(
         id="E06-17",

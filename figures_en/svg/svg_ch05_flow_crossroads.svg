@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 633" width="1140" height="633" role="img" aria-label="OT-CFM 1D Crossroads Curvature &amp; Dual-CFG 3-Point Decoupling (Ch05 §5.2.3)">
-  <title>OT-CFM 1D Crossroads Curvature &amp; Dual-CFG 3-Point Decoupling (Ch05 §5.2.3)</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 622" width="1140" height="622" role="img" aria-label="OT-CFM 1D Crossroads Tug-of-War and Dual-CFG 3-Point Vector Decoupling">
+  <title>OT-CFM 1D Crossroads Tug-of-War and Dual-CFG 3-Point Vector Decoupling</title>
   <desc>Left: why straight conditional lines yield curved marginals and Sway early clustering; Right: MegaTTS 3 decoupled text/timbre guidance</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
@@ -28,9 +28,9 @@
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569" />
     </marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="631.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="1138.5" height="620.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="16" width="5" height="42" fill="#0F6A73" rx="2" />
-  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">OT-CFM 1D Crossroads Curvature &amp; Dual-CFG 3-Point Decoupling (Ch05 §5.2.3)</text>
+  <text x="36" y="27" font-size="16.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">OT-CFM 1D Crossroads Tug-of-War and Dual-CFG 3-Point Vector Decoupling</text>
   <text x="36" y="50" font-size="11.2" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left: why straight conditional lines yield curved marginals and Sway early clustering; Right: MegaTTS 3 decoupled text/timbre guidance</text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="539" height="468" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
@@ -105,15 +105,15 @@
   <rect x="579" y="80" width="539" height="468" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="580" y="81" width="537" height="30" fill="#5B4B9A" rx="6" />
   <rect x="580" y="104" width="537" height="7" fill="#5B4B9A" />
-  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) MegaTTS 3 Dual-CFG: 3-Point Piecewise Vector Stretch (Eq. 5-16)</text>
+  <text x="848.5" y="96" font-size="11.4" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) MegaTTS 3 Dual-CFG: 3-Point Vector Decoupling</text>
   <rect x="633" y="138" width="461" height="276" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="1" />
   <line x1="651" y1="390" x2="1078" y2="390" stroke="#4E5A67" stroke-width="1.3" marker-end="url(#arrow-ink)" />
   <line x1="651" y1="390" x2="651" y2="154" stroke="#4E5A67" stroke-width="1.3" marker-end="url(#arrow-ink)" />
   <text x="1078" y="405" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Text Intelligibility Δv_txt →</text>
   <text x="661" y="156" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">↑ Timbre / Accent Similarity Δv_spk</text>
-  <rect x="972" y="146" width="114" height="60" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.2" stroke-dasharray="4,3" />
-  <text x="1029" y="166" font-size="8.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Single-CFG Overshoot</text>
-  <text x="1029" y="186" font-size="8.2" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Over-accent / clipping</text>
+  <rect x="966" y="146" width="120" height="60" fill="#FCECEB" rx="6" stroke="#B42318" stroke-width="1.2" stroke-dasharray="4,3" />
+  <text x="1026" y="166" font-size="8.8" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Single-CFG Overshoot</text>
+  <text x="1026" y="186" font-size="8.8" fill="#821810" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Over-accent / clipping</text>
   <line x1="689" y1="360" x2="964.6" y2="173.44" stroke="#E9A9A4" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-red)" />
   <text x="839" y="180" font-size="8.8" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Coupled single-CFG line</text>
   <line x1="689" y1="360" x2="795" y2="344" stroke="#0F6A73" stroke-width="2" marker-end="url(#arrow-teal)" />
@@ -132,11 +132,11 @@
   <text x="900.88" y="279.72" font-size="9.2" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">× w_spk (timbre)</text>
   <text x="896.68" y="204.32" font-size="9.6" fill="#144F34" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">v_tilde (Dual-CFG target)</text>
   <rect x="591" y="428" width="515" height="98" fill="#F8F7FC" rx="6" stroke="#BEB5E0" stroke-width="1.15" />
-  <text x="603" y="448" font-size="8.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Three-Point Piecewise Decoupling Formula (Eq. 5-16):</text>
+  <text x="603" y="448" font-size="9.8" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">3-point decoupling formula:</text>
   <text x="603" y="470" font-size="8.9" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">v_tilde = v(∅,∅) + w_txt[v(c_txt,∅)−v(∅,∅)] + w_spk[v(c_txt,c_spk)−v(c_txt,∅)]</text>
   <text x="603" y="492" font-size="9.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Segment 2 starts from v(c_txt, ∅), subtracting text base → no double text push</text>
   <text x="603" y="512" font-size="9.2" fill="#144F34" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">• Setting w_txt = w_spk = 1 cancels the midpoint cleanly to recover v(c_txt, c_spk)</text>
-  <rect x="22" y="562" width="1096" height="49" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
-  <rect x="22" y="562" width="4.5" height="49" fill="#5B4B9A" rx="2" />
-  <text x="37" y="578.55" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Key insight: near τ ≈ 0 opposing conditional lines pull against each other, keeping net speed low before bending sharply, so Sway (s=−1) packs 57.14% of interior steps into τ &lt; 0.30;</tspan><tspan x="37" dy="15.9">Dual-CFG chains two deltas so raising w_spk never double-amplifies text.</tspan></text>
+  <rect x="22" y="562" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
+  <rect x="22" y="562" width="4.5" height="34" fill="#5B4B9A" rx="2" />
+  <text x="37" y="579" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Early tug-of-war bends the marginal path sharply at τ &lt; 0.30 (Sway puts 57.1% of steps early); Dual-CFG uses 3-point extrapolation to control text and timbre independently.</tspan></text>
 </svg>

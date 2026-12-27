@@ -41,23 +41,23 @@ const fileUrl = name => new URL(name, import.meta.url);
 const CJK_RE = /[\u3000-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
 
 const LABS = [
-  { id: "lab01", file: "lab01_mel_rvq_codec.html", modelVar: "Lab1", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html"] },
+  { id: "lab01", file: "lab01_mel_rvq_codec.html", modelVar: "Lab1", hasAudio: true, hasV2Audio: true, sitePages: ["index.html", "00a_quickstart.html"] },
   { id: "lab02", file: "lab02_delay_pattern_tmrope.html", modelVar: "Lab2", hasAudio: false, sitePages: ["index.html", "06_multistream-omni-architectures.html"] },
-  { id: "lab03", file: "lab03_flow_matching_ode.html", modelVar: "Lab3", hasAudio: true, sitePages: ["index.html", "05_tts-speech-generation.html"] },
-  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html", "09_full-duplex-dialogue.html"] },
-  { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, sitePages: ["index.html", "13_audio-reinforcement-learning.html"] },
-  { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, sitePages: ["index.html", "14_streaming-serving-edge.html", "18_spatial-array-enhancement-bridge.html"] },
+  { id: "lab03", file: "lab03_flow_matching_ode.html", modelVar: "Lab3", hasAudio: true, hasV2Audio: true, sitePages: ["index.html", "05_tts-speech-generation.html"] },
+  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, hasV2Audio: true, sitePages: ["index.html", "00a_quickstart.html", "09_full-duplex-dialogue.html"] },
+  { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "gspo", tabId: "tab-gspo", panelId: "panel-gspo" }, sitePages: ["index.html", "13_audio-reinforcement-learning.html"] },
+  { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, focusTabCheck: { query: "spatial", tabId: "tab-6b", panelId: "panel-6b" }, sitePages: ["index.html", "14_streaming-serving-edge.html", "18_spatial-array-enhancement-bridge.html"] },
 ];
 
 const SIMS = [
-  { id: "sim01", file: "sim01_math_sampling_stft_rope.html", sitePages: ["index.html", "00_math-foundations.html"] },
-  { id: "sim02", file: "sim02_frontend_mel_rf.html", sitePages: ["index.html", "02_acoustic-frontends-ssl.html"] },
-  { id: "sim04", file: "sim04_ctc_rnnt_lattice.html", sitePages: ["index.html", "04_asr-translation-speaker.html"] },
-  { id: "sim09", file: "sim09_data_mix_replay.html", sitePages: ["index.html", "11_data-engineering-and-multimodal-pretraining.html", "12_multimodal-sft-and-preference.html"] },
+  { id: "sim01", file: "sim01_math_sampling_stft_rope.html", hasAudio: true, focusTabCheck: { query: "stft", tabId: "tabBtnB", panelId: "modB" }, sitePages: ["index.html", "00_math-foundations.html"] },
+  { id: "sim02", file: "sim02_frontend_mel_rf.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "rf", tabId: "tab-rf", panelId: "panel-rf" }, sitePages: ["index.html", "02_acoustic-frontends-ssl.html"] },
+  { id: "sim04", file: "sim04_ctc_rnnt_lattice.html", focusTabCheck: { query: "rnnt", tabId: "tab-rnnt", panelId: "panel-rnnt" }, sitePages: ["index.html", "04_asr-translation-speaker.html"] },
+  { id: "sim09", file: "sim09_data_mix_replay.html", focusTabCheck: { query: "replay", tabId: "tab-replay", panelId: "panel-replay" }, sitePages: ["index.html", "11_data-engineering-and-multimodal-pretraining.html", "12_multimodal-sft-and-preference.html"] },
   { id: "sim12", file: "sim12_wer_cer_mer_diff.html", sitePages: ["index.html", "15_evaluation-benchmarks-selection.html"], allowCodeSwitchSample: true },
-  { id: "sim13", file: "sim13_watermark_privacy.html", sitePages: ["index.html", "16_safety-watermarking-privacy.html"] },
-  { id: "sim14", file: "sim14_masked_diffusion_lm.html", sitePages: ["index.html", "17_continuous-and-diffusion-audio-lm.html"] },
-  { id: "sim16", file: "sim16_av_lipsync_estop.html", sitePages: ["index.html", "19_embodied-av-avatars-gui-agents.html"] },
+  { id: "sim13", file: "sim13_watermark_privacy.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "mc", tabId: "tab-mc", panelId: "panel-mc" }, sitePages: ["index.html", "16_safety-watermarking-privacy.html"] },
+  { id: "sim14", file: "sim14_masked_diffusion_lm.html", focusTabCheck: { query: "sigma", tabId: "tab-sigma", panelId: "panel-sigma" }, sitePages: ["index.html", "17_continuous-and-diffusion-audio-lm.html"] },
+  { id: "sim16", file: "sim16_av_lipsync_estop.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "estop", tabId: "tab-estop", panelId: "panel-estop" }, sitePages: ["index.html", "19_embodied-av-avatars-gui-agents.html"] },
 ];
 
 const LAB_CORE_JS = readFileSync(fileUrl("lab_core.js"), "utf8");
@@ -587,17 +587,37 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html", extraQuery = "
     }
   }
 
+  class MockAudioParam {
+    constructor(val = 0) { this.value = val; }
+    setValueAtTime(v) { this.value = v; }
+    linearRampToValueAtTime(v) { this.value = v; }
+    setTargetAtTime(v) { this.value = v; }
+  }
+
   class MockAudioContext {
+    constructor() { this.currentTime = 0; }
+    resume() { return Promise.resolve(); }
     createOscillator() {
       return {
-        frequency: { value: 440 },
+        type: "sine",
+        frequency: new MockAudioParam(440),
         connect() {},
+        disconnect() {},
         start() { webAudioStartCalls.push(this.frequency.value); },
         stop() {},
       };
     }
     createGain() {
-      return { gain: { value: 1 }, connect() {} };
+      return { gain: new MockAudioParam(1), connect() {}, disconnect() {} };
+    }
+    createDelay() {
+      return { delayTime: new MockAudioParam(0), connect() {}, disconnect() {} };
+    }
+    createStereoPanner() {
+      return { pan: new MockAudioParam(0), connect() {}, disconnect() {} };
+    }
+    createChannelMerger() {
+      return { connect() {}, disconnect() {} };
     }
     close() {}
     get destination() { return {}; }
@@ -778,11 +798,24 @@ function checkStaticPolicy(lab, html) {
   assert.ok(!extLinkRe.test(html), `${lab.id}: external <link href> CDN link forbidden`);
   assert.ok(!cssImportRe.test(html), `${lab.id}: external CSS @import forbidden`);
 
-  // 2. Zero autoplay on <audio>/<video>
+  // 2. Zero autoplay on <audio>/<video> & verify static Audio Pack v2 WAV paths exist on disk
   const mediaTags = html.match(/<(?:audio|video)\b[^>]*>/gi) || [];
+  let v2WavCount = 0;
   for (const tag of mediaTags) {
     assert.ok(!/\bautoplay\b/i.test(tag), `${lab.id}: forbidden autoplay attribute in ${tag}`);
+    const attrs = parseAttributes(tag.replace(/^<(?:audio|video)\b/i, "").replace(/\/?>$/, ""));
+    if (attrs.src) {
+      assert.ok(!/^(?:https?:|\/\/)/i.test(attrs.src), `${lab.id}: external audio src forbidden: ${attrs.src}`);
+      assert.equal(attrs.preload, "none", `${lab.id}: static <audio src="${attrs.src}"> must set preload="none"`);
+      assert.ok("controls" in attrs, `${lab.id}: static <audio src="${attrs.src}"> must include controls`);
+      assert.ok(existsSync(fileUrl(attrs.src)), `${lab.id}: missing static WAV file ${attrs.src}`);
+      if (attrs.src.startsWith("../../audio/v2/")) v2WavCount++;
+    }
   }
+  if (lab.hasV2Audio) {
+    assert.ok(v2WavCount >= 3, `${lab.id}: expected >=3 Audio Pack v2 WAV references, found ${v2WavCount}`);
+  }
+  assert.ok(!/class="[^"]*\bguide-card\b[^"]*\bhide-in-embed\b[^"]*"/i.test(html), `${lab.id}: .guide-card must NOT have .hide-in-embed`);
 
   // 3. Visible volume-safety notice for audio / WebAudio labs
   if (lab.hasAudio) {
@@ -1115,6 +1148,14 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
     assert.equal(panel6a.hidden, false, "lab06: Counterexample A must reveal panel-6a");
     assert.equal(panel6b.hidden, true, "lab06: Counterexample A must hide panel-6b");
     allIssues.push(...collectEnglishCjkViolations(dom, "ceA:autoswitch-6a"));
+    // Verify live WebAudio spatial panning toggle works on click (zero init autoplay already checked)
+    tab6b.click();
+    const liveSpatialBtn = dom.byId.get("btnLiveSpatialAudio");
+    assert.ok(liveSpatialBtn, "lab06: missing #btnLiveSpatialAudio");
+    liveSpatialBtn.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "liveSpatial:on"));
+    liveSpatialBtn.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "liveSpatial:off"));
     dom.byId.get("resetBtn")?.click();
   }
 
@@ -1154,8 +1195,9 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
   assert.equal(roundTripIssues.length, 0, `${lab.id}: stray CJK after ZH->EN toggle:\n  - ${roundTripIssues.join("\n  - ")}`);
   assert.equal(backPill.getAttribute("href"), "../../../site_en/index.html", `${lab.id}: roundtrip EN back-pill href mismatch`);
 
-  // Verify ?embed=1 does not mount #labToolSwitcher and activates <html class="lab-embed">
-  const embedDom = buildMockDom(html, { lang: "en", fileName: lab.file, extraQuery: "embed=1" });
+  // Verify ?embed=1 (and ?tab=... when applicable) does not mount #labToolSwitcher and activates <html class="lab-embed">
+  const embedQuery = lab.focusTabCheck ? `embed=1&tab=${lab.focusTabCheck.query}` : "embed=1";
+  const embedDom = buildMockDom(html, { lang: "en", fileName: lab.file, extraQuery: embedQuery });
   const embedCtx = vm.createContext(embedDom.sandbox);
   vm.runInContext(LAB_CORE_JS, embedCtx, { filename: "lab_core.js" });
   for (let i = 0; i < scripts.length; i++) {
@@ -1164,6 +1206,13 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
   }
   assert.equal(embedDom.byId.get("labToolSwitcher"), undefined, `${lab.id}: #labToolSwitcher must not mount in ?embed=1 mode`);
   assert.ok(embedDom.documentObj.documentElement.classList.contains("lab-embed"), `${lab.id}: <html class="lab-embed"> must be active in ?embed=1 mode`);
+  if (lab.focusTabCheck) {
+    const fTab = embedDom.byId.get(lab.focusTabCheck.tabId);
+    const fPanel = embedDom.byId.get(lab.focusTabCheck.panelId);
+    assert.ok(fTab && fPanel, `${lab.id}: missing focus target ${lab.focusTabCheck.tabId}/${lab.focusTabCheck.panelId}`);
+    assert.equal(fTab.getAttribute("aria-selected"), "true", `${lab.id}: ?tab=${lab.focusTabCheck.query} did not activate ${lab.focusTabCheck.tabId}`);
+    assert.equal(fPanel.hidden, false, `${lab.id}: ?tab=${lab.focusTabCheck.query} did not reveal ${lab.focusTabCheck.panelId}`);
+  }
 
   // Verify ?lang=en-US normalizes cleanly to English with 0 CJK leaks
   const enUsDom = buildMockDom(html, { lang: "en-US", fileName: lab.file });
@@ -1498,11 +1547,27 @@ function checkSimStaticPolicy(sim, html) {
   assert.ok(!extLinkRe.test(html), `${sim.id}: external <link href> CDN link forbidden`);
   assert.ok(!cssImportRe.test(html), `${sim.id}: external CSS @import forbidden`);
 
-  // 2. Zero autoplay on <audio>/<video>
+  // 2. Zero autoplay on <audio>/<video> & verify static Audio Pack v2 WAV paths exist on disk
   const mediaTags = html.match(/<(?:audio|video)\b[^>]*>/gi) || [];
+  let v2WavCount = 0;
   for (const tag of mediaTags) {
     assert.ok(!/\bautoplay\b/i.test(tag), `${sim.id}: forbidden autoplay attribute in ${tag}`);
+    const attrs = parseAttributes(tag.replace(/^<(?:audio|video)\b/i, "").replace(/\/?>$/, ""));
+    if (attrs.src) {
+      assert.ok(!/^(?:https?:|\/\/)/i.test(attrs.src), `${sim.id}: external audio src forbidden: ${attrs.src}`);
+      assert.equal(attrs.preload, "none", `${sim.id}: static <audio src="${attrs.src}"> must set preload="none"`);
+      assert.ok("controls" in attrs, `${sim.id}: static <audio src="${attrs.src}"> must include controls`);
+      assert.ok(existsSync(fileUrl(attrs.src)), `${sim.id}: missing static WAV file ${attrs.src}`);
+      if (attrs.src.startsWith("../../audio/v2/")) v2WavCount++;
+    }
   }
+  if (sim.hasV2Audio) {
+    assert.ok(v2WavCount >= 3, `${sim.id}: expected >=3 Audio Pack v2 WAV references, found ${v2WavCount}`);
+  }
+  if (sim.hasAudio) {
+    assert.ok(/class="[^"]*\bvol-warn\b[^"]*"/.test(html), `${sim.id}: missing visible .vol-warn volume-safety notice`);
+  }
+  assert.ok(!/class="[^"]*\bguide-card\b[^"]*\bhide-in-embed\b[^"]*"/i.test(html), `${sim.id}: .guide-card must NOT have .hide-in-embed`);
 
   // 3. Offline local assets: lab_core.css & lab_core.js must be referenced & exist locally
   assert.ok(/<link[^>]*\bhref\s*=\s*["'](?:\.\/)?lab_core\.css["'][^>]*>/i.test(html), `${sim.id}: missing local <link href="lab_core.css">`);
@@ -1614,6 +1679,16 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   const initIssues = collectSimEnglishCjkViolations(dom, sim, "init");
   assert.equal(initIssues.length, 0, `${sim.id}: stray CJK detected in ?lang=en mode:\n  - ${initIssues.join("\n  - ")}`);
 
+  if (sim.id === "sim01") {
+    const aliasBtn = dom.byId.get("btnPlayAliasAudio");
+    assert.ok(aliasBtn, "sim01: missing #btnPlayAliasAudio");
+    aliasBtn.click();
+    assert.ok(dom.webAudioStartCalls.length >= 1, "sim01: clicking #btnPlayAliasAudio must trigger WebAudio oscillator");
+    assert.equal(collectSimEnglishCjkViolations(dom, sim, "aliasAudio:on").length, 0, "sim01: CJK leak in aliasAudio status");
+    aliasBtn.click();
+    assert.equal(collectSimEnglishCjkViolations(dom, sim, "aliasAudio:off").length, 0, "sim01: CJK leak after stopping aliasAudio");
+  }
+
   // Roundtrip EN -> ZH -> EN via #langBtn
   const langBtn = dom.byId.get("langBtn");
   assert.ok(langBtn, `${sim.id}: missing #langBtn`);
@@ -1624,8 +1699,9 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   const rtIssues = collectSimEnglishCjkViolations(dom, sim, "roundtrip:ZH->EN");
   assert.equal(rtIssues.length, 0, `${sim.id}: stray CJK after ZH->EN roundtrip:\n  - ${rtIssues.join("\n  - ")}`);
 
-  // Verify ?embed=1 hides the 14-tool switcher and activates <html class="lab-embed">
-  const embedDom = buildMockDom(html, { lang: "en", fileName: sim.file, extraQuery: "embed=1" });
+  // Verify ?embed=1 (and ?tab=... when applicable) hides the 14-tool switcher and activates <html class="lab-embed">
+  const embedQuery = sim.focusTabCheck ? `embed=1&tab=${sim.focusTabCheck.query}` : "embed=1";
+  const embedDom = buildMockDom(html, { lang: "en", fileName: sim.file, extraQuery: embedQuery });
   const embedCtx = vm.createContext(embedDom.sandbox);
   vm.runInContext(LAB_CORE_JS, embedCtx, { filename: "lab_core.js" });
   for (let i = 0; i < inlineScripts.length; i++) {
@@ -1633,6 +1709,13 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   }
   assert.equal(embedDom.byId.get("labToolSwitcher"), undefined, `${sim.id}: #labToolSwitcher must not mount in ?embed=1 mode`);
   assert.ok(embedDom.documentObj.documentElement.classList.contains("lab-embed"), `${sim.id}: <html class="lab-embed"> must be active in ?embed=1 mode`);
+  if (sim.focusTabCheck) {
+    const fTab = embedDom.byId.get(sim.focusTabCheck.tabId);
+    const fPanel = embedDom.byId.get(sim.focusTabCheck.panelId);
+    assert.ok(fTab && fPanel, `${sim.id}: missing focus target ${sim.focusTabCheck.tabId}/${sim.focusTabCheck.panelId}`);
+    assert.equal(fTab.getAttribute("aria-selected"), "true", `${sim.id}: ?tab=${sim.focusTabCheck.query} did not activate ${sim.focusTabCheck.tabId}`);
+    assert.equal(fPanel.hidden, false, `${sim.id}: ?tab=${sim.focusTabCheck.query} did not reveal ${sim.focusTabCheck.panelId}`);
+  }
 
   // Verify ?lang=en-US normalizes cleanly to English with 0 CJK leaks
   const enUsDom = buildMockDom(html, { lang: "en-US", fileName: sim.file });
