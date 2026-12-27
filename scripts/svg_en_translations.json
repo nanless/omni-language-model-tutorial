@@ -21,7 +21,6 @@
     "(a) SI-SDR 正交投影直角三角形（式 8-12）": "(a) SI-SDR Orthogonal Projection Right Triangle (Eq. 8-12)",
     "(a) Scaled-RoPE 物理时钟锁相：24 fps 视频（41.7 ms/帧）与 12.5 Hz 音频（80.0 ms/帧）统一到秒级时间戳": "(a) Scaled-RoPE Clock Locking: 24 fps Video (41.7 ms/f) & 12.5 Hz Audio (80.0 ms/f) on Shared Seconds",
     "(a) min-tDCF 两道安检门（CM → ASV）三类访客流向（式 16-4）": "(a) min-tDCF Two-Gate Cascade (CM → ASV) Across 3 Trial Types (Eq. 16-4)",
-    "(a) “今天下雨” 4 字蒙眼填空天平：每字裸熵 H = ln 2 ≈ 0.6931 nats，乘以 1/τ_mask 后左右严格持平": "(a) \"It will rain today\" 4-Token Balance: raw H = ln 2 ≈ 0.6931 nats/tok, equal after × 1/τ_mask",
     "(a) 三人同框主动说话人检测（p_vad = 0.92 · 温度 T = 0.18）": "(a) 3-Speaker ASD Bayesian Focus (p_vad = 0.92 · Temp T = 0.18)",
     "(a) 三代音频水印抗神经 Codec 重编码洗白演进（底部比例条为神经 RVQ 洗白后有效比特存活率）": "(a) 3-Gen Audio Watermark Resilience to Neural Codec Re-Encoding (Bars: Post-RVQ Bit Survival)",
     "(a) 严格线性流式续播流水线（0–600 ms）：首包计算耗时（TTFA）vs 首包音频播放时长与后台续播": "(a) Linear Streaming Pipeline (0–600 ms): TTFA Compute vs. 1st-Chunk Playback & Async Continuation",
@@ -82,7 +81,6 @@
     "(b) 平均池化时序盲区：交换律把“前笑后骂”抹成中性": "(b) Mean-Pool Blindness: Commutativity Erases Order",
     "(b) 平移 100 帧后：(m = 102, n = 103) — 整盘转 180° 进第三象限": "(b) Shifted +100 Frames: (m = 102, n = 103) — Dial +180° to Q III",
     "(b) 无缓存多轮对话 O(K²) 历史重算阶梯面积 vs 滑窗上下文压缩削顶（对齐 E10-14，40 轮精确数值）": "(b) Uncached Multi-Turn O(K²) History Area vs. Sliding-Window Context Compression (E10-14, 40 Turns Exact)",
-    "(b) 显式时间轴反转警示：吸收态掩码离散扩散（τ_mask）与连续流匹配（τ）端点方向完全相反": "(b) Reversed Time Axis: Masked Diffusion (τ_mask) vs. Flow Matching (τ) Endpoints",
     "(b) 等价对角迁移算子（数学恒等）": "(b) Diagonal Migration Operator (Exact)",
     "(b) 高保真 Codec A vs 强染色 Codec B 排名反转与防作弊红线": "(b) Hi-Fi Codec A vs. Colored Codec B Rank Flip & Eval Redlines",
     "(c) 2 帧目标 \"a\" 四路径精确求和验证（每帧 P(∅) = 0.55, P(a) = 0.45，扩展轨 [∅, a, ∅]）": "(c) Exact 4-Path Sum for 2-Frame Target \"a\" (Per-Frame P(∅) = 0.55, P(a) = 0.45; Track [∅, a, ∅])",
@@ -281,7 +279,6 @@
     "EBU R37 严格口型 [-60, +40]": "EBU R37 Strict Lip-Sync [-60, +40]",
     "ECoG 硬膜下网格": "ECoG Subdural",
     "EEG 头皮脑电": "EEG (Scalp)",
-    "ELBO 权重 1/τ_mask": "ELBO weight 1/τ_mask",
     "ERLE ≈ 0 dB → 自打断": "ERLE ≈ 0 dB → self-barge-in",
     "EnCodec / Whisper 前端20 ms/帧": "EnCodec / Whisper front-end\n20 ms/frame",
     "F1 共振峰（250–800 Hz）": "F1 Formant (250–800 Hz)",
@@ -429,8 +426,6 @@
     "τ 与 1+ε−τ 配对": "Pair τ & 1+ε−τ",
     "τ_dns 从 3.0 提到 3.5，降噪仅 5.4 pp，却误杀超半数情感段。": "3.0 → 3.5 cuts 5.4 pp noise yet drops >50% emotion.",
     "τ_dns 由 3.0 提至 3.5，噪声残余仅再降 5.4 pp，却误杀超半数富表现力片段（如 C09=3.20）。": "Raising τ_dns from 3.0 to 3.5 trims residual noise by only 5.4 pp while killing >50% of expressive clips (e.g. C09=3.20).",
-    "τ_mask = 0（干净“今天下雨”）": "τ_mask = 0 (Clean 4 tokens)",
-    "τ_mask = 1（全掩 [M][M][M][M]）": "τ_mask = 1 (Full [M][M][M][M])",
     "τ_w = τ_l 抵消公共噪声": "τ_w = τ_l (cut common noise)",
     "τ_w ≠ τ_l 无相关性": "τ_w ≠ τ_l (uncorr.)",
     "φ 左正右负": "φ +L / −R",
@@ -496,7 +491,7 @@
     "• 第 1 级抓语义轮廓，后续各级逐层拟合剩余误差（EnCodec / Mimi Split-RVQ）。": "• Stage 1 captures semantics; later stages fit remaining errors (EnCodec / Mimi Split-RVQ).",
     "• 第 2 段以 v(c_txt, ∅) 为起点减去文本基底 → 绝不重复叠加文本": "• Segment 2 starts from v(c_txt, ∅), subtracting text base → no double text push",
     "• 统一理解音频 / 文本 / 视频输入，负责深层推理、工具调用与文本 token 生成。": "• Unified audio/text/video input for reasoning, tools, and text tokens.",
-    "• 老式加性线性注意力不擦旧字，直接把上海加到北京上，槽 1 糊成 [2+5, 4-2] = [7, 2] 串音。": "• Additive linear attention never erases, summing Shanghai onto Beijing into [2+5, 4-2] = [7, 2] crosstalk.",
+    "• 老式加性线性注意力不擦旧字，直接把上海加到北京上，槽 1 糊成 [2+5, 4-2] = [7, 2] 串音。": "• Additive linear attention never erases, summing Shanghai onto Beijing in slot 1 into [2+5, 4-2] = [7, 2] crosstalk.",
     "• 联用阵列 DOA 校验；高 SNR 关唇读省算力": "• Pair with array DOA; disable lip branch at high SNR to save compute",
     "• 规避深层 RVQ 逐级误差漂移，兼得语言模型易预测性与多语高保真声学细节。": "• Avoids deep RVQ drift, balancing LM predictability with high-fidelity multilingual acoustics.",
     "• 解决脑机接口核心伦理关切——确保只有用户主动授权的意图才会被译出。": "• Addresses core BCI ethics: only user-authorized speech intent is decoded aloud.",
@@ -517,7 +512,6 @@
     "• 验算：Δ=+0.50，经 RVQ 噪声 −0.099 后得 +0.401 > 0（零误码）": "• Check: Δ = +0.50 plus RVQ noise −0.099 yields +0.401 > 0 (zero errors)",
     "• 高比特且信号充分变化时，误差近似均匀白噪声，推导得 SQNR ≈ 6.02B + 1.76 dB。": "• At high bit depth with active signals, error approximates uniform white noise, giving SQNR ≈ 6.02B + 1.76 dB.",
     "• 高频 /s/ /f/ 能量集中 4–8 kHz": "• /s/ & /f/ energy sits in 4–8 kHz",
-    "← 推理并行解蔽生成：τ_mask 从 1 降至 0": "← Parallel unmasking inference: τ_mask goes 1 → 0",
     "↑ 音色 / 口音相似度方向 Δv_spk": "↑ Timbre / Accent Similarity Δv_spk",
     "→ 发射 ∅ (t+1)   ↑ 发射 y (u+1)": "→ Emit ∅ (t+1)   ↑ Emit y (u+1)",
     "↗ 仅 3 步直达终点（省去 4 步）": "↗ 3 steps to end (saves 4)",
@@ -825,7 +819,6 @@
     "前(+x): +1": "Front (+x): +1",
     "前+ / 后−": "Front+ / Back−",
     "前向 KL(P||Q)（最大似然/SFT）要求覆盖全部真峰，单模近似被迫跨谷摊平；反向 KL(Q||P)（RL策略正则）惩罚落在低谷的概率，锁定清晰单峰。": "Forward KL(P||Q) (MLE/SFT) is mode-covering, forcing a unimodal Q to bridge the valley; Reverse KL(Q||P) (RL regularization) penalizes valley mass, locking onto one sharp mode.",
-    "前向加噪掩码：τ_mask 从 0 增至 1 →": "Forward masking: τ_mask increases 0 → 1",
     "前向硬采样": "Fwd hard sample",
     "前瞻缓冲吸收广域网 RTT": "Buffer Absorbs WAN RTT",
     "剥离长静音与 <3s 碎片，切 3–30s": "Drop sil. & <3s, cut 3–30s",
@@ -894,7 +887,6 @@
     "右(−y): −1": "Right (−y): −1",
     "右对偶 1−u=0.80": "Right 1−u=0.80",
     "右手空间坐标系约定：+x 正前(φ=0°)、+y 正左(φ=+90°)、+z 正上(θ_el=+90°)": "Right-Handed Coords: +x Front (φ=0°), +y Left (φ=+90°), +z Up (θ_el=+90°)",
-    "右盘：重度掩码 τ_mask = 0.75（盖 3 字 / 留 1 字）": "Right Pan: Heavy Mask τ_mask = 0.75 (3 masked / 1 visible)",
     "右移 1 ms：s_hat(t) = sin(ωt)": "Shifted 1 ms: s_hat(t) = sin(ωt)",
     "同一语音对": "Same pair",
     "同向 φ_0=0 时夹角即 1·θ_i": "Aligned φ_0=0 gives 1·θ_i",
@@ -1042,7 +1034,7 @@
     "左栏为球面截面示意（正交维 v1 指向纸外），展示 e_ref、e_resyn 与 e_gen 的染色偏转；右栏对照高保真编解码器 A 与强染色编解码器 B 的严格线性排名反转": "Left: Sphere slice (v1 out of page) showing coloration tilt of e_ref, e_resyn, e_gen; Right: linear rank flip between Codec A and B",
     "左栏以 Δ = 0 ± 2 为例展示严格凸损失为何平白膨胀 62.6%；右栏对比固定 8 次预算下三种采样的方差与偏差": "Left: Δ = 0 ± 2 shows +62.6% Jensen inflation on a convex bowl; Right: 3 sampling strategies under a fixed 8-forward-pass budget",
     "左栏刻画所有词表态单向落入吸收黑洞 [M] 及速率生成元 Q_abs 的反幂等行和守恒；右栏展示 VRPO 共享时刻与对偶对 (u, 1−u) 对消随机误差的几何机理": "Left: one-way vocab flow into absorbing [M] and anti-idempotent Q_abs row-sum conservation. Right: VRPO shared-time & antithetic (u, 1−u) error cancellation.",
-    "左栏对比确定性 ODE、FlowTTS-GRPO 反向 SDE 撒噪探索与 DiffusionNFT 前向推拉；右栏展示 16 B/参静态显存逐级切分": "Left: deterministic ODE vs. FlowTTS-GRPO reverse SDE vs. DiffusionNFT push-pull; Right: progressive 16 B/param sharding across 4 GPUs",
+    "左栏对比确定性 ODE、FlowTTS-GRPO 反向 SDE 撒噪探索与 DiffusionNFT 前向推拉；右栏展示 16 B/参静态显存逐级切分": "Left: deterministic ODE vs. FlowTTS-GRPO reverse SDE vs. DiffusionNFT push-pull; Right: progressive 16 B/param static memory sharding",
     "左栏对照零阶单极声压 W 与一阶三偶极 Y / Z / X；右栏证明声场旋转 R 后编码严格等价于编码后左乘块对角 Wigner-D 矩阵": "Left contrasts 0th-order monopole W with 1st-order dipoles Y/Z/X; right shows rotating then encoding equals multiplying by block-diagonal Wigner-D",
     "左栏对照零阶单极声压 W（旋转标量不变量）与一阶三偶极 Y / Z / X；右栏证明声场物理旋转 R 后编码严格等价于编码后左乘块对角 Wigner-D 矩阵 D^(1)(R)": "Left: 0th-order W (rot-invariant) vs. 1st-order dipoles Y/Z/X; Right: rotating field R before encoding equals left-multiplying by block-diagonal D^(1)(R)",
     "左栏展示去尺度正交分解对增益 c≠0 严格不变（却对反相 c=−1 失察）；右栏实绘 1 ms = 90° 相移如何把 SI-SDR 砸进 −∞ dB": "Left: scale-invariant projection (invariant to c≠0 yet blind to inversion c=−1); Right: 1 ms = 90° shift drops SI-SDR to −∞ dB",
@@ -1051,11 +1043,10 @@
     "左栏揭示 InfoNCE 互信息下界被 ln K 硬性封顶的饱和规律（E23-03）；右栏展示秩亏协方差浮点负特征值触发复根风险及向半正定锥 max(λ_k, 0) 投影的稳定解法": "Left: InfoNCE MI lower bound capped by ln K (E23-03); right: floating-point negative eigenvalues in rank-deficient covariance & PSD cone projection max(λ_k, 0)",
     "左栏标注左半球言语核心皮层（6v / 4 / 55b）及五类传感器的空间分辨率与侵入性阶梯；右栏对照 2025 瞬时语音语调合成与无声内心言语隐私门控突破": "Left: left-hemisphere speech cortex (6v / 4 / 55b) & 5-tier sensor ladder; right: 2025 instant prosodic synthesis & gated inner-speech breakthroughs",
     "左栏统一右手坐标系（φ 左正右负、θ_el 上正下负）及 AmbiX（W_FOA/Y/Z/X）；右栏按 E18-01 参数绘制 4 麦 MVDR：0° 保真 0 dB，+45° 达 MVDR: −57.3 dB（绘底 −35 dB） vs DSB: −7.1 dB": "Left: right-handed coordinates (φ +left/−right, θ_el +up/−down) and AmbiX (W_FOA/Y/Z/X). Right: E18-01 4-mic MVDR holds 0 dB at 0° and −57.3 dB at +45° (floor −35 dB) vs. DSB −7.1 dB",
-    "左栏解析 SKF 6205 滚珠碾过外圈点蚀产生周期高频激振；右栏经带通与希尔伯特解调在包络谱 107.8 Hz 命中理论 BPFO = 107.3 Hz，并对照 CWRU 97.mat 与 135.mat 峰度": "Left: SKF 6205 balls hitting outer-race pit excite HF resonance; Right: bandpass + Hilbert hits 107.8 Hz (BPFO = 107.3 Hz) vs. CWRU kurtosis",
+    "左栏解析 SKF 6205 滚珠碾过外圈点蚀产生周期高频激振；右栏经带通与希尔伯特解调在包络谱 107.8 Hz 命中理论 BPFO = 107.3 Hz，并对照 CWRU 97.mat 与 135.mat 峰度": "Left: SKF 6205 outer-race pit excites HF resonance; Right: bandpass + Hilbert hits 107.8 Hz (BPFO = 107.3 Hz) vs. CWRU 97.mat & 135.mat kurtosis",
     "左栏解析“条件路径笔直但边际轨迹弯曲”及 Sway 加密早期；右栏展示 MegaTTS 3 文本/音色独立外推而不重复叠加文本": "Left: why straight conditional lines yield curved marginals and Sway early clustering; Right: MegaTTS 3 decoupled text/timbre guidance",
     "左栏解析三类访客穿过 CM → ASV 如何导出 C_0 / C_1 / C_2 与 C_1 减号由来；右栏展示消宿主底纹投影与 RVQ 安全噪声圆": "Left: 3 trial types through CM → ASV deriving C_0/C_1/C_2 and the minus sign in C_1; Right: host-canceling projection & safe RVQ circle",
     "左栏解析声门声源与口腔/咽腔滤波器如何决定第一、第二共振峰（F1 / F2）；右栏对比健康成人与构音障碍 /i, a, u/ 元音三角形面积骤缩 85.0%": "Left: How glottal source and oral/pharyngeal cavities govern formants F1 / F2; Right: Healthy vs. dysarthric /i, a, u/ vowel triangle shrinking by 85.0%",
-    "左盘：轻度掩码 τ_mask = 0.25（盖 1 字 / 留 3 字）": "Left Pan: Light Mask τ_mask = 0.25 (1 masked / 3 visible)",
     "左：唇动相关将均匀先验聚拢至 2 号（+1.27 bit）；右：纯唇读为何撞上 ~36% 同口型天花板": "Left: Lip-sync correlation concentrates uniform prior onto Speaker 2 (+1.27 bit); Right: Why pure lip-reading hits a ~36% viseme ceiling",
     "左：转置卷积 K=5, S=2 锯齿叠盖 vs K=4, S=2 齐平；右：Vocos 跳过时域上采样直出复谱": "Left: Transposed conv K=5, S=2 uneven overlap vs K=4, S=2 flat; Right: Vocos bypasses time-domain upsampling via iSTFT",
     "差 −318.75 nats": "Gap −318.75 nats",
@@ -1110,10 +1101,7 @@
     "损失 0.811 bit（占总意图信息 81.1%）": "Lost 0.811 bit (81.1% of intent info)",
     "接收 z_hat": "Received z_hat",
     "推荐甜点带 2.8–3.2": "Sweet Spot 2.8–3.2",
-    "掩码多（概率 ∝ τ_mask）→ 权重低（1/τ_mask = 1.33）": "More masks (prob ∝ τ_mask) → lower weight (1/τ_mask = 1.33)",
-    "掩码少（概率 ∝ τ_mask）→ 权重高（1/τ_mask = 4.0）": "Fewer masks (prob ∝ τ_mask) → higher weight (1/τ_mask = 4.0)",
     "掩码时间轴 τ_mask ∈ [ε, 1] 上的 8 次采样落点对比：": "8 Sample Placements on Masking Time Axis τ_mask ∈ [ε, 1]:",
-    "支点守恒律：期望被掩盖比例 τ_mask × 权重 (1/τ_mask) ≡ 1，彻底消除 τ_mask → 0 奇点发散": "Fulcrum Conservation: expected mask ratio τ_mask × weight (1/τ_mask) ≡ 1, canceling τ_mask → 0 singularity",
     "收益：W8A8 / W4A8 稳定免掉点": "Gain: Stable W8A8 / W4A8 with no drop",
     "改写为反向 SDE 注入微噪，换取步级对数似然与组探索。": "Reverse SDE unlocks step log-probs & group search.",
     "改用零前瞻一阶外推（FOH）或低延迟卡尔曼滤波平滑速度指令。": "Use zero-lookahead FOH extrapolation or low-latency Kalman filtering to smooth velocity commands.",
@@ -1175,7 +1163,6 @@
     "核心对比：Delay Pattern 用 1 套主干靠错位阶梯兼顾条件依赖与并行效率；Thinker–Talker 把语言推理与声学发声彻底解耦，兼顾防遗忘与拆分部署。": "Key trade-off: Delay Pattern uses one backbone for simplicity; Thinker-Talker decouples reasoning from speech generation to prevent forgetting and split serving.",
     "核心法则：经文字窄缝丢失的韵律信息不可被下游 LLM 凭空恢复；消除语音税必须端到端直读完整声波表征 X。": "Rule: Prosody discarded at the text slit cannot be recovered by a downstream LLM; eliminating the Voice Tax requires reading full acoustic features X directly.",
     "核心洞见：早期 τ ≈ 0 处两条相反方向的条件直线相互拉锯，导致净速度偏小、中期急拐成弯道，因此 Sway (s=−1) 把 57.14% 内部节点压入 τ < 0.30；Dual-CFG 将外推拆为两段首尾相连增量，调高音色权重 w_spk 时绝不重复放大文本。": "Key insight: near τ ≈ 0 opposing conditional lines pull against each other, keeping net speed low before bending sharply, so Sway (s=−1) packs 57.14% of interior steps into τ < 0.30; Dual-CFG chains two deltas so raising w_spk never double-amplifies text.",
-    "核心结论：被掩盖字数随掩码率 τ_mask 线性增加，而连续时间 ELBO 权重 1/τ_mask 恰好与其严格反比抵消——单字条件熵 ln 2 ≈ 0.6931 nats 下，盖 1 字（×4.0）与盖3 字（×1.3333）贡献均为 2.7726 nats；实现代码时切勿混淆 τ_mask（0 干净→1 全掩）与流匹配 τ（0 噪声→1 干净）。": "Key Takeaway: Masked token count grows linearly with τ_mask, exactly canceled by the continuous-time ELBO weight 1/τ_mask—at H = ln 2 ≈ 0.6931 nats/tok, masking 1 token (×4.0) and 3 tokens (×1.3333) both yield 2.7726 nats. Never confuse τ_mask (0 clean → 1 full mask) with Flow Matching τ (0 noise → 1 clean) in code.",
     "核心骨架": "Core Spine",
     "检出 b_hat = 0 (−1 区)": "Detect b_hat = 0 (−1)",
     "检出 b_hat = 1 (+1 区)": "Detect b_hat = 1 (+1)",
@@ -1330,7 +1317,6 @@
     "硬采样": "Sample",
     "示例合法路径：[b, o, ∅, o, o, k] → 合并相邻重复 [b, o, ∅, o, k] → 删除 ∅ → \"book\"": "Valid path: [b, o, ∅, o, o, k] → merge repeats [b, o, ∅, o, k] → drop ∅ → \"book\"",
     "神经音频离散化四代范式对照：单码本 VQ vs 残差 RVQ vs 隐式网格 FSQ vs Voxtral 混合（Ch03）": "4 Generations of Audio Quantization: VQ vs. RVQ vs. FSQ vs. Voxtral Hybrid (Ch03)",
-    "离散掩码扩散 τ_mask": "Masked Diffusion τ_mask",
     "离策略安全护栏 · DAPO/SAPO": "Off-Policy Guardrail · DAPO/SAPO",
     "离线偏好对齐长度偏置对照：标准 DPO 求和翻号 vs SimPO 按长度 1/|y| 均值归一化（Ch12 §12.3）": "Length Bias in Offline Alignment: Standard DPO Sum Flip vs. SimPO 1/|y| Mean Norm (Ch12 §12.3)",
     "离线偏好对齐长度偏置对照：标准 DPO 求和翻号 vs SimPO 长度归一化（Ch12 §12.3）": "Offline Preference Length Bias: Standard DPO Sign Flip vs SimPO Length Normalization (Ch12 §12.3)",
@@ -1471,7 +1457,6 @@
     "路线分工：黑盒指标走 GRPO + 1±ε 裁剪（配合 DAPO/SAPO 防死区）；有冻结可微奖励器走 DiffRO 直通（T_g=0.5–1.0）；连续流匹配走 FlowTTS-GRPO 或DiffusionNFT。": "Route split: GRPO + 1±ε clip (DAPO/SAPO) for black-box metrics; DiffRO ST (T_g=0.5-1.0) for frozen differentiable MTR; FlowTTS-GRPO or DiffusionNFT for continuous flow.",
     "跳过反向轨迹似然近似，直接在去噪速度场做正负样本隐式偏好优化，适配少步音频扩散。": "Skips reverse-trajectory likelihood approximations, running implicit positive/negative preference tuning directly on the velocity field for few-step audio diffusion.",
     "软腭下垂 · 鼻腔共鸣": "Lowered velum · Nasal",
-    "轻度掩码与重度掩码经 1/τ_mask 反比加权后对 ELBO 期望贡献严格持平（均等于 2.7726 nats）；底部显式区分掩码扩散与流匹配相反的时间轴": "Light vs. heavy masking contribute identically to expected ELBO (2.7726 nats) after 1/τ_mask weighting; bottom contrasts opposite time axes vs. Flow Matching",
     "输出 Y 逐比特恒等 · 推理零额外开销": "Bit-exact output Y · Zero inference overhead",
     "边听边说五态打断状态机 · 实时通话/回声消除与单分钟成本核算": "5-State Barge-in FSM · RTC / AEC & Per-Minute Cost Model",
     "边际失衡：": "Diminishing Returns:",
@@ -1711,7 +1696,7 @@
     "核心：原地擦旧写新锁死 O(1) 显存；每 4 层配 1 层 GQA 突破正交槽容量上限。": "Key idea: in-place erase-and-write locks state memory at O(1), while 1 GQA layer per 4 layers overcomes the orthogonal slot cap.",
     "槽2:不变✓": "Slot 2: intact ✓",
     "省75%": "Save 75%",
-    "糊成 [7,2] 串音": "Crosstalk [7,2]",
+    "糊成 [7,2] 串音": "Slot 1 crosstalk [7,2]",
     "超容→配 GQA": "Overflow→GQA",
     "长度 T": "Length T",
     "(a) Delay 4×4 阶梯 (Δ=q-1)": "(a) Delay 4×4 Staircase (Δ=q-1)",
@@ -1990,7 +1975,26 @@
     "谷底 s* = √64 = 8": "Minimum s* = √64 = 8",
     "输出逐元素恒等 · 推理零额外开销": "Exact elementwise output · Zero inference overhead",
     "Track A 速览选型（6～8h）：入门实验 → 第 0–1、9–10、14–15 章  |  Track B 零基础主线（约 6 周）：第 0–16 章 → 端到端实战Track C DSP/LLM 直通（2～4 周）：第 3、5–6、9–14 章按背景补缺  |  Track D 全栈深研（10～14 周）：Track B ＋ 进阶与第 17–20 章": "Track A Quick Survey (6–8h): Starter Lab → Ch 0–1, 9–10, 14–15 | Track B Core Path (~6 wks): Ch 0–16 → Capstone | Track C DSP/LLM Bridge (2–4 wks): Ch 3, 5–6, 9–14 (fill gaps) | Track D Full-Stack (10–14 wks): Track B + Advanced & Ch 17–20",
-    "四列知识流按零先用后定义推进，配合入门实验与附录按需查表": "Four-column knowledge flow with zero forward references, paired with starter labs and on-demand appendix references"
+    "四列知识流按零先用后定义推进，配合入门实验与附录按需查表": "Four-column knowledge flow with zero forward references, paired with starter labs and on-demand appendix references",
+    "剩0.30": "left 0.30",
+    "98.9% 文本主导（被字面词“行啊，那你可真棒！”带偏）": "98.9% Text-Led (misled by \"Oh great, you really nailed it!\")",
+    "反讽原声“行啊，那你可真棒！”（低沉叹气）：s=500 时看声仅 1.08%，误判为开心！": "Sarcastic \"Oh great, you really nailed it!\" (sigh): 1.08% audio attn at s=500 → misread as happy!",
+    "WebRTC 注入 AEC3 参考：E10-08 探针误打断 53.2%→0.0%（实录轨达 88.1%）；规避 HFP 3.4 kHz 截断，滑窗削顶省 35.6% 历史算力。": "WebRTC feeds AEC3 ref: E10-08 probe false barge-in 53.2%→0.0% (88.1% real audio); avoids HFP 3.4 kHz cutoff; sliding window saves 35.6% history compute.",
+    "E10-08 自打断 53.2% (实录 88.1%)": "E10-08 barge-in 53.2% (real 88.1%)",
+    "一代·波形/扩频": "Gen 1 · Wave/Spread",
+    "洗白失效 ✗": "Wiped out ✗",
+    "Latent-Mark/脏纸": "Latent-Mark / Dirty-Paper",
+    "16/16 全存": "16/16 intact",
+    "三代·Token/跨Codec": "Gen 3 · Token/Cross-Codec",
+    "1/τ_{rev} 权重与掩码数抵消守恒，对照相反生成方向": "1/τ_{rev} weighting cancels mask count to stay constant, contrasted with opposite generation directions",
+    "1/τ_rev 权重与掩码数抵消守恒，对照相反生成方向": "1/τ_rev weighting cancels mask count to stay constant, contrasted with opposite generation directions",
+    "左盘 τ_{rev}=0.25": "Left pan τ_{rev}=0.25",
+    "右盘 τ_{rev}=0.75": "Right pan τ_{rev}=0.75",
+    "(b) 反比守恒：τ_{rev}·(1/τ_{rev})≡1": "(b) Inverse Conservation: τ_{rev}·(1/τ_{rev}) ≡ 1",
+    "掩码率 τ_{rev}∈(0,1]": "Mask ratio τ_{rev} ∈ (0,1]",
+    "τ_{rev}=0 干净": "τ_{rev}=0 Clean",
+    "τ_{rev}=1 全掩": "τ_{rev}=1 All masked",
+    "掩码数∝τ_{rev}与权重1/τ_{rev}严格抵消守恒；掩码扩散 τ_{rev}: 1→0 生成，流匹配 τ: 0→1 生成。": "Mask count (∝ τ_{rev}) and 1/τ_{rev} weight cancel exactly; masked diffusion runs τ_{rev}: 1→0, flow matching runs τ: 0→1."
   },
   "svg_overrides": {
     "svg_ch02_cif_waterlevel.svg": {
@@ -2007,6 +2011,14 @@
       "声波播放": "Playback",
       "后台续播": "Async Gen",
       "离线等待": "Offline"
+    },
+    "svg_ch04_ctc_rnnt_grid.svg": {
+      "帧t": "t"
+    },
+    "svg_ch06_gated_deltanet.svg": {
+      "槽1:北京": "Slot 1: Beijing",
+      "槽1:上海✓": "Slot 1: Shanghai✓",
+      "槽2:明天": "Slot 2: Next"
     }
   },
   "style_overrides": {
@@ -2060,6 +2072,24 @@
     "svg_ch17_vrpo_jensen_antithetic.svg": {
       "外层时间难度波动完全未平均": {
         "dx": 26.0
+      }
+    },
+    "svg_ch06_gated_deltanet.svg": {
+      "槽1:北京": {
+        "dx": -5.0,
+        "font_size": 8.4
+      },
+      "槽2:明天": {
+        "dx": 4.0,
+        "font_size": 8.4
+      },
+      "槽1:上海✓": {
+        "dx": -6.0,
+        "font_size": 8.2
+      },
+      "槽2:不变✓": {
+        "dx": 6.0,
+        "font_size": 8.2
       }
     }
   }

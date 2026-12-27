@@ -349,7 +349,7 @@ When reading PersonaPlex metrics, keep its two checkpoints strictly separate. Th
 
 > **Implementation Note**: Injecting a narrowband `440 Hz` sine tone on the user track during prompt loading—squarely inside Mimi's core passband with near-zero spectral flatness, cleanly distinct from broadband room noise—stabilizes prefill distribution, though it should not be credited in isolation for lower barge-in error. Once conversation length exceeds window $W$, plain FIFO evicts the prefix completely and zeroes prompt attention, whereas KV pinning preserves the first $S_p$ slots permanently (shrinking active dialogue lookback to $W - S_p$, so out-of-window facts like order IDs still need external memory from Chapter 10). Quantitative checks live in companion exercises `E09-11` and `E09-12`.
 
-![Figure 48 PersonaPlex-7B hybrid system prompting, permanent KV-cache pinning, and 440 Hz prefill sentinel mechanism](../figures_en/fig48_ch09_personaplex_kv_prefill.png)
+![Figure 48 PersonaPlex-7B hybrid system prompting, permanent KV-cache pinning, and 440 Hz prefill sentinel vs. smooth takeover](../figures_en/fig48_ch09_personaplex_kv_prefill.png)
 
 Figure 48(a) shows FIFO evicting the entire prompt between `140` and `164 s` ($W=2{,}048$, $S_p=300$) while KV pinning keeps prompt attention anchored; panel (b) confirms that both experimental (`70 ms`) and public release (`170 ms`) checkpoints stay comfortably faster than the `200 ms` human reference line.
 
@@ -357,7 +357,7 @@ Figure 48(a) shows FIFO evicting the entire prompt between `140` and `164 s` ($W
 
 ### 9.3.4 MiniCPM-o 4.5 (`arXiv:2604.27393`): 9B Edge `1 Hz` Proactive TDM
 
-Moshi and PersonaPlex handle audio only. Asking an edge device (`<12 GiB` VRAM) to watch a live camera, listen continuously, and proactively warn *"the kettle is boiling"* at `80 ms` video ticks would blow out memory immediately. OpenBMB's **MiniCPM-o 4.5** (9B, `Apache-2.0`) pairs **SigLIP2** (`1 fps` packed into `64` visual tokens/s), **Whisper-medium** (`10` audio tokens/s), a **Qwen3-8B** backbone, and async **CosyVoice2** (`25 Hz` single-codebook FSQ) into **Omni-Flow `1 Hz` Proactive TDM**:
+Moshi and PersonaPlex handle audio only. Asking an edge device (4-bit weights `~6.5 GiB`, active dual-brain KV `~10–12 GiB`, fitting `16 GiB` edge RAM) to watch a live camera, listen continuously, and proactively warn *"the kettle is boiling"* at `80 ms` video ticks would blow out memory immediately. OpenBMB's **MiniCPM-o 4.5** (9B, `Apache-2.0`) pairs **SigLIP2** (`1 fps` packed into `64` visual tokens/s), **Whisper-medium** (`10` audio tokens/s), a **Qwen3-8B** backbone, and async **CosyVoice2** (`25 Hz` single-codebook FSQ) into **Omni-Flow `1 Hz` Proactive TDM**:
 
 Every wall-clock second—whether the assistant is speaking or silent—the current `1 s` audiovisual packet $\mathbf{I}_k$ (`64` visual + `10` audio + `2` delimiters = `76` tokens) appends to the backbone KV cache without blocking. The backbone emits a `1 Hz` gate $g_k$: `<LISTEN>` holds silence or halts playback immediately, while `<SPEAK>` emits a brief text chunk to the async speech head (`25` FSQ tokens) and frees the backbone for $\mathbf{I}_{k+1}$:
 
@@ -365,11 +365,11 @@ $$
 \mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \mathbf{O}_2,\; \dots,\; \mathbf{I}_K,\; \mathbf{O}_K \,\Big], \qquad g_k \in \big\{\langle\mathrm{SPEAK}\rangle,\; \langle\mathrm{LISTEN}\rangle\big\} \tag{9-19}
 $$
 
-Here $\mathcal{S}_{1:K}$ is the interleaved 1-second sequence of sensory packets $\mathbf{I}_k$ and output blocks $\mathbf{O}_k$. At `50%` speaking duty cycle (`E09-13`), listening adds `77` tokens/s and speaking adds `82` tokens/s—roughly `4,770` backbone KV tokens per minute (async speech tokens stay outside backbone KV), fitting easily under `12 GiB` with sliding windows. One architectural bridge is worth noting: **MiniCPM-o 4.5's default `1 fps` (`1 Hz` TDM) targets low-VRAM edge monitoring and see-and-talk, while fast gestures or dynamic scenes can switch to its high-frame-rate spatiotemporal compression mode (up to `10 FPS` packed into a similar visual token budget; see Chapters 6 and 19 for multimodal spatiotemporal compression)**. For pure-voice instant barge-in, `1 Hz` chunk quantization can add up to `1.0 s` boundary lag unless paired with a sub-second interrupt fast path.
+Here $\mathcal{S}_{1:K}$ is the interleaved 1-second sequence of sensory packets $\mathbf{I}_k$ and output blocks $\mathbf{O}_k$. At `50%` speaking duty cycle (`E09-13`), listening adds `77` tokens/s and speaking adds `82` tokens/s—roughly `4,770` backbone KV tokens per minute (async speech tokens stay outside backbone KV). With sliding windows, total active memory stays around `10–12 GiB` (`~6.5 GiB` 4-bit weights), fitting a `16 GiB` edge device cleanly. One architectural bridge is worth noting: **MiniCPM-o 4.5's default `1 fps` (`1 Hz` TDM) targets low-VRAM edge monitoring and see-and-talk, while fast gestures or dynamic scenes can switch to its high-frame-rate spatiotemporal compression mode (up to `10 FPS` packed into a similar visual token budget; see Chapters 6 and 19 for multimodal spatiotemporal compression)**. For pure-voice instant barge-in, `1 Hz` chunk quantization can add up to `1.0 s` boundary lag unless paired with a sub-second interrupt fast path.
 
 ![Figure 117 Side-by-side comparison of Moshi lockstep dual-stream clocking vs. MiniCPM-o 4.5 1 Hz proactive TDM](../figures_en/fig117_concept_moshi_minicpm_tdm.png)
 
-Figure 117 draws the boundary between both `L2` designs cleanly: pick Moshi lockstep (left) for `80 ms` voice-only phone support, and MiniCPM-o 4.5 proactive TDM (right) for `<12 GiB` edge camera-and-voice assistants.
+Figure 117 draws the boundary between both `L2` designs cleanly: pick Moshi lockstep (left) for `80 ms` voice-only phone support, and MiniCPM-o 4.5 proactive TDM (right) for `16 GiB` edge camera-and-voice assistants (`10–12 GiB` active RAM).
 
 <a name="sec-9-3-5"></a>
 
@@ -411,7 +411,7 @@ Figure 9-SVG-1 lays all five paradigms along a shared `0–1,000 ms` linear axis
 | **Freeze-Omni** (`2411.00774`) | `L1` Sidecar · Frozen Qwen2 | 3-class hidden head, zero text-weight edits | `3.62 / 5` post-barge-in semantics | Research open |
 | **Moshi / PersonaPlex-7B** (`2410.00037` / `2602.06053`) | `L2` `12.5 Hz` Lockstep | 17-stream lockstep + inner monologue; PersonaPlex adds hybrid prompt & KV pinning | Moshi `~200 ms`; PersonaPlex release **`170 ms`** | CC-BY-4.0 / `MIT` + NVIDIA Open |
 | **SyncLLM** (`2409.15594`) | `L2` Wall-Clock Chunks · Llama-3 | `160–240 ms` chunks predicting $L_a$ blocks ahead | Natively absorbs WAN RTT jitter | Research open |
-| **MiniCPM-o 4.5** (`2604.27393`) | `L2` Proactive TDM · 9B AV | `1 Hz` AV packets + `<SPEAK>/<LISTEN>` gate (plus high-FPS spatiotemporal mode) | `<12 GiB` edge see-and-talk | **`Apache-2.0`** |
+| **MiniCPM-o 4.5** (`2604.27393`) | `L2` Proactive TDM · 9B AV | `1 Hz` AV packets + `<SPEAK>/<LISTEN>` gate (plus high-FPS spatiotemporal mode) | `4-bit` weights `~6.5 GiB`, active `10–12 GiB` (`16 GiB` edge) | **`Apache-2.0`** |
 | **SALMONN-omni / VoiceChat** (`2505.17060` / `2609.21967`) | `L2` Continuous / Parallel Tool | Dynamic `thinking` latent / dedicated parallel tool channel | VoiceChat Pause TOR **`0.153`**, BC resumption **`93%`** | Open repo / `OpenMDW v1.1` |
 
 > **Cross-Chapter Bridge**: Supervised fine-tuning alone often pits pause restraint against fast barge-in; **DuplexPO** (`arXiv:2607.07148`) decouples timing and semantics via factorized RL rewards—covered in full in [Chapter 13 §13.3](13_audio-reinforcement-learning.md#sec-13-3) and [Appendix C §23.1](23_appendix-advanced-math.md#sec-23-1).

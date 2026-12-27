@@ -1704,16 +1704,16 @@ def make_fig129_concept_selection_decision_tree() -> Path:
     draw_arrow(ax, (3.12, 4.54), (3.12, 4.34), color=PALETTE["teal"], lw=1.6)
     ax.text(4.08, 5.30, "Yes（实时交互）", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["teal"])
 
-    draw_diamond(ax, 3.12, 3.74, 2.72, 1.12, "端侧离线部署\n内存 < 8 GiB？",
+    draw_diamond(ax, 3.12, 3.74, 2.72, 1.12, "端侧离线部署\n内存 ≤ 16 GiB？",
                  fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.4, fontsize=8.1)
 
     # D2 -> Yes -> Leaf 1 (Edge Realtime — honors Ch 14 four-layer license audit!)
-    ax.plot([1.76, 1.30, 1.30], [3.74, 3.74, 1.64], color=PALETTE["teal"], lw=1.5, zorder=3)
-    draw_arrow(ax, (1.30, 1.74), (1.30, 1.54), color=PALETTE["teal"], lw=1.5)
-    ax.text(1.52, 3.92, "Yes", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["teal"])
-    draw_box(ax, 0.14, 0.24, 2.34, 1.26,
-             "端侧实时方案\nGemma 3n/4 · MiniCPM-o\n+ Mimi 编解码\n(Gemma 4: Apache-2.0)",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.25, fontsize=7.45)
+    ax.plot([1.76, 1.36, 1.36], [3.74, 3.74, 1.64], color=PALETTE["teal"], lw=1.5, zorder=3)
+    draw_arrow(ax, (1.36, 1.74), (1.36, 1.54), color=PALETTE["teal"], lw=1.5)
+    ax.text(1.54, 3.92, "Yes", ha="center", va="center", fontsize=7.9, fontweight=600, color=PALETTE["teal"])
+    draw_box(ax, 0.12, 0.18, 2.50, 1.36,
+             "端侧实时方案 (Gemma 4 / Mimi)\nMiniCPM-o 4.5：\n6.5 GiB 4-bit 权重 / 10–12 GiB\n运行态 (16 GiB 端侧)",
+             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.25, fontsize=7.4)
 
     # D2 -> No -> D3 (Monthly > 300k min self-host?)
     ax.plot([4.48, 4.74, 4.74], [3.74, 3.74, 2.94], color=PALETTE["rust"], lw=1.5, zorder=3)
@@ -1723,19 +1723,19 @@ def make_fig129_concept_selection_decision_tree() -> Path:
     draw_diamond(ax, 4.74, 2.30, 2.16, 1.06, "月量 > 30 万分\n自建开源？",
                  fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.35, fontsize=8.0)
 
-    # D3 -> Yes -> Leaf 2 (outward orthogonal exit from left tip 3.66 -> Leaf 2 center 3.62!)
-    ax.plot([3.66, 3.62, 3.62], [2.30, 2.30, 1.64], color=PALETTE["teal"], lw=1.45, zorder=3)
-    draw_arrow(ax, (3.62, 1.74), (3.62, 1.54), color=PALETTE["teal"], lw=1.45)
+    # D3 -> Yes -> Leaf 2 (outward orthogonal exit from left tip 3.66 -> Leaf 2 center 3.70!)
+    ax.plot([3.66, 3.70, 3.70], [2.30, 2.30, 1.64], color=PALETTE["teal"], lw=1.45, zorder=3)
+    draw_arrow(ax, (3.70, 1.74), (3.70, 1.54), color=PALETTE["teal"], lw=1.45)
     ax.text(3.34, 2.46, "Yes", ha="center", va="center", fontsize=7.8, fontweight=600, color=PALETTE["teal"])
-    draw_box(ax, 2.56, 0.24, 2.12, 1.26,
+    draw_box(ax, 2.70, 0.18, 2.04, 1.36,
              "云端自建全双工\nQwen2.5-Omni-7B / 3-Omni\n或 Moshi + Mimi\n(vLLM-Omni 解耦)",
-             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.25, fontsize=7.45)
+             fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.25, fontsize=7.4)
 
-    # D3 -> No -> Leaf 3 (outward orthogonal exit from right tip 5.82 -> Leaf 3 center 5.90!)
-    ax.plot([5.82, 5.90, 5.90], [2.30, 2.30, 1.64], color=PALETTE["rust"], lw=1.45, zorder=3)
-    draw_arrow(ax, (5.90, 1.74), (5.90, 1.54), color=PALETTE["rust"], lw=1.45)
+    # D3 -> No -> Leaf 3 (outward orthogonal exit from right tip 5.82 -> Leaf 3 center 5.88!)
+    ax.plot([5.82, 5.88, 5.88], [2.30, 2.30, 1.64], color=PALETTE["rust"], lw=1.45, zorder=3)
+    draw_arrow(ax, (5.88, 1.74), (5.88, 1.54), color=PALETTE["rust"], lw=1.45)
     ax.text(6.14, 2.46, "No", ha="center", va="center", fontsize=7.8, fontweight=600, color=PALETTE["rust"])
-    draw_box(ax, 4.82, 0.24, 2.16, 1.26,
+    draw_box(ax, 4.82, 0.18, 2.12, 1.36,
              "托管实时 API\n低量免运维起步\n严查前缀缓存命中\n" + r"防 $\mathcal{O}(K^2)$ 账单",
              fc=TINTS["slate"], ec=PALETTE["slate"], lw=1.25, fontsize=7.6)
 
@@ -1758,9 +1758,9 @@ def make_fig129_concept_selection_decision_tree() -> Path:
     # D5 -> Yes -> Leaf 4 (straight down from bottom vertex 8.24, 1.77!)
     draw_arrow(ax, (8.24, 1.77), (8.24, 1.54), color=PALETTE["teal"], lw=1.5)
     ax.text(7.92, 1.68, "Yes", ha="center", va="center", fontsize=7.8, fontweight=600, color=PALETTE["teal"])
-    draw_box(ax, 7.14, 0.24, 2.24, 1.26,
-             "商用洁净流式 TTS\nCosyVoice 3 / Qwen3-TTS\n配 AudioSeal (MIT 水印)\n(零 Emilia-NC 污染)",
-             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.25, fontsize=7.6)
+    draw_box(ax, 7.02, 0.18, 2.54, 1.36,
+             "商用洁净流式 TTS\nCosyVoice 3-0.5B / Qwen3-TTS\n配潜空间水印 + C2PA (Ch16)\n(零 Emilia-NC 污染)",
+             fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.25, fontsize=7.45)
 
     # D5 -> No -> NC Warning dead-end box (clean horizontal dashed arrow from right vertex 9.32!)
     draw_arrow(ax, (9.32, 2.30), (9.68, 2.30), color=PALETTE["rust"], lw=1.4, ls="--")
@@ -1772,7 +1772,7 @@ def make_fig129_concept_selection_decision_tree() -> Path:
     ax.plot([11.26, 12.16, 12.16], [3.74, 3.74, 1.64], color=PALETTE["plum"], lw=1.55, zorder=3)
     draw_arrow(ax, (12.16, 1.74), (12.16, 1.54), color=PALETTE["plum"], lw=1.55)
     ax.text(11.98, 3.92, "No（转写/说话人分离）", ha="center", va="center", fontsize=7.65, fontweight=600, color=PALETTE["plum"])
-    draw_box(ax, 10.22, 0.24, 2.82, 1.26,
+    draw_box(ax, 10.22, 0.18, 2.82, 1.36,
              "私有化企业 ASR / 说话人分离\nQwen3-ASR (精度王)\nParakeet-TDT (吞吐王)\nWhisper + pyannote",
              fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.25, fontsize=7.55)
 

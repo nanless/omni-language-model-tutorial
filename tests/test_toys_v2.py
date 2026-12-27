@@ -1,4 +1,4 @@
-"""Phase 2 regression suite: light packaging, 12 <=120-line audible toys, and omni_lab.py 2.0."""
+"""Phase 2 regression suite: light packaging, 14 <=120-line audible toys, and omni_lab.py 2.0."""
 from __future__ import annotations
 
 import ast
@@ -58,11 +58,11 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
         for pkg in ("numpy", "matplotlib", "Markdown", "pypdf", "pillow", "fonttools"):
             self.assertIn(pkg, req_pkgs)
 
-    def test_all_12_toys_line_limit_and_stdlib_numpy_only(self) -> None:
+    def test_all_14_toys_line_limit_and_stdlib_numpy_only(self) -> None:
         from codes.toys import TOY_REGISTRY
 
-        self.assertEqual(len(TOY_REGISTRY), 12)
-        expected_ids = [f"{i:02d}" for i in range(1, 13)]
+        self.assertEqual(len(TOY_REGISTRY), 14)
+        expected_ids = [f"{i:02d}" for i in range(1, 15)]
         self.assertEqual([t.id for t in TOY_REGISTRY], expected_ids)
 
         allowed = set(sys.stdlib_module_names) | {"numpy"}
@@ -87,7 +87,7 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             disallowed = sorted(imports - allowed)
             self.assertEqual(disallowed, [], f"{spec.filename} has disallowed imports: {disallowed}")
 
-    def test_all_12_toys_run_generate_clean_shared_gain_wavs(self) -> None:
+    def test_all_14_toys_run_generate_clean_shared_gain_wavs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             proc = subprocess.run(
                 [sys.executable, str(OMNI_LAB), "toy", "all", "--out", tmp, "--json"],
@@ -99,7 +99,7 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
             payload = json.loads(proc.stdout)
-            self.assertEqual(payload["total"], 12)
+            self.assertEqual(payload["total"], 14)
             self.assertEqual(payload["failed"], 0)
 
             for item in payload["results"]:
@@ -206,7 +206,7 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
         self.assertTrue(doc["ok"], doc)
         self.assertTrue(doc["python"]["ok"])
         self.assertTrue(doc["numpy"]["ok"])
-        self.assertEqual(doc["toys"]["count"], 12)
+        self.assertEqual(doc["toys"]["count"], 14)
         self.assertTrue(doc["toys"]["ok"])
 
         # toy list
@@ -219,7 +219,7 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             check=False,
         )
         self.assertEqual(p_tlist.returncode, 0, p_tlist.stderr)
-        self.assertEqual(json.loads(p_tlist.stdout)["count"], 12)
+        self.assertEqual(json.loads(p_tlist.stdout)["count"], 14)
 
         # check --progress
         p_prog = subprocess.run(

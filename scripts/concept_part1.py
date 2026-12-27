@@ -982,60 +982,60 @@ def make_fig93_concept_five_model_boundaries() -> Path:
         fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.8, fontsize=8.3, text_color="#FFFFFF", rounding=0.07, zorder=3,
     )
 
-    # Left nested set hierarchy: ④ OLM ⊃ ① ALM ⊃ ② SLM → ③ SDM
-    draw_box(ax, 0.40, 0.38, 8.36, 4.10, "", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.45, rounding=0.12, zorder=2)
+    # Left model cards (non-nested!): ④ OLM on top; below it ① ALM and ② SLM -> ③ SDM
+    draw_box(ax, 0.40, 3.54, 8.36, 0.94, "", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.45, rounding=0.11, zorder=2)
     ax.text(0.62, 4.22, "④ OLM 全模态语言模型", ha="left", va="center", fontsize=8.9, color=PALETTE["blue"], fontweight="semibold", zorder=4)
     draw_box(
         ax, 4.56, 4.02, 4.00, 0.36,
         "I/O：T+A+I/V → 流式 T+S",
         fc="#FFFFFF", ec=PALETTE["blue"], lw=0.9, fontsize=7.6, text_color=PALETTE["blue"], rounding=0.06, zorder=4,
     )
-    ax.text(0.62, 3.84, "代表：GPT-4o · Gemini · Qwen3-Omni · MiniCPM-o 4.5", ha="left", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=4)
+    ax.text(0.62, 3.76, "代表：GPT-4o · Gemini · Qwen3-Omni · MiniCPM-o 4.5", ha="left", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=4)
 
-    # ① ALM inside OLM
-    draw_box(ax, 0.64, 0.58, 7.88, 3.06, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.35, rounding=0.10, zorder=3)
-    ax.text(0.86, 3.38, "① ALM 通用音频模型", ha="left", va="center", fontsize=8.6, color=PALETTE["teal"], fontweight="semibold", zorder=4)
+    # ① ALM independent card below OLM (audio understanding -> text only; does NOT enclose SLM/SDM)
+    draw_box(ax, 0.40, 2.42, 8.36, 0.94, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.35, rounding=0.10, zorder=3)
+    ax.text(0.62, 3.10, "① ALM 通用音频模型", ha="left", va="center", fontsize=8.6, color=PALETTE["teal"], fontweight="semibold", zorder=4)
     draw_box(
-        ax, 4.56, 3.18, 3.76, 0.36,
+        ax, 4.56, 2.90, 4.00, 0.36,
         r"I/O：$A = (S \cup M \cup E) + T \to T$",
         fc="#FFFFFF", ec=PALETTE["teal"], lw=0.9, fontsize=7.6, text_color=PALETTE["teal"], rounding=0.06, zorder=4,
     )
-    ax.text(0.86, 3.00, "代表：SALMONN · Qwen2-Audio · Audio Flamingo 3", ha="left", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=4)
+    ax.text(0.62, 2.64, "代表：SALMONN · Qwen2-Audio · Audio Flamingo 3", ha="left", va="center", fontsize=7.6, color=PALETTE["muted"], zorder=4)
 
-    # ② SLM inside ALM
+    # ② SLM -> ③ SDM parallel progressive cards below ALM (speech-output models, strictly outside ALM)
     draw_header_card(
-        ax, 0.88, 0.78, 3.44, 2.02,
+        ax, 0.40, 0.38, 3.92, 1.86,
         "② SLM 语音语言模型",
         ec=PALETTE["ochre"], fc=TINTS["ochre"], header_h=0.40, title_fs=8.2, rounding=0.09, zorder=4,
     )
     draw_box(
-        ax, 1.06, 1.82, 3.08, 0.38,
+        ax, 0.58, 1.34, 3.56, 0.38,
         "I/O：人类口语 S(+T) → S(+T)",
         fc="#FFFFFF", ec=PALETTE["ochre"], lw=0.85, fontsize=7.6, text_color=PALETTE["ochre"], rounding=0.05, zorder=5,
     )
     ax.text(
-        2.60, 1.28,
+        2.36, 0.84,
         "纯语音：GSLM / TWIST\n语-文联合：Spirit-LM / GLM-4-Voice",
         ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], linespacing=1.42, zorder=5,
     )
 
     # ③ SDM bridging SLM & real-time full-duplex
     draw_header_card(
-        ax, 4.82, 0.78, 3.46, 2.02,
+        ax, 4.84, 0.38, 3.92, 1.86,
         "③ SDM 口语对话模型",
         ec=PALETTE["plum"], fc=TINTS["plum"], header_h=0.40, title_fs=8.2, rounding=0.09, zorder=4,
     )
     draw_box(
-        ax, 5.00, 1.82, 3.10, 0.38,
+        ax, 5.02, 1.34, 3.56, 0.38,
         "双流并发：$S_{\\mathrm{usr}} \\leftrightarrow S_{\\mathrm{sys}}$",
         fc="#FFFFFF", ec=PALETTE["plum"], lw=0.85, fontsize=7.6, text_color=PALETTE["plum"], rounding=0.05, zorder=5,
     )
     ax.text(
-        6.55, 1.28,
+        6.80, 0.84,
         "显式建模停顿 / 回馈词 / 打断\nMoshi · PersonaPlex · LLaMA-Omni",
         ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], linespacing=1.42, zorder=5,
     )
-    draw_arrow(ax, (4.35, 1.78), (4.78, 1.78), color=PALETTE["plum"], lw=1.55, zorder=6)
+    draw_arrow(ax, (4.35, 1.31), (4.80, 1.31), color=PALETTE["plum"], lw=1.55, zorder=6)
 
     # Right side: Compact L0 -> L3 Full-Duplex Control Hierarchy (2 crisp lines/box!)
     draw_header_card(
@@ -1555,7 +1555,7 @@ def make_fig97_concept_five_adapters() -> Path:
             "② 步长卷积/池化",
             "Strided Conv",
             "Conv1D / Pool ($s=4$)\n$(B,500,d_a) \\to (B,125,d)$\n125 token (12.5 Hz)",
-            "Qwen2-Audio / Qwen3-Omni\n定速率 · 平移平滑",
+            "Qwen2-Audio (Pool) /\n因果 Conv1D · 定速率 · 平移平滑\n(注：Qwen3-Omni AuT\n入口原生 12.5 Hz)",
             TINTS["teal"],
             PALETTE["teal"],
         ),
@@ -1640,13 +1640,13 @@ def make_fig97_concept_five_adapters() -> Path:
 
         # Concrete 3-line tensor transform card
         draw_box(
-            ax, x + 0.12, 1.36, col_w - 0.24, 1.66, body,
-            fc="#FFFFFF", ec=ec, lw=0.9, fontsize=7.6, linespacing=1.50, rounding=0.07, zorder=4,
+            ax, x + 0.12, 1.48, col_w - 0.24, 1.54, body,
+            fc="#FFFFFF", ec=ec, lw=0.9, fontsize=7.6, linespacing=1.46, rounding=0.07, zorder=4,
         )
-        # Concise 2-line model footer
+        # Concise model footer (extra width & height for 4-line note in Col ②)
         draw_box(
-            ax, x + 0.12, 0.32, col_w - 0.24, 0.90, foot,
-            fc=PALETTE["bg"], ec=ec, lw=0.85, fontsize=7.55, text_color=PALETTE["ink"], linespacing=1.40, rounding=0.06, zorder=4,
+            ax, x + 0.08, 0.28, col_w - 0.16, 1.08, foot,
+            fc=PALETTE["bg"], ec=ec, lw=0.85, fontsize=7.45, text_color=PALETTE["ink"], linespacing=1.34, rounding=0.06, zorder=4,
         )
 
     return save_concept_png(fig, FIG_DIR / "fig97_concept_five_adapters.png")
@@ -2144,7 +2144,7 @@ def make_fig102_concept_thinker_talker_qwen3() -> Path:
             ax.add_patch(Rectangle((0.68 + pc * 0.34, 3.30 + pr * 0.17), 0.28, 0.13,
                                    facecolor="#9EC1E2" if (pr + pc) % 2 == 0 else "#4B83B8",
                                    edgecolor="#FFFFFF", lw=0.4, zorder=5))
-    ax.text(1.36, 2.82, "①b 视觉 → SigLIP2-So400m\n(~543M) 动态分辨率\n(B, N_v, D)",
+    ax.text(1.36, 2.82, "①b 视觉 → Qwen3-VL ViT\n(SigLIP2-So400m · ~543M)\n动态分辨率 (B, N_v, D)",
             ha="center", va="center", fontsize=7.45, color=PALETTE["ink"], linespacing=1.36, zorder=5)
 
     draw_box(ax, 0.18, 0.78, 2.36, 1.38, "", fc=TINTS["slate"], ec=PALETTE["slate"], lw=1.25, rounding=0.09, zorder=3)

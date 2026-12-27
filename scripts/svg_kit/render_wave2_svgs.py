@@ -466,11 +466,11 @@ def build_ch02_cif_waterlevel() -> tuple[str, SvgCanvas]:
 
     frames = [
         {"t": "t0", "alpha": 0.10, "prev": 0.00, "peak": 0.10, "carry": 0.10, "fire": False, "z": ""},
-        {"t": "t1", "alpha": 0.45, "prev": 0.10, "peak": 0.55, "carry": 0.55, "fire": False, "z": ""},
-        {"t": "t2", "alpha": 0.65, "prev": 0.55, "peak": 1.20, "carry": 0.20, "fire": True,  "z": "z_1"},
+        {"t": "t1", "alpha": 0.40, "prev": 0.10, "peak": 0.50, "carry": 0.50, "fire": False, "z": ""},
+        {"t": "t2", "alpha": 0.70, "prev": 0.50, "peak": 1.20, "carry": 0.20, "fire": True,  "z": "z_1"},
         {"t": "t3", "alpha": 0.10, "prev": 0.20, "peak": 0.30, "carry": 0.30, "fire": False, "z": ""},
-        {"t": "t4", "alpha": 0.55, "prev": 0.30, "peak": 0.85, "carry": 0.85, "fire": False, "z": ""},
-        {"t": "t5", "alpha": 0.50, "prev": 0.85, "peak": 1.35, "carry": 0.35, "fire": True,  "z": "z_2"},
+        {"t": "t4", "alpha": 0.50, "prev": 0.30, "peak": 0.80, "carry": 0.80, "fire": False, "z": ""},
+        {"t": "t5", "alpha": 0.50, "prev": 0.80, "peak": 1.30, "carry": 0.30, "fire": True,  "z": "z_2"},
     ]
     n_f = len(frames)
     slot_w = (gx1 - gx0) / n_f
@@ -532,8 +532,8 @@ def build_ch02_cif_waterlevel() -> tuple[str, SvgCanvas]:
 
     kpis = [
         ("劈分", "α_{t,1}=1−a, α_{t,2}结转", "indigo"),
-        ("总权", "Σα_t = 2.35", "amber"),
-        ("守恒 (误差0)", "2×1.0+0.35 = 2.35", "green"),
+        ("总权", "Σα_t = 2.30", "amber"),
+        ("守恒 (误差0)", "2×1.0+0.30 = 2.30", "green"),
     ]
     ky = by0 + 44
     for k_t, k_v, k_col in kpis:
@@ -1094,7 +1094,7 @@ def build_ch07_attn_dilution() -> tuple[str, SvgCanvas]:
     bar_rows = [
         ("s = 1（刚开口）", 97.6, "97.6% 音频", "2.4%"),
         ("s = 60（中段）", 34.6, "34.6% 音频", "65.4% 文本回声"),
-        ("s = 500（长链）", 1.08, "", "98.9% 文本主导（被字面词“太棒了”带偏）"),
+        ("s = 500（长链）", 1.08, "", "98.9% 文本主导（被字面词“行啊，那你可真棒！”带偏）"),
     ]
     bx_s = lx + 112.0
     bw_s = lw - 120.0
@@ -1112,7 +1112,7 @@ def build_ch07_attn_dilution() -> tuple[str, SvgCanvas]:
         elif apct < 5:
             c.text(bx_s + 8, ry + 11, "1.1%", size=8.8, fill=SEMANTIC["teal"]["dark"], weight=700)
 
-    c.text(lx + 4, bar_sec_y + 126, "反讽原声“太棒了，又加班”（低沉叹气）：s=500 时看声仅 1.08%，误判为开心！", size=9.5, fill=SEMANTIC["red"]["dark"], weight=600)
+    c.text(lx + 4, bar_sec_y + 126, "反讽原声“行啊，那你可真棒！”（低沉叹气）：s=500 时看声仅 1.08%，误判为开心！", size=9.5, fill=SEMANTIC["red"]["dark"], weight=600)
 
     # ---------------- Right Panel (b): Mean Pooling Temporal Blindness ----------------
     rx0 = pad_x + left_w + col_gap
@@ -1588,7 +1588,7 @@ def build_ch10_browser_aec_pitfalls() -> tuple[str, SvgCanvas]:
     title = "浏览器 AEC 回路、蓝牙窄带截断与滑窗削顶"
     subtitle = "回声自打断、3.4 kHz 截断与 40 轮滑窗削顶"
     footer = (
-        "WebRTC 注入 AEC3 参考（误打断 53.2%→0.0%），规避 HFP 3.4 kHz 截断，滑窗削顶省 35.6% 历史算力。"
+        "WebRTC 注入 AEC3 参考：E10-08 探针误打断 53.2%→0.0%（实录轨达 88.1%）；规避 HFP 3.4 kHz 截断，滑窗削顶省 35.6% 历史算力。"
     )
 
     top_h = 246.0
@@ -1650,7 +1650,7 @@ def build_ch10_browser_aec_pitfalls() -> tuple[str, SvgCanvas]:
         stroke=SEMANTIC["red"]["fg"], stroke_width=1.5, cycles=13.0, samples=110,
         bursts=((0.20, 0.12, 1.0), (0.52, 0.14, 0.95), (0.82, 0.11, 0.90)),
     )
-    c.text(out_x + out_w / 2.0, w_box_y + 46, "自打断 53.2%", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
+    c.text(out_x + out_w / 2.0, w_box_y + 46, "E10-08 自打断 53.2% (实录 88.1%)", size=9.0, fill=SEMANTIC["red"]["dark"], weight=700, anchor="middle")
 
     # --- Top-Left Track 2 (Green): WebRTC native track -> AEC3 subtraction -> ERLE = 22 dB ---
     g_y = r_y + r_h + 10.0

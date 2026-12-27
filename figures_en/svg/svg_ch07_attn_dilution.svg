@@ -99,8 +99,8 @@
   <text x="138" y="465" font-size="9.6" fill="#333E4A" font-weight="600" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">s = 500 (long)</text>
   <rect x="146" y="454" width="4.5" height="22" fill="#0F6A73" rx="3" />
   <rect x="150.5" y="454" width="412.06" height="22" fill="#FCECEB" rx="3" stroke="#E9A9A4" stroke-width="1" />
-  <text x="356.53" y="465" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">98.9% Text-Led (misled by literal "Great!")</text>
-  <text x="38" y="494" font-size="9.5" fill="#821810" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sarcastic "Great, overtime again" (sigh): 1.08% audio attn at s=500 → misread as happy!</text>
+  <text x="356.53" y="465" font-size="9.2" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">98.9% Text-Led (misled by "Oh great, you really nailed it!")</text>
+  <text x="38" y="494" font-size="9.5" fill="#821810" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Sarcastic "Oh great, you really nailed it!" (sigh): 1.08% audio attn at s=500 → misread as happy!</text>
   <rect x="600.56" y="80" width="517.44" height="432" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="601.56" y="81" width="515.44" height="32" fill="#5B4B9A" rx="6" />
   <rect x="601.56" y="106" width="515.44" height="7" fill="#5B4B9A" />

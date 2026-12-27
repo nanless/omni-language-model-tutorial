@@ -54,7 +54,7 @@
 
 ### 第二步：3 分钟装好 `.venv` 并跑通 `omni-lab doctor` 与 `toy 01 / 02`
 
-本仓库只需先认清 5 个顶层目录：`chapters/`（26 篇中文主文档，英文在 `chapters_en/`）、`exercises/`（对应独立习题册）、`codes/`（纯 NumPy 核心代码与 `HB-00`–`HB-07` 位于 `codes/chapters/`，12 套单文件可听微玩具位于 `codes/toys/`）、`assets/audio/v2/` 与 `assets/readme/lab/`（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 `scripts/`（统一入口 `omni_lab.py` 与本地预览服务）。
+本仓库只需先认清 5 个顶层目录：`chapters/`（26 篇中文主文档，英文在 `chapters_en/`）、`exercises/`（对应独立习题册）、`codes/`（纯 NumPy 核心代码与 `HB-00`–`HB-07` 位于 `codes/chapters/`，14 套单文件可听微玩具位于 `codes/toys/`）、`assets/audio/v2/` 与 `assets/readme/lab/`（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 `scripts/`（统一入口 `omni_lab.py` 与本地预览服务）。
 
 仅做零 GPU 学习、运行微玩具与 338 道纯 NumPy 练习时，只需用 `pip install -e .` 安装 `pyproject.toml` 声明的轻量核心依赖（仅需 `numpy>=1.26`）；如需离线重绘插图、构建课程站或导出 PDF，再安装根目录 `requirements.txt` 锁定的六个轻量包（`numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow`、`fonttools`），全程无需 PyTorch 或 GPU。在仓库根目录确认 Python 为 `3.10+`（推荐 `3.12+`）后，按平台执行安装与一键体检（Windows PowerShell 将首行换为 `py -3.12 -m venv .venv`，后续 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`）：
 
@@ -71,9 +71,9 @@ python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/
 
 | 运行命令 | 默认母源与作用 | 你会立刻看到并听见的实测现象 |
 |---|---|---|
-| `omni_lab.py doctor` | 10 秒体检 Python、NumPy、播放器、18 段母源、Audio Pack v2 与 12 套微玩具 | 全部显示 `[PASS]`，确认 `hero_v2` 与 `12/12` 套微玩具就绪，耗时不足 `0.5 s` |
-| `omni_lab.py toy 01` | 以 3.20 秒咖啡馆 Hero Clip 演示**欠采样混叠**与**STFT 窗长测不准** | 4 倍无抗混叠抽取的信噪比跌至 **`-1.6 dB`**（高频折返怪音）；`128 ms` 过长窗跌至 **`+0.1 dB`**（瞬态拖尾发糊）；`25 ms` Hann 窗无损重建达 **`+101.6 dB`** |
-| `omni_lab.py toy 02` | 以同一 3.20 秒 Hero Clip 演示**单层 RVQ 金属电音**与**硬切咔哒声** | `RVQ Q=1` 仅 **`4.6 dB`**（强量化金属噪）；升到 `Q=4` 回升至 **`9.8 dB`**（人声清晰）；`160 ms` 硬切分块在接缝处产生 `0.310` 阶跃咔哒爆音 |
+| `omni_lab.py doctor` | 10 秒体检 Python、NumPy、播放器、18 段母源、Audio Pack v2 与 14 套微玩具 | 全部显示 `[PASS]`，确认 `hero_v2` 与 `14/14` 套微玩具就绪，耗时不足 `0.5 s` |
+| `omni_lab.py toy 01` | 以 3.20 秒咖啡馆 Hero Clip 演示**欠采样混叠**与**STFT 窗长测不准** | 4 倍无抗混叠抽取跌至 **`-1.6 dB`**（高频折返怪音）；同等稀疏截断下 `32 ms` 甜点 **`+12.5 dB`**，`4 ms` 短窗跌至 **`+7.0 dB`**（频率粗糊），`128 ms` 长窗跌至 **`+10.2 dB`**（瞬态拖尾缝漏升 `28%`）；`25 ms` 无截断 WOLA 完美重建达 **`+101.6 dB`** |
+| `omni_lab.py toy 02` | 以同一 3.20 秒 Hero Clip 演示**单层 RVQ 金属电音**与**硬切咔哒声 vs 50% WOLA** | `RVQ Q=1` 仅 **`4.6 dB`**（强量化金属噪）；升到 `Q=4` 回升至 **`9.8 dB`**（人声清晰）；`160 ms` 独立分块硬切接缝均跳 **`0.1038`**（咔哒爆音），换用 `50%` 重叠 `sqrt(Hann)` WOLA 后接缝跳变降至 **`0.0234`**（降跳 **`4.4×`**，SNR 升至 **`+9.7 dB`**） |
 
 每运行一次 `toy`，脚本都会按同组 `-18 dBFS` 共享增益输出对照 `.wav` 文件（绝不各自归一化放大底噪，保证听感公平）。建议用下面两条带参数命令，把音频输出到固定文件夹方便依次双击对比，甚至换上你自己用手机录的一段 3 秒清声 WAV 亲自体验崩塌：
 

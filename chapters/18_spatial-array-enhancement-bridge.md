@@ -363,7 +363,7 @@ $$f_{\mathrm{notch}, m} = \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qqu
 
 ![图71 开放式助听器的梳状滤波与示例预算。比较 1、2、5、12 ms 的凹口密度及不同路径的时延](../figures/fig71_ch14_hearing_aid_comb_wall.png)
 
-**图 71** 与试听 [**ch15_08_hearing_aid_comb_12ms_vs_2ms.wav**](../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav)（真实女声母源，统一增益 `0.8339`，请戴耳机调低音量）直观看听这一差距：前半 `12 ms` 延迟（`44` 道凹口）呈现明显空洞铁罐染色，后半切至 `2 ms`（`7` 道凹口）音色立刻通透；亦可直接运行 `.venv/bin/python scripts/omni_lab.py toy 11` 亲耳对比（闭塞式耳塞直达漏声 $g_d \ll g_p$ 时梳状染色消失）。
+**图 71** 与试听 [ch15_08_hearing_aid_comb_12ms_vs_2ms.wav](../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav)（真实女声母源，统一增益 `0.8339`，请戴耳机调低音量）直观看听这一差距：前半 `12 ms` 延迟（`44` 道凹口）呈现明显空洞铁罐染色，后半切至 `2 ms`（`7` 道凹口）音色立刻通透；亦可直接运行 `.venv/bin/python scripts/omni_lab.py toy 11` 亲耳对比（闭塞式耳塞直达漏声 $g_d \ll g_p$ 时梳状染色消失）。
 
 <a name="sec-18-4-3"></a>
 

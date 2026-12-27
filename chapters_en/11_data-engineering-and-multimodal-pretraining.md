@@ -13,7 +13,7 @@
 
 The first ten chapters covered acoustic front-ends, discrete neural codecs, multistream backbones, and real-time voice interaction. In industrial deployments, however, the real gap in capability ceilings and commercial legality comes from **data engineering, license governance, and multimodal pretraining schedules**. Take one 30-second web podcast clip: five seconds of intro music, crosstalk in the middle, trailing silence, and `MIT` code wrapped around `CC-BY-NC-4.0` audio. Feeding it straight to GPUs hits five reefs in order: 114× token inflation (§11.1), non-commercial taint (§11.2), padding and noise waste (§11.3), repost leakage and synthetic prosody collapse (§11.4), and four-modality imbalance plus text forgetting (§11.5).
 
-> **Resource Map** (**Gate 2b**; builds on Chapters 0, 2–3, and 6): Code lives under the legacy path `codes/chapters/ch09/`. Per-corpus hours and license ledgers for all 88 datasets live in the [Ecosystem Dashboard](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md). Multi-GPU training and curation scripts live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+> **Resource Map** (**Gate 2b**; builds on Chapters 0, 2–3, and 6): Code lives under the legacy path `codes/chapters/ch09/`. Per-corpus hours and license ledgers for all 88 datasets live in the [Ecosystem Dashboard](../site_en/ecosystem.html) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md). Multi-GPU training and curation scripts live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 ### Chapter Quick Index
 
@@ -185,7 +185,7 @@ Here $H_{\mathrm{clean}}$ is net surviving duration after all six stages, $r_k$ 
 
 ![Figure 11-SVG: Six-stage wild-audio curation funnel and the DNSMOS paralinguistic over-pruning elbow](../figures_en/svg/svg_ch11_data_funnel.svg)
 
-**Reading Figure 11-SVG**: First, top panel `(a)` shows the macro funnel including MinHash/LSH deduplication—`1M h` of raw audio cascades through VAD, diarization, BGM-aware denoising, dual-ASR verification, and dedup down to roughly **`228k h` (`22.8%`)**, while single-pass cleaning without dedup retains around `36%`. Second, bottom panel `(b)` flags $\tau_{\mathrm{dns}} = 3.5$ as the over-pruning elbow: pushing the gate from `3.0` to `3.5` trims residual noise by only `5.4 pp` and leaves studio speech untouched, yet slashes emotional, laughing, and natural-breath paralinguistic survival to **`31%` (a `52 pp` collapse)**. Third, split the gate by track: hold `2.8–3.2` (default `3.0`) for general pretraining, and relax to `2.6` with ASR confidence plus human spot-checks for expressive and duplex tracks.
+**Reading Figure 11-SVG**: First, top panel `(a)` traces the full curation cascade: `1M h` of raw audio drops through `S1–S6` to **`361k h` (`36.1%`)**, then passes an independent post-stage `S7` MinHash/LSH dedup (`×80%`) to store **`288k h` (`28.8%`)**. Second, bottom panel `(b)` flags $\tau_{\mathrm{dns}} = 3.5$ as the over-pruning elbow: pushing the gate from `3.0` to `3.5` trims residual noise by only `5.4 pp` and leaves studio speech untouched, yet slashes emotional, laughing, and natural-breath paralinguistic survival to **`31%` (a `52 pp` collapse)**. Third, split the gate by track: hold `2.8–3.2` (default `3.0`) for general pretraining, and relax to `2.6` with ASR confidence plus human spot-checks for expressive and duplex tracks.
 
 **Comparative Audio Set 1: Noisy Clipped Web Audio vs. Clean Reference (lower volume before playback)**. The [generation script](../codes/chapters/ch09/examples/generate_ch09_audio.py) pairs a clean female reference with a noisy version mixing cafe chatter, piano BGM, `60 Hz` hum, and hard clipping at shared gain `1.46` ([`MANIFEST.json`](../codes/chapters/ch09/audio/MANIFEST.json)):
 
@@ -222,7 +222,7 @@ When clean and noisy latent qualities follow $\mathcal{N}(m_y, s_y^2)$ independe
 
 ![Figure 54: Emilia-Pipe six-stage survival rates, residual noise decay, and DNSMOS threshold sweep](../figures_en/fig54_ch11_emilia_data_funnel.png)
 
-**Reading Figure 54** (seed `2026`, `4,000` simulated clips): First, in panel `(a)`, `S1 → S2` drops survival slightly (`95.4% → 92.5%`) while boosting mean SNR from `13.1 dB` to `16.3 dB`. Second, in panel `(b)`, lifting $\tau_{\mathrm{dns}}$ from `2.5` to `3.0` trims survival gently (`39.8% → 36.2%`) while pushing purity to `98.6%`. Third, crossing `3.5` enters a cliff—at `4.0`, duration survival collapses to `4.2%`, confirming $\tau_{\mathrm{dns}} = 3.0$ as the pretraining elbow.
+**Reading Figure 54** (seed `2026`, `4,000` simulated clips): Figure 54 reproduces the original Emilia-Pipe paper order (`S5` ASR before `S6` DNSMOS), which commutes by set intersection with the compute-saving production order and yields identical final survival. First, in panel `(a)`, `S1 → S2` drops survival slightly (`95.4% → 92.5%`) while boosting mean SNR from `13.1 dB` to `16.3 dB`. Second, in panel `(b)`, lifting $\tau_{\mathrm{dns}}$ from `2.5` to `3.0` trims survival gently (`39.8% → 36.2%`) while pushing purity to `98.6%`. Third, crossing `3.5` enters a cliff—at `4.0`, duration survival collapses to `4.2%`, confirming $\tau_{\mathrm{dns}} = 3.0$ as the pretraining elbow.
 
 <a name="sec-11-3-3"></a>
 
@@ -332,7 +332,7 @@ Let $q \triangleq (1 - \rho_{\mathrm{real}})\alpha$ and $\Delta_g \triangleq \ma
 
 ![Figure 156: Acoustic MinHash LSH S-curve thresholds and 8-generation synthetic f0 variance collapse vs. human-anchored floors](../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png)
 
-**Reading Figure 156**: First, in panel `(a)`, $b=16, r=8$ catches only `64.4%` at its threshold $s^* \approx 0.71$, letting over a third of borderline copies slip unless you bias $b, r$ for higher recall. Second, in panel `(b)`, the pure-synthetic red curve drops to `25.1%` by Gen 8 while `20%` and `50%` human anchors stabilize at `61.2%` and `86.3%`. Third, pair generous LSH recall margins with permanent `25%–50%` human anchors in every synthetic pool.
+**Reading Figure 156**: First, in panel `(a)`, $b=16, r=8$ catches only `64.4%` at its threshold $s^* \approx 0.71$, letting over a third of borderline copies slip unless you bias $b, r$ for higher recall. Second, panel `(b)` plots $f_0$ **standard deviation** (solid lines) and expressive $>2\sigma_0$ **tail survival** (dashed/dotted): pure synthetic red drops to **`50.1%`** std by Gen 8 (`25.1%` variance, near-zero tail), while `20%` human-anchored teal holds **`78.2%`** std (`61.2%` variance fixed point). The blue dashed line tracks `20%` human-anchored $>2\sigma_0$ tail survival—not a `50%` anchor curve (the `50%` human variance fixed point of `86.3%` is verified in `E11-06`). Third, pair generous LSH recall margins with permanent `25%–50%` human anchors in every synthetic pool.
 
 ---
 

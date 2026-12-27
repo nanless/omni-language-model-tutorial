@@ -43,7 +43,7 @@ $J = 0.053966$ and mean $k_3 = 0.008356$. With all-1 rewards, pure surrogate gra
 
 #### E13-02: `[T3 Experiment · Zero-GPU Sim]` Single-Metric WER Reward Hacking & Prosody Guardrails in Audio RL
 
-Fix the starting point and reference anchor at $(0.10, 0)$ (initial WER `17.73%` under §13.2.1's two-axis "chant-bot" acoustic toy model and Eq. `(13-6)` guardrail objective) and run 90 gradient-ascent steps at learning rate `0.45`, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.
+Fix the starting point and reference anchor at $(0.10, 0)$ (initial WER `17.73%` under §13.2.1's two-axis "chant-bot" acoustic toy model and Eq. `(13-7)` simulated naturalness scale) and run 90 gradient-ascent steps at learning rate `0.45`, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.
 
 <details><summary>Hint</summary>
 

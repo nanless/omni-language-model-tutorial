@@ -1,8 +1,8 @@
-# 12 Single-File (<= 120 Lines) Audible-Collapse Micro-Toys
+# 14 Single-File (<= 120 Lines) Audible-Collapse Micro-Toys
 
 🌐 [简体中文](README.md) ｜ **English**
 
-This directory provides 12 zero-GPU, single-file audio collapse experiments. Each script stays strictly within **120 lines** and depends only on the Python 3.10+ standard library plus `numpy>=1.26` (no `cli_runner.py`, `matplotlib`, or `torch`), so every script still runs cleanly if copied outside the repository.
+This directory provides 14 zero-GPU, single-file audio collapse experiments. Each script stays strictly within **120 lines** and depends only on the Python 3.10+ standard library plus `numpy>=1.26` (no `cli_runner.py`, `matplotlib`, or `torch`), so every script still runs cleanly if copied outside the repository.
 
 ## 10-Second Quickstart
 
@@ -38,12 +38,14 @@ Every A/B comparison group is exported with a **shared `-18 dBFS` gain and 15 ms
 | `04` | `toy04_ctc_collapse.py` | Ch 04 | CTC greedy collapse vs. forward DP marginal & silence loop hallucination | `E04-02` · `ch05/student/stubs.py::todo_e05_02_ctc_prefix_marginal` |
 | `05` | `toy05_cfg_overshoot.py` | Ch 05 / Ch 08 | OT-CFM CFG `w=1` muffled vs. `w=3` sweet spot vs. `w=8` overshoot clipping | `E08-05` · `ch08/student/stubs.py::todo_e08_05_dual_cfg` |
 | `06` | `toy06_delay_desync.py` | Ch 06 | Multi-stream delay-pattern ghost desync vs. causal staircase | `E06-02` · `ch04/student/stubs.py::todo_e04_02_delay_grid_and_causality` |
-| `07` | `toy07_duplex_collision.py` | Ch 09 | Stereo full-duplex: backchannel cut & echo self-interrupt vs. clean AEC | `E09-06` · `ch11/student/stubs.py::todo_e11_06_overlap_discrimination` |
-| `08` | `toy08_data_collapse.py` | Ch 11 | 8-generation recursive synthetic model collapse vs. 50% real-data anchor | `E11-06` · `ch09/student/stubs.py::todo_e09_06_collapse_evolution` |
-| `09` | `toy09_grpo_chanting.py` | Ch 13 | WER-only GRPO monotone chanting vs. prosody + KL guard | `E13-01` · `ch10/student/stubs.py::todo_e10_11_grpo_group_advantage` |
-| `10` | `toy10_int4_vocoder_buzz.py` | Ch 14 | Aggressive INT4 last-layer vocoder buzz vs. mixed-precision fricatives | `E14-07` · `ch13/student/stubs.py::todo_e13_07_hetero_quant_sqnr` |
-| `11` | `toy11_spatial_comb_se.py` | Ch 18 | Over-suppression hollow SE & 2 ms dual-mic comb-filter barrel | `E18-12` · `ch15/student/stubs.py::todo_e15_12_comb_filter_metrics` |
-| `12` | `toy12_watermark_wash.py` | Ch 16 / Ch 19 | High-band spread-spectrum watermark RVQ washout vs. latent survival & 120 ms AV desync | `E16-02` · `ch17/student/stubs.py::todo_e17_02_compute_snr_db` |
+| `07` | `toy07_duplex_collision.py` | Ch 09 | Stereo full-duplex: Eq. (9-5) dynamic backchannel HOLD vs. barge-in YIELD | `E09-06` · `ch11/student/stubs.py::todo_e11_06_overlap_discrimination` |
+| `08` | `toy08_data_collapse.py` | Ch 11 | 8-gen finite-sample recursive synthetic model collapse vs. 50% real-data anchor | `E11-06` · `ch09/student/stubs.py::todo_e09_06_collapse_evolution` |
+| `09` | `toy09_grpo_chanting.py` | Ch 13 | WER-only GRPO chanting vs. prosody + KL guard on real contrast WAVs | `E13-01` · `ch10/student/stubs.py::todo_e10_11_grpo_group_advantage` |
+| `10` | `toy10_int4_vocoder_buzz.py` | Ch 14 | Vocoder outlier-channel per-tensor INT4 sibilant collapse vs. per-channel/FP32 tail | `E14-07` · `ch13/student/stubs.py::todo_e13_07_hetero_quant_sqnr` |
+| `11` | `toy11_spatial_comb_se.py` | Ch 18 | Over-suppression hollow SE (Oracle noise PSD baseline) & 2 ms dual-mic comb barrel | `E18-12` · `ch15/student/stubs.py::todo_e15_12_comb_filter_metrics` |
+| `12` | `toy12_watermark_wash.py` | Ch 16 | 4-stage neural codec HF watermark washout vs. blind latent dirty-paper coding | `E16-02` · `ch17/student/stubs.py::todo_e17_02_compute_snr_db` |
+| `13` | `toy13_sarcasm_audio_blind.py` | Ch 07 | Paralinguistic sarcasm vs. Audio-Blind text-only shortcut (live $f_0$/pause/breathiness) | `E07-01` · `ch07/student/stubs.py::todo_e07_01_symmetric_infonce` |
+| `14` | `toy14_eval_trap_norm_simr.py` | Ch 15 | Three eval traps: asymmetric norm ghost WER, >100% silence loop & SIM-r inversion | `E15-01` · `ch14/student/stubs.py::todo_e14_01_levenshtein_wer_cer` |
 
 ## Pairing with Student TODO Verification
 

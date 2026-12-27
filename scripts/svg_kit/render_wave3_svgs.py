@@ -1306,8 +1306,8 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
     )
 
     # Column layout (sum = 1072 = tw)
-    col_lbl_x, col_lbl_w = tx, 158.0
-    col_in_x, col_in_w = tx + 166.0, 318.0
+    col_lbl_x, col_lbl_w = tx, 170.0
+    col_in_x, col_in_w = tx + 178.0, 306.0
     col_mid_x, col_mid_w = tx + 498.0, 114.0
     col_out_x, col_out_w = tx + 626.0, 308.0
     col_res_x, col_res_w = tx + 946.0, tw - 946.0
@@ -1351,9 +1351,9 @@ def build_ch16_watermark_generations() -> tuple[str, SvgCanvas]:
     us = [i / 96.0 for i in range(97)]
 
     row_specs = [
-        ("一代·高频扩频", "", "BER 50%", "失效 ✗", "red"),
-        ("二代·潜空间", "AudioSeal", "100% 检出", "0% 错帧", "amber"),
-        ("三代·跨Codec", "", ">95% 存活", "抗洗白 ✓", "green"),
+        ("一代·波形/扩频", "AudioSeal/WavMark", "BER 45–50%", "洗白失效 ✗", "red"),
+        ("二代·潜空间", "Latent-Mark/脏纸", "16/16 全存", "BER≈0–3%", "amber"),
+        ("三代·Token/跨Codec", "Redwing", ">95% 存活", "抗洗白 ✓", "green"),
     ]
 
     for idx, (r_name, r_sub, res_top, res_bot, col) in enumerate(row_specs):

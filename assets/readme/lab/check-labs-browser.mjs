@@ -350,7 +350,7 @@ async function replay(toolId, lang) {
   } else if (toolId === "sim09") {
     state("default", { outEnt: /\d+\.\d+/ });
     click("#ceMixBtn"); tab("mix"); state("ce-mix");
-    click("#ceReplayBtn"); tab("replay"); state("ce-replay", { subHarm: /11-10/ });
+    click("#ceReplayBtn"); tab("replay"); state("ce-replay", { subHarm: /漂移上界|Drift bound/ });
     click("#ceDpoBtn"); tab("dpo"); state("ce-dpo", { outDpo: /^-/ });
     click("#resetBtn"); state("reset");
   } else if (toolId === "sim12") {

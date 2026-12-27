@@ -574,6 +574,6 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 - 语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 [第 11 章 · 音频数据工程与四模态全模态预训练](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)。
 - 对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文 [第 12 章 · 多模态 SFT 与离线偏好](../../../../chapters/12_multimodal-sft-and-preference.md)、[第 13 章 · 在线音频强化学习](../../../../chapters/13_audio-reinforcement-learning.md) 与 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`（配套图 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)、[`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)）。
-- 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
+- 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md)。
 - 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md) 中的 `E12-01`～`E12-10`、`E13-01`～`E13-08` 与 Lab 5。
 - 上游训练框架与许可台账：详见 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [手册 06](06_benchmarks_errata_and_licenses.md)。

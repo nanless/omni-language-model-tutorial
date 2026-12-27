@@ -112,8 +112,8 @@
   <text x="571" y="272" font-size="13" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4</text>
   <rect x="608" y="250" width="62" height="44" fill="#A6D5DA" rx="3.5" stroke="#0F6A73" stroke-width="1" />
   <text x="639" y="272" font-size="13" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3</text>
-  <text x="571" y="310" font-size="9.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">S1: Beijing</text>
-  <text x="639" y="310" font-size="9.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">S2: Next</text>
+  <text x="566" y="310" font-size="8.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Slot 1: Beijing</text>
+  <text x="643" y="310" font-size="8.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Slot 2: Next</text>
   <rect x="708" y="162" width="214" height="186" fill="#FFF9F0" rx="6" stroke="#E8C38A" stroke-width="1.15" />
   <text x="815" y="178" font-size="10.6" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">2. Delta</text>
   <text x="815" y="196" font-size="9.4" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>k</tspan><tspan dy="2.35" font-size="75%">t</tspan><tspan dy="-2.35">=[1,0]</tspan><tspan dy="-3.2" font-size="75%">T</tspan></text>
@@ -148,8 +148,8 @@
   <text x="991" y="272" font-size="13" fill="#FFFFFF" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-2</text>
   <rect x="1028" y="250" width="62" height="44" fill="#A6D5DA" rx="3.5" stroke="#0F6A73" stroke-width="1" />
   <text x="1059" y="272" font-size="13" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3</text>
-  <text x="991" y="310" font-size="9.4" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">S1: Shanghai✓</text>
-  <text x="1059" y="310" font-size="9.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Slot 2: intact ✓</text>
+  <text x="985" y="310" font-size="8.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Slot 1: Shanghai✓</text>
+  <text x="1065" y="310" font-size="8.2" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Slot 2: intact ✓</text>
   <path d="M 687 247.56 C 694 237.56, 700 237.56, 706 247.56" fill="none" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-ink)" />
   <path d="M 923 247.56 C 930 237.56, 936 237.56, 942 247.56" fill="none" stroke="#1F6F4A" stroke-width="1.7" marker-end="url(#arrow-green)" />
   <rect x="524" y="362" width="285" height="86" fill="#FFF6F5" rx="6" stroke="#E9A9A4" stroke-width="1.1" />
@@ -162,7 +162,7 @@
   <rect x="573" y="405" width="34" height="24" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="1" />
   <text x="590" y="417" font-size="10" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3</text>
   <text x="618" y="392" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Additive failure</text>
-  <text x="618" y="414" font-size="9.2" fill="#821810" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Crosstalk [7,2]</text>
+  <text x="618" y="414" font-size="9.2" fill="#821810" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Slot 1 crosstalk [7,2]</text>
   <rect x="821" y="362" width="285" height="86" fill="#F8F7FC" rx="6" stroke="#BEB5E0" stroke-width="1.1" />
   <line x1="845" y1="432" x2="897" y2="432" stroke="#0F6A73" stroke-width="1.8" marker-end="url(#arrow-teal)" />
   <line x1="845" y1="432" x2="845" y2="382" stroke="#0F6A73" stroke-width="1.8" marker-end="url(#arrow-teal)" />

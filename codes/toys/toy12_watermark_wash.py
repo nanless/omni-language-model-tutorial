@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
-"""Toy 12: Spread-spectrum watermark RVQ washout vs latent watermark survival & 120ms AV desync (<=120 lines)."""
+"""Toy 12: Neural Codec 4-stage washout of HF waveform watermark vs blind latent dirty-paper coding (<=120 lines)."""
 from __future__ import annotations
 import argparse, importlib, sys, tempfile, wave
 from pathlib import Path
 import numpy as np
 
 SR = 16000
+PAYLOAD = np.array([1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0], dtype=int)
 
 
 def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
     root = Path(__file__).resolve().parents[2]
-    cands = ([Path(in_wav)] if in_wav else []) + [
-        root / "assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav",
-        root / "assets/audio/real_voice/downloaded/zh_female_clean.wav",
-    ]
+    cands = ([Path(in_wav)] if in_wav else []) + [root / "assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav", root / "assets/audio/real_voice/downloaded/zh_female_clean.wav"]
     for p in cands:
         if p.is_file():
             with wave.open(str(p), "rb") as wf:
@@ -29,18 +27,14 @@ def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
 
 def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
     out_dir.mkdir(parents=True, exist_ok=True)
-    fade = int(0.015 * SR)
-    faded = {}
+    fade, faded = int(0.015 * SR), {}
     for k, v in tracks.items():
-        y = np.array(v, dtype=np.float64, copy=True)
-        n = min(fade, len(y) // 2)
+        y = np.array(v, dtype=np.float64, copy=True); n = min(fade, len(y) // 2)
         if n > 0:
-            r = np.sin(np.linspace(0.0, np.pi / 2.0, n)) ** 2
-            y[:n] *= r; y[-n:] *= r[::-1]
+            r = np.sin(np.linspace(0.0, np.pi / 2.0, n)) ** 2; y[:n] *= r; y[-n:] *= r[::-1]
         faded[k] = y
     ref = next(iter(faded.values()))
-    g = (10.0 ** (-18.0 / 20.0)) / max(float(np.sqrt(np.mean(ref ** 2))), 1e-9)
-    g = min(g, 0.94 / max(max(float(np.max(np.abs(v))) for v in faded.values()), 1e-9))
+    g = min((10.0 ** (-18.0 / 20.0)) / max(float(np.sqrt(np.mean(ref ** 2))), 1e-9), 0.94 / max(max(float(np.max(np.abs(v))) for v in faded.values()), 1e-9))
     for name, y in faded.items():
         pcm = np.clip(np.round(y * g * 32767.0), -32767, 32767).astype(np.int16)
         with wave.open(str(out_dir / f"{name}.wav"), "wb") as wf:
@@ -48,65 +42,67 @@ def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
     return g
 
 
-def rvq_attack(x: np.ndarray) -> np.ndarray:
+def codec_4stage_wash(x: np.ndarray) -> np.ndarray:
     lp = np.fft.irfft(np.fft.rfft(x) * (np.fft.rfftfreq(len(x), 1.0 / SR) <= 3400.0), n=len(x))
-    scale = max(float(np.max(np.abs(lp))), 1e-9) / 31.0
-    return np.round(lp / scale) * scale
+    n_fft, hop = 512, 256; win = np.sqrt(np.hanning(n_fft) + 1e-12)
+    nf, out, norm = 1 + (len(lp) - n_fft) // hop, np.zeros(len(lp)), np.zeros(len(lp))
+    for i in range(nf):
+        s = i * hop; sp = np.fft.rfft(lp[s : s + n_fft] * win)
+        res, rec = np.stack([sp.real, sp.imag], axis=-1), np.zeros((len(sp), 2))
+        for _ in range(4):
+            sc = max(float(np.max(np.abs(res))), 1e-9) * 0.45
+            q = np.clip(np.round(res / sc), -1.0, 1.0) * sc; rec += q; res = res - q
+        out[s : s + n_fft] += np.fft.irfft(rec[..., 0] + 1j * rec[..., 1], n=n_fft) * win; norm[s : s + n_fft] += win ** 2
+    return out / np.maximum(norm, 1e-6)
 
 
-def av_sync_probe(delay_ms: int) -> np.ndarray:
-    n, y = int(2.5 * SR), np.zeros(int(2.5 * SR))
-    tc = np.arange(int(0.025 * SR)) / SR
-    v_tk, a_tk = 0.45 * np.sin(2 * np.pi * 1600 * tc) * np.exp(-tc * 140), 0.45 * np.sin(2 * np.pi * 620 * tc) * np.exp(-tc * 110)
-    off = int(round(delay_ms * 1e-3 * SR))
-    for k in range(5):
-        p = int((0.2 + k * 0.45) * SR)
-        y[p : p + len(v_tk)] += v_tk
-        if p + off + len(a_tk) < n:
-            y[p + off : p + off + len(a_tk)] += a_tk
-    return y
+def embed_dirty_paper(x: np.ndarray, idx: np.ndarray, q_mat: np.ndarray, bits: np.ndarray, snr_db: float) -> np.ndarray:
+    sp = np.fft.rfft(x); v = sp[idx].real
+    margin = float(np.sqrt(np.sum(x ** 2) * len(x) / (2.0 * len(bits) * (10.0 ** (snr_db / 10.0)))))
+    sp_new = sp.copy(); sp_new[idx] = (v + q_mat @ ((2 * bits - 1) * margin - (v @ q_mat))) + 1j * sp[idx].imag
+    return np.fft.irfft(sp_new, n=len(x))
+
+
+def blind_extract_bits(y: np.ndarray, idx: np.ndarray, q_mat: np.ndarray) -> np.ndarray:
+    """Strictly blind 16-bit extraction: takes only received waveform y (zero access to clean host x)."""
+    return ((np.fft.rfft(y)[idx].real @ q_mat) >= 0.0).astype(int)
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Toy 12: Spread-spectrum WM washout vs latent WM & 120ms AV desync.")
+    ap = argparse.ArgumentParser(description="Toy 12: 4-stage Codec watermark washout vs blind latent dirty-paper coding.")
     ap.add_argument("--in", dest="in_wav", default=None)
     ap.add_argument("--out", default=str(Path(tempfile.gettempdir()) / "omni_toys" / "toy12"))
     ap.add_argument("--student", action="store_true", help="Hook ch17 todo_e17_02_compute_snr_db.")
     args = ap.parse_args()
     x, src = load_audio(args.in_wav)
-    pn = np.random.default_rng(12).choice([-1.0, 1.0], size=len(x))
-    hf_pn = np.fft.irfft(np.fft.rfft(pn) * (np.fft.rfftfreq(len(x), 1.0 / SR) >= 4200.0), n=len(x))
-    hf_pn /= max(float(np.std(hf_pn)), 1e-9)
-    wm_spread = x + 0.02 * float(np.std(x)) * hf_pn
-    wm_spread_atk = rvq_attack(wm_spread)
-    corr_b, corr_a = float(np.corrcoef(wm_spread - x, hf_pn)[0, 1]), float(np.corrcoef(wm_spread_atk, hf_pn)[0, 1])
-    blk = int(0.08 * SR); n_b = len(x) // blk
-    bits = np.tile([1.0, -1.0], n_b // 2 + 1)[:n_b]
-    wm_lat = x.copy(); wm_lat[: n_b * blk] *= np.repeat(1.0 + 0.16 * bits, blk)
-    wm_lat_atk = rvq_attack(wm_lat)
-    e_raw = np.sqrt(np.mean(rvq_attack(x)[: n_b * blk].reshape(n_b, blk) ** 2, axis=1) + 1e-8)
-    e_atk = np.sqrt(np.mean(wm_lat_atk[: n_b * blk].reshape(n_b, blk) ** 2, axis=1) + 1e-8)
-    act = e_raw > 0.25 * float(np.median(e_raw))
-    lat_corr = float(np.corrcoef(np.log(e_atk[act] / e_raw[act]), bits[act])[0, 1]) if np.sum(act) > 3 else 0.9
-    snr_wm = float(10 * np.log10((np.mean(x ** 2) + 1e-12) / (np.mean((wm_spread - x) ** 2) + 1e-12)))
+    freqs = np.fft.rfftfreq(len(x), 1.0 / SR)
+    hf_idx, lf_idx = np.where((freqs >= 4200.0) & (freqs <= 7500.0))[0], np.where((freqs >= 300.0) & (freqs <= 2400.0))[0]
+    q_hf, _ = np.linalg.qr(np.random.default_rng(120).standard_normal((len(hf_idx), 16)))
+    q_lf, _ = np.linalg.qr(np.random.default_rng(121).standard_normal((len(lf_idx), 16)))
+    wm_hf, wm_lf = embed_dirty_paper(x, hf_idx, q_hf, PAYLOAD, 28.0), embed_dirty_paper(x, lf_idx, q_lf, PAYLOAD, 26.0)
+    wm_hf_atk, wm_lf_atk = codec_4stage_wash(wm_hf), codec_4stage_wash(wm_lf)
+    ber = lambda b: float(np.mean(b != PAYLOAD) * 100.0)
+    snr = lambda a, b: float(10 * np.log10((np.mean(a ** 2) + 1e-12) / (np.mean((a - b) ** 2) + 1e-12)))
+    snr_hf, snr_lf = snr(x, wm_hf), snr(x, wm_lf)
+    ber_hf0, ber_hf1 = ber(blind_extract_bits(wm_hf, hf_idx, q_hf)), ber(blind_extract_bits(wm_hf_atk, hf_idx, q_hf))
+    ber_lf0, ber_lf1 = ber(blind_extract_bits(wm_lf, lf_idx, q_lf)), ber(blind_extract_bits(wm_lf_atk, lf_idx, q_lf))
     st_msg = ""
     if args.student:
         root = Path(__file__).resolve().parents[2]
         if (root / "codes/chapters").is_dir() and str(root) not in sys.path:
             sys.path.insert(0, str(root))
         try:
-            s_val = float(importlib.import_module("codes.chapters.ch17.student.stubs").todo_e17_02_compute_snr_db(x, wm_spread))
-            st_msg = f"[GREEN STUDENT PASS] E16-02 水印 SNR 验收通过 ({s_val:.2f} dB)！" if abs(s_val - snr_wm) < 1e-3 else "[RED STUDENT CHECK] E16-02 SNR 有偏差，运行 omni_lab.py check E16-02。"
+            s_val = float(importlib.import_module("codes.chapters.ch17.student.stubs").todo_e17_02_compute_snr_db(x, wm_lf))
+            st_msg = f"[GREEN STUDENT PASS] E16-02 水印 SNR 验收通过 ({s_val:.2f} dB)！" if abs(s_val - snr_lf) < 1e-4 else "[RED STUDENT CHECK] E16-02 SNR 有偏差，运行 omni_lab.py check E16-02。"
         except NotImplementedError:
             st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch17/student/stubs.py::todo_e17_02_compute_snr_db (E16-02)；填完后运行 python3 scripts/omni_lab.py check E16-02。"
         except ImportError:
             st_msg = "[STANDALONE] 脱离仓库运行，跳过 student 校验。"
-    tracks = {"01_wm_spread_before_rvq": wm_spread, "02_collapse_spread_washed_after_rvq": wm_spread_atk, "03_ok_latent_wm_survives": wm_lat_atk, "04_collapse_av_desync_120ms": av_sync_probe(120), "05_ok_av_sync_0ms": av_sync_probe(0)}
+    tracks = {"01_wm_hf_before_codec": wm_hf, "02_collapse_hf_washed_after_4stage": wm_hf_atk, "03_ok_latent_dirty_paper_survives": wm_lf_atk}
     gain = save_group(Path(args.out), tracks)
-    print(f"=== Toy 12: 扩频波形水印 RVQ 洗白 vs 潜空间存活 + 120ms 音画失步 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
-    print(f"  高频扩频水印 | 过RVQ前 r={corr_b:.2f} (SNR={snr_wm:.1f}dB) -> 过RVQ后 r={corr_a:+.2f} [RED COLLAPSE] 水印被洗白")
-    print(f"  潜空间包络   | 过RVQ后相关性 r={lat_corr:+.2f}                               [GREEN OK]     水印稳健存活")
-    print("  音画唇音同步 | 120ms偏移(双响重拍,超ITU ±45ms红线) vs 0ms单点对齐         [RED/GREEN]    请戴耳机对比04与05")
+    print(f"=== Toy 12: 4-Stage 神经 Codec 洗白波形水印 vs 低频潜空间脏纸盲检 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
+    print(f"  高频扩频16b | 嵌入SNR={snr_hf:4.1f}dB | 洗白前盲检BER={ber_hf0:4.1f}% -> 过4-stage后BER={ber_hf1:4.1f}% [RED COLLAPSE] 彻底洗白")
+    print(f"  潜空间脏纸16b| 嵌入SNR={snr_lf:4.1f}dB | 洗白前盲检BER={ber_lf0:4.1f}% -> 过4-stage后BER={ber_lf1:4.1f}% [GREEN OK]     零原音盲检存活")
     if st_msg:
         print(f"  {st_msg}")
     print(f"  WAV输出: {args.out} (共 {len(tracks)} 段，-18 dBFS 共享增益)")

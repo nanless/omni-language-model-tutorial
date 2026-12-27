@@ -342,7 +342,7 @@ Keep two boundaries in mind. First, because SimPO drops $\pi_{\mathrm{ref}}$, lo
 
 ![Figure 12-SVG-2: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin](../figures_en/svg/svg_ch12_dpo_vs_simpo.svg)
 
-**Reading Figure 12-SVG-2**: First, left panel `(a)` sums raw log-likelihoods for a `25 Hz` 30-second winning clip (`750` tokens) against a 15-second loser (`375` tokens), letting double duration drag the better clip into a deep negative margin. Second, right panel `(b)` divides each clip by its length (`-2.2` vs. `-2.7`), leaving a crisp **`+0.20`** net margin after deducting $\gamma = 0.3$. Third, default to SimPO whenever utterance duration ratios exceed `1.5×` or GPU memory is tight.
+**Reading Figure 12-SVG-2**: First, left panel `(a)` sums raw log-likelihoods for a `25 Hz` 30-second winning clip (`750` tokens) against a 15-second loser (`375` tokens), letting double duration drag the better clip into a deep negative margin. Second, right panel `(b)` divides each clip by its length to return to a per-token mean scale (`-1.10` vs. `-1.35`, scaling to `-2.20` vs. `-2.70` after multiplying by $\beta_{\mathrm{SimPO}} = 2.0$), leaving a crisp **`+0.20`** net margin after deducting $\gamma = 0.3$. Third, default to SimPO whenever utterance duration ratios exceed `1.5×` or GPU memory is tight.
 
 <a name="sec-12-3-3"></a>
 
@@ -403,7 +403,7 @@ In `E12-10` ($\beta_{\mathrm{KTO}}=0.2, z_0=0.25$), a liked sample incurs loss `
 
 ### 12.4.2 Offline Fine-Tuning Frameworks and Runnable Workshop
 
-Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md):
+Framework versions and supported model matrices are kept live in the [Ecosystem Dashboard](../site_en/ecosystem.html). For hands-on curation, `50%` text replay, and lightweight LoRA without GPUs, open the bundled workshop **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)** (`curate_audio_pipeline.py`, `tiny_projector_replay.py`, and `run_sft_workflow.py`). Multi-GPU YAML configs live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md):
 
 | Offline Framework | Core Positioning | Best Starting Point |
 |---|---|---|

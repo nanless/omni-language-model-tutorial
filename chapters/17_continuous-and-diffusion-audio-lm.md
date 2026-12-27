@@ -198,7 +198,7 @@ $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}9
 
 式中 $\rho_{\mathrm{asym}}$ 为编解码非对称超分倍率，$\Delta f_{\mathrm{Nyquist}}$ 为单边奈奎斯特带宽净增量。VoxCPM2 的工程巧思在于**连续与半离散分工**：`LocEnc` 先将每 `4` 帧连续潜向量打包为 `6.25 Hz` 块；深层语义主干 `TSLM` 插入一层 `512` 维 9 级半离散 FSQ（整数格点 `{-4..+4}`，单块容量约 `1,623 bits`）滤出抗漂移的语义骨架；随后 `RALM` 与 12 层局域块流匹配 `LocDiT` 恢复连续潜帧并经三倍解码输出 `48 kHz` 语音。
 
-VoxCPM2 与 MingTok-Audio、VibeVoice、Qwen3-TTS、CosyVoice 3、Chatterbox-Flash 等旗舰模型的 `Seed-TTS-Eval` 季度指标对照及许可清单，已统一归口至[生态与合规总库](../site/ecosystem.html)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。需牢记其失效边界：非对称 `16→48 kHz` 超分本质是生成式高频先验补全，适合人声听感美化，但对分布外乐器泛音或工业声学高频指纹不保证物理保真。
+VoxCPM2 与 MingTok-Audio、VibeVoice、Qwen3-TTS、CosyVoice 3、Chatterbox-Flash 等旗舰模型的 `Seed-TTS-Eval` 季度指标对照及许可清单，已统一归口至[生态与合规总库（`ecosystem.html#tab-sota`）](../site/ecosystem.html#tab-sota)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。需牢记其失效边界：非对称 `16→48 kHz` 超分本质是生成式高频先验补全，适合人声听感美化，但对分布外乐器泛音或工业声学高频指纹不保证物理保真。
 
 ---
 
@@ -210,7 +210,7 @@ VoxCPM2 与 MingTok-Audio、VibeVoice、Qwen3-TTS、CosyVoice 3、Chatterbox-Fla
 
 ![图 17-SVG 吸收态掩码扩散“今天下雨”蒙眼填空天平与时间轴对照](../figures/svg/svg_ch17_masked_diff_balance.svg)
 
-**图 17-SVG** 浓缩了吸收态离散扩散的两条基石：上半 `(a)` 展示 `“今天下雨”` 四字在每字裸熵 $\ln 2 \approx 0.693\ \mathrm{nats}$ 下的天平配平——轻度掩码（$\tau_{\mathrm{rev}}=0.25$，盖 1 字）裸损失 `0.693 nats` 乘以权重 `4.0` 得 `2.773 nats`，重度掩码（$\tau_{\mathrm{rev}}=0.75$，盖 3 字）裸损失 `2.079 nats` 乘以权重 `1.333` 同为 `2.773 nats`，支点恒等配平；下半 `(b)` 对照正向流匹配 $\tau: 0 \to 1$ 与逆向掩码解蔽 $\tau_{\mathrm{rev}}: 1 \to 0$（图中标注原记号 $\tau_{\mathrm{mask}}$）的端点反极性。
+**图 17-SVG** 用三面板浓缩了吸收态离散扩散的核心机理：左上 `(a)` 展示 `“今天下雨”` 四字在每字裸熵 $\ln 2 \approx 0.693\ \mathrm{nats}$ 下的天平配平——轻度掩码（$\tau_{\mathrm{rev}}=0.25$，盖 1 字）裸损失 `0.693 nats` 乘以权重 `4.0` 得 `2.773 nats`，重度掩码（$\tau_{\mathrm{rev}}=0.75$，盖 3 字）裸损失 `2.079 nats` 乘以权重 `1.333` 同为 `2.773 nats`，支点恒等配平；右上 `(b)` 绘出掩码数线性递增与权重 $w(\tau_{\mathrm{rev}})=1/\tau_{\mathrm{rev}}$ 反比递减的等面积矩形守恒（$\tau_{\mathrm{rev}}\cdot(1/\tau_{\mathrm{rev}})\equiv 1$）；下栏 `(c)` 直观对照逆向掩码解蔽 $\tau_{\mathrm{rev}}: 1 \to 0$ 与正向流匹配 $\tau: 0 \to 1$ 的端点反极性演化轨迹。
 
 <a name="sec-17-3-1"></a>
 

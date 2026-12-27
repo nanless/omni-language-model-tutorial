@@ -672,8 +672,8 @@ def make_fig107_concept_ar_vs_cfm_maskgct() -> Path:
 
     draw_arrow(ax, (2.29, 1.99), (2.29, 1.76), color=PALETTE["blue"], lw=1.45)
     draw_box(ax, 0.38, 1.14, 3.82, 0.58,
-             "Qwen3-TTS-25Hz：分块流匹配\n12Hz 版：12.5 Hz 因果卷积",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.7, zorder=4)
+             "CosyVoice 2/3 & Qwen3-TTS-25Hz：分块流匹配\nQwen3-TTS-12Hz：12.5 Hz 因果卷积",
+             fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.6, zorder=4)
     draw_box(ax, 0.38, 0.34, 3.82, 0.70,
              "优势：韵律自然、极低延迟流式\n风险：暴露偏差致复读/漏字，需 RAS/RL",
              fc=PALETTE["bg"], ec=PALETTE["line"], lw=0.85, fontsize=7.5, ha="left", pad_x=0.14, zorder=4)
@@ -823,13 +823,13 @@ def make_fig108_concept_pre_tts_text_hygiene() -> Path:
     # Stage ④: Streaming Phrase Buffer
     draw_header_card(ax, 11.20, 1.56, 2.20, 3.44, "④ 流式韵律分句", ec=PALETTE["plum"], fc=TINTS["plum"], title_fs=8.2)
     ax.text(12.30, 4.28, "增量短句推入声码器：", ha="center", va="center", fontsize=7.5, color=PALETTE["plum"], zorder=5)
-    draw_box(ax, 11.34, 3.58, 1.92, 0.50, "首块 8–15 字\n(极低 TTFA)",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=7.5, rounding=0.06, zorder=4)
-    draw_arrow(ax, (12.30, 3.55), (12.30, 3.30), color=PALETTE["plum"], lw=1.3, head_length=4.0, head_width=2.5)
-    draw_box(ax, 11.34, 2.76, 1.92, 0.50, "后续按逗号 / 句号切块",
-             fc="#FFFFFF", ec=PALETTE["plum"], lw=0.85, fontsize=7.5, rounding=0.06, zorder=4)
-    draw_arrow(ax, (12.30, 2.73), (12.30, 2.48), color=PALETTE["plum"], lw=1.3, head_length=4.0, head_width=2.5)
-    draw_box(ax, 11.34, 1.72, 1.92, 0.72, "语义完整块送入\nTalker / 声码器",
+    draw_box(ax, 11.28, 3.54, 2.04, 0.56, "双向流式：首块 2–5 词\n(50–120 ms 低 TTFA)",
+             fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=7.45, rounding=0.06, zorder=4)
+    draw_arrow(ax, (12.30, 3.51), (12.30, 3.28), color=PALETTE["plum"], lw=1.3, head_length=4.0, head_width=2.5)
+    draw_box(ax, 11.28, 2.70, 2.04, 0.56, "单向句级：8–15 字标点切\n(稳韵律，300–500 ms)",
+             fc="#FFFFFF", ec=PALETTE["plum"], lw=0.85, fontsize=7.45, rounding=0.06, zorder=4)
+    draw_arrow(ax, (12.30, 2.67), (12.30, 2.46), color=PALETTE["plum"], lw=1.3, head_length=4.0, head_width=2.5)
+    draw_box(ax, 11.28, 1.72, 2.04, 0.72, "语义完整块送入\nTalker / 声码器",
              fc="#FFFFFF", ec=PALETTE["plum"], lw=0.95, fontsize=7.6, zorder=4)
 
     # Stage arrows
@@ -1109,7 +1109,7 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
     # Concrete sarcasm audio input box with mini falling cynical tone contour
     draw_box(ax, 0.36, 3.34, 2.32, 1.48, "", fc="#FFFFFF", ec=PALETTE["slate"], lw=1.0, rounding=0.08, zorder=4)
     ax.text(1.52, 4.62, "输入音频（反讽句）", ha="center", va="center", fontsize=7.6, color=PALETTE["slate"], zorder=5)
-    ax.text(1.52, 4.30, "“太棒了，又加班”", ha="center", va="center", fontsize=8.1, color=PALETTE["ink"], zorder=5)
+    ax.text(1.52, 4.30, "“行啊，那你可真棒！”", ha="center", va="center", fontsize=8.0, color=PALETTE["ink"], zorder=5)
     xs_s = np.linspace(0.56, 2.48, 45)
     ys_s = 3.96 - 0.16 * (xs_s - 0.56) / 1.92 + 0.04 * np.sin(14 * (xs_s - 0.56))
     ax.plot(xs_s, ys_s, color=PALETTE["rust"], lw=1.6, zorder=5)
@@ -1118,7 +1118,7 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
     # Bloated self-gaslighting <think> box
     draw_box(ax, 3.00, 3.34, 3.74, 1.48,
              "冗长 <think>（脱离音频自我洗脑）：\n"
-             "“字面‘太棒了’属积极词 → 加班或有奖金\n"
+             "“字面‘行啊，那你可真棒！’属夸赞词\n"
              " → 语义偏正面 → 应选【开心】”(错)",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=1.05, fontsize=7.5, ha="left", pad_x=0.12, rounding=0.08, zorder=4)
 
@@ -1148,8 +1148,8 @@ def make_fig111_concept_inverted_scaling_mgrd() -> Path:
     # Top row inside Bottom Panel: Short grounded <think> vs sustained attention bars (exact fig38(b) ATT floor!)
     draw_box(ax, 0.36, 1.62, 6.38, 0.82,
              "简短锚定 <think>（直连声学证据，零自我洗脑）：\n"
-             "“‘太棒了’尾音下沉 + 重叹气 → 韵律与字面冲突 → 判【反讽不满】”(对)",
-             fc="#FFFFFF", ec=PALETTE["teal"], lw=1.05, fontsize=7.5, ha="left", pad_x=0.14, rounding=0.07, zorder=4)
+             "“‘行啊，那你可真棒！’尾音下沉 + 重叹气 → 韵律与字面冲突 → 判【反讽不满】”(对)",
+             fc="#FFFFFF", ec=PALETTE["teal"], lw=1.05, fontsize=7.45, ha="left", pad_x=0.14, rounding=0.07, zorder=4)
     # Sustained attention mini-bars unified with fig38(b) ATT curve (80.8% / 52.1% / 46.1% -> floor >= 45%)
     draw_box(ax, 7.06, 1.62, 2.20, 0.82, "", fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, rounding=0.07, zorder=4)
     ax.text(8.16, 2.33, "声学锚定保底 ≥45%", ha="center", va="center", fontsize=7.4, color=PALETTE["teal"], zorder=5)
@@ -1580,7 +1580,7 @@ def make_fig114_concept_joint_av_ltx2() -> Path:
     # Right Top: ③a Offline High-Res Decoding + 4x4 Full Bidirectional Grid
     draw_header_card(
         ax, 9.38, 2.84, 4.22, 2.42,
-        "③ 离线高质量解码 (LTX-2 / Ovi)",
+        "③ 离线高质量解码 (LTX-2.5 / MOVA)",
         ec=PALETTE["blue"], fc=TINTS["blue"], header_h=0.40, title_fs=7.9, rounding=0.11,
     )
     ax.text(

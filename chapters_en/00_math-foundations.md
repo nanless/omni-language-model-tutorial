@@ -51,7 +51,7 @@ Here $f_s$ is the sampling rate (`Hz`, snapshots per second), $f_{\max}$ is the 
 
 Why must the bound be strictly greater than $2 f_{\max}$ rather than greater than or equal? Right on the boundary $f = f_s / 2$, each sample jumps by $\pi$ radians, so $\sin(\pi n) = 0$ vanishes into pure silence. Practical audio formats therefore leave transition headroom: narrowband telephony uses $8\ \mathrm{kHz}$ ($0\text{–}4\ \mathrm{kHz}$, muffled but intelligible), wideband ASR uses $16\ \mathrm{kHz}$ (preserving `/s/` and `/f/` fricatives), high-fidelity dialogue and TTS use $24\ \mathrm{kHz}$, and music masters use $44.1 / 48\ \mathrm{kHz}$.
 
-Before downsampling, an anti-aliasing low-pass filter must strip frequencies above $f_s / 2$. Yet that filter cannot drop vertically like an ideal brick wall. A razor-sharp frequency cutoff corresponds in time to convolving with a slowly decaying $\operatorname{sinc}$ wave, which forces sharp plosives (`/p/`, `/t/`, `/k/`) to ring with a stubborn **`8.95%`** overshoot beside the edge—the **Gibbs phenomenon** (distinct from Gibbs' inequality in §0.1.4). Real resamplers reserve a smooth transition band across $0.45 f_s \to 0.50 f_s$. In code, never downsample by naive slicing (`wav[::2]`); always call a filtered resampler.
+Before downsampling, an anti-aliasing low-pass filter must strip frequencies above $f_s / 2$. Yet that filter cannot drop vertically like an ideal brick wall. A razor-sharp frequency cutoff corresponds in time to a sliding weighted sum with a slowly decaying $\operatorname{sinc}$ wave (formalized as convolution in §0.2.3). This forces sharp plosives (`/p/`, `/t/`, `/k/`) to ring with a stubborn **`8.95%`** overshoot beside the edge—the **Gibbs phenomenon** (distinct from Gibbs' inequality in §0.1.4). Real resamplers reserve a smooth transition band across $0.45 f_s \to 0.50 f_s$. In code, never downsample by naive slicing (`wav[::2]`); always call a filtered resampler.
 
 <details>
 <summary>Optional Derivation: Aliasing Trigonometric Identity & the 8.95% Gibbs Overshoot Constant</summary>
@@ -343,6 +343,8 @@ Applying Eq. `(0-10)` to the full-duplex codec **Mimi (`24 kHz` SEANet)** reveal
 
 ![Figure 3: Multi-layer convolution receptive field and stride scaling across seven mainstream audio front-ends](../figures_en/fig03_ch00_conv_rf_scaling.png)
 
+Note: The Mimi curve in Figure 3 tracks the first 10 SEANet convolution layers (`25 Hz`, cumulative pure-convolution receptive field `4,280` samples / `178.3 ms`), followed by an 11th `2×` downsampling layer that yields the final `12.5 Hz` rate ($S_{\mathrm{tot}} = 1{,}920$).
+
 Never confuse two distinct streaming quantities: **causal receptive field is not algorithmic waiting latency**. Because strict left-padding looks exclusively into past ring-buffer history, looking back `178 ms` adds zero milliseconds of future wait. The minimum frame-accumulation period is set strictly by the total stride: $\tau_{\mathrm{alg}} = 1{,}920 / 24{,}000 = \mathbf{80\ \mathrm{ms}}$.
 
 | Audio Front-End | Sample Rate $f_s$ | Output Rate (Total Stride $S$) | Local History Span | Min Frame Buffer | Representative Systems |
@@ -427,7 +429,7 @@ $$
 \tag{0-12}
 $$
 
-Here $m, n$ are query and key positions, $i \in \{0, \dots, d_h/2 - 1\}$ indexes the 2D rotation plane, $B_{\mathrm{rope}}$ is the frequency base (`10^4` standard, often `10^6` for long audio), $\theta_i$ is the per-step rotation angle, $\mathbf{R}_{\Theta, m}^{(i)}$ is a length-preserving orthogonal rotation matrix, and $\mathbf{q}_m^{(i)}, \mathbf{k}_n^{(i)} \in \mathbb{R}^2$ are the paired 2D subvectors.
+Here $m, n$ are query and key positions, $i \in \{0, \dots, d_h/2 - 1\}$ indexes the 2D rotation plane, $B_{\mathrm{rope}}$ is the frequency base (`10^4` standard, often `10^6` for long audio; written $\theta_{\mathrm{base}}$ in Appendix A, matching Figure 4), $\theta_i$ is the per-step rotation angle, $\mathbf{R}_{\Theta, m}^{(i)}$ is a length-preserving orthogonal rotation matrix, and $\mathbf{q}_m^{(i)}, \mathbf{k}_n^{(i)} \in \mathbb{R}^2$ are the paired 2D subvectors.
 
 Absolute position vanishes in two steps: transposing a rotation matrix reverses its angle ($\mathbf{R}_{\Theta, m}^\top = \mathbf{R}_{\Theta, -m}$), and angle-addition merges $\mathbf{R}_{\Theta, -m}\mathbf{R}_{\Theta, n} = \mathbf{R}_{\Theta, n-m}$. Because its determinant equals `1`, RoPE preserves norms and keeps the $1 / \sqrt{d_h}$ variance scaling intact.
 

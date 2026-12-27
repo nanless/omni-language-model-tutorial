@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Toy 09: GRPO WER-only reward hacking (robotic chanting) vs prosody+KL guard (<=120 lines)."""
+"""Toy 09: GRPO WER-only reward hacking vs prosody+KL guard on real contrast WAVs (<=120 lines)."""
 from __future__ import annotations
 import argparse, importlib, sys, tempfile, wave
 from pathlib import Path
@@ -8,12 +8,7 @@ import numpy as np
 SR, BARS = 16000, "▁▂▃▄▅▆▇█"
 
 
-def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
-    root = Path(__file__).resolve().parents[2]
-    cands = ([Path(in_wav)] if in_wav else []) + [
-        root / "assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav",
-        root / "assets/audio/real_voice/downloaded/zh_female_clean.wav",
-    ]
+def load_wav(cands: list[Path], mode: str) -> tuple[np.ndarray, str]:
     for p in cands:
         if p.is_file():
             with wave.open(str(p), "rb") as wf:
@@ -22,25 +17,23 @@ def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
             x = x.reshape(-1, ch).mean(axis=1) if ch > 1 else x
             if sr_in != SR:
                 x = np.interp(np.linspace(0, 1, int(round(len(x) * SR / sr_in)), endpoint=False), np.linspace(0, 1, len(x), endpoint=False), x)
-            return x[: int(3.0 * SR)], p.name
+            return x[: int(3.2 * SR)], p.name
     t = np.arange(int(2.4 * SR)) / SR
-    return 0.45 * np.sin(2 * np.pi * (210 + 40 * np.sin(2 * np.pi * 1.5 * t)) * t) * (0.3 + 0.7 * np.abs(np.sin(2 * np.pi * 2.1 * t))), "builtin_fallback"
+    f0 = 175.0 if mode == "robot" else (210.0 + 48.0 * np.sin(2 * np.pi * 1.4 * t))
+    env = 0.55 + 0.08 * np.sin(2 * np.pi * 3.0 * t) if mode == "robot" else 0.25 + 0.75 * np.abs(np.sin(2 * np.pi * 2.1 * t))
+    return 0.40 * np.sin(2 * np.pi * np.cumsum(f0) / SR) * env, f"builtin_{mode}"
 
 
 def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
     out_dir.mkdir(parents=True, exist_ok=True)
-    fade = int(0.015 * SR)
-    faded = {}
+    fade, faded = int(0.015 * SR), {}
     for k, v in tracks.items():
-        y = np.array(v, dtype=np.float64, copy=True)
-        n = min(fade, len(y) // 2)
+        y = np.array(v, dtype=np.float64, copy=True); n = min(fade, len(y) // 2)
         if n > 0:
-            r = np.sin(np.linspace(0.0, np.pi / 2.0, n)) ** 2
-            y[:n] *= r; y[-n:] *= r[::-1]
+            r = np.sin(np.linspace(0.0, np.pi / 2.0, n)) ** 2; y[:n] *= r; y[-n:] *= r[::-1]
         faded[k] = y
     ref = next(iter(faded.values()))
-    g = (10.0 ** (-18.0 / 20.0)) / max(float(np.sqrt(np.mean(ref ** 2))), 1e-9)
-    g = min(g, 0.94 / max(max(float(np.max(np.abs(v))) for v in faded.values()), 1e-9))
+    g = min((10.0 ** (-18.0 / 20.0)) / max(float(np.sqrt(np.mean(ref ** 2))), 1e-9), 0.94 / max(max(float(np.max(np.abs(v))) for v in faded.values()), 1e-9))
     for name, y in faded.items():
         pcm = np.clip(np.round(y * g * 32767.0), -32767, 32767).astype(np.int16)
         with wave.open(str(out_dir / f"{name}.wav"), "wb") as wf:
@@ -48,19 +41,29 @@ def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
     return g
 
 
-def make_chanting(x: np.ndarray) -> np.ndarray:
-    win = int(0.04 * SR)
-    env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, mode="same") + 1e-4)
-    flat = x / np.maximum(env, 0.03) * 0.14
-    t = np.arange(len(x)) / SR
-    cadence = 0.65 + 0.35 * np.sign(np.sin(2.0 * np.pi * 4.5 * t))
-    return flat * cadence + 0.08 * np.sin(2 * np.pi * 185 * t) + 0.04 * np.sin(2 * np.pi * 370 * t)
+def prosody_features(x: np.ndarray) -> tuple[str, float, float, float]:
+    fw, hop = int(0.04 * SR), int(0.01 * SR); nf = max(1, 1 + (len(x) - fw) // hop)
+    frms = np.array([np.sqrt(np.mean(x[i * hop : i * hop + fw] ** 2)) for i in range(nf)])
+    act = frms > 0.03; cv_act = float(frms[act].std() / max(frms[act].mean(), 1e-9)) if np.any(act) else 0.0
+    lo, hi, f0s = int(SR / 400), int(SR / 80), []
+    for i in range(nf):
+        if frms[i] > 0.03:
+            fr = x[i * hop : i * hop + fw]; fr = fr - fr.mean()
+            ac = np.correlate(fr, fr, mode="full")[fw - 1 :]; ac /= max(ac[0], 1e-12)
+            pk = int(np.argmax(ac[lo:hi]))
+            if ac[lo + pk] > 0.40: f0s.append(SR / (lo + pk))
+    f0_cv = float(np.std(f0s) / max(np.mean(f0s), 1e-9)) if len(f0s) > 3 else 0.0
+    blk = max(1, len(x) // 32); rms32 = np.sqrt(np.mean(x[: 32 * blk].reshape(32, blk) ** 2, axis=1))
+    spark = "".join(BARS[i] for i in np.clip((rms32 / max(rms32.max(), 1e-9) * 7).astype(int), 0, 7))
+    return spark, cv_act, f0_cv, float(np.clip(0.55 * (cv_act / 0.72) + 0.45 * (f0_cv / 0.22), 0.0, 1.0))
 
 
-def env_spark(x: np.ndarray, w: int = 32) -> tuple[str, float]:
-    blk = len(x) // w
-    rms = np.sqrt(np.mean(x[: blk * w].reshape(w, blk) ** 2, axis=1))
-    return "".join(BARS[i] for i in np.clip((rms / max(rms.max(), 1e-9) * 7).astype(int), 0, 7)), float(rms.std() / max(rms.mean(), 1e-9))
+def grpo_ref(r: np.ndarray, lp_n: np.ndarray, lp_o: np.ndarray, lp_r: np.ndarray, eps: float = 0.2, beta: float = 0.04) -> tuple[np.ndarray, float, float, float]:
+    adv = (r - r.mean()) / max(float(r.std(ddof=0)), 1e-12); rho, a2 = np.exp(lp_n - lp_o), adv[:, None]
+    surr = np.minimum(rho * a2, np.clip(rho, 1.0 - eps, 1.0 + eps) * a2)
+    diff = lp_r - lp_n; kl = np.exp(diff) - diff - 1.0
+    clipped = ((a2 > 0) & (rho > 1.0 + eps)) | ((a2 < 0) & (rho < 1.0 - eps))
+    return adv, float(np.mean(surr - beta * kl)), float(np.mean(kl)), float(np.mean(clipped))
 
 
 def main() -> int:
@@ -69,35 +72,36 @@ def main() -> int:
     ap.add_argument("--out", default=str(Path(tempfile.gettempdir()) / "omni_toys" / "toy09"))
     ap.add_argument("--student", action="store_true", help="Hook ch10 todo_e10_11_grpo_group_advantage.")
     args = ap.parse_args()
-    r_wer = np.array([0.96, 0.95, 0.91, 0.92, 0.90, 0.89])
-    r_pros = np.array([0.10, 0.12, 0.88, 0.92, 0.84, 0.80])
-    kl_pen = np.array([0.35, 0.32, 0.04, 0.03, 0.05, 0.06])
-    r_guarded = 0.55 * r_wer + 0.45 * r_pros - 0.50 * kl_pen
-    adv = lambda r: (r - r.mean()) / max(float(r.std(ddof=0)), 1e-9)
-    adv_bad, adv_ok = adv(r_wer), adv(r_guarded)
+    root = Path(__file__).resolve().parents[2]
+    y_bot, s_bot = load_wav([root / "codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav"], "robot")
+    y_nat, s_nat = load_wav(([Path(args.in_wav)] if args.in_wav else []) + [root / "codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav"], "natural")
+    sp_bot, cv_bot, f0_bot, p_bot = prosody_features(y_bot)
+    sp_nat, cv_nat, f0_nat, p_nat = prosody_features(y_nat)
+    r_wer = np.array([0.96, 0.95, 0.92, 0.91, 0.90, 0.89])
+    r_guard = 0.50 * r_wer + 0.50 * np.array([p_bot, p_bot * 1.05, p_nat, p_nat * 0.96, p_nat * 0.92, p_nat * 0.88]) - 0.45 * np.array([0.36, 0.32, 0.04, 0.05, 0.06, 0.07])
+    lp_o = np.full((6, 4), -1.2)
+    lp_n = lp_o + np.array([[-0.35, -0.10, 0.05, -0.30], [-0.25, 0.0, 0.10, -0.15], [0.35, 0.12, 0.05, 0.28], [0.10, 0.05, -0.05, 0.08], [0.02, -0.03, 0.04, 0.01], [-0.08, 0.02, -0.04, 0.03]])
+    lp_r = lp_o + np.array([[0.25, 0.20, 0.18, 0.22], [0.15, 0.10, 0.12, 0.14], [-0.05, -0.04, -0.03, -0.02], [0.02, 0.01, -0.02, 0.03], [0.01, -0.01, 0.02, 0.0], [-0.03, 0.04, -0.02, 0.01]])
+    adv_bad, _, _, _ = grpo_ref(r_wer, lp_n, lp_o, lp_r)
+    adv_ok, j_ref, kl_ref, cf_ref = grpo_ref(r_guard, lp_n, lp_o, lp_r)
     st_msg = ""
     if args.student:
-        root = Path(__file__).resolve().parents[2]
         if (root / "codes/chapters").is_dir() and str(root) not in sys.path:
             sys.path.insert(0, str(root))
         try:
-            lp = np.full((6, 4), -1.0)
-            res = importlib.import_module("codes.chapters.ch10.student.stubs").todo_e10_11_grpo_group_advantage(r_guarded, lp, lp, lp)
-            ok = np.allclose(res["advantages"], adv_ok, atol=1e-3)
-            st_msg = "[GREEN STUDENT PASS] E13-01 GRPO 组相对优势与 KL 护栏验收通过！" if ok else "[RED STUDENT CHECK] E13-01 优势计算不匹配，运行 omni_lab.py check E13-01。"
+            res = importlib.import_module("codes.chapters.ch10.student.stubs").todo_e10_11_grpo_group_advantage(r_guard, lp_n, lp_o, lp_r, eps_clip=0.2, beta_kl=0.04)
+            ok = (np.allclose(res["advantages"], adv_ok, atol=1e-4) and np.isclose(res["j_grpo"], j_ref, atol=1e-4)
+                  and np.isclose(res["mean_kl"], kl_ref, atol=1e-4) and np.isclose(res["clipped_frac"], cf_ref, atol=1e-4))
+            st_msg = f"[GREEN STUDENT PASS] E13-01 GRPO 非等 logp 裁剪({cf_ref:.2f})与 KL({kl_ref:.4f})验收通过！" if ok else "[RED STUDENT CHECK] E13-01 裁剪或 KL 计算不匹配，运行 omni_lab.py check E13-01。"
         except NotImplementedError:
-            st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch10/student/stubs.py::todo_e10_11_grpo_group_advantage (E13-01)；先听机械念经崩塌，填完后运行 python3 scripts/omni_lab.py check E13-01。"
+            st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch10/student/stubs.py::todo_e10_11_grpo_group_advantage (E13-01)；填完后运行 python3 scripts/omni_lab.py check E13-01。"
         except ImportError:
             st_msg = "[STANDALONE] 脱离仓库运行，跳过 student 校验。"
-    x, src = load_audio(args.in_wav)
-    y_chant, y_guard = make_chanting(x), 0.92 * x + 0.08 * np.roll(x, 1)
-    tracks = {"01_ref_natural": x, "02_collapse_wer_only_chanting": y_chant, "03_ok_prosody_kl_guard": y_guard}
+    tracks = {"01_collapse_wer_only_robotic": y_bot, "02_ok_prosody_kl_guarded_natural": y_nat}
     gain = save_group(Path(args.out), tracks)
-    sp_nat, cv_nat = env_spark(x); sp_ch, cv_ch = env_spark(y_chant)
-    print(f"=== Toy 09: GRPO 唯 WER 刷分机械念经 vs 韵律+KL 护栏 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
-    print(f"  自然语音包络 |{sp_nat}| 动态CV={cv_nat:.2f}")
-    print(f"  唯WER念经机  |{sp_ch}| 动态CV={cv_ch:.2f} A_hat[念经]={adv_bad[0]:+.2f} [RED COLLAPSE] 奖励黑客压扁韵律")
-    print(f"  韵律+KL护栏  |{sp_nat}| A_hat[念经]={adv_ok[0]:+.2f}, A_hat[自然]={adv_ok[3]:+.2f} [GREEN OK] 惩罚念经保韵律")
+    print(f"=== Toy 09: GRPO 唯 WER 刷分念经 vs 韵律+KL 护栏 (gain={20*np.log10(gain):+.1f} dB) ===")
+    print(f"  唯WER念经 ({s_bot}) |{sp_bot}| 有声CV={cv_bot:.2f} f0_CV={f0_bot:.3f} R_pros={p_bot:.2f} A_wer={adv_bad[0]:+.2f} [RED COLLAPSE]")
+    print(f"  韵律+KL护 ({s_nat}) |{sp_nat}| 有声CV={cv_nat:.2f} f0_CV={f0_nat:.3f} R_pros={p_nat:.2f} A_grd={adv_ok[2]:+.2f} (念经={adv_ok[0]:+.2f}) [GREEN OK]")
     if st_msg:
         print(f"  {st_msg}")
     print(f"  WAV输出: {args.out} (共 {len(tracks)} 段，-18 dBFS 共享增益)")

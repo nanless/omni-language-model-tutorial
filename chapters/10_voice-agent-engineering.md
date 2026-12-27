@@ -100,6 +100,14 @@ def accept_event(event, task):
     return event.is_fork or (event.run_gen == task.gen)  # 只读旁路放行；主路必须代际严格匹配
 ```
 
+记任务 $j$ 的生命周期状态为 $\sigma_j$、当前主代际为 $g_j$，回调事件 $e$ 的执行代际为 $r$、只读旁路标志为 $b_{\mathrm{fork}} \in \{0, 1\}$，则上述代际围栏准入判别式写成形式化逻辑式为（`E10-11`，与图 119 红框一致）：
+
+$$
+\mathrm{Accept}(e, j) = \mathbb{I}\!\left[\sigma_j \neq \mathrm{cancelled} \;\land\; \bigl(b_{\mathrm{fork}} = 1 \;\lor\; r = g_j\bigr)\right] \tag{10-2}
+$$
+
+其中 $\mathbb{I}[\cdot] \in \{0, 1\}$ 为指示函数：`1` 表示放行回调进入小脑播报队列，`0` 表示在围栏处静默丢弃。
+
 这 4 行逻辑瞬间挡住工单里的串台惨案：旅客先查“周二航班”（`gen = 1`），1 秒后插话“改周三，顺便查行李额”（主路升代 `gen = 2`，旁路 `is_fork = True` 挂在 `run_gen = 1`）。即便旧的“周二”查单迟到回包，因为 `1 != 2` 在围栏处被静默丢弃；而只读“查行李额”因为 `is_fork == True` 照常放行播报；一旦旅客喊“算了全取消”，第一行 `cancelled` 立刻全线拉闸。**失效边界同样直白**：代际围栏只管拦截过期播报，拦不住已经落库的外部扣款或出票写操作——不可逆写工具必须叠加权限审批闸门、幂等键与补偿事务。
 
 ---
@@ -316,7 +324,7 @@ $$
 
 式 `(10-12)` 的每一块都极其直白：$\mathbf{w}^\top[n]\mathbf{x}[n]$ 是预测回声，减掉后残差 $e[n]$ 只剩近端人声；沿 $e[n]\mathbf{x}[n]$ 方向调权逼近真实房间响应；除以参考能量 $\|\mathbf{x}[n]\|_2^2 + \varepsilon$ 防止对方大声说话时更新步子迈太大而震荡，同时避免静音除零（严格收敛条件 $0 < \mu_{\mathrm{step}} < 2$，生产常取 `0.15～0.60`）。
 
-但一旦进入**双讲（用户边听边插话）**，大声近端人声 $s[n]$ 会混进残差 $e[n]$，把好不容易学准的滤波器权重一步冲爆！拿单抽头通道 $h=0.5,\ \mu=0.5,\ x=1$ 心算即可见分晓：前 3 步纯回声下权重从 `0` 稳步收敛到 `0.44` 逼近 `0.5`；第 4 步用户突然大喊 $s=2.0$，不冻结的话权重瞬间冲飞到 `1.47` 彻底毁掉滤波器；加上 **Geigel 双讲检测器（DTD）** 立刻冻结更新，权重稳稳守在 `0.44`！在 `E10-08` 中，断掉 AEC 参考让纯播音段 **`53%`**（真实语音场景高达 **`88%`**）误触发自打断，接入 `22 dB` AEC3 后误打断清零（48 抽头 NLMS 稳态达 `29.1 dB` ERLE；注意冷启动前 `2～5 s` 需有效播音收敛，开场白前 `1.5 s` 应适当抬高打断门限，强非线性外放可串联轻量 `DTLN-aec`）。
+但一旦进入**双讲（用户边听边插话）**，大声近端人声 $s[n]$ 会混进残差 $e[n]$，把好不容易学准的滤波器权重一步冲爆！拿单抽头通道 $h=0.5,\ \mu=0.5,\ x=1$ 心算即可见分晓：前 3 步纯回声下权重从 `0` 稳步收敛到 `0.44` 逼近 `0.5`；第 4 步用户突然大喊 $s=2.0$，不冻结的话权重瞬间冲飞到 `1.47` 彻底毁掉滤波器；加上 **Geigel 双讲检测器（DTD）** 立刻冻结更新，权重稳稳守在 `0.44`！断掉 AEC 参考后，在 `E10-08` 合成探针（`echo_gain = 0.40`）下纯播音段 **`53.2%`** 误触发自打断，而在真实双讲音轨 `ch12_aec_echo_bleed.wav`（`echo_gain = 0.52`）下高达 **`88.1%`**（`59/67` 帧）误触发；接入 `22 dB` AEC3 后误打断清零（48 抽头 NLMS 稳态达 `29.1 dB` ERLE；注意冷启动前 `2～5 s` 需有效播音收敛，开场白前 `1.5 s` 应适当抬高打断门限，强非线性外放可串联轻量 `DTLN-aec`）。
 
 工单 #3 的后半段——“一戴蓝牙耳机就听不清数字”——源于经典蓝牙的协议割裂：听音乐走高清单向 **A2DP（`44.1/48 kHz`）**，只要一开蓝牙麦克风，系统立刻强制切入单声道 **HFP** 免提通话模式：
 
@@ -335,7 +343,7 @@ $$
 | **基准**：[ch12_clean_16k_wideband.wav](../codes/chapters/ch12/audio/ch12_clean_16k_wideband.wav) | `16 kHz` 清晰宽带女声，高频擦音占比 `15.6%` |
 | **打卡 1 · 丢包修复**：[ch12_loss5_zerofill.wav](../codes/chapters/ch12/audio/ch12_loss5_zerofill.wav) vs [ch12_loss5_linear_plc.wav](../codes/chapters/ch12/audio/ch12_loss5_linear_plc.wav) | `5%` 突发丢包下，因果线性 PLC 将喀哒误差暴降 **`98.3%`**、SNR 抬升 **`+9.9 dB`**（`17.5 → 27.3 dB`） |
 | **打卡 2 · 窄带砖墙**：[ch12_bluetooth_hfp_cvsd_8k.wav](../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav) / [ch12_pstn_g711_mulaw_3k4.wav](../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav) | 蓝牙 HFP CVSD 与 PSTN `3.4 kHz` 切光高频，擦音留存 **`0%`**，人声瞬间发闷 |
-| **打卡 3 · 浏览器自断**：[ch12_aec_echo_bleed.wav](../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav) | 重现 Chromium Bug 687574 外放漏麦现场，纯播音段 **`88.1%`**（`59/67` 帧）触发误打断 |
+| **打卡 3 · 浏览器自断**：[ch12_aec_echo_bleed.wav](../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav) | 重现 Chromium Bug 687574 外放漏麦现场：真实音轨（`echo_gain = 0.52`）纯播音段 **`88.1%`**（`59/67` 帧）误打断（对照 `E10-08` `echo_gain = 0.40` 探针 `53.2%`） |
 
 ![图 10-SVG 浏览器 AEC / 蓝牙 HFP 排坑与多轮 O(K^2) 成本滑窗削顶](../figures/svg/svg_ch10_browser_aec_pitfalls.svg)
 
@@ -499,7 +507,7 @@ $$
 
 <a id="omni-mini-7"></a>
 
-> **Omni-Mini 零 GPU 贯通站 7 / 9（Day 10 里程碑 · `played_ms` 幻影上下文回滚 → 直通 HB-07 Stage A）**：承接 [站 6](09_full-duplex-dialogue.md#omni-mini-6)，一键核验 `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments --exercise E10-09`，在 `codes/chapters/ch12/student/stubs.py` 补全 `todo_e12_01_v2v_latency_budget` 与 `todo_e12_09_played_ms_context_rollback`，跑通 [HB-07 Stage A](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#sec-2-4) 后前往 [第 12 章 · 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)。
+> **Omni-Mini 零 GPU 贯通站 7 / 9（Day 10 里程碑 · `played_ms` 幻影上下文回滚 → 直通 HB-07 Stage A）**：承接 [站 6](09_full-duplex-dialogue.md#omni-mini-6)，一键核验 `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments --exercise E10-09`，在 `codes/chapters/ch12/student/stubs.py` 补全 `todo_e12_01_v2v_latency_budget` 与 `todo_e12_09_played_ms_context_rollback`，跑通 [HB-07 Stage A](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-01) 后前往 [第 12 章 · 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)。
 
 ---
 

@@ -339,7 +339,7 @@ $$
 
 ![图 12-SVG-2 音频 DPO 长度偏置翻号与 SimPO 均值归一化对比](../figures/svg/svg_ch12_dpo_vs_simpo.svg)
 
-**三步读懂图 12-SVG-2**：① 左栏 DPO 对 `25 Hz` 30 秒好语音（`750` token）与 15 秒差语音（`375` token）直接累加整句对数似然，长度多出一倍直接把原本更优的长语音拉成深度负边距；② 右栏 SimPO 各自除以长度回到逐 token 均值标尺（`-2.2` 对 `-2.7`），扣除安全线 $\gamma = 0.3$ 后边距稳稳扶正至 **`+0.20`**；③ 当业务语音时长跨度超 `1.5×` 或单卡显存吃紧时，优先改用 SimPO。
+**三步读懂图 12-SVG-2**：① 左栏 DPO 对 `25 Hz` 30 秒好语音（`750` token）与 15 秒差语音（`375` token）直接累加整句对数似然，长度多出一倍直接把原本更优的长语音拉成深度负边距；② 右栏 SimPO 各自除以长度回到逐 token 均值标尺（`-1.10` 对 `-1.35`，乘 $\beta_{\mathrm{SimPO}} = 2.0$ 后为 `-2.20` 对 `-2.70`），扣除安全线 $\gamma = 0.3$ 后边距稳稳扶正至 **`+0.20`**；③ 当业务语音时长跨度超 `1.5×` 或单卡显存吃紧时，优先改用 SimPO。
 
 <a name="sec-12-3-3"></a>
 
@@ -399,7 +399,7 @@ $$
 
 ### 12.4.2 离线微调框架速查与可运行工作坊
 
-工程框架版本号与支持模型矩阵动态更新于[全景生态看板](../site/ecosystem.html)，端到端数据清洗、文本回放与轻量 LoRA 实战请直接打开随仓工作坊 **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)**（内含可运行脚本 `curate_audio_pipeline.py`、`tiny_projector_replay.py` 与 `run_sft_workflow.py`），多卡 YAML 配方见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)：
+工程框架版本号与支持模型矩阵动态更新于[全景生态看板](../site/ecosystem.html)，端到端数据清洗、文本回放与轻量 LoRA 实战请直接打开随仓工作坊 **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)**（内含可运行脚本 `curate_audio_pipeline.py`、`tiny_projector_replay.py` 与 `run_sft_workflow.py`），多卡 YAML 配方见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)：
 
 | 离线训练框架 | 核心定位 | 适用起点 |
 |---|---|---|

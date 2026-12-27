@@ -395,7 +395,7 @@ $$
 
 ![图102 Qwen3-Omni 稀疏 MoE Thinker–Talker 全模态架构流（离散文本与底层多模态特征直连）](../figures/fig102_concept_thinker_talker_qwen3.png)
 
-图 102 汇总了 Qwen3-Omni 的完整数据流：AuT (`12.5 Hz`) 与 Qwen3-VL 经 `80 ms` 交错 TM-RoPE 汇入 Thinker (`30.5B-A3.3B`)，沿蓝虚线（离散词）与绿实线（底层特征）驱动 Talker (`3B-A0.3B`) → 5L MTP → 因果卷积 Code2Wav 直出 `24 kHz` 波形，官方表 2 估得单路冷启首包 `234 ms`。双脑解耦的开源代表还涵盖分阶段冻结主干的 **Freeze-Omni** / **LLaMA-Omni 2**、支持长音频与双分辨的 **Fun-Audio-Chat**（Apache-2.0）/ **MGM-Omni**，以及端侧 9B 主动全双工的 **MiniCPM-o 4.5**（SigLIP 2 + Whisper-medium + Qwen3-8B + CosyVoice2，Apache-2.0）。
+图 102 汇总了 Qwen3-Omni 的完整数据流：AuT (`12.5 Hz`) 与 Qwen3-VL 视觉编码器（基于 SigLIP2-So400m 初始化，`~543M`）经 `80 ms` 交错 TM-RoPE 汇入 Thinker (`30.5B-A3.3B`)，沿蓝虚线（离散词）与绿实线（底层特征）驱动 Talker (`3B-A0.3B`) → 5L MTP → 因果卷积 Code2Wav 直出 `24 kHz` 波形，官方表 2 估得单路冷启首包 `234 ms`。双脑解耦的开源代表还涵盖分阶段冻结主干的 **Freeze-Omni** / **LLaMA-Omni 2**、支持长音频与双分辨的 **Fun-Audio-Chat**（Apache-2.0）/ **MGM-Omni**，以及端侧 9B 主动全双工的 **MiniCPM-o 4.5**（SigLIP 2 + Whisper-medium + Qwen3-8B + CosyVoice2，Apache-2.0）。
 
 <a name="sec-6-3-2"></a>
 
@@ -531,7 +531,7 @@ Qwen-Omni 四代依次解开前端、主干与声码三道瓶颈：用 2,000 万
 |---|---|---|---|---|
 | **开放性** | 7B Apache-2.0 / 3B NC | 开源 Apache-2.0（含 Captioner） | 闭源 API（公开报告） | 闭源 API（`flash` / `flash-realtime`） |
 | **参数规模** | 7B 稠密（整包 ~11B） | 30.5B-A3.3B（整包 ~35.3B） | 混合 MoE，256K 上下文 | **`125B` / `~6B` 活跃 + `51.2B` Engram** |
-| **音视前端** | Whisper(25 Hz) + ViT | AuT(12.5 Hz) + Qwen3-VL | AuT **6.25 Hz (160 ms)** | 通用 AuT + FOA 空间 AuT |
+| **音视前端** | Whisper(25 Hz) + ViT | AuT(12.5 Hz) + Qwen3-VL 视觉编码器（基于 SigLIP2-So400m 初始化，~543M） | AuT **6.25 Hz (160 ms)** | 通用 AuT + FOA 空间 AuT |
 | **主干与声码** | 全 GQA · 40 ms $\to$ DiT | MoE · 80 ms 交错 $\to$ Code2Wav | 3:1 Gated DeltaNet + ARIA | **Gated DeltaNet + QSA** + 1M 窗口 |
 
 <a name="sec-6-4-3"></a>
@@ -714,7 +714,7 @@ $$
 
 | 工程场景画像 | 核心硬约束 | 推荐路线与代表模型 | 单卡显存与架构避坑提醒 |
 |---|---|---|---|
-| **端侧离线全模态** | 内存 $\le 12\ \mathrm{GiB}$、商用开源、语音输出 | **MiniCPM-o 4.5**（Apache-2.0, 9B） | 避开仅科研许可的 Qwen2.5-Omni-3B |
+| **端侧离线全模态** | 4-bit 权重约 `6.5 GiB`、含双脑 KV 运行态约 `10–12 GiB`（适配 `16 GiB` 端侧），商用开源 | **MiniCPM-o 4.5**（Apache-2.0, 9B） | 避开仅科研许可的 Qwen2.5-Omni-3B |
 | **私有化低延迟客服** | 80 GiB 单卡、TTFA $\le 250\ \mathrm{ms}$、商用开源 | **Qwen3-Omni-30B-A3B** / **ZONOS3-Small** | Qwen3 BF16 裸重 `~65.75 GiB`；**`ZONOS3-Small` 总参 `61B` 在 BF16 下裸重 `~113.6 GiB` 塞不进 80 GiB 单卡**，`A800 sm_80` 禁原生 FP8 须用 **`W4A16/W8A16` Marlin**，`H100/H200` 可用 **`FP8 ~57 GiB`** 单卡落盘（`RTX 4090` 仅 `24 GiB` 须多卡或降档 `Mini`） |
 | **超长会议/视频（>2h）** | 连续音频 $\ge 10\ \mathrm{h}$、256K–1M | **Qwen3.5 / 3.8-Omni API** / **gemini-live-1** | 核算隐式缓存命中率与数据出域合规 |
 | **端侧短句听觉转写** | 显存 $\le 8\ \mathrm{GiB}$、音频 $\le 30\ \mathrm{s}$、仅文本 | **Gemma 4 E2B/E4B**、**Phi-4-MM** | 区分 `E2B/E4B`（专用 Conformer，$\le 30\ \mathrm{s}$）与 `12B Unified`（无编码器早融合）；`26B/31B` 与 Llama 4 无音频 |

@@ -6,7 +6,7 @@
 
 An open bilingual textbook for beginners, speech and multimodal researchers, and real-time voice engineers. Starting from 16 kHz raw microphone waveforms, it builds in causal order through neural codecs, multi-stream omni backbones, full-duplex Voice Agents, audio RL, and edge serving—**letting you hear how audio breaks before you derive a single equation**.
 
-**[▶ Interactive Course Site](https://nanless.github.io/omni-language-model-tutorial/site_en/)** | **[🚀 10-Minute Zero-GPU Quickstart](chapters_en/00a_quickstart.md)** | **[⬇ Download v2.0.0 3-Volume Offline PDFs](https://github.com/nanless/omni-language-model-tutorial/releases/tag/v2.0.0)**
+**[▶ Interactive Course Site](https://nanless.github.io/omni-language-model-tutorial/site_en/)** | **[🚀 10-Min Listening + 15-Min First Lab](chapters_en/00a_quickstart.md)** | **[⬇ Download v2.0.0 3-Volume Offline PDFs](https://github.com/nanless/omni-language-model-tutorial/releases/tag/v2.0.0)**
 
 > **Information cutoff: 2026-12-25** · Every chapter, all 12 audible-collapse micro-toys, all 4 engineering workshops, and all 14 interactive browser tools run on an ordinary CPU laptop with zero GPU required.
 
@@ -120,7 +120,7 @@ Raw microphones sample `16,000–48,000` pressure values per second, whereas spo
 
 ### 3. 14 Offline Bilingual Browser Tools (6 Labs + 8 Micro-Simulators)
 
-Full usage notes live in [`assets/readme/lab/README_EN.md`](assets/readme/lab/README_EN.md), and the 4 featured A/B failure contrasts sit on the [Course Homepage Failure Showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) (turn your volume down first).
+Full usage notes live in [`assets/readme/lab/README_EN.md`](assets/readme/lab/README_EN.md), and the 4 featured A/B failure contrasts sit on the [Course Homepage Failure Showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-play) (turn your volume down first).
 
 > The links below point to the in-repo offline HTML source files; for online interactive use open [`labs.html`](https://nanless.github.io/omni-language-model-tutorial/site_en/labs.html) above, and for local interactive use run `serve_site.py` first (`?lang=en` selects English when served locally or on GitHub Pages, whereas GitHub's blob viewer ignores query strings).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Toy 10: Aggressive INT4 last-layer vocoder HF metallic buzz vs mixed-precision fricatives (<=120 lines)."""
+"""Toy 10: Vocoder outlier-channel per-tensor INT4 sibilant collapse vs per-channel/FP32 tail (<=120 lines)."""
 from __future__ import annotations
 import argparse, importlib, sys, tempfile, wave
 from pathlib import Path
@@ -11,8 +11,8 @@ SR = 16000
 def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
     root = Path(__file__).resolve().parents[2]
     cands = ([Path(in_wav)] if in_wav else []) + [
+        root / "assets/audio/v2/scenes/broadcast_sibilant_zh.wav",
         root / "assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav",
-        root / "assets/audio/real_voice/downloaded/zh_female_clean.wav",
     ]
     for p in cands:
         if p.is_file():
@@ -22,10 +22,10 @@ def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
             x = x.reshape(-1, ch).mean(axis=1) if ch > 1 else x
             if sr_in != SR:
                 x = np.interp(np.linspace(0, 1, int(round(len(x) * SR / sr_in)), endpoint=False), np.linspace(0, 1, len(x), endpoint=False), x)
-            return x[: int(3.0 * SR)], p.name
+            return x[: int(3.2 * SR)], p.name
     t = np.arange(int(2.4 * SR)) / SR
-    fric = np.random.default_rng(3).normal(0, 0.15, len(t)) * (np.sin(2 * np.pi * 2.0 * t) > 0.6)
-    return 0.4 * np.sin(2 * np.pi * 220 * t) + fric, "builtin_fallback"
+    fric = np.random.default_rng(3).normal(0, 0.14, len(t)) * (np.sin(2 * np.pi * 2.5 * t) > 0.5)
+    return 0.45 * np.sin(2 * np.pi * 220 * t) + np.fft.irfft(np.fft.rfft(fric) * (np.fft.rfftfreq(len(t), 1.0 / SR) > 3000.0), n=len(t)), "builtin_sibilant"
 
 
 def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
@@ -49,10 +49,10 @@ def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
     return g
 
 
-def sym_quant(x: np.ndarray, bits: int) -> np.ndarray:
+def q_sym(a: np.ndarray, bits: int, axis: tuple[int, ...] | None = None) -> np.ndarray:
     qmax = (1 << (bits - 1)) - 1
-    scale = max(float(np.max(np.abs(x))), 1e-9) / qmax
-    return np.clip(np.round(x / scale), -qmax, qmax) * scale
+    sc = np.maximum(np.max(np.abs(a), axis=axis, keepdims=(axis is not None)), 1e-12) / qmax
+    return np.clip(np.round(a / sc), -qmax, qmax) * sc
 
 
 def split_hf(x: np.ndarray, cutoff: float = 2800.0) -> tuple[np.ndarray, np.ndarray]:
@@ -61,15 +61,31 @@ def split_hf(x: np.ndarray, cutoff: float = 2800.0) -> tuple[np.ndarray, np.ndar
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Toy 10: Aggressive INT4 vocoder buzz vs mixed-precision fricatives.")
+    ap = argparse.ArgumentParser(description="Toy 10: Vocoder per-tensor INT4 sibilant collapse vs per-channel/FP32 tail.")
     ap.add_argument("--in", dest="in_wav", default=None)
     ap.add_argument("--out", default=str(Path(tempfile.gettempdir()) / "omni_toys" / "toy10"))
     ap.add_argument("--student", action="store_true", help="Hook ch13 todo_e13_07_hetero_quant_sqnr.")
     args = ap.parse_args()
     x, src = load_audio(args.in_wav)
-    low, hf = split_hf(x)
-    y_int4, y_mixed = sym_quant(x, 4), sym_quant(low, 4) + sym_quant(hf, 8)
-    _, hf_int4 = split_hf(y_int4); _, hf_mixed = split_hf(y_mixed)
+    n_fft, hop = 256, 64
+    win = np.sqrt(np.hanning(n_fft) + 1e-12)
+    nf = 1 + (len(x) - n_fft) // hop
+    sp = np.array([np.fft.rfft(x[i * hop : i * hop + n_fft] * win) for i in range(nf)])
+    xc = np.stack([sp.real, sp.imag], axis=-1)
+    freqs = np.fft.rfftfreq(n_fft, 1.0 / SR)
+    hf_mask = freqs > 2800.0
+    q_pt, q_pc = q_sym(xc, 4, axis=None), q_sym(xc, 4, axis=(0, 2))
+    q_mix = q_pc.copy(); q_mix[:, hf_mask, :] = xc[:, hf_mask, :]
+    def istft(q: np.ndarray) -> np.ndarray:
+        out, norm = np.zeros(len(x)), np.zeros(len(x))
+        z = q[..., 0] + 1j * q[..., 1]
+        for i in range(nf):
+            s = i * hop
+            out[s : s + n_fft] += np.fft.irfft(z[i], n=n_fft) * win; norm[s : s + n_fft] += win ** 2
+        return out / np.maximum(norm, 1e-6)
+    y_pt, y_pc, y_mix = istft(q_pt), istft(q_pc), istft(q_mix)
+    _, hf0 = split_hf(x); _, hf_pt = split_hf(y_pt); _, hf_pc = split_hf(y_pc); _, hf_mix = split_hf(y_mix)
+    zero_pct = float(np.mean(q_pt[:, hf_mask, :] == 0.0) * 100.0)
     st_msg = ""
     if args.student:
         root = Path(__file__).resolve().parents[2]
@@ -77,20 +93,21 @@ def main() -> int:
             sys.path.insert(0, str(root))
         try:
             s_t = np.sin(2 * np.pi * 5 * np.linspace(0, 1, 4096, endpoint=False))
-            res = importlib.import_module("codes.chapters.ch13.student.stubs").todo_e13_07_hetero_quant_sqnr(s_t, np.maximum(0.0, s_t), np.tile(np.array([[1.0], [10.0]]), (1, 16)), bits_low=4)
-            ok = float(res["sin_int4_sqnr_db"]) > 20.0
-            st_msg = f"[GREEN STUDENT PASS] E14-07 异构量化 SQNR 验收通过 (sin INT4={res['sin_int4_sqnr_db']:.1f} dB)！" if ok else "[RED STUDENT CHECK] E14-07 结果异常，运行 omni_lab.py check E14-07。"
+            w = np.random.default_rng(14).normal(0, 0.25, (32, 64)); w[0] *= 15.0
+            res = importlib.import_module("codes.chapters.ch13.student.stubs").todo_e13_07_hetero_quant_sqnr(s_t, np.maximum(0.0, s_t[:2048]), w, bits_low=4)
+            ok = abs(res["sin_int8_pcm_theory_db"] - 49.93) < 0.05 and res["sin_int4_sqnr_db"] > 20.0 and res["relu_int4_asym_sqnr_db"] > res["relu_int4_sym_sqnr_db"] + 4.0 and res["per_channel_gain_db"] > 5.0
+            st_msg = f"[GREEN STUDENT PASS] E14-07 异构量化验收通过 (逐通道增益=+{res['per_channel_gain_db']:.2f} dB)！" if ok else "[RED STUDENT CHECK] E14-07 指标异常，运行 omni_lab.py check E14-07。"
         except NotImplementedError:
-            st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch13/student/stubs.py::todo_e13_07_hetero_quant_sqnr (E14-07)；先听末层 INT4 金属蜂鸣，填完后运行 python3 scripts/omni_lab.py check E14-07。"
+            st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch13/student/stubs.py::todo_e13_07_hetero_quant_sqnr (E14-07)；填完后运行 python3 scripts/omni_lab.py check E14-07。"
         except ImportError:
             st_msg = "[STANDALONE] 脱离仓库运行，跳过 student 校验。"
-    tracks = {"01_ref_fp32": x, "02_collapse_int4_lastlayer_buzz": y_int4, "03_ok_mixed_precision_fricatives": y_mixed}
+    tracks = {"01_ref_fp32": x, "02_collapse_per_tensor_int4": y_pt, "03_ok_per_channel_int4": y_pc, "04_ok_per_channel_fp32_tail": y_mix}
     gain = save_group(Path(args.out), tracks)
     sqnr = lambda a, b: float(10 * np.log10(np.mean(a ** 2) / max(np.mean((a - b) ** 2), 1e-12)))
-    s_bad, s_hf_bad, s_ok, s_hf_ok = sqnr(x, y_int4), sqnr(hf, hf_int4), sqnr(x, y_mixed), sqnr(hf, hf_mixed)
-    print(f"=== Toy 10: 声码器末层激进 INT4 高频金属蜂鸣 vs 混合精度保擦音 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
-    print(f"  全层激进INT4 |{'█'*max(1,int(max(s_hf_bad,0)/2)):<24}| 全带={s_bad:5.1f} dB, >2.8kHz擦音={s_hf_bad:+5.1f} dB [RED COLLAPSE] 高频金属蜂鸣")
-    print(f"  混合精度保尾 |{'█'*min(24,int(max(s_hf_ok,0)/2)):<24}| 全带={s_ok:5.1f} dB, >2.8kHz擦音={s_hf_ok:+5.1f} dB [GREEN OK]     擦音清脆干净")
+    print(f"=== Toy 10: 声码器离群通道逐张量 INT4 擦音归零 vs 逐通道/FP32 尾层 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
+    print(f"  逐张量统一INT4 | 全带={sqnr(x,y_pt):5.1f} dB, >2.8kHz擦音={sqnr(hf0,hf_pt):+5.1f} dB, 擦音归零率={zero_pct:4.1f}% [RED COLLAPSE]")
+    print(f"  逐通道独立INT4 | 全带={sqnr(x,y_pc):5.1f} dB, >2.8kHz擦音={sqnr(hf0,hf_pc):+5.1f} dB  (离群通道隔离救回) [GREEN OK]")
+    print(f"  逐通道+FP32尾层| 全带={sqnr(x,y_mix):5.1f} dB, >2.8kHz擦音={sqnr(hf0,hf_mix):+5.1f} dB  (尾层保留FP32擦音) [GREEN OK]")
     if st_msg:
         print(f"  {st_msg}")
     print(f"  WAV输出: {args.out} (共 {len(tracks)} 段，-18 dBFS 共享增益)")

@@ -512,7 +512,7 @@ Edge deployments split cleanly into three RAM tiers (full runtime versions, size
 
 ![Figure 64 Edge and on-device multimodal RAM footprint vs. latency and llama.cpp-omni 4000/3500 sliding-window KV sawtooth](../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png)
 
-**Reading Figure 64**: Panel `(a)` places `T-Mimi` (`65.5 MiB / 4.4 ms`), `Pocket-TTS` (`0.25 GiB / 200 ms`), and `Gemma 3n/4` (`2.2–3.1 GiB`) cleanly inside the `4 GiB` mobile line, while 9B full-duplex `llama.cpp-omni` (`9.8–10.6 GiB`, matching `MiniCPM-o 4.5` active RAM) sits at the `16 GiB` laptop tier. Panel `(b)` contrasts un-evicted OOM runaway against the `4000 → 3500` sawtooth loop. End-to-end cloud-to-edge recipes also appear in [`HB-07` Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+**Reading Figure 64**: Panel `(a)` places `T-Mimi` (`65.5 MiB / 4.4 ms`), `Pocket-TTS` (`0.25 GiB / 200 ms`), and `Gemma 3n/4` (`2.2–3.1 GiB`) cleanly inside the `4 GiB` mobile line. Near the `16 GiB` laptop tier sits 9B full-duplex `llama.cpp-omni` (`MiniCPM-o 4.5`: `~6.5 GiB` 4-bit weights, `9.8–10.6 GiB` / `10–12 GiB` active dual-brain KV, fitting `16 GiB` edge devices). Panel `(b)` contrasts un-evicted OOM runaway against the `4000 → 3500` sawtooth loop. End-to-end cloud-to-edge recipes also appear in [`HB-07` Workshop 4](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 <a id="omni-mini-9a"></a>
 

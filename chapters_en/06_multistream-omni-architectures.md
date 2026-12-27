@@ -399,7 +399,7 @@ $$
 
 ![Figure 102: Qwen3-Omni sparse MoE Thinker–Talker dataflow with direct discrete text and low-level multimodal feature routing](../figures_en/fig102_concept_thinker_talker_qwen3.png)
 
-Figure 102 traces Qwen3-Omni end to end: AuT (`12.5 Hz`) and Qwen3-VL enter the Thinker (`30.5B-A3.3B`) over `80 ms` interleaved TM-RoPE, then route discrete text (dashed blue) and front-end features (solid green) into Talker (`3B-A0.3B`) → 5L MTP → causal-conv Code2Wav for `24 kHz` audio (`234 ms` cold-start TTFA in official Table 2). Other open dual-brain milestones include **Freeze-Omni** and **LLaMA-Omni 2** (staged backbone freezing), **Fun-Audio-Chat** (Apache-2.0) and **MGM-Omni** (long-audio dual resolution), plus edge 9B active duplex **MiniCPM-o 4.5** (SigLIP 2 + Whisper-medium + Qwen3-8B + CosyVoice2, Apache-2.0).
+Figure 102 traces Qwen3-Omni end to end: AuT (`12.5 Hz`) and the Qwen3-VL vision encoder (initialized from SigLIP2-So400m, `~543M`) enter the Thinker (`30.5B-A3.3B`) over `80 ms` interleaved TM-RoPE, then route discrete text (dashed blue) and front-end features (solid green) into Talker (`3B-A0.3B`) → 5L MTP → causal-conv Code2Wav for `24 kHz` audio (`234 ms` cold-start TTFA in official Table 2). Other open dual-brain milestones include **Freeze-Omni** and **LLaMA-Omni 2** (staged backbone freezing), **Fun-Audio-Chat** (Apache-2.0) and **MGM-Omni** (long-audio dual resolution), plus edge 9B active duplex **MiniCPM-o 4.5** (SigLIP 2 + Whisper-medium + Qwen3-8B + CosyVoice2, Apache-2.0).
 
 <a name="sec-6-3-2"></a>
 
@@ -535,7 +535,7 @@ Across four generations, Qwen-Omni dismantled front-end, backbone, and vocoder b
 |---|---|---|---|---|
 | **Availability** | 7B Apache-2.0 / 3B NC | Open Apache-2.0 (incl. Captioner) | Closed API (public tech report) | Closed API (`flash` / `flash-realtime`) |
 | **Scale** | 7B dense (~11B total) | 30.5B-A3.3B (~35.3B total) | Hybrid MoE, 256K context | **`125B` / `~6B` active + `51.2B` Engram** |
-| **AV Front-End** | Whisper (25 Hz) + ViT | AuT (12.5 Hz) + Qwen3-VL | AuT **6.25 Hz (160 ms)** | General AuT + FOA Spatial AuT |
+| **AV Front-End** | Whisper (25 Hz) + ViT | AuT (12.5 Hz) + Qwen3-VL ViT (SigLIP2-So400m init, ~543M) | AuT **6.25 Hz (160 ms)** | General AuT + FOA Spatial AuT |
 | **Backbone & Vocoder** | Full GQA · 40 ms $\to$ DiT | MoE · 80 ms interleaved $\to$ Code2Wav | 3:1 Gated DeltaNet + ARIA | **Gated DeltaNet + QSA** + 1M window |
 
 <a name="sec-6-4-3"></a>
@@ -718,7 +718,7 @@ $$
 
 | Deployment Profile | Hard Constraints | Recommended Route & Models | Single-GPU VRAM & Architecture Pitfalls |
 |---|---|---|---|
-| **Offline Edge Omni** | Memory $\le 12\ \mathrm{GiB}$, commercial open, audio out | **MiniCPM-o 4.5** (Apache-2.0, 9B) | Avoid research-only Qwen2.5-Omni-3B |
+| **Offline Edge Omni** | 4-bit weights `~6.5 GiB`, active dual-brain KV `~10–12 GiB` (`16 GiB` edge), open audio out | **MiniCPM-o 4.5** (Apache-2.0, 9B) | Avoid research-only Qwen2.5-Omni-3B |
 | **Private Low-Latency Agent** | 1× 80 GiB GPU, TTFA $\le 250\ \mathrm{ms}$, open | **Qwen3-Omni-30B-A3B** / **ZONOS3-Small** | Qwen3 BF16 is `~65.75 GiB`; **`ZONOS3-Small` (`61B`) needs `~113.6 GiB` in BF16 and overflows 80 GiB**—use **`W4A16/W8A16` Marlin** on `A800 sm_80` (no native FP8), or **`FP8 (~57 GiB)`** on `H100/H200` (`RTX 4090` has only `24 GiB`, needing multi-GPU or `Mini`) |
 | **Multi-Hour Meetings (>2h)** | Continuous audio $\ge 10\ \mathrm{h}$, 256K–1M | **Qwen3.5 / 3.8-Omni API** / **gemini-live-1** | Verify implicit cache hit rates and data residency rules |
 | **Edge Short-Clip ASR/QA** | VRAM $\le 8\ \mathrm{GiB}$, audio $\le 30\ \mathrm{s}$, text only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Distinguish `E2B/E4B` (Conformer encoder, $\le 30\ \mathrm{s}$) from `12B Unified` (encoder-free early fusion); `26B/31B` and Llama 4 lack audio |

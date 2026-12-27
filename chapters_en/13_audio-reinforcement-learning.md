@@ -136,7 +136,7 @@ Here $r_j$ is the composite return of rollout $j$ and $\delta_r \approx 10^{-8}$
 
 ![Figure 13-SVG: Three online audio RL mechanisms—GRPO group advantage, 1±ε ratio clipping, and DiffRO straight-through bypass plus continuous flow routes](../figures_en/svg/svg_ch13_grpo_diffro.svg)
 
-**Reading Figure 13-SVG**: First, left panel `(a)` shows GRPO sampling $G=4$ rollouts and computing `ddof=0` group advantages without a Critic. Second, center panel `(b)` maps the `1 ± ε` clipping band—capping positive spikes at the top-right while leaving negative spikes unclipped there. Third, right panel `(c)` traces DiffRO's Gumbel-ST token bypass and links down to the two continuous flow-matching routes (`FlowTTS-GRPO` and `DiffusionNFT`).
+**Reading Figure 13-SVG**: First, left panel `(a)` shows GRPO sampling $G=4$ rollouts and computing `ddof=0` group advantages without a Critic. Note that the diagram uses `[0, 1]`-normalized rewards (`[1.0, 0.8, 0.6, 0.0]`, $\mu=0.60, \sigma=0.374$), which leaves standardized advantages $\hat{A}_j$ identical to `[10, 8, 6, 0]`. Second, center panel `(b)` maps the `1 ± ε` clipping band—capping positive spikes at the top-right while leaving negative spikes unclipped there. Third, right panel `(c)` traces DiffRO's Gumbel-ST token bypass and links down to the two continuous flow-matching routes (`FlowTTS-GRPO` and `DiffusionNFT`).
 
 ---
 
@@ -146,7 +146,7 @@ Here $r_j$ is the composite return of rollout $j$ and $\delta_r \approx 10^{-8}$
 
 <a name="sec-13-2-1"></a>
 
-### 13.2.1 GRPO Objective, Zero-Variance Idle Compute, and Curing the "Chant Bot" (Eqs. `13-4`–`13-6`)
+### 13.2.1 GRPO Objective, Zero-Variance Idle Compute, and Curing the "Chant Bot" (Eqs. `13-4`–`13-7`)
 
 In audio reinforcement learning with verifiable rewards (RLVR, Shao et al., `arXiv:2402.03300`), each rollout's return blends **task accuracy** (such as ASR $1 - \mathrm{WER}$ or event temporal IoU $\mathrm{tIoU}$), **format compliance**, and **anti-hacking penalties**:
 
@@ -193,7 +193,13 @@ $$
 
 Here $P_{\mathrm{collapse}}(p, G)$ is the probability of an all-tie group and $U_{\mathrm{eff}}(p, G)$ is the active learning fraction. At balanced difficulty $p = 0.5, G = 8$, collapse is only $2 \times 0.5^8 \approx \mathbf{0.8\%}$ (`>99%` active). At easy $p = 0.95$ (or hard $p = 0.05$) with $G = 8$, all-pass alone hits **$0.95^8 \approx \mathbf{66\%}$**—wasting **two-thirds of expensive audio rollouts**. Even near-ties (`[0.960, 0.959, 0.960, 0.960]`) divide tiny noise by tiny $\sigma_R$, firing full-magnitude noise gradients. Both traps motivate **DAPO** (drop all-tie groups) and **Dr. GRPO** (drop the $\sigma_R$ denominator).
 
-**Curing the opening "airport-PA chant bot"**: [WaveRL (`arXiv:2612.18324`)](https://arxiv.org/html/2612.18324v1) also caught frozen-teacher likelihood rewards rising artificially when `0.5–3 s` of dead silence was padded onto unchanged words. Prevent single-metric gaming with three safeguards: (1) **multi-axis reward guardrails** tying WER to prosody naturalness, speaking rate, and speaker similarity `SIM-o` (Chapter 5 §5.5); (2) **a gentle KL anchor** (never copy pure-math $\beta_{\mathrm{KL}} = 0$ onto open speech synthesis); and (3) **matched-group human blind listening** before celebrating proxy gains.
+**Curing the opening "airport-PA chant bot"**: [WaveRL (`arXiv:2612.18324`)](https://arxiv.org/html/2612.18324v1) also caught frozen-teacher likelihood rewards rising artificially when `0.5–3 s` of dead silence was padded onto unchanged words. In companion exercise `E13-02` and Lab 05's two-axis teaching response surface, prosody naturalness $R_{\mathrm{pro}}$ and $\mathrm{WER}$ map onto a `[1, 5]` simulated naturalness score $S$:
+
+$$
+S = \operatorname{clip}\!\left(2.65 + 1.85\,R_{\mathrm{pro}} + 0.50\,(0.20 - \mathrm{WER}),\,1,\,5\right) \tag{13-7}
+$$
+
+Here $R_{\mathrm{pro}}$ rises with clarity yet collapses quadratically under robotic drawl, so chasing lower proxy $\mathrm{WER}$ via drawl drags $1.85\,R_{\mathrm{pro}}$ and $S$ down (Eq. `(13-7)` is a teaching proxy, not human MOS). Prevent single-metric gaming with three safeguards: (1) **multi-axis reward guardrails** tying WER to prosody naturalness, speaking rate, and speaker similarity `SIM-o` (Chapter 5 §5.5); (2) **a gentle KL anchor** (never copy pure-math $\beta_{\mathrm{KL}} = 0$ onto open speech synthesis); and (3) **matched-group human blind listening** before celebrating proxy gains.
 
 > **Hear It in 10 Seconds (`toy 09`)**: Run `.venv/bin/python scripts/omni_lab.py toy 09` (supports `--in your_voice.wav`) to compare a bare-WER chanting robot against prosody-and-KL guarded natural speech.
 
@@ -404,7 +410,7 @@ Masked discrete diffusion audio models like **DIFFA-2** (`2601.23161`) using **V
 
 ## 13.3 Full-Duplex Alignment, Acoustic Grounding, Post-RLVR RLHF, and Distributed VRAM Ledger
 
-> **Tiered Reading Guide**: **§13.3.1–§13.3.3 `[★★ Advanced]`** cover full-duplex timing surgery, acoustic grounding, and post-RLVR dialogue RLHF—skim the takeaways and figures on a first pass. **§13.3.4 `[★ Essential]` on multi-GPU VRAM accounting and DeepSpeed ZeRO-3 audio-head deadlocks is mandatory for every reader.** Multi-GPU recipes live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 2](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+> **Tiered Reading Guide**: **§13.3.1–§13.3.3 `[★★ Advanced]`** cover full-duplex timing surgery, acoustic grounding, and post-RLVR dialogue RLHF—skim the takeaways and figures on a first pass. **§13.3.4 `[★ Essential]` on multi-GPU VRAM accounting and DeepSpeed ZeRO-3 audio-head deadlocks is mandatory for every reader.** Multi-GPU recipes live in [HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md) and [HB-07 Workshop 3](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 <a name="sec-13-3-1"></a>
 

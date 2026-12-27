@@ -52,7 +52,7 @@ In production, autoregressive and hybrid streaming TTS converge on two designs. 
 
 | Representative System (Status & License) | Paradigm & Audio Representation | Core Engineering Traits | Reported Latency / Accuracy |
 |---|---|---|---|
-| **Qwen3-TTS-12Hz** (Open, **Apache-2.0**) | Pure discrete dual-track AR, `12.5 Hz` (1 semantic + 15 RVQ) | Causal conv waveform decoder; zero ODE steps; native vLLM streaming | Official single-stream TTFA: `0.6B = 97 ms` (`93 + 4`), `1.7B = 101 ms` |
+| **Qwen3-TTS-12Hz** (Open, **Apache-2.0**; sibling **`25Hz`** single-codebook + chunked CFM track) | Pure discrete dual-track AR, `12.5 Hz` (1 semantic + 15 RVQ); `25Hz` sibling uses hybrid CFM | `12Hz` causal conv waveform decoder with zero ODE steps and native vLLM streaming; `25Hz` mirrors chunked CFM | Official single-stream TTFA: `0.6B = 97 ms` (`93 + 4`), `1.7B = 101 ms` |
 | **CosyVoice 3** (1.5B closed / `0.5B-2512` **Apache-2.0**) | Hybrid streaming, `25 Hz` FSQ + chunked causal CFM | In-context continuation + differentiable reward alignment (DiffRO/RL) | CosyVoice 2 measured `150 ms` (2-token lookahead); 1.5B RL `ZH 0.71%` |
 | **FireRedTTS-2** / **MOSS-TTS** (**Apache-2.0**) | `12.5 Hz` causal discrete AR (dual Transformer / MOSS Tokenizer) | Native long-dialogue context, multi-speaker podcasts, cross-turn anchoring | FireRedTTS-2 TTFA `~140 ms`; Seed-TTS-Eval `ZH 1.14% / EN 1.95%` |
 | **Fish Audio S2-Pro / Drama 3** (`L10` split) | Pure LLM dual-layer discrete AR + `44.1 kHz` streaming DAC | Strong multilingual cloning and dramatic prosody | `S2-Pro` Research License; `Drama 3` FACL (`<\$500k` revenue cap) |
@@ -360,7 +360,7 @@ Production Voice Agents place three defenses ahead of acoustic synthesis:
 
 - **Upstream Spoken-Style Alignment**: `Ready to Speak` (`arXiv:2609.01246`) fine-tunes the LLM with spoken-style preferences so it writes naturally speakable prose rather than relying on fragile post-hoc stripping.
 - **Midstream Decoding Hard Mask (`forbidden_tokens`)**: Engines like MiniCPM-o 4.5 (`2604.27393`) and vLLM clamp formatting logits (`*`, `#`, `` ` ``, `|`) to $-\infty$ before every Softmax, mathematically guaranteeing zero markup leakage.
-- **Downstream Non-Standard Word (NSW) Normalization & G2P**: **NSWs**—dates, currencies, version numbers—cannot be read literally. Microsecond deterministic **WFSTs** (such as `WeTextProcessing`, the exact inverse of Chapter 4's ASR normalizer `CPPF`, `2309.07413`) handle regular templates, while ambiguous spans like `1/2` (fraction vs. date) route to few-shot neural normalizers such as `PolyNorm` (`2511.03080`).
+- **Downstream Non-Standard Word (NSW) Normalization & G2P**: **NSWs**—dates, currencies, version numbers—cannot be read literally. Microsecond deterministic **WFSTs** (such as `WeTextProcessing`, the exact inverse of [Chapter 4 §4.2.4](04_asr-translation-speaker.md#sec-4-2-4)'s `Post-ASR ITN`; see also end-to-end ASR normalizer `CPPF`, `2309.07413`) handle regular templates, while ambiguous spans like `1/2` (fraction vs. date) route to few-shot neural normalizers such as `PolyNorm` (`2511.03080`).
 
 <a name="sec-5-3-2"></a>
 
@@ -389,7 +389,7 @@ $$
 P_{\mathrm{g2pW}}\!\left(p \;\middle|\; \mathbf{h}_i, c_i\right) = \frac{\mathbb{I}[p \in \mathcal{C}(c_i)]\, w_{c_i, p}\exp\!\left(\mathbf{u}_p^\top \mathbf{h}_i\right)}{\sum_{q \in \mathcal{C}(c_i)} w_{c_i, q}\exp\!\left(\mathbf{u}_q^\top \mathbf{h}_i\right)} \tag{5-18}
 $$
 
-**Quick sanity check**: In `E05-12`, the character *xíng/háng* permits only those two readings. Unconstrained Softmax lets an illegal high-logit syllable hijack `70%` of the mass, causing a misread. Candidate masking zeroes all illegal syllables and cleanly selects `háng` (`69%` vs. `31%`). For rare surnames or brand names, production engines (CosyVoice 3, IndexTTS) add **inline pronunciation overrides** (`E05-13`) without retraining.
+**Quick sanity check**: The same context-disambiguation problem hits both English heteronyms (*read* `/riːd/` vs. `/rɛd/`, *lead* `/liːd/` vs. `/lɛd/`) and Mandarin polyphones. In `E05-12`, the Mandarin character `xíng`/`háng` permits only those two readings in `g2pW`. Unconstrained Softmax lets an illegal high-logit syllable hijack `70%` of the mass, causing a misread. Candidate masking zeroes all illegal syllables and cleanly selects `háng` (`69%` vs. `31%`). For rare surnames, brand names, or tricky heteronyms, production engines (`CosyVoice 3`, `IndexTTS`) add **inline pronunciation overrides** (`E05-13`) without retraining.
 
 ![Figure 108: Four-stage Pre-TTS text hygiene pipeline and its strict inverse symmetry with Post-ASR ITN](../figures_en/fig108_concept_pre_tts_text_hygiene.png)
 
@@ -469,7 +469,7 @@ Stripping the sentinel tokens stitches $\mathbf{E}_{\mathrm{new}}$ seamlessly ba
 <a id="sec-5-4-3"></a>
 <a id="sec-5-4-4"></a>
 
-<details data-pdf-mode="open-compact"><summary>Optional Advanced Reading (§5.4.3): Pronunciation Assessment (CAPT), Segmentation-Free GOP-SF & Singing QA (Eqs. 5-22 – 5-24)</summary>
+<details data-pdf-mode="open-compact"><summary>Optional Advanced Reading: Pronunciation Assessment (CAPT), Segmentation-Free GOP-SF & Singing QA (Eqs. 5-22 – 5-24)</summary>
 
 `GOP-SF` powers both language-learning pronunciation coaching and **pre-release automated TTS pronunciation QA**, catching polyphone errors and swallowed syllables without brittle hard alignment. Classic forced-alignment $\mathrm{GOP}_{\mathrm{FA}}$ relies on a prior frame window $[t_1, t_2)$, averaging the log-posterior gap between target phoneme $p$ and the strongest non-blank competitor $q \in \mathcal{V}$ (`0` is perfect; more negative is worse):
 

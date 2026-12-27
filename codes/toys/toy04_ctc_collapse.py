@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Toy 04: CTC greedy collapse vs prefix DP marginal & silence loop hallucination (<=120 lines)."""
+"""Toy 04: CTC greedy collapse vs prefix DP & VAD-gated silence loop suppression (<=120 lines)."""
 from __future__ import annotations
 import argparse, importlib, sys, tempfile, wave
 from pathlib import Path
@@ -10,10 +10,7 @@ SR, VOCAB = 16000, ["<blk>", "你", "好"]
 
 def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
     root = Path(__file__).resolve().parents[2]
-    cands = ([Path(in_wav)] if in_wav else []) + [
-        root / "assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav",
-        root / "assets/audio/real_voice/downloaded/zh_female_clean.wav",
-    ]
+    cands = ([Path(in_wav)] if in_wav else []) + [root / "codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav", root / "assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav", root / "assets/audio/real_voice/downloaded/zh_female_clean.wav"]
     for p in cands:
         if p.is_file():
             with wave.open(str(p), "rb") as wf:
@@ -22,25 +19,20 @@ def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
             x = x.reshape(-1, ch).mean(axis=1) if ch > 1 else x
             if sr_in != SR:
                 x = np.interp(np.linspace(0, 1, int(round(len(x) * SR / sr_in)), endpoint=False), np.linspace(0, 1, len(x), endpoint=False), x)
-            return x[: int(2.0 * SR)], p.name
-    t = np.arange(int(1.6 * SR)) / SR
-    return 0.45 * np.sin(2 * np.pi * 240 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 3.5 * t)), "builtin_fallback"
+            return x[: int(3.0 * SR)], p.name
+    t = np.arange(int(0.8 * SR)) / SR
+    return np.concatenate([0.42 * np.sin(2 * np.pi * 240 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 3.5 * t)), np.random.default_rng(4).normal(0.0, 0.004, int(1.6 * SR))]), "builtin_silence_trigger"
 
 
 def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
     out_dir.mkdir(parents=True, exist_ok=True)
-    fade = int(0.015 * SR)
-    faded = {}
+    fade, faded = int(0.015 * SR), {}
     for k, v in tracks.items():
-        y = np.array(v, dtype=np.float64, copy=True)
-        n = min(fade, len(y) // 2)
+        y, n = np.array(v, dtype=np.float64, copy=True), min(fade, len(v) // 2)
         if n > 0:
-            r = np.sin(np.linspace(0.0, np.pi / 2.0, n)) ** 2
-            y[:n] *= r; y[-n:] *= r[::-1]
+            r = np.sin(np.linspace(0.0, np.pi / 2.0, n)) ** 2; y[:n] *= r; y[-n:] *= r[::-1]
         faded[k] = y
-    ref = next(iter(faded.values()))
-    g = (10.0 ** (-18.0 / 20.0)) / max(float(np.sqrt(np.mean(ref ** 2))), 1e-9)
-    g = min(g, 0.94 / max(max(float(np.max(np.abs(v))) for v in faded.values()), 1e-9))
+    g = min((10.0 ** (-18.0 / 20.0)) / max(float(np.sqrt(np.mean(next(iter(faded.values())) ** 2))), 1e-9), 0.94 / max(max(float(np.max(np.abs(v))) for v in faded.values()), 1e-9))
     for name, y in faded.items():
         pcm = np.clip(np.round(y * g * 32767.0), -32767, 32767).astype(np.int16)
         with wave.open(str(out_dir / f"{name}.wav"), "wb") as wf:
@@ -56,13 +48,11 @@ def ctc_decode(probs: np.ndarray) -> tuple[list[int], float, list[int], float]:
     for row in probs:
         nxt: dict[tuple[int, ...], list[float]] = {}
         for pf, (pb, pnb) in beams.items():
-            tot = pb + pnb
-            nxt.setdefault(pf, [0.0, 0.0])[0] += tot * float(row[0])
+            tot = pb + pnb; nxt.setdefault(pf, [0.0, 0.0])[0] += tot * float(row[0])
             for c in range(1, len(row)):
                 p = float(row[c])
                 if pf and pf[-1] == c:
-                    nxt.setdefault(pf, [0.0, 0.0])[1] += pnb * p
-                    nxt.setdefault(pf + (c,), [0.0, 0.0])[1] += pb * p
+                    nxt.setdefault(pf, [0.0, 0.0])[1] += pnb * p; nxt.setdefault(pf + (c,), [0.0, 0.0])[1] += pb * p
                 else:
                     nxt.setdefault(pf + (c,), [0.0, 0.0])[1] += tot * p
         beams = {k: (v[0], v[1]) for k, v in sorted(nxt.items(), key=lambda kv: sum(kv[1]), reverse=True)[:6]}
@@ -70,20 +60,37 @@ def ctc_decode(probs: np.ndarray) -> tuple[list[int], float, list[int], float]:
     return gt, gp, list(best), bp + bn
 
 
+def vad_couple_audio(x: np.ndarray, hop: int = 320) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, float]:
+    nf = max(1, len(x) // hop)
+    e = np.array([float(np.sqrt(np.mean(x[i * hop : (i + 1) * hop] ** 2))) for i in range(nf)])
+    vad = e > max(0.02, 0.12 * float(e.max()))
+    sil_s = min(len(x), (int(np.where(vad)[0][-1]) + 1 if np.any(vad) else nf // 2 + 1) * hop)
+    if len(x) - sil_s < int(0.45 * SR):
+        x = np.concatenate([x, np.random.default_rng(4).normal(0.0, 0.004, int(1.2 * SR))])
+        vad = np.concatenate([vad, np.zeros(int(1.2 * SR) // hop, dtype=bool)])
+    gate = np.pad(np.repeat(vad.astype(float), hop), (0, max(0, len(x) - len(vad) * hop)), mode="edge")[: len(x)]
+    k_sm = np.hanning(320); k_sm /= k_sm.sum()
+    gated = x * (0.05 + 0.95 * np.convolve(gate, k_sm, mode="same"))
+    syll_n = min(int(0.22 * SR), max(160, sil_s))
+    syll = x[max(0, sil_s - syll_n) : sil_s] * np.hanning(syll_n)
+    halluc, tail = x.copy(), len(x) - sil_s
+    loops = max(1, tail // syll_n)
+    halluc[sil_s:] += np.tile(syll, loops + 1)[:tail] * 0.85
+    att_db = float(20 * np.log10(max(float(np.sqrt(np.mean(gated[sil_s:] ** 2))), 1e-9) / max(float(np.sqrt(np.mean(x[sil_s:] ** 2))), 1e-9)))
+    return x, halluc, gated, loops, att_db
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Toy 04: CTC greedy collapse vs DP marginal & silence loop.")
+    ap = argparse.ArgumentParser(description="Toy 04: CTC greedy collapse vs DP marginal & VAD silence gate.")
     ap.add_argument("--in", dest="in_wav", default=None)
     ap.add_argument("--out", default=str(Path(tempfile.gettempdir()) / "omni_toys" / "toy04"))
     ap.add_argument("--student", action="store_true", help="Hook ch05 todo_e05_02_ctc_prefix_marginal.")
     args = ap.parse_args()
-    # Argmax per frame is [<blk>, <blk>, 你, <blk>, <blk>] -> greedy collapses to '你', while DP marginal merges '你好'!
     probs = np.array([[0.50, 0.35, 0.15], [0.50, 0.35, 0.15], [0.10, 0.80, 0.10], [0.46, 0.10, 0.44], [0.48, 0.08, 0.44]])
-    g_tok, g_p, dp_tok, dp_p = ctc_decode(probs)
-    st_msg = ""
+    g_tok, g_p, dp_tok, dp_p = ctc_decode(probs); st_msg = ""
     if args.student:
         root = Path(__file__).resolve().parents[2]
-        if (root / "codes/chapters").is_dir() and str(root) not in sys.path:
-            sys.path.insert(0, str(root))
+        if (root / "codes/chapters").is_dir() and str(root) not in sys.path: sys.path.insert(0, str(root))
         try:
             res = importlib.import_module("codes.chapters.ch05.student.stubs").todo_e05_02_ctc_prefix_marginal(np.log(probs), blank=0, beam_width=4)
             ok = list(res.get("beam_best_tokens", res.get("marginal_tokens", []))) == dp_tok
@@ -92,21 +99,17 @@ def main() -> int:
             st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch05/student/stubs.py::todo_e05_02_ctc_prefix_marginal (E04-02)；填完后运行 python3 scripts/omni_lab.py check E04-02。"
         except ImportError:
             st_msg = "[STANDALONE] 脱离仓库运行，跳过 student 校验。"
-    x, src = load_audio(args.in_wav)
-    sil = np.zeros(int(1.2 * SR))
-    ref = np.concatenate([x, sil])
-    syll = x[int(0.55 * len(x)) : int(0.55 * len(x)) + int(0.22 * SR)] * np.hanning(int(0.22 * SR))
-    halluc = np.concatenate([x, np.tile(syll, 5)[: len(sil)] * 0.92])
-    tracks = {"01_ref_speech_silence": ref, "02_collapse_silence_hallucination_loop": halluc, "03_ok_ctc_dp_clean": ref}
+    x_raw, src = load_audio(args.in_wav)
+    ref, halluc, gated, loops, att_db = vad_couple_audio(x_raw)
+    tracks = {"01_ref_speech_silence": ref, "02_collapse_silence_hallucination_loop": halluc, "03_ok_ctc_dp_vad_gated": gated}
     gain = save_group(Path(args.out), tracks)
     g_s, d_s = "".join(VOCAB[i] for i in g_tok) or "<空>", "".join(VOCAB[i] for i in dp_tok) or "<空>"
-    print(f"=== Toy 04: CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
+    print(f"=== Toy 04: CTC 贪心塌缩 vs 前向 DP + 能量 VAD 静音门控 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
     for ti, r in enumerate(probs):
         print(f"  t={ti}: <blk>={r[0]:.2f} {'█'*int(r[0]*10):<10} 你={r[1]:.2f} {'█'*int(r[1]*10):<10} 好={r[2]:.2f} {'█'*int(r[2]*10)}")
-    print(f"  贪心解码   -> '{g_s}' (单路径 p={g_p:.4f}) [RED COLLAPSE] 高概率<blk>分裂致漏字+静音复读5次")
-    print(f"  前向DP边际 -> '{d_s}' (边际和 p={dp_p:.4f}) [GREEN OK]     合并多条对齐路径+静音门控干净")
-    if st_msg:
-        print(f"  {st_msg}")
+    print(f"  无门控贪心 -> '{g_s}' (单路径 p={g_p:.4f}) [RED COLLAPSE] 高<blk>漏字+静音底噪触发复读 {loops} 次")
+    print(f"  DP+VAD门控 -> '{d_s}' (边际和 p={dp_p:.4f}) [GREEN OK]     合并对齐路径+静音底噪抑制 {att_db:+.1f} dB")
+    if st_msg: print(f"  {st_msg}")
     print(f"  WAV输出: {args.out} (共 {len(tracks)} 段，-18 dBFS 共享增益)")
     return 0
 

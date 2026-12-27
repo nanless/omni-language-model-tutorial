@@ -6,7 +6,7 @@
 
 一部面向零基础学习者、语音与全模态算法研究者及实时系统工程师的开源中英双语教材。从麦克风采集的 16 kHz 一维声波出发，全书按物理因果顺序讲清神经编解码、多流全模态主干、原生全双工对话、音频强化学习与流式部署，并坚持**先用耳朵听出声音怎样崩塌，再动手用纯 NumPy 验证与推导公式**。
 
-**[▶ 在线互动课程站](https://nanless.github.io/omni-language-model-tutorial/site/)** ｜ **[🚀 10 分钟零 GPU 上手](chapters/00a_quickstart.md)** ｜ **[⬇ 下载 v2.0.0 三卷离线 PDF](https://github.com/nanless/omni-language-model-tutorial/releases/tag/v2.0.0)**
+**[▶ 在线互动课程站](https://nanless.github.io/omni-language-model-tutorial/site/)** ｜ **[🚀 10 分钟首听 + 15 分钟首个实验](chapters/00a_quickstart.md)** ｜ **[⬇ 下载 v2.0.0 三卷离线 PDF](https://github.com/nanless/omni-language-model-tutorial/releases/tag/v2.0.0)**
 
 > **信息截止日期：2026-12-25** · 全书正文、12 套可听崩塌微玩具、4 营工程实战代码与 14 枚交互浏览器工具均可在普通 CPU 笔记本运行，零 GPU 门槛。
 
@@ -120,7 +120,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 
 ### 3. 14 枚离线交互浏览器工具（6 综合实验室 + 8 微模拟器）
 
-完整运行与对照指引见 [`assets/readme/lab/README.md`](assets/readme/lab/README.md)，首页 4 组精选失效对照试听见 [课程站失效反例区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)（点击播放前请先调低音量）。
+完整运行与对照指引见 [`assets/readme/lab/README.md`](assets/readme/lab/README.md)，首页 4 组精选失效对照试听见 [课程站失效反例区](https://nanless.github.io/omni-language-model-tutorial/site/#course-play)（点击播放前请先调低音量）。
 
 > 以下链接指向仓内离线 HTML 源码；在线交互请打开上方 [`labs.html`](https://nanless.github.io/omni-language-model-tutorial/site/labs.html)，本地交互请先运行 `serve_site.py`。
 

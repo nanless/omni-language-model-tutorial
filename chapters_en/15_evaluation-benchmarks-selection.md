@@ -44,7 +44,7 @@ All 88 corpora/benchmarks, live seven-track leaderboards, commercial API pricing
 
 ### 15.1.1 Five Contamination Audits, Triple-Isolation & Within-Class Orthogonal Deconfounding
 
-A gleaming benchmark score often reflects text memorization, audio leakage from pretraining, or microphone noise shortcuts. Before admitting any test set, run five contamination checks (large-scale corpus deduplication lives in [Chapter 11](11_data-engineering-and-multimodal-pretraining.md); all 88 corpora are cataloged in [`HB-06 §1A`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
+A gleaming benchmark score often reflects text memorization, audio leakage from pretraining, or microphone noise shortcuts. Before admitting any test set, run five contamination checks (large-scale corpus deduplication lives in [Chapter 11](11_data-engineering-and-multimodal-pretraining.md); all 88 corpora are cataloged in [`HB-06 §1`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
 
 | Contamination Type | Tell-Tale Symptom & Examples | First Audit Action |
 |---|---|---|
@@ -245,9 +245,9 @@ Hugging Face's Open ASR Leaderboard has three **mutually incomparable** editions
 
 **Four-step forensic routine (for any audio leaderboard)**: (1) **Check the shared anchor first**: `Whisper-large-v3` jumps from `7.44%` (8-set) to `8.24%` (9-set, `+0.80 pp`), proving columns cannot be subtracted across editions. (2) **Respect `N/A` cells**: compare models strictly within columns where both have measured readings. (3) **Verify hardware and batch size**: A100 Classic 8-set leaders are `Canary-Qwen-2.5B` (`5.63%`) and `Parakeet v2` (`6.05%`); never pit H100 batch-128 speed against A100 batch-1. (4) **Switch to dedicated suites for non-English & frontier tracks**: use AISHELL-2 / SpeechIO for Mandarin (`FireRedASR2S` / `Qwen3-ASR`), and consult [`ecosystem.html`](../site_en/ecosystem.html) for live audio reasoning, duplex, TTS, codec, AV, and anti-spoofing boards.
 
-![Figure 67 December-2026 cross-task SOTA Pareto frontiers unified to upper-right-is-better orientation](../figures_en/fig67_ch13_sota_pareto_2026_12.png)
+![Figure 67 December-2026 cross-task SOTA Pareto frontiers on natural ascending axes: (a) lower-right, (b) upper-right, (c) lower-left, (d) upper-left is better](../figures_en/fig67_ch13_sota_pareto_2026_12.png)
 
-**Reading Figure 67**: All four panels orient upper-right as better (note inverted axes for error rates in `(a)`, `(c)` and bitrate in `(d)`). In panel `(c)`, leading TTS systems already beat starred human-transcription error on clean read speech, confirming clean intelligibility is saturated—the real trade-offs live in the 3D space below.
+**Reading Figure 67**: All four panels keep natural ascending axes with no inverted scales, so the better corner differs by metric: `(a)` **↘ lower-right** (faster speed, lower WER), `(b)` **↗ upper-right**, `(c)` **↙ lower-left** (lower ZH/EN TTS error), and `(d)` **↖ upper-left** (lower bitrate, higher quality). In panel `(c)`, leading TTS systems already beat starred human-transcription error on clean read speech, confirming clean intelligibility is saturated—the real trade-offs live in the 3D space below.
 
 <a name="sec-15-4-2"></a>
 

@@ -100,6 +100,14 @@ def accept_event(event, task):
     return event.is_fork or (event.run_gen == task.gen)  # Allow read-only forks; main callbacks must match generation
 ```
 
+Let $\sigma_j$ be task $j$'s lifecycle status, $g_j$ its active main generation, $r$ the callback's run generation, and $b_{\mathrm{fork}} \in \{0, 1\}$ its read-only fork flag. The generation-fence admission rule writes formally as (`E10-11`, matching Figure 119):
+
+$$
+\mathrm{Accept}(e, j) = \mathbb{I}\!\left[\sigma_j \neq \mathrm{cancelled} \;\land\; \bigl(b_{\mathrm{fork}} = 1 \;\lor\; r = g_j\bigr)\right] \tag{10-2}
+$$
+
+Here $\mathbb{I}[\cdot] \in \{0, 1\}$ is the indicator function: `1` admits callback $e$ to the forebrain queue and `0` drops it silently at the fence.
+
 Those four lines immediately block the classic race condition. Suppose a caller asks for Tuesday flights (`gen = 1`), then interrupts one second later: *"Wait, make it Wednesday—and check my baggage allowance!"* The main goal increments to `gen = 2` while the read-only baggage lookup runs as `is_fork = True` on `run_gen = 1`. When the stale Tuesday result arrives late, `1 != 2` silently drops it at the fence, whereas the baggage fork passes because `is_fork == True`. If the caller shouts *"Never mind, cancel everything!"*, line 1 slams the gate shut globally. One **falsifiable boundary** remains: generation fencing stops stale *spoken updates*, not external payments or bookings already committed to a database, so irreversible write tools still need approval gates, idempotency keys, and compensating transactions.
 
 ---
@@ -330,7 +338,7 @@ $$
 
 Here $\mathbf{w}^\top[n]\mathbf{x}[n]$ is predicted echo, $e[n]$ is the residual near-end signal, $\mathbf{x}[n]$ is the far-end reference vector, and dividing by $\|\mathbf{x}[n]\|_2^2 + \varepsilon$ keeps step size $\mu_{\mathrm{step}} \in (0, 2)$ (typically `0.15–0.60`) stable across loud peaks and silent pauses.
 
-During **double-talk** (user interrupting while playback runs), loud near-end speech $s[n]$ enters $e[n]$ and blows up the filter weights unless adaptation freezes! Test a 1-tap channel ($h=0.5$, $\mu=0.5$, $x=1$): over 3 echo-only steps, $w$ converges smoothly from `0` to `0.44` near `0.5`; on step 4 the caller shouts $s=2.0$—unfrozen NLMS rockets $w$ to `1.47`, wrecking the filter, whereas a **Geigel Double-Talk Detector (DTD)** freezes updates instantly and holds `0.44`! In `E10-08`, severing AEC reference triggers false self-barge-ins on **`53%`** of synthetic playback frames (and **`88%`** on real speech), while `22 dB` AEC3 drives false barge-ins to zero. A 48-tap NLMS filter reaches `29.1 dB` ERLE; raise barge-in thresholds slightly during the first `1.5 s` of its `2–5 s` cold-start warmup, and pair lightweight `DTLN-aec` for nonlinear speaker distortion.
+During **double-talk** (user interrupting while playback runs), loud near-end speech $s[n]$ enters $e[n]$ and blows up the filter weights unless adaptation freezes! Test a 1-tap channel ($h=0.5$, $\mu=0.5$, $x=1$): over 3 echo-only steps, $w$ converges smoothly from `0` to `0.44` near `0.5`; on step 4 the caller shouts $s=2.0$—unfrozen NLMS rockets $w$ to `1.47`, wrecking the filter, whereas a **Geigel Double-Talk Detector (DTD)** freezes updates instantly and holds `0.44`! Severing the AEC reference triggers false self-barge-ins on **`53.2%`** of playback frames in the `E10-08` synthetic probe (`echo_gain = 0.40`) and **`88.1%`** (`59/67` frames) on the real-speech track `ch12_aec_echo_bleed.wav` (`echo_gain = 0.52`), while `22 dB` AEC3 drives false barge-ins to zero. A 48-tap NLMS filter reaches `29.1 dB` ERLE; raise barge-in thresholds slightly during the first `1.5 s` of its `2–5 s` cold-start warmup, and pair lightweight `DTLN-aec` for nonlinear speaker distortion.
 
 The second half of Ticket #3—blurred digits on Bluetooth earbuds—comes from classic Bluetooth's profile split. Music streams over wideband one-way **A2DP (`44.1/48 kHz`)**; the moment any app opens the Bluetooth microphone, the OS forces mono hands-free **HFP** mode:
 
@@ -349,7 +357,7 @@ Two mobile quirks also bite regularly: on **iOS**, hardware AEC requires `AVAudi
 | **Baseline**: [ch12_clean_16k_wideband.wav](../codes/chapters/ch12/audio/ch12_clean_16k_wideband.wav) | Crisp `16 kHz` wideband speech; high-band fricative energy share `15.6%` |
 | **Check 1 · Loss repair**: [ch12_loss5_zerofill.wav](../codes/chapters/ch12/audio/ch12_loss5_zerofill.wav) vs. [ch12_loss5_linear_plc.wav](../codes/chapters/ch12/audio/ch12_loss5_linear_plc.wav) | Under `5%` burst loss, causal linear PLC cuts click error **`98.3%`** and lifts SNR **`+9.9 dB`** (`17.5 → 27.3 dB`) |
 | **Check 2 · Narrowband wall**: [ch12_bluetooth_hfp_cvsd_8k.wav](../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav) / [ch12_pstn_g711_mulaw_3k4.wav](../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav) | Bluetooth HFP CVSD and PSTN `3.4 kHz` wipe fricative retention to **`0%`**, instantly muffling consonants |
-| **Check 3 · Browser self-loop**: [ch12_aec_echo_bleed.wav](../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav) | Reproduces Chromium Bug 687574 speaker bleed: **`88.1%`** (`59/67` frames) trigger false self-barge-ins |
+| **Check 3 · Browser self-loop**: [ch12_aec_echo_bleed.wav](../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav) | Reproduces Chromium Bug 687574 speaker bleed: **`88.1%`** (`59/67` frames, `echo_gain = 0.52`) trigger false self-barge-ins (vs. `53.2%` in `E10-08` at `echo_gain = 0.40`) |
 
 ![Figure 10-SVG Browser AEC / Bluetooth HFP pitfalls and multi-turn O(K^2) cost window capping](../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg)
 
@@ -515,7 +523,7 @@ On `E10-18`'s dual-track ruler, true first audio at `560 ms` minus server OTel's
 
 <a id="omni-mini-7"></a>
 
-> **Omni-Mini Zero-GPU Relay Station 7 / 9 (Day 10 Milestone · `played_ms` Phantom Context Rollback $\to$ Straight to HB-07 Stage A)**: Continuing from [Station 6](09_full-duplex-dialogue.md#omni-mini-6), verify `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments --exercise E10-09`, complete `todo_e12_01_v2v_latency_budget` and `todo_e12_09_played_ms_context_rollback` in `codes/chapters/ch12/student/stubs.py`, run through [HB-07 Stage A](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#sec-2-4), and advance to [Chapter 12 · Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a).
+> **Omni-Mini Zero-GPU Relay Station 7 / 9 (Day 10 Milestone · `played_ms` Phantom Context Rollback $\to$ Straight to HB-07 Stage A)**: Continuing from [Station 6](09_full-duplex-dialogue.md#omni-mini-6), verify `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments --exercise E10-09`, complete `todo_e12_01_v2v_latency_budget` and `todo_e12_09_played_ms_context_rollback` in `codes/chapters/ch12/student/stubs.py`, run through [HB-07 Stage A](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#ws-01), and advance to [Chapter 12 · Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a).
 
 ---
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 720" width="1140" height="720" role="img" aria-label="Masked Diffusion Weight Balance and Flow-Matching Time Axes">
   <title>Masked Diffusion Weight Balance and Flow-Matching Time Axes</title>
-  <desc>1/τ weighting cancels mask count to stay constant, contrasted with opposite generation directions</desc>
+  <desc>1/τ_rev weighting cancels mask count to stay constant, contrasted with opposite generation directions</desc>
   <defs>
     <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A" />
@@ -31,7 +31,7 @@
   <rect x="0.75" y="0.75" width="1138.5" height="718.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2" />
   <rect x="22" y="18" width="5" height="38" fill="#0F6A73" rx="2" />
   <text x="36" y="30" font-size="16.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Georgia', 'Times New Roman', serif">Masked Diffusion Weight Balance and Flow-Matching Time Axes</text>
-  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">1/τ weighting cancels mask count to stay constant, contrasted with opposite generation directions</text>
+  <text x="36" y="50" font-size="11.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan>1/τ</tspan><tspan dy="2.88" font-size="75%">rev</tspan><tspan dy="-2.88"> weighting cancels mask count to stay constant, contrasted with opposite generation directions</tspan></text>
   <line x1="22" y1="66" x2="1118" y2="66" stroke="#DBD5C7" stroke-width="1" />
   <rect x="22" y="80" width="620" height="338" fill="#FFFFFF" rx="7" stroke="#8BC5CB" stroke-width="1.35" />
   <rect x="23" y="81" width="618" height="30" fill="#0F6A73" rx="6" />
@@ -48,7 +48,7 @@
   <circle cx="332" cy="272" r="6.2" fill="#5B4B9A" stroke="#FFFFFF" stroke-width="1.6" />
   <circle cx="180" cy="272" r="4.6" fill="#0F6A73" stroke="#FFFFFF" stroke-width="1.3" />
   <circle cx="484" cy="272" r="4.6" fill="#B45309" stroke="#FFFFFF" stroke-width="1.3" />
-  <text x="180" y="137" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Left pan τ=0.25</text>
+  <text x="180" y="137" font-size="10.4" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan>Left pan τ</tspan><tspan dy="2.6" font-size="75%">rev</tspan><tspan dy="-2.6">=0.25</tspan></text>
   <rect x="72" y="162" width="48" height="44" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.3" />
   <text x="96" y="184" font-size="14.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">It</text>
   <rect x="128" y="162" width="48" height="44" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.3" />
@@ -63,7 +63,7 @@
   <rect x="72" y="296" width="216" height="56" fill="#F2F9FA" rx="6" stroke="#8BC5CB" stroke-width="1.3" />
   <text x="180" y="314" font-size="9.6" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1 mask × 4.0</text>
   <text x="180" y="336" font-size="11" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">=2.773 nats</text>
-  <text x="484" y="137" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Right pan τ=0.75</text>
+  <text x="484" y="137" font-size="10.4" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan>Right pan τ</tspan><tspan dy="2.6" font-size="75%">rev</tspan><tspan dy="-2.6">=0.75</tspan></text>
   <rect x="376" y="162" width="48" height="44" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.3" />
   <text x="400" y="184" font-size="14.8" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">It</text>
   <rect x="432" y="162" width="48" height="44" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.5" stroke-dasharray="4,2" />
@@ -82,7 +82,7 @@
   <rect x="658" y="80" width="460" height="338" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="659" y="81" width="458" height="30" fill="#5B4B9A" rx="6" />
   <rect x="659" y="104" width="458" height="7" fill="#5B4B9A" />
-  <text x="888" y="96" font-size="11.5" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">(b) Inverse Conservation: τ·(1/τ) ≡ 1</text>
+  <text x="888" y="96" font-size="11.5" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan>(b) Inverse Conservation: τ</tspan><tspan dy="2.88" font-size="75%">rev</tspan><tspan dy="-2.88">·(1/τ</tspan><tspan dy="2.88" font-size="75%">rev</tspan><tspan dy="-2.88">) ≡ 1</tspan></text>
   <line x1="712" y1="319.57" x2="1092" y2="319.57" stroke="#ECE8DE" stroke-width="0.95" />
   <text x="704" y="319.57" font-size="9" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
   <line x1="712" y1="269.13" x2="1092" y2="269.13" stroke="#ECE8DE" stroke-width="0.95" />
@@ -110,15 +110,15 @@
   <circle cx="980.87" cy="218.7" r="3.8" fill="#5B4B9A" stroke="#FFFFFF" stroke-width="1.1" />
   <text x="756.81" y="246.43" font-size="9" fill="#0A4C53" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.25×4=1</text>
   <text x="891.25" y="338.73" font-size="9" fill="#803905" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.75×1.33=1</text>
-  <rect x="891.25" y="142" width="198.75" height="56" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
-  <line x1="901.25" y1="157" x2="923.25" y2="157" stroke="#0F6A73" stroke-width="2.4" />
-  <text x="929.25" y="157" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">w(τ)=1/τ</text>
-  <line x1="901.25" y1="175" x2="923.25" y2="175" stroke="#5B4B9A" stroke-width="2.1" stroke-dasharray="5,3" />
-  <text x="929.25" y="175" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">N_mask=4τ</text>
-  <text x="901.25" y="191" font-size="9" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Shaded area ≡ 1</text>
+  <rect x="873.32" y="142" width="216.68" height="56" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9" />
+  <line x1="883.32" y1="157" x2="905.32" y2="157" stroke="#0F6A73" stroke-width="2.4" />
+  <text x="911.32" y="157" font-size="9.2" fill="#0A4C53" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>w(τ</tspan><tspan dy="2.3" font-size="75%">rev</tspan><tspan dy="-2.3">)=1/τ</tspan><tspan dy="2.3" font-size="75%">rev</tspan></text>
+  <line x1="883.32" y1="175" x2="905.32" y2="175" stroke="#5B4B9A" stroke-width="2.1" stroke-dasharray="5,3" />
+  <text x="911.32" y="175" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>N</tspan><tspan dy="2.3" font-size="75%">mask</tspan><tspan dy="-2.3">=4τ</tspan><tspan dy="2.3" font-size="75%">rev</tspan></text>
+  <text x="883.32" y="191" font-size="9" fill="#144F34" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Shaded area ≡ 1</text>
   <line x1="712" y1="134" x2="712" y2="370" stroke="#333E4A" stroke-width="1.2" />
   <line x1="712" y1="370" x2="1096" y2="370" stroke="#333E4A" stroke-width="1.2" marker-end="url(#arrow-ink)" />
-  <text x="902" y="399" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Mask ratio τ ∈ (0,1]</text>
+  <text x="902" y="399" font-size="9.4" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan>Mask ratio τ</tspan><tspan dy="2.35" font-size="75%">rev</tspan><tspan dy="-2.35"> ∈ (0,1]</tspan></text>
   <rect x="22" y="432" width="1096" height="214" fill="#FFFFFF" rx="7" stroke="#BEB5E0" stroke-width="1.35" />
   <rect x="23" y="433" width="1094" height="30" fill="#5B4B9A" rx="6" />
   <rect x="23" y="456" width="1094" height="7" fill="#5B4B9A" />
@@ -134,7 +134,7 @@
   <text x="270" y="507" font-size="8.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">rain</text>
   <rect x="285" y="494" width="24" height="26" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.1" />
   <text x="297" y="507" font-size="8.2" fill="#144F34" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">today</text>
-  <text x="256.5" y="532" font-size="9" fill="#4E5A67" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ=0 Clean</text>
+  <text x="256.5" y="532" font-size="9" fill="#4E5A67" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan>τ</tspan><tspan dy="2.25" font-size="75%">rev</tspan><tspan dy="-2.25">=0 Clean</tspan></text>
   <line x1="317" y1="501" x2="392.75" y2="501" stroke="#B42318" stroke-width="1.5" marker-end="url(#arrow-red)" />
   <line x1="392.75" y1="513" x2="317" y2="513" stroke="#0F6A73" stroke-width="1.5" marker-end="url(#arrow-teal)" />
   <rect x="400.75" y="494" width="24" height="26" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.1" />
@@ -178,7 +178,7 @@
   <text x="1057" y="507" font-size="9.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">M</text>
   <rect x="1072" y="494" width="24" height="26" fill="#FCECEB" rx="3" stroke="#B42318" stroke-width="1.2" stroke-dasharray="3,2" />
   <text x="1084" y="507" font-size="9.6" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">M</text>
-  <text x="1043.5" y="532" font-size="9" fill="#4E5A67" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">τ=1 All masked</text>
+  <text x="1043.5" y="532" font-size="9" fill="#4E5A67" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan>τ</tspan><tspan dy="2.25" font-size="75%">rev</tspan><tspan dy="-2.25">=1 All masked</tspan></text>
   <line x1="38" y1="555" x2="1102" y2="555" stroke="#DBD5C7" stroke-width="1" stroke-dasharray="4,3" />
   <rect x="36" y="577" width="152" height="46" fill="#F0EEF9" rx="6" stroke="#BEB5E0" stroke-width="1.2" />
   <text x="112" y="594" font-size="10.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Flow Matching OT-CFM</text>
@@ -226,5 +226,5 @@
   <text x="619" y="596" font-size="9.2" fill="#3E326E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">Linear ODE 0→1 (opposite)</text>
   <rect x="22" y="660" width="1096" height="34" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2" />
   <rect x="22" y="660" width="4.5" height="34" fill="#0F6A73" rx="2" />
-  <text x="37" y="677" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Mask count (∝ τ) and 1/τ weight cancel exactly; masked diffusion generates 1→0, while flow matching runs 0→1.</tspan></text>
+  <text x="37" y="677" font-size="11.2" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"><tspan x="37" dy="0">Mask count (∝ τ</tspan><tspan dy="2.8" font-size="75%">rev</tspan><tspan dy="-2.8">) and 1/τ</tspan><tspan dy="2.8" font-size="75%">rev</tspan><tspan dy="-2.8"> weight cancel exactly; masked diffusion runs τ</tspan><tspan dy="2.8" font-size="75%">rev</tspan><tspan dy="-2.8">: 1→0, flow matching runs τ: 0→1.</tspan></text>
 </svg>

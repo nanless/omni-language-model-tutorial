@@ -50,7 +50,7 @@ $J = 0.053966$，均 $k_3 = 0.008356$。全 1 奖励纯代理梯度范数为 `0.
 
 #### E13-02：`[T3 实验 · 零 GPU 仿真]` 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏
 
-固定初始与参考锚点 $(0.10, 0)$（按 §13.2.1 “机场念经”双轴玩具声学模型及式 `(13-6)` 护栏目标，初始 WER 为 `17.73%`），学习率 `0.45` 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。
+固定初始与参考锚点 $(0.10, 0)$（按 §13.2.1 “机场念经”双轴玩具声学模型及式 `(13-7)` 模拟自然度标尺，初始 WER 为 `17.73%`），学习率 `0.45` 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。
 
 <details><summary>解题提示</summary>
 

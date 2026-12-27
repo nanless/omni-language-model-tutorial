@@ -11,7 +11,7 @@ Usage:
     python3 scripts/omni_lab.py run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [extra_args...]
     python3 scripts/omni_lab.py audio <chXX|all> [--lang zh|en] [--list-only] [--check] [--json]
     python3 scripts/omni_lab.py doctor [--json]
-    python3 scripts/omni_lab.py toy <list|all|01..12> [--in WAV] [--out DIR] [--student] [--lang zh|en] [--json]
+    python3 scripts/omni_lab.py toy <list|all|01..14> [--in WAV] [--out DIR] [--student] [--lang zh|en] [--json]
     python3 scripts/omni_lab.py check [<E??-??|chXX|all>] [--progress] [--lang zh|en] [--json]
     python3 scripts/omni_lab.py workshop [list|smoke|run <name>] [--json]
 """
@@ -647,7 +647,7 @@ def _parse_ver_tuple(ver_str: str) -> tuple[int, ...]:
 
 
 def run_doctor() -> dict[str, Any]:
-    """Run a fast (<10 s) environment, audio-player, master-WAV, and 12-toy health check."""
+    """Run a fast (<10 s) environment, audio-player, master-WAV, and 14-toy health check."""
     t0 = time.monotonic()
     py_ver = platform.python_version()
     py_ok = sys.version_info >= (3, 10)
@@ -752,7 +752,7 @@ def run_doctor() -> dict[str, Any]:
                 n_lines = len(tp.read_text(encoding="utf-8").splitlines())
                 if n_lines > 120:
                     toy_over_limit.append(f"{spec.filename}:{n_lines}L")
-        toys_ok = toy_count == 12 and not toy_over_limit
+        toys_ok = toy_count == 14 and not toy_over_limit
     except Exception as exc:
         toy_over_limit.append(str(exc))
 
@@ -806,7 +806,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     )
     print(f"  {tag(ra['ok'])} 真实母源WAV  : {ra['downloaded_wavs']} 段完好 | Audio Pack v2: {v2_lbl}")
     ty = rep["toys"]
-    print(f"  {tag(ty['ok'])} 12套微玩具   : {ty['count']}/12 套 (全部 <=120 行)" + (f" issues={ty['issues']}" if ty["issues"] else ""))
+    print(f"  {tag(ty['ok'])} 14套微玩具   : {ty['count']}/14 套 (全部 <=120 行)" + (f" issues={ty['issues']}" if ty["issues"] else ""))
     opt_present = [k for k, v in rep["optional_publish"].items() if v]
     opt_missing = [k for k, v in rep["optional_publish"].items() if not v]
     print(f"  [INFO] 可选出版依赖 : 已装 {len(opt_present)}/5 ({', '.join(opt_present) or '-'})" + (f" | 未装: {', '.join(opt_missing)} (按需 pip install -e \".[publish]\")" if opt_missing else ""))
@@ -838,7 +838,7 @@ def _cmd_toy(args: argparse.Namespace) -> int:
         widths = [max(_display_width(headers[i]), *(_display_width(r[i]) for r in trows)) for i in range(4)]
         sep = "=" * 96
         print(sep)
-        print("Omni LM Tutorial — 12 Audible-Collapse Micro-Toys (<=120 lines, pure NumPy)" if lang == "en" else "全模态与语音语言模型教程 · 12 套可听崩塌微玩具（单文件 <=120 行，纯 NumPy）")
+        print("Omni LM Tutorial — 14 Audible-Collapse Micro-Toys (<=120 lines, pure NumPy)" if lang == "en" else "全模态与语音语言模型教程 · 14 套可听崩塌微玩具（单文件 <=120 行，纯 NumPy）")
         print(sep)
         print("  ".join([_pad(headers[i], widths[i]) for i in range(4)] + [headers[4]]))
         print("-" * 96)
@@ -884,7 +884,7 @@ def _cmd_toy(args: argparse.Namespace) -> int:
 
     spec = resolve_toy(target)
     if spec is None:
-        print(f"[omni-lab] 未知微玩具编号 {args.target!r}。运行 `python3 scripts/omni_lab.py toy list` 查看 01..12。", file=sys.stderr)
+        print(f"[omni-lab] 未知微玩具编号 {args.target!r}。运行 `python3 scripts/omni_lab.py toy list` 查看 01..14。", file=sys.stderr)
         return 2
     cmd = [sys.executable, str(TOYS_DIR / spec.filename)]
     if args.in_wav:
@@ -1291,12 +1291,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_audio.add_argument("--json", action="store_true", help="Output machine-readable JSON inventory.")
     p_audio.set_defaults(func=_cmd_audio)
 
-    p_doc = sub.add_parser("doctor", help="10-second check of Python, NumPy, audio player, real WAV masters, and 12 micro-toys.")
+    p_doc = sub.add_parser("doctor", help="10-second check of Python, NumPy, audio player, real WAV masters, and 14 micro-toys.")
     p_doc.add_argument("--json", action="store_true", help="Output machine-readable JSON health report.")
     p_doc.set_defaults(func=_cmd_doctor)
 
-    p_toy = sub.add_parser("toy", help="List or run the 12 Karpathy-style audible-collapse micro-toys.")
-    p_toy.add_argument("target", help="'list', 'all', or toy ID (01..12 / toy01..toy12).")
+    p_toy = sub.add_parser("toy", help="List or run the 14 Karpathy-style audible-collapse micro-toys.")
+    p_toy.add_argument("target", help="'list', 'all', or toy ID (01..14 / toy01..toy14).")
     p_toy.add_argument("--in", dest="in_wav", default=None, help="Optional user WAV recording to test.")
     p_toy.add_argument("--out", default=None, help="Output directory for shared-gain A/B WAV files.")
     p_toy.add_argument("--student", action="store_true", help="Hook chapter student TODO stub verification.")

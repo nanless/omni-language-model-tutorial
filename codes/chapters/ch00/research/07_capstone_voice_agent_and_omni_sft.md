@@ -82,7 +82,7 @@
 
 ## 2. 四大实战营总控入口与实跑验收
 
-<a name="sec-2-4"></a>
+<a name="ws-01"></a>
 
 ### 2.1 营 1：亚 400 ms 全双工 Voice Agent 与异步 MCP（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -101,6 +101,8 @@
 - **离线实测基线（`--mode cpu-offline`）**：流式 3 分片经 `AssistantTurnAssembler` 聚合为 18 词后在 `played_ms = 900` 处按词级时间戳截断（保留 5 词，幻影占比 `0.7222`），重复投递同一 `event_id` 保持 `barge_in_generation = 1`；慢查单触发 `"Checking now."` 垫话后被标为 `status = "superseded"`，新一轮查单返回 `status = "ok"`；真实 WAV 双声道取证测得 `erle_db = 22.18`、`barge_stop_p95_ms = 160.0`、`backchannel_fir = 0.0`、`cache_hit_ratio = 0.88`、`grey_zone_count = 1` 落盘，注入高回声残余探针后 `aec_gate = false` 精准阻断。
 - **认识论边界与客户端回声治理**：离线报告严格保留 `hardware_playback`、`human_conversation`、`assistive_technology` 三项为 `"unverified"`。浏览器实机需按 [HB-04](04_serving_edge_and_voice_agents.md) §7.3 通过 `MediaStreamAudioDestinationNode` 接隐藏且 `muted = false` 的 `<audio>` 修复 Chromium Bug 687574；iOS 设 `.playAndRecord` + `.voiceChat` 并前 `1.5 s` 渐强；蓝牙 HFP 切 8 kHz 时重标定 VAD 底噪。
 - **Tier 1/2 实时环境升级**：在独立 `uv` 环境中安装 `pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0` 与 `mcp==1.27.0`，配齐 `.env` 后运行 `run_agent.py --mode cloud-pipecat` 核对就绪清单。
+
+<a name="ws-02"></a>
 
 ### 2.2 营 2：编解码听诊、双语 MER 与四红线 CI（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -123,6 +125,8 @@
 
 - **离线实测基线（`--mode cpu-offline`）**：锁定归一化器测得 `base_mer = 0.1818`（CER `0.0465` / WER `0.3636`）降至 `sft_mer = 0.0`；真实 WAV 探针测得 FP16 基线 `SI-SDR = 19.20 dB`、$f_0$ `6.33 cents`、擦音 `1.0`，Thinker-FP8 + FP16 声码器候选 `SI-SDR = 18.30 dB`（仅跌 `0.90 dB`）获 CI 放行；INT4 声码器叠加窄带与 `CC-BY-NC-4.0` 污染候选 `SI-SDR` 跌至 `13.99 dB`、擦音保留跌至 `0.238`，被红线 4 与第五门禁同时拦下。
 
+<a name="ws-03"></a>
+
 ### 2.3 营 3：双语音频清洗、防遗忘微型 SFT 与 Talker 回拼（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
 营 3 覆盖从真实 WAV 目录清洗、四层许可预检、两阶段 `ms-swift` LoRA 微调到检查点解析与 Talker 分片回拼的完整链路，并在纯 CPU 上用约 `0.1 s` 的真实梯度更新复现“0% 文本回放灾难性遗忘 vs 50% 文本回放保分”。
@@ -139,6 +143,9 @@
 
 - **离线实测基线（`--mode cpu-offline`）**：扫描 10 段随仓人声 WAV（末段留作评测泄露锚点，另注入 4 条负向控制探针），输出 `kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1` 并披露 LSH 漏检探针 `missed = [1]`；微型 NumPy 实验耗时 `103.3 ms`，基座纯文本准确率 `99.58%`，Stage 2 在 `rho_txt = 0.0` 时音频升至 `99.17%` 但文本骤降至 `52.50%`（遗忘 `47.08 pp`，未过 `<= 1.5 pp` 门禁），改用 `rho_txt = 0.50` 后音频达 `99.58%` 且文本保持 `100.0%`；`resolve_and_stitch.py` 拦截未回拼 Thinker 目录并在回拼后校验三塔全绿。
 - **Tier 1/2 单卡 / 多卡训练命令**：在独立 `uv` 环境中装齐 `torch>=2.5`、`ms-swift`、`qwen-omni-utils`、`deepspeed>=0.15`，执行 `run_sft_workflow.py --mode gpu-ms-swift` 打印完整 `ENABLE_AUDIO_OUTPUT=0` 两阶段训练、自动解析与 Talker 回拼命令序列。
+
+<a name="ws-04"></a>
+<a name="sec-2-4"></a>
 
 ### 2.4 营 4：流式压测、端侧回退、水印与急停安全门禁（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 

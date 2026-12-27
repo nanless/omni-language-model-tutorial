@@ -362,7 +362,7 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`，12 层因果 Transformer + 线性�
 <details data-pdf-mode="open-compact">
 <summary>进阶展开：五大少步蒸馏数学族（正向流时间 τ=0 噪声 → 1 语音，式 14-14 至 式 14-18）</summary>
 
-本折叠块采用与[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2)一致的正向流时间 $\tau = 0 \to 1$（区别于第 13 章逆向去噪时间），遵循全局符号 `N2/N5`：
+本折叠块采用与[第 5 章 §5.2](05_tts-speech-generation.md#sec-5-2)一致的正向流时间 $\tau = 0 \to 1$（区别于[第 17 章](17_continuous-and-diffusion-audio-lm.md)逆向去噪时间），遵循全局符号 `N2/N5`：
 
 - **1. 一致性模型（CoMoSpeech `2305.06908` / FlashSpeech `2404.14700`）**：轨迹任意点直达终点并锁死端点恒等：
   $$
@@ -484,7 +484,7 @@ $$
 
 ![图64 端侧与边缘全模态部署内存占用与延迟全景及 llama.cpp-omni 双水位滑窗 KV 锯齿控制](../figures/fig64_ch12_edge_llamacpp_ram_latency.png)
 
-**看懂图 64**：左图 `(a)` 在 `4 GiB` 手机红线内精准落位 `T-Mimi`（`65.5 MiB / 4.4 ms`）、`Pocket-TTS`（`0.25 GiB / 200 ms`）与 `Gemma 3n / 4`（`2.2–3.1 GiB`）；`16 GiB` 桌面线附近落位 9B 全双工 `llama.cpp-omni`（`9.8–10.6 GiB`，对应 `MiniCPM-o 4.5` 运行态总内存）。右图 `(b)` 直观呈现红虚线无驱逐 OOM 与绿实线 `4000 → 3500` 双水位锯齿循环的生死分野。端到端云边配方另见 [`HB-07` 工坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+**看懂图 64**：左图 `(a)` 在 `4 GiB` 手机红线内精准落位 `T-Mimi`（`65.5 MiB / 4.4 ms`）、`Pocket-TTS`（`0.25 GiB / 200 ms`）与 `Gemma 3n / 4`（`2.2–3.1 GiB`）；`16 GiB` 桌面线附近落位 9B 全双工 `llama.cpp-omni`（`MiniCPM-o 4.5` 的 4-bit 权重约 `6.5 GiB`、含双脑 KV 运行态总内存约 `9.8–10.6 GiB` / `10–12 GiB`，适配 `16 GiB` 端侧）。右图 `(b)` 直观呈现红虚线无驱逐 OOM 与绿实线 `4000 → 3500` 双水位锯齿循环的生死分野。端到端云边配方另见 [`HB-07` 营 4](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
 <a id="omni-mini-9a"></a>
 

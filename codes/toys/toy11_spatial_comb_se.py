@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Toy 11: Over-suppression hollow SE distortion & 2ms dual-mic comb-filter metallic barrel (<=120 lines)."""
+"""Toy 11: Over-suppression hollow SE distortion (Oracle noise PSD baseline) & 2ms comb-filter barrel (<=120 lines)."""
 from __future__ import annotations
 import argparse, importlib, sys, tempfile, wave
 from pathlib import Path
@@ -44,6 +44,7 @@ def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
 
 
 def spec_se(noisy: np.ndarray, noise: np.ndarray, alpha: float, floor: float) -> np.ndarray:
+    """Oracle noise-PSD spectral subtraction / Wiener baseline (known noise track; blind SE requires MCRA/SPP)."""
     n_fft, hop = 512, 128
     win = np.sqrt(np.hanning(n_fft) + 1e-12)
     nf = 1 + (len(noisy) - n_fft) // hop
@@ -99,8 +100,8 @@ def main() -> int:
     c_bar = "".join(BARS[int(np.clip((v - h_db.min()) / max(depth, 1e-9) * 7, 0, 7))] for v in h_db)
     print(f"=== Toy 11: 过度降噪空洞失真 + 2ms 双麦梳状滤波金属腔 (src={s_src}+{n_src}, gain={20*np.log10(gain):+.1f} dB) ===")
     print(f"  2ms 梳状频响 |{c_bar}| 峰谷差={depth:4.1f} dB (首陷波250Hz, 间距500Hz) [RED COLLAPSE] 铁桶金属腔")
-    print("  过度谱减降噪 | 硬门限截断致水下音乐噪声与语音发空                 [RED COLLAPSE] 过度降噪空洞")
-    print("  柔和维纳+对齐 | 保留底噪纹理(floor=0.18)无陷波无音乐噪              [GREEN OK]     自然清晰")
+    print("  过度谱减降噪 | [Oracle噪声谱基线] 硬门限截断致水下音乐噪声与发空  [RED COLLAPSE] 盲估场景更重")
+    print("  柔和维纳+对齐 | [Oracle噪声谱基线] 保留底噪纹理(floor=0.18)无陷波  [GREEN OK]     自然清晰")
     if st_msg:
         print(f"  {st_msg}")
     print(f"  WAV输出: {args.out} (共 {len(tracks)} 段，-18 dBFS 共享增益)")

@@ -99,7 +99,7 @@
     <h1 data-i18n="title">把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？</h1>
     <div class="lab-tier-row">
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 2D 闭式速度场真数值积分核 + 共振峰试听代理]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch06/core/tts_flow_g2p.py &amp; Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch06/core/tts_flow_g2p.py（历史目录 ch06→Ch05） &amp; Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)</span>
     </div>
     <p class="sub" data-i18n="intro">本实验在浏览器本地实时求解五种声学生成常微分方程与少步蒸馏核（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow / LongCat-AudioDiT2 2 步蒸馏 / MeanFlowSE 1-NFE 单步），并将终点潜态合成为 16 kHz 元音音频。</p>
     <p class="sub" data-i18n="implnote" style="margin-top:4px;font-size:0.82rem;">实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。</p>
@@ -685,7 +685,7 @@ const Lab3 = (function () {
       kicker: "全模态与语音语言模型 · 零安装互动实验室 03",
       title: "把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？",
       tierBadge: "[Tier A · 2D 闭式速度场真数值积分核 + 共振峰试听代理]",
-      tierMeta: "对齐 ch06/core/tts_flow_g2p.py & Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
+      tierMeta: "对齐 ch06/core/tts_flow_g2p.py（历史目录 ch06→Ch05） & Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
       intro: "本实验在浏览器本地实时求解五种声学生成常微分方程与少步蒸馏核（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow / LongCat-AudioDiT2 2 步蒸馏 / MeanFlowSE 1-NFE 单步），并将终点潜态合成为 16 kHz 元音音频。",
       implnote: "实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。",
       guideTitle: "3 步引导探索（用 2D 向量场与耳朵秒懂流匹配、CFG 与 1–2 步蒸馏）",
@@ -762,7 +762,7 @@ const Lab3 = (function () {
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 03",
       title: "Sculpting Noise into Speech: Why Straight Paths Beat Curves & Why High CFG Clips?",
       tierBadge: "[Tier A · Real 2D Closed-Form Velocity Integrator + Formant Surrogate]",
-      tierMeta: "Matches ch06/core/tts_flow_g2p.py & Ch14 §14.4 · Adds LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
+      tierMeta: "Matches ch06/core/tts_flow_g2p.py (legacy dir ch06→Ch05) & Ch14 §14.4 · Adds LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
       intro: "Solves five acoustic generative ODEs and few-step distillation kernels in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, 2-Step MeanFlow, LongCat-AudioDiT2 2-Step Distilled, and MeanFlowSE 1-NFE) and synthesizes a 16 kHz formant utterance from the terminal state.",
       implnote: "Implementation note: This browser lab uses an exact closed-form 2-Gaussian velocity field plus a deterministic harmonic formant-to-waveform analytical surrogate (zero neural DiT weights and zero neural vocoder in the browser) so learners can isolate and hear ODE trajectory curvature, Euler discretization truncation error (N=1..32), and CFG over-sharpening saturation without neural confounders. Real multi-million-parameter flow-matching TTS and neural vocoder behavior is covered in Chapter 5 (§5.2) and Chapter 14 (§14.4); the analytical velocity field is ported from ch06/core/tts_flow_g2p.py.",
       guideTitle: "3-Step Guided Discovery (Flow Matching, CFG & 1–2 Step Distillation)",

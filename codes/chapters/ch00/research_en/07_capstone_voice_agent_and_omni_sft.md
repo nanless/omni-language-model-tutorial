@@ -82,7 +82,7 @@ Run Stage A from the repository root:
 
 ## 2. Four Workshops: Module Contracts & Verified Baselines
 
-<a name="sec-2-4"></a>
+<a name="ws-01"></a>
 
 ### 2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent & Async MCP (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -101,6 +101,8 @@ Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Sile
 - **Verified CPU baseline (`--mode cpu-offline`)**: Three streamed chunks assemble into 18 words and truncate cleanly at `played_ms = 900` (5 words kept, phantom ratio `0.7222`), while duplicate `event_id` keeps `barge_in_generation = 1`. A slow lookup emits `"Checking now."` before being marked `status = "superseded"`, and the fresh turn returns `status = "ok"`. Stereo forensics on real WAVs measure `erle_db = 22.18`, `barge_stop_p95_ms = 160.0`, `backchannel_fir = 0.0`, `cache_hit_ratio = 0.88`, and `grey_zone_count = 1`; injecting high echo trips `aec_gate = false`.
 - **Epistemic boundary & client AEC**: Offline reports keep `hardware_playback`, `human_conversation`, and `assistive_technology` marked `"unverified"`. On real browsers, route playback via `MediaStreamAudioDestinationNode` to an unmuted hidden `<audio>` element per [HB-04](04_serving_edge_and_voice_agents.md) §7.3 (Chromium Bug 687574); on iOS use `.playAndRecord` + `.voiceChat` with a `1.5 s` ramp; recalibrate VAD on 8 kHz Bluetooth HFP.
 - **Tier 1/2 live upgrade**: Install `pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0` and `mcp==1.27.0` in an isolated `uv` venv, populate `.env`, and verify with `run_agent.py --mode cloud-pipecat`.
+
+<a name="ws-02"></a>
 
 ### 2.2 Workshop 2: Codec Probes, Bilingual MER & Four-Red-Lines CI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -123,6 +125,8 @@ Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 complianc
 
 - **Verified CPU baseline (`--mode cpu-offline`)**: Pinned normalizer measures `base_mer = 0.1818` (CER `0.0465` / WER `0.3636`) improving to `sft_mer = 0.0`. Real WAV probes measure FP16 baseline `SI-SDR = 19.20 dB`, $f_0$ `6.33 cents`, fricatives `1.0`; Thinker-FP8 + FP16 vocoder scores `SI-SDR = 18.30 dB` (`-0.90 dB`) and passes CI. The INT4 vocoder + narrowband + `CC-BY-NC-4.0` candidate drops to `SI-SDR = 13.99 dB` and `fricative_keep = 0.238`, tripping both Red Line 4 and Gate 5.
 
+<a name="ws-03"></a>
+
 ### 2.3 Workshop 3: Bilingual Curation, Anti-Forgetting Tiny SFT & Talker Stitching (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
 Workshop 3 covers real WAV curation, four-layer license gating, two-stage `ms-swift` LoRA fine-tuning, checkpoint resolution, and Talker shard stitching. On a laptop CPU (`~0.1 s`), real backpropagation reproduces `0%` text-replay forgetting vs. `50%` replay preservation.
@@ -139,6 +143,9 @@ Workshop 3 covers real WAV curation, four-layer license gating, two-stage `ms-sw
 
 - **Verified CPU baseline (`--mode cpu-offline`)**: Scanning 10 bundled voice WAVs (last clip held out as leak anchor + 4 negative controls) yields `kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1` and transparently logs LSH recall probe `missed = [1]`. In `103.3 ms`, tiny NumPy backprop starts at `99.58%` text accuracy: `rho_txt = 0.0` hits `99.17%` audio but crashes text to `52.50%` (`-47.08 pp`), whereas `rho_txt = 0.50` hits `99.58%` audio and `100.0%` text. `resolve_and_stitch.py` blocks unstitched Thinker exports and validates all three towers after stitching.
 - **Tier 1/2 GPU training**: Install `torch>=2.5`, `ms-swift`, `qwen-omni-utils`, and `deepspeed>=0.15` in an isolated `uv` venv and run `run_sft_workflow.py --mode gpu-ms-swift` to emit the full two-stage `ENABLE_AUDIO_OUTPUT=0` training, resolution, and stitching pipeline.
+
+<a name="ws-04"></a>
+<a name="sec-2-4"></a>
 
 ### 2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks & E-Stop Safety (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 

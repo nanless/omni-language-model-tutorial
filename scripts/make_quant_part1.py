@@ -582,7 +582,7 @@ def make_fig03_ch00_conv_rf_scaling() -> Path:
         "EnCodec-24k (75 Hz)",
         "HuBERT/WavLM (50 Hz)",
         "Qwen2.5-Omni (25 Hz)",
-        "Mimi SEANet (25 Hz)",
+        "Mimi 前10层 (25→12.5 Hz)",
         "AuT (12.5 Hz)",
         "ZipCodec (6.25 Hz)",
     ]
@@ -636,9 +636,9 @@ def make_fig04_ch00_rope_kv_growth() -> Path:
     lags = np.arange(0, 256)
     rope_samples: dict[str, dict[str, float]] = {}
     for base, col, ls, lbl in [
-        (10000.0, PALETTE["rust"], "-", r"RoPE $\theta = 10{,}000$（经典 4k 窗口）"),
-        (100000.0, PALETTE["ochre"], "--", r"RoPE $\theta = 100{,}000$（中长上下文）"),
-        (1000000.0, PALETTE["blue"], "-.", r"RoPE $\theta = 10^6$（长音频扩展）"),
+        (10000.0, PALETTE["rust"], "-", r"RoPE $B_{\mathrm{rope}} = 10{,}000$（经典 4k 窗口）"),
+        (100000.0, PALETTE["ochre"], "--", r"RoPE $B_{\mathrm{rope}} = 100{,}000$（中长上下文）"),
+        (1000000.0, PALETTE["blue"], "-.", r"RoPE $B_{\mathrm{rope}} = 10^6$（长音频扩展）"),
     ]:
         q_rot = rope_1d(q0, 0, base=base)
         dots = [float(np.dot(q_rot, rope_1d(k0, int(dm), base=base))) for dm in lags]
@@ -655,7 +655,7 @@ def make_fig04_ch00_rope_kv_growth() -> Path:
     ax.set_ylabel(r"归一化旋转内积 $(\mathbf{R}(0)\mathbf{q})^\top (\mathbf{R}(\Delta m)\mathbf{k})$")
     ax.set_xlim(0, 258)
     ax.set_ylim(-0.22, 1.18)
-    ax.set_title(r"(a) 1D RoPE 相对距离衰减与频率基数 $\theta$ 效应", fontsize=10.3, pad=8)
+    ax.set_title(r"(a) 1D RoPE 相对距离衰减与频率基数 $B_{\mathrm{rope}}$ 效应", fontsize=10.3, pad=8)
     ax.grid(True)
     ax.legend(loc="upper right", fontsize=8.2, frameon=True)
 
@@ -3176,7 +3176,7 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
     ax = axes[0]
     pts_a = [
         ("Qwen3-TTS-12Hz-1.7B", 1.24, 0.77, True, (36, -22)),
-        ("CosyVoice 3 (1.5B, RL)", 1.45, 0.71, True, (-42, 22)),
+        ("CosyVoice 3 (1.5B, RL)", 1.45, 0.71, False, (-42, 22)),
         ("MiniMax-Speech", 1.65, 0.83, False, (-78, 4)),
         ("VoxCPM2 (48k)", 1.84, 0.97, True, (12, -16)),
         ("F5-TTS", 1.83, 1.56, True, (12, -4)),
@@ -3220,7 +3220,7 @@ def make_fig33_ch06_seed_tts_frontier() -> Path:
         ("Seed-TTS", 1.12, 0.796, False, (-68, 6)),
         ("VoxCPM2", 0.97, 0.795, True, (12, 6)),
         ("MiniMax", 0.83, 0.783, False, (-4, -15)),
-        ("CosyVoice 3 (1.5B, base)", 1.12, 0.781, True, (-124, -8)),
+        ("CosyVoice 3 (1.5B, base)", 1.12, 0.781, False, (-124, -8)),
         ("MaskGCT", 2.27, 0.774, True, (12, 8)),
         ("IndexTTS 2", 1.03, 0.765, True, (12, -2)),
         ("CosyVoice 2", 1.45, 0.757, True, (-82, 10)),

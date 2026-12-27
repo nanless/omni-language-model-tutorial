@@ -54,7 +54,7 @@ To hear conversational dead air and four more production failure modes right awa
 
 ### Step 2: Build `.venv` in 3 Minutes & Run `omni-lab doctor` + `toy 01 / 02`
 
-Only five top-level folders matter day to day: `chapters_en/` (26 English main chapters; Chinese in `chapters/`), `exercises_en/` (standalone workbooks), `codes/` (pure-NumPy kernels and `HB-00`–`HB-07` in `codes/chapters/`, and 12 standalone audible micro-toys in `codes/toys/`), `assets/audio/v2/` and `assets/readme/lab/` (Audio Pack v2 and 14 browser labs), plus `scripts/` (`omni_lab.py` and the local preview server).
+Only five top-level folders matter day to day: `chapters_en/` (26 English main chapters; Chinese in `chapters/`), `exercises_en/` (standalone workbooks), `codes/` (pure-NumPy kernels and `HB-00`–`HB-07` in `codes/chapters/`, and 14 standalone audible micro-toys in `codes/toys/`), `assets/audio/v2/` and `assets/readme/lab/` (Audio Pack v2 and 14 browser labs), plus `scripts/` (`omni_lab.py` and the local preview server).
 
 For zero-GPU learning, micro-toys, and all 338 pure-NumPy exercises, `pip install -e .` installs only the lightweight core dependency (`numpy>=1.26` from `pyproject.toml`). Add root `requirements.txt` (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, `fonttools`) only when regenerating figures, building the static site, or exporting PDFs—no PyTorch and no GPU drivers are needed. From the repository root, check that Python is `3.10+` (`3.12+` recommended) and run the commands below (on Windows PowerShell, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe`):
 
@@ -71,9 +71,9 @@ In seconds, those three `omni_lab.py` commands verify your setup and turn abstra
 
 | Command | Input & Role | Measured Output You Will See & Hear |
 |---|---|---|
-| `omni_lab.py doctor` | 10-second check of Python, NumPy, audio playback, 18 masters, Audio Pack v2, and 12 micro-toys | Every line prints `[PASS]`, confirming `hero_v2` and `12/12` micro-toys ready in under `0.5 s` |
-| `omni_lab.py toy 01` | Demonstrates **undersampling aliasing** and **STFT window smearing** on the 3.20 s cafe Hero Clip | Naive `4×` decimation plunges to **`-1.6 dB`** SNR (folded metallic artifacts); a `128 ms` window drops to **`+0.1 dB`** (smeared transients); a `25 ms` Hann window reconstructs cleanly at **`+101.6 dB`** |
-| `omni_lab.py toy 02` | Demonstrates **single-stage RVQ grit** and **hard-cut seam clicks** on the same 3.20 s Hero Clip | `RVQ Q=1` scores just **`4.6 dB`** (harsh metallic noise); `Q=4` climbs to **`9.8 dB`** (clear speech); `160 ms` hard cuts inject a `0.310` boundary step click |
+| `omni_lab.py doctor` | 10-second check of Python, NumPy, audio playback, 18 masters, Audio Pack v2, and 14 micro-toys | Every line prints `[PASS]`, confirming `hero_v2` and `14/14` micro-toys ready in under `0.5 s` |
+| `omni_lab.py toy 01` | Demonstrates **undersampling aliasing** and **STFT window smearing** on the 3.20 s cafe Hero Clip | Naive `4×` decimation plunges to **`-1.6 dB`** SNR (folded metallic artifacts); under matched sparse truncation, `32 ms` hits the sweet spot at **`+12.5 dB`**, `4 ms` drops to **`+7.0 dB`** (frequency blur), and `128 ms` drops to **`+10.2 dB`** (transient smearing raises gap leakage by `28%`); an unpruned `25 ms` WOLA window reconstructs cleanly at **`+101.6 dB`** |
+| `omni_lab.py toy 02` | Demonstrates **single-stage RVQ grit** and **hard-cut clicks vs. 50% WOLA** on the same 3.20 s Hero Clip | `RVQ Q=1` scores just **`4.6 dB`** (harsh metallic noise); `Q=4` climbs to **`9.8 dB`** (clear speech); `160 ms` hard chunks average a **`0.1038`** seam jump (audible clicks), while `50%` overlap `sqrt(Hann)` WOLA cuts seam jumps **`4.4×`** to **`0.0234`** (SNR **`+9.7 dB`**) |
 
 Every micro-toy exports matched `-18 dBFS` shared-gain `.wav` clips—never individually peak-normalized—so your ears compare distortion honestly. Save the outputs to fixed folders, or pass `--in your_voice.wav` with a 3-second recording of your own voice to hear it break in real time:
 

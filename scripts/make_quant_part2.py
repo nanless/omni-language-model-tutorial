@@ -685,7 +685,7 @@ def make_fig48_ch09_personaplex_kv_prefill() -> tuple[Path, dict[str, Any]]:
 
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.9))
     fig.subplots_adjust(wspace=0.34, top=0.82)
-    add_takeaway_suptitle(fig, "KV 钉住消除长对话音色漂移，440 Hz 预填充将平滑接管延迟压至 70–170 ms")
+    add_takeaway_suptitle(fig, "KV 钉住消除长对话音色漂移，PersonaPlex 平滑接管延迟达 70–170 ms")
 
     ax = axes[0]
     ax.axvspan(139.84, 163.84, color=PALETTE["rust"], alpha=0.14, label="FIFO 淘汰系统提示区 (139.84–163.84 s)")
@@ -741,7 +741,7 @@ def make_fig48_ch09_personaplex_kv_prefill() -> tuple[Path, dict[str, Any]]:
     ax_r.set_ylim(0, 1.56)
     ax_r.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     style_dual_axis(ax, ax_r, PALETTE["blue"], PALETTE["teal"])
-    ax.set_title("(b) 440 Hz Prefill 防抢话下的平滑接管延迟与接管率", fontsize=10.2, pad=8)
+    ax.set_title("(b) PersonaPlex（含 440 Hz 预填哨兵）与主流全双工平滑接管对比", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
@@ -1571,7 +1571,7 @@ def make_fig54_ch11_emilia_data_funnel() -> tuple[Path, dict[str, Any]]:
     ax_top.set_ylim(0, 124)
     ax_top.set_yticks([0, 40, 80, 100])
     ax_top.set_ylabel("时长存活率 (%)")
-    ax_top.set_title("(a) Emilia-Pipe 六阶段清洗漏斗（上：时长留存｜下：残余噪声）", fontsize=10.1, pad=8)
+    ax_top.set_title("(a) Emilia-Pipe 原论文顺序六阶段漏斗（先 S5 ASR 后 S6 DNSMOS）", fontsize=9.8, pad=8)
     ax_top.grid(True, axis="y", alpha=0.55)
     plt.setp(ax_top.get_xticklabels(), visible=False)
 
@@ -6662,7 +6662,7 @@ def make_fig162_ch15_gen_se_hallucination_urgent() -> tuple[Path, dict[str, Any]
     ax.plot(snrs, selm_halluc, marker="s", markersize=6.0, linewidth=2.5, color=PALETTE["rust"],
             label="离散输入 SELM（硬量化丢置信度）")
     ax.plot(snrs, hyb_halluc, marker="o", markersize=6.0, linewidth=2.5, color=PALETTE["teal"],
-            label="连续混合 LLaSE-G1 / UniPASE 机制")
+            label="连续混合 LLaSE-G1 / UniSE 机制")
     ax.plot(snrs, disc_halluc, marker="^", markersize=5.5, linewidth=2.0, linestyle="--", color=PALETTE["slate"],
             label="判别式 MMSE 掩码（0% 幻觉但离流形）")
 

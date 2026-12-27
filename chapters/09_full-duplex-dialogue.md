@@ -323,7 +323,7 @@ $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathr
 
 > **实现注记**：提示加载期在用户轨注入 `440 Hz` 单音（位于 Mimi 核心频带内，窄带能量集中、谱平坦度近零，与宽带人声底噪泾渭分明）仅用于稳定预填态分布，不能单靠它孤立归因降抢话幅度；滑窗超容后，FIFO 会把前缀彻底逐出令提示注意力归零，而 KV 钉住永久保留前 $S_p$ 槽（代价是有效对话回看窗缩为 $W - S_p$，订单号等超窗结构化事实仍须外存查回，见第 10 章）。具体定量数值核验归入配套实验 `E09-11` 与 `E09-12`。
 
-![图48 PersonaPlex-7B 混合系统提示、KV Cache 永久钉住与 440 Hz 正弦波防抢话机制](../figures/fig48_ch09_personaplex_kv_prefill.png)
+![图48 PersonaPlex-7B 混合系统提示、KV Cache 永久钉住与 440 Hz 预填哨兵与平滑接管对比](../figures/fig48_ch09_personaplex_kv_prefill.png)
 
 图 48 左栏展示在滑窗 $W=2{,}048,\ S_p=300$ 下，FIFO 在约 `140–164 s` 区间将提示彻底逐出，而 KV 钉住把提示注意力稳锁在安全带；右栏直观对照实验版（`70 ms`）与公开发布版（`170 ms`）均落在人类 `200 ms` 线左侧。
 
@@ -331,17 +331,17 @@ $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathr
 
 ### 9.3.4 MiniCPM-o 4.5（`arXiv:2604.27393`）：9B 端侧 `1 Hz` 主动时分复用（TDM）
 
-Moshi 与 PersonaPlex 只处理纯语音；如果端侧设备（`<12 GiB` 显存）要一边看实时摄像头、一边听人说话、还能看准时机主动开口提醒“水烧开了”，每 `80 ms` 塞一次视频帧会瞬间炸掉显存。OpenBMB 的 **MiniCPM-o 4.5**（9B，`Apache-2.0`）用 **SigLIP2**（`1 fps` 压成 `64` 视觉 token/秒）、**Whisper-medium**（`10` 音频 token/秒）、**Qwen3-8B** 主干与异步 **CosyVoice2**（`25 Hz` FSQ 单码本）搭出了一套优雅的 **Omni-Flow `1 Hz` 主动 TDM**：
+Moshi 与 PersonaPlex 只处理纯语音；如果端侧设备（4-bit 权重约 `6.5 GiB`、含双脑 KV 运行态约 `10–12 GiB`，适配 `16 GiB` 端侧）要一边看实时摄像头、一边听人说话、还能看准时机主动开口提醒“水烧开了”，每 `80 ms` 塞一次视频帧会瞬间炸掉显存。OpenBMB 的 **MiniCPM-o 4.5**（9B，`Apache-2.0`）用 **SigLIP2**（`1 fps` 压成 `64` 视觉 token/秒）、**Whisper-medium**（`10` 音频 token/秒）、**Qwen3-8B** 主干与异步 **CosyVoice2**（`25 Hz` FSQ 单码本）搭出了一套优雅的 **Omni-Flow `1 Hz` 主动 TDM**：
 
 无论上一秒是不是正在播音，每秒整点都把当前 `1 s` 视听感知包 $\mathbf{I}_k$（固定 `64` 视觉 + `10` 音频 + `2` 定界符 = `76` token）无阻塞追加进主干 KV，主干紧接着吐出一枚 `1 Hz` 门控 $g_k$——出 `<LISTEN>` 就安静听或立刻停播，出 `<SPEAK>` 就生成小块文本交给异步语音头去渲染 `25` 个 FSQ 语音 token，主干自己腾出手迎接下一秒 $\mathbf{I}_{k+1}$：
 
 $$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \mathbf{O}_2,\; \dots,\; \mathbf{I}_K,\; \mathbf{O}_K \,\Big], \qquad g_k \in \big\{\langle\mathrm{SPEAK}\rangle,\; \langle\mathrm{LISTEN}\rangle\big\} \tag{9-19}$$
 
-按 `50%` 发声占空比算账（`E09-13`），静听每秒增 `77` token、发声每秒增 `82` token，每分钟主干 KV 增长约 `4,770` token（异步语音 token 不占主干 KV），配合滑窗即可稳跑在 `<12 GiB` 端侧。需要补一句架构桥接：**MiniCPM-o 4.5 的默认 `1 fps`（`1 Hz` TDM）面向端侧低显存日常监控与边看边说，若遇到快速手势或高动态场景，还可切换到高帧率时空压缩模式——在将多帧画面压缩合并进近似视觉 token 预算的同时保留更高时间分辨率（多模态时空压缩详见第 6 章与第 19 章）**。而在纯语音极速强插场景下，仅靠 `1 Hz` 宏片门控会带来最高 `1.0 s` 片界量化延迟，仍需子片级中断快路径补齐。
+按 `50%` 发声占空比算账（`E09-13`），静听每秒增 `77` token、发声每秒增 `82` token，每分钟主干 KV 增长约 `4,770` token（异步语音 token 不占主干 KV），配合滑窗即可稳跑在运行态约 `10–12 GiB`（4-bit 权重约 `6.5 GiB`，适配 `16 GiB` 端侧）。需要补一句架构桥接：**MiniCPM-o 4.5 的默认 `1 fps`（`1 Hz` TDM）面向端侧低显存日常监控与边看边说，若遇到快速手势或高动态场景，还可切换到高帧率时空压缩模式——在将多帧画面压缩合并进近似视觉 token 预算的同时保留更高时间分辨率（多模态时空压缩详见第 6 章与第 19 章）**。而在纯语音极速强插场景下，仅靠 `1 Hz` 宏片门控会带来最高 `1.0 s` 片界量化延迟，仍需子片级中断快路径补齐。
 
 ![图117 Moshi 同步双流时钟与 MiniCPM-o 4.5 1 Hz 主动时分复用（TDM）机制对比](../figures/fig117_concept_moshi_minicpm_tdm.png)
 
-图 117 把两条 `L2` 路线的分工画得一清二楚：纯语音电话客服要 `80 ms` 级极速打断，选左栏 Moshi 锁步双流；`<12 GiB` 端侧要边看摄像头边主动提醒，选右栏 MiniCPM-o 4.5 主动 TDM。
+图 117 把两条 `L2` 路线的分工画得一清二楚：纯语音电话客服要 `80 ms` 级极速打断，选左栏 Moshi 锁步双流；`16 GiB` 端侧（运行态 `10–12 GiB`）要边看摄像头边主动提醒，选右栏 MiniCPM-o 4.5 主动 TDM。
 
 <a name="sec-9-3-5"></a>
 
@@ -379,7 +379,7 @@ $$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \m
 | **Freeze-Omni**（`2411.00774`） | `L1` 边车 · 冻结 Qwen2 | 隐态三分类头，零文本权重改写 | 打断后语义 `3.62 / 5` | 研究开源 |
 | **Moshi / PersonaPlex-7B**（`2410.00037` / `2602.06053`） | `L2` `12.5 Hz` 锁步双流 | 17 路锁步 + 内心独白；PersonaPlex 加混合提示与 KV 钉住 | Moshi 实测 `~200 ms`；PersonaPlex 发布版 **`170 ms`** | CC-BY-4.0 / `MIT` + NVIDIA 开放 |
 | **SyncLLM**（`2409.15594`） | `L2` 墙钟分块 · Llama-3 | `160–240 ms` 分块前瞻双方 $L_a$ 块 | 原生吸收广域网 RTT 抖动 | 研究开源 |
-| **MiniCPM-o 4.5**（`2604.27393`） | `L2` 主动 TDM · 9B 视听 | `1 Hz` 视听宏片 + `<SPEAK>/<LISTEN>` 门控（另支持高帧率时空压缩） | `<12 GiB` 端侧边看边说 | **`Apache-2.0`** |
+| **MiniCPM-o 4.5**（`2604.27393`） | `L2` 主动 TDM · 9B 视听 | `1 Hz` 视听宏片 + `<SPEAK>/<LISTEN>` 门控（另支持高帧率时空压缩） | `4-bit` 权重 `~6.5 GiB` / 运行态 `10–12 GiB`（适配 `16 GiB` 端侧） | **`Apache-2.0`** |
 | **SALMONN-omni / VoiceChat**（`2505.17060` / `2609.21967`） | `L2` 免码本连续流 / 并行工具 | 动态 `thinking` 潜态 / 独立并行工具通道 | VoiceChat 停顿 TOR **`0.153`**，回馈恢复 **`93%`** | 开源仓库 / `OpenMDW v1.1` |
 
 > **跨章桥接**：单靠监督微调（SFT）极易在“停顿克制”和“打断敏捷”间左右互搏；用因子化奖励解耦交互时机与语义质量的 **DuplexPO**（`arXiv:2607.07148`）完整 RL 推导归口[第 13 章 §13.3](13_audio-reinforcement-learning.md#sec-13-3)与[附录 C §23.1](23_appendix-advanced-math.md#sec-23-1)。

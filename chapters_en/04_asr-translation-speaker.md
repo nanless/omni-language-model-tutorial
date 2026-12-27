@@ -365,7 +365,7 @@ P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middl
 \end{aligned} \tag{4-11}
 $$
 
-Here $|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ are source duration, hypothesis length, and reference length (`E04-12`, `E04-13`). On a `10 s` source (`10`-word reference), over-generating `20` words at `0.5 s` each fools classic `AL` into reporting **`-4.25 s`**, whereas `LAAL` sets $\gamma^* = 20/10 = 2$ words/s and exposes the real **`+0.50 s`** positive lag.
+Here $|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ are source duration, hypothesis length, and reference length (`E04-12`, `E04-13`). Both classic `AL` slope definitions leak: hypothesis-based $\mathrm{AL}_{\mathrm{hyp}}$ drops below `0 s` on short hypotheses, whereas reference-based $\mathrm{AL}_{\mathrm{ref}}$ reports **`-4.25 s`** when over-generating `20` words at `0.5 s` each on a `10 s` source (`10`-word reference). `LAAL` seals both sides via $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$, setting $\gamma^* = 20/10 = 2$ words/s and exposing the real **`+0.50 s`** positive lag.
 
 <a name="sec-4-3-3"></a>
 
@@ -386,7 +386,7 @@ Here arriving at $(i, j)$ comes either from sliding right past $(i, j-1)$ withou
 
 ![Figure 29: Negative-AL loophole, LAAL correction, and adaptive read/write quality-latency frontier](../figures_en/fig29_ch05_s2st_waitk_lagging.png)
 
-*Figure 29 (left) shows short hypotheses pushing classic `AL` below `0 s` while `LAAL` restores positive lag; on the right, adaptive policies lift translation quality sharply at the same `~1.5 s` latency.*
+*Figure 29 (left) shows short hypotheses pushing hypothesis-scaled `AL_hyp` below `0 s` (while reference-scaled `AL_ref` drops to `-4.25 s` on 20-word over-generation), and `LAAL` sealing both sides to restore positive lag. On the right, adaptive policies lift translation quality sharply at the same `~1.5 s` latency.*
 
 <a name="sec-4-3-4"></a>
 

@@ -151,6 +151,6 @@
 > 2. **入库先过四层许可、清洗拐点与两级防污**：商用必须严守“代码/教师权重/原音频分片/同意溯源”四层门禁，DNSMOS 守在 `3.0` 拐点防误杀情感副语言，去重配 `MinHash LSH + 声纹互斥`，合成语料常留 `25%～50%` 真人锚点防韵律塌缩。
 > 3. **多模态联训靠 `varlen` 打包、均衡损失与半回放防遗忘**：用顺序分片和带 `cu_seqlens` 的无填充打包消灭七成补零浪费，用 $\gamma=0.5$ 压住视频淹没、用 $T_{\mathrm{mix}}\in[1.5,3.0]$ 调度稀缺域，并在阶段 2 全参续训保持 `45%～55%` 纯文本回放（或改 MoLoRA 零漂移）。
 >
-> **实战手册衔接与下一章导航**：端到端双语清洗、声学 MinHash、四层许可与 `ms-swift` LoRA 实操见 **[HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，88 项语料台账见 **[全景生态看板](../site/ecosystem.html)** 与 **[HB-06 §1A](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**，分布式脚本见 **[HB-03 §4](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**。下一站进入 **[第 12 章：多模态指令微调、反遗忘防线与离线偏好优化](../chapters/12_multimodal-sft-and-preference.md)**，随后在 **[第 13 章](../chapters/13_audio-reinforcement-learning.md)** 深入在线音频强化学习与全双工 `DuplexPO`。
+> **实战手册衔接与下一章导航**：端到端双语清洗、声学 MinHash、四层许可与 `ms-swift` LoRA 实操见 **[HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，88 项语料台账见 **[全景生态看板](../site/ecosystem.html)** 与 **[HB-06 §1](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**，分布式脚本见 **[HB-03 §4](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**。下一站进入 **[第 12 章：多模态指令微调、反遗忘防线与离线偏好优化](../chapters/12_multimodal-sft-and-preference.md)**，随后在 **[第 13 章](../chapters/13_audio-reinforcement-learning.md)** 深入在线音频强化学习与全双工 `DuplexPO`。
 
 ---

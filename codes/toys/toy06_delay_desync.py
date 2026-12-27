@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Toy 06: Multi-stream Delay Pattern ghost desync vs causal staircase alignment (<=120 lines)."""
+"""Toy 06: Multi-stream Delay Pattern TX buffer desync vs -delays[q] RX realignment (<=120 lines)."""
 from __future__ import annotations
 import argparse, importlib, sys, tempfile, wave
 from pathlib import Path
@@ -29,8 +29,7 @@ def load_audio(in_wav: str | None) -> tuple[np.ndarray, str]:
 
 def save_group(out_dir: Path, tracks: dict[str, np.ndarray]) -> float:
     out_dir.mkdir(parents=True, exist_ok=True)
-    fade = int(0.015 * SR)
-    faded = {}
+    fade, faded = int(0.015 * SR), {}
     for k, v in tracks.items():
         y = np.array(v, dtype=np.float64, copy=True)
         n = min(fade, len(y) // 2)
@@ -56,8 +55,23 @@ def delay_grid(n_frames: int, delays: list[int]) -> tuple[np.ndarray, int, bool]
     return grid, pairs, pairs == len(delays) * (len(delays) - 1) // 2
 
 
+def tx_rx_delay_pattern(streams: list[np.ndarray], delays: list[int], hop: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
+    """Build true delayed TX tracks tx[q], then causally read back with -delays[q] after D*hop lookahead."""
+    n, max_d = len(streams[0]), max(delays)
+    lookahead = max_d * hop
+    tx = np.zeros((len(delays), n + lookahead))
+    for q, (st, d) in enumerate(zip(streams, delays)):
+        tx[q, d * hop : d * hop + n] = st
+    desync = tx.sum(axis=0)
+    # Causal RX buffer: outputs zeros for first `lookahead` samples (240ms), then reads tx[q] shifted by -delays[q]
+    aligned_causal = np.zeros(n + lookahead)
+    for q, d in enumerate(delays):
+        aligned_causal[lookahead : lookahead + n] += tx[q, d * hop : d * hop + n]
+    return tx, desync, aligned_causal, lookahead
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Toy 06: Multi-stream Delay Pattern desync vs causal alignment.")
+    ap = argparse.ArgumentParser(description="Toy 06: Multi-stream Delay Pattern TX/RX buffer alignment.")
     ap.add_argument("--in", dest="in_wav", default=None)
     ap.add_argument("--out", default=str(Path(tempfile.gettempdir()) / "omni_toys" / "toy06"))
     ap.add_argument("--student", action="store_true", help="Hook ch04 todo_e04_02_delay_grid_and_causality.")
@@ -70,8 +84,7 @@ def main() -> int:
     st_msg = ""
     if args.student:
         root = Path(__file__).resolve().parents[2]
-        if (root / "codes/chapters").is_dir() and str(root) not in sys.path:
-            sys.path.insert(0, str(root))
+        if (root / "codes/chapters").is_dir() and str(root) not in sys.path: sys.path.insert(0, str(root))
         try:
             g_s, p_s, c_s = importlib.import_module("codes.chapters.ch04.student.stubs").todo_e04_02_delay_grid_and_causality(6, delays)
             ok = np.array_equal(g_s, grid) and int(p_s) == pairs and bool(c_s) == all_causal
@@ -80,22 +93,18 @@ def main() -> int:
             st_msg = "[STUDENT TODO] 未实现 codes/chapters/ch04/student/stubs.py::todo_e04_02_delay_grid_and_causality (E06-02)；先听错位重影崩塌，填完后运行 python3 scripts/omni_lab.py check E06-02。"
         except ImportError:
             st_msg = "[STANDALONE] 脱离仓库运行，跳过 student 校验。"
-    n_pad = len(x) + max(delays) * hop
-    desync, aligned = np.zeros(n_pad), np.zeros(n_pad)
-    for st, d in zip(streams, delays):
-        desync[d * hop : d * hop + len(x)] += st
-        aligned[: len(x)] += st
-    desync, aligned = desync[: len(x)], aligned[: len(x)]
-    snr = lambda y: float(10 * np.log10(np.mean(x ** 2) / max(np.mean((y - x) ** 2), 1e-12)))
-    tracks = {"01_ref_aligned": x, "02_collapse_delay_desync_ghost": desync, "03_ok_delay_compensated": aligned}
+    tx, desync, aligned_causal, lookahead = tx_rx_delay_pattern(streams, delays, hop)
+    ref_pad = np.pad(x, (0, lookahead))
+    snr = lambda ref, y: float(10 * np.log10(np.mean(ref ** 2) / max(np.mean((y - ref) ** 2), 1e-12)))
+    tracks = {"01_ref_aligned": ref_pad, "02_collapse_delay_desync_ghost": desync, "03_ok_delay_compensated": aligned_causal}
     gain = save_group(Path(args.out), tracks)
-    print(f"=== Toy 06: 多流 Delay Pattern 错位重影 vs 正确阶梯对齐 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
+    la_ms = lookahead * 1000.0 / SR
+    print(f"=== Toy 06: 4轨延迟发送缓存 tx[q] vs 反延迟读回对齐 (src={src}, gain={20*np.log10(gain):+.1f} dB) ===")
     for s_i in range(min(6, len(grid))):
         print(f"  s={s_i}: [" + " ".join(f"f{v}" if v >= 0 else ".." for v in grid[s_i]) + "]")
-    print(f"  未补偿错位叠加: SNR={snr(desync):+5.1f} dB (高频滞后240ms) [RED COLLAPSE] 撕裂重影声")
-    print(f"  阶梯反延迟对齐: SNR={snr(aligned):+5.1f} dB (因果对 {pairs}/6={all_causal}) [GREEN OK] 清晰单人声")
-    if st_msg:
-        print(f"  {st_msg}")
+    print(f"  未补偿直接叠合: SNR={snr(ref_pad, desync):+5.1f} dB (tx[0..3] 错位 0/{delays[1]*40}/{delays[2]*40}/{delays[3]*40}ms) [RED COLLAPSE]")
+    print(f"  -delays[q]读回: SNR={snr(x, aligned_causal[lookahead:]):+5.1f} dB (因果对 {pairs}/6={all_causal}, 首尾前瞻缓冲代价={la_ms:.0f} ms) [GREEN OK]")
+    if st_msg: print(f"  {st_msg}")
     print(f"  WAV输出: {args.out} (共 {len(tracks)} 段，-18 dBFS 共享增益)")
     return 0
 

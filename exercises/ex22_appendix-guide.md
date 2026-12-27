@@ -455,7 +455,7 @@ $\mathcal{D}_{\mathrm{unif}} = 2021/256 \approx 7.894531$，$\mathcal{D}_{\mathr
 | **回声与幻影上下文** | DOM `<audio>` 恢复 AEC3 + 已播毫秒截断 | 单讲 **$\mathrm{ERLE} \ge 20\ \mathrm{dB}$**；幻影泄漏 **$= 0$** | 互相关 ERLE + 历史比对（`E22-01/09`） |
 | **异步 MCP 与缓存经济** | `TaskLedger` 代际围栏 $g_j$ + 冻结静态前缀 | 5 次改口旧回调泄漏 **$= 0$**；缓存命中 **$\ge 80\%$** | 并发超时回调 + `cached_tokens` 审计（`E22-12`） |
 
-#### 实战主线二：双语清洗 → `ms-swift` 全模态 LoRA SFT → 四红线审计 → 异构量化部署（直连 `HB-07 Workshop 2`）
+#### 实战主线二：双语清洗 → `ms-swift` 全模态 LoRA SFT → 四红线审计 → 异构量化部署（直连 `HB-07 营 2–4`）
 
 1. **数据工程与合规门禁（Ch 11）**：构建 500 条中英双语对话；执行 SNR / DNSMOS 质检、声学 shingle MinHash 去重（清除 Jaccard $\ge 0.80$）及四层许可门禁，拦截 `NC` 与 `GPL-3.0` 污染样本。
 2. **`ms-swift` 全模态 LoRA SFT（Ch 12–13）**：基于商用合规基座 `Qwen2.5-Omni-7B`（Apache-2.0，LoRA $r=16$，BF16）或 `Qwen3-ASR-1.7B`，按 **$\rho_{\mathrm{txt}}\approx 0.50$** 混回纯文本防遗忘；启用 DeepSpeed ZeRO-3 时显式设 `ENABLE_AUDIO_OUTPUT=0` 防 Talker 挂起。

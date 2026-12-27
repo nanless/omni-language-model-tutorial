@@ -1,8 +1,8 @@
-# 12 套单文件（≤ 120 行）可听崩塌微玩具
+# 14 套单文件（≤ 120 行）可听崩塌微玩具
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-本目录提供 12 套零 GPU、单文件自包含的音频崩塌微实验。每套脚本严格控制在 **120 行以内**，只依赖 Python 3.10+ 标准库与 `numpy>=1.26`（不依赖 `cli_runner.py`、`matplotlib` 或 `torch`），即使单独复制到仓库外也能运行。
+本目录提供 14 套零 GPU、单文件自包含的音频崩塌微实验。每套脚本严格控制在 **120 行以内**，只依赖 Python 3.10+ 标准库与 `numpy>=1.26`（不依赖 `cli_runner.py`、`matplotlib` 或 `torch`），即使单独复制到仓库外也能运行。
 
 ## 10 秒快速上手
 
@@ -28,7 +28,7 @@ python3 codes/toys/toy02_rvq_metal.py --out /tmp/toy02_demo
 
 同组输出的所有 A/B 对照 WAV 均采用 **`-18 dBFS` 共享增益 + 15 ms 淡入淡出**（严格保留组内真实响度对比且避免削波爆音），终端同步输出 ASCII 频谱/包络/时间轴诊断图与红绿灯量化指标。
 
-## 12 套微玩具与学生 TODO 对照表
+## 14 套微玩具与学生 TODO 对照表
 
 | 编号 | 脚本文件 | 关联章节 | 可听崩塌机制对照 | `--student` 对接题目与函数 |
 |---|---|---|---|---|
@@ -38,12 +38,14 @@ python3 codes/toys/toy02_rvq_metal.py --out /tmp/toy02_demo
 | `04` | `toy04_ctc_collapse.py` | 第 4 章 | CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉 | `E04-02` · `ch05/student/stubs.py::todo_e05_02_ctc_prefix_marginal` |
 | `05` | `toy05_cfg_overshoot.py` | 第 5/8 章 | OT-CFM CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲削波 | `E08-05` · `ch08/student/stubs.py::todo_e08_05_dual_cfg` |
 | `06` | `toy06_delay_desync.py` | 第 6 章 | 多流 Delay Pattern 错位重影 vs 正确阶梯延迟 | `E06-02` · `ch04/student/stubs.py::todo_e04_02_delay_grid_and_causality` |
-| `07` | `toy07_duplex_collision.py` | 第 9 章 | 双声道全双工：回馈词误停 + 回声自打断 vs AEC 干净抢话 | `E09-06` · `ch11/student/stubs.py::todo_e11_06_overlap_discrimination` |
-| `08` | `toy08_data_collapse.py` | 第 11 章 | 8 代递归合成数据模型塌缩 vs 50% 真人兜底 | `E11-06` · `ch09/student/stubs.py::todo_e09_06_collapse_evolution` |
-| `09` | `toy09_grpo_chanting.py` | 第 13 章 | GRPO 唯 WER 刷分机械念经 vs 韵律+KL 护栏 | `E13-01` · `ch10/student/stubs.py::todo_e10_11_grpo_group_advantage` |
-| `10` | `toy10_int4_vocoder_buzz.py` | 第 14 章 | 声码器末层激进 INT4 高频金属蜂鸣 vs 混合精度保擦音 | `E14-07` · `ch13/student/stubs.py::todo_e13_07_hetero_quant_sqnr` |
-| `11` | `toy11_spatial_comb_se.py` | 第 18 章 | 过度降噪空洞失真 + 2 ms 双麦梳状滤波金属腔 | `E18-12` · `ch15/student/stubs.py::todo_e15_12_comb_filter_metrics` |
-| `12` | `toy12_watermark_wash.py` | 第 16/19 章 | 扩频波形水印过 RVQ 洗白 vs 潜空间存活 + 120 ms 音画失步 | `E16-02` · `ch17/student/stubs.py::todo_e17_02_compute_snr_db` |
+| `07` | `toy07_duplex_collision.py` | 第 9 章 | 双声道全双工：式 (9-5) 动态判定回馈 HOLD vs 抢话 YIELD | `E09-06` · `ch11/student/stubs.py::todo_e11_06_overlap_discrimination` |
+| `08` | `toy08_data_collapse.py` | 第 11 章 | 8 代有限样本重采样合成塌缩 vs 50% 真人兜底 | `E11-06` · `ch09/student/stubs.py::todo_e09_06_collapse_evolution` |
+| `09` | `toy09_grpo_chanting.py` | 第 13 章 | GRPO 唯 WER 刷分念经 vs 韵律+KL 护栏（真实对照音频） | `E13-01` · `ch10/student/stubs.py::todo_e10_11_grpo_group_advantage` |
+| `10` | `toy10_int4_vocoder_buzz.py` | 第 14 章 | 声码器离群通道逐张量 INT4 擦音归零 vs 逐通道/FP32 尾层 | `E14-07` · `ch13/student/stubs.py::todo_e13_07_hetero_quant_sqnr` |
+| `11` | `toy11_spatial_comb_se.py` | 第 18 章 | 过度降噪空洞失真（Oracle 噪声谱基线）+ 2 ms 双麦梳状滤波金属腔 | `E18-12` · `ch15/student/stubs.py::todo_e15_12_comb_filter_metrics` |
+| `12` | `toy12_watermark_wash.py` | 第 16 章 | 4-Stage 神经 Codec 洗白高频水印 vs 低频潜空间脏纸盲检 | `E16-02` · `ch17/student/stubs.py::todo_e17_02_compute_snr_db` |
+| `13` | `toy13_sarcasm_audio_blind.py` | 第 7 章 | 副语言反讽 vs Audio-Blind 纯文本失明（实时 $f_0$/停顿/气声反转） | `E07-01` · `ch07/student/stubs.py::todo_e07_01_symmetric_infonce` |
+| `14` | `toy14_eval_trap_norm_simr.py` | 第 15 章 | 评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / SIM-r 染色反转 | `E15-01` · `ch14/student/stubs.py::todo_e14_01_levenshtein_wer_cer` |
 
 ## 配合学生填坑验收
 

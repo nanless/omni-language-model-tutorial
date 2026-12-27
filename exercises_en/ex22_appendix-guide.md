@@ -455,7 +455,7 @@ Capture PCM in browser `AudioWorklet` and route downlink through `MediaStreamAud
 | **Echo & Phantom Context** | DOM `<audio>` AEC3 + played-ms truncation | Single-talk **$\mathrm{ERLE} \ge 20\ \mathrm{dB}$**; phantom leaks **$= 0$** | Cross-corr ERLE + history diff (`E22-01/09`) |
 | **Async MCP & Cache Economics** | `TaskLedger` fence $g_j$ + frozen static prefix | Stale leaks over 5 pivots **$= 0$**; cache hit **$\ge 80\%$** | Delayed callbacks + `cached_tokens` (`E22-12`) |
 
-#### Capstone Track 2: Bilingual Curation → `ms-swift` Omni LoRA SFT → Red-Lines Audit → Heterogeneous Serving (`HB-07 Workshop 2`)
+#### Capstone Track 2: Bilingual Curation → `ms-swift` Omni LoRA SFT → Red-Lines Audit → Heterogeneous Serving (`HB-07 Workshops 2–4`)
 
 1. **Data Curation & Compliance Gate (Ch 11)**: Assemble 500 bilingual ZH–EN dialogues; run SNR/DNSMOS filtering, acoustic shingle MinHash dedup (drop Jaccard $\ge 0.80$), and the four-layer license gate rejecting `NC` and `GPL-3.0` contamination.
 2. **`ms-swift` Omni LoRA SFT (Ch 12–13)**: Fine-tune Apache-2.0 `Qwen2.5-Omni-7B` (LoRA $r=16$, BF16) or `Qwen3-ASR-1.7B` with **$\rho_{\mathrm{txt}}\approx 0.50$** pure-text replay; set `ENABLE_AUDIO_OUTPUT=0` under DeepSpeed ZeRO-3 to avoid Talker stalls.

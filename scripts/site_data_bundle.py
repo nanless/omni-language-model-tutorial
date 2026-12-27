@@ -1627,12 +1627,136 @@ def parse_errata_changelog(*, root: Path = ROOT) -> list[dict[str, Any]]:
     return editions
 
 
+def _parse_hb06_table_rows(
+    md_path: Path,
+    heading_prefix: str,
+    id_pattern: str,
+    min_cols: int,
+) -> list[list[str]]:
+    """Extract cleaned Markdown table rows under a specific ### heading in HB-06."""
+    if not md_path.is_file():
+        return []
+    rows: list[list[str]] = []
+    in_section = False
+    id_re = re.compile(id_pattern)
+    for raw_line in md_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if line.startswith("### "):
+            if line.startswith(heading_prefix):
+                in_section = True
+                continue
+            if in_section:
+                break
+        elif line.startswith("## ") and in_section:
+            break
+        if not in_section or not line.startswith("|"):
+            continue
+        cells = _split_md_table_row(line)
+        if len(cells) < min_cols or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
+            continue
+        cleaned = [_strip_md(c) for c in cells]
+        if not id_re.fullmatch(cleaned[0]):
+            continue
+        rows.append(cleaned)
+    return rows
+
+
+def _classify_regulation_status(status_zh: str, status_en: str) -> str:
+    blob = f"{status_zh} {status_en}".lower()
+    if any(tok in blob for tok in ("pending", "not enacted", "审议中", "未颁布", "待决")):
+        return "pending"
+    if any(tok in blob for tok in ("enacted", "已签署")) and "in force" not in blob:
+        return "enacted"
+    if "已签署/已生效" in blob or "enacted / in force" in blob:
+        return "enacted"
+    return "in_force"
+
+
+def parse_hb06_regulations(*, root: Path = ROOT) -> list[dict[str, Any]]:
+    """Parse global audio AI regulatory schedule (HB-06 §3.4, ZH + EN single source)."""
+    zh_path = root / "codes" / "chapters" / "ch00" / "research" / "06_benchmarks_errata_and_licenses.md"
+    en_path = root / "codes" / "chapters" / "ch00" / "research_en" / "06_benchmarks_errata_and_licenses.md"
+    zh_rows = _parse_hb06_table_rows(zh_path, "### 3.4 ", r"REG-\d{2}", 6)
+    en_rows = _parse_hb06_table_rows(en_path, "### 3.4 ", r"REG-\d{2}", 6)
+    en_by_id = {row[0]: row for row in en_rows}
+
+    records: list[dict[str, Any]] = []
+    for row in zh_rows:
+        rid = row[0]
+        en_row = en_by_id.get(rid)
+        jurisdiction_zh, statute_zh, effective_zh, scope_zh, action_zh = row[1:6]
+        if en_row:
+            jurisdiction_en, statute_en, effective_en, scope_en, action_en = en_row[1:6]
+        else:
+            jurisdiction_en = _strip_cjk(jurisdiction_zh) or rid
+            statute_en = _strip_cjk(statute_zh) or rid
+            effective_en = _strip_cjk(effective_zh)
+            scope_en = _strip_cjk(scope_zh)
+            action_en = _strip_cjk(action_zh)
+        records.append(
+            {
+                "id": rid,
+                "status": _classify_regulation_status(effective_zh, effective_en),
+                "jurisdiction_zh": jurisdiction_zh,
+                "jurisdiction_en": _norm_ws(_CJK_STRIP_RE.sub(" ", jurisdiction_en)),
+                "statute_zh": statute_zh,
+                "statute_en": _norm_ws(_CJK_STRIP_RE.sub(" ", statute_en)),
+                "effective_zh": effective_zh,
+                "effective_en": _norm_ws(_CJK_STRIP_RE.sub(" ", effective_en)),
+                "scope_zh": scope_zh,
+                "scope_en": _norm_ws(_CJK_STRIP_RE.sub(" ", scope_en)),
+                "action_zh": action_zh,
+                "action_en": _norm_ws(_CJK_STRIP_RE.sub(" ", action_en)),
+                "chapter_ref": "Ch16 §16.5.3",
+            }
+        )
+    return records
+
+
+def parse_hb06_extended_catalog(*, root: Path = ROOT) -> list[dict[str, Any]]:
+    """Parse extended book-wide model/framework/benchmark catalog (HB-06 §2.3, ZH + EN)."""
+    zh_path = root / "codes" / "chapters" / "ch00" / "research" / "06_benchmarks_errata_and_licenses.md"
+    en_path = root / "codes" / "chapters" / "ch00" / "research_en" / "06_benchmarks_errata_and_licenses.md"
+    zh_rows = _parse_hb06_table_rows(zh_path, "### 2.3 ", r"EXT-\d{2,3}", 7)
+    en_rows = _parse_hb06_table_rows(en_path, "### 2.3 ", r"EXT-\d{2,3}", 7)
+    en_by_id = {row[0]: row for row in en_rows}
+
+    records: list[dict[str, Any]] = []
+    for row in zh_rows:
+        eid = row[0]
+        en_row = en_by_id.get(eid)
+        name, chapter, cat_zh, source_zh, license_zh, summary_zh = row[1:7]
+        if en_row:
+            _, _, cat_en, source_en, license_en, summary_en = en_row[1:7]
+        else:
+            cat_en = _strip_cjk(cat_zh)
+            source_en = _strip_cjk(source_zh)
+            license_en = _strip_cjk(license_zh)
+            summary_en = _strip_cjk(summary_zh)
+        records.append(
+            {
+                "id": eid,
+                "name": name,
+                "chapter": chapter,
+                "category_zh": cat_zh,
+                "category_en": _norm_ws(_CJK_STRIP_RE.sub(" ", cat_en)),
+                "source_zh": source_zh,
+                "source_en": _norm_ws(_CJK_STRIP_RE.sub(" ", source_en)),
+                "license_zh": license_zh,
+                "license_en": _norm_ws(_CJK_STRIP_RE.sub(" ", license_en)),
+                "summary_zh": summary_zh,
+                "summary_en": _norm_ws(_CJK_STRIP_RE.sub(" ", summary_en)),
+            }
+        )
+    return records
+
+
 def parse_ecosystem_bundle_data(
     manifest: dict[str, Any],
     *,
     root: Path = ROOT,
 ) -> dict[str, Any]:
-    """Build ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json."""
+    """Build ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json + HB-06."""
     cutoff_date = resolve_cutoff_date(manifest, root=root)
 
     sources_path = root / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
@@ -1822,6 +1946,8 @@ def parse_ecosystem_bundle_data(
     }
 
     changelog_errata = parse_errata_changelog(root=root)
+    regulations = parse_hb06_regulations(root=root)
+    extended_catalog = parse_hb06_extended_catalog(root=root)
 
     payload: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
@@ -1832,6 +1958,8 @@ def parse_ecosystem_bundle_data(
             "sota_matrices": len(sota_matrices),
             "sota_rows": sum(m["total_rows"] for m in sota_matrices),
             "license_gotchas": len(license_gotchas),
+            "regulations": len(regulations),
+            "extended_catalog": len(extended_catalog),
             "api_lifecycle": len(api_lifecycle),
             "metric_rulers": len(_METRIC_RULERS),
             "pricing_tables": 6,
@@ -1851,6 +1979,8 @@ def parse_ecosystem_bundle_data(
         "repos": repos,
         "sota_matrices": sota_matrices,
         "license_gotchas": license_gotchas,
+        "regulations": regulations,
+        "extended_catalog": extended_catalog,
         "api_lifecycle": api_lifecycle,
         "pricing_tracks": pricing_tracks,
         "commercial_pricing": commercial_pricing,
@@ -2270,6 +2400,26 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         errors.append(f"sota matrices {eco['counts']['sota_matrices']} < 7")
     if eco["counts"]["license_gotchas"] < 25:
         errors.append(f"license gotchas {eco['counts']['license_gotchas']} < 25")
+    regs = eco.get("regulations") or []
+    if len(regs) < 7:
+        errors.append(f"ecosystem regulations count {len(regs)} < 7")
+    for reg in regs:
+        for en_field in ("jurisdiction_en", "statute_en", "effective_en", "scope_en", "action_en"):
+            val = str(reg.get(en_field) or "")
+            if not val:
+                errors.append(f"regulation {reg.get('id')} missing {en_field}")
+            elif _CJK_STRIP_RE.search(val):
+                errors.append(f"regulation {reg.get('id')}.{en_field} contains stray CJK")
+    ext_cat = eco.get("extended_catalog") or []
+    if len(ext_cat) < 88:
+        errors.append(f"ecosystem extended_catalog count {len(ext_cat)} < 88")
+    for ext_item in ext_cat:
+        for en_field in ("name", "chapter", "category_en", "source_en", "license_en", "summary_en"):
+            val = str(ext_item.get(en_field) or "")
+            if not val:
+                errors.append(f"extended_catalog {ext_item.get('id')} missing {en_field}")
+            elif _CJK_STRIP_RE.search(val):
+                errors.append(f"extended_catalog {ext_item.get('id')}.{en_field} contains stray CJK")
     cp_out = eco.get("commercial_pricing") or {}
     for tbl_key in (
         "streaming_stt_usd_per_min",
@@ -2378,7 +2528,8 @@ def main() -> int:
             f"[OK] site_data_bundle check passed (cutoff={eco['cutoff_date']}): "
             f"glossary={gl['counts']['terms']} terms + {gl['counts']['symbols']} symbols + {gl['counts']['collisions']} collisions; "
             f"ecosystem={eco['counts']['repos']} repos + {eco['counts']['sota_matrices']} matrices ({eco['counts']['sota_rows']} rows) + "
-            f"{eco['counts']['license_gotchas']} licenses + {eco['counts']['api_lifecycle']} API notices; "
+            f"{eco['counts']['license_gotchas']} licenses + {eco['counts']['regulations']} regulations + "
+            f"{eco['counts']['extended_catalog']} extended models + {eco['counts']['api_lifecycle']} API notices; "
             f"labs={labs['count']} labs (all non-empty)"
         )
         return 0

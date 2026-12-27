@@ -980,7 +980,7 @@ main.course .course-online-note {
       <p class="course-deck">传统“识别 → 大模型 → 合成”级联像对讲机一样死等 1.15 秒，还把反讽、叹气与停顿压成苍白的纯文字。这门课从一维声波出发，用普通笔记本就能跑通的纯 NumPy 实验，带你贯通神经编解码、原生全模态主干、实时全双工打断与低显存流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="#course-tracks">🚀 选我的学习路线 <span aria-hidden="true">↓</span></a>
-        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">⏱️ 15 分钟零 GPU 上手 <span aria-hidden="true">→</span></a>
+        <a class="course-secondary" href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">⏱️ 10 分钟首听 + 15 分钟首个实验 <span aria-hidden="true">→</span></a>
       </div>
       <p class="course-trust">
         <span>普通 CPU 笔记本即可跑通</span>
@@ -1010,14 +1010,14 @@ main.course .course-online-note {
           <div class="course-hook-track is-clean">
             <div class="course-hook-track-meta">
               <span class="course-hook-track-title">A · 真诚夸奖</span>
-              <span class="course-hook-metric">短促高扬 · f0 303 Hz · 1.22 s</span>
+              <span class="course-hook-metric">短促高扬 · 音高基频 f0 303 Hz · 1.22 s</span>
             </div>
             <audio controls preload="none" aria-label="A 轨：真诚夸奖——行啊，那你可真棒！"><source src="../../assets/audio/v2/scenes/sarcasm_zh_sincere.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/assets/audio/v2/scenes/sarcasm_zh_sincere.wav" type="audio/wav"></audio>
           </div>
           <div class="course-hook-track is-warn">
             <div class="course-hook-track-meta">
               <span class="course-hook-track-title">B · 语气反讽</span>
-              <span class="course-hook-metric">轻叹降调拖长 · f0 139 Hz · 3.14 s</span>
+              <span class="course-hook-metric">轻叹降调拖长 · 音高基频 f0 139 Hz · 3.14 s</span>
             </div>
             <audio controls preload="none" aria-label="B 轨：语气反讽——行啊，那你可真棒！"><source src="../../assets/audio/v2/scenes/sarcasm_zh_ironic.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/assets/audio/v2/scenes/sarcasm_zh_ironic.wav" type="audio/wav"></audio>
           </div>
@@ -1025,11 +1025,11 @@ main.course .course-online-note {
         <div class="course-hook-verdict">
           <div class="course-verdict-box is-fail">
             <strong>传统级联（ASR → LLM）</strong>
-            <span>ASR 0% 错字，却猜错 81% 真实意图——文本窄口不可逆抹平了叹气与降调。</span>
+            <span>ASR 0% 错字，却蒸发 81% 意图信息（猜错全部 25% 反讽句，准确率封顶 75%）——文本窄口不可逆抹平了叹气与降调。</span>
           </div>
           <div class="course-verdict-box is-pass">
             <strong>原生全模态（Omni LM）</strong>
-            <span>保留 12.5 Hz 因果声学流，直接听懂副语言语气反讽。<a href="https://nanless.github.io/omni-language-model-tutorial/site/01_problem-definition.html">读第 1 章 →</a></span>
+            <span>保留 12.5 Hz 因果声学流（每秒 12.5 步、不偷看未来帧），直接听懂副语言语气反讽。<a href="https://nanless.github.io/omni-language-model-tutorial/site/01_problem-definition.html">读第 1 章 →</a></span>
           </div>
         </div>
       </div>
@@ -1046,7 +1046,7 @@ main.course .course-online-note {
         </div>
         <div class="course-latency-bars" data-duplex-bars="duplex">
           <div class="course-lbar is-duplex">
-            <div class="course-lbar-top"><span>Thinker–Talker 原生全双工（快 3.59×）</span><strong>320 ms</strong></div>
+            <div class="course-lbar-top"><span>Thinker–Talker（思考-发声双脑）原生全双工（快 3.59×）</span><strong>320 ms</strong></div>
             <div class="course-lbar-track"><span class="course-lbar-fill" style="width:27.8%"></span></div>
           </div>
           <div class="course-lbar is-cascade">
@@ -1054,23 +1054,23 @@ main.course .course-online-note {
             <div class="course-lbar-track"><span class="course-lbar-fill" style="width:100%"></span></div>
           </div>
           <div class="course-lbar is-bargein">
-            <div class="course-lbar-top"><span>真实插话收声 + KV Cache 回滚</span><strong>150 ms</strong></div>
+            <div class="course-lbar-top"><span>真实插话收声（150 ms 工程红线）+ KV Cache（记忆缓存）回滚</span><strong>150 ms</strong></div>
             <div class="course-lbar-track"><span class="course-lbar-fill" style="width:13%"></span></div>
           </div>
         </div>
-        <p class="course-duplex-note" id="course-duplex-note" aria-live="polite">原生全双工以 12.5 Hz 双流边听边说，320 ms 即可开口，逼近人类约 200 ms 的面对面接话节拍。</p>
+        <p class="course-duplex-note" id="course-duplex-note" aria-live="polite">原生全双工以 12.5 Hz 双流边听边说，320 ms 即可开口，逼近人类约 200 ms 接话节拍；插话工程停嘴红线为 150 ms，下方样音含淡出缓冲实测 170 ms 让权。</p>
         <div class="course-hook-tracks">
           <div class="course-hook-track is-clean">
             <div class="course-hook-track-meta">
               <span class="course-hook-track-title">双声道 A · 听懂“嗯嗯”附和不断流</span>
-              <span class="course-hook-metric">DUAL 保流</span>
+              <span class="course-hook-metric">DUAL（双流并行）保流</span>
             </div>
             <audio controls preload="none" aria-label="双声道 A：用户轻声附和嗯嗯，助手流畅不断流"><source src="../../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav" type="audio/wav"></audio>
           </div>
           <div class="course-hook-track is-warn">
             <div class="course-hook-track-meta">
               <span class="course-hook-track-title">双声道 B · 真实插话改口立刻停嘴</span>
-              <span class="course-hook-metric">170 ms 让权</span>
+              <span class="course-hook-metric">样音实测 170 ms 让权（红线 150 ms）</span>
             </div>
             <audio controls preload="none" aria-label="双声道 B：用户抢话改地址，助手在 170 毫秒内停嘴改口"><source src="../../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav" type="audio/wav"></audio>
           </div>
@@ -1090,12 +1090,12 @@ main.course .course-online-note {
       <article class="course-track-card" data-track-card="weekend">
         <div class="course-track-head">
           <span class="course-track-badge">⚡ 周末速览 · 6 站</span>
-          <span class="course-track-time">约 2～3 小时</span>
+          <span class="course-track-time">约 6 小时</span>
         </div>
         <h3>建立全局标尺与技术选型</h3>
         <p class="course-track-who">适合技术负责人、产品架构师，或想在周末快速看懂全模态语音体系的读者。</p>
         <ul class="course-track-stops">
-          <li><code>00a</code> 15 分钟听懂声音崩塌与速率鸿沟</li>
+          <li><code>00a</code> 10 分钟首听声音崩塌 + 15 分钟首个实验</li>
           <li><code>Ch01</code> + <code>Ch06</code> 六大范式与多流全模态主干</li>
           <li><code>Ch09</code> + <code>Ch15</code> + <code>生态看板</code> 全双工延迟、评测红线与成本选型</li>
         </ul>
@@ -1110,9 +1110,9 @@ main.course .course-online-note {
         <h3>从零跑通亚 400 ms 实时语音智能体</h3>
         <p class="course-track-who">适合语音、后端与 LLM 工程师，目标是理解全链路原理并亲手搭出可打断、低延迟的 Voice Agent。</p>
         <ul class="course-track-stops">
-          <li><code>00a</code> → <code>Ch01–Ch06</code> 前端、神经 Codec、ASR/TTS 与多流主干</li>
+          <li><code>00a</code> → <code>Ch01–Ch06</code> 前端、神经 Codec（语音压缩编码器）、ASR/TTS 与多流主干</li>
           <li><code>Ch09–Ch10</code> 全双工打断、回声消除与通话成本账本</li>
-          <li><code>Ch14–Ch15</code> → <code>HB-07</code> 异构量化流式部署与端到端毕业实战</li>
+          <li><code>Ch14–Ch15</code> → <code>HB-07</code> 异构量化（低精度压缩保声码器）流式部署与四营实战</li>
         </ul>
         <button type="button" class="course-track-btn is-primary" data-start-track="agent" data-track-entry="00a_quickstart.html">开启 Voice Agent 实战 →</button>
       </article>
@@ -1136,37 +1136,158 @@ main.course .course-online-note {
 
   <section class="course-section course-width" id="course-play" aria-labelledby="course-play-title">
     <div class="course-sec-head">
-      <p class="course-kicker">先玩再学 · 浏览器免安装交互</p>
-      <h2 id="course-play-title">先动手拖滑块，亲耳听见原理为什么成立</h2>
-      <p class="course-section-intro">精选 4 枚高频核心实验室，全部离线运行、零配环境；点开拉动参数，30 秒听清声调坍缩、打断回滚、CFG 过冲与 INT4 电流声。</p>
+      <p class="course-kicker">先玩再学 · 4 组 A/B 失效对照 + 免安装实验室</p>
+      <h2 id="course-play-title">先亲耳听见 4 类典型崩塌，再拖滑块看懂原理</h2>
+      <p class="course-section-intro">每张卡片内置同增益 A/B 试听对照（点击前请先调低音量），并直连离线浏览器实验室：30 秒听清分块爆音、附和误打断、INT4（4 位低精度压缩）擦音蜂鸣与普通话四声压平。</p>
     </div>
     <div class="course-play-grid">
-      <a class="course-play-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">
-        <span class="course-play-tag">Lab 1 · 第 3 章</span>
-        <h3>Mel 谱与 RVQ 码率失真</h3>
-        <p>压低码本层数与比特率，实时听见金属电音、普通话四声拉平与分块硬切咔哒爆音。</p>
-        <span class="course-play-go">打开实验室 →</span>
-      </a>
-      <a class="course-play-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">
-        <span class="course-play-tag">Lab 4 · 第 9 章</span>
-        <h3>全双工打断与 V2V 延迟瀑布</h3>
-        <p>实时发送“嗯”回馈词或真实插话，观察五态状态机切换、回声自打断与 KV 回滚。</p>
-        <span class="course-play-go">打开实验室 →</span>
-      </a>
-      <a class="course-play-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html">
-        <span class="course-play-tag">Lab 3 · 第 5 章</span>
-        <h3>OT-CFM 流匹配与 CFG 过冲</h3>
-        <p>对比欧拉步数 NFE 与引导系数 w，亲耳听出 w 过低发闷与 w 过高共振峰过冲削波。</p>
-        <span class="course-play-go">打开实验室 →</span>
-      </a>
-      <a class="course-play-card" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html">
-        <span class="course-play-tag">Lab 6 · 第 14 / 18 章</span>
-        <h3>异构量化、显存与空间坍缩</h3>
-        <p>感受声码器压到 INT4 时的刺耳高频电流声，切换尾段 FP32 保真并算清显存账本。</p>
-        <span class="course-play-go">打开实验室 →</span>
-      </a>
+      <article class="course-play-card">
+        <span class="course-play-tag">Case 01 · Lab 1 · 第 3 章</span>
+        <h3>分块硬切爆音 vs 16 ms Hann OLA 平滑</h3>
+        <p>实时流式切块若直接硬拼，每 160 ms 接缝会蹦出“哒、哒”咔哒声；改用 16 ms 互补窗平滑叠接后突跳直降 27.2×。</p>
+        <div class="course-hook-tracks">
+          <div class="course-hook-track is-warn">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">A · 160 ms 分块硬切爆音</span>
+              <span class="course-hook-metric">2.56 s · 接缝咔哒</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 01 A 轨：160 毫秒分块硬切产生的周期咔哒爆音"><source src="../../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch03/audio/ch03_chunk_hard_click.wav" type="audio/wav"></audio>
+          </div>
+          <div class="course-hook-track is-clean">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">B · 16 ms Hann OLA 平滑叠接</span>
+              <span class="course-hook-metric">2.56 s · 同增益修复</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 01 B 轨：16 毫秒互补 Hann 窗平滑拼接后的清晰语音"><source src="../../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav" type="audio/wav"></audio>
+          </div>
+        </div>
+        <a class="course-play-go" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">打开 Lab 1（Mel 谱与 RVQ 多层压缩码本）→</a>
+      </article>
+
+      <article class="course-play-card">
+        <span class="course-play-tag">Case 02 · Lab 4 · 第 9 章</span>
+        <h3>轻声“嗯”附和误打断 vs 双流不断流</h3>
+        <p>戴耳机听双声道（左耳用户 / 右耳助手）：粗暴门限一听见“嗯”就卡壳停嘴；五态全双工保持 DUAL（双流并行）流畅讲完。</p>
+        <div class="course-hook-tracks">
+          <div class="course-hook-track is-warn">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">A · 附和“嗯”触发误打断</span>
+              <span class="course-hook-metric">3.20 s · 立体声卡停</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 02 A 轨：用户轻声附和导致助手误停嘴"><source src="../../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav" type="audio/wav"></audio>
+          </div>
+          <div class="course-hook-track is-clean">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">B · DUAL 双流保流不断句</span>
+              <span class="course-hook-metric">3.20 s · 同增益修复</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 02 B 轨：用户轻声附和时助手维持双流流畅说完"><source src="../../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav" type="audio/wav"></audio>
+          </div>
+        </div>
+        <a class="course-play-go" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">打开 Lab 4（全双工打断与 V2V 延迟瀑布）→</a>
+      </article>
+
+      <article class="course-play-card">
+        <span class="course-play-tag">Case 03 · Lab 6 · 第 14 / 18 章</span>
+        <h3>声码器 INT4 擦音蜂鸣 vs 混合精度保真</h3>
+        <p>把波形合成尾段粗暴压成 INT4（4 位低精度压缩）会激发出刺耳高频金属蜂鸣；采用中段 INT8 + 尾段 FP32 后质感立刻回升。</p>
+        <div class="course-hook-tracks">
+          <div class="course-hook-track is-warn">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">A · 声码器全 INT4 电流蜂鸣</span>
+              <span class="course-hook-metric">2.56 s · 高频擦音畸变</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 03 A 轨：声码器全 INT4 量化后的刺耳高频电流蜂鸣"><source src="../../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav" type="audio/wav"></audio>
+          </div>
+          <div class="course-hook-track is-clean">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">B · 混合 INT8 + FP32 尾段保真</span>
+              <span class="course-hook-metric">2.56 s · 同增益修复</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 03 B 轨：混合 INT8 与 FP32 尾段保护后的清晰人声"><source src="../../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav" type="audio/wav"></audio>
+          </div>
+        </div>
+        <a class="course-play-go" href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html">打开 Lab 6（异构量化、显存与空间坍缩）→</a>
+      </article>
+
+      <article class="course-play-card">
+        <span class="course-play-tag">Case 04 · Lab 1 / Lab 3 · 第 3 / 5 章</span>
+        <h3>普通话四声被压平 vs 原始清晰四声</h3>
+        <p>极低码率粗量化会把音高基频（f0）拉成恒定 192 Hz 直线，“妈、麻、马、骂”听起来混成平板机器音；也可顺手试听流匹配 CFG 过冲。</p>
+        <div class="course-hook-tracks">
+          <div class="course-hook-track is-warn">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">A · 粗量化四声压平（f0 锁死 192 Hz）</span>
+              <span class="course-hook-metric">2.56 s · 声调坍缩</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 04 A 轨：低码率粗量化将普通话四声压成恒定平板音高"><source src="../../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav" type="audio/wav"></audio>
+          </div>
+          <div class="course-hook-track is-clean">
+            <div class="course-hook-track-meta">
+              <span class="course-hook-track-title">B · 原始清晰四声（mā / má / mǎ / mà）</span>
+              <span class="course-hook-metric">2.56 s · 同增益参考</span>
+            </div>
+            <audio controls preload="none" aria-label="Case 04 B 轨：原始清晰的普通话四声朗读参考"><source src="../../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav" type="audio/wav"><source src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav" type="audio/wav"></audio>
+          </div>
+        </div>
+        <div class="course-stage-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">打开 Lab 1 四声对照 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab03_flow_matching_ode.html">打开 Lab 3（OT-CFM 流匹配与 CFG 过冲）→</a>
+        </div>
+      </article>
     </div>
     <p class="course-play-more"><a href="https://nanless.github.io/omni-language-model-tutorial/site/labs.html">进入实验室大厅：浏览全部 14 枚交互工具 + 12 套可听崩塌微玩具 + Audio Pack v2 试听馆 →</a></p>
+  </section>
+
+  <section class="course-section course-width" id="course-workshops" aria-labelledby="course-workshops-title">
+    <div class="course-sec-head">
+      <p class="course-kicker">工程实战落地 · workshops/ 4 营零 GPU 实战营</p>
+      <h2 id="course-workshops-title">4 套独立可测工程实战营，衔接 HB-07 毕业项目</h2>
+      <p class="course-section-intro">每营均含独立代码仓与离线冒烟测试（20 项测试全支持 <code>--mode cpu-offline</code>），普通笔记本运行 <code>omni_lab.py workshop smoke</code> 即可一键验通。</p>
+    </div>
+    <div class="course-play-grid">
+      <article class="course-stage-card">
+        <span class="course-stage-num">营 1 · workshops/01_voice_agent_duplex/</span>
+        <h3>全双工 Voice Agent + 异步 MCP 工具调用</h3>
+        <p>实现词级 <code>played_ms</code> 记忆回滚、回环 MCP 查单、双处理器打断围栏与单时钟立体声取证。</p>
+        <div class="course-stage-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战指南 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/09_full-duplex-dialogue.html">Ch09 全双工</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_voice-agent-engineering.html">Ch10 Agent</a>
+        </div>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">营 2 · workshops/02_codec_eval_and_redlines/</span>
+        <h3>编解码听诊、双语 MER 与四红线 CI 门禁</h3>
+        <p>落地双边锁定文本归一化、四声基频与齿擦音探针、四条评测红线与四层合规许可门禁。</p>
+        <div class="course-stage-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战指南 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/03_neural-codecs-tokenizers.html">Ch03 Codec</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_evaluation-benchmarks-selection.html">Ch15 评测</a>
+        </div>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">营 3 · workshops/03_omni_sft_data_and_lora/</span>
+        <h3>双语清洗、防遗忘 SFT 与 Talker 权重回拼</h3>
+        <p>串联 PCM16/SNR/LSH 清洗管线、纯 NumPy 文本回放防遗忘对比与分片权重校验回拼。</p>
+        <div class="course-stage-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战指南 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_data-engineering-and-multimodal-pretraining.html">Ch11 数据</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_multimodal-sft-and-preference.html">Ch12 SFT</a>
+        </div>
+      </article>
+      <article class="course-stage-card">
+        <span class="course-stage-num">营 4 · workshops/04_streaming_edge_and_safety/</span>
+        <h3>流式压测、端侧回退、水印与安全急停</h3>
+        <p>核算帧移 RTF/TTFA 与 KV 显存账本，压测潜空间水印抗洗白、局部伪造定位与语音急停。</p>
+        <div class="course-stage-links">
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战指南 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_streaming-serving-edge.html">Ch14 部署</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/16_safety-watermarking-privacy.html">Ch16 安全</a>
+        </div>
+      </article>
+    </div>
+    <p class="course-play-more"><a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">进入 HB-07 毕业实战总手册：查看 4 营完整验收标准与零 GPU 复现命令 →</a></p>
   </section>
 
   <section class="course-section course-width" id="course-roadmap" aria-labelledby="course-roadmap-title">
@@ -1178,7 +1299,7 @@ main.course .course-online-note {
       <article class="course-stage-card">
         <span class="course-stage-num">阶段 1</span>
         <h3>入门与声音底座</h3>
-        <p>15 分钟首跑、按需数学基石、6,000× 速率鸿沟与六大系统范式。</p>
+        <p>10 分钟首听 + 15 分钟首个实验、按需数学基石、6,000× 速率鸿沟与六大系统范式。</p>
         <div class="course-stage-links">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">00a 上手</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">Ch00 数学</a>
@@ -1245,9 +1366,9 @@ main.course .course-online-note {
     <div class="course-bottom-hub" aria-label="深入浏览与离线阅读入口">
       <a class="course-hub-btn is-outline" href="https://nanless.github.io/omni-language-model-tutorial/site/00_overview.html">📖 查看完整课程大纲 (00_overview.html) →</a>
       <a class="course-hub-btn is-outline" href="https://nanless.github.io/omni-language-model-tutorial/site/labs.html">🧪 进入实验室大厅 (labs.html) →</a>
-      <a class="course-hub-btn is-solid" href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf">⬇ 下载三卷离线 PDF →</a>
+      <a class="course-hub-btn is-solid" href="https://nanless.github.io/omni-language-model-tutorial/dist/omni-lm-tutorial.pdf">⬇ 下载卷一离线 PDF（三卷完整合集见 Releases）→</a>
     </div>
-    <p class="course-cutoff-note">信息更新截止：2026-12-25 · 生态选型与价目快照见 <a href="https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html">生态看板</a>，符号与术语速查见 <a href="https://nanless.github.io/omni-language-model-tutorial/site/glossary.html">术语词典</a>，23 份独立习题册从 <a href="https://nanless.github.io/omni-language-model-tutorial/site/ex00_math-foundations.html">第 0 章习题册</a> 起步。</p>
+    <p class="course-cutoff-note">信息更新截止：2026-12-25 · 生态选型与价目快照见 <a href="https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html">生态看板</a>，符号与术语速查见 <a href="https://nanless.github.io/omni-language-model-tutorial/site/glossary.html">术语词典</a>，23 份独立习题册从 <a href="https://nanless.github.io/omni-language-model-tutorial/site/ex00_math-foundations.html">第 0 章习题册</a> 起步，三卷完整离线 PDF 合集见 <a href="https://github.com/nanless/omni-language-model-tutorial/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>。</p>
       <p class="course-license-note">双重许可：原创代码与脚本采用 <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/LICENSE">MIT</a>，原创正文、研究手册与教学插图采用 <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/LICENSE-DOCS">CC BY-NC-SA 4.0</a>；第三方组件与真实音频母源保留原许可，详见 <a href="https://github.com/nanless/omni-language-model-tutorial/blob/main/THIRD_PARTY.md">THIRD_PARTY.md</a>。</p>
   </section>
 </main>

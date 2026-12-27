@@ -40,6 +40,12 @@
 | **优化投机级联** | `370～410 ms` | 结合语义端点预测、大模型抢跑与子句流式合成明显提速 | 第 1 章、第 10 章 |
 | **原生全双工 S2S** | 机内 `240 ms`，含 `80 ms` 网络后 `320 ms` | 打电话式边听边说，逼近人类约 `200 ms` 接话节拍 | 图 0、`00a`、第 1、9～10 章 |
 
+> **3 秒咖啡馆订单语音穿全书 8 模块预览**（播放前请调低音量）：试听 [hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（*“请帮我取消四十二号订单，嘶——算了，还是送到三楼咖啡馆吧。”*，`16 kHz` 单声道 `3.20 s`）。这一句贯穿全书 8 个模块：
+>
+> - **模块 0～2（前端、编解码与核心任务）**：听辨 `4×` 混叠与速率差，经 `100 Hz` 梅尔谱与 `12.5 Hz` 神经编解码压成离散码本，再用流式识别听写数字与词并由流匹配与多流主干生成回复。
+> - **模块 3～4（推理与全双工交互）**：听懂句中停顿与反悔语气，在 `320 ms` 内全双工接话，并在真实插话时按 `150 ms` 工程红线收声（样音含淡出缓冲实测 `170 ms` 让权）。
+> - **模块 5～8（对齐、部署与前沿实战）**：滤除咖啡馆人声底噪并用文本回放与音频 RL 对齐，用混合精度保护高频“嘶”擦音并过四红线门禁，最后衔接阵列增强、连续扩散与 `HB-07` 四营实战。
+
 ---
 
 <a name="sec-2"></a>
@@ -50,11 +56,11 @@
 
 | 课程模块 | 章节入口 | 学完能解决的核心问题 |
 |---|---|---|
-| **模块 0 · 起步与听觉入口** | [导读](00_overview.md) · [入门前哨 `00a`](00a_quickstart.md) · [第 0 章 数学基石](00_math-foundations.md) · [第 1 章 问题定义与六大范式](01_problem-definition.md) | 10 分钟亲耳听出声音崩塌，补齐采样/STFT/卷积/注意力/RoPE 底座，算清速率差、KV 显存与语音税 |
+| **模块 0 · 起步与听觉入口** | [导读](00_overview.md) · [入门前哨 `00a`](00a_quickstart.md) · [第 0 章 数学基石](00_math-foundations.md) · [第 1 章 问题定义与六大范式](01_problem-definition.md) | 10 分钟首听声音崩塌 + 15 分钟首个零 GPU 实验，补齐采样/STFT/卷积/注意力/RoPE 底座，算清速率差、KV 显存与语音税 |
 | **模块 1 · 听觉前端与编解码** | [第 2 章 声学前端与 SSL](02_acoustic-frontends-ssl.md) · [第 3 章 神经编解码与 Tokenizer](03_neural-codecs-tokenizers.md) | 把连续波形压成 `50 → 12.5 Hz` 表征与离散码本，解决码本塌缩、四声拉平与分块咔哒爆音 |
 | **模块 2 · 单流听说与全模态主干** | [第 4 章 识别与同传](04_asr-translation-speaker.md) · [第 5 章 语音生成与克隆](05_tts-speech-generation.md) · [第 6 章 多流全模态架构](06_multistream-omni-architectures.md) | 贯通 CTC 听写、OT-CFM 流匹配发声、Delay Pattern、3D TMRoPE 与 Thinker–Talker 双脑解耦 |
 | **模块 3 · 听觉推理与音画生成** | [第 7 章 音频理解与推理](07_audio-understanding-reasoning.md) · [第 8 章 音乐音效与音画生成](08_music-sfx-av-generation.md) | 听出反讽、停顿与环境线索，避免声学幻觉，生成节拍稳定且画声同步的音乐与音效 |
-| **模块 4 · 全双工与 Voice Agent** | [第 9 章 全双工对话](09_full-duplex-dialogue.md) · [第 10 章 Voice Agent 工程](10_voice-agent-engineering.md) | 区分轻声附和与真插话，实现 150 ms 停嘴、`played_ms` 精确记忆回滚与通话成本核算 |
+| **模块 4 · 全双工与 Voice Agent** | [第 9 章 全双工对话](09_full-duplex-dialogue.md) · [第 10 章 Voice Agent 工程](10_voice-agent-engineering.md) | 区分轻声附和与真插话，实现 `150 ms` 停嘴红线（样音实测 `170 ms` 让权）、`played_ms` 精确记忆回滚与通话成本核算 |
 | **模块 5 · 数据、微调与强化学习** | [第 11 章 数据与预训练](11_data-engineering-and-multimodal-pretraining.md) · [第 12 章 SFT 与离线偏好](12_multimodal-sft-and-preference.md) · [第 13 章 音频强化学习](13_audio-reinforcement-learning.md) | 清洗野生录音并靠文本回放防遗忘，化解 DPO 长度偏置与 GRPO 刷分机械腔 |
 | **模块 6 · 流式部署、评测与安全** | [第 14 章 流式推理与量化](14_streaming-serving-edge.md) · [第 15 章 评测红线与选型](15_evaluation-benchmarks-selection.md) · [第 16 章 安全、水印与隐私](16_safety-watermarking-privacy.md) | 排查显存带宽墙并保护敏感声码器，用四条评测红线与四层许可门禁完成商用签收 |
 | **模块 7 · 前沿专题（选修）** | [第 17 章 连续与扩散音频 LM](17_continuous-and-diffusion-audio-lm.md) · [第 18 章 空间声场与阵列](18_spatial-array-enhancement-bridge.md) · [第 19 章 具身音画与 GUI Agent](19_embodied-av-avatars-gui-agents.md) · [第 20 章 临床神经与科学声学](20_clinical-neuro-and-scientific-acoustics.md) | 探索无 Tokenizer 连续/扩散生成、5 ms 助听器延迟红线、机器人急停、病理语音与工业异响 |
@@ -81,14 +87,14 @@
 
 | 轨道 | 适用人群与投入 | 必读范围与直通重点 |
 |---|---|---|
-| **Track A · 速览与选型** | 架构师、技术负责人（`6～8 小时`） | `00a` → 第 0 章关卡 1A → 第 1、9～10、§11.2、§14.2～14.3、第 15 章 |
+| **Track A · 速览与选型** | 架构师、技术负责人（`6 小时`） | `00a` → 第 0 章关卡 1A → 第 1、9～10、§11.2、§14.2～14.3、第 15 章 |
 | **Track B · 零基础主线** | 初学者与系统工程师（`4～6 周`） | 按上方 4 周里程碑顺读第 0～16 章（含 §3.3.4 声调、§4.2.5 语码转换与 §4.3 同传）→ `HB-07` |
 | **Track C · DSP / LLM 直通** | 已有信号处理或文本 LLM 经验（`2～4 周`） | 跳过已熟入门，直攻第 3、5～6、9～14 章（LLM 补第 1～2 章，DSP 补第 18 章）→ `HB-07` |
 | **Track D · 前沿深研** | 算法研究员与全栈复现（`10～14 周`） | Track B 全量 + `[★★]` 进阶节 + 第 17～20 章 + 附录 C + `HB-00`–`HB-07` |
 
 <a id="omni-mini-14d"></a>
 
-> **两周紧凑速通指针（Omni-Mini 9 站）**：如果只有 14 天，可只做各章标有“Omni-Mini 贯通站”的 9 处纯 NumPy 填空与核心实验——依次串联[第 0 章 站 1a](00_math-foundations.md#omni-mini-1a)、[第 2 章 站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)、[第 3 章 站 2](03_neural-codecs-tokenizers.md#omni-mini-2)、[第 4 章 站 3](04_asr-translation-speaker.md#omni-mini-3)、[第 5 章 站 4](05_tts-speech-generation.md#omni-mini-4)、[第 6 章 站 5](06_multistream-omni-architectures.md#omni-mini-5)、[第 9 章 站 6](09_full-duplex-dialogue.md#omni-mini-6)、[第 10 章 站 7](10_voice-agent-engineering.md#omni-mini-7)、[第 12 章 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)、[第 13 章 站 8b](13_audio-reinforcement-learning.md#omni-mini-8b)、[第 14 章 站 9a](14_streaming-serving-edge.md#omni-mini-9a)与[第 15 章 站 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b)，直接衔接 `HB-07`。
+> **两周紧凑速通指针（Omni-Mini 9 大主题站 · 12 处实操锚点）**：如果只有 14 天，可只做全书 9 大主题站共 12 处标有“Omni-Mini 贯通站”的纯 NumPy 填空与核心实验（其中站 1、站 8、站 9 各拆为 a/b 两处衔接节点）——依次串联[第 0 章 站 1a](00_math-foundations.md#omni-mini-1a)、[第 2 章 站 1b](02_acoustic-frontends-ssl.md#omni-mini-1b)、[第 3 章 站 2](03_neural-codecs-tokenizers.md#omni-mini-2)、[第 4 章 站 3](04_asr-translation-speaker.md#omni-mini-3)、[第 5 章 站 4](05_tts-speech-generation.md#omni-mini-4)、[第 6 章 站 5](06_multistream-omni-architectures.md#omni-mini-5)、[第 9 章 站 6](09_full-duplex-dialogue.md#omni-mini-6)、[第 10 章 站 7](10_voice-agent-engineering.md#omni-mini-7)、[第 12 章 站 8a](12_multimodal-sft-and-preference.md#omni-mini-8a)、[第 13 章 站 8b](13_audio-reinforcement-learning.md#omni-mini-8b)、[第 14 章 站 9a](14_streaming-serving-edge.md#omni-mini-9a)与[第 15 章 站 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b)，直接衔接 `HB-07`。
 
 ---
 
@@ -127,7 +133,7 @@
 - [ ] **第 4 步**：通读[第 0 章关卡 1A](00_math-foundations.md#sec-0-1)的 4 节实数直觉，再直入[第 1 章](01_problem-definition.md)建立全书版图。
 - [ ] **第 5 步**：收藏[互动白话词典](../site/glossary.html)、[全景生态看板](../site/ecosystem.html)与[附录 B 排障树](22_appendix-guide.md)，正式推进第 2 周。
 
-先不必急着背诵任何术语或公式。在接下来的[入门前哨](00a_quickstart.md)里，我们只需 10 分钟就能完成环境体检、亲耳听出一段 3.20 秒咖啡馆语音如何在错误采样与单层码本下彻底崩塌，并亲手跑出你的第一段纯 NumPy 语音实验。准备好了，就翻到下一篇动手。
+先不必急着背诵任何术语或公式。在接下来的[入门前哨](00a_quickstart.md)里，只需 10 分钟首听与环境体检、再花 15 分钟跑通你的第一段纯 NumPy 语音实验，就能亲耳听出一段 3.20 秒咖啡馆语音如何在错误采样与单层码本下彻底崩塌。准备好了，就翻到下一篇动手。
 
 ---
 

@@ -75,7 +75,7 @@ TDM interleaved timeline:  [User 1 | System 1 | User 2 | System 2 | User 3 | Sys
 
 ![Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy](../figures_en/fig93_concept_five_model_boundaries.png)
 
-Figure 93 lays out both maps side by side. On the left, nested boxes fix strict membership: a text-only model without tool execution is an ALM, a model that deafens its microphone while playing is at most half-duplex SDM, and Voice Agent wraps the outer engineering loop. On the right, turn-taking control descends from external scripts (L0) into synchronous token streams (L2) and continuous latent states (L3).
+Figure 93 lays out both maps side by side. On the left, side-by-side progressive cards separate the five model classes: text-only models without tools are ALMs, direct speech-output models are SLMs, and mute-while-playing systems are at most half-duplex SDMs. Native multimodal models form OLMs/Omni, while Voice Agents wrap transport, echo cancellation, and tool loops. On the right, turn-taking control descends from external scripts (L0) into synchronous token streams (L2) and continuous latent states (L3).
 
 ---
 

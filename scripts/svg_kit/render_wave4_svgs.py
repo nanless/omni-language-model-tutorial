@@ -111,8 +111,9 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
     right_w = avail_w - left_w - col_gap
 
     title = "掩码扩散天平与流匹配时间轴"
-    subtitle = "1/τ 权重与掩码数抵消守恒，对照相反生成方向"
-    footer = "掩码数∝τ与权重1/τ严格抵消守恒；掩码扩散1→0生成，流匹配0→1生成。"
+    subtitle = "1/τ_{rev} 权重与掩码数抵消守恒，对照相反生成方向"
+    desc_plain = "1/τ_rev 权重与掩码数抵消守恒，对照相反生成方向"
+    footer = "掩码数∝τ_{rev}与权重1/τ_{rev}严格抵消守恒；掩码扩散 τ_{rev}: 1→0 生成，流匹配 τ: 0→1 生成。"
 
     top_h = 338.0
     bot_h = 214.0
@@ -120,8 +121,14 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
     footer_h = max(38.0, len(footer_lines) * 16.5 + 16.0)
     total_h = 84.0 + top_h + 14.0 + bot_h + 14.0 + footer_h + 18.0
 
-    c = SvgCanvas(width, total_h, title=title, desc=subtitle)
-    y_cur = c.draw_header(title, subtitle, pad_x=pad_x)
+    c = SvgCanvas(width, total_h, title=title, desc=desc_plain)
+    # Render editorial header with math_sub_sup=True on subtitle for τ_{rev}
+    top_y_hdr = 18.0
+    c.rect(pad_x, top_y_hdr, 5, 38, fill=SEMANTIC["teal"]["fg"], rx=2)
+    c.text(pad_x + 14, top_y_hdr + 12, title, size=16.5, fill=PALETTE["ink"], weight=700, serif=True, anchor="start")
+    c.text(pad_x + 14, top_y_hdr + 32, subtitle, size=11.5, fill=PALETTE["ink_3"], weight=400, anchor="start", math_sub_sup=True)
+    c.line(pad_x, top_y_hdr + 48, width - pad_x, top_y_hdr + 48, stroke=PALETTE["line"], stroke_width=1.0)
+    y_cur = top_y_hdr + 48 + 14
 
     # ---------------- Top-Left Panel (a): Physical Fulcrum Balance Scale ----------------
     lx, ly, lw, lh = c.card(
@@ -178,7 +185,7 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
         res_line: str,
     ) -> None:
         tok = color_token(col)
-        c.text(cx_p, ly + 17.0, pan_title, size=10.4, fill=tok["dark"], weight=700, anchor="middle")
+        c.text(cx_p, ly + 17.0, pan_title, size=10.4, fill=tok["dark"], weight=700, anchor="middle", math_sub_sup=True)
 
         # 4 character tiles sitting on the pan
         tw_t, th_t, gap_t = 48.0, 44.0, 8.0
@@ -218,7 +225,7 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
 
     draw_scale_pan(
         left_cx,
-        pan_title="左盘 τ=0.25",
+        pan_title="左盘 τ_{rev}=0.25",
         col="teal",
         tokens=[("今", False), ("天", False), ("下", True), ("雨", False)],
         calc_line="1掩×4.0",
@@ -226,7 +233,7 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
     )
     draw_scale_pan(
         right_cx,
-        pan_title="右盘 τ=0.75",
+        pan_title="右盘 τ_{rev}=0.75",
         col="amber",
         tokens=[("今", False), ("天", True), ("下", True), ("雨", True)],
         calc_line="3掩×1.333",
@@ -237,11 +244,21 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
 
     # ---------------- Top-Right Panel (b): Inverse Conservation Curve ----------------
     rx0 = pad_x + left_w + col_gap
-    rx, ry, rw, rh = c.card(
-        rx0, y_cur, right_w, top_h,
-        header="(b) 反比守恒：τ·(1/τ)≡1",
-        color="indigo", fill=PALETTE["surface"], header_h=30.0, header_size=11.5,
+    tok_b = color_token("indigo")
+    c.rect(rx0, y_cur, right_w, top_h, fill=PALETTE["surface"], stroke=tok_b["border"], stroke_width=1.35, rx=7.0)
+    c.rect(rx0 + 1, y_cur + 1, right_w - 2, 30.0, fill=tok_b["fg"], stroke="none", rx=6.0)
+    c.rect(rx0 + 1, y_cur + 24.0, right_w - 2, 7.0, fill=tok_b["fg"], stroke="none", rx=0)
+    c.text(
+        rx0 + right_w / 2.0,
+        y_cur + 16.0,
+        "(b) 反比守恒：τ_{rev}·(1/τ_{rev})≡1",
+        size=11.5,
+        fill="#FFFFFF",
+        weight=700,
+        anchor="middle",
+        math_sub_sup=True,
     )
+    rx, ry, rw, rh = rx0 + 12.0, y_cur + 40.0, right_w - 24.0, top_h - 48.0
 
     gx0 = rx + 42.0
     gx1 = rx + rw - 14.0
@@ -299,19 +316,19 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
     c.text(mx_tau(0.50), my_v(0.62), "0.75×1.33=1", size=9.0, fill=SEMANTIC["amber"]["dark"], weight=700, anchor="middle", mono=True)
 
     # Compact legend
-    leg_x = mx_tau(0.50)
+    leg_x = mx_tau(0.45)
     leg_y = gy_top + 4.0
     c.rect(leg_x, leg_y, gx1 - leg_x - 2.0, 56.0, fill=PALETTE["panel"], stroke=PALETTE["line"], stroke_width=0.9, rx=5)
     c.line(leg_x + 10.0, leg_y + 15.0, leg_x + 32.0, leg_y + 15.0, stroke=SEMANTIC["teal"]["fg"], stroke_width=2.4)
-    c.text(leg_x + 38.0, leg_y + 15.0, "w(τ)=1/τ", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True)
+    c.text(leg_x + 38.0, leg_y + 15.0, "w(τ_{rev})=1/τ_{rev}", size=9.2, fill=SEMANTIC["teal"]["dark"], weight=700, mono=True, math_sub_sup=True)
     c.line(leg_x + 10.0, leg_y + 33.0, leg_x + 32.0, leg_y + 33.0, stroke=SEMANTIC["indigo"]["fg"], stroke_width=2.1, dash="5,3")
-    c.text(leg_x + 38.0, leg_y + 33.0, "N_mask=4τ", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, mono=True)
+    c.text(leg_x + 38.0, leg_y + 33.0, "N_{mask}=4τ_{rev}", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, mono=True, math_sub_sup=True)
     c.text(leg_x + 10.0, leg_y + 49.0, "阴影面积≡1", size=9.0, fill=SEMANTIC["green"]["dark"], weight=700)
 
     # Axes
     c.line(gx0, gy_top - 4.0, gx0, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.2)
     c.line(gx0, gy_bot, gx1 + 4.0, gy_bot, stroke=PALETTE["ink_2"], stroke_width=1.2, arrow_end="ink")
-    c.text((gx0 + gx1) / 2.0, gy_bot + 29.0, "掩码率 τ∈(0,1]", size=9.4, fill=PALETTE["ink_2"], weight=600, anchor="middle")
+    c.text((gx0 + gx1) / 2.0, gy_bot + 29.0, "掩码率 τ_{rev}∈(0,1]", size=9.4, fill=PALETTE["ink_2"], weight=600, anchor="middle", math_sub_sup=True)
 
     # ---------------- Bottom Panel (c): Reversed Time-Evolution Visual Tracks ----------------
     bot_y = y_cur + top_h + 14.0
@@ -332,11 +349,11 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
     c.text(bx + 2.0 + lbl_w / 2.0, r1_y + 11.0, "推理 1→0", size=9.2, fill=PALETTE["ink_2"], anchor="middle", mono=True)
 
     snap_specs = [
-        ("τ=0 干净", [("今", False), ("天", False), ("下", False), ("雨", False)]),
+        ("τ_{rev}=0 干净", [("今", False), ("天", False), ("下", False), ("雨", False)]),
         ("0.25", [("今", False), ("天", False), ("下", True), ("雨", False)]),
         ("0.50", [("今", False), ("天", True), ("下", True), ("雨", False)]),
         ("0.75", [("今", False), ("天", True), ("下", True), ("雨", True)]),
-        ("τ=1 全掩", [("今", True), ("天", True), ("下", True), ("雨", True)]),
+        ("τ_{rev}=1 全掩", [("今", True), ("天", True), ("下", True), ("雨", True)]),
     ]
     n_snaps = len(snap_specs)
     mw_t, mh_t, mgap = 24.0, 26.0, 3.0
@@ -353,7 +370,7 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
             else:
                 c.rect(tx_i, gy_s, mw_t, mh_t, fill=SEMANTIC["green"]["soft"], stroke=SEMANTIC["green"]["fg"], stroke_width=1.1, rx=3)
                 c.text(tx_i + mw_t / 2.0, gy_s + mh_t / 2.0, ch, size=10.2, fill=SEMANTIC["green"]["dark"], weight=700, anchor="middle")
-        c.text(gx_s + group_w / 2.0, gy_s + mh_t + 12.0, slbl, size=9.0, fill=PALETTE["ink_3"], weight=600, anchor="middle")
+        c.text(gx_s + group_w / 2.0, gy_s + mh_t + 12.0, slbl, size=9.0, fill=PALETTE["ink_3"], weight=600, anchor="middle", math_sub_sup=True)
         if s_idx < n_snaps - 1:
             ax_a = gx_s + group_w + 8.0
             ax_b = trk_x0 + ((s_idx + 1) / (n_snaps - 1)) * span_w - 8.0
@@ -422,7 +439,14 @@ def build_ch17_masked_diff_balance() -> tuple[str, SvgCanvas]:
     c.rect(fl_mid - 98.0, r2_y - 15.0, 196.0, 22.0, fill=PALETTE["surface"], stroke=SEMANTIC["indigo"]["border"], stroke_width=1.0, rx=11)
     c.text(fl_mid, r2_y - 4.0, "ODE 直线流 0→1（反向）", size=9.2, fill=SEMANTIC["indigo"]["dark"], weight=700, anchor="middle")
 
-    c.draw_footer(footer, bot_y + bot_h + 14.0, pad_x=pad_x, color="teal")
+    # Footer with math_sub_sup=True so τ_{rev} renders proper subscript
+    fy_bar = bot_y + bot_h + 14.0
+    tok_f = color_token("teal")
+    f_lines = wrap_text(footer, avail_w - 28, font_size=11.2, bold=False)
+    f_box_h = max(34.0, len(f_lines) * 16.5 + 16.0)
+    c.rect(pad_x, fy_bar, avail_w, f_box_h, fill=PALETTE["surface"], stroke=tok_f["border"], stroke_width=1.2, rx=6)
+    c.rect(pad_x, fy_bar, 4.5, f_box_h, fill=tok_f["fg"], stroke="none", rx=2)
+    c.multiline_text(pad_x + 15, fy_bar + f_box_h / 2.0, f_lines, size=11.2, fill=PALETTE["ink_2"], weight=600, v_align="middle", math_sub_sup=True)
     return c.to_svg(), c
 
 

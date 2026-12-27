@@ -40,6 +40,12 @@ Throughout the book, end-to-end Voice-to-Voice (`V2V`) latency follows three can
 | **Optimized Speculative Cascade** | `370–410 ms` | Much snappier via semantic endpointing, speculative LLM pre-generation, and clause-level streaming TTS | Ch. 1, Ch. 10 |
 | **Native Full-Duplex S2S** | `240 ms` on-server; `320 ms` with an `80 ms` network buffer | Phone-call cadence—listening while speaking, approaching the ~`200 ms` human gap | Fig. 0, `00a`, Ch. 1, 9–10 |
 
+> **Preview Card — One 3.20-Second Cafe Order Across All 8 Modules** (lower volume first): listen to [hero_en_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) (*"Please cancel order forty-two... wait, actually send it to the third-floor cafe."*, `16 kHz` mono). This single clip threads through the whole book:
+>
+> - **Modules 0–2 (Front-End, Codecs & Core Tasks)**: hear `4×` aliasing and the rate gap, compress the wave via `100 Hz` Mel frames and `12.5 Hz` neural codecs, then transcribe digits and drive flow-matching plus multi-stream backbones.
+> - **Modules 3–4 (Reasoning & Full-Duplex)**: read hesitation and mid-sentence intent shifts, answer in `320 ms`, and yield on real barge-in (`150 ms` engineering target; `170 ms` measured in the stereo clip with fade-out).
+> - **Modules 5–8 (Alignment, Serving & Frontiers)**: filter cafe babble with text-replay SFT and audio RL, guard crisp `/s/` sibilants with mixed precision and four evaluation checks, and bridge into spatial arrays, diffusion LMs, and the four `HB-07` workshops.
+
 ---
 
 <a name="sec-2"></a>
@@ -54,11 +60,11 @@ The tutorial separates core principles, frontier recipes, and drills into three 
 
 | Course Module | Chapters | Core Problems You Will Solve |
 |---|---|---|
-| **Module 0 · Entry & Auditory Intuition** | [Overview](00_overview.md) · [Quickstart `00a`](00a_quickstart.md) · [Ch. 0 Math Foundations](00_math-foundations.md) · [Ch. 1 Problem Definition & Six Paradigms](01_problem-definition.md) | Hear acoustic failure modes in 10 minutes; master sampling, STFT, causal convolutions, attention, and RoPE; budget the rate gap, KV VRAM, and the voice tax |
+| **Module 0 · Entry & Auditory Intuition** | [Overview](00_overview.md) · [Quickstart `00a`](00a_quickstart.md) · [Ch. 0 Math Foundations](00_math-foundations.md) · [Ch. 1 Problem Definition & Six Paradigms](01_problem-definition.md) | 10-min first listen to acoustic failure modes + 15-min first zero-GPU lab; master sampling, STFT, causal convolutions, attention, and RoPE; budget the rate gap, KV VRAM, and the voice tax |
 | **Module 1 · Front-Ends & Neural Codecs** | [Ch. 2 Acoustic Front-Ends & SSL](02_acoustic-frontends-ssl.md) · [Ch. 3 Neural Codecs & Tokenizers](03_neural-codecs-tokenizers.md) | Compress waveforms down to `50 → 12.5 Hz` representations and discrete codebooks while fixing codebook collapse, flattened lexical tones, and chunk clicks |
 | **Module 2 · Hearing, Speaking & Omni Backbones** | [Ch. 4 ASR, Translation & Speakers](04_asr-translation-speaker.md) · [Ch. 5 Speech Generation & Cloning](05_tts-speech-generation.md) · [Ch. 6 Multi-Stream Omni Architectures](06_multistream-omni-architectures.md) | Connect CTC transcription, OT-CFM flow-matching synthesis, Delay Patterns, 3D TMRoPE, and Thinker–Talker dual-brain decoupling |
 | **Module 3 · Audio Reasoning & AV Generation** | [Ch. 7 Audio Understanding & Reasoning](07_audio-understanding-reasoning.md) · [Ch. 8 Music, SFX & AV Generation](08_music-sfx-av-generation.md) | Catch sarcasm, pauses, and ambient cues without acoustic hallucination; generate beat-stable music and synchronized audio-video scenes |
-| **Module 4 · Full-Duplex & Voice Agents** | [Ch. 9 Full-Duplex Dialogue](09_full-duplex-dialogue.md) · [Ch. 10 Voice Agent Engineering](10_voice-agent-engineering.md) | Separate polite backchannels from true interruptions, yield within `150 ms`, roll back history by `played_ms`, and budget per-minute call costs |
+| **Module 4 · Full-Duplex & Voice Agents** | [Ch. 9 Full-Duplex Dialogue](09_full-duplex-dialogue.md) · [Ch. 10 Voice Agent Engineering](10_voice-agent-engineering.md) | Separate polite backchannels from true interruptions, hit the `150 ms` yield target (`170 ms` measured clip stop), roll back history by `played_ms`, and budget per-minute call costs |
 | **Module 5 · Data, SFT & Audio RL** | [Ch. 11 Data & Pretraining](11_data-engineering-and-multimodal-pretraining.md) · [Ch. 12 SFT & Preference Alignment](12_multimodal-sft-and-preference.md) · [Ch. 13 Audio Reinforcement Learning](13_audio-reinforcement-learning.md) | Clean wild recordings, prevent catastrophic forgetting with text replay, cure DPO duration bias, and stop GRPO robotic reward hacking |
 | **Module 6 · Streaming Serving, Eval & Safety** | [Ch. 14 Streaming Serving & Quantization](14_streaming-serving-edge.md) · [Ch. 15 Evaluation & Selection](15_evaluation-benchmarks-selection.md) · [Ch. 16 Safety, Watermarking & Privacy](16_safety-watermarking-privacy.md) | Diagnose VRAM bandwidth walls, protect fragile vocoders under mixed quantization, and apply four evaluation red lines plus four-layer license gates |
 | **Module 7 · Frontier Topics (Elective)** | [Ch. 17 Continuous & Diffusion Audio LM](17_continuous-and-diffusion-audio-lm.md) · [Ch. 18 Spatial Sound & Arrays](18_spatial-array-enhancement-bridge.md) · [Ch. 19 Embodied AV & GUI Agents](19_embodied-av-avatars-gui-agents.md) · [Ch. 20 Clinical, Neuro & Scientific Acoustics](20_clinical-neuro-and-scientific-acoustics.md) | Explore tokenizer-free continuous/diffusion audio, the `5 ms` hearing-aid latency floor, robot emergency stops, clinical speech, and industrial fault acoustics |
@@ -85,14 +91,14 @@ If your schedule or background differs from the four-week spine, match your path
 
 | Track | Best For & Time Budget | Required Scope & Focus |
 |---|---|---|
-| **Track A · Sprint & Selection** | Architects, tech leads (`6–8 hours`) | `00a` → Ch. 0 Gate 1A → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15 |
+| **Track A · Sprint & Selection** | Architects, tech leads (`6 hours`) | `00a` → Ch. 0 Gate 1A → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15 |
 | **Track B · Zero-Background Spine** | Beginners & systems engineers (`4–6 weeks`) | Follow the 4-week roadmap through Ch. 0–16 (including §3.3.4 lexical tones, §4.2.5 code-switching, §4.3 simultaneous translation) → `HB-07` |
 | **Track C · DSP / LLM Fast-Track** | Readers with DSP or text-LLM experience (`2–4 weeks`) | Skip familiar basics; target Ch. 3, 5–6, 9–14 (LLM engineers add Ch. 1–2; DSP engineers add Ch. 18) → `HB-07` |
 | **Track D · Frontier Research** | Researchers & full-stack reproducers (`10–14 weeks`) | Full Track B + `[★★]` sections + Ch. 17–20 + Appendix C + `HB-00`–`HB-07` |
 
 <a id="omni-mini-14d"></a>
 
-> **14-Day Compact Route (`Omni-Mini` 9 Stations)**: Short on time? Complete only the nine pure-NumPy coding stations across the book, then step straight into `HB-07`. Walk sequentially through [Ch. 0 · Station 1a](00_math-foundations.md#omni-mini-1a), [Ch. 2 · Station 1b](02_acoustic-frontends-ssl.md#omni-mini-1b), [Ch. 3 · Station 2](03_neural-codecs-tokenizers.md#omni-mini-2), [Ch. 4 · Station 3](04_asr-translation-speaker.md#omni-mini-3), [Ch. 5 · Station 4](05_tts-speech-generation.md#omni-mini-4), and [Ch. 6 · Station 5](06_multistream-omni-architectures.md#omni-mini-5). Finish with [Ch. 9 · Station 6](09_full-duplex-dialogue.md#omni-mini-6), [Ch. 10 · Station 7](10_voice-agent-engineering.md#omni-mini-7), [Ch. 12 · Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a), [Ch. 13 · Station 8b](13_audio-reinforcement-learning.md#omni-mini-8b), [Ch. 14 · Station 9a](14_streaming-serving-edge.md#omni-mini-9a), and [Ch. 15 · Station 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b).
+> **14-Day Compact Route (`Omni-Mini`: 9 Thematic Stations, 12 Hands-On Checkpoints)**: Short on time? Complete only the 12 pure-NumPy coding checkpoints organized into 9 thematic stations across the book (Stations 1, 8, and 9 each split into an `a`/`b` pair), then step straight into `HB-07`. Walk sequentially through [Ch. 0 · Station 1a](00_math-foundations.md#omni-mini-1a), [Ch. 2 · Station 1b](02_acoustic-frontends-ssl.md#omni-mini-1b), [Ch. 3 · Station 2](03_neural-codecs-tokenizers.md#omni-mini-2), [Ch. 4 · Station 3](04_asr-translation-speaker.md#omni-mini-3), [Ch. 5 · Station 4](05_tts-speech-generation.md#omni-mini-4), and [Ch. 6 · Station 5](06_multistream-omni-architectures.md#omni-mini-5). Finish with [Ch. 9 · Station 6](09_full-duplex-dialogue.md#omni-mini-6), [Ch. 10 · Station 7](10_voice-agent-engineering.md#omni-mini-7), [Ch. 12 · Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a), [Ch. 13 · Station 8b](13_audio-reinforcement-learning.md#omni-mini-8b), [Ch. 14 · Station 9a](14_streaming-serving-edge.md#omni-mini-9a), and [Ch. 15 · Station 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b).
 
 ---
 
@@ -131,7 +137,7 @@ Once you create the lightweight `.venv` in the [Quickstart](00a_quickstart.md), 
 - [ ] **Step 4**: Read the four real-valued sections of [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1), then step straight into [Chapter 1](01_problem-definition.md) for the field map.
 - [ ] **Step 5**: Bookmark the [Interactive Glossary](../site_en/glossary.html), [Ecosystem Dashboard](../site_en/ecosystem.html), and [Appendix B Triage Tree](22_appendix-guide.md) before entering Week 2.
 
-There is no need to memorize jargon or formulas up front. In the [Quickstart](00a_quickstart.md) right ahead, ten minutes is all it takes to run your environment health check, hear a 3.20-second cafe order fall apart under bad sampling and single-stage quantization, and run your first pure-NumPy speech pipeline. Whenever you are ready, turn the page and dive in.
+There is no need to memorize jargon or formulas up front. In the [Quickstart](00a_quickstart.md) right ahead, 10 minutes for your first listen and environment check plus 15 minutes for your first pure-NumPy lab is all it takes to hear a 3.20-second cafe order fall apart under bad sampling and single-stage quantization. Whenever you are ready, turn the page and dive in.
 
 ---
 

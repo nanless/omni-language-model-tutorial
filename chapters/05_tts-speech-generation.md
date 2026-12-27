@@ -46,7 +46,7 @@
 
 | 代表体系（状态与许可） | 路线与语音表示 | 核心工程特性 | 代表延迟 / 精度口径 |
 |---|---|---|---|
-| **Qwen3-TTS-12Hz**（开源，**Apache-2.0**） | 纯离散双轨 AR，`12.5 Hz`（1 语义 + 15 RVQ） | 因果卷积直出波形，免多步 ODE；原生适配 vLLM 流式栈 | 官方单并发首包 `0.6B = 97 ms`（`93 + 4`），`1.7B = 101 ms` |
+| **Qwen3-TTS-12Hz**（开源，**Apache-2.0**；同系列另含 **`25Hz`** 单码本 + 分块流匹配版） | 纯离散双轨 AR，`12.5 Hz`（1 语义 + 15 RVQ）；`25Hz` 版走混合流式 CFM | `12Hz` 因果卷积直出波形、免多步 ODE 且原生适配 vLLM；`25Hz` 版对照分块流匹配路线 | 官方单并发首包 `0.6B = 97 ms`（`93 + 4`），`1.7B = 101 ms` |
 | **CosyVoice 3**（1.5B 闭源 / `0.5B-2512` **Apache-2.0**） | 混合流式，`25 Hz` 有限标量量化 FSQ + 分块因果 CFM | 上下文续写 + 可微奖励对齐 DiffRO/RL；区分闭源 1.5B 与开源 0.5B | CosyVoice 2 实测 `150 ms`（2-token 前瞻）；1.5B RL `ZH 0.71%` |
 | **FireRedTTS-2** / **MOSS-TTS**（**Apache-2.0**） | `12.5 Hz` 因果离散 AR（双 Transformer / MOSS Tokenizer） | 原生长对话上下文、多说话人播客与跨轮音色锚定 | FireRedTTS-2 首包约 `140 ms`；Seed-TTS-Eval `ZH 1.14% / EN 1.95%` |
 | **Fish Audio S2-Pro / Drama 3**（`L10` 分化） | 纯 LLM 双层离散 AR + `44.1 kHz` 流式声码器 DAC | 强多语克隆与戏剧表现力 | `S2-Pro` 为 Research License，`Drama 3` 为 FACL（`<$500k` 营收） |
@@ -352,7 +352,7 @@ $$
 
 - **上游原生口语对齐**：`Ready to Speak`（`arXiv:2609.01246`）经口语偏好微调让 LLM 直接写出适合朗读的句式，减少硬切导致的语义断层。
 - **中游解码期硬门禁（`forbidden_tokens`）**：在 MiniCPM-o 4.5（`2604.27393`）或 vLLM 中，每步 Softmax 前将 `*`、`#`、`` ` ``、`|` 等排版符 logits 强制置 $-\infty$，数学上零泄漏。
-- **下游非标准词规整（TN）与字素转音素（G2P）**：**NSW（非标准词）**指日期、金额、版本号等不能按字面直念的符号，微秒级确定性状态机 **WFST**（如 `WeTextProcessing`，与第 4 章端到端 ASR 规整 CPPF `2309.07413` 严格互逆）展开常规模式，歧义语境（如 `1/2` 读分数还是日期）交由少样本神经规整器 `PolyNorm`（`2511.03080`）。
+- **下游非标准词规整（TN）与字素转音素（G2P）**：**NSW（非标准词）**指日期、金额、版本号等不能按字面直念的符号，微秒级确定性状态机 **WFST**（如 `WeTextProcessing`，与[第 4 章 §4.2.4](04_asr-translation-speaker.md#sec-4-2-4)的 `Post-ASR ITN` 严格互逆，另见端到端 ASR 规整方案 `CPPF` `2309.07413`）展开常规模式，歧义语境（如 `1/2` 读分数还是日期）交由少样本神经规整器 `PolyNorm`（`2511.03080`）。
 
 <a name="sec-5-3-2"></a>
 
@@ -461,7 +461,7 @@ $$
 <a id="sec-5-4-3"></a>
 <a id="sec-5-4-4"></a>
 
-<details data-pdf-mode="open-compact"><summary>进阶选读（§5.4.3）：发音评测（CAPT）、无切分 GOP-SF 与歌唱质检（式 5-22 ～ 5-24）</summary>
+<details data-pdf-mode="open-compact"><summary>进阶选读：发音评测（CAPT）、无切分 GOP-SF 与歌唱质检（式 5-22 ～ 5-24）</summary>
 
 `GOP-SF` 既用于外语自动纠音，也常作为 **TTS 上线前的自动发音质检探针**，免音素硬切分即可抓出多音字错读与吞音。经典强制对齐 $\mathrm{GOP}_{\mathrm{FA}}$ 依赖先验帧窗 $[t_1, t_2)$，在非空白音素表 $\mathcal{V}$ 上计算目标音素 $p$ 与帧内最强竞争音素 $q$ 的平均自然对数后验差（满分 `0`，落后越多越负）：
 

@@ -120,7 +120,7 @@
     <h1 data-i18n="title">怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？</h1>
     <div class="lab-tier-row">
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 显存/SQNR/1.6-bit 三值与 FOA 真计算核 + 文献表 2 锚点]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch13/core/hetero_quantization.py &amp; ch15/core/foa_ambix_so3.py · 含 KittenTTS 2 (1.6-bit) 与端云预设</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch13/core/hetero_quantization.py（历史目录 ch13→Ch14） &amp; ch15/core/foa_ambix_so3.py（ch15→Ch18） · 含 KittenTTS 2 (1.6-bit) 与端云预设</span>
     </div>
     <p class="sub" data-i18n="intro">关联第 14 章、第 18 章与附录 C（§23.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！</p>
   </header>
@@ -1159,7 +1159,7 @@ const Lab6 = (function () {
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
       tierBadge: "[Tier A · 显存/SQNR/1.6-bit 三值与 FOA 真计算核 + 文献表 2 锚点]",
-      tierMeta: "对齐 ch13/core/hetero_quantization.py & ch15/core/foa_ambix_so3.py · 含 KittenTTS 2 (1.6-bit) 与端云预设",
+      tierMeta: "对齐 ch13/core/hetero_quantization.py（历史目录 ch13→Ch14） & ch15/core/foa_ambix_so3.py（ch15→Ch18） · 含 KittenTTS 2 (1.6-bit) 与端云预设",
       btnT16: "1.6-bit 三值",
       vocProtectLbl: "声码器 FP16 保护开关（防止极端量化压垮声码器尾层，显存增量 <0.3 GiB）",
       deployTitle: "2026 端云部署预设与 1.6-bit 三值打包账本（KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot）",
@@ -1284,7 +1284,7 @@ const Lab6 = (function () {
       themeDark: "Dark",
       themeLight: "Light",
       tierBadge: "[Tier A · Real VRAM/SQNR/1.6-bit Ternary & FOA Kernels + Table 2 Anchors]",
-      tierMeta: "Matches ch13/core/hetero_quantization.py & ch15/core/foa_ambix_so3.py · Adds KittenTTS 2 (1.6-bit) & Edge/Cloud Presets",
+      tierMeta: "Matches ch13/core/hetero_quantization.py (legacy dir ch13→Ch14) & ch15/core/foa_ambix_so3.py (ch15→Ch18) · Adds KittenTTS 2 (1.6-bit) & Edge/Cloud Presets",
       btnT16: "1.6-bit Ternary",
       vocProtectLbl: "Vocoder FP16 Protection Switch (locks vocoder against INT4 buzz for <0.3 GiB extra VRAM)",
       deployTitle: "2026 Edge-Cloud Deployment Presets & 1.6-bit Ternary Packing (KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot)",
@@ -2342,12 +2342,12 @@ const Lab6 = (function () {
       [{ b: "• Tab 6A · 双流显存账本与 H100 并发（式 14-3～14-4）：" }, "统一采用二进制 ", { code: "GiB = 2³⁰ B" }, "；", { code: "C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)" }, "。假设可用显存 80 GiB、带宽 3.35 TB/s、带宽利用率 75%、帧率 12.5 Hz。"],
       [{ b: "• Tab 6A · 1.6-bit 三值打包账本（KittenTTS 2 · 1.7B ≈ 492 MB）：" }, "理论熵 ", { code: "log2(3) ≈ 1.585 bit/wt" }, "；5-trit/byte 打包（", { code: "3⁵ = 243 ≤ 256" }, "）实占 ", { code: "1.60 bit/wt" }, "（打包效率 ", { code: "99.06%" }, "），1.7B 权重占 ", { code: "340.0 MB" }, "，加未量化词表与 FP16 声码器头 ", { code: "152.0 MB" }, " 共计 ", { code: "492.0 MB" }, "。"],
       [{ b: "• Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E14-07）：" }, "1% 离群激活放大 ", { code: "α" }, " 倍把等方差峰度推高至 ", { code: `κ=${ht.kurtosisHeavy.toFixed(1)}` }, "，令 4-bit 逐张量 SQNR 由 ", { code: `${ht.sqnr4GaussDb.toFixed(1)} dB` }, " 骤跌至 ", { code: `${ht.sqnr4HeavyDb.toFixed(1)} dB` }, "（", { code: `-${ht.drop4Db.toFixed(1)} dB` }, "）；在 E14-07 32×64 矩阵（", { code: "12×" }, " 离群通道，超额峰度 ", { code: `${sqOutlier.excessKurtosis.toFixed(1)}` }, "）上，逐通道缩放立即挽回 ", { code: `+${sqOutlier.perChannelGainDb.toFixed(2)} dB` }, "（相对纯净 ", { code: `${sqClean.sqnrPerTensorDb.toFixed(2)} dB` }, "）。"],
-      [{ b: "• Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 18-12～18-16）：" }, { code: "[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]" }, "，", { code: "I_a = Re(W_FOA* · [X, Y, Z]ᵀ)" }, "，", { code: "φ̂ = atan2(I_y, I_x)" }, "，", { code: "ψ = 1 - ||I_a|| / E" }, "；单声道混缩置 ", { code: "Y=Z=X=0 ⇒ I_a ≡ 0" }, " 且方向 Fisher 信息恒为零。"]
+      [{ b: "• Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 18-12–18-13、18-15–18-16）：" }, { code: "[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]" }, "，", { code: "I_a = Re(W_FOA* · [X, Y, Z]ᵀ)" }, "，", { code: "φ̂ = atan2(I_y, I_x)" }, "，", { code: "ψ = 1 - ||I_a|| / E" }, "；单声道混缩置 ", { code: "Y=Z=X=0 ⇒ I_a ≡ 0" }, " 且方向 Fisher 信息恒为零。"]
     ] : [
       [{ b: "• Tab 6A · Omni VRAM Ledger & H100 Streams (Eqs. 14-3–14-4): " }, "Binary ", { code: "GiB = 2³⁰ B" }, "; ", { code: "C_max = min(C_max^VRAM, C_max^BW)" }, " under H100 80 GiB & 3.35 TB/s HBM3 at 12.5 Hz (75% BW utilization)."],
       [{ b: "• Tab 6A · 1.6-bit Ternary Weight Packing (KittenTTS 2 · 1.7B ≈ 492 MB): " }, "Shannon floor ", { code: "log2(3) ≈ 1.585 bit/wt" }, "; 5-trit/byte (", { code: "3⁵ = 243 <= 256" }, ") packs at ", { code: "1.60 bit/wt" }, " (", { code: "99.06%" }, " efficiency), giving ", { code: "340.0 MB" }, " packed weights + ", { code: "152.0 MB" }, " unquantized head/FP16 vocoder = ", { code: "492.0 MB" }, "."],
       [{ b: "• Tab 6A · Heavy-Tail Kurtosis κ & 4-Bit SQNR Collapse (App. C Fig. 87, E14-07): " }, "Scaling 1% outlier activations by ", { code: `α=${state.kurtScale.toFixed(1)}×` }, " raises kurtosis to ", { code: `κ=${ht.kurtosisHeavy.toFixed(1)}` }, ", dropping 4-bit per-tensor SQNR from ", { code: `${ht.sqnr4GaussDb.toFixed(1)} dB` }, " to ", { code: `${ht.sqnr4HeavyDb.toFixed(1)} dB` }, " (", { code: `-${ht.drop4Db.toFixed(1)} dB` }, "); on E14-07's 32×64 matrix (12× channel, excess kurtosis ", { code: `${sqOutlier.excessKurtosis.toFixed(1)}` }, "), per-channel scaling recovers ", { code: `+${sqOutlier.perChannelGainDb.toFixed(2)} dB` }, " (vs clean ", { code: `${sqClean.sqnrPerTensorDb.toFixed(2)} dB` }, ")."],
-      [{ b: "• Tab 6B · AmbiX FOA Active Intensity & Zero-Fisher Mono Collapse (Eqs. 18-12–18-16): " }, { code: "[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]" }, ", ", { code: "I_a = Re(W_FOA* v)" }, ", ", { code: "φ̂ = atan2(I_y, I_x)" }, ", ", { code: "ψ = 1 - ||I_a||/E" }, "; mono downmix sets ", { code: "Y=Z=X=0 ⇒ I_a = 0" }, " and zero Fisher information."]
+      [{ b: "• Tab 6B · AmbiX FOA Active Intensity & Zero-Fisher Mono Collapse (Eqs. 18-12–18-13, 18-15–18-16): " }, { code: "[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]" }, ", ", { code: "I_a = Re(W_FOA* v)" }, ", ", { code: "φ̂ = atan2(I_y, I_x)" }, ", ", { code: "ψ = 1 - ||I_a||/E" }, "; mono downmix sets ", { code: "Y=Z=X=0 ⇒ I_a = 0" }, " and zero Fisher information."]
     ]);
 
     renderDeployPresets();

@@ -218,7 +218,7 @@ $$
 
 Where $\rho_{\mathrm{asym}}$ is the decoder-to-encoder super-resolution ratio and $\Delta f_{\mathrm{Nyquist}}$ is the net one-sided Nyquist bandwidth expansion. VoxCPM2 splits continuous and semi-discrete duties cleanly: `LocEnc` packs every `4` continuous frames into a `6.25 Hz` patch; the deep semantic trunk `TSLM` inserts a `512`-D 9-level semi-discrete FSQ layer (grid `{-4..+4}`, ~`1,623 bits/patch`) to lock a drift-resistant semantic skeleton; `RALM` and a 12-layer local flow-matching head `LocDiT` then restore continuous latents for `3×` decoding to `48 kHz`.
 
-Quarterly `Seed-TTS-Eval` numbers and license terms comparing VoxCPM2, MingTok-Audio, VibeVoice, Qwen3-TTS, CosyVoice 3, and Chatterbox-Flash are maintained in the [Ecosystem & Compliance Atlas](../site_en/ecosystem.html) and [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md). Keep its failure boundary in mind: asymmetric `16 -> 48 kHz` expansion is generative high-frequency prior completion—pleasing for human voices, but physically unverified for out-of-domain musical overtones or industrial acoustic signatures.
+Quarterly `Seed-TTS-Eval` numbers and license terms comparing VoxCPM2, MingTok-Audio, VibeVoice, Qwen3-TTS, CosyVoice 3, and Chatterbox-Flash are maintained in the [Ecosystem & Compliance Atlas (`ecosystem.html#tab-sota`)](../site_en/ecosystem.html#tab-sota) and [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md). Keep its failure boundary in mind: asymmetric `16 -> 48 kHz` expansion is generative high-frequency prior completion—pleasing for human voices, but physically unverified for out-of-domain musical overtones or industrial acoustic signatures.
 
 ---
 
@@ -230,7 +230,7 @@ If §17.2 removes the discrete-token premise, this section removes the strictly 
 
 ![Fig 17-SVG Absorbing-mask diffusion balance scale for a four-token masked phrase and forward vs. reverse time-axis alignment](../figures_en/svg/svg_ch17_masked_diff_balance.svg)
 
-**Figure 17-SVG** captures the two pillars of absorbing discrete diffusion. Panel `(a)` illustrates the `1/τ` balance scale on a four-token phrase with per-token entropy $\ln 2 \approx 0.693\ \mathrm{nats}$: light masking ($\tau_{\mathrm{rev}} = 0.25$, 1 token masked) multiplies raw loss `0.693 nats` by weight `4.0` to yield `2.773 nats`, while heavy masking ($\tau_{\mathrm{rev}} = 0.75$, 3 tokens masked) multiplies raw loss `2.079 nats` by `1.333` for the exact same `2.773 nats`. Panel `(b)` contrasts the opposing endpoints of forward flow matching ($\tau: 0 \to 1$) and reverse unmasking ($\tau_{\mathrm{rev}}: 1 \to 0$, labeled $\tau_{\mathrm{mask}}$ in the figure).
+**Figure 17-SVG** unpacks absorbing discrete diffusion across three panels. Top-left panel `(a)` illustrates the `1/τ_rev` balance scale on a four-token phrase with per-token entropy $\ln 2 \approx 0.693\ \mathrm{nats}$: light masking ($\tau_{\mathrm{rev}} = 0.25$, 1 masked token) yields `0.693 × 4.0 = 2.773 nats`, matching heavy masking ($\tau_{\mathrm{rev}} = 0.75$, 3 masked tokens) at `2.079 × 1.333 = 2.773 nats`. Top-right panel `(b)` plots equal-area inverse conservation ($\tau_{\mathrm{rev}} \cdot (1/\tau_{\mathrm{rev}}) \equiv 1$) as linear mask count cancels the hyperbolic weight $w(\tau_{\mathrm{rev}}) = 1/\tau_{\mathrm{rev}}$. Bottom panel `(c)` contrasts reverse unmasking ($\tau_{\mathrm{rev}}: 1 \to 0$) against forward flow matching ($\tau: 0 \to 1$) with opposite noise-to-signal endpoints.
 
 <a name="sec-17-3-1"></a>
 

@@ -389,7 +389,7 @@ Neural codecs and LLMs operating on `20–80 ms` hops therefore cannot sit inlin
 
 ![Fig 71 Open-fit hearing-aid comb filtering and latency budget comparing notch density at 1, 2, 5, and 12 ms alongside direct vs. codec path delays](../figures_en/fig71_ch14_hearing_aid_comb_wall.png)
 
-**Figure 71** and listening clip [**ch15_08_hearing_aid_comb_12ms_vs_2ms.wav**](../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav) (real female master, gain `0.8339`; wear headphones and lower volume) make the gap unmistakable: the first half (`12 ms`, `44` notches) sounds hollow and tinny, whereas switching to `2 ms` (`7` notches) restores natural openness. Run `.venv/bin/python scripts/omni_lab.py toy 11` to experience it directly (occluded earbuds with $g_d \ll g_p$ suppress ambient leakage and avoid comb coloration).
+**Figure 71** and listening clip [ch15_08_hearing_aid_comb_12ms_vs_2ms.wav](../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav) (real female master, gain `0.8339`; wear headphones and lower volume) make the gap unmistakable: the first half (`12 ms`, `44` notches) sounds hollow and tinny, whereas switching to `2 ms` (`7` notches) restores natural openness. Run `.venv/bin/python scripts/omni_lab.py toy 11` to experience it directly (occluded earbuds with $g_d \ll g_p$ suppress ambient leakage and avoid comb coloration).
 
 <a name="sec-18-4-3"></a>
 
