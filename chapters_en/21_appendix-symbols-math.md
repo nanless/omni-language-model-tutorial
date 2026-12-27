@@ -270,7 +270,7 @@ To stitch per-chapter tensor shapes into one verifiable physical pipeline, this 
 | **8** | 17-stream backbone fused states | `(1, 25, 4096)` | `12.5 Hz` | `80 ms` | `1` text + `8` system + `8` user streams sum into `d_model=4096` hidden states, Ch 6 / Ch 9 |
 | **9** | Mimi causal decoded 24 kHz audio | `(1, 48000)` | `24,000 Hz` | `0.0417 ms` | `25` frames × `1920` samples restore exact `2.00 s` audio (`(1, 1, 48000)`); requires ring buffers + Hann OLA, Ch 3 |
 
-This nine-stage ruler anchors end-to-end production debugging across the entire book. Stages `1→2` lock sample rate and Mel scale, stages `5→6` guard the `N9` axis red light, stages `7→8` govern 15-minute KV-cache budgets, and stages `8→9` enforce real-time streaming synthesis with zero seam clicks. For multi-alarm production fault localization and closed-loop fixes, continue to [Appendix B §22.3.3 (Case-10 Part 2)](22_appendix-guide.md#sec-22-3-3).
+This nine-stage ruler anchors end-to-end production debugging across the entire book. Stages 1→2 lock sample rate and Mel scale, Stages 5→6 guard the `N9` axis red light, Stages 7→8 govern 15-minute KV-cache budgets, and Stages 8→9 enforce real-time streaming synthesis with zero seam clicks. For multi-alarm production fault localization and closed-loop fixes, continue to [Appendix B §22.3.3 (Case-10 Part 2)](22_appendix-guide.md#sec-22-3-3).
 
 ---
 

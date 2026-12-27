@@ -829,5 +829,6 @@
   "2612.28729": "Duplex-Qwen3-4B: A Full-Duplex Language Model That Listens While It Speaks",
   "2612.37240": "dots.scribe Technical Report",
   "2612.38500": "Imagining: Text-Only Training for Streaming Omni-Modal Interaction",
-  "2612.38649": "Search-ASR: Training Speech Agents to Search for Entity-Aware Speech Recognition"
+  "2612.38649": "Search-ASR: Training Speech Agents to Search for Entity-Aware Speech Recognition",
+  "2408.05211": "VITA: Towards Open-Source Interactive Omni Multimodal LLM"
 }

@@ -471,7 +471,7 @@ class TestEditorialBilingualAndEvidenceIntegrity(unittest.TestCase):
         from scripts import relocate_evidence_lines
 
         ref_titles = json.loads((ROOT / "reports/reference_titles.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(ref_titles), 831)
+        self.assertEqual(len(ref_titles), 832)
         report = relocate_evidence_lines.relocate_workspace(ROOT, mode="check")
         self.assertEqual(report.status, "ok")
         self.assertEqual(report.relocated_count, 0)
