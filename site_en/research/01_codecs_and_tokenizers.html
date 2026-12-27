@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
-<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="../labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="../architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="../glossary.html">📖 Interactive Glossary</a></li>
@@ -169,7 +170,7 @@ window.MathJax = {
 <li><strong>What to skip first</strong>: If you only call cloud omni APIs or run text-side fine-tuning, skip §4.2–§4.7 and return when choosing a custom codec.</li>
 </ul>
 <p><strong>Handbook Scope</strong> (Information cutoff: 2026-12-25): Companion to <a href="../02_acoustic-frontends-ssl.html">Chapter 2</a> and <a href="../03_neural-codecs-tokenizers.html">Chapter 3</a>. It progresses in four steps: <strong>20-line runnable Hello-World → core upstream source anatomy → critical flag red-line table → isolated recipes for seven flagship codecs</strong>.</p>
-<p><strong>Evidence Badges &amp; Single Source</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Complete codec taxonomies, Pareto leaderboards, and four-layer open-source licenses live canonically in the interactive <a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> (rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>) and <a href="06_benchmarks_errata_and_licenses.html">HB-06</a>.</p>
+<p><strong>Evidence Badges &amp; Single Source</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Complete codec taxonomies, Pareto leaderboards, and four-layer open-source licenses live canonically in the interactive <a href="../../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> (rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>) and <a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a>.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 20-Line Runnable Hello-World <code>[Tier 0 CPU]</code></h2>
@@ -292,6 +293,11 @@ codes_wrong = codes_mimi.transpose(1, 2)          # Broken: (1, 25, 8) -&gt; mis
 <li><strong>Codebook-first <code>(B, Q, T)</code> camp</strong>: <code>Mimi</code>, <code>EnCodec</code>, <code>DAC</code>, <code>NeuCodec</code> (single codebook <code>(B, 1, T)</code>), and <code>MOSS-Audio-Tokenizer</code> (<code>(Q, B, T)</code>).</li>
 <li><strong>Time-first <code>(B, T, Q)</code> camp</strong>: <code>Qwen-TTS-Tokenizer-12Hz</code>, MusicGen delay grids, and this book's zero-GPU kernels <code>ch03</code>/<code>ch04</code> (<code>(T, Q)</code>).</li>
 </ul>
+<figure id="fig-svg_arch_hb01_codec_tensor_axis_contract" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb01_codec_tensor_axis_contract.svg" title="Open full-size figure"><img alt="Codec tensor axis contracts and silent N9 transposition gate" src="../../figures_en/svg/svg_arch_hb01_codec_tensor_axis_contract.svg" /></a><figcaption>Codec tensor axis contracts and silent N9 transposition gate</figcaption></figure>
+<p>Read the diagram from left to right to trace cross-repo axis bridging and contract checks. <code>Mimi</code> emits <code>(B, 8, 25)</code>, <code>NeuCodec</code> emits single-codebook <code>(B, 1, 50)</code>, and <code>S3Tokenizer</code> emits <code>(B, 25)</code> paired with valid lengths <code>lens</code>. All three streams must pass through <code>to_canonical_bqt()</code> with an explicit <code>src_layout</code> before converting to downstream <code>BTQ</code>, <code>BQT</code>, or masked <code>BT</code> formats. The right panel highlights three silent bugs—missing transposes, square-tensor <code>T = Q = 8</code> ambiguity, and dropped <code>lens</code> masks leaking right-padded frames—that raise no runtime shape errors and require explicit <code>assert codes.shape</code> guards.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Bypassing explicit <code>src_layout</code> or valid-length <code>lens</code> checks on square <code>T == Q</code> chunks or variable-length batches causes downstream decoders to misread codebook indices as time frames or decode zero-padded tails, silently outputting garbage noise with no exception.</p>
+</blockquote>
 <p>The table below lists exact tensor contracts for the seven core targets and our zero-GPU kernel:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Codec / Wrapper API / Encode Input Waveform)"><table>
 <thead>
@@ -569,6 +575,12 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <blockquote>
 <p><strong>EnCodec vs. Mimi Stride Cheat Sheet</strong>: <code>EnCodec</code> 24 kHz mono causal encoder downsamples by strides <code>(2, 4, 5, 8)</code> (decoder reversed <code>(8, 5, 4, 2)</code>), and its 48 kHz stereo checkpoint is <strong>non-causal</strong>. <code>Mimi</code> downsamples by <code>(4, 5, 6, 8)</code> plus a post-Transformer stride <code>2</code> for <code>1920×</code> total compression.</p>
 </blockquote>
+<h3 id="sec-3-1">3.1 Four Neural Vocoder Source Architectures: BigVGAN v2, Vocos, HiFTNet &amp; Code2Wav</h3>
+<figure id="fig-svg_arch_hb01_vocoders_bigvgan_vocos_code2wav" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb01_vocoders_bigvgan_vocos_code2wav.svg" title="Open full-size figure"><img alt="Four neural vocoder source architectures: upsampling artifacts, iSTFT synthesis, and causal streaming" src="../../figures_en/svg/svg_arch_hb01_vocoders_bigvgan_vocos_code2wav.svg" /></a><figcaption>Four neural vocoder source architectures: upsampling artifacts, iSTFT synthesis, and causal streaming</figcaption></figure>
+<p>Decoder waveform architecture directly governs high-frequency fidelity and first-packet latency. Time-domain transposed-convolution models like <code>BigVGAN v2</code> pair anti-aliased low-pass filtering with periodic <code>SnakeBeta</code> activations to suppress harmonic aliasing, though their non-causal receptive fields preclude single-frame streaming. Frequency-domain models like <code>Vocos</code> and <code>HiFTNet</code> predict magnitude and phase spectra before <code>iSTFT</code> inversion to remove checkerboard artifacts, with <code>HiFTNet</code> adding an $f_0$ harmonic excitation branch for <code>CosyVoice 2/3</code>. Strictly causal streaming decoders like <code>Qwen-TTS</code> <code>Code2Wav</code> use causal convolutions (<code>[8, 5, 4, 3] × [2, 2] = 1920×</code>) to achieve 97 ms first-packet output.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Hard-chunking non-causal <code>BigVGAN v2</code> or <code>Vocos</code> across blocks, or quantizing the final two vocoder layers and waveform head to INT4, injects periodic seam clicks at chunk boundaries and irreversible metallic buzzing across 4–8 kHz fricatives.</p>
+</blockquote>
 <hr />
 <h2 id="sec-4">4. Minimal Isolated-Environment Recipes for Seven Codecs (<code>[C-Isolated GPU Recipe]</code>)</h2>
 <p>Start at the tutorial root. Run <code>export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"</code> before changing directories. Each recipe imports its own <a href="../../codes/chapters/ch00/handbook_inputs.py">input helpers</a>, resolves the bundled file or an absolute path in <code>OMNI_WAV</code> before loading weights, and reads no state from §1. Install matching Torch and torchaudio builds for waveform conversion. §4.2 stops at tokens.</p>
@@ -778,7 +790,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <hr />
 <h2 id="sec-5">5. Ecosystem Selection, Pareto Leaderboards &amp; Four-Layer Licenses (Single-Source Dashboard)</h2>
 <blockquote>
-<p><strong>Single-Source Dashboard</strong>: Full codec and SSL encoder taxonomies, LibriSpeech <code>test-clean</code> and ultra-low-bitrate Pareto leaderboards, and four-layer license audits (code × weights × upstream data × dependencies) live canonically in the interactive <strong><a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (auto-rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>). Check commercial traffic lights and <code>L01</code>–<code>L29</code> traps in <strong><a href="06_benchmarks_errata_and_licenses.html">HB-06</a></strong>, and authoritative retest protocols in <a href="../../docs/source-authority.md#english"><code>docs/source-authority.md</code></a>.</p>
+<p><strong>Single-Source Dashboard</strong>: Full codec and SSL encoder taxonomies, LibriSpeech <code>test-clean</code> and ultra-low-bitrate Pareto leaderboards, and four-layer license audits (code × weights × upstream data × dependencies) live canonically in the interactive <strong><a href="../../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (auto-rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>). Check commercial traffic lights and <code>L01</code>–<code>L29</code> traps in <strong><a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a></strong>, and authoritative retest protocols in <a href="../../docs/source-authority.md#english"><code>docs/source-authority.md</code></a>.</p>
 </blockquote>
 <hr />
 <h2 id="sec-6">6. Engineering Selection Checklist</h2>
@@ -820,7 +832,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

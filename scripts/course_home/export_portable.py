@@ -36,7 +36,7 @@ AUDIO_PAGES_SRC_RE = re.compile(
 CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 EXERCISE_HTML_RE = re.compile(r"ex\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
-STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem|labs)\.html(?:#[A-Za-z0-9_-]+)?")
+STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem|labs|architectures)\.html(?:#[A-Za-z0-9_-]+)?")
 
 
 def validate_fragment_links(template: str) -> None:

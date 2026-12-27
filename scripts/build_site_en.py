@@ -111,7 +111,7 @@ HB_TITLE_EN = {
     "hb02": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
-    "hb05": "HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools & 4 Workshops",
+    "hb05": "HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools & 4 Workshops",
     "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 268-Repo Licenses",
     "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }
@@ -285,9 +285,13 @@ def render_topbar_en(
                 "labs"
                 if current_html == "labs.html"
                 else (
-                    "ecosystem"
-                    if current_html == "ecosystem.html"
-                    else ("glossary" if current_html == "glossary.html" else "")
+                    "architectures"
+                    if current_html == "architectures.html"
+                    else (
+                        "ecosystem"
+                        if current_html == "ecosystem.html"
+                        else ("glossary" if current_html == "glossary.html" else "")
+                    )
                 )
             )
         )
@@ -310,6 +314,43 @@ def render_topbar_en(
         counterpart_rel=counterpart_rel,
         english=True,
     )
+
+
+def _count_interactive_tools(manifest: dict, *, root: Path = ROOT) -> int:
+    seen_files: set[str] = set()
+    seen_ids: set[str] = set()
+    for group_key in ("browser_labs", "micro_simulators"):
+        for item in manifest.get(group_key, []):
+            if not isinstance(item, dict) or not item.get("authored"):
+                continue
+            rel = str(item.get("file") or "").lstrip("/")
+            eid = str(item.get("id") or "").strip().lower()
+            if rel:
+                seen_files.add(rel)
+            if eid:
+                seen_ids.add(eid)
+    lab_dir = root / "assets" / "readme" / "lab"
+    if lab_dir.is_dir():
+        for sim_path in sorted(lab_dir.glob("sim*.html")):
+            rel = f"assets/readme/lab/{sim_path.name}"
+            m_id = re.match(r"^(sim\d+)", sim_path.stem, re.IGNORECASE)
+            sid = m_id.group(1).lower() if m_id else sim_path.stem.lower()
+            if rel not in seen_files and sid not in seen_ids:
+                seen_files.add(rel)
+                seen_ids.add(sid)
+    return len(seen_files)
+
+
+def _count_architecture_exhibits(*, root: Path = ROOT) -> int:
+    ssot_path = root / "schema" / "architectures_ssot.json"
+    if not ssot_path.is_file():
+        return 59
+    try:
+        raw = json.loads(ssot_path.read_text(encoding="utf-8"))
+        exhibits = raw.get("exhibits") or []
+        return len(exhibits) if exhibits else 59
+    except Exception:
+        return 59
 
 
 def render_sidebar_en(
@@ -392,9 +433,8 @@ def render_sidebar_en(
         parts_html.append("</ul></details>")
 
     hb_count = len(authored_research(manifest))
-    lab_count = len([l for l in manifest.get("browser_labs", []) if l.get("authored")]) + len(
-        [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
-    )
+    lab_count = _count_interactive_tools(manifest, root=ROOT)
+    arch_count = _count_architecture_exhibits(root=ROOT)
     ex_href = (
         f"{prefix}{ex_docs_en[0]['html']}"
         if ex_docs_en
@@ -414,6 +454,11 @@ def render_sidebar_en(
         f'<li><a href="{prefix}labs.html"'
         + (' class="active"' if (not in_research and current_html == "labs.html") else "")
         + f">🧪 {lab_count} Interactive Labs Hub</a></li>"
+    )
+    parts_html.append(
+        f'<li><a href="{prefix}architectures.html"'
+        + (' class="active"' if (not in_research and current_html == "architectures.html") else "")
+        + f">🏛️ Architecture Atlas ({arch_count} Exhibits)</a></li>"
     )
     parts_html.append(
         f'<li><a href="{escape(ex_href)}"'
@@ -941,8 +986,8 @@ def parse_glossary_bundle_en(
                 }
             )
         elif section_mode == "collisions":
-            sym_tex = _strip_cjk(cells[0])
-            sym_plain = _strip_cjk(tex_plain(sym_tex))
+            sym_tex = _strip_cjk(strip_md(cells[0]))
+            sym_plain = _strip_cjk(strip_md(tex_plain(sym_tex)))
             conflict_clean = _strip_cjk(strip_md(cells[1]))
             canonical_clean = _strip_cjk(strip_md(cells[2]))
             chapters_clean = _strip_cjk(strip_md(cells[3]))
@@ -964,8 +1009,8 @@ def parse_glossary_bundle_en(
             )
         elif section_mode == "symbols":
             sym_idx += 1
-            sym_tex = _strip_cjk(cells[0])
-            sym_plain = _strip_cjk(tex_plain(sym_tex))
+            sym_tex = _strip_cjk(strip_md(cells[0]))
+            sym_plain = _strip_cjk(strip_md(tex_plain(sym_tex)))
             meaning_clean = _strip_cjk(strip_md(cells[1]))
             anchor_clean = _strip_cjk(strip_md(cells[2]))
             ref_clean = _strip_cjk(strip_md(cells[3]))
@@ -1504,29 +1549,82 @@ def parse_ecosystem_bundle_en(
     return payload
 
 
+def parse_architectures_bundle_en(*, root: Path = ROOT) -> dict[str, Any]:
+    """Compile strictly-English architectures_data.js payload from schema/architectures_ssot.json."""
+    payload = site_data_bundle.parse_architectures_bundle_data(root=root, lang="en")
+    ssot_path = root / "schema" / "architectures_ssot.json"
+    if ssot_path.is_file():
+        try:
+            raw_ssot = json.loads(ssot_path.read_text(encoding="utf-8"))
+        except Exception:
+            raw_ssot = {}
+        en_cat_labels: dict[str, str] = {}
+        for rc in raw_ssot.get("categories") or []:
+            if not isinstance(rc, dict):
+                continue
+            cid = str(rc.get("id") or "").strip()
+            lbl = _strip_cjk(
+                site_data_bundle._strip_md(
+                    str(rc.get("label_en") or rc.get("en") or rc.get("title_en") or rc.get("name_en") or "")
+                )
+            )
+            if cid and lbl:
+                en_cat_labels[cid] = lbl
+        changed = False
+        for cat in payload.get("categories") or []:
+            if not isinstance(cat, dict):
+                continue
+            cid = str(cat.get("id") or "").strip()
+            cur_lbl = _strip_cjk(str(cat.get("label") or ""))
+            if (not cur_lbl or cur_lbl == cid) and cid in en_cat_labels:
+                cat["label"] = en_cat_labels[cid]
+                changed = True
+            elif cur_lbl != cat.get("label"):
+                cat["label"] = cur_lbl or cid
+                changed = True
+        if changed:
+            payload["bundle_sha256"] = site_data_bundle._canonical_sha256(
+                {k: v for k, v in payload.items() if k != "bundle_sha256"}
+            )
+    payload["lang"] = "en"
+    return payload
+
+
 def build_data_bundles_en(
     out_dir: Path,
     *,
     manifest: dict[str, Any],
     root: Path = ROOT,
 ) -> dict[str, dict[str, Any]]:
-    """Write strictly-English glossary_data.js, ecosystem_data.js, and labs_data.js."""
+    """Write strictly-English glossary_data.js, ecosystem_data.js, labs_data.js, and architectures_data.js."""
     out_dir.mkdir(parents=True, exist_ok=True)
     labs = parse_labs_bundle_en(manifest, root=root)
     glossary = parse_glossary_bundle_en(manifest, root=root)
     ecosystem = parse_ecosystem_bundle_en(manifest, root=root, labs_count=int(labs["count"]))
+    architectures = parse_architectures_bundle_en(root=root)
 
     files = (
         ("glossary_data.js", "OMNI_GLOSSARY_DATA", glossary, "English glossary & Appendix A symbols data"),
         ("ecosystem_data.js", "OMNI_ECOSYSTEM_DATA", ecosystem, "English ecosystem workbench data"),
         ("labs_data.js", "OMNI_LABS_DATA", labs, "English interactive labs & micro-simulators catalog"),
+        (
+            "architectures_data.js",
+            "OMNI_ARCHITECTURES_DATA",
+            architectures,
+            "English interactive architecture gallery & comparison bundle",
+        ),
     )
     for fname, var_name, payload, comment in files:
         js_text = site_data_bundle.serialize_window_bundle(var_name, payload, comment=comment)
         if _CJK_RE.search(js_text):
             raise ValueError(f"Stray CJK character detected in English data bundle {fname}")
         (out_dir / fname).write_text(js_text, encoding="utf-8")
-    return {"glossary": glossary, "ecosystem": ecosystem, "labs": labs}
+    return {
+        "glossary": glossary,
+        "ecosystem": ecosystem,
+        "labs": labs,
+        "architectures": architectures,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -2843,6 +2941,10 @@ def copy_shared_assets_en(
     else:
         (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_EN_JS, encoding="utf-8")
 
+    ext_architectures = root / "scripts" / "site_assets" / "architectures_app.js"
+    if ext_architectures.is_file():
+        shutil.copy2(ext_architectures, assets_dir / "architectures_app.js")
+
     sync_audio_v2_assets(site_dir, root=root)
 
     if course_home is not None:
@@ -2951,6 +3053,7 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         base / "docs" / "glossary.md",
         base / "schema" / "glossary_ssot.json",
         base / "schema" / "symbols_ssot.json",
+        base / "schema" / "architectures_ssot.json",
         base / "reports" / "snapshots" / "2026-12.json",
         base / "codes" / "chapters" / "ch00" / "SOURCES.lock.json",
         base / "scripts" / "inline_layout.js",
@@ -2958,7 +3061,7 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
     shell_path = base / "scripts" / "site_shell.py"
     if shell_path.is_file():
         paths.append(shell_path)
-    for ext_name in ("glossary_app.js", "ecosystem_app.js"):
+    for ext_name in ("glossary_app.js", "ecosystem_app.js", "architectures_app.js"):
         ext_p = base / "scripts" / "site_assets" / ext_name
         if ext_p.is_file():
             paths.append(ext_p)
@@ -3125,9 +3228,62 @@ window.MathJax = {{
     return page
 
 
+EXTRA_MICRO_TOYS_EN: tuple[dict[str, str], ...] = (
+    {
+        "num": "13",
+        "file": "toy13_sarcasm_audio_blind.py",
+        "ch": "07_audio-understanding-reasoning.html",
+        "ch_lbl": "Ch 07",
+        "title_en": "Paralinguistic Sarcasm vs. Audio-Blind Text-Only Shortcut",
+    },
+    {
+        "num": "14",
+        "file": "toy14_eval_trap_norm_simr.py",
+        "ch": "15_evaluation-benchmarks-selection.html",
+        "ch_lbl": "Ch 15",
+        "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion",
+    },
+)
+
+
+def load_micro_toys_metadata_en(*, root: Path = ROOT) -> list[dict[str, str]]:
+    """Return all 14 single-file pure-NumPy micro-toys with verified line counts (0 CJK)."""
+    base_toys = [dict(t) for t in load_micro_toys_metadata(root=root)]
+    seen_nums = {str(t.get("num", "")).zfill(2) for t in base_toys}
+    toys_dir = root / "codes" / "toys"
+    for item in EXTRA_MICRO_TOYS_EN:
+        num_key = str(item["num"]).zfill(2)
+        if num_key in seen_nums:
+            continue
+        p = toys_dir / item["file"]
+        line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
+        rec = dict(item)
+        rec["lines"] = str(line_count)
+        base_toys.append(rec)
+        seen_nums.add(num_key)
+    for rec in base_toys:
+        rec["title_en"] = _strip_cjk(str(rec.get("title_en") or ""))
+        rec["ch_lbl"] = _strip_cjk(str(rec.get("ch_lbl") or ""))
+    base_toys.sort(key=lambda x: int(str(x.get("num") or "0")))
+    return base_toys
+
+
+def _infer_sim_topic(chapters_label: str) -> str:
+    m = re.search(r"\b(\d{1,2})\b", chapters_label or "")
+    if not m:
+        return "architecture"
+    num = int(m.group(1))
+    if num in (0, 2, 3):
+        return "codec"
+    if num in (9, 10, 11, 12, 13):
+        return "duplex"
+    if num in (14, 15, 16, 18, 19, 20):
+        return "deploy"
+    return "architecture"
+
+
 def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
-    """Build the strictly-English site_en/labs.html hub (14 tools + 12 micro-toys + Audio Pack v2)."""
-    _ = bundles
+    """Build the strictly-English site_en/labs.html hub (17 tools + 14 micro-toys + Audio Pack v2)."""
     cutoff = edition_cutoff_date(manifest)
     sidebar = render_sidebar_en(manifest, "labs.html", [], in_research=False)
     topbar = render_topbar_en(
@@ -3136,47 +3292,92 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
         in_research=False,
         counterpart_rel="../site/labs.html",
     )
+    arch_counts = (bundles.get("architectures") or {}).get("counts") or {}
+    arch_count = int(arch_counts.get("exhibits") or _count_architecture_exhibits(root=ROOT))
+    chapter_by_num = site_data_bundle._build_chapter_num_map(manifest)
+    labs_bundle_by_id = {
+        str(rec.get("id") or "").lower(): rec
+        for rec in ((bundles.get("labs") or {}).get("labs") or [])
+        if isinstance(rec, dict)
+    }
 
     full_labs = [l for l in manifest.get("browser_labs", []) if l.get("authored")]
     micro_sims = [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
+    seen_sim_ids = {str(s.get("id") or "").lower() for s in micro_sims}
+    seen_sim_files = {str(s.get("file") or "").lstrip("/") for s in micro_sims}
+    for rec in ((bundles.get("labs") or {}).get("labs") or []):
+        if not isinstance(rec, dict) or not rec.get("authored", True):
+            continue
+        rid = str(rec.get("id") or "").lower()
+        rfile = str(rec.get("file") or "").lstrip("/")
+        if rid.startswith("sim") and rid not in seen_sim_ids and rfile not in seen_sim_files:
+            micro_sims.append(
+                {
+                    "id": rid,
+                    "badge": rec.get("badge") or rid,
+                    "file": rfile,
+                    "chapters": rec.get("chapters") or "",
+                    "title_en": rec.get("title_en") or rec.get("badge") or rid,
+                    "description_en": rec.get("summary_en") or "",
+                    "authored": True,
+                }
+            )
+            seen_sim_ids.add(rid)
+            seen_sim_files.add(rfile)
+
     lab_cards_html: list[str] = []
     for idx, lab in enumerate(full_labs, start=1):
         meta = LAB_META_BY_ID.get(lab["id"], {})
+        bundle_rec = labs_bundle_by_id.get(str(lab["id"]).lower(), {})
         topic = meta.get("topic", "architecture")
         lvl = meta.get("level_en", "Intermediate")
         tags = f"full {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
         title = _strip_cjk(lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], f"Lab {idx}"))
+        desc_en = _strip_cjk(meta.get("desc_en") or lab.get("description_en") or bundle_rec.get("summary_en") or "")
         lab_cards_html.append(
             f'<article class="lab-hub-card" data-lab-card data-lab-kind="full" data-lab-tags="{escape(tags)}">'
             f'<div class="lab-hub-top"><span class="gl-badge">Full Browser Lab {idx}</span>'
             f'<span class="gl-badge gl-badge--ok">{escape(lvl)}</span></div>'
             f"<h3>{escape(title)}</h3>"
-            f'<p>{escape(meta.get("desc_en", ""))}</p>'
+            f"<p>{escape(desc_en)}</p>"
             f'<div class="lab-hub-foot">'
             f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">Chapter: {escape(meta.get("ch_en", "Text"))}</a>'
             f'<a class="lab-open-btn" href="../{escape(lab["file"])}?lang=en">Launch Lab →</a>'
             f"</div></article>"
         )
     for sim in micro_sims:
-        meta = LAB_META_BY_ID.get(sim["id"], {})
-        topic = meta.get("topic", "architecture")
+        sim_id = str(sim.get("id") or "")
+        meta = LAB_META_BY_ID.get(sim_id, {})
+        bundle_rec = labs_bundle_by_id.get(sim_id.lower(), {})
+        ch_label = _strip_cjk(meta.get("ch_en") or sim.get("chapters") or bundle_rec.get("chapters") or "Text")
+        topic = meta.get("topic") or _infer_sim_topic(ch_label)
         lvl = meta.get("level_en", "Intermediate")
-        badge = _strip_cjk(sim.get("badge") or sim["id"])
-        title = _strip_cjk(sim.get("title_en") or badge)
+        badge = _strip_cjk(sim.get("badge") or sim_id)
+        title = _strip_cjk(sim.get("title_en") or bundle_rec.get("title_en") or badge)
+        desc_en = _strip_cjk(
+            meta.get("desc_en")
+            or sim.get("description_en")
+            or sim.get("summary_en")
+            or bundle_rec.get("summary_en")
+            or ""
+        )
+        ch_href = meta.get("ch_href") or site_data_bundle._resolve_ref_url(ch_label, chapter_by_num).split("#", 1)[0]
+        if not ch_href or ch_href == "index.html":
+            ch_href = "00_overview.html"
         tags = f"sim {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
         lab_cards_html.append(
             f'<article class="lab-hub-card" data-lab-card data-lab-kind="sim" data-lab-tags="{escape(tags)}">'
             f'<div class="lab-hub-top"><span class="gl-badge gl-badge--ok">Micro-Simulator {escape(badge)}</span>'
             f'<span class="gl-badge">{escape(lvl)}</span></div>'
             f"<h3>{escape(title)}</h3>"
-            f'<p>{escape(meta.get("desc_en", ""))}</p>'
+            f"<p>{escape(desc_en)}</p>"
             f'<div class="lab-hub-foot">'
-            f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">Chapter: {escape(meta.get("ch_en", _strip_cjk(sim.get("chapters", "Text"))))}</a>'
+            f'<a href="{escape(ch_href)}">Chapter: {escape(ch_label)}</a>'
             f'<a class="lab-open-btn" href="../{escape(sim["file"])}?lang=en">Open Simulator →</a>'
             f"</div></article>"
         )
 
-    toys = load_micro_toys_metadata(root=ROOT)
+    toys = load_micro_toys_metadata_en(root=ROOT)
     toy_cards_html: list[str] = []
     for t in toys:
         cmd = f".venv/bin/python scripts/omni_lab.py toy {t['num']}"
@@ -3239,24 +3440,37 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
     body_html = f"""<div id="labs-hub" data-lang="en">
   <section class="wb-hero" aria-labelledby="labs-page-title">
     <div class="wb-hero-top">
-      <span class="wb-kicker">Interactive Labs Hub · 14 Browser Sandboxes · 12 Micro-Toys · Audio Pack v2</span>
+      <span class="wb-kicker">Interactive Labs Hub · {total_tools} Interactive Tools · {len(toys)} Micro-Toys · Audio Pack v2</span>
       <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
     </div>
     <h1 id="labs-page-title">Interactive Labs Hub &amp; Acoustic Listening Room</h1>
-    <p>Every hands-on asset in one place: zero-install offline browser labs, 12 single-file (&lt;120-line) pure-NumPy audible-collapse micro-toys, and the Audio Pack v2 3.20 s cafe Hero Clip plus 6 pedagogical scene suites.</p>
+    <p>Every hands-on asset in one place: {total_tools} zero-install offline browser tools ({len(full_labs)} Browser Labs + {len(micro_sims)} Micro-Simulators), {len(toys)} single-file (&lt;120-line) pure-NumPy audible-collapse micro-toys, and the Audio Pack v2 3.20 s cafe Hero Clip plus 6 pedagogical scene suites.</p>
     <div class="wb-kpi-strip">
-      <div class="wb-kpi"><strong>{total_tools} Tools</strong><span>6 Full Labs + 8 Chapter Simulators</span></div>
+      <div class="wb-kpi"><strong>{total_tools} Tools</strong><span>{len(full_labs)} Browser Labs + {len(micro_sims)} Micro-Simulators</span></div>
       <div class="wb-kpi"><strong>{len(toys)} Toys</strong><span>&lt;120-Line Pure-NumPy Collapse Demos</span></div>
       <div class="wb-kpi"><strong>{len(v2_clips)} Clips</strong><span>Audio Pack v2 Hero &amp; 6 Scene Suites</span></div>
       <div class="wb-kpi"><strong>0 GPU</strong><span>Runs Offline on Any Laptop CPU</span></div>
     </div>
   </section>
 
+  <aside class="lab-hub-card" aria-label="Architecture Atlas banner" style="margin:0 0 1.25rem;border-left:4px solid var(--accent,#1F5A92);">
+    <div class="lab-hub-top">
+      <span class="gl-badge">Architecture Atlas · {arch_count} Exhibits</span>
+      <span class="gl-badge gl-badge--ok">12 Tracks · 5-Slot Side-by-Side Compare</span>
+    </div>
+    <h2 style="margin:.15rem 0 .25rem;font-size:1.08rem;">Explore the Interactive System Architecture Atlas ({arch_count} Exhibits)</h2>
+    <p>Inspect full-size architecture SVGs and concept maps across Vol. 1 and Vol. 2, filter by track or model family, and compare any two systems across Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary.</p>
+    <div class="lab-hub-foot">
+      <span>Synced with chapters, 92+92 bilingual SVGs, and GPU handbooks</span>
+      <a class="lab-open-btn" href="architectures.html">Open Architecture Atlas ({arch_count} Exhibits) →</a>
+    </div>
+  </aside>
+
   <section id="labs-browser" aria-labelledby="labs-browser-h2">
-    <h2 id="labs-browser-h2">1. All {total_tools} Zero-Install Interactive Browser Labs</h2>
-    <div id="labs-filter-row" class="wb-chips" role="group" aria-label="Filter interactive browser labs">
+    <h2 id="labs-browser-h2">1. All {total_tools} Zero-Install Interactive Browser Tools ({len(full_labs)} Browser Labs + {len(micro_sims)} Micro-Simulators)</h2>
+    <div id="labs-filter-row" class="wb-chips" role="group" aria-label="Filter interactive browser tools">
       <button type="button" class="wb-chip is-active" data-lab-filter="all" aria-pressed="true">All ({total_tools})</button>
-      <button type="button" class="wb-chip" data-lab-filter="full" aria-pressed="false">Full Labs ({len(full_labs)})</button>
+      <button type="button" class="wb-chip" data-lab-filter="full" aria-pressed="false">Browser Labs ({len(full_labs)})</button>
       <button type="button" class="wb-chip" data-lab-filter="sim" aria-pressed="false">Micro-Simulators ({len(micro_sims)})</button>
       <button type="button" class="wb-chip" data-lab-filter="beginner" aria-pressed="false">Beginner Friendly</button>
       <button type="button" class="wb-chip" data-lab-filter="codec" aria-pressed="false">Front-Ends &amp; Codecs</button>
@@ -3269,7 +3483,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
   </section>
 
   <section id="labs-toys" aria-labelledby="labs-toys-h2">
-    <h2 id="labs-toys-h2">2. 12 Single-File (&lt;120 Lines) Audible-Collapse Micro-Toys</h2>
+    <h2 id="labs-toys-h2">2. {len(toys)} Single-File (&lt;120 Lines) Audible-Collapse Micro-Toys</h2>
     <p>Each script uses only Python stdlib + NumPy and exports shared-gain -18 dBFS A/B contrast WAV clips. Copy any command to run from the repository root:</p>
     <div class="toys-grid">{"".join(toy_cards_html)}</div>
   </section>
@@ -3300,6 +3514,63 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
     )
     if _CJK_RE.search(page):
         raise ValueError("Stray CJK character detected in rendered site_en/labs.html")
+    return page
+
+
+def render_architectures_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
+    """Build the strictly-English interactive site_en/architectures.html Architecture Atlas."""
+    cutoff = edition_cutoff_date(manifest)
+    arch_counts = (bundles.get("architectures") or {}).get("counts") or {}
+    exhibit_count = int(arch_counts.get("exhibits") or _count_architecture_exhibits(root=ROOT))
+    category_count = int(arch_counts.get("categories") or 12)
+    by_kind = arch_counts.get("by_kind") or {}
+    svg_count = int(by_kind.get("svg") or 47)
+    png_count = int(by_kind.get("png") or max(0, exhibit_count - svg_count))
+
+    sidebar = render_sidebar_en(manifest, "architectures.html", [], in_research=False)
+    topbar = render_topbar_en(
+        manifest,
+        "architectures.html",
+        in_research=False,
+        counterpart_rel="../site/architectures.html",
+    )
+    body_html = f"""<div id="architectures-page" data-lang="en">
+  <section class="wb-hero" aria-labelledby="arch-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">Interactive Architecture Atlas · {exhibit_count} Exhibits · {category_count} Tracks · 5-Slot Side-by-Side Compare</span>
+      <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
+    </div>
+    <h1 id="arch-page-title">System Architecture Atlas &amp; Side-by-Side Comparator</h1>
+    <p>Browse all {exhibit_count} full-system architecture diagrams and concept maps across {category_count} technical tracks in Vol. 1 and Vol. 2. Filter by volume, track, or model family, open full-size diagrams in the accessible zoom/pan lightbox, and pin any two exhibits to compare Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary side-by-side.</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{exhibit_count} Exhibits</strong><span>{svg_count} Arch SVGs + {png_count} Concept Maps</span></div>
+      <div class="wb-kpi"><strong>{category_count} Tracks</strong><span>Front-Ends to Serving &amp; Frontiers</span></div>
+      <div class="wb-kpi"><strong>5 Slots</strong><span>Dual-System Side-by-Side Diff</span></div>
+      <div class="wb-kpi"><strong>Vol.1 &amp; Vol.2</strong><span>Deep-Linked to Chapters &amp; Handbooks</span></div>
+    </div>
+  </section>
+
+  <div id="arch-museum-root" data-lang="en"></div>
+</div>"""
+
+    page = render_page_en(
+        title="System Architecture Atlas",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="Architecture Atlas",
+        digest=digest,
+        zh_counterpart_rel="../site/architectures.html",
+        in_research=False,
+        site_title=manifest["short_title_en"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        extra_scripts=("assets/architectures_data.js", "assets/architectures_app.js"),
+        load_mathjax=False,
+        show_page_tools=False,
+    )
+    if _CJK_RE.search(page):
+        raise ValueError("Stray CJK character detected in rendered site_en/architectures.html")
     return page
 
 
@@ -3379,7 +3650,7 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
     cutoff = edition_cutoff_date(manifest)
     eco_counts = (bundles.get("ecosystem") or {}).get("counts") or {}
     repo_count = int(eco_counts.get("repos", 268))
-    labs_count = int(eco_counts.get("interactive_labs", 14))
+    labs_count = int(eco_counts.get("interactive_labs", 17))
     sidebar = render_sidebar_en(manifest, "ecosystem.html", [], in_research=False)
     topbar = render_topbar_en(
         manifest,
@@ -3790,6 +4061,10 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             render_labs_page_en(manifest, digest, bundles),
             encoding="utf-8",
         )
+        (tmp_dir / "architectures.html").write_text(
+            render_architectures_page_en(manifest, digest, bundles),
+            encoding="utf-8",
+        )
         (tmp_dir / "glossary.html").write_text(
             render_glossary_page_en(manifest, digest, bundles),
             encoding="utf-8",
@@ -3833,7 +4108,7 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
     print(
         f"Built {target_out}: index.html + {len(chapters)} chapters (incl. 00_overview.html) + "
         f"{ex_built} exercise workbooks + {len(handbooks)} research pages + "
-        f"labs.html + glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
+        f"labs.html + architectures.html + glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
     )
     return 0
 

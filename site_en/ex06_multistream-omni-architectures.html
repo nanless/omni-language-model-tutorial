@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -522,11 +523,84 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-06"></a></p>
+<h2 id="h2-system-design-capstone-cap-06-interl">System Design Capstone (CAP-06): Interleaved Backbone vs. Thinker–Talker Selection, Latency &amp; Single-GPU VRAM Design</h2>
+<blockquote>
+<p><strong>Scope Note</strong>: This is a standalone open-ended system-design capstone (separate from numbered exercises <code>E06-01–E06-18</code>). It synthesizes native early fusion versus dual-brain decoupling, multi-codebook scheduling, 3D TMRoPE wall-clock sync, sparse MoE VRAM math, and <code>3:1</code> Gated DeltaNet long-context serving from Chapter 6.</p>
+</blockquote>
+<h3 id="h3-scenario-hard-constraints">Scenario &amp; Hard Constraints</h3>
+<p>An ed-tech and smart-hardware team must ship two live audiovisual interaction product lines targeting <code>TTFA &lt;= 260 ms</code> with continuous <code>2 fps</code> video plus speech:</p>
+<ul>
+<li><strong>Product Line 1 (On-Premises Cloud <code>1×A800-80GB</code>, <code>sm_80</code>)</strong>: Requires commercially permissive open weights, <code>8</code> concurrent <code>30-minute</code> continuous audiovisual tutoring sessions per card, and strong math/coding reasoning with minimal voice tax.</li>
+<li><strong>Product Line 2 (Offline Edge Device, <code>16 GiB</code> RAM)</strong>: Requires zero-network local execution, commercially permissive open weights, and live audiovisual understanding with streaming voice output.</li>
+</ul>
+<h3 id="h3-deliverables">Deliverables</h3>
+<ol>
+<li><strong>Architecture Verdict &amp; Dual-Line Blueprints</strong>:<ul>
+<li>Argue across all four §6.0 axes (gradient impedance mismatch, sample efficiency and voice tax, shallow cross-modal ceiling, modular heterogeneous quantization) why adapter bridging or Thinker–Talker decoupling fits these two lines—and when early fusion or split heads win instead. Evaluate <code>Qwen3-Omni-30B-A3B</code>, <code>ZONOS3-Small</code> (<code>61B/3.9B</code>), and <code>MiniCPM-o 4.5</code> (<code>9B</code>) via Eq. (6-33) using <a href="../site_en/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a> and <a href="research/02_asr_tts_and_omni_models.html#sec-5"><code>HB-02 §5</code></a>.</li>
+<li>Diagram the <code>1×A800-80GB</code> cloud stack, justify <code>80 ms</code> interleaved 3D TMRoPE over <code>40 ms</code> contiguous slicing, specify heterogeneous quantization boundaries, and compute the <code>8</code>-stream <code>30-minute</code> VRAM and bandwidth budget.</li>
+</ul>
+</li>
+<li><strong>Two Production Incident Postmortems (Root Cause &amp; Quantitative Fix)</strong>:<ul>
+<li><strong>Incident A (A800 Single-GPU OOM &amp; <code>sm_80</code> Quantization Mismatch)</strong>: Seeing <code>ZONOS3-Small</code>'s <code>3.9B</code> active parameters, engineers load BF16 weights onto one <code>A800-80GB</code> and hit immediate OOM, then force <code>FP8</code> weights and trigger kernel errors or slowdowns. Adding <code>2 fps</code> video under dual full GQA exhausts VRAM again at minute <code>20</code>. Provide exact VRAM math and <code>sm_80</code>-native fixes.</li>
+<li><strong>Incident B (Post-Barge-In Amnesia + Multi-Codebook Ghosting)</strong>: The Thinker runs 4 words ahead of the Talker; after a user interrupts at <code>240 ms</code>, the assistant continues as if all 5 words were spoken. On a parallel $Q=8,\ 12.5\ \mathrm{Hz}$ prototype using linear delay $\Delta_q = q - 1$, first-frame delay hits <code>640 ms</code> and an off-by-one shift adds metallic high-frequency ghosting. Provide structured fixes for both.</li>
+</ul>
+</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100-Point System Design Rubric & Reference Architecture</summary>
+<pre><code class="language-text">[Cloud 1x A800-80GB (sm_80) Dual-Brain Stack]
+  Mic (16 kHz)  -&gt; [AuT 12.5 Hz (BF16)] --+
+  Cam (2 fps)   -&gt; [ViT Frontend (BF16)] -+-&gt; [80 ms Interleaved 3D TMRoPE] -&gt; [Thinker (W4A16/W8A16 Marlin)]
+                                                                                     | (detach() + text/feature bypass)
+                                                                                     v
+  [Playback-Clock Cutoff Write-Back &lt;-----------------------------------------] [Talker (BF16) + 5L MTP + Code2Wav (234 ms)]
+
+[Offline Edge 16 GiB Stack]
+  MiniCPM-o 4.5 (Apache-2.0, 9B: 4-bit weights ~6.5 GiB + dual-brain KV ~4-5 GiB &lt;= 12 GiB runtime)
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Grading Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col">Grading Dimension</th>
+<th scope="col" style="text-align: right;">Points</th>
+<th scope="col">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Early Fusion vs. Dual-Brain Rationale &amp; Line Selection</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Covers all four §6.0 axes, showing how <code>detach()</code> protects coding/math from the voice tax while unlocking heterogeneous quantization; selects <code>Qwen3-Omni-30B-A3B</code> or Marlin-quantized <code>ZONOS3-Small</code> for cloud and <code>MiniCPM-o 4.5</code> for edge via Eq. (6-33), rejecting research-only models and audio-less Llama 4 / Gemma 4 <code>26B</code>.</td>
+</tr>
+<tr>
+<td><strong>2. TMRoPE Wall-Clock &amp; Multi-Stream Latency Budget</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>Proves <code>80 ms</code> round-robin TMRoPE (<code>[24,20,20]</code>) extends temporal reach from <code>2.18 s</code> (<code>40 ms</code> contiguous) to <code>&gt; 47 min</code> locked 1:1 with <code>12.5 Hz</code> AuT; contrasts <code>5L MTP + Code2Wav</code> (<code>234 ms</code>) against sliding-window DiT (<code>~1,040 ms</code>).</td>
+</tr>
+<tr>
+<td><strong>3. Incident A Analysis (A800 VRAM Math &amp; Long-Context KV)</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Computes <code>ZONOS3-Small</code> <code>61B</code> BF16 raw weight footprint (<code>~113.6 GiB &gt; 80 GiB</code>, proving active params never determine VRAM); notes <code>A800 sm_80</code> lacks native FP8 and switches to <strong><code>W4A16</code> (<code>~31 GiB</code>) or <code>W8A16</code> (<code>~57 GiB</code>) Marlin</strong> while keeping front-ends/Talker in BF16; applies <code>3:1</code> Gated DeltaNet (<code>75%</code> KV saving) or context compression to tame <code>9×</code> <code>2 fps</code> video KV growth.</td>
+</tr>
+<tr>
+<td><strong>4. Incident B Analysis (Barge-In Write-Back &amp; Codebook Layout)</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>Traces dual-brain desync to Thinker lookahead buffering and enforces client playback-clock truncation write-back; proves $Q=8$ linear delay hits <code>(1+7)×80 = 640 ms</code>, switching to RQ-Transformer (<code>160 ms</code>) or 5L MTP and adding unit-tested <code>s - \Delta_q</code> index assertions to eliminate <code>80 ms</code> ghosting.</td>
+</tr>
+<tr>
+<td><strong>5. High-Concurrency &amp; Fallback Governance</strong></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Accounts for MoE union-of-experts bandwidth saturation $1 - (1 - k/E)^B$ at high concurrency $B$, plus an open self-hosted fallback plan against closed-API outages or data-residency limits.</td>
+</tr>
+</tbody>
+</table></div>
+</details>
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex05_tts-speech-generation.html">← Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="ex07_audio-understanding-reasoning.html">Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

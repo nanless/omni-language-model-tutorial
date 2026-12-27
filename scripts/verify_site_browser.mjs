@@ -1004,11 +1004,16 @@ async function testSearchModalViaCdp(sendPage) {
   });
 
   const isDialogVisibleExpr = `(() => {
-    const dlg = document.querySelector('.omni-search-dialog, [role="dialog"][aria-modal="true"], #searchModal, .search-modal');
+    const dlg = document.querySelector('.omni-search-dialog, #searchModal, .search-modal')
+      || Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).find((el) => {
+        const st = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return !el.hidden && st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+      });
     if (!dlg) return { visible: false, hasInput: false };
     const st = getComputedStyle(dlg);
     const r = dlg.getBoundingClientRect();
-    const visible = st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+    const visible = !dlg.hidden && st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0;
     const hasInput = Boolean(dlg.querySelector('input'));
     return { visible, hasInput };
   })()`;

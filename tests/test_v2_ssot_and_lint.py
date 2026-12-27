@@ -121,6 +121,19 @@ class TestBeginnerQA(unittest.TestCase):
             self.assertIn(cue, corpus, f"Missing required beginner Q&A topic cue: {cue}")
 
 
+class TestArchitecturesSSOT(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.path = ROOT / "schema" / "architectures_ssot.json"
+        cls.data = sync_ssot_artifacts.load_json(cls.path)
+
+    def test_architectures_ssot_validates_cleanly(self) -> None:
+        self.assertGreaterEqual(len(self.data.get("exhibits", [])), 1)
+        self.assertGreaterEqual(len(self.data.get("categories", [])), 1)
+        errors = sync_ssot_artifacts.validate_architectures_ssot(root=ROOT)
+        self.assertEqual(errors, [], f"architectures_ssot validation errors: {errors}")
+
+
 class TestProseLintEn(unittest.TestCase):
     def test_clean_english_passes_strict(self) -> None:
         clean_md = (
@@ -201,6 +214,69 @@ class TestProseLintEn(unittest.TestCase):
             payload_dirty = json.loads(r_dirty.stdout)
             self.assertGreaterEqual(payload_dirty["summary"]["total_errors"], 2)
 
+    def test_strict_fragments_default_on_and_opt_out(self) -> None:
+        frag_md = (
+            "# Fragment Sample\n\n"
+            "The loss balances two terms.\n\n"
+            "Where $x$ denotes the acoustic frame.\n"
+        )
+        # Default strict_fragments=True flags standalone 'Where ...' fragments as hard errors
+        rep_default = prose_lint_en.lint_english_text(frag_md, "frag_sample.md")
+        self.assertEqual(rep_default.where_fragment_count, 1)
+        self.assertEqual(rep_default.counts_by_rule().get("where_fragment"), 1)
+        self.assertGreaterEqual(rep_default.error_count, 1)
+
+        # Opting out downgrades fragment findings without hiding where_fragment_count
+        rep_opt_out = prose_lint_en.lint_english_text(
+            frag_md, "frag_sample.md", strict_fragments=False
+        )
+        self.assertEqual(rep_opt_out.where_fragment_count, 1)
+        self.assertEqual(rep_opt_out.counts_by_rule().get("where_fragment", 0), 0)
+        self.assertEqual(rep_opt_out.error_count, 0)
+
+        with tempfile.TemporaryDirectory() as td:
+            frag_p = Path(td) / "frag.md"
+            frag_p.write_text(frag_md, encoding="utf-8")
+
+            r_default = subprocess.run(
+                [PYTHON, str(ROOT / "scripts" / "prose_lint_en.py"), "--files", str(frag_p)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(r_default.returncode, 1)
+
+            r_compat = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "scripts" / "prose_lint_en.py"),
+                    "--files",
+                    str(frag_p),
+                    "--strict-fragments",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(r_compat.returncode, 1)
+
+            r_disabled = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "scripts" / "prose_lint_en.py"),
+                    "--files",
+                    str(frag_p),
+                    "--no-strict-fragments",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(r_disabled.returncode, 0, r_disabled.stderr)
+
     def test_cli_baseline_on_real_chapters_en(self) -> None:
         en_files = sorted((ROOT / "chapters_en").glob("*.md"))
         self.assertGreaterEqual(len(en_files), 26)
@@ -227,6 +303,11 @@ class TestProseLintEn(unittest.TestCase):
 
 
 class TestSyncSSOTArtifacts(unittest.TestCase):
+    def test_valid_labs_and_toys_baselines(self) -> None:
+        self.assertEqual(len(sync_ssot_artifacts.VALID_LABS), 6)
+        self.assertEqual(len(sync_ssot_artifacts.VALID_TOYS), 11)
+        self.assertEqual(len(sync_ssot_artifacts.VALID_TOOLS), 17)
+
     def test_check_cli_passes(self) -> None:
         proc = subprocess.run(
             [PYTHON, str(ROOT / "scripts" / "sync_ssot_artifacts.py"), "--check"],
@@ -241,6 +322,8 @@ class TestSyncSSOTArtifacts(unittest.TestCase):
     def test_render_and_export_bundle(self) -> None:
         errors, datasets = sync_ssot_artifacts.validate_all_ssot(ROOT)
         self.assertEqual(errors, [])
+        self.assertIn("architectures", datasets)
+        self.assertGreaterEqual(len(datasets["architectures"].get("exhibits", [])), 1)
 
         md_zh = sync_ssot_artifacts.render_symbols_markdown(datasets["symbols"], lang="zh")
         md_en = sync_ssot_artifacts.render_symbols_markdown(datasets["symbols"], lang="en")

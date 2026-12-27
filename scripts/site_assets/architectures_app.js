@@ -778,7 +778,6 @@
     var drawerBackdrop = doc.createElement("div");
     drawerBackdrop.className = "arch-modal-backdrop";
     drawerBackdrop.setAttribute("role", "dialog");
-    drawerBackdrop.setAttribute("aria-modal", "true");
     drawerBackdrop.setAttribute("aria-label", L.compareDrawerTitle);
     drawerBackdrop.hidden = true;
     drawerBackdrop.addEventListener("click", function (ev) {
@@ -790,7 +789,6 @@
     var lbBackdrop = doc.createElement("div");
     lbBackdrop.className = "arch-lb-backdrop";
     lbBackdrop.setAttribute("role", "dialog");
-    lbBackdrop.setAttribute("aria-modal", "true");
     lbBackdrop.setAttribute("aria-label", L.lightboxAria);
     lbBackdrop.hidden = true;
 
@@ -925,6 +923,7 @@
         lbSlotsEl.appendChild(span);
       }
 
+      lbBackdrop.setAttribute("aria-modal", "true");
       lbBackdrop.hidden = false;
       if (typeof lbCloseBtn.focus === "function") {
         try { lbCloseBtn.focus(); } catch (_e) {}
@@ -934,6 +933,7 @@
     function closeLightbox() {
       if (lbBackdrop.hidden) return;
       lbBackdrop.hidden = true;
+      lbBackdrop.removeAttribute("aria-modal");
       state.lightboxId = "";
       clearNode(lbMediaWrap);
       if (state.lastTrigger && typeof state.lastTrigger.focus === "function") {
@@ -1025,6 +1025,7 @@
     function closeCompare() {
       state.drawerOpen = false;
       drawerBackdrop.hidden = true;
+      drawerBackdrop.removeAttribute("aria-modal");
     }
 
     function renderCompareDock() {
@@ -1191,12 +1192,14 @@
       clearNode(drawerBackdrop);
       if (!state.drawerOpen || !state.compareIds.length) {
         drawerBackdrop.hidden = true;
+        drawerBackdrop.removeAttribute("aria-modal");
         return;
       }
       var exA = exhibitById[state.compareIds[0]] || null;
       var exB = state.compareIds[1] ? (exhibitById[state.compareIds[1]] || null) : null;
       if (!exA) {
         drawerBackdrop.hidden = true;
+        drawerBackdrop.removeAttribute("aria-modal");
         return;
       }
 
@@ -1300,6 +1303,7 @@
 
       drawer.appendChild(body);
       drawerBackdrop.appendChild(drawer);
+      drawerBackdrop.setAttribute("aria-modal", "true");
       drawerBackdrop.hidden = false;
       if (typeof closeBtn.focus === "function") {
         try { closeBtn.focus(); } catch (_e) {}

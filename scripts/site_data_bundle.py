@@ -636,13 +636,14 @@ def parse_glossary_bundle_data(
                 }
             )
         elif section_mode == "collisions":
-            sym_plain = _strip_tex_for_plain(cells[0])
+            sym_tex_clean = _strip_md(cells[0])
+            sym_plain = _strip_tex_for_plain(sym_tex_clean)
             conflict_clean = _strip_md(cells[1])
             canonical_clean = _strip_md(cells[2])
             collisions.append(
                 {
                     "id": f"col-{len(collisions) + 1:02d}",
-                    "symbol_tex": cells[0],
+                    "symbol_tex": sym_tex_clean,
                     "symbol": sym_plain,
                     "conflict": conflict_clean,
                     "canonical": canonical_clean,
@@ -655,14 +656,15 @@ def parse_glossary_bundle_data(
             )
         elif section_mode == "symbols":
             sym_idx += 1
-            sym_plain = _strip_tex_for_plain(cells[0])
+            sym_tex_clean = _strip_md(cells[0])
+            sym_plain = _strip_tex_for_plain(sym_tex_clean)
             meaning_clean = _strip_md(cells[1])
             anchor_clean = _strip_md(cells[2])
             ref = _strip_md(cells[3])
             symbols.append(
                 {
                     "id": f"sym-{sym_idx:03d}",
-                    "symbol_tex": cells[0],
+                    "symbol_tex": sym_tex_clean,
                     "symbol": sym_plain,
                     "meaning": meaning_clean,
                     "anchor": anchor_clean,
@@ -2166,6 +2168,33 @@ _LAB_ENRICHED_FALLBACK: dict[str, dict[str, str]] = {
         "summary_en": "True Levenshtein dynamic-programming alignment micro-simulator with 6 independent idempotent text-normalization switches to diagnose WER, CER, and mixed-language MER discrepancies and expose formatting inflation and one-sided normalization traps.",
         "keywords": "Sim-12 WER CER MER 中英混说 code-switching 文本归一化 normalization Levenshtein 编辑距离 Diff 替换 删除 插入 ASR 评测 Ch15",
     },
+    "sim17": {
+        "badge": "Sim-17",
+        "chapters": "Ch 07",
+        "title_zh": "Sim-17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器",
+        "title_en": "Sim-17 · Audio Sarcasm Reasoning & Audio-CoT / SARSteer Simulator",
+        "summary_zh": "基于第 7 章副语言推理与机理可解释性核的离线微模拟器，联动调节基频 f0 斜率、语速停顿与气息比，直观复现纯文本 Audio-Blind 反讽失明、Audio-CoT 倒置缩放拐点以及 SARSteer 激活向量干预如何扭转情绪与反讽判断。",
+        "summary_en": "Offline Ch 07 paralinguistic reasoning and mechanistic interpretability micro-simulator tuning f0 contour, pause ratio, and breathiness to contrast Audio-Blind text shortcuts, Audio-CoT inverted scaling inflection points, and SARSteer activation steering on sarcasm verdicts.",
+        "keywords": "Sim-17 反讽 sarcasm 副语言 prosody Audio-Blind Audio-CoT 倒置缩放 inverted scaling SARSteer 激活干预 机理可解释性 情感 SER MMAU MMAR Ch07",
+    },
+    "sim18": {
+        "badge": "Sim-18",
+        "chapters": "Ch 09",
+        "title_zh": "Sim-18 · 全双工 5 架构时间轴显微镜",
+        "title_en": "Sim-18 · Full-Duplex 5-Architecture Timeline Microscope",
+        "summary_zh": "基于第 9 章全双工对话时序契约的离线微模拟器，在毫秒级并排显微镜下对比级联 VAD 管线、Moshi 12.5 Hz 同步双流、MiniCPM-o 4.5 1 Hz TDM 时分、Freeze-Omni/FlexDuo 旁路门控与 PersonaPlex KV Prefill 五类全双工架构在插话打断与回馈词保流下的帧级响应。",
+        "summary_en": "Offline Ch 09 millisecond-resolution full-duplex timeline microscope comparing five architectures side by side—cascaded VAD, Moshi 12.5 Hz synchronized dual-stream, MiniCPM-o 4.5 1 Hz TDM, Freeze-Omni/FlexDuo sidecar gating, and PersonaPlex KV prefill—under barge-in and backchannel overlap.",
+        "keywords": "Sim-18 全双工 full-duplex 5架构 时间轴 timeline Moshi MiniCPM-o TDM Freeze-Omni FlexDuo PersonaPlex KV prefill 打断 barge-in 回馈词 backchannel TRP Ch09",
+    },
+    "sim19": {
+        "badge": "Sim-19",
+        "chapters": "Ch 13 / Ch 14",
+        "title_zh": "Sim-19 · 200 ms 推理延迟预算、异常值量化与 GRPO 复合裁判沙盒",
+        "title_en": "Sim-19 · 200 ms Serving Latency Budget, Outlier Quantization & GRPO Composite Judge Sandbox",
+        "summary_zh": "联动第 13–14 章在线强化学习与流式服务工程核的离线微模拟器，在 200 ms 端到端延迟硬红线下拆解 Prefill/Decode 与声码器耗时预算、模拟异常值通道 INT4/W4A16 量化崩坏与混合精度保真，并实时演练 GRPO 复合裁判（WER + 韵律 + KL 护栏）如何抑制奖励投机。",
+        "summary_en": "Offline Ch 13-14 serving and audio RL sandbox budgeting end-to-end 200 ms streaming latency across prefill, decode, and vocoder stages, simulating outlier-channel INT4/W4A16 quantization collapse vs mixed-precision protection, and testing GRPO composite judges (WER + prosody + KL guard) against reward hacking.",
+        "keywords": "Sim-19 200ms 延迟预算 latency budget Prefill Decode 异常值量化 outlier quantization INT4 W4A16 声码器 GRPO 复合裁判 composite judge WER 韵律 KL 护栏 reward hacking Ch13 Ch14",
+    },
 }
 
 
@@ -2567,7 +2596,7 @@ def parse_architectures_bundle_data(
                     raw_cat,
                     "label",
                     lang=norm_lang,
-                    fallback_keys=(f"title_{norm_lang}", f"name_{norm_lang}", "title", "name"),
+                    fallback_keys=(norm_lang, f"title_{norm_lang}", f"name_{norm_lang}", "title", "name"),
                 )
                 or cid
             )
@@ -2645,12 +2674,13 @@ def build_data_bundles(
     *,
     manifest: dict[str, Any] | None = None,
     root: Path = ROOT,
-    include_architectures: bool = False,
+    include_architectures: bool = True,
+    lang: str = "zh",
 ) -> dict[str, dict[str, Any]]:
     """Compile and write glossary_data.js, ecosystem_data.js, labs_data.js into assets_dir.
 
-    When ``include_architectures=True``, also writes ``architectures_data.js`` and
-    includes the ``"architectures"`` key in the returned mapping.
+    By default (``include_architectures=True``), also writes ``architectures_data.js``
+    and includes the ``"architectures"`` key in the returned mapping.
     """
     if manifest is None:
         manifest = json.loads((root / "scripts" / "book_manifest.json").read_text(encoding="utf-8"))
@@ -2693,7 +2723,7 @@ def build_data_bundles(
         built["architectures"] = build_architectures_bundle(
             assets_dir,
             root=root,
-            lang="zh",
+            lang=lang,
         )
     return built
 
@@ -2895,19 +2925,28 @@ def main() -> int:
         gl = parse_glossary_bundle_data(manifest, root=ROOT)
         eco = parse_ecosystem_bundle_data(manifest, root=ROOT)
         labs = parse_labs_bundle_data(manifest, root=ROOT)
+        arch = parse_architectures_bundle_data(root=ROOT, lang="zh")
         print(
             f"[OK] site_data_bundle check passed (cutoff={eco['cutoff_date']}): "
             f"glossary={gl['counts']['terms']} terms + {gl['counts']['symbols']} symbols + {gl['counts']['collisions']} collisions; "
             f"ecosystem={eco['counts']['repos']} repos + {eco['counts']['sota_matrices']} matrices ({eco['counts']['sota_rows']} rows) + "
             f"{eco['counts']['license_gotchas']} licenses + {eco['counts']['regulations']} regulations + "
             f"{eco['counts']['extended_catalog']} extended models + {eco['counts']['api_lifecycle']} API notices; "
-            f"labs={labs['count']} labs (all non-empty)"
+            f"labs={labs['count']} labs (all non-empty); "
+            f"architectures={arch['counts']['exhibits']} exhibits ({arch['counts']['categories']} categories)"
         )
         return 0
 
     out_dir = args.out_dir or (ROOT / "site" / "assets")
     res = build_data_bundles(out_dir, root=ROOT)
-    for key, fname in (("glossary", "glossary_data.js"), ("ecosystem", "ecosystem_data.js"), ("labs", "labs_data.js")):
+    for key, fname in (
+        ("glossary", "glossary_data.js"),
+        ("ecosystem", "ecosystem_data.js"),
+        ("labs", "labs_data.js"),
+        ("architectures", "architectures_data.js"),
+    ):
+        if key not in res:
+            continue
         sz = (out_dir / fname).stat().st_size
         print(f"Wrote {out_dir / fname} ({sz:,} bytes, sha={res[key]['bundle_sha256'][:12]})")
     return 0

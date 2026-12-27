@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="../architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="../research/index.html" class="active">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="../labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="../labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="../ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="../glossary.html">📖 交互术语词典</a></li>
@@ -169,7 +170,7 @@ window.MathJax = {
 <li><strong>什么情况可以先跳过</strong>：如果你只调用云端全模态 API 或只做纯文本端微调，可以先跳过 §4.2～§4.7 的 6 套扩展配方，等需要自选编解码器时再回查。</li>
 </ul>
 <p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文<a href="../02_acoustic-frontends-ssl.html">第 2 章</a>与<a href="../03_neural-codecs-tokenizers.html">第 3 章</a>，按<strong>“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 七大编解码器隔离配方”</strong>四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 <code>(1, 8, 25)</code> 离散码矩阵，再掌握跨仓张量桥接与复现配方。</p>
-<p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部编解码器全景谱系、Pareto 榜单与四层开源许可字典统一归口交互式 <a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染）及 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a>。</p>
+<p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部编解码器全景谱系、Pareto 榜单与四层开源许可字典统一归口交互式 <a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染）及 <a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 20 行可运行 Hello-World <code>[Tier 0 CPU 可跑]</code></h2>
@@ -296,6 +297,11 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 <li><strong>码本在前 <code>(B, Q, T)</code> 阵营</strong>：<code>Mimi</code>、<code>EnCodec</code>、<code>DAC</code>、<code>NeuCodec</code>（单码本 <code>(B, 1, T)</code>）、<code>MOSS-Audio-Tokenizer</code>（<code>(Q, B, T)</code>）。</li>
 <li><strong>时间在前 <code>(B, T, Q)</code> 阵营</strong>：<code>Qwen-TTS-Tokenizer-12Hz</code>、MusicGen 延迟网格、本书零 GPU 核 <code>ch03</code>/<code>ch04</code>（<code>(T, Q)</code>）。</li>
 </ul>
+<figure id="fig-svg_arch_hb01_codec_tensor_axis_contract" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb01_codec_tensor_axis_contract.svg" title="点击查看原尺寸图"><img alt="编解码源码张量轴序契约与 N9 静默转置拦截" src="../../figures/svg/svg_arch_hb01_codec_tensor_axis_contract.svg" /></a><figcaption>编解码源码张量轴序契约与 N9 静默转置拦截</figcaption></figure>
+<p>对照上图自左向右看清三仓轴序桥接与防呆门禁：<code>Mimi</code> 输出 <code>(B, 8, 25)</code>、<code>NeuCodec</code> 输出单码本 <code>(B, 1, 50)</code>、<code>S3Tokenizer</code> 输出 <code>(B, 25)</code> 并伴随有效长度 <code>lens</code>，三路张量必须统一穿过 <code>to_canonical_bqt()</code> 并显式声明 <code>src_layout</code>，再按目标下游分别转出 <code>BTQ</code>、<code>BQT</code> 或带掩码 <code>BT</code>。图中右栏标出的三大高危暗坑（漏转置、方形张量 <code>T = Q = 8</code> 歧义、遗漏 <code>lens</code> 吞入右补齐帧）在运行期均不抛维度异常，必须用显式 <code>assert codes.shape</code> 校验拦截。</p>
+<blockquote>
+<p><strong>失效红线</strong>：在 <code>T == Q</code> 的短语音分块或变长批处理中绕过 <code>src_layout</code> 与有效长度 <code>lens</code> 校验时，下游会把码本维误读为时间步或把尾部补零当有效语流解码，静默输出无意义噪声且无报错日志。</p>
+</blockquote>
 <p>下表给出 7 个核心复现对象与本书零 GPU 核的精确张量契约：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（编解码器 / 封装接口 / 编码输入波形轴序）"><table>
 <thead>
@@ -586,6 +592,12 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <blockquote>
 <p><strong>EnCodec 与 Mimi 步长速查备忘</strong>：<code>EnCodec</code> 24 kHz 单声道因果编码器下采样步长为 <code>(2, 4, 5, 8)</code>（解码器逆序 <code>(8, 5, 4, 2)</code>），且其 48 kHz 立体声版为<strong>非因果</strong>模式；<code>Mimi</code> 编码器下采样步长为 <code>(4, 5, 6, 8)</code> 加 Transformer 后置步长 <code>2</code>，总下采样率 <code>1920×</code>。</p>
 </blockquote>
+<h3 id="sec-3-1">3.1 四大神经声码器源码架构对照：BigVGAN v2、Vocos、HiFTNet 与 Code2Wav</h3>
+<figure id="fig-svg_arch_hb01_vocoders_bigvgan_vocos_code2wav" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb01_vocoders_bigvgan_vocos_code2wav.svg" title="点击查看原尺寸图"><img alt="四大神经声码器源码架构对照：上采样伪影、频域 iSTFT 与因果直出" src="../../figures/svg/svg_arch_hb01_vocoders_bigvgan_vocos_code2wav.svg" /></a><figcaption>四大神经声码器源码架构对照：上采样伪影、频域 iSTFT 与因果直出</figcaption></figure>
+<p>解码侧的波形还原架构直接决定高频保真度与首包延迟：时域转置卷积路线以 <code>BigVGAN v2</code> 为代表，借抗混叠低通滤波与周期激活 <code>SnakeBeta</code> 抑制高频谐波混叠，但非因果感受野不适合超低延迟单帧流式；频域预测路线以 <code>Vocos</code> 与 <code>HiFTNet</code> 为代表，前者直接预测幅度与相位谱再经 <code>iSTFT</code> 还原以消除转置卷积棋盘格伪影，后者叠加 $f_0$ 谐波激励支路支撑 <code>CosyVoice 2/3</code> 高自然度人声；严格因果直出路线以 <code>Qwen-TTS</code> 的 <code>Code2Wav</code> 为代表，凭因果卷积 <code>[8, 5, 4, 3] × [2, 2] = 1920×</code> 实现 97 ms 首包流式输出。</p>
+<blockquote>
+<p><strong>失效红线</strong>：对非因果 <code>BigVGAN v2</code> / <code>Vocos</code> 采用硬切分块推理，或将声码器末两层与波形投影头压至 INT4，会在分块拼接边界产生周期性咔哒爆音，并在 4～8 kHz 擦音段诱发不可逆金属蜂鸣。</p>
+</blockquote>
 <hr />
 <h2 id="sec-4">4. 七大编解码器隔离环境最小复现配方（<code>[C-隔离环境复现配方]</code>）</h2>
 <blockquote>
@@ -798,7 +810,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <hr />
 <h2 id="sec-5">5. 全景选型、Pareto 榜单与四层开源许可入口（单源看板）</h2>
 <blockquote>
-<p><strong>单一事实源直达</strong>：全部编解码器与 SSL 编码器全景谱系、LibriSpeech <code>test-clean</code> / 超低码率 Pareto 定量榜单以及四层开源许可（代码 × 权重 × 上游数据 × 依赖）已统一归口至交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染），商用许可红绿灯与 <code>L01</code>–<code>L29</code> 陷阱详表见 <strong><a href="06_benchmarks_errata_and_licenses.html">HB-06</a></strong>，权威重测口径见 <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>。</p>
+<p><strong>单一事实源直达</strong>：全部编解码器与 SSL 编码器全景谱系、LibriSpeech <code>test-clean</code> / 超低码率 Pareto 定量榜单以及四层开源许可（代码 × 权重 × 上游数据 × 依赖）已统一归口至交互式 <strong><a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> Matrix 3 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染），商用许可红绿灯与 <code>L01</code>–<code>L29</code> 陷阱详表见 <strong><a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a></strong>，权威重测口径见 <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-6">6. 工程选型速查清单</h2>
@@ -840,7 +852,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

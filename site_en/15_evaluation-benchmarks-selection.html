@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -109,7 +109,7 @@ window.MathJax = {
 <li><a href="#sec-15-1-2">15.1.2 Dual-Track Audition Policy: Real Masters + Shared Export Gain</a></li>
 <li><a href="#sec-15-2">15.2 Four Audio Evaluation Red Lines &amp; Eight-Element Reporting</a></li>
 <li><a href="#sec-15-2-1">15.2.1 The Eight-Element Reporting Contract &amp; 30-Second Audit</a></li>
-<li><a href="#sec-15-2-2">15.2.2 Four Non-Negotiable Audio Evaluation Red Lines</a></li>
+<li><a href="#sec-15-2-2">15.2.2 Four Non-Negotiable Audio Evaluation Guardrails</a></li>
 <li><a href="#sec-15-3">15.3 Objective Metric Kernels: Normalizer Traps, 3-4-5 SIM-r Geometry &amp; pass^k</a></li>
 <li><a href="#sec-15-3-1">15.3.1 Minimum Edit Distance WER / CER / MER &amp; Multi-Speaker cpWER / tcpWER</a></li>
 <li><a href="#sec-15-3-2">15.3.2 Incident 1 Post-Mortem: Five Whisper Normalizer Traps &amp; Sim-12 Lab</a></li>
@@ -160,7 +160,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -198,7 +199,7 @@ window.MathJax = {
 <li><strong>Incident 4 · Small-sample FAD kills a strong candidate (<a href="#sec-15-7-3">§15.7.3</a>)</strong>: Computing naive Fréchet Audio Distance on just <code>40</code> clips inflates the score by over <strong><code>200%</code></strong> from finite-sample variance alone, rejecting a superior checkpoint.</li>
 <li><strong>Incident 5 · Celebrating coin-flip noise in blind arenas (<a href="#sec-15-7-1">§15.7.1</a>)</strong>: A team claims first place after leading by a dozen Elo points across 600 pairwise votes—ignoring a ~90-point 95% confidence interval wider than random coin-flip jitter.</li>
 </ol>
-<p>All 88 corpora/benchmarks, live seven-track leaderboards, commercial API pricing, and the <code>L01–L29</code> license ledger live in the <a href="../site_en/ecosystem.html"><strong>Ecosystem Dashboard (<code>ecosystem.html</code>)</strong></a>, handbook <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a>, and snapshot <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>. Zero-GPU Python kernels live in <a href="../codes/chapters/ch14/chapter14_experiments.py"><code>chapter14_experiments.py</code></a>, paired with <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><strong>Sim-12: WER/CER/MER Normalization Trap Lab</strong></a>.</p>
+<p>All 88 corpora/benchmarks, live seven-track leaderboards, commercial API pricing, and the <code>L01–L29</code> license ledger live in the <a href="../site_en/ecosystem.html#tab-sota"><strong>Ecosystem Dashboard (<code>ecosystem.html</code>)</strong></a>, handbook <a href="research/06_benchmarks_errata_and_licenses.html#sec-1"><strong><code>HB-06 §1</code></strong></a>, and snapshot <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>. Zero-GPU Python kernels live in <a href="../codes/chapters/ch14/chapter14_experiments.py"><code>chapter14_experiments.py</code></a>, paired with <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><strong>Sim-12: WER/CER/MER Normalization Trap Lab</strong></a>.</p>
 <h3 id="h3-core-notation-quick-reference">Core Notation Quick Reference</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Engineering Role)"><table>
 <thead>
@@ -254,7 +255,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-15-1">15.1 Anti-Contamination Splits, Triple-Isolation &amp; Device Deconfounding</h2>
 <h3 id="sec-15-1-1">15.1.1 Five Contamination Audits, Triple-Isolation &amp; Within-Class Orthogonal Deconfounding</h3>
-<p>A gleaming benchmark score often reflects text memorization, audio leakage from pretraining, or microphone noise shortcuts. Before admitting any test set, run five contamination checks (large-scale corpus deduplication lives in <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a>; all 88 corpora are cataloged in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1A</code></a>):</p>
+<p>A gleaming benchmark score often reflects text memorization, audio leakage from pretraining, or microphone noise shortcuts. Before admitting any test set, run five contamination checks (large-scale corpus deduplication lives in <a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a>; all 88 corpora are cataloged in <a href="research/06_benchmarks_errata_and_licenses.html#sec-1"><code>HB-06 §1</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Contamination Type / Tell-Tale Symptom &amp; Examples)"><table>
 <thead>
 <tr>
@@ -307,7 +308,7 @@ $$</p>
 <hr />
 <h2 id="sec-15-2">15.2 Four Audio Evaluation Red Lines &amp; Eight-Element Reporting</h2>
 <h3 id="sec-15-2-1">15.2.1 The Eight-Element Reporting Contract &amp; 30-Second Audit</h3>
-<p>Numbers without protocol context are meaningless. Every quantitative audio claim must disclose <strong>eight elements</strong>. First, specify the dataset and exact split version, task condition (zero-shot vs. fine-tuned, subtitles on/off, thinking budget), model causal/lookahead setup, and exact metric with its normalization script. Second, pair those with a matched baseline, aggregation rule ($N$ and 95% CI), hardware SKU with concurrency $C$ and latency context, and a primary source or date stamp. Those eight checks catch broken comparisons in thirty seconds:</p>
+<p>An isolated benchmark number without its evaluation protocol is almost impossible to interpret safely. Every quantitative audio claim therefore needs <strong>eight disclosure elements</strong> before it enters a launch review. First, document the dataset and exact split version, task setup (zero-shot vs. fine-tuned, subtitles on/off, thinking budget), model causality and lookahead, and the exact metric plus text-normalization script. Second, pair those with a matched baseline, statistical aggregation ($N$ and 95% CI), hardware SKU with concurrency $C$ and latency context, and a primary source or date stamp. Checking those eight items catches distorted comparisons in half a minute:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Claimed Scorecard Metric / Candidate X)"><table>
 <thead>
 <tr>
@@ -328,7 +329,7 @@ $$</p>
 <td><strong>Speaker similarity</strong></td>
 <td style="text-align: right;"><code>0.86</code> (<code>SIM-r</code>)</td>
 <td style="text-align: right;"><code>0.79</code> (<code>SIM-o</code>)</td>
-<td>Breaks Red Line 2: <code>SIM-r</code> adds codec coloration bonus; compare only <code>SIM-o</code></td>
+<td>Breaks Guardrail 2: <code>SIM-r</code> adds codec coloration bonus; compare only <code>SIM-o</code></td>
 </tr>
 <tr>
 <td><strong>Video-MME understanding</strong></td>
@@ -340,17 +341,17 @@ $$</p>
 <td><strong>6-stream streaming RTF</strong></td>
 <td style="text-align: right;"><code>0.28</code> (<code>/ 320 ms</code> win)</td>
 <td style="text-align: right;"><code>0.82</code> (<code>/ 80 ms</code> hop)</td>
-<td>Breaks Red Line 3: dividing by 4× window hides true overload <code>RTF = 1.14</code></td>
+<td>Breaks Guardrail 3: dividing by 4× window hides true overload <code>RTF = 1.14</code></td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-15-2-2">15.2.2 Four Non-Negotiable Audio Evaluation Red Lines</h3>
-<figure id="fig-128" class="book-figure"><a class="figure-original" href="../figures_en/fig128_concept_four_eval_redlines.png" title="Open full-size figure"><img loading="lazy" alt="Figure 128 Visual proof of the four audio evaluation red lines and the eight-element reporting foundation" src="../figures_en/fig128_concept_four_eval_redlines.png" /></a><figcaption>Figure 128 Visual proof of the four audio evaluation red lines and the eight-element reporting foundation</figcaption></figure>
+<h3 id="sec-15-2-2">15.2.2 Four Non-Negotiable Audio Evaluation Guardrails</h3>
+<figure id="fig-128" class="book-figure"><a class="figure-original" href="../figures_en/fig128_concept_four_eval_redlines.png" title="Open full-size figure"><img loading="lazy" alt="Figure 128 Visual proof of the four audio evaluation guardrails and the eight-element reporting foundation" src="../figures_en/fig128_concept_four_eval_redlines.png" /></a><figcaption>Figure 128 Visual proof of the four audio evaluation guardrails and the eight-element reporting foundation</figcaption></figure>
 <p><strong>Reading <a class="fig-ref" href="#fig-128">Figure 128</a></strong>: The top row exposes <code>+0.83</code> cross-panel MOS drift, high-MOS UTMOS inversion, and <code>52%</code> LLM-judge order flips. Bottom-left shows the 4× window-length RTF illusion, and bottom-right locks in the mandatory tone, emotion, and sibilant artifact probes.</p>
 <ul>
-<li><strong>Red Line 1 · Never compare absolute MOS across different listening panels</strong>: One dish scores <code>3.8</code> on a table of instant noodles and <code>3.0</code> on a table of Michelin courses—only the raters' mental anchor changed (<code>E15-05</code> produces a <strong><code>+0.83</code></strong> phantom gap for the exact same audio). Use same-panel paired <strong>CMOS</strong> differences (canceling each rater's personal bias $b_u$, cutting 95% CI half-width to <code>±0.09</code> with 30 listeners) or ITU-R BS.1534-3 <strong>MUSHRA</strong> with a hidden reference and <code>3.5 / 7.0 kHz</code> low-pass anchors.</li>
-<li><strong>Red Line 2 · Proxy scores and LLM judges never replace human blind listening</strong>: In the near-human zone (<code>MOS &gt; 4.1</code>), <code>UTMOS</code> favors flat, monotone voices and ranks real expressive speech last (§15.7.2). Cross-model voice cloning must use <code>SIM-o</code>. Audio LLM judges also suffer severe text hijacking and position bias: when an angry voice snarls <em>"I am so happy"</em>, <strong><code>84%</code></strong> of judge verdicts follow the transcript, and swapping A/B playback order flips <strong><code>52%</code></strong> of ties (<code>E15-07</code>). Always run order-swapped passes anchored by human spot checks.</li>
-<li><strong>Red Line 3 · Separate <code>streaming</code>, <code>strictly causal</code>, and hop-normalized <code>RTF</code></strong>: Real-time factor must divide step compute time $T_{\mathrm{compute}}$ by new-audio hop $D_{\mathrm{hop}}$, never sliding window $D_{\mathrm{win}}$ (recalling Chapter 1 Eq. <code>(1-6)</code>, <code>E15-09</code>):</li>
+<li><strong>Guardrail 1 · Never compare absolute MOS across different listening panels</strong>: One dish scores <code>3.8</code> on a table of instant noodles and <code>3.0</code> on a table of Michelin courses—only the raters' mental anchor changed (<code>E15-05</code> produces a <strong><code>+0.83</code></strong> phantom gap for the exact same audio). Use same-panel paired <strong>CMOS</strong> differences (canceling each rater's personal bias $b_u$, cutting 95% CI half-width to <code>±0.09</code> with 30 listeners) or ITU-R BS.1534-3 <strong>MUSHRA</strong> with a hidden reference and <code>3.5 / 7.0 kHz</code> low-pass anchors.</li>
+<li><strong>Guardrail 2 · Proxy scores and LLM judges never replace human blind listening</strong>: In the near-human zone (<code>MOS &gt; 4.1</code>), <code>UTMOS</code> favors flat, monotone voices and ranks real expressive speech last (§15.7.2). Cross-model voice cloning must use <code>SIM-o</code>. Audio LLM judges also suffer severe text hijacking and position bias: when an angry voice snarls <em>"I am so happy"</em>, <strong><code>84%</code></strong> of judge verdicts follow the transcript, and swapping A/B playback order flips <strong><code>52%</code></strong> of ties (<code>E15-07</code>). Always run order-swapped passes anchored by human spot checks.</li>
+<li><strong>Guardrail 3 · Separate <code>streaming</code>, <code>strictly causal</code>, and hop-normalized <code>RTF</code></strong>: Real-time factor must divide step compute time $T_{\mathrm{compute}}$ by new-audio hop $D_{\mathrm{hop}}$, never sliding window $D_{\mathrm{win}}$ (recalling Chapter 1 Eq. <code>(1-6)</code>, <code>E15-09</code>):</li>
 </ul>
 <p>$$
 \mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{D_{\mathrm{hop}}}, \qquad \mathrm{RTFx}_{\mathrm{hop}} = \frac{1}{\mathrm{RTF}_{\mathrm{hop}}}
@@ -361,7 +362,7 @@ L_{\mathrm{algo}} = D_{\mathrm{hop}}\,(1 + L_{\mathrm{la}}) \tag{15-1}
 $$</p>
 <p>where $L_{\mathrm{la}}$ is lookahead frames (<code>0</code> for strictly causal models) and $L_{\mathrm{algo}}$ is minimum algorithmic latency. A 75%-overlap window (<code>320 ms</code> window, <code>80 ms</code> hop, <code>2</code>-frame lookahead) taking <code>91 ms</code> at 6 streams has true $\mathrm{RTF}_{\mathrm{hop}} = 91/80 = \mathbf{1.14} > 1$ (accumulating <code>137.5 ms</code> backlog every second, with <code>240 ms</code> non-causal latency). Dividing by <code>320 ms</code> fabricates a fake <code>0.28</code> real-time reading.</p>
 <ul>
-<li><strong>Red Line 4 · Quantization and low-bitrate releases must pass three artifact probes</strong>: Flat WER does not mean intact audio (Chapter 14 showed Qwen2-Audio 6-bit held translation flat while dropping emotion <code>-3.71 pp</code>, and full-INT4 vocoders rang with metallic buzz). Always check pitch $f_0$, emotion, and 4–8 kHz sibilants—audition Chapter 14's <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">FP32 reference</a><audio class="audio-sample" controls preload="none" aria-label="FP32 reference" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">Use the WAV link above to download.</audio> vs. <a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">full-INT4 buzz</a><audio class="audio-sample" controls preload="none" aria-label="full-INT4 buzz" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio>, and <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav"><code>W4A8</code> safe</a><audio class="audio-sample" controls preload="none" aria-label="W4A8 safe" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio> vs. <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav"><code>W4A4</code> smeared sibilants</a><audio class="audio-sample" controls preload="none" aria-label="W4A4 smeared sibilants" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio>.</li>
+<li><strong>Guardrail 4 · Quantization and low-bitrate releases must pass three artifact probes</strong>: Flat WER does not mean intact audio (Chapter 14 showed Qwen2-Audio 6-bit held translation flat while dropping emotion <code>-3.71 pp</code>, and full-INT4 vocoders rang with metallic buzz). Always check pitch $f_0$, emotion, and 4–8 kHz sibilants—audition Chapter 14's <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">FP32 reference</a><audio class="audio-sample" controls preload="none" aria-label="FP32 reference" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">Use the WAV link above to download.</audio> vs. <a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">full-INT4 buzz</a><audio class="audio-sample" controls preload="none" aria-label="full-INT4 buzz" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio>, and <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav"><code>W4A8</code> safe</a><audio class="audio-sample" controls preload="none" aria-label="W4A8 safe" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio> vs. <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav"><code>W4A4</code> smeared sibilants</a><audio class="audio-sample" controls preload="none" aria-label="W4A4 smeared sibilants" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio>.</li>
 </ul>
 <hr />
 <h2 id="sec-15-3">15.3 Objective Metric Kernels: Normalizer Traps, <code>3-4-5</code> <code>SIM-r</code> Geometry &amp; <code>pass^k</code></h2>
@@ -370,9 +371,70 @@ $$</p>
 <p>$$
 N_C + N_S + N_D = N, \qquad N_C + N_S + N_I = M, \qquad \mathrm{WER} = \frac{N_S + N_D + N_I}{N} \tag{15-2, 15-3, 15-4}
 $$</p>
-<p>where $N$ and $M$ are reference and hypothesis token lengths. Comparing 6-word <code>["turn","on","living","room","warm","lights"]</code> against <code>["turn","off","living","warm","white","lights"]</code> gives $N_C=4$, $N_S=1$ (<code>on→off</code>), $N_D=1$ (<code>room</code>), $N_I=1$ (<code>white</code>), conserving $4+1+1=6=N$ for $\mathrm{WER} = 3/6 = \mathbf{50.0\%}$. Because $\mathrm{WER} - 1 = (N_I - N_C)/N$, <strong>WER has no <code>100%</code> ceiling</strong>: silence-loop hallucination with $N_I > N_C$ exceeds <code>100%</code> (8 extra words on a 2-word reference yields <code>400%</code>). Character-script languages use <strong>CER</strong>, while mixed Chinese-English uses <strong>MER</strong> (per character for CJK, per word for English and digits).</p>
+<p>where $N$ and $M$ are reference and hypothesis token lengths. Before scaling to long transcripts, walk through a <code>4×4</code> dynamic-programming integer grid comparing reference <code>"I really love music"</code> ($N=4$) against hypothesis <code>"I love music now"</code> ($M=4$). Whenever two tokens match, copy the top-left diagonal $D[i-1,j-1]$; otherwise take the minimum of top-left (substitution), top (deletion), and left (insertion) plus <code>1</code>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Reference \ Hypothesis / ∅)"><table>
+<thead>
+<tr>
+<th scope="col">Reference \ Hypothesis</th>
+<th scope="col" style="text-align: right;"><code>∅</code></th>
+<th scope="col" style="text-align: right;"><code>I</code></th>
+<th scope="col" style="text-align: right;"><code>love</code></th>
+<th scope="col" style="text-align: right;"><code>music</code></th>
+<th scope="col" style="text-align: right;"><code>now</code></th>
+<th scope="col">Backtrace Step &amp; Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>∅</code></strong></td>
+<td style="text-align: right;"><strong><code>0</code></strong></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>4</code></td>
+<td>Origin <code>(0,0)</code></td>
+</tr>
+<tr>
+<td><strong><code>I</code></strong></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><strong><code>0</code></strong></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td><code>(1,1)</code> match <code>"I"</code> ($N_C=1$)</td>
+</tr>
+<tr>
+<td><strong><code>really</code></strong></td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><strong><code>1</code></strong></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td><code>(2,1)</code> move down: <strong>delete <code>"really"</code></strong> ($N_D=1$)</td>
+</tr>
+<tr>
+<td><strong><code>love</code></strong></td>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><strong><code>1</code></strong></td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td><code>(3,2)</code> match <code>"love"</code> ($N_C=2$)</td>
+</tr>
+<tr>
+<td><strong><code>music</code></strong></td>
+<td style="text-align: right;"><code>4</code></td>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><strong><code>1</code></strong></td>
+<td style="text-align: right;"><strong><code>2</code></strong></td>
+<td><code>(4,3)</code> match <code>"music"</code> → <code>(4,4)</code> <strong>insert <code>"now"</code></strong> ($N_I=1$)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Verify both conservation identities: $N_C=3,\ N_S=0,\ N_D=1,\ N_I=1$ satisfies $3+0+1=4=N$ and $3+0+1=4=M$, yielding edit distance <code>2</code> and $\mathrm{WER} = (0+1+1)/4 = \mathbf{50.0\%}$. Likewise, comparing 6-word <code>["turn","on","living","room","warm","lights"]</code> against <code>["turn","off","living","warm","white","lights"]</code> gives $N_C=4$, $N_S=1$ (<code>on→off</code>), $N_D=1$ (<code>room</code>), and $N_I=1$ (<code>white</code>), conserving $4+1+1=6=N$ for $\mathrm{WER} = 3/6 = \mathbf{50.0\%}$. Because $\mathrm{WER} - 1 = (N_I - N_C)/N$, <strong>error rate has no <code>100%</code> ceiling</strong>: silence-loop hallucination with $N_I > N_C$ exceeds <code>100%</code> (8 extra words on a 2-word reference yields <code>400%</code>). Character-script languages use <strong>CER</strong>, while mixed Chinese–English speech uses <strong>MER</strong> (per character for CJK, per word for Latin words and digits).</p>
 <p>To test whether a <code>0.3 pp</code> ASR gain is statistically significant, <strong>never run a per-utterance $t$-test</strong> (utterance lengths vary widely and zero-error sentences skew heavily). Use <strong>Paired Bootstrap</strong> resampling (10,000 paired draws of word-weighted $\Delta\mathrm{WER}$; require the 95% CI to exclude <code>0</code>), or NIST <code>MAPSSWE</code> for long meetings.</p>
-<p>In multi-speaker meetings, predicted speaker cluster IDs are arbitrarily permuted. <strong>cpWER</strong> uses the Hungarian algorithm over all $K!$ speaker permutations to find the minimum error sum, while <strong>tcpWER</strong> adds a timestamp collar $\Delta_{\mathrm{tol}}$ (e.g. <code>5 s</code> in CHiME-8; in <code>E15-04</code>, raw track mismatch inflates error to <code>72%</code>, while optimal permutation recovers true <code>4.0%</code>):</p>
+<p>In multi-speaker meetings, predicted speaker cluster IDs arrive in an arbitrary order. To score them fairly, <strong>cpWER</strong> runs the Hungarian algorithm over all $K!$ speaker permutations to find the minimum error sum. Adding a timestamp collar $\Delta_{\mathrm{tol}}$ yields <strong>tcpWER</strong> (for example, <code>5 s</code> in CHiME-8; in <code>E15-04</code>, raw track mismatch inflates error to <code>72%</code>, while optimal matching recovers the true <code>4.0%</code>):</p>
 <p id="eq-15-5" class="equation-anchor">$$
 \mathrm{cpWER} = \frac{\min_{\pi \in \mathfrak{S}_K} \sum_{s=1}^{K} \mathrm{Edit}\!\left(R_s,\, H_{\pi(s)}\right)}{\sum_{s=1}^{K} |R_s|}, \qquad
 \mathrm{tcpWER}(\Delta_{\mathrm{tol}}) = \frac{\min_{\pi \in \mathfrak{S}_K} \sum_{s=1}^{K} \mathrm{Edit}_{\Delta_{\mathrm{tol}}}\!\left(R_s,\, H_{\pi(s)}\right)}{\sum_{s=1}^{K} |R_s|} \tag{15-5}
@@ -405,17 +467,17 @@ $$</p>
 <li><strong>The hypotenuse (length $\sqrt{4^2 + 3^2} = 5$)</strong> is the colored generated voice vector.</li>
 </ul>
 <p>Now compute both similarity metrics. Comparing the colored hypotenuse against the uncolored due-north <strong>original reference</strong> (<strong><code>SIM-o</code></strong>) gives adjacent over hypotenuse: <strong><code>4 / 5 = 0.80</code></strong>, honestly penalizing codec distortion. Passing the reference through the exact same lossy codec (<strong><code>SIM-r</code></strong>) tilts the reference onto the exact same <code>3-4-5</code> hypotenuse! Both vectors now point at <code>0°</code> separation, inflating cosine similarity to a fake <strong><code>5 / 5 = 1.00</code></strong>.</p>
-<p>Adding an orthogonal content component $\eta \mathbf{v}_1$ gives the exact 3D formulas for <code>SIM-o</code> and <code>SIM-r</code> (<code>E15-06</code>; the full rationalization proof sits in <a href="23_appendix-advanced-math.html">Appendix C</a>):</p>
+<p>Adding an orthogonal content component $\eta \mathbf{v}_1$ gives the exact 3D formulas for <code>SIM-o</code> and <code>SIM-r</code> (<code>E15-06</code>; the full codec-coloration rationalization proof sits in <a href="23_appendix-advanced-math.html#sec-23-3-2">Appendix C §23.3.2</a>):</p>
 <p>$$
 \mathrm{SIM\text{-}o} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \qquad
 \mathrm{SIM\text{-}r} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{resyn}} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}} \tag{15-6, 15-7}
 $$</p>
 <p>where $\mathbf{e}_{\mathrm{ref}}, \mathbf{e}_{\mathrm{resyn}}, \mathbf{e}_{\mathrm{gen}}$ are unit embeddings of original reference, resynthesized reference, and generated audio, $\alpha, \gamma$ weight true timbre, $\eta$ weights new utterance content, and $\beta_{\mathrm{col}}$ is codec coloration strength. Notice the extra <strong>$+\beta_{\mathrm{col}}^2$</strong> term in <code>SIM-r</code>'s numerator: even when real speaker identity vanishes ($\alpha, \gamma \to 0$), <code>SIM-o</code> faithfully drops to <code>0</code>, while <code>SIM-r</code> still scores <strong><code>0.78</code></strong> from shared electronic buzz alone. In <code>E15-06</code>, clean System A beats colored System B on <code>SIM-o</code> (<code>0.79</code> vs. <code>0.60</code>), yet switching to <code>SIM-r</code> hands B a <code>+0.26</code> bonus that vaults it to <strong><code>0.86</code></strong> past A (<code>0.79</code>). <strong>Rule: always use <code>SIM-o</code> across models or codecs; restrict <code>SIM-r</code> strictly to ablations inside one fixed codec.</strong></p>
-<figure id="fig-svg_ch15_sim_sphere_bias" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch15_sim_sphere_bias.svg" title="Open full-size figure"><img alt="Figure 15-SVG Geometric view of SIM-o vs. SIM-r coloration inversion on the unit hypersphere" src="../figures_en/svg/svg_ch15_sim_sphere_bias.svg" /></a><figcaption>Figure 15-SVG Geometric view of SIM-o vs. SIM-r coloration inversion on the unit hypersphere</figcaption></figure>
-<figure id="fig-66" class="book-figure"><a class="figure-original" href="../figures_en/fig66_ch13_proxy_vs_human_mos.png" title="Open full-size figure"><img loading="lazy" alt="Figure 66 Three audio evaluation red lines: cross-panel MOS drift, UTMOS rank inversion, and SIM-r coloration reversal" src="../figures_en/fig66_ch13_proxy_vs_human_mos.png" /></a><figcaption>Figure 66 Three audio evaluation red lines: cross-panel MOS drift, UTMOS rank inversion, and SIM-r coloration reversal</figcaption></figure>
-<p><strong>Reading Figures <a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">15-SVG</a> and <a class="fig-ref" href="#fig-66">66</a></strong>: <a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">Figure 15-SVG</a> visualizes how codec axis $\mathbf{c}$ bends the resynthesized reference toward the distorted sample, collapsing their angle. <a class="fig-ref" href="#fig-66">Figure 66</a> places cross-panel MOS drift (<code>+0.83</code>), near-human UTMOS inversion ($\rho = -1.00$ on Top-4), and <code>SIM-r</code> reversal side by side on one evidence wall.</p>
+<figure id="fig-svg_ch15_sim_sphere_bias" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch15_sim_sphere_bias.svg" title="Open full-size figure"><img alt="Figure 15-SVG-1: Geometric view of SIM-o vs. SIM-r coloration inversion on the unit hypersphere" src="../figures_en/svg/svg_ch15_sim_sphere_bias.svg" /></a><figcaption>Figure 15-SVG-1: Geometric view of SIM-o vs. SIM-r coloration inversion on the unit hypersphere</figcaption></figure>
+<figure id="fig-66" class="book-figure"><a class="figure-original" href="../figures_en/fig66_ch13_proxy_vs_human_mos.png" title="Open full-size figure"><img loading="lazy" alt="Figure 66 Three audio evaluation guardrails: cross-panel MOS drift, UTMOS rank inversion, and SIM-r coloration reversal" src="../figures_en/fig66_ch13_proxy_vs_human_mos.png" /></a><figcaption>Figure 66 Three audio evaluation guardrails: cross-panel MOS drift, UTMOS rank inversion, and SIM-r coloration reversal</figcaption></figure>
+<p><strong>Reading Figures <a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">15-SVG-1</a> and <a class="fig-ref" href="#fig-66">66</a></strong>: <a class="fig-ref" href="#fig-svg_ch15_sim_sphere_bias">Figure 15-SVG-1</a> visualizes how codec axis $\mathbf{c}$ bends the resynthesized reference toward the distorted sample, collapsing their angle. <a class="fig-ref" href="#fig-66">Figure 66</a> places cross-panel MOS drift (<code>+0.83</code>), near-human UTMOS inversion ($\rho = -1.00$ on Top-4), and <code>SIM-r</code> reversal side by side on one evidence wall.</p>
 <h3 id="sec-15-3-4">15.3.4 Full-Stack Objective Metric Scale &amp; Repeat Reliability $\mathrm{pass}^k$</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Metric Family / Key Metrics &amp; Direction)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Metric Family / Key Metrics &amp; Direction)"><table>
 <thead>
 <tr>
 <th scope="col">Metric Family</th>
@@ -458,10 +520,10 @@ $$</p>
 <p>where $p \in [0,1]$ is single-call task success probability. When aggregating across $N$ tasks, <strong>raise each task's rate to power $k$ before averaging</strong> ($N^{-1}\sum_i p_i^k$). Averaging first then exponentiating severely understates reliability (one <code>1.0</code> task and one <code>0.0</code> task have true $\mathrm{pass}^4 = 0.50$, not <code>0.5^4 = 0.06</code>).</p>
 <hr />
 <h2 id="sec-15-4">15.4 Leaderboard Forensics &amp; the Unified 3D Pareto Coordinate System</h2>
-<p>Live leaderboards and cloud prices shift every quarter. Rather than freezing six fast-aging leaderboard tables into prose, <strong>the remaining six tracks, seven saturated legacy baselines, and live API pricing tables now live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a></strong>. This section focuses on two durable skills: a four-step forensic audit of <strong>Open ASR</strong>, followed by the <strong>unified 3D Perceptual × Semantic × Interactive Latency Pareto space</strong> spanning all six paradigms A–F.</p>
+<p>Live leaderboards and cloud prices shift every quarter, so freezing six fast-aging leaderboard tables into prose would mislead readers within months. Instead, <strong>the remaining six tracks, seven saturated legacy baselines, and live API pricing tables live in <a href="../site_en/ecosystem.html#tab-sota"><code>ecosystem.html#tab-sota</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-1"><code>HB-06 §2.1</code></a></strong>. Here we focus on two skills that never go stale: a four-step forensic audit of <strong>Open ASR</strong>, followed by the <strong>unified 3D Perceptual × Semantic × Interactive Latency Pareto space</strong> spanning all six paradigms A–F.</p>
 <h3 id="sec-15-4-1">15.4.1 Leaderboard Forensics: Auditing Open ASR Classic 8-Set vs. 2026 <code>URGENT24</code> 9-Set</h3>
 <p>Hugging Face's Open ASR Leaderboard has three <strong>mutually incomparable</strong> editions: Classic 8-set (<code>arXiv:2510.06961</code>, single A100), June-2026 7-set (dropping TED-LIUM), and December-2026 9-set (adding noisy <code>URGENT24</code> plus two private splits, with H200 RTFx timed only on the 7 public splits). Five active pillars show how to read cross-edition tables safely:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Active ASR Pillar (Size) / Classic 8-Set ())"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Active ASR Pillar (Size) / Classic 8-Set ())"><table>
 <thead>
 <tr>
 <th scope="col">Active ASR Pillar (Size)</th>
@@ -515,9 +577,54 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Four-step forensic routine (for any audio leaderboard)</strong>: (1) <strong>Check the shared anchor first</strong>: <code>Whisper-large-v3</code> jumps from <code>7.44%</code> (8-set) to <code>8.24%</code> (9-set, <code>+0.80 pp</code>), proving columns cannot be subtracted across editions. (2) <strong>Respect <code>N/A</code> cells</strong>: compare models strictly within columns where both have measured readings. (3) <strong>Verify hardware and batch size</strong>: A100 Classic 8-set leaders are <code>Canary-Qwen-2.5B</code> (<code>5.63%</code>) and <code>Parakeet v2</code> (<code>6.05%</code>); never pit H100 batch-128 speed against A100 batch-1. (4) <strong>Switch to dedicated suites for non-English &amp; frontier tracks</strong>: use AISHELL-2 / SpeechIO for Mandarin (<code>FireRedASR2S</code> / <code>Qwen3-ASR</code>), and consult <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> for live audio reasoning, duplex, TTS, codec, AV, and anti-spoofing boards.</p>
-<figure id="fig-67" class="book-figure"><a class="figure-original" href="../figures_en/fig67_ch13_sota_pareto_2026_12.png" title="Open full-size figure"><img loading="lazy" alt="Figure 67 December-2026 cross-task SOTA Pareto frontiers unified to upper-right-is-better orientation" src="../figures_en/fig67_ch13_sota_pareto_2026_12.png" /></a><figcaption>Figure 67 December-2026 cross-task SOTA Pareto frontiers unified to upper-right-is-better orientation</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-67">Figure 67</a></strong>: All four panels orient upper-right as better (note inverted axes for error rates in <code>(a)</code>, <code>(c)</code> and bitrate in <code>(d)</code>). In panel <code>(c)</code>, leading TTS systems already beat starred human-transcription error on clean read speech, confirming clean intelligibility is saturated—the real trade-offs live in the 3D space below.</p>
+<p><strong>Four-step forensic routine (for any audio leaderboard)</strong>: Start by checking the shared anchor: <code>Whisper-large-v3</code> rises from <code>7.44%</code> (8-set) to <code>8.24%</code> (9-set, <code>+0.80 pp</code>), proving you can never subtract numbers across editions. Next, respect every <code>N/A</code> cell and compare models strictly within columns where both have measured readings. Third, verify hardware and batch size: A100 Classic 8-set leaders are <code>Canary-Qwen-2.5B</code> (<code>5.63%</code>) and <code>Parakeet v2</code> (<code>6.05%</code>), so never pit H100 batch-128 throughput against A100 batch-1. Finally, switch to dedicated suites for non-English and frontier tracks—use AISHELL-2 / SpeechIO for Mandarin (<code>FireRedASR2S</code> / <code>Qwen3-ASR</code>), and check <a href="../site_en/ecosystem.html#tab-sota"><code>ecosystem.html#tab-sota</code></a> for live audio reasoning, duplex, TTS, codec, AV, and anti-spoofing boards.</p>
+<blockquote>
+<p><strong>Case-07 · Six Flagship Benchmark Sample Cards × Auto-Judge Anti-Gaming Guardrails</strong></p>
+<p>Before signing off on a release, pull one concrete audio probe from each of the six tracks below and verify that your automated judge catches the matching failure mode:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Flagship Benchmark &amp; Track / Concrete Sample Prompt &amp; Repo Audio Probe)"><table>
+<thead>
+<tr>
+<th scope="col">Flagship Benchmark &amp; Track</th>
+<th scope="col">Concrete Sample Prompt &amp; Repo Audio Probe</th>
+<th scope="col">Primary Auto-Judge Metric &amp; Anti-Gaming Guardrail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Open ASR / AISHELL-2 (Transcription)</strong></td>
+<td><code>3.2 s</code> natural cafe speech sample: <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav"><code>hero_en_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio></td>
+<td>Report raw + bilateral idempotent WER/MER and Paired Bootstrap; prevent punctuation stripping from faking <code>0%</code></td>
+</tr>
+<tr>
+<td><strong>2. Seed-TTS-Eval / CV3-Eval (Zero-Shot TTS)</strong></td>
+<td>Clean female reference master: <a href="../assets/audio/real_voice/downloaded/zh_female_clean.wav"><code>zh_female_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="zh_female_clean.wav" src="../assets/audio/real_voice/downloaded/zh_female_clean.wav">Use the WAV link above to download.</audio></td>
+<td>Cross-model ranking requires <strong><code>SIM-o</code></strong> + same-panel CMOS; ban <code>SIM-r</code> codec coloration across stacks</td>
+</tr>
+<tr>
+<td><strong>3. DEAF / MMAU-Pro (Paralinguistic QA)</strong></td>
+<td>Literal praise spoken with ironic tone: <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav"><code>sarcasm_en_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">Use the WAV link above to download.</audio></td>
+<td>Enforce order-swapped AudioJudge + zeroed-audio ablation; block <code>84%</code> text hijacking and <code>52%</code> order flips</td>
+</tr>
+<tr>
+<td><strong>4. Full-Duplex-Bench v2/v3 (Full Duplex)</strong></td>
+<td>Stereo real-time barge-in and yield clip: <a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">Use the WAV link above to download.</audio></td>
+<td>Track takeover rate TOR, stop latency, and hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$; ban <code>4×</code> window-length under-reporting</td>
+</tr>
+<tr>
+<td><strong>5. Silence Hallucination &amp; Audio Scenes (CHiME / AudioCaps)</strong></td>
+<td>Silence-loop trigger <a href="../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav"><code>ch05_silence_halluc_trigger.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch05_silence_halluc_trigger.wav" src="../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav">Use the WAV link above to download.</audio> &amp; alarm-plus-voice clip <a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav"><code>ch07_scene_alarm_plus_voice.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">Use the WAV link above to download.</audio></td>
+<td>Watch insertion count $N_I$ breaching <code>100%</code> and verify non-speech event loyalty instead of hiding spikes inside micro-averages</td>
+</tr>
+<tr>
+<td><strong>6. ASVspoof 5 / PartialSpoof (Anti-Spoof &amp; TFL)</strong></td>
+<td><code>1.06–1.50 s</code> local male-voice splice: <a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">Use the WAV link above to download.</audio></td>
+<td>Lock fixed-threshold <code>Seg-F1@0.5</code> and tandem <code>min-tDCF</code>; never let floating EER mask zeroed cross-domain localization</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
+<figure id="fig-67" class="book-figure"><a class="figure-original" href="../figures_en/fig67_ch13_sota_pareto_2026_12.png" title="Open full-size figure"><img loading="lazy" alt="Figure 67 December-2026 cross-task SOTA Pareto frontiers on natural ascending axes: (a) lower-right, (b) upper-right, (c) lower-left, (d) upper-left is better" src="../figures_en/fig67_ch13_sota_pareto_2026_12.png" /></a><figcaption>Figure 67 December-2026 cross-task SOTA Pareto frontiers on natural ascending axes: (a) lower-right, (b) upper-right, (c) lower-left, (d) upper-left is better</figcaption></figure>
+<p><strong>Reading <a class="fig-ref" href="#fig-67">Figure 67</a></strong>: All four panels keep natural ascending axes with no inverted scales, so the better corner differs by metric: <code>(a)</code> <strong>↘ lower-right</strong> (faster speed, lower WER), <code>(b)</code> <strong>↗ upper-right</strong>, <code>(c)</code> <strong>↙ lower-left</strong> (lower ZH/EN TTS error), and <code>(d)</code> <strong>↖ upper-left</strong> (lower bitrate, higher quality). In panel <code>(c)</code>, leading TTS systems already beat starred human-transcription error on clean read speech, confirming clean intelligibility is saturated—the real trade-offs live in the 3D space below.</p>
 <h3 id="sec-15-4-2">15.4.2 3D Perceptual × Semantic × Interactive Latency Pareto Axes (Paradigms A–F)</h3>
 <p>Architecture reviews often fail because teams rank every omni model on one single axis. Test knowledge QA and tool accuracy, and a cascade wins; test barge-in speed, and a multi-stream duplex model wins; test podcast fidelity, and continuous latent diffusion wins. In reality, the <strong>six paradigms (Paradigms A–F)</strong> introduced in <a href="01_problem-definition.html#sec-1-3">Chapter 1 §1.3</a> do not compete on a line—they occupy distinct corners of one <strong>3D Pareto coordinate system</strong>:</p>
 <ul>
@@ -539,7 +646,7 @@ $$</p>
     Z-Axis: Real-Time Interactive Agility (Fast)
 </code></pre>
 <p>Placing all six paradigms inside this 3D Pareto frontier clarifies each architecture's non-dominated niche and primary trade-off:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Paradigm (Ch. 1 Anchor) / Flagship Systems)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Paradigm (Ch. 1 Anchor) / Flagship Systems)"><table>
 <thead>
 <tr>
 <th scope="col">Paradigm (Ch. 1 Anchor)</th>
@@ -601,8 +708,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Key takeaway from the 3D coordinate system</strong>: none of the six paradigms dominates another across all three axes. Lock your single non-negotiable business red line first, then pick the matching 3D corner:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Product Profile / Non-Negotiable First Axis)"><table>
+<p><strong>Key takeaway from the 3D coordinate system</strong>: None of the six paradigms dominates another across all three axes. Start by locking your single non-negotiable business threshold, then select the matching corner of the 3D frontier:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Product Profile / Non-Negotiable First Axis)"><table>
 <thead>
 <tr>
 <th scope="col">Product Profile</th>
@@ -646,7 +753,7 @@ $$</p>
 R_{\mathrm{sys}} = \max_{m \in \{1,\dots,M\}} \; \max_{l \in \{\mathrm{code},\,\mathrm{weight},\,\mathrm{data},\,\mathrm{dep}\}} r_{m,l}(\mathcal{P}) \tag{15-9}
 $$</p>
 <p>where $r_{m,l}(\mathcal{P}) \in \{0:\mathrm{PASS},\; 1:\mathrm{WARN},\; 2:\mathrm{BLOCK}\}$ depends on deployment profile $\mathcal{P}$ (commercial vs. academic, cloud vs. edge, revenue cap, framework). Auditing a typical support stack takes ten seconds: <code>F5-TTS</code> (MIT code, but L2/L3 tainted by original <code>Emilia</code> NC → <code>2</code>) plus <code>LiveKit Turn-Det</code> (L2/L4 framework lock → <code>2</code>) yields $R_{\mathrm{sys}} = 2$ (rejected). Swapping in <code>Qwen3-TTS-12Hz</code> (Apache-2.0) and <code>smart-turn-v3 + silero-vad</code> (BSD/MIT) clears all four layers to <code>0</code>.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Audit Layer / Primary Legal Check)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Audit Layer / Primary Legal Check)"><table>
 <thead>
 <tr>
 <th scope="col">Audit Layer</th>
@@ -683,9 +790,9 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-15-5-2">15.5.2 Three False-Alarm Clean Cases &amp; the 268-Repo Audit</h3>
-<p>Compliance reviews must also avoid false rejections. Primary-source audits confirm three frequently misflagged components are commercially clean (details in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.2</code></a>): (1) <code>NVIDIA Streaming Sortformer v2 / v2.1</code> and <code>Canary-Qwen-2.5B</code> carry CC-BY-4.0 / NVIDIA Open Model License (only legacy offline <code>v1</code> was NC); (2) HF gating on <code>pyannote 3.1 / community-1</code> (MIT) and <code>Kyutai Pocket-TTS</code> (CC-BY-4.0) is registration only, not non-commercial; (3) cleaned <code>Emilia-YODAS</code> is CC-BY-4.0, and <code>XY-Tokenizer</code> is confirmed Apache-2.0.</p>
-<p>Also separate copyleft from NC: <code>GPL-3.0</code> permits commercial use when distributed binaries/derived weights remain GPL, <code>AGPL-3.0</code> extends that obligation to SaaS endpoints, whereas <code>NC</code> bars commercial monetization outright. The full <code>L01–L29</code> ledger lives in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>; below is the live top-5 slice:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Code / Layer / Scope)"><table>
+<p>Compliance reviews must also avoid false rejections that block clean open-source components. Primary-source audits confirm that three frequently misflagged stacks are commercially safe (see the master evaluation gate in <a href="research/06_benchmarks_errata_and_licenses.html#sec-1"><code>HB-06 §1 · ARCH-43</code></a> and correction logs in <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-2"><code>HB-06 §3.2</code></a>). First, <code>NVIDIA Streaming Sortformer v2 / v2.1</code> and <code>Canary-Qwen-2.5B</code> carry CC-BY-4.0 or the NVIDIA Open Model License (only legacy offline <code>v1</code> was NC). Second, Hugging Face gating on <code>pyannote 3.1 / community-1</code> (MIT) and <code>Kyutai Pocket-TTS</code> (CC-BY-4.0) is registration only, not a non-commercial restriction. Third, cleaned <code>Emilia-YODAS</code> is CC-BY-4.0, and <code>XY-Tokenizer</code> is confirmed Apache-2.0.</p>
+<p>It is equally important to separate copyleft from non-commercial terms. <code>GPL-3.0</code> permits commercial use when distributed binaries or derived weights remain GPL, and <code>AGPL-3.0</code> extends that obligation to hosted SaaS endpoints, whereas <code>NC</code> bars commercial monetization outright. The full <code>L01–L29</code> ledger and four-layer compliance gate live in <a href="../site_en/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3"><code>HB-06 §3.3</code></a>; below is the live top-5 slice:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Code / Layer / Scope)"><table>
 <thead>
 <tr>
 <th scope="col">Code</th>
@@ -740,8 +847,8 @@ $$</p>
 <figure id="fig-129" class="book-figure"><a class="figure-original" href="../figures_en/fig129_concept_selection_decision_tree.png" title="Open full-size figure"><img loading="lazy" alt="Figure 129 Speech and omni system selection decision tree: hard-constraint gate followed by Yes/No branching" src="../figures_en/fig129_concept_selection_decision_tree.png" /></a><figcaption>Figure 129 Speech and omni system selection decision tree: hard-constraint gate followed by Yes/No branching</figcaption></figure>
 <p><strong>Reading <a class="fig-ref" href="#fig-129">Figure 129</a></strong>: The charcoal gate at the top immediately eliminates license, latency, RAM, and budget violations. The left branch splits real-time full-duplex systems by edge RAM (<code>&lt; 8 GiB</code>) and cloud break-even volume (~<code>300k min/month</code>), while the right branch routes offline TTS and ASR onto clean commercial stacks.</p>
 <h3 id="sec-15-6-2">15.6.2 Four Production Scenarios &amp; <code>MiniCPM-o 4.5</code> Dual-Metric Memory Alignment</h3>
-<p>Live cloud API rates and self-hosted H100 break-even math (including MLOps overhead) live in <a href="10_voice-agent-engineering.html#sec-10-4">Chapter 10 §10.4</a> and <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>. Here we apply the <code>E15-12</code> / <code>E15-13</code> solver directly to four concrete launch scenarios:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Production Scenario / Non-Negotiable Hard Constraints)"><table>
+<p>Live cloud API rates and self-hosted H100 break-even math (including MLOps overhead) live in <a href="10_voice-agent-engineering.html#sec-10-4">Chapter 10 §10.4</a> and <a href="../site_en/ecosystem.html#tab-pricing"><code>ecosystem.html#tab-pricing</code></a>. Here we apply the <code>E15-12</code> / <code>E15-13</code> solver directly to four concrete launch scenarios:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Production Scenario / Non-Negotiable Hard Constraints)"><table>
 <thead>
 <tr>
 <th scope="col">Production Scenario</th>
@@ -783,10 +890,10 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Cross-Chapter Memory Alignment (<code>MiniCPM-o 4.5</code>)</strong>: Scenario B excludes 9B <code>MiniCPM-o 4.5</code> from the <code>&lt;= 3.0 GiB</code> entry-phone tier. Across this textbook, keep its two memory figures strictly distinct: <strong><code>6.5 GiB</code></strong> is the <strong>static 4-bit weight footprint</strong> alone (including multimodal encoders and acoustic heads), whereas adding dual-brain KV caches and sliding runtime buffers brings <strong>active runtime RAM to <code>10–12 GiB</code></strong>—matching <a href="09_full-duplex-dialogue.html#sec-9-3-4">Chapter 9 §9.3.4</a>'s <code>&lt;12 GiB</code> edge target and <a href="14_streaming-serving-edge.html#sec-14-1-3">Chapter 14 §14.1.3</a>'s <code>9.7 GiB</code> 9B ledger. It belongs to laptops, desktops, and 16 GiB flagship devices rather than 3 GiB budget phones.</p>
+<p><strong>Cross-Chapter Memory Alignment (<code>MiniCPM-o 4.5</code>)</strong>: Scenario B excludes 9B <code>MiniCPM-o 4.5</code> from the <code>&lt;= 3.0 GiB</code> entry-phone tier. Across this textbook, keep its two memory figures strictly distinct. The <strong><code>6.5 GiB</code></strong> figure covers <strong>static 4-bit weights</strong> alone (including multimodal encoders and acoustic heads). Adding dual-brain KV caches and sliding runtime buffers brings <strong>active runtime RAM to <code>10–12 GiB</code></strong>, matching <a href="09_full-duplex-dialogue.html#sec-9-3-4">Chapter 9 §9.3.4</a>'s <code>&lt;12 GiB</code> target and <a href="14_streaming-serving-edge.html#sec-14-1-3">Chapter 14 §14.1.3</a>'s <code>9.7 GiB</code> 9B ledger. It therefore fits laptops, desktops, and 16 GiB flagship devices rather than 3 GiB budget phones.</p>
 </blockquote>
 <h3 id="sec-15-6-3">15.6.3 Minimum Pre-Launch Evaluation Checklist Across Six System Types</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (System to Ship / Minimum Benchmark Stack)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (System to Ship / Minimum Benchmark Stack)"><table>
 <thead>
 <tr>
 <th scope="col">System to Ship</th>
@@ -835,13 +942,13 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Capstone Bridge</strong>: With Chapter 15's evaluation and selection gates in hand, you can jump into practical handbook <a href="research/07_capstone_voice_agent_and_omni_sft.html"><strong><code>HB-07</code></strong></a> to assemble an end-to-end voice agent.</p>
+<p><strong>Capstone Bridge</strong>: With Chapter 15's evaluation and selection gates in hand, you can jump into practical handbook <a href="research/07_capstone_voice_agent_and_omni_sft.html#sec-1"><strong><code>HB-07 §1</code></strong></a> to assemble an end-to-end voice agent.</p>
 </blockquote>
 <hr />
 <h2 id="sec-15-7">15.7 <code>[★★ Advanced Track]</code> Blind-Arena Sample Size, UTMOS Inversion &amp; Debiased $\mathrm{FAD}_\infty$</h2>
 <h3 id="sec-15-7-1">15.7.1 Incident 5 Post-Mortem: The Coin-Flip Sample-Size Rule &amp; Bradley–Terry Elo</h3>
 <p>Recall <strong>Incident 5</strong>: why does a <code>16</code>-point Elo lead after 600 arena matches prove nothing? One <strong>coin-flip rule of thumb</strong> settles the math. <strong>Two evenly matched models behave like a nearly fair coin with win-rate standard error $0.5/\sqrt{n}$. On the 400-point Elo scale, the 95% confidence half-width is roughly $681/\sqrt{n}$ points—separating a <code>20</code>-Elo gap (~<code>3%</code> win margin) requires ~<code>1,160</code> direct head-to-head votes, and resolving <code>10</code> Elo quadruples that to ~<code>4,640</code> votes.</strong></p>
-<p>Modern arenas (<code>TTS-Arena-V2</code>, <code>Voice Arena</code>, <code>Speech Agent Arena</code>) replace order-sensitive online Elo with order-invariant <strong>Bradley–Terry MLE</strong> (the graph-Laplacian Hessian and Fisher information proof sit in <a href="23_appendix-advanced-math.html#sec-23-3">Appendix C §23.3</a>), rescaled by $400/\ln 10 \approx 173.7$ with nonparametric bootstrap 95% confidence intervals (<code>E15-14</code>):</p>
+<p>Modern arenas (<code>TTS-Arena-V2</code>, <code>Voice Arena</code>, <code>Speech Agent Arena</code>) replace order-sensitive online Elo with order-invariant <strong>Bradley–Terry MLE</strong> (the graph-Laplacian Hessian and Fisher information proof sit in <a href="23_appendix-advanced-math.html#sec-23-3-3">Appendix C §23.3.3</a>), rescaled by $400/\ln 10 \approx 173.7$ with nonparametric bootstrap 95% confidence intervals (<code>E15-14</code>):</p>
 <p>$$
 \begin{aligned}
 P(i \succ j) &= \sigma(\beta_i - \beta_j) = \frac{1}{1 + \exp\!\big(-(\beta_i - \beta_j)\big)} = \frac{1}{1 + 10^{(R_j - R_i)/400}}, \\
@@ -852,7 +959,7 @@ $$</p>
 <p>where $P(i \succ j)$ is the win probability of model $i$ over $j$, $\beta_i$ is latent log-strength, $R_i$ is Elo centered at $R_0 = 1000$, and $Q_{\alpha/2}, Q_{1-\alpha/2}$ are percentile bounds across $B$ bootstrap resamples ($\alpha = 0.05$ for 95% CI). Quick sanity check over 40 matches: if A wins 30 and B wins 10 (<code>75%</code>), $\Delta\beta = \ln 3 \approx 1.10$, giving an Elo gap of <strong><code>190.9</code></strong> (<code>1095</code> vs. <code>905</code>). In <code>E15-14</code>'s 6-model 600-match arena, bootstrap 95% intervals span <code>85–93</code> points, so #2 (<code>1068</code>) and #3 (<code>1052</code>) overlap heavily and cannot be declared ordered.</p>
 <h3 id="sec-15-7-2">15.7.2 Near-Human UTMOS Rank Inversion (<code>E15-15</code>)</h3>
 <p>Across eight systems spanning MOS <code>2.45–4.65</code>, global Spearman correlation is <code>0.76</code> for UTMOS and <code>0.98</code> for multidimensional <code>TTSDS2</code>. Zooming into the near-human Top-4 (<code>MOS &gt; 4.0</code>), however, UTMOS prefers over-smoothed broadcaster cadence over natural breathy human speech, inverting rank order completely ($\rho_S = \mathbf{-1.00}$) while <code>TTSDS2</code> holds <strong><code>+1.00</code></strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Human Blind Rank / System Type)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Human Blind Rank / System Type)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Human Blind Rank</th>
@@ -898,7 +1005,7 @@ $$</p>
 <p id="eq-15-16" class="equation-anchor">$$
 \mathrm{FAD} = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}\!\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2\!\left(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g\right)^{1/2}\right) \tag{15-16}
 $$</p>
-<p>where $\boldsymbol{\mu}_r, \boldsymbol{\mu}_g$ and $\boldsymbol{\Sigma}_r, \boldsymbol{\Sigma}_g$ are sample means and covariances of reference and generated embeddings, and $\operatorname{Tr}(\cdot)$ is matrix trace. Why does $n = 40$ inflate distance by over <code>200%</code>? Consider a 1D toy: draw just 4 points <code>[+1.2, -0.4, +0.8, +0.4]</code> from identical $\mathcal{N}(0,1)$ (true distance <code>0</code>). Random jitter moves the sample mean to <code>+0.50</code>, adding a fake <code>+0.25</code> squared distance! That positive bias decays as $1/n$. Following <code>fadtk</code> (<code>2311.01616</code>), fit a line against $1/n$ across subsample sizes and read the $n \to \infty$ intercept (clipping tiny negative eigenvalues on rank-deficient matrices as shown in <a href="23_appendix-advanced-math.html#sec-23-3">Appendix C §23.3</a>):</p>
+<p>where $\boldsymbol{\mu}_r, \boldsymbol{\mu}_g$ and $\boldsymbol{\Sigma}_r, \boldsymbol{\Sigma}_g$ are sample means and covariances of reference and generated embeddings, and $\operatorname{Tr}(\cdot)$ is matrix trace. Why does $n = 40$ inflate distance by over <code>200%</code>? Consider a 1D toy: draw just 4 points <code>[+1.2, -0.4, +0.8, +0.4]</code> from identical $\mathcal{N}(0,1)$ (true distance <code>0</code>). Random jitter moves the sample mean to <code>+0.50</code>, adding a fake <code>+0.25</code> squared distance! That positive bias decays as $1/n$. Following <code>fadtk</code> (<code>2311.01616</code>), fit a line against $1/n$ across subsample sizes and read the $n \to \infty$ intercept (clipping tiny negative eigenvalues on rank-deficient matrices as shown in <a href="23_appendix-advanced-math.html#sec-23-3-1">Appendix C §23.3.1</a>):</p>
 <p id="eq-15-17" class="equation-anchor">$$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n} \tag{15-17}
 $$</p>
@@ -911,15 +1018,15 @@ $$</p>
 <p><strong>Omni-Mini Zero-GPU Checkpoint 9b / 9 (Finale · Bilateral WER/MER &amp; 4-Layer License Sign-Off)</strong></p>
 <p>Continuing from <a href="14_streaming-serving-edge.html#omni-mini-9a">Checkpoint 9a</a>, verify bilateral edit distance and fail-closed four-layer license auditing in pure NumPy (package <code>ch14</code>):</p>
 <ul>
-<li><strong>Verify reference</strong>: <code>python3 -m codes.chapters.ch14.chapter14_experiments --exercise E15-01</code> and <code>--exercise E15-10</code>.</li>
+<li><strong>Verify reference</strong>: <code>.venv/bin/python -m codes.chapters.ch14.chapter14_experiments --exercise E15-01</code> and <code>--exercise E15-10</code>.</li>
 <li><strong>Implement student stubs</strong>: Complete <code>todo_e14_01_levenshtein_wer_cer</code> and <code>todo_e14_10_four_layer_license_audit</code> in <code>codes/chapters/ch14/student/stubs.py</code>, then run <code>--mode student --check-student</code>.</li>
-<li><strong>Next steps</strong>: Continue to <a href="16_safety-watermarking-privacy.html">Chapter 16 Safety &amp; Watermarking</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a> for full deployment.</li>
+<li><strong>Next steps</strong>: Continue to <a href="16_safety-watermarking-privacy.html">Chapter 16 Safety &amp; Watermarking</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-02"><code>HB-07</code> Workshop 2</a> for evaluation sign-off in practice.</li>
 </ul>
 </blockquote>
 <hr />
 <h2 id="sec-15-8">15.8 Pre-Launch Quick Reference, Failure Boundaries &amp; Workbook</h2>
 <h3 id="sec-15-8-1">15.8.1 Six-Dimension Pre-Launch Audit Sheet</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Audit Dimension / Recommended Primary Metric)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Audit Dimension / Recommended Primary Metric)"><table>
 <thead>
 <tr>
 <th scope="col">Audit Dimension</th>
@@ -971,20 +1078,20 @@ $$</p>
 <blockquote>
 <p>To keep the core chapter focused on intuition and principles without spoiling solutions inline, all <strong>16 zero-GPU exercises (<code>E15-01–E15-16</code>)</strong> live in Volume III.</p>
 <ul>
-<li><strong>10-Second Audible Failure Micro-Toy (<code>toy 10</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 10</code> to audition objective metrics versus acoustic red lines (supports <code>--in your_voice.wav</code> and <code>--student</code>).</li>
+<li><strong>10-Second Evaluation-Trap Micro-Toy (<code>toy 14</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 14</code> to reproduce and disarm three core evaluation traps—asymmetric ghost WER, silence-loop hallucination past <code>100%</code>, and <code>SIM-r</code> coloration inversion (bound to <code>E15-01</code> / <code>ch14::todo_e14_01_levenshtein_wer_cer</code>; supports <code>--in your_voice.wav</code> and <code>--student</code>).</li>
 <li><strong>Open full workbook &amp; solutions</strong>: <a href="ex15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection Workbook (16 exercises)</a></li>
 <li><strong>Verify student implementation</strong>: <code>.venv/bin/python scripts/omni_lab.py check E15-01</code> or <code>check ch15</code></li>
 </ul>
 <p><strong>Chapter 15 Three-Sentence Handoff</strong></p>
 <ol>
-<li>Building on Chapter 14's serving and quantization optimizations, these five evaluation post-mortems establish a rigorous audit bar: triple-isolation deconfounding, four evaluation red lines, four-layer license vetting, and the 3D Pareto coordinate system.</li>
+<li>Building on Chapter 14's serving and quantization optimizations, these five evaluation post-mortems establish a rigorous audit bar: triple-isolation deconfounding, four evaluation guardrails, four-layer license vetting, and the 3D Pareto coordinate system.</li>
 <li>Keep three audit reflexes sharp: require bilateral normalization for ASR, demand <code>SIM-o</code> across voice models, and run hard legal/latency gates before choosing a corner of the 3D paradigm frontier.</li>
 <li>Your model is fast, verified, and legally clean—now what happens on the open internet against acoustic jailbreaks, 200 ms partial word splices, and neural codec watermark washing? Step into Volume I's finale, <a href="16_safety-watermarking-privacy.html">Chapter 16</a>, to build four layers of audio security.</li>
 </ol>
 </blockquote>
 <h2 id="h2-primary-sources-further-reading">Primary Sources &amp; Further Reading</h2>
 <blockquote>
-<p>All 88 corpora/benchmarks, 268 locked repositories, and <code>L01–L29</code> licenses are maintained in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>, <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a>, and <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>.</p>
+<p>All 88 corpora/benchmarks, 268 locked repositories, and <code>L01–L29</code> licenses are maintained in <a href="../site_en/ecosystem.html#tab-repos"><code>ecosystem.html#tab-repos</code></a>, <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-3"><strong><code>HB-06 §2.3</code></strong></a>, and <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>.</p>
 </blockquote>
 <ol>
 <li>Srivastav, V. et al. (2025). <em>Open ASR Leaderboard</em> (<code>arXiv:2510.06961</code>); Shi, X. et al. (2026). <em>Qwen3-ASR</em> (<code>arXiv:2601.21337</code>); Kingsbury, B. et al. (2026). <em>IBM Granite 5.0 TurboCTC</em> (<code>arXiv:2609.20104</code>); Xu, K.-T. et al. (2026). <em>FireRedASR2S</em> (<code>arXiv:2603.10420</code>).</li>
@@ -999,7 +1106,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_streaming-serving-edge.html">← Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

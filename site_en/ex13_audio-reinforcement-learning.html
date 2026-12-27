@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -206,7 +207,7 @@ window.MathJax = {
 </details>
 <p><a id="e13-02"></a></p>
 <h4 id="e13-02-heading">E13-02: <code>[T3 Experiment · Zero-GPU Sim]</code> Single-Metric WER Reward Hacking &amp; Prosody Guardrails in Audio RL</h4>
-<p>Fix the starting point and reference anchor at $(0.10, 0)$ (initial WER <code>17.73%</code> under §13.2.1's two-axis "chant-bot" acoustic toy model and Eq. <code>(13-6)</code> guardrail objective) and run 90 gradient-ascent steps at learning rate <code>0.45</code>, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against the combined guardrail regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$); predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.</p>
+<p>Fix the starting point and reference anchor at $(0.10, 0)$ (initial WER <code>17.73%</code> under §13.2.1's two-axis "chant-bot" toy model and Eq. <code>(13-7)</code> simulated naturalness scale). Run 90 gradient-ascent steps at learning rate <code>0.45</code>, comparing the weak-KL regime ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$) against combined guardrails ($w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$), and predict the effect of $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
 <ol>
@@ -271,7 +272,7 @@ window.MathJax = {
 </details>
 <p><a id="e13-07"></a></p>
 <h4 id="e13-07-heading">E13-07: <code>[T4 Systems]</code> ★ BF16 Distributed VRAM Ledger for 7B Dense &amp; 30B-A3B MoE</h4>
-<p>Using Eq. <code>(13-15)</code> (<code>16 B</code>/param, $S=8192, B=1$ with checkpointing), compute per-GPU VRAM (<code>GiB</code>) and the 7B decimal static floor for 7B dense (32 layers, $d=4096$) across 1-GPU ZeRO-0, 4-GPU ZeRO-2/3, and 1-GPU 1.5% LoRA, plus 30B-A3B MoE (48 layers, $d=2048$, 88% experts) on 8 GPUs with <code>EP=4</code> + ZeRO-2; predict whether <code>EP=8</code> fits inside <code>80 GiB</code>.</p>
+<p>Using Eq. <code>(13-15)</code> (<code>16 B</code>/param, $S=8192, B=1$ with checkpointing), compute per-GPU VRAM (<code>GiB</code>) and the 7B decimal static floor for 7B dense (32 layers, $d=4096$) across 1-GPU ZeRO-0, 4-GPU ZeRO-2/3, and 1-GPU 1.5% LoRA. Repeat for 30B-A3B MoE (48 layers, $d=2048$, 88% experts) on 8 GPUs with <code>EP=4</code> + ZeRO-2, and predict whether <code>EP=8</code> fits inside <code>80 GiB</code>.</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>Hint</summary>
 <ol>
@@ -311,19 +312,75 @@ window.MathJax = {
 </ul>
 <p><a id="e13-08"></a></p>
 <h4 id="e13-08-heading">E13-08: <code>[T4 Systems]</code> ★ Differential Cross-Modal Learning Rates &amp; Global Gradient-Norm Clipping Stability</h4>
-<p>Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic blocks—projector curvature <code>4</code>, encoder <code>35</code>, pretrained LLM <code>180</code>, initial offsets <code>3.5 / 1.0 / 0.25</code>—contrasting uniform LR <code>0.08</code> (unclipped) against differential LRs <code>0.08 / 0.015 / 0.004</code> plus global clip <code>12.0</code>. <strong>Try Changing Parameters</strong>: raising only the LLM LR to <code>0.012</code> (past the $2/180 = 0.0111$ ceiling) sends the LLM branch back into oscillatory divergence.</p>
+<p>Simulate 40 steps of noisy SGD ($\sigma = 0.15$) on three coupled quadratic blocks—projector curvature <code>4</code>, encoder <code>35</code>, pretrained LLM <code>180</code>, initial offsets <code>3.5 / 1.0 / 0.25</code>—contrasting uniform LR <code>0.08</code> (unclipped) against differential LRs <code>0.08 / 0.015 / 0.004</code> plus global clip <code>12.0</code>. Try changing parameters: raising only the LLM LR to <code>0.012</code> (past the $2/180 = 0.0111$ ceiling) sends the LLM branch back into oscillatory divergence.</p>
 <ul>
 <li><strong>Reference Answer</strong>: Initial total loss is $\mathcal{L}_0 = 47.6250$, with stability ceilings $\eta \lt  2/H$ at <code>&lt;0.50</code>, <code>&lt;0.057</code>, and <code>&lt;0.0111</code>. Uniform <code>0.08</code> gives LLM factor <code>0.08 × 180 = 14.4 &gt;&gt; 2</code>, exploding max LLM step to <strong><code>3.24e+44</code></strong> within 40 steps; differential LRs plus global clipping (active across the first <code>7</code> steps) bound peak LLM step to <strong><code>0.0367</code></strong> and converge loss cleanly to <strong><code>0.0003</code></strong>.</li>
 </ul>
 </details>
 <hr />
-<p><strong>Handbook Handoff &amp; Next Chapter Navigation</strong>: Full multi-GPU recipes live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>, and formal proofs reside in <a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1–§23.2</a> and <a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">Chapter 17 §17.3</a>. Next, proceed to <strong><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization &amp; Edge Deployment</a></strong>.</p>
+<p><strong>Handbook Handoff &amp; Next Chapter Navigation</strong>: Full multi-GPU recipes live in <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>, and formal proofs reside in <a href="23_appendix-advanced-math.html#sec-23-1">Appendix C §23.1–§23.2</a> and <a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">Chapter 17 §17.3</a>. Next, proceed to <strong><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Inference Engines, Few-Step Distillation, Heterogeneous Quantization &amp; Edge Deployment</a></strong>.</p>
+<hr />
+<p><a id="cap-13"></a></p>
+<h3 id="h3-cap-13-system-design-anti-forgetting">CAP-13: <code>[System Design]</code> Anti-Forgetting SFT + Composite-Judge GRPO/DiffRO Post-Training Stack</h3>
+<p><strong>Scenario &amp; Hard Constraints</strong>: You hold two pretrained omni bases—a 7B dense model and a 30B-A3B sparse MoE, both with decoupled Talker audio heads—plus <code>4×80 GiB</code> (dense) and <code>8×80 GiB</code> (MoE) nodes. Deliver a production speech LLM with natural long-form prosody, low WER, smooth barge-in yield, and zero text regression, using 200k multi-turn speech instructions, 50k preference pairs spanning <code>2.4×</code> duration ratios, and unpaired production glitch logs.</p>
+<p><strong>Deliverables</strong>:
+1. <strong>Stage 4 Anti-Forgetting SFT &amp; Multi-Stream Masking</strong>: Select your anti-forgetting defenses (MoLoRA, self-generated KL distillation, <code>50%</code> pure-text replay, Thinker–Talker decoupling). Specify <code>labels = -100</code> masking, assistant <code>&lt;PAD&gt; = 0.5</code>, <code>10 : 1</code> semantic-to-residual weighting, and bleed-free packing.
+2. <strong>Stage 5A Offline Preference + Stage 5B Online RL</strong>: Pick offline algorithms for both <code>2.4×</code> variable-length pairs and unpaired glitch logs. Design the online RL stack—composite multi-axis judges, discrete vs. continuous speech routes, full-duplex critical windows, and anti-shortcut grounding (reference <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2–§3</a>).
+3. <strong>Distributed VRAM &amp; Parallelism Ledger</strong>: Apply the <code>16 B</code>/param static rule plus checkpointed activations to verify per-GPU VRAM for 7B on 4 GPUs and 30B-A3B on 8 GPUs. Specify ZeRO staging for joint Talker tuning and differential learning rates.</p>
+<p><strong>Two Failure Drills (Required)</strong>:
+- <strong>Failure Drill A (DPO Speed-Reading + Bare-WER Chant Bot)</strong>: Running raw DPO on the <code>2.4×</code> pairs turns speech rushed and clipped; next, overnight GRPO with a bare Whisper WER judge cuts WER to <code>3%</code> yet produces a <code>142 Hz</code> chanting robot while <code>66%</code> of rollout groups sit idle. Quantify all three root causes and redesign the pipeline.
+- <strong>Failure Drill B (MoE Expert-Switching Spikes + ZeRO-3 Audio-Head Deadlock)</strong>: Moving to 30B-A3B MoE with token-level GRPO and DeepSpeed ZeRO-3 during joint Talker tuning causes <code>60×+</code> ratio spikes and a hard hang at step 12 until NCCL Watchdog times out. Trace the 2-GPU deadlock timeline and give a working parallelism recipe.</p>
+<details class="tutorial-disclosure">
+<summary>Grading Rubric & Reference Blueprint (100-Point Rubric)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col">Dimension</th>
+<th scope="col" style="text-align: right;">Points</th>
+<th scope="col">Full-Credit Core Criteria</th>
+<th scope="col">Major Deduction Red Lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Anti-Forgetting SFT &amp; Multi-Stream Masks</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Pick MoLoRA or self-generated forward-KL distillation for strict zero text drop, or lock <code>45%–55%</code> text replay under full unfreezing; mask <code>system/user</code> to <code>labels = -100</code>, set <code>&lt;PAD&gt; = 0.5</code>, weight Layer-1 semantics <code>10 : 1</code> over 7 residual layers (stopping <code>88%</code> residual hijack), and pack with <code>cu_seqlens</code></td>
+<td>Weight all 8 codebooks equally, compute loss on user microphone tokens, or run full SFT without text replay (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>2. Offline Preference &amp; Online RL Synergy</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Use reference-free length-normalized <strong>SimPO</strong> (small LR + early stop) on <code>2.4×</code> pairs and <strong>KTO</strong> (<code>sg(z_0)</code> + ratio locked in <code>[1, 4/3]</code> + <code>1.33×</code> glitch penalty) on unpaired logs; route discrete TTS to <strong>DiffRO</strong> ($T_g \in [0.5, 1.0]$), continuous flows to <strong><code>FlowTTS-GRPO</code> / <code>DiffusionNFT</code></strong>, and duplex/CoT to <strong>DuplexPO</strong> window $W_i$ + <strong>MGRD</strong> + <strong>AudioRubrics</strong></td>
+<td>Run unnormalized DPO on <code>2.4×</code> uneven clips, or omit <code>sg(z_0)</code> stop-gradient in KTO (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>3. Failure Drill A Triage</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Pinpoint all three causes: DPO summed negative log-likelihood flips sign on long winners (<code>40×(-1)=-40</code> loses to <code>20×(-1.5)=-30</code>; fix via SimPO); bare WER rewards rigid-pause chanting (fix via WER + prosody + <code>SIM-o</code> + gentle KL + blind listening pinning chant rollouts to <code>0</code> advantage); $p=0.95, G=8$ triggers $0.95^8 \approx 66\%$ all-tie idle waste (fix via DAPO tie filtering or <code>Dr. GRPO</code>)</td>
+<td>Recommend $\beta_{\mathrm{KL}} = 0$ to cure chanting, or fail to explain zero-variance all-tie collapse (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>4. Failure Drill B Triage</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Identify MoE expert switching as the source of <code>60×+</code> token ratio spikes and switch to sequence geometric-mean <strong>GSPO</strong> ($\varepsilon_{\mathrm{GSPO}} \approx 4 \times 10^{-4}$) plus <strong>SAPO / CISPO</strong>; trace the 2-GPU ZeRO-3 deadlock (GPU 0 enters Talker calling <code>AllGather(Talker_W)</code>, GPU 1 skips Talker calling <code>ReduceScatter</code>), switch joint Talker tuning to <strong>DeepSpeed ZeRO-2</strong>, and set <code>ENABLE_AUDIO_OUTPUT=0</code> for Thinker-only ZeRO-3 (<a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>)</td>
+<td>Keep ZeRO-3 enabled for conditional joint Talker tuning, or only lower LR on MoE without switching to GSPO (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>5. VRAM Ledger &amp; Differential LR</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Apply <code>16 B</code>/param (<code>2W + 2G + 12Opt</code>) + checkpointed activations to verify 7B 4-GPU ZeRO-2 at <code>38.9 GiB</code>/GPU and 30B-A3B 8-GPU <code>EP=4, DP=2</code> + ZeRO-2 at <code>87.5 GiB</code> (<code>17.6 GiB</code> saved by sharding non-experts across 8 GPUs to fit <code>80 GiB</code>); set tiered projector/encoder/LLM LRs respecting $\eta \lt  2/H$ plus global grad clip (<a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a>)</td>
+<td>Confuse <code>GB</code> vs. <code>GiB</code>, omit <code>12 B</code>/param optimizer states, or use one uniform high LR across all three modules (<code>&gt;= 10</code> pts off)</td>
+</tr>
+</tbody>
+</table></div>
+</details>
 <hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex12_multimodal-sft-and-preference.html">← Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="ex14_streaming-serving-edge.html">Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

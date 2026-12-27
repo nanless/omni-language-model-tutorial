@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -92,7 +92,7 @@ window.MathJax = {
 <li><a href="#sec-4-3-4">4.3.4 现役同传支柱与等时配音精要</a></li>
 <li><a href="#sec-4-3-5">4.3.5 等时配音与跨语种音色保真</a></li>
 <li><a href="#sec-4-4">4.4 [★★ 进阶选读] 说话人验证、多说话人日志与目标说话人提取</a></li>
-<li><a href="#sec-4-4-1">4.4.1 说话人验证：ReDimNet2、ECAPA-TDNN 与 AAM-Softmax 超球面边界</a></li>
+<li><a href="#sec-4-4-1">4.4.1 说话人验证：ReDimNet2、ECAPA-TDNN 与 AAM-Softmax（ArcFace）超球面边界</a></li>
 <li><a href="#sec-4-4-2">4.4.2 说话人日志演进、PIT 置换消歧与 SOT 串行输出</a></li>
 <li><a href="#sec-4-4-3">4.4.3 多说话人评测体系：DER 重叠地板与 cpWER vs. tcpWER 审计</a></li>
 <li><a href="#sec-4-4-4">4.4.4 多说话人鸡尾酒会与目标说话人提取（TSE / PSE / AV-TSE）与防幻觉</a></li>
@@ -156,8 +156,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -179,8 +180,8 @@ window.MathJax = {
       <h1>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</h1>
 <blockquote>
 <p><strong>阅读耗时预估</strong>：零基础精读约 <strong>45～55 分钟</strong>；熟悉 Transformer 的工程师按下方差分通道速读约 <strong>20 分钟</strong>。</p>
-<p><strong>LLM 工程师快速差分通道</strong>：如果你已熟悉文本自回归解码，本章与纯文本 LLM 真正不同的四个硬核增量是：① <strong>为什么非要发明 CTC blank 与 RNN-T/TDT 二维格点</strong>（§4.1：语音没有逐帧对齐标签，且纯自回归缺单调护栏在静音下会疯狂复读幻觉）；② <strong>识别框之外的流式工程生死线</strong>（§4.2：LCP 防字幕闪回、热词前缀树、正交投影去幻觉与 <code>FORBID-ITN</code>）；③ <strong>同传延迟怎么防止被长度作弊</strong>（§4.3：<code>LAAL</code> 与单调读写）；④ <strong>多人鸡尾酒会里只听目标说话人且绝不伪造幻觉</strong>（§4.4.4：声纹注册 PSE、零声纹唇动引导 AV-TSE 与目标静默门控）。</p>
-<p><strong>前置与动手入口</strong>：本章承接<a href="02_acoustic-frontends-ssl.html">第 0～2 章</a>信号与听觉前端（<a href="03_neural-codecs-tokenizers.html">第 3 章</a>离散编解码对 §4.1–§4.2 可选）。动手验证直接运行 10 秒微玩具 <code>.venv/bin/python scripts/omni_lab.py toy 04</code>（基于 Audio Pack v2 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav"><code>hero_zh_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio> 对比 CTC 贪心漏字与静音复读幻觉），或联动 <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04</a> 与 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a>。零 GPU 练习入口为 <code>.venv/bin/python scripts/omni_lab.py run E04-02 --trace</code>。</p>
+<p><strong>LLM 工程师快速差分通道</strong>：如果你已熟悉文本自回归解码，本章与纯文本 LLM 真正不同的四个核心增量是：① <strong>为什么非要发明 CTC blank 与 RNN-T/TDT 二维格点</strong>（§4.1：语音没有逐帧对齐标签，且纯自回归缺单调护栏在静音下会疯狂复读幻觉）；② <strong>识别框之外的流式工程生死线</strong>（§4.2：LCP 防字幕闪回、热词前缀树、正交投影去幻觉与 <code>FORBID-ITN</code>）；③ <strong>同传延迟怎么防止被长度作弊</strong>（§4.3：<code>LAAL</code> 与单调读写）；④ <strong>多人鸡尾酒会里只听目标说话人且绝不伪造幻觉</strong>（§4.4.4：声纹注册 PSE、零声纹唇动引导 AV-TSE 与目标静默门控）。</p>
+<p><strong>前置与动手入口</strong>：本章承接<a href="02_acoustic-frontends-ssl.html">第 0～2 章</a>信号与听觉前端（<a href="03_neural-codecs-tokenizers.html">第 3 章</a>离散编解码对 §4.1–§4.2 可选）。动手验证直接运行 10 秒微玩具 <code>.venv/bin/python scripts/omni_lab.py toy 04</code>（基于 Audio Pack v2 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav"><code>hero_zh_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio> 对比 CTC 贪心漏字与静音复读幻觉），或联动 <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html">Sim-04</a> 与 <a href="../site/ecosystem.html#tab-sota"><code>ecosystem.html#tab-sota</code></a>。零 GPU 练习入口为 <code>.venv/bin/python scripts/omni_lab.py run E04-02 --trace</code>。</p>
 </blockquote>
 <p>想象一场嘈杂的跨国线上会议：咖啡馆背景喧闹叠着两人抢话，说话人夹杂中英文术语与数字，屏幕实时字幕既不能在静默时胡编“谢谢观看”，也不能刚上屏就反复闪回，更不能把“三五个人”改成“35 个人”。本章按真实信号流依次打通四道单流听觉关卡：<code>§4.1 听清字</code>（四大识别范式）→ <code>§4.2 稳流式</code>（端点、热词、去幻觉与后 ASR 文本层）→ <code>§4.3 边听边译</code>（同声传译）→ <code>§4.4 分清谁在说</code>（声纹验证、日志、重叠转写与鸡尾酒会目标说话人提取）。</p>
 <blockquote>
@@ -306,6 +307,14 @@ $$</p>
 <blockquote>
 <p><strong>符号速译</strong>：$\ell_{\mathrm{end}}$ 为前缀末字，$\ell \oplus k$ 为末尾拼字（空串跳过第 2 行、第 3 行恒走 $k \ne \ell_{\mathrm{end}}$ 分支）。沿着上面 3 帧 <code>[6, 4]</code> 十分制手算前 2 帧即可看清双轨汇总：$t=1$ 时空串 <code>""</code> 空白尾 <code>6</code>、<code>"a"</code> 非空白尾 <code>4</code>；到 $t=2$ 时，<code>"a"</code> 的空白尾收进 $4\times 6 = 24$（路径 <code>a,_</code>），非空白尾收进 $6\times 4 + 4\times 4 = 40$（路径 <code>_,a</code> 与 <code>a,a</code>），两轨合计 <strong><code>64 / 100</code></strong>，已远超空串的 <code>36 / 100</code>。大束宽前缀搜索与精确前向 DP 在 <code>E04-02</code> 上完全吻合。</p>
 </blockquote>
+<p><strong>束宽 $B=2$ 中文 3 步前缀剪枝树（同音字竞跑）</strong>：面对中文海量同音字，前缀束搜索每步仅保留总分前 $B$ 个前缀（其余当场剪枝）。设音频对应“他买”，每帧仅列出核心候选发射概率——$t=1$（<code>他:0.45, 她:0.40, 塌:0.15</code>），$t=2$（<code>_:0.80, 他:0.10, 她:0.10</code>），$t=3$（<code>买:0.70, 埋:0.20, _:0.10</code>），外接轻量语言模型奖分（<code>"他买"/"她买"</code> 无罚、生僻组合 <code>"塌埋"</code> 乘 <code>0.1</code>），追踪 $B=2$ 的 3 步剪枝：</p>
+<pre><code class="language-text">t=1 展开:  &quot;他&quot;(0.45)  |  &quot;她&quot;(0.40)  |  &quot;塌&quot;(0.15)  ──▶ B=2 剪枝: 留 &quot;他&quot;(0.45), &quot;她&quot;(0.40); 剪掉 &quot;塌&quot;
+               │              │
+t=2 吸收:  &quot;他&quot;: P_b=0.36 + P_nb=0.045 = 0.405  |  &quot;她&quot;: P_b=0.32 + P_nb=0.040 = 0.360  (空白与拖音同前缀合并)
+               │              │
+t=3 拼字:  &quot;他买&quot;(0.2835) | &quot;她买&quot;(0.2520) | &quot;他埋&quot;(0.0810)  ──▶ B=2 终选: &quot;他买&quot;/&quot;她买&quot; 留存, &quot;塌埋&quot;早已剪除
+</code></pre>
+<p>这棵 3 步树点明两条工程要点：其一，$t=2$ 上 <code>"他,_"</code> 与 <code>"他,他"</code> 合并进同一前缀 <code>"他"</code>，避免了同义路径挤占有限束宽；其二，低概率生僻前缀 <code>"塌"</code> 在 $t=1$ 即被剪枝，第 3 步连 <code>"塌埋"</code> 都无需展开，但若首字声学含糊导致真值在 $t=1$ 意外掉出前 $B$ 名，后续语言模型再强也救不回来，因此真实中文场景常取 $B \in [8, 16]$。</p>
 <h3 id="sec-4-1-2">4.1.2 从一维 CTC 到二维 $(t, u)$ RNN-T 格点推导</h3>
 <p>CTC 存在两道结构限制：假设帧间条件独立（无内置语言模型），且硬要求输出字数 $U \le T$。<strong>RNN 换能器（RNN-T，<code>arXiv:1211.3711</code>）</strong>将一维传送带升级为横轴为音频帧 $t \in \{1,\dots,T\}$、纵轴为已写字数 $u \in \{0,\dots,U\}$ 的二维棋盘：每步要么发空白向右消费一帧（$t \to t+1$），要么写实字向上推进一格（$u \to u+1$），允许单帧连续垂直吐字解除 $U \le T$ 限制，并由预测网络 $\mathbf{g}_u$ 随时看见已写上文。</p>
 <figure id="fig-svg_ch04_ctc_rnnt_grid" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch04_ctc_rnnt_grid.svg" title="点击查看原尺寸图"><img alt="图 4-SVG-2 CTC 路径折叠与 RNN-T/TDT 二维格点对比" src="../figures/svg/svg_ch04_ctc_rnnt_grid.svg" /></a><figcaption>图 4-SVG-2 CTC 路径折叠与 RNN-T/TDT 二维格点对比</figcaption></figure>
@@ -411,8 +420,16 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-svg_arch_ch04_whisper_parakeet_qwen3asr" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg" title="点击查看原尺寸图"><img alt="图 4-ARCH-1：四代语音识别架构全景对照（Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR）" src="../figures/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg" /></a><figcaption>图 4-ARCH-1：四代语音识别架构全景对照（Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR）</figcaption></figure>
+<p><em>图 4-ARCH-1 拆解四代语音识别旗舰的数据流、帧率压缩与防幻觉机制：从 30 秒整块自回归听写，演进到跳帧换能器、单遍并行极速 CTC，以及 12.5 Hz LLM-ASR 联合强制对齐与静音门控。</em></p>
+<p><strong>四代旗舰 1-2-1 架构剖析</strong>：</p>
+<ul>
+<li><strong>一条演进主线</strong>：四款代表沿着“<strong>声学压缩率越来越高、单调对齐与语境纠错越来越分明</strong>”演进——从 50 Hz 整块编解码走向 12.5 Hz 轻量跳帧、单遍非自回归并行，以及原生对接大模型的跨模态投影。</li>
+<li><strong>两组关键对比</strong>：① <strong>整块 AED vs. 跳帧/并行非自回归</strong>——<code>Whisper</code> 强制补零至 30 s（<code>(B, 1500, 1280)</code>）换取多语零样本开箱即用，却拖慢短句且在长静音下依赖三道启发式防线防复读；<code>Parakeet-TDT</code> 借 8× 下采样 FastConformer（12.5 Hz）与 $d\in\{0..4\}$ 斜弧跳帧将吞吐推至 <code>14,320×</code> 且自带词时间戳；<code>Granite 5.0 TurboCTC</code> 更用金字塔 Conformer 一次并行输出全部帧分布，将吞吐拉到 <code>21,435×</code>、静音幻觉压至 <code>&lt; 3%</code>（同理，<strong>SenseVoice</strong> 等非自回归多任务语音理解模型亦凭单遍并行兼顾转写、语种与情感事件识别，延迟仅十毫秒级）。② <strong>通用投影器与 LLM-ASR 闭环</strong>——<code>Qwen3-ASR</code> 用 12.5 Hz AuT 编码器与帧拼接线性投影接入大模型（另有 <strong>Q-Former</strong> 滑窗查询变换器按固定查询数压缩长音频特征，压缩率高但时间边界略平滑，源码对照见 <a href="research/02_asr_tts_and_omni_models.html#sec-2-2"><code>HB-02 §2.2</code></a>），以 30 语 + 22 方言上下文纠错把 9-Set WER 压至 <code>6.15%</code>，再旁挂 <code>Qwen3-ForcedAligner-0.6B</code> 精定词边界并以 VAD + LCP 锁死幻觉。</li>
+<li><strong>一句选型边界</strong>：离线极速批转写选 <code>Granite 5.0 TurboCTC</code> 或 <code>Parakeet-TDT</code>，高噪声多方言与指令纠错选 <code>Qwen3-ASR</code>（必挂 VAD 静音门控），并严守“不混排 A100 8-Set 与 H200 9-Set”的评测铁律。</li>
+</ul>
 <h3 id="sec-4-1-5">4.1.5 现役开源 ASR 核心支柱对照（严格锁口径）</h3>
-<p>对比 ASR 榜单不能跨测试集与硬件混排。下表聚焦现役开源代表支柱与经典 A100 锚点（商业转写 API 价目、7/8/9 集跨季榜单细目、广语种底座及历史过渡款均已归档至 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>）：</p>
+<p>对比 ASR 榜单不能跨测试集与硬件混排。下表聚焦现役开源支柱与经典 A100 锚点（商业 API 价目、7/8/9 集跨季细目与完整复现配方归口 <a href="../site/ecosystem.html#tab-sota"><code>ecosystem.html#tab-sota</code></a> 与 <a href="research/02_asr_tts_and_omni_models.html#sec-4"><code>HB-02 §4</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（现役开源支柱（参数） / 架构路线）"><table>
 <thead>
 <tr>
@@ -427,51 +444,51 @@ $$</p>
 <tr>
 <td><strong>Cohere Transcribe 2</strong>（2B）</td>
 <td>FastConformer + 轻 AED</td>
-<td>9-Set: <strong>4.97</strong>（7 公开集 <code>4.39</code>）</td>
+<td>9-Set: <strong>4.97</strong>（7 集 <code>4.39</code>）</td>
 <td>$8{,}718\times$（H200）</td>
 <td>Apache-2.0；14 语高精度支柱</td>
 </tr>
 <tr>
 <td><strong>Nemotron 3.5 Transcribe</strong>（30B-A4B）</td>
-<td>长上下文编码 + MoE</td>
-<td>9-Set: <strong>6.13</strong>（7 公开集 <code>5.51</code>）</td>
+<td>长窗编码 + MoE</td>
+<td>9-Set: <strong>6.13</strong>（7 集 <code>5.51</code>）</td>
 <td>$473\times$（H200）</td>
-<td>OpenMDW-1.1；1 小时上下文 ASR+AST+日志</td>
+<td>OpenMDW-1.1；1h 上下文多任务</td>
 </tr>
 <tr>
 <td><strong>Qwen3-ASR-1.7B</strong></td>
 <td>AuT 12.5 Hz + Qwen3</td>
 <td>9-Set: <strong>6.15</strong>（7-Set <code>5.59</code>）</td>
 <td>$836\times$（H200）</td>
-<td>Apache-2.0；30 语 + 22 方言，配 ForcedAligner</td>
+<td>Apache-2.0；30 语 + 22 方言</td>
 </tr>
 <tr>
 <td><strong>Granite 5.0 TurboCTC</strong>（470M）</td>
 <td>金字塔 Conformer + CTC</td>
 <td>9-Set EN-v1: 7.41</td>
 <td><strong>$21{,}435\times$</strong>（H200）</td>
-<td>Apache-2.0；极速非自回归吞吐标杆</td>
+<td>Apache-2.0；极速非自回归标杆</td>
 </tr>
 <tr>
 <td><strong>Parakeet-TDT-0.6B v3</strong></td>
 <td>FastConformer + TDT</td>
 <td>9-Set: 6.95（8-Set <code>6.32</code>）</td>
 <td>$14{,}320\times$（H200）</td>
-<td>CC-BY-4.0；25 欧语跳帧转写</td>
+<td>CC-BY-4.0；25 欧语跳帧流式</td>
 </tr>
 <tr>
 <td><strong>FireRedASR2S</strong>（LLM 全栈）</td>
 <td>编码器 + LLM + VAD/Punc</td>
 <td>中文 4 集均 CER: <strong>2.89</strong></td>
 <td>—</td>
-<td>Apache-2.0；中文及 19 方言工业全栈</td>
+<td>Apache-2.0；中文及 19 方言</td>
 </tr>
 <tr>
 <td><strong>Canary-Qwen-2.5B</strong>（8-Set 锚点）</td>
 <td>FastConformer + Qwen3</td>
-<td>8-Set: <strong>5.63</strong>（A100 前沿）</td>
+<td>8-Set: <strong>5.63</strong>（A100）</td>
 <td>$418\times$（A100）</td>
-<td>CC-BY-4.0；对照 <code>Whisper-large-v3</code>（<code>7.44%</code>）</td>
+<td>CC-BY-4.0；照 <code>Whisper-v3</code>（<code>7.44%</code>）</td>
 </tr>
 </tbody>
 </table></div>
@@ -679,8 +696,65 @@ P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middl
 \end{aligned} \tag{4-11}
 $$</p>
 <blockquote>
-<p><strong>符号速译与 15 秒心算（<code>E04-12</code>、<code>E04-13</code>）</strong>：$|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ 为源时长、译文长与参考长。对 <code>10 s</code> 源句（参考 <code>10</code> 词），若模型过生成 <code>20</code> 词（每 <code>0.5 s</code> 吐 1 词），旧 <code>AL</code> 误报 <strong><code>-4.25 s</code></strong>，而 <code>LAAL</code> 取 $\gamma^* = 20/10 = 2$ 词/秒，如实给出 <strong><code>+0.50 s</code></strong> 正滞后。</p>
+<p><strong>符号速译与 15 秒心算（<code>E04-12</code>、<code>E04-13</code>）</strong>：$|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ 为源时长、译文长与参考长。旧 <code>AL</code> 的两种斜率写法各有漏洞：按译文长定斜率的 $\mathrm{AL}_{\mathrm{hyp}}$ 在短译文下会跌破 <code>0 s</code>，而按参考长定斜率的 $\mathrm{AL}_{\mathrm{ref}}$ 在 <code>10 s</code> 源句（参考 <code>10</code> 词）过生成 <code>20</code> 词（每 <code>0.5 s</code> 吐 1 词）时会误报 <strong><code>-4.25 s</code></strong>；<code>LAAL</code> 取 $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$ 双向封堵，在该例中取 $\gamma^* = 20/10 = 2$ 词/秒，如实给出 <strong><code>+0.50 s</code></strong> 正滞后。</p>
 </blockquote>
+<p><strong>德语 SOV → 中文 SVO 6 步走查：Wait-2 猜错动词 vs. AlignAtt / EMMA 动态等待</strong>。把德语完成时短句切成 6 块：<code>"Ich | gestern | im Café | einen Kaffee | getrunken | habe"</code>（字面语序：<code>我 | 昨天 | 在咖啡馆 | 一杯咖啡 | 喝过 | 助动词</code>，实义动词迟至第 5 块才出现；地道中文 SVO 须在第 4 词落笔动词：“我昨天在咖啡馆<strong>喝了</strong>一杯咖啡”）。逐块追踪两种策略的动作分歧：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（步序 / 新到德语块（SOV））"><table>
+<thead>
+<tr>
+<th scope="col">步序</th>
+<th scope="col">新到德语块（SOV）</th>
+<th scope="col">固定 Wait-2 动作与已输出中文</th>
+<th scope="col">AlignAtt / EMMA 动态策略动作与已输出中文</th>
+<th scope="col">工程后果对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Ich</code></td>
+<td><code>READ</code>（攒够 $k=2$ 前静听）</td>
+<td><code>READ</code>（注意力贴尾，未达发射阈值）</td>
+<td>均等待，延迟持平</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>gestern</code></td>
+<td><code>WRITE</code> → <code>我</code>（读 2 块吐第 1 词）</td>
+<td><code>WRITE</code> → <code>我昨天</code>（主语+时间峰值已稳）</td>
+<td>动态策略提前出词降滞后</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>im Café</code></td>
+<td><code>WRITE</code> → <code>我昨天</code></td>
+<td><code>WRITE</code> → <code>我昨天在咖啡馆</code>（状语稳定）</td>
+<td>动态策略顺畅跟进</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>einen Kaffee</code></td>
+<td><code>WRITE</code> → <code>我昨天在咖啡馆**买了**</code>（<strong>猜错动词！</strong>）</td>
+<td><strong><code>READ</code>（继续等待）</strong>（宾语虽到，动词位置注意力仍钉在末尾）</td>
+<td><strong>Wait-2 被迫盲猜动词永久写死</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>getrunken</code></td>
+<td><code>WRITE</code> → <code>…一杯咖啡</code>（无法撤回“买了”）</td>
+<td><code>WRITE</code> → <code>…**喝了一杯咖啡**</code>（实义动词一到立刻连吐）</td>
+<td><strong>AlignAtt/EMMA 准确躲开动词盲区</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>habe</code></td>
+<td><code>WRITE</code> → 补句号收尾（含致命误译）</td>
+<td><code>WRITE</code> → 补句号收尾（语义零错译）</td>
+<td>仅多等 1 块，换回完整语义保真</td>
+</tr>
+</tbody>
+</table></div>
+<p>可见固定 Wait-$k$ 在跨语序句型上陷入两难：$k$ 设小必猜错动词，$k$ 设大则连顺语序简单句也被迫傻等；自适应读写则“该快就快、遇动词倒置就多等一块”。关于 <code>SeamlessStreaming</code> 与 <code>Hibiki</code> 同传双旗舰的关键参数红线与实时排障深入剖析（<code>ARCH-34</code>），见 <a href="research/02_asr_tts_and_omni_models.html#sec-3"><code>HB-02 §3</code></a>。</p>
 <h3 id="sec-4-3-3">4.3.3 自适应读写（AlignAtt / EMMA）与评测口径</h3>
 <p>自适应策略免去固定盲等：<strong>AlignAtt</strong>（<code>2305.11408</code>）零重训读取离线 AED 交叉注意力峰值帧 $j^*$，只要峰值离当前末尾 $J - j^* \ge f$ 就 <code>WRITE</code>，否则继续 <code>READ</code>；<strong>EMMA</strong>（<code>2312.04515</code>，<code>SeamlessStreaming</code> 内核）用纯加乘递推消灭原版 MMA 的 <code>0/0</code> 奇异点，按停止概率 $p_{i,j}$ 动态更新手指滑行抵达概率 $q_{i,j}$ 与对齐权重 $\alpha_{i,j}$：</p>
 <p id="eq-4-12" class="equation-anchor">$$
@@ -695,16 +769,18 @@ $$</p>
 <p><strong>符号速译（<code>E04-14</code>）</strong>：抵达 $(i,j)$ 来自左格未停继续右滑或上词同列落下，乘以本格停止概率便得到期望对齐权重。同传评测以 <code>SimulEval</code>（<code>2007.16193</code>）配 <code>LAAL</code> 与无中转语义分 <code>BLASER 2.0</code> 联合把关（语料与基准见 <code>CoVoST 2 / CVSS / FLEURS-R</code>）。</p>
 </blockquote>
 <figure id="fig-29" class="book-figure"><a class="figure-original" href="../figures/fig29_ch05_s2st_waitk_lagging.png" title="点击查看原尺寸图"><img loading="lazy" alt="图29 Wait-k 策略下的 AL 长度漏洞、LAAL 修正与自适应单调读写质量-延迟前沿对比" src="../figures/fig29_ch05_s2st_waitk_lagging.png" /></a><figcaption>图29 Wait-k 策略下的 AL 长度漏洞、LAAL 修正与自适应单调读写质量-延迟前沿对比</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-29">图 29</a> 左栏展示短译文如何让旧 <code>AL</code> 跌破 <code>0 s</code> 而 <code>LAAL</code> 纠回正滞后；右栏展示自适应策略在同等约 <code>1.5 s</code> 滞后下显著抬升译文质量。</em></p>
+<p><em><a class="fig-ref" href="#fig-29">图 29</a> 左栏展示短译文如何让按译文定斜率的旧 <code>AL_hyp</code> 跌破 <code>0 s</code>（而按参考定斜率的 <code>AL_ref</code> 在过生成 20 词时会误报 <code>-4.25 s</code>），<code>LAAL</code> 取二者大者双向封堵并纠回正滞后；右栏展示自适应策略在同等约 <code>1.5 s</code> 滞后下显著抬升译文质量。</em></p>
 <h3 id="sec-4-3-4">4.3.4 现役同传支柱与等时配音精要</h3>
-<p>现役开源与前沿同传以稀疏 MoE（如 <code>Hy-SimulMT-30B-A3B</code>）、延迟流全双工（<code>Hibiki</code> / <code>Hibiki-Zero</code>、<code>Seed-LiveInterpret 2.0</code>）与离散单元路线（<code>SeamlessStreaming</code>）为主力（完整商业服务与多语版本表见 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>）。</p>
+<p>现役开源与前沿同传以稀疏 MoE（如 <code>Hy-SimulMT-30B-A3B</code>）、延迟流全双工（<code>Hibiki</code> / <code>Hibiki-Zero</code>、<code>Seed-LiveInterpret 2.0</code>）与离散单元路线（<code>SeamlessStreaming</code>）为主力（完整商业服务与多语版本表见 <a href="../site/ecosystem.html#tab-repos"><code>ecosystem.html#tab-repos</code></a>，同传参数红线与 <code>ARCH-34</code> 调优见 <a href="research/02_asr_tts_and_omni_models.html#sec-3"><code>HB-02 §3</code></a>）。</p>
 <h3 id="sec-4-3-5">4.3.5 等时配音与跨语种音色保真</h3>
 <p>影视配音须约束译音与原画开口时长比 $\rho_{\mathrm{iso}} = D_{\mathrm{tgt}}/D_{\mathrm{src}} \in [0.90, 1.10]$（翻译端控字数 + 对齐停顿槽 + 合成端控语速，衔接<a href="05_tts-speech-generation.html">第 5 章</a>与<a href="19_embodied-av-avatars-gui-agents.html">第 19 章</a>）；跨语种克隆防“中文腔英语”口音泄漏，核心在于把词义、韵律与音色解耦（如 <code>Vevo</code> <code>2502.07243</code>）并将音色相似度与口音地道度分开盲测。</p>
 <hr />
 <h2 id="sec-4-4">4.4 <code>[★★ 进阶选读]</code> 说话人验证、多说话人日志与目标说话人提取</h2>
-<p>真实会议与端侧设备不仅要听清字，还要回答四个递进问题：是不是注册本人（<strong>声纹验证 SV</strong>）、谁在何时开口（<strong>日志 Diarization</strong>）、两人抢话各自说了什么（<strong>重叠转写</strong>），以及<strong>如何在鸡尾酒会里只抽目标说话人并杜绝闭嘴幻觉（TSE / PSE / AV-TSE）</strong>。</p>
-<h3 id="sec-4-4-1">4.4.1 说话人验证：ReDimNet2、ECAPA-TDNN 与 AAM-Softmax 超球面边界</h3>
-<p>说话人验证将注册音与测试音压成单位声纹向量 $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ 以余弦相似度核身。主力骨干包括可变长度架构 <strong><code>ReDimNet2</code></strong>（<code>arXiv:2603.11841</code>，MIT，VoxCeleb1-O <code>0.287% EER</code>）、轻量常青 <strong>ECAPA-TDNN</strong>（<code>2005.07143</code>）、抗噪 <strong>WavLM</strong> 与 <strong>WeSpeaker</strong> 工具链。为把同一人语音在单位超球面捏紧，<strong>AAM-Softmax</strong>（<code>arXiv:1801.07698</code>）对真实类夹角硬加角度惩罚 $m$（如 <code>0.2 rad</code> $\approx 11.5^\circ$）并整体乘以半径 $s \in [16, 32]$ 拉开梯度；线上按阈值 $\eta$ 评估等错误率 <code>EER</code> 与业务加权代价 <code>minDCF</code>：</p>
+<p>真实会议与端侧设备不仅要听清字，还要回答四个递进问题：是不是注册本人（<strong>声纹验证 SV</strong>）、谁在何时开口（<strong>日志 Diarization</strong>）、两人抢话各自说了什么（<strong>重叠转写</strong>），以及<strong>如何在鸡尾酒会里只抽目标说话人并杜绝闭嘴幻觉（TSE / PSE / AV-TSE）</strong>。图 4-ARCH-2 先从宏观上给出三合一闭环：阶段 1 用声纹或 25 fps 唇动锚定身份，阶段 2 并行推进流式日志与目标人声提取，阶段 3 借四态遮挡保持与双级闭嘴门控把纯净目标流送入下游 ASR，彻底挡住目标闭嘴时的旁人过提取幻觉。</p>
+<figure id="fig-svg_arch_ch04_speaker_redimnet_sortformer_tse" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch04_speaker_redimnet_sortformer_tse.svg" title="点击查看原尺寸图"><img alt="图 4-ARCH-2：说话人智能三合一闭环架构（ReDimNet2 / ECAPA-TDNN / DiariZen / Sortformer / PSE）" src="../figures/svg/svg_arch_ch04_speaker_redimnet_sortformer_tse.svg" /></a><figcaption>图 4-ARCH-2：说话人智能三合一闭环架构（ReDimNet2 / ECAPA-TDNN / DiariZen / Sortformer / PSE）</figcaption></figure>
+<p><em>图 4-ARCH-2 串联说话人智能三阶段：左栏以 <code>ReDimNet2</code>/<code>ECAPA-TDNN</code> 或唇动 ASD 定身，中栏以 <code>DiariZen</code>/<code>Streaming Sortformer</code> 记录发言并以 PSE/AV-TSE 抽取目标谱，右栏借四态状态机与闭嘴 <code>-40 dB</code> 压零门控守住零幻觉红线。</em></p>
+<h3 id="sec-4-4-1">4.4.1 说话人验证：ReDimNet2、ECAPA-TDNN 与 AAM-Softmax（ArcFace）超球面边界</h3>
+<p>说话人验证将注册音与测试音压成单位声纹向量 $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ 以余弦相似度核身。主力骨干包括可变长度架构 <strong><code>ReDimNet2</code></strong>（<code>arXiv:2603.11841</code>，MIT，VoxCeleb1-O <code>0.287% EER</code>）、轻量常青 <strong>ECAPA-TDNN</strong>（<code>2005.07143</code>）、抗噪 <strong>WavLM</strong> 与 <strong>WeSpeaker</strong> 工具链。为把同一人语音在单位超球面捏紧，<strong>AAM-Softmax（即 <code>ArcFace</code>，加性角度间隔 Softmax，<code>arXiv:1801.07698</code>）</strong>对真实类夹角硬加角度惩罚 $m$（如 <code>0.2 rad</code> $\approx 11.5^\circ$）并整体乘以半径 $s \in [16, 32]$ 拉开梯度；线上按阈值 $\eta$ 评估等错误率 <code>EER</code> 与业务加权代价 <code>minDCF</code>：</p>
 <p id="eq-4-13" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{L}_{\mathrm{AAM}} &= -\frac{1}{N}\sum_{i=1}^{N} \ln \frac{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right)}{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right) + \sum_{j \ne y_i} \exp\!\left(s\cos\theta_{i, j}\right)}, \\
@@ -743,7 +819,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 \end{aligned} \tag{4-15}
 $$</p>
 <blockquote>
-<p><strong>两类高频评测陷阱（<code>E04-17</code>、<code>E04-18</code>）</strong>：① <strong>重叠地板</strong>：双人各讲 <code>60</code> 帧且重叠 <code>20</code> 帧（$D_{\mathrm{ref}}=120$），单人聚类每帧最多指派 1 人，哪怕非重叠全对仍必触 <strong><code>DER = 20/120 = 16.7%</code></strong> 地板；② <strong>跨时空偶合</strong>：A 在 <code>1 s</code> 漏识 <code>"yes"</code> 却在 <code>25 s</code> 幻觉出 <code>"yes"</code> 时，<code>cpWER</code> 虚报 <code>0%</code>，而 $\Delta=5\ \mathrm{s}$ 的 <code>tcpWER</code> 立刻判为 1 删 + 1 插暴露真实 <code>50%</code> 错位。</p>
+<p><strong>符号速译与两类高频评测陷阱（<code>E04-17</code>、<code>E04-18</code>）</strong>：式中 $D_{\mathrm{miss}}, D_{\mathrm{fa}}, D_{\mathrm{conf}}$ 分别为漏检、虚警与说话人混淆时长，$D_{\mathrm{ref}}$ 为所有说话人发言总时长，$\mathrm{ED}$ 为词级编辑距离，$t_i, \hat{t}_j$ 为参考词与识别词时间戳。① <strong>重叠地板</strong>：双人各讲 <code>60</code> 帧且重叠 <code>20</code> 帧（$D_{\mathrm{ref}}=120$），单人聚类每帧最多指派 1 人，哪怕非重叠全对仍必触 <strong><code>DER = 20/120 = 16.7%</code></strong> 地板；② <strong>跨时空偶合</strong>：A 在 <code>1 s</code> 漏识 <code>"yes"</code> 却在 <code>25 s</code> 幻觉出 <code>"yes"</code> 时，<code>cpWER</code> 虚报 <code>0%</code>，而 $\Delta=5\ \mathrm{s}$ 的 <code>tcpWER</code> 立刻判为 1 删 + 1 插暴露真实 <code>50%</code> 错位。</p>
 </blockquote>
 <p><strong>双人重叠真实语音试听</strong>（共享增益 <code>0.996</code>，请调低音量）：依次对比男声注册参考 <a href="../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav">ch05_speaker_a_ref.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_speaker_a_ref.wav" src="../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav">请使用上方 WAV 链接下载。</audio>、女声注册参考 <a href="../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav">ch05_speaker_b_ref.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_speaker_b_ref.wav" src="../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav">请使用上方 WAV 链接下载。</audio> 与两人 <code>0.92–1.62 s</code> 抢话混叠 <a href="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav">ch05_overlap_two_talkers.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_overlap_two_talkers.wav" src="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav">请使用上方 WAV 链接下载。</audio>（另可试听 Audio Pack v2 双声道抢话音轨 <a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">请使用上方 WAV 链接下载。</audio>）。</p>
 <h3 id="sec-4-4-4">4.4.4 多说话人鸡尾酒会与目标说话人提取（TSE / PSE / AV-TSE）与防幻觉</h3>
@@ -754,7 +830,7 @@ $$</p>
 <li><strong>跨模态交叉注意力（Cross-Attention）</strong>：不把注册音压死成单向量，而是保留注册音频的帧级特征序列作键与值（$\mathbf{K}_{\mathrm{enr}}, \mathbf{V}_{\mathrm{enr}}$），让当前混合语流逐帧按需检索最贴近的元音与共振峰习惯，能缓解长短句音色漂移，但每层增加额外注意力计算。</li>
 <li><strong>块因果 KV 条件注入（Block-Causal KV Conditioning）</strong>：面向流式 Transformer / UDiT 分离主干，将注册声纹特征预先算成只读静态前缀 KV 缓存挂在时间轴最左端；推理期每新到一块混音帧，严格因果块注意力零重算复用该前缀 KV 并推进当前块缓存，既吃满深层自注意力分离力，又把流式延迟牢牢锁在单块窗移内。</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（声纹注入机制 / 计算与显存特征）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（声纹注入机制 / 计算与显存特征）"><table>
 <thead>
 <tr>
 <th scope="col">声纹注入机制</th>
@@ -809,7 +885,7 @@ $$</p>
 <blockquote>
 <p><strong>15 秒纯整数心算（FiLM 调制 + 目标静默门控能量抑制）</strong>：设 2 通道特征中第 1 通道承目标声（幅值 <code>10</code>）、第 2 通道承旁人干扰（幅值 <code>10</code>）。① <strong>目标开口时</strong>：注册声纹 FiLM 给出增益 $\boldsymbol{\gamma} = [2, 0]$、偏置 $\boldsymbol{\beta} = [0, 0]$，调制后目标通道放大至 <strong><code>20</code></strong>、干扰通道压成 <strong><code>0</code></strong>；② <strong>目标闭嘴、仅旁人开口时</strong>：若分离模型发生过提取泄漏幅值 <code>2</code>（相对干扰 <code>10</code> 仅抑 <code>14 dB</code>，仍足以触发 ASR 误识别），开启双级闭嘴门控乘以平滑门控系数 $g_{\mathrm{gate}} = 0.05$ 后，残余幅值立刻压至 <strong><code>0.1</code></strong>（相对原干扰 <code>10</code> 达到 <strong><code>40 dB</code> 深度抑制</strong>），下游 ASR 彻底静音零幻觉。</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（方案定位 / 所需前置条件）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（方案定位 / 所需前置条件）"><table>
 <thead>
 <tr>
 <th scope="col">方案定位</th>
@@ -846,7 +922,7 @@ $$</p>
 <hr />
 <h2 id="sec-4-5">4.5 失效边界总表与配套练习</h2>
 <h3 id="sec-4-5-1">4.5.1 全章核心机制失效边界总表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（机制模块 / 一句话可证伪失效边界）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（机制模块 / 一句话可证伪失效边界）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -916,7 +992,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

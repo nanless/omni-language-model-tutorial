@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="../architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="../research/index.html" class="active">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="../labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="../labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="../ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="../glossary.html">📖 交互术语词典</a></li>
@@ -169,7 +170,7 @@ window.MathJax = {
 <li><strong>什么情况可以先跳过</strong>：如果你当前只关注模型微调或生产级 Serving 部署，可跳过 §4 的八大任务配方，直接转去 <code>HB-03</code> 或 <code>HB-04</code>。</li>
 </ul>
 <p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文<a href="../04_asr-translation-speaker.html">第 4 章</a>、<a href="../05_tts-speech-generation.html">第 5 章</a>、<a href="../07_audio-understanding-reasoning.html">第 7 章</a>与<a href="../08_music-sfx-av-generation.html">第 8 章</a>，按<strong>“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方”</strong>四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。</p>
-<p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 <a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染）及 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）。</p>
+<p><strong>证据徽章与权威口径</strong>：本页按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 <a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染）及 <a href="06_benchmarks_errata_and_licenses.html#sec-0-1"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）。</p>
 <p><strong>实战手册反向章节索引</strong>：本手册与正文双轨联动——ASR 谱系与多说话人转写见 <a href="../04_asr-translation-speaker.html#sec-4-1-5">第 4 章 §4.1.5 / §4.4.3</a>，TTS 与全模态语音合成谱系见 <a href="../05_tts-speech-generation.html">第 5 章 §5.1.2 / §5.4.2</a>。</p>
 </blockquote>
 <hr />
@@ -193,7 +194,7 @@ source ~/venvs/omni-infer-cuda/bin/activate
 uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=5.16.0&quot; &quot;soundfile&quot; &quot;accelerate&quot;
 </code></pre>
 <blockquote>
-<p><strong>虚拟环境隔离提醒</strong>：按 <a href="index.html"><code>HB-00</code></a> 与 <a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a> §1.2 原则，上述环境 A 仅用于 <code>Granite 5.0</code> 等 <code>transformers&gt;=5.16.0</code> 新栈；<code>CosyVoice 3</code>、<code>F5-TTS</code> 与 <code>SAM Audio</code> 各自锁定较旧或独立依赖版本，须分别建立隔离 venv，避免混装在同一环境。</p>
+<p><strong>虚拟环境隔离提醒</strong>：按 <a href="index.html"><code>HB-00</code></a> 与 <a href="03_training_sft_and_rl_recipes.html#sec-1-2"><code>HB-03</code></a> §1.2 原则，上述环境 A 仅用于 <code>Granite 5.0</code> 等 <code>transformers&gt;=5.16.0</code> 新栈；<code>CosyVoice 3</code>、<code>F5-TTS</code> 与 <code>SAM Audio</code> 各自锁定较旧或独立依赖版本，须分别建立隔离 venv，避免混装在同一环境。</p>
 </blockquote>
 <p>激活环境 B 后，将下方 20 行脚本保存为 <code>hello_pocket_tts.py</code> 并执行（可替换为本地 16 kHz WAV 路径体验零样本克隆）：</p>
 <pre><code class="language-python">import time
@@ -413,6 +414,11 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 </code></pre>
 <p>加载无 Talker 的 <code>Qwen3-Omni-30B-A3B-Thinking</code> 权重，或调用 <code>generate(..., return_audio=False)</code> 时，返回的 <code>audio_wav</code> 为 <code>None</code>，落盘前必须先判空；若仅对 <code>Instruct</code> 权重执行纯文本推理，可在加载后调用 <code>model.disable_talker()</code> 卸载发声支路，节省约 <code>10 GiB</code> 显存。</p>
 <p>在 <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>CosyVoice 3</code>）中，文本侧先用 <code>&lt;|endofprompt|&gt;</code> 将系统风格提示与参考音转写切开，再允许在目标文本中直接插入行内拼音标签（如 <code>[háng][zhǎng]</code>）绕过常规多音字预测，随后由 LLM 生成 25 Hz 8D FSQ 语义 token，交由块感知因果 OT-CFM + HiFTNet 渲染为 24 kHz 波形。</p>
+<figure id="fig-svg_arch_hb02_thinker_talker_asr_source_flow" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb02_thinker_talker_asr_source_flow.svg" title="点击查看原尺寸图"><img alt="HB-02 四大核心开源仓源码函数级数据流对照" src="../../figures/svg/svg_arch_hb02_thinker_talker_asr_source_flow.svg" /></a><figcaption>HB-02 四大核心开源仓源码函数级数据流对照</figcaption></figure>
+<p>上图将本节剖析的四套代表仓压缩到同一函数级视图：<code>qwen3-asr-streaming</code> 用前置 VAD 跳静音接 4 帧 LCP 稳定器锁字；<code>funasr</code> 经 <code>CIF</code> 与 <code>adaptor.py</code> 三类投影器将声学帧压入 LLM；<code>Qwen3-Omni</code> 通过三处同步 <code>use_audio_in_video</code> 开关串联抽轨、占位展开与 TMRoPE 对齐；<code>CosyVoice 3</code> 以 <code>&lt;|endofprompt|&gt;</code> 切分参考转写并经 25 Hz 8D FSQ 驱动流匹配发声。</p>
+<blockquote>
+<p><strong>失效红线</strong>：四条源码链中只要漏接入口 VAD 门控、漏传三处同步 <code>use_audio_in_video</code> 之一，或省略 <code>&lt;|endofprompt|&gt;</code> 分隔符，分别会触发静音复读幻觉、占位 token 长度错配报错与系统提示词被直接朗读。</p>
+</blockquote>
 <hr />
 <h2 id="sec-3">3. 关键参数红线表与高频排障清单</h2>
 <p>把下面 8 个推理开关的原理和后果摸清，可以避开 90% 的无声、乱码、金属破音与幻觉故障：</p>
@@ -474,6 +480,12 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 <li><strong>流匹配 TTS 音色尖锐发飘或出现金属削波</strong>：优先检查 CFG 引导强度 <code>w_cfg</code> 是否大于 <code>3.0</code> 以及积分步数是否低于 <code>8</code> 步（<code>SAM Audio</code> 默认无 CFG，优先核查 <code>reranking_candidates</code> 与采样率）；将 TTS 的 <code>w_cfg</code> 回落至 <code>1.5～2.5</code>，并核查输入参考音是否存在背景混响或 16 kHz / 48 kHz 重采样错配。</li>
 <li><strong>音频推理模型开启长 <code>&lt;think&gt;</code> 后准确率反降</strong>：若底层模型未经声学锚定蒸馏，长链推理易退化为脱离声学的纯文本脑补；可将思考预算限制在 64～128 token 以内，或切换至经 MGRD 训练的推理 checkpoint（如 <code>Step-Audio-R1</code>）。</li>
 </ol>
+<h3 id="sec-3-1">3.1 端到端同声传译（S2ST）双旗舰源码架构对照：SeamlessStreaming 与 Hibiki</h3>
+<figure id="fig-svg_arch_hb02_s2st_seamless_hibiki" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb02_s2st_seamless_hibiki.svg" title="点击查看原尺寸图"><img alt="端到端同声传译（S2ST）双旗舰架构对照：SeamlessStreaming vs. Hibiki" src="../../figures/svg/svg_arch_hb02_s2st_seamless_hibiki.svg" /></a><figcaption>端到端同声传译（S2ST）双旗舰架构对照：SeamlessStreaming vs. Hibiki</figcaption></figure>
+<p>实时语音到语音同声传译存在两条迥异的源码控制流：<code>SeamlessStreaming</code> 在多语种编码器后端接入 <code>EMMA</code> 动态读写策略，逐帧判定何时发出 <code>WRITE</code> 信号输出目标语单元，并通过韵律/声纹保持支路维持原说话人跨语种音色；<code>Hibiki</code> 则复用 <code>Moshi</code> 12.5 Hz 双流主干，以目标语“内心独白”文本流先导驱动同步译语声学码本生成，免除了独立外部翻译器与 TTS 级联拼接。</p>
+<blockquote>
+<p><strong>失效红线</strong>：面对主宾倒装显著的语对（如英译中、德译英），若将 <code>EMMA</code> 写入阈值或 <code>Hibiki</code> 独白延迟步数压得过低，模型会在动词未听完时抢先误译且无法回撤；此外须注意 <code>Seamless</code> 官方预训练权重遵循 <code>CC-BY-NC-4.0</code>，商用须走独立授权或改用合规基座。</p>
+</blockquote>
 <hr />
 <h2 id="sec-4">4. 按硬件阶梯编排的八大任务隔离复现配方（<code>[C-隔离环境复现配方]</code>）</h2>
 <p>本节按 <strong>Tier 0 纯 CPU → Tier 1 单卡 16–24 GiB GPU → Tier 2 多卡 80 GiB GPU</strong> 由轻到重排列全部核心任务脚本。仓库自带的 <a href="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav"><code>codes/chapters/ch00/audio/ch00_pcm_16bit.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="codes/chapters/ch00/audio/ch00_pcm_16bit.wav" src="../../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">请使用上方 WAV 链接下载。</audio>（16 kHz）可直接用于接口冒烟测试，真实听写与音色克隆请替换为清晰人声 WAV。</p>
@@ -546,6 +558,11 @@ f5-tts_infer-cli \
   --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
   --output_dir ./f5_out
 </code></pre>
+<figure id="fig-svg_arch_hb02_dialogue_tts_csm_dia_indextts" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb02_dialogue_tts_csm_dia_indextts.svg" title="点击查看原尺寸图"><img alt="对话式与多维解耦 TTS 四家族源码架构对照" src="../../figures/svg/svg_arch_hb02_dialogue_tts_csm_dia_indextts.svg" /></a><figcaption>对话式与多维解耦 TTS 四家族源码架构对照</figcaption></figure>
+<p>单句克隆之外，多轮自然对话与可控表达力演进出四条代表性源码结构：<code>Sesame CSM</code> 采用 12.5 Hz 主干配深度解码器双层自回归建模多轮对话韵律；<code>Dia</code> 借 <code>[S1]</code>/<code>[S2]</code> 角色标记与行内笑叹标签在单流中一次性生成双人交互；<code>IndexTTS 2</code> 将显式时长控制与音色、情感条件彻底解耦，便于配音卡点；<code>MegaTTS 3</code> 与 <code>Fish S2-Pro</code> 分别探索稀疏潜扩散和流式多码本自回归以兼顾音色保真与长句稳定性。</p>
+<blockquote>
+<p><strong>失效红线</strong>：双人对话合成若未在上下文里持续锚定角色声纹提示，超过三轮后极易出现 <code>[S1]</code>/<code>[S2]</code> 音色漂移互换；商业产品立项前必须核查许可边界——例如 <code>Fish S2-Pro</code> 为研究许可（零免费商用额度，见 <a href="06_benchmarks_errata_and_licenses.html#sec-3-3"><code>HB-06</code></a> <code>L10</code>），不可直接上架生产。</p>
+</blockquote>
 <h3 id="sec-4-4">4.4 <code>[Tier 1 单卡 GPU]</code> <code>MiDashengLM-7B</code> 与 <code>Audio Flamingo Next (AF-Next)</code>（长音频理解）</h3>
 <ul>
 <li><strong><code>MiDashengLM-7B</code>（Apache-2.0，全公开可复现数据）</strong>：<a href="https://github.com/xiaomi-research/dasheng-lm"><code>xiaomi-research/dasheng-lm</code></a>，主论文 <code>arXiv:2508.03983</code>，同族另含 <code>-Gen</code>（<code>2608.11804</code>）与 <code>-Spatial</code>（<code>2610.11156</code>）。融合 Dasheng 通用音频编码器与 Qwen2.5，显著提升 TTFT 与吞吐：</li>
@@ -652,6 +669,11 @@ uv sync
 python cli.py --configure --config song_config.toml
 python cli.py --config song_config.toml
 </code></pre>
+<figure id="fig-svg_arch_hb02_v2a_mmaudio_thinksound_samaudio" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb02_v2a_mmaudio_thinksound_samaudio.svg" title="点击查看原尺寸图"><img alt="视频配音（V2A）与多提示指令分离三强拓扑对照" src="../../figures/svg/svg_arch_hb02_v2a_mmaudio_thinksound_samaudio.svg" /></a><figcaption>视频配音（V2A）与多提示指令分离三强拓扑对照</figcaption></figure>
+<p>视频配音与通用声音分离同样按条件注入方式分化为三套拓扑：<code>MMAudio</code> 将 25 Hz 视频帧偏置同步注入多模态 OT-CFM 速度场，在 H100 上不到 2 秒即可合成对齐画面的立体声拟音；<code>ThinkSound</code> 先由多模态语言模型产出结构化事件剧本 CoT，再指导 DiT 渲染复杂多事件长音景；<code>Meta SAM Audio</code> 则在 48 kHz DAC-VAE 的 464 维双轨潜空间并行预测目标声源与残差，经 16 步 Midpoint ODE 与能量守恒投影输出分离结果。</p>
+<blockquote>
+<p><strong>失效红线</strong>：在 <code>SAM Audio</code> 中关闭 <code>predict_spans</code> 且未提供显式时间锚点时，稀疏突发声源的静默区间容易泄漏背景残差；同时 <code>MMAudio</code> 与 <code>ThinkSound</code> 预训练权重均存在非商用许可传染（见 <a href="06_benchmarks_errata_and_licenses.html#sec-3-3"><code>HB-06</code></a> <code>L06</code>/<code>L19</code>），商用前须独立合规审计。</p>
+</blockquote>
 <h3 id="sec-4-6">4.6 <code>[Tier 2 多卡 80 GiB]</code> <code>Qwen3-Omni-30B-A3B</code> 与 <code>Step-Audio-R1</code>（33B）</h3>
 <ul>
 <li><strong><code>Qwen3-Omni</code>（Apache-2.0，Thinker–Talker 全模态套件）</strong>：<a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a>（<code>arXiv:2509.17765</code>）、<a href="https://github.com/QwenLM/Qwen3-ASR"><code>QwenLM/Qwen3-ASR</code></a>（<code>arXiv:2601.21337</code>）。另有专用低幻觉音频描述 checkpoint <code>Qwen3-Omni-30B-A3B-Captioner</code>。</li>
@@ -720,10 +742,16 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 <blockquote>
 <p>同类开源全双工语音对话推荐关注 Apache-2.0 的 <strong><code>Fun-Audio-Chat</code></strong>（<code>arXiv:2512.20156</code>），详见 <a href="https://github.com/FunAudioLLM/Fun-Audio-Chat"><code>FunAudioLLM/Fun-Audio-Chat</code></a>，单卡 24 GiB VRAM 即可运行 <code>examples/infer_s2s.py</code> 或 Web 服务。</p>
 </blockquote>
+<h3 id="sec-4-7">4.7 <code>[Tier 0/1 端侧与模块化]</code> <code>Gemma 3n/4</code>、<code>Phi-4-Multimodal</code> 与 <code>Voxtral</code> 源码架构对照</h3>
+<figure id="fig-svg_arch_hb02_edge_omni_gemma3n_phi4_voxtral" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb02_edge_omni_gemma3n_phi4_voxtral.svg" title="点击查看原尺寸图"><img alt="端侧与模块化全模态主干三路线对照：Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral" src="../../figures/svg/svg_arch_hb02_edge_omni_gemma3n_phi4_voxtral.svg" /></a><figcaption>端侧与模块化全模态主干三路线对照：Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral</figcaption></figure>
+<p>在单卡 8～16 GiB 显存乃至手机端侧预算下，三套轻量全模态主干采用了不同的参数复用策略：<code>Gemma 3n / Gemma 4</code> 借助 <code>MatFormer</code> 嵌套子网实现推理期按内存预算动态缩容，无需为多档硬件重复训练独立权重；<code>Phi-4-Multimodal</code>（5.6B）冻结语言基座并为语音与视觉各挂独立 LoRA 适配器，从结构上杜绝跨模态训练引发的文本能力遗忘；<code>Voxtral</code> 则以低延迟音频编码器直连紧凑语言主干，在开源 <code>vLLM</code> 生态中实现端云一体的流式音频理解。</p>
+<blockquote>
+<p><strong>失效红线</strong>：部署 <code>Gemma 4</code> 时须核对音频能力子集（仅 <code>E2B</code>、<code>E4B</code> 与 <code>12B Unified</code> 包含原生音频分支），避免误拉纯图文权重报错；选型 <code>Voxtral</code> 须严分模态许可——识别类权重为 Apache-2.0，而 <code>Voxtral-4B-TTS</code> 为非商用 <code>CC-BY-NC-4.0</code>（见 <a href="06_benchmarks_errata_and_licenses.html#sec-3-3"><code>HB-06</code></a> <code>L02</code>/<code>L03</code>）。</p>
+</blockquote>
 <hr />
 <h2 id="sec-5">5. 全景模型谱系、权威榜单与四层许可入口（单源看板）</h2>
 <blockquote>
-<p><strong>单一事实源直达</strong>：ASR、TTS、音频理解、全模态与音视频生成全量旗舰模型的架构谱系、四层开源许可（含 <code>Kyutai Pocket TTS</code> 代码 MIT / 权重门控 <code>CC-BY-4.0</code> 与 <code>L01</code>–<code>L29</code> 陷阱）以及 Matrix 1–7 同口径定量榜单，已统一归口至交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染）及 <strong><a href="06_benchmarks_errata_and_licenses.html">HB-06</a></strong>。对拍榜单时须锁定 Open ASR 经典 8 集与 2026 9 集、CosyVoice 3 0.5B/1.5B 与 MMAU <code>v05.15.25</code> 同协议口径，且代理分（FAD/CLAP/DeSync）不替代真人盲听。</p>
+<p><strong>单一事实源直达</strong>：ASR、TTS、音频理解、全模态与音视频生成全量旗舰模型的架构谱系、四层开源许可（含 <code>Kyutai Pocket TTS</code> 代码 MIT / 权重门控 <code>CC-BY-4.0</code> 与 <code>L01</code>–<code>L29</code> 陷阱）以及 Matrix 1–7 同口径定量榜单，已统一归口至交互式 <strong><a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 自动渲染）及 <strong><a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a></strong>。对拍榜单时须锁定 Open ASR 经典 8 集与 2026 9 集、CosyVoice 3 0.5B/1.5B 与 MMAU <code>v05.15.25</code> 同协议口径，且代理分（FAD/CLAP/DeSync）不替代真人盲听。</p>
 </blockquote>
 <h3 id="h3-延伸与关联导航">延伸与关联导航</h3>
 <ul>
@@ -749,7 +777,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

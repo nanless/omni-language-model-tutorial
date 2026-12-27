@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
+<title>Sim 18 · 全双工 5 架构时间轴显微镜 (t=0..3.2s)</title>
+<link rel="stylesheet" href="lab_core.css">
+<style>
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:var(--lab-on-accent); border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+
+  .ce-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .68rem; font-size:.81rem; line-height:1.35; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:var(--lab-on-accent); }
+
+  .scene-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:0 0 .85rem; }
+  .scene-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.12rem; text-align:left; padding:.56rem .8rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:64px; }
+  .scene-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .scene-btn[aria-pressed="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:var(--lab-on-accent); box-shadow:var(--lab-shadow-sm); }
+  .scene-btn .s-k { font-size:.72rem; font-weight:750; opacity:.85; letter-spacing:.03em; text-transform:uppercase; font-family:var(--lab-font-mono); }
+  .scene-btn .s-name { font-size:.89rem; font-weight:720; line-height:1.28; }
+  .scene-btn .s-meta { font-size:.76rem; opacity:.86; line-height:1.3; }
+
+  .audio-hero { background:var(--lab-soft); border:1px solid var(--lab-line); border-left:3.5px solid var(--lab-indigo); border-radius:.42rem; padding:.66rem .85rem; margin:0 0 .82rem; }
+  .audio-hero-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.35rem .7rem; margin-bottom:.26rem; }
+  .audio-hero-title { font-size:.89rem; font-weight:720; color:var(--lab-indigo); margin:0; }
+  .audio-hero-note { font-size:.8rem; color:var(--lab-muted); margin:.18rem 0 .4rem; line-height:1.45; }
+  .event-chips { display:flex; flex-wrap:wrap; gap:.34rem; margin:.4rem 0 0; }
+  .event-chip { min-height:28px; padding:.16rem .5rem; font-size:.76rem; font-family:var(--lab-font-mono); border-radius:999px; background:var(--lab-card); border:1px solid var(--lab-line-strong); color:var(--lab-ink-2); }
+  .event-chip:hover { border-color:var(--lab-teal); color:var(--lab-teal); }
+  .event-chip[aria-pressed="true"] { background:var(--lab-indigo); border-color:var(--lab-indigo); color:var(--lab-on-accent); }
+
+  .arch-picker { background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.6rem .78rem; margin:0 0 .78rem; }
+  .arch-picker-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.44rem; }
+  .arch-picker-title { font-size:.85rem; font-weight:720; color:var(--lab-ink); margin:0; }
+  .arch-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.42rem .55rem; }
+  label.arch-opt { display:flex; align-items:flex-start; gap:.46rem; padding:.4rem .56rem; border-radius:.36rem; background:var(--lab-card); border:1px solid var(--lab-line); cursor:pointer; font-size:.81rem; line-height:1.35; transition:border-color .14s ease, background-color .14s ease; }
+  label.arch-opt:hover { border-color:var(--lab-teal); }
+  label.arch-opt.is-checked { border-color:var(--lab-teal-border); background:var(--lab-teal-soft); }
+  label.arch-opt input[type="checkbox"] { accent-color:var(--lab-teal); margin-top:.12rem; }
+  .arch-opt-name { font-weight:700; color:var(--lab-ink); display:block; }
+  .arch-opt-sub { font-size:.73rem; color:var(--lab-muted); display:block; font-family:var(--lab-font-mono); }
+
+  .ctrl-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.58rem; margin:0 0 .74rem; }
+  .ctrl-grid .slider-block { margin:0; }
+
+  .cursor-bar { background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.58rem .78rem; margin:0 0 .75rem; }
+  .cursor-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.34rem; }
+  .cursor-readout { font-family:var(--lab-font-mono); font-size:.88rem; font-weight:740; color:var(--lab-red); }
+  .cursor-actions { display:flex; flex-wrap:wrap; gap:.36rem; align-items:center; }
+
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.77rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
+  #timelineCanvas { display:block; width:100%; height:auto; aspect-ratio:920 / 470; cursor:crosshair; }
+
+  .legend-row { display:flex; flex-wrap:wrap; gap:.34rem .5rem; margin:.5rem 0 .1rem; }
+  .legend-pill { display:inline-flex; align-items:center; gap:.32rem; padding:.16rem .5rem; border-radius:.32rem; background:var(--lab-card); border:1px solid var(--lab-line); font-size:.76rem; color:var(--lab-ink-2); }
+  .legend-dot { width:11px; height:11px; border-radius:2px; flex-shrink:0; border:1px solid rgba(20,25,31,.22); }
+
+  .arch-kpi-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.58rem; margin:.72rem 0 .2rem; }
+  .arch-card { background:var(--lab-soft); border:1px solid var(--lab-line); border-top:3px solid var(--lab-teal); border-radius:.42rem; padding:.6rem .72rem; min-width:0; }
+  .arch-card.is-warn { border-top-color:var(--lab-amber); }
+  .arch-card.is-danger { border-top-color:var(--lab-red); background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .arch-card.is-good { border-top-color:var(--lab-green); }
+  .arch-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:.38rem; margin-bottom:.35rem; }
+  .arch-card-title { font-size:.84rem; font-weight:730; color:var(--lab-ink); margin:0; line-height:1.3; }
+  .state-pill { font-family:var(--lab-font-mono); font-size:.7rem; font-weight:740; padding:.08rem .42rem; border-radius:999px; white-space:nowrap; border:1px solid transparent; }
+  .state-pill.st-speak { background:var(--lab-teal-soft); color:var(--lab-teal); border-color:var(--lab-teal-border); }
+  .state-pill.st-dual { background:var(--lab-indigo-soft); color:var(--lab-indigo); border-color:var(--lab-indigo-border); }
+  .state-pill.st-listen { background:var(--lab-green-soft); color:var(--lab-green); border-color:var(--lab-green-border); }
+  .state-pill.st-yield { background:var(--lab-amber-soft); color:var(--lab-amber); border-color:var(--lab-amber-border); }
+  .state-pill.st-wait { background:var(--lab-stone); color:var(--lab-muted); border-color:var(--lab-line-strong); }
+  .state-pill.st-collide, .state-pill.st-self_int { background:var(--lab-red-soft); color:var(--lab-red); border-color:var(--lab-red-border); }
+
+  .arch-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.34rem; margin:.32rem 0 .38rem; }
+  .arch-m { background:var(--lab-card); border:1px solid var(--lab-line); border-radius:.3rem; padding:.26rem .38rem; min-width:0; }
+  .arch-m-k { font-size:.68rem; color:var(--lab-muted); display:block; line-height:1.25; }
+  .arch-m-v { font-family:var(--lab-font-mono); font-size:.82rem; font-weight:750; color:var(--lab-ink); display:block; margin-top:.08rem; font-variant-numeric:tabular-nums; }
+  .arch-m-v.v-good { color:var(--lab-green); }
+  .arch-m-v.v-warn { color:var(--lab-amber); }
+  .arch-m-v.v-bad { color:var(--lab-red); }
+  .arch-card-note { font-size:.76rem; color:var(--lab-muted); line-height:1.42; margin:0; }
+
+  .table-wrap { width:100%; overflow-x:auto; margin-top:.55rem; }
+  details { margin-top:.78rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.84em; background:var(--lab-stone); padding:.06rem .28rem; border-radius:.22rem; color:var(--lab-ink); }
+
+  @media (max-width:920px) {
+    .arch-grid, .ctrl-grid, .arch-kpi-grid, .scene-bar { grid-template-columns:1fr 1fr; }
+    .ce-strip { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:640px) {
+    .arch-grid, .ctrl-grid, .arch-kpi-grid, .scene-bar, .ce-strip, .guide-grid { grid-template-columns:1fr; }
+    .canvas-scroll #timelineCanvas { min-width:700px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/09_full-duplex-dialogue.html" data-site-page="09_full-duplex-dialogue.html" data-i18n="backCh09">返回第 9 章正文 →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 微仿真器 Sim-18</p>
+    <h1 data-i18n="title">Sim 18 · 全双工 5 架构时间轴显微镜 (t=0..3.2s)</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--b" data-i18n="tierBadge">[Tier B · 现象学多架构时间轴仿真 · 锚定 Ch09 §9.3.6 与 Full-Duplex-Bench 实测口径]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 chapters/09_full-duplex-dialogue.md §9.1–§9.5 · Eq. (9-1–9-7, 9-14) · Audio Pack v2 Stereo</span>
+    </div>
+    <p class="sub" data-i18n="intro">将 5 套全双工/多流代表架构与半双工级联基线拉到同一条 t = 0–3.2 s 毫秒显微镜下逐帧对照：切换 3 段真实双声道立体声场景（附和词保流 / 真打断让话 / 回声防自打断），滑动时间游标并实时调节打断阈值、AEC 回声残余强度与网络抖动，直接对比首音延迟、误打断率与撞车时长。</p>
+  </header>
+
+  <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（实听双声道场景 → 拖动毫秒游标对帧 → 压测 AEC 回声与阈值边界）</p>
+      <span id="statusBadge" class="badge">t = 1450 ms · S_barge = 0.86 · 6 / 6 Tracks</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">1</span><span data-i18n="g1h">先听真实立体声再看时间轴</span></p>
+        <p class="guide-step-p" data-i18n="g1p">戴上双耳耳机（左耳用户、右耳助手），手动点击播放器试听 3 段 Audio Pack v2 真实录音，建立听觉直觉后再拖动时间游标。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">对比 80 ms 双流与块级/级联滞后</span></p>
+        <p class="guide-step-p" data-i18n="g2p">在「真打断让话」场景下，把游标停在 t=1450 ms 与 t=2400 ms，观察 Moshi、Freeze-Omni、GLM-4-Voice-Duplex、Duplex-Mamba、Qwen2.5-Omni 与级联基线的退让与首音阶梯。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">触发反例看实现鸿沟</span></p>
+        <p class="guide-step-p" data-i18n="g3p">点选下方快捷反例：调低打断阈值看附和词误停，拉高 AEC 回声残余看外放自打断死循环，或调大网络抖动看弱网撞车。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-strip" role="group" aria-label="快捷反例触发器" data-aria-zh="快捷反例触发器" data-aria-en="Quick counterexample triggers" id="ceGroup">
+    <button type="button" id="ceBcFalseHalt" class="ce-btn" aria-pressed="false" data-i18n="ceBc">反例 A：附和词过敏（阈值 0.20 误停冷场）</button>
+    <button type="button" id="ceNoAecLoop" class="ce-btn" aria-pressed="false" data-i18n="ceAec">反例 B：无硬件 AEC（回声残余 80% 触发自打断）</button>
+    <button type="button" id="ceHighJitter" class="ce-btn" aria-pressed="false" data-i18n="ceJitter">反例 C：弱网高抖动（160 ms 抖动 + 0.75 阈值撞车）</button>
+    <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
+  </div>
+
+  <section aria-labelledby="sec1-h">
+    <h2 id="sec1-h" data-i18n="sec1Head">01 / 选择真实立体声场景与对比架构（t = 0–3.2 s）</h2>
+
+    <div class="scene-bar" role="group" aria-label="对话场景切换" data-aria-zh="对话场景切换" data-aria-en="Dialogue scenario switcher" id="sceneGroup">
+      <button type="button" id="scnBackchannel" class="scene-btn" data-scene="backchannel" aria-pressed="false">
+        <span class="s-k" data-i18n="sc1K">SCENE 1 · BACKCHANNEL</span>
+        <span class="s-name" data-i18n="sc1Name">附和词保流（「嗯嗯」不打断）</span>
+        <span class="s-meta" data-i18n="sc1Meta">D_ov=280 ms · S_barge=0.08 · DUAL 保流</span>
+      </button>
+      <button type="button" id="scnBargein" class="scene-btn" data-scene="bargein" aria-pressed="true">
+        <span class="s-k" data-i18n="sc2K">SCENE 2 · BARGE-IN</span>
+        <span class="s-name" data-i18n="sc2Name">真打断让话（中途插话改口）</span>
+        <span class="s-meta" data-i18n="sc2Meta">D_ov=520 ms · S_barge=0.86 · 快速让话</span>
+      </button>
+      <button type="button" id="scnEcho" class="scene-btn" data-scene="echo" aria-pressed="false">
+        <span class="s-k" data-i18n="sc3K">SCENE 3 · ECHO GUARD</span>
+        <span class="s-name" data-i18n="sc3Name">回声防自打断（扬声器外放漏声）</span>
+        <span class="s-meta" data-i18n="sc3Meta">+45 ms 回声漏入 · 考验 AEC 防线</span>
+      </button>
+    </div>
+
+    <div class="audio-hero" id="activeAudioBox">
+      <div class="audio-hero-head">
+        <p class="audio-hero-title" id="activeAudioTitle">—</p>
+        <span class="badge" id="activeAudioMeta">Stereo 16 kHz PCM16 · L=User / R=Assistant</span>
+      </div>
+      <p class="audio-hero-note" id="activeAudioDesc">—</p>
+      <audio id="sceneAudio" controls preload="none" src="../../audio/v2/scenes/duplex_bargein_yield_stereo.wav" aria-label="当前场景真实立体声录音播放器" data-aria-zh="当前场景真实立体声录音播放器" data-aria-en="Active scenario real stereo audio player"></audio>
+      <div class="vol-warn" style="margin:.35rem 0 .25rem" data-i18n="volWarn">静音安全说明：本页严格禁止自动播放音频。点击下方「播放游标」仅驱动 Canvas 模拟时间红线，不会触发音频发声；试听真实双声道录音请手动点击上方播放器并提前调低音量。</div>
+      <div class="event-chips" id="eventChips" role="group" aria-label="关键事件时刻快捷跳转" data-aria-zh="关键事件时刻快捷跳转" data-aria-en="Key event timestamp shortcuts"></div>
+    </div>
+
+    <div class="arch-picker">
+      <div class="arch-picker-head">
+        <p class="arch-picker-title" data-i18n="archTitle">架构复选对比（勾选任意组合，Canvas 与指标卡实时同步）</p>
+        <div class="actions" style="margin:0">
+          <button type="button" id="btnSelectAllArch" class="btn-subtle" data-i18n="btnAllArch">全选 6 架构</button>
+          <button type="button" id="btnSelectCoreArch" class="btn-subtle" data-i18n="btnCoreArch">精简 3 架构对比</button>
+        </div>
+      </div>
+      <div class="arch-grid" id="archGrid">
+        <label class="arch-opt is-checked" for="chkMoshi">
+          <input id="chkMoshi" type="checkbox" data-arch="moshi" checked>
+          <span><span class="arch-opt-name" data-i18n="archMoshi">Moshi (双流 80 ms 帧)</span><span class="arch-opt-sub" data-i18n="archMoshiSub">12.5 Hz 锁步 · 理论地板 160 ms</span></span>
+        </label>
+        <label class="arch-opt is-checked" for="chkFreeze">
+          <input id="chkFreeze" type="checkbox" data-arch="freeze" checked>
+          <span><span class="arch-opt-name" data-i18n="archFreeze">Freeze-Omni (三态块级控制)</span><span class="arch-opt-sub" data-i18n="archFreezeSub">冻结 Qwen2-7B · 双缓冲翻转</span></span>
+        </label>
+        <label class="arch-opt is-checked" for="chkGlm">
+          <input id="chkGlm" type="checkbox" data-arch="glm" checked>
+          <span><span class="arch-opt-name" data-i18n="archGlm">GLM-4-Voice-Duplex (快慢思考解耦)</span><span class="arch-opt-sub" data-i18n="archGlmSub">快门控拦截 + 慢语篇续答</span></span>
+        </label>
+        <label class="arch-opt is-checked" for="chkMamba">
+          <input id="chkMamba" type="checkbox" data-arch="mamba" checked>
+          <span><span class="arch-opt-name" data-i18n="archMamba">Duplex-Mamba (线性状态空间)</span><span class="arch-opt-sub" data-i18n="archMambaSub">25 Hz 连续流 · 潜态抑回声</span></span>
+        </label>
+        <label class="arch-opt is-checked" for="chkQwen">
+          <input id="chkQwen" type="checkbox" data-arch="qwen" checked>
+          <span><span class="arch-opt-name" data-i18n="archQwen">Qwen2.5-Omni (Thinker-Talker)</span><span class="arch-opt-sub" data-i18n="archQwenSub">块级流式 + 外置 Idle 过滤</span></span>
+        </label>
+        <label class="arch-opt is-checked" for="chkCascade">
+          <input id="chkCascade" type="checkbox" data-arch="cascade" checked>
+          <span><span class="arch-opt-name" data-i18n="archCascade">Half-Duplex Cascade (基线)</span><span class="arch-opt-sub" data-i18n="archCascadeSub">L0 VAD 尾挂 + ASR→LLM→TTS</span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="ctrl-grid">
+      <div class="slider-block">
+        <div class="slider-head">
+          <label for="threshRange" data-i18n="lblThresh">打断判定阈值 θ_barge</label>
+          <output id="threshVal">0.55</output>
+        </div>
+        <input id="threshRange" type="range" min="0.15" max="0.90" step="0.05" value="0.55">
+        <p class="slider-hint" data-i18n="hintThresh">Ch09 Eq. (9-5) 默认门限 0.55；过低导致附和词误停，过高导致强插撞车。</p>
+      </div>
+      <div class="slider-block">
+        <div class="slider-head">
+          <label for="aecRange" data-i18n="lblAec">AEC 回声残余强度</label>
+          <output id="aecVal">15% (ERLE 26 dB)</output>
+        </div>
+        <input id="aecRange" type="range" min="0" max="100" step="5" value="15">
+        <p class="slider-hint" data-i18n="hintAec">0–20% 为健康硬件 AEC3；≥50% 模拟无 AEC 外放漏声（-8 dB / +45 ms）。</p>
+      </div>
+      <div class="slider-block">
+        <div class="slider-head">
+          <label for="jitterRange" data-i18n="lblJitter">网络抖动 (ms)</label>
+          <output id="jitterVal">30 ms</output>
+        </div>
+        <input id="jitterRange" type="range" min="0" max="200" step="10" value="30">
+        <p class="slider-hint" data-i18n="hintJitter">叠加到往返传输与块对齐缓冲，直接拉长撞车窗口与新回复首音延迟。</p>
+      </div>
+    </div>
+
+    <div class="cursor-bar">
+      <div class="cursor-top">
+        <label for="cursorRange" style="font-size:.86rem;font-weight:700" data-i18n="lblCursor">显微镜时间游标 t（0 – 3200 ms，可拖动滑块或直接点击下方时间轴）</label>
+        <span class="cursor-readout" id="cursorVal">t = 1450 ms (1.45 s)</span>
+      </div>
+      <input id="cursorRange" type="range" min="0" max="3200" step="10" value="1450">
+      <div class="cursor-actions" style="margin-top:.42rem">
+        <button type="button" id="btnPlaySim" aria-pressed="false" data-i18n="btnPlay">▶ 播放游标 (不播音频)</button>
+        <button type="button" id="btnStepBack" class="btn-subtle" data-i18n="btnStepBack">−80 ms (1 拍)</button>
+        <button type="button" id="btnStepFwd" class="btn-subtle" data-i18n="btnStepFwd">+80 ms (1 拍)</button>
+        <button type="button" id="btnResetCursor" class="btn-subtle" data-i18n="btnZero">归零 0 ms</button>
+        <span class="badge" id="cursorEventBadge">—</span>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capTimeline">多轨全双工时间轴显微镜（User 输入包络 + 所选架构状态色带 + 红线当前游标）</p>
+        <span class="badge" id="timelineBadge">Window: 0–3200 ms · Grid: 80 ms / 400 ms</span>
+      </div>
+      <div class="canvas-scroll">
+        <canvas id="timelineCanvas" width="920" height="470" role="img" aria-label="全双工 5 架构与半双工基线 0 到 3.2 秒多轨时间轴显微镜" data-aria-zh="全双工 5 架构与半双工基线 0 到 3.2 秒多轨时间轴显微镜" data-aria-en="Full-duplex 5-architecture and half-duplex baseline 0 to 3.2 second multi-track timeline microscope"></canvas>
+      </div>
+      <div class="legend-row" id="legendRow"></div>
+    </div>
+
+    <div id="explainBox" class="note-box" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="sec2-h">
+    <h2 id="sec2-h" data-i18n="sec2Head">02 / 各架构实时指标卡（首音延迟 / 误打断率 / 撞车时长）与 Ch09 FDB 实测锚点</h2>
+    <div class="arch-kpi-grid" id="archKpiGrid"></div>
+
+    <div class="table-wrap">
+      <table class="lab-table" id="fdbTable" aria-label="Ch09 Full-Duplex-Bench 实测指标与架构因果对照表" data-aria-zh="Ch09 Full-Duplex-Bench 实测指标与架构因果对照表" data-aria-en="Ch09 Full-Duplex-Bench empirical metrics and architecture causality table">
+        <thead>
+          <tr>
+            <th data-i18n="thModel">代表系统（Ch09 §9.5.1 口径）</th>
+            <th data-i18n="thPause">停顿 TOR ↓</th>
+            <th data-i18n="thSmooth">平滑接管 TOR ↑ / 延迟 ↓</th>
+            <th data-i18n="thInt">打断退让 TOR ↑ / 语义(0–5) ↑</th>
+            <th data-i18n="thCause">决定该指标的直接架构因果</th>
+          </tr>
+        </thead>
+        <tbody id="fdbTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="v2Title">🎧 Audio Pack v2 全双工双声道立体声三联直听台（L=用户 / R=助手）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · Stereo 16 kHz PCM16 · Manual Play Only</span>
+    </div>
+    <p class="v2-audio-desc" data-i18n="v2Desc">三段真实立体声 WAV 与上方三个仿真场景一一对应：左耳为近场用户麦克风，右耳为系统播报。可直接对比附和词保流、170 ms 强插退让与无 AEC 回声自打断循环。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2BcCap">1. 附和词「嗯嗯」不打断（DUAL 保流）</p>
+        <p class="v2-audio-meta" data-i18n="v2BcMeta">左耳轻应「嗯嗯」，右耳稳守 DUAL 一气呵成播完进度。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/duplex_backchannel_hold_stereo.wav" aria-label="附和词不打断立体声录音" data-aria-zh="附和词不打断立体声录音" data-aria-en="Backchannel hold stereo recording"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2BiCap">2. 中途插话打断与快速让话（170 ms 退让）</p>
+        <p class="v2-audio-meta" data-i18n="v2BiMeta">左耳急促强插改口，右耳清队回滚并切入新答复。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/duplex_bargein_yield_stereo.wav" aria-label="真打断快速让话立体声录音" data-aria-zh="真打断快速让话立体声录音" data-aria-en="True barge-in fast yield stereo recording"></audio>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="v2EcCap">3. 扬声器回声防自打断（+45 ms / -8 dB 漏声）</p>
+        <p class="v2-audio-meta" data-i18n="v2EcMeta">左麦无真人说话，仅漏入外放回声，无 AEC 即触发自断。</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav" aria-label="扬声器回声自打断立体声录音" data-aria-zh="扬声器回声自打断立体声录音" data-aria-en="Speaker echo self-interrupt stereo recording"></audio>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看 Ch09 精确公式核与当前场景数值验算（Eq. 9-1–9-7, 9-14）</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
+</main>
+
+<script src="lab_core.js"></script>
+<script id="lab-model">
+const Sim18 = (function () {
+  "use strict";
+
+  const TIMELINE_MS = 3200;
+
+  function clip01(x) {
+    return Math.max(0, Math.min(1, Number(x) || 0));
+  }
+
+  /* ------------------------------------------------------------------------
+   * 1. Exact Ch09 Equations: Eq. (9-1)-(9-2), (9-5)-(9-7), (9-14)
+   * ------------------------------------------------------------------------ */
+
+  function anticipatoryLeadMs(tPlanMs, tInitMs, deltaTrpMs) {
+    return Number(tPlanMs) + Number(tInitMs) - Number(deltaTrpMs);
+  }
+
+  function bargeInScore(opts) {
+    const harm = Number(opts.harmonicity !== undefined ? opts.harmonicity : 0.85);
+    const snr = Number(opts.nearFieldSnrDb !== undefined ? opts.nearFieldSnrDb : 15.0);
+    if (harm < 0.35) return 0.05;
+    if (snr < 3.0) return 0.15;
+    const fDur = clip01((Number(opts.durationMs) - 250.0) / 350.0);
+    const fSlope = clip01((Number(opts.slopeDbPer100ms) - 6.0) / 14.0);
+    const lexBc = clip01(Number(opts.lexBcProb));
+    return 0.40 * fDur + 0.25 * fSlope + 0.35 * (1.0 - lexBc);
+  }
+
+  function hangoverLatencyTaxMs(nHang, hopMs) {
+    return Number(nHang) * Number(hopMs);
+  }
+
+  function adaptiveEotWindowMs(pEot, tauMinMs, tauMaxMs, gamma) {
+    const p = clip01(pEot);
+    const g = Math.max(0.1, Number(gamma !== undefined ? gamma : 2.0));
+    return Number(tauMinMs) + (Number(tauMaxMs) - Number(tauMinMs)) * Math.pow(1.0 - p, g);
+  }
+
+  function moshiAlgoDelayMs(frameRateHz, acousticDelaySteps) {
+    const fr = Number(frameRateHz || 12.5);
+    const da = Number(acousticDelaySteps !== undefined ? acousticDelaySteps : 1);
+    return (1000.0 * (1.0 + da)) / fr;
+  }
+
+  function aecResidualToErleDb(aecPct) {
+    const pct = Math.max(0, Math.min(100, Number(aecPct)));
+    return Math.max(2.0, 32.0 - 0.28 * pct);
+  }
+
+  /* ------------------------------------------------------------------------
+   * 2. Scenario & Architecture Definitions (Aligned with Ch09 §9.3.6 & §9.5.1)
+   * ------------------------------------------------------------------------ */
+
+  const SCENES = {
+    backchannel: {
+      id: "backchannel",
+      audioSrc: "../../audio/v2/scenes/duplex_backchannel_hold_stereo.wav",
+      userEvents: [
+        { startMs: 1000, endMs: 1280, kind: "backchannel", amp: 0.44 }
+      ],
+      bargeInput: { durationMs: 280, slopeDbPer100ms: 7.0, lexBcProb: 0.92, harmonicity: 0.82, nearFieldSnrDb: 12.0 },
+      markers: [
+        { t: 0, zh: "0.00s 模型开讲", en: "0.00s Model Speaks" },
+        { t: 1000, zh: "1.00s 轻应「嗯嗯」", en: "1.00s Backchannel" },
+        { t: 1280, zh: "1.28s 附和结束", en: "1.28s BC Ends" },
+        { t: 1550, zh: "1.55s 保流/误停分叉", en: "1.55s Hold vs Halt" },
+        { t: 2400, zh: "2.40s 续播检查点", en: "2.40s Resume Check" }
+      ]
+    },
+    bargein: {
+      id: "bargein",
+      audioSrc: "../../audio/v2/scenes/duplex_bargein_yield_stereo.wav",
+      userEvents: [
+        { startMs: 1200, endMs: 1720, kind: "bargein", amp: 0.94 }
+      ],
+      bargeInput: { durationMs: 520, slopeDbPer100ms: 18.0, lexBcProb: 0.05, harmonicity: 0.88, nearFieldSnrDb: 16.0 },
+      markers: [
+        { t: 0, zh: "0.00s 模型开讲", en: "0.00s Model Speaks" },
+        { t: 1200, zh: "1.20s 用户插话", en: "1.20s User Barge-In" },
+        { t: 1450, zh: "1.45s 打断判定", en: "1.45s Yield Decision" },
+        { t: 1720, zh: "1.72s 尾音落调 TRP", en: "1.72s User TRP" },
+        { t: 2400, zh: "2.40s 新回复首音窗", en: "2.40s New Reply Window" }
+      ]
+    },
+    echo: {
+      id: "echo",
+      audioSrc: "../../audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav",
+      userEvents: [
+        { startMs: 550, endMs: 920, kind: "echo", amp: 0.62 },
+        { startMs: 1450, endMs: 1880, kind: "echo", amp: 0.72 },
+        { startMs: 2350, endMs: 2740, kind: "echo", amp: 0.65 }
+      ],
+      bargeInput: { durationMs: 390, slopeDbPer100ms: 14.5, lexBcProb: 0.10, harmonicity: 0.90, nearFieldSnrDb: 11.0 },
+      markers: [
+        { t: 0, zh: "0.00s 外放开讲", en: "0.00s Speaker Active" },
+        { t: 550, zh: "0.55s 回声峰 #1", en: "0.55s Echo Peak #1" },
+        { t: 1450, zh: "1.45s 回声峰 #2", en: "1.45s Echo Peak #2" },
+        { t: 2350, zh: "2.35s 回声峰 #3", en: "2.35s Echo Peak #3" }
+      ]
+    }
+  };
+
+  const ARCHS = [
+    {
+      id: "moshi",
+      frameMs: 80,
+      baseTtfaMs: 265,          // Ch09 FDB Moshi 7B smooth latency 265 ms (floor 160 ms)
+      baseYieldMs: 160,         // 2 frames @ 80 ms
+      bcSensitivity: 0.92,      // Original Moshi BC TOR = 1.00 (very sensitive unless high threshold)
+      baseFalseIntPct: 78,
+      aecImmunityPct: 24,       // No built-in echo path; needs hardware AEC
+      jitterWeight: 0.55,
+      fdbRefZh: "Ch09 FDB: 265 ms / 打断 TOR 1.00 / 停顿 TOR 0.99",
+      fdbRefEn: "Ch09 FDB: 265 ms / Int TOR 1.00 / Pause TOR 0.99"
+    },
+    {
+      id: "freeze",
+      frameMs: 160,
+      baseTtfaMs: 953,          // Ch09 FDB Freeze-Omni smooth latency 953 ms
+      baseYieldMs: 310,         // Chunk accumulation + 3-state head buffer flip
+      bcSensitivity: 0.58,      // Ch09 BC TOR 0.64
+      baseFalseIntPct: 52,
+      aecImmunityPct: 30,       // Requires front-end AEC
+      jitterWeight: 0.85,
+      fdbRefZh: "Ch09 FDB: 953 ms / 语义 3.62 / BC TOR 0.64",
+      fdbRefEn: "Ch09 FDB: 953 ms / Sem 3.62 / BC TOR 0.64"
+    },
+    {
+      id: "glm",
+      frameMs: 120,
+      baseTtfaMs: 420,          // Fast-slow decoupled control (VoiceChat / TDM regime)
+      baseYieldMs: 210,         // Fast gate yields rapidly while slow brain plans
+      bcSensitivity: 0.24,      // Strong semantic backchannel gate
+      baseFalseIntPct: 16,
+      aecImmunityPct: 48,       // Fast gate + mild spectral suppression
+      jitterWeight: 0.70,
+      fdbRefZh: "快门控 ~210 ms / 慢语篇首音 ~420 ms / 低误打断",
+      fdbRefEn: "Fast gate ~210 ms / Slow reply ~420 ms / Low false-int"
+    },
+    {
+      id: "mamba",
+      frameMs: 40,              // 25 Hz continuous linear SSM (SALMONN-omni style)
+      baseTtfaMs: 310,
+      baseYieldMs: 190,
+      bcSensitivity: 0.18,      // Continuous thinking latent suppresses BC false halts
+      baseFalseIntPct: 12,
+      aecImmunityPct: 62,       // Continuous latent thinking resists mild-moderate echo
+      jitterWeight: 0.50,
+      fdbRefZh: "25 Hz Mamba 连续流 / thinking 潜态抗回声与弱副语言",
+      fdbRefEn: "25 Hz Mamba continuous / thinking latent resists echo"
+    },
+    {
+      id: "qwen",
+      frameMs: 200,             // Thinker-Talker chunked streaming + FlexDuo Idle sidecar
+      baseTtfaMs: 580,
+      baseYieldMs: 290,
+      bcSensitivity: 0.30,      // Idle state lowers BC false-int by 23.1%
+      baseFalseIntPct: 24,
+      aecImmunityPct: 38,
+      jitterWeight: 0.80,
+      fdbRefZh: "Thinker-Talker 流式块 + Idle 过滤态降误打断 23.1%",
+      fdbRefEn: "Thinker-Talker chunked + Idle filter (-23.1% false-int)"
+    },
+    {
+      id: "cascade",
+      frameMs: 260,             // L0 VAD hangover (13*20ms=260ms) + ASR + LLM + TTS
+      baseTtfaMs: 1050,         // Ch09 Fig. 45 L0 cascade 1,050 ms (>1,000 ms dead-air line)
+      baseYieldMs: 420,         // Queue flush + playback rollback lag
+      bcSensitivity: 0.82,      // Naive energy VAD halts on brief backchannels
+      baseFalseIntPct: 72,
+      aecImmunityPct: 18,       // Pure energy VAD immediately self-interrupts without AEC
+      jitterWeight: 1.00,
+      fdbRefZh: "Ch09 L0 基线: 1,050 ms (越 1s 红线) / 无 AEC 自断循环",
+      fdbRefEn: "Ch09 L0 Baseline: 1,050 ms (>1s line) / Self-int w/o AEC"
+    }
+  ];
+
+  function addSeg(list, startMs, endMs, state) {
+    const s = Math.max(0, Math.min(TIMELINE_MS, Math.round(startMs)));
+    const e = Math.max(0, Math.min(TIMELINE_MS, Math.round(endMs)));
+    if (e <= s) return;
+    if (list.length > 0 && list[list.length - 1].state === state && list[list.length - 1].endMs === s) {
+      list[list.length - 1].endMs = e;
+      return;
+    }
+    list.push({ startMs: s, endMs: e, state: state });
+  }
+
+  function simulateArchitecture(arch, sceneId, params) {
+    const thresh = Number(params.threshold);
+    const aecPct = Number(params.aecResidualPct);
+    const jitterMs = Number(params.jitterMs);
+    const scene = SCENES[sceneId] || SCENES.bargein;
+    const rawBarge = bargeInScore(scene.bargeInput);
+    const segs = [];
+
+    let ttfaMs = 0;
+    let collisionMs = 0;
+    let falseIntPct = 0;
+    let outcomeCode = "ok";
+
+    if (sceneId === "backchannel") {
+      // User speaks brief "uh-huh" from 1000..1280 ms (S_barge = 0.08)
+      // Effective susceptibility combines raw barge score and architecture's BC oversensitivity
+      const effectiveTrigger = rawBarge + arch.bcSensitivity * 0.54 + (aecPct > 55 ? (aecPct - 55) * 0.004 : 0);
+      const falseHalted = effectiveTrigger >= thresh;
+
+      falseIntPct = Math.round(100 * clip01((arch.baseFalseIntPct / 100) * (0.55 / Math.max(0.15, thresh)) * (1 + aecPct * 0.002)));
+
+      if (!falseHalted) {
+        addSeg(segs, 0, 1000, "speak");
+        addSeg(segs, 1000, 1280, "dual");
+        addSeg(segs, 1280, 3200, "speak");
+        ttfaMs = 0;
+        collisionMs = 0;
+        outcomeCode = "bc_hold";
+      } else {
+        const reactLag = Math.min(240, Math.round(arch.frameMs * 0.75 + jitterMs * 0.4));
+        const haltStart = Math.min(1280, 1000 + reactLag);
+        const waitEnd = Math.min(2850, 1280 + Math.round(arch.baseTtfaMs * 0.62 + jitterMs * arch.jitterWeight));
+        addSeg(segs, 0, 1000, "speak");
+        addSeg(segs, 1000, haltStart, "collide");
+        addSeg(segs, haltStart, 1280, "yield");
+        addSeg(segs, 1280, waitEnd, "wait");
+        addSeg(segs, waitEnd, 3200, "speak");
+        ttfaMs = waitEnd - 1280; // Recovery dead-air after false halt
+        collisionMs = (waitEnd - haltStart);
+        outcomeCode = "bc_false_halt";
+      }
+    } else if (sceneId === "bargein") {
+      // User barges in strongly 1200..1720 ms (S_barge = 0.86), TRP at 1720 ms
+      const threshPenaltyMs = Math.max(0, (thresh - 0.55) * 420);
+      const effectiveScore = rawBarge - (arch.id === "freeze" ? 0.06 : 0) - (arch.id === "cascade" ? 0.05 : 0);
+      const missedYield = effectiveScore < thresh;
+
+      falseIntPct = Math.round(100 * clip01((arch.baseFalseIntPct / 100) * (0.55 / Math.max(0.15, thresh)) * 0.45));
+
+      if (missedYield) {
+        // Threshold set too high (>0.80): system bulldozes through user barge-in -> heavy collision!
+        const lateStop = Math.min(2350, 1720 + Math.round(arch.baseYieldMs * 0.8 + jitterMs));
+        const replyStart = Math.min(3150, lateStop + Math.round(arch.baseTtfaMs * 0.65 + jitterMs * arch.jitterWeight));
+        addSeg(segs, 0, 1200, "speak");
+        addSeg(segs, 1200, 1720, "collide");
+        addSeg(segs, 1720, lateStop, "yield");
+        addSeg(segs, lateStop, replyStart, "wait");
+        addSeg(segs, replyStart, 3200, "speak");
+        ttfaMs = replyStart - 1720;
+        collisionMs = 520 + (lateStop - 1720);
+        outcomeCode = "barge_missed";
+      } else {
+        const yieldLag = Math.round(arch.baseYieldMs + threshPenaltyMs + jitterMs * arch.jitterWeight * 0.65);
+        const stopSpeakAt = Math.min(1720, 1200 + yieldLag);
+        const collidePart = Math.max(0, stopSpeakAt - 1200);
+        const yieldBarEnd = Math.min(1720, stopSpeakAt + Math.min(90, Math.round(arch.frameMs * 0.5)));
+        const replyLatency = Math.round(arch.baseTtfaMs + jitterMs * arch.jitterWeight + Math.max(0, (aecPct - 35) * 1.4));
+        const replyStart = Math.min(3180, 1720 + replyLatency);
+
+        addSeg(segs, 0, 1200, "speak");
+        // Short natural overlap before confirmed yield is "yield" for fast archs, "collide" if > 240 ms
+        if (collidePart <= 220) {
+          addSeg(segs, 1200, stopSpeakAt, "yield");
+        } else {
+          addSeg(segs, 1200, 1200 + 180, "yield");
+          addSeg(segs, 1200 + 180, stopSpeakAt, "collide");
+        }
+        if (yieldBarEnd > stopSpeakAt) addSeg(segs, stopSpeakAt, yieldBarEnd, "yield");
+        addSeg(segs, yieldBarEnd, 1720, "listen");
+        addSeg(segs, 1720, replyStart, "wait");
+        addSeg(segs, replyStart, 3200, "speak");
+
+        ttfaMs = replyLatency;
+        collisionMs = collidePart;
+        outcomeCode = replyLatency <= 350 && collidePart <= 240 ? "barge_fast" : (replyLatency >= 850 ? "barge_slow" : "barge_mid");
+      }
+    } else {
+      // Echo Guard scenario: speaker leaks back into mic at 550..920, 1450..1880, 2350..2740 ms
+      const effectiveEchoPressure = aecPct * (1.0 - (thresh - 0.55) * 0.45);
+      const selfTriggered = effectiveEchoPressure >= arch.aecImmunityPct;
+      const severity = clip01((effectiveEchoPressure - arch.aecImmunityPct + 12) / 55);
+
+      falseIntPct = selfTriggered
+        ? Math.round(Math.min(100, 38 + 62 * severity))
+        : Math.round(Math.max(1, (aecPct / Math.max(1, arch.aecImmunityPct)) * 14));
+
+      if (!selfTriggered) {
+        addSeg(segs, 0, 3200, "speak");
+        ttfaMs = 0;
+        collisionMs = 0;
+        outcomeCode = "echo_clean";
+      } else {
+        // Trigger 1 to 3 self-interrupt loops depending on residual intensity
+        const pulses = scene.userEvents;
+        const nHits = severity > 0.65 ? 3 : (severity > 0.30 ? 2 : 1);
+        let cursor = 0;
+        let totalDisrupt = 0;
+        for (let i = 0; i < nHits; i++) {
+          const p = pulses[i];
+          const hitStart = Math.max(cursor, p.startMs + Math.round(45 + jitterMs * 0.25));
+          const selfLen = Math.round(170 + 160 * severity + arch.frameMs * 0.4);
+          const hitEnd = Math.min(TIMELINE_MS, hitStart + selfLen);
+          const recEnd = Math.min(TIMELINE_MS, hitEnd + Math.round(140 + arch.baseTtfaMs * 0.28 + jitterMs * 0.5));
+          addSeg(segs, cursor, hitStart, "speak");
+          addSeg(segs, hitStart, hitEnd, "self_int");
+          addSeg(segs, hitEnd, recEnd, "wait");
+          totalDisrupt += (recEnd - hitStart);
+          cursor = recEnd;
+        }
+        if (cursor < TIMELINE_MS) addSeg(segs, cursor, TIMELINE_MS, "speak");
+        ttfaMs = Math.round(totalDisrupt / nHits);
+        collisionMs = totalDisrupt;
+        outcomeCode = "echo_self_int";
+      }
+    }
+
+    return {
+      archId: arch.id,
+      frameMs: arch.frameMs,
+      segments: segs,
+      ttfaMs: ttfaMs,
+      falseIntPct: falseIntPct,
+      collisionMs: collisionMs,
+      outcomeCode: outcomeCode,
+      fdbRefZh: arch.fdbRefZh,
+      fdbRefEn: arch.fdbRefEn
+    };
+  }
+
+  function stateAtTime(segments, tMs) {
+    const t = Math.max(0, Math.min(TIMELINE_MS, Number(tMs)));
+    for (let i = 0; i < segments.length; i++) {
+      const s = segments[i];
+      if (t >= s.startMs && (t < s.endMs || (i === segments.length - 1 && t <= s.endMs))) {
+        return s.state;
+      }
+    }
+    return "wait";
+  }
+
+  function simulateAll(sceneId, params, selectedIds) {
+    const ids = Array.isArray(selectedIds) && selectedIds.length > 0 ? selectedIds : ARCHS.map(a => a.id);
+    const tracks = [];
+    for (let i = 0; i < ARCHS.length; i++) {
+      if (ids.indexOf(ARCHS[i].id) !== -1) {
+        tracks.push(simulateArchitecture(ARCHS[i], sceneId, params));
+      }
+    }
+    const scene = SCENES[sceneId] || SCENES.bargein;
+    return {
+      sceneId: scene.id,
+      scene: scene,
+      bargeScore: bargeInScore(scene.bargeInput),
+      erleDb: aecResidualToErleDb(params.aecResidualPct),
+      tracks: tracks
+    };
+  }
+
+  return {
+    TIMELINE_MS: TIMELINE_MS,
+    SCENES: SCENES,
+    ARCHS: ARCHS,
+    anticipatoryLeadMs: anticipatoryLeadMs,
+    bargeInScore: bargeInScore,
+    hangoverLatencyTaxMs: hangoverLatencyTaxMs,
+    adaptiveEotWindowMs: adaptiveEotWindowMs,
+    moshiAlgoDelayMs: moshiAlgoDelayMs,
+    aecResidualToErleDb: aecResidualToErleDb,
+    simulateAll: simulateAll,
+    stateAtTime: stateAtTime
+  };
+})();
+if (typeof window !== "undefined") window.Sim18 = Sim18;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    detectLang: (def) => {
+      try {
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
+      } catch (_) {}
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF",
+      teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2",
+      amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A",
+      pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: () => {}
+  };
+
+  Core.initThemeAndEmbed({ labId: "sim18" });
+
+  const I18N = {
+    zh: {
+      pageTitle: "Sim 18 · 全双工 5 架构时间轴显微镜 (t=0..3.2s)",
+      backHome: "← 中文课程站",
+      backCh09: "返回第 9 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "暖纸浅色",
+      kicker: "全模态与语音语言模型 · 微仿真器 Sim-18",
+      title: "Sim 18 · 全双工 5 架构时间轴显微镜 (t=0..3.2s)",
+      tierBadge: "[Tier B · 现象学多架构时间轴仿真 · 锚定 Ch09 §9.3.6 与 Full-Duplex-Bench 实测口径]",
+      tierMeta: "对齐 chapters/09_full-duplex-dialogue.md §9.1–§9.5 · Eq. (9-1–9-7, 9-14) · Audio Pack v2 Stereo",
+      intro: "将 5 套全双工/多流代表架构与半双工级联基线拉到同一条 t = 0–3.2 s 毫秒显微镜下逐帧对照：切换 3 段真实双声道立体声场景（附和词保流 / 真打断让话 / 回声防自打断），滑动时间游标并实时调节打断阈值、AEC 回声残余强度与网络抖动，直接对比首音延迟、误打断率与撞车时长。",
+      guideTitle: "3 步引导探索（实听双声道场景 → 拖动毫秒游标对帧 → 压测 AEC 回声与阈值边界）",
+      g1h: "先听真实立体声再看时间轴",
+      g1p: "戴上双耳耳机（左耳用户、右耳助手），手动点击播放器试听 3 段 Audio Pack v2 真实录音，建立听觉直觉后再拖动时间游标。",
+      g2h: "对比 80 ms 双流与块级/级联滞后",
+      g2p: "在「真打断让话」场景下，把游标停在 t=1450 ms 与 t=2400 ms，观察 Moshi、Freeze-Omni、GLM-4-Voice-Duplex、Duplex-Mamba、Qwen2.5-Omni 与级联基线的退让与首音阶梯。",
+      g3h: "触发反例看实现鸿沟",
+      g3p: "点选下方快捷反例：调低打断阈值看附和词误停，拉高 AEC 回声残余看外放自打断死循环，或调大网络抖动看弱网撞车。",
+      ceBc: "反例 A：附和词过敏（阈值 0.20 误停冷场）",
+      ceAec: "反例 B：无硬件 AEC（回声残余 80% 触发自打断）",
+      ceJitter: "反例 C：弱网高抖动（160 ms 抖动 + 0.75 阈值撞车）",
+      btnReset: "恢复默认",
+      sec1Head: "01 / 选择真实立体声场景与对比架构（t = 0–3.2 s）",
+      sc1K: "SCENE 1 · BACKCHANNEL",
+      sc1Name: "附和词保流（「嗯嗯」不打断）",
+      sc1Meta: "D_ov=280 ms · S_barge=0.08 · DUAL 保流",
+      sc2K: "SCENE 2 · BARGE-IN",
+      sc2Name: "真打断让话（中途插话改口）",
+      sc2Meta: "D_ov=520 ms · S_barge=0.86 · 快速让话",
+      sc3K: "SCENE 3 · ECHO GUARD",
+      sc3Name: "回声防自打断（扬声器外放漏声）",
+      sc3Meta: "+45 ms 回声漏入 · 考验 AEC 防线",
+      volWarn: "静音安全说明：本页严格禁止自动播放音频。点击下方「播放游标」仅驱动 Canvas 模拟时间红线，不会触发音频发声；试听真实双声道录音请手动点击上方播放器并提前调低音量。",
+      archTitle: "架构复选对比（勾选任意组合，Canvas 与指标卡实时同步）",
+      btnAllArch: "全选 6 架构",
+      btnCoreArch: "精简 3 架构对比",
+      archMoshi: "Moshi (双流 80 ms 帧)",
+      archMoshiSub: "12.5 Hz 锁步 · 理论地板 160 ms",
+      archFreeze: "Freeze-Omni (三态块级控制)",
+      archFreezeSub: "冻结 Qwen2-7B · 双缓冲翻转",
+      archGlm: "GLM-4-Voice-Duplex (快慢思考解耦)",
+      archGlmSub: "快门控拦截 + 慢语篇续答",
+      archMamba: "Duplex-Mamba (线性状态空间)",
+      archMambaSub: "25 Hz 连续流 · 潜态抑回声",
+      archQwen: "Qwen2.5-Omni (Thinker-Talker)",
+      archQwenSub: "块级流式 + 外置 Idle 过滤",
+      archCascade: "Half-Duplex Cascade (基线)",
+      archCascadeSub: "L0 VAD 尾挂 + ASR→LLM→TTS",
+      lblThresh: "打断判定阈值 θ_barge",
+      hintThresh: "Ch09 Eq. (9-5) 默认门限 0.55；过低导致附和词误停，过高导致强插撞车。",
+      lblAec: "AEC 回声残余强度",
+      hintAec: "0–20% 为健康硬件 AEC3；≥50% 模拟无 AEC 外放漏声（-8 dB / +45 ms）。",
+      lblJitter: "网络抖动 (ms)",
+      hintJitter: "叠加到往返传输与块对齐缓冲，直接拉长撞车窗口与新回复首音延迟。",
+      lblCursor: "显微镜时间游标 t（0 – 3200 ms，可拖动滑块或直接点击下方时间轴）",
+      btnPlay: "▶ 播放游标 (不播音频)",
+      btnPause: "⏸ 暂停游标",
+      btnStepBack: "−80 ms (1 拍)",
+      btnStepFwd: "+80 ms (1 拍)",
+      btnZero: "归零 0 ms",
+      capTimeline: "多轨全双工时间轴显微镜（User 输入包络 + 所选架构状态色带 + 红线当前游标）",
+      sec2Head: "02 / 各架构实时指标卡（首音延迟 / 误打断率 / 撞车时长）与 Ch09 FDB 实测锚点",
+      thModel: "代表系统（Ch09 §9.5.1 口径）",
+      thPause: "停顿 TOR ↓",
+      thSmooth: "平滑接管 TOR ↑ / 延迟 ↓",
+      thInt: "打断退让 TOR ↑ / 语义(0–5) ↑",
+      thCause: "决定该指标的直接架构因果",
+      v2Title: "🎧 Audio Pack v2 全双工双声道立体声三联直听台（L=用户 / R=助手）",
+      v2Desc: "三段真实立体声 WAV 与上方三个仿真场景一一对应：左耳为近场用户麦克风，右耳为系统播报。可直接对比附和词保流、170 ms 强插退让与无 AEC 回声自打断循环。",
+      v2BcCap: "1. 附和词「嗯嗯」不打断（DUAL 保流）",
+      v2BcMeta: "左耳轻应「嗯嗯」，右耳稳守 DUAL 一气呵成播完进度。",
+      v2BiCap: "2. 中途插话打断与快速让话（170 ms 退让）",
+      v2BiMeta: "左耳急促强插改口，右耳清队回滚并切入新答复。",
+      v2EcCap: "3. 扬声器回声防自打断（+45 ms / -8 dB 漏声）",
+      v2EcMeta: "左麦无真人说话，仅漏入外放回声，无 AEC 即触发自断。",
+      mathSum: "展开查看 Ch09 精确公式核与当前场景数值验算（Eq. 9-1–9-7, 9-14）",
+      sceneAudioTitle: {
+        backchannel: "当前音轨：附和词保流 · duplex_backchannel_hold_stereo.wav",
+        bargein: "当前音轨：真打断让话 · duplex_bargein_yield_stereo.wav",
+        echo: "当前音轨：回声防自打断 · duplex_echo_self_interrupt_stereo.wav"
+      },
+      sceneAudioDesc: {
+        backchannel: "左耳 t=1.00–1.28 s 轻声附和「嗯嗯」（D_ov=280 ms、起音斜率 7 dB/100ms、回馈先验 0.92，S_barge=0.08）。理想架构在 DUAL 观察室平稳穿越不断流；过敏架构会误停造成冷场。",
+        bargein: "左耳 t=1.20–1.72 s 急促插话「等等，改周三！」（D_ov=520 ms、起音斜率 18 dB/100ms、回馈先验 0.05，S_barge=0.86）。观察 t=1.45 s 打断退让与 t=1.72 s TRP 后的新回复首音阶梯。",
+        echo: "左麦全程无真人发声，仅在 t=0.55 / 1.45 / 2.35 s 漏入 +45 ms 扬声器反射回声。拉高「AEC 回声残余强度」可直观看到无硬件 AEC 时各架构如何陷入自打断循环。"
+      },
+      stateLabels: {
+        speak: "SPEAK 播报",
+        dual: "DUAL 保流",
+        listen: "LISTEN 监听",
+        yield: "YIELD 让话",
+        wait: "WAIT 缓冲",
+        collide: "COLLIDE 撞车",
+        self_int: "SELF-INT 自断"
+      },
+      canvasShortState: {
+        speak: "SPEAK",
+        dual: "DUAL",
+        listen: "LISTEN",
+        yield: "YIELD",
+        wait: "WAIT",
+        collide: "COLLIDE",
+        self_int: "SELF-INT"
+      },
+      metricKeys: {
+        ttfa: "首音延迟 / 恢复",
+        falseInt: "误打断率",
+        collision: "撞车 / 异常"
+      },
+      userTrackName: "User 麦克风输入",
+      userTrackSub: {
+        backchannel: "L: 轻应「嗯嗯」",
+        bargein: "L: 强插改口",
+        echo: "L: 扬声器回声漏入"
+      },
+      shortArch: {
+        moshi: ["Moshi", "80ms 双流"],
+        freeze: ["Freeze-Omni", "三态块控"],
+        glm: ["GLM-4-Duplex", "快慢解耦"],
+        mamba: ["Duplex-Mamba", "25Hz SSM"],
+        qwen: ["Qwen2.5-Omni", "Thinker-Talker"],
+        cascade: ["Half-Duplex", "L0 级联基线"]
+      },
+      outcomes: {
+        bc_hold: "稳守 DUAL 保流穿越附和词，零误停冷场。",
+        bc_false_halt: "对轻声附和过敏误停！产生不必要清队与重说冷场。",
+        barge_fast: "2–3 帧极速让话并在人类 200–350 ms 节拍内接管新意图。",
+        barge_mid: "成功退让但块级缓冲或抖动带来中等过渡等待。",
+        barge_slow: "串行攒块或级联尾挂导致新回复冲破 850–1000 ms 红线。",
+        barge_missed: "阈值过高致打断漏判，全程持续双讲撞车！",
+        echo_clean: "回声残余低于触发线，稳守外放零自断。",
+        echo_self_int: "回声穿透防线，触发反复自打断与播报碎切！"
+      }
+    },
+    en: {
+      pageTitle: "Sim 18 · Full-Duplex 5-Architecture Timeline Microscope (t=0..3.2s)",
+      backHome: "← English Course Site",
+      backCh09: "Back to Chapter 9 →",
+      themeDark: "Dark Mode",
+      themeLight: "Warm Paper",
+      kicker: "Omni-Modal & Speech LLMs · Micro-Simulator Sim-18",
+      title: "Sim 18 · Full-Duplex 5-Architecture Timeline Microscope (t=0..3.2s)",
+      tierBadge: "[Tier B · Phenomenological Multi-Architecture Timeline Sim · Anchored to Ch09 §9.3.6 & Full-Duplex-Bench]",
+      tierMeta: "Aligned with chapters/09_full-duplex-dialogue.md §9.1–§9.5 · Eq. (9-1–9-7, 9-14) · Audio Pack v2 Stereo",
+      intro: "Inspect 5 full-duplex / multi-stream architectures alongside the Half-Duplex Cascade baseline on one unified t = 0–3.2 s millisecond timeline: switch across 3 real stereo WAV scenes (Backchannel Hold / True Barge-In / Echo Guard), scrub the cursor, and tune barge-in threshold, AEC echo residual, and network jitter to compare first-audio latency, false-interrupt rate, and collision duration.",
+      guideTitle: "3-Step Guided Exploration (Listen to Real Stereo -> Scrub Millisecond Cursor -> Stress AEC & Threshold)",
+      g1h: "Listen to Real Stereo Clips First",
+      g1p: "Put on headphones (Left = User mic, Right = Assistant). Manually play the 3 Audio Pack v2 stereo recordings before scrubbing the timeline.",
+      g2h: "Compare 80 ms Dual-Stream vs Chunked/Cascade",
+      g2p: "In True Barge-In, inspect t=1450 ms and t=2400 ms across Moshi, Freeze-Omni, GLM-4-Voice-Duplex, Duplex-Mamba, Qwen2.5-Omni, and Half-Duplex Cascade.",
+      g3h: "Trigger Counterexamples for the Realization Gap",
+      g3p: "Use the quick counterexamples below: lower threshold to trigger backchannel false halts, raise AEC residual for echo self-interrupts, or inject 160 ms jitter.",
+      ceBc: "Counterexample A: Backchannel Overshoot (Threshold 0.20)",
+      ceAec: "Counterexample B: Missing Hardware AEC (80% Echo Self-Interrupt)",
+      ceJitter: "Counterexample C: High Jitter Collision (160 ms Jitter + 0.75 Thresh)",
+      btnReset: "Reset Defaults",
+      sec1Head: "01 / Select Real Stereo Scene & Architectures to Compare (t = 0–3.2 s)",
+      sc1K: "SCENE 1 · BACKCHANNEL",
+      sc1Name: "Backchannel Hold (\"Uh-huh\" Non-Interrupt)",
+      sc1Meta: "D_ov=280 ms · S_barge=0.08 · DUAL Hold",
+      sc2K: "SCENE 2 · BARGE-IN",
+      sc2Name: "True Barge-In & Fast Yield (Mid-Turn Cut)",
+      sc2Meta: "D_ov=520 ms · S_barge=0.86 · Rapid Yield",
+      sc3K: "SCENE 3 · ECHO GUARD",
+      sc3Name: "Speaker Echo Self-Interrupt Guard",
+      sc3Meta: "+45 ms Echo Leak · Stress-Test AEC",
+      volWarn: "Audio Safety Notice: Automatic audio playback is strictly disabled (manual play only). Clicking Play Cursor only animates the Canvas red time line and never starts audio; lower volume before manually clicking the stereo audio controls above.",
+      archTitle: "Architecture Comparison Checkboxes (Toggle any subset; Canvas & KPI cards sync live)",
+      btnAllArch: "Select All 6",
+      btnCoreArch: "Core 3 Compare",
+      archMoshi: "Moshi (Dual-Stream 80 ms Frame)",
+      archMoshiSub: "12.5 Hz lockstep · 160 ms algo floor",
+      archFreeze: "Freeze-Omni (3-State Chunk Control)",
+      archFreezeSub: "Frozen Qwen2-7B · Dual-buffer flip",
+      archGlm: "GLM-4-Voice-Duplex (Fast-Slow Decoupled)",
+      archGlmSub: "Fast gate yield + slow semantic plan",
+      archMamba: "Duplex-Mamba (Linear State-Space)",
+      archMambaSub: "25 Hz continuous · Latent echo guard",
+      archQwen: "Qwen2.5-Omni (Thinker-Talker)",
+      archQwenSub: "Chunked stream + external Idle filter",
+      archCascade: "Half-Duplex Cascade (Baseline)",
+      archCascadeSub: "L0 VAD hangover + ASR->LLM->TTS",
+      lblThresh: "Barge-In Decision Threshold θ_barge",
+      hintThresh: "Ch09 Eq. (9-5) default 0.55; lower triggers backchannel false halts, higher causes barge-in collision.",
+      lblAec: "AEC Echo Residual Strength",
+      hintAec: "0–20% models healthy hardware AEC3; >=50% models uncancelled speaker leak (-8 dB / +45 ms).",
+      lblJitter: "Network Jitter (ms)",
+      hintJitter: "Adds transport and chunk-alignment overhead, stretching collision windows and new-reply TTFA.",
+      lblCursor: "Microscope Time Cursor t (0 – 3200 ms; drag slider or click/drag directly on the timeline)",
+      btnPlay: "▶ Play Cursor (No Audio)",
+      btnPause: "⏸ Pause Cursor",
+      btnStepBack: "-80 ms (1 Frame)",
+      btnStepFwd: "+80 ms (1 Frame)",
+      btnZero: "Reset 0 ms",
+      capTimeline: "Multi-Track Full-Duplex Timeline Microscope (User Input Envelope + Architecture State Bands + Red Cursor)",
+      sec2Head: "02 / Live Per-Architecture KPI Cards (TTFA / False-Interrupt / Collision) & Ch09 FDB Anchors",
+      thModel: "Reference System (Ch09 §9.5.1)",
+      thPause: "Pause TOR ↓",
+      thSmooth: "Smooth TOR ↑ / Latency ↓",
+      thInt: "Interrupt TOR ↑ / Sem (0–5) ↑",
+      thCause: "Direct Architectural Causality",
+      v2Title: "🎧 Audio Pack v2 Real Stereo 3-Clip Audition Deck (L=User / R=Assistant)",
+      v2Desc: "Three real stereo WAV recordings matching the three scenarios above: Left channel is near-field user mic, Right channel is assistant playback. Compare backchannel hold, 170 ms barge-in yield, and uncancelled echo self-interrupt loops.",
+      v2BcCap: "1. Backchannel \"Uh-huh\" Hold (DUAL Continuity)",
+      v2BcMeta: "Left ear gives brief backchannel while Right ear holds DUAL seamlessly.",
+      v2BiCap: "2. Mid-Turn Barge-In & Fast Yield (170 ms Yield)",
+      v2BiMeta: "Left ear cuts in urgently; Right ear flushes queue and pivots answer.",
+      v2EcCap: "3. Speaker Echo Self-Interrupt (+45 ms / -8 dB Leak)",
+      v2EcMeta: "No human speech on Left mic; leaked playback triggers self-interrupt without AEC.",
+      mathSum: "Expand Ch09 Exact Equation Kernel & Active Scenario Audit (Eq. 9-1–9-7, 9-14)",
+      sceneAudioTitle: {
+        backchannel: "Active Track: Backchannel Hold · duplex_backchannel_hold_stereo.wav",
+        bargein: "Active Track: True Barge-In Yield · duplex_bargein_yield_stereo.wav",
+        echo: "Active Track: Echo Guard · duplex_echo_self_interrupt_stereo.wav"
+      },
+      sceneAudioDesc: {
+        backchannel: "Left channel utters a soft backchannel at t=1.00–1.28 s (D_ov=280 ms, onset slope 7 dB/100ms, lex-BC prior 0.92, S_barge=0.08). Robust duplex holds DUAL without halting; oversensitive models stall.",
+        bargein: "Left channel cuts in urgently at t=1.20–1.72 s (D_ov=520 ms, onset slope 18 dB/100ms, lex-BC prior 0.05, S_barge=0.86). Inspect the t=1.45 s yield gate and post-TRP (1.72 s) first-audio staircase.",
+        echo: "No human voice on Left mic; speaker echo leaks back at t=0.55 / 1.45 / 2.35 s (+45 ms delay). Raise AEC Echo Residual Strength to watch unguarded models fall into self-interrupt loops."
+      },
+      stateLabels: {
+        speak: "SPEAK",
+        dual: "DUAL HOLD",
+        listen: "LISTEN",
+        yield: "YIELD",
+        wait: "WAIT",
+        collide: "COLLISION",
+        self_int: "SELF-INT"
+      },
+      canvasShortState: {
+        speak: "SPEAK",
+        dual: "DUAL",
+        listen: "LISTEN",
+        yield: "YIELD",
+        wait: "WAIT",
+        collide: "COLLIDE",
+        self_int: "SELF-INT"
+      },
+      metricKeys: {
+        ttfa: "First Audio / Rec",
+        falseInt: "False Interrupt",
+        collision: "Collision / Loss"
+      },
+      userTrackName: "User Mic Input",
+      userTrackSub: {
+        backchannel: "L: Soft Backchannel",
+        bargein: "L: Urgent Barge-In",
+        echo: "L: Speaker Echo Leak"
+      },
+      shortArch: {
+        moshi: ["Moshi", "80ms Dual"],
+        freeze: ["Freeze-Omni", "3-State Chunk"],
+        glm: ["GLM-4-Duplex", "Fast-Slow"],
+        mamba: ["Duplex-Mamba", "25Hz SSM"],
+        qwen: ["Qwen2.5-Omni", "Thinker-Talker"],
+        cascade: ["Half-Duplex", "L0 Baseline"]
+      },
+      outcomes: {
+        bc_hold: "Holds DUAL cleanly across the backchannel with zero false halt.",
+        bc_false_halt: "Oversensitive halt on brief backchannel; unnecessary flush & recovery dead-air.",
+        barge_fast: "Yields within 2–3 ticks and enters new reply near the 200–350 ms human rhythm.",
+        barge_mid: "Yields reliably, with moderate chunk or jitter overhead before first audio.",
+        barge_slow: "Chunk serialization or VAD hangover pushes reply past the 850–1000 ms dead-air line.",
+        barge_missed: "Threshold too high; barge-in missed, causing sustained double-talk collision!",
+        echo_clean: "Residual echo stays below trigger margin; uninterrupted speaker playback.",
+        echo_self_int: "Uncancelled echo pierces guard, triggering repeated self-interrupt chops!"
+      }
+    }
+  };
+
+  const FDB_ROWS = [
+    {
+      modelZh: "Moshi (7B, 12.5 Hz 双流)",
+      modelEn: "Moshi (7B, 12.5 Hz Dual-Stream)",
+      pause: "0.99 / 0.98",
+      smooth: "0.94 / 265 ms",
+      inter: "1.00 / 0.77",
+      causeZh: "80 ms 无条件锁步让退让极快，但缺少停顿克制与强文本知识保护，遇短停顿与附和极易抢话。",
+      causeEn: "80 ms lockstep yields almost instantly, but without pause restraint it triggers on hesitations and backchannels."
+    },
+    {
+      modelZh: "PersonaPlex-7B-v1 (Moshi 改进版)",
+      modelEn: "PersonaPlex-7B-v1 (Moshi Upgrade)",
+      pause: "0.36 / 0.43",
+      smooth: "0.91 / 170 ms",
+      inter: "0.95 / 4.29",
+      causeZh: "沿用 Moshi 锁步底座，借混合提示 + 永久 KV Pinning + Fisher 真人通话混合训练兼顾极速与连贯。",
+      causeEn: "Keeps Moshi lockstep core; hybrid prompt, KV pinning, and Fisher real-call training restore restraint and semantics."
+    },
+    {
+      modelZh: "Freeze-Omni (冻结主干三态边车)",
+      modelEn: "Freeze-Omni (Frozen Backbone Sidecar)",
+      pause: "0.64 / 0.48",
+      smooth: "0.34 / 953 ms",
+      inter: "0.87 / 3.62",
+      causeZh: "冻结 Qwen2-7B 零遗忘保住高语义分，但流式攒块 + 三态双缓冲 + AR/TiCodec 串行推高平滑延迟。",
+      causeEn: "Frozen Qwen2-7B preserves strong semantics (3.62/5), while chunk staging and serial decoding push latency to 953 ms."
+    },
+    {
+      modelZh: "VoiceChat (11B, 主音频 + 并行工具轨)",
+      modelEn: "VoiceChat (11B, Parallel Audio + Tool)",
+      pause: "0.15 / 0.26",
+      smooth: "0.82 / 448 ms",
+      inter: "1.00 / 4.33",
+      causeZh: "解耦快发声垫话与慢思考/工具轨，停顿 TOR 压至 0.15、BC 恢复 93%，代偿为 448 ms 协同延迟。",
+      causeEn: "Decoupling fast spoken filler from slow reasoning/tools drives Pause TOR to 0.15 and BC resume to 93% at 448 ms."
+    },
+    {
+      modelZh: "dGSLM (50 Hz 双塔纯声学原型)",
+      modelEn: "dGSLM (50 Hz Dual-Tower Acoustic)",
+      pause: "0.93 / 0.94",
+      smooth: "0.98 / 352 ms",
+      inter: "0.92 / 0.20",
+      causeZh: "无文本对齐头，能自然模仿笑声与快接拍，但缺乏长程语篇逻辑导致打断语义分跌至 0.20/5。",
+      causeEn: "Pure acoustic towers without text alignment capture natural laughter/timing but collapse to 0.20/5 on semantics."
+    }
+  ];
+
+  const state = {
+    lang: Core.detectLang("zh"),
+    sceneId: "bargein",
+    selectedArchs: ["moshi", "freeze", "glm", "mamba", "qwen", "cascade"],
+    threshold: 0.55,
+    aecResidualPct: 15,
+    jitterMs: 30,
+    cursorMs: 1450,
+    isPlaying: false,
+    ceMode: ""
+  };
+
+  let rafId = null;
+  let lastFrameTs = 0;
+  let isDraggingCanvas = false;
+
+  const ARCH_LABEL_KEYS = {
+    moshi: "archMoshi",
+    freeze: "archFreeze",
+    glm: "archGlm",
+    mamba: "archMamba",
+    qwen: "archQwen",
+    cascade: "archCascade"
+  };
+
+  function setRichParagraphs(container, paragraphs) {
+    if (!container) return;
+    container.replaceChildren();
+    paragraphs.forEach(parts => {
+      const p = document.createElement("p");
+      p.style.margin = "0.35rem 0";
+      parts.forEach(part => {
+        if (typeof part === "string") {
+          p.appendChild(document.createTextNode(part));
+        } else if (part && part.b !== undefined) {
+          const strong = document.createElement("strong");
+          strong.textContent = String(part.b);
+          p.appendChild(strong);
+        } else if (part && part.code !== undefined) {
+          const code = document.createElement("code");
+          code.textContent = String(part.code);
+          p.appendChild(code);
+        }
+      });
+      container.appendChild(p);
+    });
+  }
+
+  function stopCursorPlayback() {
+    state.isPlaying = false;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    const playBtn = document.getElementById("btnPlaySim");
+    if (playBtn) {
+      playBtn.setAttribute("aria-pressed", "false");
+      playBtn.textContent = I18N[state.lang].btnPlay;
+    }
+  }
+
+  function startCursorPlayback() {
+    if (state.isPlaying) return;
+    state.isPlaying = true;
+    if (state.cursorMs >= Sim18.TIMELINE_MS) state.cursorMs = 0;
+    lastFrameTs = performance.now();
+    const playBtn = document.getElementById("btnPlaySim");
+    if (playBtn) {
+      playBtn.setAttribute("aria-pressed", "true");
+      playBtn.textContent = I18N[state.lang].btnPause;
+    }
+    function tick(now) {
+      if (!state.isPlaying) return;
+      const dt = Math.min(80, Math.max(0, now - lastFrameTs));
+      lastFrameTs = now;
+      // 0.75x microscope slow-motion so 3.2 s takes ~4.2 s to inspect comfortably
+      state.cursorMs = Math.min(Sim18.TIMELINE_MS, state.cursorMs + dt * 0.75);
+      update();
+      if (state.cursorMs >= Sim18.TIMELINE_MS) {
+        stopCursorPlayback();
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function syncSceneAudio(sceneId) {
+    const audio = document.getElementById("sceneAudio");
+    const sc = Sim18.SCENES[sceneId];
+    if (!audio || !sc) return;
+    const targetSrc = sc.audioSrc;
+    if (audio.getAttribute("src") !== targetSrc) {
+      try { audio.pause(); } catch (_) {}
+      audio.setAttribute("src", targetSrc);
+      try { audio.load(); } catch (_) {}
+    }
+  }
+
+  function getStateColors(p) {
+    const isDark = Core.getTheme() === "dark";
+    return {
+      speak:    { fill: isDark ? "#237882" : "#0F6A73", text: "#FFFFFF", border: p.teal },
+      dual:     { fill: isDark ? "#6B5BB8" : "#5B4B9A", text: "#FFFFFF", border: p.indigo },
+      listen:   { fill: isDark ? "#238056" : "#1F6F4A", text: "#FFFFFF", border: p.green },
+      yield:    { fill: isDark ? "#C97A16" : "#B45309", text: "#FFFFFF", border: p.amber },
+      wait:     { fill: isDark ? "#3A4554" : "#8B95A1", text: "#FFFFFF", border: p.muted },
+      collide:  { fill: isDark ? "#C43C31" : "#B42318", text: "#FFFFFF", border: p.red },
+      self_int: { fill: isDark ? "#9E2656" : "#881337", text: "#FFFFFF", border: p.red }
+    };
+  }
+
+  function renderEventChips(scene) {
+    const wrap = document.getElementById("eventChips");
+    if (!wrap) return;
+    wrap.replaceChildren();
+    const zh = state.lang === "zh";
+    scene.markers.forEach(m => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "event-chip";
+      const active = Math.abs(state.cursorMs - m.t) <= 35;
+      btn.setAttribute("aria-pressed", String(active));
+      btn.textContent = zh ? m.zh : m.en;
+      btn.addEventListener("click", () => {
+        stopCursorPlayback();
+        state.cursorMs = m.t;
+        update();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderLegend() {
+    const wrap = document.getElementById("legendRow");
+    if (!wrap) return;
+    wrap.replaceChildren();
+    const p = Core.getCanvasPalette();
+    const cols = getStateColors(p);
+    const labels = I18N[state.lang].stateLabels;
+    ["speak", "dual", "yield", "listen", "wait", "collide", "self_int"].forEach(k => {
+      const span = document.createElement("span");
+      span.className = "legend-pill";
+      const dot = document.createElement("span");
+      dot.className = "legend-dot";
+      dot.style.backgroundColor = cols[k].fill;
+      const txt = document.createElement("span");
+      txt.textContent = labels[k];
+      span.appendChild(dot);
+      span.appendChild(txt);
+      wrap.appendChild(span);
+    });
+  }
+
+  function renderArchKpiCards(sim) {
+    const grid = document.getElementById("archKpiGrid");
+    if (!grid) return;
+    grid.replaceChildren();
+    const dict = I18N[state.lang];
+    const zh = state.lang === "zh";
+
+    sim.tracks.forEach(tr => {
+      const curSt = Sim18.stateAtTime(tr.segments, state.cursorMs);
+      const card = document.createElement("article");
+      const isBad = tr.outcomeCode === "bc_false_halt" || tr.outcomeCode === "barge_missed" || tr.outcomeCode === "echo_self_int";
+      const isWarn = tr.outcomeCode === "barge_slow" || tr.outcomeCode === "barge_mid";
+      card.className = "arch-card " + (isBad ? "is-danger" : (isWarn ? "is-warn" : "is-good"));
+
+      const head = document.createElement("div");
+      head.className = "arch-card-head";
+      const title = document.createElement("h3");
+      title.className = "arch-card-title";
+      title.textContent = dict[ARCH_LABEL_KEYS[tr.archId]];
+      const pill = document.createElement("span");
+      pill.className = "state-pill st-" + curSt;
+      pill.textContent = dict.stateLabels[curSt];
+      head.appendChild(title);
+      head.appendChild(pill);
+      card.appendChild(head);
+
+      const mGrid = document.createElement("div");
+      mGrid.className = "arch-metrics";
+
+      const mItems = [
+        {
+          k: dict.metricKeys.ttfa,
+          v: tr.ttfaMs === 0 ? (zh ? "0 ms (保流)" : "0 ms (Hold)") : (tr.ttfaMs + " ms"),
+          cls: tr.ttfaMs <= 350 ? "v-good" : (tr.ttfaMs <= 650 ? "v-warn" : "v-bad")
+        },
+        {
+          k: dict.metricKeys.falseInt,
+          v: tr.falseIntPct + "%",
+          cls: tr.falseIntPct <= 25 ? "v-good" : (tr.falseIntPct <= 55 ? "v-warn" : "v-bad")
+        },
+        {
+          k: dict.metricKeys.collision,
+          v: tr.collisionMs + " ms",
+          cls: tr.collisionMs <= 220 ? "v-good" : (tr.collisionMs <= 420 ? "v-warn" : "v-bad")
+        }
+      ];
+
+      mItems.forEach(it => {
+        const box = document.createElement("div");
+        box.className = "arch-m";
+        const kEl = document.createElement("span");
+        kEl.className = "arch-m-k";
+        kEl.textContent = it.k;
+        const vEl = document.createElement("span");
+        vEl.className = "arch-m-v " + it.cls;
+        vEl.textContent = it.v;
+        box.appendChild(kEl);
+        box.appendChild(vEl);
+        mGrid.appendChild(box);
+      });
+      card.appendChild(mGrid);
+
+      const note = document.createElement("p");
+      note.className = "arch-card-note";
+      note.textContent = dict.outcomes[tr.outcomeCode] + " · " + (zh ? tr.fdbRefZh : tr.fdbRefEn);
+      card.appendChild(note);
+
+      grid.appendChild(card);
+    });
+  }
+
+  function renderFdbTable() {
+    const tbody = document.getElementById("fdbTbody");
+    if (!tbody) return;
+    tbody.replaceChildren();
+    const zh = state.lang === "zh";
+    FDB_ROWS.forEach(r => {
+      const tr = document.createElement("tr");
+      const cells = [zh ? r.modelZh : r.modelEn, r.pause, r.smooth, r.inter, zh ? r.causeZh : r.causeEn];
+      cells.forEach((txt, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) {
+          const strong = document.createElement("strong");
+          strong.textContent = txt;
+          td.appendChild(strong);
+        } else {
+          td.textContent = txt;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function drawTimelineCanvas(sim) {
+    const canvas = document.getElementById("timelineCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const p = Core.getCanvasPalette();
+    const cols = getStateColors(p);
+    const dict = I18N[state.lang];
+    const zh = state.lang === "zh";
+
+    const nTracks = sim.tracks.length;
+    const W = 920;
+    const topPad = 52;
+    const userH = 54;
+    const rowH = 50;
+    const botPad = 36;
+    const H = Math.max(260, topPad + userH + 14 + nTracks * rowH + botPad);
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.aspectRatio = `${W} / ${H}`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const leftX = 148;
+    const rightPad = 24;
+    const plotW = W - leftX - rightPad;
+    const xOf = tMs => leftX + (Math.max(0, Math.min(Sim18.TIMELINE_MS, tMs)) / Sim18.TIMELINE_MS) * plotW;
+
+    // Background
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Plot area background
+    const plotTop = topPad - 6;
+    const plotBot = H - botPad + 4;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(leftX, plotTop, plotW, plotBot - plotTop);
+
+    // Subtle 80 ms frame ticks & 400 ms major grid
+    for (let t = 0; t <= Sim18.TIMELINE_MS; t += 80) {
+      const x = xOf(t);
+      const isMajor = t % 400 === 0;
+      ctx.strokeStyle = p.grid;
+      ctx.globalAlpha = isMajor ? 0.95 : 0.35;
+      ctx.lineWidth = isMajor ? 1.1 : 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x, plotTop);
+      ctx.lineTo(x, plotBot);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // Top axis time labels
+    ctx.fillStyle = p.muted;
+    ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    for (let t = 0; t <= Sim18.TIMELINE_MS; t += 400) {
+      const x = xOf(t);
+      ctx.fillText((t / 1000).toFixed(1) + "s", x, plotBot + 18);
+    }
+
+    // Top scenario event markers
+    sim.scene.markers.forEach((m, idx) => {
+      const x = xOf(m.t);
+      ctx.strokeStyle = p.indigo;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x, plotTop);
+      ctx.lineTo(x, plotBot);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1.0;
+
+      const label = zh ? m.zh : m.en;
+      ctx.font = "600 10px system-ui, sans-serif";
+      const tw = ctx.measureText(label).width;
+      const clampedX = Math.max(leftX + tw / 2 + 2, Math.min(leftX + plotW - tw / 2 - 2, x));
+      const yRow = idx % 2 === 0 ? 18 : 34;
+      ctx.fillStyle = p.indigo;
+      ctx.textAlign = "center";
+      ctx.fillText(label, clampedX, yRow);
+    });
+
+    // Track 0: User / Mic Input Row
+    const userY = topPad + 4;
+    ctx.fillStyle = p.ink;
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(dict.userTrackName, leftX - 10, userY + 20);
+    ctx.fillStyle = p.muted;
+    ctx.font = "500 10.5px ui-monospace, monospace";
+    ctx.fillText(dict.userTrackSub[sim.sceneId], leftX - 10, userY + 36);
+
+    // Baseline for user mic waveform
+    const midUserY = userY + userH / 2;
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(leftX, midUserY);
+    ctx.lineTo(leftX + plotW, midUserY);
+    ctx.stroke();
+
+    // Draw synthetic envelope for each user / echo event
+    sim.scene.userEvents.forEach(ev => {
+      const sx = xOf(ev.startMs);
+      const ex = xOf(ev.endMs);
+      const w = Math.max(2, ex - sx);
+      const isEcho = ev.kind === "echo";
+      const ampScale = isEcho ? (0.18 + 0.82 * (state.aecResidualPct / 100)) : ev.amp;
+
+      // Shaded event band
+      ctx.fillStyle = isEcho ? p.redSoft : (ev.kind === "bargein" ? p.amber : p.tealSoft);
+      ctx.globalAlpha = isEcho ? 0.28 : 0.2;
+      ctx.fillRect(sx, userY + 4, w, userH - 8);
+      ctx.globalAlpha = 1.0;
+
+      // Waveform bars inside event
+      ctx.fillStyle = isEcho ? p.red : (ev.kind === "bargein" ? p.amber : p.teal);
+      const stepPx = 4;
+      for (let px = sx + 1; px < ex - 1; px += stepPx) {
+        const u = (px - sx) / w;
+        const env = Math.sin(Math.PI * u);
+        const mod = 0.55 + 0.45 * Math.abs(Math.sin(px * 0.42 + u * 11.0));
+        const hBar = Math.max(3, (userH * 0.42) * ampScale * env * mod);
+        ctx.fillRect(px, midUserY - hBar, 2.2, hBar * 2);
+      }
+
+      // Event tag
+      ctx.fillStyle = p.ink;
+      ctx.font = "700 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      const tag = isEcho
+        ? (zh ? `回声残余 ${state.aecResidualPct}%` : `Echo ${state.aecResidualPct}%`)
+        : (ev.kind === "bargein"
+            ? (zh ? "强插 S=0.86" : "Barge S=0.86")
+            : (zh ? "附和 S=0.08" : "BC S=0.08"));
+      ctx.fillText(tag, (sx + ex) / 2, userY + 13);
+    });
+
+    // Divider line under user track
+    const divY = userY + userH + 6;
+    ctx.strokeStyle = p.border;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(leftX, divY);
+    ctx.lineTo(leftX + plotW, divY);
+    ctx.stroke();
+    ctx.globalAlpha = 1.0;
+
+    // Architecture tracks
+    sim.tracks.forEach((tr, rowIdx) => {
+      const yTop = divY + 8 + rowIdx * rowH;
+      const barY = yTop + 6;
+      const barH = 32;
+
+      // Alternating row tint
+      if (rowIdx % 2 === 1) {
+        ctx.fillStyle = p.grid;
+        ctx.globalAlpha = 0.16;
+        ctx.fillRect(leftX, yTop, plotW, rowH - 2);
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Left architecture label
+      const names = dict.shortArch[tr.archId];
+      ctx.fillStyle = p.ink;
+      ctx.font = "700 12px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(names[0], leftX - 10, barY + 13);
+      ctx.fillStyle = p.muted;
+      ctx.font = "500 10px ui-monospace, monospace";
+      ctx.fillText(names[1], leftX - 10, barY + 27);
+
+      // Draw state segments
+      tr.segments.forEach(seg => {
+        const sx = xOf(seg.startMs);
+        const ex = xOf(seg.endMs);
+        const sw = Math.max(1.5, ex - sx);
+        const stCol = cols[seg.state] || cols.wait;
+
+        ctx.fillStyle = stCol.fill;
+        drawRoundRect(ctx, sx + 0.5, barY, Math.max(1, sw - 1), barH, 4);
+        ctx.fill();
+
+        // Diagonal stripe overlay on collision or self-interrupt bands for accessibility
+        if (seg.state === "collide" || seg.state === "self_int") {
+          ctx.save();
+          drawRoundRect(ctx, sx + 0.5, barY, Math.max(1, sw - 1), barH, 4);
+          ctx.clip();
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 2;
+          for (let dx = -barH; dx < sw + barH; dx += 9) {
+            ctx.beginPath();
+            ctx.moveTo(sx + dx, barY + barH);
+            ctx.lineTo(sx + dx + barH, barY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Segment label if wide enough
+        const segTxt = dict.canvasShortState[seg.state] || seg.state.toUpperCase();
+        ctx.font = "700 10px ui-monospace, monospace";
+        const tw = ctx.measureText(segTxt).width;
+        if (sw >= tw + 10) {
+          ctx.fillStyle = stCol.text;
+          ctx.textAlign = "center";
+          ctx.fillText(segTxt, sx + sw / 2, barY + 19.5);
+        }
+      });
+
+      // Right-end TTFA pill inside track margin
+      const badgeTxt = tr.ttfaMs === 0 ? "0ms" : `${tr.ttfaMs}ms`;
+      ctx.font = "700 9.5px ui-monospace, monospace";
+      const bw = ctx.measureText(badgeTxt).width + 10;
+      const bx = leftX + plotW - bw - 4;
+      const by = barY + 6;
+      ctx.fillStyle = p.pillBg;
+      ctx.globalAlpha = 0.92;
+      drawRoundRect(ctx, bx, by, bw, 18, 9);
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+      ctx.strokeStyle = p.pillBorder;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = p.ink;
+      ctx.textAlign = "center";
+      ctx.fillText(badgeTxt, bx + bw / 2, by + 12.5);
+    });
+
+    // Plot outer border
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(leftX, plotTop, plotW, plotBot - plotTop);
+
+    // Current time red playhead line across all tracks
+    const cx = xOf(state.cursorMs);
+    ctx.strokeStyle = p.red;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx, plotTop - 4);
+    ctx.lineTo(cx, plotBot + 2);
+    ctx.stroke();
+
+    // Red playhead handle pill at bottom
+    const curTxt = `t=${Math.round(state.cursorMs)}ms`;
+    ctx.font = "700 10.5px ui-monospace, monospace";
+    const cw = ctx.measureText(curTxt).width + 12;
+    const chX = Math.max(leftX, Math.min(leftX + plotW - cw, cx - cw / 2));
+    ctx.fillStyle = p.red;
+    drawRoundRect(ctx, chX, plotTop - 16, cw, 16, 4);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.fillText(curTxt, chX + cw / 2, plotTop - 4.5);
+  }
+
+  function updateCursorFromPointer(ev) {
+    const canvas = document.getElementById("timelineCanvas");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const scaleX = 920 / rect.width;
+    const x = (ev.clientX - rect.left) * scaleX;
+    const leftX = 148;
+    const plotW = 920 - 148 - 24;
+    const frac = Math.max(0, Math.min(1, (x - leftX) / plotW));
+    state.cursorMs = Math.round((frac * Sim18.TIMELINE_MS) / 10) * 10;
+    update();
+  }
+
+  function update() {
+    const dict = I18N[state.lang];
+    const zh = state.lang === "zh";
+
+    const sim = Sim18.simulateAll(state.sceneId, {
+      threshold: state.threshold,
+      aecResidualPct: state.aecResidualPct,
+      jitterMs: state.jitterMs
+    }, state.selectedArchs);
+
+    // Sync scene buttons & active audio
+    document.querySelectorAll("button[data-scene]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.scene === state.sceneId));
+    });
+    syncSceneAudio(state.sceneId);
+    document.getElementById("activeAudioTitle").textContent = dict.sceneAudioTitle[state.sceneId];
+    document.getElementById("activeAudioDesc").textContent = dict.sceneAudioDesc[state.sceneId];
+    renderEventChips(sim.scene);
+
+    // Sync architecture checkboxes
+    document.querySelectorAll("input[data-arch]").forEach(cb => {
+      const checked = state.selectedArchs.indexOf(cb.dataset.arch) !== -1;
+      cb.checked = checked;
+      if (cb.parentElement) cb.parentElement.classList.toggle("is-checked", checked);
+    });
+
+    // Sync sliders & outputs
+    document.getElementById("threshRange").value = state.threshold.toFixed(2);
+    document.getElementById("threshVal").textContent = state.threshold.toFixed(2);
+    document.getElementById("aecRange").value = String(state.aecResidualPct);
+    document.getElementById("aecVal").textContent = `${state.aecResidualPct}% (ERLE ${sim.erleDb.toFixed(0)} dB)`;
+    document.getElementById("jitterRange").value = String(state.jitterMs);
+    document.getElementById("jitterVal").textContent = `${state.jitterMs} ms`;
+    document.getElementById("cursorRange").value = String(Math.round(state.cursorMs));
+    document.getElementById("cursorVal").textContent = `t = ${Math.round(state.cursorMs)} ms (${(state.cursorMs / 1000).toFixed(2)} s)`;
+
+    // Counterexample active state
+    document.getElementById("ceBcFalseHalt").setAttribute("aria-pressed", String(state.ceMode === "bc"));
+    document.getElementById("ceNoAecLoop").setAttribute("aria-pressed", String(state.ceMode === "aec"));
+    document.getElementById("ceHighJitter").setAttribute("aria-pressed", String(state.ceMode === "jitter"));
+
+    // Nearest marker label
+    let nearest = sim.scene.markers[0];
+    let bestD = Infinity;
+    sim.scene.markers.forEach(m => {
+      const d = Math.abs(m.t - state.cursorMs);
+      if (d < bestD) { bestD = d; nearest = m; }
+    });
+    document.getElementById("cursorEventBadge").textContent = zh
+      ? `临近锚点：${nearest.zh}`
+      : `Nearest Anchor: ${nearest.en}`;
+
+    document.getElementById("statusBadge").textContent =
+      `t = ${Math.round(state.cursorMs)} ms · S_barge = ${sim.bargeScore.toFixed(2)} · ${sim.tracks.length} / 6 ${zh ? "轨" : "Tracks"}`;
+
+    // Summary diagnostic banner
+    const haltedCount = sim.tracks.filter(t => t.outcomeCode === "bc_false_halt" || t.outcomeCode === "barge_missed" || t.outcomeCode === "echo_self_int").length;
+    const explain = document.getElementById("explainBox");
+    explain.className = haltedCount > 0 ? "note-box alert" : "note-box";
+    if (state.sceneId === "backchannel") {
+      explain.textContent = zh
+        ? `附和词保流截面（S_barge = ${sim.bargeScore.toFixed(2)} vs 阈值 θ = ${state.threshold.toFixed(2)}）：当前 ${sim.tracks.length} 条架构中有 ${haltedCount} 条发生附和误停冷场。调高阈值至 0.55–0.65 或启用带语篇/状态空间门控的架构（GLM-4-Voice-Duplex / Duplex-Mamba / Qwen2.5-Omni Idle）可显著压低误打断。`
+        : `Backchannel Hold Slice (S_barge = ${sim.bargeScore.toFixed(2)} vs θ = ${state.threshold.toFixed(2)}): ${haltedCount} of ${sim.tracks.length} active tracks falsely halted on the brief backchannel. Raising θ toward 0.55–0.65 or using semantic/SSM gates (GLM-4-Voice-Duplex / Duplex-Mamba / Qwen2.5-Omni Idle) preserves continuous playback.`;
+    } else if (state.sceneId === "bargein") {
+      const fastest = sim.tracks.reduce((a, b) => a.ttfaMs <= b.ttfaMs ? a : b, sim.tracks[0]);
+      const slowest = sim.tracks.reduce((a, b) => a.ttfaMs >= b.ttfaMs ? a : b, sim.tracks[0]);
+      explain.textContent = zh
+        ? `真打断让话截面（S_barge = ${sim.bargeScore.toFixed(2)} vs 阈值 θ = ${state.threshold.toFixed(2)}，抖动 ${state.jitterMs} ms）：最快接管为 ${dict[ARCH_LABEL_KEYS[fastest.archId]]}（首音 ${fastest.ttfaMs} ms，撞车 ${fastest.collisionMs} ms），最慢为 ${dict[ARCH_LABEL_KEYS[slowest.archId]]}（首音 ${slowest.ttfaMs} ms，撞车 ${slowest.collisionMs} ms）。对比 Ch09 Eq. (9-1) 人类 200 ms 接话众数与 1,000 ms 掉线红线，架构级延迟鸿沟一目了然。`
+        : `True Barge-In Slice (S_barge = ${sim.bargeScore.toFixed(2)} vs θ = ${state.threshold.toFixed(2)}, Jitter ${state.jitterMs} ms): Fastest takeover is ${dict[ARCH_LABEL_KEYS[fastest.archId]]} (TTFA ${fastest.ttfaMs} ms, collision ${fastest.collisionMs} ms) vs slowest ${dict[ARCH_LABEL_KEYS[slowest.archId]]} (TTFA ${slowest.ttfaMs} ms, collision ${slowest.collisionMs} ms) against the 200 ms human TRP peak and 1,000 ms dead-air threshold.`;
+    } else {
+      explain.textContent = zh
+        ? `回声防自打断截面（AEC 残余 ${state.aecResidualPct}%，等效 ERLE ${sim.erleDb.toFixed(0)} dB）：当前 ${sim.tracks.length} 条架构中有 ${haltedCount} 条被外放回声穿透并触发自打断循环。Ch09 §9.2.3 指出：任何纯声学/双流模型在外放场景下都必须在硬件时钟边界前置 AEC3（ERLE > 25 dB）。`
+        : `Echo Self-Interrupt Guard Slice (AEC residual ${state.aecResidualPct}%, ERLE ${sim.erleDb.toFixed(0)} dB): ${haltedCount} of ${sim.tracks.length} active tracks suffered speaker-echo self-interrupts. As established in Ch09 §9.2.3, open-speaker deployments require front-end hardware AEC3 (ERLE > 25 dB) before VAD or dual-stream encoders.`;
+    }
+
+    // Math details audit
+    const leadMs = Sim18.anticipatoryLeadMs(600, 0, 200);
+    const moshiFloor = Sim18.moshiAlgoDelayMs(12.5, 1);
+    const taxMs = Sim18.hangoverLatencyTaxMs(13, 20);
+    const eotMid = Sim18.adaptiveEotWindowMs(0.5, 200, 1200, 2.0);
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• 人类 200 ms 认知悖论（Ch09 Eq. 9-1–9-2）：" }, { code: "T_lead = T_plan + T_init - Δ_TRP = 600 + 0 - 200 = " + leadMs + " ms" }, "（若计 50 ms 起振余量则需提前 450 ms 并发预规划）。"],
+      [{ b: "• 四类重叠事件打断得分（Ch09 Eq. 9-5）：" }, { code: "S_barge = 0.40·f_dur(D_ov) + 0.25·f_slope(g_onset) + 0.35·(1 - p_lex_bc)" }, "；当前场景实算 ", { code: "S_barge = " + sim.bargeScore.toFixed(3) }, "（附和词基准 0.080 vs 强插基准 0.855，默认门限 0.55）。"],
+      [{ b: "• 声学 VAD 尾挂税与自适应 EOT（Ch09 Eq. 9-6–9-7）：" }, { code: "Δ_hang = N_hang · H_ms = 13 × 20 = " + taxMs + " ms" }, "；平方自适应窗 ", { code: "τ_end(0.5) = 200 + 1000×(1-0.5)² = " + eotMid.toFixed(0) + " ms" }, "。"],
+      [{ b: "• Moshi 12.5 Hz 双流算法延迟地板（Ch09 Eq. 9-14）：" }, { code: "Δ_Moshi = (1 + Δ_a) / f_r = (1 + 1) / 12.5 Hz = " + moshiFloor.toFixed(0) + " ms" }, "（含算力与传输实测约 200–265 ms）。"]
+    ] : [
+      [{ b: "• Levinson 200 ms Cognitive Paradox (Ch09 Eq. 9-1–9-2): " }, { code: "T_lead = T_plan + T_init - Δ_TRP = 600 + 0 - 200 = " + leadMs + " ms" }, " (450 ms when adding 50 ms articulatory initiation margin)."],
+      [{ b: "• 4-Class Overlap Barge-In Score (Ch09 Eq. 9-5): " }, { code: "S_barge = 0.40·f_dur(D_ov) + 0.25·f_slope(g_onset) + 0.35·(1 - p_lex_bc)" }, "; active scene computes ", { code: "S_barge = " + sim.bargeScore.toFixed(3) }, " (backchannel 0.080 vs strong barge-in 0.855; default threshold 0.55)."],
+      [{ b: "• Acoustic VAD Hangover Tax & Adaptive EOT (Ch09 Eq. 9-6–9-7): " }, { code: "Δ_hang = N_hang · H_ms = 13 * 20 = " + taxMs + " ms" }, "; quadratic EOT window ", { code: "τ_end(0.5) = 200 + 1000*(1-0.5)^2 = " + eotMid.toFixed(0) + " ms" }, "."],
+      [{ b: "• Moshi 12.5 Hz Dual-Stream Floor (Ch09 Eq. 9-14): " }, { code: "Δ_Moshi = (1 + Δ_a) / f_r = (1 + 1) / 12.5 Hz = " + moshiFloor.toFixed(0) + " ms" }, " (~200–265 ms end-to-end with compute and transport)."]
+    ]);
+
+    renderLegend();
+    renderArchKpiCards(sim);
+    renderFdbTable();
+    drawTimelineCanvas(sim);
+    Core.schedulePostHeight();
+  }
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    if (langBtn) {
+      langBtn.lang = isEn ? "zh-CN" : "en";
+      langBtn.textContent = isEn ? "ZH (Chinese)" : "English";
+      langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn" || el.id === "btnPlaySim") return;
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+
+    const playBtn = document.getElementById("btnPlaySim");
+    if (playBtn) playBtn.textContent = state.isPlaying ? dict.btnPause : dict.btnPlay;
+
+    Core.syncSiteLinks(state.lang);
+  }
+
+  // Event wiring
+  document.querySelectorAll("button[data-scene]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopCursorPlayback();
+      state.sceneId = btn.dataset.scene;
+      state.ceMode = "";
+      state.cursorMs = state.sceneId === "backchannel" ? 1160 : (state.sceneId === "bargein" ? 1450 : 1620);
+      update();
+    });
+  });
+
+  document.querySelectorAll("input[data-arch]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      const id = cb.dataset.arch;
+      if (cb.checked) {
+        if (state.selectedArchs.indexOf(id) === -1) {
+          state.selectedArchs = Sim18.ARCHS.map(a => a.id).filter(x => x === id || state.selectedArchs.indexOf(x) !== -1);
+        }
+      } else {
+        if (state.selectedArchs.length <= 1) {
+          cb.checked = true;
+          return;
+        }
+        state.selectedArchs = state.selectedArchs.filter(x => x !== id);
+      }
+      update();
+    });
+  });
+
+  document.getElementById("btnSelectAllArch").addEventListener("click", () => {
+    state.selectedArchs = Sim18.ARCHS.map(a => a.id);
+    update();
+  });
+  document.getElementById("btnSelectCoreArch").addEventListener("click", () => {
+    state.selectedArchs = ["moshi", "glm", "cascade"];
+    update();
+  });
+
+  document.getElementById("threshRange").addEventListener("input", e => {
+    state.threshold = Number(e.target.value);
+    state.ceMode = "";
+    update();
+  });
+  document.getElementById("aecRange").addEventListener("input", e => {
+    state.aecResidualPct = Number(e.target.value);
+    state.ceMode = "";
+    update();
+  });
+  document.getElementById("jitterRange").addEventListener("input", e => {
+    state.jitterMs = Number(e.target.value);
+    state.ceMode = "";
+    update();
+  });
+
+  document.getElementById("cursorRange").addEventListener("input", e => {
+    stopCursorPlayback();
+    state.cursorMs = Number(e.target.value);
+    update();
+  });
+  document.getElementById("btnPlaySim").addEventListener("click", () => {
+    if (state.isPlaying) stopCursorPlayback(); else startCursorPlayback();
+  });
+  document.getElementById("btnStepBack").addEventListener("click", () => {
+    stopCursorPlayback();
+    state.cursorMs = Math.max(0, Math.round(state.cursorMs - 80));
+    update();
+  });
+  document.getElementById("btnStepFwd").addEventListener("click", () => {
+    stopCursorPlayback();
+    state.cursorMs = Math.min(Sim18.TIMELINE_MS, Math.round(state.cursorMs + 80));
+    update();
+  });
+  document.getElementById("btnResetCursor").addEventListener("click", () => {
+    stopCursorPlayback();
+    state.cursorMs = 0;
+    update();
+  });
+
+  // Direct canvas click / drag scrubbing
+  const canvasEl = document.getElementById("timelineCanvas");
+  canvasEl.addEventListener("pointerdown", ev => {
+    stopCursorPlayback();
+    isDraggingCanvas = true;
+    try { canvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
+    updateCursorFromPointer(ev);
+  });
+  canvasEl.addEventListener("pointermove", ev => {
+    if (!isDraggingCanvas) return;
+    updateCursorFromPointer(ev);
+  });
+  canvasEl.addEventListener("pointerup", () => { isDraggingCanvas = false; });
+  canvasEl.addEventListener("pointercancel", () => { isDraggingCanvas = false; });
+
+  // Counterexamples & Reset
+  document.getElementById("ceBcFalseHalt").addEventListener("click", () => {
+    stopCursorPlayback();
+    state.ceMode = "bc";
+    state.sceneId = "backchannel";
+    state.threshold = 0.20;
+    state.aecResidualPct = 15;
+    state.jitterMs = 30;
+    state.cursorMs = 1360;
+    update();
+  });
+  document.getElementById("ceNoAecLoop").addEventListener("click", () => {
+    stopCursorPlayback();
+    state.ceMode = "aec";
+    state.sceneId = "echo";
+    state.threshold = 0.55;
+    state.aecResidualPct = 80;
+    state.jitterMs = 30;
+    state.cursorMs = 1620;
+    update();
+  });
+  document.getElementById("ceHighJitter").addEventListener("click", () => {
+    stopCursorPlayback();
+    state.ceMode = "jitter";
+    state.sceneId = "bargein";
+    state.threshold = 0.75;
+    state.aecResidualPct = 20;
+    state.jitterMs = 160;
+    state.cursorMs = 1640;
+    update();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    stopCursorPlayback();
+    state.sceneId = "bargein";
+    state.selectedArchs = Sim18.ARCHS.map(a => a.id);
+    state.threshold = 0.55;
+    state.aecResidualPct = 15;
+    state.jitterMs = 30;
+    state.cursorMs = 1450;
+    state.ceMode = "";
+    update();
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    Core.applyTheme(Core.getTheme() === "dark" ? "light" : "dark", true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => { applyLang(); update(); });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
+    update();
+  });
+
+  applyLang();
+  update();
+})();
+</script>
+</body>
+</html>

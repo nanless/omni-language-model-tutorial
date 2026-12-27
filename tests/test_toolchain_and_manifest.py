@@ -93,6 +93,8 @@ class TestPhase0Toolchain(unittest.TestCase):
                 self.assertIsNotNone(pkg)
         self.assertEqual(len(m["research_handbooks"]), 8)
         self.assertEqual(len(m["browser_labs"]), 6)
+        self.assertEqual(len(m["micro_simulators"]), 11)
+        self.assertEqual(len(list((repo_root / "codes" / "toys").glob("toy*.py"))), 14)
 
 
 
@@ -218,6 +220,9 @@ class TestPhase0Toolchain(unittest.TestCase):
         ):
             self.assertIn(required_key, floors)
             self.assertIsInstance(floors[required_key], int)
+
+        self.assertEqual(floors["min_browser_labs"], 6)
+        self.assertEqual(floors["min_micro_simulators"], 11)
 
         self.assertEqual(quality_check.EXPECTED_SITE_MIN_EQ_ANCHORS, floors["min_equations"])
         self.assertEqual(quality_check_en.EXPECTED_SITE_MIN_EQ_ANCHORS, floors["min_equations"])

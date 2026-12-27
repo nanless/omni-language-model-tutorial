@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -307,14 +308,70 @@ window.MathJax = {
 </ul>
 </details>
 <blockquote>
-<p><strong>Handbook Bridges and Next-Chapter Navigation</strong>: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and <code>ms-swift</code> LoRA execution, proceed to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a></strong>; consult the <strong><a href="../site_en/ecosystem.html">Ecosystem Dashboard</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a></strong> for the 88-corpus ledger and <strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03 §4</a></strong> for distributed curation scripts. Next, move into <strong><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization</a></strong>, followed by <strong><a href="13_audio-reinforcement-learning.html">Chapter 13</a></strong> on online audio reinforcement learning and full-duplex <code>DuplexPO</code>.</p>
+<p><strong>Handbook Bridges and Next-Chapter Navigation</strong>: For end-to-end bilingual curation, acoustic MinHash, four-layer licensing, and <code>ms-swift</code> LoRA execution, proceed to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a></strong>; consult the <strong><a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html#sec-1">HB-06 §1</a></strong> for the 88-corpus ledger and <strong><a href="research/03_training_sft_and_rl_recipes.html#sec-4">HB-03 §4</a></strong> for distributed curation scripts. Next, move into <strong><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses, and Offline Preference Optimization</a></strong>, followed by <strong><a href="13_audio-reinforcement-learning.html">Chapter 13</a></strong> on online audio reinforcement learning and full-duplex <code>DuplexPO</code>.</p>
 </blockquote>
+<hr />
+<p><a id="cap-11"></a></p>
+<h3 id="h3-cap-11-system-design-1m-hour-multimo">CAP-11: <code>[System Design]</code> 1M-Hour Multimodal Curation, Decontamination &amp; Lhotse Pretraining Pipeline</h3>
+<p><strong>Scenario &amp; Hard Constraints</strong>: Your team acquired <code>1M hours</code> of multilingual web podcasts, BGM-backed speech, and dual-speaker short videos mixing <code>CC-BY-4.0</code> and <code>CC-BY-NC-4.0</code> sources. Starting from an existing 7B text backbone, design a commercially clean omni pretraining pipeline with four hard gates: zero non-commercial taint, quantified clean-hour yield, preserved emotional paralinguistics, and protected text reasoning with zero cross-clip bleed or eval leakage.</p>
+<p><strong>Deliverables</strong>:
+1. <strong>Four-Layer License Gate &amp; Dual-Track Curation</strong>: Define automated <code>L1–L4</code> CI manifest fields (reference <a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06 §3</a>), estimate net clean hours after <code>S1–S6</code> curation plus <code>S7</code> dedup on <code>1M h</code>, and set separate <code>DNSMOS</code> thresholds for general and expressive tracks.
+2. <strong>Two-Tier Decontamination &amp; Zero-Pad Packing</strong>: Specify <code>b=16, r=8</code> 4-gram acoustic MinHash LSH and speaker-disjoint cosine filtering. Architect WebDataset <code>.tar</code> shards (1,000 clips/shard), Lhotse 8-bucket dynamic sampling, and FlashAttention <code>varlen</code> (<code>cu_seqlens</code> plus per-segment RoPE resets; scripts in <a href="research/03_training_sft_and_rl_recipes.html#sec-4">HB-03 §4</a>).
+3. <strong>Five-Stage Freeze/Unfreeze &amp; Mixing Schedule</strong>: Specify module freeze/unfreeze states across Stages 1–5, four-modality loss exponent $\gamma$, domain temperature $T_{\mathrm{mix}}$, and pure-text replay share $\rho_{\mathrm{txt}}$.</p>
+<p><strong>Two Failure Drills (Required)</strong>:
+- <strong>Failure Drill A (Over-Strict Gate + Recursive Synthetic Loop)</strong>: Data engineers raise <code>DNSMOS</code> uniformly to <code>3.6</code>, while running 6 recursive generations of synthetic speech with transcript-only dedup to inflate hours. Explain both resulting acoustic degradations quantitatively and give the exact fix.
+- <strong>Failure Drill B (Video Drowning + Missing <code>cu_seqlens</code> + Low Text Replay)</strong>: In Stage 2 four-modality training, the team uses raw token averaging ($\gamma = 0$), drops <code>cu_seqlens</code> during packing, and cuts text replay to <code>5%</code>. Diagnose all three concurrent failures and prescribe each fix.</p>
+<details class="tutorial-disclosure">
+<summary>Grading Rubric & Reference Blueprint (100-Point Rubric)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col">Dimension</th>
+<th scope="col" style="text-align: right;">Points</th>
+<th scope="col">Full-Credit Core Criteria</th>
+<th scope="col">Major Deduction Red Lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Four-Layer License &amp; Yield Budget</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Enforce logical-AND <code>L1 code / L2 teacher weights / L3 raw audio / L4 consent</code> per shard (pin <code>Emilia-YODAS/</code>, use <code>Streaming Sortformer v2</code> or <code>pyannote 3.1</code>); budget <code>25%–36%</code> <code>S1–S6</code> yield (<code>~28%</code> post-dedup) on <code>1M h</code>; split <code>DNSMOS = 3.0</code> (main) vs. <code>2.6</code> (expressive + spot-listening)</td>
+<td>Approve a repo solely on <code>MIT</code> code license, or omit the <code>3–4×</code> raw crawl overhead budget (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>2. Two-Tier Decontamination &amp; <code>varlen</code> I/O</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Pair 4-gram acoustic MinHash ($b=16, r=8, s^* \approx 0.71$) against re-encoded reposts with speaker cosine clustering ($\ge 0.75$ edges; strict <code>&gt; 0.85</code> veto) against same-speaker leaks; use WebDataset <code>.tar</code> (<code>3,000×</code> fewer IOPS) and <code>varlen</code> (<code>69.4% -&gt; ~2%</code> padding)</td>
+<td>Deduplicate only by filename, MD5, or transcripts while omitting speaker-disjoint splitting (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>3. Five-Stage Curriculum &amp; Mixing</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Avoid the 133× textless cold-start tax via text init, low-rate codebooks, and forward KL; freeze text in Stage 1, unfreeze with <code>45%–55%</code> text replay in Stage 2, freeze Thinker in Stage 3; set $\gamma = 0.5$ and keep $T_{\mathrm{mix}} \in [1.5, 3.0]$ below the 4-epoch overfitting line</td>
+<td>Unfreeze all parameters in Stage 1, or push $T_{\mathrm{mix}} \ge 5.0$ and overfit rare pools (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>4. Failure Drill A Triage</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Show <code>DNSMOS = 3.6</code> crosses the <code>3.5</code> cliff, slashing expressive survival (<code>&gt;95%</code> false rejection on warm <code>q=3.2</code> speech); show 6 pure-synthetic generations at <code>20%</code> shrink drop variance to $0.8^6 \approx 26\%$; restore dual-track gates and hold <code>25%–50%</code> human anchors with tail-diversity audits</td>
+<td>Miss the <code>3.5</code> false-rejection cliff, or try to fix recursive collapse by adding more synthetic volume (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>5. Failure Drill B Triage</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Diagnose all three faults: $\gamma = 0$ hands <code>~97%</code> weight to video (fix: $\gamma = 0.5$ for <code>6.4×</code> boost); missing <code>cu_seqlens</code> leaks <code>80%–87.5%</code> cross-clip attention causing timbre bleed (fix: block-diagonal mask + segment RoPE reset); <code>5%</code> replay triggers long-run text collapse (fix: <code>50%</code> replay or MoLoRA; <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a>)</td>
+<td>Miss any of the three concurrent faults or omit per-segment RoPE resets (<code>7</code> pts off per omission)</td>
+</tr>
+</tbody>
+</table></div>
+</details>
 <hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex10_voice-agent-engineering.html">← Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="ex12_multimodal-sft-and-preference.html">Workbook · Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

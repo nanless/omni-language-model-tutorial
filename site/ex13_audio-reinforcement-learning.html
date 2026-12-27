@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -210,7 +211,7 @@ window.MathJax = {
 </details>
 <p><a id="e13-02"></a></p>
 <h4 id="e13-02-heading">E13-02：<code>[T3 实验 · 零 GPU 仿真]</code> 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏</h4>
-<p>固定初始与参考锚点 $(0.10, 0)$（按 §13.2.1 “机场念经”双轴玩具声学模型及式 <code>(13-6)</code> 护栏目标，初始 WER 为 <code>17.73%</code>），学习率 <code>0.45</code> 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。</p>
+<p>固定初始与参考锚点 $(0.10, 0)$（按 §13.2.1 “机场念经”双轴玩具声学模型及式 <code>(13-7)</code> 模拟自然度标尺，初始 WER 为 <code>17.73%</code>），学习率 <code>0.45</code> 迭代 90 步，对比弱 KL 组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.001$）与复合护栏组（$w_{\mathrm{wer}}=1.0, w_{\mathrm{pro}}=0.8, \beta_{\mathrm{KL}}=0.025$）；预测 $w_{\mathrm{pro}}=0, \beta_{\mathrm{KL}}=0.15$ 的效果。</p>
 <details class="tutorial-disclosure details-hint tutorial-hint">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 11.2h5M6.3 13.2h3.4M8 2.5a3.8 3.8 0 0 0-2.3 6.8c.4.3.7.8.7 1.3h3.2c0-.5.3-1 .7-1.3A3.8 3.8 0 0 0 8 2.5Z"/></svg>解题提示</summary>
 <ol>
@@ -328,14 +329,70 @@ window.MathJax = {
 <li><strong>架构与形态决定路线</strong>：稀疏 MoE 必上序列级几何均值 <strong>GSPO</strong>（配 SAPO/CISPO 软/停梯度门控）；离散语音 token TTS 优先跳过声码器的 <strong>DiffRO</strong>（$T_g \in [0.5, 1.0]$）；连续流匹配 TTS 走原生 <strong><code>FlowTTS-GRPO</code></strong> 或前向微调 <strong><code>DiffusionNFT</code></strong>。</li>
 <li><strong>多卡落地先算清 <code>16 B</code>/参显存总账再开机</strong>：全模态联合训练带 Talker 音频头时首选 <strong>DeepSpeed ZeRO-2</strong>（避免 ZeRO-3 条件跳过音频头触发 AllGather 死锁），并按 $\eta \lt  2/H$ 设跨模态差异化学习率。</li>
 </ol>
-<p><strong>下一章阅读导航</strong>：好不容易把模型在线对齐到高分，一搬上生产机柜却会撞上三记重锤——<strong>H100 算力利用率不足 <code>1%</code> 反而全卡空等显存、多并发首包瞬间冲破 <code>200 ms</code> 延迟红线、端侧一做全模型 4-bit 量化人声立刻炸出金属蜂鸣</strong>。多卡配置见 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>，严格证明归口<a href="23_appendix-advanced-math.html#sec-23-1">附录 C §23.1～§23.2</a>与<a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">第 17 章 §17.3</a>；下一章立即进入 <strong><a href="14_streaming-serving-edge.html">第 14 章：流式推理引擎、少步蒸馏、异构量化与端侧部署</a></strong>，逐一拆解这些生产物理瓶颈。</p>
+<p><strong>下一章阅读导航</strong>：好不容易把模型在线对齐到高分，一搬上生产机柜却会撞上三记重锤——<strong>H100 算力利用率不足 <code>1%</code> 反而全卡空等显存、多并发首包瞬间冲破 <code>200 ms</code> 延迟红线、端侧一做全模型 4-bit 量化人声立刻炸出金属蜂鸣</strong>。多卡配置见 <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>，严格证明归口<a href="23_appendix-advanced-math.html#sec-23-1">附录 C §23.1～§23.2</a>与<a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">第 17 章 §17.3</a>；下一章立即进入 <strong><a href="14_streaming-serving-edge.html">第 14 章：流式推理引擎、少步蒸馏、异构量化与端侧部署</a></strong>，逐一拆解这些生产物理瓶颈。</p>
 </blockquote>
+<hr />
+<p><a id="cap-13"></a></p>
+<h3 id="h3-cap-13-综合系统设计-sft-防遗忘-grpo-diffro-复合">CAP-13：<code>[综合系统设计]</code> SFT 防遗忘 + GRPO/DiffRO 复合裁判后训练闭环设计</h3>
+<p><strong>业务场景与硬约束</strong>：团队手握 7B 稠密与 30B-A3B 稀疏 MoE 两版预训练全模态基座（均含解耦 Talker 音频输出头），拥有 <code>4×80 GiB</code>（稠密）与 <code>8×80 GiB</code>（MoE）训练节点，目标交付支持自然长语音表达、低 WER、可实时插话退让且纯文本智商不退化的生产语音大模型。业务同时积累了 20 万条多轮语音指令、5 万对长短跨度达 <code>2.4×</code> 的成对偏好录音，以及大量线上破音点踩日志。</p>
+<p><strong>设计交付要求</strong>：
+1. <strong>阶段 4 防遗忘 SFT 与多流掩码</strong>：选定反遗忘防线组合（MoLoRA / 自生成 KL 蒸馏 / <code>50%</code> 纯文本回放 / Thinker–Talker 解耦），给出多流 <code>labels = -100</code> 掩码、助手 <code>&lt;PAD&gt; = 0.5</code> 与语义:残差 <code>10:1</code> 权重配置，并说明如何防止跨话语串味。
+2. <strong>阶段 5A 离线偏好 + 阶段 5B 在线 RL 协同</strong>：分别面向 <code>2.4×</code> 变长偏好对与孤立点踩日志选定离线对齐算法；再设计在线 RL 闭环（复合多维裁判工厂 + 离散/连续发声对齐路线 + 全双工关键窗与防文本捷径机制，对照 <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2–§3</a>）。
+3. <strong>分布式显存与并行账本</strong>：按 <code>16 B</code>/参静态口诀与激活重计算核验 7B 四卡与 30B-A3B 八卡单卡显存，给出联合微调 Talker 时的 ZeRO 选型与分层学习率策略。</p>
+<p><strong>两项故障推演（必答）</strong>：
+- <strong>故障推演 A（DPO 翻号变快进 + 唯 WER 变念经）</strong>：团队先在 <code>2.4×</code> 变长偏好对上直接跑原版 DPO，发现模型语速急促吞停顿；随后接单 Whisper WER 裁判跑通宵 GRPO，验证集 WER 降至 <code>3%</code> 却变成 <code>142 Hz</code> 机场念经腔且 <code>66%</code> 采样组空转。量化解释三大病根并给出完整重构方案。
+- <strong>故障推演 B（MoE 专家跳槽震荡 + ZeRO-3 音频头死锁）</strong>：切换到 30B-A3B MoE 后继续使用 token 级 GRPO 并在联训 Talker 时开启 DeepSpeed ZeRO-3，训练步出现比率尖峰 <code>60×+</code> 并在第 12 步卡死直至 NCCL Watchdog 超时。画出双卡死锁时序并给出可落地的并行替换配方。</p>
+<details class="tutorial-disclosure">
+<summary>评分细则与参考蓝图（100 分 Rubric）</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（评分维度 / 分值）"><table>
+<thead>
+<tr>
+<th scope="col">评分维度</th>
+<th scope="col" style="text-align: right;">分值</th>
+<th scope="col">满分核心要点</th>
+<th scope="col">扣分红线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 防遗忘 SFT 与多流掩码</strong></td>
+<td style="text-align: right;">20 分</td>
+<td>零文本掉分硬红线选 MoLoRA 或自生成前向 KL 蒸馏，全参解冻锁 <code>45%～55%</code> 文本回放；<code>system/user</code> 置 <code>labels=-100</code>、助手 <code>&lt;PAD&gt;=0.5</code>、第 1 层语义与残差 <code>10:1</code> 提权（防 7 层残差吞掉 <code>88%</code> 梯度）；配 <code>cu_seqlens</code> 无填充打包</td>
+<td>8 层码本等权、给用户输入算损失或全参 SFT 不设文本回放（扣 <code>&gt;= 10</code> 分）</td>
+</tr>
+<tr>
+<td><strong>2. 离线偏好与在线 RL 协同</strong></td>
+<td style="text-align: right;">20 分</td>
+<td>变长偏好对选用免参考长度归一化 <strong>SimPO</strong>（配小 LR 早停防漂移），孤立点踩日志选用 <strong>KTO</strong>（<code>sg(z_0)</code> + 权重比锁 <code>[1, 4/3]</code> + <code>1.33×</code> 重罚破音）；在线 RL 按形态分流：离散 TTS 用 <strong>DiffRO</strong>（$T_g\in[0.5, 1.0]$）、连续流用 <strong><code>FlowTTS-GRPO</code> / <code>DiffusionNFT</code></strong>、全双工用 <strong>DuplexPO</strong> 关键窗 $W_i$ + <strong>MGRD</strong> 反事实遮音 + <strong>AudioRubrics</strong> 防答题机</td>
+<td>用原版未归一化 DPO 跑 <code>2.4×</code> 变长语音，或漏掉 KTO <code>sg(z_0)</code> 停梯度（扣 <code>&gt;= 10</code> 分）</td>
+</tr>
+<tr>
+<td><strong>3. 故障推演 A 排查</strong></td>
+<td style="text-align: right;">20 分</td>
+<td>准确拆解三病根：① DPO 累加负对数似然令长缓好语音翻号（如 <code>40×(-1)=-40</code> 输给 <code>20×(-1.5)=-30</code>），切 SimPO 除长度扶正；② 单 WER 裁判诱导硬停顿平调投机，切换“WER + 韵律 + <code>SIM-o</code> + 温和 KL + 真人盲听”复合裁判（将念经轨迹钉回 <code>0</code> 优势）；③ $p=0.95, G=8$ 触发 $0.95^8\approx 66\%$ 零方差空转，启用 DAPO 动态过滤平局组或 <code>Dr. GRPO</code></td>
+<td>建议把 $\beta_{\mathrm{KL}}$ 设为 <code>0</code> 解决念经，或未识别零方差空转机制（扣 <code>&gt;= 10</code> 分）</td>
+</tr>
+<tr>
+<td><strong>4. 故障推演 B 排查</strong></td>
+<td style="text-align: right;">20 分</td>
+<td>准确指出 MoE 专家跳槽致 token 级比率飙升，须切序列级几何平均 <strong>GSPO</strong>（窄窗 $\varepsilon_{\mathrm{GSPO}}\approx 4\times 10^{-4}$）叠加 <strong>SAPO / CISPO</strong> 消除硬裁剪死区；精准还原 2 卡 ZeRO-3 死锁（GPU 0 走语音进 Talker 发 <code>AllGather(Talker_W)</code>，GPU 1 走纯文本跳过 Talker 直奔 <code>ReduceScatter</code>，NCCL 错位互锁），联训 Talker 改用 <strong>DeepSpeed ZeRO-2</strong>，仅训 Thinker 显式设 <code>ENABLE_AUDIO_OUTPUT=0</code>（对照 <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>）</td>
+<td>仍试图在联训 Talker 时强保 ZeRO-3，或对 MoE 仅调小 token 级学习率不切 GSPO（扣 <code>&gt;= 10</code> 分）</td>
+</tr>
+<tr>
+<td><strong>5. 显存总账与差异化 LR</strong></td>
+<td style="text-align: right;">20 分</td>
+<td>用 <code>16 B</code>/参（权 2+梯 2+优 12）+ 重计算激活算准 7B 四卡 ZeRO-2 单卡 <code>38.9 GiB</code>（安全冗余），30B-A3B 八卡 <code>EP=4, DP=2</code> + ZeRO-2 约 <code>87.5 GiB</code>（非专家跨 8 卡切分省 <code>17.6 GiB</code> 稳落 <code>80 GiB</code> 卡内）；按 $\eta \lt  2/H$ 为投影器 / 编码器 / LLM 设分层学习率并配全局梯度裁剪（验收对标 <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 营 3</a>）</td>
+<td>显存计算混淆 <code>GB/GiB</code>、漏算优化器 <code>12 B</code>/参，或对三模块使用统一高学习率（扣 <code>&gt;= 10</code> 分）</td>
+</tr>
+</tbody>
+</table></div>
+</details>
 <hr />
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex12_multimodal-sft-and-preference.html">← 习题册 · 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="ex14_streaming-serving-edge.html">习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

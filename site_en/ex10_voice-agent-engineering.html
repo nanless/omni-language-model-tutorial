@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -368,11 +369,67 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-10"></a></p>
+<h3 id="h3-cap-10-system-design-end-to-end-cafe">CAP-10: <code>[System Design]</code> End-to-End Cafe Full-Duplex Voice Agent with Playback Rollback &amp; Idempotent MCP</h3>
+<p><strong>Scenario &amp; Hard Constraints</strong>: Design a production full-duplex airline-rebooking Voice Agent across three client profiles: cafe Wi-Fi (<code>5%</code> packet loss), laptop speakerphone, and Bluetooth earbuds. The system must handle <code>2.5 s</code> flight-search queries and irreversible ticket-issuance writes at <code>100k min/mo</code> (<code>5 min</code> / <code>10 turns</code> per call), meeting <code>P95 &lt;= 500 ms</code> with zero phantom confirmation codes and zero duplicate charges.</p>
+<p><strong>Deliverables</strong>:
+1. <strong>Edge Media &amp; Orchestration</strong>: Choose the last-mile transport protocol, orchestration stack (LiveKit, Pipecat, TEN, or Unmute), and first-audio overlap tactics (<code>EagerEOT</code> plus short first-chunk TTS). Quantify tail-latency risk for an 8-hop cascade versus optimized or native paths.
+2. <strong>Three-Way Transaction &amp; Idempotent MCP</strong>: Diagram the serialized <code>EOT -&gt; Lock &amp; Flush -&gt; played_ms Commit Barrier -&gt; Downcast Summary &amp; KV Eviction</code> loop. Specify the <code>turn_id</code> / <code>TaskLedger</code> generation fence, two-tier fillers, and write-tool idempotency keys.
+3. <strong>Three-Track Cost &amp; Breakeven Analysis</strong>: At <code>100k min/mo</code>, compare Token + Cache, linear per-second billing, and dual-H100 HA self-hosting (cross-check <a href="../site_en/ecosystem.html#tab-pricing">ecosystem.html Tab 2</a> and <a href="research/04_serving_edge_and_voice_agents.html#sec-7">HB-04 §7</a>), and state a clear build-vs-buy verdict.</p>
+<p><strong>Two Failure Drills (Required)</strong>:
+- <strong>Failure Drill A (Barge-In + Compaction + Stale Callback Triple Race)</strong>: On <code>turn_id = 14</code>, the agent pre-generates a 22-char confirmation containing a 6-digit code. At <code>played_ms = 2,420 ms</code> (after character 8), the caller cuts in to reschedule while background sliding-window compaction triggers and a stale <code>turn_id = 14</code> lookup returns late. Identify both unguarded data incidents and write the step-by-step fix.
+- <strong>Failure Drill B (Speakerphone Self-Loop + Bluetooth Digit Blur)</strong>: On laptop speakers, the agent cuts itself off mid-sentence repeatedly; on Bluetooth earbuds, <em>"fifteen"</em> and <em>"sixteen"</em> misrecognize repeatedly. Pinpoint both physical root causes and give end-to-end remediations.</p>
+<details class="tutorial-disclosure">
+<summary>Grading Rubric & Reference Blueprint (100-Point Rubric)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col">Dimension</th>
+<th scope="col" style="text-align: right;">Points</th>
+<th scope="col">Full-Credit Core Criteria</th>
+<th scope="col">Major Deduction Red Lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Transport &amp; Tail Budget</strong></td>
+<td style="text-align: right;">20 pts</td>
+<td>Mandate WebRTC (UDP <code>20 ms</code> Opus + PLC/DRED, alert on TURN-over-TCP fallback); quantify 8-hop $1 - 0.95^8 = 33.7\%$ tail hit and <code>llm_ttft</code> (<code>47%</code> of variance); pair read-only <code>EagerEOT</code> with 4-word first-chunk TTS</td>
+<td>Pick WebSocket (TCP) on wireless last mile, or sum hop medians to claim <code>P95</code> compliance (<code>&gt;= 10</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>2. Three-Way Rollback &amp; Idempotent MCP</strong></td>
+<td style="text-align: right;">25 pts</td>
+<td>Enforce <code>EOT Lock -&gt; played_ms word truncation -&gt; Commit Barrier -&gt; post-barrier summary &amp; KV eviction</code>; bump <code>turn_id</code> on main edits while allowing <code>is_fork</code> read-only sidecars; gate irreversible writes with approval, idempotency keys, and <code>0.35 s / 2.0 s</code> fillers</td>
+<td>Allow write tools during speculative prefill, or summarize unplayed buffers before the Commit Barrier (<code>&gt;= 15</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>3. Failure Drill A Triage</strong></td>
+<td style="text-align: right;">15 pts</td>
+<td>Name both incidents: phantom confirmation code baked into permanent summary and stale <code>turn_id = 14</code> callback speaking over the new turn; specify halt-and-lock, truncate from char 9 onward, and bump <code>turn_id</code> to <code>15</code> to drop stale packets</td>
+<td>Omit the compaction write lock, or flush only client playback without trimming server history (<code>&gt;= 8</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>4. Failure Drill B Triage</strong></td>
+<td style="text-align: right;">15 pts</td>
+<td>Pinpoint Chromium Bug 687574 (<code>AudioWorklet</code> wired straight to <code>destination</code> severs AEC3; route via native WebRTC tracks or <code>MediaStreamAudioDestinationNode</code> to an unmuted <code>&lt;audio&gt;</code> element) and Bluetooth HFP CVSD <code>3.4 kHz</code> fricative wall (negotiate LC3-SWB + RFC 4733 DTMF / explicit digit readback)</td>
+<td>Suggest raising VAD thresholds to hide echo loops, or using backend super-resolution to hallucinate lost fricatives (<code>&gt;= 8</code> pts off)</td>
+</tr>
+<tr>
+<td><strong>5. Three-Track Ledger &amp; QA Loop</strong></td>
+<td style="text-align: right;">25 pts</td>
+<td>Show <code>100k min/mo</code> sits far below the dual-H100 HA breakeven (<code>~350k–670k+ min/mo</code>) and reject early self-hosting; freeze static system prefixes against <code>3.5×</code> cache-bust spikes; wire 4-tier voice QA and edge stereo forensics (<a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-01">HB-07 Workshop 1</a>)</td>
+<td>Use bare hourly GPU rent to recommend immediate FP16 self-hosting, or omit dual-channel stereo forensics (<code>&gt;= 12</code> pts off)</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex09_full-duplex-dialogue.html">← Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="ex11_data-engineering-and-multimodal-pretraining.html">Workbook · Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

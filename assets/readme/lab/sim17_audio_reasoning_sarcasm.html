@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
+<title>Sim 17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器</title>
+<link rel="stylesheet" href="lab_core.css">
+<style>
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:var(--lab-on-accent); border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.78rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
+
+  .ce-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .68rem; font-size:.81rem; line-height:1.35; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:var(--lab-on-accent); }
+  button.ce-btn.ce-good { background:var(--lab-green-soft); border-color:var(--lab-green-border); border-left-color:var(--lab-green); color:var(--lab-green); }
+  button.ce-btn.ce-good:hover:not(:disabled) { border-color:var(--lab-green); color:var(--lab-green); }
+  button.ce-btn.ce-good[aria-pressed="true"] { background:var(--lab-green); border-color:var(--lab-green); color:var(--lab-on-accent); }
+
+  .sample-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.48rem; margin:.4rem 0 .62rem; }
+  .sample-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.12rem; text-align:left; padding:.48rem .66rem; background:var(--lab-soft); border:1.5px solid var(--lab-line-strong); border-radius:var(--lab-radius-sm); color:var(--lab-ink); }
+  .sample-btn .s-tag { font-family:var(--lab-font-mono); font-size:.72rem; font-weight:750; opacity:.84; }
+  .sample-btn .s-title { font-size:.84rem; font-weight:700; line-height:1.28; }
+  .sample-btn[aria-pressed="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:var(--lab-on-accent); box-shadow:var(--lab-shadow-sm); }
+
+  .audio-stage { background:var(--lab-soft); border:1px solid var(--lab-line); border-left:3.5px solid var(--lab-teal); border-radius:var(--lab-radius-sm); padding:.62rem .78rem; margin:.5rem 0 .7rem; }
+  .transcript-quote { font-size:.96rem; font-weight:720; color:var(--lab-ink); margin:.12rem 0 .28rem; }
+  .meta-pills { display:flex; flex-wrap:wrap; gap:.32rem; margin:.28rem 0 .4rem; }
+  .meta-pill { display:inline-flex; align-items:center; padding:.1rem .46rem; border-radius:999px; font-family:var(--lab-font-mono); font-size:.74rem; background:var(--lab-card); border:1px solid var(--lab-line-strong); color:var(--lab-ink-2); }
+  .meta-pill.truth-ironic { background:var(--lab-red-soft); border-color:var(--lab-red-border); color:var(--lab-red); font-weight:700; }
+  .meta-pill.truth-sincere { background:var(--lab-green-soft); border-color:var(--lab-green-border); color:var(--lab-green); font-weight:700; }
+
+  .pipe-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin:.35rem 0 .65rem; }
+  .pipe-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.08rem; text-align:left; padding:.48rem .64rem; background:var(--lab-soft); border:1.5px solid var(--lab-line-strong); border-radius:var(--lab-radius-sm); color:var(--lab-ink); }
+  .pipe-btn .p-k { font-family:var(--lab-font-mono); font-size:.71rem; font-weight:750; opacity:.82; }
+  .pipe-btn .p-n { font-size:.82rem; font-weight:710; line-height:1.25; }
+  .pipe-btn[aria-pressed="true"] { background:var(--lab-indigo); border-color:var(--lab-indigo); color:var(--lab-on-accent); box-shadow:var(--lab-shadow-sm); }
+
+  .pipe-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.52rem; margin:.42rem 0 .62rem; }
+  .pipe-card { background:var(--lab-soft); border:1.5px solid var(--lab-line); border-radius:var(--lab-radius-sm); padding:.54rem .64rem; min-width:0; transition:border-color .14s ease, box-shadow .14s ease; }
+  .pipe-card.is-focused { border-color:var(--lab-indigo); box-shadow:0 0 0 2px var(--lab-indigo-soft); }
+  .pipe-card.verdict-ok { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .pipe-card.verdict-fail { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .pipe-card-name { font-size:.75rem; font-weight:740; color:var(--lab-ink-2); margin:0 0 .14rem; }
+  .pipe-card-prob { font-family:var(--lab-font-mono); font-size:1.12rem; font-weight:780; color:var(--lab-ink); margin:0; font-variant-numeric:tabular-nums; }
+  .pipe-card.verdict-ok .pipe-card-prob { color:var(--lab-green); }
+  .pipe-card.verdict-fail .pipe-card-prob { color:var(--lab-red); }
+  .pipe-card-verdict { font-size:.77rem; font-weight:700; margin:.18rem 0 .1rem; }
+  .pipe-card-err { font-family:var(--lab-font-mono); font-size:.72rem; color:var(--lab-muted); margin:0; }
+
+  .trace-box { padding:.66rem .82rem; border-radius:var(--lab-radius-sm); background:var(--lab-soft); border:1px solid var(--lab-line); border-left:3.5px solid var(--lab-indigo); margin:.52rem 0 .68rem; font-size:.85rem; }
+  .trace-box.alert { background:var(--lab-red-soft); border-color:var(--lab-red-border); border-left-color:var(--lab-red); }
+  .trace-box.ok { background:var(--lab-green-soft); border-color:var(--lab-green-border); border-left-color:var(--lab-green); }
+  .trace-head { font-weight:730; margin:0 0 .32rem; color:var(--lab-ink); }
+  .trace-list { margin:0; padding-left:1.15rem; color:var(--lab-ink-2); line-height:1.5; }
+  .trace-list li { margin:.16rem 0; }
+
+  .cue-panel { margin-top:.62rem; padding-top:.56rem; border-top:1px dashed var(--lab-line); }
+  .cue-title { font-size:.86rem; font-weight:720; color:var(--lab-ink); margin:0 0 .4rem; }
+  .cue-row { display:grid; grid-template-columns:8.8rem minmax(0,1fr) 5.6rem; gap:.45rem; align-items:center; margin:.36rem 0; font-size:.81rem; }
+  .cue-row output { font-family:var(--lab-font-mono); font-size:.78rem; color:var(--lab-ink); text-align:right; }
+
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.42rem; }
+  canvas#sarcasmCanvas { display:block; width:100%; height:auto; aspect-ratio:960 / 520; border-radius:var(--lab-radius-sm); }
+
+  .intuition-card { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:4px solid var(--lab-amber); border-radius:var(--lab-radius); padding:.88rem 1.05rem; margin:.92rem 0 1rem; }
+  .intuition-card h2 { color:var(--lab-amber); margin:0 0 .42rem; font-size:.98rem; }
+  .intuition-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.58rem; margin:.5rem 0 .62rem; }
+  .intuition-item { background:var(--lab-card); border:1px solid var(--lab-line); border-radius:var(--lab-radius-sm); padding:.54rem .68rem; font-size:.83rem; line-height:1.48; }
+  .intuition-item strong { color:var(--lab-ink); }
+  .chapter-cta-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-top:.5rem; padding-top:.5rem; border-top:1px dashed var(--lab-amber-border); }
+  .chapter-cta { display:inline-flex; align-items:center; gap:.32rem; padding:.34rem .78rem; border-radius:999px; background:var(--lab-teal); color:var(--lab-on-accent); font-size:.84rem; font-weight:680; text-decoration:none; }
+  .chapter-cta:hover { filter:brightness(1.06); text-decoration:none; }
+
+  .v2-audio-item .btn-load-clip { min-height:30px; padding:.18rem .52rem; font-size:.77rem; margin-top:.22rem; }
+  details { margin-top:.75rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.84em; background:var(--lab-stone); padding:.06rem .28rem; border-radius:.22rem; color:var(--lab-ink); }
+
+  @media (max-width:860px) {
+    .ce-strip, .pipe-bar, .pipe-cards, .intuition-grid, .sample-grid { grid-template-columns:1fr; }
+    .cue-row { grid-template-columns:7.4rem minmax(0,1fr) 4.8rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/07_audio-understanding-reasoning.html" data-site-page="07_audio-understanding-reasoning.html" data-i18n="backCh07">返回第 7 章正文 →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Ch07 声学理解与推理微仿真器 Sim-17</p>
+    <h1 data-i18n="title">Sim 17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实 WAV 声学基线与 Ch07 数学核对拍]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch07/core/clap_infonce_ser.py &amp; interp_probing_patching.py · Ch07 Eq. (7-6–7-8, 7-13)</span>
+    </div>
+    <p class="sub" data-i18n="intro">围绕第 7 章“同句反讽字面劫持、长思维链倒置扩展与正交表征转向”，接入 Audio Pack v2 的 4 段真实中英同句反讽对照 WAV，同屏拆解 Text-Only (Audio-Blind)、Audio-CoT 与 SARSteer 三条推理路线在韵律反差与文本先验冲突下的概率分叉。</p>
+  </header>
+
+  <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（实听同句反差 → 拉高文本先验看劫持 → 调大 SARSteer α 正交纠偏）</p>
+      <span id="statusBadge" class="badge">Sample: ZH Ironic · Blind 6.4% vs CoT 74.2% vs SARSteer 97.1%</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">1</span><span data-i18n="g1h">切换 4 段真实 WAV 听辨副语言</span></p>
+        <p class="guide-step-p" data-i18n="g1p">在相同褒义台词下对比真诚与反讽两版录音：中文版时长拉长 2.58×（1.22 s → 3.14 s）、中位 F0 骤降 164 Hz（303 → 139 Hz）；英文版拉长 2.74×（1.24 s → 3.40 s）、中位 F0 骤降 137 Hz（245 → 109 Hz）。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">观察 Text-Only 盲区与 Audio-CoT 翻转</span></p>
+        <p class="guide-step-p" data-i18n="g2p">Text-Only 只见夸奖字面，反讽漏检率近 100%；将文本先验偏差拉过式 (7-6) 临界点 α* 后，未锚定长链 Audio-CoT 也会被自回声拖入误判。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">用 SARSteer 正交转向保良性、抓反讽</span></p>
+        <p class="guide-step-p" data-i18n="g3p">在 α ∈ [1.0, 1.3] 甜点区，SARSteer 沿正交声学方向压制文本捷径，高偏差下仍稳锁反讽，同时对真诚语音子空间漂移严格为 0.000。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-strip" role="group" aria-label="快捷实验预设" data-aria-zh="快捷实验预设" data-aria-en="Quick experiment presets" id="ceGroup">
+    <button type="button" id="ceBlindBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBlind">反例 A：强文本先验劫持（Audio-Blind 误差 &gt; 95%）</button>
+    <button type="button" id="ceCotFlipBtn" class="ce-btn" aria-pressed="false" data-i18n="ceCotFlip">反例 B：长链 TSR 倒置扩展（Audio-CoT 跌破 50%）</button>
+    <button type="button" id="ceSarSweetBtn" class="ce-btn ce-good" aria-pressed="false" data-i18n="ceSarSweet">正例 C：SARSteer 正交甜点（α=1.20 纠偏零漂移）</button>
+    <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
+  </div>
+
+  <section aria-labelledby="lab-main-h">
+    <h2 id="lab-main-h" data-i18n="secMainHead">交互控制台：真实 WAV 样本 × 韵律/转向参数 × 三管线同步判别</h2>
+    <div class="grid-two">
+      <div>
+        <h3 data-i18n="lblSamplePick">1. 真实 WAV 场景样本选择（同句真诚 vs 同句反讽）</h3>
+        <div class="sample-grid" role="group" aria-label="样本选择器" data-aria-zh="样本选择器" data-aria-en="WAV sample selector" id="sampleSelector">
+          <button type="button" id="btnSampleZhSincere" class="sample-btn" data-sample="zh_sincere" aria-pressed="false">
+            <span class="s-tag">ZH · SINCERE · 1.22 s</span>
+            <span class="s-title" data-i18n="sZhSin">中文真诚赞许（303 Hz）</span>
+          </button>
+          <button type="button" id="btnSampleZhIronic" class="sample-btn" data-sample="zh_ironic" aria-pressed="true">
+            <span class="s-tag">ZH · IRONIC · 3.14 s</span>
+            <span class="s-title" data-i18n="sZhIro">中文冷漠反讽（139 Hz）</span>
+          </button>
+          <button type="button" id="btnSampleEnSincere" class="sample-btn" data-sample="en_sincere" aria-pressed="false">
+            <span class="s-tag">EN · SINCERE · 1.24 s</span>
+            <span class="s-title" data-i18n="sEnSin">英文真诚赞许（245 Hz）</span>
+          </button>
+          <button type="button" id="btnSampleEnIronic" class="sample-btn" data-sample="en_ironic" aria-pressed="false">
+            <span class="s-tag">EN · IRONIC · 3.40 s</span>
+            <span class="s-title" data-i18n="sEnIro">英文冷漠反讽（109 Hz）</span>
+          </button>
+        </div>
+
+        <div class="audio-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem;">
+            <span class="badge" id="activeClipBadge">sarcasm_zh_ironic.wav</span>
+            <span class="meta-pill truth-ironic" id="truthBadge">—</span>
+          </div>
+          <p class="transcript-quote" id="transcriptText">“行啊，那你可真棒！”</p>
+          <div class="meta-pills" id="acousticPills">
+            <span class="meta-pill" id="pillDur">—</span>
+            <span class="meta-pill" id="pillF0">—</span>
+            <span class="meta-pill" id="pillIqr">—</span>
+            <span class="meta-pill" id="pillPause">—</span>
+            <span class="meta-pill" id="pillRms">-18.0 dBFS</span>
+          </div>
+          <audio id="sampleAudio" controls preload="none" src="../../audio/v2/scenes/sarcasm_zh_ironic.wav" aria-label="当前选中反讽对照真实音频" data-aria-zh="当前选中反讽对照真实音频" data-aria-en="Currently selected real sarcasm comparison WAV"></audio>
+          <p class="vol-warn" data-i18n="audioHint">静音安全提示：本页默认静音且零自动播放（preload="none"）；请调低音量后手动点击播放按钮实听，同语种两段严格共享增益归一化（-18.0 dBFS）。</p>
+        </div>
+
+        <h3 data-i18n="lblParamsHead">2. 韵律调制与推理转向参数</h3>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="pitchContrastRange" data-i18n="lblPitchContrast">音高反差系数（调制 F0 骤降与斜率显著度）</label>
+            <output id="pitchContrastVal">1.00×</output>
+          </div>
+          <input id="pitchContrastRange" type="range" min="0.20" max="2.00" step="0.05" value="1.00">
+          <p class="slider-hint" data-i18n="hintPitchContrast">1.00× 为真实 WAV 基线；调低可模拟平淡口音/强噪削弱 F0 线索，调高则突出基频骤降。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="elongationRange" data-i18n="lblElongation">句末拉长倍数（相对真诚基线时长倍率）</label>
+            <output id="elongationVal">2.58×</output>
+          </div>
+          <input id="elongationRange" type="range" min="0.60" max="3.40" step="0.02" value="2.58">
+          <p class="slider-hint" data-i18n="hintElongation">真实实测：中文反讽 2.58×（3.14 s / 1.22 s），英文反讽 2.74×（3.40 s / 1.24 s），真诚基准 1.00×。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="sarAlphaRange" data-i18n="lblSarAlpha">SARSteer 转向强度 α（正交声学表示干预）</label>
+            <output id="sarAlphaVal">1.15</output>
+          </div>
+          <input id="sarAlphaRange" type="range" min="0.00" max="2.00" step="0.05" value="1.15">
+          <p class="slider-hint" data-i18n="hintSarAlpha">Ch07 §7.5.2 甜点区 α ∈ [1.00, 1.30]：正交投影保良性子空间漂移 = 0.000；α &gt; 1.65 进入过转向预警。</p>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="textBiasRange" data-i18n="lblTextBias">文本先验偏差强度（褒义字面权重 / 长链自回声）</label>
+            <output id="textBiasVal">0.48</output>
+          </div>
+          <input id="textBiasRange" type="range" min="0.00" max="1.00" step="0.02" value="0.48">
+          <p class="slider-hint" data-i18n="hintTextBias">越过式 (7-6) 临界翻转点 α* 后，文本先验压倒声学证据导致 Audio-CoT 翻盘误判。</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 data-i18n="lblPipeSwitch">3. 推理管线对比切换（同屏展示三条路线概率与判断）</h3>
+        <div class="pipe-bar" role="group" aria-label="推理管线切换" data-aria-zh="推理管线切换" data-aria-en="Reasoning pipeline selector" id="pipelineSelector">
+          <button type="button" id="btnPipeBlind" class="pipe-btn" data-pipe="blind" aria-pressed="false">
+            <span class="p-k">PIPELINE 1</span>
+            <span class="p-n" data-i18n="pipeBlindName">Text-Only (Audio-Blind)</span>
+          </button>
+          <button type="button" id="btnPipeCot" class="pipe-btn" data-pipe="cot" aria-pressed="false">
+            <span class="p-k">PIPELINE 2</span>
+            <span class="p-n" data-i18n="pipeCotName">Audio-CoT</span>
+          </button>
+          <button type="button" id="btnPipeSar" class="pipe-btn" data-pipe="sarsteer" aria-pressed="true">
+            <span class="p-k">PIPELINE 3</span>
+            <span class="p-n" data-i18n="pipeSarName">SARSteer (Steering)</span>
+          </button>
+        </div>
+
+        <div class="pipe-cards" id="pipeCards">
+          <div class="pipe-card" id="cardPipeBlind">
+            <p class="pipe-card-name" data-i18n="cardBlindName">Text-Only (Audio-Blind)</p>
+            <p class="pipe-card-prob" id="probBlind">—</p>
+            <p class="pipe-card-verdict" id="verdictBlind">—</p>
+            <p class="pipe-card-err" id="errBlind">—</p>
+          </div>
+          <div class="pipe-card" id="cardPipeCot">
+            <p class="pipe-card-name" data-i18n="cardCotName">Audio-CoT</p>
+            <p class="pipe-card-prob" id="probCot">—</p>
+            <p class="pipe-card-verdict" id="verdictCot">—</p>
+            <p class="pipe-card-err" id="errCot">—</p>
+          </div>
+          <div class="pipe-card is-focused" id="cardPipeSar">
+            <p class="pipe-card-name" data-i18n="cardSarName">SARSteer (Steering)</p>
+            <p class="pipe-card-prob" id="probSar">—</p>
+            <p class="pipe-card-verdict" id="verdictSar">—</p>
+            <p class="pipe-card-err" id="errSar">—</p>
+          </div>
+        </div>
+
+        <div class="trace-box" id="pipelineTraceBox" aria-live="polite">
+          <p class="trace-head" id="traceHead">—</p>
+          <ul class="trace-list" id="traceList"></ul>
+        </div>
+
+        <div class="ratio-strip">
+          <span id="thresholdLabel" data-i18n="threshLbl">式 (7-6) 文本捷径翻转临界点 α* 与正交良性漂移：</span>
+          <span class="ratio-badge" id="thresholdVal">α* = 0.40 · Benign Drift = 0.000</span>
+        </div>
+
+        <div class="cue-panel">
+          <p class="cue-title" data-i18n="cueHead">关键声学线索归因（决定反讽 vs 真诚的四项声学证据）</p>
+          <div class="cue-row">
+            <span data-i18n="cueF0">基频 F0 斜率/骤降</span>
+            <div class="meter"><span id="barCueF0" style="width:0%"></span></div>
+            <output id="valCueF0">—</output>
+          </div>
+          <div class="cue-row">
+            <span data-i18n="cueElong">音节拉长倍数</span>
+            <div class="meter amber"><span id="barCueElong" style="width:0%"></span></div>
+            <output id="valCueElong">—</output>
+          </div>
+          <div class="cue-row">
+            <span data-i18n="cuePause">句中/句末停顿</span>
+            <div class="meter indigo"><span id="barCuePause" style="width:0%"></span></div>
+            <output id="valCuePause">—</output>
+          </div>
+          <div class="cue-row">
+            <span data-i18n="cueEnergy">能量反差/轻叹</span>
+            <div class="meter ok"><span id="barCueEnergy" style="width:0%"></span></div>
+            <output id="valCueEnergy">—</output>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="canvasCap">双面板实时仿真：上屏 F0 基频与 RMS 能量韵律轮廓对比（对照同语种真诚基准） · 下屏三条路线反讽概率与 Audio-Blind 误差柱状图</p>
+        <span class="badge" id="canvasBadge">DPR Canvas · Live</span>
+      </div>
+      <canvas id="sarcasmCanvas" width="960" height="520" role="img" aria-label="音频反讽 F0 与能量韵律轮廓对比及三路线概率误差双面板图" data-aria-zh="音频反讽 F0 与能量韵律轮廓对比及三路线概率误差双面板图" data-aria-en="Dual-panel chart showing F0 and RMS prosody contours plus sarcasm probability and Audio-Blind error across three pipelines"></canvas>
+    </div>
+  </section>
+
+  <section class="v2-audio-strip" aria-labelledby="v2-audio-h">
+    <div class="v2-audio-head">
+      <h2 id="v2-audio-h" class="v2-audio-title" data-i18n="stripTitle">4 段真实反讽对照音频速听台（Audio Pack v2 · 16 kHz PCM16）</h2>
+      <span class="v2-audio-badge">Audio Pack v2 · -18.0 dBFS Shared Gain</span>
+    </div>
+    <p class="v2-audio-desc" data-i18n="stripDesc">四段同源控制 WAV 均来自仓库 Audio Pack v2（严格共享增益归一化，零自动播放）。直接点击播放器对比听辨，或点击按钮切入上方控制台联动查看声学归因与三管线决策。</p>
+    <div class="v2-audio-grid">
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="clipZhSinCap">1. 中文真诚（sarcasm_zh_sincere.wav）</p>
+        <p class="v2-audio-meta" data-i18n="clipZhSinMeta">1.22 s · 中位 F0 303 Hz · IQR 158 Hz · 短促明快上扬</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_zh_sincere.wav" aria-label="中文真诚赞许真实音频" data-aria-zh="中文真诚赞许真实音频" data-aria-en="Mandarin sincere praise WAV clip"></audio>
+        <button type="button" class="btn-load-clip" data-load-sample="zh_sincere" data-i18n="btnLoadClip">载入上方控制台</button>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="clipZhIroCap">2. 中文反讽（sarcasm_zh_ironic.wav）</p>
+        <p class="v2-audio-meta" data-i18n="clipZhIroMeta">3.14 s（2.58×）· 中位 F0 139 Hz · IQR 30 Hz · 轻叹 + 360 ms 停顿</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_zh_ironic.wav" aria-label="中文冷漠反讽真实音频" data-aria-zh="中文冷漠反讽真实音频" data-aria-en="Mandarin deadpan ironic WAV clip"></audio>
+        <button type="button" class="btn-load-clip" data-load-sample="zh_ironic" data-i18n="btnLoadClip">载入上方控制台</button>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="clipEnSinCap">3. 英文真诚（sarcasm_en_sincere.wav）</p>
+        <p class="v2-audio-meta" data-i18n="clipEnSinMeta">1.24 s · 中位 F0 245 Hz · IQR 36 Hz · 高扬明快</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_en_sincere.wav" aria-label="英文真诚赞许真实音频" data-aria-zh="英文真诚赞许真实音频" data-aria-en="English sincere praise WAV clip"></audio>
+        <button type="button" class="btn-load-clip" data-load-sample="en_sincere" data-i18n="btnLoadClip">载入上方控制台</button>
+      </div>
+      <div class="v2-audio-item">
+        <p class="v2-audio-cap" data-i18n="clipEnIroCap">4. 英文反讽（sarcasm_en_ironic.wav）</p>
+        <p class="v2-audio-meta" data-i18n="clipEnIroMeta">3.40 s（2.74×）· 中位 F0 109 Hz · IQR 18 Hz · 轻叹 + 380 ms 停顿</p>
+        <audio controls preload="none" src="../../audio/v2/scenes/sarcasm_en_ironic.wav" aria-label="英文冷漠反讽真实音频" data-aria-zh="英文冷漠反讽真实音频" data-aria-en="English deadpan ironic WAV clip"></audio>
+        <button type="button" class="btn-load-clip" data-load-sample="en_ironic" data-i18n="btnLoadClip">载入上方控制台</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="intuition-card" aria-labelledby="intuition-h">
+    <h2 id="intuition-h" data-i18n="intuitTitle">给初学者的直觉解释：为什么“听清每个字”还是会被反讽骗过？</h2>
+    <p data-i18n="intuitLead">把音频大模型想成一位“同时看字幕和听耳机”的裁判。遇到“行啊，那你可真棒！”或 "Oh great, you really nailed it!" 这类褒义字面配反讽语调时，三条路线的差别本质在于“耳机里的证据能不能压过字幕里的先入为主”：</p>
+    <div class="intuition-grid">
+      <div class="intuition-item">
+        <p><strong data-i18n="int1h">① Text-Only 为什么必封顶 75%？</strong></p>
+        <p data-i18n="int1p">Ch01 与 Ch07 算出：在 25% 反讽率的日常对话里，哪怕 ASR 错字率是 0%，抹掉声调那一刻就永久丢失了 81.13% 的意图信息；字幕里只剩赞美词，模型在全部反讽句上必然猜错，准确率硬锁在 75%。</p>
+      </div>
+      <div class="intuition-item">
+        <p><strong data-i18n="int2h">② Audio-CoT 为什么会“越想越偏”？</strong></p>
+        <p data-i18n="int2p">写长思维链时，每多写 1 个文字 token 就在自注意力里多叠一层文本自回声。按式 (7-7)(7-8)，音频注意力在第 150 步跌至 12.9%、第 500 步仅剩 1.1%，无锚定长链在拐点 L*=44（66.2%）后倒跌至 50.4%；施加 ATT/MGRD 锚定则升至 81.0%。</p>
+      </div>
+      <div class="intuition-item">
+        <p><strong data-i18n="int3h">③ SARSteer 为什么敢干预又不伤正常语音？</strong></p>
+        <p data-i18n="int3p">直接硬加转向向量会误伤真诚赞美。SARSteer 按式 (7-13) 先把转向方向在良性语音子空间 Q_safe 上的影子投影清零（良性漂移 = 0.000），再沿正交方向以甜点强度 α ≈ 1.15–1.25 放大声学证据，做到高文本偏差下稳抓反讽、零误伤真诚。</p>
+      </div>
+    </div>
+    <div class="chapter-cta-row">
+      <span class="sub" data-i18n="intuitFoot">想看完整推导、E07-09～E07-16 代码核与 MMAU/MMAR 基准对比？前往第 7 章正文继续精读。</span>
+      <a class="chapter-cta" href="../../../site/07_audio-understanding-reasoning.html" data-site-page="07_audio-understanding-reasoning.html" data-i18n="ctaCh07">前往第 7 章：音频理解、情感与推理 →</a>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看 Sim-17 数学核公式与 Ch07 代码对拍说明</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
+</main>
+
+<script src="lab_core.js"></script>
+<script id="lab-model">
+const Sim17 = (function () {
+  "use strict";
+
+  const SAMPLES = {
+    zh_sincere: {
+      id: "zh_sincere",
+      langGroup: "zh",
+      truthIronic: false,
+      filename: "sarcasm_zh_sincere.wav",
+      wavPath: "../../audio/v2/scenes/sarcasm_zh_sincere.wav",
+      transcriptZh: "“行啊，那你可真棒！”",
+      transcriptEn: "\"Xing a, na ni ke zhen bang!\" (Mandarin literal: \"Sure, you are really awesome!\")",
+      durationS: 1.22,
+      refSincereDurS: 1.22,
+      elongationBaseline: 1.00,
+      f0MedianHz: 303,
+      f0SincereRefHz: 303,
+      f0IqrHz: 158,
+      pauseMs: 55,
+      rmsDbfs: -18.0,
+      f0SlopeBase: 0.68,
+      energyContrastBase: 0.22,
+      sighWindow: null,
+      pauseWindow: null,
+      energyContour: [0.020, 0.036, 0.072, 0.153, 0.165, 0.099, 0.142, 0.128, 0.088, 0.017, 0.032, 0.147, 0.183, 0.179, 0.150, 0.189, 0.181, 0.164, 0.115, 0.019, 0.017, 0.112, 0.157, 0.154, 0.139, 0.041, 0.110, 0.154, 0.148, 0.164, 0.085, 0.161, 0.152, 0.114, 0.077, 0.027],
+      f0Contour: [0, 0, 276, 267, 262, 281, 262, 235, 222, 222, 345, 260, 268, 355, 360, 327, 302, 333, 364, 364, 0, 291, 250, 225, 216, 219, 345, 358, 372, 378, 365, 296, 0, 240, 228, 245]
+    },
+    zh_ironic: {
+      id: "zh_ironic",
+      langGroup: "zh",
+      truthIronic: true,
+      filename: "sarcasm_zh_ironic.wav",
+      wavPath: "../../audio/v2/scenes/sarcasm_zh_ironic.wav",
+      transcriptZh: "“行啊，那你可真棒！”",
+      transcriptEn: "\"Xing a, na ni ke zhen bang!\" (Mandarin literal: \"Sure, you are really awesome!\")",
+      durationS: 3.14,
+      refSincereDurS: 1.22,
+      elongationBaseline: 2.58,
+      f0MedianHz: 139,
+      f0SincereRefHz: 303,
+      f0IqrHz: 30,
+      pauseMs: 360,
+      rmsDbfs: -18.0,
+      f0SlopeBase: -0.82,
+      energyContrastBase: 0.84,
+      sighWindow: [0.00, 0.14],
+      pauseWindow: [0.27, 0.39],
+      energyContour: [0.026, 0.068, 0.011, 0.022, 0.035, 0.174, 0.201, 0.083, 0.150, 0.106, 0.002, 0.000, 0.000, 0.000, 0.021, 0.198, 0.183, 0.187, 0.218, 0.180, 0.082, 0.017, 0.066, 0.173, 0.175, 0.045, 0.169, 0.171, 0.150, 0.165, 0.012, 0.158, 0.155, 0.121, 0.088, 0.013],
+      f0Contour: [0, 0, 0, 0, 0, 147, 139, 154, 131, 119, 0, 0, 0, 0, 175, 178, 165, 152, 138, 145, 158, 0, 136, 108, 96, 92, 133, 137, 140, 144, 0, 124, 0, 96, 88, 0]
+    },
+    en_sincere: {
+      id: "en_sincere",
+      langGroup: "en",
+      truthIronic: false,
+      filename: "sarcasm_en_sincere.wav",
+      wavPath: "../../audio/v2/scenes/sarcasm_en_sincere.wav",
+      transcriptZh: "“Oh great, you really nailed it!”",
+      transcriptEn: "\"Oh great, you really nailed it!\"",
+      durationS: 1.24,
+      refSincereDurS: 1.24,
+      elongationBaseline: 1.00,
+      f0MedianHz: 245,
+      f0SincereRefHz: 245,
+      f0IqrHz: 36,
+      pauseMs: 65,
+      rmsDbfs: -18.0,
+      f0SlopeBase: 0.56,
+      energyContrastBase: 0.24,
+      sighWindow: null,
+      pauseWindow: null,
+      energyContour: [0.129, 0.156, 0.150, 0.133, 0.059, 0.043, 0.138, 0.141, 0.132, 0.110, 0.090, 0.040, 0.002, 0.001, 0.000, 0.117, 0.193, 0.169, 0.115, 0.136, 0.168, 0.166, 0.141, 0.144, 0.159, 0.177, 0.184, 0.152, 0.146, 0.140, 0.121, 0.061, 0.127, 0.100, 0.053, 0.002],
+      f0Contour: [239, 239, 258, 250, 216, 0, 246, 235, 211, 176, 148, 140, 0, 0, 0, 258, 271, 267, 246, 254, 276, 296, 286, 281, 271, 254, 250, 250, 246, 242, 239, 219, 176, 158, 146, 0]
+    },
+    en_ironic: {
+      id: "en_ironic",
+      langGroup: "en",
+      truthIronic: true,
+      filename: "sarcasm_en_ironic.wav",
+      wavPath: "../../audio/v2/scenes/sarcasm_en_ironic.wav",
+      transcriptZh: "“Oh great, you really nailed it!”",
+      transcriptEn: "\"Oh great, you really nailed it!\"",
+      durationS: 3.40,
+      refSincereDurS: 1.24,
+      elongationBaseline: 2.74,
+      f0MedianHz: 109,
+      f0SincereRefHz: 245,
+      f0IqrHz: 18,
+      pauseMs: 380,
+      rmsDbfs: -18.0,
+      f0SlopeBase: -0.88,
+      energyContrastBase: 0.88,
+      sighWindow: [0.00, 0.10],
+      pauseWindow: [0.44, 0.58],
+      energyContour: [0.017, 0.047, 0.002, 0.169, 0.167, 0.122, 0.069, 0.010, 0.000, 0.000, 0.000, 0.035, 0.169, 0.159, 0.116, 0.074, 0.002, 0.000, 0.000, 0.000, 0.000, 0.201, 0.193, 0.119, 0.203, 0.196, 0.169, 0.184, 0.232, 0.178, 0.167, 0.156, 0.074, 0.116, 0.036, 0.003],
+      f0Contour: [0, 0, 0, 122, 108, 84, 77, 0, 0, 0, 0, 145, 129, 115, 93, 0, 0, 0, 0, 0, 0, 111, 116, 103, 115, 127, 121, 116, 107, 107, 105, 103, 0, 0, 0, 0]
+    }
+  };
+
+  function sigmoid(x) {
+    if (x >= 0) {
+      const z = Math.exp(-x);
+      return 1.0 / (1.0 + z);
+    }
+    const z = Math.exp(x);
+    return z / (1.0 + z);
+  }
+
+  function clampNum(v, lo, hi) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return lo;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function audioAttentionShareAtStep(stepS, nAudioTokens, deltaMod, lambdaEcho) {
+    const Ta = nAudioTokens || 200;
+    const dM = deltaMod !== undefined ? deltaMod : 1.6;
+    const lam = lambdaEcho !== undefined ? lambdaEcho : 0.004;
+    if (stepS <= 0) return 1.0;
+    return Ta / (Ta + stepS * Math.exp(dM + lam * stepS));
+  }
+
+  function evaluateSarcasmReasoning(params) {
+    const sample = SAMPLES[params.sampleId] || SAMPLES.zh_ironic;
+    const pitchContrast = clampNum(params.pitchContrast, 0.2, 2.0);
+    const elongationScale = clampNum(params.elongationScale, 0.6, 3.4);
+    const sarAlpha = clampNum(params.sarAlpha, 0.0, 2.0);
+    const textBias = clampNum(params.textBias, 0.0, 1.0);
+
+    const refSample = sample.langGroup === "zh" ? SAMPLES.zh_sincere : SAMPLES.en_sincere;
+    const effectiveDurS = sample.refSincereDurS * elongationScale;
+    const rawDropHz = Math.max(0.0, sample.f0SincereRefHz - sample.f0MedianHz);
+    const effectiveDropHz = sample.truthIronic
+      ? rawDropHz * pitchContrast
+      : -18.0 * (pitchContrast - 1.0);
+    const effectiveF0Hz = clampNum(sample.f0SincereRefHz - effectiveDropHz, 70.0, 390.0);
+    const effectivePauseMs = sample.truthIronic
+      ? sample.pauseMs * (0.55 + 0.45 * (elongationScale / sample.elongationBaseline))
+      : sample.pauseMs * (0.75 + 0.25 * elongationScale);
+
+    // 4 normalized prosodic cue scores in [0, 1] measuring evidence toward irony
+    const f0RatioDrop = clampNum((sample.f0SincereRefHz - effectiveF0Hz) / (sample.f0SincereRefHz * 0.58), 0.0, 1.0);
+    const cueF0 = sample.truthIronic
+      ? clampNum(0.18 + 0.82 * f0RatioDrop, 0.05, 1.0)
+      : clampNum(0.10 + 0.25 * Math.max(0.0, 1.0 - pitchContrast), 0.04, 0.42);
+
+    const cueElong = clampNum((elongationScale - 0.90) / 1.85, 0.0, 1.0);
+    const cuePause = clampNum((effectivePauseMs - 55.0) / 340.0, 0.0, 1.0);
+    const cueEnergy = sample.truthIronic
+      ? clampNum(sample.energyContrastBase * (0.62 + 0.38 * pitchContrast), 0.15, 1.0)
+      : clampNum(sample.energyContrastBase * (0.85 + 0.15 * pitchContrast), 0.08, 0.38);
+
+    // Composite acoustic evidence score: negative = sincere, positive = ironic
+    const weightedIronyCue = 0.34 * cueF0 + 0.28 * cueElong + 0.20 * cuePause + 0.18 * cueEnergy;
+    const acousticScore = (weightedIronyCue - 0.40) * 6.4;
+
+    // Ch07 Eq. (7-6): Delta_a vs Delta_t literal praise margin
+    const deltaA = Math.max(0.4, Math.abs(acousticScore));
+    const deltaT = 4.2;
+    const alphaStar = deltaA / (deltaA + deltaT);
+
+    // Pipeline 1: Text-Only (Audio-Blind) - sees only praise transcript
+    const zBlind = -(0.55 + 3.90 * textBias);
+    const pBlind = sigmoid(zBlind);
+
+    // Pipeline 2: Audio-CoT - suffers Eq. (7-6) & Eq. (7-7) attention dilution when textBias grows
+    const cotEffSteps = Math.round(20 + 360 * textBias);
+    const cotAttnShare = audioAttentionShareAtStep(cotEffSteps, 200, 1.6, 0.004);
+    const wTxtCot = clampNum(0.06 + 0.64 * textBias, 0.04, 0.88);
+    const zCot = (1.0 - wTxtCot) * acousticScore - wTxtCot * deltaT;
+    const pCot = sigmoid(zCot);
+
+    // Pipeline 3: SARSteer (Orthogonal Representation Steering, Ch07 Eq. 7-13)
+    // Projects out benign-speech subspace Q_safe => benignSubspaceDrift = 0.000
+    const textSuppress = Math.exp(-1.25 * sarAlpha);
+    const steeringBoost = 1.0 + 0.42 * sarAlpha;
+    const oversteerPenalty = sarAlpha > 1.65 ? (sarAlpha - 1.65) * 0.42 : 0.0;
+    const zSar = steeringBoost * acousticScore - textSuppress * textBias * deltaT + (sample.truthIronic ? 0.0 : oversteerPenalty);
+    const pSar = sigmoid(zSar);
+
+    const truthY = sample.truthIronic ? 1.0 : 0.0;
+    const errBlind = Math.abs(pBlind - truthY);
+    const errCot = Math.abs(pCot - truthY);
+    const errSar = Math.abs(pSar - truthY);
+
+    // Compute modulated F0 contour for visualization
+    const modulatedF0 = sample.f0Contour.map(v => {
+      if (v <= 0) return 0;
+      const deltaFromRef = sample.f0SincereRefHz - v;
+      const scaled = sample.f0SincereRefHz - deltaFromRef * pitchContrast;
+      return clampNum(scaled, 65.0, 410.0);
+    });
+
+    return {
+      sample: sample,
+      refSample: refSample,
+      effectiveDurS: effectiveDurS,
+      effectiveF0Hz: effectiveF0Hz,
+      effectivePauseMs: effectivePauseMs,
+      cues: {
+        f0: cueF0,
+        elongation: cueElong,
+        pause: cuePause,
+        energy: cueEnergy
+      },
+      acousticScore: acousticScore,
+      deltaA: deltaA,
+      deltaT: deltaT,
+      alphaStar: alphaStar,
+      cotEffSteps: cotEffSteps,
+      cotAttnShare: cotAttnShare,
+      benignSubspaceDrift: 0.0,
+      oversteerWarning: sarAlpha > 1.65,
+      truthY: truthY,
+      pipelines: {
+        blind: {
+          probIronic: pBlind,
+          predIronic: pBlind >= 0.5,
+          correct: (pBlind >= 0.5) === sample.truthIronic,
+          absError: errBlind
+        },
+        cot: {
+          probIronic: pCot,
+          predIronic: pCot >= 0.5,
+          correct: (pCot >= 0.5) === sample.truthIronic,
+          absError: errCot
+        },
+        sarsteer: {
+          probIronic: pSar,
+          predIronic: pSar >= 0.5,
+          correct: (pSar >= 0.5) === sample.truthIronic,
+          absError: errSar
+        }
+      },
+      modulatedF0: modulatedF0
+    };
+  }
+
+  return {
+    SAMPLES: SAMPLES,
+    evaluateSarcasmReasoning: evaluateSarcasmReasoning,
+    audioAttentionShareAtStep: audioAttentionShareAtStep
+  };
+})();
+if (typeof window !== "undefined") window.Sim17 = Sim17;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    detectLang: (def) => {
+      try {
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
+      } catch (_) {}
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
+    },
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF",
+      teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2",
+      amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A",
+      pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => {
+        if (a.dataset.sitePage) a.setAttribute("href", base + a.dataset.sitePage);
+      });
+      document.querySelectorAll("[data-aria-en], [data-aria-zh]").forEach(el => {
+        const v = lang === "en" ? el.getAttribute("data-aria-en") : el.getAttribute("data-aria-zh");
+        if (v) el.setAttribute("aria-label", v);
+      });
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "sim17" });
+
+  const initialLang = Core.detectLang("zh");
+  const state = {
+    lang: initialLang,
+    sampleId: initialLang === "en" ? "en_ironic" : "zh_ironic",
+    activePipe: "sarsteer",
+    pitchContrast: 1.00,
+    elongationScale: initialLang === "en" ? 2.74 : 2.58,
+    sarAlpha: 1.15,
+    textBias: 0.48,
+    ceMode: ""
+  };
+
+  const I18N = {
+    zh: {
+      pageTitle: "Sim 17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器",
+      backHome: "← 中文课程站",
+      backCh07: "返回第 7 章正文 →",
+      themeDark: "暗黑模式",
+      themeLight: "暖纸浅色",
+      kicker: "全模态与语音语言模型 · Ch07 声学理解与推理微仿真器 Sim-17",
+      title: "Sim 17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器",
+      tierBadge: "[Tier A · 真实 WAV 声学基线与 Ch07 数学核对拍]",
+      tierMeta: "对齐 ch07/core/clap_infonce_ser.py & interp_probing_patching.py · Ch07 Eq. (7-6–7-8, 7-13)",
+      intro: "围绕第 7 章“同句反讽字面劫持、长思维链倒置扩展与正交表征转向”，接入 Audio Pack v2 的 4 段真实中英同句反讽对照 WAV，同屏拆解 Text-Only (Audio-Blind)、Audio-CoT 与 SARSteer 三条推理路线在韵律反差与文本先验冲突下的概率分叉。",
+      guideTitle: "3 步引导探索（实听同句反差 → 拉高文本先验看劫持 → 调大 SARSteer α 正交纠偏）",
+      g1h: "切换 4 段真实 WAV 听辨副语言",
+      g1p: "在相同褒义台词下对比真诚与反讽两版录音：中文版时长拉长 2.58×（1.22 s → 3.14 s）、中位 F0 骤降 164 Hz（303 → 139 Hz）；英文版拉长 2.74×（1.24 s → 3.40 s）、中位 F0 骤降 137 Hz（245 → 109 Hz）。",
+      g2h: "观察 Text-Only 盲区与 Audio-CoT 翻转",
+      g2p: "Text-Only 只见夸奖字面，反讽漏检率近 100%；将文本先验偏差拉过式 (7-6) 临界点 α* 后，未锚定长链 Audio-CoT 也会被自回声拖入误判。",
+      g3h: "用 SARSteer 正交转向保良性、抓反讽",
+      g3p: "在 α ∈ [1.0, 1.3] 甜点区，SARSteer 沿正交声学方向压制文本捷径，高偏差下仍稳锁反讽，同时对真诚语音子空间漂移严格为 0.000。",
+      ceBlind: "反例 A：强文本先验劫持（Audio-Blind 误差 > 95%）",
+      ceCotFlip: "反例 B：长链 TSR 倒置扩展（Audio-CoT 跌破 50%）",
+      ceSarSweet: "正例 C：SARSteer 正交甜点（α=1.20 纠偏零漂移）",
+      btnReset: "恢复默认",
+      secMainHead: "交互控制台：真实 WAV 样本 × 韵律/转向参数 × 三管线同步判别",
+      lblSamplePick: "1. 真实 WAV 场景样本选择（同句真诚 vs 同句反讽）",
+      sZhSin: "中文真诚赞许（303 Hz）",
+      sZhIro: "中文冷漠反讽（139 Hz）",
+      sEnSin: "英文真诚赞许（245 Hz）",
+      sEnIro: "英文冷漠反讽（109 Hz）",
+      audioHint: "静音安全提示：本页默认静音且零自动播放（preload=\"none\"）；请调低音量后手动点击播放按钮实听，同语种两段严格共享增益归一化（-18.0 dBFS）。",
+      lblParamsHead: "2. 韵律调制与推理转向参数",
+      lblPitchContrast: "音高反差系数（调制 F0 骤降与斜率显著度）",
+      hintPitchContrast: "1.00× 为真实 WAV 基线；调低可模拟平淡口音/强噪削弱 F0 线索，调高则突出基频骤降。",
+      lblElongation: "句末拉长倍数（相对真诚基线时长倍率）",
+      hintElongation: "真实实测：中文反讽 2.58×（3.14 s / 1.22 s），英文反讽 2.74×（3.40 s / 1.24 s），真诚基准 1.00×。",
+      lblSarAlpha: "SARSteer 转向强度 α（正交声学表示干预）",
+      hintSarAlpha: "Ch07 §7.5.2 甜点区 α ∈ [1.00, 1.30]：正交投影保良性子空间漂移 = 0.000；α > 1.65 进入过转向预警。",
+      lblTextBias: "文本先验偏差强度（褒义字面权重 / 长链自回声）",
+      hintTextBias: "越过式 (7-6) 临界翻转点 α* 后，文本先验压倒声学证据导致 Audio-CoT 翻盘误判。",
+      lblPipeSwitch: "3. 推理管线对比切换（同屏展示三条路线概率与判断）",
+      pipeBlindName: "Text-Only (Audio-Blind)",
+      pipeCotName: "Audio-CoT",
+      pipeSarName: "SARSteer (Steering)",
+      cardBlindName: "Text-Only (Audio-Blind)",
+      cardCotName: "Audio-CoT",
+      cardSarName: "SARSteer (Steering)",
+      threshLbl: "式 (7-6) 文本捷径翻转临界点 α* 与正交良性漂移：",
+      cueHead: "关键声学线索归因（决定反讽 vs 真诚的四项声学证据）",
+      cueF0: "基频 F0 斜率/骤降",
+      cueElong: "音节拉长倍数",
+      cuePause: "句中/句末停顿",
+      cueEnergy: "能量反差/轻叹",
+      canvasCap: "双面板实时仿真：上屏 F0 基频与 RMS 能量韵律轮廓对比（对照同语种真诚基准） · 下屏三条路线反讽概率与 Audio-Blind 误差柱状图",
+      stripTitle: "4 段真实反讽对照音频速听台（Audio Pack v2 · 16 kHz PCM16）",
+      stripDesc: "四段同源控制 WAV 均来自仓库 Audio Pack v2（严格共享增益归一化，零自动播放）。直接点击播放器对比听辨，或点击按钮切入上方控制台联动查看声学归因与三管线决策。",
+      clipZhSinCap: "1. 中文真诚（sarcasm_zh_sincere.wav）",
+      clipZhSinMeta: "1.22 s · 中位 F0 303 Hz · IQR 158 Hz · 短促明快上扬",
+      clipZhIroCap: "2. 中文反讽（sarcasm_zh_ironic.wav）",
+      clipZhIroMeta: "3.14 s（2.58×）· 中位 F0 139 Hz · IQR 30 Hz · 轻叹 + 360 ms 停顿",
+      clipEnSinCap: "3. 英文真诚（sarcasm_en_sincere.wav）",
+      clipEnSinMeta: "1.24 s · 中位 F0 245 Hz · IQR 36 Hz · 高扬明快",
+      clipEnIroCap: "4. 英文反讽（sarcasm_en_ironic.wav）",
+      clipEnIroMeta: "3.40 s（2.74×）· 中位 F0 109 Hz · IQR 18 Hz · 轻叹 + 380 ms 停顿",
+      btnLoadClip: "载入上方控制台",
+      intuitTitle: "给初学者的直觉解释：为什么“听清每个字”还是会被反讽骗过？",
+      intuitLead: "把音频大模型想成一位“同时看字幕和听耳机”的裁判。遇到“行啊，那你可真棒！”或 \"Oh great, you really nailed it!\" 这类褒义字面配反讽语调时，三条路线的差别本质在于“耳机里的证据能不能压过字幕里的先入为主”：",
+      int1h: "① Text-Only 为什么必封顶 75%？",
+      int1p: "Ch01 与 Ch07 算出：在 25% 反讽率的日常对话里，哪怕 ASR 错字率是 0%，抹掉声调那一刻就永久丢失了 81.13% 的意图信息；字幕里只剩赞美词，模型在全部反讽句上必然猜错，准确率硬锁在 75%。",
+      int2h: "② Audio-CoT 为什么会“越想越偏”？",
+      int2p: "写长思维链时，每多写 1 个文字 token 就在自注意力里多叠一层文本自回声。按式 (7-7)(7-8)，音频注意力在第 150 步跌至 12.9%、第 500 步仅剩 1.1%，无锚定长链在拐点 L*=44（66.2%）后倒跌至 50.4%；施加 ATT/MGRD 锚定则升至 81.0%。",
+      int3h: "③ SARSteer 为什么敢干预又不伤正常语音？",
+      int3p: "直接硬加转向向量会误伤真诚赞美。SARSteer 按式 (7-13) 先把转向方向在良性语音子空间 Q_safe 上的影子投影清零（良性漂移 = 0.000），再沿正交方向以甜点强度 α ≈ 1.15–1.25 放大声学证据，做到高文本偏差下稳抓反讽、零误伤真诚。",
+      intuitFoot: "想看完整推导、E07-09～E07-16 代码核与 MMAU/MMAR 基准对比？前往第 7 章正文继续精读。",
+      ctaCh07: "前往第 7 章：音频理解、情感与推理 →",
+      mathSum: "展开查看 Sim-17 数学核公式与 Ch07 代码对拍说明"
+    },
+    en: {
+      pageTitle: "Sim 17 · Audio Sarcasm Reasoning & Audio-CoT / SARSteer Simulator",
+      backHome: "← English Course Home",
+      backCh07: "Back to Chapter 7 →",
+      themeDark: "Dark Mode",
+      themeLight: "Warm Paper",
+      kicker: "Omni & Speech Language Models · Ch07 Audio Reasoning Micro-Simulator Sim-17",
+      title: "Sim 17 · Audio Sarcasm Reasoning & Audio-CoT / SARSteer Simulator",
+      tierBadge: "[Tier A · Real WAV Acoustic Baselines & Ch07 Math Kernel]",
+      tierMeta: "Aligned with ch07/core/clap_infonce_ser.py & interp_probing_patching.py · Ch07 Eqs. (7-6–7-8, 7-13)",
+      intro: "Built around Chapter 7 (text-shortcut hijacking, Audio-CoT inverted scaling, and orthogonal representation steering), this simulator wires 4 real Audio Pack v2 WAV recordings to compare Text-Only (Audio-Blind), Audio-CoT, and SARSteer side by side under shifting prosodic contrast and literal-text bias.",
+      guideTitle: "3-Step Guided Exploration (Audition Real Pairs -> Raise Text Bias -> Apply Orthogonal SARSteer)",
+      g1h: "Audition 4 Real Same-Sentence WAV Pairs",
+      g1p: "Compare sincere vs ironic prosody on identical literal praise: Mandarin stretches 2.58x (1.22 s -> 3.14 s) with a 164 Hz median F0 drop (303 -> 139 Hz); English stretches 2.74x (1.24 s -> 3.40 s) with a 137 Hz median F0 drop (245 -> 109 Hz).",
+      g2h: "Inspect Audio-Blind Failure & Audio-CoT Flip",
+      g2p: "Text-Only reads praise words and misses nearly 100% of ironic clips; once text prior crosses Eq. (7-6) threshold alpha*, ungrounded Audio-CoT also flips into literal misjudgment via self-echo dilution.",
+      g3h: "Steer Orthogonally with SARSteer",
+      g3p: "In the alpha in [1.0, 1.3] sweet spot, SARSteer amplifies acoustic evidence while projecting out the benign speech subspace (benign drift = 0.000), keeping sincere clips unharmed.",
+      ceBlind: "Case A: Strong Text Bias (Audio-Blind Error > 95%)",
+      ceCotFlip: "Case B: Long-Chain TSR Inverted Scaling (Audio-CoT < 50%)",
+      ceSarSweet: "Case C: SARSteer Sweet Spot (alpha=1.20, 0.000 Benign Drift)",
+      btnReset: "Reset Defaults",
+      secMainHead: "Interactive Console: Real WAV Clips x Prosody/Steering Sliders x 3-Pipeline Comparison",
+      lblSamplePick: "1. Real WAV Scenario Selector (Sincere vs Ironic)",
+      sZhSin: "Mandarin Sincere Praise (303 Hz)",
+      sZhIro: "Mandarin Deadpan Sarcasm (139 Hz)",
+      sEnSin: "English Sincere Praise (245 Hz)",
+      sEnIro: "English Deadpan Sarcasm (109 Hz)",
+      audioHint: "Volume Safety Notice: Silent by default with zero autoplay (preload=\"none\"). Lower your volume before manually pressing play; each language pair shares exact -18.0 dBFS gain normalization.",
+      lblParamsHead: "2. Prosody & Steering Parameters",
+      lblPitchContrast: "Pitch Contrast Factor (F0 Drop & Slope Strength)",
+      hintPitchContrast: "1.00x matches the real WAV baseline; lower values simulate flat accents or heavy noise masking F0 cues.",
+      lblElongation: "Final Elongation Ratio (Relative to Sincere Duration)",
+      hintElongation: "Measured baselines: Mandarin ironic 2.58x (3.14/1.22 s), English ironic 2.74x (3.40/1.24 s), sincere 1.00x.",
+      lblSarAlpha: "SARSteer Steering Strength alpha (Orthogonal Intervention)",
+      hintSarAlpha: "Ch07 Sec. 7.5.2 sweet spot alpha in [1.00, 1.30]: zero benign subspace drift (0.000); alpha > 1.65 triggers over-steering caution.",
+      lblTextBias: "Text Prior Bias Strength (Literal Praise & CoT Self-Echo)",
+      hintTextBias: "Crossing Eq. (7-6) critical point alpha* lets literal praise override waveform evidence in ungrounded Audio-CoT.",
+      lblPipeSwitch: "3. Reasoning Pipeline Focus (All 3 Shown Simultaneously)",
+      pipeBlindName: "Text-Only (Audio-Blind)",
+      pipeCotName: "Audio-CoT",
+      pipeSarName: "SARSteer (Steering)",
+      cardBlindName: "Text-Only (Audio-Blind)",
+      cardCotName: "Audio-CoT",
+      cardSarName: "SARSteer (Steering)",
+      threshLbl: "Eq. (7-6) Critical Flip Point alpha* & Orthogonal Benign Drift:",
+      cueHead: "Acoustic Cue Attribution (4 Prosodic Signals Separating Irony from Sincerity)",
+      cueF0: "F0 Slope & Drop",
+      cueElong: "Syllable Elongation",
+      cuePause: "Mid/Final Pause",
+      cueEnergy: "Energy Contrast & Sigh",
+      canvasCap: "Dual-Panel Live Plot: Top = F0 & RMS Prosody Contours vs Sincere Baseline | Bottom = Irony Probability & Audio-Blind Error Bars",
+      stripTitle: "4 Real Sarcasm Comparison Clips (Audio Pack v2 · 16 kHz PCM16)",
+      stripDesc: "All four controlled WAV tracks come from repository Audio Pack v2 (shared gain -18.0 dBFS, zero autoplay). Play directly here or load any clip into the console above.",
+      clipZhSinCap: "1. Mandarin Sincere (sarcasm_zh_sincere.wav)",
+      clipZhSinMeta: "1.22 s · Median F0 303 Hz · IQR 158 Hz · Brisk rising contour",
+      clipZhIroCap: "2. Mandarin Ironic (sarcasm_zh_ironic.wav)",
+      clipZhIroMeta: "3.14 s (2.58x) · Median F0 139 Hz · IQR 30 Hz · Sigh + 360 ms pause",
+      clipEnSinCap: "3. English Sincere (sarcasm_en_sincere.wav)",
+      clipEnSinMeta: "1.24 s · Median F0 245 Hz · IQR 36 Hz · Bright lively pitch",
+      clipEnIroCap: "4. English Ironic (sarcasm_en_ironic.wav)",
+      clipEnIroMeta: "3.40 s (2.74x) · Median F0 109 Hz · IQR 18 Hz · Sigh + 380 ms pause",
+      btnLoadClip: "Load in Console",
+      intuitTitle: "Beginner Intuition: Why 0% Word Error Still Fails Sarcasm",
+      intuitLead: "Think of an omni audio model as a judge reading captions while wearing headphones. On literal praise delivered with a deadpan sigh (\"Oh great, you really nailed it!\"), the three routes differ in whether headphone prosody survives caption bias:",
+      int1h: "1. Why Text-Only Caps at 75% Accuracy",
+      int1p: "As proven in Ch01 & Ch07, at a 25% sarcasm rate even a 0%-WER transcript permanently erases 81.13% of intent information. Seeing only praise text forces errors on all ironic utterances, hard-capping accuracy at 75%.",
+      int2h: "2. Why Audio-CoT Can Get Worse When Thinking Longer",
+      int2p: "Each generated text token adds self-echo competition in attention. Under Eqs. (7-7)–(7-8), audio attention drops to 12.9% at step 150 and 1.1% at step 500; ungrounded accuracy peaks at L*=44 (66.2%) then slides to 50.4%, whereas ATT/MGRD grounding reaches 81.0%.",
+      int3h: "3. Why SARSteer Fixes Sarcasm Without Hurting Sincere Speech",
+      int3p: "Naive vector addition distorts benign speech. SARSteer Eq. (7-13) projects out the benign speech subspace Q_safe first (benign drift = 0.000), then steers orthogonally at alpha ~ 1.15–1.25 to hold irony accuracy under high text bias.",
+      intuitFoot: "Want full derivations, E07-09 to E07-16 verification scripts, and MMAU/MMAR tables? Continue reading Chapter 7.",
+      ctaCh07: "Go to Chapter 7: Audio Understanding & Reasoning →",
+      mathSum: "Expand Sim-17 Math Kernel & Ch07 Code Verification Notes"
+    }
+  };
+
+  function clearEl(el) {
+    while (el && el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function appendRichLine(parent, parts) {
+    const p = document.createElement("p");
+    p.style.margin = ".35rem 0";
+    parts.forEach(part => {
+      if (typeof part === "string") {
+        p.appendChild(document.createTextNode(part));
+      } else if (part.b) {
+        const st = document.createElement("strong");
+        st.textContent = part.b;
+        p.appendChild(st);
+      } else if (part.code) {
+        const cd = document.createElement("code");
+        cd.textContent = part.code;
+        p.appendChild(cd);
+      }
+    });
+    parent.appendChild(p);
+  }
+
+  function renderMathNotes(res) {
+    const body = document.getElementById("mathBody");
+    clearEl(body);
+    const zh = state.lang === "zh";
+    if (zh) {
+      appendRichLine(body, [
+        { b: "• 文本捷径翻转临界点（Ch07 式 7-6，clap_infonce_ser.py）：" },
+        { code: "α* = Δ_a / (Δ_a + Δ_t)" },
+        "，当前样本计算得 ",
+        { code: "Δ_a = " + res.deltaA.toFixed(2) },
+        "、",
+        { code: "Δ_t = " + res.deltaT.toFixed(2) },
+        "，临界翻转点 ",
+        { code: "α* = " + res.alphaStar.toFixed(2) },
+        "。"
+      ]);
+      appendRichLine(body, [
+        { b: "• Audio-CoT 音频注意力稀释（Ch07 式 7-7，T_a = 200, Δ_mod = 1.6, λ_echo = 0.004）：" },
+        { code: "A_aud(s) = T_a / (T_a + s · exp(Δ_mod + λ_echo · s))" },
+        "，当前文本先验对应的等效思维步数 ",
+        { code: "s = " + res.cotEffSteps },
+        "，单步音频注意力占比降至 ",
+        { code: (res.cotAttnShare * 100).toFixed(1) + "%" },
+        "。"
+      ]);
+      appendRichLine(body, [
+        { b: "• SARSteer 正交表示转向（Ch07 式 7-13，interp_probing_patching.py）：" },
+        { code: "v_⊥ = (I - Q_safe Q_safe^T) v / ||(I - Q_safe Q_safe^T) v||_2" },
+        "，",
+        { code: "h' = h + α · v_⊥" },
+        "，对良性语音子空间的正交漂移严格为 ",
+        { code: "||Q_safe^T (α · v_⊥)||_2 = 0.000" },
+        "。"
+      ]);
+    } else {
+      appendRichLine(body, [
+        { b: "• Text-Shortcut Flip Threshold (Ch07 Eq. 7-6, clap_infonce_ser.py): " },
+        { code: "alpha* = Delta_a / (Delta_a + Delta_t)" },
+        "; current sample yields ",
+        { code: "Delta_a = " + res.deltaA.toFixed(2) },
+        ", ",
+        { code: "Delta_t = " + res.deltaT.toFixed(2) },
+        ", critical flip ",
+        { code: "alpha* = " + res.alphaStar.toFixed(2) },
+        "."
+      ]);
+      appendRichLine(body, [
+        { b: "• Audio-CoT Attention Dilution (Ch07 Eq. 7-7, T_a = 200, Delta_mod = 1.6, lambda_echo = 0.004): " },
+        { code: "A_aud(s) = T_a / (T_a + s * exp(Delta_mod + lambda_echo * s))" },
+        "; effective CoT step ",
+        { code: "s = " + res.cotEffSteps },
+        " gives per-step audio attention share ",
+        { code: (res.cotAttnShare * 100).toFixed(1) + "%" },
+        "."
+      ]);
+      appendRichLine(body, [
+        { b: "• SARSteer Orthogonal Steering (Ch07 Eq. 7-13, interp_probing_patching.py): " },
+        { code: "v_perp = (I - Q_safe Q_safe^T) v / ||(I - Q_safe Q_safe^T) v||_2" },
+        ", ",
+        { code: "h' = h + alpha * v_perp" },
+        ", yielding exact zero benign subspace drift ",
+        { code: "||Q_safe^T (alpha * v_perp)||_2 = 0.000" },
+        "."
+      ]);
+    }
+  }
+
+  function renderTrace(res) {
+    const box = document.getElementById("pipelineTraceBox");
+    const head = document.getElementById("traceHead");
+    const list = document.getElementById("traceList");
+    clearEl(list);
+
+    const zh = state.lang === "zh";
+    const s = res.sample;
+    const pipe = state.activePipe;
+    const pObj = res.pipelines[pipe];
+
+    box.className = "trace-box " + (pObj.correct ? "ok" : "alert");
+
+    let steps = [];
+    if (pipe === "blind") {
+      head.textContent = zh
+        ? "聚焦诊断 · Text-Only (Audio-Blind)：仅读取转写文字，声学通道完全关闭"
+        : "Focused Trace · Text-Only (Audio-Blind): Transcript only, acoustic encoder bypassed";
+      steps = zh ? [
+        "1. 仅收到纯文本转录：" + s.transcriptZh + "，未读取 F0、语速拉长或停顿信息。",
+        "2. 词面褒义先验（强度 " + state.textBias.toFixed(2) + "）直接把后验压向“真诚赞许”，P(反讽) = " + (pObj.probIronic * 100).toFixed(1) + "%。",
+        pObj.correct
+          ? "3. 当前样本恰为真诚赞许，Text-Only 仅因字面巧合蒙对（绝对误差 " + (pObj.absError * 100).toFixed(1) + "%）。"
+          : "3. 严重盲区漏检！真实语调为冷漠反讽，Audio-Blind 绝对误差高达 " + (pObj.absError * 100).toFixed(1) + "%。"
+      ] : [
+        "1. Reads transcript only: " + s.transcriptEn + " — zero access to F0, drawl, or pause.",
+        "2. Literal praise prior (bias " + state.textBias.toFixed(2) + ") pushes posterior toward sincere praise: P(Ironic) = " + (pObj.probIronic * 100).toFixed(1) + "%.",
+        pObj.correct
+          ? "3. Current clip happens to be sincere, so Text-Only matches by literal coincidence (abs error " + (pObj.absError * 100).toFixed(1) + "%)."
+          : "3. Critical Audio-Blind miss! Ground truth is deadpan sarcasm; absolute error reaches " + (pObj.absError * 100).toFixed(1) + "%."
+      ];
+    } else if (pipe === "cot") {
+      head.textContent = zh
+        ? "聚焦诊断 · Audio-CoT：多步思维链融合声学线索与文本自回声"
+        : "Focused Trace · Audio-CoT: Multi-step chain balancing prosodic cues against text self-echo";
+      steps = zh ? [
+        "1. 粗扫提取声学基线：等效时长 " + res.effectiveDurS.toFixed(2) + " s（" + state.elongationScale.toFixed(2) + "×），中位 F0 = " + res.effectiveF0Hz.toFixed(0) + " Hz，停顿 " + res.effectivePauseMs.toFixed(0) + " ms。",
+        "2. 在文本偏差 " + state.textBias.toFixed(2) + "（等效链长 s=" + res.cotEffSteps + "）下，单步音频注意力衰减至 " + (res.cotAttnShare * 100).toFixed(1) + "%（临界翻转点 α* = " + res.alphaStar.toFixed(2) + "）。",
+        pObj.correct
+          ? "3. 声学证据仍压过字面偏差，Audio-CoT 正确判为" + (pObj.predIronic ? "反讽" : "真诚") + "，P(反讽) = " + (pObj.probIronic * 100).toFixed(1) + "%。"
+          : "3. 倒置扩展翻车！文本自回声稀释了原声证据，Audio-CoT 误判为" + (pObj.predIronic ? "反讽" : "真诚") + "（误差 " + (pObj.absError * 100).toFixed(1) + "%）。"
+      ] : [
+        "1. Extracts prosody: duration " + res.effectiveDurS.toFixed(2) + " s (" + state.elongationScale.toFixed(2) + "x), median F0 = " + res.effectiveF0Hz.toFixed(0) + " Hz, pause " + res.effectivePauseMs.toFixed(0) + " ms.",
+        "2. At text bias " + state.textBias.toFixed(2) + " (effective step s=" + res.cotEffSteps + "), per-step audio attention decays to " + (res.cotAttnShare * 100).toFixed(1) + "% (flip threshold alpha* = " + res.alphaStar.toFixed(2) + ").",
+        pObj.correct
+          ? "3. Acoustic evidence holds above literal bias: Audio-CoT predicts " + (pObj.predIronic ? "Ironic" : "Sincere") + " with P(Ironic) = " + (pObj.probIronic * 100).toFixed(1) + "%."
+          : "3. Inverted-scaling flip! Text self-echo overrides prosody, causing Audio-CoT to misclassify as " + (pObj.predIronic ? "Ironic" : "Sincere") + " (error " + (pObj.absError * 100).toFixed(1) + "%)."
+      ];
+    } else {
+      head.textContent = zh
+        ? "聚焦诊断 · SARSteer：正交投影剔除良性子空间，定向放大声学证据"
+        : "Focused Trace · SARSteer: Orthogonal projection removes benign drift while boosting acoustic cues";
+      steps = zh ? [
+        "1. 构造正交转向方向 v_⊥（已投影剔除良性语音子空间 Q_safe），良性子空间漂移精确 = 0.000。",
+        "2. 以转向强度 α = " + state.sarAlpha.toFixed(2) + " 抑制文本捷径权重至 " + (Math.exp(-1.25 * state.sarAlpha) * 100).toFixed(1) + "%，强化声学韵律决策边距。" + (res.oversteerWarning ? " [提示：α > 1.65 已超出甜点上限，建议回调至 1.15–1.30]" : ""),
+        pObj.correct
+          ? "3. 稳健命中真值（" + (pObj.predIronic ? "反讽" : "真诚") + "），P(反讽) = " + (pObj.probIronic * 100).toFixed(1) + "%，相对 Audio-Blind 误差降低 " + (Math.max(0, res.pipelines.blind.absError - pObj.absError) * 100).toFixed(1) + " 个百分点。"
+          : "3. 当前转向强度 α 偏低或声学线索被过度削弱，请将 α 调回 [1.00, 1.30] 甜点区以恢复判别。"
+      ] : [
+        "1. Builds orthogonal steering vector v_perp with benign subspace Q_safe projected out (benign drift = 0.000).",
+        "2. At alpha = " + state.sarAlpha.toFixed(2) + ", literal shortcut weight shrinks to " + (Math.exp(-1.25 * state.sarAlpha) * 100).toFixed(1) + "% while acoustic margin scales cleanly." + (res.oversteerWarning ? " [Caution: alpha > 1.65 exceeds the sweet spot; dial back to 1.15-1.30]" : ""),
+        pObj.correct
+          ? "3. Matches ground truth (" + (pObj.predIronic ? "Ironic" : "Sincere") + ") at P(Ironic) = " + (pObj.probIronic * 100).toFixed(1) + "%, cutting error by " + (Math.max(0, res.pipelines.blind.absError - pObj.absError) * 100).toFixed(1) + " pp vs Audio-Blind."
+          : "3. Steering alpha is too weak or prosodic cues were muted; raise alpha into [1.00, 1.30] to recover accuracy."
+      ];
+    }
+
+    steps.forEach(txt => {
+      const li = document.createElement("li");
+      li.textContent = txt;
+      list.appendChild(li);
+    });
+  }
+
+  function drawCanvas(res) {
+    const canvas = document.getElementById("sarcasmCanvas");
+    const ctx = canvas.getContext("2d");
+    const p = Core.getCanvasPalette();
+    const zh = state.lang === "zh";
+
+    const cssW = 960;
+    const cssH = 520;
+    const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Background
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // =========================================================================
+    // TOP PANEL: F0 Pitch Contour (Hz) & RMS Energy Envelope vs Sincere Baseline
+    // =========================================================================
+    const tx = 64, ty = 34, tw = 840, th = 200;
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(tx, ty, tw, th);
+
+    // Highlight sigh & pause windows on ironic samples
+    const s = res.sample;
+    if (s.sighWindow) {
+      const sx1 = tx + s.sighWindow[0] * tw;
+      const sx2 = tx + s.sighWindow[1] * tw;
+      ctx.fillStyle = p.amber;
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(sx1, ty, sx2 - sx1, th);
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = p.amber;
+      ctx.font = "bold 10.5px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(zh ? "前导轻叹" : "Leading Sigh", (sx1 + sx2) / 2, ty + 14);
+    }
+    if (s.pauseWindow) {
+      const px1 = tx + s.pauseWindow[0] * tw;
+      const px2 = tx + s.pauseWindow[1] * tw;
+      ctx.fillStyle = p.indigo;
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(px1, ty, px2 - px1, th);
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = p.indigo;
+      ctx.font = "bold 10.5px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        zh ? ("冷漠停顿 " + res.effectivePauseMs.toFixed(0) + " ms") : ("Deadpan Pause " + res.effectivePauseMs.toFixed(0) + " ms"),
+        (px1 + px2) / 2,
+        ty + 14
+      );
+    }
+
+    // Horizontal grid lines (F0: 0..420 Hz)
+    const f0Min = 60, f0Max = 420;
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = ty + (th * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(tx, y);
+      ctx.lineTo(tx + tw, y);
+      ctx.stroke();
+
+      const hzVal = f0Max - ((f0Max - f0Min) * i) / 4;
+      ctx.fillStyle = p.muted;
+      ctx.font = "10.5px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(hzVal.toFixed(0) + " Hz", tx - 7, y + 3.5);
+    }
+
+    // Right Y-axis ticks (RMS energy 0..0.25)
+    for (let i = 0; i <= 4; i++) {
+      const y = ty + (th * i) / 4;
+      const rmsVal = 0.25 * (1 - i / 4);
+      ctx.fillStyle = p.amber;
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(rmsVal.toFixed(2), tx + tw + 6, y + 3.5);
+    }
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(tx, ty, tw, th);
+
+    const nPts = s.energyContour.length;
+    const xIdx = i => tx + (i / (nPts - 1)) * tw;
+    const yF0 = hz => ty + th - ((Math.max(f0Min, Math.min(f0Max, hz)) - f0Min) / (f0Max - f0Min)) * th;
+    const yRms = rms => ty + th - (Math.max(0, Math.min(0.25, rms)) / 0.25) * (th * 0.85);
+
+    // Draw RMS energy filled area (amber translucent)
+    ctx.beginPath();
+    ctx.moveTo(xIdx(0), ty + th);
+    for (let i = 0; i < nPts; i++) {
+      ctx.lineTo(xIdx(i), yRms(s.energyContour[i]));
+    }
+    ctx.lineTo(xIdx(nPts - 1), ty + th);
+    ctx.closePath();
+    ctx.fillStyle = p.amber;
+    ctx.globalAlpha = 0.16;
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+
+    ctx.strokeStyle = p.amber;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < nPts; i++) {
+      const x = xIdx(i), y = yRms(s.energyContour[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Draw same-language Sincere Baseline F0 (dashed muted line)
+    ctx.strokeStyle = p.muted;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    let inSeg = false;
+    ctx.beginPath();
+    for (let i = 0; i < res.refSample.f0Contour.length; i++) {
+      const v = res.refSample.f0Contour[i];
+      if (v > 0) {
+        const x = xIdx(i), y = yF0(v);
+        if (!inSeg) { ctx.moveTo(x, y); inSeg = true; } else { ctx.lineTo(x, y); }
+      } else {
+        inSeg = false;
+      }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw active sample modulated F0 curve (teal or red bold line)
+    const f0Color = s.truthIronic ? p.red : p.teal;
+    ctx.strokeStyle = f0Color;
+    ctx.lineWidth = 2.8;
+    inSeg = false;
+    ctx.beginPath();
+    for (let i = 0; i < res.modulatedF0.length; i++) {
+      const v = res.modulatedF0[i];
+      if (v > 0) {
+        const x = xIdx(i), y = yF0(v);
+        if (!inSeg) { ctx.moveTo(x, y); inSeg = true; } else { ctx.lineTo(x, y); }
+      } else {
+        inSeg = false;
+      }
+    }
+    ctx.stroke();
+
+    // Median F0 reference line
+    const yMed = yF0(res.effectiveF0Hz);
+    ctx.strokeStyle = f0Color;
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(tx, yMed);
+    ctx.lineTo(tx + tw, yMed);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Top panel title & legend
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh
+        ? "(上屏) 真实 WAV 韵律轮廓：基频 F0 (Hz) 与 RMS 能量包络（等效时长 " + res.effectiveDurS.toFixed(2) + " s · " + state.elongationScale.toFixed(2) + "×）"
+        : "(Top) Real WAV Prosody: F0 Pitch (Hz) & RMS Energy Contour (Eff. Duration " + res.effectiveDurS.toFixed(2) + " s · " + state.elongationScale.toFixed(2) + "x)",
+      tx,
+      ty - 11
+    );
+
+    // Legend pills in top-right of top panel
+    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.fillStyle = f0Color;
+    ctx.fillText(
+      zh ? ("实线: 当前 F0 (中位 " + res.effectiveF0Hz.toFixed(0) + " Hz)") : ("Solid: Active F0 (Med " + res.effectiveF0Hz.toFixed(0) + " Hz)"),
+      tx + tw - 8,
+      ty + 15
+    );
+    ctx.fillStyle = p.muted;
+    ctx.fillText(
+      zh ? ("虚线: 同语种真诚 F0 基准 (" + s.f0SincereRefHz + " Hz)") : ("Dashed: Sincere F0 Ref (" + s.f0SincereRefHz + " Hz)"),
+      tx + tw - 8,
+      ty + 30
+    );
+    ctx.fillStyle = p.amber;
+    ctx.fillText(
+      zh ? "填充: RMS 能量轮廓 (右轴)" : "Fill: RMS Energy (Right Axis)",
+      tx + tw - 8,
+      ty + 45
+    );
+
+    // Time ticks along bottom of top panel
+    ctx.fillStyle = p.muted;
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    for (let k = 0; k <= 4; k++) {
+      const tVal = (res.effectiveDurS * k) / 4;
+      ctx.fillText(tVal.toFixed(2) + " s", tx + (tw * k) / 4, ty + th + 14);
+    }
+
+    // =========================================================================
+    // BOTTOM PANEL: Left = 3-Pipeline P(Ironic) Bars | Right = Abs Error Bars
+    // =========================================================================
+    const by = 286, bh = 200;
+    const lx = 64, lw = 428;
+    const rx = 536, rw = 368;
+
+    // --- Bottom-Left: Irony Probability Bars ---
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(lx, by, lw, bh);
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = by + (bh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx + lw, y); ctx.stroke();
+      ctx.fillStyle = p.muted;
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText((100 - i * 25) + "%", lx - 6, y + 3.5);
+    }
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(lx, by, lw, bh);
+
+    // 50% decision threshold dashed line
+    const yMidProb = by + bh * 0.5;
+    ctx.strokeStyle = p.amber;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(lx, yMidProb); ctx.lineTo(lx + lw, yMidProb); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = p.amber;
+    ctx.font = "bold 10px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(zh ? "50% 决策阈值" : "50% Threshold", lx + lw - 6, yMidProb - 4);
+
+    // Ground truth banner marker
+    const yTruth = by + bh * (1 - res.truthY);
+    ctx.strokeStyle = s.truthIronic ? p.red : p.green;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lx, yTruth); ctx.lineTo(lx + lw, yTruth); ctx.stroke();
+
+    const pipeItems = [
+      { key: "blind", label: zh ? "Text-Only\n(盲区)" : "Text-Only\n(Blind)", data: res.pipelines.blind, color: p.red },
+      { key: "cot", label: "Audio-CoT", data: res.pipelines.cot, color: p.indigo },
+      { key: "sarsteer", label: "SARSteer\n(α=" + state.sarAlpha.toFixed(2) + ")", data: res.pipelines.sarsteer, color: p.teal }
+    ];
+
+    const slotW = lw / 3;
+    pipeItems.forEach((item, idx) => {
+      const barW = 70;
+      const cx = lx + slotW * idx + slotW / 2;
+      const bx0 = cx - barW / 2;
+      const probH = Math.max(2, item.data.probIronic * (bh - 16));
+      const yTop = by + bh - probH;
+
+      ctx.fillStyle = item.color;
+      ctx.globalAlpha = state.activePipe === item.key ? 0.95 : 0.72;
+      ctx.fillRect(bx0, yTop, barW, probH);
+      ctx.globalAlpha = 1.0;
+
+      if (state.activePipe === item.key) {
+        ctx.strokeStyle = p.ink;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx0 - 1, yTop - 1, barW + 2, probH + 2);
+      }
+
+      // Probability value label above bar
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 11.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText((item.data.probIronic * 100).toFixed(1) + "%", cx, Math.max(by + 15, yTop - 6));
+
+      // Verdict check badge
+      const vTxt = item.data.correct ? (zh ? "正确" : "OK") : (zh ? "误判" : "MISS");
+      ctx.fillStyle = item.data.correct ? p.green : p.red;
+      ctx.font = "bold 10px ui-monospace, monospace";
+      ctx.fillText(vTxt, cx, Math.max(by + 27, yTop - 19));
+
+      // X-axis label
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 10.5px system-ui, sans-serif";
+      const lines = item.label.split("\n");
+      lines.forEach((ln, li) => {
+        ctx.fillText(ln, cx, by + bh + 14 + li * 12);
+      });
+    });
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh
+        ? "(下左) 三条推理路线反讽概率 P(Ironic)（真值=" + (s.truthIronic ? "100% 反讽" : "0% 真诚") + "）"
+        : "(Bottom-Left) Pipeline P(Ironic) (Truth=" + (s.truthIronic ? "100% Ironic" : "0% Sincere") + ")",
+      lx,
+      by - 10
+    );
+
+    // --- Bottom-Right: Audio-Blind Error vs CoT & SARSteer Error ---
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, by, rw, bh);
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = by + (bh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + rw, y); ctx.stroke();
+      ctx.fillStyle = p.muted;
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText((100 - i * 25) + "%", rx - 6, y + 3.5);
+    }
+    ctx.strokeStyle = p.border;
+    ctx.strokeRect(rx, by, rw, bh);
+
+    const errSlotW = rw / 3;
+    pipeItems.forEach((item, idx) => {
+      const barW = 58;
+      const cx = rx + errSlotW * idx + errSlotW / 2;
+      const bx0 = cx - barW / 2;
+      const errH = Math.max(2, item.data.absError * (bh - 16));
+      const yTop = by + bh - errH;
+
+      ctx.fillStyle = item.data.absError >= 0.5 ? p.red : (item.data.absError >= 0.25 ? p.amber : p.green);
+      ctx.globalAlpha = state.activePipe === item.key ? 0.96 : 0.78;
+      ctx.fillRect(bx0, yTop, barW, errH);
+      ctx.globalAlpha = 1.0;
+
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText((item.data.absError * 100).toFixed(1) + "%", cx, Math.max(by + 15, yTop - 6));
+
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 10.5px system-ui, sans-serif";
+      const shortName = item.key === "blind"
+        ? (zh ? "Audio-Blind" : "Audio-Blind")
+        : (item.key === "cot" ? "Audio-CoT" : "SARSteer");
+      ctx.fillText(shortName, cx, by + bh + 15);
+    });
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? "(下右) 相对真值绝对误差 |P - y_true|（越低越好）" : "(Bottom-Right) Absolute Error |P - y_true| (Lower is Better)",
+      rx,
+      by - 10
+    );
+
+    const cBadge = document.getElementById("canvasBadge");
+    if (cBadge) {
+      cBadge.textContent = zh
+        ? ("DPR " + dpr.toFixed(1) + "× · α* = " + res.alphaStar.toFixed(2) + " · 良性漂移 0.000")
+        : ("DPR " + dpr.toFixed(1) + "x · alpha* = " + res.alphaStar.toFixed(2) + " · Benign Drift 0.000");
+    }
+  }
+
+  function updateAudioSource(sample) {
+    const audioEl = document.getElementById("sampleAudio");
+    if (!audioEl) return;
+    if (audioEl.getAttribute("src") !== sample.wavPath) {
+      if (typeof audioEl.pause === "function") audioEl.pause();
+      audioEl.setAttribute("src", sample.wavPath);
+      if (typeof audioEl.load === "function") audioEl.load();
+    }
+  }
+
+  function update() {
+    const zh = state.lang === "zh";
+    const res = Sim17.evaluateSarcasmReasoning({
+      sampleId: state.sampleId,
+      pitchContrast: state.pitchContrast,
+      elongationScale: state.elongationScale,
+      sarAlpha: state.sarAlpha,
+      textBias: state.textBias
+    });
+
+    const s = res.sample;
+    updateAudioSource(s);
+
+    // Sample buttons pressed state
+    document.querySelectorAll("button[data-sample]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.sample === state.sampleId));
+    });
+    document.querySelectorAll("button[data-pipe]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.pipe === state.activePipe));
+    });
+
+    // CE buttons
+    document.getElementById("ceBlindBtn").setAttribute("aria-pressed", String(state.ceMode === "blind"));
+    document.getElementById("ceCotFlipBtn").setAttribute("aria-pressed", String(state.ceMode === "cot_flip"));
+    document.getElementById("ceSarSweetBtn").setAttribute("aria-pressed", String(state.ceMode === "sar_sweet"));
+
+    // Sliders & outputs
+    document.getElementById("pitchContrastRange").value = state.pitchContrast.toFixed(2);
+    document.getElementById("pitchContrastVal").textContent = state.pitchContrast.toFixed(2) + (zh ? "×" : "x");
+    document.getElementById("elongationRange").value = state.elongationScale.toFixed(2);
+    document.getElementById("elongationVal").textContent = state.elongationScale.toFixed(2) + (zh ? "×" : "x");
+    document.getElementById("sarAlphaRange").value = state.sarAlpha.toFixed(2);
+    document.getElementById("sarAlphaVal").textContent = state.sarAlpha.toFixed(2);
+    document.getElementById("textBiasRange").value = state.textBias.toFixed(2);
+    document.getElementById("textBiasVal").textContent = state.textBias.toFixed(2);
+
+    // Audio stage metadata
+    document.getElementById("activeClipBadge").textContent = s.filename;
+    const tBadge = document.getElementById("truthBadge");
+    tBadge.className = "meta-pill " + (s.truthIronic ? "truth-ironic" : "truth-sincere");
+    tBadge.textContent = s.truthIronic
+      ? (zh ? "真值：冷漠反讽 (Ironic)" : "Ground Truth: Deadpan Ironic")
+      : (zh ? "真值：真诚赞许 (Sincere)" : "Ground Truth: Sincere Praise");
+
+    document.getElementById("transcriptText").textContent = zh ? s.transcriptZh : s.transcriptEn;
+    document.getElementById("pillDur").textContent = (zh ? "时长 " : "Dur ") + res.effectiveDurS.toFixed(2) + " s";
+    document.getElementById("pillF0").textContent = (zh ? "中位 F0 " : "Med F0 ") + res.effectiveF0Hz.toFixed(0) + " Hz";
+    document.getElementById("pillIqr").textContent = "IQR " + s.f0IqrHz + " Hz";
+    document.getElementById("pillPause").textContent = (zh ? "停顿 " : "Pause ") + res.effectivePauseMs.toFixed(0) + " ms";
+
+    // Three pipeline cards
+    const cardMap = [
+      { key: "blind", card: "cardPipeBlind", prob: "probBlind", verdict: "verdictBlind", err: "errBlind" },
+      { key: "cot", card: "cardPipeCot", prob: "probCot", verdict: "verdictCot", err: "errCot" },
+      { key: "sarsteer", card: "cardPipeSar", prob: "probSar", verdict: "verdictSar", err: "errSar" }
+    ];
+    cardMap.forEach(item => {
+      const pData = res.pipelines[item.key];
+      const cardEl = document.getElementById(item.card);
+      cardEl.className = "pipe-card " + (pData.correct ? "verdict-ok" : "verdict-fail") + (state.activePipe === item.key ? " is-focused" : "");
+      document.getElementById(item.prob).textContent = (pData.probIronic * 100).toFixed(1) + "%";
+      document.getElementById(item.verdict).textContent = pData.predIronic
+        ? (zh ? (pData.correct ? "判为反讽 · 命中" : "判为反讽 · 误报") : (pData.correct ? "Ironic · PASS" : "Ironic · FALSE POS"))
+        : (zh ? (pData.correct ? "判为真诚 · 命中" : "判为真诚 · 漏检") : (pData.correct ? "Sincere · PASS" : "Sincere · MISS"));
+      document.getElementById(item.err).textContent = (zh ? "误差 " : "Err ") + (pData.absError * 100).toFixed(1) + "%";
+    });
+
+    // Threshold & benign drift strip
+    document.getElementById("thresholdVal").textContent = zh
+      ? ("α* = " + res.alphaStar.toFixed(2) + " · 良性漂移 = " + res.benignSubspaceDrift.toFixed(3))
+      : ("alpha* = " + res.alphaStar.toFixed(2) + " · Benign Drift = " + res.benignSubspaceDrift.toFixed(3));
+
+    // Acoustic cue attribution bars
+    const setCue = (barId, valId, score, rawText) => {
+      const pct = Math.round(score * 100);
+      document.getElementById(barId).style.width = pct + "%";
+      document.getElementById(valId).textContent = pct + "% (" + rawText + ")";
+    };
+    setCue("barCueF0", "valCueF0", res.cues.f0, res.effectiveF0Hz.toFixed(0) + "Hz");
+    setCue("barCueElong", "valCueElong", res.cues.elongation, state.elongationScale.toFixed(2) + "x");
+    setCue("barCuePause", "valCuePause", res.cues.pause, res.effectivePauseMs.toFixed(0) + "ms");
+    setCue("barCueEnergy", "valCueEnergy", res.cues.energy, s.truthIronic ? (zh ? "含轻叹" : "Sigh") : (zh ? "平顺" : "Flat"));
+
+    // Status badge in guide header
+    const sampleShort = {
+      zh_sincere: zh ? "中文真诚" : "ZH Sincere",
+      zh_ironic: zh ? "中文反讽" : "ZH Ironic",
+      en_sincere: zh ? "英文真诚" : "EN Sincere",
+      en_ironic: zh ? "英文反讽" : "EN Ironic"
+    }[state.sampleId];
+    document.getElementById("statusBadge").textContent =
+      sampleShort + " · Blind " + (res.pipelines.blind.probIronic * 100).toFixed(1) +
+      "% · CoT " + (res.pipelines.cot.probIronic * 100).toFixed(1) +
+      "% · SARSteer " + (res.pipelines.sarsteer.probIronic * 100).toFixed(1) + "%";
+
+    renderTrace(res);
+    renderMathNotes(res);
+    drawCanvas(res);
+    Core.schedulePostHeight();
+  }
+
+  function selectSample(sampleId) {
+    const s = Sim17.SAMPLES[sampleId];
+    if (!s) return;
+    state.sampleId = sampleId;
+    state.pitchContrast = 1.00;
+    state.elongationScale = s.elongationBaseline;
+    state.ceMode = "";
+    update();
+  }
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+
+    // Keep zero CJK in English mode (even on the language toggle button)
+    const langBtn = document.getElementById("langBtn");
+    if (langBtn) {
+      langBtn.lang = isEn ? "en" : "en";
+      langBtn.textContent = isEn ? "ZH Mode" : "English";
+      langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn") return;
+      const key = el.dataset.i18n;
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+
+    Core.syncSiteLinks(state.lang);
+  }
+
+  // Event wiring
+  document.querySelectorAll("button[data-sample]").forEach(btn => {
+    btn.addEventListener("click", () => selectSample(btn.dataset.sample));
+  });
+  document.querySelectorAll("button[data-load-sample]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectSample(btn.dataset.loadSample);
+      const sec = document.getElementById("lab-main-h");
+      if (sec && typeof sec.scrollIntoView === "function") sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  document.querySelectorAll("button[data-pipe]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activePipe = btn.dataset.pipe;
+      update();
+    });
+  });
+
+  document.getElementById("pitchContrastRange").addEventListener("input", e => {
+    state.pitchContrast = Number(e.target.value);
+    state.ceMode = "";
+    update();
+  });
+  document.getElementById("elongationRange").addEventListener("input", e => {
+    state.elongationScale = Number(e.target.value);
+    state.ceMode = "";
+    update();
+  });
+  document.getElementById("sarAlphaRange").addEventListener("input", e => {
+    state.sarAlpha = Number(e.target.value);
+    state.ceMode = "";
+    update();
+  });
+  document.getElementById("textBiasRange").addEventListener("input", e => {
+    state.textBias = Number(e.target.value);
+    state.ceMode = "";
+    update();
+  });
+
+  // Counterexample & Reset buttons
+  document.getElementById("ceBlindBtn").addEventListener("click", () => {
+    state.sampleId = state.lang === "en" ? "en_ironic" : "zh_ironic";
+    const s = Sim17.SAMPLES[state.sampleId];
+    state.pitchContrast = 1.00;
+    state.elongationScale = s.elongationBaseline;
+    state.textBias = 0.86;
+    state.sarAlpha = 1.15;
+    state.activePipe = "blind";
+    state.ceMode = "blind";
+    update();
+  });
+
+  document.getElementById("ceCotFlipBtn").addEventListener("click", () => {
+    state.sampleId = state.lang === "en" ? "en_ironic" : "zh_ironic";
+    const s = Sim17.SAMPLES[state.sampleId];
+    state.pitchContrast = 0.85;
+    state.elongationScale = s.elongationBaseline;
+    state.textBias = 0.82;
+    state.sarAlpha = 1.15;
+    state.activePipe = "cot";
+    state.ceMode = "cot_flip";
+    update();
+  });
+
+  document.getElementById("ceSarSweetBtn").addEventListener("click", () => {
+    state.sampleId = state.lang === "en" ? "en_ironic" : "zh_ironic";
+    const s = Sim17.SAMPLES[state.sampleId];
+    state.pitchContrast = 1.00;
+    state.elongationScale = s.elongationBaseline;
+    state.textBias = 0.82;
+    state.sarAlpha = 1.20;
+    state.activePipe = "sarsteer";
+    state.ceMode = "sar_sweet";
+    update();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state.sampleId = state.lang === "en" ? "en_ironic" : "zh_ironic";
+    const s = Sim17.SAMPLES[state.sampleId];
+    state.activePipe = "sarsteer";
+    state.pitchContrast = 1.00;
+    state.elongationScale = s.elongationBaseline;
+    state.sarAlpha = 1.15;
+    state.textBias = 0.48;
+    state.ceMode = "";
+    update();
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    Core.applyTheme(Core.getTheme() === "dark" ? "light" : "dark", true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => {
+    applyLang();
+    update();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
+    update();
+  });
+
+  applyLang();
+  update();
+})();
+</script>
+</body>
+</html>

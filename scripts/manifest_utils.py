@@ -26,7 +26,8 @@ DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_chapters": 26,
     "min_research_handbooks": 8,
     "min_browser_labs": 6,
-    "min_micro_simulators": 8,
+    "min_micro_simulators": 11,
+    "min_micro_toys": 14,
     "min_figures": 169,
     "min_quant_reports": 99,
     "min_exercises": 338,
@@ -39,6 +40,14 @@ DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_language_bar_docs": 86,
     "min_lockfile_pinned": 268,
 }
+
+STANDALONE_SITE_PAGES: tuple[str, ...] = (
+    "index.html",
+    "labs.html",
+    "glossary.html",
+    "ecosystem.html",
+    "architectures.html",
+)
 
 
 def load_manifest(root: Path | None = None) -> dict:
@@ -98,6 +107,11 @@ def authored_labs(manifest: dict | None = None) -> list[dict]:
 def authored_micro_simulators(manifest: dict | None = None) -> list[dict]:
     data = manifest or load_manifest()
     return [sim for sim in data.get("micro_simulators", []) if sim.get("authored")]
+
+
+def authored_micro_toys(manifest: dict | None = None) -> list[dict]:
+    data = manifest or load_manifest()
+    return [toy for toy in data.get("micro_toys", []) if toy.get("authored", True)]
 
 
 def authored_figures(manifest: dict | None = None) -> list[dict]:

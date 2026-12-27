@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
-<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="../labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="../architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="../glossary.html">📖 Interactive Glossary</a></li>
@@ -165,17 +166,17 @@ window.MathJax = {
 <ul>
 <li><strong>When to read</strong>: Read this alongside Chapter 15 when designing paper baselines, vetting commercial open-source licenses, or auditing dataset compliance.</li>
 <li><strong>What you gain</strong>: Identify unsaturated benchmarks and commercially clean models across six tracks, apply anti-drift evaluation rules, and audit <code>L01</code>–<code>L29</code> license traps.</li>
-<li><strong>10-minute minimal path</strong>: Scan the three quick-reference tables in §0 for initial screening, then open the interactive <strong><a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> to filter all 88 datasets, 88 benchmarks, 7 SOTA matrices, and three-track costs.</li>
-<li><strong>What to skip first</strong>: If you are just starting with waveforms, codecs, or inference scripts, start with <code>HB-05</code> (12 micro-toys) or <code>HB-01</code>/<code>HB-02</code> and return before model selection.</li>
+<li><strong>10-minute minimal path</strong>: Scan the three quick-reference tables in §0 for initial screening, then open the interactive <strong><a href="../../site_en/ecosystem.html#tab-wizard">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> to filter all 88 datasets, 88 benchmarks, 7 SOTA matrices, and three-track costs.</li>
+<li><strong>What to skip first</strong>: If you are just starting with waveforms, codecs, or inference scripts, start with <code>HB-05</code> (micro-toys and hands-on labs) or <code>HB-01</code>/<code>HB-02</code> and return before model selection.</li>
 </ul>
-<p><strong>Single-Source Architecture (Information cutoff: 2026-12-25)</strong>: Rather than duplicating fast-aging pricing tables and 176-row corpus lists in Markdown, this handbook focuses on <strong>evaluation methodology, saturated-baseline warnings, anti-drift guardrails, and the <code>L01</code>–<code>L29</code> four-layer open-source license ledger</strong>. All dynamic tables render automatically from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> in the interactive <strong><a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>. Maintainer CI rules (the 21 banned arXiv IDs and citation errata) live exclusively in <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>.</p>
+<p><strong>Single-Source Architecture (Information cutoff: 2026-12-25)</strong>: Rather than duplicating fast-aging pricing tables and 176-row corpus lists in Markdown, this handbook focuses on <strong>evaluation methodology, saturated-baseline warnings, anti-drift guardrails, and the <code>L01</code>–<code>L29</code> four-layer open-source license ledger</strong>. All dynamic tables render automatically from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> in the interactive <strong><a href="../../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>. Maintainer CI rules (the 21 banned arXiv IDs and citation errata) live exclusively in <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>.</p>
 <p><strong>Evidence Scope</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[B-Official Docs &amp; Paper]</code></strong>. Always verify split names, text normalizers, and hardware concurrency before citing benchmark numbers.</p>
 </blockquote>
 <hr />
 <h2 id="sec-0">0. Quick Reference: Tasks, Benchmarks &amp; Commercial Boundaries (<code>2026-12-25</code>)</h2>
 <p>Pick the shortest route for your immediate task:</p>
 <ul>
-<li><strong>Paper evaluation</strong>: Lock unsaturated benchmarks in §0.1, review the seven saturated baselines in §1.2, and pull apples-to-apples rows from the <a href="../../site_en/ecosystem.html">Ecosystem Dashboard</a> (<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>).</li>
+<li><strong>Paper evaluation</strong>: Lock unsaturated benchmarks in §0.1, review the seven saturated baselines in §1.2, and pull apples-to-apples rows from the <a href="../../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard</a> (<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>).</li>
 <li><strong>Commercial sign-off</strong>: Filter red-light NC/GPL items with §0.3, check every dependency against <code>L01</code>–<code>L29</code> in §3.3, and shortlist clean corpora from §0.2.</li>
 <li><strong>Citation audit or repo maintenance</strong>: Open <a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a> and <a href="../../docs/source-authority.md#english"><code>docs/source-authority.md</code></a>.</li>
 </ul>
@@ -293,16 +294,21 @@ window.MathJax = {
 <hr />
 <h2 id="sec-1">1. Corpus &amp; Benchmark Evaluation Methodology (<code>[B-Official Docs &amp; Paper]</code>)</h2>
 <blockquote>
-<p><strong>Interactive Full Registry (Single Source)</strong>: All <strong>88 verified corpora</strong> (ASR/ST, TTS/emotion, full-duplex dialogue, music/SFX/AV, clinical/scientific) and <strong>88 verified benchmarks</strong> (<code>1,211</code> fields) live in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and render live with track, license, sample-rate, and metric filters in the <strong><a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>.</p>
+<p><strong>Interactive Full Registry (Single Source)</strong>: All <strong>88 verified corpora</strong> (ASR/ST, TTS/emotion, full-duplex dialogue, music/SFX/AV, clinical/scientific) and <strong>88 verified benchmarks</strong> (<code>1,211</code> fields) live in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and render live with track, license, sample-rate, and metric filters in the <strong><a href="../../site_en/ecosystem.html#tab-metrics">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>.</p>
 </blockquote>
 <h3 id="sec-1-1">1.1 Eight Reporting Elements &amp; Four Audio Evaluation Red Lines</h3>
-<p>Every quantitative audio claim must specify eight elements—<strong>dataset and split, acoustic condition, causal/lookahead setup, metric definition and direction, matched baseline, aggregation and seeds, hardware/latency context, and primary source</strong>—while enforcing four red lines (automated in <code>workshops/02_codec_eval_and_redlines/</code> and <a href="07_capstone_voice_agent_and_omni_sft.html">HB-07</a>):</p>
+<p>Every quantitative audio claim must specify eight elements—<strong>dataset and split, acoustic condition, causal/lookahead setup, metric definition and direction, matched baseline, aggregation and seeds, hardware/latency context, and primary source</strong>—while enforcing four red lines (automated in <code>workshops/02_codec_eval_and_redlines/</code> and <a href="07_capstone_voice_agent_and_omni_sft.html#ws-02">HB-07</a>):</p>
 <ol>
 <li><strong>Never compare absolute MOS across different listening panels</strong>: Report same-panel paired blind CMOS, MUSHRA, or confidence intervals.</li>
 <li><strong>Proxy metrics never replace human listening</strong>: <code>UTMOS</code>, <code>FAD</code>, and LLM judges carry systematic bias. Anchor cross-model voice cloning to raw-audio <code>SIM-o</code> (never reconstructed <code>SIM-r</code>), and pin identical text normalizers on both reference and hypothesis.</li>
 <li><strong>Separate <code>streaming</code>, <code>strictly causal</code>, and hop-normalized <code>RTF</code></strong>: Normalize real-time factor strictly by <strong>new hop duration</strong> ($\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} \lt  1$), stating lookahead $N_{\mathrm{look}}$, GPU SKU, and concurrent streams.</li>
 <li><strong>Always run artifact probes</strong>: After quantization, enhancement, or low-bitrate coding, audit Mandarin four-tone $f_0$, 4–8 kHz fricative retention, and emotion SER alongside clean WER.</li>
 </ol>
+<figure id="fig-svg_arch_hb06_eval_license_4layer_gate" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" title="Open full-size figure"><img alt="Full-stack contamination-resistant audio evaluation pipeline and 268-repo four-layer license gate" src="../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" /></a><figcaption>Full-stack contamination-resistant audio evaluation pipeline and 268-repo four-layer license gate</figcaption></figure>
+<p>The diagram distills release verification into two serial gates. The upper track encodes the eight reporting elements and four red lines into a five-stage pipeline (leakage-free base, pinned normalizer, five-axis metrics, statistical confidence verification, and release approval) pinned to hardware SKU and random seed. The lower track runs the fail-closed four-layer license gate over all 268 pinned repositories in <code>SOURCES.lock.json</code>, blocking code, weight, <code>L05–L06</code> data NC taint, and <code>L07–L12</code> bundled dependency traps.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Mixing one-sided text normalization or cross-panel absolute MOS into an evaluation run—or auditing only root <code>MIT</code>/<code>Apache-2.0</code> badges while skipping weights and upstream training corpora—produces false SOTA claims or pre-launch legal blocks.</p>
+</blockquote>
 <h3 id="sec-1-2">1.2 Seven Saturated or Legacy Baselines (<code>[Historical / Sanity Baseline Only]</code>)</h3>
 <p>These seven classics are saturated or structurally flawed in 2026; keep them for sanity checks only:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (No. / Saturated / Legacy Baseline)"><table>
@@ -362,14 +368,14 @@ window.MathJax = {
 <hr />
 <h2 id="sec-2">2. Closed Systems, SOTA Matrices &amp; Three-Track Cost Anti-Drift Rules (<code>[B-Official Docs &amp; Paper]</code>)</h2>
 <blockquote>
-<p><strong>Single Source &amp; Live Cost Calculator</strong>: All 10 closed-source families / 17 system cards, 2026–2027 Q1 deprecation and price-hike timelines, 7 SOTA matrices (Matrices 1–7), and commercial vs. self-hosted cost tables render automatically from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> inside <strong><a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (Tabs 1–4). Interactive dual-H100 HA break-even checks also run in <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>.</p>
+<p><strong>Single Source &amp; Live Cost Calculator</strong>: All 10 closed-source families / 17 system cards, 2026–2027 Q1 deprecation and price-hike timelines, 7 SOTA matrices (Matrices 1–7), and commercial vs. self-hosted cost tables render automatically from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> inside <strong><a href="../../site_en/ecosystem.html#tab-pricing">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (Tabs 1–4). Interactive dual-H100 HA break-even checks also run in <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>.</p>
 </blockquote>
 <p>Enforce five anti-drift guardrails whenever reading leaderboards, closed APIs, or cost snapshots:</p>
 <ol>
 <li><strong>Never merge split revisions or checkpoint sizes</strong>: Keep Open ASR 8-set, 7-set, and 2026 9-set separate; <code>MMAU</code> original <code>test-mini</code> vs. <code>v05.15.25</code> differs by 5–6 pp; split <code>Video-MME</code> by <code>w/ audio</code>, <code>w/o sub</code>, and <code>w/ sub</code>; separate <code>CosyVoice 3</code> 0.5B vs. 1.5B.</li>
 <li><strong>Track simulator versions and deprecated APIs</strong>: Separate $\tau^3$-Voice <code>user_sim_v1.1</code> from <code>v1.0</code>. Never carry deprecated <code>grok-voice-think-fast-1.0</code> scores onto <code>Grok Voice 3.0</code>, and archive <code>gemini-live-1 / duplex-1</code> and <code>gpt-live-1.2</code> distinctly from earlier previews.</li>
 <li><strong>Verify negative evidence</strong>: As of <code>2026-12-25</code>, open <strong>Meta Llama 4</strong> weights include no native audio encoder (and there is no Llama 5 audio); <strong>Apple AFM (<code>2507.13575</code>)</strong> is text+vision only (speech lives in <code>SpeLangy</code>/<code>SALAD</code>); <strong>Gemma 4</strong> supports native audio on <code>E2B</code>/<code>E4B</code>/<code>12B Unified</code> only.</li>
-<li><strong>Check deprecation timelines before sign-off</strong>: Inspect Tab 4 of the <a href="../../site_en/ecosystem.html">Ecosystem Dashboard</a> for sunset dates (OpenAI 2027 Q1 retirements, Google <code>lyria-realtime-exp</code> shutdown, <code>gemini-3.8-flash-tts</code> 2027-01-01 repricing, and Hume AI EVI permanent sunset).</li>
+<li><strong>Check deprecation timelines before sign-off</strong>: Inspect Tab 4 of the <a href="../../site_en/ecosystem.html#tab-pricing">Ecosystem Dashboard</a> for sunset dates (OpenAI 2027 Q1 retirements, Google <code>lyria-realtime-exp</code> shutdown, <code>gemini-3.8-flash-tts</code> 2027-01-01 repricing, and Hume AI EVI permanent sunset).</li>
 <li><strong>Compare three tracks on one workload</strong>: Normalize around a 5-minute 10-turn call, account for prefix-cache hit rates (avoiding <code>3.5×–5.9×</code> $O(K^2)$ miss bills), and include dual-H100 HA fixed costs (<code>dual_h100_ha_floor</code> break-even <strong><code>347k–1,119k min/mo</code></strong>; unredundant <code>h_ha_0</code> floor <strong><code>278k–1,071k min/mo</code></strong>).</li>
 </ol>
 <h3 id="sec-2-1">2.1 Seven Quantitative SOTA Matrices (Mapped to <code>2026-12.json</code> &amp; <code>ecosystem.html</code>)</h3>
@@ -458,11 +464,820 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-2-3">2.3 Extended Book-Wide Model, Framework &amp; Benchmark Reference Index (88 Entries)</h3>
+<p>Long-tail models, frameworks, and specialized benchmarks cited across Chapters 1–20 (outside the 268 pinned repositories in <code>SOURCES.lock.json</code>, yet cross-referenced to this handbook and the ecosystem board) are indexed below and compiled by <code>scripts/site_data_bundle.py</code> into the searchable extended catalog of <strong><a href="../../site_en/ecosystem.html#tab-repos">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> without altering the 268 pinned repository count. Entries lacking a public arXiv identifier or open weights state verified provenance and licensing boundaries without speculation.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (ID / Name)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">ID</th>
+<th scope="col" style="text-align: left;">Name</th>
+<th scope="col" style="text-align: center;">Chapter</th>
+<th scope="col" style="text-align: left;">Category &amp; Role</th>
+<th scope="col" style="text-align: left;">Verified Source / arXiv</th>
+<th scope="col" style="text-align: left;">License &amp; Compliance Boundary</th>
+<th scope="col" style="text-align: left;">Concise Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>EXT-01</strong></td>
+<td style="text-align: left;"><code>AudioLM</code></td>
+<td style="text-align: center;"><code>Ch01</code></td>
+<td style="text-align: left;">Discrete audio language model</td>
+<td style="text-align: left;"><code>arXiv:2209.03143</code> (Google)</td>
+<td style="text-align: left;">Closed research paper (no official open weights)</td>
+<td style="text-align: left;">Foundational two-stage semantic and acoustic discrete audio language modeling</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-02</strong></td>
+<td style="text-align: left;"><code>AudioPaLM</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch11</code></td>
+<td style="text-align: left;">Speech-text unified LM</td>
+<td style="text-align: left;"><code>arXiv:2306.12925</code> (Google)</td>
+<td style="text-align: left;">Closed research paper (no official open weights)</td>
+<td style="text-align: left;">Shared vocabulary unifying speech and text understanding, translation, and generation</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-03</strong></td>
+<td style="text-align: left;"><code>XLS-R</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">Cross-lingual SSL encoder</td>
+<td style="text-align: left;"><code>arXiv:2111.09296</code> (Meta)</td>
+<td style="text-align: left;">Open research weights (MIT code; verify model card)</td>
+<td style="text-align: left;">Large-scale wav2vec 2.0 cross-lingual speech encoder across 128 languages</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-04</strong></td>
+<td style="text-align: left;"><code>Data2Vec 2.0</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">Multimodal SSL encoder</td>
+<td style="text-align: left;">Meta <code>fairseq</code> paper and codebase</td>
+<td style="text-align: left;">MIT code and public weights (verify model card)</td>
+<td style="text-align: left;">Unified teacher-student self-supervised pretraining across vision, speech, and text</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-05</strong></td>
+<td style="text-align: left;"><code>mHuBERT-147</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">147-language compact SSL encoder</td>
+<td style="text-align: left;">Multilingual HuBERT family (see Ch02)</td>
+<td style="text-align: left;">Open academic model (verify commercial terms)</td>
+<td style="text-align: left;">Compact discrete speech unit encoder pretrained across 147 languages</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-06</strong></td>
+<td style="text-align: left;"><code>XEUS</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">Massively multilingual SSL encoder</td>
+<td style="text-align: left;">ESPnet / CMU multilingual SSL (see Ch02)</td>
+<td style="text-align: left;">Apache-2.0 ecosystem (verify weight card and data)</td>
+<td style="text-align: left;">Cross-lingual denoising self-supervised speech encoder spanning thousands of languages</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-07</strong></td>
+<td style="text-align: left;"><code>Single-Codec</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch03</code></td>
+<td style="text-align: left;">Ultra-low-bitrate single-codebook codec</td>
+<td style="text-align: left;">Research prototype (305 bps, see Ch01)</td>
+<td style="text-align: left;">Academic research reference (verify release status)</td>
+<td style="text-align: left;">23.44 Hz single-codebook 13-bit speech discretization targeting ultra-low bitrates</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-08</strong></td>
+<td style="text-align: left;"><code>SemantiCodec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">Dual-path semantic-acoustic codec</td>
+<td style="text-align: left;">Academic neural codec (see Ch03)</td>
+<td style="text-align: left;">Academic research reference (verify upstream repo)</td>
+<td style="text-align: left;">Low-bitrate general audio codec combining semantic tokens and acoustic details</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-09</strong></td>
+<td style="text-align: left;"><code>TiCodec</code></td>
+<td style="text-align: center;"><code>Ch03 / Ch09</code></td>
+<td style="text-align: left;">Time-invariant/variant neural codec</td>
+<td style="text-align: left;">Academic neural codec (40 tok/s, see Ch09)</td>
+<td style="text-align: left;">Academic research reference (verify upstream repo)</td>
+<td style="text-align: left;">Disentangles time-invariant speaker identity from frame-level acoustic codes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-10</strong></td>
+<td style="text-align: left;"><code>FunCodec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">Open neural audio codec toolkit</td>
+<td style="text-align: left;">Tongyi FunCodec toolkit (see Ch03)</td>
+<td style="text-align: left;">Open toolkit (audit code and each weight card)</td>
+<td style="text-align: left;">Training and inference framework supporting frequency- and time-domain neural codecs</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-11</strong></td>
+<td style="text-align: left;"><code>Voxtral Codec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">Hybrid semantic VQ + acoustic FSQ codec</td>
+<td style="text-align: left;"><code>arXiv:2603.25551</code> (Mistral)</td>
+<td style="text-align: left;">Modality split (<code>L03</code>: ASR Apache-2.0 / 4B-TTS NC)</td>
+<td style="text-align: left;">12.5 Hz hybrid semantic VQ and acoustic FSQ dual branch preventing codebook collapse</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-12</strong></td>
+<td style="text-align: left;"><code>NanoCodec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">Low-frame-rate FSQ speech codec</td>
+<td style="text-align: left;"><code>arXiv:2508.05835</code> (NVIDIA)</td>
+<td style="text-align: left;">NeMo ecosystem (verify checkpoint model card)</td>
+<td style="text-align: left;">Finite scalar quantization audio codec built for ultra-fast speech LLM inference</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-13</strong></td>
+<td style="text-align: left;"><code>ToneUnit</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">Tonal-language discrete speech units</td>
+<td style="text-align: left;"><code>arXiv:2406.08989</code></td>
+<td style="text-align: left;">Academic research reference (verify code and data)</td>
+<td style="text-align: left;">Bounded FSQ discretization preserving pitch contours and tones in tonal languages</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-14</strong></td>
+<td style="text-align: left;"><code>SpeechLLM-XL</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">Causal chunked streaming LLM-ASR</td>
+<td style="text-align: left;"><code>arXiv:2410.03752</code></td>
+<td style="text-align: left;">Academic research paper (verify weights and data)</td>
+<td style="text-align: left;">Streaming LLM transcription using causal audio chunks and cross-chunk KV reuse</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-15</strong></td>
+<td style="text-align: left;"><code>NIM4-ASR</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">Real-time customizable LLM-ASR</td>
+<td style="text-align: left;"><code>arXiv:2604.18105</code></td>
+<td style="text-align: left;">Paper and enterprise reference (verify release terms)</td>
+<td style="text-align: left;">Real-time LLM-based ASR balancing low latency, noise robustness, and customization</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-16</strong></td>
+<td style="text-align: left;"><code>Calm-Whisper</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">Whisper non-speech hallucination guard</td>
+<td style="text-align: left;"><code>arXiv:2505.12969</code></td>
+<td style="text-align: left;">Academic method (adaptable to MIT Whisper inference)</td>
+<td style="text-align: left;">Identifies and calms anomalous cross-attention heads driving silence loops</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-17</strong></td>
+<td style="text-align: left;"><code>Careless Whisper</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">Silence hallucination harm audit</td>
+<td style="text-align: left;"><code>arXiv:2402.08021</code></td>
+<td style="text-align: left;">Academic evaluation study (research reference)</td>
+<td style="text-align: left;">Systematically measures hallucination harms emitted by Whisper on silent segments</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-18</strong></td>
+<td style="text-align: left;"><code>DF-ASR</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">Semantic-aware post-ASR ITN</td>
+<td style="text-align: left;"><code>arXiv:2609.02901</code></td>
+<td style="text-align: left;">Academic method (post-processing reference)</td>
+<td style="text-align: left;">Distinguishes mandatory numeral formatting from protected idioms during ITN</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-19</strong></td>
+<td style="text-align: left;"><code>Hy-SimulMT-30B-A3B</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">Sparse MoE simultaneous translation</td>
+<td style="text-align: left;"><code>Tencent-Hunyuan/Hy-SimulMT</code> (<code>C3-63</code>)</td>
+<td style="text-align: left;">Apache-2.0 code (verify HF model card for weights)</td>
+<td style="text-align: left;">30B total / 3B active sparse MoE architecture for real-time speech translation</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-20</strong></td>
+<td style="text-align: left;"><code>Seed-LiveInterpret 2.0</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">End-to-end duplex speech translation</td>
+<td style="text-align: left;"><code>arXiv:2507.17527</code> (ByteDance Seed)</td>
+<td style="text-align: left;">Closed technical report (no open weights)</td>
+<td style="text-align: left;">End-to-end low-latency simultaneous speech-to-speech translation with voice preservation</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-21</strong></td>
+<td style="text-align: left;"><code>Fish S2-Pro</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch15</code></td>
+<td style="text-align: left;">Expressive zero-shot TTS</td>
+<td style="text-align: left;"><code>arXiv:2603.08823</code> (<code>C3-10</code>)</td>
+<td style="text-align: left;">Red light (Fish Audio Research License, see <code>L10</code>)</td>
+<td style="text-align: left;">Flagship multilingual zero-shot TTS with zero free commercial quota</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-22</strong></td>
+<td style="text-align: left;"><code>FluentEditor2</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch17</code></td>
+<td style="text-align: left;">Text-based speech editing</td>
+<td style="text-align: left;"><code>arXiv:2410.03719</code></td>
+<td style="text-align: left;">Academic model (verify code and dataset licenses)</td>
+<td style="text-align: left;">Multi-scale acoustic and prosody modeling for seamless local speech editing</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-23</strong></td>
+<td style="text-align: left;"><code>PolyNorm</code></td>
+<td style="text-align: center;"><code>Ch05</code></td>
+<td style="text-align: left;">Few-shot LLM TTS text normalization</td>
+<td style="text-align: left;"><code>arXiv:2511.03080</code></td>
+<td style="text-align: left;">Academic method (verify upstream code license)</td>
+<td style="text-align: left;">Resolves ambiguous symbols, fractions, and multilingual expressions before TTS</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-24</strong></td>
+<td style="text-align: left;"><code>Music-Flamingo</code></td>
+<td style="text-align: center;"><code>Ch07 / Ch08</code></td>
+<td style="text-align: left;">Raw-audio full-song music understanding</td>
+<td style="text-align: left;"><code>arXiv:2511.10289</code></td>
+<td style="text-align: left;">Research/NC weights (see <code>L12</code>; verify weight card)</td>
+<td style="text-align: left;">Raw-audio music foundation model targeting structure, timbre, and long-form reasoning</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-25</strong></td>
+<td style="text-align: left;"><code>Qwen3-Omni-Captioner</code></td>
+<td style="text-align: center;"><code>Ch07</code></td>
+<td style="text-align: left;">Low-hallucination audio captioner</td>
+<td style="text-align: left;"><code>arXiv:2509.17765</code> (<code>C2-02</code>)</td>
+<td style="text-align: left;">Green light (Apache-2.0, Qwen3-Omni family)</td>
+<td style="text-align: left;">Open 30B-A3B fine-grained audio captioner used as a core distillation teacher</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-26</strong></td>
+<td style="text-align: left;"><code>AudioLDM 2</code></td>
+<td style="text-align: center;"><code>Ch08</code></td>
+<td style="text-align: left;">2D U-Net latent diffusion audio gen</td>
+<td style="text-align: left;"><code>arXiv:2308.05734</code></td>
+<td style="text-align: left;">Academic baseline (verify code and AudioSet terms)</td>
+<td style="text-align: left;">General sound and music synthesis via self-supervised language of audio latent diffusion</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-27</strong></td>
+<td style="text-align: left;"><code>OmniForcing</code></td>
+<td style="text-align: center;"><code>Ch08</code></td>
+<td style="text-align: left;">Real-time joint AV generation</td>
+<td style="text-align: left;"><code>arXiv:2603.11647</code></td>
+<td style="text-align: left;">Academic paper (verify weights and training data)</td>
+<td style="text-align: left;">Prefix attention-sink slot suppressing cross-frame interference in live AV generation</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-28</strong></td>
+<td style="text-align: left;"><code>FlexDuo</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">Pluggable full-duplex controller</td>
+<td style="text-align: left;"><code>arXiv:2502.13472</code></td>
+<td style="text-align: left;">Academic framework (verify repo and base model)</td>
+<td style="text-align: left;">Sliding-window state and context manager adding Idle filtering to dialogue LMs</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-29</strong></td>
+<td style="text-align: left;"><code>SyncLLM</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch09</code></td>
+<td style="text-align: left;">Wall-clock synchronous duplex LM</td>
+<td style="text-align: left;"><code>arXiv:2409.15594</code></td>
+<td style="text-align: left;">Academic paper (never cite banned arXiv ID)</td>
+<td style="text-align: left;">160–240 ms wall-clock synchronized chunks with client lookahead against jitter</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-30</strong></td>
+<td style="text-align: left;"><code>SALMONN-omni</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">Codec-free continuous full-duplex LM</td>
+<td style="text-align: left;"><code>arXiv:2505.17060</code> (prior <code>2411.18138</code>)</td>
+<td style="text-align: left;">Academic model (verify base LLM and data terms)</td>
+<td style="text-align: left;">Continuous streaming speech LLM using dynamic thinking states for listening and barge-in</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-31</strong></td>
+<td style="text-align: left;"><code>OmniFlatten</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">Flattened single-stream duplex GPT</td>
+<td style="text-align: left;"><code>arXiv:2410.17799</code></td>
+<td style="text-align: left;">Academic paper (verify Qwen2 base and data terms)</td>
+<td style="text-align: left;">Interleaves user speech and assistant text-audio micro-chunks in a standard GPT</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-32</strong></td>
+<td style="text-align: left;"><code>LSLM</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">Dual-channel fusion duplex prototype</td>
+<td style="text-align: left;">Full-duplex speech LM paper (see Ch09)</td>
+<td style="text-align: left;">Academic prototype (verify open-source status)</td>
+<td style="text-align: left;">Early full-duplex prototype comparing early, middle, and late listen-speak fusion</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-33</strong></td>
+<td style="text-align: left;"><code>TEN Framework</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Multimodal real-time graph runtime</td>
+<td style="text-align: left;"><code>TEN-framework</code> / <code>TEN-VAD</code> (see <code>L08</code>)</td>
+<td style="text-align: left;">Yellow/Red alert (Apache-2.0 with non-OSI rider, <code>L08</code>)</td>
+<td style="text-align: left;">Cross-language C++/Go real-time agent orchestration graph with low-latency TEN VAD</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-34</strong></td>
+<td style="text-align: left;"><code>Mem0</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Persistent agent memory layer</td>
+<td style="text-align: left;">Open agent memory framework (see Ch10)</td>
+<td style="text-align: left;">Apache-2.0 (voiceprint storage triggers BIPA/GDPR)</td>
+<td style="text-align: left;">User-profile and asynchronous long-term memory retrieval for multi-turn voice agents</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-35</strong></td>
+<td style="text-align: left;"><code>Zep</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Temporal knowledge-graph memory</td>
+<td style="text-align: left;"><code>arXiv:2501.13956</code> (Zep / Graphiti)</td>
+<td style="text-align: left;">Open core Apache-2.0 (cloud/enterprise separate)</td>
+<td style="text-align: left;">Temporal knowledge graph tracking evolving cross-session facts with pre-call warming</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-36</strong></td>
+<td style="text-align: left;"><code>Letta</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Tiered virtual-context memory</td>
+<td style="text-align: left;"><code>arXiv:2310.08560</code> (MemGPT / Letta)</td>
+<td style="text-align: left;">Apache-2.0 (hosted cloud governed separately)</td>
+<td style="text-align: left;">OS-inspired memory paging managing long-horizon dialogue state and external storage</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-37</strong></td>
+<td style="text-align: left;"><code>VoiceAgentRAG</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Low-latency real-time voice RAG</td>
+<td style="text-align: left;"><code>arXiv:2603.02206</code></td>
+<td style="text-align: left;">Academic method (engineering reference)</td>
+<td style="text-align: left;">Incremental retrieval architecture reducing synchronous wait on live voice paths</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-38</strong></td>
+<td style="text-align: left;"><code>SpeechRAG</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Direct speech-to-retrieval RAG</td>
+<td style="text-align: left;"><code>arXiv:2412.16500</code></td>
+<td style="text-align: left;">Academic method (engineering reference)</td>
+<td style="text-align: left;">Retrieves relevant context directly from speech to avoid cascaded ASR error drift</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-39</strong></td>
+<td style="text-align: left;"><code>WavRAG</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Audio-integrated spoken RAG</td>
+<td style="text-align: left;"><code>arXiv:2502.14727</code></td>
+<td style="text-align: left;">Academic method (engineering reference)</td>
+<td style="text-align: left;">Jointly integrates raw audio retrieval with spoken dialogue language models</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-40</strong></td>
+<td style="text-align: left;"><code>BS-RoFormer</code></td>
+<td style="text-align: center;"><code>Ch11</code></td>
+<td style="text-align: left;">Band-split vocal source separation</td>
+<td style="text-align: left;"><code>arXiv:2309.02612</code></td>
+<td style="text-align: left;">MIT code (verify music copyright data boundaries)</td>
+<td style="text-align: left;">Core pipeline separator stripping background music to rescue noisy podcast speech</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-41</strong></td>
+<td style="text-align: left;"><code>FlowTTS-GRPO</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch13</code></td>
+<td style="text-align: left;">Online GRPO for flow-matching TTS</td>
+<td style="text-align: left;"><code>arXiv:2606.23190</code></td>
+<td style="text-align: left;">Academic method (pair with clean base and rewards)</td>
+<td style="text-align: left;">Converts deterministic ODEs to equivalent SDEs for multi-objective online TTS RL</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-42</strong></td>
+<td style="text-align: left;"><code>DiffusionNFT</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch13</code></td>
+<td style="text-align: left;">Forward-process diffusion RL</td>
+<td style="text-align: left;"><code>arXiv:2509.16117</code></td>
+<td style="text-align: left;">Academic method (verify paired base license)</td>
+<td style="text-align: left;">Weights forward velocity objectives by positive and negative rewards without ODE inversion</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-43</strong></td>
+<td style="text-align: left;"><code>DuplexPO</code></td>
+<td style="text-align: center;"><code>Ch09 / Ch13</code></td>
+<td style="text-align: left;">Full-duplex preference optimization</td>
+<td style="text-align: left;"><code>arXiv:2607.07148</code></td>
+<td style="text-align: left;">Academic method (verify base and preference data)</td>
+<td style="text-align: left;">Aligns barge-in yielding, backchannel hold, and turn-taking timing via preference RL</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-44</strong></td>
+<td style="text-align: left;"><code>VoxServe</code></td>
+<td style="text-align: center;"><code>Ch14</code></td>
+<td style="text-align: left;">Streaming speech LM serving engine</td>
+<td style="text-align: left;"><code>arXiv:2602.00269</code> (<code>vox-serve/vox-serve</code>)</td>
+<td style="text-align: left;">Open serving system (verify upstream root LICENSE)</td>
+<td style="text-align: left;">Streaming-centric speech LM runtime supporting disaggregated scheduling and SM partitioning</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-45</strong></td>
+<td style="text-align: left;"><code>SPAR-K</code></td>
+<td style="text-align: center;"><code>Ch14</code></td>
+<td style="text-align: left;">Periodic early-exit speech LM speedup</td>
+<td style="text-align: left;"><code>arXiv:2603.09215</code></td>
+<td style="text-align: left;">Academic algorithm (inference reference)</td>
+<td style="text-align: left;">Alternates shallow early exits with periodic full-depth KV resets to cut latency</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-46</strong></td>
+<td style="text-align: left;"><code>IntMeanFlow</code></td>
+<td style="text-align: center;"><code>Ch14</code></td>
+<td style="text-align: left;">Integral-velocity few-step distillation</td>
+<td style="text-align: left;"><code>arXiv:2510.07979</code></td>
+<td style="text-align: left;">Academic method (verify paired base and code)</td>
+<td style="text-align: left;">Replaces costly JVP backprop with integral average velocity for few-step speech flows</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-47</strong></td>
+<td style="text-align: left;"><code>AudioGuard</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">Dual-layer audio safety guardrail</td>
+<td style="text-align: left;"><code>arXiv:2604.08867</code></td>
+<td style="text-align: left;">Academic safety benchmark and guardrail reference</td>
+<td style="text-align: left;">Paired with AudioSafetyBench to block cross-modal audio-text harm and jailbreaks</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-48</strong></td>
+<td style="text-align: left;"><code>CADV</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">Source-separation injection defense</td>
+<td style="text-align: left;"><code>arXiv:2607.28165</code></td>
+<td style="text-align: left;">Academic defense method (audit latency and license)</td>
+<td style="text-align: left;">Separates foreground speaker from hidden background loudspeaker prompt injections</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-49</strong></td>
+<td style="text-align: left;"><code>Redwing</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">Discrete-token graph watermark</td>
+<td style="text-align: left;"><code>arXiv:2609.33774</code></td>
+<td style="text-align: left;">Academic watermarking method (pair with C2PA 2.5)</td>
+<td style="text-align: left;">Third-generation substitution-graph token watermark resisting neural codec laundering</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-50</strong></td>
+<td style="text-align: left;"><code>PeakNetFP</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">Time-stretch-invariant audio fingerprint</td>
+<td style="text-align: left;"><code>arXiv:2506.21086</code></td>
+<td style="text-align: left;">Academic fingerprinting method (verify code license)</td>
+<td style="text-align: left;">Log-ratio spectral peak triads resisting 0.75× and 1.35× playback speed shifts</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-51</strong></td>
+<td style="text-align: left;"><code>Latent-Mark</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">Codec-robust latent audio watermark</td>
+<td style="text-align: left;"><code>arXiv:2603.05310</code></td>
+<td style="text-align: left;">Academic watermarking method (audit IP and code)</td>
+<td style="text-align: left;">Embeds second-generation watermarks inside low-frequency perceptual latent manifolds</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-52</strong></td>
+<td style="text-align: left;"><code>VoicePrivacy</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">Voice anonymization benchmark initiative</td>
+<td style="text-align: left;"><code>arXiv:2005.01387</code> / <code>2601.11846</code></td>
+<td style="text-align: left;">Academic challenge protocol (2024/2026 rules)</td>
+<td style="text-align: left;">Standardizes ignorant and adaptive informed attacker evaluation for voice privacy</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-53</strong></td>
+<td style="text-align: left;"><code>DIFFA-2</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch13 / Ch17</code></td>
+<td style="text-align: left;">Practical discrete diffusion audio LLM</td>
+<td style="text-align: left;"><code>arXiv:2601.23161</code></td>
+<td style="text-align: left;">Academic model (uses VRPO; verify weight card)</td>
+<td style="text-align: left;">Masked discrete diffusion audio LLM for parallel unmasking and general audio understanding</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-54</strong></td>
+<td style="text-align: left;"><code>LLaDA-TTS</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">Masked diffusion TTS and editing</td>
+<td style="text-align: left;"><code>arXiv:2603.26364</code></td>
+<td style="text-align: left;">Academic model (verify weights and corpus terms)</td>
+<td style="text-align: left;">Unifies zero-shot synthesis and in-place speech editing via frozen-context infilling</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-55</strong></td>
+<td style="text-align: left;"><code>OmniVoice</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">Omnilingual diffusion LM TTS</td>
+<td style="text-align: left;"><code>arXiv:2604.00688</code></td>
+<td style="text-align: left;">Academic model (verify weights and corpus terms)</td>
+<td style="text-align: left;">Single-stage diffusion language model targeting broad multilingual zero-shot TTS</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-56</strong></td>
+<td style="text-align: left;"><code>Omni-Diffusion</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">Unified multimodal masked diffusion</td>
+<td style="text-align: left;"><code>arXiv:2603.06577</code></td>
+<td style="text-align: left;">Academic model (verify upstream repo license)</td>
+<td style="text-align: left;">Unified masked discrete diffusion backbone for multimodal understanding and generation</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-57</strong></td>
+<td style="text-align: left;"><code>AudioCALM</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">Continuous autoregressive audio LM</td>
+<td style="text-align: left;"><code>arXiv:2606.23080</code></td>
+<td style="text-align: left;">Academic framework (distinct from text-only CALM)</td>
+<td style="text-align: left;">Continuous latent autoregressive audio generation paired with a one-step flow head</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-58</strong></td>
+<td style="text-align: left;"><code>FlowEdit</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">Lifelong pronunciation flow editing</td>
+<td style="text-align: left;"><code>arXiv:2606.20518</code></td>
+<td style="text-align: left;">Academic method (verify base model and license)</td>
+<td style="text-align: left;">Associative memory editing for lifelong pronunciation correction in flow-matching TTS</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-59</strong></td>
+<td style="text-align: left;"><code>MELLE</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch17</code></td>
+<td style="text-align: left;">Continuous mel-spectrogram AR TTS</td>
+<td style="text-align: left;"><code>arXiv:2407.08551</code></td>
+<td style="text-align: left;">Academic paper (verify implementation and data)</td>
+<td style="text-align: left;">Replaces discrete codecs with variational Gaussian likelihood and spectrogram flux loss</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-60</strong></td>
+<td style="text-align: left;"><code>MeanFlowSE</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">One-step (1-NFE) flow speech enhancement</td>
+<td style="text-align: left;"><code>arXiv:2509.23299</code></td>
+<td style="text-align: left;">Academic model (verify code and training corpora)</td>
+<td style="text-align: left;">Generative speech enhancement compressed to a single forward pass via MeanFlow</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-61</strong></td>
+<td style="text-align: left;"><code>Miipher-2</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">Million-hour offline speech restoration</td>
+<td style="text-align: left;"><code>arXiv:2505.04457</code> (Google)</td>
+<td style="text-align: left;">Closed research paper (frozen USM + adapters)</td>
+<td style="text-align: left;">High-throughput universal restoration architecture built for million-hour corpus cleaning</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-62</strong></td>
+<td style="text-align: left;"><code>Spatial AuT</code></td>
+<td style="text-align: center;"><code>Ch06 / Ch18</code></td>
+<td style="text-align: left;">FOA spatial audio encoder</td>
+<td style="text-align: left;"><code>arXiv:2609.25611</code> (Qwen3.8-Omni-Flash)</td>
+<td style="text-align: left;">Commercial/research disclosure (verify weights)</td>
+<td style="text-align: left;">Dedicated First-Order Ambisonics encoder preserving directional phase cues</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-63</strong></td>
+<td style="text-align: left;"><code>Spatial-AST</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">Spatial audio event and DOA encoder</td>
+<td style="text-align: left;"><code>arXiv:2402.01591</code></td>
+<td style="text-align: left;">Academic model (verify code and spatial corpora)</td>
+<td style="text-align: left;">Jointly classifies 3D acoustic events and regresses sound-source direction of arrival</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-64</strong></td>
+<td style="text-align: left;"><code>ELSA</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">Spatial audio-text contrastive encoder</td>
+<td style="text-align: left;"><code>arXiv:2409.11369</code></td>
+<td style="text-align: left;">Academic model (verify upstream repo and data)</td>
+<td style="text-align: left;">Aligns multichannel spatial acoustic features with directional natural-language captions</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-65</strong></td>
+<td style="text-align: left;"><code>Sci-Phi</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">Spatial audio LLM descriptor</td>
+<td style="text-align: left;"><code>arXiv:2510.05542</code></td>
+<td style="text-align: left;">Academic model (verify base LLM and training data)</td>
+<td style="text-align: left;">Large language model generating structured spatial descriptions of 3D sound scenes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-66</strong></td>
+<td style="text-align: left;"><code>Spatial-Omni</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">FOA multimodal spatial LLM integration</td>
+<td style="text-align: left;"><code>arXiv:2606.10738</code></td>
+<td style="text-align: left;">Academic model (verify upstream repo and base)</td>
+<td style="text-align: left;">Phase-preserving dual-stream FOA injection enabling spatial understanding in omni LLMs</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-67</strong></td>
+<td style="text-align: left;"><code>SAIL</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">Disentangled spatial audio LLM</td>
+<td style="text-align: left;"><code>arXiv:2609.34347</code></td>
+<td style="text-align: left;">Academic model (verify upstream repo and data)</td>
+<td style="text-align: left;">Disentangles semantic and spatial cues to strengthen 3D localization and QA</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-68</strong></td>
+<td style="text-align: left;"><code>HLR-LLM</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">Spatial auditory reasoning LM</td>
+<td style="text-align: left;">Spatial audio LLM family (see Ch18)</td>
+<td style="text-align: left;">Academic research reference (verify release status)</td>
+<td style="text-align: left;">Audio language model targeting spatial localization and complex auditory scene reasoning</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-69</strong></td>
+<td style="text-align: left;"><code>Semantic Hearing</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">Prompted binaural target extraction</td>
+<td style="text-align: left;"><code>arXiv:2311.00320</code></td>
+<td style="text-align: left;">Academic model (verify upstream repo and corpora)</td>
+<td style="text-align: left;">Real-time prompted binaural extraction using shared real masks to preserve sound image</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-70</strong></td>
+<td style="text-align: left;"><code>TaoAvatar</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Real-time AR full-body talking avatar</td>
+<td style="text-align: left;"><code>arXiv:2503.17032</code></td>
+<td style="text-align: left;">Academic system (commercial license required)</td>
+<td style="text-align: left;">11.1 ms latency full-body talking avatar fitting directly inside the EBU R37 window</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-71</strong></td>
+<td style="text-align: left;"><code>AvatarForcing</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">One-step streaming talking avatar</td>
+<td style="text-align: left;"><code>arXiv:2603.14331</code> (related <code>2601.00664</code>)</td>
+<td style="text-align: left;">Academic system (audit video base and detectors)</td>
+<td style="text-align: left;">Real-time interactive talking avatar using local-future sliding windows and 1-step flow</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-72</strong></td>
+<td style="text-align: left;"><code>Wan2.2-S2V</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Cinema-grade audio-to-video DiT</td>
+<td style="text-align: left;"><code>arXiv:2508.18621</code></td>
+<td style="text-align: left;">Open video family (audit weights and face modules)</td>
+<td style="text-align: left;">2D video diffusion DiT generating hair motion and upper-body gestures from speech</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-73</strong></td>
+<td style="text-align: left;"><code>UITron-Speech</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">End-to-end speech-to-GUI agent</td>
+<td style="text-align: left;"><code>arXiv:2506.11127</code></td>
+<td style="text-align: left;">Academic model (verify base and screenshot data)</td>
+<td style="text-align: left;">Combines raw speech instructions and screenshots to predict GUI actions end to end</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-74</strong></td>
+<td style="text-align: left;"><code>GR00T N1</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Open humanoid robot VLA foundation</td>
+<td style="text-align: left;"><code>arXiv:2503.14734</code> (NVIDIA)</td>
+<td style="text-align: left;">NVIDIA Open Model License (review clauses)</td>
+<td style="text-align: left;">Dual-system vision-language-action foundation model for generalist humanoid robots</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-75</strong></td>
+<td style="text-align: left;"><code>VITA-E</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Concurrent embodied multimodal LM</td>
+<td style="text-align: left;"><code>arXiv:2510.21817</code></td>
+<td style="text-align: left;">Academic model (verify upstream repo and data)</td>
+<td style="text-align: left;">Embodied interaction framework supporting concurrent seeing, hearing, speaking, and acting</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-76</strong></td>
+<td style="text-align: left;"><code>Audio-VLA</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Contact-audio robot VLA framework</td>
+<td style="text-align: left;"><code>arXiv:2511.09958</code></td>
+<td style="text-align: left;">Academic framework (verify physical safety gates)</td>
+<td style="text-align: left;">Adds occluded contact-sound perception into vision-language-action manipulation policies</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-77</strong></td>
+<td style="text-align: left;"><code>ListenVLA</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Audio-conditioned robot manipulation</td>
+<td style="text-align: left;"><code>arXiv:2610.16313</code></td>
+<td style="text-align: left;">Academic framework (verify repo and safety gates)</td>
+<td style="text-align: left;">Conditions robotic manipulation policies directly on ambient and spoken audio cues</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-78</strong></td>
+<td style="text-align: left;"><code>SocialVLA</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Human-reaction failure detection gateway</td>
+<td style="text-align: left;"><code>arXiv:2610.02360</code></td>
+<td style="text-align: left;">Academic framework (verify repo and safety gates)</td>
+<td style="text-align: left;">Detects robotic execution failures in real time from human vocal and social reactions</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-79</strong></td>
+<td style="text-align: left;"><code>VoiceGuard</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">Wheelchair assistive E-stop LLM-VLA</td>
+<td style="text-align: left;"><code>arXiv:2611.19984</code></td>
+<td style="text-align: left;">Academic system (assistive safety certification required)</td>
+<td style="text-align: left;">Audio-native LLM-VLA providing millisecond voice emergency stops for assistive arms</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-80</strong></td>
+<td style="text-align: left;"><code>DolphinGemma</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Marine dolphin bioacoustics model</td>
+<td style="text-align: left;">Google marine bioacoustics research (see Ch20)</td>
+<td style="text-align: left;">Research aid (Gemma family; not natural translation)</td>
+<td style="text-align: left;">400M marine acoustics sequence model assisting analysis of spotted dolphin whistles</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-81</strong></td>
+<td style="text-align: left;"><code>animal2vec</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Rare-event animal bioacoustics SSL</td>
+<td style="text-align: left;"><code>arXiv:2406.01253</code></td>
+<td style="text-align: left;">Open academic model (audit bioacoustics data terms)</td>
+<td style="text-align: left;">Raw-audio self-supervised Transformer tailored for sparse wild animal vocalizations</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-82</strong></td>
+<td style="text-align: left;"><code>BirdMAE</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Avian bioacoustics masked autoencoder</td>
+<td style="text-align: left;"><code>arXiv:2504.12880</code></td>
+<td style="text-align: left;">Open academic model (audit code and BirdSet terms)</td>
+<td style="text-align: left;">Spectrogram masked autoencoder pretrained on large-scale BirdSet avian recordings</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-83</strong></td>
+<td style="text-align: left;"><code>BirdSet</code></td>
+<td style="text-align: center;"><code>Ch11 / Ch20</code></td>
+<td style="text-align: left;">Large-scale avian bioacoustics benchmark</td>
+<td style="text-align: left;"><code>arXiv:2403.10380</code></td>
+<td style="text-align: left;">Specialized bioacoustics corpus (isolate from general pool)</td>
+<td style="text-align: left;">Standardized open benchmark for cross-region avian sound classification</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-84</strong></td>
+<td style="text-align: left;"><code>AVEX</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Animal vocalization encoding benchmark</td>
+<td style="text-align: left;"><code>arXiv:2508.11845</code></td>
+<td style="text-align: left;">Open academic benchmark (verify upstream repo)</td>
+<td style="text-align: left;">Evaluates self-supervised and supervised encoders across diverse animal vocalizations</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-85</strong></td>
+<td style="text-align: left;"><code>DCASE NA-BEATs</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Industrial anomaly sound encoder</td>
+<td style="text-align: left;">DCASE Task 2 lineage (<code>2406.07250</code> / <code>2606.01578</code>)</td>
+<td style="text-align: left;">Academic challenge method (verify pretrained weights)</td>
+<td style="text-align: left;">Domain-adapted BEATs approach for unsupervised machine anomalous sound detection</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-86</strong></td>
+<td style="text-align: left;"><code>FD-LLM</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Machine fault diagnosis LLM</td>
+<td style="text-align: left;"><code>arXiv:2412.01218</code></td>
+<td style="text-align: left;">Academic model (target-domain calibration required)</td>
+<td style="text-align: left;">Maps acoustic and vibration signatures into an LLM space for fault diagnosis</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-87</strong></td>
+<td style="text-align: left;"><code>AeroGPT</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Aero-engine bearing fault audio LM</td>
+<td style="text-align: left;"><code>arXiv:2506.16225</code></td>
+<td style="text-align: left;">Academic model (safety-critical offline verification)</td>
+<td style="text-align: left;">Transfers large audio models to detect early aero-engine bearing fault signatures</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-88</strong></td>
+<td style="text-align: left;"><code>Project Euphonia</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">Atypical speech accessibility ASR</td>
+<td style="text-align: left;"><code>arXiv:2409.09190</code> (Google)</td>
+<td style="text-align: left;">Accessibility research (strict clinical/ethics gating)</td>
+<td style="text-align: left;">Personalized ASR research program serving dysarthric and atypical speech speakers</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-3">3. Four-Layer Open-Source License Audit &amp; 29 Traps (<code>L01</code>–<code>L29</code>, <code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>Checking only a GitHub root <code>LICENSE</code> badge invites compliance failures. <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and its sparse fetcher <a href="../../codes/chapters/ch00/upstream/fetch_upstreams.py"><code>upstream/fetch_upstreams.py</code></a> audit four layers across every tracked repository: <strong>code license × weight license × upstream training data inheritance × bundled third-party dependencies</strong>.</p>
 <h3 id="sec-3-1">3.1 Five-Tier Fetch Policy in <code>SOURCES.lock.json</code> (268 Pinned Repositories)</h3>
-<p><a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> (<code>schema_version: 2.1</code>, <code>verified_date: 2026-12-25</code>) pins <strong>268 repositories</strong> across Cat 1–Cat 9 (<code>259</code> GitHub + <code>9</code> Hugging Face, 100% locked to 40-char commit SHAs; browse interactively in the <a href="../../site_en/ecosystem.html">Ecosystem Dashboard</a> and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>). Sparse checkout permits <strong>201 repos</strong> by default (<code>197</code> permissive + <code>4</code> weak copyleft) and isolates <strong>67 repos</strong>: <strong>2 <code>strong_copyleft</code></strong> (<code>Plachtaa/seed-vc</code> GPL-3.0 and <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI, requiring <code>--allow-copyleft</code>) and <strong>65 <code>non_commercial_research</code></strong> (requiring <code>--allow-non-commercial</code>), alongside <code>closed_api_metadata_only</code>.</p>
+<p><a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> (<code>schema_version: 2.1</code>, <code>verified_date: 2026-12-25</code>) pins <strong>268 repositories</strong> across Cat 1–Cat 9 (<code>259</code> GitHub + <code>9</code> Hugging Face, 100% locked to 40-char commit SHAs; browse interactively in the <a href="../../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a> and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>). Sparse checkout permits <strong>201 repos</strong> by default (<code>197</code> permissive + <code>4</code> weak copyleft) and isolates <strong>67 repos</strong>: <strong>2 <code>strong_copyleft</code></strong> (<code>Plachtaa/seed-vc</code> GPL-3.0 and <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI, requiring <code>--allow-copyleft</code>) and <strong>65 <code>non_commercial_research</code></strong> (requiring <code>--allow-non-commercial</code>), alongside <code>closed_api_metadata_only</code>.</p>
 <p>Separate read-only code checkout from production deployment: <code>Amphion</code> and <code>LivePortrait</code> have MIT code, yet shipping their pretrained <code>Emilia</code> weights (<code>L05</code>) or default <code>InsightFace</code> detector (<code>L11</code>) still triggers non-commercial restrictions.</p>
 <h3 id="sec-3-2">3.2 Three Major Commercial-Clean Corrections (Not Non-Commercial)</h3>
 <ol>
@@ -471,7 +1286,7 @@ window.MathJax = {
 <li><strong><code>Emilia-YODAS</code> (<code>2501.15907</code>, 114k+ h)</strong>: Licensed under <strong><code>CC-BY-4.0</code></strong>. Isolating it from original non-commercial <code>Emilia</code> shards yields a clean commercial TTS corpus.</li>
 </ol>
 <h3 id="sec-3-3">3.3 Master Ledger of 29 Four-Layer License Traps (<code>L01</code>–<code>L29</code>)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (ID / Project / Repo)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (ID / Project / Repo)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -687,6 +1502,83 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-3-4">3.4 Global Audio AI Compliance &amp; Labeling Regulatory Timeline (Synced with Ch16 §16.5.3)</h3>
+<p>The table below tracks cross-jurisdiction audio AI compliance and provenance milestones referenced in Chapter 16 (as of <code>2026-12-25</code>, aligned with <code>codes/chapters/ch17/core/privacy_fingerprint.py</code> and <code>Sim-13</code>). It compiles via <code>scripts/site_data_bundle.py</code> into the regulatory schedule panel at the bottom of <strong><a href="../../site_en/ecosystem.html#tab-license">Ecosystem Dashboard (<code>ecosystem.html#tab-license</code>)</a></strong>. This quick reference is engineering guidance rather than formal legal advice; pending bills explicitly preserve legislative status without inventing unverified statute numbers.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (ID / Jurisdiction)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">ID</th>
+<th scope="col" style="text-align: left;">Jurisdiction</th>
+<th scope="col" style="text-align: left;">Statute &amp; Key Clauses</th>
+<th scope="col" style="text-align: left;">Status &amp; Effective Dates</th>
+<th scope="col" style="text-align: left;">Core Audio AI Obligations &amp; Scope</th>
+<th scope="col" style="text-align: left;">Engineering Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>REG-01</strong></td>
+<td style="text-align: left;">European Union (EU)</td>
+<td style="text-align: left;"><code>EU AI Act</code> (Regulation (EU) 2024/1689, Art. 5 &amp; Art. 50)</td>
+<td style="text-align: left;"><strong>In Force</strong> (Art. 5: <code>2025-02-02</code>; Art. 50 guidelines: <code>2026-07-20</code>; Art. 50 in force: <code>2026-08-02</code>; legacy grace ended: <code>2026-12-02</code>)</td>
+<td style="text-align: left;">Art. 5 bans workplace and education emotion recognition; Art. 50(1) mandates AI disclosure for interactive voice agents; Art. 50(2) requires machine-readable provenance marks on synthetic audio</td>
+<td style="text-align: left;">Disable paralinguistic emotion inference in workplace/education paths; disclose AI identity at call onset; pair C2PA 2.5 metadata with codec-robust watermarks</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-02</strong></td>
+<td style="text-align: left;">China (CN)</td>
+<td style="text-align: left;"><code>China GB 45438-2025</code> (Mandatory National Standard for AI-Generated Content Labeling Measures)</td>
+<td style="text-align: left;"><strong>In Force</strong> (<code>2025-09-01</code> effective)</td>
+<td style="text-align: left;">Covers AI-generated synthetic speech and audiovisual media, mandating both explicit user notices and implicit file-level metadata labels resistant to tampering</td>
+<td style="text-align: left;">Ship explicit voice/UI notices together with GB 45438-2025 implicit metadata; test downstream transcoders and CDNs to ensure metadata survives</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-03</strong></td>
+<td style="text-align: left;">United States Federal (US Federal)</td>
+<td style="text-align: left;"><code>FCC TCPA</code> (AI Voice Outbound Ruling &amp; Revocation Rules)</td>
+<td style="text-align: left;"><strong>In Force</strong> (AI voice ruling: <code>2024-02-08</code>; 10-business-day revocation rule: <code>2025-04-11</code>)</td>
+<td style="text-align: left;">Classifies AI-synthesized outbound voice calls under TCPA artificial or prerecorded voice rules requiring prior express consent (<code>$500–$1,500</code> statutory damages per call) and revocation by any reasonable means</td>
+<td style="text-align: left;">Verify prior express consent logs before every outbound call; enforce opt-out via any reasonable method within 10 business days with audit logs</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-04</strong></td>
+<td style="text-align: left;">California, US (US California)</td>
+<td style="text-align: left;"><code>CA SB 1000</code> (amending SB 942 / AB 853) &amp; <code>AB 2602</code></td>
+<td style="text-align: left;"><strong>Enacted / In Force</strong> (AB 2602: <code>2025-01-01</code>; SB 942/AB 853: <code>2026-08-02</code>; SB 1000 signed <code>2026-09-30</code>, repealing <code>1M</code> MAU floor)</td>
+<td style="text-align: left;">SB 1000 repeals SB 942's <code>1M</code> MAU exemption so generative audio providers serving California must supply a free public detector and latent provenance disclosure; AB 2602 restricts broad unrepresented digital voice-replica contract clauses</td>
+<td style="text-align: left;">Provide a free public watermark verification portal (such as <code>SynthID.com</code> or equivalent) and latent provenance at all scales; require explicit scoped rights for voice replicas</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-05</strong></td>
+<td style="text-align: left;">Illinois, US (US Illinois)</td>
+<td style="text-align: left;"><code>Illinois BIPA</code> (740 ILCS 14 §15, amended by <code>SB 2979</code>)</td>
+<td style="text-align: left;"><strong>In Force</strong> (enacted <code>2008</code>; SB 2979 effective <code>2024-08-02</code>)</td>
+<td style="text-align: left;">Protects voiceprints as biometric identifiers requiring written retention/destruction notice and written release; SB 2979 limits identical repeated collection to one accrual per aggrieved person</td>
+<td style="text-align: left;">Store voiceprints only when necessary with written release and purge schedules; otherwise run on-device McAdams or neural voice anonymization before cloud upload</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-06</strong></td>
+<td style="text-align: left;">Tennessee, US (US Tennessee)</td>
+<td style="text-align: left;"><code>Tennessee ELVIS Act</code> (Ensuring Likeness Voice and Image Security Act)</td>
+<td style="text-align: left;"><strong>In Force</strong> (<code>2024-07-01</code> effective)</td>
+<td style="text-align: left;">Explicitly adds voice and AI voice replicas to state publicity-rights protection, imposing liability for unauthorized commercial voice use or tools primarily built to clone voices without authorization</td>
+<td style="text-align: left;">Enforce rights-holder authorization and speaker allowlists for commercial zero-shot voice cloning; block open unauthenticated third-party voice cloning</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-07</strong></td>
+<td style="text-align: left;">United States Federal (US Federal)</td>
+<td style="text-align: left;"><code>US Federal NO FAKES Act</code> (S.4591 / H.R.8915 legislative track)</td>
+<td style="text-align: left;"><strong>Pending (Not Enacted)</strong> (passed Senate Judiciary <code>2026-06-18</code>; pending full Congressional action as of <code>2026-12-25</code>)</td>
+<td style="text-align: left;">Proposes a federal right over digital voice/visual replicas with DMCA-style notice-and-takedown workflows; tracked as a compliance advisory rather than enacted law</td>
+<td style="text-align: left;">Prepare voice-rights verification, speaker blocklists, and rapid notice-and-takedown ticket hooks while tracking final Congressional status</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-svg_arch_hb06_safety_guardrails_privacy" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb06_safety_guardrails_privacy.svg" title="Open full-size figure"><img alt="Real-time audio defense-in-depth safety guardrails and neural voice anonymization loops" src="../../figures_en/svg/svg_arch_hb06_safety_guardrails_privacy.svg" /></a><figcaption>Real-time audio defense-in-depth safety guardrails and neural voice anonymization loops</figcaption></figure>
+<p>Alongside the regulatory timeline, the diagram outlines two pre-launch engineering defenses. The upper loop stacks four real-time safety layers—<code>CADV</code> source separation against ambient injection, <code>AudioGuard</code> logical-OR audio-text blocking, <code>SARSteer</code> inference-time activation steering, and speaker allowlist checks—routing any violation directly to a fail-closed mute or refusal bus. The lower loop contrasts zero-model <code>McAdams</code> LPC pole-angle warping $\phi'$ (preserving glottal excitation) against modern <code>VoicePrivacy</code> three-way content/timbre/prosody neural resynthesis, which sustains higher anonymization EER against informed attackers.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Deploying safety classifiers solely on post-ASR text while omitting <code>CADV</code>/<code>AudioGuard</code> acoustic filters—or relying on a single fixed <code>McAdams</code> coefficient against informed attackers—leaves cross-modal prompt injections and adaptive voiceprint recovery unblocked.</p>
+</blockquote>
 <hr />
 <h2 id="sec-4">4. Citation Verification &amp; Maintainer Governance Pointer</h2>
 <p>All 831 verified arXiv entries live in <a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>. Always confirm primary PDF versions and table numbers rather than copying arXiv IDs from secondary summaries.</p>
@@ -696,7 +1588,7 @@ window.MathJax = {
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Interactive leaderboards, 88 datasets / 88 benchmarks explorer, and three-track cost calculator: <strong><a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>).</li>
+<li>Interactive leaderboards, 88 datasets / 88 benchmarks explorer, and three-track cost calculator: <strong><a href="../../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (rendered from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>).</li>
 <li>Evaluation math, Four Red Lines, and selection trees: <a href="../15_evaluation-benchmarks-selection.html">Chapter 15</a> (<a href="../../figures_en/fig128_concept_four_eval_redlines.png"><code>fig128</code></a>, <a href="../../figures_en/fig129_concept_selection_decision_tree.png"><code>fig129</code></a>, <a href="../../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png"><code>fig160</code></a>) and <a href="../16_safety-watermarking-privacy.html">Chapter 16</a>.</li>
 <li>Companion benchmark authority and governance docs: <a href="../../docs/benchmark-sources.md"><code>docs/benchmark-sources.md</code></a>, <a href="../../docs/source-authority.md#english"><code>docs/source-authority.md</code></a>, <a href="../../docs/evidence-review.md"><code>docs/evidence-review.md</code></a>, and <a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a>.</li>
 </ul>
@@ -704,7 +1596,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

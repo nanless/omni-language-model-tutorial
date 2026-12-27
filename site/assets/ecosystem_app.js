@@ -439,6 +439,57 @@
     return "—";
   }
 
+  function filterRegulations(items, query, statusFilter) {
+    var list = Array.isArray(items) ? items : [];
+    var q = norm(query);
+    var st = statusFilter || "ALL";
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (st !== "ALL" && r.status !== st) continue;
+      if (q) {
+        var blob = norm(
+          [
+            r.id, r.status, r.jurisdiction_zh, r.jurisdiction_en,
+            r.statute_zh, r.statute_en, r.effective_zh, r.effective_en,
+            r.scope_zh, r.scope_en, r.action_zh, r.action_en, r.chapter_ref
+          ].join(" ")
+        );
+        if (blob.indexOf(q) === -1) continue;
+      }
+      out.push(r);
+    }
+    return out;
+  }
+
+  function filterExtendedCatalog(items, query, chapterFilter) {
+    var list = Array.isArray(items) ? items : [];
+    var q = norm(query);
+    var ch = chapterFilter || "ALL";
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (ch !== "ALL") {
+        var chStr = String(it.chapter || "");
+        if (chStr.indexOf(ch) === -1) continue;
+      }
+      if (q) {
+        var blob = norm(
+          [
+            it.id, it.name, it.chapter,
+            it.category_zh, it.category_en,
+            it.source_zh, it.source_en,
+            it.license_zh, it.license_en,
+            it.summary_zh, it.summary_en
+          ].join(" ")
+        );
+        if (blob.indexOf(q) === -1) continue;
+      }
+      out.push(it);
+    }
+    return out;
+  }
+
   if (typeof module !== "undefined" && module && module.exports) {
     module.exports = {
       escHtml: escHtml,
@@ -448,6 +499,8 @@
       computeThreeTrackCosts: computeThreeTrackCosts,
       classifySotaRow: classifySotaRow,
       formatCommercialRate: formatCommercialRate,
+      filterRegulations: filterRegulations,
+      filterExtendedCatalog: filterExtendedCatalog,
       WIZARD_RECIPES: WIZARD_RECIPES
     };
   }
@@ -552,6 +605,19 @@
       licLayers: ["ALL", "代码层", "权重层", "数据层", "依赖层"],
       licAllLayers: "全部四层",
       licStatus: function (s, t, r, y, g) { return "展示 " + s + " / " + t + " 条（总计：红灯 " + r + " · 黄灯 " + y + " · 绿灯 " + g + "）"; },
+      regTitle: "全球音频 AI 合规与标识法规排期速查（承接 Ch16 §16.5.3 · HB-06 §3.4）",
+      regIntro: "同步正文第 16 章四红线合规门禁与 Sim-13 校验核，按法域汇总已生效法规与待决联邦法案进度（工程合规参考，非正式法律意见）。",
+      regFilterPh: "过滤法域或法规（如 EU AI Act / GB 45438 / TCPA / SB 1000 / BIPA / ELVIS / NO FAKES）…",
+      regStatuses: { ALL: "全部状态", in_force: "已生效", enacted: "已签署/已生效", pending: "立法审议中" },
+      regCols: ["编号", "状态", "法域与法规条款", "生效时间与进程", "核心音频 AI 义务", "工程落地动作"],
+      regStatusText: function (s, t) { return "展示 " + s + " / " + t + " 项跨法域法规排期条目"; },
+      extTitle: "全书扩展模型、框架与专题基准对照索引（HB-06 §2.3 · 不计入 268 锁定仓）",
+      extIntro: "收录正文第 1–20 章提及但未全部纳入 268 仓锁表的长尾模型、框架与专题基准，支持按名称、章节或 arXiv 快速检索。",
+      extFilterPh: "检索扩展模型、框架或基准（如 AudioLM / VoxServe / DolphinGemma / DIFFA-2 / VoiceGuard）…",
+      extAllChapters: "全部章节 (Ch01–Ch20)",
+      extCols: ["编号", "名称", "归属章节", "定位与类别", "核验来源 / arXiv", "许可与合规边界", "简要说明"],
+      extStatusText: function (s, t) { return "扩展模型索引命中 " + s + " / " + t + " 项（独立于上方 268 锁定开源仓）"; },
+      repoExtHint: function (n) { return " · 下方扩展模型索引另命中 " + n + " 项"; },
       lifeTitle: "商业 API 停服倒计时与生命周期台账",
       changelogTitle: "版本更新日志与勘误时间线（Changelog & Errata）",
       changelogFilterPh: "搜索勘误/更新日志（如 268 / Sim-14 / 音频 / PDF / 归一化）…",
@@ -630,6 +696,19 @@
       licLayers: ["ALL", "Code", "Weights", "Data", "Dependencies"],
       licAllLayers: "All 4 Layers",
       licStatus: function (s, t, r, y, g) { return "Showing " + s + " / " + t + " rules (Total: Red " + r + " · Yellow " + y + " · Green " + g + ")"; },
+      regTitle: "Global Audio AI Compliance & Labeling Regulatory Timeline (Ch16 §16.5.3 · HB-06 §3.4)",
+      regIntro: "Synced with Chapter 16 release gates and Sim-13, tracking enacted statutes and pending federal bills across jurisdictions (engineering guidance, not formal legal advice).",
+      regFilterPh: "Filter jurisdiction or statute (e.g., EU AI Act, GB 45438, TCPA, SB 1000, BIPA, ELVIS, NO FAKES)...",
+      regStatuses: { ALL: "All Statuses", in_force: "In Force", enacted: "Enacted / In Force", pending: "Pending Bill" },
+      regCols: ["ID", "Status", "Jurisdiction & Statute", "Effective Dates / Track", "Core Audio AI Obligations", "Engineering Action"],
+      regStatusText: function (s, t) { return "Showing " + s + " / " + t + " cross-jurisdiction regulatory entries"; },
+      extTitle: "Extended Book-Wide Model, Framework & Benchmark Index (HB-06 §2.3 · Separate from 268 Pinned Repos)",
+      extIntro: "Covers long-tail models, frameworks, and benchmarks referenced across Chapters 1-20 outside the 268 pinned repositories, searchable by name, chapter, or arXiv ID.",
+      extFilterPh: "Search extended models, frameworks, or benchmarks (e.g., AudioLM, VoxServe, DolphinGemma, DIFFA-2)...",
+      extAllChapters: "All Chapters (Ch01-Ch20)",
+      extCols: ["ID", "Name", "Chapter", "Category & Role", "Verified Source / arXiv", "License & Compliance Boundary", "Summary"],
+      extStatusText: function (s, t) { return "Matched " + s + " / " + t + " extended catalog entries (separate from 268 pinned repos)"; },
+      repoExtHint: function (n) { return " · " + n + " additional hit(s) in Extended Model Index below"; },
       lifeTitle: "Commercial API Sunset Countdown & Lifecycle Ledger",
       changelogTitle: "Edition Changelog & Errata Timeline",
       changelogFilterPh: "Filter changelog & errata (e.g., 268, Sim-14, audio, PDF, normalizer)...",
@@ -1635,6 +1714,141 @@
 
     if (licQ) licQ.addEventListener("input", renderLicenses);
     renderLicenses();
+
+    /* Global Audio AI Regulatory Timeline Panel inside #tab-license (pure DOM API) */
+    var regs = Array.isArray(data.regulations) ? data.regulations : [];
+    var licPanel = doc.getElementById("tab-license") || (licBody.closest ? licBody.closest("section") : null);
+    if (licPanel && regs.length) {
+      var existingReg = doc.getElementById("eco-regulations-block");
+      if (existingReg && existingReg.parentNode) existingReg.parentNode.removeChild(existingReg);
+
+      var regBlock = doc.createElement("div");
+      regBlock.id = "eco-regulations-block";
+
+      var regH2 = doc.createElement("h2");
+      regH2.className = "eco-subsec-title";
+      regH2.textContent = L.regTitle;
+      regBlock.appendChild(regH2);
+
+      var regP = doc.createElement("p");
+      regP.textContent = L.regIntro;
+      regBlock.appendChild(regP);
+
+      var regToolbar = doc.createElement("div");
+      regToolbar.className = "wb-toolbar";
+      var regQ = doc.createElement("input");
+      regQ.id = "reg-q";
+      regQ.className = "wb-search";
+      regQ.type = "search";
+      regQ.autocomplete = "off";
+      regQ.placeholder = L.regFilterPh;
+      regToolbar.appendChild(regQ);
+      regBlock.appendChild(regToolbar);
+
+      var regChips = doc.createElement("div");
+      regChips.id = "reg-status-chips";
+      regChips.className = "wb-chips";
+      var regStatusFilter = "ALL";
+      var regStatusKeys = ["ALL", "in_force", "enacted", "pending"];
+      regStatusKeys.forEach(function (sk) {
+        var b = doc.createElement("button");
+        b.type = "button";
+        b.className = "wb-chip" + (sk === "ALL" ? " is-active" : "");
+        b.textContent = L.regStatuses[sk];
+        b.addEventListener("click", function () {
+          regStatusFilter = sk;
+          Array.prototype.forEach.call(regChips.children, function (btn, idx) {
+            btn.classList.toggle("is-active", regStatusKeys[idx] === regStatusFilter);
+          });
+          renderRegulations();
+        });
+        regChips.appendChild(b);
+      });
+      regBlock.appendChild(regChips);
+
+      var regStatusEl = doc.createElement("div");
+      regStatusEl.id = "reg-status";
+      regStatusEl.className = "wb-status";
+      regStatusEl.setAttribute("aria-live", "polite");
+      regBlock.appendChild(regStatusEl);
+
+      var regWrap = doc.createElement("div");
+      regWrap.className = "table-wrap";
+      regWrap.setAttribute("tabindex", "0");
+      regWrap.setAttribute("role", "region");
+      regWrap.setAttribute("aria-label", L.regTitle);
+      var regTbl = doc.createElement("table");
+      regTbl.className = "eco-table";
+      var regHead = doc.createElement("thead");
+      var regTrH = doc.createElement("tr");
+      L.regCols.forEach(function (colTitle) {
+        var th = doc.createElement("th");
+        th.scope = "col";
+        th.textContent = colTitle;
+        regTrH.appendChild(th);
+      });
+      regHead.appendChild(regTrH);
+      var regBody = doc.createElement("tbody");
+      regBody.id = "reg-body";
+      regTbl.appendChild(regHead);
+      regTbl.appendChild(regBody);
+      regWrap.appendChild(regTbl);
+      regBlock.appendChild(regWrap);
+      licPanel.appendChild(regBlock);
+
+      function renderRegulations() {
+        clear(regBody);
+        var hits = filterRegulations(regs, regQ.value, regStatusFilter);
+        regStatusEl.textContent = L.regStatusText(hits.length, regs.length);
+        for (var i = 0; i < hits.length; i++) {
+          var r = hits[i];
+          var tr = doc.createElement("tr");
+
+          var tdId = doc.createElement("td");
+          var codeId = doc.createElement("code");
+          codeId.textContent = r.id;
+          tdId.appendChild(codeId);
+          tr.appendChild(tdId);
+
+          var tdSt = doc.createElement("td");
+          var pill = doc.createElement("span");
+          var pillCls = r.status === "pending"
+            ? "eco-pill--yellow"
+            : (r.status === "enacted" ? "eco-pill--blue" : "eco-pill--red");
+          pill.className = "eco-pill " + pillCls;
+          pill.textContent = L.regStatuses[r.status] || r.status;
+          tdSt.appendChild(pill);
+          tr.appendChild(tdSt);
+
+          var tdStatute = doc.createElement("td");
+          var stStrong = doc.createElement("strong");
+          stStrong.textContent = IS_EN ? (r.statute_en || r.statute_zh) : (r.statute_zh || r.statute_en);
+          tdStatute.appendChild(stStrong);
+          var jurDiv = doc.createElement("div");
+          jurDiv.className = "gl-en";
+          jurDiv.textContent = IS_EN ? (r.jurisdiction_en || r.jurisdiction_zh) : (r.jurisdiction_zh || r.jurisdiction_en);
+          tdStatute.appendChild(jurDiv);
+          tr.appendChild(tdStatute);
+
+          var tdEff = doc.createElement("td");
+          tdEff.textContent = IS_EN ? (r.effective_en || r.effective_zh) : (r.effective_zh || r.effective_en);
+          tr.appendChild(tdEff);
+
+          var tdScope = doc.createElement("td");
+          tdScope.textContent = IS_EN ? (r.scope_en || r.scope_zh) : (r.scope_zh || r.scope_en);
+          tr.appendChild(tdScope);
+
+          var tdAct = doc.createElement("td");
+          tdAct.textContent = IS_EN ? (r.action_en || r.action_zh) : (r.action_zh || r.action_en);
+          tr.appendChild(tdAct);
+
+          regBody.appendChild(tr);
+        }
+      }
+
+      regQ.addEventListener("input", renderRegulations);
+      renderRegulations();
+    }
   }
 
   /* ---------------- Tab 5: Evaluation Metric Rulers (7 Metrics) ---------------- */
@@ -1956,7 +2170,14 @@
         hits.push(r);
       }
       if (repoStatus) {
-        repoStatus.textContent = L.repoStatus(hits.length, repos.length, data.cutoff_date || "2026-12-25");
+        var statusTxt = L.repoStatus(hits.length, repos.length, data.cutoff_date || "2026-12-25");
+        if (q && Array.isArray(data.extended_catalog) && data.extended_catalog.length) {
+          var extMatches = filterExtendedCatalog(data.extended_catalog, q, "ALL");
+          if (extMatches.length) {
+            statusTxt += L.repoExtHint(extMatches.length);
+          }
+        }
+        repoStatus.textContent = statusTxt;
       }
       for (var k = 0; k < hits.length; k++) {
         var item = hits[k];
@@ -2024,6 +2245,150 @@
     if (repoCat) repoCat.addEventListener("change", renderRepos);
     if (repoTier) repoTier.addEventListener("change", renderRepos);
     renderRepos();
+
+    /* 6D. Extended Book-Wide Model, Framework & Benchmark Catalog (HB-06 §2.3, separate from 268 repos) */
+    var extItems = Array.isArray(data.extended_catalog) ? data.extended_catalog : [];
+    if (extItems.length) {
+      var existingExt = doc.getElementById("eco-extended-block");
+      if (existingExt && existingExt.parentNode) existingExt.parentNode.removeChild(existingExt);
+
+      var extBlock = doc.createElement("div");
+      extBlock.id = "eco-extended-block";
+
+      var extH2 = doc.createElement("h2");
+      extH2.id = "eco-extended-heading";
+      extH2.className = "eco-subsec-title";
+      extH2.textContent = L.extTitle;
+      extBlock.appendChild(extH2);
+
+      var extIntro = doc.createElement("p");
+      extIntro.textContent = L.extIntro;
+      extBlock.appendChild(extIntro);
+
+      var extToolbar = doc.createElement("div");
+      extToolbar.className = "wb-toolbar";
+      var extQ = doc.createElement("input");
+      extQ.id = "ext-q";
+      extQ.className = "wb-search";
+      extQ.type = "search";
+      extQ.autocomplete = "off";
+      extQ.placeholder = L.extFilterPh;
+      extToolbar.appendChild(extQ);
+
+      var extCh = doc.createElement("select");
+      extCh.id = "ext-ch";
+      extCh.className = "wb-select";
+      var allChOpt = doc.createElement("option");
+      allChOpt.value = "ALL";
+      allChOpt.textContent = L.extAllChapters;
+      extCh.appendChild(allChOpt);
+      var chSet = {};
+      var chList = [];
+      for (var ei = 0; ei < extItems.length; ei++) {
+        var chMatches = String(extItems[ei].chapter || "").match(/Ch\d{2}/g) || [];
+        for (var cm = 0; cm < chMatches.length; cm++) {
+          if (!chSet[chMatches[cm]]) {
+            chSet[chMatches[cm]] = true;
+            chList.push(chMatches[cm]);
+          }
+        }
+      }
+      chList.sort();
+      for (var ci = 0; ci < chList.length; ci++) {
+        var cOpt = doc.createElement("option");
+        cOpt.value = chList[ci];
+        cOpt.textContent = chList[ci];
+        extCh.appendChild(cOpt);
+      }
+      extToolbar.appendChild(extCh);
+      extBlock.appendChild(extToolbar);
+
+      var extStatus = doc.createElement("div");
+      extStatus.id = "ext-status";
+      extStatus.className = "wb-status";
+      extStatus.setAttribute("aria-live", "polite");
+      extBlock.appendChild(extStatus);
+
+      var extWrap = doc.createElement("div");
+      extWrap.className = "table-wrap";
+      extWrap.setAttribute("tabindex", "0");
+      extWrap.setAttribute("role", "region");
+      extWrap.setAttribute("aria-label", L.extTitle);
+      var extTbl = doc.createElement("table");
+      extTbl.className = "eco-table";
+      var extHead = doc.createElement("thead");
+      var extTrH = doc.createElement("tr");
+      L.extCols.forEach(function (colTitle) {
+        var th = doc.createElement("th");
+        th.scope = "col";
+        th.textContent = colTitle;
+        extTrH.appendChild(th);
+      });
+      extHead.appendChild(extTrH);
+      var extBody = doc.createElement("tbody");
+      extBody.id = "ext-body";
+      extTbl.appendChild(extHead);
+      extTbl.appendChild(extBody);
+      extWrap.appendChild(extTbl);
+      extBlock.appendChild(extWrap);
+      panel.appendChild(extBlock);
+
+      function renderExtended(overrideQ) {
+        clear(extBody);
+        var activeQ = overrideQ !== undefined ? overrideQ : (extQ.value || (repoQ ? repoQ.value : ""));
+        var hits = filterExtendedCatalog(extItems, activeQ, extCh.value);
+        extStatus.textContent = L.extStatusText(hits.length, extItems.length);
+        for (var i = 0; i < hits.length; i++) {
+          var item = hits[i];
+          var tr = doc.createElement("tr");
+
+          var tdId = doc.createElement("td");
+          var codeId = doc.createElement("code");
+          codeId.textContent = item.id;
+          tdId.appendChild(codeId);
+          tr.appendChild(tdId);
+
+          var tdName = doc.createElement("td");
+          var strong = doc.createElement("strong");
+          strong.textContent = item.name;
+          tdName.appendChild(strong);
+          tr.appendChild(tdName);
+
+          var tdCh = doc.createElement("td");
+          var chCode = doc.createElement("code");
+          chCode.textContent = item.chapter;
+          tdCh.appendChild(chCode);
+          tr.appendChild(tdCh);
+
+          var tdCat = doc.createElement("td");
+          tdCat.textContent = IS_EN ? (item.category_en || item.category_zh) : (item.category_zh || item.category_en);
+          tr.appendChild(tdCat);
+
+          var tdSrc = doc.createElement("td");
+          tdSrc.textContent = IS_EN ? (item.source_en || item.source_zh) : (item.source_zh || item.source_en);
+          tr.appendChild(tdSrc);
+
+          var tdLic = doc.createElement("td");
+          tdLic.textContent = IS_EN ? (item.license_en || item.license_zh) : (item.license_zh || item.license_en);
+          tr.appendChild(tdLic);
+
+          var tdSum = doc.createElement("td");
+          tdSum.textContent = IS_EN ? (item.summary_en || item.summary_zh) : (item.summary_zh || item.summary_en);
+          tr.appendChild(tdSum);
+
+          extBody.appendChild(tr);
+        }
+      }
+
+      extQ.addEventListener("input", function () { renderExtended(extQ.value); });
+      extCh.addEventListener("change", function () { renderExtended(extQ.value || (repoQ ? repoQ.value : "")); });
+      if (repoQ) {
+        repoQ.addEventListener("input", function () {
+          if (!extQ.value) renderExtended(repoQ.value);
+        });
+      }
+      renderExtended("");
+    }
   }
 
   /* ---------------- Initialize All 6 Tabs & Hash/Query Routing ---------------- */

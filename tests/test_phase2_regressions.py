@@ -474,7 +474,7 @@ class TestThreeTrackEntry(unittest.TestCase):
 class TestTopbarNavigationAndBacklinks(unittest.TestCase):
     """Phase 2 deliverable 4: Built-site topbar nav, responsive CSS, and 26/26 chapter backlinks."""
 
-    STANDALONE_SITE_PAGES = ("index.html", "labs.html", "glossary.html", "ecosystem.html")
+    STANDALONE_SITE_PAGES = ("index.html", "labs.html", "glossary.html", "ecosystem.html", "architectures.html")
 
     def _check_site_pages(self, site_dir: Path, is_en: bool) -> None:
         from scripts.build_site import LEGACY_HTML_REDIRECTS
@@ -488,7 +488,7 @@ class TestTopbarNavigationAndBacklinks(unittest.TestCase):
             + len(v2_ex)
         )
         self.assertEqual(len(authored_chapters(manifest)), 26)
-        self.assertEqual(expected_pages, 61, f"Expected 61 built v2.0 pages, got {expected_pages}")
+        self.assertEqual(expected_pages, 62, f"Expected 62 built v2.0 pages, got {expected_pages}")
         for standalone in self.STANDALONE_SITE_PAGES:
             self.assertTrue((site_dir / standalone).is_file(), f"Missing standalone page {site_dir.name}/{standalone}")
         pages = sorted(p for p in site_dir.rglob("*.html") if not (p.parent == site_dir and p.name in LEGACY_HTML_REDIRECTS))

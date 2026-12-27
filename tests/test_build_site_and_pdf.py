@@ -552,13 +552,19 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
         self.assertEqual(len(authored_research(self.manifest)), 8)
         v2_arch = self.manifest.get("v2_architecture") or {}
         exercise_books = v2_arch.get("exercise_books") or []
-        interactive_pages = {"glossary.html", "ecosystem.html", "labs.html", "index.html"} if v2_arch else {"glossary.html", "ecosystem.html"}
+        interactive_pages = (
+            {"glossary.html", "ecosystem.html", "labs.html", "index.html", "architectures.html"}
+            if v2_arch
+            else {"glossary.html", "ecosystem.html"}
+        )
         for label, site_dir in (("zh", SITE_ZH), ("en", SITE_EN)):
             with self.subTest(site=label):
                 actual_pages = set(self.site_data[label])
                 self.assertTrue(interactive_pages.issubset(actual_pages))
-                # 26 chapters + 8 handbooks + 4 standalone hub pages (index, labs, glossary, ecosystem) + 23 exercise books = 61
+                # 26 chapters + 8 handbooks + 5 standalone hub pages (index, labs, glossary, ecosystem, architectures) + 23 exercise books = 62
                 expected_total = self.expected_page_count + len(interactive_pages) + len(exercise_books)
+                if v2_arch:
+                    self.assertEqual(expected_total, 62)
                 self.assertEqual(len(actual_pages), expected_total)
                 if os.name == "posix":
                     for path in (site_dir, site_dir / "research"):

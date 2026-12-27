@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="../architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="../research/index.html" class="active">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="../labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="../labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="../ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="../glossary.html">📖 交互术语词典</a></li>
@@ -169,7 +170,7 @@ window.MathJax = {
 <li><strong>什么情况可以先跳过</strong>：如果你目前只需部署现成开源模型做推理或搭建 WebRTC 语音智能体，可先跳过本篇直接看 <code>HB-02</code> 或 <code>HB-04</code>。</li>
 </ul>
 <p><strong>手册定位</strong>（信息截止日期：2026-12-25）：本手册对应正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章</a>（音频数据工程与全模态预训练）、<a href="../12_multimodal-sft-and-preference.html">第 12 章</a>（多模态指令微调与离线偏好）、<a href="../13_audio-reinforcement-learning.html">第 13 章</a>（在线音频强化学习与全双工对齐）及 <a href="../23_appendix-advanced-math.html">附录 C</a> <code>§23.1</code>，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>ms-swift</code>）→ 工业级 SFT / <code>verl-omni</code> RL / 数据工程配方 → 抗遗忘配置增量与多卡排障”</strong>四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。</p>
-<p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部训练框架与模型家族注册表及四层许可统一归口交互式 <a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>。端到端双语 LoRA 综合实战详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 营 3</a>。</p>
+<p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部训练框架与模型家族注册表及四层许可统一归口交互式 <a href="../../site/ecosystem.html#tab-repos">全景生态看板（ecosystem.html）</a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>。端到端双语 LoRA 综合实战详见 <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">手册 07 · 营 3</a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 20 行可运行 Hello-World、环境隔离与参数红线 <code>[Tier 1 单卡 GPU]</code></h2>
@@ -474,6 +475,11 @@ swift sft \
 <li><strong>前向传播定向劫持至 Thinker（<code>qwen.py</code> L1667、L1876 与 <code>use_submodel_func</code>）</strong>：加载完成后，两类 Loader 立即调用 <code>swift/model/utils.py</code> 中的 <code>use_submodel_func(base_model, 'thinker')</code>，把顶层模型的 <code>forward</code>、<code>generate</code>、<code>get_input_embeddings</code> 与 <code>gradient_checkpointing_enable</code> 全部重写为直接转发给 <code>base_model.thinker</code>。因此，整个 SFT 训练步只会经过 <code>thinker</code> 及其音视频编码塔，<code>talker</code> 与 <code>token2wav</code> 参数从未参与前向和反向传播。</li>
 <li><strong>ZeRO-2 静默容忍 vs. ZeRO-3 分片钩子死锁</strong>：在 <strong>DeepSpeed ZeRO-2</strong> 下，模型参数本身不跨卡切分，未参与前向的 <code>talker</code> 参数只多占一份静态显存，不会阻断梯度归约；但在 <strong>DeepSpeed ZeRO-3</strong> 下，引擎初始化阶段会对模块树中所有已注册子模块安装参数分片与前向/反向 <code>all-gather</code> 生命周期钩子。由于 <code>talker</code> 参数既被 ZeRO-3 切分纳管，又被 <code>use_submodel_func</code> 永久绕过，极易在参数收集计数、混合精度 checkpoint 保存或跨 rank 同步屏障处触发状态不一致与通信卡死，同时白白消耗大量分片显存。</li>
 </ol>
+<figure id="fig-svg_arch_hb03_msswift_verlomni_zero_topology" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg" title="点击查看原尺寸图"><img alt="多模态后训练、RL 分布式拓扑与 ZeRO-3 跨卡死锁红线" src="../../figures/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg" /></a><figcaption>多模态后训练、RL 分布式拓扑与 ZeRO-3 跨卡死锁红线</figcaption></figure>
+<p>结合上图三栏可直接对照全模态训练与分布式 RL 的进程拓扑：左栏展示 <code>ms-swift</code> SFT/LoRA 冻结感知前端、仅激活 Thinker 反传并在建图期跳过 Talker，导出后再将原基座 <code>talker.*</code> 与 <code>token2wav.*</code> 分片回拼；右栏展示 <code>verl-omni</code> HybridFlow 将 FSDP/Megatron 策略训练群与 <code>vllm-omni</code> 异步 Rollout 采样群解耦，每步经权重同步通道对接多维裁判；底栏直观标出 ZeRO-2 安全通行与 ZeRO-3 分片钩子在未前向分支处撞墙死锁的分界。</p>
+<blockquote>
+<p><strong>失效红线</strong>：在 DeepSpeed ZeRO-3 或 Megatron-Core 下微调 Qwen-Omni 若漏配 <code>ENABLE_AUDIO_OUTPUT=0</code>，会在首步参数收集或保存检查点时触发跨卡死锁；合并权重后若未按 <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">手册 07 · 营 3</a> 回拼 <code>talker.*</code> 与 <code>token2wav.*</code> 分片，上线 <code>vllm serve --omni</code> 会直接报缺塔崩溃。</p>
+</blockquote>
 <pre><code class="language-python"># 关键核验片段：ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
 def get_config(self, model_dir: str):
     self._check_qwen_omni_utils()
@@ -819,7 +825,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 <hr />
 <h2 id="sec-5">5. 抗遗忘配置增量、多卡排障与全景生态入口</h2>
 <blockquote>
-<p><strong>单一事实源直达</strong>：<code>ms-swift</code> 全量模型注册表与九大开源训练框架（<code>TRL</code>、<code>OpenRLHF</code>、<code>ESPnet</code>、<code>SLAM-LLM</code>、<code>Amphion</code>、<code>WeNet</code>、<code>NeMo</code>、<code>LLaMA-Factory</code>、<code>Unsloth</code>）的四层许可横评已统一归口至交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> Cat 4 与 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 自动渲染）及 <strong><a href="06_benchmarks_errata_and_licenses.html">HB-06</a></strong>。</p>
+<p><strong>单一事实源直达</strong>：<code>ms-swift</code> 全量模型注册表与九大开源训练框架（<code>TRL</code>、<code>OpenRLHF</code>、<code>ESPnet</code>、<code>SLAM-LLM</code>、<code>Amphion</code>、<code>WeNet</code>、<code>NeMo</code>、<code>LLaMA-Factory</code>、<code>Unsloth</code>）的四层许可横评已统一归口至交互式 <strong><a href="../../site/ecosystem.html#tab-repos">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> Cat 4 与 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 自动渲染）及 <strong><a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a></strong>。</p>
 </blockquote>
 <h3 id="sec-5-1">5.1 抗遗忘配置增量与多卡排障矩阵（<code>[C-隔离环境复现配方]</code>）</h3>
 <p>五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章</a> <code>§11.5</code>、<a href="../12_multimodal-sft-and-preference.html">第 12 章</a> <code>§12.1–12.2</code> 及多流 SFT 掩码图 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：</p>
@@ -924,15 +930,15 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 <ul>
 <li>语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 <a href="../11_data-engineering-and-multimodal-pretraining.html">第 11 章 · 音频数据工程与四模态全模态预训练</a>。</li>
 <li>对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文 <a href="../12_multimodal-sft-and-preference.html">第 12 章 · 多模态 SFT 与离线偏好</a>、<a href="../13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习</a> 与 <a href="../23_appendix-advanced-math.html">附录 C</a> <code>§23.1</code>（配套图 <a href="../../figures/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>、<a href="../../figures/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>、<a href="../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>、<a href="../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a> 与 <a href="../../figures/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>）。</li>
-<li>端到端双语 Omni LoRA 微调与评测部署综合实战：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 2</a>。</li>
-<li>零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 <a href="05_exercises_audio_and_labs.html">手册 05</a> 中的 <code>E12-01</code>～<code>E12-10</code>、<code>E13-01</code>～<code>E13-08</code> 与 Lab 5。</li>
-<li>上游训练框架与许可台账：详见 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 与 <a href="06_benchmarks_errata_and_licenses.html">手册 06</a>。</li>
+<li>端到端双语 Omni LoRA 微调与评测部署综合实战：详见 <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">手册 07 · 营 3</a>。</li>
+<li>零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 <a href="05_exercises_audio_and_labs.html#sec-2-3">手册 05</a> 中的 <code>E12-01</code>～<code>E12-10</code>、<code>E13-01</code>～<code>E13-08</code> 与 Lab 5。</li>
+<li>上游训练框架与许可台账：详见 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 与 <a href="06_benchmarks_errata_and_licenses.html#sec-3-3">手册 06</a>。</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -440,11 +441,61 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<h2 id="h2-system-design-capstone-cap-07">System Design Capstone (CAP-07)</h2>
+<p><a id="cap-07"></a></p>
+<h4 id="h4-cap-07-t5-system-design-capstone-ant">CAP-07 <code>[T5 · System Design Capstone]</code>: Anti-Audio-Blind Acoustic Reasoning System for Sarcastic QA Auditing</h4>
+<p><strong>Production Scenario &amp; Hard Constraints</strong>: A commercial customer-service QA platform audits <code>50,000</code> dual-channel complaint calls daily (<code>3–15 min</code> each). High-risk callers routinely deliver biting sarcasm beneath polite literal words—anchored by <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav"><code>sarcasm_en_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">Use the WAV link above to download.</audio> (<em>"Oh great, you really nailed it!"</em>)—while agent backgrounds occasionally include alarms or overlapping voices (see <a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav"><code>ch07_scene_alarm_plus_voice.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">Use the WAV link above to download.</audio>). Production sets three non-negotiable rules: (1) <strong>clean commercial licensing</strong> (exclude non-commercial <code>L12</code> weights; see <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a> and <a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard · License Matrix</a>); (2) sarcasm miss rate <code>&lt; 8%</code> with <code>0</code> benign over-refusal drift; and (3) multi-hop acoustic reasoning backed by exact onset/offset timestamps.</p>
+<p><strong>Complete the following four system design deliverables in order</strong>:</p>
+<ol>
+<li><strong>End-to-End Architecture Diagram</strong>: Sketch the full QA pipeline covering the multi-rate acoustic front-end, per-speaker z-norm calibration, dual-granularity paralinguistic branch, order-preserving projector, acoustically grounded reasoning backbone, <code>replay_segment</code> tool, and AudioSAE/SARSteer steering layer. Label frame rates (<code>Hz</code>), solid data buses, and red/green control feedback paths at every boundary.</li>
+<li><strong>Anti-Blindness &amp; Frame-Rate Ledger</strong>: Derive the upper bound on text-fusion weight $\alpha$ from Eq. <code>(7-6)</code> using $\Delta_a=3.2,\ \Delta_t=4.0$. Explain why event counting and timestamp localization forbid global mean pooling and require pulse-detection rate $f_r \ge 2/\Delta t_{\mathrm{event}}$.</li>
+<li><strong>Two Fault-Injection Drills</strong>:<ul>
+<li><strong>Fault A (Front-End Downsampling &amp; Pooling Mismatch)</strong>: Before launch, an engineer inserts global temporal mean pooling after the encoder and drops the frame rate to <code>5 Hz</code> to cut compute. Quantify the exact failure on <code>110 ms</code> pulse counting (<code>E07-06</code>), $A\to B$ vs. $B\to A$ order discrimination (Eq. <code>7-4</code>), and frame-level IoU on <code>ch07_scene_alarm_plus_voice.wav</code>, then specify the minimal fix.</li>
+<li><strong>Fault B (Ungrounded Long CoT + Raw Safety Steering)</strong>: The team enables unanchored <code>400</code>-token <code>&lt;think&gt;</code> chains, injects safety refusal vector $\mathbf{v}_{\mathrm{ref}}$ without orthogonal projection against benign subspace $\mathbf{Q}_{\mathrm{safe}}$, and sets AudioSAE suppression to $\gamma = 2.1$. Use Eqs. <code>(7-7)</code>, <code>(7-8)</code>, and <code>(7-13)</code> to quantify attention collapse, inverted-scaling loss, and clean-speech WER / over-refusal drift, then write a three-step closed-loop fix.</li>
+</ul>
+</li>
+<li><strong>Online Evaluation &amp; Anti-Shortcut Suite</strong>: Design offline regression and canary monitoring metrics explaining why WA, UA, Macro-F1, MISHAP-Bench open-ended rubric audits, and counterfactual audio masking must run together.</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Grading Rubric & Reference Architecture Key</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Grading Dimension / Max)"><table>
+<thead>
+<tr>
+<th scope="col">Grading Dimension</th>
+<th scope="col" style="text-align: right;">Max</th>
+<th scope="col">Key Criteria (Self-Check Item by Item)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Architecture Completeness &amp; Licensing</strong></td>
+<td style="text-align: right;"><strong>25 pts</strong></td>
+<td>Connects <code>&gt;= 12.5 Hz</code> order-preserving front-end + speaker z-norm + frame/utterance paralinguistics + grounded reasoning backbone + <code>replay_segment(t1, t2, fps=100)</code> + AudioSAE/SARSteer (15 pts); selects commercially clean components (<code>MiDashengLM-7B</code> / <code>Qwen3-Omni-Captioner</code> / verified <code>Step-Audio-R1</code> path) and explicitly excludes <code>AF-Next</code> non-commercial <code>L12</code> weights (10 pts).</td>
+</tr>
+<tr>
+<td><strong>2. Mathematical Bounds &amp; Rate Ledger</strong></td>
+<td style="text-align: right;"><strong>25 pts</strong></td>
+<td>Applies Eq. <code>(7-6)</code> cleanly to get flip point $\alpha^* = 3.2/7.2 \approx 0.444$, capping fusion at $\alpha \lt  0.40$ or adding SECap lexical mutual-information penalty (13 pts); computes <code>110 ms</code> pulse floor $f_r \ge 2/0.110 \approx 18.2\ \mathrm{Hz}$ and designs a two-tier <code>12.5–25 Hz</code> coarse scan + <code>100 fps</code> <code>replay_segment</code> zoom (12 pts).</td>
+</tr>
+<tr>
+<td><strong>3. Fault Injection A / B Diagnosis</strong></td>
+<td style="text-align: right;"><strong>30 pts</strong></td>
+<td><strong>Fault A</strong> (15 pts): notes global mean pooling locks reversed cosine at <code>1.0</code> (Eq. <code>7-4</code>), clip broadcast collapses frame IoU below <code>0.20</code>, and <code>5 Hz</code> shrinks <code>5</code> knocks to <code>1–2</code>; restores order-preserving frames and <code>replay_segment</code>. <strong>Fault B</strong> (15 pts): notes unanchored <code>L=400</code> crosses $L^*=44$ and drops to <code>50.4%</code> (<code>1.1%</code> step audio share at <code>s=500</code>), requiring ATT/MGRD floor <code>&gt;= 0.78</code> (<code>81.0%</code> recovery); flags $\gamma=2.1 > 1.8$ damaging clean ASR (reset to <code>[1.15, 1.25]</code>) and applies $(\mathbf{I}-\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top)\mathbf{v}_{\mathrm{ref}}$ to zero benign drift.</td>
+</tr>
+<tr>
+<td><strong>4. Evaluation Rigor &amp; Live Telemetry</strong></td>
+<td style="text-align: right;"><strong>20 pts</strong></td>
+<td>Reports WA, UA, and Macro-F1 jointly with same-sentence sarcasm pairs (<code>sarcasm_en_{sincere,ironic}.wav</code>) in regression (10 pts); adds counterfactual audio masking (flagging TSR shortcuts that still guess right with audio muted) plus open-ended rubric sampling to catch MISHAP hallucinations (10 pts).</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex06_multistream-omni-architectures.html">← Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="ex08_music-sfx-av-generation.html">Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -105,7 +105,7 @@ window.MathJax = {
 <li><a href="#sec-13-1-2">13.1.2 极简序列决策 MDP、重要性比率与 PPO 裁剪（式 13-1、13-2）</a></li>
 <li><a href="#sec-13-1-3">13.1.3 整数看透 GRPO 组内相对优势与 ddof=0（式 13-3）</a></li>
 <li><a href="#sec-13-2">13.2 在线可验证强化学习、音频原生流匹配 RL 与可微 DiffRO</a></li>
-<li><a href="#sec-13-2-1">13.2.1 GRPO 目标、零方差空转账与“机场念经”解药（式 13-4～13-6）</a></li>
+<li><a href="#sec-13-2-1">13.2.1 GRPO 目标、零方差空转账与“机场念经”解药（式 13-4～13-7）</a></li>
 <li><a href="#sec-13-2-2">13.2.2 GSPO 序列级重要性比率与 MoE 专家跳槽解药（式 13-8、13-9）</a></li>
 <li><a href="#sec-13-2-3">13.2.3 DiffRO 直通 Gumbel-Softmax 可微 token 奖励优化（式 13-10、13-11）</a></li>
 <li><a href="#sec-13-2-4">13.2.4 策略门控升级（DAPO / Dr. GRPO / SAPO / CISPO）与音频原生流匹配 RL</a></li>
@@ -150,8 +150,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -173,7 +174,7 @@ window.MathJax = {
       <h1>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</h1>
 <blockquote>
 <p><strong>预计阅读耗时</strong>：首遍主干 <strong>35 分钟</strong>（顺读 §13.1～§13.2 与 §13.3.4 显存红线，亲跑 <code>toy 09</code> 与 <code>Lab 5</code>）；二遍进阶 <strong>60 分钟</strong>（展开 §13.3.1～§13.3.3 全双工/声学锚定/Rubric RLHF 与流匹配 SDE 折叠推导）。</p>
-<p><strong>LLM 工程师快速差分通道</strong>：如果你已熟悉文本 RLVR、GRPO 与 DAPO，迁移到音频只需抓住 <strong>4 处硬核新坑</strong>：</p>
+<p><strong>LLM 工程师快速差分通道</strong>：如果你已熟悉文本 RLVR（可验证奖励强化学习）、GRPO（组相对策略优化）与 DAPO，迁移到音频只需抓住 <strong>4 处关键新坑</strong>：</p>
 <ul>
 <li><strong>新坑 1（§13.2.1）</strong>：音频有天然的“单指标投机”——只拿 WER 当奖励会压出停顿僵硬、语调拉平的“机场念经机器人”，必须叠韵律护栏与 KL 锚定，并严防同组全平局零方差空转；</li>
 <li><strong>新坑 2（§13.2.3–§13.2.4）</strong>：波形声码器不可微且慢，离散语音 token 可走 <strong>DiffRO</strong>（Gumbel-ST 直传冻结感知器跳过声码器），连续流匹配 TTS 则走 <strong><code>FlowTTS-GRPO</code></strong>（每步撒一点小高斯噪声换可算概率比）或 <strong><code>DiffusionNFT</code></strong>（前向速度场正拉负推免 SDE 模糊）；</li>
@@ -243,6 +244,13 @@ $$</p>
 <p>式中的六枚旋钮各司其职：① <strong>采样源 $\pi_{\mathrm{samp}}$</strong>（离线静态日志选 DPO/SimPO/KTO，在线探索选 GRPO 家族）；② <strong>信用信号 $A_j(x, y)$</strong>（组相对优势 GRPO、去分母 Dr. GRPO、声学锚定 MGRD 或 Rubric 裁判）；③ <strong>信任域门控 $w_{j,t}(\theta)$</strong>（逐 token 裁剪 GRPO/DAPO、整句几何均值 GSPO、软门控 SAPO 或停梯度 CISPO）；④ <strong>掩码 $\mathcal{M}(y)$</strong>（全双工打断窗 DuplexPO、丢弃全平局 DAPO）；⑤ <strong>KL 锚定 $\beta_{\mathrm{KL}} D_{\mathrm{KL}}$</strong>（防漂移与机械腔）；⑥ <strong>梯度通道 $\nabla_\theta \ln \pi_\theta$</strong>（黑盒对数导数、Gumbel-ST 直通 DiffRO 或连续速度场）。注：掩码离散扩散音频模型（如 <code>DIFFA-2</code>）无精确逐 token 似然，须走变分对偶优化 VRPO，归口<a href="17_continuous-and-diffusion-audio-lm.html#sec-17-3">第 17 章 §17.3</a>。</p>
 <figure id="fig-123" class="book-figure"><a class="figure-original" href="../figures/fig123_concept_audio_rl_taxonomy.png" title="点击查看原尺寸图"><img loading="lazy" alt="图123 音频强化学习与偏好优化二维机制图谱（采样模式与信用梯度粒度四象限）" src="../figures/fig123_concept_audio_rl_taxonomy.png" /></a><figcaption>图123 音频强化学习与偏好优化二维机制图谱（采样模式与信用梯度粒度四象限）</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-123">图 123</a></strong>：① 横轴区分采样方式（左离线静态、右在线探索），纵轴区分梯度精细度（下黑盒优势、上精细掩码/直通/连续流）；② 下半区为两大基座——离线 DPO/SimPO/KTO 与在线 GRPO/GSPO；③ 上半区是音频专精跃迁——左侧 DiffRO 跳过声码器直通 token，右侧汇聚音频原生流匹配 RL（<code>FlowTTS-GRPO</code> + <code>DiffusionNFT</code>）、全双工 <code>DuplexPO</code> 与声学锚定 <code>MGRD / AudioRubrics</code>。</p>
+<figure id="fig-svg_arch_ch13_audio_rl_verl_diffro_duplexpo" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch13_audio_rl_verl_diffro_duplexpo.svg" title="点击查看原尺寸图"><img alt="图 13-ARCH-1：在线音频强化学习四大架构全景（verl-omni GRPO-GSPO / DiffRO / FlowTTS-GRPO / DuplexPO-MGRD）" src="../figures/svg/svg_arch_ch13_audio_rl_verl_diffro_duplexpo.svg" /></a><figcaption>图 13-ARCH-1：在线音频强化学习四大架构全景（verl-omni GRPO-GSPO / DiffRO / FlowTTS-GRPO / DuplexPO-MGRD）</figcaption></figure>
+<p><strong>图 13-ARCH-1 1-2-1 架构剖析</strong>：</p>
+<ul>
+<li><strong>1 句全局总括</strong>：上排展开 <code>verl-omni</code> 在线组采样、多维可验证裁判工厂与免独立 Critic 的 GRPO/GSPO 主干闭环；下排并列离散直通、连续流匹配与双工防失明三大音频特化路线。</li>
+<li><strong>2 条核心机制</strong>：① <strong>主干在线闭环</strong>——单条 Prompt 并行采 $G$ 条音频轨迹，先经 DAPO 过滤 $\sigma_R = 0$ 平局空转组，再交“ASR WER + 韵律/情感 + 声纹 <code>SIM-o</code> + 动态 Rubric”复合裁判打分，经组内优势归一化或 GSPO 序列比更新权重并回锚参考分布 $\pi_{\mathrm{ref}}$；② <strong>三大音频特化分流</strong>——离散编解码器 TTS 走 <strong>DiffRO</strong>（Gumbel-ST 跳声码器直通冻结多任务感知器 MTR），连续流匹配 TTS 走 <strong><code>FlowTTS-GRPO</code>（ODE 步间加噪转 SDE）或 <code>DiffusionNFT</code>（前向速度场正拉负推保高频）</strong>，全双工与长思考走 <strong><code>DuplexPO</code>（仅关键窗 $W_i$ 放行 FCDR）+ <code>MGRD</code>（反事实遮音防文本捷径）</strong>。</li>
+<li><strong>1 条工程红线</strong>：单靠 WER 奖励必诱发 <code>142 Hz</code> 机器人平调投机，且多卡联训 Talker 必用 ZeRO-2、MoE 主干必切 GSPO + SAPO/CISPO。</li>
+</ul>
 <h3 id="sec-13-1-2">13.1.2 极简序列决策 MDP、重要性比率与 PPO 裁剪（式 <code>13-1</code>、<code>13-2</code>）</h3>
 <p>把自回归语音生成写成有限步马尔可夫决策过程（MDP）：提示 $x$ 固定，第 $t$ 步状态为历史前缀 $s_t = (x, a_{1:t-1})$，动作 $a_t$ 为当前采样的离散 token，策略 $\pi_\theta(a_t \mid s_t)$ 就是输出层 Softmax 概率，整句吐完由外部验证器发放回报 $R(x, a_{1:T})$。利用对数导数恒等式可推得标准策略梯度（REINFORCE）：</p>
 <p id="eq-13-1" class="equation-anchor">$$
@@ -288,10 +296,10 @@ $$</p>
 </ul>
 </blockquote>
 <figure id="fig-svg_ch13_grpo_diffro" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch13_grpo_diffro.svg" title="点击查看原尺寸图"><img alt="图 13-SVG 音频在线强化学习三核心机制：GRPO 组相对优势、1±ε 概率比裁剪窗与 DiffRO 直通梯度旁路及连续流路线" src="../figures/svg/svg_ch13_grpo_diffro.svg" /></a><figcaption>图 13-SVG 音频在线强化学习三核心机制：GRPO 组相对优势、1±ε 概率比裁剪窗与 DiffRO 直通梯度旁路及连续流路线</figcaption></figure>
-<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch13_grpo_diffro">图 13-SVG</a></strong>：① 左栏 <code>(a)</code> 展示 GRPO 同题采 $G=4$ 条靠组内均值与 <code>ddof=0</code> 标准差直接省去 Critic；② 中栏 <code>(b)</code> 展示 <code>1 ± ε</code> 安全裁剪窗（正优势右上截断、负优势左下截断，但负优势右上放行）；③ 右栏 <code>(c)</code> 展示 DiffRO 的 Gumbel-ST 直通梯度旁路，以及底部衔接到连续流匹配 TTS 的两条音频原生路线（<code>FlowTTS-GRPO</code> 与 <code>DiffusionNFT</code>）。</p>
+<p><strong>三问读懂<a class="fig-ref" href="#fig-svg_ch13_grpo_diffro">图 13-SVG</a></strong>：① 左栏 <code>(a)</code> 展示 GRPO 同题采 $G=4$ 条靠组内均值与 <code>ddof=0</code> 标准差直接省去 Critic（图中采用 <code>[0, 1]</code> 归一化分 <code>[1.0, 0.8, 0.6, 0.0]</code>，$\mu=0.60,\ \sigma=0.374$，与上文 <code>[10, 8, 6, 0]</code> 同比例缩放，标准化优势 $\hat{A}_j$ 完全不变）；② 中栏 <code>(b)</code> 展示 <code>1 ± ε</code> 安全裁剪窗（正优势右上截断、负优势左下截断，但负优势右上放行）；③ 右栏 <code>(c)</code> 展示 DiffRO 的 Gumbel-ST 直通梯度旁路，以及底部衔接到连续流匹配 TTS 的两条音频原生路线（<code>FlowTTS-GRPO</code> 与 <code>DiffusionNFT</code>）。</p>
 <hr />
 <h2 id="sec-13-2">13.2 在线可验证强化学习、音频原生流匹配 RL 与可微 DiffRO</h2>
-<h3 id="sec-13-2-1">13.2.1 GRPO 目标、零方差空转账与“机场念经”解药（式 <code>13-4</code>～<code>13-6</code>）</h3>
+<h3 id="sec-13-2-1">13.2.1 GRPO 目标、零方差空转账与“机场念经”解药（式 <code>13-4</code>～<code>13-7</code>）</h3>
 <p>在音频可验证奖励强化学习（RLVR，Shao et al., <code>arXiv:2402.03300</code>）中，单条轨迹回报由<strong>任务精度</strong>（如 ASR 的 $1 - \mathrm{WER}$ 或事件定位时间交并比 $\mathrm{tIoU}$）、<strong>格式检查</strong>与<strong>反作弊惩罚</strong>加权构成：</p>
 <p id="eq-13-4" class="equation-anchor">$$
 \begin{aligned}
@@ -327,11 +335,16 @@ P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G,
 U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
 \tag{13-6}
 $$</p>
+<p>其中 $p \in [0, 1]$ 为单题二元通过率，$G$ 为同组并行采样条数，$U_{\mathrm{eff}}$ 为非平局有效算力利用率。</p>
 <ul>
 <li><strong>中等难度 $p = 0.5, G = 8$</strong>：全平局概率仅 $2 \times 0.5^8 \approx \mathbf{0.8\%}$，超过 <strong><code>99%</code></strong> 的采样组都在有效干活；</li>
 <li><strong>过易 $p = 0.95$（或过难 $p = 0.05$），$G = 8$</strong>：单是全对概率就高达 <strong>$0.95^8 \approx \mathbf{66\%}$</strong>——<strong>整整三分之二昂贵的音频采样算力都在空转</strong>！而就算侥幸没全平局，若 4 条 WER 仅差 <code>0.1%</code>（<code>[0.960, 0.959, 0.960, 0.960]</code>），除以极小标准差又会把微弱噪声放大成满额梯度。解药直指下文 <strong>DAPO 动态丢弃平局组</strong> 与 <strong>Dr. GRPO 删去分母标准差</strong>。</li>
 </ul>
-<p><strong>回到开篇的“机场念经机器人”：如何治好唯 WER 奖励投机？</strong> 学术实证 <a href="https://arxiv.org/html/2612.18324v1">WaveRL（<code>arXiv:2612.18324</code>）</a> 也发现：在 500 条语音里硬塞 <code>0.5～3 s</code> 静音、字词不变时，冻结教师的原始似然奖励竟随静音时长虚增。想杜绝这种“刷低 WER、毁掉听感”的投机，工程上必须三管齐下：① <strong>复合多维奖励护栏</strong>——把 WER 与韵律自然度、语速分布、说话人相似度 <code>SIM-o</code> 绑定监控（第 5 章 §5.5 四维短板护栏）；② <strong>保留温和 KL 锚定</strong>（开放发声模型不能照搬纯数学推理把 $\beta_{\mathrm{KL}}$ 设为 <code>0</code>）；③ <strong>必须抽样做同组真人盲听</strong>，绝不把单一代理分下降当成听感提升。</p>
+<p><strong>回到开篇的“机场念经机器人”：如何治好唯 WER 奖励投机？</strong> 学术实证 <a href="https://arxiv.org/html/2612.18324v1">WaveRL（<code>arXiv:2612.18324</code>）</a> 也发现：在 500 条语音里硬塞 <code>0.5～3 s</code> 静音、字词不变时，冻结教师的原始似然奖励竟随静音时长虚增。在配套实验 <code>E13-02</code> 与 Lab 05 的双轴教学响应面中，把韵律自然度分 $R_{\mathrm{pro}}$ 与词错率 $\mathrm{WER}$ 映射为 <code>[1, 5]</code> 模拟自然度标尺 $S$：</p>
+<p id="eq-13-7" class="equation-anchor">$$
+S = \operatorname{clip}\!\left(2.65 + 1.85\,R_{\mathrm{pro}} + 0.50\,(0.20 - \mathrm{WER}),\,1,\,5\right) \tag{13-7}
+$$</p>
+<p>其中 $R_{\mathrm{pro}}$ 随清晰度上升、随机械拖腔平方塌缩，而单纯拉高拖腔虽能让代理 $\mathrm{WER}$ 继续走低，却拖垮 $1.85\,R_{\mathrm{pro}}$ 项令 $S$ 倒跌（<a class="eq-ref" href="#eq-13-7">式 (13-7)</a> 为教学代理标尺，不等同真人听测）。想杜绝这种“刷低 WER、毁掉听感”的投机，工程上必须三管齐下：① <strong>复合多维奖励护栏</strong>——把 WER 与韵律自然度、语速分布、说话人相似度 <code>SIM-o</code> 绑定监控（第 5 章 §5.5 四维短板护栏）；② <strong>保留温和 KL 锚定</strong>（开放发声模型不能照搬纯数学推理把 $\beta_{\mathrm{KL}}$ 设为 <code>0</code>）；③ <strong>必须抽样做同组真人盲听</strong>，绝不把单一代理分下降当成听感提升。</p>
 <blockquote>
 <p><strong>10 秒亲耳验证（<code>toy 09</code>）</strong>：在终端运行 <code>.venv/bin/python scripts/omni_lab.py toy 09</code>（支持 <code>--in your_voice.wav</code>），10 秒内亲耳对比“唯 WER 刷分念经机器人”与“开启韵律 + KL 护栏的自然人声”！</p>
 </blockquote>
@@ -362,6 +375,45 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<h4 id="h4-case-05-grpo-单-step-4-条真实-wav-rollou">Case-05：GRPO 单 Step 4 条真实 WAV Rollout 组内归一化走查表</h4>
+<p>把单 Step 同题采出的 4 条真实 WAV Rollout（<code>o_1～o_4</code>）并排送进“唯 WER 单裁判”与“WER + 韵律 + 连续度 + KL 多维复合裁判”，纯整数即可看清为何少拧一颗韵律螺丝就会把念经机器推上神坛：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（Rollout 轨迹（点击试听 16 kHz WAV） / 听感与声学表征）"><table>
+<thead>
+<tr>
+<th scope="col">Rollout 轨迹（点击试听 <code>16 kHz</code> WAV）</th>
+<th scope="col">听感与声学表征</th>
+<th scope="col" style="text-align: right;">唯 WER 裁判分 / $\hat{A}_{\mathrm{WER}}$（$\mu=7, \sigma=3$）</th>
+<th scope="col" style="text-align: right;">多维复合裁判分 / $\hat{A}_{\mathrm{multi}}$（$\mu=6, \sigma\approx 2.83$）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>o_1</code></strong> <a href="../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav">ch10_prosody_kl_guarded_natural.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_prosody_kl_guarded_natural.wav" src="../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav">请使用上方 WAV 链接下载。</audio>（<code>2.20 s</code>）</td>
+<td>自然女声，抑扬流畅（$f_0$ 标准差 <code>54.7 Hz</code>）</td>
+<td style="text-align: right;"><code>8</code> / <code>+0.33</code>（次优）</td>
+<td style="text-align: right;"><strong><code>10</code></strong> / <strong><code>+1.41</code></strong>（唯一强正推力）</td>
+</tr>
+<tr>
+<td><strong><code>o_2</code></strong> <a href="../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav">ch10_wer_reward_hacking_robotic.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_wer_reward_hacking_robotic.wav" src="../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav">请使用上方 WAV 链接下载。</audio>（<code>3.20 s</code>）</td>
+<td><code>240 ms</code> 硬停顿平调念经腔（$f_0$ 标准差 <code>16.9 Hz</code>）</td>
+<td style="text-align: right;"><strong><code>10</code></strong> / <strong><code>+1.00</code></strong>（被推上神坛！）</td>
+<td style="text-align: right;"><strong><code>6</code></strong> / <strong><code>0.00</code></strong>（钉回零优势不再获赏）</td>
+</tr>
+<tr>
+<td><strong><code>o_3</code></strong> <a href="../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav">ch10_grpo_collapse_high_temp_jitter.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_grpo_collapse_high_temp_jitter.wav" src="../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav">请使用上方 WAV 链接下载。</audio>（<code>2.56 s</code>）</td>
+<td>高温 <code>40 ms</code> 颤振与两处三连重复卡顿</td>
+<td style="text-align: right;"><code>2</code> / <code>-1.67</code>（压制）</td>
+<td style="text-align: right;"><strong><code>2</code></strong> / <strong><code>-1.41</code></strong>（满额负向压制）</td>
+</tr>
+<tr>
+<td><strong><code>o_4</code></strong> <a href="../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav">ch10_gspo_aligned_smooth_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_gspo_aligned_smooth_speech.wav" src="../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav">请使用上方 WAV 链接下载。</audio>（<code>2.56 s</code>）</td>
+<td>平滑达标连续语流对照</td>
+<td style="text-align: right;"><code>8</code> / <code>+0.33</code></td>
+<td style="text-align: right;"><strong><code>6</code></strong> / <strong><code>0.00</code></strong>（均线持平）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>10 秒复算核对</strong>：多维复合分 <code>[10, 6, 2, 6]</code> 的均值 $\mu = (10+6+2+6)/4 = \mathbf{6}$，<code>ddof=0</code> 标准差 $\sigma = \sqrt{(16+0+16+0)/4} = \sqrt{8} \approx \mathbf{2.83}$，归一化优势 $\hat{A} = [+4/2.83,\ 0,\ -4/2.83,\ 0] \approx [\mathbf{+1.41,\ 0,\ -1.41,\ 0}]$。唯 WER 裁判把平调念经 <code>o_2</code> 捧成组内第一（<code>+1.00</code>）；切到多维复合裁判后，念经 <code>o_2</code> 被精准钉回 <code>0</code>，全部正梯度只流向自然女声 <code>o_1</code>！</p>
 <details class="tutorial-disclosure details-reading" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 3.5h4.3a1.2 1.2 0 0 1 1.2 1.2v8.3H3.7a1.2 1.2 0 0 1-1.2-1.2V3.5Z"/><path d="M13.5 3.5H9.2A1.2 1.2 0 0 0 8 4.7V13h4.3a1.2 1.2 0 0 0 1.2-1.2V3.5Z"/></svg>扩展阅读：Schulman k3 方差性质与 2025–2026 音频 RLVR 代表系统</summary>
 <ol>
@@ -384,17 +436,18 @@ s_j(\theta)
 \end{aligned}
 \tag{13-8}
 $$</p>
+<p>其中 $s_j(\theta)$ 为整句逐 token 比率的几何均值，$\varepsilon_{\mathrm{GSPO}} \approx 4\times 10^{-4}$ 为序列级裁剪半径；对未裁剪项求导可得整句共享同一权重的策略梯度：</p>
 <p id="eq-13-9" class="equation-anchor">$$
 \nabla_\theta \mathcal{J}_{\mathrm{GSPO}}^{(j)}(\theta)
 = s_j(\theta)\, \hat{A}_j \cdot \frac{1}{|y_j|}\sum_{t=1}^{|y_j|} \nabla_\theta \ln\pi_\theta\!\left(y_{j,t}\mid x, y_{j,\lt t}\right)
 \tag{13-9}
 $$</p>
-<p>其中 $s_j(\theta)$ 为整句逐 token 比率的几何均值，$\varepsilon_{\mathrm{GSPO}} \approx 4\times 10^{-4}$（量级 $O(1/L)$，因为长度为 500 的序列若取 <code>0.20</code>，整句联合比率将膨胀至 $1.2^{500}$）。</p>
+<p>其中 $\lvert y_j\rvert$ 为轨迹长度（序列越长，$\varepsilon_{\mathrm{GSPO}}$ 须按 $O(1/L)$ 缩窄；若在 <code>L=500</code> 时照搬 <code>0.20</code>，整句联合比率将膨胀至 $1.2^{500}$）。</p>
 <p><strong>为什么必须用几何平均而非算术平均？（15 秒杀手锏心算）</strong>：设相邻两步因专家跳槽出现正负抵消的对数偏移 <code>+1.5</code> 与 <code>-1.5</code>，对应比率为 <code>4.48</code> 与 <code>0.22</code>。算术平均高达 <code>(4.48 + 0.22)/2 = 2.35</code>，高尖峰根本消不掉；而<strong>几何平均</strong>等于 $\sqrt{4.48 \times 0.22} = e^{(+1.5 - 1.5)/2} = \mathbf{1.00}$，正负跳变在指数内精确抵消！在 <code>E13-03</code> 稀疏 MoE 仿真（$L=128$）中，token 级 GRPO 尖峰冲到 <strong><code>63.7×</code></strong>，GSPO 将比率标准差压缩 <strong><code>33×</code></strong> 至 <strong><code>0.03</code></strong>、峰值驯服在 <strong><code>1.12</code></strong>。若整句发生单边同向路由漂移，仍须监控序列长度与分布漂移。</p>
 <figure id="fig-151" class="book-figure"><a class="figure-original" href="../figures/fig151_concept_grpo_vs_gspo_moe_routing.png" title="点击查看原尺寸图"><img loading="lazy" alt="图151 MoE 音频强化学习稳定性对比：Token 级 GRPO 路由尖峰 vs 序列级 GSPO 几何均值平滑" src="../figures/fig151_concept_grpo_vs_gspo_moe_routing.png" /></a><figcaption>图151 MoE 音频强化学习稳定性对比：Token 级 GRPO 路由尖峰 vs 序列级 GSPO 几何均值平滑</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-151">图 151</a></strong>：① 左栏 <code>(a)</code> 仅 <code>y3</code> 与 <code>y6</code> 发生两次专家跳槽，token 级 GRPO 就耸起 <code>3.28</code> 与 <code>3.22</code> 红色尖峰撕裂梯度；② 右栏 <code>(b)</code> 经 8 步几何平均压缩至约 <code>1.14</code>；③ 实际生产切入实测窄窗 $\varepsilon_{\mathrm{GSPO}} \approx 4\times 10^{-4}$ 即可稳锁稀疏 MoE。</p>
 <p><strong>对比试听组 2：帧级抖动卡顿与平滑对照</strong>（基于 <code>en_expressive_fast.wav</code> 确定性加工，共享增益 <code>0.84</code>，<a href="../codes/chapters/ch10/audio/MANIFEST.json"><code>MANIFEST.json</code></a>，仅作听感机制示意，试听前请调低音量）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（试听音频链接（16 kHz 单声道，共享增益） / 时长）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（试听音频链接（16 kHz 单声道，共享增益） / 时长）"><table>
 <thead>
 <tr>
 <th scope="col">试听音频链接（16 kHz 单声道，共享增益）</th>
@@ -443,6 +496,7 @@ $$</p>
 \hat{\mathbf{y}}_t^{\mathrm{ST}} = \operatorname{one\_hot}\!\left(\arg\max_v \tilde{y}_{t,v}\right) + \tilde{\mathbf{y}}_t - \operatorname{sg}\!\left(\tilde{\mathbf{y}}_t\right)
 \tag{13-10}
 $$</p>
+<p>其中 $z_{t,v}$ 为策略对数几率、$g_{t,v} = -\ln(-\ln u_{t,v})$ 为标准 Gumbel 噪声、$T_g > 0$ 为松弛温度、$\operatorname{sg}(\cdot)$ 表示停梯度。将硬独热直通查表嵌入 $\tilde{\mathbf{e}}_t = (\hat{\mathbf{y}}_t^{\mathrm{ST}})^\top \mathbf{E}_{\mathrm{MTR}}$ 送入冻结多任务感知器 MTR，可写出总损失与软雅可比梯度：</p>
 <p id="eq-13-11" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{L}_{\mathrm{DiffRO}}(\theta)
@@ -457,14 +511,14 @@ $$</p>
 \end{aligned}
 \tag{13-11}
 $$</p>
-<p>其中 $g_{t,v} = -\ln(-\ln u_{t,v})$ 为标准 Gumbel 噪声（加噪取 <code>argmax</code> 精确等价按原 Softmax 抽奖），$T_g > 0$ 为松弛温度，$\tilde{\mathbf{e}}_t = (\hat{\mathbf{y}}_t^{\mathrm{ST}})^\top \mathbf{E}_{\mathrm{MTR}}$ 为查表嵌入。<strong>直通估计器就一句话</strong>：前向算损失时 $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = 0$，送进冻结 MTR 的是纯硬独热 token；反向求导时只剩 $+\tilde{\mathbf{y}}_t$ 活着，梯度借道软 Softmax 完好穿回 $\mathbf{z}_t$！</p>
+<p>其中 $w_k$ 为各项感知任务权重、$\beta_{\mathrm{KL}}$ 为参考分布锚定系数。<strong>直通估计器就一句话</strong>：前向算损失时 $\tilde{\mathbf{y}}_t - \operatorname{sg}(\tilde{\mathbf{y}}_t) = 0$，送进冻结 MTR 的是纯硬独热 token；反向求导时只剩 $+\tilde{\mathbf{y}}_t$ 活着，梯度借道软 Softmax 完好穿回 $\mathbf{z}_t$！</p>
 <p>原论文 Table 2 报告 DiffRO 在 <code>CosyVoice 2.0-SFT</code> 上把英文 <code>seed-tts-eval</code> WER 从 <code>4.26%</code>（DPO 为 <code>3.28%</code>）压至 <strong><code>2.57%</code></strong>。关键旋钮在于温度 $T_g$（<code>E13-04</code>）：$T_g = 0.1$ 过冷会让直通方差飙到 REINFORCE 基线的 <strong><code>23×</code></strong>；$T_g = 4.0$ 过热又导致前向失真、偏差激增；<strong>$T_g \in [0.5, 1.0]$ 是最佳作业甜点</strong>（$T_g = 1.0$ 时直通与纯软方差分别低于 REINFORCE <code>1.3×</code> 与 <code>5.1×</code>，梯度方向余弦 <code>0.97</code>）。此外，冻结 MTR 只看离散 token，仍须抽检解码波形以防声码器还原失真。</p>
 <figure id="fig-57" class="book-figure"><a class="figure-original" href="../figures/fig57_ch11_diffro_gumbel_temp.png" title="点击查看原尺寸图"><img loading="lazy" alt="图57 DiffRO 温度权衡（前向离散度与反向直通方差）及音频原生离散直通与流匹配/扩散 RL 三路线对比" src="../figures/fig57_ch11_diffro_gumbel_temp.png" /></a><figcaption>图57 DiffRO 温度权衡（前向离散度与反向直通方差）及音频原生离散直通与流匹配/扩散 RL 三路线对比</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-57">图 57</a></strong>：① 左栏 <code>(a)</code> 绿/蓝线与红虚线（REINFORCE 基线）直观展示温度剪刀叉——低温方差冲天、高温前向失真；② 淡绿带 $T_g \in [0.5, 1.0]$ 双双压过基线红线，为工程甜点；③ 右栏 <code>(b)</code> 并列音频原生三路线：<code>DiffRO</code>（离散 token 直通）、<code>FlowTTS-GRPO</code>（连续流加噪求似然）与 <code>DiffusionNFT</code>（前向速度场正拉负推）。</p>
 <h3 id="sec-13-2-4">13.2.4 策略门控升级（DAPO / Dr. GRPO / SAPO / CISPO）与音频原生流匹配 RL</h3>
 <p><strong>一、GRPO 家族四大精准手术（<code>DAPO</code> / <code>Dr. GRPO</code> / <code>SAPO</code> / <code>CISPO</code>）</strong></p>
 <p>以下四套升级仅在原版 GRPO <a class="eq-ref" href="#eq-13-5">式 (13-5)</a> 上拧动一两枚旋钮，就逐一拆掉了音频 RL 的四大隐患（SAPO 温度记为 $\tau_{\mathrm{sapo}}$，区别于连续流时间 $\tau \in [0, 1]$）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（算法与出处 / 相对原版 GRPO 的核心改动）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（算法与出处 / 相对原版 GRPO 的核心改动）"><table>
 <thead>
 <tr>
 <th scope="col">算法与出处</th>
@@ -505,7 +559,7 @@ $$</p>
 <p><strong><code>FlowTTS-GRPO</code>（<code>arXiv:2606.23190</code>，Interspeech 2026）——每步故意加一点小高斯随机噪声</strong>：
     核心思想极其直观，不必一上来就被反向随机微分方程吓住：既然确定性一步预测 $\hat{\mathbf{x}}_{\tau + \Delta\tau}$ 没有概率密度，那就<strong>每一步在原本写死的落点上，故意加一点方差可控的小高斯噪声 $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$</strong>：
     $$\mathbf{x}_{\tau + \Delta\tau} = \hat{\mathbf{x}}_{\tau + \Delta\tau}(\theta) + \sigma\,\boldsymbol{\epsilon}, \qquad \pi_\theta(\mathbf{x}_{\tau+\Delta\tau} \mid \mathbf{x}_\tau) = \mathcal{N}\!\left(\hat{\mathbf{x}}_{\tau+\Delta\tau}(\theta),\; \sigma^2\mathbf{I}\right)$$
-    一旦落点变成明确的高斯分布，就立刻有了闭式对数概率 $\ln\pi_\theta = -\frac{\|\mathbf{x}_{\tau+\Delta\tau} - \hat{\mathbf{x}}_{\tau+\Delta\tau}(\theta)\|_2^2}{2\sigma^2} + \mathrm{const}$！新策略的预测落点越靠近高分采样轨迹，新旧概率比 $\rho = \pi_\theta / \pi_{\mathrm{old}}$ 就越高，外部不可微的 WER 与 <code>SIM-o</code> 裁判马上无缝接进 GRPO！<strong>15 秒直觉验证</strong>：若真实采到的高分点是 <code>0.88</code>，旧策略预测落在 <code>0.91</code>（偏了 <code>0.03</code>）、新策略拉近到 <code>0.90</code>（只偏 <code>0.02</code>），新策略的高斯密度立刻抬高约 <code>8%</code>（$\rho \approx 1.08$），直接获正强化。唯一代价是步噪 $\sigma$ 太大易磨糊高频辅音，且多步采样开销较高（连续时间等价反向 SDE 与 Tweedie 得分推导收进下方折叠进阶）。</p>
+    其中 $\hat{\mathbf{x}}_{\tau+\Delta\tau}(\theta)$ 为策略预测均值、$\sigma$ 为可控步噪标准差：一旦落点变成明确的高斯分布，就立刻有了闭式对数概率 $\ln\pi_\theta = -\frac{\|\mathbf{x}_{\tau+\Delta\tau} - \hat{\mathbf{x}}_{\tau+\Delta\tau}(\theta)\|_2^2}{2\sigma^2} + \mathrm{const}$！新策略的预测落点越靠近高分采样轨迹，新旧概率比 $\rho = \pi_\theta / \pi_{\mathrm{old}}$ 就越高，外部不可微的 WER 与 <code>SIM-o</code> 裁判马上无缝接进 GRPO！<strong>15 秒直觉验证</strong>：若真实采到的高分点是 <code>0.88</code>，旧策略预测落在 <code>0.91</code>（偏了 <code>0.03</code>）、新策略拉近到 <code>0.90</code>（只偏 <code>0.02</code>），新策略的高斯密度立刻抬高约 <code>8%</code>（$\rho \approx 1.08$），直接获正强化。唯一代价是步噪 $\sigma$ 太大易磨糊高频辅音，且多步采样开销较高（连续时间等价反向 SDE 与 Tweedie 得分推导收进下方折叠进阶）。</p>
 </li>
 <li>
 <p><strong><code>DiffusionNFT</code>（<code>arXiv:2509.16117</code>，ICLR 2026 Oral）——前向速度场正拉负推，零 SDE 噪声</strong>：
@@ -540,7 +594,7 @@ $$</p>
 <p><strong>双端奇异边界</strong>：逆向终点 $\tau_{\mathrm{rev}} \to 0^+$ 时 $1/\tau$ 发散、$\sigma_\tau \to 0^+$ 时分母 $2\sigma_\tau^2\Delta\tau \to 0$ 引爆比率，工程上常取 $\sigma_\tau = a\sqrt{\tau/(1-\tau)}$ 并跳过最末一步。跨模态视觉 <code>Flow-GRPO</code> 不可直接硬套音频，须按 <code>FlowTTS-GRPO</code> 重调噪声表并绑定<a href="05_tts-speech-generation.html#sec-5-5">第 5 章 §5.5</a>四维护栏。</p>
 </details>
 <h3 id="sec-13-2-5">13.2.5 音频强化学习算法选型对照与章节边界</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（算法家族与代表 / 样本与参考需求）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（算法家族与代表 / 样本与参考需求）"><table>
 <thead>
 <tr>
 <th scope="col">算法家族与代表</th>
@@ -599,7 +653,7 @@ $$</p>
 <hr />
 <h2 id="sec-13-3">13.3 全双工对齐、声学锚定、后 RLVR RLHF 与分布式显存总账</h2>
 <blockquote>
-<p><strong>分层阅读提醒</strong>：<strong>§13.3.1～§13.3.3 <code>[★★ 进阶选读]</code></strong> 聚焦全双工时序手术、声学锚定与后 RLVR 对话 RLHF，首遍可只看结论与图示；<strong>§13.3.4 <code>[★ 核心必读]</code> 分布式显存总账与 DeepSpeed ZeRO-3 音频头防死锁红线为所有读者必读</strong>。多卡脚本见 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 工作坊 2</a>。</p>
+<p><strong>分层阅读提醒</strong>：<strong>§13.3.1～§13.3.3 <code>[★★ 进阶选读]</code></strong> 聚焦全双工时序手术、声学锚定与后 RLVR 对话 RLHF，首遍可只看结论与图示；<strong>§13.3.4 <code>[★ 核心必读]</code> 分布式显存总账与 DeepSpeed ZeRO-3 音频头防死锁红线为所有读者必读</strong>。多卡脚本见 <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a> 与 <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 营 3</a>。</p>
 </blockquote>
 <h3 id="sec-13-3-1">13.3.1 <code>[★★ 进阶选读]</code> DuplexPO 动态关键窗口解耦与全双工时机对齐</h3>
 <p>全双工 RL 的核心矛盾在于<strong>智力与交互动力学权衡</strong>：若把打断、抢话的时序奖励无差别回传给整段对话，语言内容位置的权重会被拉偏。继 <strong>WavReward</strong>（<code>2505.09558</code>）、<strong>ORISE</strong>、<strong>Dual-Axis GRM</strong>（<code>2604.14920</code>）与 <strong>Multi-Faceted Interactivity Alignment</strong>（<code>2606.11167</code>）之后，<strong>DuplexPO</strong>（Li et al., <code>arXiv:2607.07148</code>）将接话误差 $|e|$、打断拖尾帧数 $n_{\mathrm{tail}}$、回馈保持与碎语正则编入因子化奖励 <strong>FCDR</strong>，并<strong>仅在轮次交接与用户插话附近的动态关键窗口 $W_i$ 内放行策略梯度</strong>，窗口外靠全局 KL 锚定保护语言智商。</p>
@@ -679,7 +733,7 @@ M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_
 $$</p>
 <p>其中 $z \in \{0,1,2,3\}$ 为 ZeRO 等级，$P_{\mathrm{DP}}, P_{\mathrm{EP}}$ 为数据并行与 MoE 专家并行卡数，$f_{\mathrm{exp}}$ 为专家参数占比（稠密取 <code>0</code>），$B, S, d_{\mathrm{model}}, L_{\mathrm{lyr}}$ 为微批样本数、序列长、隐维与层数，分母 $2^{30}$ 换算为二进制 <code>GiB</code>。</p>
 <p><strong>核心账本速算（<code>E13-07</code>，<code>B=1, S=8192</code> + 激活重计算）</strong>：优化器独占静态显存 <strong><code>75%</code></strong>，因此切分性价比一眼分明：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（配置（S = 8192 + 重计算） / 切分口诀（每参静态字节））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（配置（S = 8192 + 重计算） / 切分口诀（每参静态字节））"><table>
 <thead>
 <tr>
 <th scope="col">配置（<code>S = 8192</code> + 重计算）</th>
@@ -745,9 +799,17 @@ $$</p>
 <p><strong>两问读懂<a class="fig-ref" href="#fig-svg_ch13_flow_rl_zero_grid">图 13-SVG-2</a></strong>：① 左栏 <code>(a)</code> 直观对照 ODE 确定性轨迹、<code>FlowTTS-GRPO</code> 加噪高斯探索与 <code>DiffusionNFT</code> 前向正拉负推；② 右栏 <code>(b)</code> 直观呈现优化器占 <code>75%</code> 静态显存——ZeRO-2 已把 7B 四卡压到 <code>38.9 GiB</code>，性价比最高且彻底避开 ZeRO-3 死锁。</p>
 <p><strong>二、ZeRO-3 音频头防死锁红线、差异化学习率与框架分工</strong></p>
 <ul>
-<li><strong>ZeRO-3 音频输出头红线</strong>：在 <code>ms-swift</code> 训练带解耦 Talker 音频头的全模态模型时，<strong>DeepSpeed ZeRO-3</strong> 遇条件跳过 Talker 极易触发跨卡 AllGather 死锁或梯度错位。只训 Thinker 须显式设 <code>ENABLE_AUDIO_OUTPUT=0</code>；联合微调 Talker 优先 <strong>DeepSpeed ZeRO-2</strong> 或 Megatron <code>EP</code> + 序列并行。</li>
+<li><strong>ZeRO-3 音频输出头红线</strong>：在 <code>ms-swift</code> 训练带解耦 Talker 音频头的全模态模型时，<strong>DeepSpeed ZeRO-3</strong> 遇条件跳过 Talker 极易触发跨卡 AllGather 死锁或梯度错位（完整 <code>ARCH-38</code> 拓扑与逐行源码解剖见 <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>）。只训 Thinker 须显式设 <code>ENABLE_AUDIO_OUTPUT=0</code>；联合微调 Talker 优先 <strong>DeepSpeed ZeRO-2</strong> 或 Megatron <code>EP</code> + 序列并行：</li>
+</ul>
+<pre><code class="language-text">Step t（DeepSpeed ZeRO-3 参数分片，Talker 权重跨 GPU 0 / GPU 1 切分）:
+  GPU 0（本批含语音回复）: Thinker前向 ─▶ 进入 Talker ─▶ 发起 AllGather(Talker_W) ─▶ 死等 GPU 1 集合通信...
+  GPU 1（本批纯文本回复）: Thinker前向 ─▶ 跳过 Talker ─▶ 直奔 Loss.backward()    ─▶ 发起 ReduceScatter(Thinker)
+  结果: 两卡 NCCL 集合通信原语错位互锁，直至 NCCL Watchdog 超时崩溃！
+  解药: 联训 Talker 改用 DeepSpeed ZeRO-2（每卡保留完整权重免动态 AllGather）；仅训 Thinker 显式设 ENABLE_AUDIO_OUTPUT=0。
+</code></pre>
+<ul>
 <li><strong>差异化学习率底线（$\eta \lt  2/H$）</strong>：把局部损失想成曲率为 $H$ 的碗，步长超过 $2/H$ 时小球会在碗壁来回振铃飞出碗外发散（<code>E13-08</code> 中统一大步长会让高曲率 LLM 发散爆炸，按投影器/编码器/LLM 分层设 <code>0.08 / 0.015 / 0.004</code> 加梯度裁剪即可平滑收敛）。</li>
-<li><strong>在线 RL 框架分工</strong>（版本与最新生态见<a href="../site/ecosystem.html">全景生态看板</a>与 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a>）：<strong><code>ms-swift</code></strong>（Qwen2.5/3-Omni 首选，覆盖 GRPO/GSPO/DAPO/SAPO）、<strong><code>verl</code> / <code>verl-omni</code></strong>（30B+ MoE 与长语音异步 Rollout 多机首选）、<strong><code>TRL</code> / <code>OpenRLHF</code></strong>（轻量 <code>AsyncGRPOTrainer</code> 与 30B+ Rubric RM RLHF）、<strong><code>Amphion</code> / <code>CosyVoice</code></strong>（DiffRO 与流匹配 TTS 对齐）。</li>
+<li><strong>在线 RL 框架分工</strong>（版本与最新生态见<a href="../site/ecosystem.html#tab-repos">全景生态看板</a>与 <a href="research/03_training_sft_and_rl_recipes.html#sec-3">HB-03 §3</a>）：<strong><code>ms-swift</code></strong>（Qwen2.5/3-Omni 首选，覆盖 GRPO/GSPO/DAPO/SAPO）、<strong><code>verl</code> / <code>verl-omni</code></strong>（30B+ MoE 与长语音异步 Rollout 多机首选）、<strong><code>TRL</code> / <code>OpenRLHF</code></strong>（轻量 <code>AsyncGRPOTrainer</code> 与 30B+ Rubric RM RLHF）、<strong><code>Amphion</code> / <code>CosyVoice</code></strong>（DiffRO 与流匹配 TTS 对齐）。</li>
 </ul>
 <p><a id="omni-mini-8b"></a></p>
 <blockquote>
@@ -764,7 +826,7 @@ $$</p>
 <li><strong>纯 RLVR “答题机”与流匹配失配</strong>：开放对话叠加 Rubric RM；<code>FlowTTS-GRPO</code> 控步噪保高频、<code>DiffusionNFT</code> 守排序质量。</li>
 </ol>
 <h3 id="sec-13-4-2">13.4.2 工程选型速查矩阵</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（业务场景 / 推荐起点路线）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（业务场景 / 推荐起点路线）"><table>
 <thead>
 <tr>
 <th scope="col">业务场景</th>
@@ -821,7 +883,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

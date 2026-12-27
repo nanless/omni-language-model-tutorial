@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -402,11 +403,60 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-19"></a></p>
+<h2 id="h2-system-design-capstone-cap-19">System Design Capstone (CAP-19)</h2>
+<h3 id="h3-scenario-system-objectives-continuin">Scenario &amp; System Objectives (Continuing Case-09)</h3>
+<p>Design an end-to-end <strong>dual-track embodied audiovisual interaction system</strong> for a noisy factory-floor service station. The front-end must handle industrial machinery noise and competing talkers; the interaction track drives a real-time <code>90 Hz</code> talking avatar for spoken Q&A; and the actuation track interfaces with a collaborative robot arm cruising at $v_0 = 1.0\ \mathrm{m/s}$ with maximum braking deceleration $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$ and a human-robot safety clearance red line of $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$. Deliver a production-ready architecture specification satisfying four hard constraints:</p>
+<ol>
+<li><strong>4-Mic Physical Front-End Contract</strong>: Use a clock-synchronized <code>4</code>-mic uniform linear array (<code>4 cm</code> spacing) wired strictly in the order <code>coherent PCM -&gt; AEC -&gt; WPE -&gt; MVDR null steering</code> before any neural audio codec (explain quantitatively why independent per-mic compression followed by cloud beamforming fails).</li>
+<li><strong><code>90 Hz</code> Avatar Lip-Sync &amp; Phase-Locking Gate</strong>: Derive all presentation timestamps (PTS) from the <code>24 kHz</code> hardware audio master clock and enforce the unified sign convention $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ within both the <strong>ITU-R BT.1359 safety window <code>[-125, +45] ms</code></strong> and the <strong>EBU R37 strict close-up window <code>[-60, +40] ms</code></strong>. Contrast <code>3DGS / Blendshape 90 Hz</code> rendering (<code>&lt; 45 ms</code>) against <code>2-D</code> pixel video diffusion (<code>&gt; 350 ms</code>) on hold buffering and first-packet latency, and specify <code>120 ms</code> raised-cosine barge-in damping parameters.</li>
+<li><strong>ISO 13850 Hardware E-Stop Bypass &amp; Dual-Clock Isolation</strong>: Following machinery emergency-stop principles (ISO 13850: keep the E-stop path independent of slow programmable planners and cloud links, routing hard interrupts straight to servo brakes with manual-reset latching), design a <code>&lt; 50 ms</code> local hardware E-stop bypass incorporating <code>&gt; 2 kHz</code> contact-transient monitoring and multimodal gasp/recoil early warning. Verify total stopping distance and safety margin at a <code>35 ms</code> trigger latency.</li>
+<li><strong>Two Mandatory Fault Drills</strong> (supply exact calculations and architectural fixes for both):<ul>
+<li><strong>Fault Drill A (Lip-Sync Unlock &amp; <code>LSE-C</code> Blind Spot)</strong>: After a release splits audio and video transcoding across separate workers without PTS audio holding, production telemetry shows SyncNet <code>LSE-C = 1.10</code> (nominally healthy), yet spot checks find audio lagging video by <code>120 ms</code> ($\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$). Evaluate compliance against both BT.1359 and EBU R37, explain why <code>LSE-C</code> alone misses the fault, and design a dual-metric release gate plus architectural fix.</li>
+<li><strong>Fault Drill B (Cloud E-Stop Routing + Action-Chunk Blocking Collision)</strong>: Another release moves <code>"Stop!"</code> recognition back to the cloud and waits for the active <code>0.5 s</code> action chunk to finish, raising total trigger latency to <code>730 ms</code>. Given $v_0 = 1.0\ \mathrm{m/s}$, $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$, and $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$, calculate the exact impact timestamp and final overshoot distance, then specify an ISO 13850-compliant local bypass and degraded-mode fallback.</li>
+</ul>
+</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100-Point Grading Rubric (CAP-19) & Reference Points</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Evaluation Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col">Evaluation Dimension</th>
+<th scope="col" style="text-align: right;">Points</th>
+<th scope="col">Full-Credit Criteria (Quantitative &amp; Engineering Essentials)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 4-Mic Front-End &amp; Multi-Clock Phase Lock</strong></td>
+<td style="text-align: right;"><strong>25 pts</strong></td>
+<td>Enforces clock-synchronized coherent PCM through <code>AEC -&gt; WPE -&gt; MVDR</code> before neural coding; cites the phase-destruction law (<code>60°</code> independent jitter costs <code>14.7 dB</code> SINR); anchors all PTS ticks on the <code>24 kHz</code> audio master clock with PLL/ASRC compensation for <code>100 ppm</code> crystal drift (<code>360 ms/h</code>).</td>
+</tr>
+<tr>
+<td><strong>2. 90 Hz Lip Sync &amp; Dual-Window Release Gate</strong></td>
+<td style="text-align: right;"><strong>25 pts</strong></td>
+<td>Applies $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ with correct sign; distinguishes <strong>ITU-R BT.1359 <code>[-125, +45] ms</code></strong> from <strong>EBU R37 <code>[-60, +40] ms</code></strong>; proves why <code>90 Hz</code> 3DGS/Blendshape (<code>&lt; 45 ms</code>) beats 2-D pixel diffusion (<code>&gt; 350 ms</code>) on hold buffering and TTFA; specifies <code>120 ms</code> ($K = 3$) raised-cosine barge-in closure.</td>
+</tr>
+<tr>
+<td><strong>3. ISO 13850 Local Hardware E-Stop &amp; Isolation</strong></td>
+<td style="text-align: right;"><strong>30 pts</strong></td>
+<td>Wires an independent local hardware E-stop bypass around cloud LLMs and <code>0.5–2.0 s</code> action chunks; computes $d_{\mathrm{decel}} = 1.0^2 / (2 \times 2.0) = \mathbf{25.0\ \mathrm{cm}}$ plus <code>35 ms</code> coast <code>3.5 cm</code> = <strong><code>28.5 cm</code></strong> total stop (<strong><code>11.5 cm</code></strong> safety margin); layers <code>&gt; 2 kHz</code> contact transients plus multimodal gasp/recoil pre-emption, noting formal ISO/TS 15066 and ISO 13850 hardware certification requirements.</td>
+</tr>
+<tr>
+<td><strong>4. Quantitative Fault Drills &amp; Remediation</strong></td>
+<td style="text-align: right;"><strong>20 pts</strong></td>
+<td><strong>Drill A (10 pts)</strong>: Shows $\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$ sits near the BT.1359 <code>-125 ms</code> edge while breaching EBU R37 <code>-60 ms</code> by <code>60 ms</code>; explains that <code>LSE-C</code> only measures valley sharpness and hides constant offset; requires gating on both signed $\lvert\hat{\Delta}_{\mathrm{AV}}\rvert$ compliance and zero-shift $d(0)$ with shared-PTS holding.<br><strong>Drill B (10 pts)</strong>: Calculates <code>730 ms</code> reaction coast <strong><code>73.0 cm</code></strong>, breaching the <code>40.0 cm</code> red line at <strong><code>t = 400 ms</code></strong> and halting only at <code>1,230 ms</code> after <strong><code>98.0 cm</code></strong> (<strong><code>58.0 cm</code></strong> overshoot); moves E-stop to a local hardware interrupt with automatic speed cap or safe brake latching on heartbeat loss or cloud timeout.</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex18_spatial-array-enhancement-bridge.html">← Workbook · Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="ex20_clinical-neuro-and-scientific-acoustics.html">Workbook · Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

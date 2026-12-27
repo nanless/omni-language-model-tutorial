@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -136,7 +136,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -161,11 +162,10 @@ window.MathJax = {
 <p><strong>Skip-to-Audio-Delta (for LLM Engineers)</strong>: Already comfortable with Transformers, GQA, and KV caching? Skim Section 1 for the <code>6,000×</code> rate gap and three latency tiers, then jump straight into <a href="01_problem-definition.html">Chapter 1</a> and <a href="02_acoustic-frontends-ssl.html">Chapters 2–3</a> to pick up acoustic front-ends, neural codecs, and full-duplex timing. If audio signal processing is new to you, start with the four-week roadmap below via the Quickstart.</p>
 </blockquote>
 <p>Whisper <em>"rebook my morning flight"</em> to your phone, and a modern voice assistant has to do far more than transcribe words. It needs to hear the urgency in your voice, separate you from a boarding announcement in the background, and stop speaking the instant you cut in to change your mind. Built as an open-source course paced like Stanford CS224S, this tutorial starts from raw one-dimensional air-pressure samples and moves in physical causal order through speech, general audio, and omni-modal language models—from mathematical foundations to real-time systems engineering.</p>
-<p>Every chapter, zero-GPU Python script, 12 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the <a href="../site_en/glossary.html">Interactive Plain-Language Glossary (<code>glossary.html</code>)</a>, the <a href="../site_en/ecosystem.html">Ecosystem &amp; Cost Dashboard (<code>ecosystem.html</code>)</a>, and the unified command-line launcher <code>.venv/bin/python scripts/omni_lab.py list --lang en</code>.</p>
+<p>Every chapter, zero-GPU Python script, 14 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the <a href="../site_en/glossary.html">Interactive Plain-Language Glossary (<code>glossary.html</code>)</a>, the <a href="../site_en/ecosystem.html#tab-wizard">Ecosystem &amp; Cost Dashboard (<code>ecosystem.html</code>)</a>, and the unified command-line launcher <code>.venv/bin/python scripts/omni_lab.py list --lang en</code>.</p>
 <figure id="fig-svg_overview_roadmap" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_overview_roadmap.svg" title="Open full-size figure"><img alt="Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents" src="../figures_en/svg/svg_overview_roadmap.svg" /></a><figcaption>Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents</figcaption></figure>
 <p>Read the roadmap above from left to right in physical causal order. First, front-ends and codecs compress continuous <code>16–24 kHz</code> waveforms into compact discrete tokens. Next, multi-stream backbones unify listening, speaking, and vision. Finally, real-time duplex control, post-training alignment, and evaluation gates turn research prototypes into shippable voice systems.</p>
 <hr />
-<p><a name="sec-1"></a></p>
 <h2 id="sec-1">1. The Three Hard Problems This Course Solves</h2>
 <p>Classic voice assistants wire three separate systems in series: automatic speech recognition (<code>ASR</code>), a text large language model (<code>LLM</code>), and text-to-speech (<code>TTS</code>). Talking to such a pipeline feels like using a walkie-talkie. You finish a sentence, wait for silence detection, wait for transcription, wait for text generation, and wait again for speech synthesis. Along the way, laughter, sarcasm, hesitation, and background acoustics collapse into flat text while serial waits pile past a full second.</p>
 <p>Modern speech and omni-modal language models exist to solve the three coupled tensions summarized in <a class="fig-ref" href="#fig-0">Figure 0</a>:</p>
@@ -176,7 +176,7 @@ window.MathJax = {
 <li><strong>Real-time conversational latency (<a class="fig-ref" href="#fig-0">Figure 0</a>, right)</strong>: Human face-to-face turn-taking pauses average around <code>200 ms</code>. A classic unoptimized cascade stacks silence endpointing (<code>300 ms</code>), transcription (<code>200 ms</code>), LLM time to first token (<code>350 ms</code>), TTS first packet (<code>220 ms</code>), and network buffering (<code>80 ms</code>) into <code>1,150 ms</code> of dead air. Native full-duplex speech-to-speech (<code>S2S</code>) drops the text handoff and processes input and output concurrently, cutting first-audio latency to <code>320 ms</code> (<code>3.59×</code> faster).</li>
 </ul>
 <blockquote>
-<p><a class="fig-ref" href="#fig-0">Figure 0</a>'s SNR curve uses controlled synthetic vowels strictly to isolate rate–distortion mechanics. For real-model leaderboards and matched selection criteria, see <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a>.</p>
+<p><a class="fig-ref" href="#fig-0">Figure 0</a>'s SNR curve uses controlled synthetic vowels strictly to isolate rate–distortion mechanics. For real-model leaderboards and matched selection criteria, see <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a> and the <a href="../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard</a>.</p>
 </blockquote>
 <p>Throughout the book, end-to-end Voice-to-Voice (<code>V2V</code>) latency follows three canonical tiers (production P95 tail breakdowns live in <a href="10_voice-agent-engineering.html#sec-10-1">Chapter 10</a> and <a href="22_appendix-guide.html#sec-22-3">Appendix B</a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Latency Tier / Representative Total Latency)"><table>
@@ -209,14 +209,21 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>Preview Card — One 3.20-Second Cafe Order Across All 8 Modules</strong> (lower volume first): listen to <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">hero_en_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> (<em>"Please cancel order forty-two... wait, actually send it to the third-floor cafe."</em>, <code>16 kHz</code> mono). This single clip threads through the whole book:</p>
+<ul>
+<li><strong>Modules 0–2 (Front-End, Codecs &amp; Core Tasks)</strong>: hear <code>4×</code> aliasing and the rate gap, compress the wave via <code>100 Hz</code> Mel frames and <code>12.5 Hz</code> neural codecs, then transcribe digits and drive flow-matching plus multi-stream backbones.</li>
+<li><strong>Modules 3–4 (Reasoning &amp; Full-Duplex)</strong>: read hesitation and mid-sentence intent shifts, answer in <code>320 ms</code>, and yield on real barge-in (<code>150 ms</code> engineering target; <code>170 ms</code> measured in the stereo clip with fade-out).</li>
+<li><strong>Modules 5–8 (Alignment, Serving &amp; Frontiers)</strong>: filter cafe babble with text-replay SFT and audio RL, guard crisp <code>/s/</code> sibilants with mixed precision and four evaluation checks, and bridge into spatial arrays, diffusion LMs, and the four <code>HB-07</code> workshops.</li>
+</ul>
+</blockquote>
 <hr />
-<p><a name="sec-2"></a></p>
 <h2 id="sec-2">2. Course Syllabus: Three Volumes &amp; 26 Core Chapters</h2>
 <p>The tutorial separates core principles, frontier recipes, and drills into three companion volumes:</p>
 <ul>
 <li><strong>Volume I (Overview, <code>00a</code>, and Chapters 0–16)</strong>: builds the beginner-first core spine covering physical intuition, step-by-step derivations, and engineering trade-offs.</li>
 <li><strong>Volume II (Chapters 17–20 plus handbooks <code>HB-00</code>–<code>HB-07</code>)</strong>: pairs frontier audio modalities with multi-GPU training recipes, source walkthroughs, and production deployment checklists.</li>
-<li><strong>Volume III (<code>exercises_en/</code> plus Appendices A/B/C)</strong>: holds all 338 zero-GPU exercises and 12 micro-toys alongside global notation tables, the six-layer fault triage tree, and on-demand proofs.</li>
+<li><strong>Volume III (<code>exercises_en/</code> plus Appendices A/B/C)</strong>: holds all 338 zero-GPU exercises and 14 micro-toys alongside global notation tables, the six-layer fault triage tree, and on-demand proofs.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Course Module / Chapters)"><table>
 <thead>
@@ -230,7 +237,7 @@ window.MathJax = {
 <tr>
 <td><strong>Module 0 · Entry &amp; Auditory Intuition</strong></td>
 <td><a href="00_overview.html">Overview</a> · <a href="00a_quickstart.html">Quickstart <code>00a</code></a> · <a href="00_math-foundations.html">Ch. 0 Math Foundations</a> · <a href="01_problem-definition.html">Ch. 1 Problem Definition &amp; Six Paradigms</a></td>
-<td>Hear acoustic failure modes in 10 minutes; master sampling, STFT, causal convolutions, attention, and RoPE; budget the rate gap, KV VRAM, and the voice tax</td>
+<td>10-min first listen to acoustic failure modes + 15-min first zero-GPU lab; master sampling, STFT, causal convolutions, attention, and RoPE; budget the rate gap, KV VRAM, and the voice tax</td>
 </tr>
 <tr>
 <td><strong>Module 1 · Front-Ends &amp; Neural Codecs</strong></td>
@@ -250,7 +257,7 @@ window.MathJax = {
 <tr>
 <td><strong>Module 4 · Full-Duplex &amp; Voice Agents</strong></td>
 <td><a href="09_full-duplex-dialogue.html">Ch. 9 Full-Duplex Dialogue</a> · <a href="10_voice-agent-engineering.html">Ch. 10 Voice Agent Engineering</a></td>
-<td>Separate polite backchannels from true interruptions, yield within <code>150 ms</code>, roll back history by <code>played_ms</code>, and budget per-minute call costs</td>
+<td>Separate polite backchannels from true interruptions, hit the <code>150 ms</code> yield target (<code>170 ms</code> measured clip stop), roll back history by <code>played_ms</code>, and budget per-minute call costs</td>
 </tr>
 <tr>
 <td><strong>Module 5 · Data, SFT &amp; Audio RL</strong></td>
@@ -275,7 +282,6 @@ window.MathJax = {
 </tbody>
 </table></div>
 <hr />
-<p><a name="sec-3"></a></p>
 <h2 id="sec-3">3. Four-Week Project Roadmap &amp; Study Tracks</h2>
 <p>The quickest way to stall in speech modeling is to read hundreds of pages without hearing a single waveform. Follow the <strong>four-week, four-artifact roadmap</strong> below so every week ends with a concrete, audible zero-GPU build:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Week / Primary Reading)"><table>
@@ -327,7 +333,7 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>Track A · Sprint &amp; Selection</strong></td>
-<td>Architects, tech leads (<code>6–8 hours</code>)</td>
+<td>Architects, tech leads (<code>6 hours</code>)</td>
 <td><code>00a</code> → Ch. 0 Gate 1A → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15</td>
 </tr>
 <tr>
@@ -349,11 +355,9 @@ window.MathJax = {
 </table></div>
 <p><a id="omni-mini-14d"></a></p>
 <blockquote>
-<p><strong>14-Day Compact Route (<code>Omni-Mini</code> 9 Stations)</strong>: Short on time? Complete only the nine pure-NumPy coding stations across the book, then step straight into <code>HB-07</code>. Walk sequentially through <a href="00_math-foundations.html#omni-mini-1a">Ch. 0 · Station 1a</a>, <a href="02_acoustic-frontends-ssl.html#omni-mini-1b">Ch. 2 · Station 1b</a>, <a href="03_neural-codecs-tokenizers.html#omni-mini-2">Ch. 3 · Station 2</a>, <a href="04_asr-translation-speaker.html#omni-mini-3">Ch. 4 · Station 3</a>, <a href="05_tts-speech-generation.html#omni-mini-4">Ch. 5 · Station 4</a>, and <a href="06_multistream-omni-architectures.html#omni-mini-5">Ch. 6 · Station 5</a>. Finish with <a href="09_full-duplex-dialogue.html#omni-mini-6">Ch. 9 · Station 6</a>, <a href="10_voice-agent-engineering.html#omni-mini-7">Ch. 10 · Station 7</a>, <a href="12_multimodal-sft-and-preference.html#omni-mini-8a">Ch. 12 · Station 8a</a>, <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Ch. 13 · Station 8b</a>, <a href="14_streaming-serving-edge.html#omni-mini-9a">Ch. 14 · Station 9a</a>, and <a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">Ch. 15 · Station 9b</a>.</p>
+<p><strong>14-Day Compact Route (<code>Omni-Mini</code>: 9 Thematic Stations, 12 Hands-On Checkpoints)</strong>: Short on time? Complete only the 12 pure-NumPy coding checkpoints organized into 9 thematic stations across the book (Stations 1, 8, and 9 each split into an <code>a</code>/<code>b</code> pair), then step straight into <code>HB-07</code>. Walk sequentially through <a href="00_math-foundations.html#omni-mini-1a">Ch. 0 · Station 1a</a>, <a href="02_acoustic-frontends-ssl.html#omni-mini-1b">Ch. 2 · Station 1b</a>, <a href="03_neural-codecs-tokenizers.html#omni-mini-2">Ch. 3 · Station 2</a>, <a href="04_asr-translation-speaker.html#omni-mini-3">Ch. 4 · Station 3</a>, <a href="05_tts-speech-generation.html#omni-mini-4">Ch. 5 · Station 4</a>, and <a href="06_multistream-omni-architectures.html#omni-mini-5">Ch. 6 · Station 5</a>. Finish with <a href="09_full-duplex-dialogue.html#omni-mini-6">Ch. 9 · Station 6</a>, <a href="10_voice-agent-engineering.html#omni-mini-7">Ch. 10 · Station 7</a>, <a href="12_multimodal-sft-and-preference.html#omni-mini-8a">Ch. 12 · Station 8a</a>, <a href="13_audio-reinforcement-learning.html#omni-mini-8b">Ch. 13 · Station 8b</a>, <a href="14_streaming-serving-edge.html#omni-mini-9a">Ch. 14 · Station 9a</a>, and <a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">Ch. 15 · Station 9b</a>.</p>
 </blockquote>
 <hr />
-<p><a name="sec-4"></a>
-<a name="sec-5"></a></p>
 <h2 id="sec-4">4. Unified CLI, Audio Assets &amp; Week-1 Launchpad</h2>
 <p>Once you create the lightweight <code>.venv</code> in the <a href="00a_quickstart.html">Quickstart</a>, <a href="../scripts/omni_lab.py"><code>scripts/omni_lab.py</code></a> dispatches every experiment, student stub check, micro-toy, and listening guide from one place. On Windows PowerShell, substitute <code>.\.venv\Scripts\python.exe</code> for <code>.venv/bin/python</code>:</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor           # 10-second environment &amp; asset check
@@ -365,11 +369,11 @@ window.MathJax = {
 </code></pre>
 <p><a id="audio-assets"></a></p>
 <blockquote>
-<p><strong>Audio Assets &amp; Listening Safety</strong>: The repository ships with <strong>Audio Pack v2</strong> (the 3.20 s cafe Hero Clip suite, same-sentence sarcasm and four-emotion clips, stereo full-duplex dialogues, and sibilant stress tests) alongside 18 chapter-matched contrast suites. Browse the full catalog and blind-listening protocol in <a href="research/05_exercises_audio_and_labs.html"><code>HB-05</code></a> or run <code>.venv/bin/python scripts/omni_lab.py audio all --lang en</code>. Always lower your playback volume before pressing play—pure tones, splice clicks, high-CFG clipping, and INT4 electrical buzz sound markedly louder than normal speech. Use headphones for stereo full-duplex clips (Ch. 9) and binaural spatial scenes (Ch. 18).</p>
+<p><strong>Audio Assets &amp; Listening Safety</strong>: The repository ships with <strong>Audio Pack v2</strong> (the 3.20 s cafe Hero Clip suite, same-sentence sarcasm and four-emotion clips, stereo full-duplex dialogues, and sibilant stress tests) alongside 18 chapter-matched contrast suites. Browse the full catalog and blind-listening protocol in <a href="research/05_exercises_audio_and_labs.html#sec-3"><code>HB-05</code></a> or run <code>.venv/bin/python scripts/omni_lab.py audio all --lang en</code>. Always lower your playback volume before pressing play—pure tones, splice clicks, high-CFG clipping, and INT4 electrical buzz sound markedly louder than normal speech. Use headphones for stereo full-duplex clips (Ch. 9) and binaural spatial scenes (Ch. 18).</p>
 </blockquote>
 <h3 id="h3-four-common-questions-before-you-beg">Four Common Questions Before You Begin</h3>
 <ul>
-<li><strong>Can I finish the course on an ordinary CPU laptop?</strong> Yes. All 26 chapters, standalone workbooks, 12 audible micro-toys, and 14 browser labs run in seconds on CPU. You only need a cloud GPU when fine-tuning multi-billion-parameter checkpoints or stress-testing concurrent serving via <a href="research/index.html"><code>HB-01</code>–<code>HB-07</code></a>.</li>
+<li><strong>Can I finish the course on an ordinary CPU laptop?</strong> Yes. All 26 chapters, standalone workbooks, 14 audible micro-toys, and 14 browser labs run in seconds on CPU. You only need a cloud GPU when fine-tuning multi-billion-parameter checkpoints or stress-testing concurrent serving via <a href="research/index.html"><code>HB-01</code>–<code>HB-07</code></a>.</li>
 <li><strong>What if my math or signal-processing background is rusty?</strong> Listen to the four failure contrasts, run <code>toy 01 / 02</code> in the <a href="00a_quickstart.html">Quickstart</a>, and read only the four real-valued sections of <a href="00_math-foundations.html#sec-0-1">Chapter 0 Gate 1A</a> before moving into <a href="01_problem-definition.html">Chapter 1</a>. Come back for Gate 1B before Chapter 2, and treat <a href="23_appendix-advanced-math.html">Appendix C</a> strictly as an on-demand reference.</li>
 <li><strong>Why can't I rank papers by raw WER, MOS, or UTMOS?</strong> Text normalization choices alone can shift the same ASR model's word error rate by several percentage points, and different human panels shift absolute MOS scores. Always align test conditions using the four evaluation red lines in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a>.</li>
 <li><strong>Why won't audio scrub bars or embedded simulators work when I open a single Markdown file?</strong> Keep the repository folder structure intact and run <code>.venv/bin/python scripts/serve_site.py</code> from the repository root. Opening <code>http://127.0.0.1:8877/site_en/index.html</code> enables HTTP <code>206</code> range seeking for every WAV file and loads all embedded micro-simulators cleanly; the compiled offline PDF also includes full vector equations and multi-level bookmarks.</li>
@@ -380,9 +384,9 @@ window.MathJax = {
 <li>[ ] <strong>Step 2</strong>: Follow the <a href="00a_quickstart.html">Quickstart (<code>00a</code>)</a> to set up <code>.venv</code> and run <code>omni_lab.py doctor</code> plus <code>toy 01 / 02</code>.</li>
 <li>[ ] <strong>Step 3</strong>: Run <code>first_omni_lab --save-wav</code> and vary all four knobs to see bitrate, frame rate, and first-audio latency move together.</li>
 <li>[ ] <strong>Step 4</strong>: Read the four real-valued sections of <a href="00_math-foundations.html#sec-0-1">Chapter 0 Gate 1A</a>, then step straight into <a href="01_problem-definition.html">Chapter 1</a> for the field map.</li>
-<li>[ ] <strong>Step 5</strong>: Bookmark the <a href="../site_en/glossary.html">Interactive Glossary</a>, <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a>, and <a href="22_appendix-guide.html">Appendix B Triage Tree</a> before entering Week 2.</li>
+<li>[ ] <strong>Step 5</strong>: Bookmark the <a href="../site_en/glossary.html">Interactive Glossary</a>, <a href="../site_en/ecosystem.html#tab-wizard">Ecosystem Dashboard</a>, and <a href="22_appendix-guide.html">Appendix B Triage Tree</a> before entering Week 2.</li>
 </ul>
-<p>There is no need to memorize jargon or formulas up front. In the <a href="00a_quickstart.html">Quickstart</a> right ahead, ten minutes is all it takes to run your environment health check, hear a 3.20-second cafe order fall apart under bad sampling and single-stage quantization, and run your first pure-NumPy speech pipeline. Whenever you are ready, turn the page and dive in.</p>
+<p>There is no need to memorize jargon or formulas up front. In the <a href="00a_quickstart.html">Quickstart</a> right ahead, 10 minutes for your first listen and environment check plus 15 minutes for your first pure-NumPy lab is all it takes to hear a 3.20-second cafe order fall apart under bad sampling and single-stage quantization. Whenever you are ready, turn the page and dive in.</p>
 <hr />
 <blockquote>
 <p>Next: <a href="00a_quickstart.html">Quickstart: Hear Sound Collapse &amp; Run Your First Zero-GPU Lab in 10 Minutes</a> | <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Sequence Attention Foundations</a> | <a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox</a></p>
@@ -391,7 +395,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Back to Course Home</a><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

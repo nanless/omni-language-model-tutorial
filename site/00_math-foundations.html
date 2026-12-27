@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 0 章 · 声音信号、信息论与序列注意力按需基石 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -143,8 +143,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -200,13 +201,16 @@ $$</p>
 <p><strong>15 秒整数手算</strong>：假设采样率 $f_s = 10\ \mathrm{Hz}$（折叠线 $5\ \mathrm{Hz}$），去采一段真实频率 $f = 8\ \mathrm{Hz}$ 的信号。先算 $8 / 10 = 0.8$，四舍五入得 $1$，代入<a class="eq-ref" href="#eq-0-1">式 (0-1)</a> 得 $f_{\mathrm{alias}} = \lvert 8 - 10 \times 1 \rvert = \mathbf{2\ \mathrm{Hz}}$——这个 $8\ \mathrm{Hz}$ 信号在离散点上与反相的 $2\ \mathrm{Hz}$ 正弦波逐点重合。换成电话音频常见参数也一样：用 $f_s = 8\ \mathrm{kHz}$（折叠线 $4\ \mathrm{kHz}$）直接采 $f = 6.5\ \mathrm{kHz}$ 的清脆齿擦音，就会折叠成 $\lvert 6.5 - 8 \rvert = \mathbf{1.5\ \mathrm{kHz}}$ 的低频假音，后续任何神经网络都无法把这串数字再分辨回 $6.5\ \mathrm{kHz}$。</p>
 </blockquote>
 <p>为什么条件必须严格大于 $2 f_{\max}$ 而不能取等号？因为恰好落在折叠边界 $f = f_s/2$ 时，每步相位刚好跳 $\pi$ 弧度：对正弦波有 $\sin(\pi n) = 0$，整段声音会直接归零变成静音。因此工程上总会按频带留出余量：电话窄带用 $8\ \mathrm{kHz}$（保留 $0\text{–}4\ \mathrm{kHz}$ 基础语音但声音发闷）、宽带语音识别用 $16\ \mathrm{kHz}$（保住 <code>/s/, /f/</code> 齿擦音）、高保真对话与 TTS 用 $24\ \mathrm{kHz}$、音乐母带用 $44.1 / 48\ \mathrm{kHz}$。</p>
-<p>降采样之前必须先用低通滤网挡住高于 $f_s/2$ 的高频，但滤网也不能设计成“一刀垂直切死”的理想砖墙。数学上强行垂直截断高频，会在时域等价于拿衰减缓慢的 $\operatorname{sinc}$ 波形去卷积，遇到 <code>/p/, /t/, /k/</code> 这类陡峭爆破音时，阶跃边缘旁恒定会甩出约 <strong><code>8.95%</code></strong> 的多余振铃波纹（称为<strong>吉布斯现象</strong>，注意区别于 §0.1.4 的信息论吉布斯不等式）。因此抗混叠重采样器都会在 $0.45 f_s \to 0.50 f_s$ 预留平滑过渡带；实际写代码降采样时，不要直接用切片 <code>wav[::2]</code> 粗暴抽点，而应调用带抗混叠低通滤波的重采样函数。</p>
+<p>降采样之前必须先用低通滤网挡住高于 $f_s/2$ 的高频，但滤网也不能设计成“一刀垂直切死”的理想砖墙。数学上强行垂直截断高频，会在时域等价于拿衰减缓慢的 $\operatorname{sinc}$ 波形逐点滑动加权叠加（这一运算将在 §0.2.3 正式引入为卷积），遇到 <code>/p/, /t/, /k/</code> 这类陡峭爆破音时，阶跃边缘旁恒定会甩出约 <strong><code>8.95%</code></strong> 的多余振铃波纹（称为<strong>吉布斯现象</strong>，注意区别于 §0.1.4 的信息论吉布斯不等式）。因此抗混叠重采样器都会在 $0.45 f_s \to 0.50 f_s$ 预留平滑过渡带；实际写代码降采样时，不要直接用切片 <code>wav[::2]</code> 粗暴抽点，而应调用带抗混叠低通滤波的重采样函数。</p>
 <details class="tutorial-disclosure">
 <summary>轻量折叠：混叠三角恒等式与吉布斯 8.95% 过冲常数（完整逆变换推导见卷二 / 附录 C）</summary>
 <p>对任意整数 $k$，因 $2\pi k n$ 是整圈周期，故 $\sin\!\bigl(2\pi \frac{k f_s - f}{f_s} n\bigr) = -\sin\!\bigl(2\pi \frac{f}{f_s} n\bigr)$，正弦成分在折返时反相、余弦成分同相。矩形理想低通 $H_{\mathrm{ideal}}(f)=\mathbb{I}(\lvert f\rvert\le f_c)$ 的逆傅里叶变换是 $2 f_c \operatorname{sinc}(2 f_c t_{\mathrm{c}})$，它对阶跃信号的首峰超调由常数 $\operatorname{Si}(\pi)/\pi - 1/2 \approx 0.0895$ 决定。</p>
 </details>
 <figure id="fig-1" class="book-figure"><a class="figure-original" href="../figures/fig01_ch00_sampling_aliasing.png" title="点击查看原尺寸图"><img loading="lazy" alt="图1 奈奎斯特欠采样时域混叠折返与均匀 PCM 位深信噪比对比" src="../figures/fig01_ch00_sampling_aliasing.png" /></a><figcaption>图1 奈奎斯特欠采样时域混叠折返与均匀 PCM 位深信噪比对比</figcaption></figure>
 <p><a class="fig-ref" href="#fig-1">图 1</a> 左栏直观展示了高频正弦波与低频反相替身如何在欠采样点上逐点交汇；右栏预告了下一节的线性规律——均匀量化每多给 1 比特，信噪比就稳定抬升约 <code>6 dB</code>。</p>
+<blockquote>
+<p><strong>真实口语 vs 欠采样折返听觉对照</strong>（播放前先调低音量）：先听 <code>16 kHz</code> 干净中文口语基准 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio>（完整保住 <code>0–8 kHz</code> 频带，“四十二”“嘶——”清脆齿擦音历历在目），再对比 <code>4 kHz</code> 欠采样扫频折返反例 <a href="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">ch00_alias_folded_4k.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_folded_4k.wav" src="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">请使用上方 WAV 链接下载。</audio>（第 <code>1.0 s</code> 撞上 <code>2,000 Hz</code> 奈奎斯特折返线后掉头降调）；若运行 <code>.venv/bin/python scripts/omni_lab.py toy 01</code>，还可直接听出 <code>hero_zh_cafe_clean_3200ms.wav</code> 经无抗混叠 <code>4×</code> 抽取后高频齿擦音折返成的低频怪音。</p>
+</blockquote>
 <h3 id="sec-0-1-2">0.1.2 均匀 PCM 量化、波峰因数、码率与分贝</h3>
 <p>采样解决了“多久记一次”，<strong>量化</strong>解决“每次声压允许用几位二进制数来记”。把连续幅值 $[-A_{\max}, +A_{\max}]$ 切成 $2^{B_{\mathrm{bit}}}$ 格等距刻度，就像拿一把固定刻度的梯子尺去量身高——四舍五入丢掉的零头就是量化误差 $e[n] = \hat{x}[n] - x[n]$。语音编码通常采用把 <code>0</code> 直接设为刻度线的中平型量化，让静音底噪平稳归零。</p>
 <p>在不削波、位深不太低且误差近似均匀铺在 $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ 的高分辨率条件下，步长 $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$，误差方差为 $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$（完整连续积分推导归卷二与<a href="14_streaming-serving-edge.html">第 14 章</a>）。只需记住一条最好用的物理结论：<strong>位深每加 <code>1 bit</code>，刻度翻倍、台阶步长减半，误差能量 $\Delta_{\mathrm{pcm}}^2/12$ 缩成原来的 <code>1/4</code>，信噪比就稳涨 $10\log_{10}(4) \approx 6.02\ \mathrm{dB}$（约 <code>每加 1 bit 涨 6 dB</code>）</strong>。对满幅正弦波（功率 $P_s = A_{\max}^2 / 2$），量化信噪比为：</p>
@@ -466,6 +470,7 @@ $$</p>
 <figure id="fig-145" class="book-figure"><a class="figure-original" href="../figures/fig145_concept_conv1d_causal_padding.png" title="点击查看原尺寸图"><img loading="lazy" alt="图145 3 层空洞 1D 卷积感受野对比：对称 Same 填充未来泄漏与严格因果左填充" src="../figures/fig145_concept_conv1d_causal_padding.png" /></a><figcaption>图145 3 层空洞 1D 卷积感受野对比：对称 Same 填充未来泄漏与严格因果左填充</figcaption></figure>
 <p>把<a class="eq-ref" href="#eq-0-10">式 (0-10)</a> 代入全双工编解码器 <strong>Mimi <code>24 kHz</code> SEANet</strong> 会看到一条反直觉规律：前 9 层把步长累乘到 $S_9 = 4\times 5\times 6\times 8 = 960$（<code>25 Hz</code>，感受野 <code>2,360</code> 点）；紧接着第 10 层看似不起眼的 <code>(k=3, s=1)</code> 尾卷积，因为乘上了巨大的 $S_9 = 960$，一步就往感受野塞进 <code>1,920</code> 点（<code>80 ms</code>），把纯卷积历史视野推至 <strong><code>4,280</code> 点（<code>178.3 ms</code>）</strong>；第 11 层再做 <code>2×</code> 下采样，总步长 $S_{\mathrm{tot}} = 1{,}920$（帧率 <strong><code>12.5 Hz</code></strong>）。</p>
 <figure id="fig-3" class="book-figure"><a class="figure-original" href="../figures/fig03_ch00_conv_rf_scaling.png" title="点击查看原尺寸图"><img loading="lazy" alt="图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比" src="../figures/fig03_ch00_conv_rf_scaling.png" /></a><figcaption>图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比</figcaption></figure>
+<p>注：<a class="fig-ref" href="#fig-3">图 3</a> 中 Mimi 曲线计入前 10 层 SEANet 卷积输出（<code>25 Hz</code>，累计纯卷积感受野 <code>4,280</code> 点 / <code>178.3 ms</code>），其后再经第 11 层 <code>2×</code> 下采样得到最终 <code>12.5 Hz</code> 帧率（总步长 $S_{\mathrm{tot}} = 1{,}920$）。</p>
 <p>这里务必分清流式工程里最容易混淆的一对量：<strong>历史感受野宽度不等于流式等待延迟</strong>。严格因果卷积的视野全部朝过去延伸（每层只靠微型缓存记历史），回看 <code>178 ms</code> 不增加一毫秒未来等待；真正迫使系统“攒满一帧才能算”的最小帧缓冲周期，由总步长决定：$\tau_{\mathrm{alg}} = 1{,}920 / 24{,}000 = \mathbf{80\ \mathrm{ms}}$。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（主流音频前端 / 采样率）"><table>
 <thead>
@@ -546,7 +551,11 @@ $$</p>
 <p><strong>15 秒手算（1 小时通话 16 倍显存压降）</strong>：取主流 7B–8B FP16 主干参数 $L_{\mathrm{lyr}}=32, H_q=32, d_h=128, b_{\mathrm{elem}}=2\ \mathrm{B}, B=1$。采用 GQA-4（$H_{\mathrm{kv}}=8$）时，每一步单价为 $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$（恰好每 8 步占 <code>1 MiB</code>）。1 小时 <code>12.5 Hz</code> 语音（$T = 45{,}000$ 步）仅占 <strong><code>5.49 GiB</code></strong>；若换回 <code>50 Hz</code> MHA（帧率 <code>4×</code> 乘头数 <code>4×</code>），显存暴涨 <code>16×</code> 达到 <strong><code>87.89 GiB</code></strong>，单卡瞬间爆仓。写 GQA 推理代码时须用分组复制 <code>repeat_interleave</code>（<code>[0,0,1,1]</code>）而非循环平铺 <code>tile</code>（<code>[0,1,0,1]</code>），否则张量维度完全合法却会打乱预训练头配对导致乱码。</p>
 </blockquote>
 <figure id="fig-90" class="book-figure"><a class="figure-original" href="../figures/fig90_concept_causal_gqa.png" title="点击查看原尺寸图"><img loading="lazy" alt="图90 因果掩码注意力矩阵、分组查询注意力（GQA）与增量 KV Cache 复用机理" src="../figures/fig90_concept_causal_gqa.png" /></a><figcaption>图90 因果掩码注意力矩阵、分组查询注意力（GQA）与增量 KV Cache 复用机理</figcaption></figure>
-<p>把上述部件组装起来，一座 32 层音频大模型就是将“均方根归一化 <code>RMSNorm</code> → 因果 GQA 与 RoPE → 残差跳连 → <code>RMSNorm</code> + 前馈网络 FFN → 残差跳连”重复叠 32 遍。</p>
+<p>把上述部件组装起来，一座 32 层音频大模型就是将“均方根归一化 <code>RMSNorm</code> → 因果 GQA 与 RoPE → 残差跳连 → <code>RMSNorm</code> + 门控前馈网络 <code>SwiGLU</code> → 残差跳连”重复叠 32 遍。两个高频标配零件只需 30 秒就能看透：</p>
+<ul>
+<li><strong>均方根归一化（RMSNorm，Root Mean Square Normalization）与 2 维口算</strong>：先算向量各维平方的均值再开方得均方根 $\mathrm{RMS}(\mathbf{x}) = \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2}$，再把整条向量除以 $\mathrm{RMS}(\mathbf{x})$ 并乘可学习缩放系数。拿两个 2 维整数向量口算对比：对 $\mathbf{x}_1 = [4, 4]^\top$，平方均值 $(16 + 16)/2 = 16$，均方根正好为 <strong><code>4</code></strong>，归一化后为 <code>[1.0, 1.0]</code>；对 $\mathbf{x}_2 = [6, 8]^\top$，平方均值 $(36 + 64)/2 = 50$，均方根 $\sqrt{50} \approx \mathbf{7.07}$（约 <code>7</code>），归一化后约为 <code>[0.85, 1.13]</code>。与传统层归一化（LayerNorm）相比，RMSNorm <strong>只把向量整体幅度拉齐到单位尺度、不去减均值</strong>：既省去一次跨维求和减均值开销，又保住特征原本的直流偏置，在 Qwen、Llama 与 Moshi 等深层主干中已成默认选择。</li>
+<li><strong>门控前馈网络（SwiGLU，Swish-Gated Linear Unit）白话直觉</strong>：传统前馈网络（FFN）只有一条升维再降维的单通道；SwiGLU 在升维时劈出两条并行支路——一条线性投影生成特征候选，另一条经过平滑 <code>Swish</code> 激活（$\mathrm{SiLU}(x) = x / (1 + e^{-x})$）充当一排连续开合的调音推子，两路逐元素相乘后再压回原维度。它让模型能按当前声学或语义语境动态决定“哪些通道放行、哪些通道压低”，在同等计算量下比单通道激活更能提炼细粒度语音特征。</li>
+</ul>
 <h3 id="sec-0-2-5">0.2.5 一维旋转位置编码（1D RoPE）：相对夹角不变直觉</h3>
 <p>纯注意力点积对顺序完全盲目——把语音 token 倒序，输出也跟着倒序。<strong>一维旋转位置编码（1D RoPE）</strong>把偶数单头维度 $d_h$ 两两配对拆成 $d_h/2$ 个二维平面，每个平面就像一只不同转速的时钟指针：第 $0$ 对是每 <code>6.3</code> 步转一圈的快秒针（紧盯相邻辅音顺序），最后一对是跨越几分钟的超慢时针（追踪长段落）。给位置 $m$ 的查询与位置 $n$ 的键各自乘上旋转矩阵后，绝对位置自动相消，点积只依赖<strong>相对距离 $n - m$</strong>：</p>
 <p id="eq-0-12" class="equation-anchor">$$
@@ -564,7 +573,7 @@ $$</p>
 \end{aligned}
 \tag{0-12}
 $$</p>
-<p>其中 $m, n$ 是查询与键的位置索引，$i \in \{0, \dots, d_h/2 - 1\}$ 是二维旋转平面编号，$B_{\mathrm{rope}}$ 是基频底数（标准取 $10^4$，超长音频常拉到 $10^6$），$\theta_i$ 是第 $i$ 平面的每步转角，$\mathbf{R}_{\Theta, m}^{(i)}$ 是保长正交旋转矩阵（转置即反向旋转），$\mathbf{q}_m^{(i)}, \mathbf{k}_n^{(i)} \in \mathbb{R}^2$ 是对应的二维子向量。</p>
+<p>其中 $m, n$ 是查询与键的位置索引，$i \in \{0, \dots, d_h/2 - 1\}$ 是二维旋转平面编号，$B_{\mathrm{rope}}$ 是基频底数（标准取 $10^4$，超长音频常拉到 $10^6$；附录 A 记作 $\theta_{\mathrm{base}}$，与<a class="fig-ref" href="#fig-4">图 4</a> 一致），$\theta_i$ 是第 $i$ 平面的每步转角，$\mathbf{R}_{\Theta, m}^{(i)}$ 是保长正交旋转矩阵（转置即反向旋转），$\mathbf{q}_m^{(i)}, \mathbf{k}_n^{(i)} \in \mathbb{R}^2$ 是对应的二维子向量。</p>
 <p>之所以能消去绝对位置，只需两步三角恒等式：旋转矩阵的转置等于反方向转回去（$\mathbf{R}_{\Theta, m}^\top = \mathbf{R}_{\Theta, -m}$），再用和角公式合并 $\mathbf{R}_{\Theta, -m} \mathbf{R}_{\Theta, n} = \mathbf{R}_{\Theta, n-m}$，且行列式恒为 <code>1</code>，不会破坏注意力点积的 $1/\sqrt{d_h}$ 方差缩放。</p>
 <figure id="fig-svg_ch00_rope_clock" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch00_rope_clock.svg" title="点击查看原尺寸图"><img alt="图 0-SVG-3 1D RoPE 二维指针旋转与相对夹角不变直觉图" src="../figures/svg/svg_ch00_rope_clock.svg" /></a><figcaption>图 0-SVG-3 1D RoPE 二维指针旋转与相对夹角不变直觉图</figcaption></figure>
 <blockquote>
@@ -686,7 +695,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨：15 分钟零 GPU 上手与学习路线指南</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

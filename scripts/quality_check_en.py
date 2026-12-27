@@ -98,7 +98,7 @@ def check_chapters_en(
     errors: list[str],
     *,
     root: Path = ROOT,
-    strict_deep_links: bool = False,
+    strict_deep_links: bool = True,
     deep_link_stats: dict[str, int] | None = None,
 ) -> tuple[int, int]:
     floors = quality_floors(manifest)
@@ -492,8 +492,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--strict-deep-links",
-        action="store_true",
-        help="Fail on bare/invalid #sec-*/#ws-* handbook links, ecosystem.html #tab-* links, or ZH!=EN anchor parity.",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Fail on bare/invalid #sec-*/#ws-* handbook links, ecosystem.html #tab-* links, or ZH!=EN anchor parity (default: enabled; pass --no-strict-deep-links to audit only).",
     )
     parser.add_argument(
         "--chapters-only",

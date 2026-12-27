@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools &amp; 4 Workshops · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
-<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="../labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="../architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="../glossary.html">📖 Interactive Glossary</a></li>
@@ -341,10 +342,27 @@ pip install -r requirements.txt
 <td style="text-align: left;">Spread-spectrum watermark RVQ washout vs. latent survival + 120 ms AV skew</td>
 <td style="text-align: center;"><code>E16-02</code></td>
 </tr>
+<tr>
+<td style="text-align: center;"><code>13</code></td>
+<td style="text-align: left;"><code>toy13_sarcasm_audio_blind.py</code></td>
+<td style="text-align: center;">Ch. 7</td>
+<td style="text-align: left;">Paralinguistic sarcasm vs. audio-blind text failure ($f_0$, pause, and breathy inversion)</td>
+<td style="text-align: center;"><code>E07-01</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>14</code></td>
+<td style="text-align: left;"><code>toy14_eval_trap_norm_simr.py</code></td>
+<td style="text-align: center;">Ch. 15</td>
+<td style="text-align: left;">Three eval traps: one-sided normalizer phantom WER, silence &gt;100% insertion, <code>SIM-r</code> bias</td>
+<td style="text-align: center;"><code>E15-01</code></td>
+</tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>Micro-Toys &amp; System-Design Capstone Note</strong>: <code>codes/toys/</code> has expanded to 14 single-file micro-toys aligned with Chapters 7 and 15 (adding <code>toy13</code> paralinguistic sarcasm and <code>toy14</code> evaluation traps; see <a href="../../codes/toys/README_EN.md"><code>codes/toys/README_EN.md</code></a>). The independent exercise series also adds 12 cross-chapter system design capstones (<code>CAP-03/04/05/06/07/09/10/11/13/14/15/19</code>) targeting end-to-end architecture trade-offs, full-duplex latency budgets, and capacity sizing, counted separately from the 338 chapter exercises in §2 below.</p>
+</blockquote>
 <h3 id="sec-1-4">1.4 Four Zero-GPU-Compatible Engineering Workshops (<code>workshops/01..04/</code>)</h3>
-<p><a href="../../workshops/README.md"><code>workshops/</code></a> provides four importable, unit-tested repositories supporting pure CPU offline loops (<code>--mode cpu-offline</code>), documented in <strong><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong>:</p>
+<p><a href="../../workshops/README.md"><code>workshops/</code></a> provides four importable, unit-tested repositories supporting pure CPU offline loops (<code>--mode cpu-offline</code>), documented in <strong><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07</a></strong>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Workshop Directory / Core Engineering Loop)"><table>
 <thead>
 <tr>
@@ -1005,16 +1023,16 @@ node assets/readme/lab/check-labs-browser.mjs
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
 <li>15-minute quickstart pipeline and zero-GPU lab roadmap: see <a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a> and <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>.</li>
-<li>Advance from zero-GPU exercises to end-to-end production capstones across all four runnable workshops (<code>workshops/01..04/</code>): see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: End-to-End Voice Agent &amp; Omni SFT Capstone</a>.</li>
+<li>Advance from zero-GPU exercises to end-to-end production capstones across all four runnable workshops (<code>workshops/01..04/</code>): see <a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">Handbook 07: End-to-End Voice Agent &amp; Omni SFT Capstone</a>.</li>
 <li>Single-source manifest for all 26 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>; companion maintainer docs live in <code>docs/figure-evidence.md</code> and <code>docs/README.md</code>, with workspace skills at <code>.agents/skills/omni-audio-lab-authoring/SKILL.md</code>, <code>.agents/skills/omni-figure-pipeline/SKILL.md</code>, and <code>.agents/skills/omni-exercises-and-kernels/SKILL.md</code>.</li>
 <li>Third-party components and real short speech anchor licenses: see <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
-<li>Evaluation red lines, six-track selector, single-source leaderboards, and four-layer license audit: see <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Evaluation Methodology, Single-Source Leaderboards &amp; Four-Layer License Ledger</a>.</li>
+<li>Evaluation red lines, six-track selector, single-source leaderboards, and four-layer license audit: see <a href="06_benchmarks_errata_and_licenses.html#sec-0">Handbook 06: Evaluation Methodology, Single-Source Leaderboards &amp; Four-Layer License Ledger</a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

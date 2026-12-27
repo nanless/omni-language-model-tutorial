@@ -71,7 +71,7 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
         self.assertGreaterEqual(gl["counts"]["terms"], 151)
         self.assertGreaterEqual(gl["counts"]["symbols_ssot"], 113)
         self.assertGreaterEqual(gl["counts"]["collisions"], 16)
-        self.assertGreaterEqual(len(gl["labs_lookup"]), 14)
+        self.assertGreaterEqual(len(gl["labs_lookup"]), 17)
 
         terms_with_labs = 0
         for term in gl["terms"]:
@@ -177,6 +177,21 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
                 payload = site_search.build_search_assets(tmp_site, manifest, english=is_en, root=ROOT)
 
                 self.assertEqual(payload["counts"]["qa"], 96)
+                self.assertGreaterEqual(
+                    payload["counts"]["lab"],
+                    17,
+                    f"{site_name} search index expected >= 17 lab entries, got {payload['counts']['lab']}",
+                )
+                arch_entries = [
+                    e
+                    for e in payload["entries"]
+                    if str(e.get("url", "")).startswith("architectures.html#arch-")
+                ]
+                self.assertGreaterEqual(
+                    len(arch_entries),
+                    1,
+                    f"{site_name} search index missing architectures.html#arch- entries",
+                )
                 errs = site_search.verify_search_assets(tmp_site, manifest, english=is_en, root=ROOT)
                 self.assertEqual(errs, [], f"verify_search_assets({site_name}) errors: {errs}")
 
@@ -282,7 +297,7 @@ class TestV2GlossaryAndEcosystemFrontendJS(unittest.TestCase):
     """Syntax, XSS safety, and Node behavioral verification for glossary_app.js and ecosystem_app.js."""
 
     def test_js_syntax_and_static_security_invariants(self) -> None:
-        for fname in ("glossary_app.js", "ecosystem_app.js"):
+        for fname in ("glossary_app.js", "ecosystem_app.js", "architectures_app.js"):
             js_path = ROOT / "scripts" / "site_assets" / fname
             with self.subTest(file=fname):
                 self.assertTrue(js_path.is_file(), f"Missing {js_path}")

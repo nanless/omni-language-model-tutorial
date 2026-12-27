@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -140,7 +140,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -160,7 +161,7 @@ window.MathJax = {
     <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
     <div class="content">
       <h1>Appendix B: Track Picker Card &amp; Six-Layer Fault Triage Tree</h1>
-<p>This appendix is a desk-side <strong>track picker and fault-triage pocket card</strong>. Spend one minute in §22.1 picking the shortest path among three Guided Tracks before you start reading, or spend one minute in §22.3 walking the six-layer triage tree when production alarms fire. Static field timelines, venue tables, and paper lists now live in the interactive <a href="../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> (§22.2).</p>
+<p>This appendix is a desk-side <strong>track picker and fault-triage pocket card</strong>. Spend one minute in §22.1 picking the shortest path among three Guided Tracks before you start reading, or spend one minute in §22.3 walking the six-layer triage tree when production alarms fire. Static field timelines, venue tables, and paper lists now live in the interactive <a href="../site_en/ecosystem.html#tab-wizard">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> (§22.2).</p>
 <blockquote>
 <p><strong>Zero-GPU Triage Engine &amp; Decoupled CLI</strong>: Every six-layer attribution rule and all 12 cross-chapter diagnostics are implemented in pure NumPy in <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>. <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> decouples them into <strong>12 chapter diagnostic exercises (<code>--exercise E22-01..E22-12</code>)</strong> and <strong>8 on-call triage cards (<code>--triage-card C01..C08</code>)</strong>, all wired into the unified CLI <a href="../scripts/omni_lab.py"><code>scripts/omni_lab.py</code></a>.</p>
 </blockquote>
@@ -184,8 +185,8 @@ window.MathJax = {
 <tr>
 <td>Single-source ecosystem dashboard, benchmarks &amp; papers (<a href="#sec-22-2">§22.2</a>)</td>
 <td>—</td>
-<td><a href="../site_en/ecosystem.html">Ecosystem Dashboard</a></td>
-<td><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></td>
+<td><a href="../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard</a></td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-0">HB-06</a></td>
 </tr>
 <tr>
 <td>First-minute quick card &amp; six-layer triage tree (<a href="#sec-22-3">§22.3</a>)</td>
@@ -225,7 +226,7 @@ window.MathJax = {
 <tr>
 <td><strong>Track 2 · Voice Agent &amp; Serving Engineering</strong></td>
 <td>Backend, RTC, text-LLM-to-speech, edge engineers</td>
-<td><code>00a</code> → acoustic section of <a href="00_math-foundations.html">Ch 0</a> → <a href="01_problem-definition.html">Ch 1</a> → <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (OLA/bitrate) → <a href="09_full-duplex-dialogue.html">Ch 9–10</a> (duplex/AEC/cost) → <a href="14_streaming-serving-edge.html">Ch 14</a> (serving/quant) → <a href="#sec-22-3">§22.3</a> triage tree → <a href="../workshops/README.md"><code>workshops/01..04/</code></a> &amp; <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></td>
+<td><code>00a</code> → acoustic section of <a href="00_math-foundations.html">Ch 0</a> → <a href="01_problem-definition.html">Ch 1</a> → <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (OLA/bitrate) → <a href="09_full-duplex-dialogue.html">Ch 9–10</a> (duplex/AEC/cost) → <a href="14_streaming-serving-edge.html">Ch 14</a> (serving/quant) → <a href="#sec-22-3">§22.3</a> triage tree → <a href="../workshops/README.md"><code>workshops/01..04/</code></a> &amp; <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-01">HB-07</a></td>
 <td>Full discrete diffusion &amp; RL proofs; large-scale data crawling</td>
 <td><code>1–3 weeks</code>: ship sub-400 ms WebRTC Voice Agent, mixed quantization &amp; on-call triage</td>
 </tr>
@@ -290,8 +291,8 @@ window.MathJax = {
 <blockquote>
 <p><strong>Single-Source Migration</strong>: Static 2020–2026 timelines, venue tables, benchmark lists, and the 37-paper reading table have moved to an interactive page auto-rendered from <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> and <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>, eliminating stale copies inside this appendix:</p>
 <ul>
-<li><strong>Interactive model, benchmark, license, and 3-tier cost explorer</strong>: Open the <strong><a href="../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>.</li>
-<li><strong>Commercial license traffic lights &amp; <code>L01</code>–<code>L29</code> four-layer audit</strong>: Read <strong><a href="research/06_benchmarks_errata_and_licenses.html">Handbook 06 (<code>HB-06</code>)</a></strong> and <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Ch 15 §15.5</a>.</li>
+<li><strong>Interactive model, benchmark, license, and 3-tier cost explorer</strong>: Open the <strong><a href="../site_en/ecosystem.html#tab-wizard">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>.</li>
+<li><strong>Commercial license traffic lights &amp; <code>L01</code>–<code>L29</code> four-layer audit</strong>: Read <strong><a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">Handbook 06 (<code>HB-06</code>)</a></strong> and <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Ch 15 §15.5</a>.</li>
 <li><strong>Five-paper starter set</strong>: <code>HuBERT</code> (<code>2106.07447</code>), <code>FSQ</code> (<code>2309.15505</code>), <code>Mimi/Moshi</code> (<code>2410.00037</code>), <code>Qwen2.5-Omni</code> (<code>2503.20215</code>), and <code>Gander</code> (<code>2609.08977</code>). All 831 active bibliography titles are archived in <a href="../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>.</li>
 </ul>
 </blockquote>
@@ -706,10 +707,36 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p><strong>On-Call Case Study: Quadruple Alert Storm from Browser AEC Bypass</strong>
-A newly launched web support agent tripped four alarms at once: <code>60%</code> barge-in rate, ASR transcribing the agent's own lines, frequent context truncations, and <code>&gt;1.5 s</code> lag. Following <a class="fig-ref" href="#fig-141">Fig. 141</a> at <code>L1</code>, the on-call engineer captured 30 s stereo audio and measured $\mathrm{ERLE}=3\ \mathrm{dB} \lt  10\ \mathrm{dB}$. WebAudio had been wired straight to <code>audioContext.destination</code>, bypassing Chromium AEC3. Routing playback through <code>MediaStreamAudioDestinationNode</code> into a DOM <code>&lt;audio&gt;</code> tag restored ERLE to <code>24 dB</code> and cleared all four alarms immediately.</p>
-</blockquote>
+<h4 id="h4-case-10-part-2-four-production-multi">Case-10 Part 2: Four Production Multi-Red-Light Triage Playbooks</h4>
+<p>Continuing from <a href="21_appendix-symbols-math.html#sec-21-2-3">Appendix A §21.2.3 (Nine-Stage Tensor Shape Trace)</a>, the four playbooks below cover concurrent multi-alarm incidents across <code>L1</code>, <code>L2–L3</code>, <code>L5</code>, and <code>L6</code>. Each playbook follows <strong>Active Alarms → Three-Step Probe Commands → Root-Cause Equations &amp; Diagrams → Closed-Loop Fix</strong>.</p>
+<h5>Playbook 1 (L1 Preemption): Bluetooth HFP 3.4 kHz Cutoff + WebRTC AEC Bug 687574</h5>
+<ul>
+<li><strong>Active alarms</strong>: A web support agent on Bluetooth headsets trips four alarms at once: <code>60%</code> self-barge-in, ASR transcribing agent lines, severe <code>/s, f, sh/</code> fricative errors, and <code>&gt; 1.5 s</code> lag.</li>
+<li><strong>Three-step probe commands</strong>: (1) Run <code>omni_lab.py run C01 --trace</code> for L1 baseline triage; (2) run <code>ffprobe -v error -show_entries stream=sample_rate,channels edge.wav</code> to verify edge capture rate; (3) run <code>omni_lab.py run E22-01,E22-02 --trace</code> to measure $\mathrm{ERLE}_{\mathrm{dB}}$ and fricative retention $\eta_{\mathrm{fric}}$.</li>
+<li><strong>Root-cause equations &amp; diagrams</strong>: Following <strong><a class="fig-ref" href="#fig-141">Fig. 141</a></strong> for strict L1 preemption (linked to <strong><a class="fig-ref" href="#fig-84">Fig. 84</a>(a)</strong> and Ch 10 §10.3.3), <a class="eq-ref" href="#eq-22-1">Eq. (22-1)</a> yields $\mathrm{ERLE} = 3\ \mathrm{dB} \lt  10\ \mathrm{dB}$. Direct WebAudio routing to <code>audioContext.destination</code> hits Chromium Bug 687574 and bypasses AEC3, pushing echo <code>10×</code> above VAD threshold while Bluetooth HFP (<code>8 kHz</code>, $f_c = 3.4\ \mathrm{kHz}$) zeroes $\eta_{\mathrm{fric}}$ and adds <code>150 ms</code> lag.</li>
+<li><strong>Closed-loop fix</strong>: Route playback via <code>MediaStreamAudioDestinationNode</code> into a DOM <code>&lt;audio&gt;</code> tag per <a href="research/04_serving_edge_and_voice_agents.html#sec-7-3">HB-04 §7.3</a> so ERLE rebounds to <code>24 dB</code>. When HFP is detected, fall back to built-in mic plus A2DP and add <code>8 kHz</code> augmentation; all four alarms clear together.</li>
+</ul>
+<h5>Playbook 2 (L2–L3): Mimi/Moshi <code>N9</code> Axis Mismatch + One-Sided Normalization Phantom WER</h5>
+<ul>
+<li><strong>Active alarms</strong>: Wiring <code>12.5 Hz</code> Mimi into a custom Moshi backbone produces noise-like speech. Meanwhile, regression reports a <code>12 pp</code> Chinese WER drop alongside a <code>+68 pp</code> English WER spike.</li>
+<li><strong>Three-step probe commands</strong>: (1) Run <code>omni_lab.py run E21-05 --trace</code> for the $T=Q$ sine loopback check against <code>reshape</code> corruption; (2) run <code>omni_lab.py run E21-15 --trace</code> to audit one-sided vs. symmetric text normalization; (3) run <code>omni_lab.py run C02,C03 --trace</code> and cross-check <a href="research/01_codecs_and_tokenizers.html#sec-2-3">HB-01 §2.3</a>.</li>
+<li><strong>Root-cause equations &amp; diagrams</strong>: Checking stage <code>5→6</code> in <a href="21_appendix-symbols-math.html#sec-21-2-3">Appendix A §21.2.3</a> and <strong>Fig. 140</strong>, Mimi emits <code>(B, Q, T)</code> while Moshi expects <code>(B, T, Q)</code>. Glue code called <code>reshape</code>, which passed a <code>0.64 s</code> ($T=Q=8$) smoke test at <code>(1, 8, 8)</code> before shredding codebooks in production; evaluation also normalized only references, creating Ch 15 §15.3.1 phantom WER.</li>
+<li><strong>Closed-loop fix</strong>: Enforce <code>np.swapaxes(codes, 1, 2)</code> at the bridge and gate CI with a square $T=Q$ unit test. Lock symmetric idempotent normalization across reference and hypothesis and report raw plus normalized WER; waveform SNR and metrics recover cleanly.</li>
+</ul>
+<h5>Playbook 3 (L5): Full-Duplex Phantom Context + Async MCP <code>turn_id</code> Callback Race</h5>
+<ul>
+<li><strong>Active alarms</strong>: The user barges in and pivots to "check Wednesday non-stop flights." Three seconds later, the agent insists it finished "policy item three" and reads back stale "Tuesday layover flights" (dual L5 alarms).</li>
+<li><strong>Three-step probe commands</strong>: (1) Run <code>omni_lab.py run C05,C06 --trace</code> for L5 phantom and epoch triage; (2) run <code>omni_lab.py run E22-09 --trace</code> to compute $\rho_{\mathrm{phantom}}$; (3) run <code>omni_lab.py workshop smoke</code> to verify <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-01">HB-07 Workshop 1</a> <code>GenerationFence</code> and rollback controls.</li>
+<li><strong>Root-cause equations &amp; diagrams</strong>: Tracing L5 in <strong><a class="fig-ref" href="#fig-141">Fig. 141</a></strong> (linked to <strong>Lab 4</strong> and <a href="research/04_serving_edge_and_voice_agents.html#sec-4-2">HB-04 §4.2</a>), <a class="eq-ref" href="#eq-22-5">Eq. (22-5)</a> shows faster-than-real-time TTS (<code>RTF=0.15</code>) creates $\rho_{\mathrm{phantom}} = 85\%$ unplayed phantom text. The late async MCP callback also skipped $\mathrm{Accept}(e)$, letting a stale <code>turn_id</code> ($r \lt  g_j$) inject cancelled results into the active turn.</li>
+<li><strong>Closed-loop fix</strong>: On barge-in, flush the client playback queue, send client played-ms timestamps, and execute server-side <code>conversation.item.truncate</code>. Increment $g_j \leftarrow g_j + 1$ in <code>TaskLedger</code> on every pivot and drop $r \neq g_j$; five-turn pivot tests confirm zero leaks.</li>
+</ul>
+<h5>Playbook 4 (L6): Long-Audio Prefill Head-of-Line Blocking + Full-INT4 Vocoder Fricative Buzz</h5>
+<ul>
+<li><strong>Active alarms</strong>: Offline evaluation passes with <code>RTF = 0.31</code> and flat WER, yet live concurrent streams accumulate linear lag. Users also report dry prosody with high-frequency metallic buzz on fricatives.</li>
+<li><strong>Three-step probe commands</strong>: (1) Run <code>omni_lab.py run C07,C08 --trace</code> for L6 serving and quantization attribution; (2) run <code>omni_lab.py run E21-08,E22-11 --trace</code> to recompute $\mathrm{RTF}_{\mathrm{hop}}$ and check the INT4 vocoder cliff; (3) run <code>omni_lab.py toy 08</code> with <strong>Lab 6</strong> and <a href="research/04_serving_edge_and_voice_agents.html#sec-5-2">HB-04 §5.2</a> for blind listening verification.</li>
+<li><strong>Root-cause equations &amp; diagrams</strong>: Following L6 in <strong><a class="fig-ref" href="#fig-141">Fig. 141</a></strong>, dividing by the <code>320 ms</code> window violated <a href="21_appendix-symbols-math.html#sec-21-2-2">Appendix A Eq. <code>(21-5)</code></a> and hid true $\mathrm{RTF}_{\mathrm{hop}} = 1.24 > 1.0$. Long-audio Prefill blocked short Decode steps, inflating $c_s^2$ and triggering <a href="23_appendix-advanced-math.html#sec-23-5">Appendix C Eq. <code>(23-47)</code></a> Kingman tail latency, while full-INT4 vocoder quantization broke <a href="23_appendix-advanced-math.html#sec-23-6">Appendix C Eq. <code>(23-59)</code></a> and caused <code>4–7 kHz</code> buzz.</li>
+<li><strong>Closed-loop fix</strong>: Enable Thinker–Talker decoupling, chunked Prefill, and CUDA Graphs per <a href="research/04_serving_edge_and_voice_agents.html#sec-5-1">HB-04 §5.1</a> to push $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$. Apply heterogeneous quantization (LLM FP8/W4A16, encoder INT8, final two vocoder layers FP16/FP32); a 10-minute load test clears both backlog and metallic buzz.</li>
+</ul>
 <hr />
 <h2 id="sec-22-4">22.4 Cross-Chapter Diagnostic Workbook (Standalone Volume III)</h2>
 <blockquote>
@@ -723,7 +750,7 @@ A newly launched web support agent tripped four alarms at once: <code>60%</code>
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

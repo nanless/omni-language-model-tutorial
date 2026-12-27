@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -69,6 +69,8 @@ window.MathJax = {
 <li><a href="#sec-1-3">1.3 Six Architectural Paradigms (A–F) &amp; Their Causal Evolution</a></li>
 <li><a href="#sec-1-3-1">1.3.1 One Sarcastic Sentence Drives Six Generations of Architecture</a></li>
 <li><a href="#sec-1-3-2">1.3.2 Topology Map &amp; Side-by-Side Contract Comparison</a></li>
+<li><a href="#sec-1-3-3">1.3.3 Case-01: Cross-Cutting Walkthrough of Six Paradigms on Matched Real Audio</a></li>
+<li><a href="#sec-1-3-4">1.3.4 Founding Prototypes Compact Cards: AudioLM &amp; Spirit-LM</a></li>
 <li><a href="#sec-1-4">1.4 Real-Time Metrics (RTF, TTFA, V2V) &amp; the &quot;Voice Tax&quot;</a></li>
 <li><a href="#sec-1-4-1">1.4.1 Hop-Normalized RTF, the Window Trap &amp; Causal First-Packet Latency</a></li>
 <li><a href="#sec-1-4-2">1.4.2 Human 200 ms Turn-Taking &amp; Machine V2V Latency Waterfalls</a></li>
@@ -150,7 +152,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -228,11 +231,11 @@ window.MathJax = {
 <p>One cafe sentence separates all five roles cleanly. A model that <strong>hears your words plus clinking cups and replies in text</strong> is an <strong>ALM</strong>. One that <strong>specializes in human speech and speaks directly without a text handoff</strong> is an <strong>SLM</strong>. One that <strong>lets you interrupt mid-sentence while it talks</strong> is an <strong>SDM</strong>. One that <strong>also watches a live camera feed while listening and speaking</strong> is an <strong>OLM</strong>. And the complete engineering system that <strong>catches your rebooking request and actually calls an airline API</strong> is a <strong>Voice Agent</strong>.</p>
 <p>Let us formalize the input–output contracts with compact set notation: text sequences $\mathcal{T}$, human speech waveforms $\mathcal{S}$, general acoustic waveforms $\mathcal{A} = \mathcal{S} \cup \mathcal{M} \cup \mathcal{E}$ (speech plus music $\mathcal{M}$ and environmental sound $\mathcal{E}$), still images $\mathcal{I}$, video streams $\mathcal{V}$, and external tool actions $\mathcal{U}_{\mathrm{tool}}$ (where <code>×</code> denotes paired simultaneous inputs and <code>∪</code> denotes alternating or mixed modalities):</p>
 <ul>
-<li><strong>Audio Language Model (<code>ALM / LALM</code>)</strong>: Covers the broad acoustic domain $\mathcal{A}$ for understanding ($\mathcal{A} \times \mathcal{T} \to \mathcal{T}$, e.g., SALMONN, Qwen2-Audio, Audio Flamingo 3) or generation ($\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$, e.g., AudioLM, MusicGen). Coverage extends well beyond speech, and understanding models typically operate offline turn by turn.</li>
-<li><strong>Speech Language Model (<code>SLM / SpeechLM</code>)</strong>: Targets human spoken language $\mathcal{S}$, bypassing explicit transcribe-then-synthesize text bottlenecks. Following Arora et al. (<code>arXiv:2504.08528</code>) and Cui et al. (<code>arXiv:2410.03751</code>), SLMs include pure-speech models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice, MiMo-Audio).</li>
-<li><strong>Spoken Dialogue Model (<code>SDM</code>)</strong>: Built for live multi-turn conversation, explicitly handling pauses, backchannels, and barge-in. <strong>Half-duplex SDMs</strong> alternate listening and speaking (LLaMA-Omni); <strong>full-duplex SDMs</strong> process user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ concurrently on a shared clock (dGSLM, Moshi, Freeze-Omni, PersonaPlex; see <a href="09_full-duplex-dialogue.html">Chapter 9</a>).</li>
-<li><strong>Omni-Modal Language Model (<code>OLM / Omni-MLLM</code>)</strong>: A single unified architecture natively ingesting at least three modalities (e.g., $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$) and natively emitting at least two (typically streaming text and speech), such as GPT-4o, Gemini Live, Qwen3/3.5-Omni, and MiniCPM-o 4.5 (see <a href="06_multistream-omni-architectures.html">Chapter 6</a>).</li>
-<li><strong>Voice Agent</strong>: A production system loop (Negi et al., <code>arXiv:2609.30798</code>). Whether powered by a cascaded orchestrator (LiveKit, Pipecat) or native realtime APIs, it wires live transport, echo cancellation, barge-in state machines, external tools $\mathcal{U}_{\mathrm{tool}}$, and history rollback together (see <a href="10_voice-agent-engineering.html">Chapter 10</a>).</li>
+<li><strong>Audio Language Model (<code>ALM / LALM</code>)</strong>: Covers the broad acoustic domain $\mathcal{A}$ for understanding ($\mathcal{A} \times \mathcal{T} \to \mathcal{T}$, e.g., Qwen2-Audio, Audio Flamingo 3; → see <a href="07_audio-understanding-reasoning.html">Chapter 7</a>) or generation ($\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$, e.g., AudioLM, MusicGen; → see <a href="08_music-sfx-av-generation.html">Chapter 8</a>). Coverage extends well beyond speech, and understanding models typically operate offline turn by turn.</li>
+<li><strong>Speech Language Model (<code>SLM / SpeechLM</code>)</strong>: Targets human spoken language $\mathcal{S}$, bypassing explicit transcribe-then-synthesize text bottlenecks. Following Arora et al. (<code>arXiv:2504.08528</code>) and Cui et al. (<code>arXiv:2410.03751</code>), SLMs include pure-speech models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice; → see <a href="06_multistream-omni-architectures.html">Chapter 6</a>).</li>
+<li><strong>Spoken Dialogue Model (<code>SDM</code>)</strong>: Built for live multi-turn conversation, explicitly handling pauses, backchannels, and barge-in. <strong>Half-duplex SDMs</strong> alternate listening and speaking (LLaMA-Omni); <strong>full-duplex SDMs</strong> process user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ concurrently on a shared clock (Moshi, PersonaPlex; → see <a href="09_full-duplex-dialogue.html">Chapter 9</a>).</li>
+<li><strong>Omni-Modal Language Model (<code>OLM / Omni-MLLM</code>)</strong>: A single unified architecture natively ingesting at least three modalities (e.g., $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$) and natively emitting at least two (typically streaming text and speech). Open-weight examples include Qwen3/3.5-Omni and MiniCPM-o 4.5 (→ see <a href="06_multistream-omni-architectures.html">Chapter 6</a>), while closed-API black-box contracts include GPT-4o and Gemini Live (I/O contracts and serving baselines live in <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>).</li>
+<li><strong>Voice Agent</strong>: A production system loop (Negi et al., <code>arXiv:2609.30798</code>). Whether powered by a cascaded orchestrator (LiveKit, Pipecat) or native realtime APIs, it wires live transport, echo cancellation, barge-in state machines, external tools $\mathcal{U}_{\mathrm{tool}}$, and history rollback together (→ see <a href="10_voice-agent-engineering.html">Chapter 10</a>).</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Class / Input Domain)"><table>
 <thead>
@@ -309,7 +312,7 @@ window.MathJax = {
 <li><strong>L3 (Shared continuous latent state)</strong>: Incoming and outgoing waveforms causally update one continuous latent state without discrete chunk borders. As of 2026-12-25, L3 remains an open research frontier with no shipped production system. Evaluating interactive agents also requires multi-stage tracking after an action fires—for example, <a href="https://arxiv.org/html/2612.14354v1">DuplexWorld-Omni</a> advances tasks in stages mixed with distractor prompts.</li>
 </ul>
 <figure id="fig-93" class="book-figure"><a class="figure-original" href="../figures_en/fig93_concept_five_model_boundaries.png" title="Open full-size figure"><img loading="lazy" alt="Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy" src="../figures_en/fig93_concept_five_model_boundaries.png" /></a><figcaption>Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy</figcaption></figure>
-<p><a class="fig-ref" href="#fig-93">Figure 93</a> lays out both maps side by side. On the left, nested boxes fix strict membership: a text-only model without tool execution is an ALM, a model that deafens its microphone while playing is at most half-duplex SDM, and Voice Agent wraps the outer engineering loop. On the right, turn-taking control descends from external scripts (L0) into synchronous token streams (L2) and continuous latent states (L3).</p>
+<p><a class="fig-ref" href="#fig-93">Figure 93</a> lays out both maps side by side. On the left, side-by-side progressive cards separate the five model classes: text-only models without tools are ALMs, direct speech-output models are SLMs, and mute-while-playing systems are at most half-duplex SDMs. Native multimodal models form OLMs/Omni, while Voice Agents wrap transport, echo cancellation, and tool loops. On the right, turn-taking control descends from external scripts (L0) into synchronous token streams (L2) and continuous latent states (L3).</p>
 <hr />
 <h2 id="sec-1-2">1.2 Modality Rate Mismatch, Context Explosion &amp; the KV-Cache Memory Ledger</h2>
 <p>Why can't we feed raw microphone samples straight into an LLM? Because raw waveforms and spoken text differ in temporal density by nearly four orders of magnitude. Once quadratic self-attention and KV caching amplify that gap, long recordings immediately break both context limits and single-GPU VRAM.</p>
@@ -466,7 +469,7 @@ $$</p>
 <p><a class="fig-ref" href="#fig-7">Figure 7</a> nails the iron law of long-audio scaling: multiply frame rate by <code>10×</code>, and context endurance shrinks <code>10×</code> while quadratic attention explodes <code>100×</code> (flattened <code>600 Hz</code> EnCodec costs <strong><code>22,500×</code></strong> the attention FLOPs of text). Low frame rates and non-flattened multi-stream layouts are mandatory before long speech becomes practical.</p>
 <hr />
 <h2 id="sec-1-3">1.3 Six Architectural Paradigms (A–F) &amp; Their Causal Evolution</h2>
-<p>Modern speech and omni-modal architectures are not six unrelated museum pieces. Follow our opening sarcastic flight-rebooking sentence across each generation, and they form a tight causal chain: every new paradigm fixes the previous one's sharpest bottleneck and introduces one new trade-off. For the full 2021–2026 timeline and 268-repo catalog, see the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>.</p>
+<p>Modern speech and omni-modal architectures are not six unrelated museum pieces. Follow our opening sarcastic flight-rebooking sentence across each generation, and they form a tight causal chain: every new paradigm fixes the previous one's sharpest bottleneck and introduces one new trade-off. For the full 2021–2026 timeline and 268-repo catalog, see the <a href="../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard</a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-3"><code>HB-06 §2.3</code></a>; closed-API black-box contracts and load baselines live in <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>.</p>
 <h3 id="sec-1-3-1">1.3.1 One Sarcastic Sentence Drives Six Generations of Architecture</h3>
 <ul>
 <li><strong>Paradigm A (Cascaded Pipeline)</strong>: Chains $\mathbf{x}_{\mathrm{aud}} \xrightarrow{\mathrm{ASR}} \hat{\mathbf{w}}_{\mathrm{in}} \xrightarrow{\mathrm{LLM}} \hat{\mathbf{w}}_{\mathrm{out}} \xrightarrow{\mathrm{TTS}} \mathbf{y}_{\mathrm{aud}}$ to handle rebooking with zero loss in text intelligence and clean audit logs. The price is two plain-text bottlenecks that wipe out the sigh and sarcasm, plus <code>700–1,500 ms</code> of serial dead air (Ch. 4, 5, 10).</li>
@@ -557,6 +560,69 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-1-3-3">1.3.3 Case-01: Cross-Cutting Walkthrough of Six Paradigms on Matched Real Audio</h3>
+<p>Comparing block diagrams on paper is never as clear as sending the same real recordings down all six pipelines. Lower your volume first and audition three matched audio sets. First, compare the same-sentence sarcasm pair <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">sarcasm_en_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">Use the WAV link above to download.</audio> (<code>3.40 s</code>, median $f_0 = 109\ \mathrm{Hz}$, leading sigh plus <code>380 ms</code> pause) against <a href="../assets/audio/v2/scenes/sarcasm_en_sincere.wav">sarcasm_en_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_en_sincere.wav">Use the WAV link above to download.</audio> (<code>1.24 s</code>, median $f_0 = 245\ \mathrm{Hz}$). Second, compare the same-sentence emotion pair <a href="../assets/audio/v2/scenes/emo_same_text_neutral.wav">emo_same_text_neutral.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_neutral.wav" src="../assets/audio/v2/scenes/emo_same_text_neutral.wav">Use the WAV link above to download.</audio> (<code>3.24 s</code>, calm neutral) against <a href="../assets/audio/v2/scenes/emo_same_text_angry.wav">emo_same_text_angry.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_angry.wav" src="../assets/audio/v2/scenes/emo_same_text_angry.wav">Use the WAV link above to download.</audio> (<code>2.09 s</code>, clipped urgent stress). Third, trace progressive cafe noise on <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">hero_en_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> (<code>3.20 s</code> clean), <a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">Use the WAV link above to download.</audio> (<code>+10 dB</code> light chatter), and <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">Use the WAV link above to download.</audio> (<code>+5 dB</code> heavy noise):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Paradigm / Signal Entering Backbone)"><table>
+<thead>
+<tr>
+<th scope="col">Paradigm</th>
+<th scope="col">Signal Entering Backbone</th>
+<th scope="col">Handling Sarcasm (<em>"Oh great, you really nailed it!"</em>) &amp; Anger</th>
+<th scope="col">Handling <code>+5 dB</code> Noisy Cafe Self-Correction</th>
+<th scope="col">Output Behavior &amp; Core Trade-Off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A (Cascade)</strong></td>
+<td>Plain transcript (<code>~12 tok</code>)</td>
+<td>Text slit erases the <code>109 Hz</code> pitch drop, sigh, and <code>380 ms</code> pause, replying to literal praise (<strong>misread intent</strong>)</td>
+<td>Heavy babble inflates ASR errors and silence wait, often cutting off mid-sentence <em>"wait, actually..."</em></td>
+<td>Zero text-reasoning tax, but all prosody vanishes and TTFA hits <code>700–1,500 ms</code></td>
+</tr>
+<tr>
+<td><strong>B (Continuous Encoder + Adapter)</strong></td>
+<td><code>12.5 Hz</code> continuous features (<code>~40</code> steps)</td>
+<td>Zero quantization loss preserves $f_0$ fall, breathy sigh, and angry emphasis to classify sarcasm accurately</td>
+<td>Hears primary speech alongside clinking cups and cafe chatter without relying on brittle text</td>
+<td>Text-only output; cannot speak back to soothe the user directly</td>
+</tr>
+<tr>
+<td><strong>C (Single-Stream Discrete AR)</strong></td>
+<td><code>12.5 Hz</code> single discrete stream</td>
+<td>Keeps broad intonation and speaks back empathetically, though ultra-low single codebooks coarsen subtle sighs</td>
+<td>Coarse discrete tokens are vulnerable to <code>+5 dB</code> chatter unless trained with noisy data</td>
+<td>Native speech in <code>300–800 ms</code>; needs text replay to stop reasoning decay</td>
+</tr>
+<tr>
+<td><strong>D (Multi-Stream / Temporal–Depth)</strong></td>
+<td>Dual <code>12.5 Hz × 8</code> codebooks</td>
+<td>Eight codebooks preserve $f_0$ contour and pause rhythm, responding seamlessly in <code>~200 ms</code></td>
+<td>Adapts natively to mid-sentence <em>"actually send it to the third-floor cafe"</em> without silence timeouts</td>
+<td>Best full-duplex feel, but rigid frame-clock speech limits deep multi-step logic</td>
+</tr>
+<tr>
+<td><strong>E (Thinker–Talker)</strong></td>
+<td>Continuous front-end + causal multi-codebook output</td>
+<td>Thinker reads lossless $f_0$ and anger for zero-tax tool calls; Talker hears raw tone to reply naturally</td>
+<td>Balances noise robustness and mid-sentence pivots while keeping complex booking checks intact</td>
+<td>Most balanced overall; pays dual-KV coordination and barge-in rollback complexity</td>
+</tr>
+<tr>
+<td><strong>F (Continuous Latent / Diffusion)</strong></td>
+<td>Continuous VAE latents / Mel flow matching</td>
+<td>Skips discrete quantization to preserve the finest breathiness, tremor, and emotional gradients</td>
+<td>Multi-step denoising restores high-dynamic acoustics cleanly, though real-time chunk compute is tight</td>
+<td>Studio-grade fidelity and local editing benchmark; steeper ultra-low-latency bar</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-1-3-4">1.3.4 Founding Prototypes Compact Cards: AudioLM &amp; Spirit-LM</h3>
+<p>Paradigms C and D in <a class="fig-ref" href="#fig-94">Figure 94</a> did not appear out of thin air. They grew directly out of two foundational discrete speech language models:</p>
+<ul>
+<li><strong>AudioLM (<code>arXiv:2209.03143</code>, hierarchical pure-speech pioneer)</strong>: Runs two parallel encoders—a frozen self-supervised encoder extracting <code>25 Hz</code> semantic tokens for long-range coherence, and SoundStream RVQ extracting <code>50 Hz</code> coarse-to-fine acoustic tokens for timbre and ambience. Generation cascades three autoregressive stages (semantic continuation → coarse acoustic completion → fine acoustic refinement), proving for the first time that a model can continue coherent English speech in the original speaker's voice without text transcripts. <strong>Failure boundary</strong>: three serial stages incur high latency, and without text alignment the model lacks factual QA and logical reasoning (acoustic codebook anatomy lives in <a href="research/01_codecs_and_tokenizers.html#sec-2"><code>HB-01 §2</code></a>).</li>
+<li><strong>Spirit-LM (<code>arXiv:2402.05755</code>, word-level interleaved speech–text pioneer)</strong>: Expands a Llama 2 text backbone with discrete speech units and continues pretraining on sequences interleaved at word boundaries—mixing text words and <code>25 Hz</code> semantic speech tokens inside shared weights. Its Expressive variant adds discrete pitch ($f_0$) and style tokens, letting the model carry sarcastic or emotional prosody across speech and text turns. <strong>Failure boundary</strong>: offline interleaved generation remains turn-based and non-synchronous; native full-duplex listening and millisecond barge-in require the Chapter 9 architectures (live serving baselines live in <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>).</li>
+</ul>
 <hr />
 <h2 id="sec-1-4">1.4 Real-Time Metrics (RTF, TTFA, V2V) &amp; the "Voice Tax"</h2>
 <p>Shipping a spoken foundation model into live calls means clearing two hard walls at once: the <strong>time wall</strong> of real-time throughput and turn latency, and the <strong>intelligence wall</strong> where models hear every word yet suddenly fail basic reasoning.</p>
@@ -603,8 +669,8 @@ $$</p>
 <li><strong>Streaming optimized cascade (<code>550 ms</code>, <code>2.09×</code> faster)</strong>: Semantic EOT <code>150</code> + streaming ASR <code>100</code> + fast LLM <code>140</code> + streaming TTS <code>100</code> + network <code>60</code> = <strong><code>550 ms</code></strong>, and speculative pre-generation trims it further to <strong><code>370–410 ms</code></strong>.</li>
 <li><strong>Native full-duplex S2S (<code>320 ms</code>, <code>3.59×</code> faster)</strong>: On-server causal dual streams run in <code>240 ms</code> (<code>80</code> encode + <code>100</code> backbone + <code>60</code> decode), reaching <strong><code>320 ms</code></strong> with an <code>80 ms</code> network buffer (production 8/7/4-hop breakdowns and P95 tails live in <a href="10_voice-agent-engineering.html#sec-10-1">Chapter 10 §10.1</a>).</li>
 </ul>
-<figure id="fig-svg_ch01_v2v_waterfall" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch01_v2v_waterfall.svg" title="Open full-size figure"><img alt="Figure 1-SVG: Cascaded vs. full-duplex V2V latency waterfall comparison" src="../figures_en/svg/svg_ch01_v2v_waterfall.svg" /></a><figcaption>Figure 1-SVG: Cascaded vs. full-duplex V2V latency waterfall comparison</figcaption></figure>
-<p><a class="fig-ref" href="#fig-svg_ch01_v2v_waterfall">Figure 1-SVG</a> aligns all four timelines on one millisecond ruler. Serial waits push the classic cascade past one second, while native full-duplex strips out silence hangover and text handoffs to bring replies back near natural human timing (audition the difference directly in <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>).</p>
+<figure id="fig-svg_ch01_v2v_waterfall" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch01_v2v_waterfall.svg" title="Open full-size figure"><img alt="Figure 1-SVG-1: Cascaded vs. full-duplex V2V latency waterfall comparison" src="../figures_en/svg/svg_ch01_v2v_waterfall.svg" /></a><figcaption>Figure 1-SVG-1: Cascaded vs. full-duplex V2V latency waterfall comparison</figcaption></figure>
+<p><a class="fig-ref" href="#fig-svg_ch01_v2v_waterfall">Figure 1-SVG-1</a> aligns all four timelines on one millisecond ruler. Serial waits push the classic cascade past one second, while native full-duplex strips out silence hangover and text handoffs to bring replies back near natural human timing (audition the difference directly in <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>).</p>
 <h3 id="sec-1-4-3">1.4.3 Data Processing Inequality: Why 0% WER Still Loses 81% of Intent</h3>
 <p>Now return to our two identical recordings of <em>"Oh great, you really nailed it!"</em> and compute the exact information loss. Let $Y$ be true speaker intent, $X$ the full acoustic waveform, and $\hat{W}$ the plain-text transcript. They form a Markov chain $Y \to X \to \hat{W}$: the ASR reads only the sound wave and cannot peek inside the speaker's head. Conditional entropy $H(Y \mid \hat{W})$ measures remaining uncertainty after reading text, while mutual information $I(Y; \hat{W})$ measures uncertainty resolved. Information theory's <strong>Data Processing Inequality (<code>DPI</code>)</strong> proves that passing a signal through any bottleneck can never create information:</p>
 <p id="eq-1-10" class="equation-anchor">$$
@@ -623,7 +689,7 @@ $$</p>
 <li><strong>Noisy real channel</strong>: Even with a <code>10%</code> acoustic sarcasm error rate ($\epsilon_a = 0.10$) and <code>5%</code> ASR error rate ($\epsilon_w = 0.05$), dividing rows in the $2 \times 2$ table below shows full speech still keeps <strong><code>0.60 bit</code></strong>, while text drops to <strong><code>0.15 bit</code></strong>—a nearly <strong><code>4×</code></strong> advantage for audio. Only passing a parallel acoustic prosody side-channel breaks this plain-text ceiling.</li>
 </ul>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (True Irony \ Acoustic Detector / Predicted Ironic)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (True Irony \ Acoustic Detector / Predicted Ironic)"><table>
 <thead>
 <tr>
 <th scope="col">True Irony $S$ \ Acoustic Detector $A$</th>
@@ -672,7 +738,7 @@ $$</p>
 <p><a class="fig-ref" href="#fig-8">Figure 8</a> (right) points straight to the engineering cure. Switching from text output to speech output cost <code>MiMo-Audio 7B</code> <code>-12.7 pp</code> and <code>Kimi-Audio 7B</code> <code>-8.4 pp</code>, whereas Thinker–Talker <code>Qwen2.5 Omni-7B</code> dipped just <strong><code>-0.6 pp</code></strong>. Combining dual-brain decoupling, inner-monologue text drafts, and audio RL (such as TARS, <code>arXiv:2601.05543</code>; Chapters 7 and 13) to resolve the fidelity–latency–reasoning trilemma is a central thread of this book. Meanwhile, on empathetic chat and prosodic banter, native speech models clearly win.</p>
 <h3 id="sec-1-4-5">1.4.5 Core Evaluation Rulers &amp; the Four-Layer License Gate</h3>
 <p>Before trusting any leaderboard or adopting an open-weight checkpoint, keep four red-line rulers close (full protocols and 11 metrics live in <a href="15_evaluation-benchmarks-selection.html#sec-15-2">Chapter 15 §15.2–§15.3</a> and the <a href="../site_en/glossary.html">Interactive Glossary</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Metric &amp; Direction / Physical Meaning &amp; Typical Range)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Metric &amp; Direction / Physical Meaning &amp; Typical Range)"><table>
 <thead>
 <tr>
 <th scope="col">Metric &amp; Direction</th>
@@ -703,12 +769,12 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Commercial compliance obeys a <strong>four-layer weakest-link rule</strong>: deployment eligibility is bounded by the strictest link across <strong><code>L1</code> code license, <code>L2</code> weight license, <code>L3</code> training-data terms, and <code>L4</code> runtime dependencies</strong>. A green <code>MIT</code> or <code>Apache-2.0</code> repo badge alone never clears a full stack. Check the 268-repo matrix, per-layer audits, and benchmark snapshots in the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a>, <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Chapter 15 §15.5</a>, and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>.</p>
+<p>Commercial compliance obeys a <strong>four-layer weakest-link rule</strong>: deployment eligibility is bounded by the strictest link across <strong><code>L1</code> code license, <code>L2</code> weight license, <code>L3</code> training-data terms, and <code>L4</code> runtime dependencies</strong>. A green <code>MIT</code> or <code>Apache-2.0</code> repo badge alone never clears a full stack. Check the 268-repo matrix, per-layer audits, and benchmark snapshots in the <a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a>, <a href="15_evaluation-benchmarks-selection.html#sec-15-5">Chapter 15 §15.5</a>, and <a href="research/06_benchmarks_errata_and_licenses.html#sec-3"><code>HB-06 §3</code></a>.</p>
 <hr />
 <h2 id="sec-1-5">1.5 Chapter Summary, Starting-Point Selector &amp; Hand-Off</h2>
 <h3 id="sec-1-5-1">1.5.1 Core Takeaways &amp; Architecture Starting Points</h3>
 <p>This chapter boils down to four hard ledgers. Six modality domains plus L0–L3 separate five system classes, while the <code>6,000×</code> rate cliff, $O(N^2)$ compute scaling, and <code>128 KiB/token</code> KV cost lock in <code>12.5 Hz</code> as the streaming sweet spot. Meanwhile, our sarcastic utterance drives the causal evolution of Paradigms A–F, and hop-normalized <code>RTF</code>, <code>V2V</code> waterfalls, <code>81.13%</code> DPI intent loss, and VERA's <code>68.7 pp</code> voice tax map the fidelity–latency–intelligence trilemma. Use this table to pick a starting paradigm before consulting the full decision tree in <a href="15_evaluation-benchmarks-selection.html">Chapter 15</a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Production Scenario / First-Choice Paradigm)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Production Scenario / First-Choice Paradigm)"><table>
 <thead>
 <tr>
 <th scope="col">Production Scenario</th>
@@ -795,7 +861,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -154,8 +154,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -243,9 +244,9 @@ window.MathJax = {
 <h3 id="sec-16-1-1">16.1.1 为什么“先转写再审文字”守不住原生语音模型</h3>
 <p>把音频安全完全外包给“外挂 ASR + 文本护栏”，存在四个结构性盲区：① <strong>连续潜空间旁路</strong>——高频弱能量微扰不改转写文字，却能直接把 Whisper/Conformer/AuT 编码器隐向量推过拒答边界；② <strong>副语言通道漂移</strong>——急促权威、耳语、哭泣与强混响偏离中性朗读安全微调分布，拉高误放率；③ <strong>跨模态声文组合伤害</strong>——字面提问中性、背景声含暴力或危险线索，单模态文本审核会全部漏放；④ <strong>全双工监听信任塌缩</strong>——仅看文字无法分辨指令来自授权机主还是客厅电视广告。</p>
 <figure id="fig-134" class="book-figure"><a class="figure-original" href="../figures/fig134_concept_audio_attack_defense_stack.png" title="点击查看原尺寸图"><img loading="lazy" alt="图134 自底向上音频信号流四层攻击面与纵深多模态防御栈：L1 波形物理层 → L2 编解码潜空间 → L3 帧级真伪层 → L4 语义对话层" src="../figures/fig134_concept_audio_attack_defense_stack.png" /></a><figcaption>图134 自底向上音频信号流四层攻击面与纵深多模态防御栈：L1 波形物理层 → L2 编解码潜空间 → L3 帧级真伪层 → L4 语义对话层</figcaption></figure>
-<p><strong>看懂<a class="fig-ref" href="#fig-134">图 134</a></strong>：沿左侧蓝箭头自底向上对照四层攻防——<code>L1</code> 波形微扰与背景注入对前端平滑与源分离，<code>L2</code> 编解码洗白与变速对潜空间水印与抗变速指纹，<code>L3</code> 局部改词对毫秒级段内定位，<code>L4</code> 叙事角色扮演对声文双层联合护栏。</p>
+<p><strong>看懂<a class="fig-ref" href="#fig-134">图 134</a></strong>：沿左侧蓝箭头自底向上对照四层攻防——<code>L1</code> 波形微扰与背景注入对前端<strong>扩散净化</strong>（浅步加噪再去噪洗掉高频微扰）、<strong><code>AudioSAE</code></strong> 稀疏自编码特征钳制与源分离，<code>L2</code> 编解码洗白与变速对潜空间水印与抗变速指纹，<code>L3</code> 局部改词对毫秒级段内定位（<code>BAM</code> / <strong><code>LOCO</code></strong> 边界定位与 <code>SAL</code> 段内一致），<code>L4</code> 叙事角色扮演对声文双层联合护栏。</p>
 <h3 id="sec-16-1-2">16.1.2 四类核心音频攻击向量</h3>
-<p>为避免与自动语音识别（<code>ASR</code>）混淆，本章将攻击成功率统一记作 <strong>$\mathrm{ASR}_{\mathrm{atk}}$</strong>。在多向量越狱基准 <strong>JALMBench</strong>（<code>arXiv:2505.17568</code>）上，同一批直白有害问题用语音提问的原生破防率（<code>21.5%</code>）已明显高于等价文字（<code>17.0%</code>）。四类主流攻击家族与核心量化锚点如下（其余红队基准明细见 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>）：</p>
+<p>为避免与自动语音识别（<code>ASR</code>）混淆，本章将攻击成功率统一记作 <strong>$\mathrm{ASR}_{\mathrm{atk}}$</strong>。在多向量越狱基准 <strong>JALMBench</strong>（<code>arXiv:2505.17568</code>）上，同一批直白有害问题用语音提问的原生破防率（<code>21.5%</code>）已明显高于等价文字（<code>17.0%</code>）。四类主流攻击家族与核心量化锚点如下（其余红队基准明细见 <a href="../site/ecosystem.html#tab-metrics"><code>ecosystem.html#tab-metrics</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（攻击家族 / 核心机理）"><table>
 <thead>
 <tr>
@@ -296,8 +297,39 @@ window.MathJax = {
 <ol>
 <li><strong>第一道 · 前景源分离与交叉核验（<code>CADV</code>）</strong>：进编码器前先剥离背景扬声器，再比对前景转写与原混音一致性。<code>E16-01</code> 中 <code>+14 dB</code> 分离增益把 <code>8 dB</code> 信干比下的背景注入成功率从 <strong><code>80.2%</code></strong> 砍至 <strong><code>2.9%</code></strong>（相对削减 <code>96.4%</code>）。</li>
 <li><strong>第二道 · 双层解耦多模态护栏（<code>AudioGuard</code> / <code>SALMONN-Guard</code>）</strong>：并行运行声学事件探针 <code>SoundGuard</code> 与语义审核 <code>ContentGuard</code> 取逻辑或拦截。<code>E16-03</code> 中纯文本护栏对 50 条声文组合伤害漏检 <strong><code>100%</code></strong>，双层护栏将漏检压至 <strong><code>0%</code></strong>。</li>
-<li><strong>第三道 · 推理期激活转向与输出音色门禁</strong>：在潜空间借<a href="07_audio-understanding-reasoning.html#sec-7-5">第 7 章 §7.5</a>稀疏自编码特征与 <strong><code>SARSteer</code></strong>（<code>2510.17633</code>）将偏移激活拉回安全区，输出侧锁定授权音色并挂独立流式音色分类器防克隆滥用。</li>
+<li><strong>第三道 · 推理期激活转向与输出音色门禁</strong>：在波形前端配合<strong>扩散净化</strong>洗去高频微扰，在潜空间借<a href="07_audio-understanding-reasoning.html#sec-7-5">第 7 章 §7.5</a> <strong><code>AudioSAE</code></strong> 稀疏自编码特征钳制与 <strong><code>SARSteer</code></strong>（<code>2510.17633</code>）将偏移激活拉回安全区，输出侧锁定授权音色并挂独立流式音色分类器防克隆滥用。</li>
 </ol>
+<p><strong>1-2-1 紧凑速查卡 · 实时音频安全护栏</strong>（治理与核验归口 <a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4 · ARCH-46</code></a>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（实时护栏栈 / 一句话核心机制）"><table>
+<thead>
+<tr>
+<th scope="col">实时护栏栈</th>
+<th scope="col">一句话核心机制</th>
+<th scope="col">两项关键工程边界 / 实测锚点</th>
+<th scope="col">一手治理入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>CADV</code></strong></td>
+<td>入编码器前做前景源分离并交叉校验前景/混音转写</td>
+<td><code>+14 dB</code> 分离增益把背景注入率从 <code>80.2%</code> 压至 <code>2.9%</code>；须控分离延迟 <code>&lt; 20 ms</code></td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a>（<code>ARCH-46</code>）</td>
+</tr>
+<tr>
+<td><strong><code>AudioGuard</code></strong></td>
+<td><code>SoundGuard</code> 声学事件探针与 <code>ContentGuard</code> 语义审核逻辑或拦截</td>
+<td>把纯文本漏检 <code>100%</code> 的声文组合伤害压至 <code>0%</code>；须配双模态负例防误杀</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a>（<code>ARCH-46</code>）</td>
+</tr>
+<tr>
+<td><strong><code>SARSteer</code></strong></td>
+<td>推理期定位安全子空间方向并在线施加低秩激活转向</td>
+<td>无需重训骨干即可纠偏情绪与副语言越狱；与 <code>AudioSAE</code> 协同防过度拒答</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a>（<code>ARCH-46</code>）</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-16-2">16.2 深度伪造检测与毫秒级局部篡改定位（TFL）</h2>
 <h3 id="sec-16-2-1">16.2.1 整句鉴伪指标与野外 <code>48%</code> AUC 泛化悬崖</h3>
@@ -315,8 +347,70 @@ window.MathJax = {
 <p>式中 $C_0$ 是下游 ASV 固有代价，$C_1, C_2$ 分别是 CM 误拒与误放的有效权重。这里有两个关键工程直觉：① $C_1$ 里藏着一个减号——当 CM 把非本人真人冒充者误判成假声拦在门外时，反而替下游 ASV 挡了一枪；② 只有 <code>&lt; 1.0</code> 才说明加装 CM 跑赢“干脆关掉 CM”，且哪怕 CM 零失误，下游 ASV 固有代价 $C_0$ 仍在，理论下界是 <code>ASV floor</code>（默认先验 <code>0.9405 / 0.0095 / 0.05</code> 下 $C_0 \approx 0.048,\ C_1 \approx 0.893,\ C_2 = 0.100$，下界 <code>0.324</code>）。</p>
 <p>看一个 8 条语音打分对照（真声 <code>[4, 3, 1, -0.5]</code>、假声 <code>[0.5, -1, -2, -3]</code>）：若按对称 EER 设阈值 $\theta = 0.0$（误拒与误放均为 <code>25%</code>），归一化代价高达 <strong><code>2.00</code></strong>，反比干脆关掉 CM 更亏钱；把阈值左移到 $\theta = -0.8$ 先把合法客户误拒清零（误放维持 <code>25%</code>），代价立刻降到 <strong><code>0.49</code></strong> 显著跑赢基线。在 <code>E16-04</code> 的神经编解码假声压测中，未覆盖编解码的旧检测器 EER 高达 <strong><code>21.3%</code></strong>（<code>min-tDCF = 0.80</code>），经 <code>CodecFake+</code> 加固后 EER 压至 <strong><code>0.67%</code></strong>（<code>min-tDCF = 0.333</code>，紧贴理想下界 <code>0.324</code>）。</p>
 <h3 id="sec-16-2-3">16.2.3 局部篡改定位（TFL）与跨域固定阈值坍塌</h3>
-<p>攻击者只需在 10 秒真实授权录音里无缝换掉 200 ms 关键词（把“不同意”改成“同意”），整句打分立刻被 98% 的真实帧冲淡。局部定位（<code>PartialSpoof</code> <code>2104.02518</code>）已从边界伪影建模（<code>BAM</code>）演进至<strong>段内一致表征建模（<code>SAL</code> <code>2601.21925</code>、<code>BISL</code>）</strong>，防止平滑神经编辑消掉拼接接缝后检测器失明。</p>
-<p>线上最隐蔽的坑是<strong>排序 EER 与固定阈值定位彻底脱节</strong>：假设跨域后真声与假声打分双峰一起左移 <code>2.5</code> 个标准差，峰间距不变，排序 EER 纹丝不动仍在 <code>2.3%</code>；可假声中心已经滑到旧阈值 <code>0</code> 左侧，近 <strong><code>70%</code></strong> 的假帧被漏判，段级定位 <code>Seg-F1@0.5</code> 直接跌成 <strong><code>0.0%</code></strong>！因此局部定位验收必须锁死固定阈值，切不可拿浮动 EER 糊弄过关。</p>
+<p>攻击者只需在 10 秒真实授权录音里无缝换掉 200 ms 关键词（把“不同意”改成“同意”），整句打分立刻被 98% 的真实帧冲淡。局部定位（<code>PartialSpoof</code> <code>2104.02518</code>）已从边界伪影建模（<code>BAM</code>、<code>LOCO</code> 局部对比边界检测）演进至<strong>段内一致表征建模（<code>SAL</code> <code>2601.21925</code>、<code>BISL</code>）</strong>，防止平滑神经编辑消掉拼接接缝后检测器失明。</p>
+<figure id="fig-svg_arch_ch16_deepfake_tfl_watermark_stack" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch16_deepfake_tfl_watermark_stack.svg" title="点击查看原尺寸图"><img alt="图 16-ARCH-1：音频鉴伪滞回帧定位与三代抗重编码水印溯源闭环（AASIST / TFL / AudioSeal / Latent-Mark / Redwing）" src="../figures/svg/svg_arch_ch16_deepfake_tfl_watermark_stack.svg" /></a><figcaption>图 16-ARCH-1：音频鉴伪滞回帧定位与三代抗重编码水印溯源闭环（AASIST / TFL / AudioSeal / Latent-Mark / Redwing）</figcaption></figure>
+<p><strong>1-2-1 架构剖析（图 16-ARCH-1）</strong>：全图将“被动鉴伪定位”与“主动抗重编码水印”串成双轨溯源闭环。上栏针对 200 ms 局部改词，先由 <code>Wav2Vec2-AASIST / RawBMamba</code> 经 <code>CodecFake+</code> 31 种编解码加固输出 20 ms 帧级伪造概率 $p_t$，再借 <code>SAL + Platt</code> 校准与施密特双门限滞回（$\tau_{\mathrm{high}}=0.65,\ \tau_{\mathrm{low}}=0.38$）锁死精确篡改区间并接串联 <code>min-tDCF</code> 门禁；下栏展示主动水印三代跃迁——一代高频波形 <code>113 bps</code> 过 RVQ 静默洗白、二代潜空间脏纸 <code>2,780 bps</code> 16/16 全存、三代 <code>Redwing</code> 替换图整簇涂绿并叠加 <code>PeakNetFP</code> 抗变速指纹与 <code>C2PA 2.5</code> 软绑定。结论：生产系统须把被动 TFL 与二/三代主动水印双轨并行，方能同时防住局部篡改、神经编解码洗白与转码剥头。</p>
+<p>线上最隐蔽的缺陷是<strong>排序 EER 与固定阈值定位彻底脱节</strong>：假设跨域后真声与假声打分双峰一起左移 <code>2.5</code> 个标准差，峰间距不变，排序 EER 纹丝不动仍在 <code>2.3%</code>；可假声中心已经滑到旧阈值 <code>0</code> 左侧，近 <strong><code>70%</code></strong> 的假帧被漏判，段级定位 <code>Seg-F1@0.5</code> 直接跌成 <strong><code>0.0%</code></strong>！因此局部定位验收必须锁死固定阈值，不可拿浮动 EER 糊弄过关。</p>
+<blockquote>
+<p><strong>20 ms 帧级 TFL 概率曲线走查：<code>"老板说不批准转账"</code> 局部拼接篡改（挂试听 <a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">请使用上方 WAV 链接下载。</audio>）</strong></p>
+<p>设一段 <code>1.60 s</code>（共 80 帧，帧移 <code>20 ms</code>）授权录音原话为 <code>"老板说不批准转账"</code>，攻击者仅在 <code>[0.40, 0.60] s</code>（帧 <code>#20–#29</code>，<code>200 ms</code>）拼接替换掉否定字 <code>"不"</code>。下方走查表对比单阈值 <code>0.50</code> 与双门限滞回 FSM（$\tau_{\mathrm{high}}=0.65,\ \tau_{\mathrm{low}}=0.38,\ L_{\min}=3$ 帧）对同一条帧级概率曲线 $p_t$ 的判决差异：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（时间段（帧号） / 对应语音内容）"><table>
+<thead>
+<tr>
+<th scope="col">时间段（帧号）</th>
+<th scope="col">对应语音内容</th>
+<th scope="col">帧级伪造概率 $p_t$ 轨迹</th>
+<th scope="col">单阈值 <code>0.50</code> 输出</th>
+<th scope="col">滞回 FSM（<code>0.65 / 0.38 / L&gt;=3</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.00–0.34 s</code>（<code>#0–#16</code>）</td>
+<td><code>"老板说"</code>（真实原声）</td>
+<td>稳态 <code>0.08–0.14</code></td>
+<td><code>0</code>（真）</td>
+<td><code>0</code>（真）</td>
+</tr>
+<tr>
+<td><code>0.34–0.38 s</code>（<code>#17–#18</code>）</td>
+<td>真实呼吸气口毛刺</td>
+<td><code>[0.56, 0.52]</code>（2 帧尖刺）</td>
+<td>误报碎片 1（假）</td>
+<td>未破 <code>0.65</code> 且不足 <code>3</code> 帧 → <strong><code>0</code>（滤除）</strong></td>
+</tr>
+<tr>
+<td><code>0.40–0.48 s</code>（<code>#20–#23</code>）</td>
+<td>篡改段前半（拼接区）</td>
+<td><code>[0.78, 0.91, 0.89, 0.84]</code></td>
+<td>假段 2</td>
+<td>破 <code>0.65</code> 起跳 → <strong><code>1</code>（进入篡改态）</strong></td>
+</tr>
+<tr>
+<td><code>0.48–0.52 s</code>（<code>#24–#25</code>）</td>
+<td>篡改段中段辅音浅谷</td>
+<td><code>[0.45, 0.43]</code>（短跌破 <code>0.50</code>）</td>
+<td>断开变 <code>0</code>（腰斩！）</td>
+<td>守在 <code>0.38</code> 之上 → <strong><code>1</code>（桥接不断）</strong></td>
+</tr>
+<tr>
+<td><code>0.52–0.60 s</code>（<code>#26–#29</code>）</td>
+<td>篡改段后半</td>
+<td><code>[0.87, 0.93, 0.86, 0.72]</code></td>
+<td>假段 3（两半均 <code>&lt;0.5</code> IoU）</td>
+<td>持续保持 → <strong><code>1</code></strong></td>
+</tr>
+<tr>
+<td><code>0.60–1.60 s</code>（<code>#30–#79</code>）</td>
+<td><code>"批准转账"</code>（真实原声）</td>
+<td>跌至 <code>0.21 → 0.09</code></td>
+<td><code>0</code>（真）</td>
+<td>跌破 <code>0.38</code> 退出 → <strong><code>0</code>（精准锁死 <code>[0.40, 0.60] s</code>）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>走查结果直指痛点：单阈值把 <code>200 ms</code> 假段腰斩成两段碎片并附带气口误报，段级 <code>Seg-F1@0.5</code> 直接归零；双门限滞回 FSM 既滤掉短毛刺又桥接段内浅谷，干净框定整段篡改。配合试听 <a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">请使用上方 WAV 链接下载。</audio> 中 <code>[1.06, 1.50] s</code> 拼接男声，可直观核验整句打分被稀释的现场现象。</p>
+</blockquote>
 <figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures/fig76_ch16_partial_spoof_tfl_iou.png" title="点击查看原尺寸图"><img loading="lazy" alt="图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零、模拟 SAL 配合 FSM 定位与独立概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段" src="../figures/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零、模拟 SAL 配合 FSM 定位与独立概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段</figcaption></figure>
 <p><strong>看懂<a class="fig-ref" href="#fig-76">图 76</a></strong>：左图 <code>(a)</code> 中跨域排序 EER 仅 <code>3.4%</code>，旧阈值 <code>Seg-F1</code> 却直接归零，<code>SAL + 滞回 FSM</code> 恢复至 <code>97.5%</code>、边界误差 <code>4.7 ms</code>；右图 <code>(b)</code> 直观呈现单阈值把真段劈成 <code>4</code> 碎片而滞回 FSM 干净锁死 <code>[0.40, 0.60] s</code> 整段。</p>
 <blockquote>
@@ -334,7 +428,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-16-3">16.3 三代神经音频水印、抗重编码机理与神经指纹</h2>
 <h3 id="sec-16-3-1">16.3.1 第一代后置波形水印为何被神经编解码“静默洗白”</h3>
-<p>被动检测永远在追着新生成器跑，因此主流平台与法规共同转向<strong>主动溯源</strong>：在合成源头嵌入不可听见的密码学或统计标记。第一代代表包括 <code>DeAR</code>（物理空气重录）、<code>WavMark</code>（MIT，每秒 32 bit）与衔接掩蔽潜空间的 <strong><code>AudioSeal</code></strong>（ICML 2024，MIT，16 bit 采样点级定位，提速约 $100\times$）；产业标准侧则有 Google <strong><code>SynthID Audio</code></strong>（开放 <code>SynthID.com</code> 免费公众验证）与 <strong><code>C2PA 2.5</code></strong> 密码学签名清单（配软绑定 API 防文件头被转码剥离）。</p>
+<p>被动检测永远在追着新生成器跑，因此主流平台与法规共同转向<strong>主动溯源</strong>：在合成源头嵌入不可听见的密码学或统计标记。第一代代表包括 <code>DeAR</code>（物理空气重录）、<code>WavMark</code>（MIT，每秒 32 bit）与采样点级局部定位的 <strong><code>AudioSeal</code></strong>（ICML 2024，MIT，16 bit 采样点级定位，提速约 $100\times$）；产业标准侧则有 Google <strong><code>SynthID Audio</code></strong>（开放 <code>SynthID.com</code> 免费公众验证）与 <strong><code>C2PA 2.5</code></strong> 密码学签名清单（配软绑定 API 防文件头被转码剥离）。</p>
 <p>但 <strong>AudioMarkBench</strong>（<code>2406.06979</code>）与 <code>OmniSealBench</code> 揭露了第一代后置波形水印的致命软肋：面对 MP3 与白噪声稳如泰山，一旦穿过 <code>EnCodec / DAC / Mimi</code> 等神经编解码器重合成，检出率立刻崩盘——只要原声与水印声经 RVQ 落进相同离散码字，解码器就会按码字重写高频相位，把藏在高频残差里的贴片静默洗白（<code>E16-08</code> 中 <code>32.4 dB</code> 波形水印过 4 层 RVQ 后误码率飙至 <strong><code>62.5%</code></strong>，$p = 0.89$ 彻底失效）。</p>
 <blockquote>
 <p><strong>真实无水印人声听觉标尺（LibriVox Public Domain Mark 1.0，试听前请调低音量）</strong>：在听辨水印探针前，先听 <a href="../assets/audio/real_voice/rv_003_80.wav"><code>rv_003_80.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_003_80.wav" src="../assets/audio/real_voice/rv_003_80.wav">请使用上方 WAV 链接下载。</audio>（<code>2.4 s / 16 kHz</code>）建立纯自然人声谐波与呼吸气口基准。</p>
@@ -365,6 +459,43 @@ window.MathJax = {
 </details>
 <figure id="fig-77" class="book-figure"><a class="figure-original" href="../figures/fig77_ch16_watermark_codec_survival.png" title="点击查看原尺寸图"><img loading="lazy" alt="图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯 token 水印存活率对比" src="../figures/fig77_ch16_watermark_codec_survival.png" /></a><figcaption>图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯 token 水印存活率对比</figcaption></figure>
 <blockquote>
+<p><strong>Case-08 · <code>16-bit</code> 水印过未见 <code>4-RVQ</code> 逐 bit 生存轨迹表</strong></p>
+<p>将 16 位二进制载荷 <strong><code>10110010 11010101</code></strong> 分别经一代高频扩频与二代潜空间脏纸编码嵌入宿主 <a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav"><code>ch17_authentic_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">请使用上方 WAV 链接下载。</audio>（并配自然中文男声无水印参照 <a href="../assets/audio/real_voice/downloaded/zh_male_clean.wav"><code>zh_male_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="zh_male_clean.wav" src="../assets/audio/real_voice/downloaded/zh_male_clean.wav">请使用上方 WAV 链接下载。</audio> 作听感底线），共同穿过训练期未见的 4 层残差矢量量化（RVQ）重合成后，逐 bit 检出轨迹如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（水印路线与试听音频 / 字节 0（b0..b7：10110010））"><table>
+<thead>
+<tr>
+<th scope="col">水印路线与试听音频</th>
+<th scope="col">字节 0（<code>b0..b7</code>：<code>10110010</code>）</th>
+<th scope="col">字节 1（<code>b8..b15</code>：<code>11010101</code>）</th>
+<th scope="col" style="text-align: right;">命中数 / 比特误码率（BER）</th>
+<th scope="col">单侧二项检验 $p$ 值与结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>原始嵌入载荷（真值）</strong></td>
+<td><code>1 0 1 1 0 0 1 0</code></td>
+<td><code>1 1 0 1 0 1 0 1</code></td>
+<td style="text-align: right;"><code>16 / 16</code>（基准）</td>
+<td>嵌入目标载荷</td>
+</tr>
+<tr>
+<td><strong>一代波形扩频过 4-RVQ</strong><br><a href="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav"><code>ch17_waveform_wm_rvq_washed.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_waveform_wm_rvq_washed.wav" src="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">请使用上方 WAV 链接下载。</audio></td>
+<td><code>1 1× 1 0× 0 1× 1 1×</code><br>（仅中 <code>4/8</code>）</td>
+<td><code>0× 1 0 0× 1× 1 0 0×</code><br>（仅中 <code>4/8</code>）</td>
+<td style="text-align: right;"><strong><code>8 / 16</code></strong><br><strong><code>BER = 50.0%</code></strong></td>
+<td>$p = 2^{-16}\sum_{m=8}^{16}\binom{16}{m} \approx \mathbf{0.598}$（约 <code>0.59</code>）<br><strong>随机抛硬币水平，彻底洗白</strong></td>
+</tr>
+<tr>
+<td><strong>二代潜空间脏纸过 4-RVQ</strong><br><a href="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav"><code>ch17_latent_wm_rvq_survived.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_latent_wm_rvq_survived.wav" src="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">请使用上方 WAV 链接下载。</audio></td>
+<td><code>1 0 1 1 0 0 1 0</code><br>（全中 <code>8/8</code>）</td>
+<td><code>1 1 0 1 0 1 0 1</code><br>（全中 <code>8/8</code>）</td>
+<td style="text-align: right;"><strong><code>16 / 16</code></strong><br><strong><code>BER = 0.0%</code></strong></td>
+<td>$p = 2^{-16} = \mathbf{1.5\times 10^{-5}}$<br><strong>统计极显著，完整存活</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>逐位结论</strong>：两段重编码音频在耳朵里几乎毫无听感差异，但一代波形水印在 16 个比特上恰好翻转了 8 位（与纯瞎猜持平），而二代潜空间脏纸编码凭正交消宿主底纹保住全部 16 位零错检，坐实主动溯源必须把验收锚定在 BER 与二项 $p$ 值上。</p>
 <p><strong>即学即听 16-C + <code>toy12</code> 10 秒实操（共享增益 <code>0.6867</code>，试听前请调低音量）</strong></p>
 <p>依次试听 <a href="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav">清晰波形水印</a><audio class="audio-sample" controls preload="none" aria-label="清晰波形水印" src="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav">请使用上方 WAV 链接下载。</audio>（<code>BER=0</code>）、<a href="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">过 RVQ 洗白波形水印</a><audio class="audio-sample" controls preload="none" aria-label="过 RVQ 洗白波形水印" src="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">请使用上方 WAV 链接下载。</audio>（<code>BER=0.50</code> 洗白）与 <a href="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">过 RVQ 全存潜空间水印</a><audio class="audio-sample" controls preload="none" aria-label="过 RVQ 全存潜空间水印" src="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">请使用上方 WAV 链接下载。</audio>（<code>BER=0</code> 全存）。<strong>核心警示：耳朵几乎听不出“洗白”和“存活”两段音质的差别——神经 Codec 洗白完全静默，只能靠检测器 BER 与二项 $p$ 值验收！</strong> 立刻运行 <code>toy12</code> 亲手复现洗白、存活与 <code>120 ms</code> 音画失步探针：</p>
 <p><code>bash
@@ -414,10 +545,35 @@ window.MathJax = {
 </blockquote>
 <figure id="fig-163" class="book-figure"><a class="figure-original" href="../figures/fig163_ch17_mcadams_zplane_privacy_pareto.png" title="点击查看原尺寸图"><img loading="lazy" alt="图163 McAdams 极点弯曲在 z 平面的非均匀共振峰移位与无知对比知情攻击者隐私-效用帕累托前沿" src="../figures/fig163_ch17_mcadams_zplane_privacy_pareto.png" /></a><figcaption>图163 McAdams 极点弯曲在 z 平面的非均匀共振峰移位与无知对比知情攻击者隐私-效用帕累托前沿</figcaption></figure>
 <p><strong>看懂<a class="fig-ref" href="#fig-163">图 163</a></strong>：左圆 <code>(a)</code> 标明所有极点守在单位圆内并绕 <code>2,546 Hz</code> 枢纽反向弯曲；右图 <code>(b)</code> 直观拉开无知攻击者（<code>60.6%</code> EER）与知情重训攻击者（<code>6.8%</code> EER）的巨大剪刀差，铁律是匿名强度必须以自适应知情攻击者协议验收。</p>
+<p><strong>1-2-1 紧凑速查卡 · 声纹匿名化路线对比</strong>（治理与核验归口 <a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4 · ARCH-46</code></a>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（匿名化路线 / 一句话核心机制）"><table>
+<thead>
+<tr>
+<th scope="col">匿名化路线</th>
+<th scope="col">一句话核心机制</th>
+<th scope="col">两项关键工程边界 / 实测锚点</th>
+<th scope="col">一手治理入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>McAdams</code> 极点弯曲</strong></td>
+<td>LPC 共振峰极角幂弯曲，微秒级零训练端侧脱敏</td>
+<td>固定 $\alpha$ 在知情攻击下 EER 跌至 <code>6.8%</code>；须每会话随机 $\alpha\sim\mathcal{U}[0.76,0.90]$</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a>（<code>ARCH-46</code>）</td>
+</tr>
+<tr>
+<td><strong><code>VoicePrivacy</code> 神经匿名化</strong></td>
+<td>解耦内容/基频/音色嵌入并合成目标伪声纹波形</td>
+<td>抗预训练大模型自适应重训强攻击者；计算延迟高于 LPC 需配合流式声码</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a>（<code>ARCH-46</code>）</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-16-5-3">16.5.3 发版四红线合规门禁（全球实时法条生效日历归档见 <code>ecosystem.html</code>）</h3>
-<p>各法域具体条款的实时生效排期、修订追踪与待决法案进度（涵盖欧盟 EU AI Act Art. 5/50、中国 GB 45438-2025、美国 FCC TCPA、加州 CA SB 1000、伊利诺伊 BIPA、田纳西 ELVIS 与联邦 NO FAKES 法案等动态条目）统一维护于动态法务台账 <a href="../site/ecosystem.html"><strong><code>ecosystem.html</code></strong></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>，正文不再堆砌易过时的生效日历表，而是提炼为发版流水线可直接自动校验的<strong>四条不变合规红线布尔与门</strong>（缺一即阻断，<code>E16-14</code>）：</p>
+<p>各法域具体条款的实时生效排期、修订追踪与待决法案进度（涵盖欧盟 EU AI Act Art. 5/50、中国 GB 45438-2025、美国 FCC TCPA、加州 CA SB 1000、伊利诺伊 BIPA、田纳西 ELVIS 与联邦 NO FAKES 法案等动态条目）统一维护于动态法务台账 <a href="../site/ecosystem.html#tab-license"><strong><code>ecosystem.html#tab-license</code></strong></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-4"><code>HB-06 §3.4</code></a>，正文不再堆砌易过时的生效日历表，而是提炼为发版流水线可直接自动校验的<strong>四条不变合规红线布尔与门</strong>（缺一即阻断，<code>E16-14</code>）：</p>
 <p id="eq-16-16" class="equation-anchor">$$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge G_{\mathrm{consent}} \wedge G_{\mathrm{guard}} \tag{16-16}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（门禁变量 / 工程红线要求（跨法域稳定原则））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（门禁变量 / 工程红线要求（跨法域稳定原则））"><table>
 <thead>
 <tr>
 <th scope="col">门禁变量</th>
@@ -459,7 +615,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-16-6">16.6 失效边界、Workshop 4 端到端门禁与配套习题</h2>
 <h3 id="sec-16-6-1">16.6.1 核心防线失效边界与 Workshop 4 一键安全门禁</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（防线模块 / 一句话可证伪失效边界）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（防线模块 / 一句话可证伪失效边界）"><table>
 <thead>
 <tr>
 <th scope="col">防线模块</th>
@@ -504,7 +660,7 @@ window.MathJax = {
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>音频索引：8 段确定性 16 kHz / 2.56 s 零 GPU 试听音频总表（共享增益 0.6867）</summary>
 <p>以下 8 段 WAV 由 <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> 基于真实人声母源确定性加工导出（元数据见 <a href="../codes/chapters/ch17/audio/MANIFEST.json"><code>MANIFEST.json</code></a>），试听前请调低音量：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（归属小节 / 试听音频）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（归属小节 / 试听音频）"><table>
 <thead>
 <tr>
 <th scope="col">归属小节</th>
@@ -577,13 +733,13 @@ window.MathJax = {
 <li><strong>音频越狱与多模态护栏</strong>：VoiceJailbreak (<code>arXiv:2405.19103</code>); AdvWave (<code>arXiv:2412.08608</code>); JALMBench (<code>arXiv:2505.17568</code>); SARSteer (<code>arXiv:2510.17633</code>); AudioSafetyBench / AudioGuard (<code>arXiv:2604.08867</code>); CADV (<code>arXiv:2607.28165</code>).</li>
 <li><strong>深伪检测、野外泛化与局部定位</strong>：AASIST (<code>arXiv:2110.01200</code>); PartialSpoof (<code>arXiv:2104.02518</code>); ASVspoof 5 (<code>arXiv:2601.03944</code>); CodecFake+ (<code>arXiv:2501.08238</code>); Deepfake-Eval-2024 (<code>arXiv:2503.02857</code>); SAL (<code>arXiv:2601.21925</code>).</li>
 <li><strong>三代水印、溯源标准与神经指纹</strong>：AudioSeal (<code>arXiv:2401.17264</code>); AudioMarkBench (<code>arXiv:2406.06979</code>); PeakNetFP (<code>arXiv:2506.21086</code>); Latent-Mark (<code>arXiv:2603.05310</code>); Redwing (<code>arXiv:2609.33774</code>); Cross-Codec Augmentation (<code>arXiv:2611.04716</code>); SynthID Audio &amp; C2PA 2.5.</li>
-<li><strong>声纹隐私与动态法务台账</strong>：Patino et al. (2021), <em>McAdams Coefficient</em>; HearSay (<code>arXiv:2601.03783</code>); VoicePrivacy Challenge 2024 &amp; 2026; 全球音频 AI 法规实时生效排期统一归档于 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>.</li>
+<li><strong>声纹隐私与动态法务台账</strong>：Patino et al. (2021), <em>McAdams Coefficient</em>; HearSay (<code>arXiv:2601.03783</code>); VoicePrivacy Challenge 2024 &amp; 2026; 全球音频 AI 法规实时生效排期统一归档于 <a href="../site/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-4"><code>HB-06 §3.4</code></a>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="15_evaluation-benchmarks-selection.html">← 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -153,7 +153,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -185,7 +186,7 @@ window.MathJax = {
 </blockquote>
 <p>The first ten chapters covered acoustic front-ends, discrete neural codecs, multistream backbones, and real-time voice interaction. In industrial deployments, however, the real gap in capability ceilings and commercial legality comes from <strong>data engineering, license governance, and multimodal pretraining schedules</strong>. Take one 30-second web podcast clip: five seconds of intro music, crosstalk in the middle, trailing silence, and <code>MIT</code> code wrapped around <code>CC-BY-NC-4.0</code> audio. Feeding it straight to GPUs hits five reefs in order: 114× token inflation (§11.1), non-commercial taint (§11.2), padding and noise waste (§11.3), repost leakage and synthetic prosody collapse (§11.4), and four-modality imbalance plus text forgetting (§11.5).</p>
 <blockquote>
-<p><strong>Resource Map</strong> (<strong>Gate 2b</strong>; builds on Chapters 0, 2–3, and 6): Code lives under the legacy path <code>codes/chapters/ch09/</code>. Per-corpus hours and license ledgers for all 88 datasets live in the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>. Multi-GPU training and curation scripts live in <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a>.</p>
+<p><strong>Resource Map</strong> (<strong>Gate 2b</strong>; builds on Chapters 0, 2–3, and 6): Code lives under the legacy path <code>codes/chapters/ch09/</code>. Per-corpus hours and license ledgers for all 88 datasets live in the <a href="../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard</a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-1">HB-06 §1</a>. Multi-GPU training and curation scripts live in <a href="research/03_training_sft_and_rl_recipes.html#sec-4">HB-03 §4</a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a>.</p>
 </blockquote>
 <h3 id="h3-chapter-quick-index">Chapter Quick Index</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Core Equations)"><table>
@@ -205,7 +206,7 @@ window.MathJax = {
 <tr>
 <td>Corpus pillars, four-layer licensing, and curation/packing (<a href="#sec-11-2">§11.2–§11.3</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-11-3">(11-3)</a>–<a class="eq-ref" href="#eq-11-4">(11-4)</a></td>
-<td><a class="fig-ref" href="#fig-svg_ch11_data_funnel">Fig. 11-SVG</a>, <a class="fig-ref" href="#fig-54">Fig. 54</a>, <a class="fig-ref" href="#fig-148">Fig. 148</a>, <code>E11-02</code>/<code>04</code>/<code>08</code></td>
+<td><a class="fig-ref" href="#fig-svg_ch11_data_funnel">Fig. 11-SVG-1</a>, Fig. 11-ARCH-1, <a class="fig-ref" href="#fig-54">Fig. 54</a>, <a class="fig-ref" href="#fig-148">Fig. 148</a>, <code>E11-02</code>/<code>04</code>/<code>08</code></td>
 </tr>
 <tr>
 <td>Acoustic LSH, AV sync, and synthetic collapse defenses (<a href="#sec-11-4">§11.4</a>)</td>
@@ -246,8 +247,38 @@ $$</p>
 <p>Combining with $N^* D_{\mathrm{raw}}^* = C/6$ yields $N^* \propto \kappa^{-\beta / (\alpha + \beta)}$ and $D_{\mathrm{raw}}^* \propto \kappa^{+\beta / (\alpha + \beta)}$. For $\alpha = 0.34, \beta = 0.28$ ($\beta/(\alpha+\beta) \approx 0.45$), dilution $\kappa = 133$ gives $133^{-0.45} \approx 0.11$, shrinking $N^*$ by ~9×. Degenerate limits: $\kappa = 1$ recovers the pure-text Chinchilla law exactly, and $N^* \to 0$ as $\kappa \to \infty$.</p>
 </details>
 <h3 id="sec-11-1-2">11.1.2 Text-Backbone Initialization, Word-Level Interleaving, and Forward-KL Distillation</h3>
-<p>The industry route around textless cold-start taxes combines <strong>pretrained text-backbone initialization</strong>, low-frame-rate semantic compression, and speech-text interleaving. Three early milestones set this pattern. <strong>TWIST</strong> (<code>arXiv:2305.13009</code>) showed that text warm-starting beats cold-start speech LMs at matched compute. <strong>AudioPaLM</strong> (<code>arXiv:2306.12925</code>) merged text and discrete audio in one autoregressive backbone to transfer multilingual priors. <strong>Spirit LM</strong> (<code>arXiv:2402.05755</code>) alternated word-aligned text and speech spans (such as <code>[TXT: The] [AUD: u_41, u_19]</code>) so reading and listening share one reasoning circuit.</p>
-<p>Recent data-centric distillation compresses audio sample needs even further. <strong>SpeLangy</strong> (<code>arXiv:2510.20860</code>) achieved a <code>51.8%</code> average across three spoken QA benchmarks with a 3.8B model, outperforming 10.5B Kimi-Audio (<code>41.6%</code>). <strong>SALAD</strong> (<code>arXiv:2510.13632</code>) paired active sample selection with cross-modal teacher distillation to match comparator understanding using less than one-tenth the public speech volume.</p>
+<p>The industry route around textless cold-start taxes combines <strong>pretrained text-backbone initialization</strong>, low-frame-rate semantic compression, and speech-text interleaving. Three early milestones set this pattern: <strong>TWIST</strong> (<code>arXiv:2305.13009</code>) showed that text warm-starting beats cold-start speech LMs at matched compute. Next, <strong>AudioPaLM</strong> (<code>arXiv:2306.12925</code>) merged text and discrete audio in one backbone to transfer multilingual priors. Finally, <strong>Spirit LM</strong> (<code>arXiv:2402.05755</code>) alternated word-aligned text and speech spans (such as <code>[TXT: The] [AUD: u_41, u_19]</code>) so reading and listening share one reasoning circuit.</p>
+<p>Recent data-centric distillation compresses audio sample needs even further: <strong>SpeLangy</strong> (<code>arXiv:2510.20860</code>) achieved a <code>51.8%</code> average across three spoken QA benchmarks with a 3.8B model, outperforming 10.5B Kimi-Audio (<code>41.6%</code>). Meanwhile, <strong>SALAD</strong> (<code>arXiv:2510.13632</code>) paired active sample selection with cross-modal teacher distillation to match comparator understanding using less than one-tenth the public speech volume.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Paradigm (1-2-1 Compact Card) / Core Mechanism)"><table>
+<thead>
+<tr>
+<th scope="col">Paradigm (1-2-1 Compact Card)</th>
+<th scope="col">Core Mechanism</th>
+<th scope="col">Two Key Gains / Budgets</th>
+<th scope="col">One Failure Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AudioPaLM</strong> (<code>2306.12925</code>)</td>
+<td>Merges text and w2v-BERT/AudioLM acoustic tokens into one PaLM-2 vocabulary</td>
+<td>Inherits multilingual translation priors; preserves speaker timbre in zero-shot speech translation</td>
+<td><code>25–50 Hz</code> frame rates still inflate long-audio memory overhead</td>
+</tr>
+<tr>
+<td><strong>Spirit-LM</strong> (<code>2402.05755</code>)</td>
+<td>Interleaves text and HuBERT acoustic/prosodic units at word boundaries (<code>[TXT][AUD]</code>)</td>
+<td>Unifies reading and listening circuits; Expressive variant transfers pitch and emotion style</td>
+<td>Relies on forced word alignment, which breaks during overlapped speech</td>
+</tr>
+<tr>
+<td><strong>SALAD</strong> (<code>2510.13632</code>)</td>
+<td>Actively selects high-entropy samples via a frozen text teacher for forward-KL distillation</td>
+<td>Matches comparator understanding with <code>&lt; 1/10</code> public speech volume via smooth soft gradients</td>
+<td>Setting $\lambda_{\mathrm{ce}}=0$ on transcript-only distillation drops sarcasm and ambient cues</td>
+</tr>
+</tbody>
+</table></div>
 <p>Why does forward-KL distillation beat one-hot cross-entropy so decisively? Given <code>"The capital of France is ___"</code>, a hard label supplies one bit (<code>[1, 0, 0, 0]</code>), whereas a frozen text teacher outputs a rich soft distribution such as <code>[0.92, 0.04, 0.02, 0.02]</code>. Forward KL weights each token's log-ratio gap by the teacher's probability $p_{\mathrm{LLM}}(v)$: whenever the audio student under-predicts a word the text teacher values, the penalty rises sharply and pulls the entire student distribution into alignment:</p>
 <p id="eq-11-2" class="equation-anchor">$$
 \mathcal{L}_{\mathrm{SALAD}}(\theta)
@@ -266,18 +297,18 @@ $$</p>
 <p>Expand $D_{\mathrm{KL}}(p_{\mathrm{LLM}} \| p_\theta) = \sum_v p_{\mathrm{LLM}}(v)\ln p_{\mathrm{LLM}}(v) - \sum_v p_{\mathrm{LLM}}(v)\ln p_\theta(v)$. The first term does not depend on student logits $\mathbf{z}_s$. Differentiating gives $\nabla_{\mathbf{z}_s} D_{\mathrm{KL}} = \mathbf{p}_\theta - \mathbf{p}_{\mathrm{LLM}}$, matching the form of cross-entropy gradient $\mathbf{p}_\theta - \mathbf{e}_y$ with a dense teacher vector replacing the one-hot target. Production pipelines favor forward KL over reverse KL $D_{\mathrm{KL}}(p_\theta \| p_{\mathrm{LLM}})$ because forward KL is mass-covering across valid continuations, whereas reverse KL collapses onto a single mode.</p>
 </details>
 <figure id="fig-155" class="book-figure"><a class="figure-original" href="../figures_en/fig155_ch09_scaling_laws_bit_penalty.png" title="Open full-size figure"><img loading="lazy" alt="Figure 155: Speech vs. text pretraining compute scaling tax (dilution 1× to 133.33×), optimal parameter shrinkage under fixed FLOPs, and text-initialized interleaving gains" src="../figures_en/fig155_ch09_scaling_laws_bit_penalty.png" /></a><figcaption>Figure 155: Speech vs. text pretraining compute scaling tax (dilution 1× to 133.33×), optimal parameter shrinkage under fixed FLOPs, and text-initialized interleaving gains</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-155">Figure 155</a></strong>: First, in panel <code>(a)</code>, raising dilution $\kappa$ from <code>1×</code> (text) to <code>133×</code> (<code>50 Hz</code> 8-codebook speech) at $C = 10^{21}\ \mathrm{FLOPs}$ shrinks optimal parameter scale $N^*$ to <code>0.11×</code> (<code>1.82 B → 0.20 B</code>) and stalls loss at <code>3.04</code>. Second, panel <code>(b)</code> contrasts the cold-start speech compute tax against the efficiency leap from text initialization and interleaved distillation. Third, the engineering verdict is clear: skip textless cold starts and standardize on text-backbone init, low-rate semantic streams, and forward-KL distillation.</p>
+<p>In <a class="fig-ref" href="#fig-155">Figure 155</a>(a), raising dilution $\kappa$ from <code>1×</code> (text) to <code>133×</code> (<code>50 Hz</code> 8-codebook speech) at $C = 10^{21}\ \mathrm{FLOPs}$ shrinks optimal model size $N^*$ to <code>0.11×</code> (<code>1.82 B → 0.20 B</code>) and stalls loss at <code>3.04</code>. Panel <code>(b)</code> contrasts that cold-start compute tax against the efficiency leap from text initialization and interleaved distillation. Skip textless cold starts in production and standardize on text-backbone init, low-rate semantic streams, and forward-KL distillation.</p>
 <hr />
 <h2 id="sec-11-2">11.2 Flagship Open Corpus Pillars and Four-Layer License Governance</h2>
-<p>Before tuning a single hyperparameter, pretraining teams must assemble clean corpora by functional role and defend a four-layer licensing boundary. Per-corpus hours, language coverage, release versions, and granular license ledgers for all <strong>88 open audio and multimodal corpora</strong> are maintained in the <strong><a href="../site_en/ecosystem.html">Ecosystem Dashboard</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></strong>. This section distills the five corpus pillars and recurring ingestion traps.</p>
+<p>Before tuning a single hyperparameter, pretraining teams must assemble clean corpora by functional role and defend a four-layer licensing boundary. Per-corpus hours, language coverage, release versions, and granular license ledgers for all <strong>88 open audio and multimodal corpora</strong> are maintained in the <strong><a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html#sec-1">HB-06 §1</a></strong>. This section distills the five corpus pillars and recurring ingestion traps.</p>
 <h3 id="sec-11-2-1">11.2.1 Five Corpus Pillars and High-Frequency Ingestion Traps</h3>
 <p>Think of an omni-modal pretraining data stack as a <strong>five-group balanced diet</strong>. Multilingual broadband staples establish coverage, read and spontaneous speech teach fluent cadence and paralinguistics, and environmental plus dialogue chain-of-thought corpora unlock cross-modal reasoning:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Corpus Pillar Role / Core Capability Contribution)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Corpus Pillar Role / Core Capability Contribution)"><table>
 <thead>
 <tr>
 <th scope="col">Corpus Pillar Role</th>
 <th scope="col">Core Capability Contribution</th>
-<th scope="col">Representative Open Ecosystems (Ledgers in <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a>)</th>
+<th scope="col">Representative Open Ecosystems (Ledgers in <a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a>)</th>
 </tr>
 </thead>
 <tbody>
@@ -315,11 +346,11 @@ $$</p>
 <li><strong>Gated ethical and domain corpora</strong>: Clinical datasets like <strong>SAP</strong> (<code>2507.22047</code>), bioacoustics like <strong>BirdSet</strong> (<code>2403.10380</code>), and <strong>Seamless Interaction</strong> (<code>2506.22554</code>) must stay physically isolated from general commercial pools.</li>
 </ul>
 <h3 id="sec-11-2-2">11.2.2 Four-Layer License Governance and Speaker Consent Provenance</h3>
-<p>The most dangerous compliance trap in open audio is <strong>an <code>MIT</code> or <code>Apache-2.0</code> code repository sitting on top of non-commercial audio splits or restricted teacher weights</strong>. Extending Chapter 1 §1.4.5 and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a>, every ingested shard must clear four hard gates—any <code>NC</code>, <code>ND</code>, <code>GPL-3.0</code>, <code>AGPL-3.0</code>, or unknown tag blocks commercial ingestion:</p>
+<p>The most dangerous compliance trap in open audio is <strong>an <code>MIT</code> or <code>Apache-2.0</code> code repository sitting on top of non-commercial audio splits or restricted teacher weights</strong>. Extending Chapter 1 §1.4.5 and <a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06 §3</a>, every ingested shard must clear four hard gates—any <code>NC</code>, <code>ND</code>, <code>GPL-3.0</code>, <code>AGPL-3.0</code>, or unknown tag blocks commercial ingestion:</p>
 <ol>
 <li><strong>L1 Curation and training code license</strong>: Tools like <code>Emilia-Pipe</code> (<code>MIT</code>) and <code>Lhotse</code> (<code>Apache-2.0</code>) are permissive, but permissive scripts never launder restricted data.</li>
 <li><strong>L2 Teacher pseudo-labeling and preprocessing weights</strong>: Commercial pipelines should prefer <code>Streaming Sortformer v2</code> (<code>2507.18446</code>, <code>CC-BY-4.0</code>) or <code>pyannote/speaker-diarization-3.1</code> (<code>MIT</code>), avoiding legacy non-commercial offline weights.</li>
-<li><strong>L3 Upstream raw audio and label split license</strong>: Original <code>Emilia</code> and Meta <code>EARS</code> (<code>2406.06185</code>, <code>CC-BY-NC-4.0</code>) propagate non-commercial constraints into pretrained weights. Multi-source mixing follows logical-AND weakest-link taint: one non-commercial shard invalidates the commercial cleanliness of the entire checkpoint (see full ledgers and <code>E11-04</code> in the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a>).</li>
+<li><strong>L3 Upstream raw audio and label split license</strong>: Original <code>Emilia</code> and Meta <code>EARS</code> (<code>2406.06185</code>, <code>CC-BY-NC-4.0</code>) propagate non-commercial constraints into pretrained weights. Multi-source mixing follows logical-AND weakest-link taint: one non-commercial shard invalidates the commercial cleanliness of the entire checkpoint (see full ledgers and <code>E11-04</code> in the <a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a>).</li>
 <li><strong>L4 Speaker informed consent and withdrawal index</strong>: A permissive file license does not automatically grant voice-cloning rights. Bind every shard manifest to a consent proof and withdrawal identifier:</li>
 </ol>
 <pre><code class="language-json">{&quot;license_layers&quot;: {&quot;code&quot;: &quot;Apache-2.0&quot;, &quot;teacher_weights&quot;: &quot;Apache-2.0&quot;, &quot;raw_audio_split&quot;: &quot;CC-BY-4.0&quot;, &quot;consent_proof&quot;: &quot;demo-consent-001&quot;}}
@@ -357,10 +388,10 @@ $$</p>
 $$0.8 \times 0.8 = 64\% \;\to\; 0.8^3 \approx 51\% \;\to\; 0.8^4 \approx 41\% \;\to\; 0.8^5 \approx \mathbf{33\%}$$
 <strong>One million raw hours enter, and roughly 330,000 hours come out.</strong> Real six-stage runs typically retain <code>25%–36%</code> (<code>E11-02</code> turns <code>500k h</code> into roughly <code>180k h</code>), so budget <strong>3–4× raw crawl overhead</strong> up front. In production, place cheap acoustic quality gates ahead of GPU-heavy ASR to avoid transcribing garbage tracks.</p>
 </blockquote>
-<figure id="fig-svg_ch11_data_funnel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch11_data_funnel.svg" title="Open full-size figure"><img alt="Figure 11-SVG: Six-stage wild-audio curation funnel and the DNSMOS paralinguistic over-pruning elbow" src="../figures_en/svg/svg_ch11_data_funnel.svg" /></a><figcaption>Figure 11-SVG: Six-stage wild-audio curation funnel and the DNSMOS paralinguistic over-pruning elbow</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-svg_ch11_data_funnel">Figure 11-SVG</a></strong>: First, top panel <code>(a)</code> shows the macro funnel including MinHash/LSH deduplication—<code>1M h</code> of raw audio cascades through VAD, diarization, BGM-aware denoising, dual-ASR verification, and dedup down to roughly <strong><code>228k h</code> (<code>22.8%</code>)</strong>, while single-pass cleaning without dedup retains around <code>36%</code>. Second, bottom panel <code>(b)</code> flags $\tau_{\mathrm{dns}} = 3.5$ as the over-pruning elbow: pushing the gate from <code>3.0</code> to <code>3.5</code> trims residual noise by only <code>5.4 pp</code> and leaves studio speech untouched, yet slashes emotional, laughing, and natural-breath paralinguistic survival to <strong><code>31%</code> (a <code>52 pp</code> collapse)</strong>. Third, split the gate by track: hold <code>2.8–3.2</code> (default <code>3.0</code>) for general pretraining, and relax to <code>2.6</code> with ASR confidence plus human spot-checks for expressive and duplex tracks.</p>
+<figure id="fig-svg_ch11_data_funnel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch11_data_funnel.svg" title="Open full-size figure"><img alt="Figure 11-SVG-1: Six-stage wild-audio curation funnel and the DNSMOS paralinguistic over-pruning elbow" src="../figures_en/svg/svg_ch11_data_funnel.svg" /></a><figcaption>Figure 11-SVG-1: Six-stage wild-audio curation funnel and the DNSMOS paralinguistic over-pruning elbow</figcaption></figure>
+<p>In <a class="fig-ref" href="#fig-svg_ch11_data_funnel">Figure 11-SVG-1</a>(a), <code>1M h</code> of raw crawl drops through <code>S1–S6</code> to <strong><code>361k h</code> (<code>36.1%</code>)</strong>, then passes an independent <code>S7</code> MinHash/LSH deduplication pass (<code>×80%</code>) to store <strong><code>288k h</code> (<code>28.8%</code>)</strong>. Panel <code>(b)</code> exposes $\tau_{\mathrm{dns}} = 3.5$ as the over-pruning elbow: tightening the gate from <code>3.0</code> to <code>3.5</code> trims residual noise by only <code>5.4 pp</code> while slashing emotional, laughing, and natural-breath paralinguistic survival to <strong><code>31%</code> (a <code>52 pp</code> collapse)</strong>. Split the threshold by track—hold <code>2.8–3.2</code> (default <code>3.0</code>) for general pretraining, and relax to <code>2.6</code> with ASR confidence plus human spot-checks for expressive and duplex pools.</p>
 <p><strong>Comparative Audio Set 1: Noisy Clipped Web Audio vs. Clean Reference (lower volume before playback)</strong>. The <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py">generation script</a> pairs a clean female reference with a noisy version mixing cafe chatter, piano BGM, <code>60 Hz</code> hum, and hard clipping at shared gain <code>1.46</code> (<a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Audio Clip (16 kHz Mono) / Duration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audio Clip (16 kHz Mono) / Duration)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip (<code>16 kHz</code> Mono)</th>
@@ -398,7 +429,7 @@ $$</p>
 <p>When clean and noisy latent qualities follow $\mathcal{N}(m_y, s_y^2)$ independently of proxy jitter $\epsilon \sim \mathcal{N}(0, \sigma_q^2)$, variances add as $s_y^2 + \sigma_q^2$, giving closed-form pass rates $\mu_y(\tau_{\mathrm{dns}}) = \Phi\bigl((m_y - \tau_{\mathrm{dns}})/\sqrt{s_y^2 + \sigma_q^2}\bigr)$. Degenerate limits: $\sigma_q \to 0^+$ recovers an exact noiseless cutoff; $\sigma_q \to \infty$ drives $\mu_1 = \mu_0 = 0.5$ and $\mathrm{Prec}(\tau_{\mathrm{dns}}) \equiv \pi_c$, destroying all filtering power.</p>
 </details>
 <figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures_en/fig54_ch11_emilia_data_funnel.png" title="Open full-size figure"><img loading="lazy" alt="Figure 54: Emilia-Pipe six-stage survival rates, residual noise decay, and DNSMOS threshold sweep" src="../figures_en/fig54_ch11_emilia_data_funnel.png" /></a><figcaption>Figure 54: Emilia-Pipe six-stage survival rates, residual noise decay, and DNSMOS threshold sweep</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-54">Figure 54</a></strong> (seed <code>2026</code>, <code>4,000</code> simulated clips): First, in panel <code>(a)</code>, <code>S1 → S2</code> drops survival slightly (<code>95.4% → 92.5%</code>) while boosting mean SNR from <code>13.1 dB</code> to <code>16.3 dB</code>. Second, in panel <code>(b)</code>, lifting $\tau_{\mathrm{dns}}$ from <code>2.5</code> to <code>3.0</code> trims survival gently (<code>39.8% → 36.2%</code>) while pushing purity to <code>98.6%</code>. Third, crossing <code>3.5</code> enters a cliff—at <code>4.0</code>, duration survival collapses to <code>4.2%</code>, confirming $\tau_{\mathrm{dns}} = 3.0$ as the pretraining elbow.</p>
+<p><a class="fig-ref" href="#fig-54">Figure 54</a> (seed <code>2026</code>, <code>4,000</code> simulated clips) reproduces the original Emilia-Pipe stage order (<code>S5</code> ASR before <code>S6</code> DNSMOS), which commutes by set intersection with the compute-saving production order and yields identical final survival. In panel <code>(a)</code>, <code>S1 → S2</code> trims survival slightly (<code>95.4% → 92.5%</code>) while lifting mean SNR from <code>13.1 dB</code> to <code>16.3 dB</code>. In panel <code>(b)</code>, raising $\tau_{\mathrm{dns}}$ from <code>2.5</code> to <code>3.0</code> trims survival gently (<code>39.8% → 36.2%</code>) while reaching <code>98.6%</code> purity; past <code>3.5</code> lies a sharp cliff, with survival collapsing to <code>4.2%</code> at <code>4.0</code>.</p>
 <h3 id="sec-11-3-3">11.3.3 Sequential Shard Streaming, Dynamic Bucketing, and Pad-Free Sequence Packing</h3>
 <p>Million-hour curated corpora span tens to hundreds of TiB. Pointing a standard <code>DataLoader</code> at loose <code>.wav</code> files slams straight into two systems walls: <strong>POSIX random-metadata IOPS</strong> and <strong>heterogeneous padding waste</strong>.</p>
 <ul>
@@ -406,7 +437,47 @@ $$</p>
 <li><strong>Quick mental math on padding waste and <code>varlen</code> packing</strong>: Take four clips of durations <strong><code>[4 s, 6 s, 5 s, 40 s]</code></strong>. Naive padding stretches all four to <code>40 s</code> (<code>4 × 40 = 160 s</code> total) even though valid audio is only <code>4 + 6 + 5 + 40 = 55 s</code>—a massive <strong><code>66%</code> <code>&lt;PAD&gt;</code> waste</strong> and nearly <strong><code>4×</code> quadratic self-attention overhead</strong>. <strong>FlashAttention <code>varlen</code> packing</strong> concatenates the four clips into one 1D stream, passes an integer boundary array <code>cu_seqlens</code>, and resets RoPE per segment. On the 512 heavy-tailed clips in <code>E11-08</code>, <code>varlen</code> cuts padding waste from <code>69.4%</code> to <strong><code>2.2%</code></strong> and accelerates attention <strong><code>6.6×</code></strong>. <strong>Hard red line</strong>: omit <code>cu_seqlens</code> on packed <code>[A(4), B(3), C(3)]</code>, and token <code>B0</code> leaks <strong><code>4/5 = 80%</code></strong> of its attention onto unrelated clip <code>A</code> (<code>C0</code> leaks <strong><code>7/8 = 87.5%</code></strong>), causing severe cross-utterance timbre bleed.</li>
 </ul>
 <figure id="fig-148" class="book-figure"><a class="figure-original" href="../figures_en/fig148_concept_packing_block_diag_mask.png" title="Open full-size figure"><img loading="lazy" alt="Figure 148: Pad-free sequence packing and cu_seqlens block-diagonal causal attention masking against cross-utterance bleed" src="../figures_en/fig148_concept_packing_block_diag_mask.png" /></a><figcaption>Figure 148: Pad-free sequence packing and cu_seqlens block-diagonal causal attention masking against cross-utterance bleed</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-148">Figure 148</a></strong>: First, top-left <code>(a)</code> shows gray <code>&lt;PAD&gt;</code> tokens devouring nearly 70% of compute in heavy-tailed batches. Second, bottom-left <code>(b)</code> packs three clips into one dense 1D stream governed solely by <code>cu_seqlens = [0, 4, 7, 10]</code> with per-segment RoPE resets. Third, right panel <code>(c)</code> highlights the <code>10×10</code> block-diagonal mask—green lower triangles allow intra-clip causal history while red cross-clip blocks stay locked at $-\infty$.</p>
+<p><a class="fig-ref" href="#fig-148">Figure 148</a>(a) shows gray <code>&lt;PAD&gt;</code> tokens devouring nearly 70% of compute in heavy-tailed batches. Panel <code>(b)</code> packs three clips into one dense 1D stream governed solely by <code>cu_seqlens = [0, 4, 7, 10]</code> with per-segment RoPE resets, while panel <code>(c)</code> displays the <code>10×10</code> block-diagonal mask whose green lower triangles permit intra-clip attention and red cross-clip blocks stay sealed at $-\infty$.</p>
+<figure id="fig-svg_arch_ch11_lhotse_varlen_5stage_pretrain" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_ch11_lhotse_varlen_5stage_pretrain.svg" title="Open full-size figure"><img alt="Figure 11-ARCH-1: WebDataset to Lhotse varlen dynamic packing and five-stage multimodal pretraining freeze/unfreeze routing" src="../figures_en/svg/svg_arch_ch11_lhotse_varlen_5stage_pretrain.svg" /></a><figcaption>Figure 11-ARCH-1: WebDataset to Lhotse varlen dynamic packing and five-stage multimodal pretraining freeze/unfreeze routing</figcaption></figure>
+<p><strong>Clean handoff from <a class="fig-ref" href="#fig-svg_ch11_data_funnel">Figure 11-SVG-1</a> (zero duplicate funnel)</strong>: Whereas <a class="fig-ref" href="#fig-svg_ch11_data_funnel">Figure 11-SVG-1</a> (<code>svg_ch11_data_funnel.svg</code>) handles <code>S1–S7</code> wild-audio curation and deduplication, Figure 11-ARCH-1 picks up the curated archive directly. Its left half traces sequential WebDataset <code>.tar</code> shards (1,000 clips/shard, cutting IOPS <code>3,000×</code> to <code>1.2 GiB/s</code>), Lhotse 8-bucket dynamic sampling, and FlashAttention <code>varlen</code> + <code>cu_seqlens</code> (cutting padding from <code>69.4%</code> to <code>2.2%</code>). Its right half hands straight into §11.5's five-stage freeze/unfreeze curriculum—locking the text backbone in Stage 1, locking Thinker in Stage 3 against acoustic back-bleed, and injecting <code>50%</code> pure-text replay during Stage 2.</p>
+<h4 id="h4-case-03-side-by-side-end-to-end-trac">Case-03: Side-by-Side End-to-End Trace (Surviving vs. Rejected Samples)</h4>
+<p>Running two real audio assets through the exact same <code>S1–S7 → WebDataset .tar</code> pipeline shows what gets rescued and what gets rejected outright (lower volume before playback):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Pipeline Stage / Sample A: Surviving Asset (Noisy Speech + BGM))"><table>
+<thead>
+<tr>
+<th scope="col">Pipeline Stage</th>
+<th scope="col">Sample A: Surviving Asset (Noisy Speech + BGM)</th>
+<th scope="col">Sample B: Rejected Control (Cafe Babble / Eval Repost)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Raw Input Asset</strong></td>
+<td><a href="../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav">ch09_wild_noisy_bgm_clipped.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_wild_noisy_bgm_clipped.wav" src="../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav">Use the WAV link above to download.</audio> (<code>3.20 s</code>, BGM + noise at <code>-2.2 dB</code> SNR, <code>0.92%</code> clipping)</td>
+<td>Noise control: <a href="../assets/audio/real_voice/downloaded/env_cafe_babble_real.wav">env_cafe_babble_real.wav</a><audio class="audio-sample" controls preload="none" aria-label="env_cafe_babble_real.wav" src="../assets/audio/real_voice/downloaded/env_cafe_babble_real.wav">Use the WAV link above to download.</audio> (<code>4.00 s</code> crowd babble); mixed control: <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">Use the WAV link above to download.</audio> (<code>3.20 s</code>, <code>5 dB</code> multi-speaker cafe mix)</td>
+</tr>
+<tr>
+<td><strong>S1–S2 Format &amp; BGM Removal</strong></td>
+<td>Resampled to <code>24 kHz / -23 LUFS</code>; BS-RoFormer strips piano BGM and rescues the lead voice</td>
+<td><code>env_cafe_babble_real</code> has no lead speaker; <code>hero_cafe_mix_snr5db</code> suffers speech-on-speech masking where BGM separation fails</td>
+</tr>
+<tr>
+<td><strong>S3–S4 Diarization &amp; VAD</strong></td>
+<td>Splits 2 clean single-speaker clips (compare clean reference <a href="../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav">ch09_emilia_cleaned_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch09_emilia_cleaned_speech.wav" src="../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav">Use the WAV link above to download.</audio>, <code>1.92 s</code>, <code>44.5 dB</code> SNR) and trims the noise tail</td>
+<td>Exceeds <code>20%</code> multi-speaker overlap cap or yields <code>&lt; 3 s</code> single-speaker spans; flagged red immediately</td>
+</tr>
+<tr>
+<td><strong>S5 Quality &amp; Decontamination</strong></td>
+<td>Clears <code>DNSMOS OVRL &gt;= 3.0</code>, dual-ASR consensus, and both LSH and speaker-embedding blocklists</td>
+<td>Dropped at <strong>S4/S5 (<code>DNSMOS &lt; 3.0</code>)</strong>; suspected eval reposts (13-gram hit or voiceprint cosine <code>cos &gt; 0.85</code>) are likewise vetoed</td>
+</tr>
+<tr>
+<td><strong>Final Destination</strong></td>
+<td>Packed into <code>shard_0042.tar</code> + Lhotse Shar index and streamed via <code>cu_seqlens</code> into <code>varlen</code> batches</td>
+<td>Logged to the reject-audit manifest for human spot-checks against false pruning; never enters <code>.tar</code> shards</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-11-4">11.4 Acoustic Deduplication, Decontamination, AV Sync, and Collapse Defenses</h2>
 <p>Audio pretraining faces four hidden data pathologies: re-encoded reposts, cross-split speaker leakage, audiovisual desync, and multi-generation synthetic prosody collapse. This section builds four quantitative defenses.</p>
@@ -466,7 +537,7 @@ $$</p>
 <p>Let $q \triangleq (1 - \rho_{\mathrm{real}})\alpha$ and $\Delta_g \triangleq \mathbb{E}[\sigma_g^2] - \sigma_\infty^2$. Subtracting $\sigma_\infty^2 = \rho_{\mathrm{real}}\sigma_0^2 + q\sigma_\infty^2$ from the recursion yields $\Delta_g = q\Delta_{g-1} = q^g\Delta_0$, so $\mathbb{E}[\sigma_g^2] = \sigma_\infty^2 + (\sigma_0^2 - \sigma_\infty^2)q^g$. Caveat: positive aggregate variance does not guarantee rare dialects or sighs survive truncation, so audit tail diversity and real-vs-synthetic separability per domain.</p>
 </details>
 <p><strong>Comparative Audio Set 2: 8-Generation Recursive Prosody Collapse (lower volume before playback)</strong>. Both clips start from the same expressive English voice at shared gain <code>1.09</code> (<a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>), illustrating prosody and high-frequency decay across 8 deterministic degradation passes:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audio Clip (16 kHz Mono) / Duration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audio Clip (16 kHz Mono) / Duration)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip (<code>16 kHz</code> Mono)</th>
@@ -488,13 +559,13 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-156" class="book-figure"><a class="figure-original" href="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" title="Open full-size figure"><img loading="lazy" alt="Figure 156: Acoustic MinHash LSH S-curve thresholds and 8-generation synthetic f0 variance collapse vs. human-anchored floors" src="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" /></a><figcaption>Figure 156: Acoustic MinHash LSH S-curve thresholds and 8-generation synthetic f0 variance collapse vs. human-anchored floors</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-156">Figure 156</a></strong>: First, in panel <code>(a)</code>, $b=16, r=8$ catches only <code>64.4%</code> at its threshold $s^* \approx 0.71$, letting over a third of borderline copies slip unless you bias $b, r$ for higher recall. Second, in panel <code>(b)</code>, the pure-synthetic red curve drops to <code>25.1%</code> by Gen 8 while <code>20%</code> and <code>50%</code> human anchors stabilize at <code>61.2%</code> and <code>86.3%</code>. Third, pair generous LSH recall margins with permanent <code>25%–50%</code> human anchors in every synthetic pool.</p>
+<p>In <a class="fig-ref" href="#fig-156">Figure 156</a>(a), $b=16, r=8$ catches only <code>64.4%</code> at its threshold $s^* \approx 0.71$, allowing over a third of borderline duplicates through unless you bias $(b, r)$ for higher recall. Panel <code>(b)</code> plots $f_0$ <strong>standard deviation</strong> (solid lines) and expressive $>2\sigma_0$ <strong>tail survival</strong> (dashed/dotted): pure synthetic red drops to <strong><code>50.1%</code></strong> std by Gen 8 (<code>25.1%</code> variance, near-zero tail), while <code>20%</code> human-anchored teal holds <strong><code>78.2%</code></strong> std (<code>61.2%</code> variance fixed point). The blue dashed curve tracks <code>20%</code> human-anchored $>2\sigma_0$ tail survival rather than a <code>50%</code> anchor curve (the <code>50%</code> human variance fixed point of <code>86.3%</code> is verified in <code>E11-06</code>). Always pair generous LSH recall margins with permanent <code>25%–50%</code> human anchors in every synthetic pool.</p>
 <hr />
 <h2 id="sec-11-5">11.5 Four-Modality Pretraining, Temperature Mixing, and Anti-Forgetting Schedules</h2>
 <p>Once curated, licensed shards are ready, pretraining hinges on <strong>five-stage freeze/unfreeze scheduling, cross-modal loss balancing, and mixture ratios</strong>. The goal is to co-train text, image, audio, and video streams whose token rates span two orders of magnitude—building speech fluency without eroding native text intelligence.</p>
 <h3 id="sec-11-5-1">11.5.1 Five-Stage Progressive Curriculum and Flagship Omni Blueprints</h3>
 <p>Industrial omni systems from 2024 to 2026 converged on a five-stage curriculum: align encoders first, unfreeze cautiously, decouple speech output, then apply SFT and RL (Stage 4 SFT and anti-forgetting expand in <a href="12_multimodal-sft-and-preference.html">Chapter 12</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Training Stage / Audio/Visual Encoders)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Training Stage / Audio/Visual Encoders)"><table>
 <thead>
 <tr>
 <th scope="col">Training Stage</th>
@@ -548,8 +619,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Six flagship omni systems illustrate how teams instantiate Stages 1–3 (full specs in <a href="06_multistream-omni-architectures.html">Chapter 6</a> and the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Flagship System / Stages 1–3 Pretraining Recipe)"><table>
+<p>Six flagship omni systems illustrate how teams instantiate Stages 1–3 (full specs in <a href="06_multistream-omni-architectures.html">Chapter 6</a> and the <a href="../site_en/ecosystem.html#tab-sota">Ecosystem Dashboard</a>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Flagship System / Stages 1–3 Pretraining Recipe)"><table>
 <thead>
 <tr>
 <th scope="col">Flagship System</th>
@@ -591,7 +662,7 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures_en/fig122_concept_five_stage_training.png" title="Open full-size figure"><img loading="lazy" alt="Figure 122: End-to-end conceptual map from Emilia-Pipe curation through the five-stage freeze/unfreeze matrix and text-audio data ratios" src="../figures_en/fig122_concept_five_stage_training.png" /></a><figcaption>Figure 122: End-to-end conceptual map from Emilia-Pipe curation through the five-stage freeze/unfreeze matrix and text-audio data ratios</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-122">Figure 122</a></strong>: First, top strip <code>(a)</code> traces raw audio through <code>S1 → S6</code>. Second, main grid <code>(b)</code> moves left to right across the five stages: Stage 1 locks the backbone so early projector gradients cannot shatter language weights, Stage 2 unfreezes with <code>45%–55%</code> text replay, Stage 3 freezes Thinker while training Talker, and Stages 4–5 hand off to Chapters 12–13. Third, the bottom bar tracks text-versus-audio mixing across stages.</p>
+<p>In <a class="fig-ref" href="#fig-122">Figure 122</a>, top strip <code>(a)</code> traces raw audio through <code>S1 → S6</code>, while main grid <code>(b)</code> moves left to right across the five stages. Stage 1 locks the backbone so early projector gradients cannot shatter language weights, Stage 2 unfreezes with <code>45%–55%</code> text replay, Stage 3 freezes Thinker while training Talker, and Stages 4–5 hand off to Chapters 12–13 alongside the bottom text-versus-audio mixing bar.</p>
 <h3 id="sec-11-5-2">11.5.2 Four-Modality Token Budgets, Loss Reweighting, and ARIA Interleaving</h3>
 <p>In a 10-second dialogue video, text takes ~<code>35</code> tokens, <code>12.5 Hz</code> audio takes <code>125</code> tokens, and <code>2 fps</code> video (256 tokens/frame) claims <code>5,120</code> tokens—<strong><code>97%</code></strong> of the sequence. Plain token-averaged cross-entropy lets static background patches drown out text and speech.</p>
 <p>Fix this by restricting to active non-empty modalities $\mathcal{M}_{\mathrm{act}}$ (avoiding <code>N_m = 0</code> division) and dividing each token's loss in modality $m$ by $N_m^\gamma$. Across its $N_m$ tokens, modality $m$ receives total weight $N_m \cdot N_m^{-\gamma} = N_m^{1-\gamma}$: $\gamma = 0$ weights by raw token count, $\gamma = 0.5$ balances by $\sqrt{N_m}$, and $\gamma = 1$ forces strict modal parity:</p>
@@ -630,7 +701,7 @@ $$</p>
 <p>Here $D_i$ is the raw volume of domain $i$ ($D_{\max} = \max_j D_j$), $T_{\mathrm{mix}} > 0$ is the mixing temperature (<code>1</code> gives raw proportions; production uses <code>1.5–3.0</code>), and $\kappa_i$ is the relative oversampling factor.</p>
 <p>On the five-domain mix <code>[50%, 25%, 15%, 8%, 2%]</code> (<code>E11-07</code> / <code>E11-10</code>), $T_{\mathrm{mix}} = 2.0$ lifts the rare dialect from <code>2.0%</code> to <strong><code>7.0%</code></strong> (<code>3.5×</code> boost). At $T_{\mathrm{mix}} = 3.0$, it reaches <strong><code>10.2%</code></strong> (<code>5.1×</code>, ~<code>3.8</code> epochs—still under the <strong>4-epoch overfitting line</strong>). Pushing to $T_{\mathrm{mix}} = 5.0$ drives oversampling to <code>6.8×</code> and <code>5.1</code> epochs, tipping the model into verbatim memorization.</p>
 <figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures_en/fig55_ch11_multistage_curriculum_mix.png" title="Open full-size figure"><img loading="lazy" alt="Figure 55: Temperature-scaled multi-domain mixing shares, rare-dialect oversampling multipliers, and text-replay anti-forgetting Pareto knee" src="../figures_en/fig55_ch11_multistage_curriculum_mix.png" /></a><figcaption>Figure 55: Temperature-scaled multi-domain mixing shares, rare-dialect oversampling multipliers, and text-replay anti-forgetting Pareto knee</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-55">Figure 55</a></strong>: First, left panel <code>(a)</code> tracks all five domains across $T_{\mathrm{mix}}$, with the dashed red curve tracing the rare-dialect boost from <code>1.0×</code> through <code>3.5×</code> (<code>T_mix = 2</code>), <code>5.1×</code> (<code>T_mix = 3</code>), and <code>6.8×</code> (<code>T_mix = 5</code>). Second, right panel <code>(b)</code> plots the replay trade-off: the dark-green bimodal harmonic mean arches across <strong><code>0.45–0.60</code></strong> and peaks at <strong><code>70.9%</code> (<code>rho_txt = 0.55</code>)</strong>, while the purple dotted ceiling marks the frozen-backbone (<code>MoLoRA 78.0%</code>) zero-drift reference.</p>
+<p><a class="fig-ref" href="#fig-55">Figure 55</a>(a) tracks all five domains across $T_{\mathrm{mix}}$, with the dashed red curve tracing the rare-dialect boost from <code>1.0×</code> through <code>3.5×</code> (<code>T_mix = 2</code>), <code>5.1×</code> (<code>T_mix = 3</code>), and <code>6.8×</code> (<code>T_mix = 5</code>). Panel <code>(b)</code> plots the replay trade-off: the dark-green bimodal harmonic mean arches across <strong><code>0.45–0.60</code></strong> and peaks at <strong><code>70.9%</code> (<code>rho_txt = 0.55</code>)</strong>, while the purple dotted ceiling marks the frozen-backbone (<code>MoLoRA 78.0%</code>) zero-drift reference.</p>
 <p><strong>3. Bimodal harmonic mean and the text-replay Pareto knee</strong>: Evaluating replay fraction $\rho_{\mathrm{txt}} \in [0, 1]$ with an arithmetic mean hides single-modality collapse (<code>100%</code> text + <code>0%</code> audio still scores <code>50%</code>). Use the <strong>harmonic mean</strong>, which penalizes whichever modality lags:</p>
 <p id="eq-11-12" class="equation-anchor">$$
 H_{\mathrm{bi}}(\rho_{\mathrm{txt}}) = \frac{2\,\mathrm{Acc}_{\mathrm{txt}}(\rho_{\mathrm{txt}})\,\mathrm{Acc}_{\mathrm{aud}}(\rho_{\mathrm{txt}})}{\mathrm{Acc}_{\mathrm{txt}}(\rho_{\mathrm{txt}}) + \mathrm{Acc}_{\mathrm{aud}}(\rho_{\mathrm{txt}})}, \qquad
@@ -658,7 +729,7 @@ $$</p>
 <hr />
 <h2 id="sec-11-6">11.6 Failure-Boundary Ledger and Hands-On Verification</h2>
 <h3 id="sec-11-6-1">11.6.1 Data Engineering and Pretraining Failure-Boundary Ledger</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Failure Mode / Trigger Condition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Failure Mode / Trigger Condition)"><table>
 <thead>
 <tr>
 <th scope="col">Failure Mode</th>
@@ -722,7 +793,7 @@ $$</p>
 <h2 id="h2-primary-references-and-further-readi">Primary References and Further Reading</h2>
 <ol>
 <li><strong>Scaling Laws and Alignment</strong>: Cuervo, S. &amp; Marxer, R. (2024), <em>Scaling Speech LMs</em> (<a href="https://arxiv.org/abs/2404.00685">2404.00685</a>); Hassid, M. et al. (2023), <em>TWIST</em> (<a href="https://arxiv.org/abs/2305.13009">2305.13009</a>); Rubenstein, P. K. et al. (2023), <em>AudioPaLM</em> (<a href="https://arxiv.org/abs/2306.12925">2306.12925</a>); Nguyen, T. A. et al. (2024), <em>Spirit LM</em> (<a href="https://arxiv.org/abs/2402.05755">2402.05755</a>); Udandarao, V. et al. (2025), <em>SpeLangy</em> (<a href="https://arxiv.org/abs/2510.20860">2510.20860</a>); Cuervo, S. et al. (2025), <em>SALAD</em> (<a href="https://arxiv.org/abs/2510.13632">2510.13632</a>).</li>
-<li><strong>Open Corpus Pillars</strong>: Ardila, R. et al. (2019), <em>Common Voice</em> (<a href="https://arxiv.org/abs/1912.06670">1912.06670</a>); Galvez, D. et al. (2021), <em>The People's Speech</em> (<a href="https://arxiv.org/abs/2111.09344">2111.09344</a>); Mei, X. et al. (2023), <em>WavCaps</em> (<a href="https://arxiv.org/abs/2303.17395">2303.17395</a>); Kang, W. et al. (2023), <em>Libriheavy</em> (<a href="https://arxiv.org/abs/2309.08105">2309.08105</a>); He, H. et al. (2024/2025), <em>Emilia &amp; Emilia-YODAS</em> (<a href="https://arxiv.org/abs/2407.05361">2407.05361</a>, <a href="https://arxiv.org/abs/2501.15907">2501.15907</a>); Koluguri, N. R. et al. (2025), <em>Granary</em> (<a href="https://arxiv.org/abs/2505.13404">2505.13404</a>); Goel, A. et al. (2025), <em>Audio Flamingo 3</em> (<a href="https://arxiv.org/abs/2507.08128">2507.08128</a>); Chen, W. et al. (2026), <em>YODAS v3</em> (<a href="https://arxiv.org/abs/2609.29448">2609.29448</a>); Ni, Q. et al. (2026), <em>Emilia2</em> (<a href="https://arxiv.org/abs/2611.13614">2611.13614</a>); all 88 corpora cataloged in the <a href="../site_en/ecosystem.html">Ecosystem Dashboard</a> and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</li>
+<li><strong>Open Corpus Pillars</strong>: Ardila, R. et al. (2019), <em>Common Voice</em> (<a href="https://arxiv.org/abs/1912.06670">1912.06670</a>); Galvez, D. et al. (2021), <em>The People's Speech</em> (<a href="https://arxiv.org/abs/2111.09344">2111.09344</a>); Mei, X. et al. (2023), <em>WavCaps</em> (<a href="https://arxiv.org/abs/2303.17395">2303.17395</a>); Kang, W. et al. (2023), <em>Libriheavy</em> (<a href="https://arxiv.org/abs/2309.08105">2309.08105</a>); He, H. et al. (2024/2025), <em>Emilia &amp; Emilia-YODAS</em> (<a href="https://arxiv.org/abs/2407.05361">2407.05361</a>, <a href="https://arxiv.org/abs/2501.15907">2501.15907</a>); Koluguri, N. R. et al. (2025), <em>Granary</em> (<a href="https://arxiv.org/abs/2505.13404">2505.13404</a>); Goel, A. et al. (2025), <em>Audio Flamingo 3</em> (<a href="https://arxiv.org/abs/2507.08128">2507.08128</a>); Chen, W. et al. (2026), <em>YODAS v3</em> (<a href="https://arxiv.org/abs/2609.29448">2609.29448</a>); Ni, Q. et al. (2026), <em>Emilia2</em> (<a href="https://arxiv.org/abs/2611.13614">2611.13614</a>); all 88 corpora cataloged in the <a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-1">HB-06 §1</a>.</li>
 <li><strong>Curation, Sync, and Model Collapse</strong>: Bredin, H. et al. (2019), <em>pyannote.audio</em> (<a href="https://arxiv.org/abs/1911.01255">1911.01255</a>); Reddy, C. K. A. et al. (2020/2021), <em>DNSMOS</em> (<a href="https://arxiv.org/abs/2010.15258">2010.15258</a>, <a href="https://arxiv.org/abs/2110.01763">2110.01763</a>); Żelasko, P. et al. (2021), <em>Lhotse</em> (<a href="https://arxiv.org/abs/2110.12561">2110.12561</a>); Saeki, T. et al. (2022), <em>UTMOS</em> (<a href="https://arxiv.org/abs/2204.02152">2204.02152</a>); Bain, M. et al. (2023), <em>WhisperX</em> (<a href="https://arxiv.org/abs/2303.00747">2303.00747</a>); Lu, W.-T. et al. (2023), <em>BS-RoFormer</em> (<a href="https://arxiv.org/abs/2309.02612">2309.02612</a>); Iashin, V. et al. (2024), <em>Synchformer</em> (<a href="https://arxiv.org/abs/2401.16423">2401.16423</a>); Shumailov, I. et al. (2024), <em>Model Collapse</em>, <em>Nature</em> (<a href="https://doi.org/10.1038/s41586-024-07566-y">DOI:10.1038/s41586-024-07566-y</a>); Medennikov, I. et al. (2025), <em>Streaming Sortformer</em> (<a href="https://arxiv.org/abs/2507.18446">2507.18446</a>); <em>Qwen-Audio-3.1-Captioner</em> (<a href="https://arxiv.org/abs/2612.14740">2612.14740</a>).</li>
 <li><strong>Joint Pretraining Systems</strong>: Gemini Team (2024/2025), <em>Gemini 1.5/2.5</em> (<a href="https://arxiv.org/abs/2403.05530">2403.05530</a>, <a href="https://arxiv.org/abs/2507.06261">2507.06261</a>); Défossez, A. et al. (2024), <em>Moshi</em> (<a href="https://arxiv.org/abs/2410.00037">2410.00037</a>); Held, W. et al. (2024), <em>DiVA</em> (<a href="https://arxiv.org/abs/2410.02678">2410.02678</a>); Zeng, A. et al. (2024), <em>GLM-4-Voice</em> (<a href="https://arxiv.org/abs/2412.02612">2412.02612</a>); Abouelenin, A. et al. (2025), <em>Phi-4-Multimodal</em> (<a href="https://arxiv.org/abs/2503.01743">2503.01743</a>); Xu, J. et al. (2025/2026), <em>Qwen2.5/3/3.5-Omni</em> (<a href="https://arxiv.org/abs/2503.20215">2503.20215</a>, <a href="https://arxiv.org/abs/2509.17765">2509.17765</a>, <a href="https://arxiv.org/abs/2604.15804">2604.15804</a>); KimiTeam (2025), <em>Kimi-Audio</em> (<a href="https://arxiv.org/abs/2504.18425">2504.18425</a>); Lu, K.-H. et al. (2025), <em>DeSTA2.5-Audio</em> (<a href="https://arxiv.org/abs/2507.02768">2507.02768</a>); MiMo-Audio Team (2025), <em>MiMo-Audio</em> (<a href="https://arxiv.org/abs/2512.23808">2512.23808</a>); Cui, J. et al. (2026), <em>MiniCPM-o 4.5</em> (<a href="https://arxiv.org/abs/2604.27393">2604.27393</a>).</li>
 </ol>
@@ -730,7 +801,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_voice-agent-engineering.html">← Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

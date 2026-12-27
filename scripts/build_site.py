@@ -1570,15 +1570,20 @@ def render_sidebar(
 
     # Bottom fixed shortcuts
     hb_count = len(authored_research(manifest))
-    lab_count = len([l for l in manifest.get("browser_labs", []) if l.get("authored")]) + len(
-        [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
-    )
+    full_labs_side, micro_sims_side = _collect_site_labs(manifest, root=ROOT)
+    lab_count = len(full_labs_side) + len(micro_sims_side)
+    arch_count = _architectures_exhibit_count(root=ROOT)
     ex_count = len(ex_docs)
     first_ex_html = ex_docs[0]["html"] if ex_docs else "00_overview.html"
 
     parts_html.append('<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">')
     parts_html.append('<div class="sidebar-shortcuts-title">固定快捷入口</div>')
     parts_html.append('<ul class="nav-list sidebar-shortcut-list">')
+    parts_html.append(
+        f'<li><a href="{prefix}architectures.html"'
+        + (' class="active"' if (not in_research and current_html == "architectures.html") else "")
+        + f">🏛️ {arch_count} 件系统架构图鉴</a></li>"
+    )
     parts_html.append(
         f'<li><a href="{prefix}research/index.html"'
         + (' class="active"' if in_research else "")
@@ -1685,7 +1690,15 @@ def render_topbar(
                 else (
                     "ecosystem"
                     if current_html == "ecosystem.html"
-                    else ("glossary" if current_html == "glossary.html" else "")
+                    else (
+                        "glossary"
+                        if current_html == "glossary.html"
+                        else (
+                            "labs"
+                            if current_html == "labs.html"
+                            else ("architectures" if current_html == "architectures.html" else "")
+                        )
+                    )
                 )
             )
         )
@@ -1851,6 +1864,7 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         base / "docs" / "glossary.md",
         base / "schema" / "glossary_ssot.json",
         base / "schema" / "symbols_ssot.json",
+        base / "schema" / "architectures_ssot.json",
         base / "reports" / "snapshots" / "2026-12.json",
         base / "codes" / "chapters" / "ch00" / "SOURCES.lock.json",
         base / "scripts" / "inline_layout.js",
@@ -1858,7 +1872,7 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
     shell_path = base / "scripts" / "site_shell.py"
     if shell_path.is_file():
         paths.append(shell_path)
-    for ext_name in ("glossary_app.js", "ecosystem_app.js"):
+    for ext_name in ("glossary_app.js", "ecosystem_app.js", "architectures_app.js"):
         ext_p = base / "scripts" / "site_assets" / ext_name
         if ext_p.is_file():
             paths.append(ext_p)
@@ -3983,7 +3997,58 @@ body.course-page .footer-meta {
 .eco-changelog-list { margin: 8px 0 18px; padding-left: 1.2rem; font-size: .86rem; line-height: 1.62; }
 .eco-changelog-list li { margin: 5px 0; }
 
+/* Labs Top Banner to System Architecture Museum */
+.labs-arch-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 0 0 1.25rem;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--cobalt-border, #BCCFE9);
+  border-left: 4px solid var(--accent, #1F5A92);
+  background: var(--cobalt-soft, #E9F0FA);
+}
+.labs-arch-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+.labs-arch-banner-copy strong {
+  font-size: .95rem;
+  color: var(--ink, #1C1E21);
+}
+.labs-arch-banner-copy span {
+  font-size: .84rem;
+  color: var(--muted, #5A554D);
+  line-height: 1.48;
+}
+.labs-arch-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--accent, #1F5A92);
+  color: #FFFFFF !important;
+  font-size: .85rem;
+  font-weight: 680;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.labs-arch-banner-cta:hover { opacity: 0.92; }
+
 /* Dark Mode for V2 Extensions */
+[data-theme="dark"] .labs-arch-banner {
+  background: rgba(31, 90, 146, 0.16);
+  border-color: rgba(121, 174, 242, 0.36);
+}
+[data-theme="dark"] .labs-arch-banner-copy strong { color: #EAE6DC; }
+[data-theme="dark"] .labs-arch-banner-copy span { color: #B8C4D4; }
 [data-theme="dark"] .lab-hub-card,
 [data-theme="dark"] .toy-card,
 [data-theme="dark"] .v2-audio-card,
@@ -4218,6 +4283,10 @@ def copy_shared_assets(
     else:
         (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_JS, encoding="utf-8")
 
+    ext_architectures = root / "scripts" / "site_assets" / "architectures_app.js"
+    if ext_architectures.is_file():
+        shutil.copy2(ext_architectures, assets_dir / "architectures_app.js")
+
     # 4. Audio Pack v2 packaged assets
     sync_audio_v2_assets(site_dir, root=root)
 
@@ -4229,8 +4298,23 @@ def copy_shared_assets(
         if home_js:
             (assets_dir / "home.js").write_text(home_js, encoding="utf-8")
 
-    # 6. Compile glossary_data.js, ecosystem_data.js, labs_data.js
-    return site_data_bundle.build_data_bundles(assets_dir, manifest=manifest, root=root)
+    # 6. Compile glossary_data.js, ecosystem_data.js, labs_data.js, architectures_data.js
+    bundle_sig = inspect.signature(site_data_bundle.build_data_bundles)
+    if "include_architectures" in bundle_sig.parameters:
+        return site_data_bundle.build_data_bundles(
+            assets_dir,
+            manifest=manifest,
+            root=root,
+            include_architectures=True,
+        )
+    bundles = site_data_bundle.build_data_bundles(assets_dir, manifest=manifest, root=root)
+    if hasattr(site_data_bundle, "build_architectures_bundle"):
+        bundles["architectures"] = site_data_bundle.build_architectures_bundle(
+            assets_dir,
+            root=root,
+            lang="zh",
+        )
+    return bundles
 
 
 def sync_figures_assets(
@@ -4453,8 +4537,151 @@ window.MathJax = {{
 
 
 # ---------------------------------------------------------------------------
-# Labs Hub Shared Metadata & Renderer (14 Browser Tools + 12 Micro-Toys + Audio Pack v2)
+# Labs Hub Shared Metadata & Renderer (Browser Tools + 14 Micro-Toys + Audio Pack v2)
 # ---------------------------------------------------------------------------
+
+
+def _architectures_exhibit_count(*, root: Path = ROOT) -> int:
+    ssot = root / "schema" / "architectures_ssot.json"
+    if ssot.is_file():
+        try:
+            raw = json.loads(ssot.read_text(encoding="utf-8"))
+            exhibits = raw.get("exhibits") or []
+            if isinstance(exhibits, list) and exhibits:
+                return len(exhibits)
+        except Exception:
+            pass
+    return 59
+
+
+def _collect_site_labs(
+    manifest: dict,
+    *,
+    bundles: dict[str, dict] | None = None,
+    root: Path = ROOT,
+) -> tuple[list[dict], list[dict]]:
+    """Collect authored browser labs + micro-simulators, merging any auto-discovered sim*.html."""
+    full_labs: list[dict] = []
+    micro_sims: list[dict] = []
+    seen_files: set[str] = set()
+    seen_ids: set[str] = set()
+
+    for lab in manifest.get("browser_labs", []):
+        if not lab.get("authored"):
+            continue
+        rel = str(lab.get("file") or "").lstrip("/")
+        lid = str(lab.get("id") or "").strip().lower()
+        if not rel or rel in seen_files:
+            continue
+        seen_files.add(rel)
+        if lid:
+            seen_ids.add(lid)
+        full_labs.append(dict(lab))
+
+    for sim in manifest.get("micro_simulators", []):
+        if not sim.get("authored"):
+            continue
+        rel = str(sim.get("file") or "").lstrip("/")
+        sid = str(sim.get("id") or "").strip().lower()
+        if not rel or rel in seen_files:
+            continue
+        seen_files.add(rel)
+        if sid:
+            seen_ids.add(sid)
+        micro_sims.append(dict(sim))
+
+    bundle_labs = ((bundles or {}).get("labs") or {}).get("labs") or []
+    for rec in bundle_labs:
+        if not isinstance(rec, dict) or not rec.get("authored", True):
+            continue
+        rel = str(rec.get("file") or "").lstrip("/")
+        rid = str(rec.get("id") or "").strip().lower()
+        if not rel or rel in seen_files or (rid and rid in seen_ids):
+            continue
+        seen_files.add(rel)
+        if rid:
+            seen_ids.add(rid)
+        if rid.startswith("lab"):
+            full_labs.append(dict(rec))
+        else:
+            micro_sims.append(dict(rec))
+
+    lab_dir = root / "assets" / "readme" / "lab"
+    if lab_dir.is_dir():
+        for sim_path in sorted(lab_dir.glob("sim*.html")):
+            rel = f"assets/readme/lab/{sim_path.name}"
+            if rel in seen_files:
+                continue
+            m_id = re.match(r"^(sim\d+)", sim_path.stem, re.I)
+            sid = m_id.group(1).lower() if m_id else sim_path.stem.lower()
+            if sid in seen_ids:
+                continue
+            seen_files.add(rel)
+            seen_ids.add(sid)
+            num_part = sid[3:] if sid.startswith("sim") and sid[3:].isdigit() else sid
+            micro_sims.append(
+                {
+                    "id": sid,
+                    "badge": f"Sim-{num_part}" if num_part != sid else sid,
+                    "file": rel,
+                    "title_zh": f"Sim-{num_part} 章节微模拟器",
+                    "title_en": f"Sim-{num_part} Chapter Micro-Simulator",
+                    "chapters": "",
+                    "authored": True,
+                }
+            )
+
+    return full_labs, micro_sims
+
+
+def _resolve_lab_card_meta(
+    item: dict,
+    *,
+    bundle_by_id: dict[str, dict],
+    chapter_by_num: dict[int, str],
+) -> dict[str, str]:
+    """Resolve card metadata for a browser lab or micro-simulator with dynamic fallback."""
+    lid = str(item.get("id") or "").strip().lower()
+    if lid in LAB_META_BY_ID:
+        return LAB_META_BY_ID[lid]
+
+    rec = bundle_by_id.get(lid) or {}
+    chapters_str = str(item.get("chapters") or rec.get("chapters") or "").strip()
+    ch_nums = [int(n) for n in re.findall(r"(?:Ch\s*|第\s*)(\d+)", chapters_str, re.I)]
+    first_num = ch_nums[0] if ch_nums else None
+    ch_href = chapter_by_num.get(first_num, "00_overview.html") if first_num is not None else "00_overview.html"
+    ch_zh = (
+        f"第 {first_num} 章"
+        if first_num is not None
+        else (chapters_str or "正文")
+    )
+    if first_num in (0, 2, 3):
+        topic = "codec"
+    elif first_num in (4, 5, 6, 7, 8, 17):
+        topic = "architecture"
+    elif first_num in (9, 10, 11, 12, 13):
+        topic = "duplex"
+    elif first_num in (14, 15, 16, 18, 19, 20):
+        topic = "deploy"
+    else:
+        topic = "architecture"
+
+    desc_zh = str(
+        item.get("summary_zh")
+        or item.get("description")
+        or rec.get("summary_zh")
+        or ""
+    ).strip()
+    return {
+        "topic": topic,
+        "level_zh": str(item.get("level_zh") or "进阶"),
+        "level_en": str(item.get("level_en") or "Intermediate"),
+        "ch_href": ch_href,
+        "ch_zh": ch_zh,
+        "ch_en": f"Ch {first_num:02d}" if first_num is not None else (chapters_str or "Chapter"),
+        "desc_zh": desc_zh,
+        "desc_en": str(item.get("summary_en") or rec.get("summary_en") or "").strip(),
+    }
 
 LAB_META_BY_ID: dict[str, dict[str, str]] = {
     "lab01": {
@@ -4597,6 +4824,36 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "desc_zh": "体验 ITU-R BT.1359 唇音同步不对称容限，并演算具身机器人语音急停制动净空。",
         "desc_en": "Experience asymmetric ITU-R BT.1359 lip-sync bounds and embodied robot voice E-Stop braking clearance.",
     },
+    "sim17": {
+        "topic": "architecture",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "07_audio-understanding-reasoning.html",
+        "ch_zh": "第 7 章",
+        "ch_en": "Ch 07",
+        "desc_zh": "拆解音频反讽与副语言声学线索（f0 / 停顿 / 气声），对比 Audio-CoT 推理链与 SARSteer 注意力引导。",
+        "desc_en": "Inspect paralinguistic sarcasm cues (f0, pauses, breathiness) alongside Audio-CoT reasoning and SARSteer steering.",
+    },
+    "sim18": {
+        "topic": "duplex",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "09_full-duplex-dialogue.html",
+        "ch_zh": "第 9 章",
+        "ch_en": "Ch 09",
+        "desc_zh": "毫秒级并排透视五类全双工架构的听/说/停顿时间轴，定位附和词保流与抢话打断切口。",
+        "desc_en": "Compare five full-duplex architectures on a millisecond timeline to inspect backchannel holding and barge-in cuts.",
+    },
+    "sim19": {
+        "topic": "deploy",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "14_streaming-serving-edge.html",
+        "ch_zh": "第 13 / 14 章",
+        "ch_en": "Ch 13 / 14",
+        "desc_zh": "交互式演算 200 ms 流式推理延迟预算、离群通道量化失真，以及 GRPO 复合奖励裁判权重权衡。",
+        "desc_en": "Explore 200 ms streaming serving latency budgets, outlier-channel quantization distortion, and GRPO composite judge weights.",
+    },
 }
 
 MICRO_TOYS_SPEC: tuple[dict[str, str], ...] = (
@@ -4612,6 +4869,8 @@ MICRO_TOYS_SPEC: tuple[dict[str, str], ...] = (
     {"num": "10", "file": "toy10_int4_vocoder_buzz.py", "ch": "14_streaming-serving-edge.html", "ch_lbl": "Ch 14", "title_zh": "声码器尾层强压 INT4 齿擦音蜂鸣 vs 混合精度保真", "title_en": "INT4 Last-Layer Vocoder Sibilant Buzz vs. Mixed-Precision Recovery"},
     {"num": "11", "file": "toy11_spatial_comb_se.py", "ch": "18_spatial-array-enhancement-bridge.html", "ch_lbl": "Ch 18", "title_zh": "过度降噪空洞水声与 2 ms 双麦梳状滤波铁桶音", "title_en": "Over-Suppression Hollow SE Distortion & 2 ms Dual-Mic Comb-Filter Barrel"},
     {"num": "12", "file": "toy12_watermark_wash.py", "ch": "16_safety-watermarking-privacy.html", "ch_lbl": "Ch 16", "title_zh": "扩频水印遭 RVQ 洗白 vs 潜空间水印存活与 120 ms 音画失步", "title_en": "Spread-Spectrum RVQ Washout vs. Latent Watermark Survival & 120 ms Desync"},
+    {"num": "13", "file": "toy13_sarcasm_audio_blind.py", "ch": "07_audio-understanding-reasoning.html", "ch_lbl": "Ch 07", "title_zh": "副语言反讽 vs Audio-Blind 纯文本失明（f0 / 停顿 / 气声线索探针）", "title_en": "Paralinguistic Sarcasm vs. Audio-Blind Text-Only Shortcut"},
+    {"num": "14", "file": "toy14_eval_trap_norm_simr.py", "ch": "15_evaluation-benchmarks-selection.html", "ch_lbl": "Ch 15", "title_zh": "评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / SIM-r 染色反转", "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion"},
 )
 
 
@@ -4638,8 +4897,7 @@ def load_audio_v2_manifest(*, root: Path = ROOT) -> dict:
 
 
 def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
-    """Build the dedicated site/labs.html hub: 14 browser labs + 12 micro-toys + Audio Pack v2 gallery."""
-    _ = bundles
+    """Build the dedicated site/labs.html hub: browser labs/sims + 14 micro-toys + Audio Pack v2 gallery."""
     cutoff = edition_cutoff_date(manifest)
     sidebar = render_sidebar(manifest, "labs.html", [], in_research=False)
     topbar = render_topbar(
@@ -4650,11 +4908,26 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
         english=False,
     )
 
-    full_labs = [l for l in manifest.get("browser_labs", []) if l.get("authored")]
-    micro_sims = [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
+    full_labs, micro_sims = _collect_site_labs(manifest, bundles=bundles, root=ROOT)
+    bundle_by_id = {
+        str(rec.get("id") or "").strip().lower(): rec
+        for rec in (((bundles or {}).get("labs") or {}).get("labs") or [])
+        if isinstance(rec, dict) and rec.get("id")
+    }
+    chapter_by_num: dict[int, str] = {}
+    for ch in authored_chapters(manifest):
+        ch_html = chapter_site_html(ch)
+        topic_no = ch.get("topic_no")
+        if isinstance(topic_no, int):
+            chapter_by_num[topic_no] = ch_html
+        else:
+            m_no = re.match(r"^(\d+)_", ch_html)
+            if m_no:
+                chapter_by_num[int(m_no.group(1))] = ch_html
+
     lab_cards_html: list[str] = []
     for idx, lab in enumerate(full_labs, start=1):
-        meta = LAB_META_BY_ID.get(lab["id"], {})
+        meta = _resolve_lab_card_meta(lab, bundle_by_id=bundle_by_id, chapter_by_num=chapter_by_num)
         topic = meta.get("topic", "architecture")
         lvl = meta.get("level_zh", "进阶")
         tags = f"full {topic} {'beginner' if lvl == '入门' else 'advanced'}"
@@ -4670,16 +4943,21 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
             f"</div></article>"
         )
     for sim in micro_sims:
-        meta = LAB_META_BY_ID.get(sim["id"], {})
+        meta = _resolve_lab_card_meta(sim, bundle_by_id=bundle_by_id, chapter_by_num=chapter_by_num)
         topic = meta.get("topic", "architecture")
         lvl = meta.get("level_zh", "进阶")
         badge = sim.get("badge") or sim["id"]
         tags = f"sim {topic} {'beginner' if lvl == '入门' else 'advanced'}"
+        sim_title = (
+            sim.get("title_zh")
+            or (bundle_by_id.get(str(sim.get("id") or "").lower()) or {}).get("title_zh")
+            or str(badge)
+        )
         lab_cards_html.append(
             f'<article class="lab-hub-card" data-lab-card data-lab-kind="sim" data-lab-tags="{escape(tags)}">'
             f'<div class="lab-hub-top"><span class="gl-badge gl-badge--ok">章节微模拟器 {escape(badge)}</span>'
             f'<span class="gl-badge">{escape(lvl)}</span></div>'
-            f'<h3>{escape(sim["title_zh"])}</h3>'
+            f'<h3>{escape(sim_title)}</h3>'
             f'<p>{escape(meta.get("desc_zh", ""))}</p>'
             f'<div class="lab-hub-foot">'
             f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">关联章节：{escape(meta.get("ch_zh", sim.get("chapters", "正文")))}</a>'
@@ -4746,22 +5024,33 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
             f'<h3>{escape(heading)}</h3><div class="v2-audio-grid">{"".join(_clip_card(c) for c in grp)}</div>'
         )
 
+    arch_counts = ((bundles or {}).get("architectures") or {}).get("counts") or {}
+    arch_total = int(arch_counts.get("exhibits") or _architectures_exhibit_count(root=ROOT))
+    arch_cats = int(arch_counts.get("categories") or 12)
     total_tools = len(full_labs) + len(micro_sims)
     body_html = f"""<div id="labs-hub" data-lang="zh">
   <section class="wb-hero" aria-labelledby="labs-page-title">
     <div class="wb-hero-top">
-      <span class="wb-kicker">交互实验大厅 · 免安装浏览器工具 · 12 套微玩具 · Audio Pack v2 试听馆</span>
+      <span class="wb-kicker">交互实验大厅 · 免安装浏览器工具 · {len(toys)} 套微玩具 · Audio Pack v2 试听馆</span>
       <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
     </div>
     <h1 id="labs-page-title">全模态语音交互实验室大厅</h1>
     <p>把全书最核心的可听、可视、可交互资产集中在一页：无需配置 GPU 或下载大模型，点开浏览器即可拖动滑块听清原理，或复制一行命令在笔记本上跑出可听崩塌对照。</p>
     <div class="wb-kpi-strip">
-      <div class="wb-kpi"><strong>{total_tools} 枚</strong><span>免安装浏览器工具（6 综合 + 8 微模拟器）</span></div>
+      <div class="wb-kpi"><strong>{total_tools} 枚</strong><span>免安装浏览器工具（{len(full_labs)} 综合 + {len(micro_sims)} 微模拟器）</span></div>
       <div class="wb-kpi"><strong>{len(toys)} 套</strong><span>&lt;120 行纯 NumPy 可听崩塌微玩具</span></div>
       <div class="wb-kpi"><strong>{len(v2_clips)} 段</strong><span>Audio Pack v2 3.20s Hero + 6 大场景 WAV</span></div>
       <div class="wb-kpi"><strong>0 GPU</strong><span>离线纯浏览器与 CPU 秒级可复现</span></div>
     </div>
   </section>
+
+  <aside class="labs-arch-banner" aria-label="系统架构图鉴快捷引导">
+    <div class="labs-arch-banner-copy">
+      <strong>🏛️ 全书系统架构图鉴 · {arch_total} 件矢量架构与全景图谱展品</strong>
+      <span>覆盖 {arch_cats} 大技术赛道，支持按分卷与关键词实时检索、无障碍灯箱缩放，以及双系统 5 槽位并排对比。</span>
+    </div>
+    <a class="labs-arch-banner-cta" href="architectures.html">打开系统架构图鉴 →</a>
+  </aside>
 
   <section id="labs-browser" aria-labelledby="labs-browser-h2">
     <h2 id="labs-browser-h2">1. 全部 {total_tools} 枚免安装交互浏览器实验室</h2>
@@ -4780,7 +5069,7 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
   </section>
 
   <section id="labs-toys" aria-labelledby="labs-toys-h2">
-    <h2 id="labs-toys-h2">2. 12 套 &lt;120 行可听崩塌微玩具命令卡</h2>
+    <h2 id="labs-toys-h2">2. {len(toys)} 套 &lt;120 行可听崩塌微玩具命令卡</h2>
     <p>每套微玩具均为单文件纯 NumPy 实现（≤ 120 行），运行即自动加载随仓音频并导出共享增益 <code>-18 dBFS</code> A/B 对照 WAV。点击“复制”在仓库根目录终端直接运行：</p>
     <div class="toys-grid">{"".join(toy_cards_html)}</div>
   </section>
@@ -4806,6 +5095,66 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
         topbar_html=topbar,
         cutoff_date=cutoff,
         extra_stylesheets=("assets/workbench.css",),
+        load_mathjax=False,
+        show_page_tools=False,
+    )
+
+
+def render_architectures_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
+    """Build the interactive site/architectures.html museum driven by architectures_data.js & architectures_app.js."""
+    cutoff = edition_cutoff_date(manifest)
+    arch_data = (bundles or {}).get("architectures") or {}
+    if not arch_data and hasattr(site_data_bundle, "parse_architectures_bundle_data"):
+        arch_data = site_data_bundle.parse_architectures_bundle_data(root=ROOT, lang="zh")
+    counts = arch_data.get("counts") or {}
+    total_exhibits = int(counts.get("exhibits") or _architectures_exhibit_count(root=ROOT))
+    total_cats = int(counts.get("categories") or len(arch_data.get("categories") or []) or 12)
+    by_kind = counts.get("by_kind") or {}
+    svg_arch_count = int(by_kind.get("svg") or 47)
+    png_arch_count = int(by_kind.get("png") or max(0, total_exhibits - svg_arch_count))
+
+    sidebar = render_sidebar(manifest, "architectures.html", [], in_research=False)
+    topbar = render_topbar(
+        manifest,
+        "architectures.html",
+        in_research=False,
+        counterpart_rel="../site_en/architectures.html",
+        english=False,
+    )
+    body_html = f"""<div id="architectures-page" data-lang="zh">
+  <section class="wb-hero" aria-labelledby="arch-page-title">
+    <div class="wb-hero-top">
+      <span class="wb-kicker">交互式系统架构图鉴 · {total_cats} 大赛道 · 双系统 5 槽位并排对比 · 离线灯箱</span>
+      <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
+    </div>
+    <h1 id="arch-page-title">全模态与语音系统架构图鉴</h1>
+    <p>全书系统架构图单源汇总自 <code>schema/architectures_ssot.json</code>，包含 {svg_arch_count} 张原生矢量架构 SVG 与 {png_arch_count} 张核心全景图谱（共 {total_exhibits} 件展品）。支持按模型名、帧率与关键词实时检索、按分卷与赛道筛选、全尺寸灯箱缩放平移，以及任选两座系统展开 5 槽位（输入前端 / 帧率码率 / 主干控制 / 输出解码 / 失效边界）并排对比。</p>
+    <div class="wb-kpi-strip">
+      <div class="wb-kpi"><strong>{total_exhibits} 件</strong><span>系统架构与全景图谱展品</span></div>
+      <div class="wb-kpi"><strong>{svg_arch_count} 张</strong><span>原生可缩放系统架构 SVG</span></div>
+      <div class="wb-kpi"><strong>{total_cats} 大赛道</strong><span>覆盖全书 Vol.1 &amp; Vol.2 主线</span></div>
+      <div class="wb-kpi"><strong>5 槽位对比</strong><span>双系统并排拆解与章节直达</span></div>
+    </div>
+  </section>
+
+  <div id="arch-museum-root" data-lang="zh">
+    <p class="wb-status">正在加载离线系统架构图鉴数据…</p>
+  </div>
+</div>"""
+
+    return render_page(
+        title="系统架构图鉴",
+        body_html=body_html,
+        sidebar_html=sidebar,
+        breadcrumb_label="系统架构图鉴",
+        digest=digest,
+        en_counterpart_rel="../site_en/architectures.html",
+        in_research=False,
+        site_title=manifest["short_title_zh"],
+        topbar_html=topbar,
+        cutoff_date=cutoff,
+        extra_stylesheets=("assets/workbench.css",),
+        extra_scripts=("assets/architectures_data.js", "assets/architectures_app.js"),
         load_mathjax=False,
         show_page_tools=False,
     )
@@ -5315,9 +5664,13 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 
-        # 5. Dedicated Interactive Hub & Workbenches: labs.html, glossary.html & ecosystem.html
+        # 5. Dedicated Interactive Hub & Workbenches: labs.html, architectures.html, glossary.html & ecosystem.html
         (tmp_dir / "labs.html").write_text(
             render_labs_page(manifest, digest, bundles),
+            encoding="utf-8",
+        )
+        (tmp_dir / "architectures.html").write_text(
+            render_architectures_page(manifest, digest, bundles),
             encoding="utf-8",
         )
         (tmp_dir / "glossary.html").write_text(
@@ -5362,7 +5715,7 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
     print(
         f"Built {target_out}: index.html + {len(chapters)} chapters (incl. 00_overview.html) + "
         f"{ex_built} exercise workbooks + {len(handbooks)} research pages + "
-        f"labs.html + glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
+        f"labs.html + architectures.html + glossary.html + ecosystem.html (cutoff={cutoff}, digest={digest}, svg={svg_n}, png={png_n})"
     )
     return 0
 

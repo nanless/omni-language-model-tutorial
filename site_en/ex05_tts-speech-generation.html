@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -365,11 +366,80 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-05"></a></p>
+<h2 id="h2-system-design-capstone-cap-05-high-c">System Design Capstone (CAP-05): High-Concurrency Low-TTFA Zero-Shot Streaming TTS &amp; Watermark Compliance</h2>
+<blockquote>
+<p><strong>Scope Note</strong>: This is a standalone open-ended system-design capstone (separate from numbered exercises <code>E05-01–E05-18</code>). It integrates bidirectional streaming TTS, OT-CFM versus causal waveform decoding, Pre-TTS text hygiene, speaker authorization, and provenance watermarking from Chapter 5.</p>
+</blockquote>
+<h3 id="h3-scenario-hard-constraints">Scenario &amp; Hard Constraints</h3>
+<p>A customer-support and interactive podcast platform must deploy a zero-shot streaming TTS service handling <code>64</code> concurrent live dialogues driven by an upstream LLM emitting at $R_{\mathrm{txt}} = 40\ \mathrm{tokens/s}$:</p>
+<ul>
+<li><strong>Latency &amp; Throughput Redlines</strong>: End-to-end startup latency must satisfy <code>TTFA &lt;= 180 ms</code>, steady-state per-stream real-time factor must stay <code>RTF_steady &lt; 0.45</code>, and a single <code>A800-80GB</code> GPU must sustain high concurrency reliably.</li>
+<li><strong>Audio Quality, Stability &amp; Text Hygiene</strong>: Polyphone/heteronym mispronunciation must stay <code>&lt; 0.5%</code>, long sessions must emit zero spoken Markdown or raw URLs, and outputs must avoid both low-entropy stutter loops and high-frequency metallic clipping.</li>
+<li><strong>Licensing &amp; Governance Redlines</strong>: All runtime weights must carry permissive commercial licenses (excluding <code>L05</code> non-commercial weights and <code>L10/L22</code> revenue-capped models; audit against <a href="../site_en/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a>), paired with voiceprint authorization checks and imperceptible provenance watermarking.</li>
+</ul>
+<h3 id="h3-deliverables">Deliverables</h3>
+<ol>
+<li><strong>End-to-End Architecture &amp; TTFA Ledger</strong>: Diagram the full pipeline from dual-stream splitting (UI display stream vs. spoken audio stream) through Pre-TTS text hygiene (<code>forbidden_tokens</code>, WFST/PolyNorm, <code>g2pW</code> candidate masking, and inline pronunciation overrides), bidirectional streaming TTS selection (contrasting <code>Qwen3-TTS-12Hz</code> causal-conv output vs. <code>CosyVoice 3 0.5B-2512</code> chunked causal CFM; see <a href="research/02_asr_tts_and_omni_models.html#sec-4"><code>HB-02 §4</code></a>), and real-time voiceprint gating plus watermarking. Verify <code>TTFA &lt;= 180 ms</code> using Eqs. (5-7)–(5-8).</li>
+<li><strong>Two Production Incident Postmortems (Root Cause &amp; Quantitative Fix)</strong>:<ul>
+<li><strong>Incident A (TTFA Spikes to 520 ms + Harsh Metallic Distortion)</strong>: During rollout, an engineer inserts a comma/period sentence splitter between the LLM and TTS and raises flow-matching <code>w_cfg</code> from <code>2.5</code> to <code>7.5</code> hoping to sharpen articulation. First audio stalls past half a second and users report harsh metallic clipping. Diagnose both faults mathematically and propose exact fixes.</li>
+<li><strong>Incident B (Spoken Asterisks + Stutter Loops + Unauthorized Voice Cloning)</strong>: When the LLM emits <code>**Urgent**: see https://...</code> and numeric tables, the TTS reads punctuation aloud and drops into a low-entropy tail stutter. Legal simultaneously mandates blocking unauthorized public-figure voice cloning. Design the closed-loop defense.</li>
+</ul>
+</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100-Point System Design Rubric & Reference Architecture</summary>
+<pre><code class="language-text">[Upstream LLM 40 tok/s] -+-&gt; [Display Stream: keep Markdown / JSON / tables intact]
+                         +-&gt; [Speech Stream: forbidden_tokens(-inf) + WFST/PolyNorm + g2pW candidate mask]
+                                          | (buffer 2-3 tokens = 50-75 ms to start)
+                                          v
+[3s Authorized Voice Registry + Blocklist] -&gt; [Bidirectional TTS: Qwen3-TTS-12Hz (Code2Wav) or CosyVoice 3 0.5B (Chunked CFM)]
+                                          | (step entropy + RAS guard, causal waveform emission)
+                                          v
+                                   [Streaming Imperceptible Watermark + OLA Cross-Fade] -&gt; [WebRTC / PCM Output]
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Grading Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col">Grading Dimension</th>
+<th scope="col" style="text-align: right;">Points</th>
+<th scope="col">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Engine Selection &amp; Four-Layer License Audit</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Contrasts <code>Qwen3-TTS-12Hz</code> (Apache-2.0, ODE-free causal conv, native vLLM, <code>~100 ms</code> single-stream) against <code>CosyVoice 3 0.5B-2512</code> (Apache-2.0, 25 Hz FSQ + chunked CFM), explicitly rejecting NC/capped models (<code>F5-TTS</code> NC, closed <code>CosyVoice 3 1.5B</code>, revenue-capped <code>KittenTTS 2</code>).</td>
+</tr>
+<tr>
+<td><strong>2. TTFA &amp; Steady RTF Quantitative Ledger</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Applies Eqs. (5-7)–(5-8) rigorously (e.g., 2-token wait <code>50 ms</code> + initial/lookahead LM <code>60–70 ms</code> + Code2Wav/chunk decode <code>15–40 ms</code> + OLA <code>10 ms</code> = <code>135–170 ms &lt;= 180 ms</code>), normalizing <code>RTF_steady</code> strictly by newly emitted playable duration excluding reused lookahead frames.</td>
+</tr>
+<tr>
+<td><strong>3. Incident A Analysis (Chunking Lag &amp; CFG Clipping)</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>Shows that punctuation chunking traps $L_{\mathrm{txt\_wait}}$ at <code>300–500 ms</code> and switches to <code>2–5</code> token bidirectional interleaving; explains why $w_{\mathrm{cfg}} = 7.5$ far exceeds the <code>[2.0, 3.0]</code> corridor and drives formants past <code>0 dBFS</code>, returning to <code>2.0–3.0</code>, Dual-CFG, or CFG-free distillation.</td>
+</tr>
+<tr>
+<td><strong>4. Incident B Analysis (Hygiene, Stutters &amp; Compliance)</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>Separates display and speech streams, masks <code>forbidden_tokens</code> to $-\infty$ with exact renormalization (Eq. 5-17), applies <code>g2pW</code> candidate masking, adds step-entropy + RAS soft penalty ($M_{\max} \ge 2$), and enforces voiceprint allow/blocklists plus streaming provenance watermarking.</td>
+</tr>
+<tr>
+<td><strong>5. Evaluation &amp; Anti-Hacking Governance</strong></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>Refuses cross-panel absolute MOS comparisons, separates <code>SIM-o</code> from <code>SIM-r</code>, and enforces a four-dimensional minimum guardrail during post-training alignment to block robotic WER hacking.</td>
+</tr>
+</tbody>
+</table></div>
+</details>
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex04_asr-translation-speaker.html">← Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="ex06_multistream-omni-architectures.html">Workbook · Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

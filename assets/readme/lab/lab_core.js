@@ -30,7 +30,10 @@
     { id: "sim12", group: "sim", file: "sim12_wer_cer_mer_diff.html", zh: "Sim-12 · WER/CER/MER 归一化 Diff", en: "Sim-12 · WER/CER/MER Norm Diff" },
     { id: "sim13", group: "sim", file: "sim13_watermark_privacy.html", zh: "Sim-13 · 水印 BER、McAdams 与合规", en: "Sim-13 · Watermark, McAdams & Law" },
     { id: "sim14", group: "sim", file: "sim14_masked_diffusion_lm.html", zh: "Sim-14 · 掩码扩散解蔽与 σ-VAE", en: "Sim-14 · Masked Diffusion & σ-VAE" },
-    { id: "sim16", group: "sim", file: "sim16_av_lipsync_estop.html", zh: "Sim-16 · 音画同步与语音急停", en: "Sim-16 · AV Lip-Sync & Voice E-Stop" }
+    { id: "sim16", group: "sim", file: "sim16_av_lipsync_estop.html", zh: "Sim-16 · 音画同步与语音急停", en: "Sim-16 · AV Lip-Sync & Voice E-Stop" },
+    { id: "sim17", group: "sim", file: "sim17_audio_reasoning_sarcasm.html", zh: "Sim-17 · 音频反讽推理", en: "Sim-17 · Audio Sarcasm Reasoning" },
+    { id: "sim18", group: "sim", file: "sim18_duplex_timeline_microscope.html", zh: "Sim-18 · 全双工 5 架构时间轴显微镜", en: "Sim-18 · Full-Duplex 5-Arch Timeline Microscope" },
+    { id: "sim19", group: "sim", file: "sim19_serving_rl_step_sandbox.html", zh: "Sim-19 · 200 ms Serving & GRPO 沙盒", en: "Sim-19 · 200 ms Serving & GRPO Sandbox" }
   ];
 
   /* ---------------- 1. Safe Escaping & Formatting ---------------- */
@@ -310,7 +313,7 @@
     return { embed: embed, theme: getTheme() };
   }
 
-  /* ---------------- 4. Shared UI Helpers & 14-Tool Switcher ---------------- */
+  /* ---------------- 4. Shared UI Helpers & 17-Tool Switcher ---------------- */
 
   function currentEffectiveLang(explicitLang) {
     var exp = normalizeLangTag(explicitLang);
@@ -403,9 +406,9 @@
     var isEn = effLang === "en";
     var overview = document.getElementById("labOverviewLink");
     if (overview) {
-      overview.textContent = isEn ? "All 14 Labs" : "实验室总览";
+      overview.textContent = isEn ? "All 17 Labs" : "实验室总览";
       overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "index.html#course-labs");
-      overview.setAttribute("aria-label", isEn ? "Back to all 14 interactive labs overview" : "返回 14 套交互实验室总览");
+      overview.setAttribute("aria-label", isEn ? "Back to all 17 interactive labs overview" : "返回 17 套交互实验室总览");
     }
     var github = document.getElementById("labGithubLink");
     if (github) {
@@ -413,11 +416,11 @@
     }
     var sel = document.getElementById("labToolSwitcher");
     if (sel) {
-      sel.setAttribute("aria-label", isEn ? "Switch across all 14 interactive labs and micro-simulators" : "切换 14 套交互实验室与微模拟器");
+      sel.setAttribute("aria-label", isEn ? "Switch across all 17 interactive labs and micro-simulators" : "切换 17 套交互实验室与微模拟器");
       var grpLab = document.getElementById("labSwitcherOptLab");
       if (grpLab) grpLab.setAttribute("label", isEn ? "Core Labs (Lab 1–6)" : "Lab 1–6 核心实验室");
       var grpSim = document.getElementById("labSwitcherOptSim");
-      if (grpSim) grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–16)" : "Sim-01–16 专题微模拟器");
+      if (grpSim) grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–19)" : "Sim-01–19 专题微模拟器");
       if (typeof document.querySelectorAll === "function") {
         var opts = document.querySelectorAll("#labToolSwitcher option[data-tool-id]");
         for (var i = 0; i < opts.length; i++) {
@@ -483,14 +486,14 @@
     overview.className = "lab-overview-link";
     overview.setAttribute("data-site-page", "index.html#course-labs");
     overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "index.html#course-labs");
-    overview.setAttribute("aria-label", isEn ? "Back to all 14 interactive labs overview" : "返回 14 套交互实验室总览");
-    overview.textContent = isEn ? "All 14 Labs" : "实验室总览";
+    overview.setAttribute("aria-label", isEn ? "Back to all 17 interactive labs overview" : "返回 17 套交互实验室总览");
+    overview.textContent = isEn ? "All 17 Labs" : "实验室总览";
     wrap.appendChild(overview);
 
     var sel = document.createElement("select");
     sel.id = "labToolSwitcher";
     sel.className = "lab-switcher-select";
-    sel.setAttribute("aria-label", isEn ? "Switch across all 14 interactive labs and micro-simulators" : "切换 14 套交互实验室与微模拟器");
+    sel.setAttribute("aria-label", isEn ? "Switch across all 17 interactive labs and micro-simulators" : "切换 17 套交互实验室与微模拟器");
 
     var grpLab = document.createElement("optgroup");
     grpLab.id = "labSwitcherOptLab";
@@ -498,7 +501,7 @@
 
     var grpSim = document.createElement("optgroup");
     grpSim.id = "labSwitcherOptSim";
-    grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–16)" : "Sim-01–16 专题微模拟器");
+    grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–19)" : "Sim-01–19 专题微模拟器");
 
     for (var i = 0; i < LAB_TOOLS.length; i++) {
       var item = LAB_TOOLS[i];

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -333,6 +334,53 @@ window.MathJax = {
 <li><strong>参考答案</strong>：第 38 与第 44 单元各触发 1 次驱逐（共 <strong><code>2</code> 次</strong>，每次弹 6 单元 <code>600</code> token，累计丢弃 <strong><code>1200</code></strong>，偏移量 <code>1200</code>），第 45 单元后终态 $n_{\mathrm{past}} = \mathbf{3556}$；左移后内积误差为零（机器精度级），漏移空洞畸变 <strong><code>2.6508</code></strong>。</li>
 </ul>
 </details>
+<p><a id="cap-14"></a></p>
+<h4 id="h4-cap-14-综合架构设计-capstone-h100-端侧-200-m">CAP-14 <code>[综合架构设计 · Capstone]</code>：H100 / 端侧 <code>200 ms</code> 预算三池 Serving 与混合量化系统设计</h4>
+<p><strong>工程情境</strong>：你需要为一家实时语音助手团队设计一套“云边协同”推理架构，同时交付两套运行环境：① <strong>云端生产机柜</strong>——基于单卡 H100 <code>80 GiB</code> 与多卡扩展，在 <code>B = 32</code> 路实时并发、8K 音频上下文下严守 <strong><code>TTFA &lt;= 200 ms</code></strong>（以首帧可播 PCM 计）且单卡显存留足 <code>&gt;= 15 GiB</code> 安全余量；② <strong>端侧离线回退</strong>——在 <code>16 GiB</code> 笔记本（或 <code>&lt;= 3 GiB</code> 旗舰手机子档）离线运行无限长全双工语音对话，不得出现金属蜂鸣、清擦音糊化或长对话相位崩塌。</p>
+<p><strong>设计交付要求</strong>：
+1. 给出云端 <strong>7 段 <code>200 ms</code> 首包时间账本</strong>与 <strong><code>B=32</code> 显存/带宽双墙核算</strong>，说明何时选跨卡三池解耦（<code>vLLM-Omni / SGLang-Omni</code>）、何时选单卡 <code>VoxServe 100/32 SM</code> 空间切分，以及跨池隐状态零拷贝传输理由；
+2. 制定 Thinker、音频 Encoder 与声码器的<strong>三子系统异构量化配比</strong>，结合离群值死区与 <code>Snake</code> 二倍频放大解释声码器严守 FP16/FP32 的经济性，并说明 <code>IntMeanFlow</code> <code>2–4 NFE</code> 蒸馏与 <code>SPAR-K</code> 周期刷新如何接入；
+3. 设计端侧 <code>llama.cpp-omni</code> 三线程异步流水、<code>4000/3500</code> 双水位滑窗驱逐与 <code>-N_disc</code> RoPE 角度左移方案（含按完整多模态单元边界对齐说明），并对照 <a href="research/04_serving_edge_and_voice_agents.html#sec-3">HB-04 §3</a> 与 <a href="research/04_serving_edge_and_voice_agents.html#sec-5">HB-04 §5</a> 列出平台回落检查点。</p>
+<p><strong>两项生产故障推演（必答）</strong>：
+- <strong>故障推演 A（假首包 + 延迟雪球）</strong>：灰度上线后，HTTP 监控大盘显示 <code>TTFB = 14 ms</code>、平均 <code>RTF = 0.88</code>，但客服现场仍投诉“隔几秒就咔哒断音”，且单卡切分 <code>116/16 SM</code> 下 p99 吞吐腰斩。请定位全部根因并给出可验证的止损配置。
+- <strong>故障推演 B（一刀切 INT4 + 漏移 RoPE）</strong>：端侧团队把整个 9B 模型统一压成逐张量 INT4 后体积骤降，但长聊 20 分钟后不仅读“四十四只石狮子”满口沙噪与高频嗡鸣，还突然答非所问。请逐层定位声学与注意力故障并给出修复清单。</p>
+<details class="tutorial-disclosure">
+<summary>100 分自评 Rubric 与参考要点（展开核对）</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（评分维度 / 满分）"><table>
+<thead>
+<tr>
+<th scope="col">评分维度</th>
+<th scope="col" style="text-align: right;">满分</th>
+<th scope="col">满分达成标准（缺少对应定量证据按项扣分）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 双墙容量与 <code>200 ms</code> 预算闭环</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>精确闭合 7 段 <code>200 ms</code> 耗时（含客户端、SFU、Encoder、Thinker、Talker、WOLA、下行/PLC）；同算 $\min(C_{\max}^{\mathrm{BW}}, C_{\max}^{\mathrm{VRAM}})$ 且严守二进制 <code>GiB</code> 与十进制 <code>GB/s</code> 换算；给出跨卡三池 vs 单卡 <code>100/32 SM</code> 清晰分界及 <code>2048×</code> 隐状态带宽与 SHM/NCCL 选型。</td>
+</tr>
+<tr>
+<td><strong>2. 三子系统异构量化与加速栈</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>明确 Thinker（FP8/<code>Q4_K_M</code> + 情感探针）、Encoder（<code>W4A8</code>/动态 INT8 禁 <code>W4A4</code>）、声码器（FP16/FP32 或 <code>T-Mimi</code> 末层 FP32）；用 <code>[100,2,1,1]</code> 死区与 <code>Snake</code> 二倍频解释机理；给出 <code>IntMeanFlow</code> <code>2–4 NFE</code> 与 <code>SPAR-K</code> 周期刷新接入点。</td>
+</tr>
+<tr>
+<td><strong>3. 端侧三线程与滑窗 RoPE 架构</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>画出 LLM/TTS/T2W 三线程稳态节拍与 <code>break_event</code> 打断流；写明永久锚点 + <code>4000/3500</code> 滞回 + 完整多模态单元整块驱逐 + 幸存键左乘 $\mathbf{R}(-N_{\mathrm{disc}})$；覆盖 Apple ANE / Hexagon / Dimensity 算子回落与热节流核验。</td>
+</tr>
+<tr>
+<td><strong>4. 两项故障推演根因与止损</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td><strong>故障 A</strong>：准确揪出 44 B WAV 文件头假首包（改测首帧可播 PCM <code>TTFA</code>）、单块尖峰滚出后续块延迟雪球（留 <code>RTF &lt;= 0.70</code> 与抖动缓冲）及 <code>116/16 SM</code> 声码器饥饿（调回 <code>100/32 SM</code> 异步调度）；<strong>故障 B</strong>：准确揪出声码器全 INT4 <code>Snake</code> 蜂鸣、逐张量离群值擦音归零（改逐通道 + 尾层 FP32）与驱逐后漏移 RoPE 角度导致相对位置反转。</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>自评档位</strong>：<code>90–100</code> 达标上线；<code>75–89</code> 需补齐显存单位口径或故障止损量化参数；<code>&lt; 75</code> 建议回读<a href="14_streaming-serving-edge.html#sec-14-2">第 14 章 §14.2–§14.5</a>并对照 <a href="../site/ecosystem.html#tab-ops"><code>ecosystem.html#tab-ops</code></a> 重算双账本。</li>
+</ul>
+</details>
 <blockquote>
 <p><strong>本章如果只记住 3 件事</strong></p>
 <ol>
@@ -347,7 +395,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex13_audio-reinforcement-learning.html">← 习题册 · 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="ex15_evaluation-benchmarks-selection.html">习题册 · 第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

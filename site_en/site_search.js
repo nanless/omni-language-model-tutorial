@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
 
-  var UI = {"dialog_label": "Offline Site Search", "input_placeholder": "Ask a plain question or search chapters, glossary, APIs, exercises (E00-07), or labs...", "close_label": "Close search (Esc)", "clear_label": "Clear", "loading": "Loading offline search index...", "load_error": "Failed to load the offline search index. Verify that search_index.js is accessible.", "retry": "Retry", "empty_hint": "Ask a beginner question (96 instant FAQ answers included) or try a quick topic:", "no_results": "No matching entries found. Try shorter core terms (e.g., sarcasm, blank, 4-bit, barge-in).", "result_count_prefix": "", "result_count_suffix": " matching results", "result_count_singular": " matching result", "result_truncated_prefix": " (showing top ", "result_truncated_suffix": ")", "keyboard_hint": "Up/Down navigate | Enter open | Esc close | Ctrl/Cmd+K or / open", "filter_all": "All", "filter_qa": "💡 FAQ Direct", "filter_chapter_section": "Chapters", "filter_glossary": "Glossary", "filter_ecosystem": "Ecosystem", "filter_exercise": "Exercises", "filter_handbook_section": "Handbooks", "filter_lab": "Labs", "quick_queries": ["detect sarcasm", "CTC blank", "4-bit buzz", "full-duplex barge-in", "cost per minute", "commercial license"], "stopwords": ["why", "how", "what", "when", "where", "does", "do", "did", "is", "are", "can", "could", "should", "would", "the", "a", "an", "to", "of", "in", "for", "on", "with", "about"], "synonyms": [["spectrogram", "mel", "log-mel", "stft"], ["barge-in", "bargein", "interrupt", "rollback", "duplex", "full-duplex"], ["pitch", "f0", "tone", "fundamental"], ["wer", "cer", "mer", "cpwer"], ["quantization", "rvq", "fsq", "int4", "int8", "4-bit", "4bit", "sqnr"], ["4-bit", "4bit", "int4", "w4a16"], ["buzz", "static", "artifact", "hiss", "metallic", "distortion"], ["sarcasm", "irony", "prosody", "tone", "emotion", "paralinguistic"], ["blank", "epsilon", "ctc"], ["cost", "pricing", "price", "usd/min", "breakeven"], ["license", "commercial", "apache", "gpl", "non-commercial", "traffic-light"], ["flow matching", "ot-cfm", "diffusion", "ode"], ["sunset", "deprecated", "shutdown", "eol"]]};
+  var UI = {"dialog_label": "Offline Site Search", "input_placeholder": "Ask a plain question or search chapters, glossary, APIs, exercises (E00-07), or labs...", "close_label": "Close search (Esc)", "clear_label": "Clear", "loading": "Loading offline search index...", "load_error": "Failed to load the offline search index. Verify that search_index.js is accessible.", "retry": "Retry", "empty_hint": "Ask a beginner question (96 instant FAQ answers included) or try a quick topic:", "no_results": "No matching entries found. Try shorter core terms (e.g., sarcasm, blank, 4-bit, barge-in).", "result_count_prefix": "", "result_count_suffix": " matching results", "result_count_singular": " matching result", "result_truncated_prefix": " (showing top ", "result_truncated_suffix": ")", "keyboard_hint": "Up/Down navigate | Enter open | Esc close | Ctrl/Cmd+K or / open", "filter_all": "All", "filter_qa": "💡 FAQ Direct", "filter_chapter_section": "Chapters", "filter_glossary": "Glossary", "filter_architecture": "Architectures", "filter_ecosystem": "Ecosystem", "filter_exercise": "Exercises", "filter_handbook_section": "Handbooks", "filter_lab": "Labs", "quick_queries": ["detect sarcasm", "CTC blank", "4-bit buzz", "full-duplex barge-in", "cost per minute", "commercial license"], "stopwords": ["why", "how", "what", "when", "where", "does", "do", "did", "is", "are", "can", "could", "should", "would", "the", "a", "an", "to", "of", "in", "for", "on", "with", "about"], "synonyms": [["spectrogram", "mel", "log-mel", "stft"], ["barge-in", "bargein", "interrupt", "rollback", "duplex", "full-duplex"], ["pitch", "f0", "tone", "fundamental"], ["wer", "cer", "mer", "cpwer"], ["quantization", "rvq", "fsq", "int4", "int8", "4-bit", "4bit", "sqnr"], ["4-bit", "4bit", "int4", "w4a16"], ["buzz", "static", "artifact", "hiss", "metallic", "distortion"], ["sarcasm", "irony", "prosody", "tone", "emotion", "paralinguistic"], ["blank", "epsilon", "ctc"], ["cost", "pricing", "price", "usd/min", "breakeven"], ["license", "commercial", "apache", "gpl", "non-commercial", "traffic-light"], ["flow matching", "ot-cfm", "diffusion", "ode"], ["sunset", "deprecated", "shutdown", "eol"]]};
   var MAX_RESULTS = 40;
   var SNIPPET_RADIUS = 72;
   var CJK_CHAR_RE = /[\u3400-\u4dbf\u4e00-\u9fff]/;
@@ -12,6 +12,7 @@
     { key: "qa", label: UI.filter_qa || "FAQ" },
     { key: "chapter_section", label: UI.filter_chapter_section },
     { key: "glossary", label: UI.filter_glossary },
+    { key: "architecture", label: UI.filter_architecture || "Architectures" },
     { key: "ecosystem", label: UI.filter_ecosystem || "Ecosystem" },
     { key: "exercise", label: UI.filter_exercise },
     { key: "handbook_section", label: UI.filter_handbook_section },
@@ -615,7 +616,7 @@
       }
     } else if (kind === "glossary" || kind === "chapter_section") {
       score += 2;
-    } else if (kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {
+    } else if (kind === "architecture" || kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {
       score += 1;
     }
 
@@ -631,6 +632,7 @@
       qa: 0,
       chapter_section: 0,
       glossary: 0,
+      architecture: 0,
       ecosystem: 0,
       exercise: 0,
       handbook_section: 0,

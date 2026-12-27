@@ -1,4 +1,4 @@
-// Optional browser integration check across all 14 interactive tools (6 labs + 8 micro-simulators).
+// Optional browser integration check across all 17 interactive tools (6 labs + 11 micro-simulators).
 // Requires Node 22+ and Chrome/Chromium. No npm installs.
 // Uses an anonymous CDP pipe and a fresh profile. No connection to running browsers.
 import assert from "node:assert/strict";
@@ -30,12 +30,12 @@ const here = new URL(".", import.meta.url);
 const labs = readdirSync(here).filter(file => /^lab0[1-6]_.*\.html$/.test(file)).sort();
 const sims = readdirSync(here).filter(file => /^sim\d{2}_.*\.html$/.test(file)).sort();
 assert.equal(labs.length, 6, `Expected 6 labs, found ${labs.length}`);
-assert.equal(sims.length, 8, `Expected 8 micro-simulators, found ${sims.length}`);
+assert.equal(sims.length, 11, `Expected 11 micro-simulators, found ${sims.length}`);
 const allTools = [
   ...labs.map((file, idx) => ({ kind: "lab", id: `lab0${idx + 1}`, index: idx + 1, file })),
   ...sims.map(file => ({ kind: "sim", id: file.slice(0, 5), index: 0, file })),
 ];
-assert.equal(allTools.length, 14);
+assert.equal(allTools.length, 17);
 
 const profile = mkdtempSync(join(tmpdir(), "omni-lab-check-"));
 const ownGroup = process.platform !== "win32";
@@ -140,7 +140,7 @@ async function replay(toolId, lang) {
     const overviewLink = el("#labOverviewLink");
     require(overviewLink.dataset.sitePage === "index.html#course-labs", "Missing #course-labs overview link");
     const switcher = el("#labToolSwitcher");
-    require(switcher.querySelectorAll("option").length === 14, "Expected 14 options in #labToolSwitcher");
+    require(switcher.querySelectorAll("option").length === 17, "Expected 17 options in #labToolSwitcher");
     const body = document.body.innerText;
     if (locale === "en") {
       require(!/\p{Script=Han}/u.test(document.title), "CJK leak in document.title " + name + ": " + document.title);
@@ -375,6 +375,119 @@ async function replay(toolId, lang) {
     click("#ceLeadBtn"); tab("sync"); state("ce-lead");
     click("#ceChunkBtn"); tab("estop"); state("ce-chunk", { outStopDist: /50\.92/ });
     click("#resetBtn"); state("reset");
+  } else if (toolId === "sim17" || toolId === "sim18" || toolId === "sim19") {
+    const sampleCanvasHash = () => {
+      const canvases = [...document.querySelectorAll("canvas")].filter(visible);
+      const probe = document.createElement("canvas");
+      const pctx = probe.getContext("2d", { willReadFrequently: true });
+      let hash = 0;
+      for (const c of canvases) {
+        if (!c.width || !c.height) continue;
+        probe.width = Math.min(c.width, 160);
+        probe.height = Math.min(c.height, 90);
+        pctx.clearRect(0, 0, probe.width, probe.height);
+        pctx.drawImage(c, 0, 0, probe.width, probe.height);
+        const data = pctx.getImageData(0, 0, probe.width, probe.height).data;
+        const step = Math.max(4, Math.floor(data.length / 256) * 4);
+        for (let i = 0; i < data.length; i += step) {
+          hash = ((hash * 31) + data[i] + (data[i + 1] << 8) + (data[i + 2] << 16)) | 0;
+        }
+      }
+      return `${canvases.length}:${hash}`;
+    };
+    const snapshot = () => ({
+      text: document.body.innerText,
+      canvas: sampleCanvasHash(),
+      states: [...document.querySelectorAll("button, input, select")]
+        .filter(visible)
+        .map(n => `${n.className}|${n.getAttribute("aria-pressed") || ""}|${n.getAttribute("aria-selected") || ""}|${n.value || ""}|${Boolean(n.checked)}`)
+        .join(";")
+    });
+    const hasVisiblePlot = () => (
+      [...document.querySelectorAll("canvas")].some(visible) ||
+      [...document.querySelectorAll("svg")].some(visible)
+    );
+    const changed = (before, after) => (
+      before.text !== after.text || before.canvas !== after.canvas || before.states !== after.states
+    );
+
+    state("default");
+    require([...document.querySelectorAll("canvas")].some(visible), toolId + " missing visible rendered <canvas>");
+
+    let responded = false;
+
+    // 1. Cycle through ARIA tabs if present, verifying each tab's DOM/Canvas & EN zero-CJK
+    const roleTabs = [...document.querySelectorAll('[role="tab"]')].filter(t => visible(t) && !t.disabled);
+    if (roleTabs.length > 1) {
+      for (let i = 1; i < roleTabs.length; i++) {
+        const before = snapshot();
+        roleTabs[i].click();
+        state(`tab-${i}`, {}, lang, { skipPlotCheck: !hasVisiblePlot() });
+        if (changed(before, snapshot())) responded = true;
+      }
+      roleTabs[0].click();
+      state("tab-0", {}, lang, { skipPlotCheck: !hasVisiblePlot() });
+    }
+
+    // 2. Exercise first visible range slider if present
+    const rangeInputs = [...document.querySelectorAll('input[type="range"]')].filter(r => visible(r) && !r.disabled);
+    if (rangeInputs.length > 0) {
+      const r = rangeInputs[0];
+      const min = r.min !== "" ? Number(r.min) : 0;
+      const max = r.max !== "" ? Number(r.max) : 100;
+      const cur = Number(r.value);
+      if (Number.isFinite(min) && Number.isFinite(max) && max > min) {
+        let target = (cur - min) < (max - min) * 0.5
+          ? min + (max - min) * 0.75
+          : min + (max - min) * 0.25;
+        const step = r.step && r.step !== "any" ? Number(r.step) : 1;
+        if (Number.isFinite(step) && step > 0) {
+          target = min + Math.round((target - min) / step) * step;
+          target = Math.max(min, Math.min(max, Number(target.toFixed(6))));
+        }
+        if (Math.abs(target - cur) < 1e-9) {
+          target = Math.abs(max - cur) > Math.abs(min - cur) ? max : min;
+        }
+        const before = snapshot();
+        r.value = String(target);
+        for (const ev of ["input", "change"]) r.dispatchEvent(new Event(ev, { bubbles: true }));
+        state("range-interact", {}, lang, { skipPlotCheck: !hasVisiblePlot() });
+        if (changed(before, snapshot())) responded = true;
+      }
+    }
+
+    // 3. Exercise up to 2 visible interactive control buttons (excluding nav/lang/theme/download/audio buttons)
+    const skipBtnRe = /(?:^|\b)(?:lang|theme|dark|light|download|export|print|share|audio|play|pause|stop|mute|reset)(?:\b|$)|语言|中文|english|主题|下载|导出|播放|暂停|静音|复位|重置/i;
+    const isResetBtn = b => /(?:reset|复位|重置)/i.test(`${b.id} ${b.textContent} ${b.getAttribute("aria-label") || ""}`);
+    const controlBtns = [...document.querySelectorAll("button")].filter(b => {
+      if (!visible(b) || b.disabled) return false;
+      if (b.getAttribute("role") === "tab") return false;
+      if (b.closest("#topNav, .top-nav, #labSwitcherGroup")) return false;
+      const meta = `${b.id} ${b.textContent.trim()} ${b.getAttribute("aria-label") || ""}`;
+      return !skipBtnRe.test(meta);
+    });
+    const preferredBtns = [
+      ...controlBtns.filter(b => !b.classList.contains("active") && b.getAttribute("aria-pressed") !== "true"),
+      ...controlBtns.filter(b => b.classList.contains("active") || b.getAttribute("aria-pressed") === "true"),
+    ];
+    for (let i = 0; i < Math.min(2, preferredBtns.length); i++) {
+      const btn = preferredBtns[i];
+      if (!visible(btn) || btn.disabled) continue;
+      const before = snapshot();
+      btn.click();
+      state(`btn-${i + 1}`, {}, lang, { skipPlotCheck: !hasVisiblePlot() });
+      if (changed(before, snapshot())) responded = true;
+    }
+
+    require(rangeInputs.length > 0 || controlBtns.length > 0 || roleTabs.length > 1, toolId + " missing interactive controls");
+    require(responded, toolId + " UI did not respond to range/button interaction");
+
+    // 4. Click reset button if available
+    const resetBtn = [...document.querySelectorAll("button")].find(b => visible(b) && !b.disabled && isResetBtn(b));
+    if (resetBtn) {
+      resetBtn.click();
+      state("reset", {}, lang, { skipPlotCheck: !hasVisiblePlot() });
+    }
   } else {
     throw new Error("Unhandled toolId: " + toolId);
   }
@@ -470,7 +583,7 @@ try {
     }
   }
 
-  // Embed + ?tab=... focus pass across all 14 tools at desktop (1366) & mobile (390)
+  // Embed + ?tab=... focus pass across all 17 tools at desktop (1366) & mobile (390)
   for (const width of [390, 1366]) {
     await page("Emulation.setDeviceMetricsOverride", { width, height: 850, mobile: width === 390, deviceScaleFactor: 1 });
     for (const tool of allTools) {

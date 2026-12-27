@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -150,8 +150,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -175,7 +176,7 @@ window.MathJax = {
 <p><strong>卷二定位与阅读建议</strong>：本章属于<strong>本书《卷二 · 前沿扩展专题》独立进阶章节（不影响卷一主干顺读，按研究/业务方向选修）</strong>，预计精读耗时 <strong>45～60 分钟</strong>（资料截止：<code>2026-12-25</code>）。</p>
 <ul>
 <li><strong>前置衔接</strong>：默认已掌握<a href="03_neural-codecs-tokenizers.html">第 3 章</a>神经编解码、<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a>连续流匹配语音合成及<a href="12_multimodal-sft-and-preference.html">第 12～14 章</a>偏好对齐与流式推理基础。</li>
-<li><strong>导读路径</strong>：聚焦四条核心机理——<strong>连续香农容量</strong>（§17.1）、<strong>$\sigma$-VAE 稳态走廊与 1 步流映射蒸馏</strong>（§17.2）、<strong>块扩散 KV 复用与 VRPO 降方差</strong>（§17.3）及<strong>稳定性界推导</strong>（§17.4，首遍可略读）；季度性能对比、旗舰名录与四层许可详见<a href="../site/ecosystem.html">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>。</li>
+<li><strong>导读路径</strong>：聚焦四条核心机理——<strong>连续香农容量</strong>（§17.1）、<strong>$\sigma$-VAE 稳态走廊与 1 步流映射蒸馏</strong>（§17.2）、<strong>块扩散 KV 复用与 VRPO 降方差</strong>（§17.3）及<strong>稳定性界推导</strong>（§17.4，首遍可略读）；季度性能对比、旗舰名录与四层许可详见<a href="../site/ecosystem.html#tab-sota">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-3">HB-06 §2.3</a>。</li>
 <li><strong>代码与交互联动</strong>：零 GPU 代码核与试听音频沿用历史编号 <code>ch16</code>（入口 <a href="../codes/chapters/ch16/chapter16_experiments.py"><code>chapter16_experiments.py</code></a>、音频 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a>）；正文题号与统一 CLI <code>omni_lab.py</code> 均使用 <code>E17-01</code>～<code>E17-14</code>，配套交互沙盒为 <a href="../assets/readme/lab/sim14_masked_diffusion_lm.html">Sim-14 微模拟器</a>与 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a>。</li>
 </ul>
 </blockquote>
@@ -356,6 +357,11 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <hr />
 <h2 id="sec-17-2">17.2 无 Tokenizer 连续潜空间音频语言模型（MELLE、$\sigma$-VAE、LSD 与非对称 VAE）</h2>
 <p>当语言模型直接输出连续向量 $\mathbf{z}_t \in \mathbb{R}^D$ 时，三个在离散世界里被词表掩盖的难题立即浮出水面：<strong>单峰均值模糊与帧停滞</strong>、<strong>开环连续暴露偏差</strong>、以及<strong>多峰采样的多步 NFE 延迟</strong>。本节沿四级机理演进逐一拆解。</p>
+<blockquote>
+<p><strong>VAE 与 ELBO 101 垫脚石</strong>：变分自编码器（VAE，Variational Autoencoder）不把语音压成固定单点，而是编码为带均值与方差的高斯分布 $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$ 再采样重建；证据下界（ELBO，Evidence Lower Bound）同时拉紧重建保真与后验贴近先验两根绳，防止潜空间塌缩成零方差薄刃。</p>
+</blockquote>
+<figure id="fig-svg_arch_ch17_continuous_diffusion_full_map" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch17_continuous_diffusion_full_map.svg" title="点击查看原尺寸图"><img alt="图 17-ARCH-1：无 Tokenizer 连续潜空间自回归与掩码离散扩散双路线全景（MELLE / VibeVoice / CALM / VoxCPM2 / DIFFA-2 / BD3-LM）" src="../figures/svg/svg_arch_ch17_continuous_diffusion_full_map.svg" /></a><figcaption>图 17-ARCH-1：无 Tokenizer 连续潜空间自回归与掩码离散扩散双路线全景（MELLE / VibeVoice / CALM / VoxCPM2 / DIFFA-2 / BD3-LM）</figcaption></figure>
+<p><strong>图 17-ARCH-1</strong> 将范式 F 的六大代表系统按上下两栏收束为无 Tokenizer 连续潜空间自回归与吸收态掩码离散扩散两条正交主线。上栏展示连续化的四级推进：MELLE 以变分高斯与频谱通量破解 MSE 模糊，VibeVoice 以 <code>7.5 Hz</code> $\sigma$-VAE 稳住 <code>116.5 min</code> 长音频走廊，CALM / Pocket-TTS 凭 1 步拉格朗日自蒸馏（LSD）流映射在 CPU 上跨过实时红线，VoxCPM2 则靠非对称 AudioVAE 与局域流匹配实现 <code>16 → 48 kHz</code> 三倍超分。下栏刻画离散扩散从全句双向解蔽（DIFFA-2，4 步准确率 <code>99.1%</code> 但 KV 缓存失效、长句首包 <code>455.7 ms</code>）向分块因果缓存（BD3-LM 块扩散与 LLaDA-TTS，块内并行、块间固化 KV，首包压至 <code>17.2 ms</code>）的流式演进。选型判据清晰：长音频高保真或端侧 CPU 实时合成优先选上栏连续路线，原位换词编辑与并行语音理解优先选下栏块扩散路线。</p>
 <h3 id="sec-17-2-1">17.2.1 连续自回归高斯似然与 MELLE 频谱通量（<code>arXiv:2407.08551</code>）</h3>
 <p>语音声学帧天生多峰：同一音节可以偏亮（$+1$）或偏暗（$-1$），确定性均方误差（MSE）输出正中间的均值 <code>0</code> 会把共振峰抹糊；同时相邻 <code>10 ms</code> 梅尔帧高度自相关，模型极易直接抄写上一帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$ 导致卡死拉长音。<strong>MELLE</strong>（<code>arXiv:2407.08551</code>）沿着 <code>主干隐状态 h_t → 变分头 (μ_t, ln σ_t^2) → 重参数化采样 z_t → 预细化 γ_t → PostNet ŷ_t</code> 的数据流，先以重参数化对角高斯头恢复随机性（预测对数方差保方差恒正）：</p>
 <p id="eq-17-2" class="equation-anchor">$$\bigl[\boldsymbol{\mu}_t,\; \ln\boldsymbol{\sigma}_t^2\bigr] = \mathbf{W}_G \mathbf{h}_t + \mathbf{b}_G, \qquad \mathbf{z}_t = \boldsymbol{\mu}_t + \boldsymbol{\sigma}_t \odot \boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \tag{17-2}$$</p>
@@ -375,6 +381,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <p>连续自回归最大的威胁像<strong>用复印机反复复印复印件</strong>：第 $t$ 步潜向量偏离流形 $2\%$ 后被原样喂回第 $t+1$ 步，若闭环放大倍率超过 <code>1.0</code>，几十秒后便滑出解码流形爆发金属啸叫。普通 VAE 在追求低重建误差时还容易把后验方差压近于零（<strong>左悬崖：方差坍缩</strong>），把容错流形削成薄刀锋；反之噪声注入过大又会淹没信息（<strong>右悬崖：后验坍缩</strong>）。微软研究院 <strong>VibeVoice</strong>（<code>arXiv:2508.19205</code>）引入固定方差分布的 <strong>$\sigma$-VAE</strong> 噪声注入与 <code>7.5 Hz</code> 双路编解码：</p>
 <p id="eq-17-5" class="equation-anchor">$$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{17-5}$$</p>
 <p>式中 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$ 为声学编码器均值，随机尺度 $\sigma \sim \mathcal{N}(0, C_\sigma^2)$ 取绝对值保证非负幅度（分析中记固定等效注入尺度为 $\sigma_{\mathrm{inj}}$），彻底剥夺编码器压零方差的自由度。训练时故意给潜向量加噪，相当于给易失控的复印机装上阻尼器：模型被迫按维纳岭收缩因子 $\gamma(\sigma_{\mathrm{inj}}) = \sigma_z^2/(\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$ 对一步转移权重打折，只要闭环谱半径 $\lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})(a + \eta) \lt  1$（$a$ 为平稳转移系数，$\eta$ 为开环分布外增益，完整下上界推导见 §17.4.2），偶发偏差就会越传越小并自动回正。</p>
+<p>用一则 3 步纸笔口算例即可直观验算阻尼威力：设第 0 步初始偏移 $e_0 = 1.00$，无噪声正则时开环每步误差放大倍率 $(a + \eta) = 1.1$。若关闭 $\sigma$-VAE（$\gamma = 1.0$），3 步误差按 $1.10 \to 1.1^2 = 1.21 \to 1.1^3 = \mathbf{1.33}$ 逐拍膨胀，长句下必然指数发散；开启 $\sigma$-VAE 注入合适噪声把岭收缩因子拉至 $\gamma = 0.8$ 后，单步闭环放大率降为 $0.8 \times 1.1 = 0.88 \lt  1$，3 步误差反向下跌为 $0.88 \to 0.88^2 = 0.774 \to (0.8 \times 1.1)^3 = \mathbf{0.68}$，偏移在三拍内便被稳稳按回流形中心。</p>
 <p>为把 90 分钟长播客装进 <code>64k</code> 窗口，VibeVoice 声学编解码器采用六级步幅链 <code>[8, 5, 5, 4, 2, 2]</code>，总下采样倍率与帧率为：</p>
 <p id="eq-17-6" class="equation-anchor">$$R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200 \implies f_r = \frac{24{,}000\ \mathrm{Hz}}{3{,}200} = 7.5\ \mathrm{Hz} \tag{17-6}$$</p>
 <p>其中 $R_{\mathrm{VibeVoice}} = 3{,}200$ 为总下采样倍率，$f_r = 7.5\ \mathrm{Hz}$ 为最终潜帧率（单帧 <code>133.3 ms</code>）。<code>64k</code> 窗口预留 <code>20%</code> 文本后仍剩 <code>52,428</code> 槽位，可承载 <strong><code>116.5 分钟</code></strong> 语音（对比 <code>50 Hz</code> 展平 8 码本的 <code>2.18 分钟</code>，续航拉开逾 <strong><code>53×</code></strong>，<code>E17-04</code>）。取 $a=0.96, \eta=0.08, \sigma_z^2=0.50, D=64, f_r=7.5\ \mathrm{Hz}$，稳定下界为 $\sigma_{\min} = \mathbf{0.1414}$，结合 §17.4.2 的香农上界 $\sigma_{\max}$ 可精确划出<strong>双级安全走廊</strong>（<code>E17-03</code>）：</p>
@@ -458,10 +465,10 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <p id="eq-17-7" class="equation-anchor">$$\mathcal{L}_{\mathrm{NTD}}(\theta, \psi) = \mathbb{E}_{t,\, \tau_{\mathrm{rev}},\, \boldsymbol{\epsilon}}\!\left[\Big\|\boldsymbol{\epsilon}_\psi\!\bigl(\sqrt{\bar{\alpha}_{\tau_{\mathrm{rev}}}}\,\mathbf{z}_t + \sqrt{1 - \bar{\alpha}_{\tau_{\mathrm{rev}}}}\,\boldsymbol{\epsilon},\; \tau_{\mathrm{rev}},\; \mathbf{h}_t\bigr) - \boldsymbol{\epsilon}\Big\|_2^2\right] \tag{17-7}$$</p>
 <p>式中 $\bar{\alpha}_{\tau_{\mathrm{rev}}}$ 为累积信噪保留系数（带根号保总方差恒为 <code>1</code>），$\boldsymbol{\epsilon}_\psi$ 为 4 层扩散头（主版 <code>123M</code> / 流式版 <code>40M</code>）。在 <code>7.5 Hz</code>（<code>133.3 ms/帧</code>）下，10 步 DPM-Solver 叠加 CFG 耗 <code>20</code> NFE，GPU 上单帧总耗时约 <code>51 ms</code>（$\mathrm{RTF} \approx 0.38$），但部署至普通 CPU 时多步 NFE 会迅速击穿实时红线。</p>
 <blockquote>
-<p><strong>生态演进与失效边界</strong>：原 VibeVoice 多人播客权重已于 2025-09 因防滥用撤回，后续转向低延迟单说话人 <code>VibeVoice-Realtime-0.5B</code>（首包约 <code>300 ms</code>）与 <code>VibeVoice-ASR</code>（详见<a href="../site/ecosystem.html">生态与合规总库</a>）；若单路连续模型缺少并联语义支路却把 $\sigma_{\mathrm{inj}}$ 拉到 <code>0.35</code>，信道容量不足会引发漏字与辅音含糊。</p>
+<p><strong>生态演进与失效边界</strong>：原 VibeVoice 多人播客权重已于 2025-09 因防滥用撤回，后续转向低延迟单说话人 <code>VibeVoice-Realtime-0.5B</code>（首包约 <code>300 ms</code>）与 <code>VibeVoice-ASR</code>（详见<a href="../site/ecosystem.html#tab-repos">生态与合规总库</a>）；若单路连续模型缺少并联语义支路却把 $\sigma_{\mathrm{inj}}$ 拉到 <code>0.35</code>，信道容量不足会引发漏字与辅音含糊。</p>
 </blockquote>
 <h3 id="sec-17-2-3">17.2.3 1 步流映射蒸馏：Kyutai CALM / Pocket-TTS 与拉格朗日自蒸馏（<code>2509.06926</code>、<code>2505.18825</code>）</h3>
-<p>把从纯噪（$\tau=0$）去噪到干净声学帧（$\tau=1$）想象成沿盘山公路下山：标准流匹配把路线切成 16 段绕弯，稳当却在 CPU 上太慢；硬压成 1 步欧拉法等于沿山顶切线冲出弯道；而 <strong>拉格朗日自蒸馏（LSD，<code>arXiv:2505.18825</code>）</strong> 直接打通起终点间的<strong>穿山直达隧道</strong>，1 步直落目标。Kyutai 的 <strong>CALM</strong>（<code>arXiv:2509.06926</code>）与 100M 端侧 <strong>Pocket-TTS</strong> 去掉 Mimi 的 Split-RVQ，改为连续 Mimi-VAE（<code>24 kHz → 12.5 Hz</code>、32 维，以时域、多分辨率频谱、对抗 Hinge、特征匹配与轻量 KL 五项损失训练），再用 1 步 MLP 流映射头拆除 NFE 墙（注意区分通用音频连续自回归框架 <code>AudioCALM</code> 与纯文本 CALM，完整归类见<a href="../site/ecosystem.html">生态与合规总库</a>）。</p>
+<p>把从纯噪（$\tau=0$）去噪到干净声学帧（$\tau=1$）想象成沿盘山公路下山：标准流匹配把路线切成 16 段绕弯，稳当却在 CPU 上太慢；硬压成 1 步欧拉法等于沿山顶切线冲出弯道；而 <strong>拉格朗日自蒸馏（LSD，<code>arXiv:2505.18825</code>）</strong> 直接打通起终点间的<strong>穿山直达隧道</strong>，1 步直落目标。Kyutai 的 <strong>CALM</strong>（<code>arXiv:2509.06926</code>）与 100M 端侧 <strong>Pocket-TTS</strong> 去掉 Mimi 的 Split-RVQ，改为连续 Mimi-VAE（<code>24 kHz → 12.5 Hz</code>、32 维，以时域、多分辨率频谱、对抗 Hinge、特征匹配与轻量 KL 五项损失训练），再用 1 步 MLP 流映射头拆除 NFE 墙（注意区分通用音频连续自回归框架 <code>AudioCALM</code> 与纯文本 CALM，完整归类见<a href="../site/ecosystem.html#tab-repos">生态与合规总库</a>）。</p>
 <p>用二维螺线流直观检验弯道误差（<code>E17-05</code>）：</p>
 <p id="eq-17-8" class="equation-anchor">$$\mathbf{x}(\tau) = \mathbf{z}_t + (1 - \tau)\,\mathbf{R}(\omega\tau)\,(\mathbf{x}_0 - \mathbf{z}_t), \qquad \tau \in [0, 1] \tag{17-8}$$</p>
 <p>式中 $\mathbf{x}_0$ 为纯噪起点、$\mathbf{z}_t$ 为干净目标、$\mathbf{R}(\omega\tau)$ 为转角 $\omega\tau$ 的二维旋转阵。取目标 $[0,0]^\top$、起点 $[1,0]^\top$、$\omega = \pi/2$ 时，起点速度 $\mathbf{x}'(0) = [-1, +\pi/2]^\top$，1 步欧拉法沿切线直飞至 $[0, +1.57]^\top$ 跑偏 <code>1.57</code>；在四维强弯曲流（$\omega=2.4\ \mathrm{rad}$）中，1 步欧拉误差更飙至 <code>8.08</code>，16 步二阶中点法才降至 <code>0.015</code>。</p>
@@ -480,12 +487,12 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>日常语料与用户麦克风多为 <code>16 kHz</code>（奈奎斯特带宽 <code>8 kHz</code>），而专业有声书期待 <code>48 kHz</code> 全频带（带宽 <code>24 kHz</code>）。<strong>VoxCPM2</strong>（<code>arXiv:2606.06928</code>，Apache-2.0）提出<strong>非对称 AudioVAE V2</strong>：编码器以步幅链 <code>[2, 5, 8, 8]</code>（$R_{\mathrm{enc}}=640$）把 <code>16 kHz</code> 压至 <code>25 Hz</code>、64 维连续潜帧，解码器以三倍深度步幅链 <code>[8, 6, 5, 2, 2, 2]</code>（$R_{\mathrm{dec}}=1{,}920$）原生还原 <code>48 kHz</code> 波形（<code>E17-07</code>）：</p>
 <p id="eq-17-12" class="equation-anchor">$$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}920}{640} = 3.0, \qquad \Delta f_{\mathrm{Nyquist}} = \frac{f_{s,\mathrm{out}} - f_{s,\mathrm{in}}}{2} = 24.0 - 8.0 = +16.0\ \mathrm{kHz} \tag{17-12}$$</p>
 <p>式中 $\rho_{\mathrm{asym}}$ 为编解码非对称超分倍率，$\Delta f_{\mathrm{Nyquist}}$ 为单边奈奎斯特带宽净增量。VoxCPM2 的工程巧思在于<strong>连续与半离散分工</strong>：<code>LocEnc</code> 先将每 <code>4</code> 帧连续潜向量打包为 <code>6.25 Hz</code> 块；深层语义主干 <code>TSLM</code> 插入一层 <code>512</code> 维 9 级半离散 FSQ（整数格点 <code>{-4..+4}</code>，单块容量约 <code>1,623 bits</code>）滤出抗漂移的语义骨架；随后 <code>RALM</code> 与 12 层局域块流匹配 <code>LocDiT</code> 恢复连续潜帧并经三倍解码输出 <code>48 kHz</code> 语音。</p>
-<p>VoxCPM2 与 MingTok-Audio、VibeVoice、Qwen3-TTS、CosyVoice 3、Chatterbox-Flash 等旗舰模型的 <code>Seed-TTS-Eval</code> 季度指标对照及许可清单，已统一归口至<a href="../site/ecosystem.html">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §2.3</a>。需牢记其失效边界：非对称 <code>16→48 kHz</code> 超分本质是生成式高频先验补全，适合人声听感美化，但对分布外乐器泛音或工业声学高频指纹不保证物理保真。</p>
+<p>VoxCPM2 与 MingTok-Audio、VibeVoice、Qwen3-TTS、CosyVoice 3、Chatterbox-Flash 等旗舰模型的 <code>Seed-TTS-Eval</code> 季度指标对照及许可清单，已统一归口至<a href="../site/ecosystem.html#tab-sota">生态与合规总库（<code>ecosystem.html#tab-sota</code>）</a>与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-3">HB-06 §2.3</a>。需牢记其失效边界：非对称 <code>16→48 kHz</code> 超分本质是生成式高频先验补全，适合人声听感美化，但对分布外乐器泛音或工业声学高频指纹不保证物理保真。</p>
 <hr />
 <h2 id="sec-17-3">17.3 吸收态掩码离散扩散、块扩散 KV 复用与 VRPO 对齐</h2>
 <p>如果说 §17.2 打破了“离散 token”前提，本节打破的则是“严格左到右自回归”前提。按照章首统一约定，本节逆向掩码时间统一写作 $\tau_{\mathrm{rev}} \in (0, 1]$（<code>0</code> 为干净序列、<code>1</code> 为全 <code>[M]</code>，推理沿 $1 \to 0$ 并行解蔽），与连续流匹配的正向时间 $\tau: 0 \to 1$ 方向严格相反。</p>
 <figure id="fig-svg_ch17_masked_diff_balance" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch17_masked_diff_balance.svg" title="点击查看原尺寸图"><img alt="图 17-SVG 吸收态掩码扩散“今天下雨”蒙眼填空天平与时间轴对照" src="../figures/svg/svg_ch17_masked_diff_balance.svg" /></a><figcaption>图 17-SVG 吸收态掩码扩散“今天下雨”蒙眼填空天平与时间轴对照</figcaption></figure>
-<p><strong><a class="fig-ref" href="#fig-svg_ch17_masked_diff_balance">图 17-SVG</a></strong> 浓缩了吸收态离散扩散的两条基石：上半 <code>(a)</code> 展示 <code>“今天下雨”</code> 四字在每字裸熵 $\ln 2 \approx 0.693\ \mathrm{nats}$ 下的天平配平——轻度掩码（$\tau_{\mathrm{rev}}=0.25$，盖 1 字）裸损失 <code>0.693 nats</code> 乘以权重 <code>4.0</code> 得 <code>2.773 nats</code>，重度掩码（$\tau_{\mathrm{rev}}=0.75$，盖 3 字）裸损失 <code>2.079 nats</code> 乘以权重 <code>1.333</code> 同为 <code>2.773 nats</code>，支点恒等配平；下半 <code>(b)</code> 对照正向流匹配 $\tau: 0 \to 1$ 与逆向掩码解蔽 $\tau_{\mathrm{rev}}: 1 \to 0$（图中标注原记号 $\tau_{\mathrm{mask}}$）的端点反极性。</p>
+<p><strong><a class="fig-ref" href="#fig-svg_ch17_masked_diff_balance">图 17-SVG</a></strong> 用三面板浓缩了吸收态离散扩散的核心机理：左上 <code>(a)</code> 展示 <code>“今天下雨”</code> 四字在每字裸熵 $\ln 2 \approx 0.693\ \mathrm{nats}$ 下的天平配平——轻度掩码（$\tau_{\mathrm{rev}}=0.25$，盖 1 字）裸损失 <code>0.693 nats</code> 乘以权重 <code>4.0</code> 得 <code>2.773 nats</code>，重度掩码（$\tau_{\mathrm{rev}}=0.75$，盖 3 字）裸损失 <code>2.079 nats</code> 乘以权重 <code>1.333</code> 同为 <code>2.773 nats</code>，支点恒等配平；右上 <code>(b)</code> 绘出掩码数线性递增与权重 $w(\tau_{\mathrm{rev}})=1/\tau_{\mathrm{rev}}$ 反比递减的等面积矩形守恒（$\tau_{\mathrm{rev}}\cdot(1/\tau_{\mathrm{rev}})\equiv 1$）；下栏 <code>(c)</code> 直观对照逆向掩码解蔽 $\tau_{\mathrm{rev}}: 1 \to 0$ 与正向流匹配 $\tau: 0 \to 1$ 的端点反极性演化轨迹。</p>
 <h3 id="sec-17-3-1">17.3.1 吸收态 <code>[MASK]</code> 前向加噪、蒙眼填空天平与置信度重掩码</h3>
 <p>吸收态离散扩散把单向打字改造成“蒙眼填空”：前向过程按留存概率 $\bar{\alpha}_{\tau_{\mathrm{rev}}} \in [0, 1]$ 独立决定每个 token 保持原词或永久涂黑为吸收态 <code>[M]</code>（一旦涂黑不再跳回）：</p>
 <p id="eq-17-13" class="equation-anchor">$$q(\mathbf{x}_{\tau_{\mathrm{rev}}} \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau_{\mathrm{rev}},i} \mid x_{0,i}), \qquad q(x_{\tau_{\mathrm{rev}},i} \mid x_{0,i}) = \bar{\alpha}_{\tau_{\mathrm{rev}}}\,\delta_{x_{\tau_{\mathrm{rev}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})\,\delta_{x_{\tau_{\mathrm{rev}},i},\, [\mathrm{M}]} \tag{17-13}$$</p>
@@ -544,6 +551,57 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 </blockquote>
+<h4 id="h4-case-11-8-词句子-4-步吸收态-masked-diffusio">Case-11：8 词句子 4 步吸收态 Masked Diffusion 去掩码走查与六段实听对照</h4>
+<p>为把<a class="eq-ref" href="#eq-17-15">式 (17-15)</a> 的负熵优先锁定落到肉眼可见的序列演化，以 8 词目标句 <strong><code>"今天 下午 三点 在 会议室 讨论 新 方案"</code></strong>（槽位 1～8）做 4 步吸收态掩码扩散走查，并与 <code>Step = 1</code> 一步盲猜失效对照：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（去掩码步次（） / 本步锁定策略（按最低香农熵 ））"><table>
+<thead>
+<tr>
+<th scope="col">去掩码步次（$\tau_{\mathrm{rev}}$）</th>
+<th scope="col">本步锁定策略（按最低香农熵 $-H_i$）</th>
+<th scope="col">当前 8 槽序列状态</th>
+<th scope="col">物理与语义诊断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Step 0</strong>（<code>1.00</code>）</td>
+<td>初始全吸收态画布</td>
+<td><code>[M] [M] [M] [M] [M] [M] [M] [M]</code></td>
+<td>8 槽全空，全局条件约束尚未建立</td>
+</tr>
+<tr>
+<td><strong>Step 1</strong>（<code>0.75</code>）</td>
+<td>优先锁最低熵锚点词 <code>"今天"</code>（槽 1）、<code>"方案"</code>（槽 8）</td>
+<td><strong><code>今天</code></strong> <code>[M] [M] [M] [M] [M] [M]</code> <strong><code>方案</code></strong></td>
+<td>句首时间锚点与句尾宾语率先落定，搭起双侧骨架</td>
+</tr>
+<tr>
+<td><strong>Step 2</strong>（<code>0.50</code>）</td>
+<td>借双侧骨架揭晓次低熵词 <code>"下午"</code>（槽 2）、<code>"讨论"</code>（槽 6）</td>
+<td><code>今天</code> <strong><code>下午</code></strong> <code>[M] [M] [M]</code> <strong><code>讨论</code></strong> <code>[M] 方案</code></td>
+<td>时间短语与核心动词定型，收敛地点与修饰语分布</td>
+</tr>
+<tr>
+<td><strong>Step 3</strong>（<code>0.25</code>）</td>
+<td>锁定地点介词短语 <code>"在"</code>（槽 4）、<code>"会议室"</code>（槽 5）</td>
+<td><code>今天 下午 [M]</code> <strong><code>在 会议室</code></strong> <code>讨论 [M] 方案</code></td>
+<td>动作与地点对齐，仅余两处局部强耦合修饰槽</td>
+</tr>
+<tr>
+<td><strong>Step 4</strong>（<code>0.00</code>）</td>
+<td>精修强耦合细节 <code>"三点"</code>（槽 3）、<code>"新"</code>（槽 7）</td>
+<td><strong><code>今天 下午 三点 在 会议室 讨论 新 方案</code></strong></td>
+<td>4 步无拼缝完整还原，契合<a class="fig-ref" href="#fig-73">图 73</a>(a) <code>4</code> 步 <code>99.1%</code> 拐点</td>
+</tr>
+<tr>
+<td><strong>反例：<code>Step = 1</code> 盲猜</strong></td>
+<td>全 <code>[M]</code> 下一次并行独立采样全部 8 槽</td>
+<td><code>今天 晚上 讨论 在 方案 三点 会议室 新</code>（拼缝错乱）</td>
+<td>条件独立假设撕裂邻词共现约束，词序与搭配同步失真</td>
+</tr>
+</tbody>
+</table></div>
+<p>将本章全部 6 段同源实听 WAV 串联收听，可直接验证范式 F 两条路线的四类物理边界：从干净原声 <a href="../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav"><code>ch16_ref_clean_phrase.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_ref_clean_phrase.wav" src="../codes/chapters/ch16/audio/ch16_ref_clean_phrase.wav">请使用上方 WAV 链接下载。</audio> 出发，先听低码率离散粗量化的金属蜂鸣 <a href="../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav"><code>ch16_discrete_low_bitrate_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_discrete_low_bitrate_buzz.wav" src="../codes/chapters/ch16/audio/ch16_discrete_low_bitrate_buzz.wav">请使用上方 WAV 链接下载。</audio>（<code>RMSE = 4.49</code>）；再对比连续自回归无正则漂移 <a href="../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav"><code>ch16_cont_ar_drift_no_sigma.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_cont_ar_drift_no_sigma.wav" src="../codes/chapters/ch16/audio/ch16_cont_ar_drift_no_sigma.wav">请使用上方 WAV 链接下载。</audio>（后半 <code>3.48</code>）与开启 $\sigma$-VAE 后的稳态锁音色 <a href="../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav"><code>ch16_cont_ar_sigma_vae_stable.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_cont_ar_sigma_vae_stable.wav" src="../codes/chapters/ch16/audio/ch16_cont_ar_sigma_vae_stable.wav">请使用上方 WAV 链接下载。</audio>（后半 <code>0.32</code>）；最后听离散扩散 2 步拼缝跳帧 <a href="../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav"><code>ch16_discrete_diff_2step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_discrete_diff_2step.wav" src="../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav">请使用上方 WAV 链接下载。</audio>（<code>1.81</code>）如何随迭代收束到 8 步零拼缝还原 <a href="../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav"><code>ch16_discrete_diff_8step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_discrete_diff_8step.wav" src="../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav">请使用上方 WAV 链接下载。</audio>（<code>0.027</code>）。</p>
 <h3 id="sec-17-3-2">17.3.2 块扩散流式 KV 缓存复用（BD3-LM）与工程代表路线</h3>
 <p>全序列双向扩散有两处生产硬伤：每步全句上下文都在变，导致 <strong>KV 缓存完全失效</strong>；必须等整句全部 $S_{\mathrm{full}}$ 步跑完才能出声，首包音频延迟（TTFA）随句长二次暴涨且无法流式输出。<strong>块扩散（Block Diffusion / BD3-LM，<code>arXiv:2503.09573</code>）</strong>将序列切分为 $N_b$ 个定长块（每块宽 $B_{\mathrm{blk}}$）：<strong>块间保持严格因果并永久固化历史 KV 缓存，当前块内保留双向并行解蔽 $S_{\mathrm{blk}}$ 步</strong>，首块定稿即刻流式发声。</p>
 <p>按“总注意力配对数 = 步数 × Query 数 × 可见 Key 数”对照三种范式（提示长 $L_p$、目标长 $L = N_b B_{\mathrm{blk}}$，<code>E17-11</code>）：</p>
@@ -553,7 +611,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \mathcal{C}_{\mathrm{AR}} &= \sum_{t=0}^{L - 1} \bigl(L_p + t + 1\bigr)
 \end{aligned} \tag{17-16}$$</p>
 <p>其中 $L_p, L$ 分别为提示长与目标总长（$L = N_b B_{\mathrm{blk}}$），$S_{\mathrm{full}}, S_{\mathrm{blk}}$ 分别为全序列与单块内部解蔽步数，$\mathcal{C}_{\mathrm{full}}, \mathcal{C}_{\mathrm{block}}, \mathcal{C}_{\mathrm{AR}}$ 为三类范式的总注意力计算对数。块扩散天然统一了两端极限：$B_{\mathrm{blk}}=1, S_{\mathrm{blk}}=1$ 严格退化为纯自回归 $\mathcal{C}_{\mathrm{AR}}$；$B_{\mathrm{blk}}=L, L_p=0$ 退化为全序列扩散 $\mathcal{C}_{\mathrm{full}}$。在 <code>12.5 Hz</code>、<code>10.24 s</code> 语音（$L_p=32, L=128$，单步基础 <code>4 ms</code> 加每对 <code>0.0004 ms</code>）下对比三种范式：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（生成范式 / 首块 / 首字注意力对数）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（生成范式 / 首块 / 首字注意力对数）"><table>
 <thead>
 <tr>
 <th scope="col">生成范式</th>
@@ -586,7 +644,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>在 <code>30 s</code> 长句上，块扩散 TTFA 仍稳守 <code>17.2 ms</code>，相对全序列扩散提速达 <strong><code>130×</code></strong>。</p>
 <figure id="fig-167" class="book-figure"><a class="figure-original" href="../figures/fig167_concept_block_diffusion_kv_masks.png" title="点击查看原尺寸图"><img loading="lazy" alt="图167 自回归 AR、全序列离散扩散（DIFFA-2）与块扩散（式 17-16）的 8x8 注意力掩码、KV 缓存复用与首响延迟对比" src="../figures/fig167_concept_block_diffusion_kv_masks.png" /></a><figcaption>图167 自回归 AR、全序列离散扩散（DIFFA-2）与块扩散（式 17-16）的 8x8 注意力掩码、KV 缓存复用与首响延迟对比</figcaption></figure>
 <p><strong><a class="fig-ref" href="#fig-167">图 167</a></strong> 直观呈现了三种 $8 \times 8$ 注意力掩码的几何差异：左栏下三角因果掩码逐点复用 KV 却只能串行；中栏全双向掩码迫使每步全句重算；右栏分块阶梯掩码在块间锁死 KV 复用、在块内释放并行去噪。流式场景应按声码器缓冲窗把块宽选在 <code>8～16</code> 帧（块宽 $\le 2$ 时多步开销反而逊于纯 AR）。</p>
-<p>沿此骨架，音频离散扩散分化为两类主要落地角色（完整旗舰规格表与通用 dLLM 坐标见<a href="../site/ecosystem.html">生态与合规总库</a>）：在理解与原位编辑侧，<strong>DIFFA-2</strong>（<code>2601.23161</code>）用 Whisper-Large-V3 双适配器接 <code>LLaDA-8B</code> 并引入下节 VRPO，<strong>LLaDA-TTS</strong>（<code>2603.26364</code>）借内部对齐头定位词跨度并向两侧各扩协同发音裕量（<code>E17-10</code> 复现零外部改动无缝换词）；在多语与流式合成侧，单阶段多语模型 <strong>OmniVoice</strong> 与 8 步流式块扩散 <strong>Chatterbox-Flash</strong> 进一步拓宽了语种覆盖与低延迟实用性。</p>
+<p>沿此骨架，音频离散扩散分化为两类主要落地角色（完整旗舰规格表与通用 dLLM 坐标见<a href="../site/ecosystem.html#tab-repos">生态与合规总库</a>）：在理解与原位编辑侧，<strong>DIFFA-2</strong>（<code>2601.23161</code>）用 Whisper-Large-V3 双适配器接 <code>LLaDA-8B</code> 并引入下节 VRPO，<strong>LLaDA-TTS</strong>（<code>2603.26364</code>）借内部对齐头定位词跨度并向两侧各扩协同发音裕量（<code>E17-10</code> 复现零外部改动无缝换词）；在多语与流式合成侧，单阶段多语模型 <strong>OmniVoice</strong> 与 8 步流式块扩散 <strong>Chatterbox-Flash</strong> 进一步拓宽了语种覆盖与低延迟实用性。</p>
 <p>在全模态统一扩散侧（如 <strong>Omni-Diffusion</strong>，<code>2603.06577</code>），固定长度画布尾部常填满极易猜中的 <code>[PAD]</code> 填充符；若直接按负熵排序，模型会把前几步预算浪费在填空白上。为此需对尾部位置 $i \ge 100$ 施加线性位置惩罚（<code>E17-10</code> 在 $L=140, \gamma_p=0.5$ 下将末 40 位平均解蔽轮次由 <code>4.73</code> 推迟至 <code>7.90</code>）：</p>
 <p id="eq-17-17" class="equation-anchor">$$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\gamma_p\,\frac{i}{L}, \qquad i \in \{0, \dots, L - 1\} \tag{17-17}$$</p>
 <p>其中 $H_i$ 为<a class="eq-ref" href="#eq-17-15">式 (17-15)</a> 香农熵，$\gamma_p = 0.5$ 为尾部惩罚系数，$L$ 为序列总长。同熵 $H_i = 0.50\ \mathrm{nats}$ 时，中段位 $i = 50$ 保持得分 <code>-0.50</code>，而尾部填充位 $i = 126$ 被压低至 <code>-0.95</code>，从而把前几轮预算留给真正的语音骨架。</p>
@@ -611,7 +669,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \end{aligned} \tag{17-23}$$</p>
 <p>其中 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau_{\mathrm{rev}}, \mathbf{u})$ 为单次前向 ELBO 估计，$\tilde{\mathcal{B}}_{\pi_\theta}$ 为对偶配对均值估计，$\rho$ 为互补配对相关系数。</p>
 <p>在 <code>E17-13</code> 固定 <code>8</code> 次前向预算下，三种策略的实测降噪与消偏对比如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（采样策略（固定 ） / 前向分配）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（采样策略（固定 ） / 前向分配）"><table>
 <thead>
 <tr>
 <th scope="col">采样策略（固定 $N_{\mathrm{mc}}=8$）</th>
@@ -656,7 +714,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p><strong>失效边界</strong>：对偶配对仅在目标单调依赖掩码时间、实测 $\rho \lt  0$ 时获得净降噪收益；若奖励函数关于区间中点偶对称（如 $(\tau_{\mathrm{rev}}-0.5)^2$ 令 $\rho=+1$），对偶配对反而会让方差加倍。</p>
 </blockquote>
 <h3 id="sec-17-3-4">17.3.4 跨路线应用分工：语音编辑与声音转换（衔接第 5 章 §5.4.2）</h3>
-<p>局部语音编辑与零样本声音转换（VC）同时受益于连续流匹配的音色保真与双向离散扩散的原位填空（衔接<a href="05_tts-speech-generation.html#sec-5-4-2">第 5 章 §5.4.2</a>与<a href="08_music-sfx-av-generation.html#sec-8-4">第 8 章 §8.4</a>）。工程选型按三类边界划分：开箱宽松许可零训练 VC 优先选 <strong>kNN-VC</strong>（MIT）；多轮情绪与副语言精修优先选 <strong>Step-Audio-EditX</strong>（Apache-2.0）；原位无缝换词优先选 <strong>LLaDA-TTS</strong> 或 <strong>FluentEditor2</strong>。其余代表系统（如 Audiobox、Seed-VC <code>GPL-3.0</code>、Vevo 权重 <code>CC-BY-NC-4.0</code>、Audio-Omni 与 FlowEdit）的完整对比与四层许可审查见<a href="../site/ecosystem.html">生态与合规总库</a>及 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3.3</a>。</p>
+<p>局部语音编辑与零样本声音转换（VC）同时受益于连续流匹配的音色保真与双向离散扩散的原位填空（衔接<a href="05_tts-speech-generation.html#sec-5-4-2">第 5 章 §5.4.2</a>与<a href="08_music-sfx-av-generation.html#sec-8-4">第 8 章 §8.4</a>）。工程选型按三类边界划分：开箱宽松许可零训练 VC 优先选 <strong>kNN-VC</strong>（MIT）；多轮情绪与副语言精修优先选 <strong>Step-Audio-EditX</strong>（Apache-2.0）；原位无缝换词优先选 <strong>LLaDA-TTS</strong> 或 <strong>FluentEditor2</strong>。其余代表系统（如 Audiobox、Seed-VC <code>GPL-3.0</code>、Vevo 权重 <code>CC-BY-NC-4.0</code>、Audio-Omni 与 FlowEdit）的完整对比与四层许可审查见<a href="../site/ecosystem.html#tab-license">生态与合规总库</a>及 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a>。</p>
 <hr />
 <h2 id="sec-17-4">17.4 [★★ 进阶选读] 连续时间 ELBO 紧致性结论与 $\sigma$-VAE 稳定走廊界</h2>
 <h3 id="sec-17-4-1">17.4.1 连续时间吸收态 ELBO 零间隙结论（完整证明见<a href="23_appendix-advanced-math.html#sec-23-2">附录 C §23.2</a>）</h3>
@@ -668,7 +726,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>其中 $\sigma_z$ 为单维信号标准差，$a$ 为自回归转移系数，$\eta$ 为开环分布外增益，$\sigma_{\min}$ 为防止误差发散的最小噪声下界（本例 <code>0.1414</code>）。另一方面，要求帧率 $f_r$ 下的 $D$ 维连续通道至少承载最低有效声学信息率 $R_{\min}$（单位 <code>bps</code>），由 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2/\sigma_{\mathrm{inj}}^2) \ge R_{\min}$ 反解出防止后验坍缩的<strong>香农容量上界</strong> $\sigma_{\max}$：</p>
 <p id="eq-17-27" class="equation-anchor">$$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 R_{\min} / (D f_r)} - 1}} \tag{17-27}$$</p>
 <p>其中 $\sigma_{\max}$ 为防止信息淹没的最大噪声上界，$D$ 为潜向量维数，$f_r$ 为潜帧率。代入 $f_r = 7.5\ \mathrm{Hz},\ \sigma_z = \sqrt{0.5} \approx 0.707$ 与 $\sigma_{\min} = 0.1414$，三组配置立即决定安全走廊是否开启：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（架构配置（潜维 ） / 目标下限）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（架构配置（潜维 ） / 目标下限）"><table>
 <thead>
 <tr>
 <th scope="col">架构配置（潜维 $D$）</th>
@@ -701,7 +759,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <hr />
 <h2 id="sec-17-5">17.5 失效边界总表、试听音频索引与独立习题册</h2>
 <h3 id="sec-17-5-1">17.5.1 全章核心机制失效边界与选型总表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（核心机制 / 最佳适用场景）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（核心机制 / 最佳适用场景）"><table>
 <thead>
 <tr>
 <th scope="col">核心机制</th>
@@ -740,7 +798,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>音频索引：本章 6 段确定性 16 kHz / 2.56 s 零 GPU 试听音频总表（共享增益 1.0752）</summary>
 <p>全部 6 段音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 基于同一真实英文男声母源（<code>en_male_clean.wav</code>）确定性加工导出（元数据见 <a href="../codes/chapters/ch16/audio/MANIFEST.json"><code>MANIFEST.json</code></a>，试听前请调低音量）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（音频文件（归属小节） / RMS / Peak (dBFS)）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（音频文件（归属小节） / RMS / Peak (dBFS)）"><table>
 <thead>
 <tr>
 <th scope="col">音频文件（归属小节）</th>
@@ -794,7 +852,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <blockquote>
 <p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>14 道零 GPU 分阶练习（E17-01 ～ E17-14）</strong>收录于《卷三》配套习题册。</p>
 <ul>
-<li><strong>10 秒可听崩塌微玩具（<code>toy05</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 05</code>，亲耳对比“流匹配与连续/扩散轨迹直觉”（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
+<li><strong>10 秒可听崩塌微玩具（跨章复用 <code>toy05</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 05</code>，直观体验流匹配与连续轨迹在强引导下的过冲失真（支持 <code>--in your_voice.wav</code>；附加 <code>--student</code> 时校验第 8 章 <code>E08-05</code> 双条件 CFG 填空，本章专属练习请运行下方 <code>check ch17</code>）。</li>
 <li><strong>打开本章完整习题与分步解析</strong>：<a href="ex17_continuous-and-diffusion-audio-lm.html">第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 配套习题册（14 题）</a></li>
 <li><strong>按题号一键校验学生填空</strong>：<code>.venv/bin/python scripts/omni_lab.py check E17-01</code> 或 <code>check ch17</code></li>
 </ul>
@@ -803,13 +861,13 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <ol>
 <li><strong>连续潜空间与 1 步流映射</strong>：MELLE (<code>arXiv:2407.08551</code>); Flow Map Matching &amp; LSD (<code>arXiv:2406.07507</code>, <code>2505.18825</code>); Microsoft VibeVoice (<code>arXiv:2508.19205</code>, <code>2601.18184</code>); Kyutai CALM &amp; Pocket-TTS (<code>arXiv:2509.06926</code>); MingTok-Audio (<code>arXiv:2511.05516</code>); OpenBMB VoxCPM2 (<code>arXiv:2606.06928</code>).</li>
 <li><strong>吸收态离散扩散、块扩散与 VRPO</strong>：MDLM (<code>arXiv:2406.07524</code>); LLaDA (<code>arXiv:2502.09992</code>); ReMDM (<code>arXiv:2503.00307</code>); Block Diffusion / BD3-LM (<code>arXiv:2503.09573</code>); LLaDA 1.5 / VRPO (<code>arXiv:2505.19223</code>); DIFFA-2 (<code>arXiv:2601.23161</code>); LLaDA-TTS (<code>arXiv:2603.26364</code>); Omni-Diffusion (<code>arXiv:2603.06577</code>); OmniVoice (<code>arXiv:2604.00688</code>); Chatterbox-Flash (<code>arXiv:2605.30748</code>).</li>
-<li><strong>语音编辑、声音转换与生态总账</strong>：kNN-VC (<code>arXiv:2305.18975</code>); FluentEditor2 (<code>arXiv:2410.03719</code>); Step-Audio-EditX (<code>arXiv:2511.03601</code>); 完整商业季度对比与开源四层许可清册见<a href="../site/ecosystem.html">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>.</li>
+<li><strong>语音编辑、声音转换与生态总账</strong>：kNN-VC (<code>arXiv:2305.18975</code>); FluentEditor2 (<code>arXiv:2410.03719</code>); Step-Audio-EditX (<code>arXiv:2511.03601</code>); 完整商业季度对比与开源四层许可清册见<a href="../site/ecosystem.html#tab-sota">生态与合规总库</a>与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="16_safety-watermarking-privacy.html">← 第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理</a><a href="18_spatial-array-enhancement-bridge.html">第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

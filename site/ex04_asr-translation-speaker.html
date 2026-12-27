@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -380,11 +381,80 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-04"></a></p>
+<h2 id="h2-系统设计-capstone-cap-04-多语会议实时-asr-同声传译">系统设计 Capstone（CAP-04）：多语会议实时 ASR + 同声传译 + 说话人日志端到端架构与预算</h2>
+<blockquote>
+<p><strong>定位说明</strong>：本题为独立开放式系统设计综合题（不占用 <code>E04-01..E04-20</code> 练习编号），综合考查第 4 章流式识别、后 ASR 文本层、自适应同传与多说话人日志/目标提取的联合架构能力。</p>
+</blockquote>
+<h3 id="h3-场景与硬性约束">场景与硬性约束</h3>
+<p>某跨国企业需为 <code>8</code> 人混说（中/英/德三语，含 <code>15%～20%</code> 双人抢话重叠与 <code>500</code> 条企业专有产品热词）的 <code>60 分钟</code> 线上会议部署私有化实时字幕与双语同传服务：</p>
+<ul>
+<li><strong>硬件与许可约束</strong>：单台 <code>1×A800-80GB</code> 服务器承载 <code>16</code> 路并发会议流，全栈须选用可商用开源组件（许可矩阵见 <a href="../site/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a>）；</li>
+<li><strong>延迟预算</strong>：源语字幕端到端稳态显示延迟 <code>&lt;= 450 ms</code>（且零已提交字幕回退），德→中同声传译平均滞后 <code>LAAL &lt;= 1.8 s</code>；</li>
+<li><strong>质量与抗幻觉红线</strong>：<code>&gt; 15 s</code> 会议静默段幻觉率 <code>&lt; 2%</code>；双人抢话区间日志不触单人聚类重叠地板，评测采用 <code>DER</code> + <code>tcpWER</code>（$\Delta = 5.0\ \mathrm{s}$）+ <code>MER</code>（中英混说）。</li>
+</ul>
+<h3 id="h3-任务要求">任务要求</h3>
+<ol>
+<li><strong>端到端系统框图与链路拆分</strong>：画出从 <code>16 kHz</code> 混音输入到前端 VAD / 流式日志（<code>Streaming Sortformer</code> 或 <code>DiariZen</code>）、双轨流式 ASR（如 <code>Parakeet-TDT</code> / <code>Qwen3-ASR</code> 配合 <code>TCPGen</code> 热词前缀树）、后 ASR 文本层（LCP 稳定器 + 叠字白名单 + <code>REQUIRE/FORBID-ITN</code>）再到自适应同传（<code>AlignAtt</code> / <code>EMMA</code> 或 <code>Hibiki</code>）的完整框图，并给出每段延迟预算（单位 <code>ms</code>）与显存分配；</li>
+<li><strong>两项线上故障推演（给出根因定位与量化补救）</strong>：<ul>
+<li><strong>故障 A（长静默字幕爆棚 + 错改成语）</strong>：会议中场休息静默 <code>25 s</code> 后，屏幕连续刷出“谢谢观看，请订阅”，且复会后口语“大概三五个人参会”被错写成“大概 35 个人参会”。请按 §4.2.3–§4.2.4 定量定位病灶并给出组合补救方案；</li>
+<li><strong>故障 B（德语动词倒置误译 + 抢话漏人）</strong>：德语发言人说出 <code>"Ich habe gestern im Café einen Kaffee getrunken"</code> 变体或从句尾动词结构，同传将“喝了”提前错译为“买了”；同时中英双人抢话 <code>12 s</code>，会后质检发现 <code>cpWER</code> 显示正常但人工回听丢失一名发言人。请结合 <code>LAAL</code>、<code>AlignAtt/EMMA</code> 与 <code>tcpWER</code> 给出根因与架构改造。</li>
+</ul>
+</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100 分系统设计自评量表（Rubric）与参考要点</summary>
+<pre><code class="language-text">[16 kHz 会议流] ─▶ [神经 VAD 静音门控] ─┬─▶ [Streaming Sortformer / DiariZen 到达序日志] ───────────┐
+                                        └─▶ [流式 TDT / 12.5 Hz LLM-ASR + TCPGen 热词树]               │
+                                                        │                                             ▼
+                                                        ▼                                     [时间戳融合对齐]
+                                            [后 ASR 文本层: LCP(W=4,m=2) + 叠字清洗 + DF-ITN] ──▶ [源语稳定字幕]
+                                                        │
+                                                        ▼
+                                            [AlignAtt / EMMA 自适应读写同传 (LAAL&lt;=1.8s)] ──────▶ [中英德同传流]
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（评分维度 / 分值）"><table>
+<thead>
+<tr>
+<th scope="col">评分维度</th>
+<th scope="col" style="text-align: right;">分值</th>
+<th scope="col">满分判定标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 端到端系统框图与模块选型</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>清晰串起 VAD、到达序/幂集日志（避开单人聚类 <code>16.7%</code> 重叠地板）、流式 ASR + 热词前缀树（不硬塞 500 条进 Prompt 防稀释）、后 ASR 文本层与自适应同传；全栈商用许可合规（参考 <a href="research/02_asr_tts_and_omni_models.html#sec-3"><code>HB-02 §3</code></a>）。</td>
+</tr>
+<tr>
+<td><strong>2. 延迟与显存量化预算</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>逐段拆分总延迟（例：分块窗 <code>160–240 ms</code> + 声学与解码 <code>60 ms</code> + LCP 提前投票滞后 <code>50–80 ms</code> + 网络/渲染 <code>40 ms</code> $\le 450\ \mathrm{ms}$）；单卡 <code>80 GiB</code> 下 <code>16</code> 路并发权衡权重与 KV 缓存且预留显存余量，同传以 <code>LAAL</code>（非易作弊旧 <code>AL</code>）核算 <code>&lt;= 1.8 s</code>。</td>
+</tr>
+<tr>
+<td><strong>3. 故障 A 推演（静音幻觉与 ITN 过改写）</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>准确指出未门控 AED/LLM-ASR 在 <code>&gt;10 s</code> 静音下注意力失锚（<code>AUDIORATIO &lt; 0.2</code>、熵触顶 <code>1.0</code>），提出神经 VAD + 关噪声续写 + 注意力探针/正交补投影（式 4-8）；针对“三五个人→35 个人”落地 <code>REQUIRE-ITN / FORBID-ITN</code> 语义分级护栏。</td>
+</tr>
+<tr>
+<td><strong>4. 故障 B 推演（SOV 动词盲区与重叠漏评）</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>指出固定小 $k$ <code>Wait-k</code> 在德语 SOV 句尾动词处被迫盲猜，改为 <code>AlignAtt</code> / <code>EMMA</code> 动态等待实义动词到达再 <code>WRITE</code>；指出 <code>cpWER</code> 无时间戳容差导致跨时空错配掩盖漏人，改用 $\Delta=5\ \mathrm{s}$ 的 <code>tcpWER</code> + 多人幂集日志 + 中英 <code>MER</code> 质检。</td>
+</tr>
+<tr>
+<td><strong>5. 评测与运维闭环意识</strong></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>明确锁定同一文本归一化脚本、不在 <code>8-Set</code> 与 <code>9-Set</code> 间混排指标，并对热词过偏置假阳性设清词回滚测试集。</td>
+</tr>
+</tbody>
+</table></div>
+</details>
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex03_neural-codecs-tokenizers.html">← 习题册 · 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="ex05_tts-speech-generation.html">习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

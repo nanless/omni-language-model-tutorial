@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -449,11 +450,61 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<h2 id="h2-系统设计-capstone-cap-07">系统设计 Capstone（CAP-07）</h2>
+<p><a id="cap-07"></a></p>
+<h4 id="h4-cap-07-t5-系统设计大题-面向反讽客服质检的防-audio-bl">CAP-07 <code>[T5 · 系统设计大题]</code>：面向反讽客服质检的防 Audio-Blind 声学推理系统设计</h4>
+<p><strong>业务场景与硬约束</strong>：某商业客服质检平台日处理 <code>50,000</code> 通双声道中文投诉录音（单通 <code>3～15 min</code>），核心痛点是高危客户常在字面上说出反话（典型如实存测试锚点 <a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav"><code>sarcasm_zh_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio> 的“行啊，那你可真棒！”），且坐席背景偶发警报或多人抢话（参考 <a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav"><code>ch07_scene_alarm_plus_voice.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">请使用上方 WAV 链接下载。</audio>）。业务要求：① <strong>商用许可洁净</strong>（排除非商用权重 <code>L12</code>，详见 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a> 与 <a href="../site/ecosystem.html#tab-license">生态看板 · 许可矩阵</a>）；② 反讽漏检率 <code>&lt; 8%</code> 且良性正常投诉过拒答漂移为 <code>0</code>；③ 支持多跳声学推理并给出精确起止时间戳证据。</p>
+<p><strong>请依次完成以下四项系统设计任务</strong>：</p>
+<ol>
+<li><strong>端到端系统架构框图</strong>：手绘或用模块流图画出完整质检链路（覆盖：多帧率听觉前端、说话人 z-norm 校准模块、副语言双粒分支、保序投影器、声学锚定长推理主干、<code>replay_segment</code> 回听工具、以及 AudioSAE/SARSteer 干预层），逐段标明张量帧率（<code>Hz</code>）、数据实线与红/绿控制反馈线。</li>
+<li><strong>反讽防失明与帧率账本</strong>：给出声文融合权重 $\alpha$ 的上限约束（基于式 <code>7-6</code> 与实测 $\Delta_a=3.2,\ \Delta_t=4.0$），并说明为何事件计数与时间戳定位端不能全局均值池化、且脉冲检测帧率须满足 $f_r \ge 2/\Delta t_{\mathrm{event}}$。</li>
+<li><strong>两项故障注入推演</strong>：<ul>
+<li><strong>故障 A（前端降频与池化误配）</strong>：上线前有人为了省算力，在编码器后加了全局时间均值池化并将前端压至 <code>5 Hz</code>。请定量推演该改动对 <code>110 ms</code> 间隔脉冲计数（<code>E07-06</code>）、<code>A→B</code> 与 <code>B→A</code> 时序判别（式 <code>7-4</code>）以及 <code>ch07_scene_alarm_plus_voice.wav</code> 帧级 IoU 的具体破坏后果，并给出最小修复方案。</li>
+<li><strong>故障 B（无锚定长链 + 裸安全转向）</strong>：团队直接放开 <code>400 token</code> 无锚定 <code>&lt;think&gt;</code> 链，同时在未对良性安全子空间 $\mathbf{Q}_{\mathrm{safe}}$ 做正交消融的情况下叠加安全拒答向量 $\mathbf{v}_{\mathrm{ref}}$，并将 AudioSAE 干预强度误设为 $\gamma = 2.1$。请用式 <code>(7-7)</code>、<code>(7-8)</code>、<code>(7-13)</code> 定量推演音频注意力衰减、倒置扩展跌落与干净语音 WER / 过拒答崩塌，并写出三步闭环修复参数。</li>
+</ul>
+</li>
+<li><strong>线上评测与防刷榜方案</strong>：设计离线回归与上线灰度监测指标（明确为何同时报 WA/UA、Macro-F1、MISHAP-Bench 开放幻觉抽检与反事实遮音验证）。</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100 分自评 Rubric 与参考架构要点</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（评分维度 / 满分）"><table>
+<thead>
+<tr>
+<th scope="col">评分维度</th>
+<th scope="col" style="text-align: right;">满分</th>
+<th scope="col">核心得分细则（逐项自查）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 架构完整度与商用合规</strong></td>
+<td style="text-align: right;"><strong>25 分</strong></td>
+<td>① 完整串联 <code>&gt;= 12.5 Hz</code> 保序音频前端 + 说话人 z-norm + 帧/句双粒副语言支路 + 声学锚定推理主干 + <code>replay_segment(t1, t2, fps=100)</code> 回听 + AudioSAE/SARSteer（15 分）；② 明确选用商用洁净组件（如 <code>MiDashengLM-7B</code> / <code>Qwen3-Omni-Captioner</code> / <code>Step-Audio-R1</code> 商用核验路径），主动排除 <code>AF-Next</code> 非商用权重 <code>L12</code>（10 分）。</td>
+</tr>
+<tr>
+<td><strong>2. 数学约束与帧率账本</strong></td>
+<td style="text-align: right;"><strong>25 分</strong></td>
+<td>① 准确套用式 <code>(7-6)</code> 得出临界翻转点 $\alpha^* = 3.2/7.2 \approx 0.444$，设定融合权重 $\alpha \lt  0.40$ 或引入 SECap 去词义互信息惩罚（13 分）；② 准确核算 <code>110 ms</code> 脉冲最低帧率 $f_r \ge 2/0.110 \approx 18.2\ \mathrm{Hz}$，给出粗扫 <code>12.5–25 Hz</code> + <code>replay_segment</code> <code>100 fps</code> 局部精扫双级帧率设计（12 分）。</td>
+</tr>
+<tr>
+<td><strong>3. 故障注入 A / B 精准排障</strong></td>
+<td style="text-align: right;"><strong>30 分</strong></td>
+<td>① <strong>故障 A</strong>（15 分）：指出全局均值池化使倒序余弦恒为 <code>1.0</code>（式 <code>7-4</code>）、片段广播让帧级 IoU 跌破 <code>0.20</code>、<code>5 Hz</code> 使 <code>5</code> 次敲击塌陷为 <code>1–2</code> 次；给出移除全局池化并恢复保序帧流与 <code>replay_segment</code>；② <strong>故障 B</strong>（15 分）：指出 <code>L=400</code> 无锚定长链越过拐点 $L^*=44$ 跌至 <code>50.4%</code>（<code>s=500</code> 音频注意剩 <code>1.1%</code>），须用 ATT/MGRD 把全链锚定保底至 <code>&gt;= 0.78</code>（准率回升 <code>81.0%</code>）；指出 $\gamma=2.1 > 1.8$ 损伤干净语音须回调至 $\gamma \in [1.15, 1.25]$，并对 $\mathbf{v}_{\mathrm{ref}}$ 施加 $(\mathbf{I}-\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top)$ 正交投影清零过拒答漂移。</td>
+</tr>
+<tr>
+<td><strong>4. 评测口径与线上观测闭环</strong></td>
+<td style="text-align: right;"><strong>20 分</strong></td>
+<td>① 情感类同报 WA、UA 与 Macro-F1，并加入同句反讽对（<code>sarcasm_zh_{sincere,ironic}.wav</code>）专项回归（10 分）；② 引入反事实遮音验证（遮掉音频后仍答对即标记 TSR 捷径）与开放式细则抽检防 MISHAP 幻觉漏网（10 分）。</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex06_multistream-omni-architectures.html">← 习题册 · 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="ex08_music-sfx-av-generation.html">习题册 · 第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

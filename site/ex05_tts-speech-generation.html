@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -371,11 +372,80 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-05"></a></p>
+<h2 id="h2-系统设计-capstone-cap-05-高并发低-ttfa-零样本流式">系统设计 Capstone（CAP-05）：高并发低 TTFA 零样本流式 TTS 与水印合规系统架构</h2>
+<blockquote>
+<p><strong>定位说明</strong>：本题为独立开放式系统设计综合题（不占用 <code>E05-01..E05-18</code> 练习编号），综合考查第 5 章双向流式 TTS、OT-CFM/因果直出选型、前 TTS 文本卫生、声纹合规与溯源水印的系统落地能力。</p>
+</blockquote>
+<h3 id="h3-场景与硬性约束">场景与硬性约束</h3>
+<p>某客服与互动播客平台需上线一套面向 <code>64</code> 路并发实时对话的零样本流式 TTS 服务（上游 LLM 吐字速率 $R_{\mathrm{txt}} = 40\ \mathrm{tokens/s}$）：</p>
+<ul>
+<li><strong>延迟与吞吐红线</strong>：端到端首包可播延迟 <code>TTFA &lt;= 180 ms</code>，稳态每路 <code>RTF_steady &lt; 0.45</code>，单张 <code>A800-80GB</code> 稳定承载高并发；</li>
+<li><strong>音质、稳定与文本卫生</strong>：中文多音字错读率 <code>&lt; 0.5%</code>，长对话零 Markdown/URL 拼读泄漏，零低熵卡带复读、零高频削波刺耳；</li>
+<li><strong>许可与合规红线</strong>：全栈商用开源（规避 <code>L05</code> NC 权重与 <code>L10/L22</code> 营收限制，核对 <a href="../site/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a>），并内置零样本音色授权核验与不可感知溯源水印。</li>
+</ul>
+<h3 id="h3-任务要求">任务要求</h3>
+<ol>
+<li><strong>端到端系统框图与延迟预算</strong>：画出“双轨分流（屏幕展示流 vs. 语音播报流）→ 前 TTS 文本卫生层（<code>forbidden_tokens</code> + WFST/PolyNorm + <code>g2pW</code> 候选掩码 + 内联拼音）→ 双向流式 TTS 引擎选型（对比 <code>Qwen3-TTS-12Hz</code> 因果直出 vs. <code>CosyVoice 3 0.5B-2512</code> 分块因果 CFM，参考 <a href="research/02_asr_tts_and_omni_models.html#sec-4"><code>HB-02 §4</code></a>）→ 实时水印与音色合规拦截”完整框图，并用式 (5-7)–(5-8) 给出 <code>TTFA &lt;= 180 ms</code> 的四段加法账本；</li>
+<li><strong>两项线上故障推演（给出根因定位与量化补救）</strong>：<ul>
+<li><strong>故障 A（TTFA 飙升至 520 ms 且高频刺耳）</strong>：上线初期业务方在 LLM 与 TTS 间加了句号/逗号标点切分器，又把流匹配 <code>w_cfg</code> 从 <code>2.5</code> 调到 <code>7.5</code> 企图拉高字清晰度，结果首声慢至半秒且用户投诉金属破音。请逐项拆解物理与数学根因并给出调优参数；</li>
+<li><strong>故障 B（念出星号乱码 + 复读死循环）</strong>：LLM 输出含 <code>**重要**：详见 https://...</code> 与连续数字表格时，TTS 把星号念出声并在长句尾部陷入低熵卡带循环；同时法务要求防范未经授权的公众人物音色克隆。请给出完整防护闭环。</li>
+</ul>
+</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100 分系统设计自评量表（Rubric）与参考要点</summary>
+<pre><code class="language-text">[上游 LLM 流 40 tok/s] ─┬─▶ [屏幕展示流: 保留 Markdown / JSON]
+                        └─▶ [语音播报流: forbidden_tokens(-inf) + WFST/PolyNorm + g2pW 候选掩码]
+                                            │ (攒 2~3 词, 50~75 ms 即触发)
+                                            ▼
+[3s 授权声纹库 + 声纹黑名单比对] ──▶ [双向流式 TTS: Qwen3-TTS-12Hz (Code2Wav) 或 CosyVoice 3 0.5B (分块 CFM)]
+                                            │ (步级熵 + RAS 监控, 因果波形输出)
+                                            ▼
+                                     [流式不可感知溯源水印 + 交叉淡化 OLA] ──▶ [WebRTC / PCM 播放]
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（评分维度 / 分值）"><table>
+<thead>
+<tr>
+<th scope="col">评分维度</th>
+<th scope="col" style="text-align: right;">分值</th>
+<th scope="col">满分判定标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 引擎选型与四层许可合规</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>明确对比 <code>Qwen3-TTS-12Hz</code>（Apache-2.0，因果卷积免 ODE、原生适配 vLLM，单并发 <code>~100 ms</code>）与 <code>CosyVoice 3 0.5B-2512</code>（Apache-2.0，25 Hz FSQ + 分块 CFM），主动排除 NC/限营收许可模型（如 <code>F5-TTS</code> NC、<code>CosyVoice 3 1.5B</code> 闭源、<code>KittenTTS 2</code> 限营收）。</td>
+</tr>
+<tr>
+<td><strong>2. TTFA 与稳态 RTF 精确预算</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>严格套用式 (5-7)–(5-8) 核算四段延迟（例：等 2 词 <code>50 ms</code> + 首块加前瞻生成 <code>60–70 ms</code> + Code2Wav/分块解码 <code>15–40 ms</code> + OLA <code>10 ms</code> = <code>135–170 ms &lt;= 180 ms</code>），且 <code>RTF_steady</code> 分母按新增可播时长计算、不计入复用前瞻帧。</td>
+</tr>
+<tr>
+<td><strong>3. 故障 A 推演（标点切分延迟与 CFG 过冲）</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>准确识别句级标点切分把 $L_{\mathrm{txt\_wait}}$ 拖死在 <code>300–500 ms</code>，须切换为 <code>2–5</code> 词起播的双向流式交错输入；指出 $w_{\mathrm{cfg}} = 7.5$ 远超 <code>[2.0, 3.0]</code> 甜点导致速度矢量外推过冲、共振峰冲穿 <code>0 dBFS</code> 硬削波，应回调至 <code>2.0–3.0</code> 或采用 Dual-CFG / 去 CFG 少步蒸馏。</td>
+</tr>
+<tr>
+<td><strong>4. 故障 B 推演（文本卫生、卡带与合规）</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>拆分展示流与播报流 + 解码期 <code>forbidden_tokens</code> 置 $-\infty$ 重归一化（式 5-17）+ <code>g2pW</code> 候选掩码防非法音节；启用步级归一化熵监控 + RAS 软惩罚与安全 $M_{\max} \ge 2$ 破除卡带；补齐授权声纹白/黑名单声纹核身与输出端流式不可感知水印。</td>
+</tr>
+<tr>
+<td><strong>5. 评测与反作弊治理</strong></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>明确不跨听测面板比绝对 MOS、区分 <code>SIM-o</code> 与 <code>SIM-r</code>、若接入后训练对齐须配四维最小值短板护栏防刷出机械播音腔。</td>
+</tr>
+</tbody>
+</table></div>
+</details>
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex04_asr-translation-speaker.html">← 习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="ex06_multistream-omni-architectures.html">习题册 · 第 6 章 · 多流自回归与统一全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

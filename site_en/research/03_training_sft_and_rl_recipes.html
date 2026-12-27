@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
-<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="../labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="../architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="../glossary.html">📖 Interactive Glossary</a></li>
@@ -169,7 +170,7 @@ window.MathJax = {
 <li><strong>What to skip first</strong>: If you only serve off-the-shelf models or build WebRTC voice agents, jump straight to <code>HB-02</code> or <code>HB-04</code>.</li>
 </ul>
 <p><strong>Handbook Scope</strong> (Information cutoff: 2026-12-25): Companion to <a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a>, <a href="../12_multimodal-sft-and-preference.html">Chapter 12</a>, <a href="../13_audio-reinforcement-learning.html">Chapter 13</a>, and <a href="../23_appendix-advanced-math.html">Appendix C</a> <code>§23.1</code>. It progresses in four steps: <strong>20-line Hello-World &amp; flag red lines → <code>ms-swift</code> source anatomy → production SFT, <code>verl-omni</code> RL &amp; data recipes → anti-forgetting diffs &amp; multi-GPU troubleshooting</strong>.</p>
-<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Complete training framework registries and four-layer licenses live in the interactive <a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For an end-to-end bilingual LoRA capstone, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 3</a>.</p>
+<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Complete training framework registries and four-layer licenses live in the interactive <a href="../../site_en/ecosystem.html#tab-repos">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For an end-to-end bilingual LoRA capstone, see <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">Handbook 07: Workshop 3</a>.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 20-Line Runnable Hello-World, Environment Isolation &amp; Flag Red Lines <code>[Tier 1 Single GPU]</code></h2>
@@ -469,6 +470,11 @@ swift sft \
 <li><strong>Forward pass hijacked to Thinker (<code>qwen.py</code> L1667, L1876 and <code>use_submodel_func</code>)</strong>: Immediately after loading, both loaders invoke <code>use_submodel_func(base_model, 'thinker')</code> from <code>swift/model/utils.py</code>, redirecting top-level <code>forward</code>, <code>generate</code>, <code>get_input_embeddings</code>, and <code>gradient_checkpointing_enable</code> straight to <code>base_model.thinker</code>. Consequently, SFT steps traverse only <code>thinker</code> and its towers, leaving <code>talker</code> and <code>token2wav</code> completely untouched.</li>
 <li><strong>Silent tolerance under ZeRO-2 vs. sharding hook deadlock under ZeRO-3</strong>: Under <strong>DeepSpeed ZeRO-2</strong>, parameters are not sharded across ranks, so unused <code>talker</code> weights merely waste static VRAM without blocking gradient reduction. Under <strong>DeepSpeed ZeRO-3</strong>, initialization installs parameter-sharding and forward/backward <code>all-gather</code> lifecycle hooks on every registered submodule. Because <code>talker</code> is sharded yet permanently bypassed by <code>use_submodel_func</code>, parameter gather counts, mixed-precision checkpoint saves, and cross-rank barriers desynchronize and deadlock while wasting sharded VRAM.</li>
 </ol>
+<figure id="fig-svg_arch_hb03_msswift_verlomni_zero_topology" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg" title="Open full-size figure"><img alt="Multimodal post-training, distributed RL topology, and the ZeRO-3 cross-rank deadlock boundary" src="../../figures_en/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg" /></a><figcaption>Multimodal post-training, distributed RL topology, and the ZeRO-3 cross-rank deadlock boundary</figcaption></figure>
+<p>The three panels contrast process topologies across omni SFT and distributed RL. The left panel traces <code>ms-swift</code> SFT/LoRA freezing perception towers, backpropagating solely through Thinker, skipping Talker at build time, and stitching base <code>talker.*</code> and <code>token2wav.*</code> shards back after export. The right panel shows <code>verl-omni</code> HybridFlow decoupling FSDP/Megatron policy workers from asynchronous <code>vllm-omni</code> rollout pools synced each step to multi-dimensional judges. The bottom panel marks the sharp line where ZeRO-2 passes safely while ZeRO-3 sharding hooks deadlock on bypassed branches.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Fine-tuning Qwen-Omni under DeepSpeed ZeRO-3 or Megatron-Core without <code>ENABLE_AUDIO_OUTPUT=0</code> deadlocks on the first parameter gather or checkpoint save. Launching <code>vllm serve --omni</code> on merged weights without stitching <code>talker.*</code> and <code>token2wav.*</code> shards per <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">Handbook 07: Workshop 3</a> crashes immediately with missing audio towers.</p>
+</blockquote>
 <pre><code class="language-python"># Verified snippet: ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
 def get_config(self, model_dir: str):
     self._check_qwen_omni_utils()
@@ -813,7 +819,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 <hr />
 <h2 id="sec-5">5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting &amp; Ecosystem Pointer</h2>
 <blockquote>
-<p><strong>Single-Source Dashboard</strong>: The complete <code>ms-swift</code> model family registry and four-layer license comparison across nine training frameworks (<code>TRL</code>, <code>OpenRLHF</code>, <code>ESPnet</code>, <code>SLAM-LLM</code>, <code>Amphion</code>, <code>WeNet</code>, <code>NeMo</code>, <code>LLaMA-Factory</code>, <code>Unsloth</code>) live canonically in the interactive <strong><a href="../../site_en/ecosystem.html">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (auto-rendered from <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> Cat 4 and <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>) and <strong><a href="06_benchmarks_errata_and_licenses.html">HB-06</a></strong>.</p>
+<p><strong>Single-Source Dashboard</strong>: The complete <code>ms-swift</code> model family registry and four-layer license comparison across nine training frameworks (<code>TRL</code>, <code>OpenRLHF</code>, <code>ESPnet</code>, <code>SLAM-LLM</code>, <code>Amphion</code>, <code>WeNet</code>, <code>NeMo</code>, <code>LLaMA-Factory</code>, <code>Unsloth</code>) live canonically in the interactive <strong><a href="../../site_en/ecosystem.html#tab-repos">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (auto-rendered from <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> Cat 4 and <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>) and <strong><a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a></strong>.</p>
 </blockquote>
 <h3 id="sec-5-1">5.1 Anti-Forgetting Config Diffs &amp; Multi-GPU Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a> <code>§11.5</code>, <a href="../12_multimodal-sft-and-preference.html">Chapter 12</a> <code>§12.1–12.2</code>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
@@ -918,15 +924,15 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 <ul>
 <li>Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see <a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering &amp; Multimodal Pre-Training</a>.</li>
 <li>Alignment math, post-RLVR Audio RLHF, and derivations: see <a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT &amp; Offline Preference Optimization</a>, <a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning</a>, and <a href="../23_appendix-advanced-math.html">Appendix C</a> <code>§23.1</code> (figures <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>).</li>
-<li>End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 3</a>.</li>
-<li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html">Handbook 05</a> exercises <code>E12-01</code>–<code>E12-10</code> and <code>E13-01</code>–<code>E13-08</code> and Lab 5.</li>
-<li>Upstream training framework and license ledger: see <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>.</li>
+<li>End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">Handbook 07: Workshop 3</a>.</li>
+<li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html#sec-2-3">Handbook 05</a> exercises <code>E12-01</code>–<code>E12-10</code> and <code>E13-01</code>–<code>E13-08</code> and Lab 5.</li>
+<li>Upstream training framework and license ledger: see <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html#sec-3-3">Handbook 06</a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

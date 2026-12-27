@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>入门前哨：15 分钟零 GPU 上手与学习路线指南 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -137,8 +137,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -164,7 +165,6 @@ window.MathJax = {
 </blockquote>
 <p>初学者学语音大模型常卡在第一步，不是因为公式太难，而是在还没亲耳听过“声波怎么崩塌”前，就被一连串声学缩写拦在了门外。本篇不下载大模型权重、也不展开长证明，只带你办妥三件事：用 10 秒体检脚本配好零 GPU 环境、拿 3.20 秒咖啡馆订单录音跑通 <code>toy 01 / 02</code> 亲耳听出混叠与电音失真、再运行全书第一个纯 NumPy 实验并亲手改 4 个参数。</p>
 <hr />
-<p><a name="sec-1"></a></p>
 <h2 id="sec-1">1. 先听见声音如何崩塌，再 3 分钟配好零 GPU 环境</h2>
 <p>把一段日常语音变成大模型能读写并低延迟说出口的信号，总共跨越五步：采样成波形 → 提时频特征 → 压缩成离散编号 → 交给多模态主干思考 → 用声码器还原成声波。</p>
 <figure id="fig-svg_00a_wave_to_token" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_00a_wave_to_token.svg" title="点击查看原尺寸图"><img alt="声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线" src="../figures/svg/svg_00a_wave_to_token.svg" /></a><figcaption>声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线</figcaption></figure>
@@ -228,8 +228,11 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>三个高频缩写一句话白话注</strong>：<strong>FSQ（有限标量量化，Finite Scalar Quantization）</strong>不用训练字典，而是给每一维特征画上几格固定刻度尺并直接四舍五入，天生没有闲置死码；<strong>OLA（重叠相加，Overlap-Add）</strong>在相邻两块音频接缝处留出短暂重叠区，前块淡出、后块淡入平滑过渡，用来消除硬切咔哒声；<strong>INT4（4 比特整数量化）</strong>把原本占 16 比特小数的模型权重压缩成仅 16 档的 4 比特粗整数，大幅省显存，但放进敏感声码器层易引发高频电流杂音。</p>
+</blockquote>
 <h3 id="h3-第二步-3-分钟装好-venv-并跑通-omni-lab-doctor-">第二步：3 分钟装好 <code>.venv</code> 并跑通 <code>omni-lab doctor</code> 与 <code>toy 01 / 02</code></h3>
-<p>本仓库只需先认清 5 个顶层目录：<code>chapters/</code>（26 篇中文主文档，英文在 <code>chapters_en/</code>）、<code>exercises/</code>（对应独立习题册）、<code>codes/</code>（纯 NumPy 核心代码与 <code>HB-00</code>–<code>HB-07</code> 位于 <code>codes/chapters/</code>，12 套单文件可听微玩具位于 <code>codes/toys/</code>）、<code>assets/audio/v2/</code> 与 <code>assets/readme/lab/</code>（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 <code>scripts/</code>（统一入口 <code>omni_lab.py</code> 与本地预览服务）。</p>
+<p>本仓库只需先认清 5 个顶层目录：<code>chapters/</code>（26 篇中文主文档，英文在 <code>chapters_en/</code>）、<code>exercises/</code>（对应独立习题册）、<code>codes/</code>（纯 NumPy 核心代码与 <code>HB-00</code>–<code>HB-07</code> 位于 <code>codes/chapters/</code>，14 套单文件可听微玩具位于 <code>codes/toys/</code>）、<code>assets/audio/v2/</code> 与 <code>assets/readme/lab/</code>（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 <code>scripts/</code>（统一入口 <code>omni_lab.py</code> 与本地预览服务）。</p>
 <p>仅做零 GPU 学习、运行微玩具与 338 道纯 NumPy 练习时，只需用 <code>pip install -e .</code> 安装 <code>pyproject.toml</code> 声明的轻量核心依赖（仅需 <code>numpy&gt;=1.26</code>）；如需离线重绘插图、构建课程站或导出 PDF，再安装根目录 <code>requirements.txt</code> 锁定的六个轻量包（<code>numpy</code>、<code>matplotlib</code>、<code>Markdown</code>、<code>pypdf</code>、<code>pillow</code>、<code>fonttools</code>），全程无需 PyTorch 或 GPU。在仓库根目录确认 Python 为 <code>3.10+</code>（推荐 <code>3.12+</code>）后，按平台执行安装与一键体检（Windows PowerShell 将首行换为 <code>py -3.12 -m venv .venv</code>，后续 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>）：</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -e .
 # 如需构建静态站、重绘插图或导出 PDF，再补装全量零 GPU 出版依赖：
@@ -250,18 +253,18 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><code>omni_lab.py doctor</code></td>
-<td>10 秒体检 Python、NumPy、播放器、18 段母源、Audio Pack v2 与 12 套微玩具</td>
-<td>全部显示 <code>[PASS]</code>，确认 <code>hero_v2</code> 与 <code>12/12</code> 套微玩具就绪，耗时不足 <code>0.5 s</code></td>
+<td>10 秒体检 Python、NumPy、播放器、18 段母源、Audio Pack v2 与 14 套微玩具</td>
+<td>全部显示 <code>[PASS]</code>，确认 <code>hero_v2</code> 与 <code>14/14</code> 套微玩具就绪，耗时不足 <code>0.5 s</code></td>
 </tr>
 <tr>
 <td><code>omni_lab.py toy 01</code></td>
 <td>以 3.20 秒咖啡馆 Hero Clip 演示<strong>欠采样混叠</strong>与<strong>STFT 窗长测不准</strong></td>
-<td>4 倍无抗混叠抽取的信噪比跌至 <strong><code>-1.6 dB</code></strong>（高频折返怪音）；<code>128 ms</code> 过长窗跌至 <strong><code>+0.1 dB</code></strong>（瞬态拖尾发糊）；<code>25 ms</code> Hann 窗无损重建达 <strong><code>+101.6 dB</code></strong></td>
+<td>4 倍无抗混叠抽取跌至 <strong><code>-1.6 dB</code></strong>（高频折返怪音）；同等稀疏截断下 <code>32 ms</code> 甜点 <strong><code>+12.5 dB</code></strong>，<code>4 ms</code> 短窗跌至 <strong><code>+7.0 dB</code></strong>（频率粗糊），<code>128 ms</code> 长窗跌至 <strong><code>+10.2 dB</code></strong>（瞬态拖尾缝漏升 <code>28%</code>）；<code>25 ms</code> 无截断 WOLA 完美重建达 <strong><code>+101.6 dB</code></strong></td>
 </tr>
 <tr>
 <td><code>omni_lab.py toy 02</code></td>
-<td>以同一 3.20 秒 Hero Clip 演示<strong>单层 RVQ 金属电音</strong>与<strong>硬切咔哒声</strong></td>
-<td><code>RVQ Q=1</code> 仅 <strong><code>4.6 dB</code></strong>（强量化金属噪）；升到 <code>Q=4</code> 回升至 <strong><code>9.8 dB</code></strong>（人声清晰）；<code>160 ms</code> 硬切分块在接缝处产生 <code>0.310</code> 阶跃咔哒爆音</td>
+<td>以同一 3.20 秒 Hero Clip 演示<strong>单层 RVQ 金属电音</strong>与<strong>硬切咔哒声 vs 50% WOLA</strong></td>
+<td><code>RVQ Q=1</code> 仅 <strong><code>4.6 dB</code></strong>（强量化金属噪）；升到 <code>Q=4</code> 回升至 <strong><code>9.8 dB</code></strong>（人声清晰）；<code>160 ms</code> 独立分块硬切接缝均跳 <strong><code>0.1038</code></strong>（咔哒爆音），换用 <code>50%</code> 重叠 <code>sqrt(Hann)</code> WOLA 后接缝跳变降至 <strong><code>0.0234</code></strong>（降跳 <strong><code>4.4×</code></strong>，SNR 升至 <strong><code>+9.7 dB</code></strong>）</td>
 </tr>
 </tbody>
 </table></div>
@@ -397,7 +400,6 @@ window.MathJax = {
 </table></div>
 <p>无论下游文字大模型参数量多大，面对一模一样的文字只能按大概率照字面猜，因此必然错掉全部 <code>25%</code> 反讽句，准确率硬锁在 <code>37.5% + 37.5% = 75%</code>——在信息论里，这意味着转成纯文本那一刻就永久丢失了 <strong><code>81.13%</code></strong> 的意图信息（具体同句真声试听与香农熵推导见<a href="01_problem-definition.html#sec-1-4-3">第 1 章 §1.4.3</a>）。</p>
 <hr />
-<p><a name="sec-2"></a></p>
 <h2 id="sec-2">2. 首个纯 NumPy 实验：四元音波形、梅尔谱、RVQ 与延迟预算</h2>
 <p>跑完 <code>toy 01 / 02</code> 听出崩塌后，我们再用 10 分钟亲手跑通仓库里的第一个完整端到端纯 NumPy 迷你管线——它把<strong>四元音合成波形 → 100 Hz 对数梅尔谱 → 池化降帧 → 8 级残差量化（RVQ） → 端到端首响延迟（TTFA）对比</strong>串在同一条脚本里。</p>
 <p>先把实验里会碰到的几个声学基础词用一句人话对齐：<strong>PCM</strong> 是未压缩的原始声压采样点；声带振动的音高叫<strong>基频</strong> $f_0$，口腔共鸣腔把特定频段放大形成的能量峰叫<strong>共振峰</strong>（$F_1, F_2, F_3$），决定了人耳听到的是 <code>/a/</code>、<code>/i/</code>、<code>/u/</code> 还是 <code>/e/</code>；<strong>STFT</strong>（短时傅里叶变换）把声音切成小段做频率分解，每段长度叫<strong>窗长</strong>、相邻两段起点间隔叫<strong>帧移</strong>；<strong>Log-Mel</strong> 是按人耳低频细、高频粗的听感合并后的对数频谱；<strong>RVQ</strong> 则在向量量化基础上多层叠加，第 1 层抓大轮廓，后续每层专门拟合上一层剩下的误差。</p>
@@ -410,6 +412,7 @@ R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, 
 L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$</p>
 <p>其中 $R$ 是总比特率（单位 <code>bps</code>），$f_r$ 是 token 帧率（默认 <code>50 Hz</code>），$Q$ 是残差量化层数（<code>1..8</code>），$V_q$ 是每层码本大小（默认 <code>8</code>），$L_{\mathrm{buf}}$ 是相邻 token 帧的步进周期（默认 <code>20 ms</code>）。把 $Q = 1, 2, 4, 8$ 代入，码率依次为 <strong><code>0.15</code>、<code>0.30</code>、<code>0.60</code>、<code>1.20 kbps</code></strong>，相对 <code>256 kbps</code> 原始 PCM 压缩超 <code>200×</code>。</p>
+<p>顺手做一道工业级 <strong>10 秒整除心算</strong>：第 1 节流水线里的 <code>12.5 Hz</code> 流式编解码器（如 Mimi 8 层，每层 <code>2,048</code> 词表占 <code>11 bit</code>）总码率为 $12.5\ \mathrm{Hz} \times 8 \times 11\ \mathrm{bit} = \mathbf{1{,}100\ \mathrm{bps}}$（<code>1.1 kbps</code>）。拿标准 <code>16 kHz × 16 bit = 256,000 bps</code> 原始声波直接相除，压缩比恰为 $256{,}000 / 1{,}100 \approx \mathbf{233\times}$（若相对 <code>24 kHz × 16 bit = 384,000 bps</code> 更是压缩 <code>349×</code>），正是这逾两百倍的压缩让声音顺利走进大语言模型。</p>
 <p>顺手记牢<strong>不补零有效帧数的数法</strong>：为什么总长 $N$ 点的录音切窗宽 $N_{\mathrm{win}}$、帧移 $H$ 时，总帧数等于 $1 + \lfloor (N - N_{\mathrm{win}}) / H \rfloor$？用一把 10 格小尺子（$N=10$、窗宽 $4$、帧移 $2$）就能一眼数清——第 1 帧先占掉 <code>4</code> 格，剩下 <code>6</code> 格还能向右滑 <code>6 / 2 = 3</code> 次，加上第 1 帧共 <code>4</code> 帧：</p>
 <pre><code class="language-text">采样点下标:  0  1  2  3  4  5  6  7  8  9
 第 1 帧:   [0..3]
@@ -484,12 +487,11 @@ print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms 
 </tbody>
 </table></div>
 <hr />
-<p><a name="sec-3"></a></p>
 <h2 id="sec-3">3. 实验台自检与选定起步点</h2>
 <p>如果你准备在浏览器里畅听全书随仓 WAV、拖动音频进度条并交互操作全部 14 枚浏览器工具，可以在仓库根目录启动本地 HTTP 206 预览服务，再打开 <code>http://127.0.0.1:8877/site/index.html</code>：</p>
 <pre><code class="language-bash">.venv/bin/python scripts/serve_site.py
 </code></pre>
-<p>离开入门前哨前，用下面 4 条命令做一次完整验通（详细分轨与 4 周路线见<a href="00_overview.html#sec-3">导读第 3 节</a>，338 题与音频清单见 <a href="research/05_exercises_audio_and_labs.html"><code>HB-05</code></a>）：</p>
+<p>离开入门前哨前，用下面 4 条命令做一次完整验通（详细分轨与 4 周路线见<a href="00_overview.html#sec-3">导读第 3 节</a>，338 题与音频清单见 <a href="research/05_exercises_audio_and_labs.html#sec-2"><code>HB-05</code></a>）：</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py toy 02
@@ -511,7 +513,7 @@ print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms 
     <nav class="pager" aria-label="章节翻页"><a href="00_overview.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 声音信号、信息论与序列注意力按需基石 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

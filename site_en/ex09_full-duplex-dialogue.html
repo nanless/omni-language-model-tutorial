@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -367,14 +368,71 @@ window.MathJax = {
 </ul>
 </details>
 <blockquote>
-<p><strong>Next Chapter Navigation</strong>: With full-duplex turn dynamics, the five-state FSM, and interruption physics in hand, continue directly to <strong><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Cost Economics</a></strong> to build WebRTC/SIP packet-loss resilience, client AEC3, played-millisecond rollback, and the three-track cost ledger (online RL interruption calibration continues in <a href="13_audio-reinforcement-learning.html#sec-13-3-1">Chapter 13 §13.3.1 DuplexPO</a>).</p>
+<p><strong>Next Chapter Navigation</strong>: Continue directly to <strong><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Cost Economics</a></strong> to build WebRTC/SIP resilience, client AEC3, played-millisecond rollback, and the three-track cost ledger. Online RL interruption calibration continues in <a href="13_audio-reinforcement-learning.html#sec-13-3-1">Chapter 13 §13.3.1 DuplexPO</a>.</p>
 </blockquote>
+<hr />
+<h2 id="h2-system-design-capstone-cap-09">System Design Capstone (CAP-09)</h2>
+<p><a id="cap-09"></a></p>
+<h4 id="h4-cap-09-t5-system-design-capstone-200">CAP-09 <code>[T5 · System Design Capstone]</code>: <code>200 ms</code>-Class Full-Duplex Speakerphone Architecture &amp; Barge-In / Echo Closed-Loop Design</h4>
+<p><strong>Production Scenario &amp; Hard Constraints</strong>: You are architecting a commercial voice assistant for hands-free speakerphone flight rebooking with live order queries. Core acceptance anchors on three repository stereo clips: echo isolation (<a href="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav"><code>duplex_echo_self_interrupt_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_echo_self_interrupt_stereo.wav" src="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav">Use the WAV link above to download.</audio>), backchannel hold (<a href="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav"><code>duplex_backchannel_hold_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_backchannel_hold_stereo.wav" src="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav">Use the WAV link above to download.</audio>), and firm barge-in yield (<a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">Use the WAV link above to download.</audio>). Five hard constraints apply:</p>
+<ul>
+<li><strong>Echo immunity</strong>: <code>0</code> self-interruptions under <code>-8 dB / +45 ms</code> speaker leakage.</li>
+<li><strong>Pause &amp; stutter restraint</strong>: <code>&lt; 5%</code> premature takeover rate across mid-sentence pauses and <code>1.5 s</code> stuttering silent blocks, while fluent turn handoffs stay near <code>200 ms</code>.</li>
+<li><strong>WAN &amp; tool smoothness</strong>: stutter-free calls under <code>RTT = 320 ms</code> and <code>T_tool = 1,400 ms</code> backend queries.</li>
+<li><strong>Dual-tier selection</strong>: cover both a <strong>cloud voice-only phone tier</strong> and a <strong><code>16 GiB</code> edge audiovisual tier</strong>.</li>
+<li><strong>License hygiene</strong>: pass <strong>four-layer commercial licensing</strong> across the full stack (see <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a> and <a href="../site_en/ecosystem.html#tab-license">Ecosystem Dashboard · License Matrix</a>).</li>
+</ul>
+<p><strong>Complete the following four system design deliverables in order</strong>:</p>
+<ol>
+<li><strong>End-to-End Block Diagram &amp; Three-Bus Loop</strong>: Draw the full <code>16/24 kHz</code> mic-to-speaker pipeline separating solid data paths (with frame rates <code>Hz</code> and tensor shapes), red emergency stop buses (<code>Cancel/Flush</code> / sub-chunk <code>&lt;|interrupt|&gt;</code> / played-ms rollback), and green control-reference buses (hardware <code>AEC Ref</code>, <code>Self-Listening</code>, KV Pinning, or <code>AdaptDuplex</code> bias). Justify both tiers by comparing <code>Moshi / PersonaPlex-7B</code>, <code>Freeze-Omni</code>, <code>MiniCPM-o 4.5</code>, <code>SyncLLM</code>, and <code>VoiceChat</code>.</li>
+<li><strong>Latency, KV &amp; WAN Quantitative Ledger</strong>: Using Eqs. <code>(9-14)</code>, <code>(9-19)</code>, <code>(9-20)</code>, and <code>(9-21)</code>, compute: (a) the <code>12.5 Hz</code> dual-stream latency floor at $\Delta_a=1$; (b) <code>MiniCPM-o 4.5</code> backbone KV growth per minute at <code>50%</code> speaking duty cycle; (c) minimum SyncLLM lookahead $L_a$ to survive <code>RTT = 320 ms</code> at $T_c=200\ \mathrm{ms},\ T_{\mathrm{infer}}=45\ \mathrm{ms}$; and (d) dead-air reduction from parallel fillers ($T_{\mathrm{TTFP}}=180\ \mathrm{ms},\ T_{\mathrm{hold}}=1{,}100\ \mathrm{ms}$) versus serial lookup.</li>
+<li><strong>Two Fault-Injection Drills</strong>:<ul>
+<li><strong>Fault A (Speaker Leakage + Unrolled Phantom Context)</strong>: The client mistakenly places a plain denoiser (DeepFilterNet) in place of hardware AEC on speakerphone, while TTS pre-synthesizes <code>8.0 s</code> at <code>RTF = 0.15</code> and the caller barges in at <code>2.0 s</code> (<code>t_flush = 80 ms</code>) with no rollback or Self-Listening. Quantify echo self-interruption and phantom context pollution (<code>E09-07</code>, <code>E09-08</code>), and design the hardware-boundary AEC + played-ms rollback / <code>Self-Listening</code> fix.</li>
+<li><strong>Fault B (Long-Call Persona Eviction + Stale Parallel Tool Receipt)</strong>: A dual-stream window $W = 2{,}048$ with $S_p = 300$ prompt slots omits KV Pinning past <code>164 s</code>; simultaneously, while the background tool queries <em>"tomorrow's flight,"</em> the caller interrupts mid-filler with <em>"Wait, make it Wednesday!"</em> Explain both concurrent failures and specify the <code>KV Pinning + external state store + generation-tagged receipt check</code> triple guard.</li>
+</ul>
+</li>
+<li><strong>Four-Layer Commercial License Traffic-Light Audit</strong>: Classify <code>Silero VAD</code>, <code>FireRedVAD</code>, <code>TEN VAD</code>, <code>Smart-Turn v3</code>, <code>LiveKit Turn Detector</code>, <code>Fish ATD</code>, <code>MiniCPM-o 4.5</code>, <code>PersonaPlex-7B</code>, and <code>VoiceChat (11B)</code> into ship-ready versus legal-review/avoid tiers with exact license reasons.</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Grading Rubric & Reference Architecture Key</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Grading Dimension / Max)"><table>
+<thead>
+<tr>
+<th scope="col">Grading Dimension</th>
+<th scope="col" style="text-align: right;">Max</th>
+<th scope="col">Key Criteria (Self-Check Item by Item)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Closed-Loop Architecture &amp; Dual-Tier Selection</strong></td>
+<td style="text-align: right;"><strong>25 pts</strong></td>
+<td>Closes <code>AEC3/NLMS(+DTLN-aec)</code> → Schmitt VAD → dual EOT/VAP + <code>2 s</code> stutter hold → five-state FSM / native duplex core → red <code>Cancel/Flush</code> and green <code>AEC Ref / Self-Listening</code> feedback (15 pts); selects <code>PersonaPlex-7B-v1</code> (<code>170 ms</code>, <code>4.29</code> semantics, KV Pinning) + parallel tool track for cloud phone tier and <code>MiniCPM-o 4.5</code> (9B <code>Apache-2.0</code>, <code>1 Hz</code> 76-tok TDM + sub-chunk interrupt; source in <a href="research/04_serving_edge_and_voice_agents.html#sec-2">HB-04 §2</a>) for <code>16 GiB</code> edge audiovisual tier (10 pts).</td>
+</tr>
+<tr>
+<td><strong>2. Four Quantitative Ledger Calculations</strong></td>
+<td style="text-align: right;"><strong>25 pts</strong></td>
+<td>Moshi $\Delta_a=1$ floor <code>(1+1)/12.5 = 160 ms</code> (6 pts); MiniCPM-o 4.5 <code>50%</code> duty cycle averages <code>79.5 tok/s</code> = <strong><code>4,770 tok/min</code></strong> (6 pts); <code>L_a=1</code> caps at <code>310 ms &lt; 320 ms</code>, requiring <strong><code>L_a = 2</code></strong> (<code>710 ms</code> ceiling, <code>+200 ms</code> barge-in lag trade-off) (7 pts); parallel filler cuts serial dead air from <code>1,580 ms</code> to <strong><code>480 ms</code></strong> (<code>69.6%</code> cut) (6 pts).</td>
+</tr>
+<tr>
+<td><strong>3. Fault Injection A / B Closed-Loop Fixes</strong></td>
+<td style="text-align: right;"><strong>30 pts</strong></td>
+<td><strong>Fault A</strong> (15 pts): notes plain denoisers lack a speaker reference and cannot replace hardware-boundary AEC (require DTD-NLMS/AEC3 at <code>&gt;25 dB</code> ERLE for zero echo trips); computes <code>t_end = 2,080 ms</code> leaving <code>&gt;72.2%</code> unheard phantom history without word-level rollback or <code>Self-Listening</code>. <strong>Fault B</strong> (15 pts): notes FIFO evicts all $S_p$ prompt slots past window $W$ (<code>0</code> persona attention), requiring permanent KV Pinning plus external fact storage; notes parallel tool and foreground tracks do not share newly generated tokens, requiring request-generation verification on tool receipts before reading results aloud.</td>
+</tr>
+<tr>
+<td><strong>4. Four-Layer Commercial License Audit</strong></td>
+<td style="text-align: right;"><strong>20 pts</strong></td>
+<td>Ship-ready picks: <code>Silero VAD (MIT)</code>, <code>FireRedVAD (Apache-2.0)</code>, <code>Smart-Turn v3 (BSD-2-Clause)</code>, <code>MiniCPM-o 4.5 (Apache-2.0)</code>, <code>PersonaPlex-7B (MIT + NVIDIA Open + Mimi CC-BY-4.0 credit)</code> (12 pts); flags restricted items: <code>TEN VAD</code> (non-OSI anti-compete/device terms), <code>LiveKit Turn Detector</code> (platform-locked), <code>Fish ATD</code> (FACL <code>&lt; USD 500k</code> cap, bars hosted service), <code>VoiceChat</code> (<code>OpenMDW v1.1</code> requires legal sign-off) (8 pts).</td>
+</tr>
+</tbody>
+</table></div>
+</details>
 <hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex08_music-sfx-av-generation.html">← Workbook · Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="ex10_voice-agent-engineering.html">Workbook · Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

@@ -36,7 +36,7 @@ AUDIO_PAGES_SRC_RE = re.compile(
 CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 EXERCISE_HTML_RE = re.compile(r"ex\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
 RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
-STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem|labs)\.html(?:#[A-Za-z0-9_-]+)?")
+STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem|labs|architectures)\.html(?:#[A-Za-z0-9_-]+)?")
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
 ALLOWED_LANG_SWITCHER_RE = re.compile(
     r'<a class="course-lang"[^>]*\blang="zh-CN"[^>]*>简体中文</a>'

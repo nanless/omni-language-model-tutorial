@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 C · 关卡 3 进阶数学工具箱（按需查阅） · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -133,9 +133,12 @@ window.MathJax = {
 <li><a href="#sec-23-2-2">23.2.2 VRPO 对偶方差缩减与并行解码总相关分解</a></li>
 <li><a href="#sec-23-3">23.3 InfoNCE 互信息下界与 PSD 安全 Fréchet 音频距离（FAD）</a></li>
 <li><a href="#sec-23-3-1">23.3.1 InfoNCE 对数天花板、PSD 安全 FAD 与有限样本正偏方向</a></li>
+<li><a href="#sec-23-3-2-2">23.3.2 SIM-r 声码器共偏有理化推导（呼应 Ch 15 §15.3.3）</a></li>
+<li><a href="#sec-23-3-3-2">23.3.3 Bradley–Terry 胜率模型、Elo 极大似然与双序去偏（呼应 Ch 15 §15.7.1）</a></li>
 <li><a href="#sec-23-4">23.4 一阶全景声（FOA）核心结论与 Ch 18 旋转等变索引</a></li>
 <li><a href="#sec-23-4-1">23.4.1 AmbiX 编码、有功声强与扩散度核心结论</a></li>
 <li><a href="#sec-23-4-2">23.4.2 $\mathrm{SO}(3)$ 旋转协变守恒与非保相编码衰减律</a></li>
+<li><a href="#sec-23-4-3-2">23.4.3 Wigner-D 旋转矩阵、FOA/HOA 球谐旋转群闭式性质与 FuMa→AmbiX 变换</a></li>
 <li><a href="#sec-23-5">23.5 G/G/1 Kingman 排队尾延迟与连续时间马尔可夫轮次风险率</a></li>
 <li><a href="#sec-23-5-1">23.5.1 Kingman 重载定律、四态 CTMC 演化与停顿竞争风险</a></li>
 <li><a href="#sec-23-6">23.6 二阶泰勒海森迹 $\operatorname{Tr}(\mathbf{H}_l)$ 量化扰动与 KKT 最优异构分配</a></li>
@@ -148,8 +151,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -170,7 +174,7 @@ window.MathJax = {
     <div class="content">
       <h1>附录 C · 关卡 3 进阶数学工具箱（按需查阅）</h1>
 <blockquote>
-<p><strong>实战手册与互动实验联动</strong>：参照 <a href="research/03_training_sft_and_rl_recipes.html">HB-03</a> 了解 <code>verl-omni</code> 与 <code>ms-swift</code> 分布式 GRPO/GSPO 配方，在 <a href="research/05_exercises_audio_and_labs.html">HB-05</a> 查阅 <code>appendix_c</code> 零 GPU 验证套件；同时用 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 验证流匹配 ODE 轨迹界，<a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 诊断 GRPO 零方差坍缩与 DiffRO，以及 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 演练 Hessian 混合精度量化与三维 FOA 有源声强指南针。</p>
+<p><strong>实战手册与互动实验联动</strong>：参照 <a href="research/03_training_sft_and_rl_recipes.html#sec-3-1">HB-03</a> 了解 <code>verl-omni</code> 与 <code>ms-swift</code> 分布式 GRPO/GSPO 配方，在 <a href="research/05_exercises_audio_and_labs.html#sec-2-4">HB-05</a> 查阅 <code>appendix_c</code> 零 GPU 验证套件；同时用 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 验证流匹配 ODE 轨迹界，<a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 诊断 GRPO 零方差坍缩与 DiffRO，以及 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 演练 Hessian 混合精度量化与三维 FOA 有源声强指南针。</p>
 </blockquote>
 <p>本附录按专题收录全书关卡 3 进阶数学证明库，服务于后训练对齐（§23.1 → Ch 12–13）、吸收态离散扩散与 VRPO（§23.2 → Ch 17）、InfoNCE 与 PSD 安全 FAD（§23.3 → Ch 7–8、15）、一阶全景声核心结论与 Ch 18 桥接（§23.4 → Ch 18）、排队尾延迟与连续时间马尔可夫轮次模型（§23.5 → Ch 9–10、14）以及二阶海森量化 KKT 分配（§23.6 → Ch 14）。全部公式按推导自然顺位单调编号，遵守<a href="21_appendix-symbols-math.html">附录 A</a>全局符号规范 <code>N1</code>–<code>N8</code>。</p>
 <p>运行 <a href="../codes/chapters/appendix_c/verify_gate3.py">证明核验程序</a> 可在 <code>0.08 s</code> 内独立复验全部六节定理，支持 <code>--exercise E23-01</code>（或 <code>--exercise 23.1</code>）逐节运行。</p>
@@ -198,13 +202,13 @@ window.MathJax = {
 <td><a href="#e23-02"><code>E23-02</code></a></td>
 </tr>
 <tr>
-<td>InfoNCE 互信息对数天花板与 PSD 安全 Bures–Wasserstein FAD（<a href="#sec-23-3">§23.3</a>）</td>
+<td>InfoNCE 互信息对数天花板、PSD 安全 FAD、<code>SIM-r</code> 共偏与 Bradley–Terry Elo（<a href="#sec-23-3">§23.3</a>）</td>
 <td><a class="eq-ref" href="#eq-23-24">式 (23-24)</a> ～ <a class="eq-ref" href="#eq-23-34">式 (23-34)</a></td>
 <td><a class="fig-ref" href="#fig-svg_ch23_infonce_psd">图 23-SVG2</a></td>
 <td><a href="#e23-03"><code>E23-03</code></a></td>
 </tr>
 <tr>
-<td>一阶全景声（FOA）核心结论与 Ch 18 旋转等变索引（<a href="#sec-23-4">§23.4</a>）</td>
+<td>一阶全景声（FOA）核心结论、Wigner-D 球谐旋转群与 FuMa 变换（<a href="#sec-23-4">§23.4</a>）</td>
 <td><a class="eq-ref" href="#eq-23-35">式 (23-35)</a> ～ <a class="eq-ref" href="#eq-23-42">式 (23-42)</a></td>
 <td><a class="fig-ref" href="#fig-svg_ch23_foa_so3">图 23-SVG3</a></td>
 <td><a href="#e23-04"><code>E23-04</code></a></td>
@@ -223,7 +227,8 @@ window.MathJax = {
 <p><a id="sec-23-1-4"></a></p>
 <h3 id="sec-23-1-1">23.1.1 策略梯度最优基线、PPO 截断与 DPO/SimPO 消元</h3>
 <p>语音后训练面对离散音频 token 采样不可微的难题，而自然度、声学推理答案与打断时机只能在整句结束后给出标量奖励 $r(x,y)$。策略梯度把离散期望求导改写为对数似然加权求导，离线偏好利用吉布斯最优解消去配分函数，DiffRO 则借助 Gumbel-Softmax 连续松弛反传梯度。</p>
-<p><strong>二动作最优基线手算锚点</strong>：设策略 $\boldsymbol{\pi}=[0.8,0.2]^\top$、奖励 $\mathbf{r}=[2,1]^\top$。得分向量 $\mathbf{s}_y=\mathbf{e}_y-\boldsymbol{\pi}$ 给出 $\|\mathbf{s}_0\|_2^2=0.08$ 与 $\|\mathbf{s}_1\|_2^2=1.28$（相差 <code>16×</code>）。真实梯度为 $[0.16,-0.16]^\top$：无基线迹方差为 <strong><code>0.4608</code></strong>，减均值基线 $b_{\mathrm{mean}}=1.8$ 降至 <strong><code>0.1152</code></strong>，按得分范数加权取 $b^*=\frac{0.8\times 2\times 0.08+0.2\times 1\times 1.28}{0.8\times 0.08+0.2\times 1.28}=\mathbf{1.2}$ 后，两条动作梯度均等于 $[0.16,-0.16]^\top$，方差精确归零。四动作脚本锚点下，迹方差由 <code>0.3506</code> 经均值基线 <code>0.1623</code> 压至最优基线 <code>0.1442</code>（期望严格无偏）。</p>
+<p><strong>二动作最优基线口算锚点</strong>：设二动作策略 $\boldsymbol{\pi} = [\frac{4}{5}, \frac{1}{5}]^\top$、奖励 $\mathbf{r} = [2, 1]^\top$。两动作得分向量 $\mathbf{s}_0 = [\frac{1}{5}, -\frac{1}{5}]^\top$ 与 $\mathbf{s}_1 = [-\frac{4}{5}, \frac{4}{5}]^\top$，平方范数比为 $\|\mathbf{s}_1\|_2^2 : \|\mathbf{s}_0\|_2^2 = 16 : 1$。按得分平方范数加权直接口算最优基线：$b^* = \frac{\frac{4}{5}\cdot 2\cdot 1 + \frac{1}{5}\cdot 1\cdot 16}{\frac{4}{5}\cdot 1 + \frac{1}{5}\cdot 16} = \frac{24/5}{20/5} = \mathbf{\frac{6}{5}}$（即 <code>1.2</code>，低于均值基线 $b_{\mathrm{mean}} = \frac{9}{5} = 1.8$）。</p>
+<p>代入检验：选动作 0 得 $(2 - \frac{6}{5})\mathbf{s}_0 = [\frac{4}{25}, -\frac{4}{25}]^\top$，选动作 1 得 $(1 - \frac{6}{5})\mathbf{s}_1 = [\frac{4}{25}, -\frac{4}{25}]^\top$，两分支梯度完全一致，方差精确归零；均值基线则将无基线迹方差压至四分之一。另在 <code>verify_gate3.py</code> 的四动作脚本复现中，机器算得迹方差由无基线 <code>0.35</code> 经均值基线 <code>0.16</code> 压至最优基线 <code>0.14</code>（完整精度见 <code>--exercise E23-01</code> 输出，期望严格无偏）。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>前置推导：REINFORCE 得分恒等式与无偏基线引理（式 23-1 ～ 23-2）</summary>
 <p>设 $\pi_\theta(y\mid x)>0$ 对 $\theta$ 可微且输出支撑有限或满足控制收敛条件，由 $\nabla_\theta\pi_\theta=\pi_\theta\nabla_\theta\ln\pi_\theta$ 展开得：</p>
@@ -561,7 +566,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <p>当样本数小于嵌入维度（$n\lt d$，秩亏）或两协方差矩阵不可交换时，直接求非对称积 $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ 的平方根会引入复共轭根或微小负特征值；必须改用显式对称化的半正定（PSD）安全形式配合 <code>eigvalsh</code> 与 $\lambda_k^+=\max(\lambda_k,0)$ 截断：</p>
 <p id="eq-23-32" class="equation-anchor">$$\mathrm{FAD}(P_r, P_g) = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\operatorname{Tr}\!\left(\bigl(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\bigr)^{1/2}\right) \tag{23-32}$$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$\mathbf{M}=\frac{1}{2}(\tilde{\mathbf{M}}+\tilde{\mathbf{M}}^\top)$（$\tilde{\mathbf{M}}=\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$）确保实对称特征谱；对角手算例精确等于 <strong><code>4.1400</code></strong>，而在 $n=5\lt d=12$ 秩亏压力测试中，对称截断稳定消除数值舍入负特征值并输出实值 <strong><code>17.7858</code></strong>。</p>
+<p><strong>符号速译</strong>：$\mathbf{M}=\frac{1}{2}(\tilde{\mathbf{M}}+\tilde{\mathbf{M}}^\top)$（$\tilde{\mathbf{M}}=\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$）确保实对称特征谱。<strong>完全平方对角口算例</strong>：取同均值 $\boldsymbol{\mu}_r = \boldsymbol{\mu}_g = \mathbf{0}$ 与对角协方差 $\boldsymbol{\Sigma}_r = \operatorname{diag}(4, 1)$、$\boldsymbol{\Sigma}_g = \operatorname{diag}(1, 4)$，其乘积 $\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2} = \operatorname{diag}(4, 4)$ 的平方根为 $\operatorname{diag}(2, 2)$，口算得 $\mathrm{FAD} = 0 + (5 + 5) - 2(2 + 2) = \mathbf{2}$。另在 <code>verify_gate3.py</code> 脚本复现中，机器对角校验与解析式误差小于 $10^{-12}$，且在 $n = 5 \lt  d = 12$ 秩亏压力测试下，对称截断稳定消除数值舍入负特征值并输出有限实值（见 <code>--exercise E23-03</code> 实跑日志）。</p>
 </blockquote>
 <p>在独立有限样本（$n_r,n_g\ge 2$）下，样本均值平方距期望多出两项方差正偏：</p>
 <p id="eq-23-33" class="equation-anchor">$$\mathbb{E}\!\left[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2\right] = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_r)}{n_r} + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_g)}{n_g} \tag{23-33}$$</p>
@@ -574,6 +579,47 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <p><strong>读<a class="fig-ref" href="#fig-svg_ch23_infonce_psd">图 23-SVG2</a></strong>：左栏示出 $K=32$ 的 $\ln K\approx 3.47\ \mathrm{nats}$ 天花板；右栏示出秩亏矩阵经对称化 <code>eigvalsh</code> 与 $\lambda_k^+=\max(\lambda_k,0)$ 向半正定锥正交投影，再衔接<a class="eq-ref" href="#eq-23-34">式 (23-34)</a> 的有限样本正偏方向。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：InfoNCE 下界受 $\ln K$ 封顶，小批量难以分辨高互信息声学细节；FAD 依赖单一多元高斯假设，面对多峰分布或以 <code>16 kHz</code> VGGish 特征评测 <code>48 kHz</code> 宽带音乐时可能漏报严重听感缺陷。</p>
+</blockquote>
+<p><a id="sec-23-3-simr"></a></p>
+<h3 id="sec-23-3-2-2">23.3.2 <code>SIM-r</code> 声码器共偏有理化推导（呼应 Ch 15 §15.3.3）</h3>
+<p><strong>物理直觉</strong>：当有损编解码器或声码器给所有重建语音注入同方向的固定“电子味”染色分量 $\beta_{\mathrm{col}}\mathbf{c}$ 时，若把原始真人参考音也送入同一声码器重编码后再算余弦相似度（<code>SIM-r</code>），参考与生成向量会被同时掰向 $\mathbf{c}$ 轴，凭空获得正内积 $+\beta_{\mathrm{col}}^2$；而直接对照原声的 <code>SIM-o</code> 不含公共染色项，能真实惩罚音色失真。</p>
+<p><strong>二维直角三角形口算例</strong>：在正交基 $\{\mathbf{u}, \mathbf{c}\}$（$\mathbf{u}$ 为真实音色轴，$\mathbf{c}$ 为染色轴）上，原始参考为单位向量 $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}$；有损声码器将音频映射为 $4\mathbf{u} + 3\mathbf{c}$（模长为 <code>5</code>），单位化得 $\mathbf{e}_{\mathrm{resyn}} = \mathbf{e}_{\mathrm{gen}} = \frac{4}{5}\mathbf{u} + \frac{3}{5}\mathbf{c}$。口算得 $\mathrm{SIM\text{-}o} = \frac{4}{5} = \mathbf{0.8}$ 如实扣除了染色失真，而 $\mathrm{SIM\text{-}r} = \frac{16+9}{25} = \mathbf{1.0}$ 给出虚假满分。</p>
+<p><strong>三维正交有理化证明</strong>：引入与 $\{\mathbf{u}, \mathbf{c}\}$ 正交的新句内容单位轴 $\mathbf{v}_1$。令原始参考 $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}$，重编码参考 $\tilde{\mathbf{e}}_{\mathrm{resyn}} = \alpha\mathbf{u} + \beta_{\mathrm{col}}\mathbf{c}$（$\alpha > 0,\ \beta_{\mathrm{col}} \ge 0$），跨句生成语音 $\tilde{\mathbf{e}}_{\mathrm{gen}} = \gamma\mathbf{u} + \beta_{\mathrm{col}}\mathbf{c} + \eta\mathbf{v}_1$（$\gamma > 0,\ \eta \ge 0$）。单位化后由正交基内积展开两项相似度：</p>
+<p>$$\mathrm{SIM\text{-}o} = \frac{\gamma}{\sqrt{\gamma^2 + \beta_{\mathrm{col}}^2 + \eta^2}}, \qquad \mathrm{SIM\text{-}r} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\sqrt{\gamma^2 + \beta_{\mathrm{col}}^2 + \eta^2}}$$</p>
+<p>式中：$\alpha,\gamma$ 分别为重编码参考与生成语音的真实音色权重，$\beta_{\mathrm{col}}$ 为共用声码器注入的公共染色强度，$\eta$ 为新句文本内容偏移权重。记公共分母因子 $D_g = \sqrt{\gamma^2 + \beta_{\mathrm{col}}^2 + \eta^2} > 0$，将差值 $\mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}$ 通分后对 $\alpha - \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}$ 乘共轭因式做分子有理化：</p>
+<p>$$\begin{aligned}
+\alpha - \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}
+&= \frac{\alpha^2 - (\alpha^2 + \beta_{\mathrm{col}}^2)}{\alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}
+= \frac{-\beta_{\mathrm{col}}^2}{\alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}, \\
+D_g\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\bigl(\mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}\bigr)
+&= \beta_{\mathrm{col}}^2 + \gamma\!\left(\alpha - \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\right)
+= \beta_{\mathrm{col}}^2\!\left(1 - \frac{\gamma}{\alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}\right).
+\end{aligned}$$</p>
+<p>式中：左侧系数 $D_g\sqrt{\alpha^2+\beta_{\mathrm{col}}^2} > 0$，右侧提取出严格非负的公共染色平方因子 $\beta_{\mathrm{col}}^2$。逐项核验三条推论与退化极限：</p>
+<ol>
+<li><strong>无染色极限（$\beta_{\mathrm{col}} = 0$）</strong>：右式精确归零，$\mathrm{SIM\text{-}r} \equiv \mathrm{SIM\text{-}o}$；</li>
+<li><strong>普遍正偏红利（$\beta_{\mathrm{col}} > 0$ 且 $\gamma \le \alpha$）</strong>：同句重编码保留的真实音色权重不低于跨句生成（$\gamma \le \alpha \lt  \alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}$），故括号内因子严格为正，恒有 $\mathrm{SIM\text{-}r} > \mathrm{SIM\text{-}o}$；</li>
+<li><strong>音色归零秩反转</strong>：当真实音色完全丢失（$\alpha,\gamma \to 0^+$）时，$\mathrm{SIM\text{-}o} \to 0$ 忠实报警，而 $\mathrm{SIM\text{-}r} \to \beta_{\mathrm{col}}/\sqrt{\beta_{\mathrm{col}}^2 + \eta^2} > 0$ 仍维持虚高；由此重染色劣质模型只要染色红利超过真实音色差距，就会在 <code>SIM-r</code> 上反超高保真模型（见 <a href="15_evaluation-benchmarks-selection.html#sec-15-3-3">第 15 章 §15.3.3</a> 图 15-SVG 与 <code>E15-06</code>）。</li>
+</ol>
+<blockquote>
+<p><strong>失效边界</strong>：仅当两套待测系统严格共享同一冻结声码器做内部声学模块消融时，公共染色近似抵消，<code>SIM-r</code> 才可作为辅助参考；跨模型与跨编解码器音色评测须统一以 <code>SIM-o</code> 为唯一主指标。</p>
+</blockquote>
+<p><a id="sec-23-3-bt-elo"></a></p>
+<h3 id="sec-23-3-3-2">23.3.3 Bradley–Terry 胜率模型、Elo 极大似然与双序去偏（呼应 Ch 15 §15.7.1）</h3>
+<p><strong>统计直觉</strong>：在线增量更新的 Elo 分数随对战录入次序漂移；现代语音盲听竞技场改用顺序无关的 <strong>Bradley–Terry（BT）</strong> 极大似然估计，为 $M$ 个待测系统分配对数实力向量 $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top$，使任意两系统的胜率仅由实力差决定。</p>
+<p><strong>两系统口算锚点</strong>：系统 $A$ 与 $B$ 盲测 40 场，$A$ 胜 30 场、$B$ 胜 10 场（经验胜率 $\frac{3}{4}$），设零和锚定 $\beta_A + \beta_B = 0$。令一阶导数为零得 $\sigma_{\mathrm{sig}}(\beta_A - \beta_B) = \frac{3}{4}$，解出 $\beta_A - \beta_B = \ln 3 \approx 1.10$；按 $400/\ln 10 \approx 173.7$ 换算为 400 分制 Elo，两者分差约 <code>191</code> 分（以 <code>1000</code> 为中轴对应 <code>1095</code> 对 <code>905</code>）。</p>
+<p><strong>对数似然凹性、梯度零点与锚定唯一性</strong>：记 $w_{ij}$ 为系统 $i$ 战胜 $j$ 的总场次，$n_{ij} = w_{ij} + w_{ji}$ 为两者总对决数，成对胜率 $p_{ij} = \sigma_{\mathrm{sig}}(\beta_i - \beta_j) = \bigl(1 + e^{-(\beta_i - \beta_j)}\bigr)^{-1}$。全量对战对数似然为：</p>
+<p>$$\ell(\boldsymbol{\beta}) = \sum_{i \neq j} w_{ij}\ln p_{ij} = \sum_{i \lt  j}\Bigl(w_{ij}(\beta_i - \beta_j) - n_{ij}\ln\bigl(1 + e^{\beta_i - \beta_j}\bigr)\Bigr)$$</p>
+<p>式中：$\ell(\boldsymbol{\beta})$ 仅依赖汇总计数 $w_{ij}, n_{ij}$，天然与对战先后顺序无关。利用 $\frac{\mathrm{d}}{\mathrm{d}z}\ln(1 + e^z) = \sigma_{\mathrm{sig}}(z)$ 对第 $i$ 个实力求一阶偏导，并令梯度为零：</p>
+<p>$$\frac{\partial \ell}{\partial \beta_i} = \sum_{j \neq i}\bigl(w_{ij} - n_{ij}\,p_{ij}\bigr) = 0 \iff \sum_{j \neq i} w_{ij} = \sum_{j \neq i} n_{ij}\,p_{ij}$$</p>
+<p>式中：驻点处每个系统的观测总胜场精确等于模型预测的期望总胜场。再定义非负边权 $a_{ij} = n_{ij}\,p_{ij}(1 - p_{ij}) \ge 0$，计算二阶海森矩阵 $\mathbf{H}_{\mathrm{BT}} = \nabla^2 \ell(\boldsymbol{\beta})$：对角元为 $-\sum_{j \neq i} a_{ij}$，非对角元为 $+a_{ij}$，恰好等于带权对比图拉普拉斯矩阵 $\mathbf{L}_{\mathrm{BT}}$ 的负值。对任意非零向量 $\mathbf{v} \in \mathbb{R}^M$：</p>
+<p>$$\mathbf{v}^\top \mathbf{H}_{\mathrm{BT}} \mathbf{v} = -\mathbf{v}^\top \mathbf{L}_{\mathrm{BT}} \mathbf{v} = -\sum_{i \lt  j} a_{ij}(v_i - v_j)^2 \le 0$$</p>
+<p>式中：二次型恒非正证明 $\ell(\boldsymbol{\beta})$ 在 $\mathbb{R}^M$ 上全局凹。因平移不变性 $p_{ij}(\boldsymbol{\beta} + c\mathbf{1}) = p_{ij}(\boldsymbol{\beta})$，零空间恰由全一向量 $\mathbf{1}$ 张成。当对战有向图强连通（排除“全胜零败”的无界子集）并施加秩一零和锚定 $\sum_{k=1}^M \beta_k = 0$ 后，负对数似然严格凸，存在唯一全局极大似然解 $\hat{\boldsymbol{\beta}}$，线性换算至 400 分制 Elo 记为 $R_i = R_0 + \frac{400}{\ln 10}\hat{\beta}_i$（与 $p_{ij} = (1 + 10^{(R_j - R_i)/400})^{-1}$ 精确等价，见 <a href="15_evaluation-benchmarks-selection.html#sec-15-7-1">第 15 章 §15.7.1</a>）。</p>
+<p><strong>位置互换双序去偏</strong>：面对存在先手偏置 $\delta_{\mathrm{pos}} \in \mathbb{R}$ 的大模型裁判（如偏好先播出的 A 音频），将正序 $(i, j)$ 与反序 $(j, i)$ 胜率联合写为 $p_{i \succ j}^{\mathrm{fwd}} = \sigma_{\mathrm{sig}}(\beta_i - \beta_j + \delta_{\mathrm{pos}})$ 与 $p_{i \succ j}^{\mathrm{rev}} = \sigma_{\mathrm{sig}}(\beta_i - \beta_j - \delta_{\mathrm{pos}})$。强制每对样本双序各评一次（$n_{ij}^{\mathrm{fwd}} = n_{ij}^{\mathrm{rev}}$）时，正反序对数几率平均精确消去先手项：</p>
+<p>$$\frac{1}{2}\left(\operatorname{logit} p_{i \succ j}^{\mathrm{fwd}} + \operatorname{logit} p_{i \succ j}^{\mathrm{rev}}\right) = \frac{1}{2}\Bigl[(\beta_i - \beta_j + \delta_{\mathrm{pos}}) + (\beta_i - \beta_j - \delta_{\mathrm{pos}})\Bigr] = \beta_i - \beta_j$$</p>
+<p>式中：$\operatorname{logit}(p) = \ln\frac{p}{1 - p}$ 为对数几率；在含截距 $\delta_{\mathrm{pos}}$ 的联合 BT 极大似然中，对称双序设计将先手偏置独立吸收进参数 $\delta_{\mathrm{pos}}$，防止排名顺序受播放次序污染。</p>
+<blockquote>
+<p><strong>失效边界</strong>：BT 模型假定偏好满足一维标量传递性；若系统间出现非传递循环（如 A 在安静场胜 B、B 在嘈杂场胜 C、C 在情感场胜 A）或某模型保持 <code>100%</code> 全胜导致完全分离，一维 MLE 会失真或发散至无穷大，须按场景分维度建榜并加入弱高斯先验正则。</p>
 </blockquote>
 <p><a id="e23-03"></a></p>
 <h4 id="e23-03-heading">E23-03：定理证明与退化边界核验（§23.3 · 机器核验 <code>--exercise E23-03</code>）</h4>
@@ -592,7 +638,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 </details>
 <hr />
 <h2 id="sec-23-4">23.4 一阶全景声（FOA）核心结论与 Ch 18 旋转等变索引</h2>
-<p>本节与<a href="18_spatial-array-enhancement-bridge.html#sec-18-3">第 18 章 §18.3</a>共享同一三维右手坐标系（正前 $+x$、正左 $+y$、正上 $+z$；方位角 $\phi$ 左正、仰角 $\theta_{\mathrm{el}}$ 上正）。为避免与第 18 章重复展开，<strong>完整的线性化欧拉动量推导、Wigner-D 置换共轭 $\mathbf{D}^{(1)}(\mathbf{R})=\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$、FuMa 到 AmbiX 线性换算及高阶全景声（HOA）块对角推广统一归口 <a href="18_spatial-array-enhancement-bridge.html#sec-18-3">第 18 章 §18.3</a></strong>；本节仅浓缩供 <code>verify_gate3.py</code> 核验的五条核心结论方程。</p>
+<p>本节与<a href="18_spatial-array-enhancement-bridge.html#sec-18-3">第 18 章 §18.3</a>共享同一三维右手坐标系（正前 $+x$、正左 $+y$、正上 $+z$；方位角 $\phi$ 左正、仰角 $\theta_{\mathrm{el}}$ 上正）。工程接口、阵列物理前端与穿戴延迟墙归口 <a href="18_spatial-array-enhancement-bridge.html#sec-18-3">第 18 章 §18.3–§18.4</a>，本节集中提供可供 <code>verify_gate3.py</code> 核验的核心结论方程以及完整的一阶/高阶 <strong>Wigner-D 球谐旋转群与 FuMa→AmbiX 线性换算证明</strong>（§23.4.3）。</p>
 <h3 id="sec-23-4-1">23.4.1 AmbiX 编码、有功声强与扩散度核心结论</h3>
 <p>远场平面波单位来波矢量 $\vec{u}=[\cos\theta_{\mathrm{el}}\cos\phi,\ \cos\theta_{\mathrm{el}}\sin\phi,\ \sin\theta_{\mathrm{el}}]^\top$ 按 AmbiX（ACN/SN3D）编为四通道，并定义有功声强 $\vec{I}_a$、局部总能 $E$ 与扩散度 $\psi$：</p>
 <p id="eq-23-35" class="equation-anchor">$$\mathbf{b}_{\mathrm{FOA}}(k,\ell) = \begin{bmatrix} W_{\mathrm{FOA}}(k,\ell) \\ Y(k,\ell) \\ Z(k,\ell) \\ X(k,\ell) \end{bmatrix} = \begin{bmatrix} 1 \\ u_y \\ u_z \\ u_x \end{bmatrix} S(k,\ell) \tag{23-35}$$</p>
@@ -611,8 +657,33 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathr
 <p>式中：$\mathbf{R}\in\mathrm{SO}(3)$ 为三维实正交旋转矩阵，$\vec{I}_a'$ 为旋转后声强矢量且欧氏范数严格守恒。</p>
 <p id="eq-23-42" class="equation-anchor">$$\hat{I}_{a,c} = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\, u_c\, S\, e^{\mathrm{j}\Delta\phi_c}\right\} = \lvert S\rvert^2\, u_c \cos(\Delta\phi_c), \qquad c \in \{x, y, z\} \tag{23-42}$$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$\vec{I}_a'$ 为旋转后声强，$\Delta\phi_c$ 为第 $c$ 轴偶极子相对 $W_{\mathrm{FOA}}$ 的相位漂移；漂移达 $\pm\pi/2$ 时该轴定位归零，超过 $\pi/2$ 镜像翻转，下混为单声道则令 $\|\vec{I}_a^{\mathrm{mono}}\|_2=0$、$\psi=1$。完整证明与 FuMa/HOA 换算矩阵直达 <a href="18_spatial-array-enhancement-bridge.html#sec-18-3">第 18 章 §18.3</a>。</p>
+<p><strong>符号速译</strong>：$\vec{I}_a'$ 为旋转后声强，$\Delta\phi_c$ 为第 $c$ 轴偶极子相对 $W_{\mathrm{FOA}}$ 的相位漂移；漂移达 $\pm\pi/2$ 时该轴定位归零，超过 $\pi/2$ 镜像翻转，下混为单声道则令 $\|\vec{I}_a^{\mathrm{mono}}\|_2=0$、$\psi=1$。完整的一阶/高阶 Wigner-D 旋转矩阵证明与 FuMa→AmbiX 线性换算紧接见下方 §23.4.3。</p>
 </blockquote>
+<p><a id="sec-23-4-wigner"></a></p>
+<h3 id="sec-23-4-3-2">23.4.3 Wigner-D 旋转矩阵、FOA/HOA 球谐旋转群闭式性质与 FuMa→AmbiX 变换</h3>
+<p><strong>物理直觉</strong>：当佩戴智能眼镜的听者旋转头部 $\mathbf{R} \in \mathrm{SO}(3)$ 时，远场声源在机载坐标系下的单位来波方向由 $\vec{u}$ 变为 $\vec{u}' = \mathbf{R}\vec{u}$。实球谐基函数按阶数 $n = 0, 1, 2, \dots$ 分裂为相互正交的 $(2n+1)$ 维不变子空间，任意三维旋转只在同阶内部做正交混合，不会发生跨阶串扰。</p>
+<p><strong>绕 $+z$ 轴逆时针旋转 $90^\circ$ 口算例</strong>：声源原在正前方 $\vec{u} = [1, 0, 0]^\top$，AmbiX 编码 $\mathbf{b}_{\mathrm{AmbiX}} = [W_{\mathrm{FOA}}, Y, Z, X]^\top = [1, 0, 0, 1]^\top$。施加绕 $+z$ 轴逆时针 $90^\circ$ 旋转后，来波方向变为正左侧 $\vec{u}' = [0, 1, 0]^\top$，对应新信号 $\mathbf{b}'_{\mathrm{AmbiX}} = [1, 1, 0, 0]^\top$：零阶压力 $W_{\mathrm{FOA}} = 1$ 纹丝不动，一阶偶极分量由 $X = 1$ 精确旋至 $Y = 1$，总声能密度 $E = \frac{1}{2}(1^2 + 1^2) = 1$ 严格守恒。</p>
+<p><strong>一阶实球谐 Wigner-D 闭式正交阵与能量守恒证明</strong>：记笛卡尔振速向量 $\vec{V} = [X, Y, Z]^\top$，AmbiX 按 ACN 序号 <code>(0, 1, 2, 3)</code> 排布为 $\mathbf{b}_{\mathrm{AmbiX}} = [W_{\mathrm{FOA}}, Y, Z, X]^\top$。引入 $3 \times 3$ 正交置换矩阵 $\mathbf{P}_{\mathrm{ACN}}$，其满足 $\mathbf{P}_{\mathrm{ACN}}[X, Y, Z]^\top = [Y, Z, X]^\top$ 且 $\mathbf{P}_{\mathrm{ACN}}^\top \mathbf{P}_{\mathrm{ACN}} = \mathbf{I}_3$，由此构造一阶 Wigner-D 块 $\mathbf{D}^{(1)}(\mathbf{R})$ 与全四通道算子 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$：</p>
+<p>$$\mathbf{P}_{\mathrm{ACN}} = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}, \qquad \mathbf{D}^{(1)}(\mathbf{R}) = \mathbf{P}_{\mathrm{ACN}}\,\mathbf{R}\,\mathbf{P}_{\mathrm{ACN}}^\top, \qquad \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) = \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{D}^{(1)}(\mathbf{R}) \end{bmatrix}$$</p>
+<p>式中：$\mathbf{R} \in \mathrm{SO}(3)$ 为三维实正交旋转矩阵（$\mathbf{R}^\top\mathbf{R} = \mathbf{I}_3,\ \det\mathbf{R} = +1$），$\mathbf{D}^{(1)}(\mathbf{R})$ 为实球谐 1 阶 Wigner-D 旋转阵。将该算子左乘 $\mathbf{b}_{\mathrm{AmbiX}}$ 并展开正交性，可得三条闭式性质：</p>
+<p>$$\begin{aligned}
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\,\mathbf{b}_{\mathrm{AmbiX}}
+&= \begin{bmatrix} W_{\mathrm{FOA}} \\ \mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top (\mathbf{P}_{\mathrm{ACN}}\vec{V}) \end{bmatrix}
+= \begin{bmatrix} W_{\mathrm{FOA}} \\ \mathbf{P}_{\mathrm{ACN}}(\mathbf{R}\vec{V}) \end{bmatrix}
+= \begin{bmatrix} W_{\mathrm{FOA}} \\ Y' \\ Z' \\ X' \end{bmatrix}, \\
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})
+&= \operatorname{diag}\!\left(1,\; \mathbf{P}_{\mathrm{ACN}}\mathbf{R}^\top\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top\right) = \mathbf{I}_4, \\
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2\mathbf{R}_1)
+&= \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\,\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1), \qquad
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}^{-1}) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top.
+\end{aligned}$$</p>
+<p>式中：第一行证实一阶 Wigner-D 旋转矩阵即经 ACN 通道序共轭后的三维正交旋转阵；第二行证实四通道欧氏范数与总声能 $E = \frac{1}{2}(\lvert W_{\mathrm{FOA}}\rvert^2 + \|\vec{V}\|_2^2)$ 严格守恒；第三行证实群同态律且逆旋转直接取转置，无需数值求逆。</p>
+<p><strong>高阶 HOA（$n \ge 2$）块对角推广</strong>：对 $N$ 阶全景声全部 $(N+1)^2$ 个 ACN/SN3D 通道，各阶实球谐基张成独立不可约正交表示 $\mathbf{D}^{(n)}(\mathbf{R}) \in \mathrm{SO}(2n+1)$，总旋转算子呈严格块对角形式：</p>
+<p>$$\mathbf{D}_{\mathrm{HOA}}(\mathbf{R}) = \operatorname{blkdiag}\!\left(1,\; \mathbf{D}^{(1)}(\mathbf{R}),\; \mathbf{D}^{(2)}(\mathbf{R}),\; \dots,\; \mathbf{D}^{(N)}(\mathbf{R})\right)$$</p>
+<p>式中：高阶块 $\mathbf{D}^{(n)}(\mathbf{R})$ 可由 Ivanic–Ruedenberg 递推从一阶块 $\mathbf{D}^{(1)}(\mathbf{R})$ 纯实数逐阶生成；由于各块各自正交，每一阶的声能和 $\sum_{m=-n}^{n}\lvert B_{n,m}\rvert^2$ 在三维旋转下各自独立守恒。</p>
+<p><strong>FuMa 到 AmbiX（ACN/SN3D）精确线性变换</strong>：传统 B-Format 遵循 FuMa 约定 $\mathbf{b}_{\mathrm{FuMa}} = [W_{\mathrm{FOA}}/\sqrt{2},\ X,\ Y,\ Z]^\top$（零阶全向通道带 $-3\ \mathrm{dB}$ 系数且通道按 <code>W-X-Y-Z</code> 排列），转为现代 AmbiX（ACN/SN3D）只需左乘 $4 \times 4$ 稀疏线性变换矩阵 $\mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}$：</p>
+<p>$$\mathbf{b}_{\mathrm{AmbiX}} = \begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X \end{bmatrix} = \begin{bmatrix} \sqrt{2} & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 1 & 0 & 0 \end{bmatrix} \begin{bmatrix} W_{\mathrm{FOA}}/\sqrt{2} \\ X \\ Y \\ Z \end{bmatrix} = \mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}\,\mathbf{b}_{\mathrm{FuMa}}$$</p>
+<p>式中：首行 $\sqrt{2}$ 补齐 FuMa 对零阶全向压力的 $-3\ \mathrm{dB}$ 衰减，后三行完成 <code>[X, Y, Z]</code> 到 <code>[Y, Z, X]</code> 的循环重排。若遗漏该变换直接把 FuMa 送入 AmbiX 管线，水平方位角会整体偏转 $90^\circ$、仰角错位，且有功声强模长缩水至 $1/\sqrt{2}$ 使扩散度 $\psi$ 虚高（呼应 <a href="18_spatial-array-enhancement-bridge.html#sec-18-4-1">第 18 章 §18.4.1</a> 与 <code>E18-11</code>）。</p>
 <figure id="fig-svg_ch23_foa_so3" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch23_foa_so3.svg" title="点击查看原尺寸图"><img alt="图 23-SVG3 FOA 球谐极性与 SO(3) 旋转等变交换图" src="../figures/svg/svg_ch23_foa_so3.svg" /></a><figcaption>图 23-SVG3 FOA 球谐极性与 SO(3) 旋转等变交换图</figcaption></figure>
 <p><strong>读<a class="fig-ref" href="#fig-svg_ch23_foa_so3">图 23-SVG3</a></strong>：左栏展示零阶单极 $W_{\mathrm{FOA}}$ 与三偶极 $(Y,Z,X)$ 单帧破前后混淆；右栏展示 $\mathrm{SO}(3)$ 旋转等变交换图与相对相移余弦衰减约束。</p>
 <blockquote>
@@ -868,13 +939,13 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 </tr>
 <tr>
 <td><strong>§23.3 · <a href="#e23-03"><code>E23-03</code></a></strong></td>
-<td>InfoNCE 互信息下界与 PSD 安全 Bures–Wasserstein FAD</td>
-<td>下界单调逼近真值 <code>1.2819 nats</code>；对角 FAD <code>4.1400</code>；秩亏 <code>n=5&lt;d=12</code> 实值 <code>17.7858</code></td>
+<td>InfoNCE 互信息下界、PSD 安全 FAD、<code>SIM-r</code> 共偏与 BT-Elo</td>
+<td>下界逼近真值 <code>1.28 nats</code>；完全平方对角手算精确为 <code>2</code>；秩亏 <code>n=5&lt;d=12</code> 输出有限实值</td>
 <td>Ch 7–8、Ch 15</td>
 </tr>
 <tr>
 <td><strong>§23.4 · <a href="#e23-04"><code>E23-04</code></a></strong></td>
-<td>FOA AmbiX 有功声强、扩散度与 $\mathrm{SO}(3)$ 旋转等变</td>
+<td>FOA AmbiX 有功声强、Wigner-D 球谐旋转群与 FuMa 变换</td>
 <td>DOA 精确还原；自由/扩散场 $\psi = 0 / 1$；三维旋转协变守恒；单声道强度归零</td>
 <td>Ch 18（阵列桥接）</td>
 </tr>
@@ -944,7 +1015,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="章节翻页"><a href="22_appendix-guide.html">← 附录 B · 学习路线、领域地图、六级排障树与综合实战</a><span></span></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

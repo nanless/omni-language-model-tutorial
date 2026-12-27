@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,6 +127,7 @@ window.MathJax = {
 <li><a href="#sec-21-2">21.2 跨仓库张量轴序与实现约定桥接表（N9）</a></li>
 <li><a href="#sec-21-2-1">21.2.1 主流音频与全模态开源框架张量轴序总对照</a></li>
 <li><a href="#sec-21-2-2">21.2.2 跨仓数学约定六条精确换算公式</a></li>
+<li><a href="#sec-21-2-3">21.2.3 Case-10 第一部分：2.00 s 真实音频全书 9 级端到端张量形状贯通表</a></li>
 <li><a href="#sec-21-3">21.3 双语术语词典单源入口（151 条）</a></li>
 <li><a href="#sec-21-4">21.4 四张核心公式速查卡</a></li>
 <li><a href="#sec-21-4-1">21.4.1 速查卡一：信号前端、STFT、梅尔谱与卷积感受野</a></li>
@@ -144,8 +145,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -166,7 +168,7 @@ window.MathJax = {
     <div class="content">
       <h1>附录 A · 全局符号基准、张量轴序桥接与核心公式口袋书</h1>
 <blockquote>
-<p><strong>单源与互动联动</strong>：全书 <strong>113 个权威符号</strong>以 <a href="../schema/symbols_ssot.json"><code>schema/symbols_ssot.json</code></a> 为机器单源，<strong>151 条双语术语</strong>托管于 <a href="../site/glossary.html">交互词典</a> 与 <a href="../docs/glossary.md"><code>docs/glossary.md</code></a>；配合 <a href="research/01_codecs_and_tokenizers.html">HB-01</a>、<a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>、<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 与 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 核验轴序、延迟与 <code>GiB</code> 显存。</p>
+<p><strong>单源与互动联动</strong>：全书 <strong>113 个权威符号</strong>以 <a href="../schema/symbols_ssot.json"><code>schema/symbols_ssot.json</code></a> 为机器单源，<strong>151 条双语术语</strong>托管于 <a href="../site/glossary.html">交互词典</a> 与 <a href="../docs/glossary.md"><code>docs/glossary.md</code></a>；配合 <a href="research/01_codecs_and_tokenizers.html#sec-2-3">HB-01</a>、<a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>、<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 与 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 核验轴序、延迟与 <code>GiB</code> 显存。</p>
 </blockquote>
 <p>本附录是全书 <strong>全局符号口袋书</strong>：§21.1 锁定 <code>N1</code>–<code>N9</code> 铁律、红队消歧与 A–Z 字典；§21.2 给出跨框架张量轴序与六条换算式；§21.3 直达词典单源；§21.4 浓缩四张公式速查卡；§21.5 指向独立习题册（15 题由 <a href="../codes/chapters/appendix_a/core/numerical_traps.py"><code>numerical_traps.py</code></a> 实现，运行 <code>.venv/bin/python scripts/omni_lab.py run appendix_a</code> 40 ms 全量核验）。</p>
 <h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
@@ -210,8 +212,8 @@ window.MathJax = {
 <h2 id="sec-21-1">21.1 全局符号基准（N1–N9）、红队消歧与 A–Z 口袋字典</h2>
 <p>本节与 <a href="../schema/symbols_ssot.json"><code>schema/symbols_ssot.json</code></a>（<code>schema_version: 2.0.0</code>）保持 100% 同步：保留语音与机器学习跨章无歧义习惯记号，同时锁定三类红队病灶：</p>
 <ul>
-<li><strong>流时间方向统一</strong>：正向 OT-CFM 统一用 $\tau\in[0,1]$，逆向 DDPM/EDM 用 $\tau_{\mathrm{rev}}=1-\tau$ 且速度反号，离散掩码用 $\tau_{\mathrm{mask}}=1-\tau$。</li>
-<li><strong>同章贴脸撞车消歧</strong>：Ch 13/17 区分 $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$ 与 $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$；Ch 10 区分 $M_{\mathrm{hop}}$ 与 $M_{\mathrm{vol}}$；Ch 14 区分 $S_{\mathrm{step}}/S_{\mathrm{spec}}/S_{\mathrm{LM}}$ 及 $\mathbf{Q}/\mathbf{Q}_{\mathrm{int}}/\mathbf{Q}_{\mathrm{rot}}$。</li>
+<li><strong>流时间方向统一</strong>：正向 OT-CFM 统一用 $\tau\in[0,1]$（噪声 $0\to$ 数据 $1$）；逆向 DDPM/EDM 用 $\tau_{\mathrm{rev}}=1-\tau$ 且速度反号；第 17 章掩码扩散逆向时间统一记为 $\tau_{\mathrm{rev}}$，与早期离散掩码记号 $\tau_{\mathrm{mask}}=1-\tau$ 数值等价（皆满足 $0$ 洁净 $\to 1$ 全掩码）。</li>
+<li><strong>同章贴脸撞车与跨章缩写消歧</strong>：Ch 13/17 区分 $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$ 与 $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$；Ch 10 区分 $M_{\mathrm{hop}}$ 与 $M_{\mathrm{vol}}$；Ch 14 区分 $S_{\mathrm{step}}/S_{\mathrm{spec}}/S_{\mathrm{LM}}$ 及 $\mathbf{Q}/\mathbf{Q}_{\mathrm{int}}/\mathbf{Q}_{\mathrm{rot}}$；跨章区分 Ch 6/11 的自适应速率交错架构 <code>ARIA</code> 与 Ch 19 的网页无障碍树标准 <code>WAI-ARIA</code>。</li>
 <li><strong>旧别名收口与禁裸写</strong>：旧别名统一收口至全局基准，禁止裸写温度、CFG、$\beta$ 与 FOA 声压。</li>
 </ul>
 <h3 id="sec-21-1-1">21.1.1 九条全局符号基准（N1–N9）</h3>
@@ -234,8 +236,8 @@ window.MathJax = {
 <tr>
 <td><strong>N2</strong></td>
 <td>流时间与延迟</td>
-<td>正向 $\tau\in[0,1]$；逆向 $\tau_{\mathrm{rev}}=1-\tau$；掩码 $\tau_{\mathrm{mask}}=1-\tau$；门限 $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$；延迟 $\Delta_q$</td>
-<td>不与 $t,n$ 混用；逆向 DDPM/EDM 必写 $\tau_{\mathrm{rev}}$ 并注速度反号</td>
+<td>正向 $\tau\in[0,1]$；逆向 $\tau_{\mathrm{rev}}=1-\tau$（Ch 17 掩码扩散逆向时间统一记为 $\tau_{\mathrm{rev}}$，等价早期 $\tau_{\mathrm{mask}}$）；门限 $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$；延迟 $\Delta_q$</td>
+<td>不与 $t,n$ 混用；逆向 DDPM/EDM 与 Ch 17 掩码扩散均写 $\tau_{\mathrm{rev}}$ 并注与 $\tau$ 互逆</td>
 </tr>
 <tr>
 <td><strong>N3</strong></td>
@@ -295,8 +297,14 @@ window.MathJax = {
 <tr>
 <td>$t,\ \tau$</td>
 <td>扩散时间 / token 步 / 秒 / 门限</td>
-<td>$t$：token 步；$\tau,\tau_{\mathrm{rev}},\tau_{\mathrm{mask}}$：正/逆/掩码流时间；$t_{\mathrm{c}}$：秒；$\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$</td>
+<td>$t$：token 步；$\tau$：正向流时间；$\tau_{\mathrm{rev}}=1-\tau$：逆向扩散与 Ch 17 掩码扩散统一时间（等价早期 $\tau_{\mathrm{mask}}$）；$t_{\mathrm{c}}$：秒；$\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$</td>
 <td>全书</td>
+</tr>
+<tr>
+<td><code>ARIA</code></td>
+<td>交错架构 / 网页无障碍树</td>
+<td>Ch 6、11 专指自适应速率交错（Adaptive Rate Interleaving Architecture）；Ch 19 专指网页无障碍树（WAI-ARIA）</td>
+<td>Ch 6, 11, 19</td>
 </tr>
 <tr>
 <td>$T$</td>
@@ -412,6 +420,12 @@ window.MathJax = {
 <td>同声传译平均 / 长度自适应滞后</td>
 <td>词或 <code>1.5–3.0 s</code></td>
 <td>Ch 4</td>
+</tr>
+<tr>
+<td><code>ARIA</code> / <code>WAI-ARIA</code></td>
+<td>跨章同名缩写消歧：自适应速率交错 vs. 网页无障碍控件树</td>
+<td>Ch 6/11 音频-文本交错；Ch 19 DOM 控件定位</td>
+<td>Ch 6, 11, 19</td>
 </tr>
 <tr>
 <td>$B_{\mathrm{bit}},\ B_{\mathrm{mel}},\ B_{\mathrm{HBM}}$</td>
@@ -697,8 +711,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\tau,\ \tau_{\mathrm{rev}},\ \tau_{\mathrm{mask}},\ \tau_{\mathrm{dns}},\ \tau_{\mathrm{lsh}},\ \tau_{\mathrm{lag}},\ \tau_{\mathrm{sapo}}$</td>
-<td>正/逆/掩码流时间与四类门限/滞后</td>
-<td>$[0,1]$；$\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$</td>
+<td>正/逆流时间（Ch 17 掩码扩散统一记 $\tau_{\mathrm{rev}}$，等价早期 $\tau_{\mathrm{mask}}$）与四类门限/滞后</td>
+<td>$[0,1]$；$\tau_{\mathrm{rev}}=1-\tau$；$\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$</td>
 <td>Ch 5, 8, 11, 13, 17</td>
 </tr>
 <tr>
@@ -839,6 +853,95 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
   <div class="sim-embed-stage"></div>
 </div>
 
+<h3 id="sec-21-2-3">21.2.3 Case-10 第一部分：2.00 s 真实音频全书 9 级端到端张量形状贯通表</h3>
+<p>为把各章独立的张量维度串成一条可逐点心算的物理管道，本节截取随仓真实母源 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav"><code>hero_zh_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio>（<code>16 kHz</code> 单声道 <code>16-bit PCM</code>，全长 <code>3.20 s</code>）的<strong>前 <code>2.00 s</code>（精确 <code>32,000</code> 个采样点，$B = 1$）</strong>，追踪它从声学前端、编解码器、多流主干到 <code>24 kHz</code> 重建波形的完整 9 级张量形状演进。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（级次 / 管线环节）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">级次</th>
+<th scope="col">管线环节</th>
+<th scope="col">张量形状</th>
+<th scope="col">采样率 / 帧率</th>
+<th scope="col">单步时间粒度</th>
+<th scope="col">关键维度契约与主责章节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><strong>1</strong></td>
+<td>16 kHz 原始 PCM 波形</td>
+<td><code>(1, 32000)</code></td>
+<td><code>16,000 Hz</code></td>
+<td><code>0.0625 ms</code></td>
+<td>单声道截齐前 <code>2.00 s</code>（按 <code>N9</code> 扩声道为 <code>(1, 1, 32000)</code>），Ch 0 / Ch 2</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>2</strong></td>
+<td>因果 STFT 与对数梅尔谱</td>
+<td><code>(1, 80, 200)</code></td>
+<td><code>100 Hz</code></td>
+<td><code>10 ms</code></td>
+<td>窗长 <code>400</code> 点、帧移 <code>160</code> 点、<code>80</code> 梅尔带；<code>center=False</code> 避免泄漏未来半窗，Ch 2</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>3</strong></td>
+<td>Whisper / SSL 声学编码器</td>
+<td><code>(1, 100, 1280)</code></td>
+<td><code>50 Hz</code></td>
+<td><code>20 ms</code></td>
+<td>$2\times$ 卷积下采样并转至时间优先 <code>(B, T, d_model)</code>，隐维 <code>1280</code>，Ch 2</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>4</strong></td>
+<td>AuT / 音频适配器压缩</td>
+<td><code>(1, 25, 1280)</code></td>
+<td><code>12.5 Hz</code></td>
+<td><code>80 ms</code></td>
+<td>再做 $4\times$ 时序压缩，与低帧率多模态语言主干时钟对齐，Ch 2 / Ch 6</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>5</strong></td>
+<td>Mimi Split-RVQ 编码输出</td>
+<td><code>(1, 8, 25)</code></td>
+<td><code>12.5 Hz</code></td>
+<td><code>80 ms</code></td>
+<td>先重采样至 <code>24 kHz</code>（<code>48,000</code> 点），总步幅 <code>1920</code> 下采样；上游输出 <code>(B, Q, T)</code>，Ch 3 / <a href="research/01_codecs_and_tokenizers.html#sec-2-1">HB-01</a></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>6</strong></td>
+<td><strong>红灯 <code>N9</code> 轴序转置边界</strong></td>
+<td><code>(1, 8, 25) → (1, 25, 8)</code></td>
+<td><code>12.5 Hz</code></td>
+<td><code>80 ms</code></td>
+<td>强制 <code>np.swapaxes(codes, 1, 2)</code>；若误用 <code>reshape</code>，在 <code>0.64 s</code>（$T=Q=8$）下静默通过并绞碎码本，§21.2.1 / <a href="research/01_codecs_and_tokenizers.html#sec-2-3">HB-01</a></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>7</strong></td>
+<td>Moshi 多流 LM 输入序列</td>
+<td><code>(1, 25, 8)</code></td>
+<td><code>12.5 Hz</code></td>
+<td><code>80 ms</code></td>
+<td>转为 <code>(B, T, Q)</code> 后按声学 1 步延迟对齐，每步承载 1 帧 8 层码本，Ch 6 / Ch 9</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>8</strong></td>
+<td>17 路隐态主干融合表征</td>
+<td><code>(1, 25, 4096)</code></td>
+<td><code>12.5 Hz</code></td>
+<td><code>80 ms</code></td>
+<td><code>1</code> 路文本流 + <code>8</code> 路系统流 + <code>8</code> 路用户流共 <code>17</code> 路嵌入聚合进 <code>d_model=4096</code> 主干，Ch 6 / Ch 9</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>9</strong></td>
+<td>Mimi 因果解码 24 kHz 波形</td>
+<td><code>(1, 48000)</code></td>
+<td><code>24,000 Hz</code></td>
+<td><code>0.0417 ms</code></td>
+<td><code>25</code> 帧 × <code>1920</code> 点还原精确 <code>2.00 s</code> 波形（完整 <code>(1, 1, 48000)</code>）；需环形状态缓存 + 互补 Hann OLA，Ch 3</td>
+</tr>
+</tbody>
+</table></div>
+<p>这条 9 级链路构成全书端到端排障的几何尺标：第 1→2 级锁死采样率与梅尔标度，第 5→6 级卡住 <code>N9</code> 轴序红灯，第 7→8 级决定 15 分钟通话的 KV 显存预算，第 8→9 级守住流式解码实时率与块边界零爆音。线上多红灯并发故障的逐级取证与修复闭环，承接见 <a href="22_appendix-guide.html#sec-22-3-3">附录 B §22.3.3（Case-10 第二部分）</a>。</p>
 <hr />
 <h2 id="sec-21-3">21.3 双语术语词典单源入口（151 条）</h2>
 <p>为保证全书术语零重复维护、零口径漂移，全部 <strong>151 条中英双语规范术语</strong>（含 A–Z 缩写索引、大白话释义、常见误区与主讲章节）单源托管于以下两处入口：</p>
@@ -946,7 +1049,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
     <nav class="pager" aria-label="章节翻页"><a href="20_clinical-neuro-and-scientific-acoustics.html">← 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="22_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

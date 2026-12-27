@@ -349,7 +349,7 @@ class TestRealVoiceAudioAndNegativeMutation(unittest.TestCase):
             self.assertIn("LibriVox", json.dumps(clip, ensure_ascii=False) + json.dumps(manifest, ensure_ascii=False))
 
     def test_real_voice_player_parity_zh_en(self):
-        audio_re = re.compile(r'<audio\b[^>]*class="audio-sample"[^>]*src="([^"]*real_voice/[^"]+)"', re.I)
+        audio_re = re.compile(r'<audio\b[^>]*class="audio-sample"[^>]*src="([^"]*real_voice/rv_\d+_\d+\.wav)"', re.I)
         m = load_manifest()
         pages = [
             chapter_by_code_pkg(pkg, m)["html"]

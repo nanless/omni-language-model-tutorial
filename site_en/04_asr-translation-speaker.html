@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -92,7 +92,7 @@ window.MathJax = {
 <li><a href="#sec-4-3-4">4.3.4 Active Simultaneous Translation Pillars</a></li>
 <li><a href="#sec-4-3-5">4.3.5 Isochronic Dubbing &amp; Cross-Lingual Timbre Fidelity</a></li>
 <li><a href="#sec-4-4">4.4 [★★ Advanced] Speaker Verification, Diarization &amp; Target Speaker Extraction</a></li>
-<li><a href="#sec-4-4-1">4.4.1 Speaker Verification: ReDimNet2, ECAPA-TDNN &amp; AAM-Softmax Hypersphere Margins</a></li>
+<li><a href="#sec-4-4-1">4.4.1 Speaker Verification: ReDimNet2, ECAPA-TDNN &amp; AAM-Softmax (ArcFace) Hypersphere Margins</a></li>
 <li><a href="#sec-4-4-2">4.4.2 Diarization Evolution, PIT Disambiguation &amp; SOT Serialization</a></li>
 <li><a href="#sec-4-4-3">4.4.3 Multi-Talker Metrics: DER Overlap Floor &amp; cpWER vs. tcpWER</a></li>
 <li><a href="#sec-4-4-4">4.4.4 Cocktail-Party Target Speaker Extraction (TSE / PSE / AV-TSE) &amp; Anti-Hallucination</a></li>
@@ -157,7 +157,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -180,7 +181,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>Estimated Reading Time</strong>: About <strong>45–55 minutes</strong> for a full read from scratch, or <strong>20 minutes</strong> via the fast-track delta below if you already know Transformers.</p>
 <p><strong>Skip-to-Audio-Delta for Text-LLM Engineers</strong>: If you already work with autoregressive text decoding, four mechanisms here have no pure-text counterpart. First, <strong>CTC blanks and 2D RNN-T/TDT lattices</strong> (§4.1): speech lacks frame-aligned labels, and pure autoregressive decoders hallucinate endless loops over silence without monotonic guardrails. Second, <strong>the streaming engineering layer around ASR</strong> (§4.2): LCP anti-flicker, hotword tries, orthogonal hallucination projection, and <code>FORBID-ITN</code>. Third, <strong>simultaneous lag metrics that resist length gaming</strong> (§4.3: <code>LAAL</code> and adaptive monotonic read/write). Fourth, <strong>cocktail-party target speaker extraction</strong> (§4.4.4): voiceprint-enrolled PSE, lip-guided zero-enrollment AV-TSE, and dual-stage silence gating against waveform hallucination.</p>
-<p><strong>Prerequisites &amp; Hands-On Entry</strong>: This chapter builds on <a href="02_acoustic-frontends-ssl.html">Chapters 0–2</a> (<a href="03_neural-codecs-tokenizers.html">Chapter 3</a> discrete codecs are optional for §4.1–§4.2). Run the 10-second micro-toy <code>.venv/bin/python scripts/omni_lab.py toy 04</code> (backed by Audio Pack v2 <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav"><code>hero_en_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> to compare CTC greedy collapse and silence repetition hallucinations), or open <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en">Sim-04</a> and <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a>. Zero-GPU exercises start at <code>.venv/bin/python scripts/omni_lab.py run E04-02 --trace</code>.</p>
+<p><strong>Prerequisites &amp; Hands-On Entry</strong>: This chapter builds on <a href="02_acoustic-frontends-ssl.html">Chapters 0–2</a> (<a href="03_neural-codecs-tokenizers.html">Chapter 3</a> discrete codecs are optional for §4.1–§4.2). Run the 10-second micro-toy <code>.venv/bin/python scripts/omni_lab.py toy 04</code> (backed by Audio Pack v2 <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav"><code>hero_en_cafe_clean_3200ms.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> to compare CTC greedy collapse and silence repetition hallucinations), or open <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en">Sim-04</a> and <a href="../site_en/ecosystem.html#tab-sota"><code>ecosystem.html#tab-sota</code></a>. Zero-GPU exercises start at <code>.venv/bin/python scripts/omni_lab.py run E04-02 --trace</code>.</p>
 </blockquote>
 <p>Picture a noisy international call: cafe chatter overlaps two people interrupting each other, speakers mix languages and numbers mid-sentence, and live captions cannot invent <em>"Thank you for watching"</em> during pauses, flicker back and forth on screen, or mangle idioms like <em>"three or four people"</em> into <em>"34 people"</em>. Following the real signal path, this chapter clears four single-stream listening stages: <code>§4.1 Hear the Words</code> (four ASR paradigms), <code>§4.2 Stabilize the Stream</code> (endpointing, hotwords, anti-hallucination, and post-ASR text), <code>§4.3 Translate Live</code> (simultaneous interpretation), and <code>§4.4 Know Who Speaks</code> (speaker verification, diarization, overlapped ASR, and cocktail-party target speaker extraction).</p>
 <blockquote>
@@ -302,6 +303,14 @@ P(\ell, t-1)\, P(k \mid \mathbf{h}_t), & \text{if } k \ne \ell_{\mathrm{end}}
 \end{aligned} \tag{4-2}
 $$</p>
 <p>Here $\ell_{\mathrm{end}}$ is the last character of prefix $\ell$ and $\ell \oplus k$ appends $k$ (the empty prefix skips line 2 and always takes the $k \ne \ell_{\mathrm{end}}$ branch). On our <code>[6, 4]</code> integer table, at $t=1$ empty <code>""</code> holds blank-tail <code>6</code> and <code>"a"</code> holds non-blank-tail <code>4</code>. At $t=2$, <code>"a"</code> collects blank-tail $4 \times 6 = 24$ (path <code>a,_</code>) plus non-blank-tail $6 \times 4 + 4 \times 4 = 40$ (<code>_,a</code> and <code>a,a</code>), totaling <strong><code>64 / 100</code></strong>—already far ahead of empty <code>""</code> at <code>36 / 100</code>. Wide-beam prefix search matches exact forward DP on <code>E04-02</code>.</p>
+<p><strong>Beam Width $B=2$ 3-Step Prefix Pruning Tree (Homophone Race)</strong>: With dense homophones, prefix beam search retains only the top-$B$ total-probability prefixes at each frame and prunes all others immediately. Consider spoken <code>"to buy"</code> with per-frame core posteriors at $t=1$ (<code>two:0.45, to:0.40, too:0.15</code>), $t=2$ (<code>_:0.80, two:0.10, to:0.10</code>), and $t=3$ (<code>buy:0.70, by:0.20, _:0.10</code>). A lightweight language model leaves <code>"to buy"</code> and <code>"two buy"</code> unpenalized while multiplying rare <code>"too by"</code> by <code>0.1</code>:</p>
+<pre><code class="language-text">t=1 expand:  &quot;two&quot;(0.45)  |  &quot;to&quot;(0.40)  |  &quot;too&quot;(0.15)  --&gt; B=2 prune: keep &quot;two&quot;(0.45), &quot;to&quot;(0.40); drop &quot;too&quot;
+                  |              |
+t=2 absorb:  &quot;two&quot;: P_b=0.36 + P_nb=0.045 = 0.405  |  &quot;to&quot;: P_b=0.32 + P_nb=0.040 = 0.360  (blank &amp; hold merge)
+                  |              |
+t=3 append:  &quot;two buy&quot;(0.2835) | &quot;to buy&quot;(0.2520) | &quot;two by&quot;(0.0810)  --&gt; B=2 final: keep &quot;two buy&quot;/&quot;to buy&quot;
+</code></pre>
+<p>This 3-step tree highlights two engineering principles. First, at $t=2$, paths <code>"two,_"</code> and <code>"two,two"</code> merge into one prefix <code>"two"</code>, stopping equivalent alignments from crowding out the beam. Second, low-probability <code>"too"</code> is pruned at $t=1$ so <code>"too by"</code> is never expanded at $t=3$. However, if noisy acoustics knock the true first word outside top-$B$ at $t=1$, no downstream LM can rescue it later—which is why production homophone-rich ASR sets $B \in [8, 16]$.</p>
 <h3 id="sec-4-1-2">4.1.2 From 1D CTC to the 2D $(t, u)$ RNN-T Lattice</h3>
 <p>CTC carries two structural limits: conditional independence across frames (no internal language model) and the hard ceiling $U \le T$. <strong>RNN-Transducer (RNN-T, <code>arXiv:1211.3711</code>)</strong> upgrades the 1D conveyor belt into a 2D chessboard spanning acoustic frames $t \in \{1,\dots,T\}$ horizontally and emitted symbols $u \in \{0,\dots,U\}$ vertically. Each step either emits a blank to advance right ($t \to t+1$) or emits a real symbol to climb upward ($u \to u+1$). Multiple vertical emissions per frame lift the $U \le T$ ceiling, while a prediction network $\mathbf{g}_u$ conditions every decision on prior emitted text.</p>
 <figure id="fig-svg_ch04_ctc_rnnt_grid" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch04_ctc_rnnt_grid.svg" title="Open full-size figure"><img alt="Figure 4-SVG-2: Comparison of 1D CTC path collapse, 2D RNN-T lattice, and TDT diagonal frame-skipping" src="../figures_en/svg/svg_ch04_ctc_rnnt_grid.svg" /></a><figcaption>Figure 4-SVG-2: Comparison of 1D CTC path collapse, 2D RNN-T lattice, and TDT diagonal frame-skipping</figcaption></figure>
@@ -401,8 +410,16 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-svg_arch_ch04_whisper_parakeet_qwen3asr" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg" title="Open full-size figure"><img alt="Figure 4-ARCH-1: Four-generation ASR architecture panorama (Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR)" src="../figures_en/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg" /></a><figcaption>Figure 4-ARCH-1: Four-generation ASR architecture panorama (Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR)</figcaption></figure>
+<p><em>Figure 4-ARCH-1 dissects dataflow, frame-rate compression, and anti-hallucination guards across four ASR flagships: from 30-second full-chunk autoregressive dictation to frame-skipping transducers, single-pass parallel CTC, and 12.5 Hz LLM-ASR with forced alignment and silence gating.</em></p>
+<p><strong>Four-Generation Flagship 1-2-1 Architecture Dissection</strong>:</p>
+<ul>
+<li><strong>One evolutionary thread</strong>: All four models advance toward higher acoustic compression and cleaner separation between monotonic alignment and contextual correction. They progress from 50 Hz full-chunk encoder-decoders to 12.5 Hz frame-skipping transducers, single-pass non-autoregressive CTC, and native LLM projectors.</li>
+<li><strong>Two decisive contrasts</strong>: First, <strong>full-chunk AED vs. frame-skipping and parallel NAR</strong>. <code>Whisper</code> zero-pads clips to 30 s (<code>(B, 1500, 1280)</code>) for out-of-the-box multilingual zero-shot transcription, yet slows short utterances and relies on three heuristics against silence loops. <code>Parakeet-TDT</code> pairs 8×-downsampled FastConformer (<code>12.5 Hz</code>) with diagonal skips $d\in\{0..4\}$ to hit <code>14,320×</code> throughput with native word timestamps. <code>Granite 5.0 TurboCTC</code> emits all frame posteriors in one parallel pyramid-Conformer pass, reaching <code>21,435×</code> throughput with <code>&lt; 3%</code> silence hallucinations (similarly, non-autoregressive multi-task <strong>SenseVoice</strong> runs transcription, LID, and emotion/event recognition in one ~10 ms pass). Second, <strong>cross-modal projectors and closed-loop LLM-ASR</strong>. <code>Qwen3-ASR</code> feeds a <code>12.5 Hz</code> AuT encoder through frame-stacked linear projection into an LLM (whereas <strong>Q-Former</strong> compresses long audio into fixed sliding-window queries with higher compression but softer timing; see <a href="research/02_asr_tts_and_omni_models.html#sec-2-2"><code>HB-02 §2.2</code></a>). Contextual correction across 30 languages and 22 dialects lowers 9-Set WER to <code>6.15%</code>, while <code>Qwen3-ForcedAligner-0.6B</code>, VAD, and LCP lock down timestamps and hallucinations.</li>
+<li><strong>One selection boundary</strong>: Choose <code>Granite 5.0 TurboCTC</code> or <code>Parakeet-TDT</code> for ultra-fast batch transcription, and choose <code>Qwen3-ASR</code> with mandatory VAD silence gating for noisy multilingual or dialectal speech. Always keep A100 8-Set and H200 9-Set benchmarks strictly separate.</li>
+</ul>
 <h3 id="sec-4-1-5">4.1.5 Active Open-Source ASR Pillars (Locked Benchmark Protocols)</h3>
-<p>Never mix ASR numbers across different test suites or GPUs. The table below isolates active open-source pillars alongside classic A100 anchors (commercial API pricing, 7/8/9-set quarterly matrices, broad-language backbones, and earlier releases live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>):</p>
+<p>Never mix ASR numbers across different test suites or GPUs. The table below isolates active open-source pillars alongside classic A100 anchors (commercial API pricing, 7/8/9-set quarterly matrices, and reproduction recipes live in <a href="../site_en/ecosystem.html#tab-sota"><code>ecosystem.html#tab-sota</code></a> and <a href="research/02_asr_tts_and_omni_models.html#sec-4"><code>HB-02 §4</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Active Open-Source Pillar (Size) / Architecture)"><table>
 <thead>
 <tr>
@@ -417,51 +434,51 @@ $$</p>
 <tr>
 <td><strong>Cohere Transcribe 2</strong> (2B)</td>
 <td>FastConformer + light AED</td>
-<td>9-Set: <strong>4.97</strong> (7 public <code>4.39</code>)</td>
+<td>9-Set: <strong>4.97</strong> (7-Set <code>4.39</code>)</td>
 <td>$8{,}718\times$ (H200)</td>
 <td>Apache-2.0; 14-language accuracy leader</td>
 </tr>
 <tr>
 <td><strong>Nemotron 3.5 Transcribe</strong> (30B-A4B)</td>
-<td>Long-context enc + MoE</td>
-<td>9-Set: <strong>6.13</strong> (7 public <code>5.51</code>)</td>
+<td>Long-window enc + MoE</td>
+<td>9-Set: <strong>6.13</strong> (7-Set <code>5.51</code>)</td>
 <td>$473\times$ (H200)</td>
-<td>OpenMDW-1.1; 1-hour ASR + AST + diarization</td>
+<td>OpenMDW-1.1; 1 h multitask context</td>
 </tr>
 <tr>
 <td><strong>Qwen3-ASR-1.7B</strong></td>
 <td>AuT 12.5 Hz + Qwen3</td>
 <td>9-Set: <strong>6.15</strong> (7-Set <code>5.59</code>)</td>
 <td>$836\times$ (H200)</td>
-<td>Apache-2.0; 30 languages + 22 dialects + ForcedAligner</td>
+<td>Apache-2.0; 30 languages + 22 dialects</td>
 </tr>
 <tr>
 <td><strong>Granite 5.0 TurboCTC</strong> (470M)</td>
 <td>Pyramid Conformer + CTC</td>
 <td>9-Set EN-v1: 7.41</td>
 <td><strong>$21{,}435\times$</strong> (H200)</td>
-<td>Apache-2.0; extreme non-autoregressive throughput</td>
+<td>Apache-2.0; non-autoregressive speed leader</td>
 </tr>
 <tr>
 <td><strong>Parakeet-TDT-0.6B v3</strong></td>
 <td>FastConformer + TDT</td>
 <td>9-Set: 6.95 (8-Set <code>6.32</code>)</td>
 <td>$14{,}320\times$ (H200)</td>
-<td>CC-BY-4.0; 25 European languages frame-skipping</td>
+<td>CC-BY-4.0; 25 European languages streaming</td>
 </tr>
 <tr>
 <td><strong>FireRedASR2S</strong> (LLM stack)</td>
 <td>Encoder + LLM + VAD/Punc</td>
 <td>4-Set ZH avg CER: <strong>2.89</strong></td>
 <td>—</td>
-<td>Apache-2.0; Mandarin &amp; 19-dialect production stack</td>
+<td>Apache-2.0; Mandarin &amp; 19 dialects</td>
 </tr>
 <tr>
 <td><strong>Canary-Qwen-2.5B</strong> (8-Set anchor)</td>
 <td>FastConformer + Qwen3</td>
-<td>8-Set: <strong>5.63</strong> (A100 frontier)</td>
+<td>8-Set: <strong>5.63</strong> (A100)</td>
 <td>$418\times$ (A100)</td>
-<td>CC-BY-4.0; vs. <code>Whisper-large-v3</code> (<code>7.44%</code>)</td>
+<td>CC-BY-4.0; vs. <code>Whisper-v3</code> (<code>7.44%</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -658,7 +675,64 @@ P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middl
 \mathrm{LAAL}(\mathbf{X}, \mathbf{y}, \mathbf{y}^*) = \frac{1}{t_{\mathrm{cut}}(|\mathbf{X}|)} \sum_{t=1}^{t_{\mathrm{cut}}(|\mathbf{X}|)} \left( d(t) - \frac{t - 1}{\gamma^*} \right)
 \end{aligned} \tag{4-11}
 $$</p>
-<p>Here $|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ are source duration, hypothesis length, and reference length (<code>E04-12</code>, <code>E04-13</code>). On a <code>10 s</code> source (<code>10</code>-word reference), over-generating <code>20</code> words at <code>0.5 s</code> each fools classic <code>AL</code> into reporting <strong><code>-4.25 s</code></strong>, whereas <code>LAAL</code> sets $\gamma^* = 20/10 = 2$ words/s and exposes the real <strong><code>+0.50 s</code></strong> positive lag.</p>
+<p>Here $|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ are source duration, hypothesis length, and reference length (<code>E04-12</code>, <code>E04-13</code>). Both classic <code>AL</code> slope definitions leak: hypothesis-based $\mathrm{AL}_{\mathrm{hyp}}$ drops below <code>0 s</code> on short hypotheses, whereas reference-based $\mathrm{AL}_{\mathrm{ref}}$ reports <strong><code>-4.25 s</code></strong> when over-generating <code>20</code> words at <code>0.5 s</code> each on a <code>10 s</code> source (<code>10</code>-word reference). <code>LAAL</code> seals both sides via $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$, setting $\gamma^* = 20/10 = 2$ words/s and exposing the real <strong><code>+0.50 s</code></strong> positive lag.</p>
+<p><strong>German SOV → English SVO 6-Step Walkthrough: Wait-2 Wrong-Verb Guess vs. AlignAtt / EMMA Dynamic Wait</strong>. Split a German verb-final clause into 6 chunks: <code>"Ich | gestern | im Café | einen Kaffee | getrunken | habe"</code> (literal order: <code>I | yesterday | in-the cafe | a coffee | drunk | have</code>). The main verb <code>getrunken</code> arrives only at chunk 5, whereas natural English SVO places the verb right after the subject: <em>"Yesterday at the cafe, I </em><em>drank</em><em> a coffee."</em> Trace how both policies diverge step by step:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Step / Incoming German Chunk (SOV))"><table>
+<thead>
+<tr>
+<th scope="col">Step</th>
+<th scope="col">Incoming German Chunk (SOV)</th>
+<th scope="col">Fixed Wait-2 Action &amp; Emitted English</th>
+<th scope="col">AlignAtt / EMMA Adaptive Action &amp; Emitted English</th>
+<th scope="col">Engineering Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Ich</code></td>
+<td><code>READ</code> (buffers until $k=2$ chunks arrive)</td>
+<td><code>READ</code> (attention stays pinned on trailing edge)</td>
+<td>Both wait; matched lag</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>gestern</code></td>
+<td><code>WRITE</code> → <code>Yesterday</code> (reads 2, emits 1)</td>
+<td><code>WRITE</code> → <code>Yesterday,</code> (time frame stable)</td>
+<td>Adaptive policy moves cleanly</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>im Café</code></td>
+<td><code>WRITE</code> → <code>Yesterday at the cafe, I</code></td>
+<td><code>WRITE</code> → <code>Yesterday at the cafe, I</code> (locative locked)</td>
+<td>Both reach the subject slot</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>einen Kaffee</code></td>
+<td><code>WRITE</code> → <code>…**ordered**</code> (<strong>wrong-verb guess!</strong>)</td>
+<td><strong><code>READ</code> (hold 1 chunk)</strong> (object arrived, verb attention still stuck at tail)</td>
+<td><strong>Wait-2 commits a wrong verb permanently</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>getrunken</code></td>
+<td><code>WRITE</code> → <code>…a coffee</code> (cannot retract <code>"ordered"</code>)</td>
+<td><code>WRITE</code> → <code>…**drank a coffee**</code> (flushes true verb + object at once)</td>
+<td><strong>AlignAtt/EMMA clears the verb blind spot</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>habe</code></td>
+<td><code>WRITE</code> → period (mistranslation locked in)</td>
+<td><code>WRITE</code> → period (zero semantic error)</td>
+<td>Waiting 1 extra chunk preserves full meaning</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fixed Wait-$k$ traps cross-order language pairs in a no-win tradeoff. Small $k$ forces blind verb guesses, while large $k$ wastes latency on monotonic clauses. Adaptive policies emit immediately when alignment stabilizes and pause one chunk whenever a verb waits at clause end. For parameter redlines and live troubleshooting of <code>SeamlessStreaming</code> and <code>Hibiki</code> (<code>ARCH-34</code>), see <a href="research/02_asr_tts_and_omni_models.html#sec-3"><code>HB-02 §3</code></a>.</p>
 <h3 id="sec-4-3-3">4.3.3 Adaptive Read/Write (AlignAtt / EMMA) &amp; Evaluation Protocol</h3>
 <p>Adaptive policies skip blind waiting. <strong>AlignAtt</strong> (<code>2305.11408</code>) inspects cross-attention peak frame $j^*$ on an offline AED with zero retraining—issuing <code>WRITE</code> whenever $J - j^* \ge f$ and <code>READ</code> otherwise. <strong>EMMA</strong> (<code>2312.04515</code>, inside <code>SeamlessStreaming</code>) removes MMA's <code>0/0</code> singularity via pure multiply-add recursion, updating arrival probability $q_{i,j}$ and expected alignment $\alpha_{i,j}$ from stop probability $p_{i,j}$:</p>
 <p id="eq-4-12" class="equation-anchor">$$
@@ -671,16 +745,18 @@ q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j-1} + \alpha_{i-1, j}\quad (j \ge 2
 $$</p>
 <p>Here arriving at $(i, j)$ comes either from sliding right past $(i, j-1)$ without stopping or dropping down from the previous word at $(i-1, j)$, then multiplying by stop probability $p_{i,j}$ (<code>E04-14</code>). Production benchmarking combines <code>SimulEval</code> (<code>2007.16193</code>), <code>LAAL</code>, and text-free semantic score <code>BLASER 2.0</code> across <code>CoVoST 2</code>, <code>CVSS</code>, and <code>FLEURS-R</code>.</p>
 <figure id="fig-29" class="book-figure"><a class="figure-original" href="../figures_en/fig29_ch05_s2st_waitk_lagging.png" title="Open full-size figure"><img loading="lazy" alt="Figure 29: Negative-AL loophole, LAAL correction, and adaptive read/write quality-latency frontier" src="../figures_en/fig29_ch05_s2st_waitk_lagging.png" /></a><figcaption>Figure 29: Negative-AL loophole, LAAL correction, and adaptive read/write quality-latency frontier</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-29">Figure 29</a> (left) shows short hypotheses pushing classic <code>AL</code> below <code>0 s</code> while <code>LAAL</code> restores positive lag; on the right, adaptive policies lift translation quality sharply at the same <code>~1.5 s</code> latency.</em></p>
+<p><em><a class="fig-ref" href="#fig-29">Figure 29</a> (left) shows short hypotheses pushing hypothesis-scaled <code>AL_hyp</code> below <code>0 s</code> (while reference-scaled <code>AL_ref</code> drops to <code>-4.25 s</code> on 20-word over-generation), and <code>LAAL</code> sealing both sides to restore positive lag. On the right, adaptive policies lift translation quality sharply at the same <code>~1.5 s</code> latency.</em></p>
 <h3 id="sec-4-3-4">4.3.4 Active Simultaneous Translation Pillars</h3>
-<p>Production simultaneous systems center on sparse MoE (<code>Hy-SimulMT-30B-A3B</code>), delayed multi-stream duplexing (<code>Hibiki</code> / <code>Hibiki-Zero</code>, <code>Seed-LiveInterpret 2.0</code>), and discrete-unit architectures (<code>SeamlessStreaming</code>). Full commercial service tables and language matrices live in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>.</p>
+<p>Production simultaneous systems center on sparse MoE (<code>Hy-SimulMT-30B-A3B</code>), delayed multi-stream duplexing (<code>Hibiki</code> / <code>Hibiki-Zero</code>, <code>Seed-LiveInterpret 2.0</code>), and discrete-unit architectures (<code>SeamlessStreaming</code>). Full commercial service tables and language matrices live in <a href="../site_en/ecosystem.html#tab-repos"><code>ecosystem.html#tab-repos</code></a>, while simultaneous tuning redlines and <code>ARCH-34</code> live in <a href="research/02_asr_tts_and_omni_models.html#sec-3"><code>HB-02 §3</code></a>.</p>
 <h3 id="sec-4-3-5">4.3.5 Isochronic Dubbing &amp; Cross-Lingual Timbre Fidelity</h3>
 <p>Film dubbing enforces lip-open duration ratio $\rho_{\mathrm{iso}} = D_{\mathrm{tgt}} / D_{\mathrm{src}} \in [0.90, 1.10]$ by pairing length-controlled translation, pause-slot alignment, and speaking-rate control (connecting to <a href="05_tts-speech-generation.html">Chapter 5</a> and <a href="19_embodied-av-avatars-gui-agents.html">Chapter 19</a>). Preventing source-accent leakage during cross-lingual voice cloning requires disentangling content, prosody, and timbre (e.g., <code>Vevo</code> <code>2502.07243</code>) and running blind listening tests that score speaker similarity and target-language accent separately.</p>
 <hr />
 <h2 id="sec-4-4">4.4 <code>[★★ Advanced]</code> Speaker Verification, Diarization &amp; Target Speaker Extraction</h2>
-<p>Real meetings and edge devices go beyond words to answer four escalating questions: is this the enrolled user (<strong>Speaker Verification, SV</strong>), who spoke when (<strong>Diarization</strong>), what did overlapping talkers each say (<strong>Multi-Talker ASR</strong>), and <strong>how do we pull out only the target talker in a cocktail party without hallucinating speech when they stay quiet (TSE / PSE / AV-TSE)</strong>?</p>
-<h3 id="sec-4-4-1">4.4.1 Speaker Verification: ReDimNet2, ECAPA-TDNN &amp; AAM-Softmax Hypersphere Margins</h3>
-<p>Speaker verification maps enrollment and test clips to unit embeddings $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ scored by cosine similarity. Core backbones include variable-length <strong><code>ReDimNet2</code></strong> (<code>arXiv:2603.11841</code>, MIT, <code>0.287% EER</code> on VoxCeleb1-O), lightweight <strong>ECAPA-TDNN</strong> (<code>2005.07143</code>), noise-robust <strong>WavLM</strong>, and the <strong>WeSpeaker</strong> toolkit. To pack one speaker's utterances tightly on the unit hypersphere, <strong>AAM-Softmax</strong> (<code>arXiv:1801.07698</code>) adds an angular penalty $m$ (e.g., <code>0.2 rad</code> $\approx 11.5^\circ$) to the true class angle and scales logits by radius $s \in [16, 32]$. Deployment evaluates equal error rate <code>EER</code> and cost-weighted <code>minDCF</code> across threshold $\eta$:</p>
+<p>Real meetings and edge devices go beyond words to answer four escalating questions: is this the enrolled user (<strong>Speaker Verification, SV</strong>), who spoke when (<strong>Diarization</strong>), what did overlapping talkers each say (<strong>Multi-Talker ASR</strong>), and <strong>how do we pull out only the target talker in a cocktail party without hallucinating speech when they stay quiet (TSE / PSE / AV-TSE)</strong>? Figure 4-ARCH-2 maps the end-to-end closed loop first. Stage 1 anchors identity via voiceprints or 25 fps lip motion, Stage 2 runs streaming diarization and target extraction in parallel, and Stage 3 uses four-state occlusion hold plus dual-stage silence gating to feed clean target audio into ASR without bystander hallucinations.</p>
+<figure id="fig-svg_arch_ch04_speaker_redimnet_sortformer_tse" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_ch04_speaker_redimnet_sortformer_tse.svg" title="Open full-size figure"><img alt="Figure 4-ARCH-2: Three-stage speaker intelligence closed-loop architecture (ReDimNet2 / ECAPA-TDNN / DiariZen / Sortformer / PSE)" src="../figures_en/svg/svg_arch_ch04_speaker_redimnet_sortformer_tse.svg" /></a><figcaption>Figure 4-ARCH-2: Three-stage speaker intelligence closed-loop architecture (ReDimNet2 / ECAPA-TDNN / DiariZen / Sortformer / PSE)</figcaption></figure>
+<p><em>Figure 4-ARCH-2 chains three speaker-intelligence stages: Stage 1 locks identity with <code>ReDimNet2</code>/<code>ECAPA-TDNN</code> or lip ASD, Stage 2 tracks turns via <code>DiariZen</code>/<code>Streaming Sortformer</code> and extracts target spectra via PSE/AV-TSE, and Stage 3 enforces four-state hold and <code>-40 dB</code> closed-mouth gating against hallucination.</em></p>
+<h3 id="sec-4-4-1">4.4.1 Speaker Verification: ReDimNet2, ECAPA-TDNN &amp; AAM-Softmax (ArcFace) Hypersphere Margins</h3>
+<p>Speaker verification maps enrollment and test clips to unit embeddings $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ scored by cosine similarity. Core backbones include variable-length <strong><code>ReDimNet2</code></strong> (<code>arXiv:2603.11841</code>, MIT, <code>0.287% EER</code> on VoxCeleb1-O), lightweight <strong>ECAPA-TDNN</strong> (<code>2005.07143</code>), noise-robust <strong>WavLM</strong>, and the <strong>WeSpeaker</strong> toolkit. To pack one speaker's utterances tightly on the unit hypersphere, <strong>AAM-Softmax (ArcFace, Additive Angular Margin Softmax, <code>arXiv:1801.07698</code>)</strong> adds an angular penalty $m$ (e.g., <code>0.2 rad</code> $\approx 11.5^\circ$) to the true class angle and scales logits by radius $s \in [16, 32]$. Deployment evaluates equal error rate <code>EER</code> and cost-weighted <code>minDCF</code> across threshold $\eta$:</p>
 <p id="eq-4-13" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{L}_{\mathrm{AAM}} &= -\frac{1}{N}\sum_{i=1}^{N} \ln \frac{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right)}{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right) + \sum_{j \ne y_i} \exp\!\left(s\cos\theta_{i, j}\right)}, \\
@@ -724,7 +800,7 @@ $$</p>
 <li><strong>Frame-Level Cross-Attention</strong>: Preserve the enrollment clip as a frame-level key/value sequence ($\mathbf{K}_{\mathrm{enr}}, \mathbf{V}_{\mathrm{enr}}$) rather than pooling into one vector. Each incoming mixture frame queries the closest enrollment vowel and formant habits dynamically, mitigating timbre drift across long and short utterances at the cost of per-layer cross-attention compute.</li>
 <li><strong>Block-Causal KV Conditioning</strong>: For streaming Transformer or UDiT enhancement backbones, precompute enrollment frames into a read-only static prefix KV cache pinned to the left of the timeline. As each new mixture chunk arrives, block-causal self-attention reuses that prefix with zero recomputation while advancing the rolling chunk cache—combining deep attention separation with strict single-chunk latency.</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Conditioning Mechanism / Compute &amp; Memory Profile)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Conditioning Mechanism / Compute &amp; Memory Profile)"><table>
 <thead>
 <tr>
 <th scope="col">Conditioning Mechanism</th>
@@ -775,7 +851,7 @@ $$</p>
 <li><strong>Layer with spatial arrays and ASR anti-hallucination</strong>: On multi-mic hardware, apply <a href="18_spatial-array-enhancement-bridge.html#sec-18-1-2">Chapter 18 §18.1.2</a> ("array first, codec second") spatial beamforming first, feed the cleaned beam into PSE or AV-TSE, and guard downstream ASR with §4.2.3 VAD and subspace projection.</li>
 </ol>
 <p>Verify the gain math in pure integers across two channels—channel 1 carrying target speech (amplitude <code>10</code>) and channel 2 carrying a bystander (amplitude <code>10</code>). When the target speaks, FiLM applies $\boldsymbol{\gamma} = [2, 0], \boldsymbol{\beta} = [0, 0]$, boosting the target to <strong><code>20</code></strong> and zeroing the bystander to <strong><code>0</code></strong>. When the target stays silent, suppose over-extraction leaks amplitude <code>2</code> from the bystander (only <code>14 dB</code> below <code>10</code>, still loud enough to trigger false ASR). Engaging the dual-stage silence gate ($g_{\mathrm{gate}} = 0.05$) crushes residual amplitude down to <strong><code>0.1</code></strong>, achieving <strong><code>40 dB</code> deep suppression</strong> and zero ASR hallucination.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Approach / Prerequisites)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Approach / Prerequisites)"><table>
 <thead>
 <tr>
 <th scope="col">Approach</th>
@@ -812,7 +888,7 @@ $$</p>
 <hr />
 <h2 id="sec-4-5">4.5 Failure-Boundary Ledger &amp; Workbook</h2>
 <h3 id="sec-4-5-1">4.5.1 Chapter Failure-Boundary Ledger</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Mechanism / Falsifiable Failure Boundary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Mechanism / Falsifiable Failure Boundary)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism</th>
@@ -882,7 +958,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

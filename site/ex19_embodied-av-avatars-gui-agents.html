@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -403,6 +404,55 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-19"></a></p>
+<h2 id="h2-系统设计-capstone-cap-19">系统设计 Capstone（CAP-19）</h2>
+<h3 id="h3-场景与系统目标-承接-case-09">场景与系统目标（承接 Case-09）</h3>
+<p>为一间高噪车间服务台设计一套<strong>双轨具身视听交互系统</strong>：前端面对车间机械噪声与多说话人干扰，交互侧须驱动 <code>90 Hz</code> 实时数字人面孔提供语音问答，执行侧则连接一台以 $v_0 = 1.0\ \mathrm{m/s}$ 巡航、最大制动减速度 $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$ 的协作机械臂（人机安全净空红线 $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$）。请交付一份可落地的端到端架构设计文档，满足以下四项硬约束：</p>
+<ol>
+<li><strong>4 麦物理前端契约</strong>：采用同源时钟 <code>4</code> 麦均匀线阵（间距 <code>4 cm</code>），按“原始相干 PCM $\to$ AEC $\to$ WPE $\to$ MVDR 零陷波束”顺序输出，严守先阵列、后神经编码边界（说明为何不能先单麦独立压缩再上云波束形成）。</li>
+<li><strong><code>90 Hz</code> 数字人口型同步与锁相门禁</strong>：以 <code>24 kHz</code> 硬件音频主时钟派生全链路共享呈现时间戳（PTS），按全仓统一符号 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 严守 <strong>ITU-R BT.1359 安全窗 <code>[-125, +45] ms</code></strong> 与 <strong>EBU R37 特写严格窗 <code>[-60, +40] ms</code></strong>；说明 <code>3DGS / Blendshape 90 Hz</code>（渲染 <code>&lt; 45 ms</code>）与 <code>2D</code> 像素视频扩散（<code>&gt; 350 ms</code>）在持音缓冲与首包延迟上的取舍，并给出打断瞬间 <code>120 ms</code> 升余弦阻尼收口参数。</li>
+<li><strong>ISO 13850 硬件急停旁路与双轨时钟隔离</strong>：遵照机械安全急停原则（ISO 13850：急停回路独立于慢速可编程规划与云端网络，触发后硬中断直达伺服抱闸并锁定至人工复位），设计 <code>&lt; 50 ms</code> 本地硬件急停旁路（含 <code>&gt; 2 kHz</code> 接触声高频监测与惊呼/退缩多模态预警），核验 <code>35 ms</code> 触发延迟下的总制动位移与安全余量。</li>
+<li><strong>双项强制故障推演</strong>（须逐项给出定量核算与架构级修复）：<ul>
+<li><strong>故障推演 A（口型同步失锁与 <code>LSE-C</code> 评测盲点）</strong>：上线后某版本将音视频拆至独立节点转码且未启用 PTS 持音锁相，线上日志显示 SyncNet <code>LSE-C = 1.10</code>（看似良好），但抽检发现声音整体滞后画面 <code>120 ms</code>（$\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$）。请判定其相对 BT.1359 与 EBU R37 两道窗口的合规状态，拆解为何不能单靠 <code>LSE-C</code> 放行，并设计双联门禁与修复方案。</li>
+<li><strong>故障推演 B（云端急停路由叠动作块阻塞酿成撞击）</strong>：某次发版将“停！”口令识别迁回云端且等待当前 <code>0.5 s</code> 动作块播完，导致总触发延迟升至 <code>730 ms</code>。在 $v_0 = 1.0\ \mathrm{m/s}$、$a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$、$d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$ 下，计算发生撞击的精确时刻与最终越线距离，并给出符合 ISO 13850 的端侧隔离与降级保护方案。</li>
+</ul>
+</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100 分评审量规（CAP-19 Rubric）与参考要点</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（评审维度 / 分值）"><table>
+<thead>
+<tr>
+<th scope="col">评审维度</th>
+<th scope="col" style="text-align: right;">分值</th>
+<th scope="col">满分核心判据（定量与工程要点）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 4 麦物理前端与多时钟锁相</strong></td>
+<td style="text-align: right;"><strong>25 分</strong></td>
+<td>明确同源时钟相干 PCM 域先做 AEC $\to$ WPE $\to$ MVDR 再进神经编码；引用相位破坏律（<code>60°</code> 独立抖动跌 <code>14.7 dB</code> SINR）；以 <code>24 kHz</code> 音频主时钟作唯一 PTS 原点并配 PLL/ASRC 补偿 <code>100 ppm</code> 晶振漂移（1 小时 <code>360 ms</code>）。</td>
+</tr>
+<tr>
+<td><strong>2. 90 Hz 口型同步与双窗口门禁</strong></td>
+<td style="text-align: right;"><strong>25 分</strong></td>
+<td>准确使用 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 且符号不写反；区分 <strong>ITU-R BT.1359 <code>[-125, +45] ms</code></strong> 与 <strong>EBU R37 <code>[-60, +40] ms</code></strong>；论证 <code>90 Hz</code> 3DGS/Blendshape（<code>&lt; 45 ms</code>）较 2D 扩散（<code>&gt; 350 ms</code>）在首包与持音上的决定性优势；补齐打断 <code>120 ms</code>（$K=3$）升余弦阻尼。</td>
+</tr>
+<tr>
+<td><strong>3. ISO 13850 本地硬件急停与安全隔离</strong></td>
+<td style="text-align: right;"><strong>30 分</strong></td>
+<td>独立铺设绕开云端 LLM 与 <code>0.5～2.0 s</code> 动作块的本地硬件急停旁路；算清 $d_{\mathrm{decel}} = 1.0^2 / (2\times 2.0) = \mathbf{25.0\ \mathrm{cm}}$，加上 <code>35 ms</code> 反应滑行 <code>3.5 cm</code> 得总制动 <strong><code>28.5 cm</code></strong>（稳留 <strong><code>11.5 cm</code></strong> 净空）；叠加 <code>&gt; 2 kHz</code> 接触声与多模态惊呼/退缩预警，并注明实体机须按 ISO/TS 15066 与 ISO 13850 做硬线安全认证。</td>
+</tr>
+<tr>
+<td><strong>4. 两项故障推演定量分析与修复</strong></td>
+<td style="text-align: right;"><strong>20 分</strong></td>
+<td><strong>推演 A（10 分）</strong>：指明 $\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$ 虽贴近 BT.1359 <code>-125 ms</code> 边线，但已越出 EBU R37 <code>-60 ms</code> 特写窗 <code>60 ms</code>；指出 <code>LSE-C</code> 仅度量谷底尖锐度而掩盖恒定滞后，门禁须联合卡死 $\lvert\hat{\Delta}_{\mathrm{AV}}\rvert$ 落窗与零偏移距离 $d(0)$，并通过共享 PTS 持音锁相修复。<br><strong>推演 B（10 分）</strong>：算清 <code>730 ms</code> 反应阶段匀速滑行 <strong><code>73.0 cm</code></strong>，早在 <strong><code>t = 400 ms</code></strong> 即撞穿 <code>40.0 cm</code> 红线（最终 <code>1,230 ms</code> 停在 <strong><code>98.0 cm</code></strong>，越线 <strong><code>58.0 cm</code></strong>）；修复须将急停下沉至本地硬件硬中断旁路，在心跳丢失或云端超时时自动限速或安全抱闸。</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
 <blockquote>
 <p><strong>本章如果只记住 3 件事 &amp; 下一章阅读导航</strong></p>
 <ol>
@@ -416,7 +466,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex18_spatial-array-enhancement-bridge.html">← 习题册 · 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="ex20_clinical-neuro-and-scientific-acoustics.html">习题册 · 第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

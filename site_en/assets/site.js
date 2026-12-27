@@ -322,7 +322,8 @@
 
   function setChapterCompleted(pageKey, done, silent) {
     if (!pageKey || pageKey === "index.html" || pageKey === "labs.html" ||
-        pageKey === "ecosystem.html" || pageKey === "glossary.html") {
+        pageKey === "ecosystem.html" || pageKey === "glossary.html" ||
+        pageKey === "architectures.html") {
       return false;
     }
     var st = loadProgressState();
@@ -369,7 +370,8 @@
   function recordLastVisited(scrollPct) {
     var pageKey = getCurrentPageKey();
     if (!pageKey || pageKey === "index.html" || pageKey === "labs.html" ||
-        pageKey === "ecosystem.html" || pageKey === "glossary.html") {
+        pageKey === "ecosystem.html" || pageKey === "glossary.html" ||
+        pageKey === "architectures.html") {
       return;
     }
     var st = loadProgressState();

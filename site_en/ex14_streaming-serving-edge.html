@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -321,7 +322,7 @@ window.MathJax = {
 </ul>
 <p><a id="e14-16"></a></p>
 <h4 id="e14-16-heading">E14-16 <code>[★ Advanced · Hand Calc + Lab]</code>: <code>SPAR-K</code> Periodic Early Exit &amp; Layerwise <code>AudioKV</code> Compression</h4>
-<p>Using Eq. <code>(14-21)</code> and <code>(14-21b)</code> (<code>chapter13_experiments.py</code>): (1) on a 32-layer model over 120 frames ($L_{\mathrm{exit}}=16,\ \delta_{\mathrm{sh}}=0.06,\ \lambda_{\mathrm{kv}}=0.94,\ \kappa_{\mathrm{ref}}=0.08$), compare naive continuous exit vs. periodic full refresh ($P=4$) on peak drift and compute savings; (2) for a 32L, 8-KV-head, $d_k=128, S=16384$ FP16 cache keeping <code>25%</code> on the first 12 layers and <code>60%</code> on the last 20 layers, find compressed MiB and percent saved.</p>
+<p>Solve two parts using Eq. <code>(14-21)</code> and <code>(14-21b)</code> (<code>chapter13_experiments.py</code>). First, on a 32-layer model over 120 frames ($L_{\mathrm{exit}}=16,\ \delta_{\mathrm{sh}}=0.06,\ \lambda_{\mathrm{kv}}=0.94,\ \kappa_{\mathrm{ref}}=0.08$), compare naive continuous exit against periodic full refresh ($P=4$) on peak drift and compute savings. Second, for a 32L, 8-KV-head, $d_k=128, S=16384$ FP16 cache keeping <code>25%</code> on the first 12 layers and <code>60%</code> on the last 20 layers, compute compressed MiB and percent saved.</p>
 <ul>
 <li><strong>Reference answer</strong>: (1) Naive exit climbs toward <code>1.0</code> (120-frame peak <strong><code>0.9994</code></strong>), while <code>SPAR-K</code> steady-state peak stays <strong><code>0.1815</code></strong> (<strong><code>5.51×</code></strong> lower) with <strong><code>37.5%</code></strong> layer compute saved; (2) full <code>2048.0 MiB</code> shrinks to <code>15</code> effective layers = <strong><code>960.0 MiB</code></strong> (<strong><code>53.12%</code></strong> saved).</li>
 </ul>
@@ -332,15 +333,62 @@ window.MathJax = {
 <li><strong>Reference answer</strong>: Evictions fire at units 38 and 44 (<strong><code>2</code></strong> evictions, 6 units / <code>600</code> tokens each, cumulative <strong><code>1200</code></strong> discarded, offset <code>1200</code>), ending at $n_{\mathrm{past}} = \mathbf{3556}$; shifted dot product matches to machine precision, while unshifted phase-gap distortion reaches <strong><code>2.6508</code></strong>.</li>
 </ul>
 </details>
+<p><a id="cap-14"></a></p>
+<h4 id="h4-cap-14-system-design-capstone-h100-e">CAP-14 <code>[System Design · Capstone]</code>: H100 &amp; Edge <code>200 ms</code> Three-Pool Serving and Heterogeneous Quantization Architecture</h4>
+<p><strong>Engineering Scenario</strong>: Design a cloud-edge streaming inference architecture for a live voice assistant team serving two target runtimes. First, a <strong>cloud production rack</strong> built on single-GPU <code>80 GiB</code> H100 nodes (scaling to multi-GPU pools) must hold <strong><code>TTFA &lt;= 200 ms</code></strong> at <code>B = 32</code> concurrent streams (<code>8K</code> audio context), measured at the first playable PCM sample with at least <code>15 GiB</code> of VRAM headroom per card. Second, an <strong>offline edge fallback</strong> on a <code>16 GiB</code> laptop (plus a <code>&lt;= 3 GiB</code> flagship phone profile) must sustain unbounded full-duplex dialogue without metallic buzz, smeared sibilants, or long-turn attention collapse.</p>
+<p><strong>Required Deliverables</strong>:
+1. Build a <strong>7-stage <code>200 ms</code> first-packet time ledger</strong> and a <strong><code>B = 32</code> bandwidth-and-VRAM dual-wall budget</strong>. State the exact boundary between three-pool disaggregation (<code>vLLM-Omni / SGLang-Omni</code>) and single-GPU <code>VoxServe 100/32 SM</code> spatial partitioning, and justify zero-copy hidden-state transport across pools.
+2. Specify a <strong>three-subsystem heterogeneous quantization plan</strong> across Thinker, audio encoder, and vocoder. Explain why keeping the vocoder in FP16/FP32 is economically tiny using outlier dead-zone math and <code>Snake</code> second-harmonic amplification, and place <code>IntMeanFlow</code> (<code>2–4 NFE</code>) plus <code>SPAR-K</code> periodic refresh inside the pipeline.
+3. Design the on-device <code>llama.cpp-omni</code> three-thread async pipeline, <code>4000/3500</code> dual-watermark sliding eviction, and <code>-N_disc</code> RoPE backward rotation (including whole multimodal unit alignment), then list silicon fallback checkpoints against <a href="research/04_serving_edge_and_voice_agents.html#sec-3">HB-04 §3</a> and <a href="research/04_serving_edge_and_voice_agents.html#sec-5">HB-04 §5</a>.</p>
+<p><strong>Two Production Post-Mortems (Required)</strong>:
+- <strong>Failure Drill A (Fake TTFA + Latency Snowball)</strong>: After canary launch, HTTP dashboards report <code>TTFB = 14 ms</code> and mean <code>RTF = 0.88</code>, yet agents hear audible clicks every few seconds and p99 throughput collapses under a <code>116/16 SM</code> split. Identify every root cause and write verifiable remediation settings.
+- <strong>Failure Drill B (Blanket INT4 + Missing RoPE Shift)</strong>: The mobile team compresses the entire 9B stack to per-tensor INT4 to save RAM. Twenty minutes into a call, sibilants dissolve into gritty hiss, vowels ring with metallic buzz, and responses turn incoherent. Diagnose both acoustic and attention failures and write a step-by-step fix checklist.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Grading Rubric & Key Checkpoints (Expand to Verify)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Grading Dimension / Max Points)"><table>
+<thead>
+<tr>
+<th scope="col">Grading Dimension</th>
+<th scope="col" style="text-align: right;">Max Points</th>
+<th scope="col">Full-Credit Standard (Deduct for Missing Quantitative Evidence)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Dual-Wall Capacity &amp; <code>200 ms</code> Ledger</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Closes all 7 stages to <code>200 ms</code> (client, SFU, encoder, Thinker, Talker, WOLA, downlink/PLC); computes $\min(C_{\max}^{\mathrm{BW}}, C_{\max}^{\mathrm{VRAM}})$ with strict binary <code>GiB</code> vs. decimal <code>GB/s</code> conversion; defines the three-pool vs. <code>100/32 SM</code> boundary and <code>2,048×</code> hidden-state SHM/NCCL transport.</td>
+</tr>
+<tr>
+<td><strong>2. Heterogeneous Quantization &amp; Speedup Stack</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Assigns Thinker (<code>FP8</code>/<code>Q4_K_M</code> + emotion probe), encoder (<code>W4A8</code>/dynamic INT8, banning <code>W4A4</code>), and vocoder (<code>FP16/FP32</code> or <code>T-Mimi</code> FP32 tail); explains <code>[100,2,1,1]</code> dead-zone zeroing and <code>Snake</code> second-harmonic amplification; integrates <code>IntMeanFlow</code> <code>2–4 NFE</code> and <code>SPAR-K</code> refresh.</td>
+</tr>
+<tr>
+<td><strong>3. Edge Three-Thread &amp; Sliding RoPE Design</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Maps LLM/TTS/T2W steady-state cadence and <code>break_event</code> barge-in; specifies pinned anchors, <code>4000/3500</code> hysteresis, whole-unit eviction, and surviving-key rotation $\mathbf{R}(-N_{\mathrm{disc}})$; includes Apple ANE, Hexagon, and Dimensity fallback plus thermal checks.</td>
+</tr>
+<tr>
+<td><strong>4. Two Production Post-Mortems &amp; Fixes</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td><strong>Drill A</strong>: Pinpoints the 44-byte WAV header <code>TTFB</code> trap (switch to first playable PCM <code>TTFA</code>), single-spike latency snowballs (keep <code>RTF &lt;= 0.70</code> + jitter buffer), and <code>116/16 SM</code> vocoder starvation (restore async <code>100/32 SM</code>); <strong>Drill B</strong>: Pinpoints vocoder INT4 <code>Snake</code> buzz, per-tensor outlier sibilant zeroing (switch to per-channel + FP32 tail), and missing RoPE shift flipping relative attention offsets.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Self-assessment bands</strong>: <code>90–100</code> ready to ship; <code>75–89</code> tighten memory unit conversions or quantitative remediation parameters; <code>&lt; 75</code> review <a href="14_streaming-serving-edge.html#sec-14-2">Chapter 14 §14.2–§14.5</a> and recompute the dual ledger against <a href="../site_en/ecosystem.html#tab-ops"><code>ecosystem.html#tab-ops</code></a>.</li>
+</ul>
+</details>
 <blockquote>
-<p><strong>Next Chapter Navigation</strong>: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to <strong><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Quantitative Leaderboards, Evaluation Red Lines &amp; System Selection</a></strong> to enforce the four audio evaluation red lines and four-layer commercial license sign-off.</p>
+<p><strong>Next Chapter Navigation</strong>: With streaming engines, heterogeneous quantization, and edge deployment in place, advance to <strong><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Quantitative Leaderboards, Evaluation Red Lines &amp; System Selection</a></strong> to enforce the four audio evaluation guardrails and four-layer commercial license sign-off.</p>
 </blockquote>
 <hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex13_audio-reinforcement-learning.html">← Workbook · Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a><a href="ex15_evaluation-benchmarks-selection.html">Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

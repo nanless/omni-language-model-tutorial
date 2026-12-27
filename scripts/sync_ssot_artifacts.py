@@ -30,7 +30,20 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 
 VALID_LABS = {"lab01", "lab02", "lab03", "lab04", "lab05", "lab06"}
-VALID_TOYS = {"sim01", "sim02", "sim04", "sim09", "sim12", "sim13", "sim14", "sim16"}
+VALID_TOYS = {
+    "sim01",
+    "sim02",
+    "sim04",
+    "sim09",
+    "sim12",
+    "sim13",
+    "sim14",
+    "sim16",
+    "sim17",
+    "sim18",
+    "sim19",
+}
+VALID_MICRO_TOYS = {f"toy{i:02d}" for i in range(1, 15)}
 VALID_TOOLS = VALID_LABS | VALID_TOYS
 
 SYMBOL_REQUIRED_FIELDS = (
@@ -330,7 +343,7 @@ def validate_glossary_ssot(glossary_data: dict[str, Any], *, root: Path = ROOT) 
             elif not isinstance(term[key], str) or not term[key].strip():
                 errors.append(f"glossary_ssot[{term.get('id', idx)}]: {key!r} must be non-empty string")
         for lab in term.get("related_labs", []):
-            if lab not in VALID_TOOLS:
+            if lab not in VALID_TOOLS and lab not in VALID_MICRO_TOYS:
                 errors.append(f"glossary_ssot[{term.get('id', idx)}]: unknown lab/sim id {lab!r}")
         tid = term.get("id")
         if isinstance(tid, str):
@@ -401,7 +414,7 @@ def validate_beginner_qa(qa_data: dict[str, Any], *, root: Path = ROOT) -> list[
         if lab is not None and lab != "" and lab not in VALID_LABS:
             errors.append(f"beginner_qa[{iid}]: invalid related_lab {lab!r}")
         toy = item.get("related_toy")
-        if toy is not None and toy != "" and toy not in VALID_TOYS:
+        if toy is not None and toy != "" and toy not in VALID_TOYS and toy not in VALID_MICRO_TOYS:
             errors.append(f"beginner_qa[{iid}]: invalid related_toy {toy!r}")
 
         for href_k, anchor_map in (("target_href_zh", zh_anchors), ("target_href_en", en_anchors)):

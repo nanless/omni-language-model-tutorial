@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 2 章 · 听觉前端、自监督编码器与跨模态投影 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -154,8 +154,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -525,6 +526,10 @@ $$</p>
 </div>
 
 <hr />
+<blockquote>
+<p><strong>101 垫脚石：Conformer 四段三明治（现代语音编码器主力积木）</strong>
+标准 Transformer 擅长抓整句长距语义，但对相邻几十毫秒的清辅音突变不够敏感。<strong>Conformer</strong>（卷积增强 Transformer）把局部卷积夹进注意力两侧，叠成四段三明治：<strong>前馈半步（<code>½ FFN</code>）→ 多头自注意力（抓全局上下文）→ 深度可分离卷积模块（门控加局部 <code>Conv1D</code> 抠短时声学细节）→ 前馈半步（<code>½ FFN</code>）</strong>，尾端接层归一化。<code>FastConformer</code> 在入口改用 <code>8×</code> 深度可分离步幅卷积，是下文 NEST 等流式与自监督底座的核心骨架。</p>
+</blockquote>
 <h2 id="sec-2-3">2.3 自监督语音、通用音频与音乐表征编码器</h2>
 <p>把文本 BERT 的完形填空搬到语音上会撞上一道核心障碍：<strong>声音是连续浮点帧，没有有限词典</strong>；直接对遮蔽梅尔帧回归 MSE，参数会被消耗在记忆底噪与细碎音色上。现代听觉自监督学习（SSL）的全部演进，都在回答同一件事：如何给连续声音构造稳定、高质量的掩码预测目标。</p>
 <figure id="fig-96" class="book-figure"><a class="figure-original" href="../figures/fig96_concept_ssl_masking_hubert_beats.png" title="点击查看原尺寸图"><img loading="lazy" alt="图96 三类自监督掩码预测机制对比：HuBERT/WavLM 离线聚类、BEST-RQ 随机投影量化与 Audio-MAE/BEATs 二维谱块建模" src="../figures/fig96_concept_ssl_masking_hubert_beats.png" /></a><figcaption>图96 三类自监督掩码预测机制对比：HuBERT/WavLM 离线聚类、BEST-RQ 随机投影量化与 Audio-MAE/BEATs 二维谱块建模</figcaption></figure>
@@ -646,7 +651,16 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>其余多语种与长尾编码器家族（XLS-R、MMS、w2v-BERT 2.0、Data2Vec 2.0、mHuBERT-147、XEUS、SPARC、Sylber 等）及季度版本追踪，均已归档至课程站<a href="../site/ecosystem.html">全景生态看板（ecosystem.html）</a>与 <a href="research/01_codecs_and_tokenizers.html">HB-01</a>。</p>
+<p>其余多语种与长尾编码器家族（XLS-R、MMS、w2v-BERT 2.0、Data2Vec 2.0、mHuBERT-147、XEUS、SPARC、Sylber 等）及季度版本追踪，均已归档至课程站<a href="../site/ecosystem.html#tab-repos">全景生态看板（ecosystem.html）</a>与 <a href="research/01_codecs_and_tokenizers.html#sec-5">HB-01 §5</a>。</p>
+<figure id="fig-svg_arch_ch02_ssl_wavlm_beats_mert" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch02_ssl_wavlm_beats_mert.svg" title="点击查看原尺寸图"><img alt="图 2-ARCH-1：自监督听觉前端四大路线整机架构对比（WavLM / BEST-RQ / BEATs / EAT-MERT）" src="../figures/svg/svg_arch_ch02_ssl_wavlm_beats_mert.svg" /></a><figcaption>图 2-ARCH-1：自监督听觉前端四大路线整机架构对比（WavLM / BEST-RQ / BEATs / EAT-MERT）</figcaption></figure>
+<p><em>图 2-ARCH-1 给出四大自监督编码器家族的端到端模块流、张量维度与伪标签路线对比，便于按“语音主干 / 千万小时多语 / 通用声景 / 音乐对齐”对号入座。</em></p>
+<h4 id="h4-四大自监督听觉前端整机剖析-wavlm-旗舰-三路线紧凑卡">四大自监督听觉前端整机剖析（WavLM 旗舰 + 三路线紧凑卡）</h4>
+<ul>
+<li><strong>旗舰主讲 · WavLM（离线聚类 + 混叠去噪标杆）</strong>：输入端将 <code>16 kHz</code> 主说话人波形与时长占比低于 <code>50%</code> 的噪声或干扰人声在线混叠，经 7 层步幅卷积下采样为 <code>50 Hz</code> 序列 <code>(B, 50T, 768)</code>；中段送入带<strong>门控相对位置偏置（Gated Relative Position Bias）</strong>的 Transformer 主干，在掩码位置只用低温余弦分类头预测主说话人的干净离线 HuBERT K-means 标签（两轮 <code>K=100 → 500</code>）。借此一套权重同时学会音素建模、声纹锁定与单通道抗噪，成为 ASR、声纹验证与 Mimi 语义蒸馏的常青教师。<strong>失效边界</strong>：一维单通道语音先验处理多声部环境声与交响乐存在结构上限，且不可盲目抽取最顶层（须配合式 <code>2-10</code> SUPERB 层融合或验证集中高层）。</li>
+<li><strong>BEST-RQ / NVIDIA NEST（随机固定尺免聚类）</strong>：<code>100 Hz</code> 梅尔谱经 FastConformer <code>8×</code> 卷积压至 <code>12.5–25 Hz</code> <code>(B, 12.5T, 512)</code>，直接乘以完全冻结的随机投影矩阵并查冻结码本最近邻，单轮交叉熵即可在千万小时多语语料上直训，彻底免去离线聚类 I/O；<strong>失效边界</strong>：极小语料下随机尺的音素纯度略弱于多轮精炼聚类。</li>
+<li><strong>BEATs / OpenBEATs（二维谱块交替自举）</strong>：把谱图切成二维 <code>16×16</code> 时频谱块送入双向 ViT 编码器（<code>75%</code> 谱块掩码），从随机投影起步与迭代声学 Tokenizer 交替蒸馏，产出高语义声音事件码，同步保留多声部并发谐波与瞬态（SALMONN 声景搭档）；<strong>失效边界</strong>：整句双向非因果，低延迟流式须改分块前端。</li>
+<li><strong>EAT &amp; MERT（EMA 潜空间预测 / 音乐 CQT 双师）</strong>：EAT 结合 <code>80%</code> 大块逆块掩码与高动量 <code>0.999</code> EMA 教师做帧+句双 MSE 对齐，强于通用声景理解；MERT 联合声学 RVQ 与按每八度 12 半音等比切频的恒定 Q 变换（CQT）双师蒸馏，保持高低八度和弦几何不变，是第 8 章音乐表征对齐（REPA）首选教师；<strong>失效边界</strong>：二者对精细音素边界均弱于纯语音 WavLM。</li>
+</ul>
 <h3 id="sec-2-3-5">2.3.5 潜空间表征预测（EAT）与音乐自监督表征（MERT / MuQ）</h3>
 <p>纯语音编码器把声音当成单声部一维时间串，而雨声叠吉他与交响乐是二维时频同时发声的。通用音频编码器因此将梅尔谱切成二维时频块（如 <code>16×16</code>），并从重建底层像素跃迁至<strong>在潜空间追赶指数滑动平均（EMA）教师</strong>。让免梯度教师以高动量 $\eta \in (0.99, 0.9999)$ 慢速更新 $\boldsymbol{\theta}_{\mathrm{tea}} \leftarrow \eta\,\boldsymbol{\theta}_{\mathrm{tea}} + (1 - \eta)\,\boldsymbol{\theta}_{\mathrm{stu}}$，能杜绝师生同步坍缩为全零常数输出。</p>
 <p><strong>EAT</strong>（<code>arXiv:2401.03497</code>）在此基础上采用<strong>逆块掩码</strong>——不同于随机撒点容易靠相邻可见块插值偷懒，它故意大块涂黑 <code>80%</code> 谱图、只留零散几小块可见窗口，再同时用平方误差对齐被遮蔽块的帧级特征与整段音频的句级池化向量：</p>
@@ -660,7 +674,7 @@ $$</p>
 <blockquote>
 <p><strong>符号速译与 15 秒整数心算</strong>：$\hat{\mathbf{h}}_t^{\mathrm{stu}}, \bar{\mathbf{h}}_t^{\mathrm{tea}} \in \mathbb{R}^{d_a}$ 为学生在掩码块 $t \in \mathcal{M}$ 的预测特征与教师顶 $K_L$ 层平均归一化目标；$\hat{\mathbf{g}}^{\mathrm{stu}}, \bar{\mathbf{g}}^{\mathrm{tea}}$ 为句级全局均值特征（去掉该项会削弱整段音频分类与检索判别力）。若某掩码块误差为 <code>[2, -1, 0, 1]</code>（平方和 $4+1+0+1 = \mathbf{6}$）、句级误差为 <code>[1, 1, 0, 0]</code>（平方和 <strong><code>2</code></strong>），合计 $\mathcal{L}_{\mathrm{EAT}} = 6 + 2 = \mathbf{8}$；动量取 $\eta = 0.999$ 时，每步只混入 <code>0.1%</code> 新权重，经 <code>1,000</code> 步初始权重仍留约 <code>37%</code>，起平滑稳压作用。</p>
 </blockquote>
-<p><strong>音乐自监督（MERT / MuQ）</strong>：语音梅尔标度在高频大幅拉宽频带，会破坏音乐按<strong>每八度 12 半音（频率比 $2^{1/12}$）</strong>对齐的泛音列。<strong>MERT</strong>（<code>arXiv:2306.00107</code>）引入“声学 RVQ + 乐理恒定 Q 变换（CQT）”双教师——CQT 按钢琴半音等比切频格，使高低八度同一和弦在谱图上几何同形，成为<a href="08_music-sfx-av-generation.html">第 8 章</a>音乐流匹配表征对齐（REPA）的首选教师；<strong>MuQ 与 MuQ-MuLan</strong>（<code>arXiv:2501.01108</code>）则改用可学习梅尔残差量化（Mel-RVQ）自监督并对齐中英曲风文本。早期二维谱图与对比音频编码器谱系完整索引见 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/01_codecs_and_tokenizers.html">HB-01</a>。</p>
+<p><strong>音乐自监督（MERT / MuQ）</strong>：语音梅尔标度在高频大幅拉宽频带，会破坏音乐按<strong>每八度 12 半音（频率比 $2^{1/12}$）</strong>对齐的泛音列。<strong>MERT</strong>（<code>arXiv:2306.00107</code>）引入“声学 RVQ + 乐理恒定 Q 变换（CQT）”双教师——CQT 按钢琴半音等比切频格，使高低八度同一和弦在谱图上几何同形，成为<a href="08_music-sfx-av-generation.html">第 8 章</a>音乐流匹配表征对齐（REPA）的首选教师；<strong>MuQ 与 MuQ-MuLan</strong>（<code>arXiv:2501.01108</code>）则改用可学习梅尔残差量化（Mel-RVQ）自监督并对齐中英曲风文本。早期二维谱图与对比音频编码器谱系完整索引见 <a href="../site/ecosystem.html#tab-repos"><code>ecosystem.html</code></a> 与 <a href="research/01_codecs_and_tokenizers.html#sec-5">HB-01 §5</a>。</p>
 <hr />
 <h2 id="sec-2-4">2.4 五类跨模态投影适配器与帧率压缩</h2>
 <p>编码器吐出 <code>50 Hz</code> 连续特征 $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$ 后，为什么还必须再过一层跨模态适配器？算一笔 <strong>10 分钟录音（<code>600 s</code> + <code>128</code> 文本 token）</strong>的主干显存账便一清二楚（32 层、$H_{\mathrm{kv}}=8$、$d_h=128$、BF16，单 token 占 <code>128 KiB</code>，同 <code>E02-16</code>）：原样送 <code>50 Hz</code> 需 <code>30,000</code> 步，KV 缓存吃掉 <strong><code>3,766 MiB</code></strong>；经 <code>4×</code> 压缩至 <code>12.5 Hz</code> 后缩为 <code>7,500</code> 步，自注意力配对直降 <strong><code>15.6×</code></strong>，KV 缓存压至 <strong><code>953.5 MiB</code></strong>。</p>
@@ -693,6 +707,11 @@ $$</p>
 $$</p>
 <blockquote>
 <p><strong>符号速译与 15 秒心算（<code>E02-13</code>）</strong>：$\mathbf{H}_a^{(w)} \in \mathbb{R}^{W \times d_a}$ 为第 $w$ 窗音频切片；$\mathbf{Q} \in \mathbb{R}^{N_q \times d_q}$ 为共享查询矩阵；$\mathbf{W}_K, \mathbf{W}_V, \mathbf{W}_O$ 为键值与输出投影（总参仅约 <strong><code>5.1M</code></strong>）。对 <code>10 s</code>、<code>50 Hz</code>（<code>500</code> 帧）取 $W=17, N_q=1$，压成 $\lceil 500/17 \rceil = \mathbf{30}$ 步（等效 <code>3.0 Hz</code>，<code>E02-13</code> 中 <code>102</code> 帧精确压为 <code>6</code> 步）。窗宽超 <code>0.3 s</code> 且仅设 <code>1</code> 查询时，窗内多音节时间戳会混叠，且长静音仍会产出空窗 token。</p>
+<p><strong>初学者必算：“谁当 Q、谁当 K/V”极简尺寸走查</strong>：无论 Q-Former 还是下文门控交叉注意力，初学者最常把查询 <code>Q</code> 与键值 <code>K/V</code> 接反。拿 <strong><code>10</code> 个文本词（或 <code>10</code> 条查询槽）<code>(10, d)</code></strong> 与 <strong><code>300</code> 帧音频 <code>(300, d)</code></strong> 核对矩阵乘法：</p>
+<ul>
+<li><strong>正确接法（短文本/查询当 <code>Q</code>，长音频当 <code>K/V</code>）</strong>：<code>(10, d)</code> 乘 <code>K^T</code> <code>(d, 300)</code> 得打分矩阵 <strong><code>(10, 300)</code></strong>，再右乘 <code>V</code> <code>(300, d)</code>，输出稳锁 <strong><code>(10, d)</code></strong>——每条查询从 <code>300</code> 帧声波里淘出所需特征，序列长度牢牢停在 <code>10</code> 步；</li>
+<li><strong>反接后果（长音频当 <code>Q</code>，短文本当 <code>K/V</code>）</strong>：<code>(300, d)</code> 乘 <code>(d, 10)</code> 再乘 <code>(10, d)</code>，输出立刻暴涨 <strong><code>30×</code></strong> 变成 <strong><code>(300, d)</code></strong>，压缩目标彻底落空。记住口诀：<strong>谁决定输出步数，谁当 <code>Q</code>；谁是被检索的音频素材库，谁当 <code>K</code> 和 <code>V</code>。</strong></li>
+</ul>
 </blockquote>
 <h3 id="sec-2-4-3">2.4.3 CIF / C-Former 内容自适应软积分水位</h3>
 <p>想让模型“遇静音不花 token、遇快语速自动加密”，<strong>连续积分发放 CIF</strong>（<code>arXiv:1905.11235</code>）与 <strong>X-LLM C-Former</strong>（<code>arXiv:2305.04160</code>）为每帧预测权重 $\alpha_t = \sigma(\mathbf{w}_\alpha^\top\mathbf{h}_t + b_\alpha) \in (0,1)$ 逐帧往水杯注水：未满阈值 $\beta_{\mathrm{cif}}$（常取 <code>1.0</code>）就继续蓄水；一旦满杯，把本帧劈成凑满整杯的 $\alpha_{t,1}$ 与溢出结转下杯的 $\alpha_{t,2}$，发出加权平均特征 $\mathbf{z}_j$ 并严格满足总量守恒 $\tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1}\alpha_t$：</p>
@@ -802,6 +821,14 @@ $$</p>
 </table></div>
 <figure id="fig-12" class="book-figure"><a class="figure-original" href="../figures/fig12_ch02_projector_compression.png" title="点击查看原尺寸图"><img loading="lazy" alt="图12 每分钟音频下七种前缀投影方案的 token 压缩量与相对 50 Hz 原始序列的二次自注意力算力节省倍率" src="../figures/fig12_ch02_projector_compression.png" /></a><figcaption>图12 每分钟音频下七种前缀投影方案的 token 压缩量与相对 50 Hz 原始序列的二次自注意力算力节省倍率</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-12">图 12</a> 给出每分钟前缀 token 数与平方算力节省倍率（<code>4×</code> 省 <code>16×</code>、<code>8×</code> 省 <code>64×</code>、窗口 Q-Former 省 <code>278×</code>）。但注意 </em><em>Audio Flamingo 3</em><em>（<code>arXiv:2507.08128</code>）最终放弃外置交叉注意力、回归朴素 MLP 前缀，因为外置音频无法在 LLM 全部深层里与文本做多跳交替推理（见<a href="07_audio-understanding-reasoning.html">第 7 章</a>）。</em></p>
+<figure id="fig-svg_arch_ch02_aut_salmonn_adapters" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch02_aut_salmonn_adapters.svg" title="点击查看原尺寸图"><img alt="图 2-ARCH-2：听觉前端到 LLM 投影器架构对照（AuT / SALMONN / Voxtral / SLAM-ASR）" src="../figures/svg/svg_arch_ch02_aut_salmonn_adapters.svg" /></a><figcaption>图 2-ARCH-2：听觉前端到 LLM 投影器架构对照（AuT / SALMONN / Voxtral / SLAM-ASR）</figcaption></figure>
+<p><em>图 2-ARCH-2 将前端下采样与五类投影器连成三条完整工业管线，一并标出 10 分钟音频进入大语言模型后的前缀步数与 KV 显存账本。</em></p>
+<h4 id="h4-三大代表工业管线整机对照-aut-salmonn-voxtral-sla">三大代表工业管线整机对照（AuT / SALMONN / Voxtral + SLAM-ASR）</h4>
+<ul>
+<li><strong>Qwen-Omni AuT（入口原生直压路线）</strong>：输入 <code>100 Hz</code> 128 维动态梅尔窗（按实长切窗去 <code>30 s</code> 补零），在编码器入口直接由 3 级 <code>Conv2D</code> 完成 <code>8×</code> 压缩至 <code>12.5 Hz</code>（波形视野 <code>165 ms</code>、卷积前瞻 <code>70 ms</code>；4 级可压至 <code>6.25 Hz</code>），经分块 Transformer 与轻量投影后输出 LLM 前缀。10 分钟音频仅占 <code>7,500</code> 步与 <code>953.5 MiB</code> 主干 KV（<code>6.25 Hz</code> 再减半至 <code>484.8 MiB</code>）；<strong>失效边界</strong>：入口固定时钟降采仍对长静音计步，且流式需保留分块前瞻。</li>
+<li><strong>SALMONN 双编码器（语音+声景双路拼接 + Q-Former）</strong>：并联 Whisper <code>50 Hz</code> 语义特征与 BEATs 通用声景特征帧级拼接，再用 <code>W=17</code> 帧（<code>0.34 s</code>）窗级单查询 Q-Former 压缩 <code>17×</code> 至约 <code>3.0 Hz</code>，把 10 分钟录音压至 <code>1,765</code> 步与 <code>236.6 MiB</code> KV（算力降 <code>253×</code>）；<strong>失效边界</strong>：窗宽超过 <code>0.3 s</code> 易混叠音节时间戳，且长静音照常占窗。</li>
+<li><strong>Voxtral Realtime + SLAM-ASR 谱系（零前瞻因果与出口投影）</strong>：Voxtral 用 2 层严格因果 Stem 压到 <code>50 Hz</code> 并接 32 层 <code>15 s</code> 因果滑窗注意力（前瞻恒为 <code>0 ms</code>），出口用 <code>r=4</code> 帧堆叠 MLP 压成 <code>12.5 Hz</code> 对齐 LLM；同图右侧收束了 SLAM-ASR 代表的五类投影器选型权衡——前缀压缩 $r$ 倍换来线性 $r\times$ 显存与平方 $r^2\times$ 算力节省，但外置门控 XATTN 削弱深层多跳推理，Q-Former/CIF 过度压缩会损伤时间定位。</li>
+</ul>
 <figure id="fig-13" class="book-figure"><a class="figure-original" href="../figures/fig13_ch02_audio_encoder_rates.png" title="点击查看原尺寸图"><img loading="lazy" alt="图13 主流语音与通用音频编码器的原生主干帧率与投影进入大语言模型的最终接口速率对照" src="../figures/fig13_ch02_audio_encoder_rates.png" /></a><figcaption>图13 主流语音与通用音频编码器的原生主干帧率与投影进入大语言模型的最终接口速率对照</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-13">图 13</a> 显示主流实时接口帧率正高度收敛于 <code>12.5 Hz</code>（<code>80 ms</code> 绿带），而 Ultravox 与 Qwen3.5-Omni 进一步下探 <code>6.25 Hz</code> 以压缩超长上下文成本（代价是 <code>160 ms</code> 单步缓冲）；全模态音画跨速率时间轴对齐（TMRoPE）归口<a href="06_multistream-omni-architectures.html#sec-6-3">第 6 章 §6.3</a>。</em></p>
 <p><a id="omni-mini-1b"></a></p>
@@ -914,7 +941,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="01_problem-definition.html">← 第 1 章 · 从波形到全模态智能：速率失配、级联瓶颈与六大范式</a><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

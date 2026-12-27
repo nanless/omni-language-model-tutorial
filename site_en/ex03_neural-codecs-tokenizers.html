@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -385,11 +386,76 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-03"></a></p>
+<h2 id="h2-system-design-capstone-cap-03">System Design Capstone (CAP-03)</h2>
+<blockquote>
+<p><strong>Scope Note</strong>: This standalone <code>[T5]</code> system design capstone sits outside the CLI exercise IDs <code>E03-01</code>–<code>E03-20</code>. After finishing the five core drills above, spend 30–45 minutes sketching the block diagram, computing all three budgets, and walking through both fault injections on your own before expanding the 100-point rubric below.</p>
+</blockquote>
+<h3 id="h3-scenario-design-task-end-to-end-12-5">Scenario &amp; Design Task: End-to-End 12.5 Hz Streaming Codec &amp; Causal Vocoder Architecture</h3>
+<p>Suppose you are designing the audio tokenization and streaming synthesis stack for a live Mandarin-and-multilingual voice assistant. The microphone streams <code>24 kHz</code> mono 16-bit PCM into a 7B–8B GQA-4 omni backbone (32 layers, $H_{\mathrm{kv}} = 8$, $d_h = 128$, BF16). Your hard service targets are: <strong>encoder single-step accumulation <code>&lt;= 80 ms</code>, vocoder first-packet latency <code>&lt;= 100 ms</code>, backbone audio KV cache near <code>1 GiB</code> for a 10-minute call, and zero Mandarin four-tone collapse</strong>. Deliver a complete design package in four parts:</p>
+<ol>
+<li><strong>Draw the end-to-end system block diagram</strong>: Trace the full chain from <code>24 kHz</code> input waveform → causal encoder (<code>SEANet</code> / strided CNN + causal sliding-window Transformer) → parallel semantic-acoustic decoupled quantizer (compare Mimi Split-RVQ vs. Voxtral hybrid VQ+FSQ and add a Mandarin tonal protection branch) → <code>N9</code> axis-order bridge <code>(B, Q, T) ↔ (B, T, Q)</code> → single-step causal vocoder (<code>Code2Wav</code> or ring-buffered decoder) → <code>24 kHz</code> output waveform. Label every stage's tensor shape and frame rate, plus three distinct arrow styles: main data flow, training-only teacher distillation control (marking the deployment strip boundary), and the red gradient-isolation line.</li>
+<li><strong>Compute all three hard engineering ledgers (bitrate, latency, and VRAM)</strong>:<ul>
+<li><strong>Bitrate ledger</strong>: Using decimal bitrate (<code>1 kbps = 1,000 bps</code>), compute <code>12.5 Hz</code> bitrates and compression ratios against <code>24 kHz × 16-bit</code> PCM (<code>384 kbps</code>) for 8-level ($V = 2{,}048$) and 16-level configurations, and compare against Voxtral's hybrid semantic share (<code>1×8,192</code> semantic VQ + <code>36×21</code> acoustic FSQ).</li>
+<li><strong>Latency ledger</strong>: Break down strict causal encoder frame accumulation (<code>0 ms</code> lookahead) alongside first-packet decode latency across <code>Qwen3-TTS-12Hz / Code2Wav</code>, <code>Mimi + Moshi</code>, and <code>Qwen2.5-Omni</code> sliding-window DiT, explaining why live dialogue holds at <code>12.5 Hz</code> rather than pushing blindly to <code>3.125 Hz</code>.</li>
+<li><strong>VRAM ledger</strong>: Using <code>128 KiB/token</code>, compare 10-minute (<code>600 s</code>) backbone KV memory between step-parallel <code>12.5 Hz</code> (<code>7,500</code> steps) and flattened 8-codebook sequences (<code>60,000</code> steps), and estimate per-layer causal decoder ring-buffer frames via $C_l = (K_l - 1) d_l$.</li>
+</ul>
+</li>
+<li><strong>Fault Injection A (Silent <code>N9</code> Axis Transpose on Square Tensors)</strong>: Streaming inference batches <code>8</code> frames at a time into an <code>8</code>-codebook decoder, forming a square <code>(1, 8, 8)</code> tensor. The upstream LLM outputs time-first <code>(B, T, Q)</code> while the downstream codec expects codebook-first <code>(B, Q, T)</code>. Execution finishes with zero exceptions yet emits harsh unintelligible noise. Diagnose the root cause, explain why plain shape assertions miss it, and specify an explicit <code>src_layout</code> contract fix (see <a href="research/01_codecs_and_tokenizers.html#sec-2-3"><code>HB-01 §2.3</code></a> and <a href="research/01_codecs_and_tokenizers.html#sec-3"><code>HB-01 §3</code></a>).</li>
+<li><strong>Fault Injection B (Non-Causal Hard-Cut Clicks &amp; Non-Multiple Chunking)</strong>: A team deploys an offline vocoder with zero-padded hard chunks of <code>2,000</code> samples (not an integer multiple of stride <code>1,920</code>), producing periodic <em>"tick, tick"</em> pops and rhythm jitter. Separate both root causes, then quantitatively compare switching to a strict causal ring buffer versus retaining offline weights with complementary Hann OLA (including overlap fraction $\rho$, redundant compute overhead $\Omega(\rho) = \rho / (1 - \rho)$, and out-of-phase midpoint dip risk).</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>Reference Design Key Points & 100-Point Self-Assessment Rubric (complete independently before expanding)</summary>
+<h4 id="sec-100">100-Point Self-Assessment Rubric (5 criteria; &gt;= 80 points recommended to pass)</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Evaluation Criterion / Max Points)"><table>
+<thead>
+<tr>
+<th scope="col">Evaluation Criterion</th>
+<th scope="col" style="text-align: right;">Max Points</th>
+<th scope="col">Full-Credit Standard (all items required)</th>
+<th scope="col">Common Deductions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. End-to-End Block Diagram &amp; Three Arrow Classes</strong></td>
+<td style="text-align: right;">25</td>
+<td>Complete <code>24 kHz → 12.5 Hz (S=1920)</code> causal encoder, parallel decoupled quantizer, <code>N9</code> axis bridge, and single-step causal vocoder; accurate <code>(B, 1, 1920)</code>, <code>(B, 12.5T, 512)</code>, <code>(B, T, Q)</code> shapes plus main data, distillation control, and gradient-isolation lines</td>
+<td>Missing WavLM teacher strip boundary (-6); missing causal left-padding or <code>1,920</code> stride (-5)</td>
+</tr>
+<tr>
+<td><strong>2. Semantic-Acoustic Decoupling &amp; Tonal Fidelity</strong></td>
+<td style="text-align: right;">20</td>
+<td>Explains why serial RVQ fails (acoustic residual leaks into semantic layer), specifies parallel Split-RVQ or VQ+FSQ, and adds $f_0$ / tone CTC or ToneUnit protection against Mandarin four-tone flattening</td>
+<td>Uses serial CB0 distillation without gradient isolation (-8); omits tonal $f_0$ collapse remedy (-6)</td>
+</tr>
+<tr>
+<td><strong>3. Bitrate, Latency &amp; VRAM Ledgers</strong></td>
+<td style="text-align: right;">20</td>
+<td>Exact numbers: <code>8-cb = 1.10 kbps</code> (<code>349×</code>), <code>16-cb = 2.20 kbps</code> (<code>175×</code>), Voxtral <code>2.14 kbps</code> (<code>7.6%</code> semantic); <code>Code2Wav 97 ms</code> vs. <code>Mimi+Moshi 200 ms</code> vs. <code>DiT 1,040 ms</code>; 10-min step-parallel <code>937.5 MiB</code> vs. flattened <code>7.32 GiB</code> (<code>8×</code>)</td>
+<td>Binary <code>1,024</code> used for bitrate or decimal <code>MB/GB</code> for VRAM (-5); confuses physical encode wait with LM TTFP (-5)</td>
+</tr>
+<tr>
+<td><strong>4. Dual Fault-Injection Diagnosis &amp; Closure</strong></td>
+<td style="text-align: right;">20</td>
+<td><strong>Fault A</strong>: identifies <code>T == Q == 8</code> defeating shape checks, enforces explicit <code>src_layout</code> enum plus non-square <code>(1, 11, 8)</code> regression test; <strong>Fault B</strong>: identifies non-multiple <code>2,000</code> padding drift plus non-causal boundary phase cliff, computes <code>+100%</code> compute tax at <code>50%</code> OLA and phase-inversion dip, prefers causal ring cache $C_l = (K_l - 1) d_l$</td>
+<td>Fault A writes only "add transpose" without explaining square-tensor silent failure (-5); Fault B omits OLA compute formula $\rho/(1-\rho)$ (-5)</td>
+</tr>
+<tr>
+<td><strong>5. Failure Boundaries &amp; Architecture Trade-Offs</strong></td>
+<td style="text-align: right;">15</td>
+<td>States why production uses asymmetric "continuous input + discrete output", <code>&lt;1 kbps</code> breathiness/tone floor, and why offline token-count cropping breaks <code>6.25 Hz</code> while live clock locks at <code>12.5 Hz</code> (cross-checked via <a href="research/01_codecs_and_tokenizers.html#sec-3"><code>HB-01 §3</code></a> and <a href="../site_en/ecosystem.html#tab-sota"><code>ecosystem.html</code></a>)</td>
+<td>Confuses offline <code>2606.16969</code> crop artifact with live physical clock delay (-5); omits OOD music/fricative degradation (-5)</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex02_acoustic-frontends-ssl.html">← Workbook · Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="ex04_asr-translation-speaker.html">Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

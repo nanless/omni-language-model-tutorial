@@ -6,7 +6,7 @@ client-side modal (`site_search.js`, provided by W1-S09 via
 ``SITE_SEARCH_CLIENT_JS``) for both the Chinese (``site/``) and English
 (``site_en/``) static tutorial builds (``ISS-P1-04`` / Blueprint §4.3).
 
-Five indexed record categories:
+Six indexed record categories (plus curated FAQ direct answers and ecosystem):
   1. ``chapter_section``  — All 26 authored chapters (intro + h2/h3 sections,
                             prose, tables, and tagged equations).
   2. ``handbook_section`` — All 8 authored research handbooks (HB-00..HB-07).
@@ -15,9 +15,12 @@ Five indexed record categories:
   4. ``glossary``         — All 151 bilingual glossary terms (#001..#151) from
                             ``docs/glossary.md``, cross-indexed with both ZH and
                             EN terms/abbreviations.
-  5. ``lab``              — All 14 zero-install interactive browser tools
-                            (6 full labs + 8 chapter micro-simulators) from
+  5. ``lab``              — All 17 zero-install interactive browser tools
+                            (6 full labs + 11 chapter micro-simulators) from
                             ``manifest["browser_labs"]`` & ``manifest["micro_simulators"]``.
+  6. ``architecture``     — All 59 architecture exhibits from
+                            ``schema/architectures_ssot.json`` pointing to
+                            ``architectures.html#arch-<id>``.
 
 Security & determinism guarantees:
   - Uses Python stdlib only (``html.parser``, ``hashlib``, ``json``, ``re``).
@@ -63,7 +66,8 @@ MIN_CHAPTERS = 26
 MIN_HANDBOOKS = 8
 MIN_GLOSSARY_TERMS = 151
 MIN_EXERCISES = 338
-MIN_LABS = 14
+MIN_LABS = 17
+MIN_ARCHITECTURES = 59
 MIN_QA_ITEMS = 96
 
 # Forbidden URL schemes/substrings in offline bundles.
@@ -395,6 +399,7 @@ _UI_STRINGS_ZH = {
   "filter_qa": "💡 常见疑问直达",
   "filter_chapter_section": "章节正文",
   "filter_glossary": "术语与符号",
+  "filter_architecture": "架构图鉴",
   "filter_ecosystem": "生态与 API",
   "filter_exercise": "习题",
   "filter_handbook_section": "实战手册",
@@ -480,6 +485,7 @@ _UI_STRINGS_EN = {
   "filter_qa": "💡 FAQ Direct",
   "filter_chapter_section": "Chapters",
   "filter_glossary": "Glossary",
+  "filter_architecture": "Architectures",
   "filter_ecosystem": "Ecosystem",
   "filter_exercise": "Exercises",
   "filter_handbook_section": "Handbooks",
@@ -549,6 +555,7 @@ _CLIENT_JS_TEMPLATE = r"""/* Offline Site Search Engine & UI v3 (dependency-free
     { key: "qa", label: UI.filter_qa || "FAQ" },
     { key: "chapter_section", label: UI.filter_chapter_section },
     { key: "glossary", label: UI.filter_glossary },
+    { key: "architecture", label: UI.filter_architecture || "Architectures" },
     { key: "ecosystem", label: UI.filter_ecosystem || "Ecosystem" },
     { key: "exercise", label: UI.filter_exercise },
     { key: "handbook_section", label: UI.filter_handbook_section },
@@ -1152,7 +1159,7 @@ _CLIENT_JS_TEMPLATE = r"""/* Offline Site Search Engine & UI v3 (dependency-free
       }
     } else if (kind === "glossary" || kind === "chapter_section") {
       score += 2;
-    } else if (kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {
+    } else if (kind === "architecture" || kind === "ecosystem" || kind === "lab" || kind === "handbook_section") {
       score += 1;
     }
 
@@ -1168,6 +1175,7 @@ _CLIENT_JS_TEMPLATE = r"""/* Offline Site Search Engine & UI v3 (dependency-free
       qa: 0,
       chapter_section: 0,
       glossary: 0,
+      architecture: 0,
       ecosystem: 0,
       exercise: 0,
       handbook_section: 0,
@@ -2397,6 +2405,17 @@ def compute_site_digest(
                 "utf-8"
             )
         )
+    sims = manifest.get("micro_simulators", [])
+    if sims:
+        hasher.update(
+            json.dumps(sims, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode(
+                "utf-8"
+            )
+        )
+    arch_ssot_path = root / "schema" / "architectures_ssot.json"
+    if arch_ssot_path.is_file():
+        hasher.update(b"architectures:schema/architectures_ssot.json\n")
+        hasher.update(arch_ssot_path.read_bytes())
     return hasher.hexdigest()
 
 
@@ -3258,6 +3277,7 @@ def build_search_index_payload(
         "handbook_section": 0,
         "exercise": 0,
         "glossary": 0,
+        "architecture": 0,
         "ecosystem": 0,
         "lab": 0,
     }
@@ -3790,6 +3810,94 @@ def build_search_index_payload(
             )
             counts["ecosystem"] += 1
 
+    # 4c. Interactive Architecture Museum exhibits (schema/architectures_ssot.json)
+    arch_ssot_path = root / "schema" / "architectures_ssot.json"
+    if arch_ssot_path.is_file():
+        arch_raw = json.loads(arch_ssot_path.read_text(encoding="utf-8"))
+        cat_label_map: dict[str, str] = {}
+        for raw_cat in arch_raw.get("categories") or []:
+            if not isinstance(raw_cat, dict):
+                continue
+            cid = str(raw_cat.get("id") or "").strip()
+            if not cid:
+                continue
+            lbl = str(
+                raw_cat.get("en" if english else "zh")
+                or raw_cat.get("label_en" if english else "label_zh")
+                or raw_cat.get("label")
+                or cid
+            ).strip()
+            cat_label_map[cid] = _clean_field(lbl)
+
+        for ex in arch_raw.get("exhibits") or []:
+            if not isinstance(ex, dict):
+                continue
+            ex_id = str(ex.get("id") or "").strip()
+            if not ex_id:
+                continue
+            ex_code = _clean_field(str(ex.get("code") or ex_id.upper()).strip())
+            ex_cat = str(ex.get("category") or "").strip()
+            cat_label = cat_label_map.get(ex_cat, _clean_field(ex_cat))
+            ex_vol = _clean_field(str(ex.get("volume") or "").strip())
+            ex_title = _clean_field(
+                str(ex.get("title_en" if english else "title_zh") or ex_code)
+            )
+            ex_summary = _clean_field(
+                str(ex.get("summary_en" if english else "summary_zh") or ex_title)
+            )
+            raw_models = ex.get("models") if isinstance(ex.get("models"), list) else ex.get("systems")
+            models_list = [
+                _clean_field(str(m))
+                for m in (raw_models or [])
+                if str(m).strip()
+            ]
+            raw_tags = ex.get("tags_en" if english else "tags_zh")
+            if not isinstance(raw_tags, list):
+                raw_tags = ex.get("tags") if isinstance(ex.get("tags"), list) else []
+            tags_list = [
+                _clean_field(str(t))
+                for t in raw_tags
+                if str(t).strip()
+            ]
+
+            anchor_id = ex_id if ex_id.lower().startswith("arch-") else f"arch-{ex_id}"
+            arch_url = f"architectures.html#{anchor_id}"
+
+            doc_prefix = "Architecture Museum" if english else "架构图鉴"
+            doc_parts = [doc_prefix]
+            if cat_label:
+                doc_parts.append(cat_label)
+            if ex_vol:
+                doc_parts.append(ex_vol)
+
+            kw_tokens: list[str] = [ex_code, ex_id, anchor_id]
+            if cat_label:
+                kw_tokens.append(cat_label)
+            kw_tokens.extend(models_list)
+            kw_tokens.extend(tags_list)
+            kw_str = _clean_field(" ".join(dict.fromkeys(k for k in kw_tokens if k)))
+
+            text_parts = [ex_summary]
+            if models_list:
+                sep = ", " if english else "、"
+                models_prefix = "Systems: " if english else "代表系统："
+                text_parts.append(f"{models_prefix}{sep.join(models_list[:10])}")
+
+            entries.append(
+                {
+                    "id": f"arch:{ex_id}",
+                    "kind": "architecture",
+                    "badge": ex_code or ("Architecture" if english else "架构图鉴"),
+                    "code": ex_code,
+                    "title": ex_title,
+                    "doc_title": " · ".join(doc_parts),
+                    "url": arch_url,
+                    "keywords": kw_str,
+                    "text": _truncate_text(_clean_field(" ".join(text_parts)), CHAPTER_TEXT_LIMIT),
+                }
+            )
+            counts["architecture"] += 1
+
     # 5. Browser labs & micro-simulators (real extracted text, fixes 0 B lab issue!)
     lab_records = (
         site_data_bundle.extract_lab_records(manifest, root=root)
@@ -3879,9 +3987,9 @@ def build_search_index_payload(
                 ),
                 "text": _truncate_text(
                     _clean_field(
-                        "All 14 zero-install interactive browser labs, 12 audible-collapse micro-toys, and the Audio Pack v2 Listening Room."
+                        "All 17 zero-install interactive browser labs, 14 audible-collapse micro-toys, and the Audio Pack v2 Listening Room."
                         if english
-                        else "汇总全书 14 枚零安装交互浏览器实验室、12 套 Karpathy 式可听崩塌微玩具与 Audio Pack v2 实听诊室。"
+                        else "汇总全书 17 枚零安装交互浏览器实验室、14 套 Karpathy 式可听崩塌微玩具与 Audio Pack v2 实听诊室。"
                     ),
                     320,
                 ),
@@ -4000,11 +4108,12 @@ def build_search_index_payload(
     kind_order = {
         "qa": 0,
         "glossary": 1,
-        "ecosystem": 2,
-        "chapter_section": 3,
-        "handbook_section": 4,
-        "exercise": 5,
-        "lab": 6,
+        "architecture": 2,
+        "ecosystem": 3,
+        "chapter_section": 4,
+        "handbook_section": 5,
+        "exercise": 6,
+        "lab": 7,
     }
     entries.sort(key=lambda e: (kind_order.get(e["kind"], 9), e["id"]))
 
@@ -4158,6 +4267,17 @@ def verify_search_assets(
         )
     if counts.get("lab", 0) < MIN_LABS:
         errs.append(f"[site_search] lab count {counts.get('lab', 0)} < {MIN_LABS}")
+    arch_ssot_path = root / "schema" / "architectures_ssot.json"
+    if arch_ssot_path.is_file():
+        try:
+            arch_expected = len(json.loads(arch_ssot_path.read_text(encoding="utf-8")).get("exhibits") or [])
+        except Exception:
+            arch_expected = MIN_ARCHITECTURES
+        min_arch = min(MIN_ARCHITECTURES, arch_expected) if arch_expected > 0 else 0
+        if counts.get("architecture", 0) < min_arch:
+            errs.append(
+                f"[site_search] architecture count {counts.get('architecture', 0)} < {min_arch}"
+            )
 
     # Ensure every authored chapter and handbook is represented in entries
     entry_urls = [str(e.get("url", "")) for e in entries if isinstance(e, dict)]
@@ -4203,6 +4323,7 @@ def verify_search_assets(
                 is_dynamic_spa_anchor = (
                     (target_path.name == "glossary.html" and re.match(r"^(?:gl-\d+|sym-\d+|col-\d+)$", frag))
                     or (target_path.name == "ecosystem.html" and re.match(r"^(?:tab-[a-z0-9-]+|eco-[a-z0-9-]+)$", frag))
+                    or (target_path.name == "architectures.html" and re.match(r"^(?:arch-[a-z0-9-]+|cat-[a-z0-9_-]+)$", frag, re.IGNORECASE))
                 )
                 if not is_dynamic_spa_anchor and frag not in _collect_html_ids(target_path, ids_cache):
                     errs.append(

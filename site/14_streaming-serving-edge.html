@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -157,8 +157,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -189,7 +190,7 @@ window.MathJax = {
 <li><strong>Step 2（跨卡解耦与单卡 SM 切分压 p99，<a href="#sec-14-2">§14.2</a>）</strong>：拆分 Thinker/Talker/声码器副本池，或在单张 H100 内把 <code>132</code> 个 SM 划成 <code>100/32</code> 双车道加全卡紧急车道，把 <code>200 ms</code> 零卡顿吞吐从 <code>4 req/s</code> 拉到 <code>44 req/s</code>；</li>
 <li><strong>Step 3（搬上手机踩全 INT4 金属蜂鸣坑 → 三子系统异构量化铁律，<a href="#sec-14-3">§14.3</a>）</strong>：一刀切 4-bit 量化让声码器发出刺耳嗡鸣、让编码器把“四十四只石狮子”的齿擦音糊成沙噪，最终确立“骨干可压、编码器保 8-bit 激活、声码器死守 FP16/FP32”的异构铁律，再借少步蒸馏（<a href="#sec-14-4">§14.4</a>）与端侧滑窗 RoPE 平移（<a href="#sec-14-5">§14.5</a>）在有限内存内跑通无限长实时对话。</li>
 </ul>
-<p>配套交互与零 GPU 代码：三套纯 NumPy 核心核位于 <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>、<a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a> 与 <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>；浏览器互动沙盒为 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6：异构量化声码器试听与显存并发计算器</strong></a>；完整引擎与芯片历史对照归档于 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与研究手册 <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>。</p>
+<p>配套交互与零 GPU 代码：三套纯 NumPy 核心核位于 <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>、<a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a> 与 <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>；浏览器互动沙盒为 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6：异构量化声码器试听与显存并发计算器</strong></a>；完整引擎与芯片历史对照归档于 <a href="../site/ecosystem.html#tab-ops"><code>ecosystem.html#tab-ops</code></a> 与研究手册 <a href="research/04_serving_edge_and_voice_agents.html#sec-5"><code>HB-04 §5</code></a>。</p>
 <h3 id="h3-本章核心符号速查">本章核心符号速查</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（符号 / 含义与工程角色）"><table>
 <thead>
@@ -402,7 +403,17 @@ $$</p>
 <h2 id="sec-14-2">14.2 Step 2：阶段解耦与单卡 SM 空间切分，把 p99 尾延迟摁回红线</h2>
 <p>Step 1 解决了单路吞吐，但高并发一压上来，p99 尾延迟立刻飙升。根源在于全模态流水线里住着两种脾气截然不同的计算：Thinker 的解码吃 HBM 带宽，而长音频 Prefill 与流匹配声码器吃矩阵算力——把它们塞在同一条串行队列里，一个 <code>400 ms</code> 的长音频 Prefill 就像在超市快结通道里横停一辆大推车，把后面几十路 <code>80 ms</code> 实时播报的声码帧全堵死。</p>
 <h3 id="sec-14-2-1">14.2.1 三项通用 Serving 底座</h3>
+<blockquote>
+<p><strong>PagedAttention / Continuous Batching / Chunked Prefill 101 垫脚石</strong></p>
+<ul>
+<li><strong>PagedAttention（分页注意力）</strong>：将变长键值缓存切块按页分配，消除显存碎片；</li>
+<li><strong>Continuous Batching（持续批处理）</strong>：某路说完立即退队并插入新请求，不等整批最长句；</li>
+<li><strong>Chunked Prefill（分块首轮计算）</strong>：把长音频输入切成微块与解码交替执行，打破队头阻塞（HoL）。</li>
+</ul>
+</blockquote>
 <p>无论走跨卡解耦还是单卡切分，生产语音引擎都先打好三块地基：① <strong>分页 KV 与前缀缓存（PagedAttention / RadixAttention）</strong>：把固定系统提示、人设与零样本参考音特征常驻缓存（CosyVoice 单流 P50 首块可由 <code>220 ms</code> 压至 <code>185 ms</code>）；② <strong>CUDA Graph 静态捕获</strong>：把 Talker 与声码器每毫秒上百条零碎核启动录成静态图，按并发分桶调用，消除 CPU 派发气泡；③ <strong>异步微块交接</strong>：拆掉等整句写完再播的栅栏，每凑齐数帧声学 token 即刻推给下游渲染。</p>
+<figure id="fig-svg_arch_ch14_serving_vllm_sglang_voxserve" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch14_serving_vllm_sglang_voxserve.svg" title="点击查看原尺寸图"><img alt="图 14-ARCH-1：云端全模态流式 Serving 双范式对照（vLLM-Omni / SGLang-Omni / TRT-LLM 三池解耦 vs VoxServe 132-SM 三车道）" src="../figures/svg/svg_arch_ch14_serving_vllm_sglang_voxserve.svg" /></a><figcaption>图 14-ARCH-1：云端全模态流式 Serving 双范式对照（vLLM-Omni / SGLang-Omni / TRT-LLM 三池解耦 vs VoxServe 132-SM 三车道）</figcaption></figure>
+<p><strong>1-2-1 架构剖析（图 14-ARCH-1）</strong>：全图对照云端严守 <code>TTFA &lt;= 200 ms</code> 红线的双范式拓扑。范式 A（<code>vLLM-Omni / SGLang-Omni / TRT-LLM</code>）把 Encoder、Thinker 与 Talker/Vocoder 拆进三个物理独立副本池，跨池特征走共享内存（SHM）/NCCL/RDMA 零拷贝并配打断回滚，适合多机百亿模型高并发；范式 B（<code>VoxServe</code>）在单卡 H100 <code>80 GiB</code> 内用 CUDA Green Contexts 把 <code>132</code> 个流多处理器（SM）划为 <code>100 SM</code> LM 车道与 <code>32 SM</code> Codec 车道，顶部叠加全卡 <code>132 SM</code> 紧急抢占车道，将 p99 吞吐从 <code>4 req/s</code> 推至 <code>44 req/s</code>。结论：单卡显存装得下的 1B–7B 模型优先选单卡空间切分，百亿级跨卡部署选三池解耦，验收一律按首帧可播 PCM 计 <code>TTFA</code>。</p>
 <h3 id="sec-14-2-2">14.2.2 跨卡三池解耦与隐状态 <code>2048×</code> 带宽墙</h3>
 <p>百亿级双系统模型（如 Qwen3-Omni）的解法是<strong>跨卡阶段解耦</strong>：把 <code>Thinker</code>、<code>Talker</code> 与 <code>Code2Wav/DiT</code> 拆进独立 GPU 副本池，像超市把“大购物车结账”和“一瓶水快结”彻底分道，消除跨请求队头阻塞（排队论 M/G/1 推导见<a href="23_appendix-advanced-math.html#sec-23-5">附录 C §23.5</a>）。</p>
 <p>但拆池之后立刻撞上一道新墙：纯文本微服务之间只传 4 字节的整数 token ID，而 Thinker 给 Talker 传递的是携带语调与重音的高维连续隐状态 $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$。两者传输带宽之比为（<code>E14-05</code>）：</p>
@@ -461,9 +472,9 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-60" class="book-figure"><a class="figure-original" href="../figures/fig60_ch12_voxserve_sm_partition.png" title="点击查看原尺寸图"><img loading="lazy" alt="图60 VoxServe 单卡 H100 SM 空间切分（100/32 SM）与三车道异步调度的 200 ms TTFA 吞吐对比" src="../figures/fig60_ch12_voxserve_sm_partition.png" /></a><figcaption>图60 VoxServe 单卡 H100 SM 空间切分（100/32 SM）与三车道异步调度的 200 ms TTFA 吞吐对比</figcaption></figure>
-<p><strong>看懂<a class="fig-ref" href="#fig-60">图 60</a></strong>：左图 <code>(a)</code> 的倒 V 形尖顶精准落在 <code>100/32 SM</code>；右图 <code>(b)</code> 在严格的 <code>200 ms TTFA</code> 零卡顿红线下，朴素串行 p99 吞吐跌到 <code>4 req/s</code>，通用引擎单卡跑 <code>10～12 req/s</code>，而 <code>VoxServe</code> 靠空间并行与紧急抢占扛住 <strong><code>44 req/s</code></strong>（较通用单卡提升 <code>3.7×</code>）。当模型加 KV 撑爆单卡显存时，则退回 §14.2.2 的跨卡解耦。</p>
+<p><strong>看懂<a class="fig-ref" href="#fig-60">图 60</a></strong>：左图 <code>(a)</code> 的倒 V 形尖顶精准落在 <code>100/32 SM</code>；右图 <code>(b)</code> 在严格的 <code>200 ms TTFA</code> 零卡顿红线下，朴素串行 p99 吞吐跌到 <code>4 req/s</code>，通用引擎单卡跑 <code>10～12 req/s</code>，而 <code>VoxServe</code> 靠空间并行与紧急抢占扛住 <strong><code>44 req/s</code></strong>（较通用单卡提升 <code>3.7×</code>）。注：<a class="fig-ref" href="#fig-125">图 125</a> 右下示意卡片中“失衡 <code>116/16 SM</code> 跌至 <code>34 req/s</code>”为简化折算口径，而上表与 <code>E14-06</code> 按<a class="eq-ref" href="#eq-14-8">式 (14-8)</a> 双亚线性指数叠满抢占系数给出精确值 <strong><code>27.5 / 25.2 req/s</code></strong>（<code>90% / 99% SLO</code>），两者共同印证 <code>116/16</code> 严重挤压声码器造成饥饿。当模型加 KV 撑爆单卡显存时，则退回 §14.2.2 的跨卡解耦。</p>
 <h3 id="sec-14-2-4">14.2.4 主力流式 Serving 引擎架构分流</h3>
-<p>云边生产 Serving 已收敛为四条清晰架构路线（具体版本迭代与压测全表见课程站 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>，不同硬件与负载不可跨行排名）：</p>
+<p>云边生产 Serving 已收敛为四条清晰架构路线（具体版本迭代与压测全表见课程站 <a href="../site/ecosystem.html#tab-ops"><code>ecosystem.html#tab-ops</code></a> 与 <a href="research/04_serving_edge_and_voice_agents.html#sec-5-1"><code>HB-04 §5.1</code></a>，不同硬件与负载不可跨行排名）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（Serving 路线与代表引擎 / 核心机制）"><table>
 <thead>
 <tr>
@@ -500,6 +511,73 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>Case-06 · 完整 <code>200 ms</code> 首包通话 7 段耗时与 H100 <code>80 GiB</code> @ <code>B=32</code> 显存双账本走查</strong></p>
+<p>把一次真实全双工实时通话从用户开口收尾到耳麦响起首帧可播 PCM 拆成 7 段，严格核算<strong>时间账本（总和精确 <code>200 ms</code>）</strong>与 <strong>单卡 H100 <code>80 GiB</code> 在 <code>B=32</code> 路并发、8K 上下文、30B-A3B MoE FP8 下的显存账本（实占 <code>58.6 GiB / 80 GiB</code>）</strong>，每段绑定实存试听探针：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（流水阶段（顺序串联） / 首包耗时）"><table>
+<thead>
+<tr>
+<th scope="col">流水阶段（顺序串联）</th>
+<th scope="col" style="text-align: right;">首包耗时</th>
+<th scope="col" style="text-align: right;">累计时刻</th>
+<th scope="col"><code>B=32</code> 显存 / 缓冲账（H100 <code>80 GiB</code>）</th>
+<th scope="col">失真边界与实存试听探针</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 客户端采集与 Opus 成帧</strong></td>
+<td style="text-align: right;"><code>20 ms</code></td>
+<td style="text-align: right;"><code>20 ms</code></td>
+<td>端侧环形 PCM 缓冲（不占卡显存）</td>
+<td>采 20 ms 帧移；试听母源 <a href="../assets/audio/v2/scenes/broadcast_sibilant_zh.wav"><code>broadcast_sibilant_zh.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="broadcast_sibilant_zh.wav" src="../assets/audio/v2/scenes/broadcast_sibilant_zh.wav">请使用上方 WAV 链接下载。</audio></td>
+</tr>
+<tr>
+<td><strong>2. SFU 转发与网关上行</strong></td>
+<td style="text-align: right;"><code>28 ms</code></td>
+<td style="text-align: right;"><code>48 ms</code></td>
+<td>网关无状态透传（选路转发单元 SFU）</td>
+<td>避开经公网重传，走同区低抖动 UDP 接入</td>
+</tr>
+<tr>
+<td><strong>3. 流式音频 Encoder</strong></td>
+<td style="text-align: right;"><code>28 ms</code></td>
+<td style="text-align: right;"><code>76 ms</code></td>
+<td>权重 FP16 <code>0.9 GiB</code> + 滑窗特征 <code>1.4 GiB</code></td>
+<td>激活守 <code>W4A8/FP8</code>，禁压 <code>W4A4</code> 防清擦音糊成沙噪</td>
+</tr>
+<tr>
+<td><strong>4. Thinker 首步解码</strong></td>
+<td style="text-align: right;"><code>38 ms</code></td>
+<td style="text-align: right;"><code>114 ms</code></td>
+<td>全专家 FP8 <code>27.9 GiB</code> + 32 路 FP8 KV <code>16.0 GiB</code></td>
+<td>PagedAttention + Chunked Prefill 破除队头阻塞</td>
+</tr>
+<tr>
+<td><strong>5. Talker 首块声学码</strong></td>
+<td style="text-align: right;"><code>38 ms</code></td>
+<td style="text-align: right;"><code>152 ms</code></td>
+<td>权重 FP16 <code>0.9 GiB</code> + 声学 KV <code>2.1 GiB</code></td>
+<td>2 步蒸馏防过冲：<a href="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav"><code>ch13_ode_2step_naive_euler_collapse.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_naive_euler_collapse.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav">请使用上方 WAV 链接下载。</audio> vs <a href="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav"><code>ch13_ode_2step_meanflow_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch13_ode_2step_meanflow_clean.wav" src="../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav">请使用上方 WAV 链接下载。</audio></td>
+</tr>
+<tr>
+<td><strong>6. WOLA 声码合成</strong></td>
+<td style="text-align: right;"><code>12 ms</code></td>
+<td style="text-align: right;"><code>164 ms</code></td>
+<td>权重 FP16 <code>0.4 GiB</code> + CUDA Graph 工作区 <code>5.0 GiB</code></td>
+<td>加权叠加相加（WOLA）严守 FP16/FP32：<a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav"><code>ch13_vocoder_full_int4_buzz.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_full_int4_buzz.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">请使用上方 WAV 链接下载。</audio> vs <a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav"><code>ch13_vocoder_mixed_int8_fp32tail.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">请使用上方 WAV 链接下载。</audio></td>
+</tr>
+<tr>
+<td><strong>7. 下行传输与抖动缓冲 / PLC</strong></td>
+<td style="text-align: right;"><code>36 ms</code></td>
+<td style="text-align: right;"><strong><code>200 ms</code></strong></td>
+<td>框架与通信预留 <code>4.0 GiB</code>；总显存 <strong><code>58.6 GiB</code></strong></td>
+<td>5% 丢包下零填充 vs 线性丢包隐藏（PLC）：<a href="../codes/chapters/ch12/audio/ch12_loss5_zerofill.wav"><code>ch12_loss5_zerofill.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch12_loss5_zerofill.wav" src="../codes/chapters/ch12/audio/ch12_loss5_zerofill.wav">请使用上方 WAV 链接下载。</audio> vs <a href="../codes/chapters/ch12/audio/ch12_loss5_linear_plc.wav"><code>ch12_loss5_linear_plc.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch12_loss5_linear_plc.wav" src="../codes/chapters/ch12/audio/ch12_loss5_linear_plc.wav">请使用上方 WAV 链接下载。</audio></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>双账本核验</strong>：时间轴 <code>20 + 28 + 28 + 38 + 38 + 12 + 36 = 200 ms</code> 零余量闭合，因此任一段超支 <code>25 ms</code> 即击穿首包红线；显存轴 <code>27.9 + 0.9 + 0.9 + 0.4 + 16.0 + 1.4 + 2.1 + 5.0 + 4.0 = 58.6 GiB</code>，为 <code>80 GiB</code> 单卡留出 <code>21.4 GiB</code> 峰值缓冲，且可见声码器守住 FP16 仅占 <code>0.4 GiB</code>（<code>&lt; 0.7%</code>），毫无必要冒金属蜂鸣风险去压 4-bit。</p>
+</blockquote>
 <hr />
 <h2 id="sec-14-3">14.3 Step 3：搬上手机踩全 INT4 金属蜂鸣坑 → 三子系统异构量化铁律</h2>
 <p>在云端把 p99 压进 <code>200 ms</code> 后，日记进入最惊险的 <strong>Step 3</strong>：把 9B 全模态模型搬上手机和笔记本。团队照搬纯文本 LLM 的惯性，给整个模型一键刷了统一 4-bit 量化——结果词错率表面几乎没涨，但一戴上耳机当场崩溃：合成人声里灌满刺耳的高频金属蜂鸣，“四十四只石狮子”里的清齿擦音糊成一片沙噪，愤怒与委屈的语气也一并被熨平。</p>
@@ -545,8 +623,12 @@ $$</p>
 \mathrm{Snake}_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_\alpha(x) = 1 + \sin(2\alpha x) \in [0, 2], \qquad \frac{\mathrm{d}^2}{\mathrm{d}x^2}\mathrm{Snake}_\alpha(x) = 2\alpha\cos(2\alpha x) \tag{14-13}
 $$</p>
 <p>对量化引入的微小偏差 $\delta x$ 做二阶展开：输出偏差约为 $(1 + \sin 2\alpha_{\mathrm{snk}} x)\,\delta x + \alpha_{\mathrm{snk}}\cos(2\alpha_{\mathrm{snk}} x)\,(\delta x)^2$。成也高频周期，败也相位放大——高频通道 $\alpha_{\mathrm{snk}} = 5.0$ 时，4-bit 带来的仅 <code>0.05</code> 舍入误差就被放大成 $28.6^\circ$ 相位漂移：斜率峰值处直接把噪声放大近 <strong><code>2×</code></strong>，曲率峰值处更凭空注入占原误差 <code>25%</code> 的<strong>二倍频谐波杂散</strong>，穿过上采样链变成耳朵里尖锐的金属蜂鸣！</p>
+<blockquote>
+<p><strong>10 秒整数口算：为何离群值一出现，逐张量 4-bit 就把擦音通道全压进死区</strong>
+设声学隐状态 4 个通道为 <code>[100, 2, 1, 1]</code>（通道 0 是强元音离群峰，通道 1–3 是弱清擦音）。① <strong>逐张量 4-bit</strong>：按有符号 4-bit 半幅 8 档算统一缩放步长 $\Delta = 100 / 8 = \mathbf{12.5}$（死区半径 $\Delta/2 = 6.25$）；四路依次取整得 <code>round(100/12.5)=8</code>（截断至 <code>+7</code> 还原 <code>87.5</code>）、<code>round(2/12.5)=0</code>、<code>round(1/12.5)=0</code>、<code>round(1/12.5)=0</code>——反量化结果 <strong><code>[87.5, 0, 0, 0]</code></strong>，3 个弱擦音通道被<strong>彻底抹零归入死区</strong>！② <strong>逐通道 4-bit</strong>：四路各自按本通道峰值配步长（<code>100/7, 2/7, 1/7, 1/7</code>），四路全落满档刻度 <code>+7</code>，反量化完整保住 <strong><code>[100, 2, 1, 1]</code></strong>，高频齿擦音分毫未丢。</p>
+</blockquote>
 <p>Meta 的 <strong><code>T-Mimi</code></strong>（<code>arXiv:2601.20094</code>，12 层因果 Transformer + 线性波形头）用严格同条件分层 QAT 给出了端侧最优解（收敛态全精度参考 PESQ-WB <code>3.21</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（T-Mimi 逐层 QAT 配置 / 模型体积（MiB））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（T-Mimi 逐层 QAT 配置 / 模型体积（MiB））"><table>
 <thead>
 <tr>
 <th scope="col">T-Mimi 逐层 QAT 配置</th>
@@ -617,7 +699,7 @@ $$</p>
 <p><strong>看懂<a class="fig-ref" href="#fig-62">图 62</a></strong>：左图 <code>(a)</code> 中未蒸馏 OT-CFM + CFG 砍至 <code>2 NFE</code> 质量断崖崩塌，而 <code>IntMeanFlow</code> 与 <code>Kyutai LSD</code> 在 <strong><code>2–4 NFE</code> 甜点区</strong>紧贴上限；右图 <code>(b)</code> 中 16 步加 CFG（<code>32 NFE</code>）耗时 <code>102.4 ms</code> 击穿 <code>80 ms</code> 实时红线（<code>RTF = 1.28</code>），蒸馏至 <code>2 NFE</code> 后降至 <code>0.08</code>（<code>12.5×</code> 实时）。线上首选 <code>2–4 NFE</code> 而非盲追 1 步，以防宽带擦音轻微发哑。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>进阶展开：五大少步蒸馏数学族（正向流时间 τ=0 噪声 → 1 语音，式 14-14 至 式 14-18）</summary>
-<p>本折叠块采用与<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a>一致的正向流时间 $\tau = 0 \to 1$（区别于第 13 章逆向去噪时间），遵循全局符号 <code>N2/N5</code>：</p>
+<p>本折叠块采用与<a href="05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a>一致的正向流时间 $\tau = 0 \to 1$（区别于<a href="17_continuous-and-diffusion-audio-lm.html">第 17 章</a>逆向去噪时间），遵循全局符号 <code>N2/N5</code>：</p>
 <ul>
 <li><strong>1. 一致性模型（CoMoSpeech <code>2305.06908</code> / FlashSpeech <code>2404.14700</code>）</strong>：轨迹任意点直达终点并锁死端点恒等：
     <span id="eq-14-14" class="equation-anchor">$$
@@ -686,16 +768,65 @@ $$</p>
 \end{aligned} \tag{14-23}
 $$</p>
 <figure id="fig-127" class="book-figure"><a class="figure-original" href="../figures/fig127_concept_llamacpp_omni_sliding_kv.png" title="点击查看原尺寸图"><img loading="lazy" alt="图127 llama.cpp-omni 三线程异步流水线甘特图与 4000/3500 双水位滑动 KV + RoPE 坐标平移" src="../figures/fig127_concept_llamacpp_omni_sliding_kv.png" /></a><figcaption>图127 llama.cpp-omni 三线程异步流水线甘特图与 4000/3500 双水位滑动 KV + RoPE 坐标平移</figcaption></figure>
-<p><strong>看懂<a class="fig-ref" href="#fig-127">图 127</a></strong>：左栏 <code>(a)</code> 三队列并行把稳态节拍压到最慢级 <code>240 ms</code>；右栏 <code>(b)</code> 靠“永久锚点 + 4000/3500 滞回带 + RoPE 左移”支撑无限长通话。注意多模态 M-RoPE/TMRoPE 须对时间维同步平移，且被驱逐出窗口的事实若未写入外部记忆即永久遗忘。</p>
+<p><strong>看懂<a class="fig-ref" href="#fig-127">图 127</a></strong>：左栏 <code>(a)</code> 三队列并行把稳态节拍压到最慢级 <code>240 ms</code>；右栏 <code>(b)</code> 靠“永久锚点 + 4000/3500 滞回带 + RoPE 左移”支撑无限长通话。注：<a class="fig-ref" href="#fig-127">图 127</a> 右栏以纯 token 级恰好回落 <code>4000 → 3500</code> 的理想位移 <code>-500</code>（<code>llama_memory_seq_add(..., -500)</code>）作概念示意；而真实多模态运行与 <code>E14-17</code> 须按 <code>100-token</code> 完整音画单元边界整块对齐，防止切碎半帧多模态块，因此一次弹出 6 个单元（$N_{\mathrm{disc}}=600$）退至 <code>3500</code> 以下。注意多模态 M-RoPE/TMRoPE 须对时间维同步平移，且被驱逐出窗口的事实若未写入外部记忆即永久遗忘。</p>
 <h3 id="sec-14-5-2">14.5.2 端侧三条路线与超轻量锚点</h3>
-<p>端侧部署按设备内存分三条清晰路线（各运行时版本清单、体积快照与商用许可细目统一归档于 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a>）：</p>
+<p>端侧部署按设备内存分三条清晰路线（各运行时版本清单、体积快照与商用许可细目统一归档于 <a href="../site/ecosystem.html#tab-ops"><code>ecosystem.html#tab-ops</code></a> 与 <a href="research/04_serving_edge_and_voice_agents.html#sec-3"><code>HB-04 §3</code></a>）：</p>
 <ul>
 <li><strong>跨平台离线与浏览器栈</strong>：<code>whisper.cpp</code>（Vulkan 跨厂核显加速）、<code>sherpa-onnx</code>（Apache-2.0 多语言离线 ASR/TTS/VAD）、<code>ExecuTorch</code>（直连 XNNPACK/CoreML/QNN/Vulkan）与基于 WebGPU 的 <code>LiteRT-LM.js</code>（零服务端隐私网页推理）。</li>
 <li><strong>手机原生 PLE 卸载多模态</strong>：<strong>Gemma 3n</strong>（E2B/E4B）把庞大词表嵌入表卸载至外存按需读取，活跃内存压进 <code>1.5–3.0 GiB</code>；全面 <strong>Apache-2.0</strong> 的 <strong>Gemma 4</strong>（<code>arXiv:2607.02770</code>）须留意仅 <code>E2B / E4B / 12B Unified</code> 支持原生音频。</li>
 <li><strong>十兆到百兆级超轻量语音</strong>：<code>KittenTTS 2</code>（1.6-bit 三值整包 <code>~492 MB</code>）、<code>Gradium Phonon</code>（15 语低至 <code>11.5 MB</code>）、<code>Kokoro-82M</code>（Apache-2.0 WebGPU 直跑）、<code>Kyutai Pocket-TTS</code>（100M M4 双核 <code>6×</code> 实时）、<code>Moonshine Tiny</code>（27M）与 <code>SenseVoice-Small</code>（234M）。商用零风险基线优先核对第 15 章 §15.5 四层许可（避开 <code>Higgs Audio / KittenTTS 2 / LFM2-Audio</code> 等营收或非商限制）。</li>
 </ul>
+<p><strong>1-2-1 紧凑速查卡 · 量化 / 蒸馏 / 端侧六大关键技术栈</strong>（云端量化与蒸馏实操配方见 <a href="research/04_serving_edge_and_voice_agents.html#sec-5"><code>HB-04 §5 · ARCH-45</code></a>，<code>llama.cpp-omni</code> 15k 行 C++ 端侧剖析见 <a href="research/04_serving_edge_and_voice_agents.html#sec-3"><code>HB-04 §3 · ARCH-41</code></a>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（技术栈 / 一句话核心机制）"><table>
+<thead>
+<tr>
+<th scope="col">技术栈</th>
+<th scope="col">一句话核心机制</th>
+<th scope="col">两项关键工程边界 / 实测锚点</th>
+<th scope="col">一手配方入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>QuaRot</code></strong></td>
+<td>Hadamard 正交旋转在线摊平离群激活尖峰</td>
+<td>消峰后保护 LLM 骨干 4-bit 精度；仍须过情感与擦音探针</td>
+<td><a href="research/04_serving_edge_and_voice_agents.html#sec-5"><code>HB-04 §5</code></a>（<code>ARCH-45</code>）</td>
+</tr>
+<tr>
+<td><strong><code>SPAR-K</code></strong></td>
+<td>每隔 $P$ 帧强制全深刷新复位浅层早退漂移</td>
+<td>$P=4$ 将漂移压低 <code>5.5×</code> 并省 <code>37.5%</code> 层算力；可叠加 <code>AudioKV</code></td>
+<td><a href="research/04_serving_edge_and_voice_agents.html#sec-5"><code>HB-04 §5</code></a>（<code>ARCH-45</code>）</td>
+</tr>
+<tr>
+<td><strong><code>IntMeanFlow</code></strong></td>
+<td>区间积分均速替代 JVP 反向传播蒸馏流匹配</td>
+<td><code>2–4 NFE</code> 甜点区 <code>RTF = 0.08</code>（<code>12.5×</code> 实时）；盲压 1 步易哑擦音</td>
+<td><a href="research/04_serving_edge_and_voice_agents.html#sec-5"><code>HB-04 §5</code></a>（<code>ARCH-45</code>）</td>
+</tr>
+<tr>
+<td><strong><code>ExecuTorch</code></strong></td>
+<td>PyTorch 原生导出直连 XNNPACK / CoreML / QNN / Vulkan</td>
+<td>适配 <code>&lt;= 3 GiB</code> 手机端侧与 <code>T-Mimi</code> 混合精度；须检静态形状</td>
+<td><a href="research/04_serving_edge_and_voice_agents.html#sec-3"><code>HB-04 §3</code></a>（<code>ARCH-41</code>）</td>
+</tr>
+<tr>
+<td><strong><code>mlx-audio</code></strong></td>
+<td>Apple Silicon 统一内存零拷贝原生音视频推理栈</td>
+<td>M 系列桌面跑 9B 量化无主机/设备拷贝；留意 ANE 偏好 FP16/INT8</td>
+<td><a href="research/04_serving_edge_and_voice_agents.html#sec-3"><code>HB-04 §3</code></a>（<code>ARCH-41</code>）</td>
+</tr>
+<tr>
+<td><strong><code>LiteRT</code> / <code>LiteRT-LM.js</code></strong></td>
+<td>安卓 NPU 与浏览器 WebGPU 轻量化多模态运行时</td>
+<td>配合 Gemma 3n/4 PLE 压入 <code>1.5–3.0 GiB</code>；浏览器须管 <code>1–2 GiB</code> 配额</td>
+<td><a href="research/04_serving_edge_and_voice_agents.html#sec-3"><code>HB-04 §3</code></a>（<code>ARCH-41</code>）</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-14-5-3">14.5.3 五大端侧芯片平台第一避坑点</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（端侧芯片平台 / 主力推理栈）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（端侧芯片平台 / 主力推理栈）"><table>
 <thead>
 <tr>
 <th scope="col">端侧芯片平台</th>
@@ -738,7 +869,7 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-64" class="book-figure"><a class="figure-original" href="../figures/fig64_ch12_edge_llamacpp_ram_latency.png" title="点击查看原尺寸图"><img loading="lazy" alt="图64 端侧与边缘全模态部署内存占用与延迟全景及 llama.cpp-omni 双水位滑窗 KV 锯齿控制" src="../figures/fig64_ch12_edge_llamacpp_ram_latency.png" /></a><figcaption>图64 端侧与边缘全模态部署内存占用与延迟全景及 llama.cpp-omni 双水位滑窗 KV 锯齿控制</figcaption></figure>
-<p><strong>看懂<a class="fig-ref" href="#fig-64">图 64</a></strong>：左图 <code>(a)</code> 在 <code>4 GiB</code> 手机红线内精准落位 <code>T-Mimi</code>（<code>65.5 MiB / 4.4 ms</code>）、<code>Pocket-TTS</code>（<code>0.25 GiB / 200 ms</code>）与 <code>Gemma 3n / 4</code>（<code>2.2–3.1 GiB</code>）；<code>16 GiB</code> 桌面线附近落位 9B 全双工 <code>llama.cpp-omni</code>（<code>9.8–10.6 GiB</code>，对应 <code>MiniCPM-o 4.5</code> 运行态总内存）。右图 <code>(b)</code> 直观呈现红虚线无驱逐 OOM 与绿实线 <code>4000 → 3500</code> 双水位锯齿循环的生死分野。端到端云边配方另见 <a href="research/07_capstone_voice_agent_and_omni_sft.html"><code>HB-07</code> 工坊 2</a>。</p>
+<p><strong>看懂<a class="fig-ref" href="#fig-64">图 64</a></strong>：左图 <code>(a)</code> 在 <code>4 GiB</code> 手机红线内精准落位 <code>T-Mimi</code>（<code>65.5 MiB / 4.4 ms</code>）、<code>Pocket-TTS</code>（<code>0.25 GiB / 200 ms</code>）与 <code>Gemma 3n / 4</code>（<code>2.2–3.1 GiB</code>）；<code>16 GiB</code> 桌面线附近落位 9B 全双工 <code>llama.cpp-omni</code>（<code>MiniCPM-o 4.5</code> 的 4-bit 权重约 <code>6.5 GiB</code>、含双脑 KV 运行态总内存约 <code>9.8–10.6 GiB</code> / <code>10–12 GiB</code>，适配 <code>16 GiB</code> 端侧）。右图 <code>(b)</code> 直观呈现红虚线无驱逐 OOM 与绿实线 <code>4000 → 3500</code> 双水位锯齿循环的生死分野。端到端云边配方另见 <a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-04"><code>HB-07</code> 营 4</a>。</p>
 <p><a id="omni-mini-9a"></a></p>
 <blockquote>
 <p><strong>Omni-Mini 零 GPU 贯通站 9a / 9（帧移 RTF 与三子系统异构量化预算）</strong>
@@ -752,7 +883,7 @@ $$</p>
 <hr />
 <h2 id="sec-14-6">14.6 部署决策卡、试听总账与配套习题</h2>
 <h3 id="sec-14-6-1">14.6.1 云端与端侧一页部署决策卡</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（目标场景 / 首选引擎 / 运行栈）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（目标场景 / 首选引擎 / 运行栈）"><table>
 <thead>
 <tr>
 <th scope="col">目标场景</th>
@@ -795,7 +926,7 @@ $$</p>
 </table></div>
 <h3 id="sec-14-6-2">14.6.2 试听音频总清单（同组共享增益校验）</h3>
 <p>以下 8 段 <code>16 kHz / 2.56 s</code> 对照 WAV 由 <a href="../codes/chapters/ch13/examples/generate_ch13_audio.py"><code>generate_ch13_audio.py</code></a> 基于真实人声母源确定性加工导出（同组严格共享增益，详见 <a href="../codes/chapters/ch13/audio/MANIFEST.json"><code>MANIFEST.json</code></a>），另配 Audio Pack v2 齿擦音压力母源；试听前请调低音量：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（归属与组别 / 试听音频链接）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（归属与组别 / 试听音频链接）"><table>
 <thead>
 <tr>
 <th scope="col">归属与组别</th>
@@ -860,7 +991,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_audio-reinforcement-learning.html">← 第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐</a><a href="15_evaluation-benchmarks-selection.html">第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

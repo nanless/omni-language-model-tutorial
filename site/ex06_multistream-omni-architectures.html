@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -528,11 +529,84 @@ window.MathJax = {
 </details>
 </details>
 <hr />
+<p><a id="cap-06"></a></p>
+<h2 id="h2-系统设计-capstone-cap-06-多流全模态主干交错-vs-th">系统设计 Capstone（CAP-06）：多流全模态主干交错 vs. Thinker–Talker 选型与延迟/显存架构设计</h2>
+<blockquote>
+<p><strong>定位说明</strong>：本题为独立开放式系统设计综合题（不占用 <code>E06-01..E06-18</code> 练习编号），综合考查第 6 章原生早融合 vs. 双脑解耦选型、多码本排布、3D TMRoPE 同步、稀疏 MoE 显存核算与 <code>3:1</code> Gated DeltaNet 长窗部署能力。</p>
+</blockquote>
+<h3 id="h3-场景与硬性约束">场景与硬性约束</h3>
+<p>某在线教育与智能硬件团队需同时交付两套实时音视频交互产品线（单句回复 <code>TTFA &lt;= 260 ms</code>，支持 <code>2 fps</code> 画面 + 语音连续互动）：</p>
+<ul>
+<li><strong>产线 1（私有化云端 <code>1×A800-80GB</code>，<code>sm_80</code>）</strong>：要求可商用开源权重、单卡支持 <code>8</code> 路并发 <code>30 分钟</code> 连续音视频辅导、同时保持强代码/数学推理能力（严控文本“语音税”）；</li>
+<li><strong>产线 2（端侧 <code>16 GiB</code> 内存离线设备）</strong>：要求无网可用、可商用开源、支持实时视听理解与流式语音回复。</li>
+</ul>
+<h3 id="h3-任务要求">任务要求</h3>
+<ol>
+<li><strong>架构路线拍板与双产线设计框图</strong>：<ul>
+<li>从“梯度阻抗失配、样本效率/语音税、底层跨模态上限、模块化异构量化”四维论证两条产线为何优先选择适配器/Thinker–Talker 双脑（或何时选用早融合/分离双头），并对比 <code>Qwen3-Omni-30B-A3B</code>、<code>ZONOS3-Small</code>（61B/3.9B）与 <code>MiniCPM-o 4.5</code>（9B）的可行域（式 6-33；许可与端侧谱系参考 <a href="../site/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a> 与 <a href="research/02_asr_tts_and_omni_models.html#sec-5"><code>HB-02 §5</code></a>）；</li>
+<li>画出云端 <code>1×A800-80GB</code> 方案的数据流、3D TMRoPE 挂钟（说明为何选 <code>80 ms</code> 发牌交错而非 <code>40 ms</code> 连续分块）、异构量化边界与 <code>8</code> 路 <code>30 分钟</code> 显存/带宽账本；</li>
+</ul>
+</li>
+<li><strong>两项线上故障推演（给出根因定位与量化补救）</strong>：<ul>
+<li><strong>故障 A（A800 单卡 OOM 与 <code>sm_80</code> 量化失配）</strong>：团队看中 <code>ZONOS3-Small</code> 仅 <code>3.9B</code> 活跃参数，尝试以 BF16 直接装入单张 <code>A800-80GB</code> 立刻 OOM；随后又强行套用 <code>FP8</code> 权重导致算子报错或性能倒退；同时在全 GQA 双系统模式下叠加 <code>2 fps</code> 视频跑满 <code>20 分钟</code> 再次显存告急。请逐条给出精确显存算账与 <code>sm_80</code> 架构级修复；</li>
+<li><strong>故障 B（用户打断后“失忆重讲” + 多码本重影鬼音）</strong>：Thinker 生成比 Talker 快 4 个字，用户在 <code>240 ms</code> 打断后模型继续按“已说完 5 字”续答；另一条自研多码本实验线在 <code>Q=8, 12.5 Hz</code> 下采用线性延迟 $\Delta_q=q-1$，首帧慢至 <code>640 ms</code> 且索引写偏 <code>1</code> 帧后高频拖出双影。请给出结构化修复方案。</li>
+</ul>
+</li>
+</ol>
+<details class="tutorial-disclosure">
+<summary>100 分系统设计自评量表（Rubric）与参考要点</summary>
+<pre><code class="language-text">[云端 1×A800-80GB (sm_80) 双脑架构]
+  麦克风(16kHz) ─▶ [AuT 12.5Hz (BF16)] ──┐
+  摄像头(2 fps) ─▶ [ViT 视觉前端 (BF16)] ─┼─▶ [80 ms 交错 3D TMRoPE] ─▶ [Thinker (W4A16/W8A16 Marlin)]
+                                                                               │ (detach 梯度隔离 + 离散词/底层旁路)
+                                                                               ▼
+  [扬声器已播时钟截断位回写 ◀─────────────────────────────────] [Talker (BF16) + 5L MTP + Code2Wav (234 ms)]
+
+[端侧 16 GiB 离线方案]
+  MiniCPM-o 4.5 (Apache-2.0, 9B, 4-bit 权重 ~6.5 GiB + 双脑 KV ~4-5 GiB &lt;= 12 GiB 运行态)
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（评分维度 / 分值）"><table>
+<thead>
+<tr>
+<th scope="col">评分维度</th>
+<th scope="col" style="text-align: right;">分值</th>
+<th scope="col">满分判定标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 原生早融合 vs. 双脑解耦论证与双产线选型</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>完整覆盖 §6.0 四维原理，说明双脑 <code>detach()</code> 隔离保护数学/代码零语音税且支持异构量化；按式 (6-33) 精准落盘云端（<code>Qwen3-Omni-30B-A3B</code> 或 Marlin 量化 <code>ZONOS3-Small</code>）与端侧（<code>MiniCPM-o 4.5</code>，避开科研许可模型与无原生音频的 Llama 4 / Gemma 4 26B）。</td>
+</tr>
+<tr>
+<td><strong>2. TMRoPE 挂钟与多流延迟预算</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>准确算出 <code>80 ms</code> 交错 TMRoPE（<code>[24,20,20]</code>）相比 <code>40 ms</code> 连续分块（<code>2.18 s</code> 绕回）将时间波长延展至 <code>&gt;47 min</code> 且与 <code>12.5 Hz</code> AuT 1:1 锁相；对比 <code>5L MTP + Code2Wav</code>（<code>234 ms</code>）与滑窗 DiT（<code>~1,040 ms</code>）。</td>
+</tr>
+<tr>
+<td><strong>3. 故障 A 推演（A800 显存账本与长窗 KV 破墙）</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>精确算出 <code>ZONOS3-Small</code> <code>61B</code> BF16 裸重约 <code>113.6 GiB</code> 爆 <code>80 GiB</code> 卡（不能只看 <code>3.9B</code> 活跃参）；指出 <code>A800 sm_80</code> 无原生 FP8 硬件支持，必须按架构分流改用 <strong><code>W4A16</code>（<code>~31 GiB</code>）或 <code>W8A16</code>（<code>~57 GiB</code>）Marlin</strong> 量化（前端/Talker 保 BF16）；针对 2 fps 视频 9× 速率膨胀，给出 <code>3:1</code> Gated DeltaNet 省 <code>75%</code> KV 显存（或滑窗/上下文压缩）方案。</td>
+</tr>
+<tr>
+<td><strong>4. 故障 B 推演（异步打断回写与多码本排布）</strong></td>
+<td style="text-align: right;"><code>20</code></td>
+<td>指出 Thinker 超前队列导致双脑状态割裂，必须将客户端实际已播截断位回写大脑上下文；指出 $Q=8$ 线性延迟首帧 <code>(1+7)×80 = 640 ms</code> 越界，应改为 RQ-Transformer（<code>160 ms</code>）或 5L MTP 同帧串行补齐，并在 <code>s - \Delta_q</code> 处加单元反延迟索引校验消除 <code>80 ms</code> 跨带重影。</td>
+</tr>
+<tr>
+<td><strong>5. 高并发运维与边界意识</strong></td>
+<td style="text-align: right;"><code>10</code></td>
+<td>计入高并发批次 $B$ 下 MoE 专家并集激活逼近全量搬运的带宽瓶颈（$1-(1-k/E)^B$），以及闭源 API 停服/数据不出域时的开源回退预案。</td>
+</tr>
+</tbody>
+</table></div>
+</details>
     </div>
     <nav class="pager" aria-label="习题册翻页"><a href="ex05_tts-speech-generation.html">← 习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="ex07_audio-understanding-reasoning.html">习题册 · 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

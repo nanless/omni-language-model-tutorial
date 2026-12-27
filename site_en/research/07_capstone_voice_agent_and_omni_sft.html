@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
-<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="../labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="../architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="../glossary.html">📖 Interactive Glossary</a></li>
@@ -169,12 +170,17 @@ window.MathJax = {
 <li><strong>What to skip first</strong>: If you only need one low-level module or training flag, read <code>HB-01</code>–<code>HB-06</code> first and return here for end-to-end integration.</li>
 </ul>
 <p><strong>Information cutoff: 2026-12-25</strong>. This handbook is the master guide to the top-level <a href="../../workshops/README.md"><code>workshops/</code></a> engineering suite, replacing bulky static Markdown listings. All logic, YAML configs, local loopback fixtures, and smoke tests run on disk against real bundled WAV audio.</p>
-<p><strong>Environment &amp; Evidence</strong>: Every <code>cpu-offline</code> path uses only the root <code>.venv</code> (Python stdlib + NumPy). GPU and real-time voice extensions run in separate <code>uv</code> venvs. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>), and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code>.</p>
+<p><strong>Environment &amp; Evidence</strong>: Every <code>cpu-offline</code> path uses only the root <code>.venv</code> (Python stdlib + NumPy). GPU and real-time voice extensions run in separate <code>uv</code> venvs. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>), and licenses match <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a> <code>L01</code>–<code>L29</code>.</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. Overview, Four-Workshop Topology &amp; Hardware Tiers</h2>
 <h3 id="sec-1-1">1.1 Four-Workshop End-to-End Pipeline</h3>
 <p>The four workshops chain <strong>full-duplex dialogue → acoustic &amp; Four-Red-Lines CI → curation, SFT &amp; stitching → streaming capacity &amp; safety gates</strong>, sharing real WAV resolution and <code>ws01</code>–<code>ws04</code> package setup in <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a>:</p>
+<figure id="fig-svg_arch_hb07_four_workshops_capstone_map" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb07_four_workshops_capstone_map.svg" title="Open full-size figure"><img alt="End-to-end topology of the four zero-GPU engineering workshops (Workshop 1-4)" src="../../figures_en/svg/svg_arch_hb07_four_workshops_capstone_map.svg" /></a><figcaption>End-to-end topology of the four zero-GPU engineering workshops (Workshop 1-4)</figcaption></figure>
+<p>Trace the shared audio bus across all four workshops. <code>workshops/conftest.py</code> resolves <code>assets/audio/v2/</code> first and falls back automatically to the 18 bundled 16 kHz PCM16 voice masters, driving <code>ws01</code> dual-processor barge-in, <code>ws02</code> measured-JSON Four-Red-Lines CI, <code>ws03</code> 50% text replay with three-tower shard stitching, and <code>ws04</code> hop-normalized <code>RTF_hop</code>, watermark washing, and factory E-stop safety gates into one closed loop.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Every workshop enforces fail-closed verification. Replacing measured WAV JSON with hardcoded dummy dictionaries, launching <code>--omni</code> without <code>ws03</code> Talker shard stitching, or presenting offline simulations as verified hardware playback or human trials is rejected immediately by the rubric and CI gates.</p>
+</blockquote>
 <pre><code class="language-text">  [Real WAV Assets] assets/audio/v2/ (primary) ──▶ fallback assets/audio/real_voice/downloaded/ (18 x 16kHz PCM16)
          │
          ├──▶ Workshop 1 (01_voice_agent_duplex) ── Sub-400 ms Full-Duplex Voice Agent + Async MCP
@@ -208,29 +214,29 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>WS 1 · Duplex &amp; MCP</strong></td>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
-<td style="text-align: left;"><code>Ch 9–10</code>, <code>Ch 22</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/README.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><code>Ch 9–10</code>, <code>Ch 22</code>, <a href="04_serving_edge_and_voice_agents.html#sec-7">HB-04</a></td>
 <td style="text-align: left;">Loopback MCP + dual-processor barge-in + real WAV stereo forensics</td>
 <td style="text-align: left;">Pipecat / Daily WebRTC + local or cloud STT/LLM/TTS</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>WS 2 · Codec &amp; Red-Lines CI</strong></td>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
-<td style="text-align: left;"><code>Ch 3–4</code>, <code>Ch 15</code>, <a href="01_codecs_and_tokenizers.html">HB-01</a>, <a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/README.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><code>Ch 3–4</code>, <code>Ch 15</code>, <a href="01_codecs_and_tokenizers.html#sec-3">HB-01</a>, <a href="06_benchmarks_errata_and_licenses.html#sec-1-1">HB-06</a></td>
 <td style="text-align: left;">Real WAV 4-tone $f_0$ / fricatives / SI-SDR + bilingual MER + JSON CI</td>
 <td style="text-align: left;">Real codec outputs + paired human CMOS panel JSON</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>WS 3 · Curation, SFT &amp; Stitch</strong></td>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
-<td style="text-align: left;"><code>Ch 11–13</code>, <a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><code>Ch 11–13</code>, <a href="03_training_sft_and_rl_recipes.html#sec-2-4">HB-03</a></td>
 <td style="text-align: left;">Real WAV curation/LSH/license + NumPy 0%/50% replay + mock shard stitch</td>
 <td style="text-align: left;"><code>ms-swift</code> two-stage <code>Qwen2.5-Omni-7B</code> LoRA + real Talker shard stitch</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>WS 4 · Serving, Edge &amp; Safety</strong></td>
-<td style="text-align: left;"><a href="../../workshops/README.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
-<td style="text-align: left;"><code>Ch 14</code>, <code>Ch 16</code>, <code>Ch 19</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/README.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><code>Ch 14</code>, <code>Ch 16</code>, <code>Ch 19</code>, <a href="04_serving_edge_and_voice_agents.html#sec-5-2">HB-04</a></td>
 <td style="text-align: left;">Hop <code>RTF_hop</code> + 24 GiB FP8 ledger + RVQ watermark wash + PartialSpoof/McAdams + E-stop</td>
 <td style="text-align: left;"><code>vLLM-Omni</code> / <code>SGLang-Omni</code> FP8 + <code>sherpa-onnx</code> / <code>llama.cpp-omni</code> edge fallback</td>
 </tr>
@@ -292,6 +298,7 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-2">2. Four Workshops: Module Contracts &amp; Verified Baselines</h2>
+<p><a name="ws-01"></a></p>
 <h3 id="sec-2-1">2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent &amp; Async MCP (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Silero VAD MIT, Smart-Turn v3 BSD-2-Clause, MCP MIT) gated on four production SLOs: stereo V2V <code>p50 &lt;= 320 ms</code> / <code>p95 &lt;= 400 ms</code> / <code>p99 &lt;= 550 ms</code>, barge-in stop <code>p95 &lt;= 250 ms</code>, backchannel false interruption <code>&lt; 5%</code>, far-end single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix cache hit <code>&gt;= 80%</code>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
@@ -308,7 +315,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/mcp_server_fixture.py"><code>mcp_server_fixture.py</code></a></td>
-<td style="text-align: left;">Standalone loopback order-lookup server from <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.2 bound to <code>http://127.0.0.1:&lt;port&gt;/mcp</code> with zero-dependency JSON-RPC 2.0 and optional <code>FastMCP</code></td>
+<td style="text-align: left;">Standalone loopback order-lookup server from <a href="04_serving_edge_and_voice_agents.html#sec-7-2">HB-04</a> §7.2 bound to <code>http://127.0.0.1:&lt;port&gt;/mcp</code> with zero-dependency JSON-RPC 2.0 and optional <code>FastMCP</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/src/duplex_pipeline.py"><code>duplex_pipeline.py</code></a></td>
@@ -327,9 +334,10 @@ window.MathJax = {
 <figure id="fig-159" class="book-figure"><a class="figure-original" href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" title="Open full-size figure"><img loading="lazy" alt="VAD Schmitt hysteresis and dual-threshold feasible region" src="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>VAD Schmitt hysteresis and dual-threshold feasible region</figcaption></figure>
 <ul>
 <li><strong>Verified CPU baseline (<code>--mode cpu-offline</code>)</strong>: Three streamed chunks assemble into 18 words and truncate cleanly at <code>played_ms = 900</code> (5 words kept, phantom ratio <code>0.7222</code>), while duplicate <code>event_id</code> keeps <code>barge_in_generation = 1</code>. A slow lookup emits <code>"Checking now."</code> before being marked <code>status = "superseded"</code>, and the fresh turn returns <code>status = "ok"</code>. Stereo forensics on real WAVs measure <code>erle_db = 22.18</code>, <code>barge_stop_p95_ms = 160.0</code>, <code>backchannel_fir = 0.0</code>, <code>cache_hit_ratio = 0.88</code>, and <code>grey_zone_count = 1</code>; injecting high echo trips <code>aec_gate = false</code>.</li>
-<li><strong>Epistemic boundary &amp; client AEC</strong>: Offline reports keep <code>hardware_playback</code>, <code>human_conversation</code>, and <code>assistive_technology</code> marked <code>"unverified"</code>. On real browsers, route playback via <code>MediaStreamAudioDestinationNode</code> to an unmuted hidden <code>&lt;audio&gt;</code> element per <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3 (Chromium Bug 687574); on iOS use <code>.playAndRecord</code> + <code>.voiceChat</code> with a <code>1.5 s</code> ramp; recalibrate VAD on 8 kHz Bluetooth HFP.</li>
+<li><strong>Epistemic boundary &amp; client AEC</strong>: Offline reports keep <code>hardware_playback</code>, <code>human_conversation</code>, and <code>assistive_technology</code> marked <code>"unverified"</code>. On real browsers, route playback via <code>MediaStreamAudioDestinationNode</code> to an unmuted hidden <code>&lt;audio&gt;</code> element per <a href="04_serving_edge_and_voice_agents.html#sec-7-3">HB-04</a> §7.3 (Chromium Bug 687574); on iOS use <code>.playAndRecord</code> + <code>.voiceChat</code> with a <code>1.5 s</code> ramp; recalibrate VAD on 8 kHz Bluetooth HFP.</li>
 <li><strong>Tier 1/2 live upgrade</strong>: Install <code>pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0</code> and <code>mcp==1.27.0</code> in an isolated <code>uv</code> venv, populate <code>.env</code>, and verify with <code>run_agent.py --mode cloud-pipecat</code>.</li>
 </ul>
+<p><a name="ws-02"></a></p>
 <h3 id="sec-2-2">2.2 Workshop 2: Codec Probes, Bilingual MER &amp; Four-Red-Lines CI (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 compliance into file-driven CI: real WAV probes and a pinned normalizer write JSON artifacts first, and the auditor validates those files independently with zero hardcoded dummy metrics.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
@@ -389,7 +397,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Gate 5 · License &amp; Watermark</strong></td>
-<td style="text-align: left;">Four-layer SBOM vs. <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> <code>L01</code>–<code>L29</code> &amp; post-codec watermark</td>
+<td style="text-align: left;">Four-layer SBOM vs. <a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a> <code>L01</code>–<code>L29</code> &amp; post-codec watermark</td>
 <td style="text-align: left;"><code>sbom_violations == []</code> and <code>watermark_survived == true</code></td>
 </tr>
 </tbody>
@@ -397,6 +405,7 @@ window.MathJax = {
 <ul>
 <li><strong>Verified CPU baseline (<code>--mode cpu-offline</code>)</strong>: Pinned normalizer measures <code>base_mer = 0.1818</code> (CER <code>0.0465</code> / WER <code>0.3636</code>) improving to <code>sft_mer = 0.0</code>. Real WAV probes measure FP16 baseline <code>SI-SDR = 19.20 dB</code>, $f_0$ <code>6.33 cents</code>, fricatives <code>1.0</code>; Thinker-FP8 + FP16 vocoder scores <code>SI-SDR = 18.30 dB</code> (<code>-0.90 dB</code>) and passes CI. The INT4 vocoder + narrowband + <code>CC-BY-NC-4.0</code> candidate drops to <code>SI-SDR = 13.99 dB</code> and <code>fricative_keep = 0.238</code>, tripping both Red Line 4 and Gate 5.</li>
 </ul>
+<p><a name="ws-03"></a></p>
 <h3 id="sec-2-3">2.3 Workshop 3: Bilingual Curation, Anti-Forgetting Tiny SFT &amp; Talker Stitching (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Workshop 3 covers real WAV curation, four-layer license gating, two-stage <code>ms-swift</code> LoRA fine-tuning, checkpoint resolution, and Talker shard stitching. On a laptop CPU (<code>~0.1 s</code>), real backpropagation reproduces <code>0%</code> text-replay forgetting vs. <code>50%</code> replay preservation.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Module &amp; Config File / Core Responsibility &amp; Engineering Contract)"><table>
@@ -434,6 +443,7 @@ window.MathJax = {
 <li><strong>Verified CPU baseline (<code>--mode cpu-offline</code>)</strong>: Scanning 10 bundled voice WAVs (last clip held out as leak anchor + 4 negative controls) yields <code>kept = 9, quality = 1, license = 1, eval_leak = 1, dup = 1</code> and transparently logs LSH recall probe <code>missed = [1]</code>. In <code>103.3 ms</code>, tiny NumPy backprop starts at <code>99.58%</code> text accuracy: <code>rho_txt = 0.0</code> hits <code>99.17%</code> audio but crashes text to <code>52.50%</code> (<code>-47.08 pp</code>), whereas <code>rho_txt = 0.50</code> hits <code>99.58%</code> audio and <code>100.0%</code> text. <code>resolve_and_stitch.py</code> blocks unstitched Thinker exports and validates all three towers after stitching.</li>
 <li><strong>Tier 1/2 GPU training</strong>: Install <code>torch&gt;=2.5</code>, <code>ms-swift</code>, <code>qwen-omni-utils</code>, and <code>deepspeed&gt;=0.15</code> in an isolated <code>uv</code> venv and run <code>run_sft_workflow.py --mode gpu-ms-swift</code> to emit the full two-stage <code>ENABLE_AUDIO_OUTPUT=0</code> training, resolution, and stitching pipeline.</li>
 </ul>
+<p><a name="ws-04"></a></p>
 <h3 id="sec-2-4">2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks &amp; E-Stop Safety (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Workshop 4 audits pre-launch streaming capacity, watermark survival under neural codec washing, anti-spoofing/privacy trade-offs, and physical E-stop clearance, bridging cloud <code>vLLM-Omni</code>/<code>SGLang-Omni</code> FP8 to edge <code>sherpa-onnx</code>/<code>llama.cpp-omni</code>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
@@ -488,7 +498,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 <li><strong>Downstream <code>AssistantTurnAssembler</code> (LLM → TTS)</strong>: Aggregates real streamed <code>LLMTextFrame</code> chunks, attaches word timings and a unique <code>item_id</code>, writes both <code>LLMContext</code> and <code>PhantomRollbackController</code>, and forwards <code>TTSSpeakFrame</code>. When barge-in returns <code>item_id</code> and integer <code>played_ms</code>, truncation cuts cleanly on word boundaries.</li>
 </ol>
 <h3 id="sec-3-2">3.2 Pitfall 2: <code>ENABLE_AUDIO_OUTPUT=0</code> Missing Talker Shards → Auto-Resolve &amp; Stitch</h3>
-<p>Fine-tuning <code>Qwen2.5-Omni-7B</code> on <code>24 GiB</code> GPUs or under DeepSpeed ZeRO-3 requires <code>ENABLE_AUDIO_OUTPUT=0</code> so unused Talker weights do not deadlock gradient synchronization (see <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4). That guard triggers two deployment traps:</p>
+<p>Fine-tuning <code>Qwen2.5-Omni-7B</code> on <code>24 GiB</code> GPUs or under DeepSpeed ZeRO-3 requires <code>ENABLE_AUDIO_OUTPUT=0</code> so unused Talker weights do not deadlock gradient synchronization (see <a href="03_training_sft_and_rl_recipes.html#sec-2-4">HB-03</a> §2.4). That guard triggers two deployment traps:</p>
 <ol>
 <li><strong>Checkpoint path drift</strong>: <code>ms-swift</code> writes timestamped <code>v0-YYYYMMDD-HHMMSS/checkpoint-N</code> folders without creating <code>checkpoint-best</code>, breaking hardcoded Stage 2 or export paths.</li>
 <li><strong>Missing audio towers</strong>: Merged weights contain only <code>thinker.*</code> tensors; launching <code>vllm serve --omni</code> crashes because <code>talker.*</code> and <code>token2wav.*</code> shards are absent.</li>
@@ -511,7 +521,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 <td style="text-align: left;"><strong><code>L0</code> ↔ Layer 1</strong> Client Acoustics</td>
 <td style="text-align: left;">200 ms self-barge-in; Bluetooth fricatives vanish</td>
 <td style="text-align: left;"><code>AEC_REFERENCE_BYPASS</code><br><code>HFP_OR_PSTN_NARROWBAND</code></td>
-<td style="text-align: left;">Run WS 1 <code>stereo_forensics.py</code> (<code>ERLE &lt; 20 dB</code>); apply <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3 <code>&lt;audio&gt;</code> fix</td>
+<td style="text-align: left;">Run WS 1 <code>stereo_forensics.py</code> (<code>ERLE &lt; 20 dB</code>); apply <a href="04_serving_edge_and_voice_agents.html#sec-7-3">HB-04</a> §7.3 <code>&lt;audio&gt;</code> fix</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>L1</code> ↔ Layer 2</strong> Front-End / Vocoder</td>
@@ -607,8 +617,8 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Workshop codebase root: <a href="../../workshops/README.md"><code>workshops/README.md</code></a> and shared audio fixture <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a>.</li>
-<li>Companion handbooks: codecs in <a href="01_codecs_and_tokenizers.html">HB-01</a>, training &amp; RL in <a href="03_training_sft_and_rl_recipes.html">HB-03</a>, serving &amp; AEC fixes in <a href="04_serving_edge_and_voice_agents.html">HB-04</a>, exercises &amp; 14 interactive tools in <a href="05_exercises_audio_and_labs.html">HB-05</a>, leaderboards &amp; four-layer licenses in <a href="06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="index.html">HB-00</a>.</li>
+<li>Workshop codebase root: <a href="../../workshops/README.md"><code>workshops/README.md</code></a> and shared audio fixture <a href="../../workshops/conftest.py"><code>workshops/conftest.py</code></a>; per-workshop guides: <a href="../../workshops/01_voice_agent_duplex/README.md">Workshop 1 README</a>, <a href="../../workshops/02_codec_eval_and_redlines/README.md">Workshop 2 README</a>, <a href="../../workshops/03_omni_sft_data_and_lora/README.md">Workshop 3 README</a>, and <a href="../../workshops/04_streaming_edge_and_safety/README.md">Workshop 4 README</a>.</li>
+<li>Companion handbooks: codecs in <a href="01_codecs_and_tokenizers.html#sec-1">HB-01</a>, training &amp; RL in <a href="03_training_sft_and_rl_recipes.html#sec-1">HB-03</a>, serving &amp; AEC fixes in <a href="04_serving_edge_and_voice_agents.html#sec-1">HB-04</a>, exercises &amp; 14 interactive tools in <a href="05_exercises_audio_and_labs.html#sec-1">HB-05</a>, leaderboards &amp; four-layer licenses in <a href="06_benchmarks_errata_and_licenses.html#sec-0">HB-06</a>, and <a href="index.html">HB-00</a>.</li>
 <li>Linked core chapters: <a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a>, <a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a>, <a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a>, <a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a>, <a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>, <a href="../16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a>, <a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a>, and <a href="../../docs/replay-duplex.md"><code>docs/replay-duplex.md</code></a>.</li>
 <li>Interactive labs &amp; figures: <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, <a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, <a href="../../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png"><code>fig159</code></a>, <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>, and <a href="../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png"><code>fig162</code></a>.</li>
 </ul>
@@ -616,7 +626,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

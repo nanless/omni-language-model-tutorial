@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -343,12 +344,59 @@ window.MathJax = {
 <p>Analytic truth $\mathrm{FAD}_{\mathrm{true}} = 4 \times (0.5^2 + (1-1.25)^2) = \mathbf{1.2500}$; naive $n=40$ inflates to <strong><code>3.9252</code></strong> (<code>+2.6752</code> bias), $n=800$ sits at <code>1.4647</code>; linear extrapolation ($R^2=\mathbf{0.9975}$) recovers $\mathrm{FAD}_\infty = \mathbf{1.3058}$ (<code>98%</code> error cut to <strong><code>0.0558</code></strong>); rank-deficient $n=8$ clips the tiny negative machine-precision eigenvalue cleanly to zero, yielding <strong><code>12.1162</code></strong>.</p>
 </details>
 </details>
+<p><a id="cap-15"></a></p>
+<h4 id="h4-cap-15-system-design-capstone-anti-c">CAP-15 <code>[System Design · Capstone]</code>: Anti-Contamination, Bias-Resistant &amp; Four-Layer Licensed Audio Evaluation Platform</h4>
+<p><strong>Engineering Scenario</strong>: Architect an automated release-evaluation and model-selection gate for a commercial speech and omni organization shipping three product lines—<strong>multilingual enterprise meeting ASR</strong>, <strong>commercial zero-shot dubbing TTS</strong>, and a <strong>real-time full-duplex support agent</strong>. Your platform must form an auditable loop from dataset admission and hybrid human-plus-auto judging through four-layer license CI scanning to 3D Pareto selection.</p>
+<p><strong>Required Deliverables</strong>:
+1. Design a dataset admission pipeline covering all five contamination checks, <strong>speaker/device/site triple-isolation splits</strong>, <strong>within-class orthogonal deconfounding</strong> $\mathbf{P}_\perp$, and a shared export-gain rule for audition groups.
+2. Design the hybrid judging core: lock bilateral idempotent normalization (raw + normalized scores, code-switched MER, Paired Bootstrap), cross-model <code>SIM-o</code> paired with same-panel CMOS/MUSHRA, order-swapped AudioJudge, <code>fadtk</code> $\mathrm{FAD}_\infty$ extrapolation, and Bradley–Terry 95% CI sample-size gates.
+3. Design a fail-closed four-layer license CI gate (code × weights × training-data lineage × hidden runtime dependencies &amp; revenue caps) plus a two-stage "hard-constraint filter → 3D Perceptual × Semantic × Interactive Latency Pareto frontier" selector aligned with <a href="research/06_benchmarks_errata_and_licenses.html#sec-1">HB-06 §1</a>, <a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06 §3</a>, and <a href="../site_en/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a>.</p>
+<p><strong>Two Production Post-Mortems (Required)</strong>:
+- <strong>Failure Drill A (High-Scoring Canary Fails Human Listening)</strong>: A zero-shot TTS candidate tops internal auto-eval with <code>SIM-r = 0.86</code>, ranks #1 on <code>UTMOS = 4.38</code>, and beats the incumbent on naive FAD over 40 test clips—yet canary listeners complain of timbre distortion and flat robotic prosody. Diagnose the mathematical root cause behind all three broken proxies and redesign the gate.
+- <strong>Failure Drill B (<code>0.00%</code> Phantom Perfection &amp; MIT License Veto)</strong>: A banking voice assistant logs <code>WER = 0.00%</code> on internal ASR tests and ships an upstream TTS repo carrying a root MIT <code>LICENSE</code>, yet risk and legal teams jointly halt launch. Explain both the zero-error meaning reversal and how an MIT repo gets vetoed, then write concrete CI blocking rules.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Grading Rubric & Key Checkpoints (Expand to Verify)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Grading Dimension / Max Points)"><table>
+<thead>
+<tr>
+<th scope="col">Grading Dimension</th>
+<th scope="col" style="text-align: right;">Max Points</th>
+<th scope="col">Full-Credit Standard (Deduct for Missing Quantitative Evidence)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Anti-Contamination, Triple-Isolation &amp; Deconfounding</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Implements all five contamination checks (including text-only zero-audio ablation and frozen link snapshots); enforces disjoint speaker/device/site splits; writes within-class $\mathbf{P}_\perp$ and explains why global device-mean subtraction fails; mandates shared export gain per comparison group.</td>
+</tr>
+<tr>
+<td><strong>2. Bias-Resistant Metrics &amp; Statistical Power</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Locks bilateral idempotent normalization + raw/normalized dual scores + MER/cpWER/tcpWER + Paired Bootstrap; replaces cross-model <code>SIM-r</code> with <code>SIM-o</code>; retires solo UTMOS in the near-human zone for same-panel CMOS/MUSHRA + <code>TTSDS2</code>; enforces order-swapped judges, $1/n$ $\mathrm{FAD}_\infty$ with $R^2$, and the <code>~1,160</code>-vote floor per 20 Elo.</td>
+</tr>
+<tr>
+<td><strong>3. Four-Layer License CI &amp; 3D Pareto Selection</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td>Enforces fail-closed $R_{\mathrm{sys}} = \max_{m,l} r_{m,l}(\mathcal{P})$ vetoing missing evidence; distinguishes the three clean false-alarm cases (<code>Sortformer v2</code>, <code>pyannote/Pocket-TTS</code>, <code>Emilia-YODAS</code>); filters hard constraints (including hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$) before computing the 3D non-dominated frontier with no linear weighting or guessed missing scores.</td>
+</tr>
+<tr>
+<td><strong>4. Two Production Post-Mortems &amp; CI Blocking Rules</strong></td>
+<td style="text-align: right;"><code>25</code></td>
+<td><strong>Drill A</strong>: Identifies <code>SIM-r</code>'s $+\beta_{\mathrm{col}}^2$ coloration bonus, near-human UTMOS oversmoothing inversion ($\rho_S = -1.0$), and $n=40$ naive FAD's <code>&gt;200%</code> sampling-variance tax, proposing valid replacements; <strong>Drill B</strong>: Identifies punctuation stripping equating <em>"No, wire five hundred"</em> with <em>"No wire, five hundred"</em> (requiring raw punctuation + ITN gates plus bilateral matching) and L3 original <code>Emilia</code> NC / L4 hidden NC dependencies piercing the MIT shell.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Self-assessment bands</strong>: <code>90–100</code> ready to ship; <code>75–89</code> tighten statistical power floors or transitive L1–L4 dependency tracing; <code>&lt; 75</code> review <a href="15_evaluation-benchmarks-selection.html#sec-15-2">Chapter 15 §15.2–§15.7</a> and run <code>omni_lab.py toy 14</code> to reproduce each evaluation trap.</li>
+</ul>
+</details>
 <hr />
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex14_streaming-serving-edge.html">← Workbook · Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="ex16_safety-watermarking-privacy.html">Workbook · Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

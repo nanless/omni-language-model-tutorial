@@ -19,7 +19,8 @@
     "min_chapters": 26,
     "min_research_handbooks": 8,
     "min_browser_labs": 6,
-    "min_micro_simulators": 8,
+    "min_micro_simulators": 11,
+    "min_micro_toys": 14,
     "min_figures": 169,
     "min_quant_reports": 99,
     "min_exercises": 338,
@@ -1004,6 +1005,161 @@
       "chapters": "Ch 19",
       "title_zh": "Sim-16 · ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台",
       "title_en": "Sim-16 · ITU-R BT.1359 Lip-Sync Perceptor & Embodied Voice E-Stop Clearance Lab",
+      "authored": true
+    },
+    {
+      "id": "sim17",
+      "badge": "Sim-17",
+      "file": "assets/readme/lab/sim17_audio_reasoning_sarcasm.html",
+      "chapters": "Ch 07",
+      "title_zh": "Sim-17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器",
+      "title_en": "Sim-17 · Audio Sarcasm Reasoning & Audio-CoT / SARSteer Simulator",
+      "authored": true
+    },
+    {
+      "id": "sim18",
+      "badge": "Sim-18",
+      "file": "assets/readme/lab/sim18_duplex_timeline_microscope.html",
+      "chapters": "Ch 09",
+      "title_zh": "Sim-18 · 全双工 5 架构时间轴显微镜",
+      "title_en": "Sim-18 · Full-Duplex 5-Architecture Timeline Microscope",
+      "authored": true
+    },
+    {
+      "id": "sim19",
+      "badge": "Sim-19",
+      "file": "assets/readme/lab/sim19_serving_rl_step_sandbox.html",
+      "chapters": "Ch 13 / Ch 14",
+      "title_zh": "Sim-19 · 200 ms 推理延迟预算、异常值量化与 GRPO 复合裁判沙盒",
+      "title_en": "Sim-19 · 200 ms Serving Latency Budget, Outlier Quantization & GRPO Composite Judge Sandbox",
+      "authored": true
+    }
+  ],
+  "micro_toys": [
+    {
+      "id": "toy01",
+      "file": "codes/toys/toy01_aliasing_stft.py",
+      "chapter": "ch00",
+      "exercise_id": "E00-04",
+      "title_zh": "混叠怪音 + STFT 4ms vs 128ms 测不准拖尾",
+      "title_en": "Aliasing Ghost Tones & STFT 4ms vs 128ms Uncertainty Smear",
+      "authored": true
+    },
+    {
+      "id": "toy02",
+      "file": "codes/toys/toy02_rvq_metal.py",
+      "chapter": "ch03",
+      "exercise_id": "E03-08",
+      "title_zh": "RVQ Q=1 金属电音 vs Q=4 清晰 + 160ms 硬切喀哒声",
+      "title_en": "RVQ Q=1 Metallic Buzz vs Q=4 Clean & 160ms Hard-Cut Clicks",
+      "authored": true
+    },
+    {
+      "id": "toy03",
+      "file": "codes/toys/toy03_tonal_collapse.py",
+      "chapter": "ch03",
+      "exercise_id": "E03-03",
+      "title_zh": "语义粗量化压平普通话四声 f0",
+      "title_en": "Coarse Semantic VQ Flattening Mandarin Four-Tone f0",
+      "authored": true
+    },
+    {
+      "id": "toy04",
+      "file": "codes/toys/toy04_ctc_collapse.py",
+      "chapter": "ch04",
+      "exercise_id": "E04-02",
+      "title_zh": "CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉",
+      "title_en": "CTC Greedy Collapse vs Forward DP Marginal & Silence Loop Hallucination",
+      "authored": true
+    },
+    {
+      "id": "toy05",
+      "file": "codes/toys/toy05_cfg_overshoot.py",
+      "chapter": "ch05/ch08",
+      "exercise_id": "E08-05",
+      "title_zh": "OT-CFM 流匹配 CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲削波（对接第 8 章双条件 CFG 桩）",
+      "title_en": "OT-CFM CFG w=1 Muffled vs w=3 Sweet-Spot vs w=8 Overshoot Clipping (Ch 08 Dual-CFG Stub)",
+      "authored": true
+    },
+    {
+      "id": "toy06",
+      "file": "codes/toys/toy06_delay_desync.py",
+      "chapter": "ch06",
+      "exercise_id": "E06-02",
+      "title_zh": "多流 Delay Pattern 错位重影 vs 正确阶梯延迟",
+      "title_en": "Multi-Stream Delay Pattern Ghost Desync vs Causal Staircase",
+      "authored": true
+    },
+    {
+      "id": "toy07",
+      "file": "codes/toys/toy07_duplex_collision.py",
+      "chapter": "ch09",
+      "exercise_id": "E09-06",
+      "title_zh": "双声道全双工：式 (9-5) 动态判定回馈 HOLD vs 抢话 YIELD",
+      "title_en": "Stereo Full-Duplex: Eq. (9-5) Dynamic Backchannel HOLD vs Barge-in YIELD",
+      "authored": true
+    },
+    {
+      "id": "toy08",
+      "file": "codes/toys/toy08_data_collapse.py",
+      "chapter": "ch11",
+      "exercise_id": "E11-06",
+      "title_zh": "8 代有限样本重采样合成塌缩 vs 50% 真人兜底",
+      "title_en": "8-Gen Finite-Sample Recursive Model Collapse vs 50% Real-Data Anchor",
+      "authored": true
+    },
+    {
+      "id": "toy09",
+      "file": "codes/toys/toy09_grpo_chanting.py",
+      "chapter": "ch13",
+      "exercise_id": "E13-01",
+      "title_zh": "GRPO 唯 WER 刷分念经 vs 韵律+KL 护栏（真实对照音频）",
+      "title_en": "GRPO WER-Only Reward Hacking vs Prosody+KL Guard (Real Contrast Audio)",
+      "authored": true
+    },
+    {
+      "id": "toy10",
+      "file": "codes/toys/toy10_int4_vocoder_buzz.py",
+      "chapter": "ch14",
+      "exercise_id": "E14-07",
+      "title_zh": "声码器离群通道逐张量 INT4 擦音归零 vs 逐通道/FP32 尾层",
+      "title_en": "Vocoder Outlier-Channel Per-Tensor INT4 Sibilant Collapse vs Per-Channel/FP32 Tail",
+      "authored": true
+    },
+    {
+      "id": "toy11",
+      "file": "codes/toys/toy11_spatial_comb_se.py",
+      "chapter": "ch18",
+      "exercise_id": "E18-12",
+      "title_zh": "过度降噪空洞失真（Oracle 噪声谱基线）+ 2ms 双麦梳状滤波金属腔",
+      "title_en": "Over-Suppression Hollow SE (Oracle Noise PSD Baseline) & 2ms Dual-Mic Comb Barrel",
+      "authored": true
+    },
+    {
+      "id": "toy12",
+      "file": "codes/toys/toy12_watermark_wash.py",
+      "chapter": "ch16",
+      "exercise_id": "E16-02",
+      "title_zh": "4-Stage 神经 Codec 洗白高频水印 vs 低频潜空间脏纸盲检",
+      "title_en": "4-Stage Neural Codec HF Watermark Washout vs Blind Latent Dirty-Paper Coding",
+      "authored": true
+    },
+    {
+      "id": "toy13",
+      "file": "codes/toys/toy13_sarcasm_audio_blind.py",
+      "chapter": "ch07",
+      "exercise_id": "E07-01",
+      "title_zh": "副语言反讽 vs Audio-Blind 纯文本失明",
+      "title_en": "Paralinguistic Sarcasm vs Audio-Blind Text-Only Shortcut",
+      "authored": true
+    },
+    {
+      "id": "toy14",
+      "file": "codes/toys/toy14_eval_trap_norm_simr.py",
+      "chapter": "ch15",
+      "exercise_id": "E15-01",
+      "title_zh": "评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / SIM-r 染色反转",
+      "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion",
       "authored": true
     }
   ],

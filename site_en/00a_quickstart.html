@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -138,7 +138,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -164,7 +165,6 @@ window.MathJax = {
 </blockquote>
 <p>Beginners rarely stall on speech language models because the math is impenetrable. They stall because they hit a wall of acoustic acronyms before ever hearing what a broken waveform actually sounds like. This quickstart downloads zero checkpoints and skips long proofs to get three concrete wins in ten minutes: a verified zero-GPU environment, firsthand listening to aliasing and metallic quantization on a 3.20-second cafe clip via <code>toy 01 / 02</code>, and your first end-to-end pure-NumPy speech lab with four live knob sweeps.</p>
 <hr />
-<p><a name="sec-1"></a></p>
 <h2 id="sec-1">1. Hear Sound Break First, Then Set Up Zero-GPU Tooling in 3 Minutes</h2>
 <p>Turning everyday speech into tokens a language model can understand—and speak back without awkward pauses—crosses five stages: waveform sampling, time-frequency feature extraction, discrete compression, multimodal backbone reasoning, and waveform synthesis.</p>
 <figure id="fig-svg_00a_wave_to_token" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_00a_wave_to_token.svg" title="Open full-size figure"><img alt="How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline" src="../figures_en/svg/svg_00a_wave_to_token.svg" /></a><figcaption>How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline</figcaption></figure>
@@ -228,8 +228,16 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>Three Recurring Acronyms in Plain English</strong>:</p>
+<ul>
+<li><strong>FSQ (Finite Scalar Quantization)</strong> skips learned lookup tables and rounds each feature axis directly onto a fixed tick-mark grid, preventing dead codes by design.</li>
+<li><strong>OLA (Overlap-Add)</strong> leaves a brief cross-fade zone at each audio chunk seam—fading the outgoing chunk down while fading the incoming chunk up—to erase hard-cut clicks.</li>
+<li><strong>INT4 (4-bit integer quantization)</strong> packs 16-bit floating-point weights into just 16 coarse integer levels to save VRAM, though applying it blindly to sensitive vocoder layers introduces high-frequency electrical buzz.</li>
+</ul>
+</blockquote>
 <h3 id="h3-step-2-build-venv-in-3-minutes-run-o">Step 2: Build <code>.venv</code> in 3 Minutes &amp; Run <code>omni-lab doctor</code> + <code>toy 01 / 02</code></h3>
-<p>Only five top-level folders matter day to day: <code>chapters_en/</code> (26 English main chapters; Chinese in <code>chapters/</code>), <code>exercises_en/</code> (standalone workbooks), <code>codes/</code> (pure-NumPy kernels and <code>HB-00</code>–<code>HB-07</code> in <code>codes/chapters/</code>, and 12 standalone audible micro-toys in <code>codes/toys/</code>), <code>assets/audio/v2/</code> and <code>assets/readme/lab/</code> (Audio Pack v2 and 14 browser labs), plus <code>scripts/</code> (<code>omni_lab.py</code> and the local preview server).</p>
+<p>Only five top-level folders matter day to day: <code>chapters_en/</code> (26 English main chapters; Chinese in <code>chapters/</code>), <code>exercises_en/</code> (standalone workbooks), <code>codes/</code> (pure-NumPy kernels and <code>HB-00</code>–<code>HB-07</code> in <code>codes/chapters/</code>, and 14 standalone audible micro-toys in <code>codes/toys/</code>), <code>assets/audio/v2/</code> and <code>assets/readme/lab/</code> (Audio Pack v2 and 14 browser labs), plus <code>scripts/</code> (<code>omni_lab.py</code> and the local preview server).</p>
 <p>For zero-GPU learning, micro-toys, and all 338 pure-NumPy exercises, <code>pip install -e .</code> installs only the lightweight core dependency (<code>numpy&gt;=1.26</code> from <code>pyproject.toml</code>). Add root <code>requirements.txt</code> (<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, <code>fonttools</code>) only when regenerating figures, building the static site, or exporting PDFs—no PyTorch and no GPU drivers are needed. From the repository root, check that Python is <code>3.10+</code> (<code>3.12+</code> recommended) and run the commands below (on Windows PowerShell, use <code>py -3.12 -m venv .venv</code> and <code>.\.venv\Scripts\python.exe</code>):</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -e .
 # Optional full zero-GPU publishing stack (figures, static site, PDF):
@@ -250,18 +258,18 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><code>omni_lab.py doctor</code></td>
-<td>10-second check of Python, NumPy, audio playback, 18 masters, Audio Pack v2, and 12 micro-toys</td>
-<td>Every line prints <code>[PASS]</code>, confirming <code>hero_v2</code> and <code>12/12</code> micro-toys ready in under <code>0.5 s</code></td>
+<td>10-second check of Python, NumPy, audio playback, 18 masters, Audio Pack v2, and 14 micro-toys</td>
+<td>Every line prints <code>[PASS]</code>, confirming <code>hero_v2</code> and <code>14/14</code> micro-toys ready in under <code>0.5 s</code></td>
 </tr>
 <tr>
 <td><code>omni_lab.py toy 01</code></td>
 <td>Demonstrates <strong>undersampling aliasing</strong> and <strong>STFT window smearing</strong> on the 3.20 s cafe Hero Clip</td>
-<td>Naive <code>4×</code> decimation plunges to <strong><code>-1.6 dB</code></strong> SNR (folded metallic artifacts); a <code>128 ms</code> window drops to <strong><code>+0.1 dB</code></strong> (smeared transients); a <code>25 ms</code> Hann window reconstructs cleanly at <strong><code>+101.6 dB</code></strong></td>
+<td>Naive <code>4×</code> decimation plunges to <strong><code>-1.6 dB</code></strong> SNR (folded metallic artifacts); under matched sparse truncation, <code>32 ms</code> hits the sweet spot at <strong><code>+12.5 dB</code></strong>, <code>4 ms</code> drops to <strong><code>+7.0 dB</code></strong> (frequency blur), and <code>128 ms</code> drops to <strong><code>+10.2 dB</code></strong> (transient smearing raises gap leakage by <code>28%</code>); an unpruned <code>25 ms</code> WOLA window reconstructs cleanly at <strong><code>+101.6 dB</code></strong></td>
 </tr>
 <tr>
 <td><code>omni_lab.py toy 02</code></td>
-<td>Demonstrates <strong>single-stage RVQ grit</strong> and <strong>hard-cut seam clicks</strong> on the same 3.20 s Hero Clip</td>
-<td><code>RVQ Q=1</code> scores just <strong><code>4.6 dB</code></strong> (harsh metallic noise); <code>Q=4</code> climbs to <strong><code>9.8 dB</code></strong> (clear speech); <code>160 ms</code> hard cuts inject a <code>0.310</code> boundary step click</td>
+<td>Demonstrates <strong>single-stage RVQ grit</strong> and <strong>hard-cut clicks vs. 50% WOLA</strong> on the same 3.20 s Hero Clip</td>
+<td><code>RVQ Q=1</code> scores just <strong><code>4.6 dB</code></strong> (harsh metallic noise); <code>Q=4</code> climbs to <strong><code>9.8 dB</code></strong> (clear speech); <code>160 ms</code> hard chunks average a <strong><code>0.1038</code></strong> seam jump (audible clicks), while <code>50%</code> overlap <code>sqrt(Hann)</code> WOLA cuts seam jumps <strong><code>4.4×</code></strong> to <strong><code>0.0234</code></strong> (SNR <strong><code>+9.7 dB</code></strong>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -397,7 +405,6 @@ window.MathJax = {
 </table></div>
 <p>No matter how huge the downstream LLM is, identical text forces it to bet on the majority literal meaning. It misses every single sarcastic utterance, locking accuracy at <code>37.5% + 37.5% = 75%</code>. In information-theoretic terms, stripping prosody at the ASR bottleneck destroys <strong><code>81.13%</code></strong> of the intent information forever (we hear the real clips and prove the exact Shannon bound in <a href="01_problem-definition.html#sec-1-4-3">Chapter 1 §1.4.3</a>).</p>
 <hr />
-<p><a name="sec-2"></a></p>
 <h2 id="sec-2">2. Your First Pure-NumPy Lab: Vowels, Mel Spectrograms, RVQ &amp; Latency</h2>
 <p>Now that your ears have heard aliasing and quantization grit in <code>toy 01 / 02</code>, spend ten minutes running the repository's first full end-to-end pure-NumPy mini-pipeline. One compact script links <strong>four-vowel waveform synthesis → 100 Hz Log-Mel features → temporal pooling → 8-stage RVQ compression → end-to-end TTFA latency budgeting</strong>.</p>
 <p>Five acoustic terms appear below, each with a plain-English meaning. Uncompressed raw digital pressure samples are called <strong>PCM</strong>. Vocal-fold vibration sets the pitch, or <strong>fundamental frequency</strong> $f_0$, while your vocal tract amplifies resonant frequency peaks called <strong>formants</strong> ($F_1, F_2, F_3$) that distinguish <code>/a/</code>, <code>/i/</code>, <code>/u/</code>, and <code>/e/</code>. The <strong>STFT</strong> (short-time Fourier transform) slices audio into short segments of duration <strong>window length</strong>, advancing by <strong>hop stride</strong> each step. A <strong>Log-Mel</strong> spectrogram merges frequency bins on a logarithmic perceptual scale (fine at low pitch, coarse at high pitch). Finally, <strong>RVQ</strong> stacks quantizers so Stage 1 grabs the rough shape and each extra stage fits only what earlier stages missed.</p>
@@ -410,6 +417,7 @@ R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, 
 L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$</p>
 <p>Here $R$ is total bitrate (<code>bps</code>), $f_r$ is token frame rate (<code>50 Hz</code> by default), $Q$ is RVQ depth (<code>1..8</code>), $V_q$ is per-stage codebook size (<code>8</code>), and $L_{\mathrm{buf}}$ is the nominal step between consecutive token frames (<code>20 ms</code>). Plugging $Q = 1, 2, 4, 8$ gives <strong><code>0.15</code>, <code>0.30</code>, <code>0.60</code>, and <code>1.20 kbps</code></strong>—over <code>200×</code> smaller than <code>256 kbps</code> raw PCM.</p>
+<p>Try a quick <strong>10-second industrial division check</strong>. The <code>12.5 Hz</code> streaming codec in Section 1 (such as 8-stage Mimi with <code>2,048</code> entries, or <code>11 bits</code> per stage) runs at $12.5\ \mathrm{Hz} \times 8 \times 11\ \mathrm{bits} = \mathbf{1{,}100\ \mathrm{bps}}$ (<code>1.1 kbps</code>). Dividing standard <code>16 kHz × 16-bit = 256,000 bps</code> raw PCM by <code>1,100 bps</code> gives a compression ratio of $256{,}000 / 1{,}100 \approx \mathbf{233\times}$ (and <strong><code>349×</code></strong> relative to <code>24 kHz × 16-bit = 384,000 bps</code>). That two-hundred-fold compression is what makes raw speech affordable inside a language model.</p>
 <p>It also pays to lock down the <strong>unpadded valid frame count</strong> $1 + \lfloor (N - N_{\mathrm{win}}) / H \rfloor$. Picture a tiny 10-sample ruler ($N=10$, window width $4$, hop $2$). Frame 1 occupies the first <code>4</code> slots, leaving <code>6</code> slots to slide right <code>6 / 2 = 3</code> more times for <code>4</code> frames total:</p>
 <pre><code class="language-text">Sample index:  0  1  2  3  4  5  6  7  8  9
 Frame 1:     [0..3]
@@ -484,12 +492,11 @@ print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms 
 </tbody>
 </table></div>
 <hr />
-<p><a name="sec-3"></a></p>
 <h2 id="sec-3">3. Workbench Verification &amp; Choosing Your Starting Gate</h2>
 <p>To scrub every bundled WAV file smoothly and run all 14 embedded browser simulators locally, launch the HTTP <code>206</code> preview server from the repository root and visit <code>http://127.0.0.1:8877/site_en/index.html</code>:</p>
 <pre><code class="language-bash">.venv/bin/python scripts/serve_site.py
 </code></pre>
-<p>Before moving into Chapter 0, run these four checks to confirm a clean workbench (see <a href="00_overview.html#sec-3">Overview Section 3</a> for study tracks and <a href="research/05_exercises_audio_and_labs.html"><code>HB-05</code></a> for the complete exercise and audio index):</p>
+<p>Before moving into Chapter 0, run these four checks to confirm a clean workbench (see <a href="00_overview.html#sec-3">Overview Section 3</a> for study tracks and <a href="research/05_exercises_audio_and_labs.html#sec-2"><code>HB-05</code></a> for the complete exercise and audio index):</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py toy 02
@@ -511,7 +518,7 @@ print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms 
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_overview.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

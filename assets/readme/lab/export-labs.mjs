@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency Node (v20/v22+) verification contract for all 14 interactive
- * browser tools in assets/readme/lab/ (6 core labs lab01..lab06 + 8 topic
- * micro-simulators sim01..sim16).
+ * Zero-dependency Node (v20/v22+) verification contract for all 17 interactive
+ * browser tools in assets/readme/lab/ (6 core labs lab01..lab06 + 11 topic
+ * micro-simulators sim01..sim19).
  *
  * Usage:
  *   node assets/readme/lab/export-labs.mjs --check [--verbose]
  *
  * Checks:
- *   1. Offline / safety policy across all 14 tools: zero external CDN
+ *   1. Offline / safety policy across all 17 tools: zero external CDN
  *      <script>/<link>/@import URLs, zero autoplay attributes or init-time
  *      audio playback, local lab_core.{css,js} presence & references, visible
  *      volume-safety notice on audio labs, and consistent back-link pill
@@ -17,8 +17,8 @@
  *      of all inline scripts and concrete textbook numerical & audio invariants
  *      across lab01..lab06 (including fixed shared export gain & WAV encoding).
  *   3. Full ?lang=en bilingual UI + Canvas verification inside a lightweight
- *      HTML/DOM/Canvas/AudioContext VM harness across all 14 tools: asserts
- *      ZERO stray CJK characters across document.title, aria-labels, 14-tool
+ *      HTML/DOM/Canvas/AudioContext VM harness across all 17 tools: asserts
+ *      ZERO stray CJK characters across document.title, aria-labels, 17-tool
  *      switcher, DOM text/HTML, and Canvas fillText/strokeText calls!
  */
 
@@ -58,7 +58,12 @@ const SIMS = [
   { id: "sim13", file: "sim13_watermark_privacy.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "mc", tabId: "tab-mc", panelId: "panel-mc" }, sitePages: ["index.html", "16_safety-watermarking-privacy.html"] },
   { id: "sim14", file: "sim14_masked_diffusion_lm.html", focusTabCheck: { query: "sigma", tabId: "tab-sigma", panelId: "panel-sigma" }, sitePages: ["index.html", "17_continuous-and-diffusion-audio-lm.html"] },
   { id: "sim16", file: "sim16_av_lipsync_estop.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "estop", tabId: "tab-estop", panelId: "panel-estop" }, sitePages: ["index.html", "19_embodied-av-avatars-gui-agents.html"] },
+  { id: "sim17", file: "sim17_audio_reasoning_sarcasm.html", sitePages: ["index.html", "07_audio-understanding-reasoning.html"] },
+  { id: "sim18", file: "sim18_duplex_timeline_microscope.html", sitePages: ["index.html", "09_full-duplex-dialogue.html"] },
+  { id: "sim19", file: "sim19_serving_rl_step_sandbox.html", sitePages: ["index.html", "13_audio-reinforcement-learning.html", "14_streaming-serving-edge.html"] },
 ];
+
+const EXPECTED_TOOL_COUNT = LABS.length + SIMS.length;
 
 const LAB_CORE_JS = readFileSync(fileUrl("lab_core.js"), "utf8");
 
@@ -918,7 +923,7 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
   }
   const switcher = dom.byId.get("labToolSwitcher");
   assert.ok(switcher, `${lab.id}: #labToolSwitcher not auto-mounted`);
-  assert.equal(switcher.querySelectorAll("option[data-tool-id]").length, 14, `${lab.id}: expected 14 switcher options`);
+  assert.equal(switcher.querySelectorAll("option[data-tool-id]").length, EXPECTED_TOOL_COUNT, `${lab.id}: expected ${EXPECTED_TOOL_COUNT} switcher options`);
   const overviewLink = dom.byId.get("labOverviewLink");
   assert.ok(overviewLink, `${lab.id}: #labOverviewLink not auto-mounted`);
   assert.equal(overviewLink.getAttribute("href"), "../../../site_en/index.html#course-labs", `${lab.id}: EN overview href mismatch`);
@@ -1660,11 +1665,11 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   assert.equal(dom.audioPlayCalls.length, 0, `${sim.id}: audio.play() called during init`);
   assert.equal(dom.webAudioStartCalls.length, 0, `${sim.id}: AudioContext oscillator started during init`);
 
-  // Verify shared 14-tool switcher & overview link auto-mounted into .top-nav
+  // Verify shared 17-tool switcher & overview link auto-mounted into .top-nav
   const switcher = dom.byId.get("labToolSwitcher");
   assert.ok(switcher, `${sim.id}: #labToolSwitcher not auto-mounted`);
   const switcherOpts = switcher.querySelectorAll("option[data-tool-id]");
-  assert.equal(switcherOpts.length, 14, `${sim.id}: expected 14 options in #labToolSwitcher, got ${switcherOpts.length}`);
+  assert.equal(switcherOpts.length, EXPECTED_TOOL_COUNT, `${sim.id}: expected ${EXPECTED_TOOL_COUNT} options in #labToolSwitcher, got ${switcherOpts.length}`);
   const overviewLink = dom.byId.get("labOverviewLink");
   assert.ok(overviewLink, `${sim.id}: #labOverviewLink not auto-mounted`);
   assert.equal(overviewLink.getAttribute("href"), "../../../site_en/index.html#course-labs", `${sim.id}: EN overview href mismatch`);
@@ -1699,7 +1704,7 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   const rtIssues = collectSimEnglishCjkViolations(dom, sim, "roundtrip:ZH->EN");
   assert.equal(rtIssues.length, 0, `${sim.id}: stray CJK after ZH->EN roundtrip:\n  - ${rtIssues.join("\n  - ")}`);
 
-  // Verify ?embed=1 (and ?tab=... when applicable) hides the 14-tool switcher and activates <html class="lab-embed">
+  // Verify ?embed=1 (and ?tab=... when applicable) hides the 17-tool switcher and activates <html class="lab-embed">
   const embedQuery = sim.focusTabCheck ? `embed=1&tab=${sim.focusTabCheck.query}` : "embed=1";
   const embedDom = buildMockDom(html, { lang: "en", fileName: sim.file, extraQuery: embedQuery });
   const embedCtx = vm.createContext(embedDom.sandbox);
@@ -1752,7 +1757,7 @@ for (const sim of SIMS) {
     const html = readFileSync(fileUrl(sim.file), "utf8");
     const { inlineScripts } = checkSimStaticPolicy(sim, html);
     verifySimEnglishZeroCjk(sim, html, inlineScripts);
-    console.log(`[PASS] ${sim.id} (${sim.file}): 0 CDN, 0 autoplay, 14-tool switcher OK | EN ?lang=en 0 CJK`);
+    console.log(`[PASS] ${sim.id} (${sim.file}): 0 CDN, 0 autoplay, ${EXPECTED_TOOL_COUNT}-tool switcher OK | EN ?lang=en 0 CJK`);
   } catch (err) {
     failures++;
     console.error(`[FAIL] ${sim.id} (${sim.file}): ${err.message}`);
@@ -1766,4 +1771,4 @@ if (failures > 0) {
   process.exit(1);
 }
 
-console.log(`\nAll ${LABS.length} interactive browser labs passed (+ ${SIMS.length} micro-simulators; ${totalTools} tools total, ${CHECK_MODE ? "--check" : "run"} mode): 0 CDN links, 0 autoplay, 14-tool switcher verified, 0 EN CJK leaks, all DSP/math & shared-gain WAV invariants verified.`);
+console.log(`\nAll ${LABS.length} interactive browser labs passed (+ ${SIMS.length} micro-simulators; ${totalTools} tools total, ${CHECK_MODE ? "--check" : "run"} mode): 0 CDN links, 0 autoplay, ${EXPECTED_TOOL_COUNT}-tool switcher verified, 0 EN CJK leaks, all DSP/math & shared-gain WAV invariants verified.`);

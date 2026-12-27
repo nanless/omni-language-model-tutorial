@@ -370,10 +370,44 @@ def check_bundle(directory: Path) -> int:
 
     errors: list[str] = []
     for site in ("site", "site_en"):
-        check_legacy_redirects(directory / site, errors, english=site == "site_en")
+        site_dir = directory / site
+        check_legacy_redirects(site_dir, errors, english=site == "site_en")
+        if (site_dir / "architectures.html").is_file():
+            for req_asset in ("assets/architectures_app.js", "assets/architectures_data.js"):
+                if not (site_dir / req_asset).is_file():
+                    errors.append(f"Missing required staged architecture asset: {site}/{req_asset}")
+            if not (directory / "schema" / "architectures_ssot.json").is_file():
+                errors.append("Missing required staged SSOT file: schema/architectures_ssot.json")
     if errors:
         raise ValueError("\n".join(errors))
     return check_links(directory)
+
+
+def _load_staged_architecture_anchors(root: Path) -> set[str]:
+    """Return valid dynamic SPA fragment anchors for architectures.html from staged SSOT."""
+    arch_ssot = root / "schema" / "architectures_ssot.json"
+    if not arch_ssot.is_file():
+        return set()
+    try:
+        data = json.loads(arch_ssot.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    anchors: set[str] = set()
+    for ex in data.get("exhibits") or []:
+        if not isinstance(ex, dict):
+            continue
+        eid = str(ex.get("id") or "").strip()
+        if eid:
+            anchors.add(eid)
+            anchors.add(eid if eid.lower().startswith("arch-") else f"arch-{eid}")
+            if not eid.lower().startswith("arch-"):
+                anchors.add(f"arch-{eid}")
+    for cat in data.get("categories") or []:
+        if isinstance(cat, dict):
+            cid = str(cat.get("id") or "").strip()
+            if cid:
+                anchors.add(f"cat-{cid}")
+    return anchors
 
 
 def check_links(directory: Path) -> int:
@@ -382,6 +416,7 @@ def check_links(directory: Path) -> int:
     pages = {f: Links(f.read_text(encoding="utf-8")) for f in root.rglob("*.html")}
     if root / "index.html" not in pages:
         raise ValueError("Missing bundle index.html")
+    arch_dynamic_anchors = _load_staged_architecture_anchors(root)
     failures = []
     count = 0
     for f, page in pages.items():
@@ -406,9 +441,12 @@ def check_links(directory: Path) -> int:
             if target.is_dir():
                 target = target / "index.html"
             count += 1
+            frag = unquote(url.fragment)
             if not target.is_relative_to(root) or not target.is_file():
                 reason = "missing or outside bundle"
-            elif url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
+            elif frag and target in pages and frag not in pages[target].ids:
+                if target.name == "architectures.html" and frag in arch_dynamic_anchors:
+                    continue
                 reason = "missing anchor"
             else:
                 continue
@@ -590,7 +628,7 @@ def stage(directory: Path) -> None:
         "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
         "assets/audio/audio_peaks.json",
         "assets/audio/real_voice/MANIFEST.json", "assets/audio/real_voice/downloaded/*.wav",
-        "assets/audio/v2/MANIFEST_V2.json", "assets/audio/v2/README.md",
+        "assets/audio/v2/MANIFEST_V2.json", "assets/audio/v2/README*.md",
         "assets/audio/v2/hero/*.wav", "assets/audio/v2/scenes/*.wav",
         "assets/audio/real_voice/downloaded/*.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
         "assets/readme/lab/*.html", "assets/readme/lab/*.css", "assets/readme/lab/*.js",
@@ -600,12 +638,12 @@ def stage(directory: Path) -> None:
         # command self-contained, including both helpers and the package marker.
         "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/shared_content_render.py", "scripts/manifest_utils.py",
         "scripts/site_search.py", "scripts/legacy_redirects.json", "scripts/legacy_redirects.py",
-        "schema/symbols_ssot.json", "schema/glossary_ssot.json",
+        "schema/symbols_ssot.json", "schema/glossary_ssot.json", "schema/architectures_ssot.json",
         "docs/maintainers/denylist-and-governance.md",
         "exercises/*.md", "exercises_en/*.md",
         "codes/__init__.py", "reports/snapshots/2026-12.json",
-        "codes/toys/README.md", "codes/toys/__init__.py", "codes/toys/toy*.py",
-        "workshops/README.md", "workshops/__init__.py", "workshops/conftest.py",
+        "codes/toys/README*.md", "codes/toys/__init__.py", "codes/toys/toy*.py",
+        "workshops/README*.md", "workshops/__init__.py", "workshops/conftest.py",
         "workshops/*/__init__.py", "workshops/*/*/*.py", "workshops/*/*/*.yaml",
         "codes/chapters/README*.md", "codes/chapters/ch00/SOURCES.lock.json",
         "codes/chapters/ch00/COVERAGE*.md", "codes/chapters/ch00/THIRD_PARTY*.md",
@@ -623,7 +661,6 @@ def stage(directory: Path) -> None:
             shutil.copy2(source, dest)
 
     optional_patterns = (
-        "schema/architectures_ssot.json",
         "workshops/*/*/*.md",
         "workshops/*/README.md",
         "workshops/*/pyproject.toml",

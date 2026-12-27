@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>源码与 GPU 复现研究手册总索引 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="../architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="../research/index.html" class="active">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="../labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="../labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="../ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="../glossary.html">📖 交互术语词典</a></li>
@@ -169,7 +170,7 @@ window.MathJax = {
 <li><strong>什么情况可以先跳过</strong>：如果你已经知道要查哪篇专题手册（例如直接做编解码或微调排障），可跳过总览直奔 §3 表格里的对应链接。</li>
 </ul>
 </blockquote>
-<p>本目录存放全书 <strong>8 篇源码与 GPU 实战手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG、338 道可运行练习、12 套 Karpathy 式可听崩塌微玩具（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、4 座零 GPU 兼容端到端实战营（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）、Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核</strong>配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源渲染）。</p>
+<p>本目录存放全书 <strong>8 篇源码与 GPU 实战手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG 与 47 对系统架构框图 SVG、338 道可运行练习、14 套 Karpathy 式可听崩塌微玩具（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、4 座零 GPU 兼容端到端实战营（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）、Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核</strong>配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 <strong><a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源渲染）。</p>
 <blockquote>
 <p><strong>信息截止日期：2026-12-25</strong>。本目录核查截至 <code>2026-12-25</code> 发布的全双工 API 与开源模型，包括 <code>gemini-live-1/duplex-1</code>、<code>gpt-live-1.2</code>、<code>Meta Muse Realtime Voice</code>、<code>Voxtral 3.1</code>、<code>ZONOS3-Small</code>、<code>LongCat-AudioDiT2</code>、<code>Hy-SimulMT</code> 与 <code>Ming-3.0</code>。语音模型的接口状态、实验版本和实际测量日期分开标注。</p>
 <p><strong>统一语义命令行入口（<code>scripts/omni_lab.py</code> / <code>omni-lab</code>）与底层兼容代码目录速查</strong>：为保持历史测试与脚本导入稳定，物理目录名沿用初始编号，日常学习与验证统一推荐使用语义命令 <code>.venv/bin/python scripts/omni_lab.py &lt;doctor|toy|check|workshop|list|labs|run|audio&gt;</code>，无需记忆底层包偏移：</p>
@@ -233,7 +234,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p><strong>初学者阅读约定</strong>：<a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a>～<a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> 聚焦<strong>“20 行最小可运行 Hello-World → 核心源码逐行解剖 → 关键参数红线表 → 隔离复现配方”</strong>，全量模型谱系与同口径参考大表统一归口 <a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a> 与 <a href="06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>。</p>
+<p><strong>初学者阅读约定</strong>：<a href="01_codecs_and_tokenizers.html#sec-1"><code>HB-01</code></a>～<a href="04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04</code></a> 聚焦<strong>“20 行最小可运行 Hello-World → 核心源码逐行解剖 → 关键参数红线表 → 隔离复现配方”</strong>，全量模型谱系与同口径参考大表统一归口 <a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a> 与 <a href="06_benchmarks_errata_and_licenses.html#sec-0"><code>HB-06</code></a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 按硬件条件 3 分钟起步路由（初学者入口）</h2>
@@ -250,25 +251,25 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>Tier 0 · 0 GPU 普通笔记本</strong></td>
 <td style="text-align: left;">任意 macOS / Linux / Windows 笔记本（纯 CPU 或 Apple Silicon）</td>
-<td style="text-align: left;"><code>omni-lab doctor</code> → <code>omni-lab toy 01..12</code> → <a href="05_exercises_audio_and_labs.html"><code>HB-05</code></a> → <a href="../../workshops/README.md"><code>workshops/01..04/</code></a>（<code>--mode cpu-offline</code>）→ <a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a> CPU 检查</td>
-<td style="text-align: left;">跑通 12 套可听崩塌微玩具、338 道练习、4 座实战营 20 项冒烟测试与 Audio Pack v2 盲听；在 CPU 上运行 Mimi 或 Pocket TTS</td>
+<td style="text-align: left;"><code>omni-lab doctor</code> → <code>omni-lab toy 01..14</code> → <a href="05_exercises_audio_and_labs.html#sec-1"><code>HB-05</code></a> → <a href="../../workshops/README.md"><code>workshops/01..04/</code></a>（<code>--mode cpu-offline</code>）→ <a href="01_codecs_and_tokenizers.html#sec-1"><code>HB-01</code></a> CPU 检查</td>
+<td style="text-align: left;">跑通 14 套可听崩塌微玩具、338 道练习、4 座实战营 20 项冒烟测试与 Audio Pack v2 盲听；在 CPU 上运行 Mimi 或 Pocket TTS</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Tier 1 · 单卡 16–24 GiB GPU</strong></td>
 <td style="text-align: left;">RTX 4090 / A10G / L4 / T4 单卡工作站或云实例</td>
-<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html"><code>HB-02</code></a> 旗舰推理 → <a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a> 单卡 LoRA SFT → <a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> Serving 与异构量化</td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-1"><code>HB-02</code></a> 旗舰推理 → <a href="03_training_sft_and_rl_recipes.html#sec-1"><code>HB-03</code></a> 单卡 LoRA SFT → <a href="04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04</code></a> Serving 与异构量化</td>
 <td style="text-align: left;">跑通 <code>Granite 5.0</code> / <code>CosyVoice 3</code> / <code>F5-TTS</code> / <code>MiDashengLM-7B</code>；完成 3 样本 10 分钟过拟合预检与单卡 LoRA；部署单卡 <code>vLLM</code> 与量化</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Tier 2 · 多卡 4×/8× A100/H100</strong></td>
 <td style="text-align: left;">多卡训练节点或高显存推理集群（48–80 GiB/卡）</td>
-<td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a> GRPO/GSPO/DiffRO → <a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> 解耦 <code>vLLM-Omni</code></td>
+<td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html#sec-2-5"><code>HB-03</code></a> GRPO/GSPO/DiffRO → <a href="04_serving_edge_and_voice_agents.html#sec-5"><code>HB-04</code></a> 解耦 <code>vLLM-Omni</code></td>
 <td style="text-align: left;">复现 <code>Qwen3-Omni-30B-A3B</code> ZeRO-3 / Megatron MoE、<code>verl-omni</code> 分布式 RL，以及 Thinker/Talker 解耦 <code>vLLM-Omni</code> 与 <code>Gander</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Tier 3 · 上线审计与端到端交付</strong></td>
 <td style="text-align: left;">准备进入生产灰度或商用发布的工程团队</td>
-<td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a> 许可与评测方法论 → <a href="../../site/ecosystem.html">全景生态看板</a> → <a href="07_capstone_voice_agent_and_omni_sft.html"><code>HB-07</code></a> 4 营生产签收</td>
+<td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html#sec-0"><code>HB-06</code></a> 许可与评测方法论 → <a href="../../site/ecosystem.html#tab-license">全景生态看板</a> → <a href="07_capstone_voice_agent_and_omni_sft.html#sec-1"><code>HB-07</code></a> 4 营生产签收</td>
 <td style="text-align: left;">完成四层开源许可红绿灯核验、规避 NC 数据传染与基准漂移，交付亚 400 ms WebRTC + MCP 语音智能体与双语微调闭环</td>
 </tr>
 </tbody>
@@ -289,25 +290,25 @@ window.MathJax = {
 <td style="text-align: left;">梅尔谱、因果感受野与神经编解码（第 2～3 章）</td>
 <td style="text-align: left;"><code>ch02/ch03</code> 核；<code>toy01</code>–<code>toy03</code></td>
 <td style="text-align: left;"><code>kyutai-labs/moshi</code>、<code>neuphonic/neucodec</code>、<code>Qwen3-TTS</code>；<code>workshops/02</code></td>
-<td style="text-align: left;"><a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a></td>
+<td style="text-align: left;"><a href="01_codecs_and_tokenizers.html#sec-1"><code>HB-01</code></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">流式 ASR、流匹配 TTS 与音频理解（第 4～8 章）</td>
-<td style="text-align: left;"><code>ch05/ch06/ch08</code> 核；<code>toy04</code>–<code>toy06</code></td>
+<td style="text-align: left;"><code>ch05/ch06/ch08</code> 核；<code>toy04</code>–<code>toy06</code>、<code>toy13</code></td>
 <td style="text-align: left;"><code>CosyVoice</code>、<code>F5-TTS</code>、<code>pocket-tts</code>、<code>Qwen3-Omni</code></td>
-<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html"><code>HB-02</code></a></td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-1"><code>HB-02</code></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">数据清洗、抗遗忘微调与音频 RL（第 11～13 章）</td>
 <td style="text-align: left;"><code>ch09/ch10</code> 核；<code>toy08</code>–<code>toy09</code></td>
 <td style="text-align: left;"><code>ms-swift</code>、<code>verl-omni</code>、<code>Amphion</code>、<code>trl</code>；<code>workshops/03</code></td>
-<td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a></td>
+<td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html#sec-1"><code>HB-03</code></a></td>
 </tr>
 <tr>
 <td style="text-align: left;">全双工状态机、Serving 与安全（第 9–10、14、16 章）</td>
-<td style="text-align: left;"><code>ch11/ch12/ch13/ch17</code> 核；<code>toy07</code>、<code>toy10</code>–<code>toy12</code></td>
+<td style="text-align: left;"><code>ch11/ch12/ch13/ch17</code> 核；<code>toy07</code>、<code>toy10</code>–<code>toy12</code>、<code>toy14</code></td>
 <td style="text-align: left;"><code>MiniCPM-V</code>、<code>llama.cpp-omni</code>、<code>vllm-omni</code>、<code>pipecat</code>；<code>workshops/01 &amp; 04</code></td>
-<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a></td>
+<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04</code></a></td>
 </tr>
 </tbody>
 </table></div>
@@ -328,54 +329,54 @@ window.MathJax = {
 <td style="text-align: left;"><strong>HB-00</strong></td>
 <td style="text-align: left;"><a href="index.html"><code>README.md</code></a>（本页）</td>
 <td style="text-align: left;">全书总览</td>
-<td style="text-align: left;">硬件分级路由、<code>omni-lab</code> 统一命令、微玩具与实战营总导航、环境隔离与治理入口</td>
+<td style="text-align: left;">硬件分级路由、<code>omni-lab</code> 统一命令、47 张架构框图总索引、微玩具与实战营总导航</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-01</strong></td>
-<td style="text-align: left;"><a href="01_codecs_and_tokenizers.html"><code>01_codecs_and_tokenizers.md</code></a></td>
+<td style="text-align: left;"><a href="01_codecs_and_tokenizers.html#sec-1"><code>01_codecs_and_tokenizers.md</code></a></td>
 <td style="text-align: left;">第 2～3 章</td>
-<td style="text-align: left;"><code>Mimi</code>、<code>S3 Tokenizer</code>、<code>X-Codec 2.0</code>、<code>Qwen3-TTS-12Hz</code>、<code>FocalCodec</code>、<code>MOSS-Audio-Tokenizer</code>、<code>NeuCodec</code> 源码与配方</td>
+<td style="text-align: left;"><code>Mimi</code>、<code>S3 Tokenizer</code>、<code>X-Codec 2.0</code>、<code>Qwen3-TTS-12Hz</code>、<code>FocalCodec</code>、<code>MOSS-Audio-Tokenizer</code>、<code>NeuCodec</code> 源码与声码器对照</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-02</strong></td>
-<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html"><code>02_asr_tts_and_omni_models.md</code></a></td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-1"><code>02_asr_tts_and_omni_models.md</code></a></td>
 <td style="text-align: left;">第 4～8 章</td>
 <td style="text-align: left;">流式 ASR 源码解剖、<code>Pocket TTS</code>、<code>Granite 5.0 TurboCTC</code>、<code>CosyVoice 3</code>、<code>Qwen3-Omni</code>、<code>AF-Next</code>、<code>MiDashengLM</code>、<code>SAM Audio</code></td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-03</strong></td>
-<td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>03_training_sft_and_rl_recipes.md</code></a></td>
+<td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html#sec-1"><code>03_training_sft_and_rl_recipes.md</code></a></td>
 <td style="text-align: left;">第 11～13 章</td>
 <td style="text-align: left;">3 样本过拟合预检、<code>ms-swift</code>（LoRA / ZeRO-3 死锁 / Megatron MoE / GRPO / GSPO）、<code>verl-omni</code>、<code>Emilia-Pipe</code>/<code>Lhotse</code> 与排障</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-04</strong></td>
-<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>04_serving_edge_and_voice_agents.md</code></a></td>
+<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html#sec-1"><code>04_serving_edge_and_voice_agents.md</code></a></td>
 <td style="text-align: left;">第 9～10、14 章</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>、<code>vLLM-Omni</code>、<code>SGLang-Omni</code>、<code>VoxServe</code>、异构量化与 <code>LiveKit</code>/<code>Pipecat</code>/MCP</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-05</strong></td>
-<td style="text-align: left;"><a href="05_exercises_audio_and_labs.html"><code>05_exercises_audio_and_labs.md</code></a></td>
+<td style="text-align: left;"><a href="05_exercises_audio_and_labs.html#sec-1"><code>05_exercises_audio_and_labs.md</code></a></td>
 <td style="text-align: left;">第 0～20 章与附录 A–C</td>
-<td style="text-align: left;"><code>omni-lab doctor/toy/check/workshop</code>、12 套可听崩塌微玩具、338 题与 36 核、Audio Pack v2（37 段）+ 112 段 WAV、14 枚浏览器工具与 4 座实战营</td>
+<td style="text-align: left;"><code>omni-lab doctor/toy/check/workshop</code>、14 套微玩具、338 题 + 12 道 <code>CAP</code> 设计大题、Audio Pack v2（37 段）+ 112 段 WAV、14 枚浏览器工具与 4 座实战营</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-06</strong></td>
-<td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a></td>
+<td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html#sec-0"><code>06_benchmarks_errata_and_licenses.md</code></a></td>
 <td style="text-align: left;">第 15 章及全书</td>
-<td style="text-align: left;">60 秒赛道选型与红绿灯、评测防漂移方法论、<code>L01</code>–<code>L29</code> 四层许可审计总账，直连 <code>ecosystem.html</code> 与维护者治理文档</td>
+<td style="text-align: left;">60 秒赛道选型与红绿灯、评测防漂移方法论、安全护栏与隐私匿名、<code>L01</code>–<code>L29</code> 四层许可审计总账，直连 <code>ecosystem.html</code></td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-07</strong></td>
-<td style="text-align: left;"><a href="07_capstone_voice_agent_and_omni_sft.html"><code>07_capstone_voice_agent_and_omni_sft.md</code></a></td>
+<td style="text-align: left;"><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1"><code>07_capstone_voice_agent_and_omni_sft.md</code></a></td>
 <td style="text-align: left;">第 9～16 章与附录 B</td>
 <td style="text-align: left;">顶层 <a href="../../workshops/README.md"><code>workshops/01..04/</code></a> 4 座实战营总控手册：全双工 MCP、红线 CI、双语清洗 SFT 回拼与流式水印急停</td>
 <td style="text-align: center;">已发布</td>
@@ -416,7 +417,7 @@ source ~/venvs/omni-layer2/bin/activate
 <tr>
 <td style="text-align: left;"><strong><code>transformers</code> 主版本跨模型冲突</strong></td>
 <td style="text-align: left;"><code>Qwen2-Audio</code> 依赖 <code>4.48.*</code>，而 <code>Qwen3-ASR</code>/<code>Qwen3-Omni</code> 要求 <code>&gt;=4.50</code></td>
-<td style="text-align: left;">按模型家族拆分独立 <code>uv venv</code>（详见 <a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a> §1.2）</td>
+<td style="text-align: left;">按模型家族拆分独立 <code>uv venv</code>（详见 <a href="03_training_sft_and_rl_recipes.html#sec-1-2"><code>HB-03</code></a> §1.2）</td>
 </tr>
 </tbody>
 </table></div>
@@ -431,11 +432,307 @@ source ~/venvs/omni-layer2/bin/activate
 <blockquote>
 <p><strong>文献查证与维护者治理</strong>：全书活跃题录登记 831 个 arXiv 编号（<a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>、<a href="../../reports/claim_readings.json"><code>claim_readings.json</code></a>、<a href="../../reports/paper_readings.tsv"><code>paper_readings.tsv</code></a>），核查方法见 <a href="../../docs/evidence-review.md"><code>docs/evidence-review.md</code></a>。面向仓库维护者的 <strong>21 条永久 CI 禁用 arXiv 编号黑名单、6 项退役缩写、18 组仓库迁移路径与引用勘误治理细则</strong>归档于 <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>。</p>
 </blockquote>
+<h3 id="sec-5-1">5.1 全书 47 张系统架构框图总索引表（<code>ARCH-01</code> ～ <code>ARCH-47</code>）</h3>
+<p>全书配备 <strong>47 张原生双语系统架构框图 SVG</strong>（正文 Vol.1/Vol.2 含 31 张 <code>ARCH-01..30</code> 与 <code>ARCH-47</code>，Vol.2 研究手册含 16 张 <code>ARCH-31..46</code>），统一采用五色角色与三类连线文法，支持纸质版、离线站点与 GitHub 一页速查：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（编号 / 覆盖系统）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">编号</th>
+<th scope="col" style="text-align: left;">覆盖系统</th>
+<th scope="col" style="text-align: left;">归属章/手册精准链接</th>
+<th scope="col" style="text-align: left;">核心设计要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>ARCH-01</strong></td>
+<td style="text-align: left;"><code>WavLM</code> / <code>BEST-RQ</code> / <code>BEATs</code> / <code>EAT</code> &amp; <code>MERT</code></td>
+<td style="text-align: left;"><a href="../02_acoustic-frontends-ssl.html#sec-2-3">第 2 章 §2.3</a></td>
+<td style="text-align: left;">四大自监督听觉编码器掩码预测、随机投影量化与音乐频谱预训练对照</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-02</strong></td>
+<td style="text-align: left;"><code>AuT</code> / <code>SALMONN</code> / <code>Voxtral</code> + 五类适配器</td>
+<td style="text-align: left;"><a href="../02_acoustic-frontends-ssl.html#sec-2-4">第 2 章 §2.4</a></td>
+<td style="text-align: left;">端到端听觉前端经线性拼接、卷积、Q-Former 与交叉注意力压帧接入 LLM</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-03</strong></td>
+<td style="text-align: left;"><code>EnCodec</code> / <code>DAC</code> / <code>S3</code> / <code>X-Codec 2.0</code> / <code>Voxtral Codec</code></td>
+<td style="text-align: left;"><a href="../03_neural-codecs-tokenizers.html#sec-3-2">第 3 章 §3.2</a></td>
+<td style="text-align: left;">三代神经音频编解码从多级 RVQ 到 8D FSQ 单码本与语义声学混合量化演进</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-04</strong></td>
+<td style="text-align: left;"><code>Mimi</code> / <code>MOSS-Audio-Tokenizer</code> / <code>FocalCodec</code></td>
+<td style="text-align: left;"><a href="../03_neural-codecs-tokenizers.html#sec-3-3">第 3 章 §3.3</a></td>
+<td style="text-align: left;">Mimi 12.5 Hz 并行 Split-RVQ 解剖及无卷积因果 CAT、单流 BSQ 现役对照</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-05</strong></td>
+<td style="text-align: left;"><code>Whisper</code> / <code>Parakeet-TDT</code> / <code>Granite TurboCTC</code> / <code>Qwen3-ASR</code></td>
+<td style="text-align: left;"><a href="../04_asr-translation-speaker.html#sec-4-1">第 4 章 §4.1</a></td>
+<td style="text-align: left;">四代 ASR 从 AED、跳步 Transducer、超高吞吐 CTC 到多语 LLM-ASR 全貌</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-06</strong></td>
+<td style="text-align: left;"><code>ReDimNet</code> / <code>Sortformer</code> / <code>PSE</code> / <code>AV-TSE</code></td>
+<td style="text-align: left;"><a href="../04_asr-translation-speaker.html#sec-4-4">第 4 章 §4.4</a></td>
+<td style="text-align: left;">声纹注册提取、流式到达序说话人日志与视听目标说话人提取三合一闭环</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-07</strong></td>
+<td style="text-align: left;"><code>CosyVoice 2/3</code> / <code>Qwen3-TTS-12Hz</code> / <code>VALL-E</code></td>
+<td style="text-align: left;"><a href="../05_tts-speech-generation.html#sec-5-1">第 5 章 §5.1</a></td>
+<td style="text-align: left;">自回归与混合流式 TTS 两代旗舰：25 Hz FSQ 流匹配对比 12.5 Hz 因果直解</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-08</strong></td>
+<td style="text-align: left;"><code>F5-TTS</code> / <code>MaskGCT</code> / <code>ZipVoice</code> / <code>Kokoro-82M</code></td>
+<td style="text-align: left;"><a href="../05_tts-speech-generation.html#sec-5-2">第 5 章 §5.2</a></td>
+<td style="text-align: left;">非自回归 OT-CFM、双阶段掩码并行生成与端侧轻量极速发声三路线</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-09</strong></td>
+<td style="text-align: left;"><code>LLaMA-Omni 1/2</code> / <code>Mini-Omni 1/2</code></td>
+<td style="text-align: left;"><a href="../06_multistream-omni-architectures.html#sec-6-1">第 6 章 §6.1</a></td>
+<td style="text-align: left;">早期并行解耦流式语音对话双星：文本先导驱动多码本并行发声</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-10</strong></td>
+<td style="text-align: left;"><code>GLM-4-Voice</code> / <code>Step-Audio 2</code> / <code>Kimi-Audio</code> / <code>MiMo-Audio</code></td>
+<td style="text-align: left;"><a href="../06_multistream-omni-architectures.html#sec-6-2">第 6 章 §6.2</a></td>
+<td style="text-align: left;">四大统一主干在文本-语音交错、连续与离散双轨及双头输出间的拓扑权衡</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-11</strong></td>
+<td style="text-align: left;"><code>Qwen2.5-Omni</code> → <code>Qwen3-Omni</code> → <code>Qwen3.5-Omni</code></td>
+<td style="text-align: left;"><a href="../06_multistream-omni-architectures.html#sec-6-3">第 6 章 §6.3</a></td>
+<td style="text-align: left;">三代 Thinker-Talker 演进：MoE 稀疏化、3D TMRoPE 时钟与 Gated DeltaNet</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-12</strong></td>
+<td style="text-align: left;"><code>CLAP</code> / <code>SALMONN</code> / <code>Qwen2-Audio</code> / <code>AF3</code> / <code>Emotion2Vec</code></td>
+<td style="text-align: left;"><a href="../07_audio-understanding-reasoning.html#sec-7-1">第 7 章 §7.1</a></td>
+<td style="text-align: left;">对比检索、通用长音频理解与副语言韵律情感四路感知拓扑对照</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-13</strong></td>
+<td style="text-align: left;"><code>Step-Audio-R1 / R1.5</code> / <code>AudioSAE</code></td>
+<td style="text-align: left;"><a href="../07_audio-understanding-reasoning.html#sec-7-4">第 7 章 §7.4</a></td>
+<td style="text-align: left;">声学锚定 MGRD 反倒置 CoT、Rubric RLHF 与稀疏自编码器推理期干预</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-14</strong></td>
+<td style="text-align: left;"><code>MusicGen</code> / <code>Stable Audio</code> / <code>DiffRhythm</code> / <code>ACE-Step 1.5</code></td>
+<td style="text-align: left;"><a href="../08_music-sfx-av-generation.html#sec-8-1">第 8 章 §8.1</a></td>
+<td style="text-align: left;">全曲音乐与宽带音效生成：延迟自回归、潜扩散、非自回归流与混合规划 DiT</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-15</strong></td>
+<td style="text-align: left;"><code>dGSLM</code> / <code>OmniFlatten</code> / <code>LSLM</code></td>
+<td style="text-align: left;"><a href="../09_full-duplex-dialogue.html#sec-9-3">第 9 章 §9.3</a></td>
+<td style="text-align: left;">全双工三大奠基原型：双塔交叉注意力、单序列交错展平与双通道融合</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-16</strong></td>
+<td style="text-align: left;"><code>Moshi</code> / <code>PersonaPlex-7B</code></td>
+<td style="text-align: left;"><a href="../09_full-duplex-dialogue.html#sec-9-3">第 9 章 §9.3</a></td>
+<td style="text-align: left;">12.5 Hz 双流锁步主干 + 深度解码器闭环与 PersonaPlex 三刀角色控制增量</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-17</strong></td>
+<td style="text-align: left;"><code>MiniCPM-o 4.5 (9B)</code> 1 Hz TDM</td>
+<td style="text-align: left;"><a href="../09_full-duplex-dialogue.html#sec-9-3">第 9 章 §9.3</a></td>
+<td style="text-align: left;">1 秒主动视听时间分片单元、控制原语先出与异步 TTS 流水整机解剖</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-18</strong></td>
+<td style="text-align: left;"><code>Freeze-Omni</code> / <code>VITA-1.5</code> / <code>FlexDuo</code></td>
+<td style="text-align: left;"><a href="../09_full-duplex-dialogue.html#sec-9-3">第 9 章 §9.3</a></td>
+<td style="text-align: left;">冻结主干挂状态边车、双实例热切监听与外置 Idle 过滤三联对照</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-19</strong></td>
+<td style="text-align: left;"><code>SyncLLM</code> / <code>SALMONN-omni</code> / <code>VoiceChat</code> / <code>DuplexSLA</code></td>
+<td style="text-align: left;"><a href="../09_full-duplex-dialogue.html#sec-9-3">第 9 章 §9.3</a></td>
+<td style="text-align: left;">墙钟同步块抗抖、免码本连续流、双分辨率编码与三通道并行工具全双工</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-20</strong></td>
+<td style="text-align: left;"><code>AEC</code> → <code>VAD</code> → <code>EOT/VAP</code> → 五态 FSM</td>
+<td style="text-align: left;"><a href="../09_full-duplex-dialogue.html#sec-9-2">第 9 章 §9.2</a></td>
+<td style="text-align: left;">全双工前级声学感知与控制内化闭环：回声参考、滞回门限与回馈词判别</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-21</strong></td>
+<td style="text-align: left;"><code>LiveKit</code> / <code>Pipecat</code> / <code>TEN</code> Voice Agent 栈</td>
+<td style="text-align: left;"><a href="../10_voice-agent-engineering.html#sec-10-1">第 10 章 §10.1</a></td>
+<td style="text-align: left;">WebRTC 媒体传输、语义端点、持久化记忆与词级时间戳三元回滚闭环</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-22</strong></td>
+<td style="text-align: left;"><code>WebDataset</code> / <code>Lhotse</code> / <code>varlen</code> + 五阶段预训练</td>
+<td style="text-align: left;"><a href="../11_data-engineering-and-multimodal-pretraining.html#sec-11-3">第 11 章 §11.3</a></td>
+<td style="text-align: left;">动态时长分桶与块对角无填充序列打包接力四模态渐进预训练</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-23</strong></td>
+<td style="text-align: left;">多流 SFT 掩码 / <code>MoLoRA</code> / <code>DPO</code> vs <code>SimPO</code> vs <code>KTO</code></td>
+<td style="text-align: left;"><a href="../12_multimodal-sft-and-preference.html#sec-12-1">第 12 章 §12.1</a></td>
+<td style="text-align: left;">文本回放与模块化 LoRA 抗遗忘栈及离线偏好时长偏置校正</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-24</strong></td>
+<td style="text-align: left;"><code>verl-omni</code> / <code>GRPO-GSPO</code> / <code>DiffRO</code> / <code>DuplexPO</code></td>
+<td style="text-align: left;"><a href="../13_audio-reinforcement-learning.html#sec-13-1">第 13 章 §13.1</a></td>
+<td style="text-align: left;">异步 Rollout 在线 RL、直通可微声学奖励、流匹配 SDE 与全双工窗口对齐</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-25</strong></td>
+<td style="text-align: left;"><code>vLLM-Omni</code> / <code>SGLang-Omni</code> / <code>VoxServe</code></td>
+<td style="text-align: left;"><a href="../14_streaming-serving-edge.html#sec-14-2">第 14 章 §14.2</a></td>
+<td style="text-align: left;">云端全模态 Serving 双范式：跨卡阶段三池隔离对比单卡 SM 空间切分</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-26</strong></td>
+<td style="text-align: left;">深度伪造检测 / <code>TFL</code> 定位 / 三代抗 Codec 水印</td>
+<td style="text-align: left;"><a href="../16_safety-watermarking-privacy.html#sec-16-2">第 16 章 §16.2</a></td>
+<td style="text-align: left;">毫秒级局部篡改定位与波形、潜空间、离散词表三代抗重编码水印闭环</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-27</strong></td>
+<td style="text-align: left;"><code>MELLE</code> / $\sigma$-VAE / <code>DIFFA-2</code> / 块扩散 LM</td>
+<td style="text-align: left;"><a href="../17_continuous-and-diffusion-audio-lm.html#sec-17-2">第 17 章 §17.2</a></td>
+<td style="text-align: left;">范式 F 双路线：免离散码本连续潜空间自回归与吸收态掩码并行离散扩散</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-28</strong></td>
+<td style="text-align: left;">物理阵列 / <code>Spatial AuT</code> / 开放式助听器</td>
+<td style="text-align: left;"><a href="../18_spatial-array-enhancement-bridge.html#sec-18-1">第 18 章 §18.1</a></td>
+<td style="text-align: left;">一阶全景声 FOA 保相桥接全模态 LLM 与 <code>≤ 5 ms</code> 助听器梳状延迟墙</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-29</strong></td>
+<td style="text-align: left;"><code>TaoAvatar</code> / <code>UITron-Speech</code> / <code>Audio-VLA</code></td>
+<td style="text-align: left;"><a href="../19_embodied-av-avatars-gui-agents.html#sec-19-2">第 19 章 §19.2</a></td>
+<td style="text-align: left;">24 kHz 音频主时钟协同 30 fps 数字人、看屏 GUI 确认门与具身急停回路</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-30</strong></td>
+<td style="text-align: left;">临床声学 / <code>SPARC</code> / 10 ms BCI / 工业轴承</td>
+<td style="text-align: left;"><a href="../20_clinical-neuro-and-scientific-acoustics.html#sec-20-1">第 20 章 §20.1</a></td>
+<td style="text-align: left;">非典型语音去混杂、构音运动学反演、瞬时脑机解码与高频生物工业声学</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-31</strong></td>
+<td style="text-align: left;"><code>Mimi</code> / <code>NeuCodec</code> / <code>S3Tokenizer</code> 轴序契约</td>
+<td style="text-align: left;"><a href="01_codecs_and_tokenizers.html#sec-2-3">HB-01 §2.3</a></td>
+<td style="text-align: left;">跨仓 <code>(B,Q,T) ↔ (B,T,Q)</code> 规整门与方形歧义、补齐帧泄漏静默拦截</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-32</strong></td>
+<td style="text-align: left;"><code>BigVGAN v2</code> / <code>Vocos</code> / <code>HiFTNet</code> / <code>Code2Wav</code></td>
+<td style="text-align: left;"><a href="01_codecs_and_tokenizers.html#sec-3-1">HB-01 §3.1</a></td>
+<td style="text-align: left;">四大神经声码器源码对照：抗混叠周期激活、频域 iSTFT 与 97 ms 因果直出</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-33</strong></td>
+<td style="text-align: left;"><code>qwen3-asr</code> / <code>funasr</code> / <code>Qwen3-Omni</code> / <code>CosyVoice 3</code></td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-2-3">HB-02 §2.3</a></td>
+<td style="text-align: left;">四大核心开源仓函数级数据流：VAD-LCP 稳定器、三投影器与三处音频开关</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-34</strong></td>
+<td style="text-align: left;"><code>SeamlessStreaming</code> / <code>Hibiki</code></td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-3-1">HB-02 §3.1</a></td>
+<td style="text-align: left;">端到端同声传译双旗舰：EMMA 动态读写保音色对比双流独白先导直译</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-35</strong></td>
+<td style="text-align: left;"><code>Sesame CSM</code> / <code>Dia</code> / <code>IndexTTS 2</code> / <code>MegaTTS 3</code> / <code>Fish S2-Pro</code></td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-4-3">HB-02 §4.3</a></td>
+<td style="text-align: left;">对话式双人发声、非言语标签、时长情感解耦与稀疏流式发声四家族对照</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-36</strong></td>
+<td style="text-align: left;"><code>Gemma 3n/4</code> / <code>Phi-4-Multimodal</code> / <code>Voxtral</code></td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-4-7">HB-02 §4.7</a></td>
+<td style="text-align: left;">MatFormer 弹性子网、冻结基座独立模态 LoRA 与低延迟端云一体主干</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-37</strong></td>
+<td style="text-align: left;"><code>MMAudio</code> / <code>ThinkSound</code> / <code>Meta SAM Audio</code></td>
+<td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html#sec-4-5">HB-02 §4.5</a></td>
+<td style="text-align: left;">25 Hz 视频帧同步 V2A、剧本 CoT DiT 与 464 维双轨能量守恒提示分离</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-38</strong></td>
+<td style="text-align: left;"><code>ms-swift</code> / <code>verl-omni</code> / DeepSpeed ZeRO-2 vs ZeRO-3</td>
+<td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html#sec-2-4">HB-03 §2.4</a></td>
+<td style="text-align: left;">全模态冻结与三塔回拼、HybridFlow 异步 RL 及 <code>ENABLE_AUDIO_OUTPUT=0</code> 死锁根因</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-39</strong></td>
+<td style="text-align: left;"><code>gpt-realtime / gpt-live-1.2</code> / <code>gemini-live-1 &amp; duplex-1</code></td>
+<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html#sec-1-4">HB-04 §1.4</a></td>
+<td style="text-align: left;">闭源实时全模态 API 黑盒事件契约与白盒自托管开源栈控制权边界对照</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-40</strong></td>
+<td style="text-align: left;"><code>MiniCPM-o 4.5</code> Gateway / Worker / Backend</td>
+<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html#sec-2-3">HB-04 §2.3</a></td>
+<td style="text-align: left;">无状态接入路由、LRU 会话亲和、1 Hz TDM 热切与 Python/C++ 双后端拓扑</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-41</strong></td>
+<td style="text-align: left;"><code>llama.cpp-omni</code> 五路 GGUF + ANE + 三线程队列</td>
+<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html#sec-3-2">HB-04 §3.2</a></td>
+<td style="text-align: left;">16 GiB 零 Python 端侧部署、无锁环形队列与 4000/3500 双水位 RoPE 左移</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-42</strong></td>
+<td style="text-align: left;"><code>Gander</code> 双脑协同 + <code>TaskLedger</code> + Stdio MCP</td>
+<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html#sec-4-2">HB-04 §4.2</a></td>
+<td style="text-align: left;">1 Hz 口语小脑并发后台大脑、<code>event_gen == active.gen_id</code> 围栏与拉取式 MCP</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-43</strong></td>
+<td style="text-align: left;">八要素防污染评测流水线 + 268 仓四层许可门禁</td>
+<td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html#sec-1-1">HB-06 §1.1</a></td>
+<td style="text-align: left;">锁定归一化、五维统计显著校验与 <code>L01–L29</code> 四层开源许可 Fail-Closed 拦截</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-44</strong></td>
+<td style="text-align: left;"><code>Workshop 1–4</code> 零 GPU 工程实战营串联拓扑</td>
+<td style="text-align: left;"><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1-1">HB-07 §1.1</a></td>
+<td style="text-align: left;">共享真实 WAV 总线驱动全双工、四红线 CI、防遗忘回拼与水印急停闭环</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-45</strong></td>
+<td style="text-align: left;"><code>QuaRot</code>/<code>KIVI</code>/<code>SPAR-K</code>/<code>IntMeanFlow</code> + 三大端侧栈</td>
+<td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html#sec-5-2">HB-04 §5.2</a></td>
+<td style="text-align: left;">异构量化与少步蒸馏衔接 <code>ExecuTorch</code>/<code>mlx-audio</code>/<code>LiteRT</code> 与 OLA 无爆音拼接</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-46</strong></td>
+<td style="text-align: left;"><code>CADV</code>/<code>AudioGuard</code>/<code>SARSteer</code> + <code>McAdams</code>/<code>VoicePrivacy</code></td>
+<td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html#sec-3-4">HB-06 §3.4</a></td>
+<td style="text-align: left;">实时四级音频安全纵深护栏与 LPC 极点弯曲对比神经三路解耦声纹匿名</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>ARCH-47</strong></td>
+<td style="text-align: left;">神经语音增强与多说话人分离四路线</td>
+<td style="text-align: left;"><a href="../18_spatial-array-enhancement-bridge.html#sec-18-2">第 18 章 §18.2</a></td>
+<td style="text-align: left;">判别掩蔽、生成流匹配、目标说话人提取与观测叠加抑制伪影四路线对照</td>
+</tr>
+</tbody>
+</table></div>
     </div>
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

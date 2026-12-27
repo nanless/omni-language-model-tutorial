@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -135,8 +135,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="glossary.html">📖 交互术语词典</a></li>
@@ -161,11 +162,10 @@ window.MathJax = {
 <p><strong>LLM 工程师快速差分通道（Skip-to-Audio-Delta）</strong>：如果你已熟悉 Transformer、GQA 与 KV Cache，可先扫完第 1 节的 <code>6,000×</code> 速率鸿沟与三档延迟账，再直接切入<a href="01_problem-definition.html">第 1 章</a>与<a href="02_acoustic-frontends-ssl.html">第 2～3 章</a>补齐声学前端、编解码与全双工增量；零基础或首次接触音频的读者，请按下方 4 周路线从前哨起步。</p>
 </blockquote>
 <p>对着手机轻声说一句“帮我改签明早的航班”，语音助手不仅要听清字面，还要分辨你的焦急语气、背景里的登机广播，并在你突然插话改口时立刻停嘴。本书是一套面向零基础学习者、算法研究者与语音系统工程师的开源课程（对标 Stanford CS224S 课程节奏），从最基础的一维声波采样出发，按物理因果顺序讲清语音、通用音频与全模态语言模型的原理、训练与实时工程。</p>
-<p>全书正文、零 GPU 实验脚本、12 套可听崩塌微玩具与 14 枚交互式浏览器工具均可在普通 CPU 笔记本上运行，不需要提前配显卡或下载大模型权重。学习中可随时配合<a href="../site/glossary.html">互动白话词典（glossary.html）</a>、<a href="../site/ecosystem.html">全景生态与成本看板（ecosystem.html）</a>及统一命令行入口 <code>.venv/bin/python scripts/omni_lab.py list</code> 查阅术语、模型许可与代码。</p>
+<p>全书正文、零 GPU 实验脚本、14 套可听崩塌微玩具与 14 枚交互式浏览器工具均可在普通 CPU 笔记本上运行，不需要提前配显卡或下载大模型权重。学习中可随时配合<a href="../site/glossary.html">互动白话词典（glossary.html）</a>、<a href="../site/ecosystem.html#tab-wizard">全景生态与成本看板（ecosystem.html）</a>及统一命令行入口 <code>.venv/bin/python scripts/omni_lab.py list</code> 查阅术语、模型许可与代码。</p>
 <figure id="fig-svg_overview_roadmap" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_overview_roadmap.svg" title="点击查看原尺寸图"><img alt="全书知识接力全景图：从 16 kHz 声波到实时全双工 Voice Agent" src="../figures/svg/svg_overview_roadmap.svg" /></a><figcaption>全书知识接力全景图：从 16 kHz 声波到实时全双工 Voice Agent</figcaption></figure>
 <p>上方全景图按物理因果从左到右展开：先将 <code>16–24 kHz</code> 连续声波压成离散表征，再接入多流大模型主干实现听、说、看协同，最后落到实时全双工交互、后训练对齐与上线门禁。</p>
 <hr />
-<p><a name="sec-1"></a></p>
 <h2 id="sec-1">1. 这门课解决哪三道硬题</h2>
 <p>传统语音助手把“语音识别（ASR）→ 文本大模型（LLM）→ 语音合成（TTS）”三段串联，互动节奏像拿对讲机说话：你说完、等系统确认停顿、听写成字、思考再念出声。这种接力模式既会把笑声、反讽与停顿压成苍白的纯文字，又会叠加出超过一秒的冷场等待。</p>
 <p>现代语音与全模态语言模型的核心任务，是同时解开下面<a class="fig-ref" href="#fig-0">图 0</a> 呈现的三组底层矛盾：</p>
@@ -176,7 +176,7 @@ window.MathJax = {
 <li><strong>实时交互延迟（<a class="fig-ref" href="#fig-0">图 0</a> 右栏）</strong>：真人面对面聊天的自然接话停顿大约是 <code>200 ms</code>。传统串行级联管线把静音判停（<code>300 ms</code>）、转写（<code>200 ms</code>）、大模型首词（<code>350 ms</code>）、合成首包（<code>220 ms</code>）与网络缓冲（<code>80 ms</code>）首尾相加，总延迟达 <code>1,150 ms</code>；原生端到端全双工去掉文本中转、边听边说，把首响压到 <code>320 ms</code>（快 <code>3.59×</code>）。</li>
 </ul>
 <blockquote>
-<p><a class="fig-ref" href="#fig-0">图 0</a> 的信噪比曲线来自受控合成元音，仅用于隔离码率与误差趋势；真实模型榜单与同口径选型标准见<a href="15_evaluation-benchmarks-selection.html">第 15 章</a>与<a href="../site/ecosystem.html">全景生态看板</a>。</p>
+<p><a class="fig-ref" href="#fig-0">图 0</a> 的信噪比曲线来自受控合成元音，仅用于隔离码率与误差趋势；真实模型榜单与同口径选型标准见<a href="15_evaluation-benchmarks-selection.html">第 15 章</a>与<a href="../site/ecosystem.html#tab-sota">全景生态看板</a>。</p>
 </blockquote>
 <p>全书谈论端到端语音往返延迟（V2V）时，统一使用下表三档口径（生产级 P95 尾延迟拆分见<a href="10_voice-agent-engineering.html#sec-10-1">第 10 章</a>与<a href="22_appendix-guide.html#sec-22-3">附录 B</a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（延迟档位 / 代表总延迟）"><table>
@@ -209,8 +209,15 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>3 秒咖啡馆订单语音穿全书 8 模块预览</strong>（播放前请调低音量）：试听 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio>（<em>“请帮我取消四十二号订单，嘶——算了，还是送到三楼咖啡馆吧。”</em>，<code>16 kHz</code> 单声道 <code>3.20 s</code>）。这一句贯穿全书 8 个模块：</p>
+<ul>
+<li><strong>模块 0～2（前端、编解码与核心任务）</strong>：听辨 <code>4×</code> 混叠与速率差，经 <code>100 Hz</code> 梅尔谱与 <code>12.5 Hz</code> 神经编解码压成离散码本，再用流式识别听写数字与词并由流匹配与多流主干生成回复。</li>
+<li><strong>模块 3～4（推理与全双工交互）</strong>：听懂句中停顿与反悔语气，在 <code>320 ms</code> 内全双工接话，并在真实插话时按 <code>150 ms</code> 工程红线收声（样音含淡出缓冲实测 <code>170 ms</code> 让权）。</li>
+<li><strong>模块 5～8（对齐、部署与前沿实战）</strong>：滤除咖啡馆人声底噪并用文本回放与音频 RL 对齐，用混合精度保护高频“嘶”擦音并过四红线门禁，最后衔接阵列增强、连续扩散与 <code>HB-07</code> 四营实战。</li>
+</ul>
+</blockquote>
 <hr />
-<p><a name="sec-2"></a></p>
 <h2 id="sec-2">2. 课程大纲：三卷结构与 26 篇主文档</h2>
 <p>全书按“零基础读懂原理 → 亲手跑通实验 → 按需查手册落地”组织为三套配套材料：<strong>主干正文（26 篇）</strong>负责物理直觉、零跳步推导与工程权衡；<strong>独立习题册（<code>exercises/</code>）与 12 套微玩具</strong>负责动手验证；<strong>8 篇实战手册（<code>HB-00</code>–<code>HB-07</code>）</strong>承载多卡训练配方与系统上线指引。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（课程模块 / 章节入口）"><table>
@@ -225,7 +232,7 @@ window.MathJax = {
 <tr>
 <td><strong>模块 0 · 起步与听觉入口</strong></td>
 <td><a href="00_overview.html">导读</a> · <a href="00a_quickstart.html">入门前哨 <code>00a</code></a> · <a href="00_math-foundations.html">第 0 章 数学基石</a> · <a href="01_problem-definition.html">第 1 章 问题定义与六大范式</a></td>
-<td>10 分钟亲耳听出声音崩塌，补齐采样/STFT/卷积/注意力/RoPE 底座，算清速率差、KV 显存与语音税</td>
+<td>10 分钟首听声音崩塌 + 15 分钟首个零 GPU 实验，补齐采样/STFT/卷积/注意力/RoPE 底座，算清速率差、KV 显存与语音税</td>
 </tr>
 <tr>
 <td><strong>模块 1 · 听觉前端与编解码</strong></td>
@@ -245,7 +252,7 @@ window.MathJax = {
 <tr>
 <td><strong>模块 4 · 全双工与 Voice Agent</strong></td>
 <td><a href="09_full-duplex-dialogue.html">第 9 章 全双工对话</a> · <a href="10_voice-agent-engineering.html">第 10 章 Voice Agent 工程</a></td>
-<td>区分轻声附和与真插话，实现 150 ms 停嘴、<code>played_ms</code> 精确记忆回滚与通话成本核算</td>
+<td>区分轻声附和与真插话，实现 <code>150 ms</code> 停嘴红线（样音实测 <code>170 ms</code> 让权）、<code>played_ms</code> 精确记忆回滚与通话成本核算</td>
 </tr>
 <tr>
 <td><strong>模块 5 · 数据、微调与强化学习</strong></td>
@@ -270,7 +277,6 @@ window.MathJax = {
 </tbody>
 </table></div>
 <hr />
-<p><a name="sec-3"></a></p>
 <h2 id="sec-3">3. 4 周 4 作品里程碑与按需选轨</h2>
 <p>学语音大模型最怕一口气读几百页却听不出声。建议直接沿用下面这套 <strong>4 周 4 作品里程碑路线</strong>，每周用零 GPU 脚本做出一件看得见、听得着的小成品：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（学习周次 / 主读章节）"><table>
@@ -322,7 +328,7 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>Track A · 速览与选型</strong></td>
-<td>架构师、技术负责人（<code>6～8 小时</code>）</td>
+<td>架构师、技术负责人（<code>6 小时</code>）</td>
 <td><code>00a</code> → 第 0 章关卡 1A → 第 1、9～10、§11.2、§14.2～14.3、第 15 章</td>
 </tr>
 <tr>
@@ -344,11 +350,9 @@ window.MathJax = {
 </table></div>
 <p><a id="omni-mini-14d"></a></p>
 <blockquote>
-<p><strong>两周紧凑速通指针（Omni-Mini 9 站）</strong>：如果只有 14 天，可只做各章标有“Omni-Mini 贯通站”的 9 处纯 NumPy 填空与核心实验——依次串联<a href="00_math-foundations.html#omni-mini-1a">第 0 章 站 1a</a>、<a href="02_acoustic-frontends-ssl.html#omni-mini-1b">第 2 章 站 1b</a>、<a href="03_neural-codecs-tokenizers.html#omni-mini-2">第 3 章 站 2</a>、<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章 站 3</a>、<a href="05_tts-speech-generation.html#omni-mini-4">第 5 章 站 4</a>、<a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章 站 5</a>、<a href="09_full-duplex-dialogue.html#omni-mini-6">第 9 章 站 6</a>、<a href="10_voice-agent-engineering.html#omni-mini-7">第 10 章 站 7</a>、<a href="12_multimodal-sft-and-preference.html#omni-mini-8a">第 12 章 站 8a</a>、<a href="13_audio-reinforcement-learning.html#omni-mini-8b">第 13 章 站 8b</a>、<a href="14_streaming-serving-edge.html#omni-mini-9a">第 14 章 站 9a</a>与<a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">第 15 章 站 9b</a>，直接衔接 <code>HB-07</code>。</p>
+<p><strong>两周紧凑速通指针（Omni-Mini 9 大主题站 · 12 处实操锚点）</strong>：如果只有 14 天，可只做全书 9 大主题站共 12 处标有“Omni-Mini 贯通站”的纯 NumPy 填空与核心实验（其中站 1、站 8、站 9 各拆为 a/b 两处衔接节点）——依次串联<a href="00_math-foundations.html#omni-mini-1a">第 0 章 站 1a</a>、<a href="02_acoustic-frontends-ssl.html#omni-mini-1b">第 2 章 站 1b</a>、<a href="03_neural-codecs-tokenizers.html#omni-mini-2">第 3 章 站 2</a>、<a href="04_asr-translation-speaker.html#omni-mini-3">第 4 章 站 3</a>、<a href="05_tts-speech-generation.html#omni-mini-4">第 5 章 站 4</a>、<a href="06_multistream-omni-architectures.html#omni-mini-5">第 6 章 站 5</a>、<a href="09_full-duplex-dialogue.html#omni-mini-6">第 9 章 站 6</a>、<a href="10_voice-agent-engineering.html#omni-mini-7">第 10 章 站 7</a>、<a href="12_multimodal-sft-and-preference.html#omni-mini-8a">第 12 章 站 8a</a>、<a href="13_audio-reinforcement-learning.html#omni-mini-8b">第 13 章 站 8b</a>、<a href="14_streaming-serving-edge.html#omni-mini-9a">第 14 章 站 9a</a>与<a href="15_evaluation-benchmarks-selection.html#omni-mini-9b">第 15 章 站 9b</a>，直接衔接 <code>HB-07</code>。</p>
 </blockquote>
 <hr />
-<p><a name="sec-4"></a>
-<a name="sec-5"></a></p>
 <h2 id="sec-4">4. 统一实验入口、试听资产与第一周起手</h2>
 <p>按<a href="00a_quickstart.html">入门前哨</a>建好轻量 <code>.venv</code> 后，所有章节实验、学生填空校验、微玩具与试听导览都由统一入口 <a href="../scripts/omni_lab.py"><code>scripts/omni_lab.py</code></a> 调度（Windows PowerShell 将 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>）：</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor           # 10 秒全套环境与资产体检
@@ -360,7 +364,7 @@ window.MathJax = {
 </code></pre>
 <p><a id="audio-assets"></a></p>
 <blockquote>
-<p><strong>试听资产与安全提示</strong>：全书随仓配备 <strong>Audio Pack v2</strong>（含 3.20 秒咖啡馆 Hero Clip、同句反讽/四情绪、立体声全双工与高频齿擦音场景）以及 18 章同增益对照 WAV，完整清单与离线盲听协议见 <a href="research/05_exercises_audio_and_labs.html"><code>HB-05</code></a> 与命令行 <code>.venv/bin/python scripts/omni_lab.py audio all</code>。点击任何音频播放前请先调低音量——纯音、爆音、高引导削波与 INT4 电流蜂鸣的体感响度明显高于普通人声；第 9 章双声道全双工与第 18 章双耳声场建议佩戴耳机。</p>
+<p><strong>试听资产与安全提示</strong>：全书随仓配备 <strong>Audio Pack v2</strong>（含 3.20 秒咖啡馆 Hero Clip、同句反讽/四情绪、立体声全双工与高频齿擦音场景）以及 18 章同增益对照 WAV，完整清单与离线盲听协议见 <a href="research/05_exercises_audio_and_labs.html#sec-3"><code>HB-05</code></a> 与命令行 <code>.venv/bin/python scripts/omni_lab.py audio all</code>。点击任何音频播放前请先调低音量——纯音、爆音、高引导削波与 INT4 电流蜂鸣的体感响度明显高于普通人声；第 9 章双声道全双工与第 18 章双耳声场建议佩戴耳机。</p>
 </blockquote>
 <h3 id="h3-学习前最常问的-4-个问题">学习前最常问的 4 个问题</h3>
 <ul>
@@ -375,9 +379,9 @@ window.MathJax = {
 <li>[ ] <strong>第 2 步</strong>：进入<a href="00a_quickstart.html">入门前哨（<code>00a</code>）</a>配好 <code>.venv</code>，跑通 <code>omni_lab.py doctor</code> 与 <code>toy 01 / 02</code>。</li>
 <li>[ ] <strong>第 3 步</strong>：运行 <code>first_omni_lab --save-wav</code> 并亲手改 4 个参数，观察码率、帧率与首响延迟联动变化。</li>
 <li>[ ] <strong>第 4 步</strong>：通读<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A</a>的 4 节实数直觉，再直入<a href="01_problem-definition.html">第 1 章</a>建立全书版图。</li>
-<li>[ ] <strong>第 5 步</strong>：收藏<a href="../site/glossary.html">互动白话词典</a>、<a href="../site/ecosystem.html">全景生态看板</a>与<a href="22_appendix-guide.html">附录 B 排障树</a>，正式推进第 2 周。</li>
+<li>[ ] <strong>第 5 步</strong>：收藏<a href="../site/glossary.html">互动白话词典</a>、<a href="../site/ecosystem.html#tab-wizard">全景生态看板</a>与<a href="22_appendix-guide.html">附录 B 排障树</a>，正式推进第 2 周。</li>
 </ul>
-<p>先不必急着背诵任何术语或公式。在接下来的<a href="00a_quickstart.html">入门前哨</a>里，我们只需 10 分钟就能完成环境体检、亲耳听出一段 3.20 秒咖啡馆语音如何在错误采样与单层码本下彻底崩塌，并亲手跑出你的第一段纯 NumPy 语音实验。准备好了，就翻到下一篇动手。</p>
+<p>先不必急着背诵任何术语或公式。在接下来的<a href="00a_quickstart.html">入门前哨</a>里，只需 10 分钟首听与环境体检、再花 15 分钟跑通你的第一段纯 NumPy 语音实验，就能亲耳听出一段 3.20 秒咖啡馆语音如何在错误采样与单层码本下彻底崩塌。准备好了，就翻到下一篇动手。</p>
 <hr />
 <blockquote>
 <p>下一篇：<a href="00a_quickstart.html">入门前哨：10 分钟听出声音崩塌与首个零 GPU 实验</a> ｜ <a href="00_math-foundations.html">第 0 章：声音信号、信息论与序列注意力按需基石</a> ｜ <a href="23_appendix-advanced-math.html">附录 C：高阶数学工具箱</a></p>
@@ -386,7 +390,7 @@ window.MathJax = {
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 返回 2.0 课程首页</a><a href="00a_quickstart.html">入门前哨：15 分钟零 GPU 上手与学习路线指南 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

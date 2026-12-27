@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -128,7 +128,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html" class="active">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -652,7 +653,7 @@ $$</p>
 </div>
 
 <h3 id="sec-22-4-3">22.4.3 Layer-1 End-to-End Capstone Blueprint &amp; Four-Red-Lines Grading Rubric (Linked to <code>HB-07</code>)</h3>
-<p>This subsection specifies hardware tiers, dual-track Layer-1 specifications, a 30-minute cold-start checklist, and our unified <strong>Four-Red-Lines Pass/Fail Rubric</strong>. Full GPU commands live in <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 End-to-End Capstones</a></strong>:</p>
+<p>This subsection specifies hardware tiers, dual-track Layer-1 specifications, a 30-minute cold-start checklist, and our unified <strong>Four-Red-Lines Pass/Fail Rubric</strong>. Full GPU commands live in <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07 End-to-End Capstones</a></strong>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Hardware Tier / Applicable Track)"><table>
 <thead>
 <tr>
@@ -687,7 +688,7 @@ $$</p>
 <p><strong>First-30-Minute Cold-Start Checklist</strong>:</p>
 <ol>
 <li>Run <code>.venv/bin/python scripts/omni_lab.py run appendix_b --lang en</code> (or <code>run C08 --trace --lang en</code>) to confirm all 12 fault snapshots pass;</li>
-<li>Open <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong> and complete Workshop 1's Tier 0 zero-cost dry run (<code>GenerationFence</code> &amp; <code>PhantomRollbackController</code>);</li>
+<li>Open <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-01">HB-07</a></strong> and complete Workshop 1's Tier 0 zero-cost dry run (<code>GenerationFence</code> &amp; <code>PhantomRollbackController</code>);</li>
 <li>Pick your hardware path: configure mic + API key for Track 1 WebRTC calling, or run Track 2's 10-sample overfit check on a 24 GiB GPU.</li>
 </ol>
 </blockquote>
@@ -729,7 +730,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h4 id="h4-capstone-track-2-bilingual-curation-">Capstone Track 2: Bilingual Curation → <code>ms-swift</code> Omni LoRA SFT → Red-Lines Audit → Heterogeneous Serving (<code>HB-07 Workshop 2</code>)</h4>
+<h4 id="h4-capstone-track-2-bilingual-curation-">Capstone Track 2: Bilingual Curation → <code>ms-swift</code> Omni LoRA SFT → Red-Lines Audit → Heterogeneous Serving (<code>HB-07 Workshops 2–4</code>)</h4>
 <ol>
 <li><strong>Data Curation &amp; Compliance Gate (Ch 11)</strong>: Assemble 500 bilingual ZH–EN dialogues; run SNR/DNSMOS filtering, acoustic shingle MinHash dedup (drop Jaccard $\ge 0.80$), and the four-layer license gate rejecting <code>NC</code> and <code>GPL-3.0</code> contamination.</li>
 <li><strong><code>ms-swift</code> Omni LoRA SFT (Ch 12–13)</strong>: Fine-tune Apache-2.0 <code>Qwen2.5-Omni-7B</code> (LoRA $r=16$, BF16) or <code>Qwen3-ASR-1.7B</code> with <strong>$\rho_{\mathrm{txt}}\approx 0.50$</strong> pure-text replay; set <code>ENABLE_AUDIO_OUTPUT=0</code> under DeepSpeed ZeRO-3 to avoid Talker stalls.</li>
@@ -803,7 +804,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex21_appendix-symbols-math.html">← Workbook · Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

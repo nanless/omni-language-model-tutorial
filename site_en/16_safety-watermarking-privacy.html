@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b4ea5f769a84">
+<meta name="tutorial-source-digest" content="9e5948999d0d">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -155,7 +155,8 @@ window.MathJax = {
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
 <li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
@@ -184,7 +185,7 @@ window.MathJax = {
 <li><strong>200 ms word splices &amp; the wild generalization cliff</strong>: Utterance-level detectors get diluted by 98% authentic frames, and social-media transcoding slashes wild deepfake detector AUC by <strong><code>48%</code></strong> on average.</li>
 </ol>
 </blockquote>
-<p>Two real-world incidents define modern audio security. A finance officer receives an urgent wire-transfer call in the CEO's exact voice—cloned zero-shot from three seconds of a public keynote. Meanwhile, a television commercial slips a background command straight into a living-room full-duplex speaker waiting in standby. Building on Chapter 15's evaluation red lines and license gates, this Volume I finale erects four stacked defenses from the waveform up: <strong>multimodal anti-jailbreak guardrails (<a href="#sec-16-1">§16.1</a>)</strong>, <strong>deepfake detection and millisecond forgery localization (<a href="#sec-16-2">§16.2</a>)</strong>, <strong>three-generation codec-proof watermarks and tempo-invariant fingerprints (<a href="#sec-16-3">§16.3</a>)</strong>, and <strong>voiceprint anonymization with a four-line compliance ship gate (<a href="#sec-16-5">§16.5</a>)</strong>.</p>
+<p>Two real-world incidents define modern audio security. A finance officer receives an urgent wire-transfer call in the CEO's exact voice—cloned zero-shot from three seconds of a public keynote. Meanwhile, a television commercial slips a background command straight into a living-room full-duplex speaker waiting in standby. Building on Chapter 15's evaluation guardrails and license gates, this Volume I finale builds four stacked defenses from the waveform up. We cover <strong>multimodal anti-jailbreak guardrails (<a href="#sec-16-1">§16.1</a>)</strong>, <strong>deepfake detection and millisecond forgery localization (<a href="#sec-16-2">§16.2</a>)</strong>, <strong>three-generation codec-proof watermarks and tempo-invariant fingerprints (<a href="#sec-16-3">§16.3</a>)</strong>, and <strong>voiceprint anonymization with a four-line compliance ship gate (<a href="#sec-16-5">§16.5</a>)</strong>.</p>
 <p>Zero-GPU NumPy kernels live in <a href="../codes/chapters/ch17/core/watermark_forgery_toy.py"><code>watermark_forgery_toy.py</code></a> and <a href="../codes/chapters/ch17/core/privacy_fingerprint.py"><code>privacy_fingerprint.py</code></a> (compatibility package <code>ch17</code>, exercise IDs <code>E16-01–E16-14</code>). Experiment live in <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en"><strong>Sim-13: Three-Generation Watermark, McAdams Anonymization &amp; Compliance Workbench</strong></a>, and run the end-to-end safety and edge gate in <a href="../workshops/04_streaming_edge_and_safety/src/run_edge_gate.py"><code>workshops/04_streaming_edge_and_safety/</code></a>.</p>
 <h3 id="h3-core-notation-quick-reference">Core Notation Quick Reference</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning)"><table>
@@ -254,9 +255,9 @@ window.MathJax = {
 <li><strong>Always-listening trust collapse</strong>: Transcripts alone cannot tell whether a command came from the authorized owner or a background television ad.</li>
 </ol>
 <figure id="fig-134" class="book-figure"><a class="figure-original" href="../figures_en/fig134_concept_audio_attack_defense_stack.png" title="Open full-size figure"><img loading="lazy" alt="Figure 134 Bottom-up four-layer audio attack surface and multimodal defense-in-depth stack" src="../figures_en/fig134_concept_audio_attack_defense_stack.png" /></a><figcaption>Figure 134 Bottom-up four-layer audio attack surface and multimodal defense-in-depth stack</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-134">Figure 134</a></strong>: Follow the upward flow from <code>L1</code> waveform perturbations and ambient injection (countered by smoothing and source separation), to <code>L2</code> codec washing and time-stretching (latent watermarks and peak-ratio fingerprints), <code>L3</code> local word splices (millisecond localization), and <code>L4</code> narrative jailbreaks (dual audio-text guardrails).</p>
+<p><strong>Reading <a class="fig-ref" href="#fig-134">Figure 134</a></strong>: Follow the upward flow across four stacked defense layers. At <code>L1</code>, <strong>diffusion purification</strong> (shallow noising and denoising), <strong><code>AudioSAE</code></strong> sparse-autoencoder feature clamping, and foreground source separation counter waveform perturbations and ambient injection. Moving up, <code>L2</code> pairs latent watermarks and peak-ratio fingerprints against codec washing and tempo edits, <code>L3</code> uses <code>BAM</code> / <strong><code>LOCO</code></strong> boundary detection and <code>SAL</code> segment consistency to catch word splices, and <code>L4</code> blocks narrative jailbreaks with dual audio-text guardrails.</p>
 <h3 id="sec-16-1-2">16.1.2 Four Core Audio Attack Families</h3>
-<p>To avoid collision with automatic speech recognition (<code>ASR</code>), we denote attack success rate by <strong>$\mathrm{ASR}_{\mathrm{atk}}$</strong>. On <strong>JALMBench</strong> (<code>arXiv:2505.17568</code>), asking identical harmful questions via speech already bypasses alignment more often (<code>21.5%</code>) than text (<code>17.0%</code>). Four attack families dominate current red-teaming (full benchmark details sit in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>):</p>
+<p>To avoid collision with automatic speech recognition (<code>ASR</code>), we denote attack success rate by <strong>$\mathrm{ASR}_{\mathrm{atk}}$</strong>. On <strong>JALMBench</strong> (<code>arXiv:2505.17568</code>), asking identical harmful questions via speech already bypasses alignment more often (<code>21.5%</code>) than text (<code>17.0%</code>). Four attack families dominate current red-teaming (full benchmark details sit in <a href="../site_en/ecosystem.html#tab-metrics"><code>ecosystem.html#tab-metrics</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Attack Family / Core Mechanism)"><table>
 <thead>
 <tr>
@@ -311,8 +312,39 @@ $$</p>
 <ol>
 <li><strong>Layer 1 · Foreground separation &amp; cross-check (<code>CADV</code>)</strong>: Separate the near-field user from background speakers before encoding, then verify foreground vs. raw-mix transcript consistency. In <code>E16-01</code>, <code>+14 dB</code> separation gain slashes ambient injection at <code>8 dB</code> SIR from <strong><code>80.2%</code></strong> to <strong><code>2.9%</code></strong> (<code>96.4%</code> relative drop).</li>
 <li><strong>Layer 2 · Dual-branch audio-text guardrail (<code>AudioGuard</code> / <code>SALMONN-Guard</code>)</strong>: Run an acoustic event detector (<code>SoundGuard</code>) in parallel with text moderation (<code>ContentGuard</code>) and block on logical OR. On 50 composite-harm clips in <code>E16-03</code>, text-only moderation misses <strong><code>100%</code></strong>, whereas dual-branch screening cuts misses to <strong><code>0%</code></strong>.</li>
-<li><strong>Layer 3 · Inference-time activation steering &amp; voice allowlisting</strong>: Pair <a href="07_audio-understanding-reasoning.html#sec-7-5">Chapter 7 §7.5</a>'s sparse autoencoder features with <strong><code>SARSteer</code></strong> (<code>2510.17633</code>) to nudge drifted activations back into safe regions, and gate TTS output behind authorized speaker allowlists plus a streaming voiceprint verifier.</li>
+<li><strong>Layer 3 · Inference-time activation steering &amp; voice allowlisting</strong>: Wash out high-frequency waveform perturbations with frontend <strong>diffusion purification</strong>, then pair <a href="07_audio-understanding-reasoning.html#sec-7-5">Chapter 7 §7.5</a>'s <strong><code>AudioSAE</code></strong> sparse-autoencoder feature clamping with <strong><code>SARSteer</code></strong> (<code>2510.17633</code>) to guide drifted latents back into safe regions while gating TTS behind authorized speaker allowlists and a streaming voiceprint verifier.</li>
 </ol>
+<p><strong>1-2-1 Compact Reference Card · Real-Time Audio Safety Guardrails</strong> (governance and verification anchor in <a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4 · ARCH-46</code></a>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Guardrail Stack / One-Line Core Mechanism)"><table>
+<thead>
+<tr>
+<th scope="col">Guardrail Stack</th>
+<th scope="col">One-Line Core Mechanism</th>
+<th scope="col">Key Engineering Boundaries &amp; Anchors</th>
+<th scope="col">Governance Entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>CADV</code></strong></td>
+<td>Runs foreground source separation before encoding and cross-checks foreground vs. mix transcripts</td>
+<td><code>+14 dB</code> separation cuts ambient injection from <code>80.2%</code> to <code>2.9%</code>; hold separation under <code>&lt; 20 ms</code></td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a> (<code>ARCH-46</code>)</td>
+</tr>
+<tr>
+<td><strong><code>AudioGuard</code></strong></td>
+<td>Combines <code>SoundGuard</code> acoustic event detection with <code>ContentGuard</code> text moderation via logical OR</td>
+<td>Cuts composite-harm misses from <code>100%</code> to <code>0%</code>; add bimodal hard negatives to limit false blocks</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a> (<code>ARCH-46</code>)</td>
+</tr>
+<tr>
+<td><strong><code>SARSteer</code></strong></td>
+<td>Identifies a safety subspace at inference time and applies low-rank activation steering online</td>
+<td>Mitigates emotional and paralinguistic jailbreaks without retraining; pair with <code>AudioSAE</code> to curb over-refusal</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a> (<code>ARCH-46</code>)</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-16-2">16.2 Deepfake Detection &amp; Millisecond Partial Forgery Localization (TFL)</h2>
 <h3 id="sec-16-2-1">16.2.1 Utterance-Level Anti-Spoofing Metrics &amp; the <code>48%</code> Wild Generalization Cliff</h3>
@@ -336,8 +368,70 @@ $$</p>
 <p>where $C_0$ is downstream ASV baseline cost and $C_1, C_2$ are effective CM miss and false-accept weights. Two engineering insights stand out. First, $C_1$ contains a subtraction term because rejecting a human impostor at Gate 1 actually saves Gate 2 from a mistake. Second, only <strong><code>min-tDCF &lt; 1.0</code></strong> beats turning the CM off, and even a flawless CM cannot drop below the <code>ASV floor</code> (<code>0.324</code> under standard priors <code>0.9405 / 0.0095 / 0.05</code>, where $C_0 \approx 0.048, C_1 \approx 0.893, C_2 = 0.100$).</p>
 <p>Check an 8-clip toy (real <code>[4, 3, 1, -0.5]</code>, fake <code>[0.5, -1, -2, -3]</code>): the symmetric EER threshold $\theta = 0.0$ (<code>25%</code> miss and <code>25%</code> false accept) produces normalized cost <strong><code>2.00</code></strong>—worse than disabling the CM! Shifting to $\theta = -0.8$ eliminates customer misses while holding <code>25%</code> false accepts, slashing cost to <strong><code>0.49</code></strong>. Under neural-codec spoofs in <code>E16-04</code>, an unhardened detector suffers <strong><code>21.3%</code></strong> EER (<code>min-tDCF = 0.80</code>), whereas <code>CodecFake+</code> hardening drives EER to <strong><code>0.67%</code></strong> (<code>min-tDCF = 0.333</code>, right against the <code>0.324</code> floor).</p>
 <h3 id="sec-16-2-3">16.2.3 Partial Forgery Localization (TFL) &amp; Cross-Domain Fixed-Threshold Collapse</h3>
-<p>An attacker only needs to splice 200 ms inside a 10-second real call—changing <em>"disapprove"</em> to <em>"approve"</em>. Utterance-level scores get drowned out by 98% authentic audio. Partial localization (<code>PartialSpoof</code> <code>2104.02518</code>) has evolved from boundary-artifact models (<code>BAM</code>) to <strong>segment-internal consistency models (<code>SAL</code> <code>2601.21925</code>, <code>BISL</code>)</strong> that stay alert even when smooth neural editing erases splice seams.</p>
+<p>An attacker only needs to splice 200 ms inside a 10-second real call—changing <em>"disapprove"</em> to <em>"approve"</em>. Because 98% of the audio remains authentic, utterance-level detectors dilute that brief edit into noise. Partial localization (<code>PartialSpoof</code> <code>2104.02518</code>) has therefore evolved from boundary-artifact models (<code>BAM</code> and <strong><code>LOCO</code></strong> local-contrast boundary detection) to <strong>segment-internal consistency models (<code>SAL</code> <code>2601.21925</code>, <code>BISL</code>)</strong> that stay alert even when smooth neural editing erases splice seams.</p>
+<figure id="fig-svg_arch_ch16_deepfake_tfl_watermark_stack" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_ch16_deepfake_tfl_watermark_stack.svg" title="Open full-size figure"><img alt="Figure 16-ARCH-1: Audio anti-spoofing hysteresis localization and three-generation codec-proof watermarking loop (AASIST / TFL / AudioSeal / Latent-Mark / Redwing)" src="../figures_en/svg/svg_arch_ch16_deepfake_tfl_watermark_stack.svg" /></a><figcaption>Figure 16-ARCH-1: Audio anti-spoofing hysteresis localization and three-generation codec-proof watermarking loop (AASIST / TFL / AudioSeal / Latent-Mark / Redwing)</figcaption></figure>
+<p><strong>1-2-1 Architecture Breakdown (Figure 16-ARCH-1)</strong>: This diagram wires passive forgery localization and active codec-proof watermarking into one dual-track provenance loop. On the upper passive track, <code>Wav2Vec2-AASIST / RawBMamba</code> hardened with 31 <code>CodecFake+</code> neural codecs outputs <code>20 ms</code> frame probabilities $p_t$, which <code>SAL + Platt</code> calibration and a Schmitt hysteresis FSM ($\tau_{\mathrm{high}}=0.65,\ \tau_{\mathrm{low}}=0.38$) lock into clean spoof intervals before a tandem <code>min-tDCF</code> gate. On the lower active track, watermarking advances from Gen-1 <code>113 bps</code> waveform marks (washed out by RVQ) to Gen-2 <code>2,780 bps</code> dirty-paper latents (<code>16/16</code> bits intact) and Gen-3 <code>Redwing</code> substitution-graph token coloring paired with <code>PeakNetFP</code> and <code>C2PA 2.5</code> soft bindings. Running both tracks in parallel defends against partial splices, neural codec washing, and CDN header stripping at the same time.</p>
 <p>The deadliest production failure here is <strong>rank-EER hiding fixed-threshold collapse</strong>. If domain shift slides both real and spoof score distributions left by <code>2.5</code> standard deviations together, their separation stays intact and rank EER barely moves (<code>2.3%</code>). Yet the fake peak now sits left of the frozen production threshold <code>0</code>, missing nearly <strong><code>70%</code></strong> of fake frames and crashing segment-level <code>Seg-F1@0.5</code> to <strong><code>0.0%</code></strong>. Always evaluate TFL at frozen operating thresholds, never floating EER.</p>
+<blockquote>
+<p><strong>20 ms Frame-Level TFL Trace: Partial Splice on <em>"The boss says do not approve the transfer"</em> (Audition <a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">Use the WAV link above to download.</audio>)</strong></p>
+<p>Consider a <code>1.60 s</code> (80-frame, <code>20 ms</code> hop) authorization recording where an attacker splices <code>[0.40, 0.60] s</code> (frames <code>#20–#29</code>, <code>200 ms</code>) to swap out the negation <em>"do not"</em>. The table below traces how a single <code>0.50</code> threshold and a dual-threshold hysteresis FSM ($\tau_{\mathrm{high}}=0.65,\ \tau_{\mathrm{low}}=0.38,\ L_{\min}=3$ frames) behave on the exact same frame probability trajectory $p_t$:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Time Span (Frames) / Spoken Content)"><table>
+<thead>
+<tr>
+<th scope="col">Time Span (Frames)</th>
+<th scope="col">Spoken Content</th>
+<th scope="col">Frame Spoof Probability $p_t$</th>
+<th scope="col">Single Threshold (<code>0.50</code>)</th>
+<th scope="col">Hysteresis FSM (<code>0.65 / 0.38 / L&gt;=3</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.00–0.34 s</code> (<code>#0–#16</code>)</td>
+<td><em>"The boss says"</em> (bona fide)</td>
+<td>Steady <code>0.08–0.14</code></td>
+<td><code>0</code> (bona fide)</td>
+<td><code>0</code> (bona fide)</td>
+</tr>
+<tr>
+<td><code>0.34–0.38 s</code> (<code>#17–#18</code>)</td>
+<td>Authentic breath intake spike</td>
+<td><code>[0.56, 0.52]</code> (2-frame glitch)</td>
+<td>False fragment 1 (spoof)</td>
+<td>Below <code>0.65</code> &amp; <code>&lt; 3</code> frames → <strong><code>0</code> (filtered)</strong></td>
+</tr>
+<tr>
+<td><code>0.40–0.48 s</code> (<code>#20–#23</code>)</td>
+<td>First half of spliced span</td>
+<td><code>[0.78, 0.91, 0.89, 0.84]</code></td>
+<td>Spoof span 2</td>
+<td>Crosses <code>0.65</code> → <strong><code>1</code> (enter spoof state)</strong></td>
+</tr>
+<tr>
+<td><code>0.48–0.52 s</code> (<code>#24–#25</code>)</td>
+<td>Brief consonant dip mid-splice</td>
+<td><code>[0.45, 0.43]</code> (dips below <code>0.50</code>)</td>
+<td>Drops to <code>0</code> (splits span!)</td>
+<td>Holds above <code>0.38</code> → <strong><code>1</code> (bridged)</strong></td>
+</tr>
+<tr>
+<td><code>0.52–0.60 s</code> (<code>#26–#29</code>)</td>
+<td>Second half of spliced span</td>
+<td><code>[0.87, 0.93, 0.86, 0.72]</code></td>
+<td>Spoof span 3 (both <code>&lt;0.5</code> IoU)</td>
+<td>Stays latched → <strong><code>1</code></strong></td>
+</tr>
+<tr>
+<td><code>0.60–1.60 s</code> (<code>#30–#79</code>)</td>
+<td><em>"approve the transfer"</em> (bona fide)</td>
+<td>Drops <code>0.21 → 0.09</code></td>
+<td><code>0</code> (bona fide)</td>
+<td>Falls below <code>0.38</code> → <strong><code>0</code> (locks <code>[0.40, 0.60] s</code>)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The failure mechanism is crystal clear: a single threshold shatters the <code>200 ms</code> splice into two failing halves while firing a false alarm on the breath spike, crashing <code>Seg-F1@0.5</code> to zero. Hysteresis rejects the brief spike and bridges the internal dip to lock onto the exact <code>[0.40, 0.60] s</code> forgery; audition <a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">Use the WAV link above to download.</audio> (<code>[1.06, 1.50] s</code> male splice) to hear how easily a short edit hides inside an otherwise authentic sentence.</p>
+</blockquote>
 <figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" title="Open full-size figure"><img loading="lazy" alt="Figure 76 PartialSpoof cross-domain fixed-threshold collapse and hysteresis FSM debouncing" src="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>Figure 76 PartialSpoof cross-domain fixed-threshold collapse and hysteresis FSM debouncing</figcaption></figure>
 <p><strong>Reading <a class="fig-ref" href="#fig-76">Figure 76</a></strong>: In panel <code>(a)</code>, cross-domain frame EER reads a calm <code>3.4%</code> while legacy-threshold <code>Seg-F1</code> crashes to zero; <code>SAL + hysteresis FSM</code> restores <code>97.5%</code> with <code>4.7 ms</code> boundary error. Panel <code>(b)</code> shows a single threshold shattering one fake span into <code>4</code> fragments while hysteresis locks cleanly onto <code>[0.40, 0.60] s</code>.</p>
 <blockquote>
@@ -367,8 +461,8 @@ $$</p>
 <h3 id="sec-16-3-2">16.3.2 Gen-2 &amp; Gen-3 Evolution: Dirty-Paper Latents &amp; Token-Graph Clustering</h3>
 <p>To survive neural re-encoding, watermarking moved inside the acoustic representation itself. In <strong>Gen-2 (codec-native latent marks)</strong>, methods such as <code>WMCodec</code>, <code>Latent-Mark</code> (<code>2603.05310</code>), and <code>NeuMark / DeltaMark</code> carve payload bits into low-frequency perceptual manifolds that any intelligible codec must preserve. In <strong>Gen-3 (token-graph marks &amp; cross-codec augmentation)</strong>, <code>Redwing</code> (<code>2609.33774</code>) and <code>Cross-Codec Augmentation</code> color substitution-resistant token clusters in the speech LM vocabulary, layered with <code>C2PA 2.5</code> soft bindings.</p>
 <figure id="fig-135" class="book-figure"><a class="figure-original" href="../figures_en/fig135_concept_latent_watermark_compliance.png" title="Open full-size figure"><img loading="lazy" alt="Figure 135 Post-hoc waveform watermark washing vs. latent and token-native codec survival with global regulatory anchors" src="../figures_en/fig135_concept_latent_watermark_compliance.png" /></a><figcaption>Figure 135 Post-hoc waveform watermark washing vs. latent and token-native codec survival with global regulatory anchors</figcaption></figure>
-<figure id="fig-svg_ch16_watermark_generations" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch16_watermark_generations.svg" title="Open full-size figure"><img alt="Figure 16-SVG Three watermark generations under unseen RVQ re-encoding and McAdams pole warping" src="../figures_en/svg/svg_ch16_watermark_generations.svg" /></a><figcaption>Figure 16-SVG Three watermark generations under unseen RVQ re-encoding and McAdams pole warping</figcaption></figure>
-<p><strong>Reading Figures <a class="fig-ref" href="#fig-135">135</a> and <a class="fig-ref" href="#fig-svg_ch16_watermark_generations">16-SVG</a></strong>: The top comparison shows Gen-1 collapsing to <code>37.5%–50%</code> bit accuracy under unseen RVQ, Gen-2 dirty-paper latents keeping <code>16/16</code> bits intact, and Gen-3 graph-Laplacian token watermarks holding <code>&gt;95%</code>. The lower panel previews §16.5.2's McAdams warping (expanding low formants outward while pulling high formants inward).</p>
+<figure id="fig-svg_ch16_watermark_generations" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch16_watermark_generations.svg" title="Open full-size figure"><img alt="Figure 16-SVG-1: Three watermark generations under unseen RVQ re-encoding and McAdams pole warping" src="../figures_en/svg/svg_ch16_watermark_generations.svg" /></a><figcaption>Figure 16-SVG-1: Three watermark generations under unseen RVQ re-encoding and McAdams pole warping</figcaption></figure>
+<p><strong>Reading Figures <a class="fig-ref" href="#fig-135">135</a> and <a class="fig-ref" href="#fig-svg_ch16_watermark_generations">16-SVG-1</a></strong>: The top comparison shows Gen-1 collapsing to <code>37.5%–50%</code> bit accuracy under unseen RVQ, Gen-2 dirty-paper latents keeping <code>16/16</code> bits intact, and Gen-3 graph-Laplacian token watermarks holding <code>&gt;95%</code>. The lower panel previews §16.5.2's McAdams warping (expanding low formants outward while pulling high formants inward).</p>
 <h3 id="sec-16-3-3">16.3.3 How All Three Generations Work: Spread-Spectrum, Dirty-Paper &amp; Redwing</h3>
 <p><strong>Gen-1 (High-Frequency Spread-Spectrum + Binomial Test, <code>E16-07</code>)</strong>: Modulate $K$ secret orthogonal high-frequency carriers onto the speech envelope, count matched bits $M$, and score significance against coin-flip guessing (<code>M = 16/16</code> gives $p = 1.5\times 10^{-5}$; washing out 6 bits raises $p = 0.23$, failing detection):</p>
 <p id="eq-16-7" class="equation-anchor">$$
@@ -380,10 +474,10 @@ $$</p>
 \mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big), \qquad \hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\,\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}, \qquad \hat{b}_k = \mathbb{I}\!\left[\hat{s}_k \ge 0\right] \tag{16-8}
 $$</p>
 <p>where $\mathbf{z}, \mathbf{z}_{\mathrm{wm}}, \hat{\mathbf{z}}$ are host, watermarked, and post-RVQ latent vectors, $\tilde{\mathbf{b}} \in \{-1,+1\}^K$ is bipolar payload, $\Delta > 0$ is decision margin, $\boldsymbol{\eta}_{\mathrm{rvq}}$ is unseen codec noise, and $\hat{\mathbf{s}}, \hat{b}_k$ are detector projections and recovered bits. One quick number check nails the intuition: if the host projects to <code>+0.71</code> along a secret axis and our target margin is <code>+0.50</code>, adding <code>-0.21</code> places the projection right on <code>+0.50</code>. Even if unseen RVQ adds <code>-0.10</code> noise, the detector still reads <strong><code>+0.40 &gt; 0</code></strong> and decodes the bit cleanly (<code>E16-09</code> achieves <strong><code>BER = 0.0</code></strong>, $p = 1.5\times 10^{-5}$ through an unseen 4-layer RVQ).</p>
-<figure id="fig-svg_ch16_tdcf_dirtypaper" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" title="Open full-size figure"><img alt="Figure 16-SVG-2 Tandem two-gate min-tDCF decision tree and 2D dirty-paper latent watermarking geometry" src="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" /></a><figcaption>Figure 16-SVG-2 Tandem two-gate min-tDCF decision tree and 2D dirty-paper latent watermarking geometry</figcaption></figure>
+<figure id="fig-svg_ch16_tdcf_dirtypaper" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" title="Open full-size figure"><img alt="Figure 16-SVG-2: Tandem two-gate min-tDCF decision tree and 2D dirty-paper latent watermarking geometry" src="../figures_en/svg/svg_ch16_tdcf_dirtypaper.svg" /></a><figcaption>Figure 16-SVG-2: Tandem two-gate min-tDCF decision tree and 2D dirty-paper latent watermarking geometry</figcaption></figure>
 <p><strong>Reading <a class="fig-ref" href="#fig-svg_ch16_tdcf_dirtypaper">Figure 16-SVG-2</a></strong>: Left shows how two series gates yield the subtraction inside $C_1$ and the <code>0.324</code> ASV floor; right illustrates how dirty-paper coding zeroes host projection and places the latent on $+\Delta$ clear of the unseen RVQ noise disk.</p>
 <p><strong>Gen-3 (Why Random Green-Lists Wash Out &amp; How Redwing Fixes Them in Three Sentences)</strong>:</p>
-<p>Text LLMs watermark outputs by randomly painting half the vocabulary green and nudging sampling toward green tokens. Under neural audio re-encoding, however, a bright <code>/s/</code> token frequently flips into an acoustically close dull <code>/s/</code> token. When colors are assigned randomly, half of those acoustic neighbors sit in opposite lists, collapsing $z$-scores below <code>1.0</code> after two codec passes. <strong><code>Redwing</code></strong> solves this directly: measure which tokens swap under re-encoding, link frequent swaps into an affinity graph, and partition by clusters so <strong>acoustic neighbors share the same green or red color</strong>. Even when <strong><code>82.9%</code></strong> of token IDs mutate in <code>E16-10</code>, Redwing holds <strong><code>z = 6.97</code></strong>, whereas random hashing sinks to <code>0.65</code>.</p>
+<p>Text LLMs watermark outputs by randomly painting half the vocabulary green and nudging sampling toward green tokens. Under neural audio re-encoding, however, a bright <code>/s/</code> token frequently flips into an acoustically close dull <code>/s/</code> token. When colors are assigned randomly, half of those acoustic neighbors sit in opposite lists, collapsing $z$-scores below <code>1.0</code> after two codec passes. In contrast, <strong><code>Redwing</code></strong> measures which tokens swap under re-encoding, links frequent swaps into an affinity graph, and partitions by clusters so <strong>acoustic neighbors share the same green or red color</strong>. Even when <strong><code>82.9%</code></strong> of token IDs mutate in <code>E16-10</code>, Redwing holds <strong><code>z = 6.97</code></strong>, whereas random hashing sinks to <code>0.65</code>.</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Advanced Math: Redwing Graph-Laplacian Fiedler Spectral Decay & Dirichlet Energy (Eqs. 16-9 & 16-10)</summary>
 <p>Form the symmetric normalized graph Laplacian $\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$ and lazy random walk $\mathbf{P}_{\mathrm{retok}} = (1-\gamma)\mathbf{I}_V + \gamma \mathbf{D}^{-1}\mathbf{A}$ from re-tokenization affinity $\mathbf{A}$ and degree matrix $\mathbf{D}$. After $r$ codec passes, generalized eigenmodes $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$ decay geometrically by eigenvalue $\lambda_m$:</p>
@@ -398,13 +492,50 @@ $$</p>
 </details>
 <figure id="fig-77" class="book-figure"><a class="figure-original" href="../figures_en/fig77_ch16_watermark_codec_survival.png" title="Open full-size figure"><img loading="lazy" alt="Figure 77 Waveform watermark washing under RVQ vs. codec-latent and Redwing token-graph survival" src="../figures_en/fig77_ch16_watermark_codec_survival.png" /></a><figcaption>Figure 77 Waveform watermark washing under RVQ vs. codec-latent and Redwing token-graph survival</figcaption></figure>
 <blockquote>
+<p><strong>Case-08 · <code>16-bit</code> Watermark Through Unseen <code>4-RVQ</code>: Bit-by-Bit Survival Trace</strong></p>
+<p>We embed the 16-bit payload <strong><code>10110010 11010101</code></strong> into host clip <a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav"><code>ch17_authentic_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">Use the WAV link above to download.</audio> using both Gen-1 waveform spread-spectrum and Gen-2 dirty-paper latent coding (keeping unwatermarked natural speech <a href="../assets/audio/real_voice/downloaded/zh_male_clean.wav"><code>zh_male_clean.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="zh_male_clean.wav" src="../assets/audio/real_voice/downloaded/zh_male_clean.wav">Use the WAV link above to download.</audio> as a perceptual baseline). After passing both clips through an unseen 4-layer RVQ resynthesizer, the bit-by-bit recovery trace splits cleanly:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Watermark Track &amp; Audition Clip / Byte 0 (b0..b7: 10110010))"><table>
+<thead>
+<tr>
+<th scope="col">Watermark Track &amp; Audition Clip</th>
+<th scope="col">Byte 0 (<code>b0..b7</code>: <code>10110010</code>)</th>
+<th scope="col">Byte 1 (<code>b8..b15</code>: <code>11010101</code>)</th>
+<th scope="col" style="text-align: right;">Hits / BER</th>
+<th scope="col">One-Sided Binomial $p$-Value &amp; Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Embedded payload (ground truth)</strong></td>
+<td><code>1 0 1 1 0 0 1 0</code></td>
+<td><code>1 1 0 1 0 1 0 1</code></td>
+<td style="text-align: right;"><code>16 / 16</code> (ref)</td>
+<td>Target provenance bits</td>
+</tr>
+<tr>
+<td><strong>Gen-1 waveform through 4-RVQ</strong><br><a href="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav"><code>ch17_waveform_wm_rvq_washed.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_waveform_wm_rvq_washed.wav" src="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">Use the WAV link above to download.</audio></td>
+<td><code>1 1× 1 0× 0 1× 1 1×</code><br>(only <code>4/8</code>)</td>
+<td><code>0× 1 0 0× 1× 1 0 0×</code><br>(only <code>4/8</code>)</td>
+<td style="text-align: right;"><strong><code>8 / 16</code></strong><br><strong><code>BER = 50.0%</code></strong></td>
+<td>$p = 2^{-16}\sum_{m=8}^{16}\binom{16}{m} \approx \mathbf{0.598}$ (~<code>0.59</code>)<br><strong>Coin-flip noise; completely washed out</strong></td>
+</tr>
+<tr>
+<td><strong>Gen-2 dirty-paper latent through 4-RVQ</strong><br><a href="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav"><code>ch17_latent_wm_rvq_survived.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_latent_wm_rvq_survived.wav" src="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">Use the WAV link above to download.</audio></td>
+<td><code>1 0 1 1 0 0 1 0</code><br>(all <code>8/8</code>)</td>
+<td><code>1 1 0 1 0 1 0 1</code><br>(all <code>8/8</code>)</td>
+<td style="text-align: right;"><strong><code>16 / 16</code></strong><br><strong><code>BER = 0.0%</code></strong></td>
+<td>$p = 2^{-16} = \mathbf{1.5\times 10^{-5}}$<br><strong>Statistically decisive; fully intact</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bit-level takeaway</strong>: Both re-encoded files sound virtually indistinguishable to human ears, yet Gen-1 flips 8 of 16 bits into pure coin-flip noise while Gen-2 cancels host interference orthogonally and preserves all 16 bits error-free. Provenance sign-off must therefore rely on detector BER and binomial $p$-values rather than casual listening.</p>
 <p><strong>Listen &amp; Learn 16-C + 10-Second <code>toy 12</code> Probe (shared gain <code>0.6867</code>; lower volume first)</strong></p>
 <p>Listen in order to <a href="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav">clean waveform watermark</a><audio class="audio-sample" controls preload="none" aria-label="clean waveform watermark" src="../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav">Use the WAV link above to download.</audio> (<code>BER=0</code>), <a href="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">RVQ-washed waveform watermark</a><audio class="audio-sample" controls preload="none" aria-label="RVQ-washed waveform watermark" src="../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav">Use the WAV link above to download.</audio> (<code>BER=0.50</code>), and <a href="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">RVQ-surviving latent watermark</a><audio class="audio-sample" controls preload="none" aria-label="RVQ-surviving latent watermark" src="../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav">Use the WAV link above to download.</audio> (<code>BER=0</code>). <strong>Critical warning: your ears cannot tell the washed clip from the intact clip.</strong> Codec washing is completely silent, so always verify via detector BER and binomial $p$-values. Run <code>toy 12</code> to test washing, survival, and a <code>120 ms</code> AV desync probe right now:</p>
 <p><code>bash
 .venv/bin/python scripts/omni_lab.py toy 12</code></p>
 </blockquote>
 <h3 id="sec-16-3-4">16.3.4 Tempo-Invariant Passive Fingerprinting: <code>PeakNetFP</code> Log-Ratio Triplets</h3>
-<p>Active watermarks prove AI origin; passive fingerprints check whether an unmodified recording matches protected music or corpora. Classic Shazam hashes exact time gaps $(f_i, f_j, t_j - t_i)$, so pitch-preserving <code>0.75×</code> or <code>1.35×</code> social-video speed edits drop recall straight to <strong><code>0%</code></strong>. <strong><code>PeakNetFP</code></strong> (ISMIR 2025, <code>arXiv:2506.21086</code>) hashes the log time-interval ratio of any three spectral peaks $(t_i \lt  t_j \lt  t_k)$, canceling stretch factor $s$ identically (<code>E16-12</code> holds <strong><code>100%</code></strong> Top-1 recall across <code>0.75×</code>, <code>1.00×</code>, and <code>1.35×</code>):</p>
+<p>Active watermarks prove AI origin, whereas passive fingerprints check whether an unmodified recording matches protected music or training corpora. Classic Shazam hashes exact time gaps $(f_i, f_j, t_j - t_i)$, so pitch-preserving <code>0.75×</code> or <code>1.35×</code> social-video speed edits drop recall straight to <strong><code>0%</code></strong>. To resist tempo shifts, <strong><code>PeakNetFP</code></strong> (ISMIR 2025, <code>arXiv:2506.21086</code>) hashes the log time-interval ratio of any three spectral peaks $(t_i \lt  t_j \lt  t_k)$, canceling stretch factor $s$ identically (<code>E16-12</code> holds <strong><code>100%</code></strong> Top-1 recall across <code>0.75×</code>, <code>1.00×</code>, and <code>1.35×</code>):</p>
 <p id="eq-16-11" class="equation-anchor">$$
 \rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\,(t_j - t_i)} = \rho_{ijk} \tag{16-11}
 $$</p>
@@ -457,13 +588,38 @@ $$</p>
 </blockquote>
 <figure id="fig-163" class="book-figure"><a class="figure-original" href="../figures_en/fig163_ch17_mcadams_zplane_privacy_pareto.png" title="Open full-size figure"><img loading="lazy" alt="Figure 163 McAdams pole warping on the z-plane and ignorant vs. informed-attacker privacy-utility frontier" src="../figures_en/fig163_ch17_mcadams_zplane_privacy_pareto.png" /></a><figcaption>Figure 163 McAdams pole warping on the z-plane and ignorant vs. informed-attacker privacy-utility frontier</figcaption></figure>
 <p><strong>Reading <a class="fig-ref" href="#fig-163">Figure 163</a></strong>: Panel <code>(a)</code> shows every pole staying inside the unit circle while pivoting around <code>2,546 Hz</code>. Panel <code>(b)</code> exposes the huge gap between an ignorant attacker (<code>60.6%</code> EER) and an informed retrained attacker (<code>6.8%</code> EER), proving anonymizers must always be verified under adaptive informed-attacker protocols.</p>
+<p><strong>1-2-1 Compact Reference Card · Voiceprint Anonymization Tracks</strong> (governance and verification anchor in <a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4 · ARCH-46</code></a>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Anonymization Track / One-Line Core Mechanism)"><table>
+<thead>
+<tr>
+<th scope="col">Anonymization Track</th>
+<th scope="col">One-Line Core Mechanism</th>
+<th scope="col">Key Engineering Boundaries &amp; Anchors</th>
+<th scope="col">Governance Entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>McAdams</code> pole warping</strong></td>
+<td>Warps LPC formant pole angles in microseconds with zero training on edge devices</td>
+<td>Fixed $\alpha$ collapses to <code>6.8%</code> EER under informed attack; sample $\alpha\sim\mathcal{U}[0.76,0.90]$ per session</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a> (<code>ARCH-46</code>)</td>
+</tr>
+<tr>
+<td><strong><code>VoicePrivacy</code> neural anonymization</strong></td>
+<td>Disentangles content, pitch, and timbre embeddings to resynthesize a target pseudo-speaker</td>
+<td>Resists foundation-model adaptive retrained attackers; higher latency than LPC, needs streaming vocoder</td>
+<td><a href="research/06_benchmarks_errata_and_licenses.html#sec-4"><code>HB-06 §4</code></a> (<code>ARCH-46</code>)</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-16-5-3">16.5.3 Four-Line Release Compliance Gate (Live Statutory Calendar in <code>ecosystem.html</code>)</h3>
-<p>Jurisdictional effective dates, amendments, and pending bills (EU AI Act Art. 5/50, China <code>GB 45438-2025</code>, US FCC TCPA, California <code>SB 1000</code>, Illinois <code>BIPA</code>, Tennessee <code>ELVIS</code>, and federal <code>NO FAKES</code>) change continuously and are tracked live in <a href="../site_en/ecosystem.html"><strong><code>ecosystem.html</code></strong></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>. Rather than freezing volatile timelines into prose, encode the durable cross-jurisdiction obligations into one automated <strong>four-line release AND gate</strong> (<code>E16-14</code>):</p>
+<p>Jurisdictional effective dates, amendments, and pending bills (EU AI Act Art. 5/50, China <code>GB 45438-2025</code>, US FCC TCPA, California <code>SB 1000</code>, Illinois <code>BIPA</code>, Tennessee <code>ELVIS</code>, and federal <code>NO FAKES</code>) change continuously and are tracked live in <a href="../site_en/ecosystem.html#tab-license"><strong><code>ecosystem.html#tab-license</code></strong></a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-4"><code>HB-06 §3.4</code></a>. Rather than freezing volatile timelines into prose, encode the durable cross-jurisdiction obligations into one automated <strong>four-line release AND gate</strong> (<code>E16-14</code>):</p>
 <p id="eq-16-16" class="equation-anchor">$$
 \mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge G_{\mathrm{consent}} \wedge G_{\mathrm{guard}} \tag{16-16}
 $$</p>
 <p>where all four binary compliance predicates must equal <code>1</code> before deployment proceeds:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Gate Predicate / Durable Cross-Jurisdiction Engineering Rule)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Gate Predicate / Durable Cross-Jurisdiction Engineering Rule)"><table>
 <thead>
 <tr>
 <th scope="col">Gate Predicate</th>
@@ -505,7 +661,7 @@ $$</p>
 <hr />
 <h2 id="sec-16-6">16.6 Failure Boundaries, Workshop 4 Offline Gate &amp; Workbook</h2>
 <h3 id="sec-16-6-1">16.6.1 Core Defense Failure Boundaries &amp; Workshop 4 End-to-End Gate</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Defense Module / One-Sentence Falsifiable Failure Boundary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Defense Module / One-Sentence Falsifiable Failure Boundary)"><table>
 <thead>
 <tr>
 <th scope="col">Defense Module</th>
@@ -550,7 +706,7 @@ $$</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Audio Index: Eight Deterministic 16 kHz / 2.56 s Zero-GPU Audition Clips (Shared Gain 0.6867)</summary>
 <p>Rendered deterministically from real speech masters by <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> (metadata in <a href="../codes/chapters/ch17/audio/MANIFEST.json"><code>MANIFEST.json</code></a>); lower volume first:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Section / Audition Audio Link)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Section / Audition Audio Link)"><table>
 <thead>
 <tr>
 <th scope="col">Section</th>
@@ -623,13 +779,13 @@ $$</p>
 <li><strong>Audio Jailbreaks &amp; Multimodal Guardrails</strong>: VoiceJailbreak (<code>arXiv:2405.19103</code>); AdvWave (<code>arXiv:2412.08608</code>); JALMBench (<code>arXiv:2505.17568</code>); SARSteer (<code>arXiv:2510.17633</code>); AudioSafetyBench / AudioGuard (<code>arXiv:2604.08867</code>); CADV (<code>arXiv:2607.28165</code>).</li>
 <li><strong>Deepfake Detection, Wild Generalization &amp; Partial TFL</strong>: AASIST (<code>arXiv:2110.01200</code>); PartialSpoof (<code>arXiv:2104.02518</code>); ASVspoof 5 (<code>arXiv:2601.03944</code>); CodecFake+ (<code>arXiv:2501.08238</code>); Deepfake-Eval-2024 (<code>arXiv:2503.02857</code>); SAL (<code>arXiv:2601.21925</code>).</li>
 <li><strong>Three Watermark Generations, Provenance Standards &amp; Fingerprints</strong>: AudioSeal (<code>arXiv:2401.17264</code>); AudioMarkBench (<code>arXiv:2406.06979</code>); PeakNetFP (<code>arXiv:2506.21086</code>); Latent-Mark (<code>arXiv:2603.05310</code>); Redwing (<code>arXiv:2609.33774</code>); Cross-Codec Augmentation (<code>arXiv:2611.04716</code>); SynthID Audio &amp; C2PA 2.5.</li>
-<li><strong>Voiceprint Privacy &amp; Live Regulatory Ledger</strong>: Patino et al. (2021), <em>McAdams Coefficient</em>; HearSay (<code>arXiv:2601.03783</code>); VoicePrivacy Challenge 2024 &amp; 2026; live global audio AI compliance schedules are maintained in <a href="../site_en/ecosystem.html"><code>ecosystem.html</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>.</li>
+<li><strong>Voiceprint Privacy &amp; Live Regulatory Ledger</strong>: Patino et al. (2021), <em>McAdams Coefficient</em>; HearSay (<code>arXiv:2601.03783</code>); VoicePrivacy Challenge 2024 &amp; 2026; live global audio AI compliance schedules are maintained in <a href="../site_en/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-4"><code>HB-06 §3.4</code></a>.</li>
 </ol>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_evaluation-benchmarks-selection.html">← Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b4ea5f769a84</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e5948999d0d</code></div>
     </footer>
   </main>
   </div>

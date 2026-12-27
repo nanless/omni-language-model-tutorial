@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="dfbecddcd3d1">
+<meta name="tutorial-source-digest" content="5665cceaf118">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -127,8 +127,9 @@ window.MathJax = {
 <div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
 <div class="sidebar-shortcuts-title">固定快捷入口</div>
 <ul class="nav-list sidebar-shortcut-list">
+<li><a href="../architectures.html">🏛️ 59 件系统架构图鉴</a></li>
 <li><a href="../research/index.html" class="active">📘 8 篇 GPU 源码手册</a></li>
-<li><a href="../labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="../labs.html">🧪 17 枚实验室大厅</a></li>
 <li><a href="../ex00_math-foundations.html">📝 23 份独立习题册</a></li>
 <li><a href="../ecosystem.html">📊 生态图谱与成本看板</a></li>
 <li><a href="../glossary.html">📖 交互术语词典</a></li>
@@ -165,17 +166,17 @@ window.MathJax = {
 <ul>
 <li><strong>什么时候看这篇</strong>：读到正文第 15 章评测选型，或准备写论文实验对比表、商用项目立项审核开源许可、核查数据集与模型合规边界时看这篇。</li>
 <li><strong>看完能解决什么</strong>：60 秒锁定六大赛道防饱和基准与商用洁净开源标杆，掌握防漂移评测方法论，并按四层许可红绿灯与 <code>L01</code>–<code>L29</code> 总账避开非商用传染与合规暗礁。</li>
-<li><strong>10 分钟最小跑通路径</strong>：直接读完 §0 三张速查卡完成选型与立项初筛，然后打开互动 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong> 按需筛选全量 88 语料、88 基准、7 大定量榜单与三轨成本。</li>
-<li><strong>什么情况可以先跳过</strong>：如果你还在入门阶段刚接触波形、编解码或语音推理代码，可先跑完 <code>HB-05</code>（12 套微玩具）或 <code>HB-01</code>/<code>HB-02</code>，等立项选型或写评测表时再回查。</li>
+<li><strong>10 分钟最小跑通路径</strong>：直接读完 §0 三张速查卡完成选型与立项初筛，然后打开互动 <strong><a href="../../site/ecosystem.html#tab-wizard">全景生态看板（ecosystem.html）</a></strong> 按需筛选全量 88 语料、88 基准、7 大定量榜单与三轨成本。</li>
+<li><strong>什么情况可以先跳过</strong>：如果你还在入门阶段刚接触波形、编解码或语音推理代码，可先跑完 <code>HB-05</code>（微玩具与基础实验）或 <code>HB-01</code>/<code>HB-02</code>，等立项选型或写评测表时再回查。</li>
 </ul>
-<p><strong>手册定位与单一事实源架构（信息截止日期：2026-12-25）</strong>。为避免在 Markdown 中重复维护易过期的大段静态榜单、价目与 176 行语料/基准全表，本手册聚焦<strong>评测选型方法论、饱和基线警示、口径防漂移铁律与 <code>L01</code>–<code>L29</code> 四层开源许可总账</strong>；全部动态数据统一由单源 JSON（<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）自动渲染至交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>。面向仓库维护者的 21 条永久 CI 禁用 arXiv 黑名单与引用勘误治理细则独立归档于 <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>。</p>
+<p><strong>手册定位与单一事实源架构（信息截止日期：2026-12-25）</strong>。为避免在 Markdown 中重复维护易过期的大段静态榜单、价目与 176 行语料/基准全表，本手册聚焦<strong>评测选型方法论、饱和基线警示、口径防漂移铁律与 <code>L01</code>–<code>L29</code> 四层开源许可总账</strong>；全部动态数据统一由单源 JSON（<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>）自动渲染至交互式 <strong><a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a></strong>。面向仓库维护者的 21 条永久 CI 禁用 arXiv 黑名单与引用勘误治理细则独立归档于 <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>。</p>
 <p><strong>证据说明</strong>：按 <a href="index.html"><code>README.md</code></a> 标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[B-官方文档与论文]</code></strong>；引用任意基准成绩前须核对对应测试划分、文本归一化版本与硬件并发条件。</p>
 </blockquote>
 <hr />
 <h2 id="sec-0">0. 初学者速查：任务、基准与许可边界（<code>2026-12-25</code>）</h2>
 <p>按当前目标走最短路径：</p>
 <ul>
-<li><strong>做论文评测</strong>：看 §0.1 锁定防饱和基准 → 对照 §1 评测方法论避开 7 项饱和旧基线 → 打开 <a href="../../site/ecosystem.html">全景生态看板</a> 读取 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 同口径基线。</li>
+<li><strong>做论文评测</strong>：看 §0.1 锁定防饱和基准 → 对照 §1 评测方法论避开 7 项饱和旧基线 → 打开 <a href="../../site/ecosystem.html#tab-sota">全景生态看板</a> 读取 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 同口径基线。</li>
 <li><strong>做商用立项</strong>：扫 §0.3 三十秒红绿灯排除 NC/GPL 禁入项 → 按 <code>L01</code>–<code>L29</code> 核验 §3.3 四层许可总账 → 需商用洁净语料时参考 §0.2 与看板过滤。</li>
 <li><strong>做引用核验或仓库维护</strong>：直达 <a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a> 与 <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>。</li>
 </ul>
@@ -293,16 +294,21 @@ window.MathJax = {
 <hr />
 <h2 id="sec-1">1. 语料、基准评测方法论与单源生态看板入口（<code>[B-官方文档与论文]</code>）</h2>
 <blockquote>
-<p><strong>交互式全量明细直达（单源自动渲染）</strong>：全书核验的 <strong>88 项权威语料</strong>（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 <strong>88 项权威评测基准</strong>（1,211 项基准字段）统一归口至单一机器源 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>，并在 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong> 提供按赛道、许可、采样率与指标类型的实时检索与对比。</p>
+<p><strong>交互式全量明细直达（单源自动渲染）</strong>：全书核验的 <strong>88 项权威语料</strong>（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 <strong>88 项权威评测基准</strong>（1,211 项基准字段）统一归口至单一机器源 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>，并在 <strong><a href="../../site/ecosystem.html#tab-metrics">全景生态看板（ecosystem.html）</a></strong> 提供按赛道、许可、采样率与指标类型的实时检索与对比。</p>
 </blockquote>
 <h3 id="sec-1-1">1.1 音频评测八要素与四条不可妥协红线</h3>
-<p>凡在论文或评审报告中给出定量听觉指标，必须同时交代八要素——<strong>数据集与划分、声学条件、算法与因果/前瞻配置、指标定义与方向、同条件基线、统计聚合与种子、算力与延迟语境、一手出处</strong>——并严守四条红线（自动化检验见 <code>workshops/02_codec_eval_and_redlines/</code> 与 <a href="07_capstone_voice_agent_and_omni_sft.html">HB-07</a>）：</p>
+<p>凡在论文或评审报告中给出定量听觉指标，必须同时交代八要素——<strong>数据集与划分、声学条件、算法与因果/前瞻配置、指标定义与方向、同条件基线、统计聚合与种子、算力与延迟语境、一手出处</strong>——并严守四条红线（自动化检验见 <code>workshops/02_codec_eval_and_redlines/</code> 与 <a href="07_capstone_voice_agent_and_omni_sft.html#ws-02">HB-07</a>）：</p>
 <ol>
 <li><strong>禁止跨听测面板直接比较绝对 MOS</strong>：仅限同组盲听配对 CMOS、MUSHRA 或置信区间对比。</li>
 <li><strong>代理指标绝不等同真人盲听</strong>：<code>UTMOS</code>、<code>FAD</code> 与 LLM 裁判均存在系统偏差；音色克隆跨模型须锁死相对原声的 <code>SIM-o</code>（禁用同编解码重建 <code>SIM-r</code>）；ASR/TTS 须双边锁定同一版本文本归一化器（防制造幽灵 WER 漂移）。</li>
 <li><strong>严格区分 <code>streaming</code>、<code>strictly causal</code> 与帧移实时率</strong>：流式实时因子必须按<strong>新增帧移时长</strong> $D_{\mathrm{hop}}$ 归一化（$\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} \lt  1$），标明前瞻帧数 $N_{\mathrm{look}}$、硬件 SKU 与并发路数。</li>
 <li><strong>伪影探针强制核查</strong>：低码率量化、降噪与端侧压缩后，除干净 WER 外必须同步核查普通话四声 $f_0$、4–8 kHz 擦音保留率与副语言情感跌落（防量化词义盲点）。</li>
 </ol>
+<figure id="fig-svg_arch_hb06_eval_license_4layer_gate" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb06_eval_license_4layer_gate.svg" title="点击查看原尺寸图"><img alt="全栈音频评测防污染流水线与 268 仓四层许可门禁（HB-06）" src="../../figures/svg/svg_arch_hb06_eval_license_4layer_gate.svg" /></a><figcaption>全栈音频评测防污染流水线与 268 仓四层许可门禁（HB-06）</figcaption></figure>
+<p>上图将全书质量验收收束为上下两条串联闸门：上栏把八要素与四条红线固化为五步流水线（防泄露底座 → 锁定归一化零漂移 → 五维交叉指标 → 显著性与置信区间核验 → 放行），明确标明硬件 SKU 与随机种子；下栏对应 268 仓 <code>SOURCES.lock.json</code> 四层开源许可 Fail-Closed 闸门，逐层拦截代码、权重、<code>L05–L06</code> 数据 NC 传染与 <code>L07–L12</code> 内嵌组件陷阱。</p>
+<blockquote>
+<p><strong>失效红线</strong>：评测流水线中只要混入单边文本归一化、跨面板绝对 MOS 对比，或仅审查仓库根目录 <code>MIT/Apache-2.0</code> 徽章而漏查权重与上游数据许可，都会产生虚假 SOTA 结论或上线前法务阻断。</p>
+</blockquote>
 <h3 id="sec-1-2">1.2 七项饱和/历史基线警示表（<code>[Historical / Sanity Baseline Only]</code>）</h3>
 <p>下列 7 项经典数据集或基准在 2026 年已高度饱和或存在结构缺陷，仅保留作健全性检验，不再作为核心 SOTA 主张的唯一依据：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（序号 / 饱和 / 历史基线）"><table>
@@ -362,14 +368,14 @@ window.MathJax = {
 <hr />
 <h2 id="sec-2">2. 闭源系统、定量榜单与三轨成本防漂移方法论（<code>[B-官方文档与论文]</code>）</h2>
 <blockquote>
-<p><strong>单一事实源与实时计算器直达</strong>：十大闭源家族 / 17 套系统卡、2026–2027 Q1 停服与涨价排期、7 大同口径 SOTA 榜单（Matrix 1–7）以及全量 STT/TTS/S2S 商业 API 与自建 GPU 单位成本表，统一由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 驱动渲染至 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（Tab 1–Tab 4，含实时三轨滑块核算器与停服倒计时）；交互式双 H100 HA 盈亏平衡测算亦可直达 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>。</p>
+<p><strong>单一事实源与实时计算器直达</strong>：十大闭源家族 / 17 套系统卡、2026–2027 Q1 停服与涨价排期、7 大同口径 SOTA 榜单（Matrix 1–7）以及全量 STT/TTS/S2S 商业 API 与自建 GPU 单位成本表，统一由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 驱动渲染至 <strong><a href="../../site/ecosystem.html#tab-pricing">全景生态看板（ecosystem.html）</a></strong>（Tab 1–Tab 4，含实时三轨滑块核算器与停服倒计时）；交互式双 H100 HA 盈亏平衡测算亦可直达 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>。</p>
 </blockquote>
 <p>阅读或横向比对榜单、闭源系统与成本快照时，必须执行以下<strong>五条防漂移铁律</strong>：</p>
 <ol>
 <li><strong>区分同系列跨代与跨划分基准</strong>：Open ASR 经典 8 集、7 集与 2026 9 集（含 <code>URGENT24</code>）不得混排；<code>MMAU</code> 原始 <code>test-mini</code> 与修订 <code>v05.15.25</code> 同一模型可差 5–6 pp；<code>Video-MME</code> 严分 <code>w/ audio</code>、<code>w/o sub</code> 与 <code>w/ sub</code>；<code>CosyVoice 3</code> 须分开 0.5B 与 1.5B 口径。</li>
 <li><strong>区分 $\tau^3$-Voice 模拟器版本与弃用模型边界</strong>：按 <code>user_sim_v1.1</code> 与 <code>v1.0</code> 分层对比；已弃用旧版 <code>grok-voice-think-fast-1.0</code> 的历史分不得移花接木给现役 <code>Grok Voice 3.0</code>；商业新基线 <code>gemini-live-1 / duplex-1</code>、<code>gpt-live-1.2</code> 与历史版本分开归档。</li>
 <li><strong>核验负证据与能力边界</strong>：截至 <code>2026-12-25</code>，开源 <strong>Meta Llama 4</strong> 权重不含原生音频编码器（且无 Llama 5 原生音频）；<strong>Apple AFM（<code>2507.13575</code>）</strong> 仅涵盖文本与视觉（语音研究见独立论文 <code>SpeLangy</code>/<code>SALAD</code>）；<strong>Gemma 4</strong> 仅 <code>E2B</code>/<code>E4B</code>/<code>12B Unified</code> 支持原生音频。</li>
-<li><strong>防停服与涨价踩雷</strong>：架构评审前在 <a href="../../site/ecosystem.html">全景生态看板</a> Tab 4 核对各厂商最新退市排期、旧版接口停服与调价公告，并为闭源实时接口预留开源自托管回退路径。</li>
+<li><strong>防停服与涨价踩雷</strong>：架构评审前在 <a href="../../site/ecosystem.html#tab-pricing">全景生态看板</a> Tab 4 核对各厂商最新退市排期、旧版接口停服与调价公告，并为闭源实时接口预留开源自托管回退路径。</li>
 <li><strong>同口径三轨成本核算</strong>：统一按标准 5 分钟 10 轮负载、前缀缓存命中率（防 $O(K^2)$ 失效放大 <code>3.5×–5.9×</code>）与自建双 H100 HA 固定成本（主口径 <code>dual_h100_ha_floor</code> 盈亏平衡约 <strong>34.7 万～111.9 万分钟/月</strong>；无冗余下界 <code>h_ha_0</code> 约 <strong>27.8 万～107.1 万分钟/月</strong>）决策自建或买 API。</li>
 </ol>
 <h3 id="sec-2-1">2.1 七大定量榜单矩阵导航（映射至 <code>reports/snapshots/2026-12.json</code> 与 <code>ecosystem.html</code>）</h3>
@@ -458,11 +464,820 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-2-3">2.3 全书扩展模型与长尾系统对照索引表（88 项单源检索目录）</h3>
+<p>正文第 1–20 章按需引用的长尾模型、框架与专题基准（未全部纳入 268 仓 <code>SOURCES.lock.json</code> 主表，但由正文指向生态总库与本手册查证）统一汇总于下表，并由 <code>scripts/site_data_bundle.py</code> 自动编译进 <strong><a href="../../site/ecosystem.html#tab-repos">全景生态看板（ecosystem.html）</a></strong> 扩展索引供检索（不改动 268 锁定开源仓计数）。未在原文献披露公开 arXiv 编号或开放权重的条目仅标明核验出处与许可边界，不作推测。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（编号 / 名称）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">编号</th>
+<th scope="col" style="text-align: left;">名称</th>
+<th scope="col" style="text-align: center;">归属章节</th>
+<th scope="col" style="text-align: left;">定位与类别</th>
+<th scope="col" style="text-align: left;">核验来源 / arXiv</th>
+<th scope="col" style="text-align: left;">许可与合规边界</th>
+<th scope="col" style="text-align: left;">简要说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>EXT-01</strong></td>
+<td style="text-align: left;"><code>AudioLM</code></td>
+<td style="text-align: center;"><code>Ch01</code></td>
+<td style="text-align: left;">离散音频语言模型</td>
+<td style="text-align: left;"><code>arXiv:2209.03143</code> (Google)</td>
+<td style="text-align: left;">闭源研究论文（无官方开源权重）</td>
+<td style="text-align: left;">语义-声学两级离散音频语言建模奠基工作</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-02</strong></td>
+<td style="text-align: left;"><code>AudioPaLM</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch11</code></td>
+<td style="text-align: left;">语音-文本融合大模型</td>
+<td style="text-align: left;"><code>arXiv:2306.12925</code> (Google)</td>
+<td style="text-align: left;">闭源研究论文（无官方开源权重）</td>
+<td style="text-align: left;">统一词表融合语音与文本理解、翻译及生成</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-03</strong></td>
+<td style="text-align: left;"><code>XLS-R</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">跨语种自监督编码器</td>
+<td style="text-align: left;"><code>arXiv:2111.09296</code> (Meta)</td>
+<td style="text-align: left;">开源研究权重（MIT 代码；核查模型卡）</td>
+<td style="text-align: left;">覆盖 128 种语言的大规模 wav2vec 2.0 跨语种编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-04</strong></td>
+<td style="text-align: left;"><code>Data2Vec 2.0</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">多模态自监督编码器</td>
+<td style="text-align: left;">Meta <code>fairseq</code> 论文与源码</td>
+<td style="text-align: left;">MIT 代码与公开权重（核查模型卡）</td>
+<td style="text-align: left;">跨视觉、语音与文本统一的教师-学生自监督预训练</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-05</strong></td>
+<td style="text-align: left;"><code>mHuBERT-147</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">147 语种紧凑编码器</td>
+<td style="text-align: left;">多语种 HuBERT 系列（见 Ch02）</td>
+<td style="text-align: left;">开源学术模型（商用须核查模型卡）</td>
+<td style="text-align: left;">面向 147 种语言的紧凑离散语音单元预训练编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-06</strong></td>
+<td style="text-align: left;"><code>XEUS</code></td>
+<td style="text-align: center;"><code>Ch02</code></td>
+<td style="text-align: left;">超多语种语音编码器</td>
+<td style="text-align: left;">ESPnet / CMU 多语 SSL（见 Ch02）</td>
+<td style="text-align: left;">Apache-2.0 生态（核查权重卡与语料）</td>
+<td style="text-align: left;">面向数千语种的跨语言去噪自监督语音编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-07</strong></td>
+<td style="text-align: left;"><code>Single-Codec</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch03</code></td>
+<td style="text-align: left;">单码本超低码率编解码器</td>
+<td style="text-align: left;">论文研究原型（305 bps，见 Ch01）</td>
+<td style="text-align: left;">学术研究参考（商用须核查开源状态）</td>
+<td style="text-align: left;">23.44 Hz 单码本 13-bit 极限低码率语音离散化方案</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-08</strong></td>
+<td style="text-align: left;"><code>SemantiCodec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">语义-声学双流编解码器</td>
+<td style="text-align: left;">学术研究编解码器（见 Ch03）</td>
+<td style="text-align: left;">学术研究参考（核查上游仓库许可）</td>
+<td style="text-align: left;">融合语义聚类与声学细节的通用音频低码率编解码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-09</strong></td>
+<td style="text-align: left;"><code>TiCodec</code></td>
+<td style="text-align: center;"><code>Ch03 / Ch09</code></td>
+<td style="text-align: left;">时不变-时变解耦编解码器</td>
+<td style="text-align: left;">学术研究编解码器（40 tok/s，见 Ch09）</td>
+<td style="text-align: left;">学术研究参考（核查上游仓库许可）</td>
+<td style="text-align: left;">分离说话人时不变属性与帧级时变声学码本的编解码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-10</strong></td>
+<td style="text-align: left;"><code>FunCodec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">开源神经音频编解码工具箱</td>
+<td style="text-align: left;">通义 FunCodec 工具箱（见 Ch03）</td>
+<td style="text-align: left;">开源工具箱（逐项核查代码与各权重许可）</td>
+<td style="text-align: left;">支持频域与时域多类神经音频编解码训练与推理</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-11</strong></td>
+<td style="text-align: left;"><code>Voxtral Codec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">语义 VQ + 声学 FSQ 编解码器</td>
+<td style="text-align: left;"><code>arXiv:2603.25551</code> (Mistral)</td>
+<td style="text-align: left;">同系模态分裂（<code>L03</code>：识别 Apache-2.0 / 4B-TTS NC）</td>
+<td style="text-align: left;">12.5 Hz 下以语义 VQ 与声学 FSQ 双支路降低码本坍缩</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-12</strong></td>
+<td style="text-align: left;"><code>NanoCodec</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">低帧率 FSQ 语音编解码器</td>
+<td style="text-align: left;"><code>arXiv:2508.05835</code> (NVIDIA)</td>
+<td style="text-align: left;">NeMo 生态（商用须核查对应权重卡）</td>
+<td style="text-align: left;">面向超高速语音大模型推理的有限标量量化编解码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-13</strong></td>
+<td style="text-align: left;"><code>ToneUnit</code></td>
+<td style="text-align: center;"><code>Ch03</code></td>
+<td style="text-align: left;">声调语言离散声学单元</td>
+<td style="text-align: left;"><code>arXiv:2406.08989</code></td>
+<td style="text-align: left;">学术研究参考（核查上游代码与数据）</td>
+<td style="text-align: left;">面向普通话等声调语言保护基频与四声的有界 FSQ 单元</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-14</strong></td>
+<td style="text-align: left;"><code>SpeechLLM-XL</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">因果分块流式 LLM-ASR</td>
+<td style="text-align: left;"><code>arXiv:2410.03752</code></td>
+<td style="text-align: left;">学术研究论文（商用须核查权重与语料）</td>
+<td style="text-align: left;">基于因果音频分块与跨块 KV 缓存的流式大语言模型转写</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-15</strong></td>
+<td style="text-align: left;"><code>NIM4-ASR</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">实时可定制 LLM-ASR</td>
+<td style="text-align: left;"><code>arXiv:2604.18105</code></td>
+<td style="text-align: left;">论文与企业部署参考（核查官方发布许可）</td>
+<td style="text-align: left;">兼顾低延迟流式转写、噪声鲁棒性与热词定制的 LLM-ASR</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-16</strong></td>
+<td style="text-align: left;"><code>Calm-Whisper</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">Whisper 静音幻觉抑制</td>
+<td style="text-align: left;"><code>arXiv:2505.12969</code></td>
+<td style="text-align: left;">学术研究方法（可适配 MIT Whisper 推理）</td>
+<td style="text-align: left;">定位并抑制非语音段触发复读幻觉的异常交叉注意力头</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-17</strong></td>
+<td style="text-align: left;"><code>Careless Whisper</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">静音幻觉危害实证研究</td>
+<td style="text-align: left;"><code>arXiv:2402.08021</code></td>
+<td style="text-align: left;">学术评测分析论文（研究参考）</td>
+<td style="text-align: left;">系统量化 Whisper 在静音与低能量段编造内容的风险</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-18</strong></td>
+<td style="text-align: left;"><code>DF-ASR</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">语义感知后 ASR 逆文本规整</td>
+<td style="text-align: left;"><code>arXiv:2609.02901</code></td>
+<td style="text-align: left;">学术研究方法（后处理管线参考）</td>
+<td style="text-align: left;">区分必转数字与禁转成语的语义感知逆文本规整框架</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-19</strong></td>
+<td style="text-align: left;"><code>Hy-SimulMT-30B-A3B</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">稀疏 MoE 同声传译模型</td>
+<td style="text-align: left;"><code>Tencent-Hunyuan/Hy-SimulMT</code> (<code>C3-63</code>)</td>
+<td style="text-align: left;">Apache-2.0 代码（权重须核查 HF 模型卡）</td>
+<td style="text-align: left;">30B 总参 / 3B 激活稀疏 MoE 实时语音同声传译架构</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-20</strong></td>
+<td style="text-align: left;"><code>Seed-LiveInterpret 2.0</code></td>
+<td style="text-align: center;"><code>Ch04</code></td>
+<td style="text-align: left;">端到端全双工同声传译</td>
+<td style="text-align: left;"><code>arXiv:2507.17527</code> (ByteDance Seed)</td>
+<td style="text-align: left;">闭源研究技术报告（无开放权重）</td>
+<td style="text-align: left;">端到端低延迟语音到语音同声传译与音色保持系统</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-21</strong></td>
+<td style="text-align: left;"><code>Fish S2-Pro</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch15</code></td>
+<td style="text-align: left;">零样本高表现力 TTS</td>
+<td style="text-align: left;"><code>arXiv:2603.08823</code> (<code>C3-10</code>)</td>
+<td style="text-align: left;">红灯禁商（Fish Audio Research License，见 <code>L10</code>）</td>
+<td style="text-align: left;">多语零样本语音合成旗舰，零免费商用额度须独立授权</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-22</strong></td>
+<td style="text-align: left;"><code>FluentEditor2</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch17</code></td>
+<td style="text-align: left;">文本驱动语音局部编辑</td>
+<td style="text-align: left;"><code>arXiv:2410.03719</code></td>
+<td style="text-align: left;">学术研究模型（商用须核查代码与语料）</td>
+<td style="text-align: left;">建模多尺度声学与韵律一致性的自然语音局部改词系统</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-23</strong></td>
+<td style="text-align: left;"><code>PolyNorm</code></td>
+<td style="text-align: center;"><code>Ch05</code></td>
+<td style="text-align: left;">少样本 LLM TTS 文本规整</td>
+<td style="text-align: left;"><code>arXiv:2511.03080</code></td>
+<td style="text-align: left;">学术研究方法（核查上游代码许可）</td>
+<td style="text-align: left;">处理歧义符号、分数与多语读法的少样本神经文本前端</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-24</strong></td>
+<td style="text-align: left;"><code>Music-Flamingo</code></td>
+<td style="text-align: center;"><code>Ch07 / Ch08</code></td>
+<td style="text-align: left;">原始音频长曲音乐理解</td>
+<td style="text-align: left;"><code>arXiv:2511.10289</code></td>
+<td style="text-align: left;">研究/非商权重（同系列见 <code>L12</code>，核查权重卡）</td>
+<td style="text-align: left;">面向全曲结构、和声质感与情感推理的原始音频音乐大模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-25</strong></td>
+<td style="text-align: left;"><code>Qwen3-Omni-Captioner</code></td>
+<td style="text-align: center;"><code>Ch07</code></td>
+<td style="text-align: left;">低幻觉音频字幕教师模型</td>
+<td style="text-align: left;"><code>arXiv:2509.17765</code> (<code>C2-02</code>)</td>
+<td style="text-align: left;">绿灯商用（Apache-2.0，属 Qwen3-Omni 系列）</td>
+<td style="text-align: left;">开源 30B-A3B 细粒度通用音频描述与数据蒸馏核心教师</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-26</strong></td>
+<td style="text-align: left;"><code>AudioLDM 2</code></td>
+<td style="text-align: center;"><code>Ch08</code></td>
+<td style="text-align: left;">2D U-Net 潜扩散音频生成</td>
+<td style="text-align: left;"><code>arXiv:2308.05734</code></td>
+<td style="text-align: left;">学术基线（核查代码与 AudioSet 等数据条款）</td>
+<td style="text-align: left;">基于统一声学语言表征与潜扩散的通用音效与音乐生成</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-27</strong></td>
+<td style="text-align: left;"><code>OmniForcing</code></td>
+<td style="text-align: center;"><code>Ch08</code></td>
+<td style="text-align: left;">实时联合音视频生成</td>
+<td style="text-align: left;"><code>arXiv:2603.11647</code></td>
+<td style="text-align: left;">学术研究论文（商用须核查开源权重与数据）</td>
+<td style="text-align: left;">通过前缀空槽注意力汇点抑制无关帧串扰的实时 AV 生成</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-28</strong></td>
+<td style="text-align: left;"><code>FlexDuo</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">外挂式全双工控制框架</td>
+<td style="text-align: left;"><code>arXiv:2502.13472</code></td>
+<td style="text-align: left;">学术研究框架（核查上游仓库与基座许可）</td>
+<td style="text-align: left;">以滑窗状态与上下文管理器为半双工模型加装 Idle 过滤</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-29</strong></td>
+<td style="text-align: left;"><code>SyncLLM</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch09</code></td>
+<td style="text-align: left;">墙钟同步块全双工模型</td>
+<td style="text-align: left;"><code>arXiv:2409.15594</code></td>
+<td style="text-align: left;">学术研究论文（注意勿误引禁用黑名单号）</td>
+<td style="text-align: left;">以 160–240 ms 墙钟同步块与客户端前瞻抗网络抖动</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-30</strong></td>
+<td style="text-align: left;"><code>SALMONN-omni</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">免码本连续块流全双工</td>
+<td style="text-align: left;"><code>arXiv:2505.17060</code>（前序 <code>2411.18138</code>）</td>
+<td style="text-align: left;">学术研究模型（核查基座与语料条款）</td>
+<td style="text-align: left;">绕开离散码本注入，以连续流与动态思考态统一听说打断</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-31</strong></td>
+<td style="text-align: left;"><code>OmniFlatten</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">展平单序列全双工 GPT</td>
+<td style="text-align: left;"><code>arXiv:2410.17799</code></td>
+<td style="text-align: left;">学术研究论文（核查基座 Qwen2 与数据条款）</td>
+<td style="text-align: left;">将用户语音与助手文音微块展平交错进标准单序列 GPT</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-32</strong></td>
+<td style="text-align: left;"><code>LSLM</code></td>
+<td style="text-align: center;"><code>Ch09</code></td>
+<td style="text-align: left;">双通道融合全双工原型</td>
+<td style="text-align: left;">全双工语音语言模型论文（见 Ch09）</td>
+<td style="text-align: left;">学术研究原型（商用须核查开源状态）</td>
+<td style="text-align: left;">系统对比听-说双通道早、中、晚三类融合的早期全双工原型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-33</strong></td>
+<td style="text-align: left;"><code>TEN Framework</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">多模态实时编排有向图</td>
+<td style="text-align: left;"><code>TEN-framework</code> / <code>TEN-VAD</code>（见 <code>L08</code>）</td>
+<td style="text-align: left;">黄/红灯预警（Apache-2.0 含非 OSI 附加限制，<code>L08</code>）</td>
+<td style="text-align: left;">支持 C++/Go 跨语言实时语音图编排与低延迟 TEN VAD</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-34</strong></td>
+<td style="text-align: left;"><code>Mem0</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">Agent 持久化长期记忆层</td>
+<td style="text-align: left;">开源 Agent 记忆框架（见 Ch10）</td>
+<td style="text-align: left;">Apache-2.0（存储个人声纹仍受 BIPA/GDPR 约束）</td>
+<td style="text-align: left;">为多轮语音与文本 Agent 提供用户画像与异步记忆检索</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-35</strong></td>
+<td style="text-align: left;"><code>Zep</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">时态知识图谱记忆架构</td>
+<td style="text-align: left;"><code>arXiv:2501.13956</code> (Zep / Graphiti)</td>
+<td style="text-align: left;">开源核心 Apache-2.0（云服务与企业版另计）</td>
+<td style="text-align: left;">用时态知识图谱追踪跨会话事实演化并支持预热检索</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-36</strong></td>
+<td style="text-align: left;"><code>Letta</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">分层调页虚拟上下文框架</td>
+<td style="text-align: left;"><code>arXiv:2310.08560</code> (MemGPT / Letta)</td>
+<td style="text-align: left;">Apache-2.0（企业云托管另计条款）</td>
+<td style="text-align: left;">借操作系统式内存分层管理超长对话记忆与外部状态</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-37</strong></td>
+<td style="text-align: left;"><code>VoiceAgentRAG</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">实时语音智能体低延迟 RAG</td>
+<td style="text-align: left;"><code>arXiv:2603.02206</code></td>
+<td style="text-align: left;">学术研究方法（工程参考）</td>
+<td style="text-align: left;">针对实时语音关键路径压缩检索等待延迟的增量 RAG 架构</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-38</strong></td>
+<td style="text-align: left;"><code>SpeechRAG</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">免转写语音直检 RAG</td>
+<td style="text-align: left;"><code>arXiv:2412.16500</code></td>
+<td style="text-align: left;">学术研究方法（工程参考）</td>
+<td style="text-align: left;">绕开级联 ASR 错误传播的端到端语音检索增强方法</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-39</strong></td>
+<td style="text-align: left;"><code>WavRAG</code></td>
+<td style="text-align: center;"><code>Ch10</code></td>
+<td style="text-align: left;">音频原生集成 RAG 对话</td>
+<td style="text-align: left;"><code>arXiv:2502.14727</code></td>
+<td style="text-align: left;">学术研究方法（工程参考）</td>
+<td style="text-align: left;">将原始音频检索与口语对话语言模型联合建模的 RAG 框架</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-40</strong></td>
+<td style="text-align: left;"><code>BS-RoFormer</code></td>
+<td style="text-align: center;"><code>Ch11</code></td>
+<td style="text-align: left;">频带切分人声源分离</td>
+<td style="text-align: left;"><code>arXiv:2309.02612</code></td>
+<td style="text-align: left;">MIT 代码（核查预训练权重音乐数据边界）</td>
+<td style="text-align: left;">语料清洗流水线用于剥离播客配乐、挽救高噪人声的主力模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-41</strong></td>
+<td style="text-align: left;"><code>FlowTTS-GRPO</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch13</code></td>
+<td style="text-align: left;">流匹配 TTS 在线 GRPO 对齐</td>
+<td style="text-align: left;"><code>arXiv:2606.23190</code></td>
+<td style="text-align: left;">学术研究方法（组合合规基座与奖励模型）</td>
+<td style="text-align: left;">将确定性 ODE 转为等价 SDE 注入探索的多目标在线 RL</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-42</strong></td>
+<td style="text-align: left;"><code>DiffusionNFT</code></td>
+<td style="text-align: center;"><code>Ch05 / Ch13</code></td>
+<td style="text-align: left;">前向过程扩散强化学习</td>
+<td style="text-align: left;"><code>arXiv:2509.16117</code></td>
+<td style="text-align: left;">学术研究方法（核查配套基座许可）</td>
+<td style="text-align: left;">直接在前向速度目标上以正负奖励加权优化扩散/流匹配模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-43</strong></td>
+<td style="text-align: left;"><code>DuplexPO</code></td>
+<td style="text-align: center;"><code>Ch09 / Ch13</code></td>
+<td style="text-align: left;">全双工对话偏好优化</td>
+<td style="text-align: left;"><code>arXiv:2607.07148</code></td>
+<td style="text-align: left;">学术研究方法（核查基座与偏好集许可）</td>
+<td style="text-align: left;">面向自然打断、回馈词与抢话退让边界的全双工偏好对齐</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-44</strong></td>
+<td style="text-align: left;"><code>VoxServe</code></td>
+<td style="text-align: center;"><code>Ch14</code></td>
+<td style="text-align: left;">语音大模型流式服务引擎</td>
+<td style="text-align: left;"><code>arXiv:2602.00269</code> (<code>vox-serve/vox-serve</code>)</td>
+<td style="text-align: left;">开源推理引擎（核查上游仓库根 LICENSE）</td>
+<td style="text-align: left;">针对语音多阶段解耦与 GPU 空间切分设计的流式 Serving 系统</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-45</strong></td>
+<td style="text-align: left;"><code>SPAR-K</code></td>
+<td style="text-align: center;"><code>Ch14</code></td>
+<td style="text-align: left;">周期交替早退推理加速</td>
+<td style="text-align: left;"><code>arXiv:2603.09215</code></td>
+<td style="text-align: left;">学术研究算法（推理优化参考）</td>
+<td style="text-align: left;">通过周期浅层早退与定期全深 KV 复位压缩口语模型延迟</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-46</strong></td>
+<td style="text-align: left;"><code>IntMeanFlow</code></td>
+<td style="text-align: center;"><code>Ch14</code></td>
+<td style="text-align: left;">积分均速少步流蒸馏</td>
+<td style="text-align: left;"><code>arXiv:2510.07979</code></td>
+<td style="text-align: left;">学术研究方法（核查配套基座与代码许可）</td>
+<td style="text-align: left;">以积分平均速度替代昂贵 JVP 反传的少步语音流匹配蒸馏</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-47</strong></td>
+<td style="text-align: left;"><code>AudioGuard</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">音频安全双层护栏框架</td>
+<td style="text-align: left;"><code>arXiv:2604.08867</code></td>
+<td style="text-align: left;">学术研究与安全评测参考（替代已退役缩写）</td>
+<td style="text-align: left;">配套 AudioSafetyBench，拦截声文组合伤害与跨模态越狱</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-48</strong></td>
+<td style="text-align: left;"><code>CADV</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">源分离抗环境指令注入</td>
+<td style="text-align: left;"><code>arXiv:2607.28165</code></td>
+<td style="text-align: left;">学术研究防御方法（落地须实测延迟与许可）</td>
+<td style="text-align: left;">在前置声学阶段分离前景说话人与背景扬声器隐藏注入指令</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-49</strong></td>
+<td style="text-align: left;"><code>Redwing</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">离散 token 图谱水印</td>
+<td style="text-align: left;"><code>arXiv:2609.33774</code></td>
+<td style="text-align: left;">学术研究水印算法（建议叠加 C2PA 2.5）</td>
+<td style="text-align: left;">在语音大模型离散词表层基于替换图聚类的第三代抗洗白水印</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-50</strong></td>
+<td style="text-align: left;"><code>PeakNetFP</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">抗变速被动神经音频指纹</td>
+<td style="text-align: left;"><code>arXiv:2506.21086</code></td>
+<td style="text-align: left;">学术研究指纹方法（核查上游代码许可）</td>
+<td style="text-align: left;">基于对数三峰不变量抵抗 0.75×/1.35× 变速检索的被动指纹</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-51</strong></td>
+<td style="text-align: left;"><code>Latent-Mark</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">抗神经 Codec 潜空间水印</td>
+<td style="text-align: left;"><code>arXiv:2603.05310</code></td>
+<td style="text-align: left;">学术研究水印算法（核查实现与专利边界）</td>
+<td style="text-align: left;">将水印嵌入低频感知潜流形以抵御未见 RVQ 重编码洗白</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-52</strong></td>
+<td style="text-align: left;"><code>VoicePrivacy</code></td>
+<td style="text-align: center;"><code>Ch16</code></td>
+<td style="text-align: left;">语音匿名化国际评测基准</td>
+<td style="text-align: left;"><code>arXiv:2005.01387</code> / <code>2601.11846</code></td>
+<td style="text-align: left;">学术挑战赛协议（含 2024/2026 评测规范）</td>
+<td style="text-align: left;">定义无知与自适应知情攻击者协议的声纹隐私评测体系</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-53</strong></td>
+<td style="text-align: left;"><code>DIFFA-2</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch13 / Ch17</code></td>
+<td style="text-align: left;">离散扩散通用音频大模型</td>
+<td style="text-align: left;"><code>arXiv:2601.23161</code></td>
+<td style="text-align: left;">学术研究模型（沿用 VRPO，核查权重卡）</td>
+<td style="text-align: left;">基于掩码离散扩散实现全句并行解蔽与音频理解的实用框架</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-54</strong></td>
+<td style="text-align: left;"><code>LLaDA-TTS</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">掩码离散扩散 TTS 与编辑</td>
+<td style="text-align: left;"><code>arXiv:2603.26364</code></td>
+<td style="text-align: left;">学术研究模型（核查权重与训练语料许可）</td>
+<td style="text-align: left;">统一零样本语音合成与冻结双侧语境原位填空的扩散模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-55</strong></td>
+<td style="text-align: left;"><code>OmniVoice</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">全语种扩散语言模型 TTS</td>
+<td style="text-align: left;"><code>arXiv:2604.00688</code></td>
+<td style="text-align: left;">学术研究模型（核查权重与多语语料许可）</td>
+<td style="text-align: left;">单阶段扩散语言模型架构的广语种零样本语音合成系统</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-56</strong></td>
+<td style="text-align: left;"><code>Omni-Diffusion</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">全模态统一掩码离散扩散</td>
+<td style="text-align: left;"><code>arXiv:2603.06577</code></td>
+<td style="text-align: left;">学术研究模型（核查上游仓库许可）</td>
+<td style="text-align: left;">融合文本、视觉与音频理解生成的全模态掩码离散扩散架构</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-57</strong></td>
+<td style="text-align: left;"><code>AudioCALM</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">通用音频连续自回归模型</td>
+<td style="text-align: left;"><code>arXiv:2606.23080</code></td>
+<td style="text-align: left;">学术研究框架（注意与纯文本 CALM 区分）</td>
+<td style="text-align: left;">在连续潜空间做自回归建模并配一步流映射头的音频架构</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-58</strong></td>
+<td style="text-align: left;"><code>FlowEdit</code></td>
+<td style="text-align: center;"><code>Ch17</code></td>
+<td style="text-align: left;">流匹配终身发音适配编辑</td>
+<td style="text-align: left;"><code>arXiv:2606.20518</code></td>
+<td style="text-align: left;">学术研究方法（核查基座与上游许可）</td>
+<td style="text-align: left;">面向流匹配语音合成持续纠错发音的关联记忆参数编辑</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-59</strong></td>
+<td style="text-align: left;"><code>MELLE</code></td>
+<td style="text-align: center;"><code>Ch01 / Ch17</code></td>
+<td style="text-align: left;">连续梅尔谱自回归 TTS</td>
+<td style="text-align: left;"><code>arXiv:2407.08551</code></td>
+<td style="text-align: left;">学术研究论文（商用须核查实现与语料）</td>
+<td style="text-align: left;">绕开离散码本，以变分高斯似然与频谱通量抑制帧拷贝崩塌</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-60</strong></td>
+<td style="text-align: left;"><code>MeanFlowSE</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">单步（1-NFE）流匹配增强</td>
+<td style="text-align: left;"><code>arXiv:2509.23299</code></td>
+<td style="text-align: left;">学术研究模型（核查代码与增强语料许可）</td>
+<td style="text-align: left;">利用 MeanFlow 平均速度场实现单步前向生成式语音增强</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-61</strong></td>
+<td style="text-align: left;"><code>Miipher-2</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">百万小时离线语音修复</td>
+<td style="text-align: left;"><code>arXiv:2505.04457</code> (Google)</td>
+<td style="text-align: left;">闭源研究论文（冻结 USM + 并行适配器）</td>
+<td style="text-align: left;">面向百万小时语料离线去噪修复的高吞吐语音恢复架构</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-62</strong></td>
+<td style="text-align: left;"><code>Spatial AuT</code></td>
+<td style="text-align: center;"><code>Ch06 / Ch18</code></td>
+<td style="text-align: left;">FOA 全景声空间音频编码器</td>
+<td style="text-align: left;"><code>arXiv:2609.25611</code> (Qwen3.8-Omni-Flash)</td>
+<td style="text-align: left;">商业/研究架构披露（商用须核查对应发布权重）</td>
+<td style="text-align: left;">读取一阶全景声 FOA 保留声源方向相位的独立空间编码支路</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-63</strong></td>
+<td style="text-align: left;"><code>Spatial-AST</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">空间音频事件定位编码器</td>
+<td style="text-align: left;"><code>arXiv:2402.01591</code></td>
+<td style="text-align: left;">学术研究模型（核查上游代码与空间语料）</td>
+<td style="text-align: left;">联合分类三维声景事件并回归声源方位角的空间编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-64</strong></td>
+<td style="text-align: left;"><code>ELSA</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">空间音频-文本对比表征</td>
+<td style="text-align: left;"><code>arXiv:2409.11369</code></td>
+<td style="text-align: left;">学术研究模型（核查上游仓库与数据条款）</td>
+<td style="text-align: left;">将多通道空间声学特征与含方位语义文本对齐的对比编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-65</strong></td>
+<td style="text-align: left;"><code>Sci-Phi</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">空间音频自然语言描述模型</td>
+<td style="text-align: left;"><code>arXiv:2510.05542</code></td>
+<td style="text-align: left;">学术研究模型（核查基座与训练数据条款）</td>
+<td style="text-align: left;">面向三维空间声景理解与方位语义描述的大语言模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-66</strong></td>
+<td style="text-align: left;"><code>Spatial-Omni</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">FOA 全模态空间音频集成</td>
+<td style="text-align: left;"><code>arXiv:2606.10738</code></td>
+<td style="text-align: left;">学术研究模型（核查上游仓库与基座许可）</td>
+<td style="text-align: left;">以保相双流注入方式在多模态大模型中集成 FOA 空间理解</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-67</strong></td>
+<td style="text-align: left;"><code>SAIL</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">解耦声学空间音频大模型</td>
+<td style="text-align: left;"><code>arXiv:2609.34347</code></td>
+<td style="text-align: left;">学术研究模型（核查上游仓库与数据许可）</td>
+<td style="text-align: left;">通过解耦语义与空间声学表征提升三维声源定位与问答能力</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-68</strong></td>
+<td style="text-align: left;"><code>HLR-LLM</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">空间与听觉推理语言模型</td>
+<td style="text-align: left;">空间音频大模型谱系（见 Ch18）</td>
+<td style="text-align: left;">学术研究参考（商用须核查开源状态）</td>
+<td style="text-align: left;">聚焦声源空间定位与复杂场景听觉推理的音频大语言模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-69</strong></td>
+<td style="text-align: left;"><code>Semantic Hearing</code></td>
+<td style="text-align: center;"><code>Ch18</code></td>
+<td style="text-align: left;">指令式双耳目标声源提取</td>
+<td style="text-align: left;"><code>arXiv:2311.00320</code></td>
+<td style="text-align: left;">学术研究模型（核查上游仓库与语料许可）</td>
+<td style="text-align: left;">用自然语言实时选择保留声源并共享双耳实数掩码保声像</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-70</strong></td>
+<td style="text-align: left;"><code>TaoAvatar</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">AR 实时全身语音驱动数字人</td>
+<td style="text-align: left;"><code>arXiv:2503.17032</code></td>
+<td style="text-align: left;">学术研究系统（商用须另获授权）</td>
+<td style="text-align: left;">端侧 11.1 ms 级延迟、可直落 EBU R37 绿带的全身驱动数字人</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-71</strong></td>
+<td style="text-align: left;"><code>AvatarForcing</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">局部滑窗单步流式数字人</td>
+<td style="text-align: left;"><code>arXiv:2603.14331</code>（同主题 <code>2601.00664</code>）</td>
+<td style="text-align: left;">学术研究系统（核查视频基座与检测器许可）</td>
+<td style="text-align: left;">基于局部未来滑窗与单步蒸馏的实时双向对话驱动数字人</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-72</strong></td>
+<td style="text-align: left;"><code>Wan2.2-S2V</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">影视级语音驱动视频 DiT</td>
+<td style="text-align: left;"><code>arXiv:2508.18621</code></td>
+<td style="text-align: left;">开源视频模型体系（核查权重与人脸组件许可）</td>
+<td style="text-align: left;">直接驱动 2D 视频扩散主干生成发丝、躯干手势的 S2V 模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-73</strong></td>
+<td style="text-align: left;"><code>UITron-Speech</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">端到端语音驱动 GUI 智能体</td>
+<td style="text-align: left;"><code>arXiv:2506.11127</code></td>
+<td style="text-align: left;">学术研究模型（核查基座与截图数据条款）</td>
+<td style="text-align: left;">联合原始语音指令与屏幕截图端到端输出界面点击动作</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-74</strong></td>
+<td style="text-align: left;"><code>GR00T N1</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">人形机器人开放 VLA 底座</td>
+<td style="text-align: left;"><code>arXiv:2503.14734</code> (NVIDIA)</td>
+<td style="text-align: left;">NVIDIA 开放模型许可（商用逐条审阅条款）</td>
+<td style="text-align: left;">面向通用人形机器人操作控制的双系统视觉-语言-动作底座</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-75</strong></td>
+<td style="text-align: left;"><code>VITA-E</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">视听讲并行具身交互大模型</td>
+<td style="text-align: left;"><code>arXiv:2510.21817</code></td>
+<td style="text-align: left;">学术研究模型（核查上游仓库与数据许可）</td>
+<td style="text-align: left;">支持边看边听边说与动作并行调度的具身交互多模态框架</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-76</strong></td>
+<td style="text-align: left;"><code>Audio-VLA</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">接触声感知机器人 VLA 框架</td>
+<td style="text-align: left;"><code>arXiv:2511.09958</code></td>
+<td style="text-align: left;">学术研究框架（硬件安全场景须实机验收）</td>
+<td style="text-align: left;">将遮挡接触声觉信号融入视觉-语言-动作策略的具身框架</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-77</strong></td>
+<td style="text-align: left;"><code>ListenVLA</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">音频条件化机器人操作策略</td>
+<td style="text-align: left;"><code>arXiv:2610.16313</code></td>
+<td style="text-align: left;">学术研究框架（核查上游仓库与安全门禁）</td>
+<td style="text-align: left;">以环境声与语音条件触发精细机器人操作技能的 VLA 模型</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-78</strong></td>
+<td style="text-align: left;"><code>SocialVLA</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">人类反应感知故障检测网关</td>
+<td style="text-align: left;"><code>arXiv:2610.02360</code></td>
+<td style="text-align: left;">学术研究框架（核查上游仓库与安全门禁）</td>
+<td style="text-align: left;">利用人类惊呼与社交声学反应实时发现机器人执行故障</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-79</strong></td>
+<td style="text-align: left;"><code>VoiceGuard</code></td>
+<td style="text-align: center;"><code>Ch19</code></td>
+<td style="text-align: left;">轮椅辅助音频急停 LLM-VLA</td>
+<td style="text-align: left;"><code>arXiv:2611.19984</code></td>
+<td style="text-align: left;">学术研究系统（助残/医疗须走独立安全认证）</td>
+<td style="text-align: left;">面向轮椅辅助机械臂提供毫秒级语音急停与防阻塞保护的 VLA</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-80</strong></td>
+<td style="text-align: left;"><code>DolphinGemma</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">海洋声学海豚哨声分析模型</td>
+<td style="text-align: left;">Google 海洋声学研究项目（见 Ch20）</td>
+<td style="text-align: left;">研究辅助模型（基于 Gemma 生态；非自然语言互译）</td>
+<td style="text-align: left;">400M 海洋声学序列分析模型，用于协助研究斑点海豚哨声</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-81</strong></td>
+<td style="text-align: left;"><code>animal2vec</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">动物声学稀有事件 SSL 编码器</td>
+<td style="text-align: left;"><code>arXiv:2406.01253</code></td>
+<td style="text-align: left;">开源学术模型（核查生物声学语料条款）</td>
+<td style="text-align: left;">面向野外稀疏动物发声事件的原始音频自监督 Transformer</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-82</strong></td>
+<td style="text-align: left;"><code>BirdMAE</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">鸟类生物声学掩码自编码器</td>
+<td style="text-align: left;"><code>arXiv:2504.12880</code></td>
+<td style="text-align: left;">开源学术模型（核查代码与 BirdSet 条款）</td>
+<td style="text-align: left;">在 BirdSet 大规模鸟鸣语料上预训练的频谱掩码自编码器</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-83</strong></td>
+<td style="text-align: left;"><code>BirdSet</code></td>
+<td style="text-align: center;"><code>Ch11 / Ch20</code></td>
+<td style="text-align: left;">大规模鸟类生物声学语料基准</td>
+<td style="text-align: left;"><code>arXiv:2403.10380</code></td>
+<td style="text-align: left;">特种生物声学语料（须与通用商用主池隔离）</td>
+<td style="text-align: left;">涵盖多地区野外鸟鸣分类与泛化评测的标准化开源基准库</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-84</strong></td>
+<td style="text-align: left;"><code>AVEX</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">动物发声表征编码评测基准</td>
+<td style="text-align: left;"><code>arXiv:2508.11845</code></td>
+<td style="text-align: left;">开源学术研究基准（核查上游仓库许可）</td>
+<td style="text-align: left;">系统对比多类生物声学自监督与监督编码器的表征基准</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-85</strong></td>
+<td style="text-align: left;"><code>DCASE NA-BEATs</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">工业异常声检测适配编码器</td>
+<td style="text-align: left;">DCASE Task 2 谱系（<code>2406.07250</code> / <code>2606.01578</code>）</td>
+<td style="text-align: left;">学术竞赛与基准方法（核查预训练权重许可）</td>
+<td style="text-align: left;">结合目标域适配策略用于机器异响无监督异常检测的 BEATs 路线</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-86</strong></td>
+<td style="text-align: left;"><code>FD-LLM</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">旋转机械故障诊断大模型</td>
+<td style="text-align: left;"><code>arXiv:2412.01218</code></td>
+<td style="text-align: left;">学术研究模型（工业部署须目标域校准验证）</td>
+<td style="text-align: left;">将振动与声学信号映射至大语言模型空间的机械故障诊断架构</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-87</strong></td>
+<td style="text-align: left;"><code>AeroGPT</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">航空发动机轴承故障诊断模型</td>
+<td style="text-align: left;"><code>arXiv:2506.16225</code></td>
+<td style="text-align: left;">学术研究模型（安全关键工业须专网验收）</td>
+<td style="text-align: left;">借助大规模音频基座迁移识别航空发动机轴承早期故障特征</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>EXT-88</strong></td>
+<td style="text-align: left;"><code>Project Euphonia</code></td>
+<td style="text-align: center;"><code>Ch20</code></td>
+<td style="text-align: left;">非典型语音无障碍个性化识别</td>
+<td style="text-align: left;"><code>arXiv:2409.09190</code> (Google)</td>
+<td style="text-align: left;">无障碍研究项目（非典型语料具严格伦理门控）</td>
+<td style="text-align: left;">面向构音障碍与口吃人群的个性化无障碍语音识别研究体系</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-3">3. 开源仓库四层许可审计与二十九类高危陷阱（<code>L01</code>–<code>L29</code>，<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
 <p>仅凭 GitHub 根目录 <code>LICENSE</code> 徽章判断商用合规性极易埋下法务风险。本仓库 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 配套稀疏拉取工具 <a href="../../codes/chapters/ch00/upstream/fetch_upstreams.py"><code>upstream/fetch_upstreams.py</code></a>，对全书登记的上游仓库统一执行<strong>四层审计</strong>：<strong>① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可</strong>。</p>
 <h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 五级许可拉取策略（268 锁定仓库）</h3>
-<p><a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（<code>schema_version: 2.1</code>，<code>verified_date: 2026-12-25</code>）跨 Cat 1–Cat 9 锁定 <strong>268 个上游仓库</strong>（259 GitHub + 9 Hugging Face，100% 锁定 40 位提交 SHA，全量筛选见 <a href="../../site/ecosystem.html">全景生态看板</a> 与 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>）。拉取工具执行五级门禁：默认允许稀疏检出 <strong>201 仓</strong>（<code>permissive</code> 197 + <code>weak_copyleft</code> 4），显式隔离 <strong>67 仓</strong>——含 <strong><code>strong_copyleft</code> 2 仓</strong>（<code>Plachtaa/seed-vc</code> GPL-3.0 与 <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI，须 <code>--allow-copyleft</code>）与 <strong><code>non_commercial_research</code> 65 仓</strong>（须 <code>--allow-non-commercial</code>），另设 <code>closed_api_metadata_only</code> 档位。</p>
+<p><a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>（<code>schema_version: 2.1</code>，<code>verified_date: 2026-12-25</code>）跨 Cat 1–Cat 9 锁定 <strong>268 个上游仓库</strong>（259 GitHub + 9 Hugging Face，100% 锁定 40 位提交 SHA，全量筛选见 <a href="../../site/ecosystem.html#tab-license">全景生态看板</a> 与 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>）。拉取工具执行五级门禁：默认允许稀疏检出 <strong>201 仓</strong>（<code>permissive</code> 197 + <code>weak_copyleft</code> 4），显式隔离 <strong>67 仓</strong>——含 <strong><code>strong_copyleft</code> 2 仓</strong>（<code>Plachtaa/seed-vc</code> GPL-3.0 与 <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI，须 <code>--allow-copyleft</code>）与 <strong><code>non_commercial_research</code> 65 仓</strong>（须 <code>--allow-non-commercial</code>），另设 <code>closed_api_metadata_only</code> 档位。</p>
 <p>须区分“源码只读检出”与“商业生产部署”：<code>Amphion</code> 与 <code>LivePortrait</code> 源码为 MIT，但商用其配套 <code>Emilia</code> 权重（<code>L05</code>）或默认 <code>InsightFace</code> 检测器（<code>L11</code>）仍会触发非商用传染。</p>
 <h3 id="sec-3-2">3.2 三项重大“误判非商用”纠偏（商用洁净确认）</h3>
 <ol>
@@ -471,7 +1286,7 @@ window.MathJax = {
 <li><strong><code>Emilia-YODAS</code>（<code>2501.15907</code>，114k+ h）</strong>：采用 <strong><code>CC-BY-4.0</code></strong>；只要在管线中彻底隔离原版非商用 <code>Emilia</code> 分片，即可作商业洁净 TTS 底座。</li>
 </ol>
 <h3 id="sec-3-3">3.3 二十九类高危四层开源许可陷阱总账（<code>L01</code>–<code>L29</code>）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（编号 / 涉及项目 / 仓库）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（编号 / 涉及项目 / 仓库）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -687,6 +1502,83 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-3-4">3.4 全球音频 AI 合规与标识法规排期速查（承接正文第 16 章 §16.5.3）</h3>
+<p>下表汇总正文第 16 章引用的跨法域音频 AI 合规与溯源排期基线（截至 <code>2026-12-25</code>，与 <code>codes/chapters/ch17/core/privacy_fingerprint.py</code> 及交互工具 <code>Sim-13</code> 严格同口径），并由 <code>scripts/site_data_bundle.py</code> 自动同步至 <strong><a href="../../site/ecosystem.html#tab-license">全景生态看板（ecosystem.html）#tab-license</a></strong> 底部法规排期面板。本表为工程合规速查而非正式法律意见，未颁布法案一律标明当前立法进程，不编造未核实条文号。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（编号 / 法域）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">编号</th>
+<th scope="col" style="text-align: left;">法域</th>
+<th scope="col" style="text-align: left;">法规与关键条款</th>
+<th scope="col" style="text-align: left;">状态与生效时间</th>
+<th scope="col" style="text-align: left;">核心音频 AI 义务与适用边界</th>
+<th scope="col" style="text-align: left;">工程落地动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>REG-01</strong></td>
+<td style="text-align: left;">欧盟（EU）</td>
+<td style="text-align: left;"><code>EU AI Act</code>（Regulation (EU) 2024/1689, Art. 5 &amp; Art. 50）</td>
+<td style="text-align: left;"><strong>已生效</strong>（Art. 5：<code>2025-02-02</code>；Art. 50 指南：<code>2026-07-20</code>；Art. 50 生效：<code>2026-08-02</code>；遗留宽限期止：<code>2026-12-02</code>）</td>
+<td style="text-align: left;">Art. 5 禁止职场与教育场景情绪识别；Art. 50(1) 要求交互式语音 Agent 披露 AI 身份；Art. 50(2) 要求合成音频具备机器可读溯源标识</td>
+<td style="text-align: left;">职场与教育链路默认关闭副语言情感推断；对话首句披露 AI 身份；同步嵌入 C2PA 2.5 元数据与抗重编码水印</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-02</strong></td>
+<td style="text-align: left;">中国（CN）</td>
+<td style="text-align: left;"><code>中国 GB 45438-2025</code>（人工智能生成合成内容标识办法配套强制国标）</td>
+<td style="text-align: left;"><strong>已生效</strong>（<code>2025-09-01</code> 正式实施）</td>
+<td style="text-align: left;">覆盖人工智能生成合成语音与音视频内容，要求显式提示与隐式文件元数据标识双层并行，并防范传播转码恶意剥离</td>
+<td style="text-align: left;">输出端落齐显式语音/界面提示与符合 GB 45438-2025 规范的隐式元数据；压测下游转码与 CDN 保留元数据</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-03</strong></td>
+<td style="text-align: left;">美国联邦（US Federal）</td>
+<td style="text-align: left;"><code>FCC TCPA</code>（AI 语音外呼裁定与撤回规则）</td>
+<td style="text-align: left;"><strong>已生效</strong>（AI 语音裁定：<code>2024-02-08</code>；10 工作日撤回规则：<code>2025-04-11</code>）</td>
+<td style="text-align: left;">认定 AI 合成语音外呼适用 TCPA 人工或预录语音规则，须获事前明确同意（法定赔偿每通 <code>$500–$1,500</code>），并允许任意合理方式撤回</td>
+<td style="text-align: left;">外呼前逐通校验事前明确同意留痕；建立任意合理方式退订与 10 工作日内停呼闭环并留存审计日志</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-04</strong></td>
+<td style="text-align: left;">美国加州（US California）</td>
+<td style="text-align: left;"><code>加州 CA SB 1000</code>（修订 SB 942 / AB 853）与 <code>AB 2602</code></td>
+<td style="text-align: left;"><strong>已签署/已生效</strong>（AB 2602：<code>2025-01-01</code>；SB 942/AB 853：<code>2026-08-02</code>；SB 1000 于 <code>2026-09-30</code> 签署废除 <code>1M</code> MAU 门槛）</td>
+<td style="text-align: left;">SB 1000 取消原 SB 942 的 <code>1M</code> MAU 豁免，面向加州用户的生成式音频提供方须提供免费公开检测工具并嵌入隐式溯源披露；AB 2602 限制演艺合同中未明确授权的数字声音复制条款</td>
+<td style="text-align: left;">全规模服务提供免费公开核验入口（如对接 <code>SynthID.com</code> 同类公开检测）并嵌入隐式溯源；签约克隆人声须限定明确授权范围</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-05</strong></td>
+<td style="text-align: left;">美国伊利诺伊州（US Illinois）</td>
+<td style="text-align: left;"><code>伊利诺伊 BIPA</code>（740 ILCS 14 §15，经 <code>SB 2979</code> 修订）</td>
+<td style="text-align: left;"><strong>已生效</strong>（原法 <code>2008</code> 生效；SB 2979 修订 <code>2024-08-02</code> 生效）</td>
+<td style="text-align: left;">声纹属受保护生物特征标识符，采集或留存前须书面告知保存销毁周期并获书面释放；SB 2979 明确同方式重复采集按受侵害人单次计赔</td>
+<td style="text-align: left;">仅在必要业务存储声纹并落齐书面释放与定期销毁策略；否则在入云前执行端侧 McAdams 或神经解耦声纹匿名化</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-06</strong></td>
+<td style="text-align: left;">美国田纳西州（US Tennessee）</td>
+<td style="text-align: left;"><code>田纳西 ELVIS Act</code>（Ensuring Likeness Voice and Image Security Act）</td>
+<td style="text-align: left;"><strong>已生效</strong>（<code>2024-07-01</code> 生效）</td>
+<td style="text-align: left;">将声音与 AI 声音复刻明确纳入州公开权保护，追责未经授权的商业声音使用及专用于未授权声音克隆的工具分发</td>
+<td style="text-align: left;">商业零样本音色克隆强制核验权利人授权与音色白名单，禁止开放无鉴权的任意第三方声纹克隆</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>REG-07</strong></td>
+<td style="text-align: left;">美国联邦（US Federal）</td>
+<td style="text-align: left;"><code>美国联邦 NO FAKES Act</code>（S.4591 / H.R.8915 立法进程）</td>
+<td style="text-align: left;"><strong>立法审议中（未颁布成法）</strong>（<code>2026-06-18</code> 获参议院司法委员会通过，截至 <code>2026-12-25</code> 仍待国会全院程序）</td>
+<td style="text-align: left;">拟建立联邦层面的数字声音与肖像复制权及类 DMCA 通知—下架机制；当前仅作立法预警，不按已生效成文法执行阻断</td>
+<td style="text-align: left;">提前预留声音权利核验、克隆黑名单与快速通知—下架工单接口，持续跟踪美国国会最终表决进展</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-svg_arch_hb06_safety_guardrails_privacy" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures/svg/svg_arch_hb06_safety_guardrails_privacy.svg" title="点击查看原尺寸图"><img alt="实时音频安全纵深护栏与神经声纹匿名化双闭环（HB-06 / Ch16）" src="../../figures/svg/svg_arch_hb06_safety_guardrails_privacy.svg" /></a><figcaption>实时音频安全纵深护栏与神经声纹匿名化双闭环（HB-06 / Ch16）</figcaption></figure>
+<p>配合跨法域合规排期，上图拆解上线前必须落地的两道工程防线：上栏呈现四级实时纵深安全护栏——<code>CADV</code> 前置声源分离净化环境注入、<code>AudioGuard</code> 执行声文逻辑 OR 拦截、<code>SARSteer</code> 施加推理期激活转向、以及克隆白名单核验，任意一关越界即直连 Fail-Closed 静音/拒答总线；下栏对比传统 <code>McAdams</code> LPC 极点幂弯曲 $\phi'$（零额外模型开销，保留声带激励）与现代 <code>VoicePrivacy</code> 内容/音色/韵律三路神经解耦重合成（针对知情重识别攻击具备更高匿名 EER）。</p>
+<blockquote>
+<p><strong>失效红线</strong>：若只对转写后文本部署安全分类器而省略 <code>CADV</code> / <code>AudioGuard</code> 声学护栏，或面对知情攻击者仅采用固定单一 <code>McAdams</code> 系数匿名化，跨模态隐藏指令注入与自适应声纹还原均可绕过防线。</p>
+</blockquote>
 <hr />
 <h2 id="sec-4">4. 引用核验与维护者治理入口</h2>
 <p>全书活跃题录登记 831 篇核验 arXiv 论文（<a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>）。引用前先对照原文版本号与具体图表，避免从二手转述抄录 arXiv 编号。</p>
@@ -696,7 +1588,7 @@ window.MathJax = {
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
-<li>互动全量榜单、88 语料/88 基准检索与三轨成本计算器：<strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源自动渲染）。</li>
+<li>互动全量榜单、88 语料/88 基准检索与三轨成本计算器：<strong><a href="../../site/ecosystem.html#tab-sota">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源自动渲染）。</li>
 <li>评测数学原理、四红线与选型决策树：正文第 15 章 <a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a>（配图 <a href="../../figures/fig128_concept_four_eval_redlines.png"><code>fig128</code></a>、<a href="../../figures/fig129_concept_selection_decision_tree.png"><code>fig129</code></a>、<a href="../../figures/fig160_ch14_bt_elo_ci_fad_inf.png"><code>fig160</code></a>）与第 16 章 <a href="../16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a>。</li>
 <li>配套基准口径、权威真值与维护者治理：<a href="../../docs/benchmark-sources.md"><code>docs/benchmark-sources.md</code></a>、<a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>、<a href="../../docs/evidence-review.md"><code>docs/evidence-review.md</code></a> 与 <a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a>。</li>
 </ul>
@@ -704,7 +1596,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>dfbecddcd3d1</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>5665cceaf118</code></div>
     </footer>
   </main>
   </div>

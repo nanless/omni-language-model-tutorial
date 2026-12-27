@@ -341,12 +341,13 @@ class TestSiteDataBundle(unittest.TestCase):
         manifest = load_manifest()
         with TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "assets"
-            built = sdb.build_data_bundles(out_dir, manifest=manifest, root=ROOT)
+            built = sdb.build_data_bundles(out_dir, manifest=manifest, root=ROOT, include_architectures=True)
 
-            self.assertEqual(set(built.keys()), {"glossary", "ecosystem", "labs"})
+            self.assertEqual(set(built.keys()), {"glossary", "ecosystem", "labs", "architectures"})
             gl = built["glossary"]
             eco = built["ecosystem"]
             labs = built["labs"]
+            arch = built["architectures"]
 
             for key, payload in built.items():
                 self.assertEqual(payload["schema"], sdb.SCHEMA_VERSION, f"{key} schema version mismatch")
@@ -362,13 +363,17 @@ class TestSiteDataBundle(unittest.TestCase):
             self.assertGreaterEqual(eco["counts"]["sota_matrices"], 7)
             self.assertGreaterEqual(eco["counts"]["license_gotchas"], 25)
 
-            self.assertEqual(labs["count"], 14)
-            self.assertEqual(len(labs["labs"]), 14)
+            self.assertEqual(labs["count"], 17)
+            self.assertEqual(len(labs["labs"]), 17)
+
+            self.assertGreaterEqual(arch["counts"]["exhibits"], 1)
+            self.assertEqual(len(arch["exhibits"]), arch["counts"]["exhibits"])
 
             for fname, var_name in (
                 ("glossary_data.js", "OMNI_GLOSSARY_DATA"),
                 ("ecosystem_data.js", "OMNI_ECOSYSTEM_DATA"),
                 ("labs_data.js", "OMNI_LABS_DATA"),
+                ("architectures_data.js", "OMNI_ARCHITECTURES_DATA"),
             ):
                 content = (out_dir / fname).read_text(encoding="utf-8")
                 self.assertIn(f"window.{var_name} = ", content)
@@ -451,6 +456,24 @@ class TestSiteShell(unittest.TestCase):
         self.assertIn('href="../index.html"', nested_html)
         self.assertIn('href="../labs.html"', nested_html)
         self.assertNotIn("research/research/", nested_html)
+
+        # Standalone architectures.html preserves the 5-link topbar and routes lang toggle cleanly
+        for lang, expected_counterpart in (
+            ("zh", "../site_en/architectures.html"),
+            ("en", "../site/architectures.html"),
+        ):
+            arch_bar = site_shell.render_topbar(
+                active_tab="architectures",
+                lang=lang,
+                rel_prefix="",
+                manifest=manifest,
+                current_html="architectures.html",
+            )
+            arch_inspector = _TopbarInspector()
+            arch_inspector.feed(arch_bar)
+            arch_inspector.close()
+            self.assertEqual(len(arch_inspector.top_links_children), 5)
+            self.assertIn(f'href="{expected_counterpart}"', arch_bar)
 
     def test_copy_site_assets_head_links_and_page_tools_bar(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -536,9 +559,19 @@ class TestSiteShell(unittest.TestCase):
     def test_built_sites_all_non_redirect_pages_include_topnav_github_link(self) -> None:
         from scripts import build_site
 
+        self.assertTrue((site_shell.SITE_ASSETS_SRC / "architectures_app.js").is_file())
         repo_url = site_shell.GITHUB_REPO_URL
         for site_name in ("site", "site_en"):
             site_dir = ROOT / site_name
+            self.assertTrue((site_dir / "architectures.html").is_file(), f"Missing {site_name}/architectures.html")
+            self.assertTrue(
+                (site_dir / "assets" / "architectures_app.js").is_file(),
+                f"Missing {site_name}/assets/architectures_app.js",
+            )
+            self.assertTrue(
+                (site_dir / "assets" / "architectures_data.js").is_file(),
+                f"Missing {site_name}/assets/architectures_data.js",
+            )
             checked = 0
             for html_file in sorted(site_dir.rglob("*.html")):
                 rel = html_file.relative_to(site_dir).as_posix()
@@ -549,7 +582,7 @@ class TestSiteShell(unittest.TestCase):
                 with self.subTest(page=f"{site_name}/{rel}"):
                     self.assertIn('class="topnav-github"', raw)
                     self.assertIn(f'href="{repo_url}"', raw)
-            self.assertGreaterEqual(checked, 34, f"Unexpectedly few non-redirect pages in {site_name}/")
+            self.assertGreaterEqual(checked, 62, f"Unexpectedly few non-redirect pages in {site_name}/")
 
 
 class TestBuildAudioPeaks(unittest.TestCase):

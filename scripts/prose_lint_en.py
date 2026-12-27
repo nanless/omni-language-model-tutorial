@@ -377,7 +377,7 @@ def lint_english_text(
     max_sentence_words: int = DEFAULT_MAX_SENTENCE_WORDS,
     max_callouts: int = DEFAULT_MAX_CALLOUTS,
     max_four_col_symbol_tables: int = DEFAULT_MAX_FOUR_COL_SYMBOL_TABLES,
-    strict_fragments: bool = False,
+    strict_fragments: bool = True,
 ) -> FileLintReport:
     report = FileLintReport(path=display_path)
     raw_lines = text.splitlines()
@@ -526,7 +526,7 @@ def lint_file(
     max_sentence_words: int = DEFAULT_MAX_SENTENCE_WORDS,
     max_callouts: int = DEFAULT_MAX_CALLOUTS,
     max_four_col_symbol_tables: int = DEFAULT_MAX_FOUR_COL_SYMBOL_TABLES,
-    strict_fragments: bool = False,
+    strict_fragments: bool = True,
 ) -> FileLintReport:
     try:
         display = str(path.resolve().relative_to(ROOT.resolve()))
@@ -606,8 +606,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--strict-fragments",
-        action="store_true",
-        help="Fail with hard errors on standalone 'Where ...' sentence fragments in prose.",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Fail with hard errors on standalone 'Where ...' sentence fragments in prose (default: enabled; pass --no-strict-fragments to audit only).",
     )
     parser.add_argument(
         "--json",
