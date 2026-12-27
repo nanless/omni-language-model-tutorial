@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/22_appendix-guide.md)
 
-本附录是一张放在案头的**选路与排障口袋卡**：开工前用 1 分钟沿 §22.1 的 3 条 Guided Track 挑出最短学习路线，线上告警爆发后用 1 分钟沿 §22.3 的六级全链路排障树锁定问题究竟出在声学采集、编解码、主干、对齐、状态机还是推理服务；领域编年史、顶会榜单与文献生态已统一迁入交互式 [全景生态看板（ecosystem.html）](../site/ecosystem.html)（§22.2）。
+本附录是一张放在案头的**选路与排障口袋卡**：开工前用 1 分钟沿 §22.1 的 3 条 Guided Track 挑出最短学习路线，线上告警爆发后用 1 分钟沿 §22.3 的六级全链路排障树锁定问题究竟出在声学采集、编解码、主干、对齐、状态机还是推理服务；领域编年史、顶会榜单与文献生态已统一迁入交互式 [全景生态看板（ecosystem.html）](../site/ecosystem.html#tab-wizard)（§22.2）。
 
 > **零 GPU 排障引擎与解耦 CLI 入口**：本附录六级归因规则与 12 道跨章诊断题由纯 NumPy 核 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 实现，已通过 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) 解耦为 **12 道正文诊断题（`--exercise E22-01..E22-12`）** 与 **8 张值班排障卡（`--triage-card C01..C08`）**，并全部接入统一命令行入口 [`scripts/omni_lab.py`](../scripts/omni_lab.py)。
 
@@ -11,7 +11,7 @@
 | 本章要点 | 对应公式 | 对应配图 / 实验室 | 对应实验 / 练习 |
 |---|---|---|---|
 | 三条 Guided Track 选路卡、`omni-lab` 命令与晋级自测（[§22.1](#sec-22-1)） | — | Lab 5 | `omni_lab.py doctor / toy / check` |
-| 全景生态、会议基准与文献迁移入口（[§22.2](#sec-22-2)） | — | [全景生态看板](../site/ecosystem.html) | [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) |
+| 全景生态、会议基准与文献迁移入口（[§22.2](#sec-22-2)） | — | [全景生态看板](../site/ecosystem.html#tab-sota) | [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-0) |
 | 第一分钟快查卡与六级排障树（症状→根因→探针→修复，[§22.3](#sec-22-3)） | 式 (22-1) ～ 式 (22-8) | 图 141、图 84、Lab 4 | `--triage-card C01..C08` |
 | 12 道跨章诊断题独立习题册入口（[§22.4](#sec-22-4)） | 式 (22-1) ～ 式 (22-8) | 图 84 | [`E22-01`](../exercises/ex22_appendix-guide.md#e22-01) ～ [`E22-12`](../exercises/ex22_appendix-guide.md#e22-12) |
 
@@ -26,7 +26,7 @@
 | Guided Track | 适用读者 | 核心必读路径与配套动手 | 首遍可跳过 | 预计周期与产出 |
 |---|---|---|---|---|
 | **Track 1 · 14 天入门主线（`Omni-Mini`）** | 零基础跨行、本科生、产品/架构速览 | [导读](00_overview.md#omni-mini-14d) → [00a 前哨](00a_quickstart.md) → [Ch 0–3](00_math-foundations.md)（信号与编解码）→ [Ch 6](06_multistream-omni-architectures.md)（多流主干）→ [Ch 9](09_full-duplex-dialogue.md)（全双工）→ [Ch 15](15_evaluation-benchmarks-selection.md)（评测红线）；每天配 1 个 `omni-lab toy` 微玩具 | 全部 `[★★]` 进阶节、折叠证明卡、Ch 17–20 与附录 C | `14 天` 跑通 12 套可听崩塌实验，独立读懂全模态系统图纸 |
-| **Track 2 · 工程与 Voice Agent 实战轨** | 后端/全栈、实时音视频、纯文本 NLP 转语音、嵌入式工程师 | `00a` → 补 [Ch 0](00_math-foundations.md) 声学段（混叠/dB/STFT）→ [Ch 1](01_problem-definition.md) → [Ch 3](03_neural-codecs-tokenizers.md)（OLA/码率）→ [Ch 9–10](09_full-duplex-dialogue.md)（双工/AEC/成本）→ [Ch 14](14_streaming-serving-edge.md)（Serving/量化）→ 本附录 [§22.3](#sec-22-3) 排障树 → [`workshops/01..04/`](../workshops/README.md) 与 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) | 离散扩散与 RL 完整数学证明；大规模语料抓取细节 | `1～3 周` 落地亚 400 ms WebRTC Voice Agent、异构量化与线上值班排障 |
+| **Track 2 · 工程与 Voice Agent 实战轨** | 后端/全栈、实时音视频、纯文本 NLP 转语音、嵌入式工程师 | `00a` → 补 [Ch 0](00_math-foundations.md) 声学段（混叠/dB/STFT）→ [Ch 1](01_problem-definition.md) → [Ch 3](03_neural-codecs-tokenizers.md)（OLA/码率）→ [Ch 9–10](09_full-duplex-dialogue.md)（双工/AEC/成本）→ [Ch 14](14_streaming-serving-edge.md)（Serving/量化）→ 本附录 [§22.3](#sec-22-3) 排障树 → [`workshops/01..04/`](../workshops/README.md) 与 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-01) | 离散扩散与 RL 完整数学证明；大规模语料抓取细节 | `1～3 周` 落地亚 400 ms WebRTC Voice Agent、异构量化与线上值班排障 |
 | **Track 3 · 算法研究与前沿深研轨** | 研一/博士生、语音与全模态算法研究员 | 全书主线 [Ch 0–16](00_math-foundations.md)（含 [Ch 11–13](11_data-engineering-and-multimodal-pretraining.md) 数据、SFT 与音频 RL）→ 前沿专题 [Ch 17–20](17_continuous-and-diffusion-audio-lm.md)（离散扩散、空间阵列、具身、临床科学声学）→ [附录 C](23_appendix-advanced-math.md) 关卡 3 证明库 → [HB-01～HB-06](../codes/chapters/ch00/research/README.md) | 首遍可按研究方向在 Ch 17–20 任选主攻专题 | `6～12 周` 完成从理论证明到多卡 `ms-swift` / `verl-omni` 复现闭环 |
 
 > **纯文本 NLP 转语音必防四条思维陷阱**：① **归一化幻影**：不同 ASR 文本归一化脚本可造出大幅幽灵 WER 波动，且干净 WER 遮蔽声调与情感崩塌（见 `E21-15` 与 Ch 15）；② **窗长虚报实时率**：流式 $\mathrm{RTF}$ 必须按新增帧移 $D_{\mathrm{hop}}$ 而非重叠窗长 $D_{\mathrm{win}}$ 归一化（见 `E21-08`）；③ **音频速率鸿沟**：`50 Hz` 对话 15 分钟单路 KV 即达 `5.49 GiB`（见 `E22-06`）；④ **语音税与遗忘**：音频微调不混入 `15%～50%` 纯文本回放或解耦主干，纯文本推理会明显滑坡（见 Ch 11–12）。
@@ -93,8 +93,8 @@
 
 > **单源迁移说明**：原静态的 2020–2026 技术演进编年史、顶会期刊表、评测生态表与 37 篇长文献清单已统一迁移至由 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) 自动渲染的互动页面，避免随版本演进在附录中产生陈旧副本：
 >
-> - **交互式模型、基准、许可与三轨成本筛选**：直达 **[全景生态看板（ecosystem.html）](../site/ecosystem.html)**；
-> - **商用许可红绿灯与 `L01`–`L29` 四层审计总账**：直达 **[手册 06（HB-06）](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)** 与 [第 15 章 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5)；
+> - **交互式模型、基准、许可与三轨成本筛选**：直达 **[全景生态看板（ecosystem.html）](../site/ecosystem.html#tab-wizard)**；
+> - **商用许可红绿灯与 `L01`–`L29` 四层审计总账**：直达 **[手册 06（HB-06）](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3)** 与 [第 15 章 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5)；
 > - **入门精读 5 篇最小起点**：`HuBERT`（`2106.07447`）、`FSQ`（`2309.15505`）、`Mimi/Moshi`（`2410.00037`）、`Qwen2.5-Omni`（`2503.20215`）与 `Gander`（`2609.08977`）；其余 831 篇全书活跃题录归档于 [`reports/reference_titles.json`](../reports/reference_titles.json)。
 
 ---
@@ -282,8 +282,37 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 | **L5** | 幻影比 `> 0.15` 或旧工具 `> 0`；误打断 `> 25%`；$p95 > 800\ \mathrm{ms}$ | 泄漏 `= 0`；误打断 `< 5%`；$p95 \le 400\ \mathrm{ms}$ | 按严重度参与 `L2–L6` 排序 |
 | **L6** | $\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$；SER 跌 `> 3 pp` 且 $\lvert \Delta\mathrm{WER}\rvert < 1.5$；缓存 `< 40%` 且 `> 0.12 USD/min` | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$；SER 跌 $\le 1.5\ \mathrm{pp}$；缓存 $\ge 80\%$ | 按严重度参与 `L2–L6` 排序 |
 
-> **值班实录：一次由浏览器 AEC 旁路引发的四重告警风暴**
-> 网页客服上线后同时爆出打断率 `60%`、ASR 识别出助手台词、上下文频繁截断、延迟超 `1.5 s` 四重红灯。值班工程师先按图 141 在 `L1` 抓 30 s 双声道录音，测得 $\mathrm{ERLE}=3\ \mathrm{dB} < 10\ \mathrm{dB}$；排查发现 WebAudio 直连 `audioContext.destination` 绕过了 Chromium AEC3 参考，改经 `MediaStreamAudioDestinationNode` 绑定至 DOM `<audio>` 后，ERLE 恢复至 `24 dB`，四条告警同步归零。
+#### Case-10 第二部分：4 篇生产级多红灯排障实录
+
+承接 [附录 A §21.2.3（9 级张量形状贯通表）](21_appendix-symbols-math.md#sec-21-2-3)，以下 4 篇实录覆盖 `L1`、`L2–L3`、`L5` 与 `L6` 多红灯并发故障，均按**报警红灯 → 三步定位命令 → 根因方程与架构图 → 修复闭环**展开。
+
+##### 实录一（L1 抢占）：蓝牙 HFP 3.4 kHz 截断 + WebRTC AEC Bug 687574
+
+- **报警红灯**：网页蓝牙客服并发四灯——自打断 `60%`、ASR 识别助手台词、清擦音 `/s, f, sh/` 错字飙升、延迟超 `1.5 s`。
+- **三步定位命令**：① `omni_lab.py run C01 --trace`（L1 基线归因）；② `ffprobe -v error -show_entries stream=sample_rate,channels edge.wav`（查边缘真实采样率）；③ `omni_lab.py run E22-01,E22-02 --trace`（测 $\mathrm{ERLE}_{\mathrm{dB}}$ 与擦音保留比 $\eta_{\mathrm{fric}}$）。
+- **根因方程与图指针**：沿**图 141** 执行 L1 抢占（联动**图 84(a)** 与 Ch 10 §10.3.3），代入式 `(22-1)` 测得 $\mathrm{ERLE} = 3\ \mathrm{dB} < 10\ \mathrm{dB}$——WebAudio 直连 `audioContext.destination` 触发 Chromium Bug 687574 绕过 AEC3 参考，残余回声超 VAD 门限 `10×`；同时蓝牙双向麦降档 HFP `8 kHz`（$f_c = 3.4\ \mathrm{kHz}$）令 $\eta_{\mathrm{fric}} = 0$ 并增 `150 ms` 延迟。
+- **修复闭环**：按 [HB-04 §7.3](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-7-3) 经 `MediaStreamAudioDestinationNode` 绑至 DOM `<audio>` 恢复 AEC3（ERLE 升至 `24 dB`）；检出 HFP 后切机身麦 + A2DP 并混入 `8 kHz` 增强，四灯归零。
+
+##### 实录二（L2–L3）：Mimi/Moshi `N9` 轴序错位 + 单边文本归一化幽灵 WER
+
+- **报警红灯**：`12.5 Hz` Mimi 接自研 Moshi 主干后再生语音突现类白噪；回归却同报中文 WER 骤降 `12 pp`、英文暴涨 `+68 pp`。
+- **三步定位命令**：① `omni_lab.py run E21-05 --trace`（$T=Q$ 正弦码本环回查 `reshape` 绞碎）；② `omni_lab.py run E21-15 --trace`（单边 vs. 双边归一化核幽灵 WER）；③ `omni_lab.py run C02,C03 --trace`（核 L2/L3 并对照 [HB-01 §2.3](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-2-3)）。
+- **根因方程与图指针**：对照 [附录 A §21.2.3](21_appendix-symbols-math.md#sec-21-2-3) 第 5→6 级红灯 `N9` 与**图 140**，Mimi 输出 `(B, Q, T)` 而 LM 消费 `(B, T, Q)`；胶水层误用 `reshape` 换轴，在 `0.64 s`（$T=Q=8$）下同为 `(1, 8, 8)` 侥幸通过，上线后绞碎语义与声学码本；评测仅清洗参考侧触发 Ch 15 §15.3.1 幽灵 WER。
+- **修复闭环**：桥接层强制 `np.swapaxes(codes, 1, 2)` 并将 $T=Q$ 方形单测纳入 CI；评测锁死双边一致幂等归一化器并报双口径 WER，波形 SNR 与指标恢复一致。
+
+##### 实录三（L5）：全双工幻影上下文 + 异步 MCP `turn_id` 竞态回执
+
+- **报警红灯**：用户打断并改口“查周三直飞”，3 秒后助手先声称“已念完第三条规则”，又播报废弃“周二中转航班”（并发 L5 双灯）。
+- **三步定位命令**：① `omni_lab.py run C05,C06 --trace`（L5 幻影与代际排障）；② `omni_lab.py run E22-09 --trace`（算 $\rho_{\mathrm{phantom}}$）；③ `omni_lab.py workshop smoke`（复验 [HB-07 营 1](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-01) `GenerationFence` 与回滚控制器）。
+- **根因方程与图指针**：沿**图 141** 锁 L5（联动 **Lab 4** 与 [HB-04 §4.2](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-4-2)），由式 `(22-5)` 得快于实时 TTS（`RTF=0.15`）制造 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影；异步 MCP 迟到回执未检 $\mathrm{Accept}(e)$，旧 `turn_id`（$r < g_j$）绕过取消态注入主对话流。
+- **修复闭环**：打断瞬间客户端清播队并上报实播毫秒戳，服务端执行 `conversation.item.truncate`；`TaskLedger` 改口递增 $g_j \leftarrow g_j + 1$ 拦截 $r \neq g_j$ 回执，5 轮压测泄漏双归零。
+
+##### 实录四（L6）：长音频 Prefill 队头阻塞 + 声码器全 INT4 擦音蜂鸣
+
+- **报警红灯**：离线报 `RTF = 0.31` 且 WER 持平，高并发持续推流后滞后线性积压，用户投诉情感发干伴高频金属擦音蜂鸣。
+- **三步定位命令**：① `omni_lab.py run C07,C08 --trace`（L6 并发与量化归因）；② `omni_lab.py run E21-08,E22-11 --trace`（帧移重算 $\mathrm{RTF}_{\mathrm{hop}}$ 并检声码器 INT4 悬崖）；③ `omni_lab.py toy 08`（配合 **Lab 6** 与 [HB-04 §5.2](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-5-2) 试听核验）。
+- **根因方程与图指针**：沿**图 141** 锁 L6，按 [附录 A 式 `(21-5)`](21_appendix-symbols-math.md#sec-21-2-2) 误除 `320 ms` 窗长掩盖了真实 $\mathrm{RTF}_{\mathrm{hop}} = 1.24 > 1.0$，且长音频 Prefill 阻塞短步 Decode 抬高 $c_s^2$，触发 [附录 C 式 `(23-47)`](23_appendix-advanced-math.md#sec-23-5) Kingman 重载尾延迟；声码器全 INT4 违背 [附录 C 式 `(23-59)`](23_appendix-advanced-math.md#sec-23-6) 海森 KKT 律，诱发 `4～7 kHz` 擦音蜂鸣。
+- **修复闭环**：按 [HB-04 §5.1](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-5-1) 启 Thinker–Talker 分离、分块 Prefill 与 CUDA Graph 将 $\mathrm{RTF}_{\mathrm{hop}}$ 压至 `< 0.70`；异构量化锁 LLM FP8/W4A16、编码器 INT8、声码器末两层 FP16/FP32，10 分钟压测零积压且蜂鸣消除。
 
 ---
 

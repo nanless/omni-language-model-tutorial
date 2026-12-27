@@ -4,23 +4,23 @@
 
 > **卷二定位与阅读建议**：本章属于**本书《卷二 · 前沿扩展专题》独立进阶章节（不影响卷一主干顺读，按研究/业务方向选修）**，预计精读耗时 **40～55 分钟**（资料截止：`2026-12-25`）。
 >
-> - **导读路径与生态分流**：本章以“多时钟音频驱动同步接口”为主线，依次展开多时钟锁相（§19.1）、实时数字人同步与防漂移（§19.2）、音视融合边界（§19.3，首遍可略读）、实时看屏抽帧与 Voice-to-GUI 确认门控（§19.4）以及具身本地硬件急停旁路（§19.5）。2026 数字人完整谱系、商用看屏 API 费率及具身 VLA 模型矩阵详见[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+> - **导读路径与生态分流**：本章以“多时钟音频驱动同步接口”为主线，依次展开多时钟锁相（§19.1）、实时数字人同步与防漂移（§19.2）、音视融合边界（§19.3，首遍可略读）、实时看屏抽帧与 Voice-to-GUI 确认门控（§19.4）以及具身本地硬件急停旁路（§19.5）。2026 数字人完整谱系、商用看屏 API 费率及具身 VLA 模型矩阵详见[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)。
 > - **代码、微玩具与交互联动**：零 GPU 代码核沿用历史编号 `ch18`（入口 [`chapter18_experiments.py`](../codes/chapters/ch18/chapter18_experiments.py)）；正文题号与统一 CLI 使用 `E19-01`～`E19-12`。本章接入 Audio Pack v2 的精确 `120 ms` 音画失步对照与紧迫急停指令，可运行 `.venv/bin/python scripts/omni_lab.py toy 12` 亲耳对比 `120 ms` 失步，并联动 [Sim-16 微模拟器](../assets/readme/lab/sim16_av_lipsync_estop.html)与 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)。
 
 视频通话里数字人嘴唇慢半拍让人立刻出戏，语音指挥电脑操作却因延迟点偏甚至误触付款，车间机械臂听见人喊“停”却因还没演完 1 秒动作块直接撞了上去——三类跨界故障背后藏着同一只拦路虎：**异构多时钟失步**。承接第 9～10 章的全双工语音对话与第 18 章的物理声学前端，本章打通 `16～24 kHz` 音频主时钟与 `25～90 FPS` 数字人、`0.3～10 FPS` 看屏 GUI 以及 `50～1,000 Hz` 具身伺服环的同步与安全边界。
 
 > **最小操作指标盒与 4 项跨界术语（评测红线见第 15 章）**
 >
-> - **口型同步提前量** $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（单位 `ms`）：**正值表示声音先到（超前），负值表示声音晚到（滞后）**，与脚本滞后量满足 $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{sync}}$，与第 8 章式 `(8-7)` 一致。
+> - **口型同步提前量** $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（单位 `ms`，本章部分公式亦沿用 $\Delta_{\mathrm{sync}}$ 与之等价）：**正值表示声音先到（超前），负值表示声音晚到（滞后）**，**ITU-R BT.1359 安全窗为 `[-125, +45] ms`，EBU R37 严格窗为 `[-60, +40] ms`**，与脚本滞后量满足 $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{AV}}$，与第 8 章式 `(8-7)` 完全一致。
 > - **SyncNet 指标** $\mathrm{LSE\text{-}D}\ (\downarrow)$ / $\mathrm{LSE\text{-}C}\ (\uparrow)$：跨帧偏移搜索下音画嵌入最小欧氏距离及中位距离相对谷底的裕度；高 `LSE-C` 不代表无恒定滞后。
-> - **核心术语**：**Blendshape** 指 52 组面部肌肉开合权重；**3DGS（三维高斯泼溅）**用数十万个 3D 椭球光点实时光栅化立体人像；**DOM / ARIA** 指网页或系统原生控件树；**Action Chunking** 指机器人策略一次输出未来 `0.5～2 s` 连续动作轨迹块。
+> - **核心术语**：**Blendshape** 指 52 组面部肌肉开合权重；**3DGS（三维高斯泼溅）**用数十万个 3D 椭球光点实时光栅化立体人像；**DOM / WAI-ARIA** 指网页或系统原生无障碍控件树（区别于第 6/11 章自适应交错架构 ARIA）；**Action Chunking** 指机器人策略一次输出未来 `0.5～2 s` 连续动作轨迹块。
 
 ### 本章核心符号速查
 
 | 符号 | 含义与工程直觉 | 首次出现 |
 |---|---|---|
 | $\delta_{\mathrm{drift},k}(T),\ \tau_{\mathrm{hold}}^*,\ \mathrm{TTFA}_{\mathrm{AV}}$ | 两异构时钟累计晶振漂移、共享 PTS 最优音频持音缓冲与音画首包时延 | §19.1.1 |
-| $\Delta_{\mathrm{sync}},\ \mathrm{LSE\text{-}D/C},\ \delta^*$ | ITU-R BT.1359 音画提前量、SyncNet 距离/置信度与亚帧抛物线细化量 | §19.2.1 |
+| $\Delta_{\mathrm{AV}}\ (\Delta_{\mathrm{sync}}),\ \mathrm{LSE\text{-}D/C},\ \delta^*$ | ITU-R BT.1359 音画提前量（`[-125, +45] ms`）、SyncNet 距离/置信度与亚帧细化量 | §19.2.1 |
 | $\alpha,\ \sigma_\infty,\ w(u_k)$ | 双锚点参考帧拉回强度、无限时长稳态漂移与打断 $C^1$ 升余弦收口权重 | §19.2.2 |
 | $\Delta H_{\mathrm{ASD}},\ p_{\mathrm{vis}}$ | 视觉主动说话人信息增益与同口型（`/p,b,m/`）错率下限 | §19.3.1 |
 | $f_{\mathrm{eff}},\ R_{\mathrm{save}},\ N_{\mathrm{vis}}$ | 自适应看屏加权有效帧率、视觉 token 节约比与总视觉 token 数 | §19.4.1 |
@@ -95,6 +95,12 @@ $$\tau_{\mathrm{hold}}^* = \frac{L_{\mathrm{la}}}{f_v} + \tau_{\mathrm{ren}}, \q
 
 把全双工 Voice Agent 装上动态面孔，工程上必须跨过三道硬槛：心理声学不对称口型窗、分钟级扩散身份防漂移，以及全双工倾听与打断瞬间的面部自然收口。
 
+> **VLA 视觉-语言-动作 101 垫脚石**：视觉-语言-动作模型（VLA，Vision-Language-Action）把多模态大模型接入机器人感知与伺服环，读入视觉画面、语音指令与接触声后以 `5～10 Hz` 吐出未来 `0.5～2.0 s` 动作块。另须消歧：**本章 `ARIA` 指网页无障碍树 WAI-ARIA**，区别于第 6/11 章自适应交错架构 ARIA。
+
+![图 19-ARCH-1：具身数字人三路线、Voice-to-GUI 双系统与 Audio-VLA 硬件急停全景](../figures/svg/svg_arch_ch19_avatar_vgui_audiovla_systems.svg)
+
+**图 19-ARCH-1** 将数字人、看屏 GUI 智能体与具身 Audio-VLA 三类跨时钟系统收拢到同一条底律：慢时钟渲染或规划不可阻塞快感知与安全回路。上栏对比数字人三条路线——`TaoAvatar` 3DGS（`90 FPS / 11 ms`）、电影级 2D 视频扩散与双锚点流式 DiT（60 s 漂移压低 `22.2×`、配 `120 ms` 升余弦阻尼），全链路靠共享 PTS 守住 **ITU-R BT.1359 `[-125, +45] ms`** 与 **EBU R37 `[-60, +40] ms`**；中下两栏对称展示数字世界与物理世界的硬安全闸门——看屏 Voice-to-GUI 以 `1.0 / 0.3 FPS` 抽帧省 `52.5%` 视觉 token，优先 WAI-ARIA/DOM 定位并对不可逆写操作加语音确认与逆序回滚，而具身 Audio-VLA 用 `> 2 kHz` 接触声抑电机嗡鸣 `37.5 dB` 并凭 `< 50 ms` 本地硬件急停旁路绕开云端 LLM 与动作块直连伺服总线。选型判据明确：凡涉及唇音感知窗、资金不可逆写入或物理碰撞净空，均须把快回路与慢规划彻底解耦。
+
 <a name="sec-19-2-1"></a>
 
 ### 19.2.1 ITU-R BT.1359 不对称容忍窗与 SyncNet 口型同步对比
@@ -152,7 +158,7 @@ $$\delta^* = \frac{d(s^*-1) - d(s^*+1)}{2\bigl(d(s^*-1) - 2d(s^*) + d(s^*+1)\big
 
 ### 19.2.2 三大渲染路线权衡与双锚点时间强制防漂移
 
-无论架构如何演进，音频驱动数字人按“动作桥梁”可分为三条工程路线（2026 年 26 个开源与商业系统的完整谱系、算力口径与四层许可审查清单已归口[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+无论架构如何演进，音频驱动数字人按“动作桥梁”可分为三条工程路线（2026 年 26 个开源与商业系统的完整谱系、算力口径与四层许可审查清单已归口[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §3.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3)）：
 
 - **路线一 · 3D 网格 / 3DGS 与隐式关键点**（如 `TaoAvatar`、`Ditto`、`LivePortrait`）：预测肌肉权重、3D 高斯形变或稀疏关键点翘曲，单卡或头显轻松达 `30～90 FPS`（`< 45 ms` 延迟），适合超低延迟互动与 XR 头显，但大幅转头与衣褶发丝动力学受限。商用前注意替换部分管线内嵌的非商用 InsightFace 人脸检测器。
 - **路线二 · 电影级 2D 视频扩散 DiT**（如 `Wan2.2-S2V`、`InfiniteTalk`）：直接驱动视频扩散主干生成发丝、躯干手势与镜头运动，适合离线或影视级高保真表演。
@@ -182,7 +188,22 @@ $$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}
 
 ![图164 60 秒自回归数字人开环漂移方差发散对比双锚点时间强制稳态收敛及三大架构路线延迟-表现力对照](../figures/fig164_ch18_avatar_drift_and_paradigms.png)
 
-**图 164** 对比了 60 秒下开环方差线性发散与双锚点稳态锁死（图中展示 $\alpha=0.15$ 档压低 RMSE `20.4×`），右栏并列三大路线在首帧延迟与全身表现力之间的折中。若角色出现大角度转身或剧烈换光，过强静态锚点会诱发五官重影，需按需刷新局部关键帧锚点。
+**图 164** 对比了 60 秒下开环方差线性发散与双锚点稳态锁死（图中展示 $\alpha=0.15$ 档压低 RMSE `20.4×`），右栏并列三大路线在首帧延迟与全身表现力之间的折中。其中图 164(b) 标出的四项典型系统定位如下：离线像素 DiT 端汇聚了专注影视级全身动作与光影表现的 `Hallo3`（约 `1,800 ms`）、`Sonic`（约 `2,400 ms`）与 `OmniHuman-1.5`（约 `3,400 ms`），中段实时流式扩散阵营则包含 40 FPS 级表情流式原型 `VASA-1`（约 `170 ms`）及 `500 ms` 级双工流式方案，最左侧则是直接落入 `40 ms` EBU R37 绿带的 3DGS 与隐式关键点方案。若角色出现大角度转身或剧烈换光，过强静态锚点会诱发五官重影，需按需刷新局部关键帧锚点。
+
+#### Case-09 第二幕：1 秒数字人两路线逐帧走查与四段实听对照
+
+承接实时具身交互的 **Case-09** 场景：系统要在 `t = 0～1,000 ms` 内同步播出一句 `1.0 s` 应答语音并驱动数字人口型，全链路严格按全仓统一的 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 核验 **ITU-R BT.1359 安全窗 `[-125, +45] ms`** 与 **EBU R37 特写严格窗 `[-60, +40] ms`**。下表逐拍对照“2D 像素视频扩散（块渲染耗时 `> 350 ms`，取 `380 ms`）”与“3DGS / Blendshape 90 Hz（单帧 `11.1 ms`，总渲染 `< 45 ms`，取 `28 ms`）”两条路线（假定 TTS 首包于 `t = 140 ms` 到达）：
+
+| 墙钟时刻 | 路线 A：2D 扩散（`380 ms` 渲染，不持音直发音频） | 路线 B：3DGS / Blendshape 90 Hz（`28 ms` 渲染） | 口型同步判定（$\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$） |
+|---:|---|---|---|
+| `0 ms` | TTS 开始推理，视频等待首段声学特征 | 同左，90 Hz 光栅化管线常驻待命 | 尚未出声，基准 PTS 对齐起点 |
+| `140 ms` | 音频首包直发扬声器；2D 扩散尚在去噪 | 音频首包就绪，同时送入 Blendshape 求解 | 路线 A 声音率先响起，面部仍静止 |
+| `168 ms` | 2D 扩散仍在去噪（声已超前 `+28 ms` 且持续扩大） | 90 Hz 首帧口型上屏（仅差 `28 ms`） | 路线 B 裸跑 $\Delta_{\mathrm{AV}} = \mathbf{+28\ \mathrm{ms}}$，稳落 EBU `[-60,+40] ms` |
+| `250 ms` | 音频已播 `110 ms`，嘴唇纹丝不动 | 已刷新 `8` 帧（微调 `28 ms` 持音后 $\lvert\Delta_{\mathrm{AV}}\rvert \le 5.6\ \mathrm{ms}$） | 路线 A 失步已逼近 `BT.1359` 上界，路线 B 严丝合缝 |
+| `520 ms` | 2D 扩散首块终于上屏，$\Delta_{\mathrm{AV}} = 520 - 140 = \mathbf{+380\ \mathrm{ms}}$ | 持续 90 Hz 平滑口型推进，无漂移 | 路线 A 远破 **BT.1359 `+45 ms`**（若改憋音 `380 ms` 则首包飙至 `520 ms`） |
+| `1,000 ms` | 语音尾音收束而画面仍拖尾 `380 ms` | 第 90 帧随语音尾音同步收口 | 路线 B 兼得 `< 190 ms` 首包与双绿带零穿帮 |
+
+试听对照方面，除上文 Audio Pack v2 的 [`av_sync_0ms.wav`](../assets/audio/v2/scenes/av_sync_0ms.wav)（$\Delta_{\mathrm{AV}} = 0\ \mathrm{ms}$）与 [`av_sync_plus120ms_desync.wav`](../assets/audio/v2/scenes/av_sync_plus120ms_desync.wav)（$\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$）打击乐对照外，还可直接收听真实中文男声口型锚点 [`ch18_avatar_lipsync_anchor.wav`](../codes/chapters/ch18/audio/ch18_avatar_lipsync_anchor.wav) 与滞后 3 帧对照 [`ch18_avatar_desync_lag120ms.wav`](../codes/chapters/ch18/audio/ch18_avatar_desync_lag120ms.wav)（共享增益 `1.1806`，视觉节拍位于 `0.32 / 0.80 / 1.28 / 1.76 / 2.24 s`），亲耳验证 `-120 ms` 声滞后虽勉强贴近 BT.1359 `-125 ms` 边缘，却早已超出 EBU R37 `-60 ms` 特写窗 `60 ms`。
 
 <a name="sec-19-2-3"></a>
 
@@ -265,7 +286,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{eff}}(e^*) = \frac{1}{\beta_{\mathrm{snr}}}\left(
 
 ### 19.4.1 实时看屏自适应抽帧节流数学
 
-若把 `30 FPS` 原始录屏直推云端（每帧 `258` 视觉 token），每分钟即耗 `464,400` token，迅速击穿上下文与预算。商业看屏 API（如 Google `gemini-live-1` / `gemini-live-duplex-1`、OpenAI `gpt-live-1.2`）与开源端侧全双工方案（`MiniCPM-o 4.5`、`MoshiVis`、`Qwen-Live-Harness`、LiveKit Agents）的最新费率表与架构细节已归口[生态与合规总库](../site/ecosystem.html)；工程底层共同收敛于**活跃 / 空闲双态自适应抽帧 + 拥塞丢旧保新原则**。
+若把 `30 FPS` 原始录屏直推云端（每帧 `258` 视觉 token），每分钟即耗 `464,400` token，迅速击穿上下文与预算。商业看屏 API（如 Google `gemini-live-1` / `gemini-live-duplex-1`、OpenAI `gpt-live-1.2`）与开源端侧全双工方案（`MiniCPM-o 4.5`、`MoshiVis`、`Qwen-Live-Harness`、LiveKit Agents）的最新费率表与架构细节已归口[生态与合规总库](../site/ecosystem.html#tab-pricing)；工程底层共同收敛于**活跃 / 空闲双态自适应抽帧 + 拥塞丢旧保新原则**。
 
 设会话总时长 $T$（秒）、画面活跃占比 $\rho_{\mathrm{act}} \in [0, 1]$、活跃与空闲抽帧率为 $f_{\mathrm{act}}, f_{\mathrm{idle}}$、单帧编码耗 $N_{\mathrm{tok}}$ token，则有效帧率、相对固定基准 $f_{\mathrm{fix}}$ 的节约比与总视觉 token 数为（`E19-07`）：
 
@@ -288,7 +309,7 @@ $$f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{
 
 - **端到端语音 + 截图路线（`UITron-Speech`，`arXiv:2506.11127`）**：传统级联先做 ASR 转文本再交视觉 GUI 模型，专有名词或口音误识会直接带偏整条点击链；`UITron-Speech` 直接基于全模态主干联合原始语音指令与屏幕截图端到端输出界面动作，消除级联错误传播。
 - **生产编排四铁律（衔接第 10 章 `Gander` 双系统解耦）**：
-  1. **DOM / 无障碍树优先，视觉像素坐标回退**：网页 DOM 与桌面 ARIA/AX 树单步仅 `0.2～0.6 s` 且节点定位确定性强；仅在自绘 `<canvas>` 或远程桌面缺失节点树时回退视觉坐标定位（单步 `1.0～2.5 s`）。
+  1. **DOM / 无障碍树优先，视觉像素坐标回退**：网页 DOM 与桌面 WAI-ARIA/AX 树（此处 ARIA 为网页无障碍规范，区别于第 6/11 章自适应交错架构 ARIA）单步仅 `0.2～0.6 s` 且节点定位确定性强；仅在自绘 `<canvas>` 或远程桌面缺失节点树时回退视觉坐标定位（单步 `1.0～2.5 s`）。
   2. **异步边做边播报**：后台按 `Observe → Orient → Act → Verify` 执行，语音前脑实时口语播报进度。
   3. **在途语音打断与逆序补偿回滚**：用户中途改口时立即取消在途及后续步骤，并逆序生成已执行可逆操作的补偿日志。
   4. **不可逆写入强制口语确认门控**：凡涉及汇款、删库、发送外信等不可逆操作，编排器硬阻塞并弹出语音确认闸门，直至捕获明确口头授权。
@@ -318,7 +339,7 @@ $$f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{
 
 ## 19.5 具身安全急停旁路思想与可穿戴端云门控
 
-走入物理空间后，声音既是零遮挡接触触觉信道，也是关乎人机安全的毫秒级急停通道。本节聚焦核心控制思想，具身 VLA 底座演进（`π0 → π1`、`GR00T N1`）与 Audio-VLA 框架（`VITA-E / Audio-VLA / HEAR / ListenVLA / SocialVLA / VoiceGuard`）的完整清单归口[生态与合规总库](../site/ecosystem.html)。
+走入物理空间后，声音既是零遮挡接触触觉信道，也是关乎人机安全的毫秒级急停通道。本节聚焦核心控制思想，具身 VLA 底座演进（`π0 → π1`、`GR00T N1`）与 Audio-VLA 框架（`VITA-E / Audio-VLA / HEAR / ListenVLA / SocialVLA / VoiceGuard`）的完整清单归口[生态与合规总库](../site/ecosystem.html#tab-repos)。
 
 <a name="sec-19-5-1"></a>
 
@@ -387,6 +408,21 @@ $$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c
 > |---|---|---|
 > | [`estop_urgent_zh.wav`](../assets/audio/v2/scenes/estop_urgent_zh.wav) | `0.45 s` 起音，`+3.0 dB` 活跃 SNR（背景为 CWRU 真实轴承故障冲击声） | 亲耳体验强金属工业噪声中短促急停口令的声学掩蔽环境，直观理解本地关键词检测旁路必须在数十毫秒内响应（录音仅作声学情景体验，不用于测定实体硬件停机时长） |
 
+#### Case-09 第三幕：1,500 ms 机械臂急停口算时间线与三段实听对照
+
+承接 **Case-09** 物理安全收官一幕：协作机械臂以 $v_0 = \mathbf{1.0\ \mathrm{m/s}}$ 巡航逼近操作员，伺服最大制动减速度 $a_{\mathrm{brake}} = \mathbf{2.0\ \mathrm{m/s^2}}$，人机安全净空红线设为 **`40.0 cm`**。据此先算出固定的纯机械匀减速滑行距离 $d_{\mathrm{decel}} = v_0^2 / (2a_{\mathrm{brake}}) = 1.0^2 / 4.0 = \mathbf{25.0\ \mathrm{cm}}$，对应减速耗时 `500 ms`。在 `0～1,500 ms` 窗口内，对比本地硬件急停旁路（总触发 `35 ms`）与云端语义路由加动作块等待（总触发 `730 ms`）：
+
+| 时刻区间 | 方案 A：本地硬件急停旁路（`35 ms` 触发） | 方案 B：云端 LLM + 动作块阻塞（`730 ms` 触发） | 安全净空判定（红线 `40.0 cm`） |
+|---|---|---|---|
+| `0 ms` | 工人喊“停！”起音，臂速 `1.0 m/s` | 同左，开始音频切片上传云端 | 距人 `40.0 cm` |
+| `0 → 35 ms` | 本地关键词检测 + 硬总线中断触发，反应滑行 `3.5 cm` | 音频仍在网络传输，反应滑行 `3.5 cm` | 方案 A 迅速切入满载制动，余 `36.5 cm` |
+| `35 → 400 ms` | 匀减速制动持续减速，累计位移增至 `26.7 cm` | 云端推理加动作块未完，仍以 `1.0 m/s` 冲出 **`40.0 cm`** | **方案 B 在 `400 ms` 撞穿安全红线发生撞击** |
+| `400 → 535 ms` | 减速段完成（共滑行 `25.0 cm`），在 **`28.5 cm`** 处完全刹停 | 继续以 `1.0 m/s` 失控前冲，位移达 `53.5 cm` | **方案 A 稳留 `11.5 cm` 净空**，符合急停目标 |
+| `535 → 730 ms` | 保持伺服抱闸锁定，等待人工复位 | `730 ms` 迟到指令终于下达，反应滑行已达 **`73.0 cm`** | 方案 B 单是反应滑行就超红线 `33.0 cm` |
+| `730 → 1,500 ms` | 全程锁定安全静止 | `1,230 ms` 才停在 **`98.0 cm`**（越线 `58.0 cm`），错失防护窗 | 物理安全回路绝不可串联云端与动作块 |
+
+配合三段实听音频可建立完整的具身声学直觉：除上方 Audio Pack v2 紧迫急停口令 [`estop_urgent_zh.wav`](../assets/audio/v2/scenes/estop_urgent_zh.wav) 外，可结合 [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav)（共享增益 `1.3056`，听辨 `0.80 s` 高峰度卡扣瞬态撞击与 `1.55–2.00 s` 持续打滑，高频带通抑低频电机嗡鸣 `85.0 dB`）及真实男声工业车间急停口令 [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav)（`1.20–1.56 s`、`+3.0 dB` 活跃 SNR），验证强噪声环境下本地旁路的紧迫性。
+
 <a name="sec-19-5-4"></a>
 
 ### 19.5.4 智能眼镜端云协同门控要点
@@ -418,12 +454,12 @@ $$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c
 
 > 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **12 道零 GPU 分阶练习（E19-01 ～ E19-12）**收录于《卷三》配套习题册。
 >
-- **10 秒可听崩塌微玩具（`toy12`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 12`，亲耳对比“120 ms 音画失步可听对比”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
-- **打开本章完整习题与分步解析**：[第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 配套习题册（12 题）](../exercises/ex19_embodied-av-avatars-gui-agents.md)
+- **10 秒可听崩塌微玩具（跨章复用 `toy12`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 12`（支持 `--in your_voice.wav`）。注意附加 `--student` 时校验的是第 16 章 `E16-02` 音频信噪比填空；本章 `120 ms` 音画失步与急停实验请直接收听上文 7 段实听 WAV，并联动 `Sim-16` 与下方 `check ch19`。
+- **打开本章完整习题与分步解析**：[第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 配套习题册（12 题 + CAP-19）](../exercises/ex19_embodied-av-avatars-gui-agents.md)
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E19-01` 或 `check ch19`
 
 ## 延伸阅读与核心文献
 
 1. **音画同步标准与口型评测**：ITU-R Recommendation BT.1359-1 (1998); EBU Recommendation R37 (2007); Wav2Lip (`arXiv:2008.10010`).
 2. **音频驱动数字人代表架构**：LivePortrait (`arXiv:2407.03168`); Ditto (`arXiv:2411.19509`); TaoAvatar (`arXiv:2503.17032`); InfiniteTalk (`arXiv:2508.14033`); Wan2.2-S2V (`arXiv:2508.18621`); Live Avatar (`arXiv:2512.04677`); Avatar Forcing (`arXiv:2601.00664`); AvatarForcing (`arXiv:2603.14331`).
-3. **实时看屏、Voice-to-GUI 与具身安全**：MoshiVis (`arXiv:2503.15633`); UITron-Speech (`arXiv:2506.11127`); MiniCPM-o 4.5 (`arXiv:2604.27393`); SocialVLA (`arXiv:2610.02360`); VoiceGuard (`arXiv:2611.19984`); 完整数字人谱系、商用看屏费率与 VLA 清册见[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md).
+3. **实时看屏、Voice-to-GUI 与具身安全**：MoshiVis (`arXiv:2503.15633`); UITron-Speech (`arXiv:2506.11127`); MiniCPM-o 4.5 (`arXiv:2604.27393`); SocialVLA (`arXiv:2610.02360`); VoiceGuard (`arXiv:2611.19984`); 完整数字人谱系、商用看屏费率与 VLA 清册见[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3).

@@ -6,7 +6,7 @@
 >
 > **LLM 工程师快速差分通道**：如果你已熟悉文本 Tokenizer 与自回归解码，本章与文本世界真正不同的核心只有三点：① **音频没有无损 BPE 字典**（§3.1–§3.2：连续潜特征查表不可导，需用 STE 传梯、RVQ 残差接力或无死码 FSQ 网格）；② **语义与声学必须解耦且护住声调**（§3.3：粗语义量化会把普通话四声压平，并行 Split-RVQ 与 VQ+FSQ 混合才不互打）；③ **为什么全模态工业界收敛为“输入连续编码 + 输出离散 Token”的不对称架构**（§3.3.2 决策卡），以及因果环形缓存如何把首包压进 `100 ms`（§3.5）。
 >
-> **前置与动手入口**：本章承接[第 2 章](02_acoustic-frontends-ssl.md)听觉前端，配套两套 10 秒可听微玩具——`.venv/bin/python scripts/omni_lab.py toy 02`（听 RVQ `Q=1` 金属电音与 `160 ms` 硬切喀哒声）与 `omni_lab.py toy 03`（听普通话四声基频压平），默认均基于 Audio Pack v2 现代干声 [`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) 及真实四声母源，并可联动 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 与 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md)。多码本自回归排布见[第 6 章](06_multistream-omni-architectures.md)，连续无 Tokenizer 主干见[第 17 章](17_continuous-and-diffusion-audio-lm.md)。
+> **前置与动手入口**：本章承接[第 2 章](02_acoustic-frontends-ssl.md)听觉前端，配套两套 10 秒可听微玩具——`.venv/bin/python scripts/omni_lab.py toy 02`（听 RVQ `Q=1` 金属电音与 `160 ms` 硬切喀哒声）与 `omni_lab.py toy 03`（听普通话四声基频压平），默认均基于 Audio Pack v2 现代干声 [`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) 及真实四声母源，并可联动 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 与 [HB-01 §1](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-1)。多码本自回归排布见[第 6 章](06_multistream-omni-architectures.md)，连续无 Tokenizer 主干见[第 17 章](17_continuous-and-diffusion-audio-lm.md)。
 
 每秒 `24,000` 个采样点的连续声波没法交给纯离散词表“边听边说”。**神经音频编解码器（Neural Audio Codec）**架起双向压缩桥：编码器把 `2.0 s · 24 kHz` 波形 `(1, 48000)` 按 `1,920×` 因果下采样压成 `25` 帧连续潜特征 `(1, 25, 512)`（每帧 `80 ms`），量化为整数矩阵 `(1, 25, Q)`；解码器或声码器再在数十毫秒内无咔哒还原回 `(1, 48000)` 声波。
 
@@ -180,6 +180,10 @@ $$
 
 *图 3-SVG-1 自左向右对照四代离散化范式：VQ/RVQ 靠可学习中心贴合数据分布，FSQ 靠固定超立方网格免去死码维护，Voxtral 混合架构把 1 级语义 VQ 与多维声学 FSQ 合并发挥各自长处。*
 
+![图 3-ARCH-1：三代神经音频编解码谱系整机架构对照（EnCodec / DAC / S3Tokenizer / X-Codec 2.0 / Voxtral Codec）](../figures/svg/svg_arch_ch03_codec_lineage_encodec_dac_s3.svg)
+
+*图 3-ARCH-1 从整机数据流视角并排对照三代神经编解码谱系：一代声学 RVQ（EnCodec / DAC，`50–86 Hz`、`8–9` 层残差，高保真但多流难建模）、二代语义单流 FSQ（S3Tokenizer 按 `25/50 Hz` 引入 ASR 语义监督，X-Codec 2.0 融合 WavLM 与 `[4]^8` 单码本 `65,536` 网格零死码直入文本 LLM），以及三代混合双支路（Voxtral `12.5 Hz` 将 `7.6%` 语义 VQ 交给主干、把 `36` 维声学 FSQ 拆给并行头）。*
+
 <a name="sec-3-2-1"></a>
 
 ### 3.2.1 均匀与非均匀比特率算术与奠基声学支柱（EnCodec / DAC / MiMo）
@@ -212,7 +216,7 @@ $$
 \end{aligned} \tag{3-12}
 $$
 
-> **符号速译与 15 秒整数心算（`E03-08`）**：$\mathbf{r}_q$ 为扣完前 $q$ 级后的残差，$\mathcal{Q}_q$ 为第 $q$ 级量化器，$\mathrm{SNR}_q$ 衡量重建信噪比（误差能量每降为 `1/10`、SNR 涨 `+10 dB`）。对标量 `100`，第 1 级粗码本选 `90`（残差 **`10`**，SNR 恰为 $10\log_{10}(100^2/10^2) = \mathbf{20\ \mathrm{dB}}$）；第 2 级细码本选 `9`（累计 `99`，残差 **`1`**，SNR 跃升至 **`40 dB`**）。
+> **符号速译与 15 秒整数心算（`E03-08`）**：$\mathbf{r}_q$ 为扣完前 $q$ 级后的残差，$\mathcal{Q}_q$ 为第 $q$ 级量化器，$\mathrm{SNR}_q$ 衡量重建信噪比（误差能量每降为 `1/10`、SNR 涨 `+10 dB`）。用 2 维向量看懂 **2 级 RVQ 整数接力**：设编码器吐出原向量 $\mathbf{z}_e = [10, 6]$——第 1 级粗码本挑出最近邻 $\mathbf{q}_1 = [8, 8]$，算出没吃干净的残差 $\mathbf{r}_1 = [10, 6] - [8, 8] = \mathbf{[+2, -2]}$；第 2 级细码本不再看原向量，只专吃这份残差并精准命中 $\mathbf{q}_2 = [+2, -2]$（残差归零）；解码端把两级相加 $\hat{\mathbf{z}} = [8, 8] + [+2, -2] = \mathbf{[10, 6]}$ 丝毫不差！标量直觉同理：逼近 `100` 时第 1 级选 `90`（残差 `10`，SNR 恰为 `20 dB`），第 2 级选 `9`（累计 `99`、残差 `1`，SNR 跃升至 `40 dB`）。
 
 ![图14 RVQ 残差能量随码本深度的几何衰减与累积信噪比边际收益递减](../figures/fig14_ch03_rvq_residual_decay.png)
 
@@ -251,7 +255,7 @@ $$
 
 ### 3.2.3 单码本亚千比特路线
 
-为让纯文本大语言模型免改结构直接发声，单码本路线（$Q=1$）靠增大单表容量与更强解码器在亚千比特站稳脚跟：**BigCodec**（`arXiv:2409.05377`，`80 Hz`，单码本 $V=8{,}192$，`1.04 kbps`）在 LibriSpeech `test-clean` 上取得 `PESQ-WB 2.68`；**WavTokenizer** 在 `40/75 Hz` 以 `0.48/0.90 kbps` 实现高自然度单流；**Kanade / MioCodec**（`arXiv:2602.00594`）进一步将单层内容–音色解耦压至 **`171～341 bps`**。其余早期多路分组、频域改型与历史过渡编解码器谱系已完整归档至课程站 [`ecosystem.html`](../site/ecosystem.html) 与 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md)。
+为让纯文本大语言模型免改结构直接发声，单码本路线（$Q=1$）靠增大单表容量与更强解码器在亚千比特站稳脚跟：**BigCodec**（`arXiv:2409.05377`，`80 Hz`，单码本 $V=8{,}192$，`1.04 kbps`）在 LibriSpeech `test-clean` 上取得 `PESQ-WB 2.68`；**WavTokenizer** 在 `40/75 Hz` 以 `0.48/0.90 kbps` 实现高自然度单流；**Kanade / MioCodec**（`arXiv:2602.00594`）进一步将单层内容–音色解耦压至 **`171～341 bps`**。其余早期多路分组、频域改型与历史过渡编解码器谱系已完整归档至课程站 [`ecosystem.html`](../site/ecosystem.html#tab-repos) 与 [HB-01 §4](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-4)。
 
 <a name="sec-3-2-4"></a>
 
@@ -342,7 +346,7 @@ $$
 
 ### 3.3.1 Mimi 并行 Split-RVQ 与 WavLM 余弦蒸馏
 
-串联方案把语义蒸馏压在第 0 层 `CB0`，再把残差 $\mathbf{z}_t - \mathbf{q}_0$ 交给声学层 `CB1..7`，声学重建梯度会顺着减号倒灌进 `CB0` 把语义码字染脏。**Mimi**（Kyutai，`arXiv:2410.00037`）改用严格因果 `12.5 Hz`（步幅 `1,920`、每帧 `80 ms`）并行 **Split-RVQ**：把共享潜特征 $\mathbf{z}_t \in \mathbb{R}^{512}$ 分两路投影，语义 1-VQ（$q=1$）与声学独立 RVQ（$q=2,\dots,Q$）互不吃对方残差，查表投回后直接相加送入因果解码器：
+串联方案（如早期语义蒸馏先驱 **SpeechTokenizer**）把语义蒸馏压在第 0 层 `CB0`，再把残差 $\mathbf{z}_t - \mathbf{q}_0$ 交给声学层 `CB1..7`，声学重建梯度会顺着减号倒灌进 `CB0` 把语义码字染脏。**Mimi**（Kyutai，`arXiv:2410.00037`）改用严格因果 `12.5 Hz`（步幅 `1,920`、每帧 `80 ms`）并行 **Split-RVQ**：把共享潜特征 $\mathbf{z}_t \in \mathbb{R}^{512}$ 分两路投影，语义 1-VQ（$q=1$）与声学独立 RVQ（$q=2,\dots,Q$）互不吃对方残差，查表投回后直接相加送入因果解码器：
 
 ```text
 串联 RVQ（残差打架）:   z_t ──→ CB0(语义) ──→ 残差 r1 = z_t - q0 ──→ CB1..7(声学)   [声学梯度沿减号倒灌 CB0]
@@ -408,6 +412,16 @@ $$
 
 *图 16 对比 Mimi `6/8/16` 层截断（分别来自 DualCodec、SAC 与 Qwen3-TTS 单源）与右端同表对比：同在 `2.20 kbps / 200 tok/s` 下，`Qwen3-TTS-Tokenizer-12Hz` 的 `PESQ-WB` 比 Mimi 16 层高出 `0.33`（`3.21` vs `2.88`）。*
 
+![图 3-ARCH-2：Mimi 12.5 Hz Split-RVQ 整机解剖与低帧率新秀对照（Mimi / MOSS / FocalCodec）](../figures/svg/svg_arch_ch03_mimi_moss_focalcodec.svg)
+
+*图 3-ARCH-2 完整解剖 Mimi 端到端因果并行 Split-RVQ 信号流与红线梯度隔离边界，并在底栏紧凑对照无卷积纯因果 Transformer 与单二值码本两条新秀路线。*
+
+#### Mimi 旗舰整机解剖与两路新秀紧凑对照
+
+- **旗舰主讲 · Mimi（12.5 Hz 因果 Split-RVQ）**：输入端 `24 kHz` 波形每攒满 `80 ms`（`1,920` 点）送入 10 层因果 SEANet（步长 `4×5×6×8` 配末端 `2×`，纯卷积视野 `178.3 ms`）与 8 层 `10 s` 滑窗因果 Transformer，产出 `(B, 12.5T, 512)` 潜特征；中段兵分两路并行量化——语义支路经 $\mathbf{W}_{\mathrm{in}}^{\mathrm{sem}}$ 投至 `256` 维过 1 级 `2,048` 码本（`11 bit/帧`，训练期受冻结 `WavLM-L6` 余弦蒸馏、上线剥离），声学支路经 $\mathbf{W}_{\mathrm{in}}^{\mathrm{ac}}$ 进独立 7 级残差 RVQ（`77 bit/帧`，红线斩断残差反传进语义层），两路投回 `512` 维相加后由镜像因果解码器与环形缓存直出 `24 kHz` 波形。**失效边界**：8 层 `1.1 kbps` 专攻全双工极低延迟但重建 `PESQ-WB` 为 `2.25`（升至 16 层 `2.2 kbps` 达 `2.88`）；压至 `<1 kbps` 时声调基频与微弱气声易发闷（源码逐行剖析见 [`HB-01 §2.1`](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-2-1)）。
+- **新秀对照 A · MOSS-Audio-Tokenizer（Cat-Transformer 纯因果无卷积）**：抛弃 SEANet 卷积，改用 `1.6B` 纯因果 Patch 加 Transformer 端到端建模，在 `12.5 Hz / 16-cb / 2.00 kbps` 达 `PESQ-WB 3.41`（轻量 `22M Nano` 亦达 `2.89`），代价是满血版参数与推理算力高于轻量卷积 Codec。
+- **新秀对照 B · FocalCodec（单二值码本 BSQ 50→12.5 Hz）**：以单流球面二值量化（`V=8,192 / 65,536`）兼顾流式与极低码率——`50 Hz / 0.80 kbps` 因果流式仅 `80 ms` 延迟，离线 `@12.5 Hz` 更压至 `0.16 kbps`（`UTMOS 4.22 / dWER 7.94%`），代价是极低码率下回译错词率明显高于 `2 kbps` 档。
+
 <a name="sec-3-3-2"></a>
 
 ### 3.3.2 工业共识决策卡与现役核心支柱
@@ -422,7 +436,7 @@ $$
 > | **核心物理原因** | 声音是连续多源叠加，**零量化损**才能保住背景环境声、音乐和声、微弱笑叹与复杂口音；理解任务只做“多对一”判别，不需要在输入端采样 | 同一句话有无数种合法语速、停顿与音高（**强多峰分布**）；直接对连续波形回归 MSE 会糊成发闷平均声，离散 Softmax 天然支持多峰温度采样、并行深度预测头与 `<100 ms` 因果直解 |
 > | **何时打破不对称？** | 仅需极低延迟纯音频双工闭环时，可采用 **双向离散**（如 Moshi 全程走 Mimi）；追求极致无缝语音编辑或长播客高保真时，输出侧可走 **连续流匹配/扩散**（如 VibeVoice `7.5 Hz` $\sigma$-VAE，见[第 17 章](17_continuous-and-diffusion-audio-lm.md)） | 同左；若强行在输入侧也走低码率离散码本，环境声与副语言细节会在进模型前就被永久截断 |
 
-在输出与双向离散领域，现役核心支柱收敛为四条清晰路线（完整 268 仓与四层许可索引见 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md) 与 [`ecosystem.html`](../site/ecosystem.html)）：
+在输出与双向离散领域，现役核心支柱收敛为四条清晰路线（完整 268 仓与四层许可索引见 [HB-01 §5](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-5) 与 [`ecosystem.html`](../site/ecosystem.html#tab-license)）：
 
 - **因果高保真多码本流式**：**`MOSS-Audio-Tokenizer`**（Apache-2.0，1.6B 纯因果 Transformer 在 `12.5 Hz / 2.00 kbps` 达 `PESQ-WB 3.41`，轻量 22M `Nano` 版达 `2.89`）、**`Qwen3-TTS-Tokenizer-12Hz`**（`arXiv:2601.15621`，16 层 `2.20 kbps` 配 5 层 MTP 与因果 Code2Wav 实现 `97 ms` 首包、`PESQ-WB 3.21 / UTMOS 4.16`）、**`Mimi`**（`12.5 Hz` Split-RVQ 模板）与奠基支柱 **`EnCodec / DAC`**。
 - **无死码 FSQ 与混合双支路**：**`X-Codec 2.0`**（`50 Hz · 0.80 kbps` 单流 FSQ 免改文本 LLM）、**`NeuCodec`**（Apache-2.0，`RTF=0.003`）、**`NVIDIA NanoCodec`**（`arXiv:2508.05835`，`12.5 Hz` 因果 FSQ）与 **`Voxtral Codec`**（`12.5 Hz` 混合 1 语义 VQ + 36 维声学 FSQ，`2.14 kbps`）。
@@ -543,7 +557,7 @@ $$
 
 ### 3.4.3 变帧率（VFR）与声学 BPE 的流式抖动代价
 
-固定网格对长静音和拖长元音一视同仁。把 `8` 帧 `[a, a, a, a, b, c, c, d]` 做**变帧率合并（VFR）**可缩成 `4` 个游程单元 `[a×4, b×1, c×2, d×1]`，**声学 BPE** 则迭代合并高频相邻码对（具体变体与开源实现见 [`ecosystem.html`](../site/ecosystem.html) 与 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md)）。二者适合离线长音频归档，但一旦搬到实时流式就会引发**变长封口抖动**：编码器收到第 1 个 `a` 时必须等到第 5 帧 `b` 抵达才能封口确认连发了 4 个 `a`。
+固定网格对长静音和拖长元音一视同仁。把 `8` 帧 `[a, a, a, a, b, c, c, d]` 做**变帧率合并（VFR）**可缩成 `4` 个游程单元 `[a×4, b×1, c×2, d×1]`，**声学 BPE** 则迭代合并高频相邻码对（具体变体与开源实现见 [`ecosystem.html`](../site/ecosystem.html#tab-repos) 与 [HB-01 §4](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-4)）。二者适合离线长音频归档，但一旦搬到实时流式就会引发**变长封口抖动**：编码器收到第 1 个 `a` 时必须等到第 5 帧 `b` 抵达才能封口确认连发了 4 个 `a`。
 
 <details data-pdf-mode="open-compact"><summary>推导证明：变帧率合并与声学 BPE 压缩比定义（式 3-26）</summary>
 
@@ -583,7 +597,7 @@ $$
 
 ![图 3-SVG-3：转置卷积印章重叠棋盘伪影（K=5, S=2 锯齿 vs K=4, S=2 齐平）与 Vocos 频域 iSTFT 路线对照](../figures/svg/svg_ch03_checkerboard_istft.svg)
 
-*图 3-SVG-3 对比 $K=5, S=2$ 锯齿叠盖与 $K=4, S=2$ 齐平叠盖，下栏展示 Vocos 类频域声码器直接预测复谱并经固定 iSTFT 还原，彻底绕开转置卷积上采样。*
+*图 3-SVG-3 对比 $K=5, S=2$ 锯齿叠盖与 $K=4, S=2$ 齐平叠盖，下栏展示以 **ConvNeXt** 一维深度可分离卷积为骨干的 Vocos 频域声码器直接预测复谱并经固定 iSTFT 还原，彻底绕开转置卷积上采样；声码器与编解码器详细参数红线卡（`ARCH-32` 与流式契约对照）详见 [`HB-01 §3`](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-3)。*
 
 <details data-pdf-mode="open-compact"><summary>推导证明：BigVGAN Snake 周期激活与频域 iSTFT 单位圆相位尾缓存（式 3-28、3-29）</summary>
 

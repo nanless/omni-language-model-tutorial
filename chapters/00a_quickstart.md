@@ -52,6 +52,8 @@
 | **Case 03 · 声码器粗量化** | 通听元音尾音与齿擦音 | 全 `INT4` 伴随持续高频金属电流蜂鸣（混合精度回升 `+27.3 dB`） | [第 14 章](14_streaming-serving-edge.md) |
 | **Case 04 · 四声被压平** | 依次听四个 `/ma/` 音节 | 音高曲线拉成恒定直线，“妈、麻、马、骂”混成一个平板机器音 | [第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) |
 
+> **三个高频缩写一句话白话注**：**FSQ（有限标量量化，Finite Scalar Quantization）**不用训练字典，而是给每一维特征画上几格固定刻度尺并直接四舍五入，天生没有闲置死码；**OLA（重叠相加，Overlap-Add）**在相邻两块音频接缝处留出短暂重叠区，前块淡出、后块淡入平滑过渡，用来消除硬切咔哒声；**INT4（4 比特整数量化）**把原本占 16 比特小数的模型权重压缩成仅 16 档的 4 比特粗整数，大幅省显存，但放进敏感声码器层易引发高频电流杂音。
+
 ### 第二步：3 分钟装好 `.venv` 并跑通 `omni-lab doctor` 与 `toy 01 / 02`
 
 本仓库只需先认清 5 个顶层目录：`chapters/`（26 篇中文主文档，英文在 `chapters_en/`）、`exercises/`（对应独立习题册）、`codes/`（纯 NumPy 核心代码与 `HB-00`–`HB-07` 位于 `codes/chapters/`，14 套单文件可听微玩具位于 `codes/toys/`）、`assets/audio/v2/` 与 `assets/readme/lab/`（Audio Pack v2 试听资产与 14 枚浏览器工具），以及 `scripts/`（统一入口 `omni_lab.py` 与本地预览服务）。
@@ -143,6 +145,8 @@ $$
 
 其中 $R$ 是总比特率（单位 `bps`），$f_r$ 是 token 帧率（默认 `50 Hz`），$Q$ 是残差量化层数（`1..8`），$V_q$ 是每层码本大小（默认 `8`），$L_{\mathrm{buf}}$ 是相邻 token 帧的步进周期（默认 `20 ms`）。把 $Q = 1, 2, 4, 8$ 代入，码率依次为 **`0.15`、`0.30`、`0.60`、`1.20 kbps`**，相对 `256 kbps` 原始 PCM 压缩超 `200×`。
 
+顺手做一道工业级 **10 秒整除心算**：第 1 节流水线里的 `12.5 Hz` 流式编解码器（如 Mimi 8 层，每层 `2,048` 词表占 `11 bit`）总码率为 $12.5\ \mathrm{Hz} \times 8 \times 11\ \mathrm{bit} = \mathbf{1{,}100\ \mathrm{bps}}$（`1.1 kbps`）。拿标准 `16 kHz × 16 bit = 256,000 bps` 原始声波直接相除，压缩比恰为 $256{,}000 / 1{,}100 \approx \mathbf{233\times}$（若相对 `24 kHz × 16 bit = 384,000 bps` 更是压缩 `349×`），正是这逾两百倍的压缩让声音顺利走进大语言模型。
+
 顺手记牢**不补零有效帧数的数法**：为什么总长 $N$ 点的录音切窗宽 $N_{\mathrm{win}}$、帧移 $H$ 时，总帧数等于 $1 + \lfloor (N - N_{\mathrm{win}}) / H \rfloor$？用一把 10 格小尺子（$N=10$、窗宽 $4$、帧移 $2$）就能一眼数清——第 1 帧先占掉 `4` 格，剩下 `6` 格还能向右滑 `6 / 2 = 3` 次，加上第 1 帧共 `4` 帧：
 
 ```text
@@ -215,7 +219,7 @@ print(f"TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms vs {r
 .venv/bin/python scripts/serve_site.py
 ```
 
-离开入门前哨前，用下面 4 条命令做一次完整验通（详细分轨与 4 周路线见[导读第 3 节](00_overview.md#sec-3)，338 题与音频清单见 [`HB-05`](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)）：
+离开入门前哨前，用下面 4 条命令做一次完整验通（详细分轨与 4 周路线见[导读第 3 节](00_overview.md#sec-3)，338 题与音频清单见 [`HB-05`](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md#sec-2)）：
 
 ```bash
 .venv/bin/python scripts/omni_lab.py doctor

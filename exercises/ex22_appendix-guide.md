@@ -430,7 +430,7 @@ $\mathcal{D}_{\mathrm{unif}} = 2021/256 \approx 7.894531$，$\mathcal{D}_{\mathr
 
 ### 22.4.3 Layer-1 端到端综合实战架构蓝图与四红线验收量表（直连 `HB-07`）
 
-本节提供硬件门槛、双主线 Layer-1 工程规格书、30 分钟冷启动清单与统一**四红线 Pass/Fail 验收量表**，完整 GPU 启动命令直连 **[HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**：
+本节提供硬件门槛、双主线 Layer-1 工程规格书、30 分钟冷启动清单与统一**四红线 Pass/Fail 验收量表**，完整 GPU 启动命令直连 **[HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#sec-1)**：
 
 | 实战硬件档位 | 适用主线 | 硬件与预算要求 | 预计工时（M1→M4） |
 |---|---|---|---|
@@ -441,7 +441,7 @@ $\mathcal{D}_{\mathrm{unif}} = 2021/256 \approx 7.894531$，$\mathcal{D}_{\mathr
 > **前 30 分钟冷启动 Checklist**：
 >
 > 1. 运行 `.venv/bin/python scripts/omni_lab.py run appendix_b`（或 `run C08 --trace`），确认 12 案排障快照全部命中；
-> 2. 打开 **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)** 跑通 Workshop 1 的 Tier 0 零费用本地干跑（验证 `GenerationFence` 与 `PhantomRollbackController`）；
+> 2. 打开 **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-01)** 跑通 Workshop 1 的 Tier 0 零费用本地干跑（验证 `GenerationFence` 与 `PhantomRollbackController`）；
 > 3. 按硬件二选一：配置麦克风与 API Key 拉起主线一 WebRTC 通话，或备齐 24 GiB 单卡启动主线二 10 条样本过拟合自检。
 
 #### 实战主线一：亚 400 ms WebRTC 全双工语音智能体（直连 `HB-07 Workshop 1`）

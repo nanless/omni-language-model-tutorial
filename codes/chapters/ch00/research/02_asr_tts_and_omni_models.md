@@ -11,7 +11,7 @@
 
 > **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 4 章](../../../../chapters/04_asr-translation-speaker.md)、[第 5 章](../../../../chapters/05_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
 >
-> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
+> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md#sec-0-1)（`HB-06`）。
 >
 > **实战手册反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.2](../../../../chapters/05_tts-speech-generation.md)。
 
@@ -43,7 +43,7 @@ source ~/venvs/omni-infer-cuda/bin/activate
 uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=5.16.0" "soundfile" "accelerate"
 ```
 
-> **虚拟环境隔离提醒**：按 [`HB-00`](README.md) 与 [`HB-03`](03_training_sft_and_rl_recipes.md) §1.2 原则，上述环境 A 仅用于 `Granite 5.0` 等 `transformers>=5.16.0` 新栈；`CosyVoice 3`、`F5-TTS` 与 `SAM Audio` 各自锁定较旧或独立依赖版本，须分别建立隔离 venv，避免混装在同一环境。
+> **虚拟环境隔离提醒**：按 [`HB-00`](README.md) 与 [`HB-03`](03_training_sft_and_rl_recipes.md#sec-1-2) §1.2 原则，上述环境 A 仅用于 `Granite 5.0` 等 `transformers>=5.16.0` 新栈；`CosyVoice 3`、`F5-TTS` 与 `SAM Audio` 各自锁定较旧或独立依赖版本，须分别建立隔离 venv，避免混装在同一环境。
 
 激活环境 B 后，将下方 20 行脚本保存为 `hello_pocket_tts.py` 并执行（可替换为本地 16 kHz WAV 路径体验零样本克隆）：
 
@@ -213,6 +213,12 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 
 在 [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice)（`CosyVoice 3`）中，文本侧先用 `<|endofprompt|>` 将系统风格提示与参考音转写切开，再允许在目标文本中直接插入行内拼音标签（如 `[háng][zhǎng]`）绕过常规多音字预测，随后由 LLM 生成 25 Hz 8D FSQ 语义 token，交由块感知因果 OT-CFM + HiFTNet 渲染为 24 kHz 波形。
 
+![HB-02 四大核心开源仓源码函数级数据流对照](../../../../figures/svg/svg_arch_hb02_thinker_talker_asr_source_flow.svg)
+
+上图将本节剖析的四套代表仓压缩到同一函数级视图：`qwen3-asr-streaming` 用前置 VAD 跳静音接 4 帧 LCP 稳定器锁字；`funasr` 经 `CIF` 与 `adaptor.py` 三类投影器将声学帧压入 LLM；`Qwen3-Omni` 通过三处同步 `use_audio_in_video` 开关串联抽轨、占位展开与 TMRoPE 对齐；`CosyVoice 3` 以 `<|endofprompt|>` 切分参考转写并经 25 Hz 8D FSQ 驱动流匹配发声。
+
+> **失效红线**：四条源码链中只要漏接入口 VAD 门控、漏传三处同步 `use_audio_in_video` 之一，或省略 `<|endofprompt|>` 分隔符，分别会触发静音复读幻觉、占位 token 长度错配报错与系统提示词被直接朗读。
+
 ---
 
 <a name="sec-3"></a>
@@ -238,6 +244,16 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 2. **TTS 朗读出 Markdown 星号、代码块或读错中文多音字**：不可把书面文本直接送入声学模型；在 LLM 解码端加 `forbidden_tokens` 掩码屏蔽格式符，在 TTS 前端执行非标准词展平（TN），并对高频错读多音字启用行内拼音覆写。
 3. **流匹配 TTS 音色尖锐发飘或出现金属削波**：优先检查 CFG 引导强度 `w_cfg` 是否大于 `3.0` 以及积分步数是否低于 `8` 步（`SAM Audio` 默认无 CFG，优先核查 `reranking_candidates` 与采样率）；将 TTS 的 `w_cfg` 回落至 `1.5～2.5`，并核查输入参考音是否存在背景混响或 16 kHz / 48 kHz 重采样错配。
 4. **音频推理模型开启长 `<think>` 后准确率反降**：若底层模型未经声学锚定蒸馏，长链推理易退化为脱离声学的纯文本脑补；可将思考预算限制在 64～128 token 以内，或切换至经 MGRD 训练的推理 checkpoint（如 `Step-Audio-R1`）。
+
+<a name="sec-3-1"></a>
+
+### 3.1 端到端同声传译（S2ST）双旗舰源码架构对照：SeamlessStreaming 与 Hibiki
+
+![端到端同声传译（S2ST）双旗舰架构对照：SeamlessStreaming vs. Hibiki](../../../../figures/svg/svg_arch_hb02_s2st_seamless_hibiki.svg)
+
+实时语音到语音同声传译存在两条迥异的源码控制流：`SeamlessStreaming` 在多语种编码器后端接入 `EMMA` 动态读写策略，逐帧判定何时发出 `WRITE` 信号输出目标语单元，并通过韵律/声纹保持支路维持原说话人跨语种音色；`Hibiki` 则复用 `Moshi` 12.5 Hz 双流主干，以目标语“内心独白”文本流先导驱动同步译语声学码本生成，免除了独立外部翻译器与 TTS 级联拼接。
+
+> **失效红线**：面对主宾倒装显著的语对（如英译中、德译英），若将 `EMMA` 写入阈值或 `Hibiki` 独白延迟步数压得过低，模型会在动词未听完时抢先误译且无法回撤；此外须注意 `Seamless` 官方预训练权重遵循 `CC-BY-NC-4.0`，商用须走独立授权或改用合规基座。
 
 ---
 
@@ -327,6 +343,12 @@ f5-tts_infer-cli \
   --nfe_step 16 --cfg_strength 2.0 --sway_sampling_coef -1.0 \
   --output_dir ./f5_out
 ```
+
+![对话式与多维解耦 TTS 四家族源码架构对照](../../../../figures/svg/svg_arch_hb02_dialogue_tts_csm_dia_indextts.svg)
+
+单句克隆之外，多轮自然对话与可控表达力演进出四条代表性源码结构：`Sesame CSM` 采用 12.5 Hz 主干配深度解码器双层自回归建模多轮对话韵律；`Dia` 借 `[S1]`/`[S2]` 角色标记与行内笑叹标签在单流中一次性生成双人交互；`IndexTTS 2` 将显式时长控制与音色、情感条件彻底解耦，便于配音卡点；`MegaTTS 3` 与 `Fish S2-Pro` 分别探索稀疏潜扩散和流式多码本自回归以兼顾音色保真与长句稳定性。
+
+> **失效红线**：双人对话合成若未在上下文里持续锚定角色声纹提示，超过三轮后极易出现 `[S1]`/`[S2]` 音色漂移互换；商业产品立项前必须核查许可边界——例如 `Fish S2-Pro` 为研究许可（零免费商用额度，见 [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L10`），不可直接上架生产。
 
 <a name="sec-4-4"></a>
 
@@ -445,6 +467,12 @@ python cli.py --configure --config song_config.toml
 python cli.py --config song_config.toml
 ```
 
+![视频配音（V2A）与多提示指令分离三强拓扑对照](../../../../figures/svg/svg_arch_hb02_v2a_mmaudio_thinksound_samaudio.svg)
+
+视频配音与通用声音分离同样按条件注入方式分化为三套拓扑：`MMAudio` 将 25 Hz 视频帧偏置同步注入多模态 OT-CFM 速度场，在 H100 上不到 2 秒即可合成对齐画面的立体声拟音；`ThinkSound` 先由多模态语言模型产出结构化事件剧本 CoT，再指导 DiT 渲染复杂多事件长音景；`Meta SAM Audio` 则在 48 kHz DAC-VAE 的 464 维双轨潜空间并行预测目标声源与残差，经 16 步 Midpoint ODE 与能量守恒投影输出分离结果。
+
+> **失效红线**：在 `SAM Audio` 中关闭 `predict_spans` 且未提供显式时间锚点时，稀疏突发声源的静默区间容易泄漏背景残差；同时 `MMAudio` 与 `ThinkSound` 预训练权重均存在非商用许可传染（见 [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L06`/`L19`），商用前须独立合规审计。
+
 <a name="sec-4-6"></a>
 
 ### 4.6 `[Tier 2 多卡 80 GiB]` `Qwen3-Omni-30B-A3B` 与 `Step-Audio-R1`（33B）
@@ -518,13 +546,23 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 > 同类开源全双工语音对话推荐关注 Apache-2.0 的 **`Fun-Audio-Chat`**（`arXiv:2512.20156`），详见 [`FunAudioLLM/Fun-Audio-Chat`](https://github.com/FunAudioLLM/Fun-Audio-Chat)，单卡 24 GiB VRAM 即可运行 `examples/infer_s2s.py` 或 Web 服务。
 
+<a name="sec-4-7"></a>
+
+### 4.7 `[Tier 0/1 端侧与模块化]` `Gemma 3n/4`、`Phi-4-Multimodal` 与 `Voxtral` 源码架构对照
+
+![端侧与模块化全模态主干三路线对照：Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral](../../../../figures/svg/svg_arch_hb02_edge_omni_gemma3n_phi4_voxtral.svg)
+
+在单卡 8～16 GiB 显存乃至手机端侧预算下，三套轻量全模态主干采用了不同的参数复用策略：`Gemma 3n / Gemma 4` 借助 `MatFormer` 嵌套子网实现推理期按内存预算动态缩容，无需为多档硬件重复训练独立权重；`Phi-4-Multimodal`（5.6B）冻结语言基座并为语音与视觉各挂独立 LoRA 适配器，从结构上杜绝跨模态训练引发的文本能力遗忘；`Voxtral` 则以低延迟音频编码器直连紧凑语言主干，在开源 `vLLM` 生态中实现端云一体的流式音频理解。
+
+> **失效红线**：部署 `Gemma 4` 时须核对音频能力子集（仅 `E2B`、`E4B` 与 `12B Unified` 包含原生音频分支），避免误拉纯图文权重报错；选型 `Voxtral` 须严分模态许可——识别类权重为 Apache-2.0，而 `Voxtral-4B-TTS` 为非商用 `CC-BY-NC-4.0`（见 [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L02`/`L03`）。
+
 ---
 
 <a name="sec-5"></a>
 
 ## 5. 全景模型谱系、权威榜单与四层许可入口（单源看板）
 
-> **单一事实源直达**：ASR、TTS、音频理解、全模态与音视频生成全量旗舰模型的架构谱系、四层开源许可（含 `Kyutai Pocket TTS` 代码 MIT / 权重门控 `CC-BY-4.0` 与 `L01`–`L29` 陷阱）以及 Matrix 1–7 同口径定量榜单，已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md)**。对拍榜单时须锁定 Open ASR 经典 8 集与 2026 9 集、CosyVoice 3 0.5B/1.5B 与 MMAU `v05.15.25` 同协议口径，且代理分（FAD/CLAP/DeSync）不替代真人盲听。
+> **单一事实源直达**：ASR、TTS、音频理解、全模态与音视频生成全量旗舰模型的架构谱系、四层开源许可（含 `Kyutai Pocket TTS` 代码 MIT / 权重门控 `CC-BY-4.0` 与 `L01`–`L29` 陷阱）以及 Matrix 1–7 同口径定量榜单，已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**。对拍榜单时须锁定 Open ASR 经典 8 集与 2026 9 集、CosyVoice 3 0.5B/1.5B 与 MMAU `v05.15.25` 同协议口径，且代理分（FAD/CLAP/DeSync）不替代真人盲听。
 
 ### 延伸与关联导航
 

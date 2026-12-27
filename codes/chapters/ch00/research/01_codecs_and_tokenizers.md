@@ -11,7 +11,7 @@
 
 > **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 2 章](../../../../chapters/02_acoustic-frontends-ssl.md)与[第 3 章](../../../../chapters/03_neural-codecs-tokenizers.md)，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 七大编解码器隔离配方”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再掌握跨仓张量桥接与复现配方。
 >
-> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部编解码器全景谱系、Pareto 榜单与四层开源许可字典统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [HB-06](06_benchmarks_errata_and_licenses.md)。
+> **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部编解码器全景谱系、Pareto 榜单与四层开源许可字典统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)。
 
 ---
 
@@ -178,6 +178,12 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 - **码本在前 `(B, Q, T)` 阵营**：`Mimi`、`EnCodec`、`DAC`、`NeuCodec`（单码本 `(B, 1, T)`）、`MOSS-Audio-Tokenizer`（`(Q, B, T)`）。
 - **时间在前 `(B, T, Q)` 阵营**：`Qwen-TTS-Tokenizer-12Hz`、MusicGen 延迟网格、本书零 GPU 核 `ch03`/`ch04`（`(T, Q)`）。
 
+![编解码源码张量轴序契约与 N9 静默转置拦截](../../../../figures/svg/svg_arch_hb01_codec_tensor_axis_contract.svg)
+
+对照上图自左向右看清三仓轴序桥接与防呆门禁：`Mimi` 输出 `(B, 8, 25)`、`NeuCodec` 输出单码本 `(B, 1, 50)`、`S3Tokenizer` 输出 `(B, 25)` 并伴随有效长度 `lens`，三路张量必须统一穿过 `to_canonical_bqt()` 并显式声明 `src_layout`，再按目标下游分别转出 `BTQ`、`BQT` 或带掩码 `BT`。图中右栏标出的三大高危暗坑（漏转置、方形张量 `T = Q = 8` 歧义、遗漏 `lens` 吞入右补齐帧）在运行期均不抛维度异常，必须用显式 `assert codes.shape` 校验拦截。
+
+> **失效红线**：在 `T == Q` 的短语音分块或变长批处理中绕过 `src_layout` 与有效长度 `lens` 校验时，下游会把码本维误读为时间步或把尾部补零当有效语流解码，静默输出无意义噪声且无报错日志。
+
 下表给出 7 个核心复现对象与本书零 GPU 核的精确张量契约：
 
 | 编解码器 / 封装接口 | 编码输入波形轴序 | 编码输出离散码轴序 | 码本数 $Q$ 与索引范围 | 解码输出波形轴序 | 帧步长（采样点数） |
@@ -343,6 +349,16 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 | **权重非商用隔离（`X-Codec 2.0` / `EnCodec`）** | 二者代码为 MIT，但官方预训练权重为 **CC-BY-NC-4.0** | 商业产品误用预训练权重将触发合规阻断；商用单码本应直接改用 Apache-2.0 且无 NC 污染的 **NeuCodec** |
 
 > **EnCodec 与 Mimi 步长速查备忘**：`EnCodec` 24 kHz 单声道因果编码器下采样步长为 `(2, 4, 5, 8)`（解码器逆序 `(8, 5, 4, 2)`），且其 48 kHz 立体声版为**非因果**模式；`Mimi` 编码器下采样步长为 `(4, 5, 6, 8)` 加 Transformer 后置步长 `2`，总下采样率 `1920×`。
+
+<a name="sec-3-1"></a>
+
+### 3.1 四大神经声码器源码架构对照：BigVGAN v2、Vocos、HiFTNet 与 Code2Wav
+
+![四大神经声码器源码架构对照：上采样伪影、频域 iSTFT 与因果直出](../../../../figures/svg/svg_arch_hb01_vocoders_bigvgan_vocos_code2wav.svg)
+
+解码侧的波形还原架构直接决定高频保真度与首包延迟：时域转置卷积路线以 `BigVGAN v2` 为代表，借抗混叠低通滤波与周期激活 `SnakeBeta` 抑制高频谐波混叠，但非因果感受野不适合超低延迟单帧流式；频域预测路线以 `Vocos` 与 `HiFTNet` 为代表，前者直接预测幅度与相位谱再经 `iSTFT` 还原以消除转置卷积棋盘格伪影，后者叠加 $f_0$ 谐波激励支路支撑 `CosyVoice 2/3` 高自然度人声；严格因果直出路线以 `Qwen-TTS` 的 `Code2Wav` 为代表，凭因果卷积 `[8, 5, 4, 3] × [2, 2] = 1920×` 实现 97 ms 首包流式输出。
+
+> **失效红线**：对非因果 `BigVGAN v2` / `Vocos` 采用硬切分块推理，或将声码器末两层与波形投影头压至 INT4，会在分块拼接边界产生周期性咔哒爆音，并在 4～8 kHz 擦音段诱发不可逆金属蜂鸣。
 
 ---
 
@@ -604,7 +620,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ## 5. 全景选型、Pareto 榜单与四层开源许可入口（单源看板）
 
-> **单一事实源直达**：全部编解码器与 SSL 编码器全景谱系、LibriSpeech `test-clean` / 超低码率 Pareto 定量榜单以及四层开源许可（代码 × 权重 × 上游数据 × 依赖）已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染），商用许可红绿灯与 `L01`–`L29` 陷阱详表见 **[HB-06](06_benchmarks_errata_and_licenses.md)**，权威重测口径见 [`docs/source-authority.md`](../../../../docs/source-authority.md)。
+> **单一事实源直达**：全部编解码器与 SSL 编码器全景谱系、LibriSpeech `test-clean` / 超低码率 Pareto 定量榜单以及四层开源许可（代码 × 权重 × 上游数据 × 依赖）已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染），商用许可红绿灯与 `L01`–`L29` 陷阱详表见 **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**，权威重测口径见 [`docs/source-authority.md`](../../../../docs/source-authority.md)。
 
 ---
 

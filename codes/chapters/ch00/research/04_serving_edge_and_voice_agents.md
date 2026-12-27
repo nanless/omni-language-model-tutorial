@@ -11,7 +11,7 @@
 
 > **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 9 章](../../../../chapters/09_full-duplex-dialogue.md)（全双工对话）、[第 10 章](../../../../chapters/10_voice-agent-engineering.md)（Voice Agent 工程）与 [第 14 章](../../../../chapters/14_streaming-serving-edge.md)（流式推理与端侧部署），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
 >
-> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部端侧运行时谱系与四层许可统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 营 1](07_capstone_voice_agent_and_omni_sft.md)。
+> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部端侧运行时谱系与四层许可统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-ops) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 营 1](07_capstone_voice_agent_and_omni_sft.md#ws-01)。
 
 ---
 
@@ -104,6 +104,16 @@ uv pip install "livekit-agents[openai]==1.9.3" "livekit-plugins-openai==1.9.3" \
 | **`audioEl.muted = false`（Chromium Bug 687574）** | 将 WebAudio 输出经 `MediaStreamDestination` 桥接至隐藏 `<audio>` 以激活 AEC3 参考 | 设 `muted=true` 或直连 `audioCtx.destination` 会切断回声消除参考支路，触发剧烈啸叫与自打断 |
 | **`generation_id` 代际围栏（`Gander`）** | 每次用户打断改向立即递增任务代际号，拦截旧后台任务的迟到回调 | 缺失围栏会导致旧工具调用在话题切换后异步返回，向用户播报早已过期的错误结果 |
 
+<a name="sec-1-4"></a>
+
+### 1.4 闭源商业实时全模态 API 黑盒契约与开源自托管对照
+
+![闭源商业实时全模态 API 黑盒契约与开源级联对照](../../../../figures/svg/svg_arch_hb04_closed_omni_contracts.svg)
+
+上线实时语音产品时，闭源 API 与自托管开源栈的核心边界体现在协议契约与控制权：OpenAI `gpt-realtime / gpt-live-1.2` 将低延迟口语前台与慢工具/深推理后台解耦并暴露会话事件帧；Google `gemini-live-1 / gemini-live-duplex-1` 通过 `v1beta` 协议承接原生双向音视频流；二者均为黑盒推理，而下栏白盒自托管栈则提供可审计的权重、可控客户端回声前端与零云端锁定，但需自担 GPU 编排与尾延迟 SLA。
+
+> **失效红线**：重度依赖闭源实时 API 时，若未冻结静态系统提示词触发前缀缓存、或未在网关层预留自托管回退通道，长通话将遭遇 $O(K^2)$ 计费放大并在旧版接口退市窗口触发服务中断（最新退市排期见 [全景生态看板](../../../../site/ecosystem.html#tab-pricing)）。
+
 ---
 
 <a name="sec-2"></a>
@@ -191,6 +201,12 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 2. **网关调度与状态服务**：由 `worker_pool.py` 维护 LRU KV-Cache 会话亲和调度；FIFO 等待队列上限设为 `1000` 并配 EMA 等待时间预估；同步提供 `ref_audio_registry` 参考音色登记与 `session_recording` 会话录制。
 3. **工作节点与双后端**：网关将请求下发至 `worker.py` 与 `runtime/{session,events,protocol}.py`，并支持两条推理后端——**路径 A** 为 `py_backend/server.py`（`UnifiedProcessor` + `SileroVAD`），**路径 B** 为 C++ `llama-omni-server`（零 Python GIL 端侧与高密度后端）。
 
+![MiniCPM-o 4.5 生产级 Gateway / Worker / Backend 部署拓扑](../../../../figures/svg/svg_arch_hb04_minicpmo45_gateway_worker_deploy.svg)
+
+对照上图三层隔离结构：无状态 `:8000` `Gateway` 仅承接 WebRTC/WSS 接入、排队与会话路由，支持滚动重启不中断存量算力池；`Worker` 层封装 1 Hz TDM 会话状态机与 `< 0.1 ms` 单工/半双工/全双工模式热切；底层 `Backend` 在单卡约 `21.5 GiB` 显存内可按部署密度无缝切换 Python `UnifiedProcessor` 或纯 C++ `llama-omni-server`。
+
+> **失效红线**：若网关层缺失基于 `session_id` 的 LRU 亲和路由导致同一会话漂移到空闲 Worker，全双工 KV 缓存会被迫重建，引发数秒级首包停顿与历史上下文断裂。
+
 ---
 
 <a name="sec-3"></a>
@@ -250,6 +266,12 @@ void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, 
 ```
 
 > **架构与单元边界限制**：`llama_memory_seq_rm` 配合 `llama_memory_seq_add(-n_discard)` 仅适用于纯 RoPE 注意力主干（如 Qwen3-8B），在包含线性注意力或 SSM 递推状态的混合架构（如 Qwen3.5-Omni 的 3:1 Gated DeltaNet）上无法直接局部平移。此外，驱逐区间必须严格对齐完整的 `<unit>...</unit>` 边界，以免截断跨模态起止符导致状态机错位。
+
+![llama.cpp-omni 端侧零 Python 16 GiB 部署与滑窗 KV 解剖](../../../../figures/svg/svg_arch_hb04_llamacpp_omni_gguf_threads.svg)
+
+上图三栏汇总了 `llama.cpp-omni` 在 16 GiB 统一内存内跑通全双工的三项源码工程支柱：顶栏将模型拆为五路异构 GGUF（总运存约 10～12 GiB，其中 `#1 VPM` 卸载 CoreML/ANE、`#3 LLM` 压至 `Q4_K_M ~4.9 GiB`、`#5 Token2Wav` 保持 28-tok 滑窗）；中栏以三线程无锁环形队列隔离 `llama_mtx`、每 25 token 刷新声码器，使稳态吞吐仅受最慢单级约束；底栏展示 4,000 / 3,500 双水位迟滞驱逐与 `n_discard = 500` RoPE 后缀左移内存布局。
+
+> **失效红线**：若把 `#2 APM` 或 `#5 Token2Wav` 一并激进量化至 4-bit，或在滑窗驱逐后漏掉 `llama_memory_seq_add(-n_discard)`，分别会导致高频语音清晰度断崖跌落以及长通话约 40 秒后的位置错位乱码。
 
 <a name="sec-3-3"></a>
 
@@ -344,7 +366,13 @@ class TaskLedgerAnatomy:
 | `asr_process.py`<br>`media_timeline.py`<br>`screen.py` | `AudioCaptureTimeline`<br>`LatestScreenFrameBuffer`<br>`ScreenFrameRateGate` | **双轨可信绑定**：小脑直接听原始波形感知停顿与打断，受管 `faster-whisper-large-v3` 则为后台大脑生成高准确度可信文本指令，并将摄像头/屏幕最新帧按统一时间戳对齐到对应语音轮次 |
 | `providers/codex.py`<br>`worker_tool_router.py`<br>`worker_tools_mcp.py` | 可插拔后台大脑 + 无依赖 Stdio MCP 工具服务 | 后台大脑（如 `codex app-server --stdio`）通过鉴权路由反向调用 3 个与厂商解耦的拉取式工具：`context_fetch`（按需拉取历史轮次/工件/视频帧）、`memory_search`（检索跨会话记忆）与 `share`（将已核验的阶段性里程碑推送回实时口语播报） |
 
-`Gander` 在 **Full-Duplex-Bench v2/v3**（`arXiv:2510.07838` / `arXiv:2604.04847`）、Daily-Omni 与 WorldSense 上的完整对比成绩统一托管于正文第 10 章 `§10.1.3` 与 [手册 06](06_benchmarks_errata_and_licenses.md)，此处给出推荐的 3 卡隔离启动拓扑：
+`Gander` 在 **Full-Duplex-Bench v2/v3**（`arXiv:2510.07838` / `arXiv:2604.04847`）、Daily-Omni 与 WorldSense 上的完整对比成绩统一托管于正文第 10 章 `§10.1.3` 与 [手册 06](06_benchmarks_errata_and_licenses.md#sec-2-1)，此处给出推荐的 3 卡隔离启动拓扑：
+
+![Gander 双脑协同、TaskLedger 代际围栏与 Stdio MCP 源码拓扑](../../../../figures/svg/svg_arch_hb04_gander_taskledger_mcp_arch.svg)
+
+上图完整勾勒了 `Gander` 的非阻塞双脑数据流：16 kHz 音频与 1 FPS 画面一路进 `lean_realtime.py` 维持 1 Hz 因果口语小脑，另一路经 `asr_process.py` 转成高可信文本送入 `codex app-server` 后台大脑；2,117 行 `TaskLedger` 在两者之间立起执行代际校验门（`event_gen == active.gen_id ?`），任何后台结果与 `worker_tools_mcp.py` 无依赖 Stdio MCP 工具回调都必须通过代际核验后才能经 `task_resolve` 或 `share` 汇入口语播报。
+
+> **失效红线**：若后台大脑直接旁路 `TaskLedger` 代际校验门向 TTS 推送异步文本，或未在 `task_resolve` 权限审批时核对 `request_id` 与当前代际，用户在改向打断后仍会听见过期任务插播或误批准旧代际高风险操作。
 
 ```bash
 # 隔离环境骨架：Gander 3 卡隔离部署（GPU 0 Thinker / GPU 1 解耦 Talker / GPU 2 ASR）
@@ -532,13 +560,19 @@ if __name__ == "__main__":
 - **`Align Your Flow`**（`arXiv:2506.14603`）：NVIDIA 连续时间流映射蒸馏。
 - **`DMD2`**（`arXiv:2405.14867`）：改进分布匹配蒸馏，直接驱动 `DMOSpeech 1/2`（`2410.11097` / `2507.14988`）。
 
+![量化、少步蒸馏、动态剪枝与三大异构端侧栈全景（HB-04 / Ch14）](../../../../figures/svg/svg_arch_hb04_quant_distill_edge_stacks.svg)
+
+上图从算法压缩到端侧运行时打通两层工程视图：上栏串起 `QuaRot`/`KIVI` 抗离群值量化（严守 `sm_80` 禁原生 FP8 红线）、`IntMeanFlow`/分布匹配 1～4 NFE 少步流蒸馏与 `SPAR-K` 周期复位稳长程 KV；下栏并排对照 `ExecuTorch`（移动端防 NPU 算子静默回落 CPU）、`mlx-audio`（Mac / iOS 统一内存原生并行）与 `LiteRT` / 浏览器端（零安装零上传）三大异构端侧栈，并在末端经声码器 Overlap-Add 拼接出连续无爆音波形。
+
+> **失效红线**：在 Ampere `sm_80` 卡强启原生 FP8、或端侧编译未拦截算子回落 CPU 时，前者直接触发硬件不支持报错，后者会让移动端 `RTF` 骤升至 `> 1.0` 并迅速触发热节流降频。
+
 ---
 
 <a name="sec-6"></a>
 
 ## 6. 端侧与移动端运行时全景入口（单源看板）
 
-> **单一事实源直达**：九大端侧与移动端语音/全模态运行时（`whisper.cpp`、`llama.cpp`、`faster-whisper`、`mlx-audio`、`LiteRT-LM`、`sherpa-onnx`、`ExecuTorch`、`MNN`、`transformers.js`）的量化特性、硬件后端与四层许可边界已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md)**（端侧 TTS 许可警示见 `L16` / `L22`）。Apple Silicon 笔记本快速本地联调可在隔离环境安装 `mlx-audio` 后运行 `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`。
+> **单一事实源直达**：九大端侧与移动端语音/全模态运行时（`whisper.cpp`、`llama.cpp`、`faster-whisper`、`mlx-audio`、`LiteRT-LM`、`sherpa-onnx`、`ExecuTorch`、`MNN`、`transformers.js`）的量化特性、硬件后端与四层许可边界已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-ops)**（由 [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**（端侧 TTS 许可警示见 `L16` / `L22`）。Apple Silicon 笔记本快速本地联调可在隔离环境安装 `mlx-audio` 后运行 `mlx_audio.server --host 127.0.0.1 --port 8090 --vad-model mlx-community/silero-vad`。
 
 ---
 
@@ -658,7 +692,7 @@ if __name__ == "__main__":
     asyncio.run(main(os.environ["DAILY_ROOM_URL"], os.environ["DAILY_TOKEN"]))
 ```
 
-> **运行与验证**。准备 Daily 房间地址和令牌，以及 Deepgram、OpenAI、Cartesia 的密钥。按账号可用资源设置 `OPENAI_MODEL` 和 `CARTESIA_VOICE_ID`。让用户在回答中途插话，比较 `agg.assistant()` 记录与客户端上报的 `played_ms`。输出队列已清空时，设备仍可能有积压。按实际已播前缀回滚，并隔离上一轮的迟到结果，见 [HB-07](07_capstone_voice_agent_and_omni_sft.md) §2.2～§2.3。
+> **运行与验证**。准备 Daily 房间地址和令牌，以及 Deepgram、OpenAI、Cartesia 的密钥。按账号可用资源设置 `OPENAI_MODEL` 和 `CARTESIA_VOICE_ID`。让用户在回答中途插话，比较 `agg.assistant()` 记录与客户端上报的 `played_ms`。输出队列已清空时，设备仍可能有积压。按实际已播前缀回滚，并隔离上一轮的迟到结果，见 [HB-07](07_capstone_voice_agent_and_omni_sft.md#ws-01) §2.1 与 §3.1。
 
 #### 蓝图 C：`Kyutai Unmute`（为任意文本 LLM 赋予低延迟语音外壳）
 
@@ -815,9 +849,9 @@ async def test_barge_in_backchannel_and_generation_fence():
 ## 延伸与关联导航
 
 - 全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 9 章（[`09_full-duplex-dialogue.md`](../../../../chapters/09_full-duplex-dialogue.md)）与 VAD 施密特滞回边界 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)。
-- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 10 章（[`10_voice-agent-engineering.md`](../../../../chapters/10_voice-agent-engineering.md)）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md)。
+- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 10 章（[`10_voice-agent-engineering.md`](../../../../chapters/10_voice-agent-engineering.md)）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md#sec-3-3)。
 - 流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 14 章（[`14_streaming-serving-edge.md`](../../../../chapters/14_streaming-serving-edge.md)）。
 - 前端阵列增强与生成式降噪幻觉边界：详见正文第 18 章（[`18_spatial-array-enhancement-bridge.md`](../../../../chapters/18_spatial-array-enhancement-bridge.md)）与 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。
 - 具身音视频虚拟人同步漂移与端侧范式：详见正文第 19 章（[`19_embodied-av-avatars-gui-agents.md`](../../../../chapters/19_embodied-av-avatars-gui-agents.md)）与 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)。
-- 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
-- 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E09`、`E10`、`E14` 练习组（对应兼容代码目录 `ch11`、`ch12`、`ch13`）。
+- 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md#ws-01)。
+- 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md#sec-5-1) 中的 Lab 4、Lab 6 及 `E09`、`E10`、`E14` 练习组（对应兼容代码目录 `ch11`、`ch12`、`ch13`）。

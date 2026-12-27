@@ -14,7 +14,7 @@
 4. **事故四 · 小样本 FAD 虚高毙掉好模型（[§15.7.3](#sec-15-7-3)）**：两组同分布音频只抽 `40` 条算朴素 Fréchet 音频距离，随机抽样抖动税把距离顶高超 **`200%`**，让团队误杀表现优秀的候选版本。
 5. **事故五 · 盲测样本不够靠蒙（[§15.7.1](#sec-15-7-1)）**：600 场盲测里领先十几 Elo 分就急着发战报宣布登顶，一算 95% 置信区间宽近 90 分——连抛硬币的随机涨落都没跑赢。
 
-全书 88 项语料/基准、完整 7 赛道动态榜单切片、商业 API 价目与 `L01–L29` 四层许可全账统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html)、实战研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。配套零 GPU 代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)，互动微模拟器为 [**Sim-12：WER/CER/MER 归一化陷阱实验室**](../assets/readme/lab/sim12_wer_cer_mer_diff.html)。
+全书 88 项语料/基准、完整 7 赛道动态榜单切片、商业 API 价目与 `L01–L29` 四层许可全账统一归档于课程站 [**全景生态看板（ecosystem.html）**](../site/ecosystem.html#tab-sota)、实战研究手册 [**`HB-06 §1`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1) 与快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。配套零 GPU 代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)，互动微模拟器为 [**Sim-12：WER/CER/MER 归一化陷阱实验室**](../assets/readme/lab/sim12_wer_cer_mer_diff.html)。
 
 ### 本章核心符号速查
 
@@ -39,7 +39,7 @@
 
 ### 15.1.1 五类评测污染排查、三隔离铁律与设备混杂正交消除
 
-一份看似漂亮的测试集得分，常常只是模型记住了文本答案、撞上了训练原声，或者偷看了麦克风底噪。评测集入库前先过五道防污染安检（大规模训练语料去重见[第 11 章](11_data-engineering-and-multimodal-pretraining.md)，88 项语料明细见 [`HB-06 §1`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+一份看似漂亮的测试集得分，常常只是模型记住了文本答案、撞上了训练原声，或者偷看了麦克风底噪。评测集入库前先过五道防污染安检（大规模训练语料去重见[第 11 章](11_data-engineering-and-multimodal-pretraining.md)，88 项语料明细见 [`HB-06 §1`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1)）：
 
 | 污染类型 | 典型症状与代表语料 | 第一排查动作 |
 |---|---|---|
@@ -131,7 +131,17 @@ $$
 N_C + N_S + N_D = N, \qquad N_C + N_S + N_I = M, \qquad \mathrm{WER} = \frac{N_S + N_D + N_I}{N} \tag{15-2, 15-3, 15-4}
 $$
 
-其中 $N$ 与 $M$ 分别为参考与假设序列长度。以 6 词句对 `["turn","on","living","room","warm","lights"]` 对 `["turn","off","living","warm","white","lights"]` 为例：$N_C=4$，`on→off` 占 1 次替换，漏 `room` 占 1 次删除，多 `white` 占 1 次插入，守恒 $4+1+1=6=N$，得 $\mathrm{WER} = 3/6 = \mathbf{50.0\%}$。由 $\mathrm{WER} - 1 = (N_I - N_C)/N$ 立即可见：**错误率没有 `100%` 上限**，只要静音循环幻觉导致插入数 $N_I > N_C$ 就会突破 `100%`（2 词参考后多插 8 词得 `400%`）。汉语按单字切算 **CER**；中英混说按“汉字逐字 + 英文数字按词”切算 **MER**。
+其中 $N$ 与 $M$ 分别为参考与假设序列长度。先看一张 `4×4` 动态规划（DP）整数填表走查，比较参考 `"我爱唱歌"`（$N=4$）与假设 `"我唱歌了"`（$M=4$）：字符相等取左上角 $D[i-1,j-1]$，不等则取左上（替换）、正上（删除）、正左（插入）三格最小值加 `1`：
+
+| 参考 \ 假设 | `∅` | `我` | `唱` | `歌` | `了` | 回溯步与操作 |
+|---|---:|---:|---:|---:|---:|---|
+| **`∅`** | **`0`** | `1` | `2` | `3` | `4` | 起点 `(0,0)` |
+| **`我`** | `1` | **`0`** | `1` | `2` | `3` | `(1,1)` 匹配 `"我"`（$N_C=1$） |
+| **`爱`** | `2` | **`1`** | `1` | `2` | `3` | `(2,1)` 正下走，**删除 `"爱"`**（$N_D=1$） |
+| **`唱`** | `3` | `2` | **`1`** | `2` | `3` | `(3,2)` 匹配 `"唱"`（$N_C=2$） |
+| **`歌`** | `4` | `3` | `2` | **`1`** | **`2`** | `(4,3)` 匹配 `"歌"` → `(4,4)` **插入 `"了"`**（$N_I=1$） |
+
+核对守恒律：$N_C=3,\ N_S=0,\ N_D=1,\ N_I=1$，满足 $3+0+1=4=N$ 与 $3+0+1=4=M$，总编辑距离 `2`，得 $\mathrm{CER} = (0+1+1)/4 = \mathbf{50.0\%}$。再看 6 词英文句对 `["turn","on","living","room","warm","lights"]` 对 `["turn","off","living","warm","white","lights"]`：$N_C=4$，`on→off` 占 1 次替换，漏 `room` 占 1 次删除，多 `white` 占 1 次插入，守恒 $4+1+1=6=N$，得 $\mathrm{WER} = 3/6 = \mathbf{50.0\%}$。由 $\mathrm{WER} - 1 = (N_I - N_C)/N$ 可见：**错误率没有 `100%` 上限**，只要静音循环幻觉导致插入数 $N_I > N_C$ 就会突破 `100%`（2 词参考后多插 8 词得 `400%`）。汉语按单字切算 **CER**；中英混说按“汉字逐字 + 英文数字按词”切算 **MER**。
 
 判断两套 ASR 相差 `0.3 pp` 是否显著时，**禁用逐句 $t$ 检验**（短长句权重悬殊且零错句严重偏态），改用 **Paired Bootstrap 配对自助法**（同批句子绑定有放回重抽 10,000 轮词数加权 $\Delta\mathrm{WER}$，95% 区间不含 `0` 才算真领先）；整场会议则用 NIST `MAPSSWE`。
 
@@ -182,7 +192,7 @@ Whisper 英文归一化器在实战中埋着五大雷区：① **ITN 数字货�
 
 现在算两种相似度：① 拿斜边和正北的**原始真人参考**比（**`SIM-o`**），余弦值等于邻边比斜边：**`4 / 5 = 0.80`**，老老实实扣掉了染色失真；② 如果你把真人参考也塞进同一个有损编解码器重建一遍再比（**`SIM-r`**），参考向量也被掰斜到了同一条 `3-4-5` 斜边上！两条重合斜边夹角为 `0°`，余弦值瞬间虚飙成 **`5 / 5 = 1.00`**！
 
-放进带新句内容分量 $\eta \mathbf{v}_1$ 的三维正交模型里，就能精准写出 `SIM-o` 与 `SIM-r`（`E15-06`，完整有理化证明已收入[附录 C](23_appendix-advanced-math.md)）：
+放进带新句内容分量 $\eta \mathbf{v}_1$ 的三维正交模型里，就能精准写出 `SIM-o` 与 `SIM-r`（`E15-06`，完整声码器共偏有理化证明已收入[附录 C §23.3.2](23_appendix-advanced-math.md#sec-23-3-2)）：
 
 $$
 \mathrm{SIM\text{-}o} = \mathbf{e}_{\mathrm{gen}}^\top \mathbf{e}_{\mathrm{ref}} = \frac{\gamma}{\sqrt{\gamma^2 + \eta^2 + \beta_{\mathrm{col}}^2}}, \qquad
@@ -222,7 +232,7 @@ $$
 
 ## 15.4 榜单取证示范与三维统一帕累托坐标系
 
-动态榜单和云端商业报价每季度都在洗牌，正文不堆砌会迅速过时的 6 赛道切片和价目表——**其余 6 赛道完整动态榜单、七项已饱和老基线与最新商业 API 价目已统一迁至课程站 [`ecosystem.html`](../site/ecosystem.html) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**。本节只做两件不过期的事：先拿 **Open ASR** 做一套完整的榜单取证示范，再建立贯穿全书六大范式 A–F 的**“听感 × 语义 × 交互延迟”三维统一帕累托坐标系**。
+动态榜单和云端商业报价每季度都在洗牌，正文不堆砌会迅速过时的 6 赛道切片和价目表——**其余 6 赛道完整动态榜单、七项已饱和老基线与最新商业 API 价目已统一迁至课程站 [`ecosystem.html#tab-sota`](../site/ecosystem.html#tab-sota) 与 [`HB-06 §2.1`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-1)**。本节只做两件不过期的事：先拿 **Open ASR** 做一套完整的榜单取证示范，再建立贯穿全书六大范式 A–F 的**“听感 × 语义 × 交互延迟”三维统一帕累托坐标系**。
 
 <a name="sec-15-4-1"></a>
 
@@ -238,7 +248,20 @@ Hugging Face Open ASR Leaderboard 存在三套**不可混排**的版本：经典
 | **Parakeet-TDT-0.6B**（v2 / v3） | `6.05` / `6.32` | N/A / `6.95` | N/A / `11.50` | A100 `3,386` / H200 v3 `14,320` | CC-BY-4.0；经典 8 集速度前沿 |
 | **Whisper-large-v3**（1.55B 基线） | `7.44` | `8.24` | `13.73` | A100 `145.5` / H200 `471` | MIT；99 语跨版锚定基线 |
 
-**四步取证法（适用于任何音频榜单）**：① **先盯跨版锚点**：同一款 `Whisper-large-v3` 从 8 集 `7.44%` 涨到 9 集 `8.24%`（`+0.80 pp`），证明跨列绝不可直接相减；② **死守 `N/A` 隔离**：缺同口径读数的模型只在有共同读数的列内对比（如 9 集内比 Cohere、Qwen3 与 Whisper）；③ **核对硬件与批规模**：A100 经典 8 集前沿是 `Canary-Qwen-2.5B`（`5.63%`）与 `Parakeet v2`（`6.05%`），不能把 H100 批 128 测速直接拿去压 A100 单批；④ **中文与前沿任务换专用集**：中文看 `FireRedASR2S` / `Qwen3-ASR`（AISHELL-2 / SpeechIO），音频推理、全双工、零样本 TTS、编解码、音视频与音乐防伪全赛道动态榜请直达 [`ecosystem.html`](../site/ecosystem.html)。
+**四步取证法（适用于任何音频榜单）**：① **先盯跨版锚点**：同一款 `Whisper-large-v3` 从 8 集 `7.44%` 涨到 9 集 `8.24%`（`+0.80 pp`），证明跨列不可直接相减；② **死守 `N/A` 隔离**：缺同口径读数的模型只在有共同读数的列内对比（如 9 集内比 Cohere、Qwen3 与 Whisper）；③ **核对硬件与批规模**：A100 经典 8 集前沿是 `Canary-Qwen-2.5B`（`5.63%`）与 `Parakeet v2`（`6.05%`），不能把 H100 批 128 测速直接拿去压 A100 单批；④ **中文与前沿任务换专用集**：中文看 `FireRedASR2S` / `Qwen3-ASR`（AISHELL-2 / SpeechIO），音频推理、全双工、零样本 TTS、编解码、音视频与音乐防伪全赛道动态榜请直达 [`ecosystem.html#tab-sota`](../site/ecosystem.html#tab-sota)。
+
+> **Case-07 · 6 大标杆评测集真实样题 × 自动裁判防骗卡片**
+>
+> 下表为全书六大赛道各配一条实存音频探针与对应自动裁判防骗红线，上线验收前可直接拉取同源样本逐项实听核验：
+>
+> | 标杆评测集与赛道 | 真实样题描述与实存音频探针 | 自动裁判主指标与防骗红线 |
+> |---|---|---|
+> | **1. Open ASR / AISHELL-2（转写）** | 3.2 s 咖啡馆自然中文朗读：[`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) | 原始 + 双边幂等归一化 WER/MER 与 Paired Bootstrap；防标点抹除假 `0%` |
+> | **2. Seed-TTS-Eval / CV3-Eval（克隆 TTS）** | 纯净中文女声参考母源：[`zh_female_clean.wav`](../assets/audio/real_voice/downloaded/zh_female_clean.wav) | 跨模型只认 **`SIM-o`** + 同面板 CMOS；禁用 `SIM-r` 染色跨栈排榜 |
+> | **3. DEAF / MMAU-Pro（副语言理解）** | 字面褒义配反讽语调样本：[`sarcasm_zh_ironic.wav`](../assets/audio/v2/scenes/sarcasm_zh_ironic.wav) | 强制双序互换 AudioJudge + 音频置零消融；防 `84%` 文本劫持与 `52%` 换序翻转 |
+> | **4. Full-Duplex-Bench v2/v3（全双工）** | 双声道实时打断礼让样题：[`duplex_bargein_yield_stereo.wav`](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav) | 核查抢话接管率 TOR、止语延迟与帧移 $\mathrm{RTF}_{\mathrm{hop}}$；防除滑窗总长低报 `4×` |
+> | **5. 静音幻觉 + 声景理解（CHiME / AudioCaps）** | 静音复读触发源 [`ch05_silence_halluc_trigger.wav`](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) 与警报叠人声 [`ch07_scene_alarm_plus_voice.wav`](../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav) | 紧盯插入数 $N_I$ 突破 `100%` 上界与非语音事件忠实度，不靠单一微平均遮掩 |
+> | **6. ASVspoof 5 / PartialSpoof（防伪定位）** | `1.06–1.50 s` 局部拼接篡改样题：[`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | 锁死固定阈值 `Seg-F1@0.5` 与串联 `min-tDCF`；防浮动 EER 掩盖跨域定位归零 |
 
 ![图67 2026-12 跨任务 SOTA 帕累托前沿全景图（四图自然递增坐标：(a) ↘右下、(b) ↗右上、(c) ↙左下、(d) ↖左上更优）](../figures/fig67_ch13_sota_pareto_2026_12.png)
 
@@ -318,9 +341,9 @@ $$
 
 ### 15.5.2 三项易误判的洁净案例与 268 仓全量审计
 
-法务审查同样要避免“错杀无辜”——三项常被误以为非商用的主流组件经一手核验均商用洁净（详查 [`HB-06 §3.2`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：① `NVIDIA Streaming Sortformer v2 / v2.1` 与 `Canary-Qwen-2.5B` 为 CC-BY-4.0 / NVIDIA Open Model License（仅旧离线 `v1` 为 NC）；② `pyannote 3.1 / community-1`（MIT）与 `Kyutai Pocket-TTS`（CC-BY-4.0）的 HF 门控仅作合规登记，不等同非商；③ 隔离清洗后的 `Emilia-YODAS` 为 CC-BY-4.0，`XY-Tokenizer` 官方 README 与模型卡已确认 Apache-2.0。
+法务审查同样要避免“错杀无辜”——三项常被误以为非商用的主流组件经一手核验均商用洁净（评测总门禁见 [`HB-06 §1 · ARCH-43`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1)，纠偏明细查 [`HB-06 §3.2`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-2)）：① `NVIDIA Streaming Sortformer v2 / v2.1` 与 `Canary-Qwen-2.5B` 为 CC-BY-4.0 / NVIDIA Open Model License（仅旧离线 `v1` 为 NC）；② `pyannote 3.1 / community-1`（MIT）与 `Kyutai Pocket-TTS`（CC-BY-4.0）的 HF 门控仅作合规登记，不等同非商；③ 隔离清洗后的 `Emilia-YODAS` 为 CC-BY-4.0，`XY-Tokenizer` 官方 README 与模型卡已确认 Apache-2.0。
 
-同时区分三类条款：`GPL-3.0` 允许商用但分发客户端/衍生权重须同协议开源，`AGPL-3.0` 将开源义务扩至 SaaS 网络服务，而 `NC` 直接禁止商业变现。完整 `L01–L29` 逐仓台账归档于 [`ecosystem.html`](../site/ecosystem.html)，正文嵌入动态前 5 条切片：
+同时区分三类条款：`GPL-3.0` 允许商用但分发客户端/衍生权重须同协议开源，`AGPL-3.0` 将开源义务扩至 SaaS 网络服务，而 `NC` 直接禁止商业变现。完整 `L01–L29` 逐仓台账与四层合规门禁归档于 [`ecosystem.html#tab-license`](../site/ecosystem.html#tab-license) 与 [`HB-06 §3.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3)，正文嵌入动态前 5 条切片：
 
 <!-- ECOSYSTEM_SLICE: ch15 max=5 -->
 
@@ -355,7 +378,7 @@ $$
 
 ### 15.6.2 四大真实场景验收（含 `MiniCPM-o 4.5` 双口径内存核对）
 
-云端各梯队实时语音 API 的最新单分钟报价与自建 H100 盈亏平衡测算（含 MLOps 固定成本）归口于[第 10 章 §10.4](10_voice-agent-engineering.md#sec-10-4)及动态看板 [`ecosystem.html`](../site/ecosystem.html)。此处直接用 `E15-12`、`E15-13` 求解器对照四大真实落地场景的硬约束门禁与帕累托胜出栈：
+云端各梯队实时语音 API 的最新单分钟报价与自建 H100 盈亏平衡测算（含 MLOps 固定成本）归口于[第 10 章 §10.4](10_voice-agent-engineering.md#sec-10-4)及动态看板 [`ecosystem.html#tab-pricing`](../site/ecosystem.html#tab-pricing)。此处直接用 `E15-12`、`E15-13` 求解器对照四大真实落地场景的硬约束门禁与帕累托胜出栈：
 
 | 真实落地场景 | 不可妥协硬约束 | 闸门淘汰 / 被支配项 | 帕累托胜出栈 $\mathcal{P}^*$ | 不可省略验收动作 |
 |---|---|---|---|---|
@@ -379,7 +402,7 @@ $$
 | **全模态与长音频** | WorldSense + Daily-Omni + Video-MME + VoiceGiraffe | 模态消融准确率、小时级检索与多轮记忆 | 显式标明 `w/ audio`，禁混 `w/ sub` |
 | **音乐 / 拟音 / 增强 / 防伪** | AudioCaps + WildSongBench + URGENT 2026 + ASVspoof 5 | `fadtk` $\mathrm{FAD}_\infty$、DeSync、SAJ、min-tDCF | **MUSHRA**（含隐藏参考与低通锚点）+ 三隔离审查 |
 
-> **工程路线进阶入口**：学完第 15 章即具备评测与选型验收闭环能力，可进入实战研究手册综合工坊 [**`HB-07`**](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 落地端到端语音智能体。
+> **工程路线进阶入口**：学完第 15 章即具备评测与选型验收闭环能力，可进入实战研究手册综合工坊 [**`HB-07 §1`**](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#sec-1) 落地端到端语音智能体。
 
 ---
 
@@ -393,7 +416,7 @@ $$
 
 回到开篇的**事故五**：为什么 600 场盲测领先 `16` 个 Elo 分根本不能宣布登顶？用**丢硬币经验法则**一句话就能算穿——**两款实力相近的模型直面对决就像抛一枚略微偏心的硬币，胜率抽样标准误为 $0.5/\sqrt{n}$；换算成 400 分制 Elo，95% 置信区间半宽约为 $681/\sqrt{n}$ 分——想可靠分辨 `20` Elo 差距（约 `3%` 胜率差）至少要约 `1,160` 场直接投票，分辨 `10` Elo 差距要翻四倍到约 `4,640` 场！**
 
-现代盲听竞技场（`TTS-Arena-V2`、`Voice Arena`、`Speech Agent Arena`）放弃会随录入顺序漂移的在线动态 Elo，改用顺序无关的 **Bradley–Terry 极大似然估计**（图拉普拉斯海森阵、秩一锚定与费雪信息完整推导已收入卷二进阶数学库[附录 C §23.3](23_appendix-advanced-math.md#sec-23-3)），以 $400/\ln 10 \approx 173.7$ 换算为 400 分制 Elo，并经非参数自助法掐掉首尾各 `2.5%` 给出 95% 置信区间（`E15-14`）：
+现代盲听竞技场（`TTS-Arena-V2`、`Voice Arena`、`Speech Agent Arena`）放弃会随录入顺序漂移的在线动态 Elo，改用顺序无关的 **Bradley–Terry 极大似然估计**（图拉普拉斯海森阵、秩一锚定与费雪信息完整推导已收入卷二进阶数学库[附录 C §23.3.3](23_appendix-advanced-math.md#sec-23-3-3)），以 $400/\ln 10 \approx 173.7$ 换算为 400 分制 Elo，并经非参数自助法掐掉首尾各 `2.5%` 给出 95% 置信区间（`E15-14`）：
 
 $$
 \begin{aligned}
@@ -428,7 +451,7 @@ $$
 \mathrm{FAD} = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}\!\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2\!\left(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g\right)^{1/2}\right) \tag{15-16}
 $$
 
-式中 $\boldsymbol{\mu}_r,\boldsymbol{\mu}_g$ 与 $\boldsymbol{\Sigma}_r,\boldsymbol{\Sigma}_g$ 分别为参考集与生成集在嵌入空间的样本均值向量与协方差矩阵，$\operatorname{Tr}(\cdot)$ 为矩阵迹。为什么只抽 40 条样本就会把距离顶高超 `200%`？想一个一维玩具：即使真实集和生成集完全同分布 $\mathcal{N}(0, 1)$（真值距离为 `0`），只抽 4 个点 `[+1.2, -0.4, +0.8, +0.4]`，样本均值也会随机飘到 `+0.50`，光均值平方差就凭空多出 `+0.25` 假距离！这笔按 $1/n$ 衰减的虚假增量就是“抽样抖动税”。参照 `fadtk`（`2311.01616`），在多档样本量上对 $1/n$ 做线性拟合、读取 $n \to \infty$ 截距，即可剥离小样本正偏（秩亏时对对称相似阵截断负特征值防虚数，详见[附录 C §23.3](23_appendix-advanced-math.md#sec-23-3)）：
+式中 $\boldsymbol{\mu}_r,\boldsymbol{\mu}_g$ 与 $\boldsymbol{\Sigma}_r,\boldsymbol{\Sigma}_g$ 分别为参考集与生成集在嵌入空间的样本均值向量与协方差矩阵，$\operatorname{Tr}(\cdot)$ 为矩阵迹。为什么只抽 40 条样本就会把距离顶高超 `200%`？想一个一维玩具：即使真实集和生成集完全同分布 $\mathcal{N}(0, 1)$（真值距离为 `0`），只抽 4 个点 `[+1.2, -0.4, +0.8, +0.4]`，样本均值也会随机飘到 `+0.50`，光均值平方差就凭空多出 `+0.25` 假距离！这笔按 $1/n$ 衰减的虚假增量就是“抽样抖动税”。参照 `fadtk`（`2311.01616`），在多档样本量上对 $1/n$ 做线性拟合、读取 $n \to \infty$ 截距，即可剥离小样本正偏（秩亏时对对称相似阵截断负特征值防虚数，详见[附录 C §23.3.1](23_appendix-advanced-math.md#sec-23-3-1)）：
 
 $$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n} \tag{15-17}
@@ -449,7 +472,7 @@ $$
 >
 > - **一键核验**：`.venv/bin/python -m codes.chapters.ch14.chapter14_experiments --exercise E15-01` 与 `--exercise E15-10`；
 > - **动手填空**：补全 `codes/chapters/ch14/student/stubs.py` 的 `todo_e14_01_levenshtein_wer_cer` 与 `todo_e14_10_four_layer_license_audit`，运行 `--mode student --check-student`；
-> - **后续延伸**：进入[第 16 章安全与水印门禁](16_safety-watermarking-privacy.md)与 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 真机部署。
+> - **后续延伸**：进入[第 16 章安全与水印门禁](16_safety-watermarking-privacy.md)与 [`HB-07` 营 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-02) 评测验收实战。
 
 ---
 
@@ -474,7 +497,7 @@ $$
 
 > 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **16 道零 GPU 分阶练习（E15-01 ～ E15-16）**收录于《卷三》配套习题册。
 >
-- **10 秒可听崩塌微玩具（`toy10`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 10`，亲耳对比“客观指标与声学听诊红线”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
+- **10 秒评测陷阱微玩具（`toy14`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 14`，亲手复现并拆除本章三大评测暗雷——单边归一化幽灵 WER、静音复读突破 `100%` 上界与 `SIM-r` 染色反转（绑定 `E15-01` / `ch14::todo_e14_01_levenshtein_wer_cer`，支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
 - **打开本章完整习题与分步解析**：[第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 配套习题册（16 题）](../exercises/ex15_evaluation-benchmarks-selection.md)
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E15-01` 或 `check ch15`
 
@@ -486,7 +509,7 @@ $$
 
 ## 原始资料与延伸阅读
 
-> 全书 88 项语料/基准、完整 268 仓与 `L01–L29` 许可全账归档于 [`ecosystem.html`](../site/ecosystem.html)、[**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [`2026-12.json`](../reports/snapshots/2026-12.json)。
+> 全书 88 项语料/基准、完整 268 仓与 `L01–L29` 许可全账归档于 [`ecosystem.html#tab-repos`](../site/ecosystem.html#tab-repos)、[**`HB-06 §2.3`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3) 与 [`2026-12.json`](../reports/snapshots/2026-12.json)。
 
 1. Srivastav, V. et al. (2025). *Open ASR Leaderboard* (`arXiv:2510.06961`); Shi, X. et al. (2026). *Qwen3-ASR* (`arXiv:2601.21337`); Kingsbury, B. et al. (2026). *IBM Granite 5.0 TurboCTC* (`arXiv:2609.20104`); Xu, K.-T. et al. (2026). *FireRedASR2S* (`arXiv:2603.10420`).
 2. Anastassiou, P. et al. (2024). *Seed-TTS* (`arXiv:2406.02430`); Du, Z. et al. (2025). *CosyVoice 3* (`arXiv:2505.17589`); Hu, H. et al. (2026). *Qwen3-TTS* (`arXiv:2601.15621`); Minixhofer, C. et al. (2025). *TTSDS2* (`arXiv:2506.19441`).

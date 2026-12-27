@@ -38,13 +38,13 @@
 
 ![图134 自底向上音频信号流四层攻击面与纵深多模态防御栈：L1 波形物理层 → L2 编解码潜空间 → L3 帧级真伪层 → L4 语义对话层](../figures/fig134_concept_audio_attack_defense_stack.png)
 
-**看懂图 134**：沿左侧蓝箭头自底向上对照四层攻防——`L1` 波形微扰与背景注入对前端平滑与源分离，`L2` 编解码洗白与变速对潜空间水印与抗变速指纹，`L3` 局部改词对毫秒级段内定位，`L4` 叙事角色扮演对声文双层联合护栏。
+**看懂图 134**：沿左侧蓝箭头自底向上对照四层攻防——`L1` 波形微扰与背景注入对前端**扩散净化**（浅步加噪再去噪洗掉高频微扰）、**`AudioSAE`** 稀疏自编码特征钳制与源分离，`L2` 编解码洗白与变速对潜空间水印与抗变速指纹，`L3` 局部改词对毫秒级段内定位（`BAM` / **`LOCO`** 边界定位与 `SAL` 段内一致），`L4` 叙事角色扮演对声文双层联合护栏。
 
 <a name="sec-16-1-2"></a>
 
 ### 16.1.2 四类核心音频攻击向量
 
-为避免与自动语音识别（`ASR`）混淆，本章将攻击成功率统一记作 **$\mathrm{ASR}_{\mathrm{atk}}$**。在多向量越狱基准 **JALMBench**（`arXiv:2505.17568`）上，同一批直白有害问题用语音提问的原生破防率（`21.5%`）已明显高于等价文字（`17.0%`）。四类主流攻击家族与核心量化锚点如下（其余红队基准明细见 [`ecosystem.html`](../site/ecosystem.html) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+为避免与自动语音识别（`ASR`）混淆，本章将攻击成功率统一记作 **$\mathrm{ASR}_{\mathrm{atk}}$**。在多向量越狱基准 **JALMBench**（`arXiv:2505.17568`）上，同一批直白有害问题用语音提问的原生破防率（`21.5%`）已明显高于等价文字（`17.0%`）。四类主流攻击家族与核心量化锚点如下（其余红队基准明细见 [`ecosystem.html#tab-metrics`](../site/ecosystem.html#tab-metrics) 与 [`HB-06 §4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)）：
 
 | 攻击家族 | 核心机理 | 代表研究与实证锚点 |
 |---|---|---|
@@ -87,7 +87,15 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 1. **第一道 · 前景源分离与交叉核验（`CADV`）**：进编码器前先剥离背景扬声器，再比对前景转写与原混音一致性。`E16-01` 中 `+14 dB` 分离增益把 `8 dB` 信干比下的背景注入成功率从 **`80.2%`** 砍至 **`2.9%`**（相对削减 `96.4%`）。
 2. **第二道 · 双层解耦多模态护栏（`AudioGuard` / `SALMONN-Guard`）**：并行运行声学事件探针 `SoundGuard` 与语义审核 `ContentGuard` 取逻辑或拦截。`E16-03` 中纯文本护栏对 50 条声文组合伤害漏检 **`100%`**，双层护栏将漏检压至 **`0%`**。
-3. **第三道 · 推理期激活转向与输出音色门禁**：在潜空间借[第 7 章 §7.5](07_audio-understanding-reasoning.md#sec-7-5)稀疏自编码特征与 **`SARSteer`**（`2510.17633`）将偏移激活拉回安全区，输出侧锁定授权音色并挂独立流式音色分类器防克隆滥用。
+3. **第三道 · 推理期激活转向与输出音色门禁**：在波形前端配合**扩散净化**洗去高频微扰，在潜空间借[第 7 章 §7.5](07_audio-understanding-reasoning.md#sec-7-5) **`AudioSAE`** 稀疏自编码特征钳制与 **`SARSteer`**（`2510.17633`）将偏移激活拉回安全区，输出侧锁定授权音色并挂独立流式音色分类器防克隆滥用。
+
+**1-2-1 紧凑速查卡 · 实时音频安全护栏**（治理与核验归口 [`HB-06 §4 · ARCH-46`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)）：
+
+| 实时护栏栈 | 一句话核心机制 | 两项关键工程边界 / 实测锚点 | 一手治理入口 |
+|---|---|---|---|
+| **`CADV`** | 入编码器前做前景源分离并交叉校验前景/混音转写 | `+14 dB` 分离增益把背景注入率从 `80.2%` 压至 `2.9%`；须控分离延迟 `< 20 ms` | [`HB-06 §4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)（`ARCH-46`） |
+| **`AudioGuard`** | `SoundGuard` 声学事件探针与 `ContentGuard` 语义审核逻辑或拦截 | 把纯文本漏检 `100%` 的声文组合伤害压至 `0%`；须配双模态负例防误杀 | [`HB-06 §4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)（`ARCH-46`） |
+| **`SARSteer`** | 推理期定位安全子空间方向并在线施加低秩激活转向 | 无需重训骨干即可纠偏情绪与副语言越狱；与 `AudioSAE` 协同防过度拒答 | [`HB-06 §4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)（`ARCH-46`） |
 
 ---
 
@@ -129,9 +137,28 @@ $$\begin{aligned}
 
 ### 16.2.3 局部篡改定位（TFL）与跨域固定阈值坍塌
 
-攻击者只需在 10 秒真实授权录音里无缝换掉 200 ms 关键词（把“不同意”改成“同意”），整句打分立刻被 98% 的真实帧冲淡。局部定位（`PartialSpoof` `2104.02518`）已从边界伪影建模（`BAM`）演进至**段内一致表征建模（`SAL` `2601.21925`、`BISL`）**，防止平滑神经编辑消掉拼接接缝后检测器失明。
+攻击者只需在 10 秒真实授权录音里无缝换掉 200 ms 关键词（把“不同意”改成“同意”），整句打分立刻被 98% 的真实帧冲淡。局部定位（`PartialSpoof` `2104.02518`）已从边界伪影建模（`BAM`、`LOCO` 局部对比边界检测）演进至**段内一致表征建模（`SAL` `2601.21925`、`BISL`）**，防止平滑神经编辑消掉拼接接缝后检测器失明。
 
-线上最隐蔽的坑是**排序 EER 与固定阈值定位彻底脱节**：假设跨域后真声与假声打分双峰一起左移 `2.5` 个标准差，峰间距不变，排序 EER 纹丝不动仍在 `2.3%`；可假声中心已经滑到旧阈值 `0` 左侧，近 **`70%`** 的假帧被漏判，段级定位 `Seg-F1@0.5` 直接跌成 **`0.0%`**！因此局部定位验收必须锁死固定阈值，切不可拿浮动 EER 糊弄过关。
+![图 16-ARCH-1：音频鉴伪滞回帧定位与三代抗重编码水印溯源闭环（AASIST / TFL / AudioSeal / Latent-Mark / Redwing）](../figures/svg/svg_arch_ch16_deepfake_tfl_watermark_stack.svg)
+
+**1-2-1 架构剖析（图 16-ARCH-1）**：全图将“被动鉴伪定位”与“主动抗重编码水印”串成双轨溯源闭环。上栏针对 200 ms 局部改词，先由 `Wav2Vec2-AASIST / RawBMamba` 经 `CodecFake+` 31 种编解码加固输出 20 ms 帧级伪造概率 $p_t$，再借 `SAL + Platt` 校准与施密特双门限滞回（$\tau_{\mathrm{high}}=0.65,\ \tau_{\mathrm{low}}=0.38$）锁死精确篡改区间并接串联 `min-tDCF` 门禁；下栏展示主动水印三代跃迁——一代高频波形 `113 bps` 过 RVQ 静默洗白、二代潜空间脏纸 `2,780 bps` 16/16 全存、三代 `Redwing` 替换图整簇涂绿并叠加 `PeakNetFP` 抗变速指纹与 `C2PA 2.5` 软绑定。结论：生产系统须把被动 TFL 与二/三代主动水印双轨并行，方能同时防住局部篡改、神经编解码洗白与转码剥头。
+
+线上最隐蔽的缺陷是**排序 EER 与固定阈值定位彻底脱节**：假设跨域后真声与假声打分双峰一起左移 `2.5` 个标准差，峰间距不变，排序 EER 纹丝不动仍在 `2.3%`；可假声中心已经滑到旧阈值 `0` 左侧，近 **`70%`** 的假帧被漏判，段级定位 `Seg-F1@0.5` 直接跌成 **`0.0%`**！因此局部定位验收必须锁死固定阈值，不可拿浮动 EER 糊弄过关。
+
+> **20 ms 帧级 TFL 概率曲线走查：`"老板说不批准转账"` 局部拼接篡改（挂试听 [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav)）**
+>
+> 设一段 `1.60 s`（共 80 帧，帧移 `20 ms`）授权录音原话为 `"老板说不批准转账"`，攻击者仅在 `[0.40, 0.60] s`（帧 `#20–#29`，`200 ms`）拼接替换掉否定字 `"不"`。下方走查表对比单阈值 `0.50` 与双门限滞回 FSM（$\tau_{\mathrm{high}}=0.65,\ \tau_{\mathrm{low}}=0.38,\ L_{\min}=3$ 帧）对同一条帧级概率曲线 $p_t$ 的判决差异：
+>
+> | 时间段（帧号） | 对应语音内容 | 帧级伪造概率 $p_t$ 轨迹 | 单阈值 `0.50` 输出 | 滞回 FSM（`0.65 / 0.38 / L>=3`） |
+> |---|---|---|---|---|
+> | `0.00–0.34 s`（`#0–#16`） | `"老板说"`（真实原声） | 稳态 `0.08–0.14` | `0`（真） | `0`（真） |
+> | `0.34–0.38 s`（`#17–#18`） | 真实呼吸气口毛刺 | `[0.56, 0.52]`（2 帧尖刺） | 误报碎片 1（假） | 未破 `0.65` 且不足 `3` 帧 → **`0`（滤除）** |
+> | `0.40–0.48 s`（`#20–#23`） | 篡改段前半（拼接区） | `[0.78, 0.91, 0.89, 0.84]` | 假段 2 | 破 `0.65` 起跳 → **`1`（进入篡改态）** |
+> | `0.48–0.52 s`（`#24–#25`） | 篡改段中段辅音浅谷 | `[0.45, 0.43]`（短跌破 `0.50`） | 断开变 `0`（腰斩！） | 守在 `0.38` 之上 → **`1`（桥接不断）** |
+> | `0.52–0.60 s`（`#26–#29`） | 篡改段后半 | `[0.87, 0.93, 0.86, 0.72]` | 假段 3（两半均 `<0.5` IoU） | 持续保持 → **`1`** |
+> | `0.60–1.60 s`（`#30–#79`） | `"批准转账"`（真实原声） | 跌至 `0.21 → 0.09` | `0`（真） | 跌破 `0.38` 退出 → **`0`（精准锁死 `[0.40, 0.60] s`）** |
+>
+> 走查结果直指痛点：单阈值把 `200 ms` 假段腰斩成两段碎片并附带气口误报，段级 `Seg-F1@0.5` 直接归零；双门限滞回 FSM 既滤掉短毛刺又桥接段内浅谷，干净框定整段篡改。配合试听 [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) 中 `[1.06, 1.50] s` 拼接男声，可直观核验整句打分被稀释的现场现象。
 
 ![图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零、模拟 SAL 配合 FSM 定位与独立概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段](../figures/fig76_ch16_partial_spoof_tfl_iou.png)
 
@@ -224,6 +251,18 @@ $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf
 
 ![图77 波形水印遭 RVQ 重编码洗白 vs. Codec 潜空间水印与 Redwing 图拉普拉斯 token 水印存活率对比](../figures/fig77_ch16_watermark_codec_survival.png)
 
+> **Case-08 · `16-bit` 水印过未见 `4-RVQ` 逐 bit 生存轨迹表**
+>
+> 将 16 位二进制载荷 **`10110010 11010101`** 分别经一代高频扩频与二代潜空间脏纸编码嵌入宿主 [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav)（并配自然中文男声无水印参照 [`zh_male_clean.wav`](../assets/audio/real_voice/downloaded/zh_male_clean.wav) 作听感底线），共同穿过训练期未见的 4 层残差矢量量化（RVQ）重合成后，逐 bit 检出轨迹如下：
+>
+> | 水印路线与试听音频 | 字节 0（`b0..b7`：`10110010`） | 字节 1（`b8..b15`：`11010101`） | 命中数 / 比特误码率（BER） | 单侧二项检验 $p$ 值与结论 |
+> |---|---|---|---:|---|
+> | **原始嵌入载荷（真值）** | `1 0 1 1 0 0 1 0` | `1 1 0 1 0 1 0 1` | `16 / 16`（基准） | 嵌入目标载荷 |
+> | **一代波形扩频过 4-RVQ**<br>[`ch17_waveform_wm_rvq_washed.wav`](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav) | `1 1× 1 0× 0 1× 1 1×`<br>（仅中 `4/8`） | `0× 1 0 0× 1× 1 0 0×`<br>（仅中 `4/8`） | **`8 / 16`**<br>**`BER = 50.0%`** | $p = 2^{-16}\sum_{m=8}^{16}\binom{16}{m} \approx \mathbf{0.598}$（约 `0.59`）<br>**随机抛硬币水平，彻底洗白** |
+> | **二代潜空间脏纸过 4-RVQ**<br>[`ch17_latent_wm_rvq_survived.wav`](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav) | `1 0 1 1 0 0 1 0`<br>（全中 `8/8`） | `1 1 0 1 0 1 0 1`<br>（全中 `8/8`） | **`16 / 16`**<br>**`BER = 0.0%`** | $p = 2^{-16} = \mathbf{1.5\times 10^{-5}}$<br>**统计极显著，完整存活** |
+>
+> **逐位结论**：两段重编码音频在耳朵里几乎毫无听感差异，但一代波形水印在 16 个比特上恰好翻转了 8 位（与纯瞎猜持平），而二代潜空间脏纸编码凭正交消宿主底纹保住全部 16 位零错检，坐实主动溯源必须把验收锚定在 BER 与二项 $p$ 值上。
+
 > **即学即听 16-C + `toy12` 10 秒实操（共享增益 `0.6867`，试听前请调低音量）**
 >
 > 依次试听 [清晰波形水印](../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav)（`BER=0`）、[过 RVQ 洗白波形水印](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav)（`BER=0.50` 洗白）与 [过 RVQ 全存潜空间水印](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav)（`BER=0` 全存）。**核心警示：耳朵几乎听不出“洗白”和“存活”两段音质的差别——神经 Codec 洗白完全静默，只能靠检测器 BER 与二项 $p$ 值验收！** 立刻运行 `toy12` 亲手复现洗白、存活与 `120 ms` 音画失步探针：
@@ -309,11 +348,18 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **看懂图 163**：左圆 `(a)` 标明所有极点守在单位圆内并绕 `2,546 Hz` 枢纽反向弯曲；右图 `(b)` 直观拉开无知攻击者（`60.6%` EER）与知情重训攻击者（`6.8%` EER）的巨大剪刀差，铁律是匿名强度必须以自适应知情攻击者协议验收。
 
+**1-2-1 紧凑速查卡 · 声纹匿名化路线对比**（治理与核验归口 [`HB-06 §4 · ARCH-46`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)）：
+
+| 匿名化路线 | 一句话核心机制 | 两项关键工程边界 / 实测锚点 | 一手治理入口 |
+|---|---|---|---|
+| **`McAdams` 极点弯曲** | LPC 共振峰极角幂弯曲，微秒级零训练端侧脱敏 | 固定 $\alpha$ 在知情攻击下 EER 跌至 `6.8%`；须每会话随机 $\alpha\sim\mathcal{U}[0.76,0.90]$ | [`HB-06 §4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)（`ARCH-46`） |
+| **`VoicePrivacy` 神经匿名化** | 解耦内容/基频/音色嵌入并合成目标伪声纹波形 | 抗预训练大模型自适应重训强攻击者；计算延迟高于 LPC 需配合流式声码 | [`HB-06 §4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4)（`ARCH-46`） |
+
 <a name="sec-16-5-3"></a>
 
 ### 16.5.3 发版四红线合规门禁（全球实时法条生效日历归档见 `ecosystem.html`）
 
-各法域具体条款的实时生效排期、修订追踪与待决法案进度（涵盖欧盟 EU AI Act Art. 5/50、中国 GB 45438-2025、美国 FCC TCPA、加州 CA SB 1000、伊利诺伊 BIPA、田纳西 ELVIS 与联邦 NO FAKES 法案等动态条目）统一维护于动态法务台账 [**`ecosystem.html`**](../site/ecosystem.html) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，正文不再堆砌易过时的生效日历表，而是提炼为发版流水线可直接自动校验的**四条不变合规红线布尔与门**（缺一即阻断，`E16-14`）：
+各法域具体条款的实时生效排期、修订追踪与待决法案进度（涵盖欧盟 EU AI Act Art. 5/50、中国 GB 45438-2025、美国 FCC TCPA、加州 CA SB 1000、伊利诺伊 BIPA、田纳西 ELVIS 与联邦 NO FAKES 法案等动态条目）统一维护于动态法务台账 [**`ecosystem.html#tab-license`**](../site/ecosystem.html#tab-license) 与 [`HB-06 §3.4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-4)，正文不再堆砌易过时的生效日历表，而是提炼为发版流水线可直接自动校验的**四条不变合规红线布尔与门**（缺一即阻断，`E16-14`）：
 
 $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge G_{\mathrm{consent}} \wedge G_{\mathrm{guard}} \tag{16-16}$$
 
@@ -396,4 +442,4 @@ $$\mathcal{G}_{\mathrm{ship}} = G_{\mathrm{ban}} \wedge G_{\mathrm{prov}} \wedge
 1. **音频越狱与多模态护栏**：VoiceJailbreak (`arXiv:2405.19103`); AdvWave (`arXiv:2412.08608`); JALMBench (`arXiv:2505.17568`); SARSteer (`arXiv:2510.17633`); AudioSafetyBench / AudioGuard (`arXiv:2604.08867`); CADV (`arXiv:2607.28165`).
 2. **深伪检测、野外泛化与局部定位**：AASIST (`arXiv:2110.01200`); PartialSpoof (`arXiv:2104.02518`); ASVspoof 5 (`arXiv:2601.03944`); CodecFake+ (`arXiv:2501.08238`); Deepfake-Eval-2024 (`arXiv:2503.02857`); SAL (`arXiv:2601.21925`).
 3. **三代水印、溯源标准与神经指纹**：AudioSeal (`arXiv:2401.17264`); AudioMarkBench (`arXiv:2406.06979`); PeakNetFP (`arXiv:2506.21086`); Latent-Mark (`arXiv:2603.05310`); Redwing (`arXiv:2609.33774`); Cross-Codec Augmentation (`arXiv:2611.04716`); SynthID Audio & C2PA 2.5.
-4. **声纹隐私与动态法务台账**：Patino et al. (2021), *McAdams Coefficient*; HearSay (`arXiv:2601.03783`); VoicePrivacy Challenge 2024 & 2026; 全球音频 AI 法规实时生效排期统一归档于 [`ecosystem.html`](../site/ecosystem.html) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md).
+4. **声纹隐私与动态法务台账**：Patino et al. (2021), *McAdams Coefficient*; HearSay (`arXiv:2601.03783`); VoicePrivacy Challenge 2024 & 2026; 全球音频 AI 法规实时生效排期统一归档于 [`ecosystem.html#tab-license`](../site/ecosystem.html#tab-license) 与 [`HB-06 §3.4`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-4).

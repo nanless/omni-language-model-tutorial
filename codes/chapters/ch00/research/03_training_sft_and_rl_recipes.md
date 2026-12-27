@@ -11,7 +11,7 @@
 
 > **手册定位**（信息截止日期：2026-12-25）：本手册对应正文 [第 11 章](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、[第 12 章](../../../../chapters/12_multimodal-sft-and-preference.md)（多模态指令微调与离线偏好）、[第 13 章](../../../../chapters/13_audio-reinforcement-learning.md)（在线音频强化学习与全双工对齐）及 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 抗遗忘配置增量与多卡排障”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
 >
-> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部训练框架与模型家族注册表及四层许可统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)。端到端双语 LoRA 综合实战详见 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md)。
+> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部训练框架与模型家族注册表及四层许可统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-repos) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)。端到端双语 LoRA 综合实战详见 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md#ws-03)。
 
 ---
 
@@ -265,6 +265,12 @@ swift sft \
 1. **配置加载期实例化 Talker（`qwen.py` L1654–L1660 与 L1861–L1867）**：`Qwen2_5OmniLoader.get_config()` 与 `Qwen3OmniLoader.get_config()` 均通过 `get_env_args('ENABLE_AUDIO_OUTPUT', bool, None)` 读取环境变量。若未显式设为 `0`，则沿用 checkpoint `config.json` 中默认的 `enable_audio_output = True`，导致 `from_pretrained()` 将 `model.thinker`、`model.talker` 与 `model.token2wav` 全部实例化进计算图。
 2. **前向传播定向劫持至 Thinker（`qwen.py` L1667、L1876 与 `use_submodel_func`）**：加载完成后，两类 Loader 立即调用 `swift/model/utils.py` 中的 `use_submodel_func(base_model, 'thinker')`，把顶层模型的 `forward`、`generate`、`get_input_embeddings` 与 `gradient_checkpointing_enable` 全部重写为直接转发给 `base_model.thinker`。因此，整个 SFT 训练步只会经过 `thinker` 及其音视频编码塔，`talker` 与 `token2wav` 参数从未参与前向和反向传播。
 3. **ZeRO-2 静默容忍 vs. ZeRO-3 分片钩子死锁**：在 **DeepSpeed ZeRO-2** 下，模型参数本身不跨卡切分，未参与前向的 `talker` 参数只多占一份静态显存，不会阻断梯度归约；但在 **DeepSpeed ZeRO-3** 下，引擎初始化阶段会对模块树中所有已注册子模块安装参数分片与前向/反向 `all-gather` 生命周期钩子。由于 `talker` 参数既被 ZeRO-3 切分纳管，又被 `use_submodel_func` 永久绕过，极易在参数收集计数、混合精度 checkpoint 保存或跨 rank 同步屏障处触发状态不一致与通信卡死，同时白白消耗大量分片显存。
+
+![多模态后训练、RL 分布式拓扑与 ZeRO-3 跨卡死锁红线](../../../../figures/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg)
+
+结合上图三栏可直接对照全模态训练与分布式 RL 的进程拓扑：左栏展示 `ms-swift` SFT/LoRA 冻结感知前端、仅激活 Thinker 反传并在建图期跳过 Talker，导出后再将原基座 `talker.*` 与 `token2wav.*` 分片回拼；右栏展示 `verl-omni` HybridFlow 将 FSDP/Megatron 策略训练群与 `vllm-omni` 异步 Rollout 采样群解耦，每步经权重同步通道对接多维裁判；底栏直观标出 ZeRO-2 安全通行与 ZeRO-3 分片钩子在未前向分支处撞墙死锁的分界。
+
+> **失效红线**：在 DeepSpeed ZeRO-3 或 Megatron-Core 下微调 Qwen-Omni 若漏配 `ENABLE_AUDIO_OUTPUT=0`，会在首步参数收集或保存检查点时触发跨卡死锁；合并权重后若未按 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md#ws-03) 回拼 `talker.*` 与 `token2wav.*` 分片，上线 `vllm serve --omni` 会直接报缺塔崩溃。
 
 ```python
 # 关键核验片段：ms-swift/swift/model/models/qwen.py (L1861-L1881, Qwen3OmniLoader)
@@ -579,7 +585,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ## 5. 抗遗忘配置增量、多卡排障与全景生态入口
 
-> **单一事实源直达**：`ms-swift` 全量模型注册表与九大开源训练框架（`TRL`、`OpenRLHF`、`ESPnet`、`SLAM-LLM`、`Amphion`、`WeNet`、`NeMo`、`LLaMA-Factory`、`Unsloth`）的四层许可横评已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 4 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md)**。
+> **单一事实源直达**：`ms-swift` 全量模型注册表与九大开源训练框架（`TRL`、`OpenRLHF`、`ESPnet`、`SLAM-LLM`、`Amphion`、`WeNet`、`NeMo`、`LLaMA-Factory`、`Unsloth`）的四层许可横评已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-repos)**（由 [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 4 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**。
 
 <a name="sec-5-1"></a>
 
@@ -612,6 +618,6 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 - 语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 [第 11 章 · 音频数据工程与四模态全模态预训练](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)。
 - 对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文 [第 12 章 · 多模态 SFT 与离线偏好](../../../../chapters/12_multimodal-sft-and-preference.md)、[第 13 章 · 在线音频强化学习](../../../../chapters/13_audio-reinforcement-learning.md) 与 [附录 C](../../../../chapters/23_appendix-advanced-math.md) `§23.1`（配套图 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)、[`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)）。
-- 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md)。
-- 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md) 中的 `E12-01`～`E12-10`、`E13-01`～`E13-08` 与 Lab 5。
-- 上游训练框架与许可台账：详见 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [手册 06](06_benchmarks_errata_and_licenses.md)。
+- 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md#ws-03)。
+- 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md#sec-2-3) 中的 `E12-01`～`E12-10`、`E13-01`～`E13-08` 与 Lab 5。
+- 上游训练框架与许可台账：详见 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [手册 06](06_benchmarks_errata_and_licenses.md#sec-3-3)。

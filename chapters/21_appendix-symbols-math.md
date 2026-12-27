@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/21_appendix-symbols-math.md)
 
-> **单源与互动联动**：全书 **113 个权威符号**以 [`schema/symbols_ssot.json`](../schema/symbols_ssot.json) 为机器单源，**151 条双语术语**托管于 [交互词典](../site/glossary.html) 与 [`docs/glossary.md`](../docs/glossary.md)；配合 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md)、[Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 核验轴序、延迟与 `GiB` 显存。
+> **单源与互动联动**：全书 **113 个权威符号**以 [`schema/symbols_ssot.json`](../schema/symbols_ssot.json) 为机器单源，**151 条双语术语**托管于 [交互词典](../site/glossary.html) 与 [`docs/glossary.md`](../docs/glossary.md)；配合 [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-2-3)、[Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 核验轴序、延迟与 `GiB` 显存。
 
 本附录是全书 **全局符号口袋书**：§21.1 锁定 `N1`–`N9` 铁律、红队消歧与 A–Z 字典；§21.2 给出跨框架张量轴序与六条换算式；§21.3 直达词典单源；§21.4 浓缩四张公式速查卡；§21.5 指向独立习题册（15 题由 [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) 实现，运行 `.venv/bin/python scripts/omni_lab.py run appendix_a` 40 ms 全量核验）。
 
@@ -23,8 +23,8 @@
 
 本节与 [`schema/symbols_ssot.json`](../schema/symbols_ssot.json)（`schema_version: 2.0.0`）保持 100% 同步：保留语音与机器学习跨章无歧义习惯记号，同时锁定三类红队病灶：
 
-- **流时间方向统一**：正向 OT-CFM 统一用 $\tau\in[0,1]$，逆向 DDPM/EDM 用 $\tau_{\mathrm{rev}}=1-\tau$ 且速度反号，离散掩码用 $\tau_{\mathrm{mask}}=1-\tau$。
-- **同章贴脸撞车消歧**：Ch 13/17 区分 $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$ 与 $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$；Ch 10 区分 $M_{\mathrm{hop}}$ 与 $M_{\mathrm{vol}}$；Ch 14 区分 $S_{\mathrm{step}}/S_{\mathrm{spec}}/S_{\mathrm{LM}}$ 及 $\mathbf{Q}/\mathbf{Q}_{\mathrm{int}}/\mathbf{Q}_{\mathrm{rot}}$。
+- **流时间方向统一**：正向 OT-CFM 统一用 $\tau\in[0,1]$（噪声 $0\to$ 数据 $1$）；逆向 DDPM/EDM 用 $\tau_{\mathrm{rev}}=1-\tau$ 且速度反号；第 17 章掩码扩散逆向时间统一记为 $\tau_{\mathrm{rev}}$，与早期离散掩码记号 $\tau_{\mathrm{mask}}=1-\tau$ 数值等价（皆满足 $0$ 洁净 $\to 1$ 全掩码）。
+- **同章贴脸撞车与跨章缩写消歧**：Ch 13/17 区分 $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$ 与 $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$；Ch 10 区分 $M_{\mathrm{hop}}$ 与 $M_{\mathrm{vol}}$；Ch 14 区分 $S_{\mathrm{step}}/S_{\mathrm{spec}}/S_{\mathrm{LM}}$ 及 $\mathbf{Q}/\mathbf{Q}_{\mathrm{int}}/\mathbf{Q}_{\mathrm{rot}}$；跨章区分 Ch 6/11 的自适应速率交错架构 `ARIA` 与 Ch 19 的网页无障碍树标准 `WAI-ARIA`。
 - **旧别名收口与禁裸写**：旧别名统一收口至全局基准，禁止裸写温度、CFG、$\beta$ 与 FOA 声压。
 
 <a name="sec-21-1-1"></a>
@@ -34,7 +34,7 @@
 | 规则编号 | 维度 | 全书统一记号与量纲 | 防冲突规则 |
 |---|---|---|---|
 | **N1** | 时间与索引 | 物理时间 $t_{\mathrm{c}}$；采样 $n$；STFT $[k,\ell]$；token 步 $t$；码本 $q$；文本 $i$；RNN-T $u$ | 不以 $t$ 表流时间；网络层记 $l\in\{1,\dots,L_{\mathrm{lyr}}\}$，不撞 STFT 帧号 $\ell$ |
-| **N2** | 流时间与延迟 | 正向 $\tau\in[0,1]$；逆向 $\tau_{\mathrm{rev}}=1-\tau$；掩码 $\tau_{\mathrm{mask}}=1-\tau$；门限 $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$；延迟 $\Delta_q$ | 不与 $t,n$ 混用；逆向 DDPM/EDM 必写 $\tau_{\mathrm{rev}}$ 并注速度反号 |
+| **N2** | 流时间与延迟 | 正向 $\tau\in[0,1]$；逆向 $\tau_{\mathrm{rev}}=1-\tau$（Ch 17 掩码扩散逆向时间统一记为 $\tau_{\mathrm{rev}}$，等价早期 $\tau_{\mathrm{mask}}$）；门限 $\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$；延迟 $\Delta_q$ | 不与 $t,n$ 混用；逆向 DDPM/EDM 与 Ch 17 掩码扩散均写 $\tau_{\mathrm{rev}}$ 并注与 $\tau$ 互逆 |
 | **N3** | 张量与词表 | 向量 $\mathbf{h}_t,\mathbf{z}_t,\mathbf{e}_{q,k}$；矩阵 $\mathbf{W},\mathbf{Q},\mathbf{K},\mathbf{V}$；梅尔谱 $\mathbf{M}_{\mathrm{mel}}$；掩码 $\mathbf{m}_{\mathrm{bin}}$；词表 $V_{\mathrm{txt}},V_q$ | 区分 $Q$（码本数）、$\mathbf{Q}$（查询）、$\mathbf{Q}_{\mathrm{int}}$（定点）、$\mathbf{Q}_{\mathrm{rot}}$（旋转）与 $\mathbf{Q}_{\mathrm{abs}}$ |
 | **N4** | 双流与双系统 | 用户/系统用上标 $^{(\mathrm{usr})},^{(\mathrm{sys})}$；Thinker–Talker 用 $\mathbf{h}^{\mathrm{think}},\mathbf{h}^{\mathrm{talk}}$ | 不用下标 $u,s$，防撞 RNN-T 标签 $u$ 与采样率下标 $s$ |
 | **N5** | 引导、温度与 RL | $w_{\mathrm{cfg}}\ge 1$；$T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$；$\pi_\theta,\pi_{\mathrm{ref}},\pi_{\mathrm{old}}$；$\hat{A}_j$；$\beta_{\mathrm{cmt}},\beta_{\mathrm{KL}},\beta_{\mathrm{DPO}},\beta_\tau$ | 不得裸写无下标 $T$ 表温度、裸写 $w$ 表 CFG 或裸写 $\beta$ |
@@ -49,7 +49,8 @@
 
 | 原始撞车符号 | 常见冲突 | 本书唯一约定 | 适用章节 |
 |---|---|---|---|
-| $t,\ \tau$ | 扩散时间 / token 步 / 秒 / 门限 | $t$：token 步；$\tau,\tau_{\mathrm{rev}},\tau_{\mathrm{mask}}$：正/逆/掩码流时间；$t_{\mathrm{c}}$：秒；$\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$ | 全书 |
+| $t,\ \tau$ | 扩散时间 / token 步 / 秒 / 门限 | $t$：token 步；$\tau$：正向流时间；$\tau_{\mathrm{rev}}=1-\tau$：逆向扩散与 Ch 17 掩码扩散统一时间（等价早期 $\tau_{\mathrm{mask}}$）；$t_{\mathrm{c}}$：秒；$\tau_{\mathrm{dns}},\tau_{\mathrm{lsh}},\tau_{\mathrm{sapo}},\tau_{\mathrm{lag}}$ | 全书 |
+| `ARIA` | 交错架构 / 网页无障碍树 | Ch 6、11 专指自适应速率交错（Adaptive Rate Interleaving Architecture）；Ch 19 专指网页无障碍树（WAI-ARIA） | Ch 6, 11, 19 |
 | $T$ | 帧长 / 温度 / 混响时间 | $T$：帧长；$T_{\mathrm{temp}},T_g,T_{\mathrm{mix}}$：温度；$T_{60}$：混响 | Ch 0, 6, 11, 13, 18 |
 | $\sigma$ | Sigmoid / 标准差 / 噪声尺度 | $\operatorname{sigmoid}/\sigma_{\mathrm{sig}}$；标准差与扩散系数记 $\sigma_R,\sigma_{\mathrm{inj}},\sigma_\tau$ | Ch 0, 12, 13, 17 |
 | $w,\ W,\ \mathbf{W}$ | 文本 / 窗 / CFG / 权重 / FOA | $w_i$：文本；$w_{\mathrm{win}}[n]$：窗；$w_{\mathrm{cfg}}$：引导；$\mathbf{W}$：权重；$W_{\mathrm{FOA}}$：声压 | Ch 0, 2, 5, 8, 18 |
@@ -89,6 +90,7 @@
 | $\mathbf{a}(\phi,\theta_{\mathrm{el}})$ | 麦克风阵列远场平面波导向矢量 | $\mathbb{C}^{M_{\mathrm{mic}}}$ | Ch 18 |
 | $\hat{A}_j$ | GRPO 组相对优势 $(r_j-\mu_R)/(\sigma_R+\delta)$ | 无量纲，零均值 | Ch 13 |
 | $\mathrm{AL},\ \mathrm{LAAL}$ | 同声传译平均 / 长度自适应滞后 | 词或 `1.5–3.0 s` | Ch 4 |
+| `ARIA` / `WAI-ARIA` | 跨章同名缩写消歧：自适应速率交错 vs. 网页无障碍控件树 | Ch 6/11 音频-文本交错；Ch 19 DOM 控件定位 | Ch 6, 11, 19 |
 | $B_{\mathrm{bit}},\ B_{\mathrm{mel}},\ B_{\mathrm{HBM}}$ | PCM 位深、梅尔频带数与 HBM 带宽 | `16 bit` / `80,128` / `3.35 TB/s` | Ch 0, 2, 14 |
 | $b_w,\ b_{\mathrm{kv}}$ | 权重与 KV 缓存量化位宽 | `4 / 8 / 16 bit` | Ch 14 |
 | $\mathrm{BAR},\ \mathrm{TOR}$ | 全双工回馈续说率（$\uparrow$）与抢话率（$\downarrow$） | $\%$ | Ch 9, 15 |
@@ -136,7 +138,7 @@
 | $\theta_{\mathrm{base}},\ \theta_g,\ \kappa_{\mathrm{raw}},\ \kappa_{\mathrm{ex}},\ \kappa_{\mathrm{ref}}$ | RoPE 基数、MGRD 门限、峰度与复位系数 | $10^6$；`0.65`；高斯 $3/0$ | Ch 6, 13, 14, 20 |
 | $\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}},\ \rho_{\mathrm{phantom}},\ \rho_{\mathrm{ref}},\ \rho_{\mathrm{txt}}$ | 三类策略、幻影占比、似然比与文本回放比 | `15%–50%` 回放 | Ch 10–13, App C |
 | $\sigma_{\mathrm{sig}},\ \sigma_R,\ \sigma_{\mathrm{inj}},\ \sigma_\tau$ | Sigmoid、组奖励标准差、VAE 注入噪声与扩散系数 | 分轨消歧 | Ch 12, 13, 17 |
-| $\tau,\ \tau_{\mathrm{rev}},\ \tau_{\mathrm{mask}},\ \tau_{\mathrm{dns}},\ \tau_{\mathrm{lsh}},\ \tau_{\mathrm{lag}},\ \tau_{\mathrm{sapo}}$ | 正/逆/掩码流时间与四类门限/滞后 | $[0,1]$；$\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$ | Ch 5, 8, 11, 13, 17 |
+| $\tau,\ \tau_{\mathrm{rev}},\ \tau_{\mathrm{mask}},\ \tau_{\mathrm{dns}},\ \tau_{\mathrm{lsh}},\ \tau_{\mathrm{lag}},\ \tau_{\mathrm{sapo}}$ | 正/逆流时间（Ch 17 掩码扩散统一记 $\tau_{\mathrm{rev}}$，等价早期 $\tau_{\mathrm{mask}}$）与四类门限/滞后 | $[0,1]$；$\tau_{\mathrm{rev}}=1-\tau$；$\tau_{\mathrm{lag}}=-\Delta_{\mathrm{AV}}$ | Ch 5, 8, 11, 13, 17 |
 | $(\phi,\ \theta_{\mathrm{el}}),\ \psi,\ \varnothing$ | 三维方位/仰角、声场扩散度与 CTC 空白符 | $[-180^\circ,180^\circ)$；$[0,1]$ | Ch 4, 18, App C |
 
 ---
@@ -237,6 +239,26 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
   </div>
   <div class="sim-embed-stage"></div>
 </div>
+
+<a name="sec-21-2-3"></a>
+
+### 21.2.3 Case-10 第一部分：2.00 s 真实音频全书 9 级端到端张量形状贯通表
+
+为把各章独立的张量维度串成一条可逐点心算的物理管道，本节截取随仓真实母源 [`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（`16 kHz` 单声道 `16-bit PCM`，全长 `3.20 s`）的**前 `2.00 s`（精确 `32,000` 个采样点，$B = 1$）**，追踪它从声学前端、编解码器、多流主干到 `24 kHz` 重建波形的完整 9 级张量形状演进。
+
+| 级次 | 管线环节 | 张量形状 | 采样率 / 帧率 | 单步时间粒度 | 关键维度契约与主责章节 |
+|---:|---|---|---|---|---|
+| **1** | 16 kHz 原始 PCM 波形 | `(1, 32000)` | `16,000 Hz` | `0.0625 ms` | 单声道截齐前 `2.00 s`（按 `N9` 扩声道为 `(1, 1, 32000)`），Ch 0 / Ch 2 |
+| **2** | 因果 STFT 与对数梅尔谱 | `(1, 80, 200)` | `100 Hz` | `10 ms` | 窗长 `400` 点、帧移 `160` 点、`80` 梅尔带；`center=False` 避免泄漏未来半窗，Ch 2 |
+| **3** | Whisper / SSL 声学编码器 | `(1, 100, 1280)` | `50 Hz` | `20 ms` | $2\times$ 卷积下采样并转至时间优先 `(B, T, d_model)`，隐维 `1280`，Ch 2 |
+| **4** | AuT / 音频适配器压缩 | `(1, 25, 1280)` | `12.5 Hz` | `80 ms` | 再做 $4\times$ 时序压缩，与低帧率多模态语言主干时钟对齐，Ch 2 / Ch 6 |
+| **5** | Mimi Split-RVQ 编码输出 | `(1, 8, 25)` | `12.5 Hz` | `80 ms` | 先重采样至 `24 kHz`（`48,000` 点），总步幅 `1920` 下采样；上游输出 `(B, Q, T)`，Ch 3 / [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-2-1) |
+| **6** | **红灯 `N9` 轴序转置边界** | `(1, 8, 25) → (1, 25, 8)` | `12.5 Hz` | `80 ms` | 强制 `np.swapaxes(codes, 1, 2)`；若误用 `reshape`，在 `0.64 s`（$T=Q=8$）下静默通过并绞碎码本，§21.2.1 / [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-2-3) |
+| **7** | Moshi 多流 LM 输入序列 | `(1, 25, 8)` | `12.5 Hz` | `80 ms` | 转为 `(B, T, Q)` 后按声学 1 步延迟对齐，每步承载 1 帧 8 层码本，Ch 6 / Ch 9 |
+| **8** | 17 路隐态主干融合表征 | `(1, 25, 4096)` | `12.5 Hz` | `80 ms` | `1` 路文本流 + `8` 路系统流 + `8` 路用户流共 `17` 路嵌入聚合进 `d_model=4096` 主干，Ch 6 / Ch 9 |
+| **9** | Mimi 因果解码 24 kHz 波形 | `(1, 48000)` | `24,000 Hz` | `0.0417 ms` | `25` 帧 × `1920` 点还原精确 `2.00 s` 波形（完整 `(1, 1, 48000)`）；需环形状态缓存 + 互补 Hann OLA，Ch 3 |
+
+这条 9 级链路构成全书端到端排障的几何尺标：第 1→2 级锁死采样率与梅尔标度，第 5→6 级卡住 `N9` 轴序红灯，第 7→8 级决定 15 分钟通话的 KV 显存预算，第 8→9 级守住流式解码实时率与块边界零爆音。线上多红灯并发故障的逐级取证与修复闭环，承接见 [附录 B §22.3.3（Case-10 第二部分）](22_appendix-guide.md#sec-22-3-3)。
 
 ---
 

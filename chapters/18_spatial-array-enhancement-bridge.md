@@ -4,7 +4,7 @@
 
 > **卷二定位与阅读建议**：本章属于**本书《卷二 · 前沿扩展专题》独立进阶章节（不影响卷一主干顺读，按研究/业务方向选修）**，预计精读耗时 **40～55 分钟**（资料截止：`2026-12-25`）。
 >
-> - **与姊妹书及卷一分工**：底层阵列几何、波束推导与助听器多通道维纳滤波已完整归口姊妹书《麦克风阵列信号处理》（第 4～9、14、18 章），本章不再重复推导，仅保留对接语音与全模态大模型的**物理接口契约、相位破坏律、生成式 SE 幻觉边界与空间大模型接口**；多说话人目标提取（TSE）与声纹个性化增强（PSE）主线呼应卷一[第 4 章](04_asr-translation-speaker.md)。模型年份清单与四层许可详见[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+> - **与姊妹书及卷一分工**：底层阵列几何、波束推导与助听器多通道维纳滤波已完整归口姊妹书《麦克风阵列信号处理》（第 4～9、14、18 章），本章不再重复推导，仅保留对接语音与全模态大模型的**物理接口契约、相位破坏律、生成式 SE 幻觉边界与空间大模型接口**；多说话人目标提取（TSE）与声纹个性化增强（PSE）主线呼应卷一[第 4 章](04_asr-translation-speaker.md)。模型年份清单与四层许可详见[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)。
 > - **代码、微玩具与交互联动**：纯 NumPy 核与试听音频沿用历史编号 `ch15`（入口 [`chapter15_experiments.py`](../codes/chapters/ch15/chapter15_experiments.py)、音频 [`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py)）；正文题号与统一 CLI 使用 `E18-01`～`E18-14`，可运行 `.venv/bin/python scripts/omni_lab.py toy 11` 亲耳对比过度降噪空洞与 `2 ms` 梳状滤波，并联动浏览器沙盒 [Lab 6B（FOA 方位罗盘与单声道坍缩）](../assets/readme/lab/lab06_quantization_vram_spatial.html)。
 
 在会议室或街头部署语音助手时，工程师常撞上两桩反常现象：给 ASR 或语音大模型前直接串一个单麦神经降噪器，客观分（PESQ、SI-SDR）涨了一大截，下游词错率（WER）却反比原始带噪录音更差；把四通道全景声混缩成单声道送进大模型，模型参数再大也分不清说话人在左边还是右边。本章沿着**“阵列接口契约 $\to$ SE–ASR 失配与生成式 SE 幻觉边界 $\to$ 空间音频大模型接口与可穿戴延迟墙”**主线，把物理前端与神经大模型干净接通。
@@ -30,6 +30,10 @@
 
 线性物理前端与神经大模型并非新旧替代关系，而是明确分工：**线性物理前端解决多麦几何相位与因果可分离问题，神经大模型解决语义与声学流形先验问题**。声波的跨麦微秒级相位信息一旦在入口处被混缩或独立编码破坏，后续网络参数再大也无法凭空还原。
 
+![图 18-ARCH-1：四麦阵列物理前级、Spatial AuT 保相双流注入与助听器低延迟旁路架构](../figures/svg/svg_arch_ch18_spatial_array_aut_hearing_aid.svg)
+
+**图 18-ARCH-1** 刻画了多通道相干阵列经物理前级分叉至空间大模型与低延迟助听器双支路的完整契约。左侧物理前级在同源时钟相干 PCM 域内以 `10～30 ms` 预算顺次完成多通道 AEC、WPE 去混响、MVDR 零陷波束与 OA 原音回混，明确回避“先独立编解码、后波束”这一红线（`60°` 抖动即跌 `14.7 dB` SINR，`90°` 抖动造 `59.5%` 伪扩散度）。右侧按延迟需求清晰分流：上方支路将 `[Mel, Ix, Iy, Iz]` 保相特征借 Spatial AuT 适配器多层注入冻结大模型，下方支路则守住 `<= 2 ms` 非对称 STFT 直通并把慢速场景理解放至异步旁路。落地判据明确：只要系统依赖跨麦相位零陷或开放式耳道直通，所有 `20～80 ms` 神经编解码均须位于物理前级之后或旁路异步侧。
+
 <a name="sec-18-1-1"></a>
 
 ### 18.1.1 姊妹书物理前端到全模态大模型的三阶段接口地图
@@ -48,7 +52,13 @@
 
 边缘部署中常出现一种省带宽误区：先把阵列里每支麦克风分别经 Mimi 或 EnCodec 压成低码率 token，传到云端解码后再做波束形成。平面波导向矢量建模、4 麦均匀线阵时延表及最小方差无失真响应（MVDR）的 Wirtinger 复梯度闭式推导均完整归口于**姊妹书《麦克风阵列信号处理》第 4～5 章**；此处直接考察对接神经编解码时的核心物理禁令——**独立通道编解码如何系统性摧毁跨麦空域零陷**。
 
-在相干 PCM 域（`E18-01`：$M_{\mathrm{mic}}=4$ 均匀线阵、间距 `4 cm`、`2 kHz`、正前目标与 `+45°` 同功率干扰），线性 MVDR 借微秒级跨麦相位对齐在 `+45°` 切出 **`-57.3 dB`** 深零陷，将输出 SINR 从单麦 `-0.04 dB` 推升至 **`25.1 dB`**（零失真保住目标幅值 `1.0`）。现在假设 4 支麦先经独立神经编解码，各通道在频点 $f$ 引入独立均匀随机相位抖动 $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$（等效干扰导向矢量变为 $\tilde{\mathbf{a}}_i = \mathbf{a}_i \odot e^{\mathrm{j}\Delta\boldsymbol{\phi}}$）。令弧度制衰减因子 $\operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi) = \sin(\sigma_\phi)/\sigma_\phi$，展开期望功率可得**独立编解码相位破坏律**（`E18-02`）：
+在相干 PCM 域（`E18-01`：$M_{\mathrm{mic}}=4$ 均匀线阵、间距 `4 cm`、`2 kHz`、正前目标与 `+45°` 同功率干扰），线性 MVDR 借微秒级跨麦相位对齐在 `+45°` 切出 **`-57.3 dB`** 深零陷，将输出 SINR 从单麦 `-0.04 dB` 推升至 **`25.1 dB`**（零失真保住目标幅值 `1.0`）。
+
+用一则 4 麦均匀线阵纸笔口算即可看清这一空间零陷的物理机理：在声速 $c = 343\ \mathrm{m/s}$ 下，`2 kHz` 声波波长 $\lambda = c / f = 343 / 2000 \approx \mathbf{17.15\ \mathrm{cm}}$（近似取 `17 cm`），4 支麦克风相邻间距 $d = 4\ \mathrm{cm}$。当目标语音来自正前方 $0^\circ$ 时，声波同时抵达 4 支麦、程差与相位差均为 `0`，4 路信号同相叠加直接放大至单麦幅度的 **`4×`**（相对独立白噪带来 `+6.0 dB` 增益）。
+
+当侧向干扰来自 $+45^\circ$ 时，相邻麦克风声程依次多走 $\Delta L = d\sin 45^\circ \approx 4 \times 0.707 = \mathbf{2.8\ \mathrm{cm}}$，相邻相位差约 $360^\circ \times (2.8 / 17) \approx \mathbf{59.3^\circ}$；MVDR 复权重在保持 $0^\circ$ 合成为 `1` 的前提下对 4 路干扰复矢量精细转相与配幅，令四个首尾相连的干扰矢量在复平面闭合归零，由此切出 `-57.3 dB` 深零陷。相关前端降噪失真与 `±45°` 空间方位听觉效果，可试听本节及 §18.3.2 音频 [`ch15_01_noisy_reverb_input.wav`](../codes/chapters/ch15/audio/ch15_01_noisy_reverb_input.wav)～[`ch15_06_binaural_right_45deg_foa.wav`](../codes/chapters/ch15/audio/ch15_06_binaural_right_45deg_foa.wav)。
+
+现在假设 4 支麦先经独立神经编解码，各通道在频点 $f$ 引入独立均匀随机相位抖动 $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$（等效干扰导向矢量变为 $\tilde{\mathbf{a}}_i = \mathbf{a}_i \odot e^{\mathrm{j}\Delta\boldsymbol{\phi}}$）。令弧度制衰减因子 $\operatorname{sinc}_{\mathrm{rad}}(\sigma_\phi) = \sin(\sigma_\phi)/\sigma_\phi$，展开期望功率可得**独立编解码相位破坏律**（`E18-02`）：
 
 $$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr|^2\right] = \left|\mathbf{w}_{\mathrm{MVDR}}^H \mathbf{a}_i\right|^2 \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi) + \bigl(1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)\bigr)\,\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2 \tag{18-3}$$
 
@@ -158,11 +168,15 @@ $$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}
 
 把两张清晰人像做像素平均只会得到模糊虚像；同理，强噪声掩蔽下同一帧带噪清辅音可能对应 `/s/` 也可能对应 `/f/`，判别式 MSE 回归取条件均值会把两个高频峰摊平成发闷的半峰。**生成式语音增强**改从干净语音流形分布中采样，避开了均值模糊，却引入一道更隐蔽的工程风险：**在极低信噪比下，语言先验会自信地把听不清的词“脑补”成另一个音质清脆却完全错误的词（音素幻觉）**。
 
+![图 18-ARCH-2：神经语音增强与多说话人分离四路线架构对照（TF-GridNet-BSRNN / MeanFlowSE / Miipher-2-UniSE / LLaSE-G1）](../figures/svg/svg_arch_ch18_neural_se_separation_routes.svg)
+
+**图 18-ARCH-2** 将当代神经语音增强与多说话人分离横向划为四条互补架构路线。左侧判别式时频骨干（`TF-GridNet / BSRNN / SpatialNet`）直接在复数 STFT 域回归掩码，保证 `0%` 音素幻觉却在极低 SNR 下易出现均值模糊；中间两栏分别以 `MeanFlowSE`（平均速度场加 JVP 拉直为 1-NFE 单步）平衡实时延迟与流形锐度，以及 `Miipher-2 / UniSE`（冻结 USM 加并行适配器，`RTF = 0.0078`）撬动百万小时级离线语料提纯，同时警示硬离散输入 `SELM` 在 `-5 dB` 高达 `48.2%` 的幻觉悬崖；最右栏 `LLaSE-G1` 借双通道连续 WavLM 特征免任务 ID 统一五类增强分离任务并把 `-5 dB` 幻觉压降 `3.2×` 至 `15.1%`，但默认 `X-Codec 2.0` 权重带非商用许可约束。工程选型应按任务容错底线对号入座：验证码与医疗场景优先判别式或观测回混，实时通话选 1-NFE 流匹配，离线语料清洗选冻结 SSL 并行适配器，统一多任务前端则须同步查清四层许可。
+
 <a name="sec-18-2-1"></a>
 
 ### 18.2.1 三条演进主线与多说话人前端协作（年份名录见 `ecosystem.html`）
 
-当前语音增强与修复的完整模型年份谱系、公开基准分数及四层许可账本均已统一归口[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)（通用声音与乐器提示分离见[第 8 章 §8.4](08_music-sfx-av-generation.md#sec-8-4)）。从系统架构看，语音前端增强与修复正沿三条路线分工：
+当前语音增强与修复的完整模型年份谱系、公开基准分数及四层许可账本均已统一归口[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)（通用声音与乐器提示分离见[第 8 章 §8.4](08_music-sfx-av-generation.md#sec-8-4)）。从系统架构看，语音前端增强与修复正沿三条路线分工：
 
 - **路线一 · 高效判别式与线性注意力骨干**：面向中高信噪比实时降噪与低延迟鸡尾酒会分离，将时频全子带交互的算力压入端侧预算，但在单麦激进压噪时容易引入 §18.1.3 的 OPD 伪影。
 - **路线二 · 连续扩散与 1-NFE 单步流匹配**：在频谱或 SSL 潜空间学习干净语音流形分布，避开判别式均值模糊，通过平均速度场（如 `MeanFlowSE`）将推理压缩至单步前向。
@@ -177,7 +191,7 @@ $$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}
 1. **连续特征输入取代硬离散量化（`SELM` $\to$ `LLaSE-G1 / UniSE`）**：`SELM`（`2312.09747`）先对带噪 WavLM 做 $k$-means 硬量化再送入 LM，低信噪比下丢掉了连续声学置信度，极易诱发音色漂移与音素篡改。`LLaSE-G1`（`2503.00493`）改用连续 WavLM 输入并以双通道 I/O 免任务 ID 统一去噪、**目标说话人提取（TSE）**、回声消除、丢包隐藏与双人分离五大任务，直接呼应卷一[第 4 章](04_asr-translation-speaker.md)的 TSE / PSE 前端统一趋势。
 2. **1-NFE 单步平均流匹配破除延迟墙（`MeanFlowSE`）**：传统多步扩散精修（如 `Diffiner`）实时率吃紧；衔接[第 14 章 §14.4](14_streaming-serving-edge.md#sec-14-4)的 **`MeanFlowSE`**（`2509.23299`）借平均速度场与 JVP 实现免教师蒸馏 **1-NFE 单步生成**，兼顾实时延迟与流形锐度。
 3. **百万小时语料离线清洗看吞吐（`Miipher-2`）**：`Miipher-2`（`2505.04457`）冻结多语 USM、仅用并行适配器配合 WaveFit 在 TPU v4i 批 8 跑出 **`RTF = 0.0078`**；按 64 卡满载清洗百万小时语料核算（`E18-06`），仅需约 `5.1` 天，较自回归增强器（`RTF = 0.15`，`97.7` 天）省算力 **`19.2×`**。
-4. **开源许可分层警示**：`LLaSE-G1` 代码虽为 Apache-2.0，默认依赖的 **X-Codec2 权重附带 `CC-BY-NC-4.0`**，商用前须替换为商业清白编解码器并查清四层依赖（见 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）。
+4. **开源许可分层警示**：`LLaSE-G1` 代码虽为 Apache-2.0，默认依赖的 **X-Codec2 权重附带 `CC-BY-NC-4.0`**，商用前须替换为商业清白编解码器并查清四层依赖（见 [HB-06 §3.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3)）。
 
 <a name="sec-18-2-3"></a>
 
@@ -297,7 +311,7 @@ $$\psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\ph
 
 ### 18.3.3 Spatial AuT 空间大模型接口契约与 SING 单麦物理微结构概览
 
-为了让语音与全模态大模型原生读懂三维声景而不破坏通用单声道能力，2024～2026 年的**空间音频编码器与 Spatial AuT / 空间大模型接口**收敛出两条清晰工程契约（完整模型年份表如 Spatial-AST、ELSA、Sci-Phi、Spatial-Omni、MiDashengLM-Spatial、SAIL、HLR-LLM、DCASE Stereo SELD 与空间音频生成谱系详见[生态与合规总库](../site/ecosystem.html)）：
+为了让语音与全模态大模型原生读懂三维声景而不破坏通用单声道能力，2024～2026 年的**空间音频编码器与 Spatial AuT / 空间大模型接口**收敛出两条清晰工程契约（完整模型年份表如 Spatial-AST、ELSA、Sci-Phi、Spatial-Omni、MiDashengLM-Spatial、SAIL、HLR-LLM、DCASE Stereo SELD 与空间音频生成谱系详见[生态与合规总库](../site/ecosystem.html#tab-repos)）：
 
 - **契约一 · 保相双流注入（不替换原单声道语义干路）**：双耳场景输入“左右梅尔谱 + 跨耳相位差 IPD 正余弦”，4 通道 FOA 场景输入“全向梅尔谱 + 归一化三维有功声强矢量”，经轻量空间编码器（如 `SO-Encoder`、`Spatial-Dasheng` 等热插拔 Spatial AuT 风格适配器）按时间帧对齐并多深度注入冻结语义主干。这一接口契约既保住原有单声道 ASR 与语音理解精度，又为模型注入方位、距离、房间混响 $T_{60}$ 推理及多声源属性绑定能力。
 - **契约二 · 联合多通道编码与标准格式对齐**：面向双耳或 4 通道 FOA 生成时，须避免对各通道分别套用独立声码器（否则按式 18-18 引入高达 `59.5%` 的伪扩散度），应联合预测单源内容与空间传递特征；同时在数据管线入口统一校验 `AmbiX (ACN/SN3D)` 通道序与右手坐标系符号，防止训练与推理出现左右镜像或前后翻转。
@@ -339,7 +353,7 @@ $$Y_{\mathrm{SING}}(f) = H_{\mathrm{SING}}(f, \phi)\,S(f) + N(f) \tag{18-19}$$
 
 ### 18.4.1 FOA 球谐 $\mathrm{SO}(3)$ 旋转等变接口概览
 
-佩戴智能眼镜向左转头时，机载坐标下的声源会同步跑偏，破坏多轮对话的身份绑定。一阶 FOA 天然构成三维旋转群 $\mathrm{SO}(3)$ 的线性表示：按 IMU 姿态角构造 $4 \times 4$ 块对角实正交矩阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ 左乘 4 通道信号，即可零失真把声场旋回世界坐标系（完整 Wigner-D 旋转矩阵推导与高阶 $n \ge 2$ 理论见姊妹书第 14 章与[附录 C §23.4](23_appendix-advanced-math.md#sec-23-4)，数值验证见 `E18-11`）。工程上只需记住两条守恒律：有功声强矢量随声场做严格同步旋转（**等变**），而全向压力 $W_{\mathrm{FOA}}$、总声能密度 $E$ 与扩散度 $\psi$ 在任意三维转头下纹丝不动（**不变**）。失效边界在于四面体胶囊高频混叠（约 `> 4～5 kHz`）以及 IMU 与音频帧时间戳失步（超 `30～50 ms` 会致甩头方向拖影）。
+佩戴智能眼镜向左转头时，机载坐标下的声源会同步跑偏，破坏多轮对话的身份绑定。一阶 FOA 天然构成三维旋转群 $\mathrm{SO}(3)$ 的线性表示：按 IMU 姿态角构造 $4 \times 4$ 块对角实正交矩阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ 左乘 4 通道信号，即可零失真把声场旋回世界坐标系（完整 Wigner-D 旋转矩阵推导、FuMa 到 AmbiX 换算矩阵及高阶 $n \ge 2$ 全景声 HOA 理论统一归口于[附录 C §23.4.3](23_appendix-advanced-math.md#sec-23-4-3)并衔接姊妹书第 14 章，数值验证见 `E18-11`）。工程上只需记住两条守恒律：有功声强矢量随声场做严格同步旋转（**等变**），而全向压力 $W_{\mathrm{FOA}}$、总声能密度 $E$ 与扩散度 $\psi$ 在任意三维转头下纹丝不动（**不变**）。失效边界在于四面体胶囊高频混叠（约 `> 4～5 kHz`）以及 IMU 与音频帧时间戳失步（超 `30～50 ms` 会致甩头方向拖影）。
 
 <a name="sec-18-4-2"></a>
 
@@ -349,7 +363,9 @@ $$Y_{\mathrm{SING}}(f) = H_{\mathrm{SING}}(f, \phi)\,S(f) + N(f) \tag{18-19}$$
 
 $$f_{\mathrm{notch}, m} = \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qquad \Delta f_{\mathrm{comb}} = \frac{1}{\tau_p}, \qquad D_{\mathrm{p2v}} = 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathrm{dB}. \tag{18-27}$$
 
-其中 $f_{\mathrm{notch}, m}$ 为第 $m$ 道反相凹口频率，$\Delta f_{\mathrm{comb}}$ 为相邻凹口间距，$D_{\mathrm{p2v}}$ 为理想峰谷染色深度（仅由直达漏声增益 $g_d$ 与处理通路增益 $g_p$ 比值决定）。取 $g_d = 1.0, g_p = 0.85$ 时峰谷深恒为 **`21.8 dB`**，而延迟 $\tau_p$ 决定语音频带 `[300, 4000] Hz` 内的凹口疏密（`E18-12`）：
+其中 $f_{\mathrm{notch}, m}$ 为第 $m$ 道反相凹口频率，$\Delta f_{\mathrm{comb}}$ 为相邻凹口间距，$D_{\mathrm{p2v}}$ 为理想峰谷染色深度（仅由直达漏声增益 $g_d$ 与处理通路增益 $g_p$ 比值决定）。取 $g_d = 1.0, g_p = 0.85$ 时峰谷深恒为 **`21.8 dB`**，而延迟 $\tau_p$ 决定语音频带 `[300, 4000] Hz` 内的凹口疏密（`E18-12`）。
+
+拿 $\tau_p = 2\ \mathrm{ms} = 0.002\ \mathrm{s}$ 代入式 `(18-27)` 口算前两道反相抵消坑：$m=0$ 对应 $f_{\mathrm{notch},0} = 1/(2\times 0.002) = \mathbf{250\ \mathrm{Hz}}$，$m=1$ 对应 $f_{\mathrm{notch},1} = 3/(2\times 0.002) = \mathbf{750\ \mathrm{Hz}}$，凹口间距为 `500 Hz`，语音频带内共 `7` 道；若把延迟拉长到 `12 ms`，首坑跌至 `41.7 Hz`、间距缩窄至 `83.3 Hz`，语音频带被切出 `44` 道密坑，与下方 [`ch15_08_hearing_aid_comb_12ms_vs_2ms.wav`](../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav) 中前半“铁罐染色”与后半“清亮通透”的听感落差直接对应：
 
 | 相对延迟 $\tau_p$ | 典型系统形态 | 凹口间距（Hz） | `[300, 4000] Hz` 凹口数 | `≤ 5 ms` 预算核验 |
 |---:|---|---:|---:|---|
@@ -405,4 +421,4 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 1. **姊妹书与 SE–ASR 衔接**：姊妹书《麦克风阵列信号处理》第 4～9、14、15、18 章；Iwamoto et al. (2022), *OPD* (`arXiv:2201.06685`); Ochiai et al. (2024), *AB-SDR* (`arXiv:2404.14860`); Wu & Braun (2024), *Ultra-Low Latency SE* (`arXiv:2409.10358`).
 2. **生成式语音增强、单步流匹配与 URGENT**：SELM (`arXiv:2312.09747`); LLaSE-G1 (`arXiv:2503.00493`); Miipher-2 (`arXiv:2505.04457`); MeanFlowSE (`arXiv:2509.23299`); URGENT Challenges (`arXiv:2506.01611`, `2601.13531`).
-3. **空间声学、双耳与空间音频大模型**：Semantic Hearing (`arXiv:2311.00320`); Spatial-AST (`arXiv:2402.01591`); ELSA (`arXiv:2409.11369`); SING (`arXiv:2504.08907`); DCASE 2025 Stereo SELD (`arXiv:2507.12042`); MiDashengLM-Spatial (`arXiv:2610.11156`); 完整 SE 与空间大模型年份谱系、基准与许可清册见[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md).
+3. **空间声学、双耳与空间音频大模型**：Semantic Hearing (`arXiv:2311.00320`); Spatial-AST (`arXiv:2402.01591`); ELSA (`arXiv:2409.11369`); SING (`arXiv:2504.08907`); DCASE 2025 Stereo SELD (`arXiv:2507.12042`); MiDashengLM-Spatial (`arXiv:2610.11156`); 完整 SE 与空间大模型年份谱系、基准与许可清册见[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §3.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3).

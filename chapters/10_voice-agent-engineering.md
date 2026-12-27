@@ -4,21 +4,21 @@
 
 > **预计阅读耗时**：主干精读 **45 分钟** ｜ 含 6 段失真听辨与三轨成本沙盒 **70 分钟**
 >
-> **LLM 工程师快速差分通道**：如果你已经非常熟悉微服务 RPC、流式输出和 Token 账单，把语音智能体推上生产环境时最容易出故障的，是下面 **4 个文本系统根本不存在的陷阱**——
+> **LLM 工程师快速差分通道**：如果你已经非常熟悉微服务 RPC（远程过程调用）、流式输出和 Token 账单，把语音智能体推上生产环境时最容易出故障的，是下面 **4 个文本系统根本不存在的陷阱**——
 > 1. **8 个红绿灯尾延迟放大（§10.2）**：8 个串联模块每个都拿 `95%` 绿灯，整通电话全绿的概率却只剩 $0.95^8 \approx 66\%$——每 3 轮就有 1 轮卡顿破秒；
-> 2. **三元安全事务闭环（§10.3）**：TTS 合成比人耳播音快 6 倍，打断后必须先锁实播时钟 `played_ms` 定下 **Commit Barrier（提交栅栏）**，再对栅栏前的历史做转写降维、摘要与 KV 驱逐，不可对未播完的缓冲做永久摘要；
-> 3. **客户端音频栈暗礁（§10.3.3）**：浏览器里一根错接的 `AudioWorklet` 连线就能切断 AEC 参考，让 AI 无限自己打断自己；戴上蓝牙耳机还会瞬间掉回 `3.4 kHz` 擦音砖墙；
+> 2. **三元安全事务闭环（§10.3）**：TTS（文本转语音）合成比人耳播音快 6 倍，打断后必须先锁实播时钟 `played_ms` 定下 **Commit Barrier（提交栅栏）**，再对栅栏前的历史做转写降维、摘要与 KV 驱逐，不可对未播完的缓冲做永久摘要；
+> 3. **客户端音频栈暗礁（§10.3.3）**：浏览器里一根错接的 `AudioWorklet` 连线就能切断 AEC（声学回声消除）参考，让 AI 无限自己打断自己；戴上蓝牙耳机还会瞬间掉回 `3.4 kHz` 擦音砖墙；
 > 4. **多轮音频 $O(K^2)$ 复利与整数回本账（§10.4）**：多轮音频历史叠罗汉重算会撑爆账单，而自建 GPU 只有在跨过“月固定费 ÷ 每分钟净省”的硬门槛后才开始省钱。
 
-实验室里跑出 `200 ms` 响应的全双工模型，和承接每天几十万通真实来电的 **Voice Agent（语音智能体）** 之间，横亘着一整片残酷的实时工程雷区。与其一上来平铺直叙罗列组件清单，不如直接拆开值班工程师深夜收到的 **3 张真实线上故障工单**，顺着案发现场把全章的架构、传输、事务、客户端排坑与成本账一次破完：
+实验室里跑出 `200 ms` 响应的全双工模型，和承接每天几十万通真实来电的 **Voice Agent（语音智能体）** 之间，横亘着一整片残酷的实时工程雷区。与其一上来平铺直叙罗列组件清单，不如直接拆开值班工程师深夜收到的 **3 张真实线上故障工单**，顺着案发现场把全章的架构、传输、事务、客户端排障与成本账一次破完：
 
-- **工单 #1（`INC-01` · 单跳全绿灯，端到端 `P99` 却破秒）**：监控大盘上 VAD、ASR、LLM、TTS 每一跳的中位数全是绿灯，旅客却投诉每说两三句就冷场近 1 秒，被迫喊出“喂？听得到吗？”。（破案见 §10.1–§10.2）
+- **工单 #1（`INC-01` · 单跳全绿灯，端到端 `P99` 却破秒）**：监控大盘上 VAD（语音活动检测）、ASR（自动语音识别）、LLM（大语言模型）、TTS 每一跳的中位数全是绿灯，旅客却投诉每说两三句就冷场近 1 秒，被迫喊出“喂？听得到吗？”。（破案见 §10.1–§10.2）
 - **工单 #2（`INC-02` · 旅客只听前 6 个字，AI 却坚称已报完确认码）**：旅客在 AI 念到第 2 秒时插话“改周三！”，之后追问“6 位确认码是多少”，AI 斩钉截铁回复“刚才已经给您念完了”。（破案见 §10.3.1–§10.3.2）
 - **工单 #3（`INC-03` · 一开免提就结巴自打断，一戴蓝牙听不清数字）**：用户在会议室开笔记本外放，没人说话 AI 却每念半句就自己停嘴重来；换上蓝牙耳机后，“fifteen”和“sixteen”全混成一团。（破案见 §10.3.3）
 
 破完三张稳定性工单，再翻开财务拍在桌上的**三轨账单与自建回本算盘**（§10.4），最后用 `<100 ms` 持久化记忆与双声道取证（§10.5）把系统真正武装到可以长期值守。
 
-> **前置门槛与工具入口**：本章属 **关卡 1A + 2b**（需第 0、6、9 章基础）。**目录兼容说明：本章（第 10 章）代码核与试听音频位于历史物理路径 `codes/chapters/ch12/`**（[`latency_simulator.py`](../codes/chapters/ch12/core/latency_simulator.py)、[`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py) 与 [`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)），用 `.venv/bin/python scripts/omni_lab.py run E10-YY --trace` 可按现行章号自动路由。动手交互见 **[Lab 4（状态机、延迟与三轨成本）](../assets/readme/lab/lab04_duplex_latency_bargein.html)**，全量框架对比、实时价格与退市倒计时见 **[全景生态看板（ecosystem.html）](../site/ecosystem.html)**；实战部署见 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 [HB-07 实战一](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+> **前置门槛与工具入口**：本章属 **关卡 1A + 2b**（需第 0、6、9 章基础）。**目录兼容说明：本章（第 10 章）代码核与试听音频位于历史物理路径 `codes/chapters/ch12/`**（[`latency_simulator.py`](../codes/chapters/ch12/core/latency_simulator.py)、[`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py) 与 [`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)），用 `.venv/bin/python scripts/omni_lab.py run E10-YY --trace` 可按现行章号自动路由。动手交互见 **[Lab 4（状态机、延迟与三轨成本）](../assets/readme/lab/lab04_duplex_latency_bargein.html)**，全量框架对比、实时价格与退市倒计时见 **[全景生态看板（ecosystem.html）](../site/ecosystem.html#tab-pricing)**；实战部署见 [HB-04 §7](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-7) 与 [HB-07 实战一](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-01)。
 
 > **最小操作指标盒（完整评测协议见[第 15 章](15_evaluation-benchmarks-selection.md)）**
 >
@@ -67,7 +67,7 @@
 
 ### 10.1.2 编排框架的四项架构不变量
 
-选编排框架别只看 Demo 酷不酷，线上稳定靠四项硬不变量：**媒体传输拓扑**（**SFU** 选择性转发单元只转发不重编码）、**帧流与背压**（下游播不完时反向限速上游合成）、**打断冲洗一致性**（清队、取消在途请求与硬件停播必须同步），以及**开源许可边界**（全量框架与许可体检见[全景生态看板](../site/ecosystem.html)与 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)）：
+选编排框架别只看 Demo 酷不酷，线上稳定靠四项硬不变量：**媒体传输拓扑**（**SFU** 选择性转发单元只转发不重编码）、**帧流与背压**（下游播不完时反向限速上游合成）、**打断冲洗一致性**（清队、取消在途请求与硬件停播必须同步），以及**开源许可边界**（全量框架与许可体检见[全景生态看板](../site/ecosystem.html#tab-license)与 [HB-04 §7.1](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-7-1)）：
 
 | 代表框架 | 底层媒体模型 | 核心控制原语与选型要点 |
 |---|---|---|
@@ -77,11 +77,19 @@
 | **Kyutai Unmute** | WebSocket / WebRTC 语音壳 | 流式 STT + 延迟流 TTS 1.6B，零重训封装任意文本 LLM（代码 `MIT`，权重 `CC-BY-4.0`） |
 | **OpenAI Agents SDK / Google ADK** | Realtime WebRTC/WS 与 `LiveRequestQueue` | 原生绑定商业全双工 API 与异步慢思考后端图（如配 LangGraph） |
 
+![图 10-ARCH-1：生产级 Voice Agent 完整媒体、编排、三元回滚与 MCP 事务架构（LiveKit / Pipecat / TEN / Unmute）](../figures/svg/svg_arch_ch10_voice_agent_livekit_pipecat_ten.svg)
+
+**图 10-ARCH-1 1-2-1 架构剖析**：
+
+- **1 句全局主干**：左侧边缘传输与四大编排控制面把 `20 ms` 实时音频流接入右侧流式推理、记忆旁路与异步幂等 MCP（模型上下文协议）工具层，底部红色打断总线贯穿全链路触发实播时钟回滚。
+- **2 条核心链路**：① **正向低延迟数据面**——客户端以 UDP `20 ms` Opus + PLC（丢包隐藏）与 AEC3 上行送入编排层（LiveKit SFU+SIP / Pipecat 双处理器 / TEN 10 ms 图 / Kyutai Unmute 语音壳），流式 LLM 经 EagerEOT（抢先轮次结束预测，省 `144 ms`）与首 4 词提前发往 `RTF ≈ 0.15` 流式 TTS，同时由 Mem0 / VoiceRAG 振铃预热与部分 STT 预取将记忆等待压至 `24 ms`；② **红色打断与事务控制面**——用户插话携带客户端实播时钟 `played_ms` 撞响三元回滚提交栅栏，依次清空 TTS 与播放队列、按词级时间戳截断历史、取消在途 MCP 并递增 `turn_id` 代际围栏，静默丢弃旧代际迟到回调。
+- **1 条安全红线**：投机预生成与只读旁路不可触发不可逆写操作；打断后须先锁 `played_ms` 提交栅栏，再对已听历史执行摘要与 KV 驱逐，杜绝幻影确认码固化进长期记忆。
+
 <a name="sec-10-1-3"></a>
 
 ### 10.1.3 `[★★ 进阶选读]` `Gander` 双系统与 `TaskLedger` 四行代际围栏
 
-如果既要全双工丝滑打断，又要稳健跑多步异步工具，开源参考架构 **`Gander`**（`arXiv:2609.08977`，全书仅在此完整解剖）给出了教科书级的三段拆解：用基于 MiniCPM-o 4.5 的**流式小脑**承载 `1 s` 因果视听与 `128 s` 滑动上下文；用可插拔**后置大脑**异步跑慢查询与写操作；中间立起一道 **`TaskLedger` 执行代际围栏**挡住“用户改口后旧查单迟到串台”的经典竞态。
+如果既要全双工丝滑打断，又要稳健跑多步异步工具，开源参考架构 **`Gander`**（`arXiv:2609.08977`，源码逐行剖析见 [HB-04 §4](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-4)）给出了教科书级的三段拆解：用基于 MiniCPM-o 4.5 的**流式小脑**承载 `1 s` 因果视听与 `128 s` 滑动上下文；用可插拔**后置大脑**异步跑慢查询与写操作；中间立起一道 **`TaskLedger` 执行代际围栏**挡住“用户改口后旧查单迟到串台”的经典竞态。
 
 ![图119 Gander 小脑-大脑双系统与 TaskLedger 代际围栏架构](../figures/fig119_concept_gander_dual_brain.png)
 
@@ -90,6 +98,8 @@
 $$
 \underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual tokens}}\;\underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt}\}}\;\underbrace{[\mathrm{text}_{t,1}]\cdots[\mathrm{text}_{t,N_t}]}_{N_t\ \text{model-chosen, may be }0} \tag{10-1}
 $$
+
+其中 $[\mathrm{audio}_t]$ 与 $[\mathrm{video}_t]$ 表示第 $t$ 秒的视听感知 token，$[\mathrm{control}_t]$ 为三态对话控制符，$[\mathrm{text}_{t,1}\cdots\mathrm{text}_{t,N_t}]$ 为本秒同步输出的 $N_t$ 个文本 token（静音聆听时 $N_t = 0$）。
 
 右侧紫框大脑专注耗时 `2～15 s` 的外部 API。真正的精髓在中间红框 **`TaskLedger`**：小脑只用三个原语调度大脑——`task_start`（建任务，主代际 `gen = 1`）、`task_send`（`main` 重定向主目标并**原子递增 `gen += 1`**；`fork` 派生只读旁路如“顺便查行李额”，**不改主代际**）与 `task_resolve`（取消或审批）。当一条异步回调事件到达时，围栏的准入判定只需 **4 行极简可读代码**：
 
@@ -158,7 +168,7 @@ $$
 \end{aligned} \tag{10-3}
 $$
 
-当抖动 $\sigma_i = 0.5$ 时，均值仅因右偏就会比中位数高出 `13.3%`。把 $M$ 跳串联，扣除并发掩盖 $\Delta_{\mathrm{ovl}}$ 并计入以概率 $p_s$ 发生的共同拥塞冲击 $\delta_s$，端到端期望与方差为（若含拥塞开关项，总方差另加 $p_s(1-p_s)\delta_s^2$）：
+其中 $f_i$ 为第 $i$ 跳物理地板延迟，$m_i$ 为超额中位数，$\sigma_i$ 为对数抖动标准差；当 $\sigma_i = 0.5$ 时，均值仅因右偏就会比中位数高出 `13.3%`。把 $M$ 跳串联，扣除并发掩盖 $\Delta_{\mathrm{ovl}}$ 并计入以概率 $p_s$ 发生的共同拥塞冲击 $\delta_s$，端到端期望与方差为（若含拥塞开关项，总方差另加 $p_s(1-p_s)\delta_s^2$）：
 
 $$
 \begin{aligned}
@@ -167,11 +177,13 @@ $$
 \end{aligned} \tag{10-4}
 $$
 
-而刚才那道“8 个红绿灯”的精确公式正是互补事件定律：
+其中 $M$ 为串联跳数，$\Delta_{\mathrm{ovl}}$ 为并发流水掩盖时长，$p_s$ 与 $\delta_s$ 为共同拥塞发生概率与附加延迟。而刚才那道“8 个红绿灯”的精确公式正是互补事件定律：
 
 $$
 P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{10-5}
 $$
+
+其中 $\alpha \in (0, 1)$ 为单跳落入长尾的概率（如 `P95` 对应 $\alpha = 0.05$），$M$ 为独立串联跳数。
 
 | 端到端关键路径（`E10-02` 6,000 次仿真） | 8 跳典型级联 | 4 跳原生 S2S | 工单 #1 破案结论 |
 |---|---:|---:|---|
@@ -192,9 +204,9 @@ $$
 
 强合规业务离不开级联管线，怎么把 8 跳延迟从 `800 ms` 砍进 `400 ms`？靠两招**时间重叠**（轮次触发侧详见[第 9 章 §9.2.2](09_full-duplex-dialogue.md#sec-9-2-2)）：
 
-1. **投机预生成（`EagerEndOfTurn`）**：EOT 觉得用户大概率要说完了，不等静音窗走完就提前 $T_{\mathrm{lead}}$ 启动 LLM Prefill；若用户接着续说（虚警概率 $p_{\mathrm{res}}$），直接作废本次投机，只多付一点取消算力比 $r_{\mathrm{spec}}$：
+1. **投机预生成（`EagerEndOfTurn`）**：EOT（轮次结束检测）觉得用户大概率要说完了，不等静音窗走完就提前 $T_{\mathrm{lead}}$ 启动 LLM Prefill；若用户接着续说（虚警概率 $p_{\mathrm{res}}$），直接作废本次投机，只多付一点取消算力比 $r_{\mathrm{spec}}$：
    $$\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(T_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad \kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}} \tag{10-6}$$
-   代入 `E10-03`（$L_{\mathrm{TTFT}}=190\ \mathrm{ms},\ T_{\mathrm{lead}}=160\ \mathrm{ms},\ r_{\mathrm{spec}}=0.65$）：哪怕 `10%` 虚警率，也净省 **`144 ms`** 而算力仅多花 **`6.5%`**。切记铁律：**投机抢跑只准跑只读思考，不可在 EOT 最终落锤前触发任何扣款、发短信等写工具**！
+   其中 $\Delta L_{\mathrm{eager}}$ 为净省等待时间、$\kappa_{\mathrm{comp}}$ 为算力倍率、$L_{\mathrm{TTFT}}$ 为首词延迟；代入 `E10-03`（$L_{\mathrm{TTFT}}=190\ \mathrm{ms},\ T_{\mathrm{lead}}=160\ \mathrm{ms},\ r_{\mathrm{spec}}=0.65$）：哪怕 `10%` 虚警率，也净省 **`144 ms`** 而算力仅多花 **`6.5%`**。切记铁律：**投机抢跑只准跑只读思考，不可在 EOT 最终落锤前触发任何扣款、发短信等写工具**！
 2. **首短分句 + 后续整句切分**：LLM 流式吐词时别等整句 14 词写完再送 TTS——首块只攒 $N_1 = 4$ 词就立刻送给有状态流式 TTS 开口播报，趁着这 4 词长达 `1.5 s` 的播音掩护窗，后台从容算完剩下 10 词（耗时仅 `0.86 s`），首音瞬间提前 **`286 ms`** 且两段零卡顿衔接：
    $$\Delta L_{\mathrm{chunk}} = \frac{N_{\mathrm{sent}} - N_1}{r_{\mathrm{LLM}}}, \qquad T_{\mathrm{ready},2} \le \frac{N_1}{r_{\mathrm{spk}}} \tag{10-7}$$
    其中 $T_{\mathrm{ready},2} = (N_{\mathrm{sent}}-N_1)\left(\tfrac{1}{r_{\mathrm{LLM}}} + \tfrac{\mathrm{RTF}}{r_{\mathrm{spk}}}\right)$。
@@ -262,12 +274,34 @@ $$
 \end{aligned} \tag{10-10}
 $$
 
-顺带用**打断 TTS 浪费比**量化预缓冲越快带来的计费损耗（`E10-09` 中 `24` 词 `110` 字符在 `2.15 s` 被打断，仅实听前 `6` 词 `34` 字符，按箱保守仅保 `4` 词，浪费比高达 `(110-34)/34 = 223.5%`！）：
+其中 $t_{\mathrm{play}}$ 为客户端实播时钟，$[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$ 为第 $m$ 词播放起止时刻，$\theta_{\mathrm{cov}} \in (0, 1]$ 为单字入耳覆盖阈值（默认 `0.5`）。顺带用**打断 TTS 浪费比**量化预缓冲越快带来的计费损耗（`E10-09` 中 `24` 词 `110` 字符在 `2.15 s` 被打断，仅实听前 `6` 词 `34` 字符，按箱保守仅保 `4` 词，浪费比高达 `(110-34)/34 = 223.5%`！）：
 
 $$
 \eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mathrm{heard}}} \tag{10-11}
 $$
 
+其中 $C_{\mathrm{synth}}$ 为服务端已合成字符总数，$C_{\mathrm{heard}}$ 为客户端按实播时钟确认入耳的字符数。
+
+> **实战 JSON Diff 走查（AI 已生成 22 字、用户在第 8 字抢话）**：设当前轮次 `turn_id = 14`，流式 TTS 在 `1.1 s` 内已生成 22 字全句（“您的航班已改签周三上午十点，六位确认码八三九二零一。”，总长 `6.6 s`，均速 `300 ms/字`）。用户在第 8 字末（客户端回报 `played_ms = 2,420 ms`）插话“不对，改周四下午！”。按式 `(10-10)` 词级覆盖阈值 $\theta_{\mathrm{cov}} = 50\%$，第 8 字“三”止于 `2,400 ms` 保留，第 9 字“上”仅播 `20 / 300 = 6.7% < 50%` 裁除，同时递增 `turn_id = 15` 拦截旧代际 MCP 回调重入：
+
+```diff
+--- before_rollback (未回滚 · 遗留 14 字幻影上下文)
++++ after_rollback  (按 played_ms=2420 ms 词级截断 + turn_id=15 幂等围栏)
+ {
+-  "turn_id": 14,
++  "turn_id": 15,
+   "messages": [
+     {"role": "user", "content": "帮我把航班改到周三上午"},
+-    {"role": "assistant", "content": "您的航班已改签周三上午十点，六位确认码八三九二零一。", "truncated": false}
++    {"role": "assistant", "content": "您的航班已改签周三", "truncated": true, "played_ms": 2420},
++    {"role": "user", "content": "不对，改周四下午！"}
+   ],
++  "late_mcp_callback": {"tool": "issue_boarding_pass", "call_turn_id": 14, "idempotency_key": "bk-14", "action": "DROP_STALE_GEN (14 != 15)"}
+ }
+```
+
+> **双声道抢话实听挂接**：请佩戴耳机试听实存双声道场景音轨 [duplex_bargein_yield_stereo.wav](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav)（`16 kHz` 立体声，`6.67 s`），左声道为旅客抢话插断、右声道为助手播报中途退让静音，对照听辨“客户端急停停播 → 回报 `played_ms` → 服务端截断未播尾部”的物理时间边界。
+>
 > 注意两处实战暗坑：① Twilio 发 `clear` 后也会把清掉的待处理 `mark` 回发回来，必须在发 `clear` 前冻结已签收连续前缀；② 如果 TTS 不吐词级时间戳而按字符数粗暴线性插值，语速起伏能把确认码位置拉偏 `150～300 ms`，切歪关键数字。
 
 #### 必守架构铁律：EOT + `played_ms` 打断回滚 + 上下文压缩/摘要与 KV 驱逐（三元安全事务闭环）
@@ -322,7 +356,7 @@ $$
 e[n] = d[n] - \mathbf{w}^\top[n]\,\mathbf{x}[n], \qquad \mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu_{\mathrm{step}}}{\|\mathbf{x}[n]\|_2^2 + \varepsilon}\, e[n]\,\mathbf{x}[n] \tag{10-12}
 $$
 
-式 `(10-12)` 的每一块都极其直白：$\mathbf{w}^\top[n]\mathbf{x}[n]$ 是预测回声，减掉后残差 $e[n]$ 只剩近端人声；沿 $e[n]\mathbf{x}[n]$ 方向调权逼近真实房间响应；除以参考能量 $\|\mathbf{x}[n]\|_2^2 + \varepsilon$ 防止对方大声说话时更新步子迈太大而震荡，同时避免静音除零（严格收敛条件 $0 < \mu_{\mathrm{step}} < 2$，生产常取 `0.15～0.60`）。
+其中 $\mathbf{w}[n]$ 为滤波器权向量、$\mathbf{x}[n]$ 为远端播音参考向量、$d[n]$ 为麦克风采集信号、$\mu_{\mathrm{step}}$ 为步长、$\varepsilon$ 为防除零微项：$\mathbf{w}^\top[n]\mathbf{x}[n]$ 是预测回声，减掉后残差 $e[n]$ 只剩近端人声；沿 $e[n]\mathbf{x}[n]$ 方向调权逼近真实房间响应；除以参考能量 $\|\mathbf{x}[n]\|_2^2 + \varepsilon$ 防止对方大声说话时更新步子迈太大而震荡，同时避免静音除零（严格收敛条件 $0 < \mu_{\mathrm{step}} < 2$，生产常取 `0.15～0.60`）。
 
 但一旦进入**双讲（用户边听边插话）**，大声近端人声 $s[n]$ 会混进残差 $e[n]$，把好不容易学准的滤波器权重一步冲爆！拿单抽头通道 $h=0.5,\ \mu=0.5,\ x=1$ 心算即可见分晓：前 3 步纯回声下权重从 `0` 稳步收敛到 `0.44` 逼近 `0.5`；第 4 步用户突然大喊 $s=2.0$，不冻结的话权重瞬间冲飞到 `1.47` 彻底毁掉滤波器；加上 **Geigel 双讲检测器（DTD）** 立刻冻结更新，权重稳稳守在 `0.44`！断掉 AEC 参考后，在 `E10-08` 合成探针（`echo_gain = 0.40`）下纯播音段 **`53.2%`** 误触发自打断，而在真实双讲音轨 `ch12_aec_echo_bleed.wav`（`echo_gain = 0.52`）下高达 **`88.1%`**（`59/67` 帧）误触发；接入 `22 dB` AEC3 后误打断清零（48 抽头 NLMS 稳态达 `29.1 dB` ERLE；注意冷启动前 `2～5 s` 需有效播音收敛，开场白前 `1.5 s` 应适当抬高打断门限，强非线性外放可串联轻量 `DTLN-aec`）。
 
@@ -355,7 +389,7 @@ $$
 
 ## 10.4 无量纲三轨成本经济学与小学整数回本账
 
-技术工单全线清零后，最后一道门槛落在单位经济学上。厂商的实时挂牌价、促销窗口与旧模型退市日历每隔几个月就会洗牌，绝不该焊死在教科书正文里——**全部实时商业单价、主流供应商费率对比与 API 退市倒计时，请统一前往 [全景生态看板（`ecosystem.html`）Tab 2](../site/ecosystem.html) 与 [Lab 4 第 04 板块](../assets/readme/lab/lab04_duplex_latency_bargein.html) 实时核算**。本节聚焦三条永不过时的底层计费物理规律：**非对称模态结构**、**多轮音频 $O(K^2)$ 复利**，以及**自建 GPU 带宽墙与回本门槛**。
+技术工单全线清零后，最后一道门槛落在单位经济学上。厂商的实时挂牌价、促销窗口与旧模型退市日历每隔几个月就会洗牌，绝不该焊死在教科书正文里——**全部实时商业单价、主流供应商费率对比与 API 退市倒计时，请统一前往 [全景生态看板（`ecosystem.html`）Tab 2](../site/ecosystem.html#tab-pricing) 与 [Lab 4 第 04 板块](../assets/readme/lab/lab04_duplex_latency_bargein.html) 实时核算**。本节聚焦三条永不过时的底层计费物理规律：**非对称模态结构**、**多轮音频 $O(K^2)$ 复利**，以及**自建 GPU 带宽墙与回本门槛**。
 
 <a name="sec-10-4-1"></a>
 
@@ -370,7 +404,7 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 \end{aligned} \tag{10-13}
 $$
 
-套进真实通话结构算完比例，绝大多数第一次做语音产品的 LLM 工程师都会大吃一惊：
+其中 $K$ 为对话轮数，$I_{\mathrm{unc}}, I_{\mathrm{cac}}, O_{\mathrm{txt}}$ 为未缓存输入、缓存输入与输出文本量，$T_{\mathrm{call}}$ 为通话时长（分钟），$c_{\mathrm{STT}}, c_{\mathrm{trans}}$ 为流式识别与传输单价，$p_{\mathrm{in}}, p_{\mathrm{cac}}, p_{\mathrm{out}}, p_{\mathrm{TTS}}$ 为对应单价，$\rho_{\mathrm{talk}}$ 与 $R_{\mathrm{char}}$ 为助手开口占比与每分钟语速。套进真实通话结构算完比例，绝大多数第一次做语音产品的 LLM 工程师都会大吃一惊：
 
 - **最便宜的反而是文本 LLM（往往不到账单的 `2%`）**：哪怕 10 轮累计 `14,500` 输入 token，大部分命中前缀缓存后费用微乎其微。
 - **绝对大头是流式 TTS（占 `45%～65%`）**：按合成字符计费，外加高频打断带来的 `20%～35%` 预缓冲浪费（式 `10-11`），把预缓冲压紧比死抠 LLM 词数省钱得多。
@@ -392,13 +426,13 @@ $$
 I_{\mathrm{audio}}(K) = \underbrace{K\,\delta_{\mathrm{in}}}_{\text{fresh audio in}} + \underbrace{\sum_{k=1}^{K}(k-1)\,\Delta_{\mathrm{hist}}}_{\text{re-sent audio history}} = K\,\delta_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}} \tag{10-14}
 $$
 
-引入前缀缓存失效系数 $\xi \in [0, 1]$（`0` 为全程命中、`1` 为全程击穿失效），整通 $K$ 轮音频费用写为：
+其中 $\delta_{\mathrm{in}}$ 为每轮新输入音频 token 数，$\Delta_{\mathrm{hist}} = \delta_{\mathrm{in}} + \delta_{\mathrm{out}}$ 为每轮沉淀进上下文的音频增量。引入前缀缓存失效系数 $\xi \in [0, 1]$（`0` 为全程命中、`1` 为全程击穿失效），整通 $K$ 轮音频费用写为：
 
 $$
 C_{\mathrm{audio}}(K;\,\xi) = \frac{1}{10^6}\!\left[ K\left(\delta_{\mathrm{in}} p_{\mathrm{in}} + \delta_{\mathrm{out}} p_{\mathrm{out}}\right) + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}}\,\Big((1-\xi)p_{\mathrm{cac}} + \xi\, p_{\mathrm{in}}\Big) \right] \tag{10-15}
 $$
 
-这条公式藏着一条线上最昂贵的低级 Bug：**只要有工程师随手把实时变动的系统时间戳塞进了系统提示词开头，前缀哈希每轮失效（$\xi$ 从 `0` 跳成 `1`），10 轮通话单价瞬间暴涨 `3.5×`，如果再切碎成 25 轮更会飙升近 `8×`**！
+其中 $p_{\mathrm{in}}, p_{\mathrm{cac}}, p_{\mathrm{out}}$ 依次为音频未缓存输入、缓存命中输入与输出单价（美元/百万 token）。这条公式藏着一条线上最昂贵的低级 Bug：**只要有工程师随手把实时变动的系统时间戳塞进了系统提示词开头，前缀哈希每轮失效（$\xi$ 从 `0` 跳成 `1`），10 轮通话单价瞬间暴涨 `3.5×`，如果再切碎成 25 轮更会飙升近 `8×`**！
 
 对于无高比例前缀缓存的接口或超长通话，必须结合 §10.3.2 的 Commit Barrier 开启**滑窗削顶（`contextWindowCompression`）**：历史涨到触发上限 $W_{\mathrm{trig}}$（第 $K_c = \lfloor(W_{\mathrm{trig}}-P_0)/\Delta_{\mathrm{hist}}\rfloor + 1$ 轮）就裁回保留窗 $W_{\mathrm{win}}$，把二次方重算强行拍平成线性上界（`E10-14` 在 40 轮中将历史重算从 `81.9 万` token 压到 `52.7 万` token，直省 **`32%`** 全口径费用）：
 
@@ -406,9 +440,11 @@ $$
 I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\,(W_{\mathrm{trig}} - P_0), \qquad K > K_c \tag{10-16}
 $$
 
+其中 $K_c$ 为首次触达滑窗上限 $W_{\mathrm{trig}}$ 的轮次，$P_0$ 为固定系统提示词长度。
+
 ![图52 三轨计费演化曲线（无缓存 O(K²) 警示虚线、95% 隐式缓存近线性实线与按秒平价水平线）及单位成本形态对比](../figures/fig52_ch10_quadratic_billing_curves.png)
 
-图 52 直观呈现了三种商业计费曲线的形态分叉：无缓存或缓存失效时（虚线）随轮数 $K$ 陡峭上扬；高比例前缀缓存（深绿与金色实线）把斜率显著压平；而按秒线性计费（顶部水平线）彻底免疫轮数增长。具体最新挂牌单价与三轨交互对比，统一在 [ecosystem.html Tab 2](../site/ecosystem.html) 或下方 Lab 4 中按当前费率动态测算。
+图 52 直观呈现了三种商业计费曲线的形态分叉：无缓存或缓存失效时（虚线）随轮数 $K$ 陡峭上扬；高比例前缀缓存（深绿与金色实线）把斜率显著压平；而按秒线性计费（顶部水平线）彻底免疫轮数增长。具体最新挂牌单价与三轨交互对比，统一在 [ecosystem.html Tab 2](../site/ecosystem.html#tab-pricing) 或下方 Lab 4 中按当前费率动态测算。
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1" data-sim-title="Lab 4 互动微模拟器：Voice Agent 三轨成本计算器与双 H100 盈亏平衡">
   <div class="sim-embed-bar">
@@ -436,7 +472,7 @@ $$
 t_{\mathrm{read}} = \frac{W_{\mathrm{model}}}{\eta_{\mathrm{bw}}\, B_{\mathrm{HBM}}} \tag{10-17}
 $$
 
-把昼夜峰谷有效利用率 $U_{\mathrm{eff}}$（真实话务峰谷比 `3:1～5:1`，全天利用率仅约 `35%`）、跨区高可用双卡保底月费 $H_{\mathrm{HA}} = 730\, N_{\mathrm{HA}}\, C_{\mathrm{GPU}}$ 与基础设施运维月费 $F_{\mathrm{ops}}$ 全部算齐，月通话量 $M$ 下的自建单分钟总价与盈亏平衡月量 $M^*$ 满足（`E10-15`）：
+其中 $W_{\mathrm{model}}$ 为单步需搬运的权重总量，$B_{\mathrm{HBM}}$ 为高带宽显存峰值带宽，$\eta_{\mathrm{bw}} \in (0, 1]$ 为有效带宽利用率。把昼夜峰谷有效利用率 $U_{\mathrm{eff}}$（真实话务峰谷比 `3:1～5:1`，全天利用率仅约 `35%`）、跨区高可用双卡保底月费 $H_{\mathrm{HA}} = 730\, N_{\mathrm{HA}}\, C_{\mathrm{GPU}}$ 与基础设施运维月费 $F_{\mathrm{ops}}$ 全部算齐，月通话量 $M$ 下的自建单分钟总价与盈亏平衡月量 $M^*$ 满足（`E10-15`）：
 
 $$
 \begin{aligned}
@@ -445,12 +481,12 @@ M^* &= \max\!\left(\frac{F_{\mathrm{ops}}}{c_{\mathrm{API}}-c_{\mathrm{comp}}-c_
 \end{aligned} \tag{10-18}
 $$
 
-式 `(10-18)` 给出两条让架构师瞬间清醒的铁律：
+其中 $C_{\mathrm{GPU}}$ 为单卡小时租金、$K_{\max}(\mathrm{SLA})$ 为单卡达标最大并发、$N_{\mathrm{HA}}$ 为高可用保底卡数、$c_{\mathrm{comp}}$ 与 $c_{\mathrm{trans}}$ 为按量算力与传输单价、$c_{\mathrm{API}}$ 为对标商业 API 单分钟价。式 `(10-18)` 给出两条让架构师瞬间清醒的铁律：
 
 1. **恒亏边界（$c_{\mathrm{API}} \le c_{\mathrm{comp}} + c_{\mathrm{trans}}$）**：如果单卡并发太低导致按量纯算力加上传输就已经贵过商业 API，分母非正，回本点 $M^* = +\infty$——**跑得越多亏得越多**！这正是未量化 FP16 连续全双工的致命陷阱：静音期也要按固定帧率搬运 7B 主干加 16 步深度码本，单卡 H100 安全上限只有约 `4～5` 路，直接跌进恒亏区；唯有切到解耦 FP8 量化加空闲监听连续批处理（如 `vLLM-Omni`），把单卡并发推上 `~42` 路（提速近 `10×`），纯算力才被打成一折、跨出恒亏泥潭。
 2. **小学整数回本账**：跨出恒亏区之后，月通话量还喂不饱两张热备卡时，算力支出已被固定月费买断，分摊账目就是一道小学生都能口算的除法——
    > **月固定费（双卡热备硬件 + 专职运维）约 `$20,000` ÷ 相对商业 API 每分钟净省约 `$0.03` $\approx$ `67 万分钟/月`！**
-   > （折合全天平均约 `15` 路、晚高峰约 `50` 路并发；具体精确敏感度与无冗余分摊口径可在 [ecosystem.html Tab 2](../site/ecosystem.html) 与 `E10-15` 自由代入当前云价复算。）
+   > （折合全天平均约 `15` 路、晚高峰约 `50` 路并发；具体精确敏感度与无冗余分摊口径可在 [ecosystem.html Tab 2](../site/ecosystem.html#tab-pricing) 与 `E10-15` 自由代入当前云价复算。）
 
 低于这条回本线（例如月通话量只有 `5 万分钟` 的初创团队），单是双卡高可用底费就能把单分钟成本顶破天，财务上绝不该自建；金融、医疗与政务机构在低通话量下坚持私有化，驱动力是合规不出境、垂直微调或规避外部单点停服，而非账面省钱。
 
@@ -527,7 +563,7 @@ $$
 | **WebAudio 直连 `destination`** | 戴耳机零外放回声 | 踩 Chromium Bug 687574 切断 AEC 参考，免提播音超半数（实测 `88%`）误自打断 | 走原生 WebRTC 音轨，或经 `MediaStreamAudioDestinationNode` 接未静音 `<audio>` |
 | **未加 Commit Barrier 并发压窗** | 无打断半双工对讲 | 预缓冲下未先回滚就触发摘要或 KV 驱逐，会把未播确认码永久写进历史 | 严格执行“EOT 锁 $\to$ `played_ms` 建提交栅栏 $\to$ 栅栏前降维摘要驱逐”三元事务 |
 | **无代际围栏的异步慢工具** | 串行阻塞单轮问答 | 用户中途改口或取消后，旧查单迟到越权播报引发串台 | 上 `TaskLedger` 4 行代际围栏 + 不可逆写操作权限闸门与幂等键 |
-| **Token 制前缀失配或无压缩长会话** | 极短单轮对话 | 动态时间戳击穿缓存令 10 轮成本暴涨 `3.5×`；无压缩 40 轮按 $O(K^2)$ 失控 | 锁死静态前缀、开滑窗削顶或选用高缓存 / 按秒轨道（价目见 [ecosystem.html Tab 2](../site/ecosystem.html)） |
+| **Token 制前缀失配或无压缩长会话** | 极短单轮对话 | 动态时间戳击穿缓存令 10 轮成本暴涨 `3.5×`；无压缩 40 轮按 $O(K^2)$ 失控 | 锁死静态前缀、开滑窗削顶或选用高缓存 / 按秒轨道（价目见 [ecosystem.html Tab 2](../site/ecosystem.html#tab-pricing)） |
 | **低通话量盲目自建 FP16** | 仅限强合规不出境等非财务诉求 | H100 FP16 仅扛 `~4.5` 路跌入恒亏区；月量远低于回本线（约 `67 万分钟` 量级）时双卡底费拉爆单价 | 先用商业 API 验证业务，越过回本门槛后以解耦 FP8 批处理私有化 |
 
 ### 配套动手微玩具与独立习题册（E10-01 ～ E10-18，共 18 题）
@@ -539,7 +575,7 @@ $$
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E10-01` 或 `check ch10`
 
 > **本章 3 句接力棒（递交[第 11 章 · 数据工程与多模态预训练](11_data-engineering-and-multimodal-pretraining.md)）**：
-> 1. 至此，你已经亲手破完了 Voice Agent 线上的三张硬核故障单，拿下了红绿灯尾延迟、三元安全事务闭环、浏览器回声避坑与无量纲三轨回本账，走完了第三部分“实时对话与智能体系统篇”。
+> 1. 至此，你已经亲手破完了 Voice Agent 线上的三张典型故障单，拿下了红绿灯尾延迟、三元安全事务闭环、浏览器回声排障与无量纲三轨回本账，走完了第三部分“实时对话与智能体系统篇”。
 > 2. 但无论工程外围磨得多锋利，系统最终的智商上限、多语种抗噪底盘和原生双工直觉，全都由训练阶段的百万小时语料配比与模型对齐决定。
 > 3. 下一章正式跨入第四部分“训练与对齐篇”，我们掀开百万小时音频数据工厂的盖子，拆解去重、声纹净化、多模态配比与预训练缩放定律。
 

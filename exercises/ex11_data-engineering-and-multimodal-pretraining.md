@@ -151,6 +151,35 @@
 > 2. **入库先过四层许可、清洗拐点与两级防污**：商用必须严守“代码/教师权重/原音频分片/同意溯源”四层门禁，DNSMOS 守在 `3.0` 拐点防误杀情感副语言，去重配 `MinHash LSH + 声纹互斥`，合成语料常留 `25%～50%` 真人锚点防韵律塌缩。
 > 3. **多模态联训靠 `varlen` 打包、均衡损失与半回放防遗忘**：用顺序分片和带 `cu_seqlens` 的无填充打包消灭七成补零浪费，用 $\gamma=0.5$ 压住视频淹没、用 $T_{\mathrm{mix}}\in[1.5,3.0]$ 调度稀缺域，并在阶段 2 全参续训保持 `45%～55%` 纯文本回放（或改 MoLoRA 零漂移）。
 >
-> **实战手册衔接与下一章导航**：端到端双语清洗、声学 MinHash、四层许可与 `ms-swift` LoRA 实操见 **[HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，88 项语料台账见 **[全景生态看板](../site/ecosystem.html)** 与 **[HB-06 §1](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**，分布式脚本见 **[HB-03 §4](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**。下一站进入 **[第 12 章：多模态指令微调、反遗忘防线与离线偏好优化](../chapters/12_multimodal-sft-and-preference.md)**，随后在 **[第 13 章](../chapters/13_audio-reinforcement-learning.md)** 深入在线音频强化学习与全双工 `DuplexPO`。
+> **实战手册衔接与下一章导航**：端到端双语清洗、声学 MinHash、四层许可与 `ms-swift` LoRA 实操见 **[HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-03)**，88 项语料台账见 **[全景生态看板](../site/ecosystem.html#tab-license)** 与 **[HB-06 §1](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1)**，分布式脚本见 **[HB-03 §4](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-4)**。下一站进入 **[第 12 章：多模态指令微调、反遗忘防线与离线偏好优化](../chapters/12_multimodal-sft-and-preference.md)**，随后在 **[第 13 章](../chapters/13_audio-reinforcement-learning.md)** 深入在线音频强化学习与全双工 `DuplexPO`。
+
+---
+
+<a id="cap-11"></a>
+
+### CAP-11：`[综合系统设计]` 100 万小时多模态数据清洗防污染 + Lhotse 预训练流水线设计
+
+**业务场景与硬约束**：团队采购了 `100 万小时` 野生多语播客、带配乐口语与双人短视频（混杂 `CC-BY-4.0` 与 `CC-BY-NC-4.0` 源），计划基于既有 7B 纯文本主干预训练一套商用洁净的全模态底座。硬性验收指标：① 商业合规零传染；② 最终入库有效时长与预算可量化闭环；③ 情感笑声等副语言留存不被过度清洗误杀；④ 纯文本数学与推理能力稳守业务红线，杜绝跨话语音色串味与评测泄露。
+
+**设计交付要求**：
+1. **四层许可门禁与清洗分轨**：给出 `L1–L4` 自动化 CI 审查字段（对照 [HB-06 §3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3)），估算 `100 万 h` 跑过 `S1–S6` 级联漏斗与 `S7` 去重后的净产出时长，并设计主线与副语言双轨 `DNSMOS` 门限。
+2. **两级防污染与零填充打包**：设计 `b=16, r=8` 声学 4-gram MinHash LSH 与声纹余弦互斥防泄露机制；规划 WebDataset `.tar` 分片（1,000 条/片）、Lhotse 8 桶动态采样及 FlashAttention `varlen`（`cu_seqlens` + 分段重置 RoPE）方案（脚本口径对照 [HB-03 §4](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-4)）。
+3. **五阶段冻/训与配比调度**：明确 Stage 1～Stage 5 各模块冻/训策略、四模态长度重加权指数 $\gamma$、稀缺域混合温度 $T_{\mathrm{mix}}$ 与纯文本回放占比 $\rho_{\mathrm{txt}}$。
+
+**两项故障推演（必答）**：
+- **故障推演 A（过严门限 + 递归合成自循环）**：数据团队将 `DNSMOS` 统一拉高至 `3.6`，同时为凑时长把模型生成的合成口语仅做文本转写去重后连跑 6 代自训练。推演该操作引发的两类声学退化并给出定量止损方案。
+- **故障推演 B（视频淹没 + 漏传 `cu_seqlens` + 低文本回放）**：阶段 2 四模态联训时采用全局 token 等权（$\gamma = 0$）、打包漏传 `cu_seqlens`，且把纯文本回放压低到 `5%`。推演三处并发崩塌机理与逐项修复动作。
+
+<details><summary>评分细则与参考蓝图（100 分 Rubric）</summary>
+
+| 评分维度 | 分值 | 满分核心要点 | 扣分红线 |
+|---|---:|---|---|
+| **1. 四层许可与漏斗预算** | 20 分 | 按 L1 代码 / L2 教师权重 / L3 原始音频分片 / L4 知情同意逐片“逻辑与”拦截（如仅取 `Emilia-YODAS/` 子目录、用 `Streaming Sortformer v2` 或 `pyannote 3.1`）；按六关留存 `25%～36%`（叠加去重约 `28%`）核算 `100 万 h` 净产出；主线 `DNSMOS=3.0`、副语言专轨放宽至 `2.6` 并配人工抽听 | 仅看代码仓 `MIT` 即放行整仓，或未按 3～4 倍冗余打采购预算（扣 `>= 10` 分） |
+| **2. 两级防污染与 `varlen` 存储** | 20 分 | 声学 4-gram MinHash（$b=16, r=8, s^*\approx 0.71$）拦跨站重编码搬运 + 声纹余弦互斥（$\ge 0.75$ 连边，严格场景 `> 0.85` 一票踢出）拦同人新台词；WebDataset `.tar` 降 IOPS `3,000×`、`varlen` 将补零由 `69.4%` 压至 `~2%` | 仅做文件名/MD5 或纯文本去重，遗漏声纹互斥切分（扣 `>= 10` 分） |
+| **3. 五阶段冻/训与多域均衡** | 20 分 | 避开纯语音冷启动百倍稀释税（文本热启 + 低帧率码本 + 前向 KL）；Stage 1 冻文本主干训投影器、Stage 2 解冻并混 `45%～55%` 文本回放、Stage 3 冻 Thinker 专训 Talker；四模态取 $\gamma=0.5$，温度守 $T_{\mathrm{mix}}\in[1.5, 3.0]$ 防撞穿 4 轮过拟合线 | Stage 1 直接全参解冻，或把 $T_{\mathrm{mix}} \ge 5.0$ 导致稀缺域过度重复（扣 `>= 10` 分） |
+| **4. 故障推演 A 排查** | 20 分 | 指出 `DNSMOS=3.6` 跨过 `3.5` 悬崖将副语言留存腰斩（真实 `q=3.2` 温暖人声在 `3.5` 下误删超 `95%`）；纯合成递归每代缩 `20%` 经 6 代方差跌至 $0.8^6 \approx 26\%$ 诱发单调闷声；处方为回落双轨门限 + 常留 `25%～50%` 真人锚定保底并监控尾部多样性 | 未识别 `3.5` 误杀悬崖，或仅靠增大合成样本量试图解决递归塌缩（扣 `>= 10` 分） |
+| **5. 故障推演 B 排查** | 20 分 | 指出三处病灶：① $\gamma=0$ 使视频独占 `~97%` token 淹没文本与声音（改为 $\gamma=0.5$ 提权 `6.4×`）；② 漏传 `cu_seqlens` 导致跨段注意力泄漏 `80%～87.5%` 引发音色串味（补块对角掩码 + 分段重置 RoPE）；③ `5%` 低回放长步数引发文本断崖掉分（拉回 `50%` 回放或切 MoLoRA 冻结主干，对应 [HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-03)） | 漏掉任意一项并发故障机理或未给分段重置 RoPE（每漏一项扣 `7` 分） |
+
+</details>
 
 ---

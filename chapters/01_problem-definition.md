@@ -42,11 +42,11 @@
 
 用简洁的集合记号把输入输出契约写实：记文本序列为 $\mathcal{T}$、人类口语波形为 $\mathcal{S}$、广义声学波形为 $\mathcal{A} = \mathcal{S} \cup \mathcal{M} \cup \mathcal{E}$（口语加音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$）、图像为 $\mathcal{I}$、视频流为 $\mathcal{V}$、外部工具动作为 $\mathcal{U}_{\mathrm{tool}}$（乘号 `×` 表示同时输入，并集 `∪` 表示任选或混合输入）：
 
-- **音频语言模型（ALM / LALM）**：面向广义声学域 $\mathcal{A}$ 的理解（$\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，如 SALMONN、Qwen2-Audio、Audio Flamingo 3）或生成模型（$\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM、MusicGen）。声学覆盖宽于纯口语，理解型多为离线回合制。
-- **语音语言模型（SLM / SpeechLM）**：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。按 Arora 等人（`arXiv:2504.08528`）与 Cui 等人（`arXiv:2410.03751`）划分，含纯语音模型 $\mathcal{S} \to \mathcal{S}$（GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（Spirit-LM、GLM-4-Voice、MiMo-Audio）。
-- **口语对话模型（SDM）**：面向实时多轮交互，显式建模停顿、回馈词与打断。**半双工 SDM** 轮流听说（LLaMA-Omni）；**全双工 SDM** 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（dGSLM、Moshi、Freeze-Omni、PersonaPlex，见[第 9 章](09_full-duplex-dialogue.md)）。
-- **全模态语言模型（OLM / Omni-MLLM）**：单一统一架构原生接收至少三种模态（如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$）并原生输出至少两种模态（典型为流式文本与语音），代表如 GPT-4o、Gemini Live、Qwen3/3.5-Omni 与 MiniCPM-o 4.5（见[第 6 章](06_multistream-omni-architectures.md)）。
-- **语音智能体（Voice Agent）**：系统级工程应用（Negi 等人，`arXiv:2609.30798`）。无论内核采用级联编排（LiveKit、Pipecat）还是原生语音接口，上线时都要按业务组合实时传输、回声消除、打断状态机、外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与状态回滚（见[第 10 章](10_voice-agent-engineering.md)）。
+- **音频语言模型（ALM / LALM）**：面向广义声学域 $\mathcal{A}$ 的理解（$\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，如 Qwen2-Audio、Audio Flamingo 3，→ 见[第 7 章](07_audio-understanding-reasoning.md)）或生成模型（$\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM、MusicGen，→ 见[第 8 章](08_music-sfx-av-generation.md)）。声学覆盖宽于纯口语，理解型多为离线回合制。
+- **语音语言模型（SLM / SpeechLM）**：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。按 Arora 等人（`arXiv:2504.08528`）与 Cui 等人（`arXiv:2410.03751`）划分，含纯语音模型 $\mathcal{S} \to \mathcal{S}$（GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（Spirit-LM、GLM-4-Voice，→ 见[第 6 章](06_multistream-omni-architectures.md)）。
+- **口语对话模型（SDM）**：面向实时多轮交互，显式建模停顿、回馈词与打断。**半双工 SDM** 轮流听说（LLaMA-Omni）；**全双工 SDM** 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（Moshi、PersonaPlex，→ 见[第 9 章](09_full-duplex-dialogue.md)）。
+- **全模态语言模型（OLM / Omni-MLLM）**：单一统一架构原生接收至少三种模态（如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$）并原生输出至少两种模态（典型为流式文本与语音），开源代表如 Qwen3/3.5-Omni、MiniCPM-o 4.5（→ 见[第 6 章](06_multistream-omni-architectures.md)），闭源黑盒实时契约如 GPT-4o 与 Gemini Live（输入输出契约与部署调用基线见 [`HB-04 §1`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-1)）。
+- **语音智能体（Voice Agent）**：系统级工程应用（Negi 等人，`arXiv:2609.30798`）。无论内核采用级联编排（LiveKit、Pipecat）还是原生语音接口，上线时都要按业务组合实时传输、回声消除、打断状态机、外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与状态回滚（→ 见[第 10 章](10_voice-agent-engineering.md)）。
 
 | 类别 | 输入模态域 | 输出模态域 | 交互模式 | 外部工具 $\mathcal{U}_{\mathrm{tool}}$ | 典型代表 |
 |---|---|---|---|---|---|
@@ -209,7 +209,7 @@ $$
 
 ## 1.3 六大架构范式全景（范式 A～F）与演化因果链
 
-现代语音与全模态架构并不是六个互不相干的展柜，而是拿着开头那句“带着叹气反讽改签航班”的语音一路闯关，按“上代硬伤 → 本代破局 → 新代价”因果演进出来的六种解法；2021–2026 完整编年与 268 仓模型台账详见[全景生态看板](../site/ecosystem.html)与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+现代语音与全模态架构并不是六个互不相干的展柜，而是拿着开头那句“带着叹气反讽改签航班”的语音一路闯关，按“上代硬伤 → 本代破局 → 新代价”因果演进出来的六种解法；2021–2026 完整编年与 268 仓模型台账详见[全景生态看板](../site/ecosystem.html#tab-sota)与 [`HB-06 §2.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)，闭源实时接口黑盒契约与压测基线见 [`HB-04 §1`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-1)。
 
 <a name="sec-1-3-1"></a>
 
@@ -239,6 +239,30 @@ $$
 | **冷启动 TTFA** | `700–1,500 ms` | 不适用 | `300–800 ms` | **`160–250 ms`** | **`210–250 ms`** | `150 ms`（分块）～`>1 s` |
 | **原生全双工** | 仅 L0 外部截断 | 否 | 需时间片交错 L2 | **原生 L2** | **L1 或 L2-TDM** | 前沿探索中 |
 | **深入主讲章节** | 第 4、5、10 章 | 第 2、7 章 | 第 3、6 章 | 第 6、9 章 | 第 6、9、14 章 | 第 5、17 章 |
+
+<a name="sec-1-3-3"></a>
+
+### 1.3.3 Case-01：同一批真实语音在六大范式中的横切走查
+
+纸上对比不如把同一组真实音频直接送进六条管线看分叉。请先调低音量，依次试听三组同源控制音频：第一组同句反讽对照 [sarcasm_zh_ironic.wav](../assets/audio/v2/scenes/sarcasm_zh_ironic.wav)（`3.14 s`，中位 $f_0 = 139\ \mathrm{Hz}$，开头叹气加 `360 ms` 停顿）对比 [sarcasm_zh_sincere.wav](../assets/audio/v2/scenes/sarcasm_zh_sincere.wav)（`1.22 s`，中位 $f_0 = 303\ \mathrm{Hz}$）；第二组同句情绪对照 [emo_same_text_neutral.wav](../assets/audio/v2/scenes/emo_same_text_neutral.wav)（`3.24 s` 中性平缓）对比 [emo_same_text_angry.wav](../assets/audio/v2/scenes/emo_same_text_angry.wav)（`2.09 s` 急促重音）；第三组咖啡馆噪声渐进对照 [hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（干净 `3.20 s`）、[hero_cafe_mix_snr10db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav)（`+10 dB` 轻噪）与 [hero_cafe_mix_snr5db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav)（`+5 dB` 强噪）。
+
+| 架构范式 | 输入送进主干什么信号 | 面对“行啊，那你可真棒！”反讽与愤怒轨 | 面对咖啡馆 `+5 dB` 强噪改口流 | 输出回复与核心代价 |
+|---|---|---|---|---|
+| **范式 A（级联）** | 纯文本转写 `12 tok` | 文本窄门抹光 `139 Hz` 低沉基频、叹气与 `360 ms` 停顿，按字面夸奖作答导致**意图误判** | 强噪拉高 ASR 错字与静音判停等待，易把句中“嘶——算了”提前截断 | 文本推理零扣税，但副语言全丢、首响 `700–1,500 ms` |
+| **范式 B（连续编码器+适配）** | `12.5 Hz` 连续特征（`~40` 步） | 零量化损失保留 $f_0$ 下坠、气声叹息与急促重音，准确判出反讽与愤怒情绪 | 同时听出主语音与背景杯碟人声，不靠纯文字硬扛 | 只输出文字，无法直接开口安抚 |
+| **范式 C（单流离散 AR）** | `12.5 Hz` 单流离散 token | 保留主体语调起伏，可开口用安抚语气回应，但极低码率单码本对微弱叹气较粗糙 | 粗离散量化易受 `+5 dB` 背景谈笑干扰，需联合降噪语料训练 | 原生发声 `300–800 ms`，须靠文本回放防推理滑坡 |
+| **范式 D（多流/时间-深度）** | 双轨 `12.5 Hz × 8` 离散码本 | 8 层码本保住 $f_0$ 轮廓与停顿节奏，可在约 `200 ms` 内边听边接话 | 句中改口“算了，还是送到三楼”可原生即时改向，免等静音超时 | 全双工手感最佳，但锁步发声限制深层长逻辑 |
+| **范式 E（Thinker–Talker）** | 连续前端特征 + 因果多码本出声 | 大脑无损读入 $f_0$ 与愤怒重音并保持零语音税调工具；嘴巴同步听原声语气自然安抚 | 抗噪与改口理解兼顾，双脑解耦守住复杂改签业务校验 | 综合最均衡，代价是双主干 KV 调度与打断回写复杂 |
+| **范式 F（连续潜块/扩散）** | 连续 VAE 潜块 / 梅尔流匹配 | 跳过离散码本保住最细腻的气声、颤音与情绪梯度，复述或改词自然度最高 | 多步去噪对高动态声学细节还原强，但实时逐块算力与时长预测更紧 | 播客级音质与局部编辑标杆，流式极低延迟门槛更高 |
+
+<a name="sec-1-3-4"></a>
+
+### 1.3.4 奠基双原型紧凑架构卡：AudioLM 与 Spirit-LM
+
+图 94 里的范式 C/D 并非凭空诞生，而是建立在两座早期离散语音语言模型里程碑之上：
+
+- **AudioLM（`arXiv:2209.03143`，分级语义-声学纯语音先驱）**：入口并联两条编码链——冻结自监督编码器提取 `25 Hz` 粗语义 token 抓长程连贯性，SoundStream RVQ 提取 `50 Hz` 粗/细声学 token 锁音色与环境声；生成端按“语义自回归 → 粗声学条件补全 → 细声学精修”三级级联，首次证明不用文字转写也能让模型连贯续写英语并原样延用原说话人音色。**失效边界**：三级串行延迟高且没有文本词表对齐，几乎不具备事实问答与逻辑推理能力（声学码本细节见 [`HB-01 §2`](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-2)）。
+- **Spirit-LM（`arXiv:2402.05755`，文本-语音词级交错联合代表）**：直接在 Llama 2 文本主干上扩充离散语音词表，训练期把同一句话按词边界切碎成“文本词 + `25 Hz` 语义语音单元”交错序列续训，让语音与文字在共享参数里直接对齐；其 Expressive 版本额外串入离散基频 $f_0$ 与风格 token，面对“行啊，那你可真棒！”能保留悲喜或反讽语调跨模态续写。**失效边界**：离线交替序列仍属非同步回合制生成，原生全双工与毫秒级实时打断须演化至第 9 章架构（实时部署基线见 [`HB-04 §1`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-1)）。
 
 ---
 
@@ -381,7 +405,7 @@ $$
 | **`MOS / CMOS` vs. `UTMOS`**（$\uparrow$） | 真人盲听自然度对比神经代理打分 `UTMOS` | 不可跨不同听测面板直接相减绝对 `MOS`；`UTMOS` 在 `4.1` 以上易饱和，不等同真人盲听 |
 | **`SIM-o` vs. `SIM-r`**（$\uparrow$，`[-1, 1]`） | 声纹对比原始参考音（`SIM-o`）或重合成音（`SIM-r`）；`>= 0.70` 匹配强 | 共享编解码染色会虚抬 `SIM-r`，零样本音色克隆榜单须统一报 `SIM-o` |
 
-开源商用审查遵循**四层最弱链原则**：一个系统的合规底线由 **`L1` 代码许可、`L2` 权重许可、`L3` 训练数据继承与 `L4` 运行时依赖**四层中最严格的一环决定，仓库首页的一枚 `MIT` 或 `Apache-2.0` 徽章不足以代表全栈可商用。全部 268 仓模型矩阵、逐层许可体检与最新价格/榜单快照，统一查阅[全景生态看板（ecosystem.html）](../site/ecosystem.html)、[第 15 章 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5)与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+开源商用审查遵循**四层最弱链原则**：一个系统的合规底线由 **`L1` 代码许可、`L2` 权重许可、`L3` 训练数据继承与 `L4` 运行时依赖**四层中最严格的一环决定，仓库首页的一枚 `MIT` 或 `Apache-2.0` 徽章不足以代表全栈可商用。全部 268 仓模型矩阵、逐层许可体检与最新价格/榜单快照，统一查阅[全景生态看板（ecosystem.html）](../site/ecosystem.html#tab-license)、[第 15 章 §15.5](15_evaluation-benchmarks-selection.md#sec-15-5)与 [`HB-06 §3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3)。
 
 ---
 

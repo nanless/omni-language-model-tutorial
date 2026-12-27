@@ -26,7 +26,7 @@
 | 语音税诊断、五大反遗忘防线与 `50%` 文本回放（[§12.1](#sec-12-1)） | 式 (12-1)（折叠：(12-2)～(12-5)） | 图 12-SVG-1、[Sim-09](../assets/readme/lab/sim09_data_mix_replay.html) | `E12-01` ～ `E12-03` |
 | 合成口语对话、多流掩码与 `varlen` 打包（[§12.2](#sec-12-2)） | 式 (12-7) ～ (12-8) | 图 166（衔接图 148） | `E12-04` ～ `E12-07` |
 | 离线偏好：DPO 翻号陷阱、SimPO 校正与 KTO（[§12.3](#sec-12-3)） | 式 (12-9) ～ (12-12) | 图 12-SVG-2、图 157 | `E12-08` ～ `E12-10` |
-| 离线微调框架速查与可运行工作坊（[§12.4](#sec-12-4)） | — | [生态看板](../site/ecosystem.html) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) |
+| 离线微调框架速查与可运行工作坊（[§12.4](#sec-12-4)） | — | [生态看板](../site/ecosystem.html#tab-sota) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) |
 
 ---
 
@@ -48,6 +48,12 @@
 <a name="sec-12-1-2"></a>
 
 ### 12.1.2 “语音税”与灾难性遗忘的五大工程防线
+
+> **LoRA 低秩适配 101 垫脚石**：全参微调要更新庞大权重矩阵 $W$，显存吃紧且易冲垮语言旧能力。LoRA（低秩适配）冻结原矩阵 $W$，只在旁路挂两个瘦长低秩小矩阵 $A\cdot B$ 学习增量，立省 `90%+` 训练显存；按模态各挂独立分支，即为下文纯文本零掉分的 **MoLoRA**。
+
+![图 12-ARCH-1：多模态防遗忘 SFT 标签掩码、MoLoRA 隔离与 DPO/SimPO/KTO 偏好对齐闭环](../figures/svg/svg_arch_ch12_sft_dpo_simpo_stack.svg)
+
+**图 12-ARCH-1 鸟瞰导读**：左半呈现多轮视听语料经 `labels = -100` 标签掩码、语义:残差 `10:1` 权重、MoLoRA 隔离与 `50%` 文本回放守住语言智商；右半承接阶段 4 SFT 基座，按数据形态分叉进入 **DPO**（等长成对）、**SimPO**（变长免参考首选）与 **KTO**（线上孤立 `±1` 点踩日志修复）三条离线偏好对齐轨道。
 
 把听觉能力注入文本大语言模型时，会同时遭遇三类耦合退化：**语音税（Voice Tax）**（VERA `2509.26542` 实测数学准确率由 `74.8%` 跌至 `6.1%`；另见 VoiceBench `2410.17196`）、**灾难性遗忘**（全参音频梯度冲刷原有知识与安全边界）与**任务过拟合**（长训短转写压制长篇推理涌现）。工程实践沉淀出五道互补防线，分别卡在参数隔离、缩放正则、目标分布、数据配比与模块拓扑五个层面：
 
@@ -167,9 +173,27 @@ $$
 
 <a name="sec-12-2-1"></a>
 
-### 12.2.1 野生语料质量门禁衔接（回引第 11 章）
+### 12.2.1 野生语料质量门禁衔接与多轮语音 SFT 掩码格式
 
 六阶段野生清洗漏斗、声学去重与四层许可门禁已在[第 11 章 §11.2–§11.4（含图 54）](11_data-engineering-and-multimodal-pretraining.md#sec-11-3)完整展开。进入阶段 4 微调前，只需按每批入库切片复核时长留存率与纯度，严守 DNSMOS 门限拐点（`3.0`）并抽听拒集防误删轻声与方言（公式与 `E12-04/05` 核验见下方折叠卡片）。
+
+实际送入 `ms-swift` / `LLaMA-Factory` 的一条真实多轮语音 SFT JSONL 及其 `labels = -100` 掩码对照如下（只有助手回复位参与交叉熵反传，系统提示与用户输入音频帧一律置 `-100` 屏蔽）：
+
+```json
+{"messages": [
+  {"role": "system",    "content": "你是简洁的语音天气助手，回复不超过20字。"},
+  {"role": "user",      "audio": "turn1_user.wav", "content": "<|audio|>明天上海下雨吗？"},
+  {"role": "assistant", "content": "明天上海多云转晴，记得带件薄外套。"},
+  {"role": "user",      "audio": "turn2_user.wav", "content": "<|audio|>那需要带伞吗？"},
+  {"role": "assistant", "content": "降水概率低于一成，不用带伞。"}
+]}
+```
+
+```text
+token 区间    : [system 系统提示] [user 第1轮 <|audio|> 帧] [assistant 第1轮回复] [user 第2轮 <|audio|> 帧] [assistant 第2轮回复]
+labels 掩码   : [-100, ..., -100] [-100, ..., -100]         [tok_1, ..., <eos>]   [-100, ..., -100]         [tok_k, ..., <eos>]
+损失计算状态  : 屏蔽 (weight=0)   屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)  屏蔽 (不拟合用户声噪)      计入交叉熵 (weight=1)
+```
 
 <details data-pdf-mode="open-compact"><summary>扩展复核：SFT 入库质量门禁指标（供 E12-04 与 E12-05 核验）</summary>
 
@@ -265,11 +289,11 @@ $$
 \pi^*(y \mid x) = \frac{1}{Z(x)}\,\pi_{\mathrm{ref}}(y \mid x)\,\exp\!\left(\frac{r(x, y)}{\beta_{\mathrm{DPO}}}\right)
 $$
 
-这句话用大白话讲透非常直白：最优策略 $\pi^*(y \mid x)$ 就是**拿老模型概率 $\pi_{\mathrm{ref}}(y \mid x)$ 当底子，裁判给提示 $x$ 下候选回复 $y$ 打高分 $r(x,y)$ 时就乘一个大倍率 $\exp(r(x,y)/\beta_{\mathrm{DPO}})$，给低分就乘一个小倍率，最后除以全词表所有可能句子的配分总和 $Z(x)$ 把概率重新归一加回 `1`。**
+其中 $\pi_{\mathrm{ref}}(y \mid x)$ 为参考模型概率、$r(x, y)$ 为裁判隐式分、$\beta_{\mathrm{DPO}}$ 为 KL 温控系数、$Z(x)$ 为全词表配分归一化总和。用大白话讲透非常直白：最优策略 $\pi^*(y \mid x)$ 就是**拿老模型概率当底子，高分乘大倍率、低分乘小倍率，最后除以 $Z(x)$ 重新归一加回 `1`。**
 
 **第二步：反过来算分，为什么 $Z(x)$ 刚好约掉？** 两边取对数反解出裁判分数，得到 $r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x)$。全词表总和 $Z(x)$ 原本根本算不出来，但 DPO **只比同一题 $x$ 下胜句减败句的分数差**——两句的 $\beta_{\mathrm{DPO}}\ln Z(x)$ 一模一样，**一减刚好精确约掉**！于是新旧模型的对数概率比自己就充当了“隐式裁判”。
 
-由此写下 DPO 的隐式奖励边距 $\Delta_{\mathrm{DPO}}$、损失函数与自适应梯度：
+由此写下 DPO 的隐式奖励边距 $\Delta_{\mathrm{DPO}}$ 与损失函数：
 
 $$
 \begin{aligned}
@@ -282,25 +306,21 @@ $$
 \tag{12-9}
 $$
 
+其中 $\pi_\theta, \pi_{\mathrm{ref}}$ 为当前策略与冻结参考策略的序列联合概率，$\beta_{\mathrm{DPO}} > 0$（典型 `0.1～0.5`）控制紧贴参考的力度，$\sigma(u) = 1/(1+e^{-u})$ 为 Sigmoid 函数。对策略对数似然求导得自适应梯度：
+
 $$
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_w \mid x)} = -\beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}}), \qquad
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_l \mid x)} = +\beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}})
 \tag{12-10}
 $$
 
-其中 $\pi_\theta, \pi_{\mathrm{ref}}$ 为当前策略与冻结参考策略的序列联合概率，$\beta_{\mathrm{DPO}} > 0$（典型 `0.1～0.5`）控制紧贴参考的力度，$\sigma(u) = 1/(1+e^{-u})$ 为 Sigmoid 函数。梯度里的倍率 $\sigma(-\Delta_{\mathrm{DPO}})$ 非常聪明：一旦把胜败排反（$\Delta_{\mathrm{DPO}} < 0$），推力直逼满额 `1` 猛踩纠错；排对并拉开安全距后自动滑向 `0` 收手。
+其中梯度倍率 $\sigma(-\Delta_{\mathrm{DPO}})$ 随排序误差自适应缩放：一旦把胜败排反（$\Delta_{\mathrm{DPO}} < 0$），推力直逼满额 `1` 猛踩纠错；排对并拉开安全距后自动滑向 `0` 收手。
 
-**音频领域的致命坑：DPO 长语音时长翻号陷阱！** 训练中常出现胜败两句的每步对数偏移**同时为负**（称为“似然位移”，优化器猛压败句时顺带拉低了相似词面的胜句概率）。因为整句对数似然等于**把每一步的对数似然全部加起来**，只要好语音因为自然换气、抑扬停顿而比急促抢读的差语音更长，就会发生荒谬的排序翻号！
+**音频领域的致命坑：DPO 长语音时长翻号陷阱！** 训练中常出现胜败两句的每步对数偏移**同时为负**（称为“似然位移”，优化器压制败句时顺带拉低相似词面的胜句概率）。因为整句对数似然等于把每步对数似然累加，一旦好语音因自然换气而比急促败句更长，便会发生排序翻号（例如 5 步好语音每步 `-1` 累加得 `-5`，反落后于 2 步差语音每步 `-2` 累加得 `-4`，边距 `-1 < 0`，在 25 Hz 语音里 30 秒比 15 秒多 `375` 步，迫使模型沦为快进播报机）。
 
-> **15 秒纯整数心算（彻底看透 DPO 翻号）**：设 $\beta_{\mathrm{DPO}} = 1$（方便心算），假设**好语音 $y_w$** 发音流畅，每步相对参考只微跌 **`-1`**；**差语音 $y_l$** 吐字磕绊，每步跌得深一倍，为 **`-2`**。
->
-> | 语音时长情景 | 好语音 $y_w$（每步 `-1`） | 差语音 $y_l$（每步 `-2`） | DPO 边距 $\Delta_{\mathrm{DPO}}$（好 − 差） | DPO 的真实动作 |
-> |---|---|---|---:|---|
-> | **情景 A：等长（2 步 vs 2 步）** | $2 \times (-1) = \mathbf{-2}$ | $2 \times (-2) = \mathbf{-4}$ | $(-2) - (-4) = \mathbf{+2}$ | **排对**：奖励好语音、压制差语音 |
-> | **情景 B：好语音自然停顿拉长（4 步 vs 2 步）** | $4 \times (-1) = \mathbf{-4}$ | $2 \times (-2) = \mathbf{-4}$ | $(-4) - (-4) = \mathbf{0}$ | **优势归零**：更自然的好语音失去胜算 |
-> | **情景 C：好语音再多喘一口气（5 步 vs 2 步）** | $5 \times (-1) = \mathbf{-5}$ | $2 \times (-2) = \mathbf{-4}$ | $(-5) - (-4) = \mathbf{-1 < 0}$ | **彻底翻号**：DPO 反手重罚好语音、鼓励急促抢读！ |
->
-> **一针见血**：不是好语音变差了，而是每一步都在累加负数！步数一拉长，总分就被长度拖进深渊。在 25 Hz 离散语音里，30 秒生动讲述比 15 秒急促念稿多出整整 `375` 步，DPO 未归一化求和会系统性把模型逼成越说越快的“快进播报机”。
+![图 12-SVG-2 音频 DPO 长度偏置翻号与 SimPO 均值归一化对比](../figures/svg/svg_ch12_dpo_vs_simpo.svg)
+
+**三步读懂图 12-SVG-2**：① 左栏 DPO 对 `25 Hz` 30 秒好语音（`750` token）与 15 秒差语音（`375` token）直接累加整句对数似然，长度翻倍直接把更优长语音拉成深度负边距；② 右栏 SimPO 各自除以长度回到逐 token 均值标尺（`-1.10` 对 `-1.35`，乘 $\beta_{\mathrm{SimPO}} = 2.0$ 后为 `-2.20` 对 `-2.70`），扣除安全线 $\gamma = 0.3$ 后边距稳稳扶正至 **`+0.20`**；③ 当业务语音时长跨度超 `1.5×` 或单卡显存吃紧时，优先改用 SimPO。
 
 <details data-pdf-mode="open-compact"><summary>扩展阅读：音频 DPO 变体谱系与似然位移 NLL 锚定防护</summary>
 
@@ -311,9 +331,9 @@ $$
 
 <a name="sec-12-3-2"></a>
 
-### 12.3.2 SimPO 长度均值归一化校正与术语辨析
+### 12.3.2 SimPO 长度均值归一化校正、实听 Case-04 与术语辨析
 
-怎么根治上表情景 B/C 的荒谬翻号？解法朴素得让人拍案叫绝：**既然长短不一不能比总分，那就各自除以自己的步数，改比“每一步的平均分”！** **简单偏好优化（SimPO，Meng et al., `arXiv:2405.14734`）** 直接用按长度归一化的平均对数似然当隐式奖励，再减去一条显式正安全及格线 $\gamma > 0$——不仅彻底免疫长度翻号，还顺手扔掉了占一半显存的冻结参考模型 $\pi_{\mathrm{ref}}$：
+怎么根治 DPO 的长度翻号？解法极其朴素：**既然长短不一不能比总分，那就各自除以步数，改比“每步平均分”！** **简单偏好优化（SimPO，Meng et al., `arXiv:2405.14734`）** 用按长度归一化的平均对数似然当隐式奖励，再减去显式正安全间隔 $\gamma > 0$——彻底免疫长度翻号，还省掉占一半显存的冻结参考模型 $\pi_{\mathrm{ref}}$：
 
 $$
 \mathcal{L}_{\mathrm{SimPO}}(\theta)
@@ -329,17 +349,24 @@ $$
 
 其中 $\lvert y_w \rvert, \lvert y_l \rvert$ 为胜败语音各自的 token 长度，$\beta_{\mathrm{SimPO}}$（典型 `2.0～2.5`）缩放斜率，$\gamma > 0$（典型 `0.3～1.0`）确保好语音至少比差语音高出一条明确的安全间隔，防止仅靠微弱噪声过线就提前停训。
 
-> **15 秒纯整数心算（SimPO 一步扶正）**：把刚才把 DPO 逼到翻号的那同一对语音原样搬进来——好语音每步 `-1`（无论 `2` 步、`4` 步还是 `5` 步），差语音每步 `-2`（`2` 步）：
+#### Case-04：真实长短语音听辨与纯口算整数走查（DPO 翻号 `-10` → SimPO 扶正 `+0.3`）
+
+戴上耳机先听下面 5 段实存对照 WAV（试听前请调低音量），直观感受**同一句台词因情绪缓急导致的 `2.4×` 时长反差**，以及自然换气与机械压平的质感落差：
+
+| 试听对照音频（`16 kHz`） | 时长 | 角色定位与偏好对齐观察点 |
+|---|---:|---|
+| [emo_same_text_sad.wav](../assets/audio/v2/scenes/emo_same_text_sad.wav) | **`4.99 s`** | **长缓胜句对照**：同台词低缓悲伤表达，自然停顿拉长，帧数约为短急版的 `2.4×` |
+| [emo_same_text_angry.wav](../assets/audio/v2/scenes/emo_same_text_angry.wav) | **`2.09 s`** | **短急败句对照**：同台词急促硬冲，帧数不到长缓版一半，单帧音质与自然度更弱 |
+| [emo_same_text_neutral.wav](../assets/audio/v2/scenes/emo_same_text_neutral.wav) | `3.24 s` | **中性锚定对照**：标准语速基线，用于上线前变速对照分布验收 |
+| [ch10_prosody_kl_guarded_natural.wav](../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav) | `2.20 s` | **自然流畅胜例**：保留完整语调起伏（$f_0$ 标准差 `54.7 Hz`） |
+| [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | **机械顿读败例**：硬切停顿、平调发僵（$f_0$ 标准差跌至 `16.9 Hz`） |
+
+> **15 秒纯口算整数走查（`40` 帧长缓胜句 vs `20` 帧短急败句）**：取近似 `2:1` 时长比的胜败对——自然长缓胜句 $y_w$ 占 **`40` 帧**、单帧对数似然为 **`-1.0`**；急促短败句 $y_l$ 占 **`20` 帧**、单帧对数似然仅 **`-1.5`**（逐帧明显更差）：
 >
-> - **好语音每步均分**：$-5 / 5 = \mathbf{-1}$（不管多自然换气拉长，均分纹丝不动！）
-> - **差语音每步均分**：$-4 / 2 = \mathbf{-2}$
-> - **SimPO 均分差**：$(-1) - (-2) = \mathbf{+1}$ 永远稳稳为正！只要安全线 $\gamma < \beta_{\mathrm{SimPO}}$，净边距永远锁定正值，长短差异再也骗不过优化器（`E12-09` 在 `160 vs 80` 与 `320 vs 160` 实测长度缩放完全不变）。
+> - **DPO 整句累加翻号**（设参考比基准对齐、$\beta = 1$）：胜句总分 $40 \times (-1.0) = \mathbf{-40}$，败句总分 $20 \times (-1.5) = \mathbf{-30}$，净边距 $\Delta_{\mathrm{DPO}} = (-40) - (-30) = \mathbf{-10 < 0}$——DPO 反手重罚自然长缓语音、奖励急促短句！
+> - **SimPO 除帧数一步扶正**（取 $\beta_{\mathrm{SimPO}} = 1$、安全间隔 $\gamma = 0.2$）：胜句均分 $-40 / 40 = \mathbf{-1.0}$，败句均分 $-30 / 20 = \mathbf{-1.5}$，均分差 $(-1.0) - (-1.5) = +0.5$，再减安全间隔 `0.2` 得净边距 **`+0.3 > 0`**，长短翻号瞬间归正（`E12-09` 在 `160 vs 80` 与 `320 vs 160` 实测长度缩放完全不变）。
 
 需要注意两点边界：① SimPO 移除了 $\pi_{\mathrm{ref}}$ 的 KL 锚定，步数过长或学习率偏大时更容易语调漂移，生产须配较小学习率与早停；② **术语辨析**：本节 **SimPO**（`2405.14734`）是离线偏好算法，而同传论文 `arXiv:2610.35042` 初版虽曾叫 `SimPOTrans`，现已更名为 **SimEvolve**，两者毫无关联。
-
-![图 12-SVG-2 音频 DPO 长度偏置翻号与 SimPO 均值归一化对比](../figures/svg/svg_ch12_dpo_vs_simpo.svg)
-
-**三步读懂图 12-SVG-2**：① 左栏 DPO 对 `25 Hz` 30 秒好语音（`750` token）与 15 秒差语音（`375` token）直接累加整句对数似然，长度多出一倍直接把原本更优的长语音拉成深度负边距；② 右栏 SimPO 各自除以长度回到逐 token 均值标尺（`-1.10` 对 `-1.35`，乘 $\beta_{\mathrm{SimPO}} = 2.0$ 后为 `-2.20` 对 `-2.70`），扣除安全线 $\gamma = 0.3$ 后边距稳稳扶正至 **`+0.20`**；③ 当业务语音时长跨度超 `1.5×` 或单卡显存吃紧时，优先改用 SimPO。
 
 <a name="sec-12-3-3"></a>
 
@@ -399,7 +426,7 @@ $$
 
 ### 12.4.2 离线微调框架速查与可运行工作坊
 
-工程框架版本号与支持模型矩阵动态更新于[全景生态看板](../site/ecosystem.html)，端到端数据清洗、文本回放与轻量 LoRA 实战请直接打开随仓工作坊 **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)**（内含可运行脚本 `curate_audio_pipeline.py`、`tiny_projector_replay.py` 与 `run_sft_workflow.py`），多卡 YAML 配方见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)：
+工程框架版本号与支持模型矩阵动态更新于[全景生态看板](../site/ecosystem.html#tab-repos)，端到端数据清洗、文本回放与轻量 LoRA 实战请直接打开随仓工作坊 **[`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md)**（内含可运行脚本 `curate_audio_pipeline.py`、`tiny_projector_replay.py` 与 `run_sft_workflow.py`），多卡 YAML 配方见 [HB-03 §2](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-2) 与 [HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-03)：
 
 | 离线训练框架 | 核心定位 | 适用起点 |
 |---|---|---|

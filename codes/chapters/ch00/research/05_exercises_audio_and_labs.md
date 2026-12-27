@@ -83,12 +83,16 @@ pip install -r requirements.txt
 | `10` | `toy10_int4_vocoder_buzz.py` | 第 14 章 | 声码器末层 INT4 高频金属蜂鸣 vs 混合精度保擦音 | `E14-07` |
 | `11` | `toy11_spatial_comb_se.py` | 第 18 章 | 过度降噪空洞失真 + 2 ms 双麦梳状滤波金属腔 | `E18-12` |
 | `12` | `toy12_watermark_wash.py` | 第 16/19 章 | 扩频波形水印过 RVQ 洗白 vs 潜空间存活 + 120 ms 音画失步 | `E16-02` |
+| `13` | `toy13_sarcasm_audio_blind.py` | 第 7 章 | 副语言反讽 vs Audio-Blind 纯文本失明（实时 $f_0$/停顿/气声反转） | `E07-01` |
+| `14` | `toy14_eval_trap_norm_simr.py` | 第 15 章 | 评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / `SIM-r` 染色反转 | `E15-01` |
+
+> **微玩具与高阶系统设计大题扩展注记**：`codes/toys/` 已随第 7、15 章同步扩展至 14 套单文件微玩具（新增 `toy13` 副语言反讽与 `toy14` 评测陷阱，见 [`codes/toys/README.md`](../../../toys/README.md)）；此外，独立习题体系另配套 12 道跨章综合系统设计大题（`CAP-03/04/05/06/07/09/10/11/13/14/15/19`），聚焦端到端架构权衡、全双工延迟预算与容量核算，与下方 §2 的 338 道分章基础练习分轨计数。
 
 <a name="sec-1-4"></a>
 
 ### 1.4 顶层 4 座零 GPU 兼容真实实战营（`workshops/01..04/`）
 
-[`workshops/`](../../../../workshops/README.md) 提供 4 座可导入、可单测、支持纯 CPU 离线闭环（`--mode cpu-offline`）的端到端工程代码库，总控文档见 **[HB-07](07_capstone_voice_agent_and_omni_sft.md)**：
+[`workshops/`](../../../../workshops/README.md) 提供 4 座可导入、可单测、支持纯 CPU 离线闭环（`--mode cpu-offline`）的端到端工程代码库，总控文档见 **[HB-07](07_capstone_voice_agent_and_omni_sft.md#sec-1)**：
 
 | 实战营目录 | 核心工程闭环 | 纯 CPU 验通入口 |
 | :--- | :--- | :--- |
@@ -377,7 +381,7 @@ node assets/readme/lab/check-labs-browser.mjs
 ## 延伸与关联导航
 
 - 15 分钟入门流水线与零 GPU 实验路径总览：详见 [`00a_quickstart.md`](../../../../chapters/00a_quickstart.md) 与 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)。
-- 从零 GPU 练习进阶到端到端生产实战（4 座实战营：营 1 全双工 Voice Agent + 异步 MCP、营 2 编解码听诊与四红线 CI、营 3 双语清洗/防遗忘 SFT 与 Talker 回拼、营 4 流式压测/端侧回退/水印与安全急停）：详见 [手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战](07_capstone_voice_agent_and_omni_sft.md)。
+- 从零 GPU 练习进阶到端到端生产实战（4 座实战营：营 1 全双工 Voice Agent + 异步 MCP、营 2 编解码听诊与四红线 CI、营 3 双语清洗/防遗忘 SFT 与 Talker 回拼、营 4 流式压测/端侧回退/水印与安全急停）：详见 [手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战](07_capstone_voice_agent_and_omni_sft.md#sec-1)。
 - 全书 26 篇主文档、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`COVERAGE.md`](../COVERAGE.md)；配套维护文档见 `docs/figure-evidence.md` 与 `docs/README.md`，工作区协作技能见 `.agents/skills/omni-audio-lab-authoring/SKILL.md`、`.agents/skills/omni-figure-pipeline/SKILL.md` 与 `.agents/skills/omni-exercises-and-kernels/SKILL.md`。
 - 第三方组件与真实短语音锚点许可登记：详见 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
-- 评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 [手册 06 · 语料、榜单、许可与勘误总账](06_benchmarks_errata_and_licenses.md)。
+- 评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 [手册 06 · 语料、榜单、许可与勘误总账](06_benchmarks_errata_and_licenses.md#sec-0)。

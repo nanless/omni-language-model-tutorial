@@ -13,7 +13,7 @@
 
 前十章讲清了声波前端、离散编解码器、多流主干与实时交互架构。工业落地中，真正拉开全模态能力上限与商用合法性的首要分水岭，在于**数据工程、许可治理与多模态预训练调度**。以一段 30 秒野生播客为例（前 5 秒配乐、中段抢话、尾段静音、代码 `MIT` 而原音频 `CC-BY-NC-4.0`），直接入库会连撞五礁：码率膨胀百倍（§11.1）、非商污染（§11.2）、补零与杂音空转（§11.3）、搬运泄露与多代合成塌缩（§11.4），以及四模态失衡与文本遗忘（§11.5）。
 
-> **资源导航**（**关卡 2b**，需第 0、2～3、6 章基础）：本章对应历史路径 `codes/chapters/ch09/`；88 项语料逐库明细见[全景生态看板](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，脚本见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+> **资源导航**（**关卡 2b**，需第 0、2～3、6 章基础）：本章对应历史路径 `codes/chapters/ch09/`；88 项语料逐库明细见[全景生态看板](../site/ecosystem.html#tab-sota)与 [HB-06 §1](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1)，脚本见 [HB-03 §4](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-4) 与 [HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-03)。
 
 ### 本章核心导航
 
@@ -73,6 +73,12 @@ $$
 
 后续数据中心化与蒸馏研究进一步压缩了音频样本需求：**SpeLangy**（`arXiv:2510.20860`）在三项口语问答基准上用 3.8B 模型达到 `51.8%` 均值（高于 10.5B Kimi-Audio 的 `41.6%`）；**SALAD**（`arXiv:2510.13632`）融合主动样本筛选与跨模态教师蒸馏，以不足对照组十分之一的公开语音数据取得相近理解表现。
 
+| 代表范式（1-2-1 紧凑卡） | 1 句核心机制 | 2 项关键收益 / 参数口径 | 1 条失效边界 |
+|---|---|---|---|
+| **AudioPaLM**（`2306.12925`） | 将文本与 w2v-BERT/AudioLM 声学 token 并入统一词表热启 PaLM-2 | 直接继承多语翻译先验；零样本跨语种语音翻译保持原说话人音色 | 25–50 Hz 高帧率序列仍拉高长音频显存开销 |
+| **Spirit-LM**（`2402.05755`） | 沿词级时间边界交替拼入文本与 HuBERT 声学/韵律单元（`[TXT][AUD]`） | 听说共享同一推理回路；Expressive 变体兼顾音高与情感风格迁移 | 强依赖词级强制对齐，多人重叠抢话段易切错边界 |
+| **SALAD**（`2510.13632`） | 按冻结文本教师熵主动筛高价值样本，再做前向 KL 软分布蒸馏 | 不足对照组 `1/10` 公开语音数据追平理解精度；梯度由软概率平顺驱动 | 若 $\lambda_{\mathrm{ce}}=0$ 仅靠转写蒸馏，会丢失反讽与环境声线索 |
+
 为何跨模态前向 KL 蒸馏远比独热交叉熵省数据？面对 `"The capital of France is ___"`，独热标签只给 `1` 位硬指示 `[1, 0, 0, 0]`，冻结文本教师却输出软概率 `[0.92, 0.04, 0.02, 0.02]`，把候选词之间的远近关系全部传递下来。前向 KL 按教师概率 $p_{\mathrm{LLM}}(v)$ 给各词对数落差加权：老师看重的词若被学生给低分，罚分立刻拉高，逼着音频学生全面对齐文本老师：
 
 $$
@@ -105,7 +111,7 @@ $$
 
 ## 11.2 旗舰开源语料支柱与四层数据许可治理
 
-决定全模态底座天花板与商用落地可行性的第一关，是按任务角色配齐洁净语料并守住四层许可红线。全书 **88 项开源语音与全模态语料的逐库时长、语言覆盖、最新版本及细粒度许可台账**统一托管于 **[全景生态看板](../site/ecosystem.html)** 与实战研究手册 **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**，本节只提炼五大配餐支柱与高频合规暗礁。
+决定全模态底座天花板与商用落地可行性的第一关，是按任务角色配齐洁净语料并守住四层许可红线。全书 **88 项开源语音与全模态语料的逐库时长、语言覆盖、最新版本及细粒度许可台账**统一托管于 **[全景生态看板](../site/ecosystem.html#tab-license)** 与实战研究手册 **[HB-06 §1](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1)**，本节只提炼五大配餐支柱与高频合规暗礁。
 
 <a name="sec-11-2-1"></a>
 
@@ -113,9 +119,9 @@ $$
 
 可以把全模态预训练语料栈想成一份**“五大营养配餐”**——主食底座撑起多语基本盘，朗读与口语塑造连贯语流与自然笑叹，环境声推理与对话思维链则打通跨模态理解：
 
-| 语料支柱角色 | 核心能力贡献 | 代表开源生态（逐库时长与许可明细见[生态看板](../site/ecosystem.html)） |
+| 语料支柱角色 | 核心能力贡献 | 代表开源生态（逐库时长与许可明细见[生态看板](../site/ecosystem.html#tab-license)） |
 |---|---|---|
-| **1. 多语众包与全频带底座** | 撑起数十至数百语种的声学覆盖与宽频带鲁棒性 | **YODAS v3**（`2609.29448`）、**Granary**（`2505.13404`）、**Common Voice**（`1912.06670`） |
+| **1. 多语众包与全频带底座** | 撑起数十至数百语种的声学覆盖与宽频带抗噪稳健性 | **YODAS v3**（`2609.29448`）、**Granary**（`2505.13404`）、**Common Voice**（`1912.06670`） |
 | **2. 长上下文朗读与商用口语** | 提供带标点前文的长程连贯语流与商用安全口语底盘 | **LibriHeavy**（`2309.08105`）、**Emilia-YODAS**（`2501.15907`）、**The People's Speech**（`2111.09344`） |
 | **3. 全双工、播客与副语言** | 习得自然抢话、笑声叹息与长窗双人对话节拍 | **Emilia2**（`2611.13614`）、**DuplexChat**（`2607.04941`）、**NonSpeech7k**（DOI `10.1049/sil2.12233`）、**SynParaSpeech**（`2509.14946`） |
 | **4. 环境声与长音频推理** | 补齐 30 秒～10 分钟跨事件声学理解与环境音字幕 | **AudioSetCaps**（`2411.18953`）、**AudioSkills-XL** & **LongAudio-XL**（Audio Flamingo 3，`2507.08128`） |
@@ -131,11 +137,11 @@ $$
 
 ### 11.2.2 四层许可治理与声音知情同意溯源门禁
 
-开源语音项目最隐蔽的合规隐患，是**代码仓库标着 `MIT` 或 `Apache-2.0`，但上游音频分片或教师伪标权重却带非商用或强传染条款**。承接第 1 章 §1.4.5 与 [HB-06 §3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)，入库前必须逐片通过四层硬门禁（任一层触发 `NC`、`ND`、`GPL-3.0`、`AGPL-3.0` 或未知即拦截）：
+开源语音项目最隐蔽的合规隐患，是**代码仓库标着 `MIT` 或 `Apache-2.0`，但上游音频分片或教师伪标权重却带非商用或强传染条款**。承接第 1 章 §1.4.5 与 [HB-06 §3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3)，入库前必须逐片通过四层硬门禁（任一层触发 `NC`、`ND`、`GPL-3.0`、`AGPL-3.0` 或未知即拦截）：
 
 1. **L1 清洗与训练代码许可**：如 `Emilia-Pipe`（MIT）、`Lhotse`（Apache-2.0）——工具宽松绝不代表产出语料可商用。
 2. **L2 教师伪标与预处理权重许可**：商用管线优先选用 `Streaming Sortformer v2`（`2507.18446`，`CC-BY-4.0`）或 `pyannote/speaker-diarization-3.1`（`MIT`），避开非商离线旧权重。
-3. **L3 上游原始音频与标注分片许可**：原版 `Emilia` 与 Meta `EARS`（`2406.06185`，`CC-BY-NC-4.0`）都会向下游预训练权重传染非商约束；多源混训遵循“木桶最短板逻辑与”，只要混入一包非商音频，整颗权重的商用洁净度就会归零（完整合规清单与 `E11-04` 算例见[生态看板](../site/ecosystem.html)）。
+3. **L3 上游原始音频与标注分片许可**：原版 `Emilia` 与 Meta `EARS`（`2406.06185`，`CC-BY-NC-4.0`）都会向下游预训练权重传染非商约束；多源混训遵循“木桶最短板逻辑与”，只要混入一包非商音频，整颗权重的商用洁净度就会归零（完整合规清单与 `E11-04` 算例见[生态看板](../site/ecosystem.html#tab-license)）。
 4. **L4 说话人知情同意与撤回溯源**：文件许可标签不等于说话人授权声音复刻，清单元数据须逐片绑定授权台账与撤回索引：
 
 ```json
@@ -176,6 +182,8 @@ H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
 \mathrm{Contam}_6 = 1 - \frac{1}{|\mathcal{S}_6|}\sum_{i \in \mathcal{S}_6} c_i
 \tag{11-3}
 $$
+
+其中 $H_0$ 为原始入库总时长，$r_k \in [0, 1]$ 为第 $k$ 道关卡的条件时长通过比，$\mathcal{S}_6$ 为穿过全部六关的留存集合，$c_i \in \{0, 1\}$ 指示第 $i$ 条片段是否真实洁净。
 
 > **15 秒整数心算（乘性漏水效应）**：假设有 5 道质检关卡，每一关都看似很客气地保留 **`80%`** 的音频（只淘汰两成），最后能留下来多少？一连乘就能秒出答案：
 > $$0.8 \times 0.8 = 64\% \;\to\; 0.8^3 \approx 51\% \;\to\; 0.8^4 \approx 41\% \;\to\; 0.8^5 \approx \mathbf{33\%}$$
@@ -237,6 +245,22 @@ $$
 ![图148 无填充序列打包（Packing）与 cu_seqlens 块对角因果注意力掩码防串音原理图](../figures/fig148_concept_packing_block_diag_mask.png)
 
 读图 148 三步走：① 左上 `(a)` 看长尾批里灰色 `<PAD>` 吞噬近七成算力；② 左下 `(b)` 看三条语段紧致拼成 1D 序列，仅靠 `cu_seqlens = [0, 4, 7, 10]` 即可满载并分段重置 RoPE；③ 右栏 `(c)` 盯住 `10×10` 块对角掩码——绿色下三角放行同段历史，红色跨段区全置 $-\infty$，杜绝跨话语串味。
+
+![图 11-ARCH-1：WebDataset 到 Lhotse varlen 动态打包与五阶段全模态预训练冻/训路由](../figures/svg/svg_arch_ch11_lhotse_varlen_5stage_pretrain.svg)
+
+**与图 11-SVG 的清晰接力（零重复漏斗）**：前文图 11-SVG（`svg_ch11_data_funnel.svg`）专职管 `S1–S7` 野生音频清洗与去重；图 11-ARCH-1 无缝承接产出的洁净库，左半展开“WebDataset `.tar`（1,000 条/片，IOPS 降 `3,000×`，吞吐 `1.2 GiB/s`）→ Lhotse 8 桶动态采样 → FlashAttention `varlen` + `cu_seqlens` 将补零由 `69.4%` 压至 `2.2%`”，右半直通下文 §11.5 的五阶段冻/训路由（红虚线锁定 Stage 1 冻结文本主干、Stage 3 冻结 Thinker 防声学梯度回冲，Stage 2 同步混入 `50%` 纯文本回放流）。
+
+#### Case-03：双样本（幸存 vs 淘汰）端到端闯关轨迹对照
+
+把两条真实资产放进同一条 `S1–S7 → WebDataset .tar` 流水线逐关走查，能一眼看清哪些声音值得救回、哪些必须一票挡在库外（试听前请调低音量）：
+
+| 闯关环节 | 样本 A · 幸存入库（含配乐野生口语） | 样本 B · 一票淘汰对照组（咖啡馆混噪 / 撞库搬运） |
+|---|---|---|
+| **原始输入资产** | [ch09_wild_noisy_bgm_clipped.wav](../codes/chapters/ch09/audio/ch09_wild_noisy_bgm_clipped.wav)（`3.20 s`，配乐+底噪导致 `SNR -2.2 dB`、`0.92%` 削波） | 噪底组：[env_cafe_babble_real.wav](../assets/audio/real_voice/downloaded/env_cafe_babble_real.wav)（`4.00 s` 纯人群杂声）；混音组：[hero_cafe_mix_snr5db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav)（`3.20 s`，`5 dB` 咖啡馆多人混音） |
+| **S1–S2 格式与去配乐** | 重采样 `24 kHz / -23 LUFS` 并经 BS-RoFormer 剥离钢琴配乐，救回清晰主说话人 | `env_cafe_babble_real` 无主讲人声；`hero_cafe_mix_snr5db` 属同类人声掩蔽，去配乐无效 |
+| **S3–S4 日志与 VAD 切片** | 切出 2 条单人净段（对照干净参考 [ch09_emilia_cleaned_speech.wav](../codes/chapters/ch09/audio/ch09_emilia_cleaned_speech.wav)，`1.92 s`，`SNR 44.5 dB`），丢弃尾段纯噪 | 连续多人重叠占比超 `20%` 红线或有效单人段不足 `3 s`，初步标红 |
+| **S5 质检与防污染拦截** | `DNSMOS OVRL >= 3.0`、双 ASR 文本一致，且未命中评测集去重与声纹黑名单 | 在 **S4/S5 质量闸门（`DNSMOS < 3.0`）**直接淘汰；若疑似测试集搬运（13-gram 命中或声纹余弦 `cos > 0.85` 越线），同样在防污染关一票否决 |
+| **终态去向** | 写入 `shard_0042.tar` 与 Lhotse Shar 索引，随 `cu_seqlens` 进 `varlen` 预训练批 | 记入拒集审计清单供人工抽听防误杀，绝不进入 `.tar` 分片与训练池 |
 
 ---
 
@@ -357,7 +381,7 @@ $$
 | **阶段 4：多模态 SFT** | 冻或 LoRA | 微调 | **LoRA / 轻量解冻** | 联合指令与节拍微调 | 混入 `20%～50%` 文本指令 |
 | **阶段 5：偏好与 RL** | 冻结 | 冻结 | **DPO/GRPO/GSPO** | **DiffRO / Flow-GRPO** | KL 锚定 + 声学护栏 |
 
-六类代表旗舰系统的核心预训练配方如下（详见[第 6 章](06_multistream-omni-architectures.md)与[生态看板](../site/ecosystem.html)）：
+六类代表旗舰系统的核心预训练配方如下（详见[第 6 章](06_multistream-omni-architectures.md)与[生态看板](../site/ecosystem.html#tab-sota)）：
 
 | 代表系统 | 阶段 1～3 预训练路线 | 多模态交错与防遗忘机制 |
 |---|---|---|
@@ -493,6 +517,6 @@ $$
 ## 原始资料与延伸阅读
 
 1. **缩放律与对齐**：*Scaling Speech LMs* ([2404.00685](https://arxiv.org/abs/2404.00685)); *TWIST* ([2305.13009](https://arxiv.org/abs/2305.13009)); *AudioPaLM* ([2306.12925](https://arxiv.org/abs/2306.12925)); *Spirit LM* ([2402.05755](https://arxiv.org/abs/2402.05755)); *SpeLangy* ([2510.20860](https://arxiv.org/abs/2510.20860)); *SALAD* ([2510.13632](https://arxiv.org/abs/2510.13632))。
-2. **开源语料支柱**：*Common Voice* ([1912.06670](https://arxiv.org/abs/1912.06670)); *People's Speech* ([2111.09344](https://arxiv.org/abs/2111.09344)); *WavCaps* ([2303.17395](https://arxiv.org/abs/2303.17395)); *Libriheavy* ([2309.08105](https://arxiv.org/abs/2309.08105)); *Emilia / Emilia-YODAS* ([2407.05361](https://arxiv.org/abs/2407.05361), [2501.15907](https://arxiv.org/abs/2501.15907)); *Granary* ([2505.13404](https://arxiv.org/abs/2505.13404)); *Audio Flamingo 3* ([2507.08128](https://arxiv.org/abs/2507.08128)); *YODAS v3* ([2609.29448](https://arxiv.org/abs/2609.29448)); *Emilia2* ([2611.13614](https://arxiv.org/abs/2611.13614))；全量 88 语料见[生态看板](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+2. **开源语料支柱**：*Common Voice* ([1912.06670](https://arxiv.org/abs/1912.06670)); *People's Speech* ([2111.09344](https://arxiv.org/abs/2111.09344)); *WavCaps* ([2303.17395](https://arxiv.org/abs/2303.17395)); *Libriheavy* ([2309.08105](https://arxiv.org/abs/2309.08105)); *Emilia / Emilia-YODAS* ([2407.05361](https://arxiv.org/abs/2407.05361), [2501.15907](https://arxiv.org/abs/2501.15907)); *Granary* ([2505.13404](https://arxiv.org/abs/2505.13404)); *Audio Flamingo 3* ([2507.08128](https://arxiv.org/abs/2507.08128)); *YODAS v3* ([2609.29448](https://arxiv.org/abs/2609.29448)); *Emilia2* ([2611.13614](https://arxiv.org/abs/2611.13614))；全量 88 语料见[生态看板](../site/ecosystem.html#tab-license)与 [HB-06 §1](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1)。
 3. **清洗、同步与塌缩**：*pyannote* ([1911.01255](https://arxiv.org/abs/1911.01255)); *DNSMOS* ([2010.15258](https://arxiv.org/abs/2010.15258), [2110.01763](https://arxiv.org/abs/2110.01763)); *Lhotse* ([2110.12561](https://arxiv.org/abs/2110.12561)); *UTMOS* ([2204.02152](https://arxiv.org/abs/2204.02152)); *WhisperX* ([2303.00747](https://arxiv.org/abs/2303.00747)); *BS-RoFormer* ([2309.02612](https://arxiv.org/abs/2309.02612)); *Synchformer* ([2401.16423](https://arxiv.org/abs/2401.16423)); *Model Collapse* ([DOI:10.1038/s41586-024-07566-y](https://doi.org/10.1038/s41586-024-07566-y)); *Sortformer* ([2507.18446](https://arxiv.org/abs/2507.18446)); *Qwen-Audio-3.1-Captioner* ([2612.14740](https://arxiv.org/abs/2612.14740))。
 4. **联合预训练系统**：*Gemini 1.5/2.5* ([2403.05530](https://arxiv.org/abs/2403.05530), [2507.06261](https://arxiv.org/abs/2507.06261)); *Moshi* ([2410.00037](https://arxiv.org/abs/2410.00037)); *DiVA* ([2410.02678](https://arxiv.org/abs/2410.02678)); *GLM-4-Voice* ([2412.02612](https://arxiv.org/abs/2412.02612)); *Phi-4-Multimodal* ([2503.01743](https://arxiv.org/abs/2503.01743)); *Qwen2.5/3/3.5-Omni* ([2503.20215](https://arxiv.org/abs/2503.20215), [2509.17765](https://arxiv.org/abs/2509.17765), [2604.15804](https://arxiv.org/abs/2604.15804)); *Kimi-Audio* ([2504.18425](https://arxiv.org/abs/2504.18425)); *DeSTA2.5* ([2507.02768](https://arxiv.org/abs/2507.02768)); *MiMo-Audio* ([2512.23808](https://arxiv.org/abs/2512.23808)); *MiniCPM-o 4.5* ([2604.27393](https://arxiv.org/abs/2604.27393))。

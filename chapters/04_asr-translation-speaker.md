@@ -4,9 +4,9 @@
 
 > **阅读耗时预估**：零基础精读约 **45～55 分钟**；熟悉 Transformer 的工程师按下方差分通道速读约 **20 分钟**。
 >
-> **LLM 工程师快速差分通道**：如果你已熟悉文本自回归解码，本章与纯文本 LLM 真正不同的四个硬核增量是：① **为什么非要发明 CTC blank 与 RNN-T/TDT 二维格点**（§4.1：语音没有逐帧对齐标签，且纯自回归缺单调护栏在静音下会疯狂复读幻觉）；② **识别框之外的流式工程生死线**（§4.2：LCP 防字幕闪回、热词前缀树、正交投影去幻觉与 `FORBID-ITN`）；③ **同传延迟怎么防止被长度作弊**（§4.3：`LAAL` 与单调读写）；④ **多人鸡尾酒会里只听目标说话人且绝不伪造幻觉**（§4.4.4：声纹注册 PSE、零声纹唇动引导 AV-TSE 与目标静默门控）。
+> **LLM 工程师快速差分通道**：如果你已熟悉文本自回归解码，本章与纯文本 LLM 真正不同的四个核心增量是：① **为什么非要发明 CTC blank 与 RNN-T/TDT 二维格点**（§4.1：语音没有逐帧对齐标签，且纯自回归缺单调护栏在静音下会疯狂复读幻觉）；② **识别框之外的流式工程生死线**（§4.2：LCP 防字幕闪回、热词前缀树、正交投影去幻觉与 `FORBID-ITN`）；③ **同传延迟怎么防止被长度作弊**（§4.3：`LAAL` 与单调读写）；④ **多人鸡尾酒会里只听目标说话人且绝不伪造幻觉**（§4.4.4：声纹注册 PSE、零声纹唇动引导 AV-TSE 与目标静默门控）。
 >
-> **前置与动手入口**：本章承接[第 0～2 章](02_acoustic-frontends-ssl.md)信号与听觉前端（[第 3 章](03_neural-codecs-tokenizers.md)离散编解码对 §4.1–§4.2 可选）。动手验证直接运行 10 秒微玩具 `.venv/bin/python scripts/omni_lab.py toy 04`（基于 Audio Pack v2 [`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) 对比 CTC 贪心漏字与静音复读幻觉），或联动 [Sim-04](../assets/readme/lab/sim04_ctc_rnnt_lattice.html) 与 [`ecosystem.html`](../site/ecosystem.html)。零 GPU 练习入口为 `.venv/bin/python scripts/omni_lab.py run E04-02 --trace`。
+> **前置与动手入口**：本章承接[第 0～2 章](02_acoustic-frontends-ssl.md)信号与听觉前端（[第 3 章](03_neural-codecs-tokenizers.md)离散编解码对 §4.1–§4.2 可选）。动手验证直接运行 10 秒微玩具 `.venv/bin/python scripts/omni_lab.py toy 04`（基于 Audio Pack v2 [`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) 对比 CTC 贪心漏字与静音复读幻觉），或联动 [Sim-04](../assets/readme/lab/sim04_ctc_rnnt_lattice.html) 与 [`ecosystem.html#tab-sota`](../site/ecosystem.html#tab-sota)。零 GPU 练习入口为 `.venv/bin/python scripts/omni_lab.py run E04-02 --trace`。
 
 想象一场嘈杂的跨国线上会议：咖啡馆背景喧闹叠着两人抢话，说话人夹杂中英文术语与数字，屏幕实时字幕既不能在静默时胡编“谢谢观看”，也不能刚上屏就反复闪回，更不能把“三五个人”改成“35 个人”。本章按真实信号流依次打通四道单流听觉关卡：`§4.1 听清字`（四大识别范式）→ `§4.2 稳流式`（端点、热词、去幻觉与后 ASR 文本层）→ `§4.3 边听边译`（同声传译）→ `§4.4 分清谁在说`（声纹验证、日志、重叠转写与鸡尾酒会目标说话人提取）。
 
@@ -89,6 +89,18 @@ P(\ell, t-1)\, P(k \mid \mathbf{h}_t), & \text{if } k \ne \ell_{\mathrm{end}}
 $$
 
 > **符号速译**：$\ell_{\mathrm{end}}$ 为前缀末字，$\ell \oplus k$ 为末尾拼字（空串跳过第 2 行、第 3 行恒走 $k \ne \ell_{\mathrm{end}}$ 分支）。沿着上面 3 帧 `[6, 4]` 十分制手算前 2 帧即可看清双轨汇总：$t=1$ 时空串 `""` 空白尾 `6`、`"a"` 非空白尾 `4`；到 $t=2$ 时，`"a"` 的空白尾收进 $4\times 6 = 24$（路径 `a,_`），非空白尾收进 $6\times 4 + 4\times 4 = 40$（路径 `_,a` 与 `a,a`），两轨合计 **`64 / 100`**，已远超空串的 `36 / 100`。大束宽前缀搜索与精确前向 DP 在 `E04-02` 上完全吻合。
+
+**束宽 $B=2$ 中文 3 步前缀剪枝树（同音字竞跑）**：面对中文海量同音字，前缀束搜索每步仅保留总分前 $B$ 个前缀（其余当场剪枝）。设音频对应“他买”，每帧仅列出核心候选发射概率——$t=1$（`他:0.45, 她:0.40, 塌:0.15`），$t=2$（`_:0.80, 他:0.10, 她:0.10`），$t=3$（`买:0.70, 埋:0.20, _:0.10`），外接轻量语言模型奖分（`"他买"/"她买"` 无罚、生僻组合 `"塌埋"` 乘 `0.1`），追踪 $B=2$ 的 3 步剪枝：
+
+```text
+t=1 展开:  "他"(0.45)  |  "她"(0.40)  |  "塌"(0.15)  ──▶ B=2 剪枝: 留 "他"(0.45), "她"(0.40); 剪掉 "塌"
+               │              │
+t=2 吸收:  "他": P_b=0.36 + P_nb=0.045 = 0.405  |  "她": P_b=0.32 + P_nb=0.040 = 0.360  (空白与拖音同前缀合并)
+               │              │
+t=3 拼字:  "他买"(0.2835) | "她买"(0.2520) | "他埋"(0.0810)  ──▶ B=2 终选: "他买"/"她买" 留存, "塌埋"早已剪除
+```
+
+这棵 3 步树点明两条工程要点：其一，$t=2$ 上 `"他,_"` 与 `"他,他"` 合并进同一前缀 `"他"`，避免了同义路径挤占有限束宽；其二，低概率生僻前缀 `"塌"` 在 $t=1$ 即被剪枝，第 3 步连 `"塌埋"` 都无需展开，但若首字声学含糊导致真值在 $t=1$ 意外掉出前 $B$ 名，后续语言模型再强也救不回来，因此真实中文场景常取 $B \in [8, 16]$。
 
 <a name="sec-4-1-2"></a>
 
@@ -187,21 +199,31 @@ $$
 | **TDT** | 二维格点 + 跨帧跳步 $d$ | 解除 $U \le T$、Joiner 减步 `2–5×` | 风险极低；高吞吐流式与自带词级时间戳 |
 | **AED / LLM-ASR** | 全局注意力 / 模态拼接 | 无硬单调约束、最强语境纠错 | 长静音易失锚幻觉；多语高精度与指令跟随 |
 
+![图 4-ARCH-1：四代语音识别架构全景对照（Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR）](../figures/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg)
+
+*图 4-ARCH-1 拆解四代语音识别旗舰的数据流、帧率压缩与防幻觉机制：从 30 秒整块自回归听写，演进到跳帧换能器、单遍并行极速 CTC，以及 12.5 Hz LLM-ASR 联合强制对齐与静音门控。*
+
+**四代旗舰 1-2-1 架构剖析**：
+
+- **一条演进主线**：四款代表沿着“**声学压缩率越来越高、单调对齐与语境纠错越来越分明**”演进——从 50 Hz 整块编解码走向 12.5 Hz 轻量跳帧、单遍非自回归并行，以及原生对接大模型的跨模态投影。
+- **两组关键对比**：① **整块 AED vs. 跳帧/并行非自回归**——`Whisper` 强制补零至 30 s（`(B, 1500, 1280)`）换取多语零样本开箱即用，却拖慢短句且在长静音下依赖三道启发式防线防复读；`Parakeet-TDT` 借 8× 下采样 FastConformer（12.5 Hz）与 $d\in\{0..4\}$ 斜弧跳帧将吞吐推至 `14,320×` 且自带词时间戳；`Granite 5.0 TurboCTC` 更用金字塔 Conformer 一次并行输出全部帧分布，将吞吐拉到 `21,435×`、静音幻觉压至 `< 3%`（同理，**SenseVoice** 等非自回归多任务语音理解模型亦凭单遍并行兼顾转写、语种与情感事件识别，延迟仅十毫秒级）。② **通用投影器与 LLM-ASR 闭环**——`Qwen3-ASR` 用 12.5 Hz AuT 编码器与帧拼接线性投影接入大模型（另有 **Q-Former** 滑窗查询变换器按固定查询数压缩长音频特征，压缩率高但时间边界略平滑，源码对照见 [`HB-02 §2.2`](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md#sec-2-2)），以 30 语 + 22 方言上下文纠错把 9-Set WER 压至 `6.15%`，再旁挂 `Qwen3-ForcedAligner-0.6B` 精定词边界并以 VAD + LCP 锁死幻觉。
+- **一句选型边界**：离线极速批转写选 `Granite 5.0 TurboCTC` 或 `Parakeet-TDT`，高噪声多方言与指令纠错选 `Qwen3-ASR`（必挂 VAD 静音门控），并严守“不混排 A100 8-Set 与 H200 9-Set”的评测铁律。
+
 <a name="sec-4-1-5"></a>
 
 ### 4.1.5 现役开源 ASR 核心支柱对照（严格锁口径）
 
-对比 ASR 榜单不能跨测试集与硬件混排。下表聚焦现役开源代表支柱与经典 A100 锚点（商业转写 API 价目、7/8/9 集跨季榜单细目、广语种底座及历史过渡款均已归档至 [`ecosystem.html`](../site/ecosystem.html) 与 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)）：
+对比 ASR 榜单不能跨测试集与硬件混排。下表聚焦现役开源支柱与经典 A100 锚点（商业 API 价目、7/8/9 集跨季细目与完整复现配方归口 [`ecosystem.html#tab-sota`](../site/ecosystem.html#tab-sota) 与 [`HB-02 §4`](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md#sec-4)）：
 
 | 现役开源支柱（参数） | 架构路线 | 评测口径与 WER / CER（% $\downarrow$） | 吞吐 $\mathrm{RTFx}$ | 商用许可与定位 |
 |---|---|---|---|---|
-| **Cohere Transcribe 2**（2B） | FastConformer + 轻 AED | 9-Set: **4.97**（7 公开集 `4.39`） | $8{,}718\times$（H200） | Apache-2.0；14 语高精度支柱 |
-| **Nemotron 3.5 Transcribe**（30B-A4B） | 长上下文编码 + MoE | 9-Set: **6.13**（7 公开集 `5.51`） | $473\times$（H200） | OpenMDW-1.1；1 小时上下文 ASR+AST+日志 |
-| **Qwen3-ASR-1.7B** | AuT 12.5 Hz + Qwen3 | 9-Set: **6.15**（7-Set `5.59`） | $836\times$（H200） | Apache-2.0；30 语 + 22 方言，配 ForcedAligner |
-| **Granite 5.0 TurboCTC**（470M） | 金字塔 Conformer + CTC | 9-Set EN-v1: 7.41 | **$21{,}435\times$**（H200） | Apache-2.0；极速非自回归吞吐标杆 |
-| **Parakeet-TDT-0.6B v3** | FastConformer + TDT | 9-Set: 6.95（8-Set `6.32`） | $14{,}320\times$（H200） | CC-BY-4.0；25 欧语跳帧转写 |
-| **FireRedASR2S**（LLM 全栈） | 编码器 + LLM + VAD/Punc | 中文 4 集均 CER: **2.89** | — | Apache-2.0；中文及 19 方言工业全栈 |
-| **Canary-Qwen-2.5B**（8-Set 锚点） | FastConformer + Qwen3 | 8-Set: **5.63**（A100 前沿） | $418\times$（A100） | CC-BY-4.0；对照 `Whisper-large-v3`（`7.44%`） |
+| **Cohere Transcribe 2**（2B） | FastConformer + 轻 AED | 9-Set: **4.97**（7 集 `4.39`） | $8{,}718\times$（H200） | Apache-2.0；14 语高精度支柱 |
+| **Nemotron 3.5 Transcribe**（30B-A4B） | 长窗编码 + MoE | 9-Set: **6.13**（7 集 `5.51`） | $473\times$（H200） | OpenMDW-1.1；1h 上下文多任务 |
+| **Qwen3-ASR-1.7B** | AuT 12.5 Hz + Qwen3 | 9-Set: **6.15**（7-Set `5.59`） | $836\times$（H200） | Apache-2.0；30 语 + 22 方言 |
+| **Granite 5.0 TurboCTC**（470M） | 金字塔 Conformer + CTC | 9-Set EN-v1: 7.41 | **$21{,}435\times$**（H200） | Apache-2.0；极速非自回归标杆 |
+| **Parakeet-TDT-0.6B v3** | FastConformer + TDT | 9-Set: 6.95（8-Set `6.32`） | $14{,}320\times$（H200） | CC-BY-4.0；25 欧语跳帧流式 |
+| **FireRedASR2S**（LLM 全栈） | 编码器 + LLM + VAD/Punc | 中文 4 集均 CER: **2.89** | — | Apache-2.0；中文及 19 方言 |
+| **Canary-Qwen-2.5B**（8-Set 锚点） | FastConformer + Qwen3 | 8-Set: **5.63**（A100） | $418\times$（A100） | CC-BY-4.0；照 `Whisper-v3`（`7.44%`） |
 
 ![图26 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比](../figures/fig26_ch05_open_asr_frontier.png)
 
@@ -367,6 +389,19 @@ $$
 
 > **符号速译与 15 秒心算（`E04-12`、`E04-13`）**：$|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ 为源时长、译文长与参考长。旧 `AL` 的两种斜率写法各有漏洞：按译文长定斜率的 $\mathrm{AL}_{\mathrm{hyp}}$ 在短译文下会跌破 `0 s`，而按参考长定斜率的 $\mathrm{AL}_{\mathrm{ref}}$ 在 `10 s` 源句（参考 `10` 词）过生成 `20` 词（每 `0.5 s` 吐 1 词）时会误报 **`-4.25 s`**；`LAAL` 取 $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$ 双向封堵，在该例中取 $\gamma^* = 20/10 = 2$ 词/秒，如实给出 **`+0.50 s`** 正滞后。
 
+**德语 SOV → 中文 SVO 6 步走查：Wait-2 猜错动词 vs. AlignAtt / EMMA 动态等待**。把德语完成时短句切成 6 块：`"Ich | gestern | im Café | einen Kaffee | getrunken | habe"`（字面语序：`我 | 昨天 | 在咖啡馆 | 一杯咖啡 | 喝过 | 助动词`，实义动词迟至第 5 块才出现；地道中文 SVO 须在第 4 词落笔动词：“我昨天在咖啡馆**喝了**一杯咖啡”）。逐块追踪两种策略的动作分歧：
+
+| 步序 | 新到德语块（SOV） | 固定 Wait-2 动作与已输出中文 | AlignAtt / EMMA 动态策略动作与已输出中文 | 工程后果对照 |
+|---|---|---|---|---|
+| 1 | `Ich` | `READ`（攒够 $k=2$ 前静听） | `READ`（注意力贴尾，未达发射阈值） | 均等待，延迟持平 |
+| 2 | `gestern` | `WRITE` → `我`（读 2 块吐第 1 词） | `WRITE` → `我昨天`（主语+时间峰值已稳） | 动态策略提前出词降滞后 |
+| 3 | `im Café` | `WRITE` → `我昨天` | `WRITE` → `我昨天在咖啡馆`（状语稳定） | 动态策略顺畅跟进 |
+| 4 | `einen Kaffee` | `WRITE` → `我昨天在咖啡馆**买了**`（**猜错动词！**） | **`READ`（继续等待）**（宾语虽到，动词位置注意力仍钉在末尾） | **Wait-2 被迫盲猜动词永久写死** |
+| 5 | `getrunken` | `WRITE` → `…一杯咖啡`（无法撤回“买了”） | `WRITE` → `…**喝了一杯咖啡**`（实义动词一到立刻连吐） | **AlignAtt/EMMA 准确躲开动词盲区** |
+| 6 | `habe` | `WRITE` → 补句号收尾（含致命误译） | `WRITE` → 补句号收尾（语义零错译） | 仅多等 1 块，换回完整语义保真 |
+
+可见固定 Wait-$k$ 在跨语序句型上陷入两难：$k$ 设小必猜错动词，$k$ 设大则连顺语序简单句也被迫傻等；自适应读写则“该快就快、遇动词倒置就多等一块”。关于 `SeamlessStreaming` 与 `Hibiki` 同传双旗舰的关键参数红线与实时排障深入剖析（`ARCH-34`），见 [`HB-02 §3`](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md#sec-3)。
+
 <a name="sec-4-3-3"></a>
 
 ### 4.3.3 自适应读写（AlignAtt / EMMA）与评测口径
@@ -392,7 +427,7 @@ $$
 
 ### 4.3.4 现役同传支柱与等时配音精要
 
-现役开源与前沿同传以稀疏 MoE（如 `Hy-SimulMT-30B-A3B`）、延迟流全双工（`Hibiki` / `Hibiki-Zero`、`Seed-LiveInterpret 2.0`）与离散单元路线（`SeamlessStreaming`）为主力（完整商业服务与多语版本表见 [`ecosystem.html`](../site/ecosystem.html) 与 [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)）。
+现役开源与前沿同传以稀疏 MoE（如 `Hy-SimulMT-30B-A3B`）、延迟流全双工（`Hibiki` / `Hibiki-Zero`、`Seed-LiveInterpret 2.0`）与离散单元路线（`SeamlessStreaming`）为主力（完整商业服务与多语版本表见 [`ecosystem.html#tab-repos`](../site/ecosystem.html#tab-repos)，同传参数红线与 `ARCH-34` 调优见 [`HB-02 §3`](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md#sec-3)）。
 
 <a name="sec-4-3-5"></a>
 
@@ -406,13 +441,17 @@ $$
 
 ## 4.4 `[★★ 进阶选读]` 说话人验证、多说话人日志与目标说话人提取
 
-真实会议与端侧设备不仅要听清字，还要回答四个递进问题：是不是注册本人（**声纹验证 SV**）、谁在何时开口（**日志 Diarization**）、两人抢话各自说了什么（**重叠转写**），以及**如何在鸡尾酒会里只抽目标说话人并杜绝闭嘴幻觉（TSE / PSE / AV-TSE）**。
+真实会议与端侧设备不仅要听清字，还要回答四个递进问题：是不是注册本人（**声纹验证 SV**）、谁在何时开口（**日志 Diarization**）、两人抢话各自说了什么（**重叠转写**），以及**如何在鸡尾酒会里只抽目标说话人并杜绝闭嘴幻觉（TSE / PSE / AV-TSE）**。图 4-ARCH-2 先从宏观上给出三合一闭环：阶段 1 用声纹或 25 fps 唇动锚定身份，阶段 2 并行推进流式日志与目标人声提取，阶段 3 借四态遮挡保持与双级闭嘴门控把纯净目标流送入下游 ASR，彻底挡住目标闭嘴时的旁人过提取幻觉。
+
+![图 4-ARCH-2：说话人智能三合一闭环架构（ReDimNet2 / ECAPA-TDNN / DiariZen / Sortformer / PSE）](../figures/svg/svg_arch_ch04_speaker_redimnet_sortformer_tse.svg)
+
+*图 4-ARCH-2 串联说话人智能三阶段：左栏以 `ReDimNet2`/`ECAPA-TDNN` 或唇动 ASD 定身，中栏以 `DiariZen`/`Streaming Sortformer` 记录发言并以 PSE/AV-TSE 抽取目标谱，右栏借四态状态机与闭嘴 `-40 dB` 压零门控守住零幻觉红线。*
 
 <a name="sec-4-4-1"></a>
 
-### 4.4.1 说话人验证：ReDimNet2、ECAPA-TDNN 与 AAM-Softmax 超球面边界
+### 4.4.1 说话人验证：ReDimNet2、ECAPA-TDNN 与 AAM-Softmax（ArcFace）超球面边界
 
-说话人验证将注册音与测试音压成单位声纹向量 $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ 以余弦相似度核身。主力骨干包括可变长度架构 **`ReDimNet2`**（`arXiv:2603.11841`，MIT，VoxCeleb1-O `0.287% EER`）、轻量常青 **ECAPA-TDNN**（`2005.07143`）、抗噪 **WavLM** 与 **WeSpeaker** 工具链。为把同一人语音在单位超球面捏紧，**AAM-Softmax**（`arXiv:1801.07698`）对真实类夹角硬加角度惩罚 $m$（如 `0.2 rad` $\approx 11.5^\circ$）并整体乘以半径 $s \in [16, 32]$ 拉开梯度；线上按阈值 $\eta$ 评估等错误率 `EER` 与业务加权代价 `minDCF`：
+说话人验证将注册音与测试音压成单位声纹向量 $\hat{\mathbf{e}}_1, \hat{\mathbf{e}}_2$ 以余弦相似度核身。主力骨干包括可变长度架构 **`ReDimNet2`**（`arXiv:2603.11841`，MIT，VoxCeleb1-O `0.287% EER`）、轻量常青 **ECAPA-TDNN**（`2005.07143`）、抗噪 **WavLM** 与 **WeSpeaker** 工具链。为把同一人语音在单位超球面捏紧，**AAM-Softmax（即 `ArcFace`，加性角度间隔 Softmax，`arXiv:1801.07698`）**对真实类夹角硬加角度惩罚 $m$（如 `0.2 rad` $\approx 11.5^\circ$）并整体乘以半径 $s \in [16, 32]$ 拉开梯度；线上按阈值 $\eta$ 评估等错误率 `EER` 与业务加权代价 `minDCF`：
 
 $$
 \begin{aligned}
@@ -464,7 +503,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 \end{aligned} \tag{4-15}
 $$
 
-> **两类高频评测陷阱（`E04-17`、`E04-18`）**：① **重叠地板**：双人各讲 `60` 帧且重叠 `20` 帧（$D_{\mathrm{ref}}=120$），单人聚类每帧最多指派 1 人，哪怕非重叠全对仍必触 **`DER = 20/120 = 16.7%`** 地板；② **跨时空偶合**：A 在 `1 s` 漏识 `"yes"` 却在 `25 s` 幻觉出 `"yes"` 时，`cpWER` 虚报 `0%`，而 $\Delta=5\ \mathrm{s}$ 的 `tcpWER` 立刻判为 1 删 + 1 插暴露真实 `50%` 错位。
+> **符号速译与两类高频评测陷阱（`E04-17`、`E04-18`）**：式中 $D_{\mathrm{miss}}, D_{\mathrm{fa}}, D_{\mathrm{conf}}$ 分别为漏检、虚警与说话人混淆时长，$D_{\mathrm{ref}}$ 为所有说话人发言总时长，$\mathrm{ED}$ 为词级编辑距离，$t_i, \hat{t}_j$ 为参考词与识别词时间戳。① **重叠地板**：双人各讲 `60` 帧且重叠 `20` 帧（$D_{\mathrm{ref}}=120$），单人聚类每帧最多指派 1 人，哪怕非重叠全对仍必触 **`DER = 20/120 = 16.7%`** 地板；② **跨时空偶合**：A 在 `1 s` 漏识 `"yes"` 却在 `25 s` 幻觉出 `"yes"` 时，`cpWER` 虚报 `0%`，而 $\Delta=5\ \mathrm{s}$ 的 `tcpWER` 立刻判为 1 删 + 1 插暴露真实 `50%` 错位。
 
 **双人重叠真实语音试听**（共享增益 `0.996`，请调低音量）：依次对比男声注册参考 [ch05_speaker_a_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav)、女声注册参考 [ch05_speaker_b_ref.wav](../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav) 与两人 `0.92–1.62 s` 抢话混叠 [ch05_overlap_two_talkers.wav](../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav)（另可试听 Audio Pack v2 双声道抢话音轨 [`duplex_bargein_yield_stereo.wav`](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav)）。
 

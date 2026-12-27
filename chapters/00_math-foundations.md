@@ -64,6 +64,8 @@ $$
 
 图 1 左栏直观展示了高频正弦波与低频反相替身如何在欠采样点上逐点交汇；右栏预告了下一节的线性规律——均匀量化每多给 1 比特，信噪比就稳定抬升约 `6 dB`。
 
+> **真实口语 vs 欠采样折返听觉对照**（播放前先调低音量）：先听 `16 kHz` 干净中文口语基准 [hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（完整保住 `0–8 kHz` 频带，“四十二”“嘶——”清脆齿擦音历历在目），再对比 `4 kHz` 欠采样扫频折返反例 [ch00_alias_folded_4k.wav](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav)（第 `1.0 s` 撞上 `2,000 Hz` 奈奎斯特折返线后掉头降调）；若运行 `.venv/bin/python scripts/omni_lab.py toy 01`，还可直接听出 `hero_zh_cafe_clean_3200ms.wav` 经无抗混叠 `4×` 抽取后高频齿擦音折返成的低频怪音。
+
 <a name="sec-0-1-2"></a>
 
 ### 0.1.2 均匀 PCM 量化、波峰因数、码率与分贝
@@ -402,7 +404,10 @@ $$
 
 ![图90 因果掩码注意力矩阵、分组查询注意力（GQA）与增量 KV Cache 复用机理](../figures/fig90_concept_causal_gqa.png)
 
-把上述部件组装起来，一座 32 层音频大模型就是将“均方根归一化 `RMSNorm` → 因果 GQA 与 RoPE → 残差跳连 → `RMSNorm` + 前馈网络 FFN → 残差跳连”重复叠 32 遍。
+把上述部件组装起来，一座 32 层音频大模型就是将“均方根归一化 `RMSNorm` → 因果 GQA 与 RoPE → 残差跳连 → `RMSNorm` + 门控前馈网络 `SwiGLU` → 残差跳连”重复叠 32 遍。两个高频标配零件只需 30 秒就能看透：
+
+- **均方根归一化（RMSNorm，Root Mean Square Normalization）与 2 维口算**：先算向量各维平方的均值再开方得均方根 $\mathrm{RMS}(\mathbf{x}) = \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2}$，再把整条向量除以 $\mathrm{RMS}(\mathbf{x})$ 并乘可学习缩放系数。拿两个 2 维整数向量口算对比：对 $\mathbf{x}_1 = [4, 4]^\top$，平方均值 $(16 + 16)/2 = 16$，均方根正好为 **`4`**，归一化后为 `[1.0, 1.0]`；对 $\mathbf{x}_2 = [6, 8]^\top$，平方均值 $(36 + 64)/2 = 50$，均方根 $\sqrt{50} \approx \mathbf{7.07}$（约 `7`），归一化后约为 `[0.85, 1.13]`。与传统层归一化（LayerNorm）相比，RMSNorm **只把向量整体幅度拉齐到单位尺度、不去减均值**：既省去一次跨维求和减均值开销，又保住特征原本的直流偏置，在 Qwen、Llama 与 Moshi 等深层主干中已成默认选择。
+- **门控前馈网络（SwiGLU，Swish-Gated Linear Unit）白话直觉**：传统前馈网络（FFN）只有一条升维再降维的单通道；SwiGLU 在升维时劈出两条并行支路——一条线性投影生成特征候选，另一条经过平滑 `Swish` 激活（$\mathrm{SiLU}(x) = x / (1 + e^{-x})$）充当一排连续开合的调音推子，两路逐元素相乘后再压回原维度。它让模型能按当前声学或语义语境动态决定“哪些通道放行、哪些通道压低”，在同等计算量下比单通道激活更能提炼细粒度语音特征。
 
 <a name="sec-0-2-5"></a>
 

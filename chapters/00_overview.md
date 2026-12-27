@@ -8,7 +8,7 @@
 
 对着手机轻声说一句“帮我改签明早的航班”，语音助手不仅要听清字面，还要分辨你的焦急语气、背景里的登机广播，并在你突然插话改口时立刻停嘴。本书是一套面向零基础学习者、算法研究者与语音系统工程师的开源课程（对标 Stanford CS224S 课程节奏），从最基础的一维声波采样出发，按物理因果顺序讲清语音、通用音频与全模态语言模型的原理、训练与实时工程。
 
-全书正文、零 GPU 实验脚本、12 套可听崩塌微玩具与 14 枚交互式浏览器工具均可在普通 CPU 笔记本上运行，不需要提前配显卡或下载大模型权重。学习中可随时配合[互动白话词典（glossary.html）](../site/glossary.html)、[全景生态与成本看板（ecosystem.html）](../site/ecosystem.html)及统一命令行入口 `.venv/bin/python scripts/omni_lab.py list` 查阅术语、模型许可与代码。
+全书正文、零 GPU 实验脚本、14 套可听崩塌微玩具与 14 枚交互式浏览器工具均可在普通 CPU 笔记本上运行，不需要提前配显卡或下载大模型权重。学习中可随时配合[互动白话词典（glossary.html）](../site/glossary.html)、[全景生态与成本看板（ecosystem.html）](../site/ecosystem.html#tab-wizard)及统一命令行入口 `.venv/bin/python scripts/omni_lab.py list` 查阅术语、模型许可与代码。
 
 ![全书知识接力全景图：从 16 kHz 声波到实时全双工 Voice Agent](../figures/svg/svg_overview_roadmap.svg)
 
@@ -30,7 +30,7 @@
 - **码率失真权衡（图 0 中栏）**：把连续声波压成离散编号时，多层残差量化（RVQ）呈现明显的边际收益递减。在 `25 Hz` 合成语音实验里，每多叠 1 层码本增加 `50 bps` 码率：第 1 层到第 2 层信噪比跃升 `+2.97 dB`（`3.35 → 6.32 dB`），而第 3 层到第 4 层仅多涨 `+1.45 dB`（`7.98 → 9.43 dB`），音质与码率必须折中。
 - **实时交互延迟（图 0 右栏）**：真人面对面聊天的自然接话停顿大约是 `200 ms`。传统串行级联管线把静音判停（`300 ms`）、转写（`200 ms`）、大模型首词（`350 ms`）、合成首包（`220 ms`）与网络缓冲（`80 ms`）首尾相加，总延迟达 `1,150 ms`；原生端到端全双工去掉文本中转、边听边说，把首响压到 `320 ms`（快 `3.59×`）。
 
-> 图 0 的信噪比曲线来自受控合成元音，仅用于隔离码率与误差趋势；真实模型榜单与同口径选型标准见[第 15 章](15_evaluation-benchmarks-selection.md)与[全景生态看板](../site/ecosystem.html)。
+> 图 0 的信噪比曲线来自受控合成元音，仅用于隔离码率与误差趋势；真实模型榜单与同口径选型标准见[第 15 章](15_evaluation-benchmarks-selection.md)与[全景生态看板](../site/ecosystem.html#tab-sota)。
 
 全书谈论端到端语音往返延迟（V2V）时，统一使用下表三档口径（生产级 P95 尾延迟拆分见[第 10 章](10_voice-agent-engineering.md#sec-10-1)与[附录 B](22_appendix-guide.md#sec-22-3)）：
 
@@ -116,7 +116,7 @@
 
 <a id="audio-assets"></a>
 
-> **试听资产与安全提示**：全书随仓配备 **Audio Pack v2**（含 3.20 秒咖啡馆 Hero Clip、同句反讽/四情绪、立体声全双工与高频齿擦音场景）以及 18 章同增益对照 WAV，完整清单与离线盲听协议见 [`HB-05`](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 与命令行 `.venv/bin/python scripts/omni_lab.py audio all`。点击任何音频播放前请先调低音量——纯音、爆音、高引导削波与 INT4 电流蜂鸣的体感响度明显高于普通人声；第 9 章双声道全双工与第 18 章双耳声场建议佩戴耳机。
+> **试听资产与安全提示**：全书随仓配备 **Audio Pack v2**（含 3.20 秒咖啡馆 Hero Clip、同句反讽/四情绪、立体声全双工与高频齿擦音场景）以及 18 章同增益对照 WAV，完整清单与离线盲听协议见 [`HB-05`](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md#sec-3) 与命令行 `.venv/bin/python scripts/omni_lab.py audio all`。点击任何音频播放前请先调低音量——纯音、爆音、高引导削波与 INT4 电流蜂鸣的体感响度明显高于普通人声；第 9 章双声道全双工与第 18 章双耳声场建议佩戴耳机。
 
 ### 学习前最常问的 4 个问题
 
@@ -131,7 +131,7 @@
 - [ ] **第 2 步**：进入[入门前哨（`00a`）](00a_quickstart.md)配好 `.venv`，跑通 `omni_lab.py doctor` 与 `toy 01 / 02`。
 - [ ] **第 3 步**：运行 `first_omni_lab --save-wav` 并亲手改 4 个参数，观察码率、帧率与首响延迟联动变化。
 - [ ] **第 4 步**：通读[第 0 章关卡 1A](00_math-foundations.md#sec-0-1)的 4 节实数直觉，再直入[第 1 章](01_problem-definition.md)建立全书版图。
-- [ ] **第 5 步**：收藏[互动白话词典](../site/glossary.html)、[全景生态看板](../site/ecosystem.html)与[附录 B 排障树](22_appendix-guide.md)，正式推进第 2 周。
+- [ ] **第 5 步**：收藏[互动白话词典](../site/glossary.html)、[全景生态看板](../site/ecosystem.html#tab-wizard)与[附录 B 排障树](22_appendix-guide.md)，正式推进第 2 周。
 
 先不必急着背诵任何术语或公式。在接下来的[入门前哨](00a_quickstart.md)里，只需 10 分钟首听与环境体检、再花 15 分钟跑通你的第一段纯 NumPy 语音实验，就能亲耳听出一段 3.20 秒咖啡馆语音如何在错误采样与单层码本下彻底崩塌。准备好了，就翻到下一篇动手。
 

@@ -244,3 +244,35 @@
 > **下一章阅读导航**：进入 **[第 10 章：端到端 Voice Agent 系统工程与成本经济学](../chapters/10_voice-agent-engineering.md)**，落地 WebRTC/SIP 传输、AEC3、实播回滚与三轨账本（RL 打断校准见[第 13 章 §13.3.1](../chapters/13_audio-reinforcement-learning.md#sec-13-3-1)）。
 
 ---
+
+## 系统设计 Capstone（CAP-09）
+
+<a id="cap-09"></a>
+
+#### CAP-09 `[T5 · 系统设计大题]`：`200 ms` 级全双工外放通话端到端架构选型与打断/回声闭环设计
+
+**业务场景与硬约束**：你需要为一款支持“手机外放免提 + 实时查改机票订单”的商业语音助手设计全双工通话架构，核心验收场景锚定仓内三段立体声实录（回声 [`duplex_echo_self_interrupt_stereo.wav`](../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav)、回馈 [`duplex_backchannel_hold_stereo.wav`](../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav)、强插 [`duplex_bargein_yield_stereo.wav`](../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav)）。业务提出五条硬红线：① 外放漏声 `-8 dB / +45 ms` 下纯回声段 `0` 次自打断；② 句中犹豫与口吃用户长达 `1.5 s` 的静默阻塞误截率 `< 5%`，同时正常轮次交接延迟力争逼近 `200 ms` 级；③ 弱网 `RTT = 320 ms` 与后台查单耗时 `T_tool = 1,400 ms` 下无长冷场断音；④ 同时给出**云端纯语音电话档**与 **`16 GiB` 端侧视听档**两套选型；⑤ 全栈组件须通过**四层商用许可洁净筛查**（详见 [HB-06 §3.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3) 与 [生态看板 · 许可矩阵](../site/ecosystem.html#tab-license)）。
+
+**请依次完成以下四项系统设计任务**：
+
+1. **端到端系统框图与三线闭环**：画出从 `16/24 kHz` 麦克风到扬声器的完整框图，显式区分主数据实线（标清帧率 `Hz` 与张量形状）、红色急停线（`Cancel/Flush` / 子片 `<|interrupt|>` / 实播回滚）与绿色控制参考线（硬件 `AEC Ref`、`Self-Listening` 实播回注、KV Pinning 或 `AdaptDuplex` 偏置），并给出双档主干选型依据（对比 `Moshi / PersonaPlex-7B`、`Freeze-Omni`、`MiniCPM-o 4.5`、`SyncLLM`、`VoiceChat`）。
+2. **延迟、KV 与弱网定量账本**：
+   - 按式 `(9-14)`、`(9-19)`、`(9-20)`、`(9-21)` 分别核算：① `12.5 Hz` 双流 $\Delta_a=1$ 算法延迟地板；② `MiniCPM-o 4.5` 在 `50%` 发声占空比下每分钟主干 KV 增量；③ `SyncLLM` 在 $T_c=200\ \mathrm{ms},\ T_{\mathrm{infer}}=45\ \mathrm{ms}$ 下扛住 `RTT = 320 ms` 所需的最小前瞻块数 $L_a$；④ 并行垫话（$T_{\mathrm{TTFP}}=180\ \mathrm{ms},\ T_{\mathrm{hold}}=1{,}100\ \mathrm{ms}$）相对串行查单的冷场削减幅度。
+3. **两项故障注入推演**：
+   - **故障 A（外放漏声 + 未回滚幻影上下文）**：前端误把普通降噪（DeepFilterNet）当成 AEC 放在扬声器外放链路上，且后台以 `RTF = 0.15` 预合成 `8.0 s` 播报、用户在 `2.0 s` 强插打断（`t_flush = 80 ms`）时未做实播截断或自监听。请定量推演回声自打断与历史上下文污染比例（参考 `E09-07`、`E09-08`），并给出硬件边界 AEC + 实播回滚 / `Self-Listening` 闭合方案。
+   - **故障 B（长通话人设逐出 + 并行查单改口幻觉）**：双流滑窗容量 $W = 2{,}048$、前缀提示 $S_p = 300$ 槽未启用 KV Pinning，通话超过 `164 s`；同时在双分支并行查单期间，后台已在查“明天航班”，用户在垫话中突然改口“等等，改周三！”。请说明两处故障如何同时爆发，并给出 `KV Pinning + 外存事实 + 后台回执参数核对` 三重防护。
+4. **四层商用许可红绿灯清单**：从 `Silero VAD / FireRedVAD / TEN VAD / Smart-Turn v3 / LiveKit Turn Detector / Fish ATD / MiniCPM-o 4.5 / PersonaPlex-7B / VoiceChat (11B)` 中裁定可直接商用与须法务核准/避让的组件，并简述各自条款理由。
+
+<details>
+<summary>100 分自评 Rubric 与参考架构要点</summary>
+
+| 评分维度 | 满分 | 核心得分细则（逐项自查） |
+|---|---:|---|
+| **1. 端到端闭环架构与双档选型** | **25 分** | ① 框图完整闭合 `AEC3/NLMS(+DTLN-aec)` → 施密特 VAD → 双路 EOT/VAP + 口吃 `2 s` 自适应挂起 → 五态 FSM / 原生双工主干 → 红色 `Cancel/Flush` 与绿色 `AEC Ref / Self-Listening` 回环（15 分）；② 明确给出双档选型：云端纯语音极速档选 `PersonaPlex-7B-v1`（`170 ms`、语义 `4.29`、KV Pinning）或配并行工具轨；`16 GiB` 端侧视听档选 `MiniCPM-o 4.5`（9B `Apache-2.0`、`1 Hz` 76-tok TDM + 子片急停快路径，源码见 [HB-04 §2](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-2)）（10 分）。 |
+| **2. 四项定量账本无错算** | **25 分** | ① Moshi $\Delta_a=1$ 地板 `(1+1)/12.5 = 160 ms`（6 分）；② MiniCPM-o 4.5 `50%` 占空比均值 `79.5 tok/s` = **`4,770 tok/min`**（6 分）；③ `L_a=1` 仅扛 `310 ms < 320 ms`，须取 **`L_a = 2`**（上限 `710 ms`，代价打断多滞后 `200 ms`）（7 分）；④ 串行冷场 `1,580 ms` 压至 **`480 ms`**（削减 `69.6%`）（6 分）。 |
+| **3. 故障注入 A / B 精准闭环** | **30 分** | ① **故障 A**（15 分）：明确普通降噪不吃扬声器参考路不能替代硬件边界 AEC（须加 DTD-NLMS/AEC3 达 `>25 dB` ERLE 令纯回声误触发归零）；精准算出 `t_end = 2,080 ms`，不回滚会残留逾 `72.2%` 未听幻影上下文，须客户端词级回滚或 `Self-Listening` 实播回注；② **故障 B**（15 分）：指出 FIFO 滑窗超容后将前 $S_p$ 槽彻底逐出令人设注意力归 `0`，须开启永久 KV Pinning（且外存订单号等超窗事实）；指出并行工具轨与主音频轨互不见新 token，改口时必须按请求代际校验后台回执参数，避免直接播报旧日期结果。 |
+| **4. 四层商用许可与 3.2 s 五刻度对齐** | **20 分** | ① 商用洁净首选：`Silero VAD (MIT)`、`FireRedVAD (Apache-2.0)`、`Smart-Turn v3 (BSD-2-Clause)`、`MiniCPM-o 4.5 (Apache-2.0)`、`PersonaPlex-7B (MIT + NVIDIA Open + Mimi CC-BY-4.0 署名)`（12 分）；② 准确标出风险项：`TEN VAD`（非 OSI 竞业/端侧限制）、`LiveKit Turn Detector`（平台绑定）、`Fish ATD`（FACL 营收 `<$500k` 禁托管）、`VoiceChat`（OpenMDW v1.1 商用须法务复核）（8 分）。 |
+
+</details>
+
+---

@@ -169,6 +169,35 @@ $J = 0.053966$，均 $k_3 = 0.008356$。全 1 奖励纯代理梯度范数为 `0.
 > 2. **架构与形态决定路线**：稀疏 MoE 必上序列级几何均值 **GSPO**（配 SAPO/CISPO 软/停梯度门控）；离散语音 token TTS 优先跳过声码器的 **DiffRO**（$T_g \in [0.5, 1.0]$）；连续流匹配 TTS 走原生 **`FlowTTS-GRPO`** 或前向微调 **`DiffusionNFT`**。
 > 3. **多卡落地先算清 `16 B`/参显存总账再开机**：全模态联合训练带 Talker 音频头时首选 **DeepSpeed ZeRO-2**（避免 ZeRO-3 条件跳过音频头触发 AllGather 死锁），并按 $\eta < 2/H$ 设跨模态差异化学习率。
 >
-> **下一章阅读导航**：好不容易把模型在线对齐到高分，一搬上生产机柜却会撞上三记重锤——**H100 算力利用率不足 `1%` 反而全卡空等显存、多并发首包瞬间冲破 `200 ms` 延迟红线、端侧一做全模型 4-bit 量化人声立刻炸出金属蜂鸣**。多卡配置见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)，严格证明归口[附录 C §23.1～§23.2](../chapters/23_appendix-advanced-math.md#sec-23-1)与[第 17 章 §17.3](../chapters/17_continuous-and-diffusion-audio-lm.md#sec-17-3)；下一章立即进入 **[第 14 章：流式推理引擎、少步蒸馏、异构量化与端侧部署](../chapters/14_streaming-serving-edge.md)**，逐一拆解这些生产物理瓶颈。
+> **下一章阅读导航**：好不容易把模型在线对齐到高分，一搬上生产机柜却会撞上三记重锤——**H100 算力利用率不足 `1%` 反而全卡空等显存、多并发首包瞬间冲破 `200 ms` 延迟红线、端侧一做全模型 4-bit 量化人声立刻炸出金属蜂鸣**。多卡配置见 [HB-03 §2](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-2)，严格证明归口[附录 C §23.1～§23.2](../chapters/23_appendix-advanced-math.md#sec-23-1)与[第 17 章 §17.3](../chapters/17_continuous-and-diffusion-audio-lm.md#sec-17-3)；下一章立即进入 **[第 14 章：流式推理引擎、少步蒸馏、异构量化与端侧部署](../chapters/14_streaming-serving-edge.md)**，逐一拆解这些生产物理瓶颈。
+
+---
+
+<a id="cap-13"></a>
+
+### CAP-13：`[综合系统设计]` SFT 防遗忘 + GRPO/DiffRO 复合裁判后训练闭环设计
+
+**业务场景与硬约束**：团队手握 7B 稠密与 30B-A3B 稀疏 MoE 两版预训练全模态基座（均含解耦 Talker 音频输出头），拥有 `4×80 GiB`（稠密）与 `8×80 GiB`（MoE）训练节点，目标交付支持自然长语音表达、低 WER、可实时插话退让且纯文本智商不退化的生产语音大模型。业务同时积累了 20 万条多轮语音指令、5 万对长短跨度达 `2.4×` 的成对偏好录音，以及大量线上破音点踩日志。
+
+**设计交付要求**：
+1. **阶段 4 防遗忘 SFT 与多流掩码**：选定反遗忘防线组合（MoLoRA / 自生成 KL 蒸馏 / `50%` 纯文本回放 / Thinker–Talker 解耦），给出多流 `labels = -100` 掩码、助手 `<PAD> = 0.5` 与语义:残差 `10:1` 权重配置，并说明如何防止跨话语串味。
+2. **阶段 5A 离线偏好 + 阶段 5B 在线 RL 协同**：分别面向 `2.4×` 变长偏好对与孤立点踩日志选定离线对齐算法；再设计在线 RL 闭环（复合多维裁判工厂 + 离散/连续发声对齐路线 + 全双工关键窗与防文本捷径机制，对照 [HB-03 §2–§3](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-2)）。
+3. **分布式显存与并行账本**：按 `16 B`/参静态口诀与激活重计算核验 7B 四卡与 30B-A3B 八卡单卡显存，给出联合微调 Talker 时的 ZeRO 选型与分层学习率策略。
+
+**两项故障推演（必答）**：
+- **故障推演 A（DPO 翻号变快进 + 唯 WER 变念经）**：团队先在 `2.4×` 变长偏好对上直接跑原版 DPO，发现模型语速急促吞停顿；随后接单 Whisper WER 裁判跑通宵 GRPO，验证集 WER 降至 `3%` 却变成 `142 Hz` 机场念经腔且 `66%` 采样组空转。量化解释三大病根并给出完整重构方案。
+- **故障推演 B（MoE 专家跳槽震荡 + ZeRO-3 音频头死锁）**：切换到 30B-A3B MoE 后继续使用 token 级 GRPO 并在联训 Talker 时开启 DeepSpeed ZeRO-3，训练步出现比率尖峰 `60×+` 并在第 12 步卡死直至 NCCL Watchdog 超时。画出双卡死锁时序并给出可落地的并行替换配方。
+
+<details><summary>评分细则与参考蓝图（100 分 Rubric）</summary>
+
+| 评分维度 | 分值 | 满分核心要点 | 扣分红线 |
+|---|---:|---|---|
+| **1. 防遗忘 SFT 与多流掩码** | 20 分 | 零文本掉分硬红线选 MoLoRA 或自生成前向 KL 蒸馏，全参解冻锁 `45%～55%` 文本回放；`system/user` 置 `labels=-100`、助手 `<PAD>=0.5`、第 1 层语义与残差 `10:1` 提权（防 7 层残差吞掉 `88%` 梯度）；配 `cu_seqlens` 无填充打包 | 8 层码本等权、给用户输入算损失或全参 SFT 不设文本回放（扣 `>= 10` 分） |
+| **2. 离线偏好与在线 RL 协同** | 20 分 | 变长偏好对选用免参考长度归一化 **SimPO**（配小 LR 早停防漂移），孤立点踩日志选用 **KTO**（`sg(z_0)` + 权重比锁 `[1, 4/3]` + `1.33×` 重罚破音）；在线 RL 按形态分流：离散 TTS 用 **DiffRO**（$T_g\in[0.5, 1.0]$）、连续流用 **`FlowTTS-GRPO` / `DiffusionNFT`**、全双工用 **DuplexPO** 关键窗 $W_i$ + **MGRD** 反事实遮音 + **AudioRubrics** 防答题机 | 用原版未归一化 DPO 跑 `2.4×` 变长语音，或漏掉 KTO `sg(z_0)` 停梯度（扣 `>= 10` 分） |
+| **3. 故障推演 A 排查** | 20 分 | 准确拆解三病根：① DPO 累加负对数似然令长缓好语音翻号（如 `40×(-1)=-40` 输给 `20×(-1.5)=-30`），切 SimPO 除长度扶正；② 单 WER 裁判诱导硬停顿平调投机，切换“WER + 韵律 + `SIM-o` + 温和 KL + 真人盲听”复合裁判（将念经轨迹钉回 `0` 优势）；③ $p=0.95, G=8$ 触发 $0.95^8\approx 66\%$ 零方差空转，启用 DAPO 动态过滤平局组或 `Dr. GRPO` | 建议把 $\beta_{\mathrm{KL}}$ 设为 `0` 解决念经，或未识别零方差空转机制（扣 `>= 10` 分） |
+| **4. 故障推演 B 排查** | 20 分 | 准确指出 MoE 专家跳槽致 token 级比率飙升，须切序列级几何平均 **GSPO**（窄窗 $\varepsilon_{\mathrm{GSPO}}\approx 4\times 10^{-4}$）叠加 **SAPO / CISPO** 消除硬裁剪死区；精准还原 2 卡 ZeRO-3 死锁（GPU 0 走语音进 Talker 发 `AllGather(Talker_W)`，GPU 1 走纯文本跳过 Talker 直奔 `ReduceScatter`，NCCL 错位互锁），联训 Talker 改用 **DeepSpeed ZeRO-2**，仅训 Thinker 显式设 `ENABLE_AUDIO_OUTPUT=0`（对照 [HB-03 §2](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-2)） | 仍试图在联训 Talker 时强保 ZeRO-3，或对 MoE 仅调小 token 级学习率不切 GSPO（扣 `>= 10` 分） |
+| **5. 显存总账与差异化 LR** | 20 分 | 用 `16 B`/参（权 2+梯 2+优 12）+ 重计算激活算准 7B 四卡 ZeRO-2 单卡 `38.9 GiB`（安全冗余），30B-A3B 八卡 `EP=4, DP=2` + ZeRO-2 约 `87.5 GiB`（非专家跨 8 卡切分省 `17.6 GiB` 稳落 `80 GiB` 卡内）；按 $\eta < 2/H$ 为投影器 / 编码器 / LLM 设分层学习率并配全局梯度裁剪（验收对标 [HB-07 营 3](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-03)） | 显存计算混淆 `GB/GiB`、漏算优化器 `12 B`/参，或对三模块使用统一高学习率（扣 `>= 10` 分） |
+
+</details>
 
 ---

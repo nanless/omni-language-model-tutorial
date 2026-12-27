@@ -5,7 +5,7 @@
 > **卷二定位与阅读建议**：本章属于**本书《卷二 · 跨学科选修专题》独立进阶章节（不影响卷一主干顺读，按研究/业务方向选修）**，预计精读耗时 **35～50 分钟**（资料截止：`2026-12-25`）。
 >
 > - **通用机制已同步收拢至卷一**：本章原先沉淀的两项通用工程机制——**口吃静默阻塞自适应挂起**与**设备混杂正交去偏审计**——已同步收拢至卷一[第 9 章](09_full-duplex-dialogue.md)全双工端点决策与[第 15 章](15_evaluation-benchmarks-selection.md)评测基准与安全防线；多语声调与语码转换（轴一）已前置[第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4)与[第 4 章 §4.2.5](04_asr-translation-speaker.md#sec-4-2-5)。本章侧重跨学科物理直觉、极简手算核验与科研入门地图，三节（§20.1 无障碍/临床、§20.2 脑机/构音、§20.3 生物/工业）彼此独立，可按兴趣跳读。
-> - **生态与商业分流**：三领域完整里程碑支柱表、商业医疗转写 API（如 ElevenLabs Scribe v3 Live Medical）及开源四层许可清册已统一迁入[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+> - **生态与商业分流**：三领域完整里程碑支柱表、商业医疗转写 API（如 ElevenLabs Scribe v3 Live Medical）及开源四层许可清册已统一迁入[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)。
 > - **代码与试听联动**：纯 NumPy 核与试听音频沿用历史编号 `ch19`（入口 [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py)、音频 [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py)）；正文题号与统一 CLI 使用 `E20-01`～`E20-11`，联动 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html) 与 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)。
 
 当一套在标准录音棚里几乎满分的语音大模型走入真实世界、面对截然不同的发声主体时，常会接连失效：口吃用户在句中紧绷停顿 1 秒，默认静音门限立刻抢话打断；重度构音障碍患者说一句 40 秒的长话，固定 30 秒编码窗直接拦腰切尾；把 `16 kHz / 80-Mel` 语音前端拿去听野外鸣禽或旋转轴承，高频鸟鸣折成低频假音、轴承故障边带糊成一团。本章作为《卷二》收官之篇，梳理打破“流利健康成人空气可听语音”假设的四条正交域偏移轴（聚焦轴二～轴四）：
@@ -41,6 +41,10 @@
 ## 20.1 域偏移轴二：无障碍非典型语音、构音障碍与临床声学去混杂
 
 即使说话人使用标准普通话或英语，当发声机制因口吃、帕金森病、肌萎缩侧索硬化（ALS）或脑卒中偏离“流利青年成人”分布时，常规语音识别与全双工助手会系统性失灵；沿着生理声学轴延伸至咳嗽与呼吸筛查，又极易坠入录音硬件混杂捷径。
+
+![图 20-ARCH-1：临床健康、构音反演、10 ms 流式 BCI 与工业/生物声学四大域偏移闭环](../figures/svg/svg_arch_ch20_bci_sparc_bio_industrial.svg)
+
+**图 20-ARCH-1** 将临床健康、构音反演、脑机接口与生物工业声学四类跨域任务收拢为同一条工程主线：按真实物理传感带宽定制前端表征、门控与去偏校验。上两行刻画人类发声机理偏移——临床侧借句法-SED 自适应挂起防固定 VAD 切尾口吃，并用 VSA/FCR 与设备正交去混杂守住非诊断合规红线；构音侧利用舌唇 `5～15 Hz` 肌肉惯性由 SPARC 反演 `50 Hz / 14` 维轨迹并经 Sylber 2.0 压至 `4.5 Hz / 54 bps`。下两行跨越非空气声压与非人声频带——脑机侧以 `10 ms` 因果微电极直出保住语调哼唱、配实测准率 `> 98%` 的密码词防内心言语泄密；生物与工业侧则靠 `>= 32 kHz` 破折叠、`Perch 2.0` 满秩迁移、希尔伯特包络脱载波与 DCASE 双中心适配破解安静轴膨胀。跨界落地前应逐项核查采样率、端点窗、设备混杂与伦理门控四道底线。
 
 <a name="sec-20-1-1"></a>
 
@@ -83,7 +87,13 @@ $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max
 
 $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) + F_{1u}(F_{2i}-F_{2a})\Big|, \qquad \mathrm{FCR} = \frac{F_{2u} + F_{2a} + F_{1i} + F_{1u}}{F_{2i} + F_{1a}} \tag{20-3}$$
 
-式中分母放两座口腔极值高峰（`/i/` 的 $F_2$ 与 `/a/` 的 $F_1$），分子放其余四处低谷；舌肌无力向中性央元音塌缩时，高峰变矮、低谷变高，VSA 趋近 `0` 而 FCR 逼近 **`2.0`**（由于分子分母均为频率一次齐次项，儿童与成人声道长度缩放因子精确约去）。以健康成人参考坐标代入手算即可直观核对：
+式中分母放两座口腔极值高峰（`/i/` 的 $F_2$ 与 `/a/` 的 $F_1$），分子放其余四处低谷；舌肌无力向中性央元音塌缩时，高峰变矮、低谷变高，VSA 趋近 `0` 而 FCR 逼近 **`2.0`**（由于分子分母均为频率一次齐次项，儿童与成人声道长度缩放因子精确约去）。
+
+先用一组易记的整数坐标做口算热身：取健康清晰发音的三元音近似坐标 `/a/ = (800, 1200) Hz`、`/i/ = (300, 2300) Hz`、`/u/ = (300, 800) Hz`。其中 `/i/` 与 `/u/` 水平齐平于 $F_1 = 300\ \mathrm{Hz}$（底长 `1500 Hz`），顶点 `/a/` 高出底边 `500 Hz`，套用“底 × 高 ÷ 2”可得健康大三角 $\mathrm{VSA}_{\mathrm{int}} = \frac{1}{2}\times 1500\times 500 = \mathbf{375{,}000\ \mathrm{Hz}^2}$，对应 $\mathrm{FCR} = (800+1200+300+300)/(2300+800) = 2600/3100 \approx \mathbf{0.839}$。
+
+当构音障碍把三元音向央元音 **`(500, 1400) Hz`** 剧烈收缩时，例如收成底 `240 Hz`、高 `120 Hz` 的小三角 `(580, 1360) / (460, 1520) / (460, 1280)`，面积骤塌至 **`14,400 Hz²`**（缩水 `96.2%`）；若彻底退化至同一点 `(500, 1400) Hz`，则面积归 `0` 且 $\mathrm{FCR} = (1400+1400+500+500)/(1400+500) = \mathbf{2.000}$。
+
+进一步以标准健康成人参考坐标代入手算核对：
 
 - **元音面积 VSA**：$\frac{1}{2}\lvert 270\times(1090-870) + 730\times(870-2290) + 300\times(2290-1090) \rvert = \frac{1}{2}\lvert 59{,}400 - 1{,}036{,}600 + 360{,}000 \rvert = \mathbf{308{,}600\ \mathrm{Hz}^2}$；
 - **共振峰中心化 FCR**：$(870 + 1090 + 270 + 300)/(2290 + 730) = 2530 / 3020 \approx \mathbf{0.838}$。
@@ -145,7 +155,7 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 
 ### 20.1.5 科研入门地图与非诊断合规红线
 
-进入无障碍与临床声学研究，可按两条公开主线循序起步（完整支柱表、商业医疗转写 API 与四层许可清册见[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+进入无障碍与临床声学研究，可按两条公开主线循序起步（完整支柱表、商业医疗转写 API 与四层许可清册见[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)）：
 
 - **无障碍非典型语音起步**：先跑通 `SEP-28k / TORGO / UASpeech` 公开基准，再精读 **Project Euphonia**（`2409.09190`）与 **UIUC SAP**（`2507.22047`），后者系统覆盖口吃与多病因构音障碍，并引入衡量语义意图是否被正确理解的 `SemScore` 补充传统字错率 WER。
 - **临床呼吸与嗓音健康起步**：优先对标 **Google HeAR**（`2403.02522`，预训练于海量短咳嗽与呼吸片段，权重受 HAI-DEF 条款门控）、**OPERA / RespLLM**（多源呼吸基准与症状联合建模）以及仅在派生特征上建模以降低原始语音暴露的 **Bridge2AI-Voice / MARVEL**。
@@ -175,7 +185,7 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 - **瞬时发声与韵律还原（UC Davis `Wairagkar et al.`，*Nature*）**：在 `n=1` ALS 受试者植入 `256` 通道微电极，跳过文本中转以 **`10 ms` 帧移因果直出**神经声码器，首次支持实时提问升调、重音强调与三音阶哼唱。
 - **内心言语解码与密码词门控（Stanford `Kunz et al.`，*Cell*）**：在 `n=4` 队列验证仅凭**无声内心言语**实时解码大词表，并首创**密码词隐私解锁门控（实测准确率 `> 98%`）**，仅在受试者默念解锁口令后才开启开放解码，守住私密思绪防泄露的伦理底线。
 
-硬膜下高密度 `ECoG` 路线（UCSF `Littlejohn et al.`，`80 ms` 增量个性化发声）与无创 `MEG / EEG / sEMG` 路线的完整临床试验对照表已归口[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+硬膜下高密度 `ECoG` 路线（UCSF `Littlejohn et al.`，`80 ms` 增量个性化发声）与无创 `MEG / EEG / sEMG` 路线的完整临床试验对照表已归口[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)。
 
 <a name="sec-20-2-2"></a>
 
@@ -215,7 +225,7 @@ $$\mathcal{L}_{\mathrm{AAI}}(\mathbf{U}) = \sum_{t=1}^{T}\big\|\mathbf{A}\mathbf
 
 ### 20.2.4 神经脑机科研入门地图与失效边界
 
-神经语音与构音编码的详细文献指标、传感器参数表与跨受试者评测已收编至[生态与合规总库](../site/ecosystem.html)。对于希望切入该方向的语音算法研究者，以下对比表梳理了三类代表性信号载体在空间分辨率、延迟潜力与当前科研瓶颈上的直观差异：
+神经语音与构音编码的详细文献指标、传感器参数表与跨受试者评测已收编至[生态与合规总库](../site/ecosystem.html#tab-repos)。对于希望切入该方向的语音算法研究者，以下对比表梳理了三类代表性信号载体在空间分辨率、延迟潜力与当前科研瓶颈上的直观差异：
 
 | 传感与表征路线 | 代表载体 / 范式 | 典型解码延迟与词表形态 | 当前核心科研瓶颈 |
 |---|---|---|---|
@@ -270,7 +280,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 - **细粒度满维表征**：`16` 个奇异值均等分布，代入公式得 $r_{\mathrm{eff}} = 16^2 / 16 = \mathbf{16.0}$ 维，特征空间在全部方向均保留分辨力，迁移至未见海洋类群时 `5-shot` 准确率高达 **`98.7%`**（`148 / 150`）；
 - **粗粒度塌缩表征**：仅两根主轴奇异值为 `1.0`、其余 14 维萎缩为 `0.08`，有效秩急剧塌缩至 **`2.18`** 维，导致未见海洋类群 `5-shot` 准确率骤降至 **`55.3%`**（`83 / 150`，落差达 `43.3` 个百分点）。
 
-其余生态主干——如 `DolphinGemma`（`400M` 海洋声学研究辅助模型，用于协助分析斑点海豚哨声与脉冲序列，并非“海豚自然语言互译”）、`animal2vec`、`BirdMAE / BirdSet`、`AVEX` 与开放问答 `NatureLM-audio / BEANS-Next`——的规格与许可清册详见[生态与合规总库](../site/ecosystem.html)。
+其余生态主干——如 `DolphinGemma`（`400M` 海洋声学研究辅助模型，用于协助分析斑点海豚哨声与脉冲序列，并非“海豚自然语言互译”）、`animal2vec`、`BirdMAE / BirdSet`、`AVEX` 与开放问答 `NatureLM-audio / BEANS-Next`——的规格与许可清册详见[生态与合规总库（Repos 目录）](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)。
 
 <a name="sec-20-3-3"></a>
 
@@ -291,6 +301,19 @@ $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos
 ![图 20-SVG3 滚动轴承外圈故障 BPFO 剖面与希尔伯特包络解调链](../figures/svg/svg_ch20_bearing_bpfo_envelope.svg)
 
 **图 20-SVG3** 完整呈现了 SKF 6205 轴承剖面与“高频带通 $\to$ 希尔伯特包络 $\to$ 包络谱 FFT”三阶解调链：红线 `135.mat` 在 `107.8 Hz` 及 `2× / 3×` 谐波处尖峰林立，而健康绿虚线贴近平坦底噪。
+
+#### Case-12：CWRU 轴承故障希尔伯特包络解调与临床口吃阻塞挂起双轨走查
+
+为何取解析信号的模长就能一步脱掉高频金属共振载波？只需回忆高中三角恒等式 $\cos^2(\omega_c t) + \sin^2(\omega_c t) = 1$：把带通滤波后的壳体共振写成 $x_{\mathrm{bp}}(t) = A(t)\cos(\omega_c t)$，希尔伯特变换把余弦精准平移 $90^\circ$ 得到正交分支 $A(t)\sin(\omega_c t)$，二者取平方和再开根号便得到 $\sqrt{A^2(t)[\cos^2(\omega_c t)+\sin^2(\omega_c t)]} = \lvert A(t) \rvert$，高频载波 $\omega_c$ 瞬间消去，只留下每秒敲击 `107.4` 次的低频包络 $A(t)$。以 CWRU SKF 6205 轴承实测参数（`1,796 RPM ≈ 30 Hz`、9 滚珠、$d_b/D_p \approx 0.2034$，代入式 `20-12` 算得理论 $\mathrm{BPFO} \approx \mathbf{107.4\ \mathrm{Hz}}$）为例，下表将工业轴承外圈故障与临床口吃静默阻塞挂起并列走查：
+
+| 走查阶段 | 轨道 A · 工业轴承外圈故障（CWRU `1,796 RPM` / 9 滚珠） | 轨道 B · 临床口吃静默阻塞挂起（式 20-2） |
+|---|---|---|
+| **阶段 1 · 原始输入** | 故障 `135.mat` RMS 达 `1.26 g`（健康 `97.mat` 为 `0.073 g`），直接低频 FFT 被主轴谐波淹没 | `0.00–0.46 s` 句首起音，流式语义判定未完结（$p_{\mathrm{cont}} = 0.90$） |
+| **阶段 2 · 窄带/固定假设失效** | `16 kHz / 80-Mel` 在 `6 kHz` 展宽 `6.7×` 糊平 `107.4 Hz` 调制边带 | `0.46–1.71 s` 出现 `1.25 s` 静默阻塞，固定 `600 ms` VAD 在 `1.06 s` 抢话切尾 |
+| **阶段 3 · 物理定制破局** | `2～6.5 kHz` 带通分离共振载波，凭 $\cos^2+\sin^2=1$ 希尔伯特包络脱去载波 | 句法未完结叠口吃 SED 置信分按式 `(20-2)` 将挂起窗动态展宽至 **`2,000 ms`** |
+| **阶段 4 · 量化验收与闭环** | 去直流包络 FFT 在 **`107.8 Hz`** 锁定尖峰（吻合 `107.4 Hz`），`1× BPFO` SNR 由 `8.0 dB` 飙至 **`52.0 dB`** | 完整保住 `1.71–2.51 s` 延长音与后续词句，句尾 $p_{\mathrm{cont}}=0.05$ 回落 `670 ms` 交接 |
+
+上述两类域偏移与宽带生物声学均可直接借本仓 9 段实存 WAV 听辨核验：工业轴承实测与衍生对照见 [`ind_machine_healthy_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav)、[`ind_machine_fault_real.wav`](../assets/audio/real_voice/downloaded/ind_machine_fault_real.wav)、[`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) 与 [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav)；野生宽带鸟鸣参照见 [`bio_birdsong_real.wav`](../assets/audio/real_voice/downloaded/bio_birdsong_real.wav)；无障碍与呼吸声学探针见 [`ch19_stutter_block_prolong.wav`](../codes/chapters/ch19/audio/ch19_stutter_block_prolong.wav)、[`ch19_dysarthric_slurred.wav`](../codes/chapters/ch19/audio/ch19_dysarthric_slurred.wav)、[`ch19_respiratory_dry_cough.wav`](../codes/chapters/ch19/audio/ch19_respiratory_dry_cough.wav) 与 [`ch19_respiratory_wheeze.wav`](../codes/chapters/ch19/audio/ch19_respiratory_wheeze.wav)。
 
 <a name="sec-20-3-4"></a>
 
@@ -332,7 +355,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 ### 20.3.5 生物与工业声学科研入门地图及失效边界
 
-生态与工业方向的代表模型（`Perch 2.0`、`DolphinGemma`、`animal2vec`、`BirdMAE`、`AVEX`、`NatureLM-audio`、`DCASE NA-BEATs`、`FD-LLM / AeroGPT`）完整参数表与许可清册均已归口[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。科研入门可按两条实践路径展开并守住三条底线：
+生态与工业方向的代表模型（`Perch 2.0`、`DolphinGemma`、`animal2vec`、`BirdMAE`、`AVEX`、`NatureLM-audio`、`DCASE NA-BEATs`、`FD-LLM / AeroGPT`）完整参数表与许可清册均已归口[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3)。科研入门可按两条实践路径展开并守住三条底线：
 
 - **宽带生物声学路径**：先熟悉 `BirdSet` 与 `BEANS-Next` 远场多物种评测口径，前端务必配 `>= 32 kHz` 采样率与逐通道能量归一化（PCEN）压制风噪，避免套用 `16 kHz / 80-Mel` 窄带语音前端；跨类群少样本迁移优先选细粒度大物种预训练编码器。
 - **工业旋转机械路径**：先在 `CWRU` 公开振动集上用希尔伯特包络核验 `BPFO` 物理主峰，再切入 `DCASE Task 2` 无监督异常声基准；产线部署不应单靠单源域协方差硬跑，须结合少样本双中心适配与远场参考麦抑噪。
@@ -346,7 +369,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 | **跨域适配策略** | 说话人自适应 | 细粒度大物种预训练 + 少样本原型探针 | 16 样本目标工况双中心适配 + 远场参考麦抑噪 |
 | **核心验收指标** | WER / CER / UTMOS | 宏平均 mAP / 跨类群少样本准确率 | 低误报 $\mathrm{pAUC}_{0.1}$ / `1× BPFO` 包络信噪比 |
 
-至此，全书《卷二 · 前沿扩展专题》的四篇独立进阶章节全部收官：第 17 章打破离散与单向自回归天花板，第 18 章接通物理麦克风阵列与三维空间声场，第 19 章打通多时钟视听交互与具身安全急停，第 20 章则把语音基础模型的适用边界拓展到临床无障碍、神经脑机接口与自然工业声学。读者可按自身方向进入《卷三》独立习题册动手复现，或查阅[生态与合规总库](../site/ecosystem.html)追踪最新开源模型与四层许可清单。
+至此，全书《卷二 · 前沿扩展专题》的四篇独立进阶章节全部收官：第 17 章打破离散与单向自回归天花板，第 18 章接通物理麦克风阵列与三维空间声场，第 19 章打通多时钟视听交互与具身安全急停，第 20 章则把语音基础模型的适用边界拓展到临床无障碍、神经脑机接口与自然工业声学。读者可按自身方向进入《卷三》独立习题册动手复现，或查阅[生态与合规总库](../site/ecosystem.html#tab-sota)追踪最新开源模型与四层许可清单。
 
 ---
 
@@ -368,7 +391,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 > 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **11 道零 GPU 分阶练习（E20-01 ～ E20-11）**收录于《卷三》配套习题册。
 >
-- **10 秒可听崩塌微玩具（`toy03`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 03`，亲耳对比“声学基频与临床/跨领域偏移”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
+- **跨章复用微玩具（第 3 章 `toy03`，非本章专属）**：运行 `.venv/bin/python scripts/omni_lab.py toy 03` 仅用于跨章体验声学基频失真与四声量化塌缩（支持 `--in your_voice.wav`；附加 `--student` 时校验第 3 章 `E03-03` VQ-STE 填空）。本章无障碍、脑机与工业声学实测请直接试听上方专属 WAV 并运行下方 `check ch20`。
 - **打开本章完整习题与分步解析**：[第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 配套习题册（11 题）](../exercises/ex20_clinical-neuro-and-scientific-acoustics.md)
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E20-01` 或 `check ch20`
 
@@ -376,4 +399,4 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 1. **无障碍语音与临床健康声学**：Project Euphonia (`arXiv:2409.09190`); UIUC SAP (`arXiv:2507.22047`); Google HeAR (`arXiv:2403.02522`); OPERA (`arXiv:2406.16148`); RespLLM (`arXiv:2410.05361`); Bridge2AI-Voice & MARVEL (`arXiv:2508.20717`); Coppock et al. (2024), *Nature Machine Intelligence*, 6, 229–242.
 2. **神经脑机语音与构音编码**：Willett et al. (*Nature* 2023); Metzger et al. (*Nature* 2023); Card et al. (*NEJM* 2024); Littlejohn et al. (*Nature Neuroscience* 2025); Wairagkar et al. (*Nature* 2025, `doi:10.1038/s41586-025-09127-3`); Kunz et al. (*Cell* 2025, `doi:10.1016/j.cell.2025.06.015`); SPARC (`arXiv:2406.12998`); Sylber / 2.0 (`arXiv:2410.07168`, `2601.22306`).
-3. **生物声学与工业异常声检测**：BirdSet (`arXiv:2403.10380`); animal2vec (`arXiv:2406.01253`); NatureLM-audio (`arXiv:2411.07186`); BirdMAE (`arXiv:2504.12880`); Google Perch 2.0 (`arXiv:2508.04665`, `2512.03219`); AVEX (`arXiv:2508.11845`); DCASE Task 2 (`arXiv:2406.07250`, `2506.10097`, `2606.01578`); CWRU Bearing Data Center (`97.mat` & `135.mat`); 完整支柱清册与许可详见[生态与合规总库](../site/ecosystem.html)与 [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md).
+3. **生物声学与工业异常声检测**：BirdSet (`arXiv:2403.10380`); animal2vec (`arXiv:2406.01253`); NatureLM-audio (`arXiv:2411.07186`); BirdMAE (`arXiv:2504.12880`); Google Perch 2.0 (`arXiv:2508.04665`, `2512.03219`); AVEX (`arXiv:2508.11845`); DCASE Task 2 (`arXiv:2406.07250`, `2506.10097`, `2606.01578`); CWRU Bearing Data Center (`97.mat` & `135.mat`); 完整支柱清册与许可详见[生态与合规总库](../site/ecosystem.html#tab-repos)与 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-3).
