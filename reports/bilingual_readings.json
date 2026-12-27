@@ -990,8 +990,8 @@
         "boundary": "有 CPU 只满足算力底线，外部模型还需要运行时与权重。Tier 3 按交付目标划分。"
       },
       {
-        "zh": "2. Layer-1 纯 NumPy 内核、微玩具与 Layer-2 真实仓库桥梁",
-        "en": "2. Bridge Between Layer-1 NumPy Kernels, Micro-Toys & Layer-2 Repos",
+        "zh": "2. 纯 NumPy 内核、微玩具与实战手册仓库桥梁",
+        "en": "2. Bridge Between Pure-NumPy Kernels, Micro-Toys & Upstream Handbooks",
         "claim": "v2.0 双语对称节：2. Layer-1 纯 NumPy 内核、微玩具与 Layer-2 真实仓库桥梁 / 2. Bridge Between Layer-1 NumPy Kernels, Micro-Toys & Layer-2 Repos。",
         "boundary": "本节断言、公式与代码示例须按 2.0 正文给定条件与对应实验口径核验。"
       },

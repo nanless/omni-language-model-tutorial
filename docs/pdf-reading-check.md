@@ -21,17 +21,17 @@
 
 本套三卷精装出版物信息截止与构建日期均为 `2026-12-25`，共交付 **6 册分卷正式 PDF/UA**，并同步生成 **2 份默认兼容主册**（[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) 与 [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)），与各自语种的卷一逐字节一致。
 
-- **中文三卷合计**：**901 页** · `42.30 MiB` · `735` 书签 · `7,996` 个 `/Formula` 结构节点 · 全册 `min_CTM=0.7500`
-- **英文三卷合计**：**934 页** · `36.75 MiB` · `735` 书签 · `8,135` 个 `/Formula` 结构节点 · 全册 `min_CTM=0.7500`
+- **中文三卷合计**：**901 页** · `42.31 MiB` · `735` 书签 · `8,005` 个 `/Formula` 结构节点 · 全册 `min_CTM=0.7500`
+- **英文三卷合计**：**936 页** · `36.78 MiB` · `735` 书签 · `8,170` 个 `/Formula` 结构节点 · 全册 `min_CTM=0.7500`
 
 | 语种与分卷 | 文件路径 | 页数 | 体积 | 书签 | `/Formula` | `min_CTM` | `/SourceDigest` | SHA-256（当前已验基线） |
 |---|---|---:|---:|---:|---:|---:|---|---|
-| 中文卷一（同默认兼容主册 `dist/omni-lm-tutorial.pdf`） | [`dist/omni-lm-tutorial-vol1.pdf`](../dist/omni-lm-tutorial-vol1.pdf) | **406** | `24.65 MiB` | `427` | `3,509` | `0.7500` | `f45c1e1349b8` | `b0cdfb86607ef085e644ecd8801a3a0fa264a6357de6d4a968fd3f8a0577dcd7` |
-| 中文卷二（前沿与源码手册） | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **219** | `9.06 MiB` | `232` | `973` | `0.7500` | `bcc592507433` | `8a9c94c53aafc70df520e3dd41170c99a2814549b38f82878d7496db0d3059fa` |
-| 中文卷三（习题与速查参考） | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **276** | `8.59 MiB` | `76` | `3,514` | `0.7500` | `364d64e35ea6` | `80dcbb19b3baebf596e3fedb3a99208da0bd7e9236052671f8d46c2ee9c860d9` |
-| 英文卷一（同默认兼容主册 `dist/omni-lm-tutorial-en.pdf`） | [`dist/omni-lm-tutorial-en-vol1.pdf`](../dist/omni-lm-tutorial-en-vol1.pdf) | **438** | `21.75 MiB` | `427` | `3,725` | `0.7500` | `b35d7c6e24d5` | `6be15ee33b5542dc1628f275876a0ec5e1ce917d16a14f5a9e43eee3d69f930a` |
-| 英文卷二（Frontiers & Handbooks） | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **226** | `7.57 MiB` | `232` | `939` | `0.7500` | `06db91540f8c` | `8263f3f8deeb9722ed15a25dcdb46a3496abedce4ae1b7726e155e236eec81a9` |
-| 英文卷三（Workbook & Reference） | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **270** | `7.43 MiB` | `76` | `3,471` | `0.7500` | `15ea5874e3a2` | `06f444b58382083958fe4827c2cdebc2bed2631d1f2b6a3e40b0e6030e9fe329` |
+| 中文卷一（同默认兼容主册 `dist/omni-lm-tutorial.pdf`） | [`dist/omni-lm-tutorial-vol1.pdf`](../dist/omni-lm-tutorial-vol1.pdf) | **406** | `24.65 MiB` | `427` | `3,517` | `0.7500` | `835da572d623` | `f44d26889f8cac09e66b9a2fe54adf04945a68e60c2c215e4ba47afdace10a20` |
+| 中文卷二（前沿与源码手册） | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **219** | `9.06 MiB` | `232` | `973` | `0.7500` | `bb04bd3eb6a2` | `ce428afbb9050d1f669da06bf9ae8ec03f994d00f61161641c772b580e4d7513` |
+| 中文卷三（习题与速查参考） | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **276** | `8.60 MiB` | `76` | `3,515` | `0.7500` | `1348cacf8b23` | `68726155907db4c9ec6b435cf1a2ec329a058fe1d55cb684958f40e21421cb30` |
+| 英文卷一（同默认兼容主册 `dist/omni-lm-tutorial-en.pdf`） | [`dist/omni-lm-tutorial-en-vol1.pdf`](../dist/omni-lm-tutorial-en-vol1.pdf) | **438** | `21.75 MiB` | `427` | `3,733` | `0.7500` | `6e2032f16a11` | `7ad0a4ac26bfba9f8122c80933b3ded11fdf4f201a05728662d5c898a394464b` |
+| 英文卷二（Frontiers & Handbooks） | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **226** | `7.57 MiB` | `232` | `939` | `0.7500` | `49b8ed8e0b55` | `fa37ce25da35bb9269b6fc6332627e26c3c6bd0d4c83572d17b285557117e3c0` |
+| 英文卷三（Workbook & Reference） | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **270** | `7.47 MiB` | `76` | `3,498` | `0.7500` | `7deefc742ff6` | `47d5e4b9ac618b9d046239ff07bc2205c1461d2c82c4668dcb6db4524e2886a0` |
 
 > **指纹更新说明**：`/SourceDigest` 用于核对输入源，SHA-256 用于核对下载字节。源码调整后执行终编重出 6 册 PDF 时，以当前发布提交的实测指纹为准。
 
@@ -47,6 +47,6 @@
 | 中文卷三 `p.1` / `p.2` / `p.3` / `p.75` / `p.200` / `p.276` | 封面、`p.2` 附录目录与 `p.3` 23 册习题册总目录；`p.75`（`E02-01` 题干公式）与 `p.200`（解答数值收束）；`p.276` 终页红线评审宽表零横向溢出 | 已目检通过 | 未验证 |
 | 英文卷一 `p.1` / `p.2` / `p.200` / `p.438` | Cover 与 Table of Contents 引导符对齐；`p.200`（A800/A100 `sm_80` 量化表与正文）；`p.438` 终页第 16 章收尾与验证命令无折断 | 已目检通过 | 未验证 |
 | 英文卷二 `p.1` / `p.2` / `p.100` / `p.226` | Cover 与第 `2` 页 Part VI 目录；`p.100`（`SplitResidualVectorQuantizer.forward()` 源码导读）；`p.226` 终页收束与跨章回锚链接清晰 | 已目检通过 | 未验证 |
-| 英文卷三 `p.1` / `p.2` / `p.3` / `p.5–6` / `p.150` / `p.270` | Cover、`p.2` Appendices TOC 与 `p.3` 23 Workbooks TOC；`p.5–6`（Appendix A 符号基准与 N9 张量轴序宽表）；`p.150`（习题概率向量解答）；`p.270` 终页四里程碑收尾 | 已目检通过 | 未验证 |
+| 英文卷三 `p.1` / `p.2` / `p.3` / `p.5–6` / `p.150` / `p.272` | Cover、`p.2` Appendices TOC 与 `p.3` 23 Workbooks TOC；`p.5–6`（Appendix A 符号基准与 N9 张量轴序宽表）；`p.150`（习题概率向量解答）；`p.272` 终页四里程碑收尾 | 已目检通过 | 未验证 |
 
 上述抽查样本均未发现相邻行重叠、全局缩尺异常（全册 `min_CTM=0.7500`）、SVG 损坏、表宽裁切或 CJK/康熙部首（`U+2E80–U+2FDF`）字形损坏。每个失败项均须保留页码、视觉或朗读现象、复现输入和修改后的复测结果。可在临时副本移走一个图像的替代文字或对换两条公式的朗读文本，确认即便肉眼画面不变也能检出。文件对比只检查选定结构和内容，不能替代真人读屏验收。

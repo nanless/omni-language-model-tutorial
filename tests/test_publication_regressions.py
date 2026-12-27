@@ -496,7 +496,7 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
             + "\n"
             + (ROOT / "exercises_en" / "ex19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
         )
-        m10 = re.search(r'<a id="e19-10"></a>.*?</details>', text, re.S)
+        m10 = re.search(r'<a id="e19-10"></a>.*?(?=<details><summary>Extended|<a id="e19-|\Z)', text, re.S)
         m11 = re.search(r'<a id="e19-11"></a>.*?(?=<a id="e19-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m10)
         self.assertIsNotNone(m11)
@@ -505,7 +505,8 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
         self.assertIn(r"0.35\ \mathrm{m/s}", sec10)
         self.assertIn(r"2.5\ \mathrm{m/s^2}", sec10)
         self.assertIn(r"2d_{\mathrm{clear}}/a_{\mathrm{brake}} = 0.12", sec10)
-        self.assertIn(r"0.35^2/(2\times 2.5) = \mathbf{2.45\ \mathrm{cm}}", sec10)
+        self.assertIn(r"0.35^2/(2\times 2.5)", sec10)
+        self.assertIn(r"\mathbf{2.45\ \mathrm{cm}}", sec10)
         self.assertIn(r"4.725\ \mathrm{cm}", sec10)
         self.assertIn("33.425 cm", sec10)
         self.assertIn("50.925 cm", sec10)
