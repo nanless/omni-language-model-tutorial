@@ -21,6 +21,15 @@ This directory indexes **18 active companion documents and data assets + 1 histo
 | [evidence-review.md](evidence-review.md) | 中英双语 / Bilingual | 268 锁定仓、831 条 arXiv 题录与命题级原始依据检索指南 / Upstream lockfile (268 repos), arXiv reference, and claim-level provenance guide. |
 | [replay-duplex.md](replay-duplex.md) | 中英双语 / Bilingual | 双声道静音回放验证与硬件/真人/辅助技术分层登记表 / Stereo mute replay verification and layered field-test ledger. |
 
+### 2.0 核心动手与扩展子目录入口 · Edition 2.0 Core Subdirectory Entry Points
+
+| 子目录入口 / Subdirectory Entry | 语种 / Lang | 用途 / Scope & Purpose |
+|---|---|---|
+| [exercises/README.md](../exercises/README.md) · [exercises_en/README.md](../exercises_en/README.md) | 中英双语 / Bilingual | 23 + 23 册独立习题册（卷三，338 道正文稳定编号题）/ 23 + 23 standalone exercise workbooks (Vol. III, 338 numbered exercises). |
+| [codes/toys/README.md](../codes/toys/README.md) · [codes/toys/README_EN.md](../codes/toys/README_EN.md) | 中英双语 / Bilingual | 12 套 `<120` 行可听反例微玩具（配 `omni_lab.py toy 01..12`）/ 12 audible-collapse micro-toys (`<120` lines each, via `omni_lab.py toy 01..12`). |
+| [workshops/README.md](../workshops/README.md) · [workshops/README_EN.md](../workshops/README_EN.md) | 中英双语 / Bilingual | 4 营零 GPU 端到端实战营（20 项冒烟测试，`omni_lab.py workshop smoke`）/ 4 zero-GPU end-to-end workshops (20 smoke checks via `omni_lab.py workshop smoke`). |
+| [assets/audio/v2/README.md](../assets/audio/v2/README.md) · [assets/audio/v2/README_EN.md](../assets/audio/v2/README_EN.md) | 中英双语 / Bilingual | Audio Pack v2 教学音频资产包（索引 37 段含 23 段新建 WAV 与 14 段复用真实母源）/ Audio Pack v2 pedagogical audio catalog (37 indexed clips: 23 new WAVs + 14 reused real masters). |
+
 ---
 
 ## 二、维护与审计档案 · Maintainer & Audit Archives
@@ -38,7 +47,7 @@ This directory indexes **18 active companion documents and data assets + 1 histo
 | [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 169 对双语插图、99 份 JSON 报告、6 张入口 SVG 与 45 对章节教学 SVG（`figures/svg/`）的证据索引 / Complete provenance and audit index for all 169 bilingual figures, 99 reports, 6 entry SVGs, and 45 bilingual chapter SVGs. |
 | [figure-grayscale.md](figure-grayscale.md) | 中英双语 / Bilingual | 14 张多系列关键插图的无色彩/灰度打印读图指引 / Non-color and grayscale reading guide for 14 dense multi-series figures. |
 | [beginner_qa.json](beginner_qa.json) | 中英双语 JSON | 96 条初学者高频自然语言问答索引数据，供静态课程站检索与 `sync_ssot_artifacts.py` 校验 / 96-question bilingual natural-language search dataset powering the static site and validated by `sync_ssot_artifacts.py`. |
-| [maintainers/denylist-and-governance.md](maintainers/denylist-and-governance.md) | 简体中文 / ZH | 维护者治理总账：21 个永久禁用 arXiv 编号、6 个退役缩写、易错编号正解与 18 组上游仓库规范迁移路径 / Maintainer governance ledger: 21 denylisted arXiv IDs, 6 retired acronyms, disambiguation table, and 18 canonical repo migrations. |
+| [maintainers/denylist-and-governance.md](maintainers/denylist-and-governance.md) | 中英双语 / Bilingual | 维护者治理总账：21 个永久禁用 arXiv 编号、6 个退役缩写、易错编号正解与 18 组上游仓库规范迁移路径 / Maintainer governance ledger: 21 denylisted arXiv IDs, 6 retired acronyms, disambiguation table, and 18 canonical repo migrations. |
 
 ### 3. 维护者质检与发布手册 · Maintainer QA & Release Playbooks
 
@@ -50,7 +59,7 @@ This directory indexes **18 active companion documents and data assets + 1 histo
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for three-volume PDF build comparison and per-release reading checks. |
 | [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | 2026-12-25（1.0 基线）勘误清单、18 段真实音频母源明细及 2.0 架构与资产演进总表 / 2026-12-25 (1.0 baseline) errata, 18 real audio masters, and Edition 2.0 evolution summary. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | 2026-12-15 版 49 组修订的历史归档复算入口与适用条件（保留原档） / Archived reproduction notes for the 49 correction groups from the 2026-12-15 edition. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验、45 对 SVG、138 份双语语言栏、86 套 / 893 项单测与 4 营 20 项冒烟）、本地双进程三卷正式 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks, 45 SVG pairs, 138 bilingual language bars, 86 suites / 893 tests + 4 workshops / 20 smoke tests), isolated dual-process local three-volume PDF build, staging, and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | 全量离线质检（含 `2,930` 项实时 SHA-256 校验、45 对 SVG、140 份（70 对）双语语言栏、86 套 / 893 项单测与 4 营 20 项冒烟）、本地双进程三卷正式 PDF 构建、Pages 暂存发布与回退演练手册 / End-to-end release verification (`2,930` live SHA-256 checks, 45 SVG pairs, 140 bilingual language bars / 70 pairs, 86 suites / 893 tests + 4 workshops / 20 smoke tests), isolated dual-process local three-volume PDF build, staging, and rollback playbook. |
 
 ### 4. `reports/` 机器可读证据台账（核心 13 份） · Machine-Readable Evidence Ledgers
 

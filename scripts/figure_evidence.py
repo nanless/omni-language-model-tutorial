@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.portable_figure_report_checks import FIGURE_CONTRACTS, _REPORT_ORACLES
 
 INDEX = ROOT / "docs/figure-evidence.md"
+GRAYSCALE_INDEX = ROOT / "docs/figure-grayscale.md"
 SERIES = frozenset("plot scatter bar barh step hist imshow contour contourf pcolormesh "
                    "quiver fill_between axhline axvline axhspan axvspan hlines vlines".split())
 AXES = frozenset("set_title set_xlabel set_ylabel set_xscale set_yscale set_xticks set_yticks "
@@ -65,14 +66,9 @@ def read_notes():
         if actual != entries:
             if not v2 or len(actual) != len(entries):
                 raise ValueError(f"Stale index links for {name}, expected {entries}")
-            # Under v2_architecture, keep strict checks on figures, script path, and report path,
-            # while allowing script line drift and chapter<->exercise relocation within the same chapter.
-            if actual[2:4] != entries[2:4] or actual[5:] != entries[5:]:
-                raise ValueError(f"Stale index links for {name}, expected {entries}")
-            script_link = actual[4]
-            if not script_link.startswith(f"{contract.source_script}#L") or not re.fullmatch(
-                r"[1-9]\d*", script_link.split("#L", 1)[1]
-            ):
+            # Under v2_architecture, enforce exact figures, script#Llineno, and report path,
+            # while allowing chapter<->exercise relocation within the same chapter.
+            if actual[2:] != entries[2:]:
                 raise ValueError(f"Stale index links for {name}, expected {entries}")
             for idx_pos in (0, 1):
                 if actual[idx_pos] != entries[idx_pos]:
@@ -82,7 +78,47 @@ def read_notes():
                     expected_stem = Path(entries[idx_pos]).name.removeprefix("ex")
                     if actual_stem != expected_stem:
                         raise ValueError(f"Stale index links for {name}, expected {entries}")
+    check_grayscale_index()
     return notes
+
+
+def check_grayscale_index():
+    """Validate every script#Llineno reference in docs/figure-grayscale.md (ZH and EN sections)."""
+    if not GRAYSCALE_INDEX.is_file():
+        raise ValueError(f"Missing grayscale index: {GRAYSCALE_INDEX}")
+    by_filename = {c.filename: c for c in FIGURE_CONTRACTS}
+    seen = {"zh": set(), "en": set()}
+    section = "zh"
+    for line_no, line in enumerate(GRAYSCALE_INDEX.read_text(encoding="utf-8").splitlines(), 1):
+        if re.match(r"^##\s+English\s*$", line):
+            section = "en"
+            continue
+        script_refs = re.findall(r"\]\(\.\./(scripts/[^)#]+)#L(\d+)\)", line)
+        if not script_refs:
+            continue
+        fig_match = re.search(r"\]\(\.\./figures(?:_en)?/(fig\w+\.png)\)", line)
+        if not fig_match:
+            raise ValueError(f"Missing figure link for source ref at {GRAYSCALE_INDEX.name}:{line_no}")
+        fname = fig_match.group(1)
+        contract = by_filename.get(fname)
+        if contract is None:
+            raise ValueError(f"Unknown figure {fname} in {GRAYSCALE_INDEX.name}:{line_no}")
+        fn = sources(contract.source_script)[fname]
+        expected_ref = f"{contract.source_script}#L{fn.lineno}"
+        for script_path, ref_lineno in script_refs:
+            actual_ref = f"{script_path}#L{ref_lineno}"
+            if actual_ref != expected_ref:
+                raise ValueError(
+                    f"Stale grayscale source line for {fname} at {GRAYSCALE_INDEX.name}:{line_no}, "
+                    f"got {actual_ref}, expected {expected_ref}"
+                )
+        if fname in seen[section]:
+            raise ValueError(f"Duplicate grayscale figure {fname} in {section} section")
+        seen[section].add(fname)
+    if not seen["zh"] or seen["zh"] != seen["en"]:
+        raise ValueError(
+            f"Bilingual grayscale figure mismatch: zh={sorted(seen['zh'])}, en={sorted(seen['en'])}"
+        )
 
 
 @lru_cache

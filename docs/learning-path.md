@@ -66,9 +66,13 @@
 
 ## 结合章节代码与综合实战
 
-完成四站判断练习后，可按以下四步把直觉转成可运行代码：
+完成四站判断练习后，可沿 2.0 渐进动手路径从零 GPU 起步并衔接综合实战：
 
-1. **零泄露填空工作台**：按章在 `codes/chapters/ch*/student/`（`ch00`–`ch19`）补全待填函数，运行 `--mode student --check-student` 校验通过（不会泄露参考数值）；也可用 `--param KEY=VAL` 改变输入条件做对照。
+- **2.0 四步渐进主线**：先用 `.venv/bin/python scripts/omni_lab.py doctor` 完成 10 秒环境自检 → 依次试跑 12 套 `<120` 行可听微玩具（[`codes/toys/`](../codes/toys/README.md)，命令 `.venv/bin/python scripts/omni_lab.py toy 01..12`）→ 结合 23 册独立习题册（[`exercises/`](../exercises/README.md)）完成手算与数值核对 → 跑通 4 营零 GPU 实战营（[`workshops/01..04/`](../workshops/README.md)，冒烟命令 `.venv/bin/python scripts/omni_lab.py workshop smoke`）。
+
+在此基础上，再按以下四步深入章节代码与端到端工程：
+
+1. **零泄露填空工作台**：按章在 `codes/chapters/ch*/student/`（`ch00`–`ch19`）补全待填函数，运行 `--mode student --check-student`（或 `.venv/bin/python scripts/omni_lab.py check`）校验通过（不会泄露参考数值）；也可用 `--param KEY=VAL` 改变输入条件做对照。
 2. **参数化改参试听**：18 套音频生成器全部支持 `--guide --lang {zh,en}`；对 `ch00`、`ch03`、`ch05`、`ch12`、`ch13`、`ch15` 可用 `--custom-*` 将共享增益的 A/B 对比 WAV、`MANIFEST.json` 与离线 `index.html` 播放器导出到 `/tmp/omni_custom_audio/<ch>`，听清采样率、码率、信噪比、丢包与混响的物理影响。
 3. **进阶综合实战**：转入 [HB-07 端到端 Voice Agent 与 Omni 微调综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)，按 `Stage A–D` 四阶段路线图与六维验收量规推进。
 4. **14 天 9 站 `Omni-Mini` 零 GPU 造物主线**：沿导读[14 天通关课表](../chapters/00_overview.md#omni-mini-14d)依次打通 站 1a（`Ch00` PCM/因果注意力）→ 站 1b（`Ch02` 感受野与投影）→ 站 2（`Ch03` RVQ 码本）→ 站 3（`Ch04` CTC 听写）→ 站 4（`Ch05` 1D OT-CFM 发声）→ 站 5（`Ch06` Delay Pattern/TMRoPE）→ 站 6（`Ch09` 五态全双工）→ 站 7（`Ch10` `played_ms` 回滚直连 `HB-07 Stage A`）→ 站 8a/8b（`Ch12–13` 回放膝点/DPO/GRPO）→ 站 9a/9b（`Ch14–15` 帧移 RTF/异构量化与四层许可签收）。

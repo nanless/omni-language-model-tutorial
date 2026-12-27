@@ -1,17 +1,20 @@
 ---
 name: omni-chapter-evidence-sync
 description: >-
-  Enforces 1:1 Chinese-English chapter parity, cryptographic citation/claim
-  ledgers, editorial/notation lint, and anchor/language-bar synchronization.
-  Activate when editing chapters, handbooks, citations, arXiv references,
-  benchmark tables, equations, or bilingual alignment metadata. Do not use for
-  matplotlib figure rendering, zero-GPU kernel authoring, or full site/PDF
-  release pipelines.
+  Enforces 1:1 Chinese-English chapter parity, 23+23 standalone exercise
+  workbooks (exercises{,_en}/), v2 SSOT schemas (schema/{symbols,glossary}_ssot.json
+  via scripts/sync_ssot_artifacts.py), native-English prose lint
+  (scripts/prose_lint_en.py), cryptographic citation/claim ledgers,
+  editorial/notation lint, and anchor/language-bar synchronization. Activate
+  when editing chapters, handbooks, exercise workbooks, citations, arXiv
+  references, benchmark tables, equations, or bilingual alignment metadata. Do
+  not use for matplotlib figure rendering, zero-GPU kernel authoring, or full
+  site/PDF release pipelines.
 ---
 
 # Omni Chapter & Evidence Sync Runbook
 
-Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **23 + 23** standalone exercise workbooks (`exercises/` & `exercises_en/`, 332 chapter exercises + 6 Appendix C checks = 338), **169 + 169** PNG figures + **45 + 45** pedagogical chapter SVGs (`figures/svg/*.svg` & `figures_en/svg/*.svg`), **138** language-bar docs, `docs/beginner_qa.json` (96 questions), `docs/maintainers/denylist-and-governance.md`, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **443** numbered `\tag` equations in chapter prose (`min_equations: 420`; `bilingual_triage`: `205` H2 sections, `463` display blocks, `272` tables), **831** active arXiv IDs (`reports/reference_titles.json` & `802` `reports/paper_readings.tsv` rows), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,211** benchmark fields.
+Ground truth: **26 + 26** chapters, **8 + 8** Layer-2 handbooks (`HB-00`–`HB-07`), **23 + 23** standalone exercise workbooks (`exercises/` & `exercises_en/`, 332 chapter exercises + 6 Appendix C checks = 338), **169 + 169** PNG figures + **45 + 45** pedagogical chapter SVGs (`figures/svg/*.svg` & `figures_en/svg/*.svg`), **140** language-bar docs (**70** bilingual pairs), `schema/symbols_ssot.json` (113 symbols + 18 red-team locked collision rules), `schema/glossary_ssot.json` (151 terms + `avoid_en_global`), `docs/beginner_qa.json` (96 questions), `docs/maintainers/denylist-and-governance.md`, `edition_cutoff_date: "2026-12-25"` (single source of truth in `scripts/book_manifest.json`), **439** single-numbered / **442** total chapter-prose `\tag` equations (`min_equations: 420`; `bilingual_triage`: `205` H2 sections, `463` display blocks, `272` tables), **831** active arXiv IDs (`reports/reference_titles.json` & `802` `reports/paper_readings.tsv` rows), **92** `claim_readings.json` records, and **176** catalog rows (**88** datasets + **88** benchmarks) / **1,211** benchmark fields.
 
 ## 1. Two-Phase Bilingual Sync (`zh_rewrite` vs `bilingual_release`)
 
@@ -19,10 +22,11 @@ Bilingual synchronization follows two explicit workflow stages tracked by `workf
 
 - **Phase A (`zh_rewrite` / `--profile zh-dev`)**: edit `chapters/*.md` and `codes/chapters/ch00/research/*.md` cleanly without blocking on immediate 1:1 EN mirroring (`scripts/bilingual_triage.py`, `scripts/review_bilingual.py`, and EN strict parity gates are deferred to Phase B). Preserve factual fidelity via `scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check` (MUST pass `--baseline-ref HEAD --mode check` to enable per-chapter number+unit diffing and Formula Diff Guard; omitting `--baseline-ref` skips Section `[C]` baseline diffing) plus `scripts/style_lint.py --strict` and `edition_cutoff_date: "2026-12-25"` cross-file consistency.
 - **Phase B (`bilingual_release` / `--profile full-release`)**: mirror every `chapters/*.md` change into `chapters_en/*.md` (and `codes/chapters/ch00/research/*.md` <-> `codes/chapters/ch00/research_en/*.md`), restoring full 1:1 bilingual parity:
-  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (currently **443** numbered `\tag` equations; `scripts/book_manifest.json:quality_floors.min_equations: 420` is active and strictly enforced by `scripts/quality_check{,_en}.py`).
+  - **Display math & monotonic `\tag{c-k}`**: maintain exact 1:1 `$$` block counts and monotonic chapter-prefixed `\tag{c-k}` numbering across ZH and EN (currently **439** single-numbered / **442** total chapter-prose `\tag` equations; `scripts/book_manifest.json:quality_floors.min_equations: 420` is active and strictly enforced by `scripts/quality_check{,_en}.py`).
   - **H2 sections & equation notes**: `reports/bilingual_readings.json` tracks H2 section parity and SHA-256-keyed `display_differences` notes—whenever you add, remove, or rename an H2 heading in ANY chapter or `HB-00`–`HB-07` handbook (e.g., `HB-05` `codes/chapters/ch00/research{,_en}/05_exercises_audio_and_labs.md`), you MUST update `reports/bilingual_readings.json` in lockstep; `reports/bilingual_conditions.tsv` (`1,912` rows, archival snapshot from commit `f81f88c4`) is NOT a live sync target.
   - **EN interactive tool links & TeX CJK**: every EN Markdown link to any of the **14** offline interactive tools (`assets/readme/lab/lab0*.html` and `assets/readme/lab/sim*.html`) MUST include `?lang=en`; `scripts/pdf_math.js:englishLabels` checks EVERY Han phrase emitted by SRE inside any ZH TeX formula, not only `\text{...}`.
 - **Single-chapter budget & no hardcoded PDF page counts**: soft target `<= 235 KB`, CI hard ceiling **`250 KB`**; visible prose follows zero-Emoji Chinese semantic callout prefixes and `<details data-pdf-mode="open-compact">` for long proofs. **Never hardcode exact current PDF page counts in PDF-compiled `chapters/*.md` or `chapters_en/*.md` prose** (page numbers drift across typesetting rebuilds and belong only in release notes, README summaries, or the PDF's generated TOC).
+- **Cross-skill boundary**: cross-project tutorial architecture design and 10-dimension / 50-point pedagogical quality reviews belong to `tutorial-design-and-pedagogy` (this runbook governs Omni-repo evidence sync, bilingual parity, and lint gates only).
 
 ## 2. Evidence Ledgers (De-Line-Numbered in Phase A, Full Re-Pin in Phase B)
 
@@ -52,9 +56,20 @@ Hard invariants ALWAYS enforced across both stages: zero `denylisted_arxiv_ids` 
   - No collapsed blockquote bullet lists; no stray spaces inside HTTP(S) URLs; no raw MathJax text-mode backslash escapes; no Chinese punctuation inside `$`/`$$`; no worked-example clone declarations.
   - Binary memory units (`KiB/MiB/GiB`) vs decimal bitrates (`bps/kbps`) per Appendix A `N7`; no `\ell` layer collision (`N1`); no Layer-2/Layer-3 leaks (raw git SHAs, unit-test names, internal audit IDs) into Layer-1 prose.
 
+## 3b. v2 Bilingual SSOT Schema & Native-English Prose Lint
+
+- **Bilingual SSOT JSON schemas & sync validator (`scripts/sync_ssot_artifacts.py --check`)**:
+  - `schema/symbols_ssot.json`: **113** canonical notation entries + **18** collision-prevention / red-team locked symbols (`RED_TEAM_REQUIRED_SYMBOL_IDS` spanning forward/reverse flow time `tau_flow`/`tau_rev`/`tau_mask`, same-chapter face-to-face collisions in Ch10/13/14/17, and legacy alias consolidation) aligned with global rules `N1`–`N9`.
+  - `schema/glossary_ssot.json`: **151** bilingual terms (`001`–`151`, synced with `docs/glossary.md`) + `avoid_en_global` (global banned Chinglish / literal-translation phrases) + per-term `avoid_en`.
+  - `docs/beginner_qa.json`: **96** bilingual Q&A entries verified for valid target hrefs, aliases, and interactive lab/sim IDs.
+  - Always run `.venv/bin/python scripts/sync_ssot_artifacts.py --check` after editing any SSOT schema, glossary term, or Q&A target (also supports `--render-symbols-md --lang {zh,en}` and `--export-dir`).
+- **Native-English Prose Lint (`scripts/prose_lint_en.py`)**:
+  - Full-release scope covers **59** English Markdown files via `--strict --files`: **26** `chapters_en/*.md` + **8** `codes/chapters/ch00/research_en/*.md` + **24** `exercises_en/*.md` (23 workbooks + `README.md`) + `README_EN.md`.
+  - Enforced rules: **zero CJK character leaks** (exempting the standard top bilingual language switcher), **zero circled numerals `①–⑩`**, **zero fullwidth CJK punctuation**, **Chinglish / mechanical boilerplate blacklist** (`30-Second Hand/Plug-In/Numerical/Worked Calculation/Check`, `Three Questions to Read Fig`, `sole primary home`, `Six Gauntlet Gates`, `curved marginal road`), **floating-point machine-zero artifacts** (`e-13..e-19` / `10^{-13..-19}` outside fenced code blocks), and **overly long sentences** (`>= 60` words default) plus callout density & 4-column symbol table checks.
+
 ## 4. Structural Metadata Sync & Validation Gates
 
-After any heading, exercise anchor, glossary, or chapter-list edit, sync anchors and check all 138 bilingual language bars plus bilingual glossary and v2 SSOT sync:
+After any heading, exercise anchor, glossary, or chapter-list edit, sync anchors and check all 140 bilingual language bars (70 pairs) plus bilingual glossary and v2 SSOT sync:
 ```bash
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/chapter_anchors.py --check
@@ -68,7 +83,7 @@ Run full editorial, parity, and cryptographic ledger gates:
 # 1. Strict editorial, notation & native-English prose lint (ZH and EN; soft warnings are telemetry unless --fail-on-soft is passed)
 .venv/bin/python scripts/style_lint.py --strict chapters codes/chapters/ch00/research codes/chapters/ch00/COVERAGE.md codes/chapters/ch00/THIRD_PARTY.md README.md scripts/README.md codes/chapters/README.md codes/chapters/ch00/upstream/README.md
 .venv/bin/python scripts/style_lint.py --strict --en chapters_en codes/chapters/ch00/research_en codes/chapters/ch00/COVERAGE_EN.md codes/chapters/ch00/THIRD_PARTY_EN.md README_EN.md scripts/README_EN.md codes/chapters/README_EN.md codes/chapters/ch00/upstream/README_EN.md
-.venv/bin/python scripts/prose_lint_en.py --strict
+.venv/bin/python scripts/prose_lint_en.py --strict --files chapters_en/*.md codes/chapters/ch00/research_en/*.md exercises_en/*.md README_EN.md
 
 # 2. Cryptographic citation, claim, line-relocation, bilingual & benchmark ledgers
 .venv/bin/python scripts/relocate_evidence_lines.py --check
@@ -83,14 +98,9 @@ Run full editorial, parity, and cryptographic ledger gates:
 .venv/bin/python scripts/review_benchmark_cells.py
 
 # 2b. Semantic fact preservation (MUST pass --baseline-ref HEAD --mode check to enable
-#     number+unit diffing & Formula Diff Guard) and dual Phase 2 conservation guards (migration + baseline)
+#     number+unit diffing & Formula Diff Guard; legacy 1.x verify_phase2_conservation.py
+#     is retired and auto-skipped by run_portable_ci.py under v2_architecture)
 .venv/bin/python scripts/audit_fact_preservation.py --baseline-ref HEAD --mode check
-.venv/bin/python scripts/verify_phase2_conservation.py \
-  --verify --mode migration \
-  --baseline reports/phase2_conservation_baseline_2996be9.json \
-  --chapter-mapping reports/carbon_phase2_chapter_mapping_2026-12-21.json \
-  --allow-approved-deltas reports/phase2_batch5_approved_deltas.json
-.venv/bin/python scripts/verify_phase2_conservation.py --verify --mode baseline --baseline reports/phase2_conservation_batch5.json
 
 # 3. Full ZH/EN publication gates & unit tests
 .venv/bin/python scripts/quality_check.py
@@ -100,4 +110,4 @@ Run full editorial, parity, and cryptographic ledger gates:
 
 ## 5. Equation Sub-Tags (`\tag{c-ka}`) & Real Human Speech Anchors
 - **Alphanumeric Equation Sub-Tags**: Optional single-letter suffixes (`\tag{4-27a}`) are supported when inserting an equation between existing numbered tags without shifting downstream cross-references; `quality_check{,_en}.py` enforces consecutive monotonicity (`4-27 -> 4-27a -> 4-28`) and `build_site.py` emits `id="eq-4-27a"`.
-- **Real Human Speech Anchors**: Inline `.wav` links under `assets/audio/real_voice/` must belong to `assets/audio/real_voice/MANIFEST.json` (CC0 / Public Domain Mark 1.0), keep 1:1 ZH/EN `.audio-sample` parity, and label adjacent synthetic probes `[合成机理听觉示意]` / `[Synthetic Mechanistic Audio]`.
+- **Real Human Speech Anchors & Audio Pack v2 Provenance**: Inline `.wav` links under `assets/audio/real_voice/` must belong to `assets/audio/real_voice/MANIFEST.json` (CC0 / Public Domain Mark 1.0) and keep 1:1 ZH/EN `.audio-sample` parity; Audio Pack v2 clips MUST declare their honest `provenance_tier` in `assets/audio/v2/MANIFEST_V2.json` (`real_public_archive` / `real_derived_dsp` / `controlled_tts_demo`) and pass `scripts/audit_audio_v2.py` (never masquerade synthesized demos as human recordings).

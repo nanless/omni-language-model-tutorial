@@ -569,7 +569,7 @@
       "definition_en": "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.",
       "plain_zh": "训练时故意在频谱图上随机涂掉几道竖条（静音）和横条（缺频段），逼着模型靠上下文把残缺声音听懂。",
       "plain_en": "Randomly blacking out time stripes and frequency bands on the spectrogram during training so the model learns robustness to noise.",
-      "canonical_chapter": "Ch 2 §2.1 (Glossary)",
+      "canonical_chapter": "Ch 2 §2.1",
       "related_labs": [
         "sim02"
       ],

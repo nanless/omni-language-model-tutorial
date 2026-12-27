@@ -237,8 +237,8 @@
         "run labs on CPU laptop",
         "zero GPU quickstart"
       ],
-      "answer_1line_zh": "完全可以：全书 36 套纯 NumPy 数学核、12 套微玩具、338 道练习、162 段随仓 WAV 与 14 枚浏览器互动实验室全部零 GPU 运行，15 分钟即可在普通笔记本跑通首套实验。",
-      "answer_1line_en": "Yes—all 36 pure-NumPy cores, 12 micro-toys, 338 exercises, 162 bundled WAVs, and 14 offline browser labs run locally on any standard CPU laptop with zero GPU required.",
+      "answer_1line_zh": "完全可以：全书采用三卷双语结构，配套 36 套纯 NumPy 数学核、12 套微玩具、23 册独立习题册（exercises/，338 道练习）、4 营零 GPU 实战营（workshops/01..04/）、162 段随仓 WAV 与 14 枚浏览器互动实验室，全部零 GPU 运行，15 分钟即可在普通笔记本跑通首套实验。",
+      "answer_1line_en": "Yes—across its three-volume bilingual structure, all 36 pure-NumPy cores, 12 micro-toys, 23 standalone exercise workbooks (exercises_en/, 338 exercises), 4 zero-GPU workshops (workshops/01..04/), 162 bundled WAVs, and 14 offline browser labs run locally on any CPU laptop with zero GPU required.",
       "target_href_zh": "00a_quickstart.html#sec-1",
       "target_href_en": "00a_quickstart.html#sec-1",
       "related_lab": "lab01",
@@ -2301,8 +2301,8 @@
         "run chapter exercises locally",
         "list all tutorial audio demos"
       ],
-      "answer_1line_zh": "激活虚拟环境后在仓库根目录运行 `.venv/bin/python scripts/omni_lab.py list` 即可查看全部 26 篇章节、代码包与音频清单，用 `run ch04` 或 `run E22-09 --trace` 即可零 GPU 复现对应数学核。",
-      "answer_1line_en": "Run `.venv/bin/python scripts/omni_lab.py list` from the repo root to see all chapters, code packages, and WAV demos, then run e.g. `omni_lab.py run ch04` or `run E22-09 --trace` on CPU.",
+      "answer_1line_zh": "激活虚拟环境后在仓库根目录用 `.venv/bin/python scripts/omni_lab.py` 统一调度：`doctor` 环境自检、`list` 查章节与音频清单、`toy 01..12` 跑微玩具、`run ch04` 或 `run E22-09 --trace` 跑数学核、`check` 校验学生填空、`workshop smoke` 跑通 4 营零 GPU 实战营冒烟测试。",
+      "answer_1line_en": "From the repo root, use `.venv/bin/python scripts/omni_lab.py`: run `omni_lab.py doctor` for environment checks, `list` to browse chapters and WAV demos, `toy 01..12` for micro-toys, `run ch04` or `run E22-09 --trace` for chapter cores, `check` for student stubs, and `workshop smoke` to verify all 4 zero-GPU workshops.",
       "target_href_zh": "22_appendix-guide.html#sec-22-1-1",
       "target_href_en": "22_appendix-guide.html#sec-22-1-1",
       "related_lab": "lab01",

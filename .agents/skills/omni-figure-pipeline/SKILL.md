@@ -99,7 +99,7 @@ Legacy figure evidence pointers in `docs/figure-evidence.md` and `chapters{,_en}
 | `codes/chapters/ch00/io_contracts.py` | All 99 quant PNGs (Part 1 + Part 2) + EN twins | `make_quant_part{1,2}.py` + `make_figures_en.py` |
 | `codes/chapters/ch00/core/math_foundations.py` or `codes/chapters/ch00/quickstart_demo.py` | All 44 Part 1 quant PNGs + EN twins | `make_quant_part1.py` + `make_figures_en.py` |
 | `scripts/figure_dependencies.py` | All 55 Part 2 quant PNGs + EN twins | `make_quant_part2.py` + `make_figures_en.py` |
-| `codes/chapters/ch10/core/data_curriculum_mixer.py` | `fig54` (`ch09`, explicit dep in `portable_figure_report_checks.py`) | `make_quant_part2.py` + `make_figures_en.py` |
+| `codes/chapters/ch10/core/data_curriculum_mixer.py` | `fig54` (`ch11` / legacy `code_pkg: ch09`, explicit dep in `scripts/portable_figure_report_checks.py`) | `make_quant_part2.py` + `make_figures_en.py` |
 | `codes/chapters/**/core/*.py` (imported by Part 2) | Auto-tracked per chart via `scripts/figure_dependencies.py` | `make_quant_part2.py` + `make_figures_en.py` |
 | `scripts/quant_style.py` | All **169** ZH PNGs (99 quant + 70 concept `SourceScriptDigest`) + all **169** EN twins | `make_quant_part{1,2}.py` + `concept_part{1..5}.py` + `make_figures_en.py --strict-layout` |
 | `scripts/figure_en_translations.json` / `scripts/make_figures_en.py` | All 169 `figures_en/*.png` (`TranslationTableDigest` / `TranslationScriptDigest`) | Full `make_figures_en.py --strict-layout` |

@@ -27,7 +27,7 @@
 | 数字人、GUI 与 Audio-VLA | LivePortrait/Ditto/Audio2Face-3D/Avatar Forcing 口型同步、Voice-to-GUI、VITA-E/Audio-VLA/ListenVLA/VoiceGuard | 第 19 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch18/core/` + Sim-16 + Cat 8 |
 | 多语声调、临床、神经与生物 | 声调 $f_0$ 坍塌、语码转换、无障碍口吃、HeAR/OPERA、ECoG/sEMG/SPARC、Perch 2.0/BirdNET/NatureLM-audio | 第 20 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch19/core/` + Lab 1 声调预设 + Cat 9 |
 | 全局符号、跨仓轴序与数值陷阱 | `N1`–`N9` 符号铁律、跨仓张量轴序桥接、15 项高频数值陷阱复算（`E21-01`～`E21-15`） | 附录 A | `本仓库可运行基线` + `原理与选型` | 已实现 `appendix_a/core/` + HB-05 |
-| 学习路线、排障树与综合实战 | 分角色阅读路线、六级 Voice Agent 故障归因树、端到端验收打分（`E22-01`～`E22-12`，正文 12 题 / 8 张 CLI 卡）与双轨综合实战 | 附录 B + HB-07 | `本仓库可运行基线` + `外部参考实现` | 已实现 `appendix_b/core/` + HB-05 + HB-07 |
+| 选路卡与六级全链路排障树 | 分角色选路卡、六级 Voice Agent 全链路故障归因树、端到端验收打分（`E22-01`～`E22-12`，正文 12 题 / 8 张 CLI 卡）与双轨综合实战 | 附录 B + HB-07 | `本仓库可运行基线` + `外部参考实现` | 已实现 `appendix_b/core/` + HB-05 + HB-07 |
 | 关卡 3 进阶数学工具箱 | `§23.1`～`§23.6`：GRPO/GSPO/SAPO/CISPO/DAPO、连续流/OT 与块扩散、InfoNCE/FAD、FOA/SO(3)、Kingman/CTMC、Hessian/KKT | 附录 C | `本仓库可运行基线` + `原理与选型` | 已实现 `codes/chapters/appendix_c/verify_gate3.py`（`23.1`～`23.6`）+ `23_appendix-advanced-math.md` |
 | 经典多麦阵列底层 DSP 推导 | MVDR/GSC/WPE/NLMS/MUSIC 完整数学推导 | — | `明确排除` | 详见姊妹书 `microphone-array-signal-processing` |
 | 纯文本 CUDA 算子与 3DGS 光栅化 | FlashAttention PTX、3DGS 光栅化内核、射频雷达声呐、侵入式神经外科手术 | — | `明确排除` | 超出音频/全模态语言模型范围 |

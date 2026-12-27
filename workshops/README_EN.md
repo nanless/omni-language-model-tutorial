@@ -15,7 +15,7 @@ This directory holds the **four runnable, importable, unit-tested engineering wo
 
 ## Real Audio Asset Resolution
 
-The shared helper [`conftest.py`](conftest.py) recursively resolves bundled Audio Pack v2 WAV assets under [`assets/audio/v2/`](../assets/audio/v2/README.md) (`hero/` and `scenes/`) first and transparently falls back to the 18 bundled real WAV masters in [`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/). Across all four workshops, **20 smoke tests** run identically under both `pytest` and standard-library `unittest`.
+The shared helper [`conftest.py`](conftest.py) recursively resolves bundled Audio Pack v2 WAV assets under [`assets/audio/v2/`](../assets/audio/v2/README_EN.md) (`hero/` and `scenes/`) first and transparently falls back to the 18 bundled real WAV masters in [`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/). Across all four workshops, **20 smoke tests** run identically under both `pytest` and standard-library `unittest`.
 
 ## One-Command Verification and Per-Workshop Runs
 

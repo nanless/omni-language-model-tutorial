@@ -1,6 +1,6 @@
 # 维护者治理总账：CI 禁用 arXiv 编号黑名单、退役缩写、勘误正解与仓库迁移
 
-> **面向仓库维护者与 CI 审校人员（信息截止日期：2026-12-25）**。本文件与 [`HB-06`](../../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 按角色分工维护：本文件专供维护者执行引用防幻觉审计、黑名单同步与上游仓库规范路径核对；面向普通读者的选型方法论与 `L01`–`L29` 四层商用许可总账位于 `HB-06` 与交互式 [全景生态看板](../../site/ecosystem.html)。
+> **面向仓库维护者与 CI 审校人员（信息截止日期：2026-12-25）**。本文件与 [`HB-06`](../../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 按角色分工维护：本文件专供维护者执行引用防幻觉审计、黑名单同步与上游仓库规范路径核对；面向普通读者的选型方法论与 `L01`–`L29` 四层商用许可总账位于 `HB-06` 与交互式 [全景生态看板](../../site/ecosystem.html)（英文版见 [English Ecosystem Board](../../site_en/ecosystem.html)，[English summary](#english)）。
 
 ---
 
@@ -130,3 +130,14 @@
 | `MMAR` / `EmoBox` | `https://github.com/ddlBoJack/MMAR` / `https://github.com/emo-box/EmoBox` | 一手锁定（Apache-2.0 / MIT） |
 | `MiniXC/TTSDS` | `https://github.com/ttsds/ttsds` | 已迁至 `ttsds` 组织 |
 | `chenju2k/wavmark` | `https://github.com/wavmark/wavmark` | 已迁至 `wavmark` 组织 |
+
+---
+
+## English
+
+> **Maintainer Governance Summary (cutoff `2026-12-25`)**. This ledger complements [`HB-06`](../../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) by separating CI reference hygiene from reader-facing model selection and the `L01`–`L29` four-layer license registry published on the interactive [English Ecosystem Board](../../site_en/ecosystem.html) (Chinese edition: [Chinese Ecosystem Board](../../site/ecosystem.html)).
+
+1. **Permanent CI denylist (21 arXiv IDs & 6 retired acronyms)**: The single source of truth lives in [`scripts/book_manifest.json`](../../scripts/book_manifest.json) (`denylisted_arxiv_ids` and `retired_acronyms`) and is mirrored exclusively inside the fenced JSON block in Section 1 above. `scripts/audit_fact_preservation.py`, `scripts/quality_check.py`, `scripts/quality_check_en.py`, and `scripts/style_lint.py` enforce zero occurrences outside fenced code blocks across all repository Markdown prose and tables.
+2. **High-confusion citation & specification disambiguation**: Sections 2 and 3 record canonical primary identifiers (for example, `arXiv:2111.09344` for The People's Speech, `arXiv:2606.24648` for ParaPairAudioBench, `arXiv:2007.10310` for CoVoST 2, `arXiv:2309.09510` for Dynamic-SUPERB v1, and `arXiv:2505.13404` for NVIDIA Granary) alongside book-wide single-source technical facts (`NeuCodec` 8-D FSQ, `Mimi` 25 Hz / 10.0 s window, `EnCodec` `(2, 4, 5, 8)` strides, `Gemma 4` native-audio model boundary, and `Qwen3-Omni` vs. `Qwen3.5-Omni` licensing).
+3. **18 verified canonical upstream migrations**: Section 4 tracks moved or renamed upstream repositories written into `codes/chapters/ch00/SOURCES.lock.json` (such as `mistral-common`, `fairseq2`, `VITA-MLLM/Freeze-Omni`, `NVIDIA/audio-flamingo`, `verl-project/verl`, `zai-org/GLM-4-Voice`, `ttsds/ttsds`, and `wavmark/wavmark`).
+4. **Routine maintainer checks**: Run `.venv/bin/python scripts/audit_fact_preservation.py --mode check`, `.venv/bin/python scripts/style_lint.py --strict`, and `.venv/bin/python scripts/style_lint.py --strict --en` before every release or citation batch edit.

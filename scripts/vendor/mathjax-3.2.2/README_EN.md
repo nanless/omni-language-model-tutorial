@@ -25,7 +25,7 @@ The English speech rules come from the [official SRE 4.0.6 npm tarball](https://
 
 ## Build Verification and Assistive-Text Boundaries
 
-Run `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-25` (or single-edition `scripts/build_pdf.py` / `scripts/build_pdf_en.py`) from the repository root; see the [Build Toolchain Guide](../../README_EN.md) for the complete workflow. `check_mathjax_assets` verifies the full SHA-256 digests of all 9 active files—the main SVG script, the `boldsymbol` extension, the SRE browser interface, rule maps, SRE license, the unit-metric font, and the 2 SansSerif TOC fonts—and checks the presence of the MathJax license file.
+For local release builds, run `.venv/bin/python scripts/build_pdf.py --volume all --build-date 2026-12-25 &` and `.venv/bin/python scripts/build_pdf_en.py --volume all --build-date 2026-12-25 &`, followed by `wait`, as independent parallel processes from the repository root; `scripts/build_pdf_both.py` is restricted to stateless CI. See the [Build Toolchain Guide](../../README_EN.md) for the complete workflow. `check_mathjax_assets` verifies the full SHA-256 digests of all 9 active files—the main SVG script, the `boldsymbol` extension, the SRE browser interface, rule maps, SRE license, the unit-metric font, and the 2 SansSerif TOC fonts—and checks the presence of the MathJax license file.
 
 Any missing file or digest mismatch aborts the build immediately. When headless Chrome loads the metric font and the `base`/`en` rule maps at runtime, it re-verifies their full byte digests and tests rule initialization against a fixed fraction check—merely awaiting `ready` or checking for a non-empty string would miss silent degradation when `base.json` is absent.
 

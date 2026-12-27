@@ -333,7 +333,7 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "022": ("Voice Tax", "Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text.", "`Ch 1 §1.4`"),
     "023": ("Cepstral Mean and Variance Normalization (CMVN)", "Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt.", "`App A §21.3 / App B §22.3`"),
     "024": ("Mel-Frequency Cepstral Coefficients (MFCC)", "Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients.", "`Ch 2 §2.1`"),
-    "025": ("SpecAugment", "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.", "`Ch 2 §2.1 (Glossary)`"),
+    "025": ("SpecAugment", "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.", "`Ch 2 §2.1`"),
     "026": ("Self-Supervised Speech Representation Learning (Speech SSL)", "Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering.", "`Ch 2 §2.3`"),
     "027": ("2D Convolutional Subsampling Front-End", "Encoder entry block applying strided 2D convolutions across Mel time and frequency axes to compress $100\\ \\mathrm{Hz}$ frames down to $25\\text{–}6.25\\ \\mathrm{Hz}$.", "`Ch 2 §2.2`"),
     "028": ("Cross-Modal Audio Adapter / Projector", "Bridge module using frame-stacking linear layers, convolutions, or cross-attention to downsample acoustic encoder features into the LLM embedding space.", "`Ch 2 §2.4`"),
@@ -525,7 +525,7 @@ def render_english_section(
     lines: list[str] = [
         "## English",
         "",
-        f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `{cutoff}`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` to preserve automated guard assertions in `tests/test_skills_and_layout_guards.py`.",
+        f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `{cutoff}`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` so cross-references distinguish the two tables unambiguously.",
         "",
         "Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).",
         "",

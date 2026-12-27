@@ -41,12 +41,12 @@
 |---|---|---|
 | [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 26 篇主文档、8 篇研究手册（含 `HB-07`）、14 枚交互浏览器工具（6 Labs + 8 Sims）、169 张图、21 个禁用 arXiv ID、6 个退役简称、250 KB 单章上限与 50 MiB PDF 上限 | 由构建器、文风器与门禁共同读取 |
 | [`manifest_utils.py`](manifest_utils.py) | 共享严格 JSON 加载器，通过 `strict_json_loads` 拒绝重复键与非有限浮点，提供 `authored_*` 过滤函数 | 供脚本导入，无独立输出 |
-| [`language_bars.py`](language_bars.py) | 同步全仓 **138 份双语配对文档**（69 对：11 对根/导航文档 + 26 篇正文 + 8 篇研究手册 + 24 份习题册与索引）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
+| [`language_bars.py`](language_bars.py) | 同步全仓 **140 份双语配对文档**（70 对：12 对根/导航与资产文档 + 26 篇正文 + 8 篇研究手册 + 24 份习题册与索引）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
 | [`chapter_anchors.py`](chapter_anchors.py) | 在 `chapters/` 与 `chapters_en/` 编号标题前自动维护 GitHub 可见的 `<a name="sec-..."></a>` 显式锚点 | `--write` 同步；`--check` 只读核验 |
 | [`style_lint.py`](style_lint.py) | 只读教学文风、反幻觉与防膨胀审计（硬阻断与软遥测解耦）：硬阻断 `>250 KB` 章节、TeX 中文标点、21 个禁用 arXiv ID、6 个退役简称、40 位 SHA、占位符、测试泄漏、附录 A `N1/N5/N6/N7/N8` 记号冲突及极端长段/堆砌墙（单段 `>1200` 中文字符/`>360` 英文词/`>=8` 个 arXiv ID）；软遥测在 `--strict` 下非阻断，提示偏长段（`>580` 中文字符/`>175` 英文词/`>110` 英文单句词）、长/嵌套括号（`>120` 字符）、跳跃/惊悚/口语词与中度综述墙 | `--strict`、`--en`、`--verbose`、`--fail-on-soft`、`--max-soft-warnings`、`--max-zh-chars`、`--max-en-words`、`--max-paren-chars`；可传入指定文件或目录 |
 | [`prose_lint_en.py`](prose_lint_en.py) | 原生英文可读性与表达卫生检查器：校验英文章节与文档的句子节奏、机械翻译腔与格式卫生 | `--strict`、`--files <path...>` |
-| [`sync_ssot_artifacts.py`](sync_ssot_artifacts.py) | 校验并同步 2.0 双语单一事实源（符号基准、术语表与 [`docs/beginner_qa.json`](../docs/beginner_qa.json) 96 问自然语言检索数据） | `--check`、`--write` |
-| [`extract_exercises_v2.py`](extract_exercises_v2.py) | 将各章与附录习题抽取并校验为独立双语习题册（`exercises/` 与 `exercises_en/`，共 23 + 23 册、332 分章题 + 6 附录 C 题 = 338 题） | `--check`、默认抽取 |
+| [`sync_ssot_artifacts.py`](sync_ssot_artifacts.py) | 校验、渲染并导出 2.0 双语单一事实源（符号基准、术语表与 [`docs/beginner_qa.json`](../docs/beginner_qa.json) 96 问自然语言检索数据） | `--check`、`--render-symbols-md`、`--lang {zh,en}`、`--export-dir <dir>`、`--root <path>` |
+| [`extract_exercises_v2.py`](extract_exercises_v2.py) | 中文习题册一次性抽取脚本（非幂等）：将未拆离章节中的习题抽取至 `exercises/`（共 23 册、332 分章题；另 6 题在附录 C，全书 338 题）；已完成习题拆离的仓库勿直接重跑，以免覆盖清单与 `exercises/README.md`；双语校验由 `check_exercise_catalog.py` 与 `quality_check{,_en}.py` 承担 | 无 CLI 参数（一次性迁移用，勿在已分离仓库重复执行） |
 | [`build_markdown_helpers.py`](build_markdown_helpers.py) | 共享 Markdown 数学、代码块与有序列表缩进边界保护器、锚点清理及 TeX 中文标点检查，防止表格解析误切公式内竖线或 3 空格续行拆裂 `<ol start="2">` | 供构建器与文风器导入 |
 | [`shared_content_render.py`](shared_content_render.py) | Web 与 PDF 共享的纯内容渲染原语（Markdown、折叠块、公式锚点与图号引用），与站点导航及样式解耦以防纯站内改动触发 PDF 摘要失效 | 供 `build_site.py` 与 `build_pdf.py` 导入 |
 | [`omni_lab.py`](omni_lab.py) | 全书统一语义 CLI 路由，提供 **8 个子命令**（`list`、`labs`、`run`、`audio`、`doctor`、`toy`、`check`、`workshop`），按 `book_manifest.json` 的 `code_pkg` 路由全部 26 章练习、12 套微玩具、4 营实战营与 14 枚交互工具 | `omni_lab.py list|labs|run|audio|doctor|toy|check|workshop` |
@@ -66,7 +66,7 @@
 | [`concept_part4.py`](concept_part4.py) | `fig130`～`fig142`（13 张概念/视觉证明图） | 第 17～20 章、附录 A～C | `figures/fig130`～`fig142_*.png`（256 色量化） |
 | [`concept_part5.py`](concept_part5.py) | `fig143`～`fig154` 与 `fig165`～`fig167`（15 张入门概念引导图） | 导读、入门前哨与第 0～17 章重点直觉桥接 | `figures/fig143`～`fig154_*.png` 与 `fig165`～`fig167_*.png`（256 色量化） |
 
-含上述两份定量汇总文件在内，[`reports/`](../reports/) 下共包含 21 份文件：其中 13 份核心发布证据与快照台账在 [`docs/README.md`](../docs/README.md) 统一索引，另含 8 份 Phase 2 章节映射与结构守恒基线 JSON（供 `verify_phase2_conservation.py` 与便携 CI 守卫）。除上述 7 个中文制图脚本外，本类还包含 **10 项**配套模块、翻译词表与 SVG 渲染工具：
+含上述两份定量汇总文件在内，[`reports/`](../reports/) 下共包含 21 份文件：其中 13 份核心发布证据与快照台账在 [`docs/README.md`](../docs/README.md) 统一索引，另含 8 份章节映射与结构守恒基线 JSON（供 `verify_phase2_conservation.py` 与便携 CI 守卫）。除上述 7 个中文制图脚本外，本类还包含 **10 项**配套模块、翻译词表与 SVG 渲染工具：
 
 | 文件 | 作用 | 参数 / 产出 |
 |---|---|---|
@@ -92,13 +92,13 @@
 | [`site_data_bundle.py`](site_data_bundle.py) | 编译离线前端结构化数据包：汇总 151 条双语术语、268 仓锁表、七组 SOTA 矩阵、6-Tab 生态看板、96 问检索数据与 14 枚浏览器交互工具，支持 `--check` 校验 | `site{,_en}/assets/{glossary,ecosystem,labs}_data.js` |
 | [`legacy_redirects.py`](legacy_redirects.py) | 维护并校验 28 份旧章号 HTML 重定向页与跨文件片段跳转表（读取 `legacy_redirects.json`） | `site{,_en}/` 旧章号重定向 HTML |
 | [`serve_site.py`](serve_site.py) | 零依赖本地 HTTP 静态预览服务器：支持 RFC 9110 `Range` `206 Partial Content` 音频拖动、路径白名单及 `403`/`416` 边界防护 | `serve_site.py --host 127.0.0.1 --port 8877` |
-| [`build_audio_pack_v2.py`](build_audio_pack_v2.py)、[`audit_audio_v2.py`](audit_audio_v2.py) | 确定性构建并只读审计 Audio Pack v2（`assets/audio/v2/` 含 23 段专有教学 WAV，`MANIFEST_V2.json` 共索引 37 段含 14 复用真实母源；全仓随仓 WAV 达 162 段） | `assets/audio/v2/`、`MANIFEST_V2.json`；`--check` 离线只读校验 |
+| [`build_audio_pack_v2.py`](build_audio_pack_v2.py)、[`audit_audio_v2.py`](audit_audio_v2.py) | 确定性构建并只读审计 Audio Pack v2（`assets/audio/v2/` 含 23 段专有教学 WAV，`MANIFEST_V2.json` 共索引 37 段含 14 复用真实母源；全仓随仓 WAV 达 162 段） | `assets/audio/v2/`、`MANIFEST_V2.json`；`build_audio_pack_v2.py --check` 与 `audit_audio_v2.py [--manifest <path>] [--json]` |
 | [`build_audio_peaks.py`](build_audio_peaks.py)、[`apply_real_voice_fade.py`](apply_real_voice_fade.py) | 纯标准库提取全仓 WAV 的 160 点归一化波形包络供网页拖动渲染；为 `real_voice` 真实音频施加 15 ms 尾部余弦淡出并同步 `MANIFEST.json` | `assets/audio/audio_peaks.json`（`89.8 KiB` / 162 段）、`assets/audio/real_voice/MANIFEST.json` |
 | [`site_search.py`](site_search.py) | 确定性离线全文检索索引构建与安全校验器：聚合 26 篇章节、8 篇研究手册、23 册习题册、151 条双语术语表、96 问自然语言问答、338 道习题与 14 枚交互浏览器工具，按 `\u003c` 转义输出零外部依赖的 `search_index.js` 与纯 DOM `site_search.js`，并由 `quality_check{,_en}.py` 校验 `site_digest` | `site{,_en}/search_index.js`、`site{,_en}/site_search.js` |
 | [`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)、[`build_pdf_both.py`](build_pdf_both.py) | 构建中英标签化三卷 A4 出版 PDF：支持 `--volume vol1_core\|vol2_frontiers_handbooks\|vol3_workbook_reference\|all\|legacy` 及默认兼容主册（`dist/` 共入库 8 份 PDF）；本地正式构建用独立双进程并行，`build_pdf_both.py` 限无状态 CI | `dist/combined*.html`（Git 忽略）、`dist/omni-lm-tutorial-vol{1,2,3}.pdf`、`dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`、[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf)、[`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) |
 | [`verify_pdf_math_preflight.py`](verify_pdf_math_preflight.py) | 只读 TeX 语法与本地 MathJax 3.2.2 预检器：在无头 Chrome 打印前拦截双上下标、未登记中文公式标注及 `<merror>` 节点 | 只读预检报告（不写入 `dist/`） |
 | [`pdf_input_identity.py`](pdf_input_identity.py)、[`publication_inputs.py`](publication_inputs.py) | 汇总网页与 PDF 共享输入依赖；在打印前后核对规范 HTML 与源摘要，写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate` 防止源产物漂移 | 供站点、PDF 构建器与门禁导入 |
-| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 当前三卷入库基线（`2026-12-25`）：中文三卷合计 `901 页 / 42.31 MiB`（卷一 `406`、卷二 `219`、卷三 `276`），英文三卷合计 `936 页 / 36.79 MiB`（卷一 `438`、卷二 `226`、卷三 `272`）。完整核对记录见 PDF 阅读清单 |
+| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 当前三卷入库基线（`2026-12-25`）：中文三卷合计 `901 页 / 42.31 MiB`（卷一 `406`、卷二 `219`、卷三 `276`），英文三卷合计 `936 页 / 36.79 MiB`（卷一 `438`、卷二 `226`、卷三 `272`）。完整核对记录见 [PDF 阅读清单](../docs/pdf-reading-check.md) |
 | [`compare_pdf_editions.py`](compare_pdf_editions.py) | 对比同一语种两份构建版 PDF 的字节差异与关键阅读性指标，供跨宿主机重印复核 | 输出对比摘要报告 |
 | [`stage_pages.py`](stage_pages.py)、[`release_record.py`](release_record.py) | 按 GitHub Pages 发布口径组装离线站点包并核对站内相对链接，生成不可变发布清单与校验记录 | `_pages/` 暂存包、`release-record.json` |
 | [`evidence_search.py`](evidence_search.py)（配 [`evidence_search.html`](evidence_search.html)） | 将已登记的一手阅读证据索引渲染为离线自包含检索页，由 `stage_pages.py` 打包入 `_pages/`（不由 `build_site*.py` 写入 `site/` 或 `site_en/`） | 供 `stage_pages.py` 打包入 `_pages/` |
@@ -112,9 +112,9 @@
 | [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 169 张中文图、169 张英文图与 99 份分图 JSON 报告（覆盖 `729` 条数值模式路径、`54` 项物理/领域断言与 `2,930` 项 SHA-256 摘要） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
 | [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 268 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，201 默认可拉取 + 67 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`）与 [`check-labs-browser.mjs`](../assets/readme/lab/check-labs-browser.mjs) | 零依赖 Node 契约核验覆盖全部 14 枚交互浏览器工具（6 Labs + 8 Sims：离线策略、14 工具切换器、`?lang=en` 零 CJK，并对 6 个综合实验室校验确定性数学核与 WAV 不变量）；`check-labs-browser.mjs` 另提供 Node 22+ 无头 Chrome 真实浏览器渲染与 390/1366 视口核验 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配、英文界面/Canvas 残留 CJK 或无头渲染异常 |
-| [`quality_check.py`](quality_check.py) | 中文主发布门禁：26 篇正文 + 8 篇研究手册 + 23 册习题册、`\tag{c-k[a]}` 单调性（支持字母子号 `#eq-c-ka`）、相对链接、169 张中文图与 99 份报告、14 枚交互浏览器工具（9 枚含音频）、268 仓 `SOURCES.lock.json`、61 个 `site/` 活页页面（+28 重定向 = 89 HTML；全仓 162 段随仓 WAV）与中文 PDF/UA-1 | 断链、非单调公式号/子号、未登记 `real_voice` WAV、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
-| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：138 份双语顶栏、26 篇英文正文 + 8 篇英文手册 + 23 册英文习题册、中英 `\tag{c-k[a]}` 与练习锚点 1:1 一致、169 张英文图、61 个 `site_en/` 活页页面（+28 重定向 = 89 HTML；全仓 162 段随仓 WAV）与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、138 份顶栏、双语文风与英文散文检查（可选 `--fail-on-soft-style`）、首页/SVG、浏览器实验室、268 仓锁表、`relocate_evidence_lines.py --check`、证据/榜单/双语分诊/音频与 Audio Pack v2/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、893 项单元测试（86 个测试套件）与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名；支持 `--fail-on-soft-style` |
+| [`quality_check.py`](quality_check.py) | 中文主发布门禁：26 篇正文 + 8 篇研究手册 + 23 册习题册、`439` 单编号 / 共 `442` 正文公式 `\tag{c-k[a]}` 单调性（支持字母子号 `#eq-c-ka`）、相对链接、169 张中文图与 99 份报告、14 枚交互浏览器工具（9 枚含音频）、268 仓 `SOURCES.lock.json`、61 个 `site/` 活页页面（+28 重定向 = 89 HTML；全仓 162 段随仓 WAV）与中文 PDF/UA-1 | 断链、非单调公式号/子号、未登记 `real_voice` WAV、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
+| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：140 份双语顶栏（70 对）、26 篇英文正文 + 8 篇英文手册 + 23 册英文习题册、中英 `439` 单编号 / 共 `442` 正文公式 `\tag{c-k[a]}` 与练习锚点 1:1 一致、169 张英文图、61 个 `site_en/` 活页页面（+28 重定向 = 89 HTML；全仓 162 段随仓 WAV）与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、140 份顶栏、双语文风与英文散文检查（可选 `--fail-on-soft-style`）、首页/SVG、浏览器实验室、268 仓锁表、`relocate_evidence_lines.py --check`、证据/榜单/双语分诊/音频与 Audio Pack v2/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、893 项单元测试（86 个测试套件）与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名；支持 `--fail-on-soft-style` |
 
 除主发布门禁外，以下专项脚本负责插图证据、练习复核、一手文献、基准核验、双语审校与音频回放（标注“CI”者已接入 `run_portable_ci.py`）：
 
@@ -128,7 +128,7 @@
 | [`bilingual_triage.py`](bilingual_triage.py)、[`review_bilingual.py`](review_bilingual.py) | **CI**（分诊）+ 独立审校：定位中英成对章节、公式与表格并路由双语审校提示，防止词面匹配冒充终审定稿 | 默认只读核验 |
 | [`audit_audio_inventory.py`](audit_audio_inventory.py)、[`replay_duplex.py`](replay_duplex.py) | **CI**：独立于生成器核验 18 段真实母源 + 9 段 LibriVox 切片 + 112 段章节对照 WAV（共 139 段）的 PCM16 声学清单，并在内存中回放第 9 章双声道全双工 WAV（Audio Pack v2 专有 23 段教学 WAV 另由 `audit_audio_v2.py` 核验，全仓随仓 WAV 合计 162 段） | `replay_duplex.py --check reports/replay_duplex.json` |
 | [`audit_fact_preservation.py`](audit_fact_preservation.py) | **CI**：语义事实保真、跨文件截止日期一致性与公式差异门禁（Formula Diff Guard），核查 21 个禁用 arXiv ID 零泄漏及块级公式符号/算符变更 | `--chapters`、`--baseline-ref`、`--mode check|report` |
-| [`verify_phase2_conservation.py`](verify_phase2_conservation.py) | **CI**：结构重排守恒核验工具，在 `run_portable_ci.py` 中分别以 `--mode migration`（对比 `2996be9` 与批准差值）和 `--mode baseline`（锁定 Batch 5 基线）执行 | `--verify --mode baseline|migration` |
+| [`verify_phase2_conservation.py`](verify_phase2_conservation.py) | **CI**：章节结构守恒核验工具，在 `run_portable_ci.py` 中分别以 `--mode migration`（核验章节映射与批准差值守恒）和 `--mode baseline`（核验现行锁定结构基线快照）执行 | `--verify --mode baseline|migration` |
 | [`verify_site_browser.mjs`](verify_site_browser.mjs) | 零第三方依赖真实浏览器 CDP 自动化验收脚本（Node 22+）：验证 `serve_site.py` 的 HTTP `206 Partial Content` / `416` / `403`、零 JS 报错与零外链 CDN、`1440×900` 与 `1280×800` 零横向溢出、SVG 越界/文本重叠、裸露 Markdown/尖括号吞字及搜索弹窗 | `node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html` |
 | [`learning_path.py`](learning_path.py)、[`listening_panel.py`](listening_panel.py) | 独立教学辅助：交互式重演 4 个导学定位案例；准备离线盲听文件夹或分析固定真实母源衍生对照 WAV 实验 | 按需从 CLI 调用 |
 
@@ -196,7 +196,7 @@ done
 .venv/bin/python scripts/concept_part5.py
 .venv/bin/python scripts/make_figures_en.py --strict-layout
 
-# 3. 重绘 45 对章节教学 SVG（6 个中文渲染脚本统一由 build_all.py 调度 + 英文重排）、6 张主页 SVG、151 条术语表、显式锚点与 138 份双语顶栏
+# 3. 重绘 45 对章节教学 SVG（6 个中文渲染脚本统一由 build_all.py 调度 + 英文重排）、6 张主页 SVG、151 条术语表、显式锚点与 140 份双语顶栏
 .venv/bin/python scripts/svg_kit/build_all.py
 .venv/bin/python scripts/svg_kit/build_all.py --check
 .venv/bin/python scripts/make_svgs_en.py

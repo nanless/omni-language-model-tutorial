@@ -1,5 +1,7 @@
 # Audio Pack v2 音频资产包
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本目录存放全书第二代音频资产包（`omni_audio_pack_v2`），与既有真实录音目录 [real_voice](../real_voice/) 并行共存、互不覆盖。
 
 ## 核心数字与来源分层

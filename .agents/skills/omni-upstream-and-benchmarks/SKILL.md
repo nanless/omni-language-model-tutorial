@@ -37,7 +37,10 @@ Every upstream entry tracks four distinct license layers: **code**, **weights**,
 ## 4. Cross-Pipeline Blast Radius
 
 - **Quantitative figures** (see [`omni-figure-pipeline`](../omni-figure-pipeline/SKILL.md) §6): `codes/chapters/ch00/SOURCES.lock.json` invalidates `fig68`; `reports/snapshots/2026-12.json` invalidates `fig26/49/52/53/67`; `reports/benchmark_sources.json` invalidates `fig26/67` (plus EN twins).
-- **Static course sites** (see [`omni-release-and-ci`](../omni-release-and-ci/SKILL.md) §2): edits to `codes/chapters/ch00/SOURCES.lock.json`, `reports/snapshots/2026-12.json`, or `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` (`HB-06`) invalidate BOTH `site/` and `site_en/` (including `ecosystem.html` data bundles and handbook pages) and require rebuilding both sites via `scripts/build_site.py` + `scripts/build_site_en.py` (PDFs unaffected unless figure PNGs also change).
+- **Static course sites & three-volume PDFs** (see [`omni-release-and-ci`](../omni-release-and-ci/SKILL.md) §2):
+  - `reports/snapshots/2026-12.json` invalidates **BOTH `site{,_en}/` AND ALL 3 volumes of `dist/*.pdf`** (hashed directly by `scripts/build_pdf.py:pdf_source_digest()`) **plus 5 quant figures** (`fig26/49/52/53/67` and EN twins);
+  - `codes/chapters/ch00/research{,_en}/06_benchmarks_errata_and_licenses.md` (`HB-06`) invalidates **BOTH `site{,_en}/` AND Vol. II PDF** (`vol2_frontiers_handbooks`);
+  - `codes/chapters/ch00/SOURCES.lock.json` alone invalidates **ONLY `site{,_en}/`** (including `ecosystem.html` data bundles) and does **not** directly invalidate PDF digests unless `fig68` PNGs are also rebuilt.
 
 ## 5. Verification Commands
 
