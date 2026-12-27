@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="400021604a0e">
+<meta name="tutorial-source-digest" content="088fed73a206">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -610,7 +610,7 @@ $$</p>
 <h3 id="sec-7-4-4">7.4.4 长时序多跳、音视频冲突与开放式音频幻觉</h3>
 <p>推向半小时以上录音或音视频流时，模型面临三类新壁垒（完整基准检索见 <a href="../site/ecosystem.html"><code>ecosystem.html</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>）：① <strong>长窗多跳断链</strong>：<code>AF-Next</code> 用 <code>[t_start, t_end]</code> 坐标钉回 30 min 录音，而小时级 <strong>VoiceGiraffe</strong>（<code>2605.27976</code>）与 <strong>SAKURA</strong>（<code>2505.13237</code>）表明模型常单跳听对却在第二步常识传导断链；② <strong>视觉劫持音频</strong>：2 FPS 视频 token 数常是音频的十倍以上，当视觉加文本误导边距之和压过声学边距时便会“看画编声”（<code>Daily-Omni</code> 前沿已过 <code>85%</code>，复杂协同 <code>WorldSense</code> 仍徘徊 <code>63%～65%</code>）；③ <strong>开放式音频幻觉</strong>：选择题易掩盖胡编细节，<strong>MISHAP-Bench</strong>（12,000 条开放式细则评测）显示即便是前沿长上下文闭源模型，开放式幻觉率仍超过三成。</p>
 <h3 id="sec-7-4-5">7.4.5 测试时计算扩展：反事实验证、工具回听与边想边说</h3>
-<p>突破单链稀释的测试时扩展沿三条正交路径展开：① <strong>声学反事实验证器</strong>：遮蔽目标声段对比答案概率变化，剔除“遮掉声音照样猜对”的纯文本偏置（<a href="https://arxiv.org/html/2612.13543v1">Not All Audio Counts，<code>2612.13543v1</code></a>）；② <strong>工具增强 Audio CoT</strong>：保留原波形，低帧率粗扫后调用 <code>replay_segment(t1, t2, fps=100)</code> 或第 8 章分离器局部重听，根治 <code>E07-06</code> 计数塌陷；③ <strong>流式边想边说</strong>：<code>Step-Audio-R1.1</code>、<code>StepAudio 3 Realtime</code>（<code>2609.14005</code>）与 <code>Gemini 4 Live</code> 借双脑解耦或分级 <code>thinking_level</code> 兼顾低首包与后台深思（见第 9～10 章）。</p>
+<p>突破单链稀释的测试时扩展沿三条正交路径展开：① <strong>声学反事实验证器</strong>：遮蔽目标声段对比答案概率变化，剔除“遮掉声音照样猜对”的纯文本偏置（<a href="https://arxiv.org/html/2612.13543v1">Not All Audio Counts，<code>2612.13543v1</code></a>）；② <strong>工具增强 Audio CoT</strong>：保留原波形，低帧率粗扫后调用 <code>replay_segment(t1, t2, fps=100)</code> 或第 8 章分离器局部重听，根治 <code>E07-06</code> 计数塌陷；③ <strong>流式边想边说</strong>：<code>Step-Audio-R1.1</code>、<code>StepAudio 3 Realtime</code>（<code>2609.14005</code>）与 <code>Gemini Live 1</code>（<code>gemini-live-1</code>）借双脑解耦或分级 <code>thinking_level</code> 兼顾低首包与后台深思（见第 9～10 章）。</p>
 <hr />
 <h2 id="sec-7-5">7.5 [★★ 进阶选读] 机理可解释性：层级 U 形律与免重训表征去幻觉</h2>
 <h3 id="sec-7-5-1">7.5.1 层级表征 U 形律与“看对了却乱说”的因果诊断</h3>
@@ -718,7 +718,7 @@ $$</p>
 </blockquote>
 <h3 id="h3-配套动手微玩具与独立习题册-e07-01-e07-16-共-16-题">配套动手微玩具与独立习题册（E07-01 ～ E07-16，共 16 题）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>16 道零 GPU 分阶练习（E07-01 ～ E07-16）</strong>已独立迁入《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>16 道零 GPU 分阶练习（E07-01 ～ E07-16）</strong>收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy03</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 03</code>，亲耳对比“副语言语调与声学特征诊断”（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
 <li><strong>打开本章完整习题与分步解析</strong>：<a href="ex07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 配套习题册（16 题）</a></li>
@@ -736,7 +736,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_multistream-omni-architectures.html">← 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>400021604a0e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>088fed73a206</code></div>
     </footer>
   </main>
   </div>

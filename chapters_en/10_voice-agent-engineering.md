@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/10_voice-agent-engineering.md) ｜ **English**
 
-> **Estimated Reading Time**: Core track **45 min** ｜ With 6-clip distortion listening & three-track cost sandbox **70 min**
+> **Estimated Reading Time**: Core track **45 min** | With 6-clip distortion listening & three-track cost sandbox **70 min**
 >
 > **Skip-to-Audio-Delta (for LLM Engineers)**: If you already know microservice RPCs, token streaming, and LLM bills, shipping a production Voice Agent hits **4 failure modes that text apps never face**:
 > 1. **8-Traffic-Light Tail Amplification (§10.2)**: Even if all 8 chained stages hit `95%` green lights independently, the chance of an all-green turn drops to $0.95^8 \approx 66\%$—stalling past one second once every three turns.

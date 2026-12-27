@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex11_data-engineering-and-multimodal-pretraining.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md) (**8** exercises: `E11-01–E11-08`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **8** zero-GPU exercises and progressive solutions (`E11-01–E11-08`) for [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 11: Audio Data Engineering, Dataset Curation & Multimodal Pretraining](../chapters_en/11_data-engineering-and-multimodal-pretraining.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch11`

@@ -245,6 +245,7 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
                 check=True,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
             )
             results = json.loads(proc.stdout)
 
@@ -333,6 +334,7 @@ class TestV2GlossaryAndEcosystemFrontendJS(unittest.TestCase):
                 check=True,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
             )
             res = json.loads(proc.stdout)
             self.assertGreaterEqual(res["zhCount"], 200)
@@ -401,6 +403,7 @@ class TestV2GlossaryAndEcosystemFrontendJS(unittest.TestCase):
                 check=True,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
             )
             res = json.loads(proc.stdout)
             self.assertEqual(res["aliasCheck"]["wizard"], "tab-wizard")

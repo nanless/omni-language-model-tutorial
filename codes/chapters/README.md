@@ -6,7 +6,7 @@
 
 23 套入口共有 338 个注册键，[`review_exercises.py`](../../scripts/review_exercises.py) 共核验 342 条目录记录（含 338 道正文稳定编号练习与 4 道仅 CLI 扩展题 `E11-09`～`E11-12`）。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 默认列表展示 8 张排障卡（`C01`–`C08`），同时全部 12 道正文题均支持 `--exercise E22-01`–`E22-12` 独立运行；附录 C 的 `E23-01` 对应主键 `23.1`（兼容旧别名 `22.1` / `21.1`）。
 
-下表共索引 **58 个 `core/*.py` 模块**：含 36 个 Track B 之前规划的逻辑核、2 个 Track B 新增模块——即 `ch03/core/tonal_pitch_collapse.py` 与 `ch05/core/codeswitch_lal.py`——以及 `ch14`～`ch19` 拆分的 20 个子模块；另在 [`ch00/handbook_inputs.py`](ch00/handbook_inputs.py) 提供面向 HB-01 的可选 Torch 音频适配器（由 `tests/test_revision_handbooks.py` 覆盖测试），在 [`ch00/real_audio_loader.py`](ch00/real_audio_loader.py) 提供 18 段真实母源 WAV（`assets/audio/real_voice/downloaded/`）的确定性重采样、RMS 归一化与 SHA-256 溯源加载器。
+下表共索引 **58 个 `core/*.py` 模块**，对应全书 36 套纯 NumPy 教学逻辑核，涵盖普通话声调模块 `ch03/core/tonal_pitch_collapse.py`、语码转换模块 `ch05/core/codeswitch_lal.py` 以及 `ch14`～`ch19` 下的 20 个细分模块；另在 [`ch00/handbook_inputs.py`](ch00/handbook_inputs.py) 提供面向 HB-01 的可选 Torch 音频适配器（由 `tests/test_revision_handbooks.py` 覆盖测试），在 [`ch00/real_audio_loader.py`](ch00/real_audio_loader.py) 提供 18 段真实母源 WAV（`assets/audio/real_voice/downloaded/`）的确定性重采样、RMS 归一化与 SHA-256 溯源加载器。
 
 ## 按章运行
 
@@ -115,7 +115,7 @@ Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/p
 
 注：全部 18 套生成器均原生支持 `--guide --lang zh` 与 `--lang en` 双语导听。
 
-除上述基于 18 段真实音频母源衍生的 112 段确定性对照音频外，仓库还在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片（合计 `0.66 MiB`，Public Domain Mark 1.0），并在 [`assets/audio/v2/`](../../assets/audio/v2/README.md) 随仓提供 Audio Pack v2 新建 23 段 WAV（[`MANIFEST_V2.json`](../../assets/audio/v2/MANIFEST_V2.json) 索引 37 段含 14 复用真实母源），全仓随仓 WAV 合计 **162 段**，分别由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 与 [`scripts/audit_audio_v2.py`](../../scripts/audit_audio_v2.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
+除上述基于 18 段真实音频母源衍生的 112 段确定性对照音频外，仓库还在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片（合计 `0.66 MiB`，Public Domain Mark 1.0），并在 [`assets/audio/v2/`](../../assets/audio/v2/README.md) 随仓提供 23 段 Audio Pack v2 专有教学 WAV（[`MANIFEST_V2.json`](../../assets/audio/v2/MANIFEST_V2.json) 索引 37 段含 14 复用真实母源），全仓随仓 WAV 合计 **162 段**（18 段真实母源 + 9 段 LibriVox 切片 + 112 段章节对照 + 23 段 Audio Pack v2 专有教学 WAV），分别由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 与 [`scripts/audit_audio_v2.py`](../../scripts/audit_audio_v2.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
 
 本仓库另配 14 枚免安装双语离线交互工具（6 个综合浏览器实验室 + 8 枚章节微模拟器），其中 **9 枚含音频/Audio Pack v2 听诊条**（Lab 1/3/4/5/6 与 Sim-01/02/13/16），全部支持 `?embed=1&tab=<name>`，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)。Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页，可在浏览器端直接试听并触发关键失效反例。
 

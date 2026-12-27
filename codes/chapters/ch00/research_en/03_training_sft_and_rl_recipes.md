@@ -51,7 +51,7 @@ with out_path.open("w", encoding="utf-8") as f:
         print(f"[Sanity] {pathlib.Path(rel).name:<24s} | {info.duration:.2f}s @ {info.samplerate}Hz -> ~{est_tokens} audio tokens")
 ```
 
-After verifying three valid paths and `25–32` estimated audio tokens, launch a 30-step overfit smoke run on a single 16–24 GiB GPU (in 2–5 minutes, `train_loss` drops rapidly from `~2.5` to `< 0.1`):
+After verifying three valid paths and `48–52` estimated audio tokens, launch a 30-step overfit smoke run on a single 16–24 GiB GPU (in 2–5 minutes, `train_loss` drops rapidly from `~2.5` to `< 0.1`):
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 swift sft \

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="20570d9ff23e">
+<meta name="tutorial-source-digest" content="316aafe1cdad">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -161,7 +161,7 @@ window.MathJax = {
 <p><strong>Skip-to-Audio-Delta (for LLM Engineers)</strong>: Already comfortable with Transformers, GQA, and KV caching? Skim Section 1 for the <code>6,000×</code> rate gap and three latency tiers, then jump straight into <a href="01_problem-definition.html">Chapter 1</a> and <a href="02_acoustic-frontends-ssl.html">Chapters 2–3</a> to pick up acoustic front-ends, neural codecs, and full-duplex timing. If audio signal processing is new to you, start with the four-week roadmap below via the Quickstart.</p>
 </blockquote>
 <p>Whisper <em>"rebook my morning flight"</em> to your phone, and a modern voice assistant has to do far more than transcribe words. It needs to hear the urgency in your voice, separate you from a boarding announcement in the background, and stop speaking the instant you cut in to change your mind. Built as an open-source course paced like Stanford CS224S, this tutorial starts from raw one-dimensional air-pressure samples and moves in physical causal order through speech, general audio, and omni-modal language models—from mathematical foundations to real-time systems engineering.</p>
-<p>Every chapter, zero-GPU Python script, 12 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the <a href="../site_en/glossary.html">Interactive Plain-Language Glossary (<code>glossary.html</code>)</a>, the <a href="../site_en/ecosystem.html">Ecosystem &amp; Cost Dashboard (<code>ecosystem.html</code>)</a>, and the unified command-line launcher <code>python3 scripts/omni_lab.py list --lang en</code>.</p>
+<p>Every chapter, zero-GPU Python script, 12 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the <a href="../site_en/glossary.html">Interactive Plain-Language Glossary (<code>glossary.html</code>)</a>, the <a href="../site_en/ecosystem.html">Ecosystem &amp; Cost Dashboard (<code>ecosystem.html</code>)</a>, and the unified command-line launcher <code>.venv/bin/python scripts/omni_lab.py list --lang en</code>.</p>
 <figure id="fig-svg_overview_roadmap" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_overview_roadmap.svg" title="Open full-size figure"><img alt="Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents" src="../figures_en/svg/svg_overview_roadmap.svg" /></a><figcaption>Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents</figcaption></figure>
 <p>Read the roadmap above from left to right in physical causal order. First, front-ends and codecs compress continuous <code>16–24 kHz</code> waveforms into compact discrete tokens. Next, multi-stream backbones unify listening, speaking, and vision. Finally, real-time duplex control, post-training alignment, and evaluation gates turn research prototypes into shippable voice systems.</p>
 <hr />
@@ -212,7 +212,12 @@ window.MathJax = {
 <hr />
 <p><a name="sec-2"></a></p>
 <h2 id="sec-2">2. Course Syllabus: Three Volumes &amp; 26 Core Chapters</h2>
-<p>The tutorial separates conceptual understanding from hands-on drills and cluster recipes across three companion volumes. <strong>Volume I (26 core chapters)</strong> focuses on physical intuition, step-by-step derivations, and engineering trade-offs. <strong>Volume III (<code>exercises_en/</code>) plus 12 audible micro-toys</strong> turn every mechanism into zero-GPU code checks. <strong>Eight practical handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> supply multi-GPU training recipes, source walkthroughs, and production deployment checklists.</p>
+<p>The tutorial separates core principles, frontier recipes, and drills into three companion volumes:</p>
+<ul>
+<li><strong>Volume I (Overview, <code>00a</code>, and Chapters 0–16)</strong>: builds the beginner-first core spine covering physical intuition, step-by-step derivations, and engineering trade-offs.</li>
+<li><strong>Volume II (Chapters 17–20 plus handbooks <code>HB-00</code>–<code>HB-07</code>)</strong>: pairs frontier audio modalities with multi-GPU training recipes, source walkthroughs, and production deployment checklists.</li>
+<li><strong>Volume III (<code>exercises_en/</code> plus Appendices A/B/C)</strong>: holds all 338 zero-GPU exercises and 12 micro-toys alongside global notation tables, the six-layer fault triage tree, and on-demand proofs.</li>
+</ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Course Module / Chapters)"><table>
 <thead>
 <tr>
@@ -380,13 +385,13 @@ window.MathJax = {
 <p>There is no need to memorize jargon or formulas up front. In the <a href="00a_quickstart.html">Quickstart</a> right ahead, ten minutes is all it takes to run your environment health check, hear a 3.20-second cafe order fall apart under bad sampling and single-stage quantization, and run your first pure-NumPy speech pipeline. Whenever you are ready, turn the page and dive in.</p>
 <hr />
 <blockquote>
-<p>Next: <a href="00a_quickstart.html">Quickstart: Hear Sound Collapse &amp; Run Your First Zero-GPU Lab in 10 Minutes</a> ｜ <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Sequence Attention Foundations</a> ｜ <a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox</a></p>
+<p>Next: <a href="00a_quickstart.html">Quickstart: Hear Sound Collapse &amp; Run Your First Zero-GPU Lab in 10 Minutes</a> | <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Sequence Attention Foundations</a> | <a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox</a></p>
 </blockquote>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Back to Course Home</a><a href="00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>20570d9ff23e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>316aafe1cdad</code></div>
     </footer>
   </main>
   </div>

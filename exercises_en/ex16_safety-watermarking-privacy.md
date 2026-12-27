@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex16_safety-watermarking-privacy.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy](../chapters_en/16_safety-watermarking-privacy.md) (**14** exercises: `E16-01–E16-14`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **14** zero-GPU exercises and progressive solutions (`E16-01–E16-14`) for [Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy](../chapters_en/16_safety-watermarking-privacy.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy](../chapters_en/16_safety-watermarking-privacy.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch16`

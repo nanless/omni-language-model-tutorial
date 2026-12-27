@@ -8,7 +8,7 @@
 
 对着手机轻声说一句“帮我改签明早的航班”，语音助手不仅要听清字面，还要分辨你的焦急语气、背景里的登机广播，并在你突然插话改口时立刻停嘴。本书是一套面向零基础学习者、算法研究者与语音系统工程师的开源课程（对标 Stanford CS224S 课程节奏），从最基础的一维声波采样出发，按物理因果顺序讲清语音、通用音频与全模态语言模型的原理、训练与实时工程。
 
-全书正文、零 GPU 实验脚本、12 套可听崩塌微玩具与 14 枚交互式浏览器工具均可在普通 CPU 笔记本上运行，不需要提前配显卡或下载大模型权重。学习中可随时配合[互动白话词典（glossary.html）](../site/glossary.html)、[全景生态与成本看板（ecosystem.html）](../site/ecosystem.html)及统一命令行入口 `python3 scripts/omni_lab.py list` 查阅术语、模型许可与代码。
+全书正文、零 GPU 实验脚本、12 套可听崩塌微玩具与 14 枚交互式浏览器工具均可在普通 CPU 笔记本上运行，不需要提前配显卡或下载大模型权重。学习中可随时配合[互动白话词典（glossary.html）](../site/glossary.html)、[全景生态与成本看板（ecosystem.html）](../site/ecosystem.html)及统一命令行入口 `.venv/bin/python scripts/omni_lab.py list` 查阅术语、模型许可与代码。
 
 ![全书知识接力全景图：从 16 kHz 声波到实时全双工 Voice Agent](../figures/svg/svg_overview_roadmap.svg)
 

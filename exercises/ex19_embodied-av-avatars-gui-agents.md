@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex19_embodied-av-avatars-gui-agents.md)
 
-> 本文档为 [第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA](../chapters/19_embodied-av-avatars-gui-agents.md) 的独立配套习题与零 GPU 分层解析（共 **12** 道题：E19-01 ～ E19-12）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
+> 本分册为 [第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA](../chapters/19_embodied-av-avatars-gui-agents.md) 的独立配套习题册，收录本章全部 **12** 道零 GPU 练习与分层解析（`E19-01`–`E19-12`），归入《卷三：习题解析、微玩具与速查手册》，与主干正文分册编排便于对照查验。
 >
 > - **返回主干正文**：[第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA](../chapters/19_embodied-av-avatars-gui-agents.md)
 > - **一键核验填空**：`.venv/bin/python scripts/omni_lab.py check ch19`

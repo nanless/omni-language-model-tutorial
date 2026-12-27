@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex21_appendix-symbols-math.md)
 
-> 本文档为 [附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱](../chapters/21_appendix-symbols-math.md) 的独立配套习题与零 GPU 分层解析（共 **15** 道题：E21-01 ～ E21-15）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
+> 本分册为 [附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱](../chapters/21_appendix-symbols-math.md) 的独立配套习题册，收录本附录全部 **15** 道零 GPU 练习与分层解析（`E21-01`–`E21-15`），归入《卷三：习题解析、微玩具与速查手册》，与主干正文分册编排便于对照查验。
 >
 > - **返回主干正文**：[附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱](../chapters/21_appendix-symbols-math.md)
 > - **一键核验填空**：`.venv/bin/python scripts/omni_lab.py check appendix_a`
@@ -289,7 +289,7 @@ x_ok = x_ok - dt * v_rev
 ```python
 # 错误：直接把形式 A 的 w=3.0 传给形式 B，实际变成 w_eff=4.0 过引导
 v_bad = v_c + w_target * (v_c - v_u)
-# 正确：按式 (21-4) 换算 alpha = w - 1，与形式 A 精度偏差仅 8.88e-16
+# 正确：按式 (21-4) 换算 alpha = w - 1，与式 A 达到机器精度级一致
 v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 ```
 

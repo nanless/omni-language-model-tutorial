@@ -237,8 +237,8 @@
         "run labs on CPU laptop",
         "zero GPU quickstart"
       ],
-      "answer_1line_zh": "完全可以：全书 36 套纯 NumPy 数学核、338 道练习、139 段对比 WAV 与 14 枚浏览器互动实验室全部零 GPU 运行，15 分钟即可在普通笔记本跑通首套实验。",
-      "answer_1line_en": "Yes—all 36 pure-NumPy cores, 338 exercises, 139 audio demos, and 14 offline browser labs run locally on any standard CPU laptop with zero GPU required.",
+      "answer_1line_zh": "完全可以：全书 36 套纯 NumPy 数学核、12 套微玩具、338 道练习、162 段随仓 WAV 与 14 枚浏览器互动实验室全部零 GPU 运行，15 分钟即可在普通笔记本跑通首套实验。",
+      "answer_1line_en": "Yes—all 36 pure-NumPy cores, 12 micro-toys, 338 exercises, 162 bundled WAVs, and 14 offline browser labs run locally on any standard CPU laptop with zero GPU required.",
       "target_href_zh": "00a_quickstart.html#sec-1",
       "target_href_en": "00a_quickstart.html#sec-1",
       "related_lab": "lab01",

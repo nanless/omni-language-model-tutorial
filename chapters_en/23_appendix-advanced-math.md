@@ -329,7 +329,7 @@ $$
 \end{aligned} \tag{23-22}
 $$
 
-**Symbols**: $h(u)=g_w(u)-g_l(u)$ is the shared-time margin difference, and $(u,1-u)$ with $u\sim\mathcal{U}(0,1)$ is an antithetic time pair. For any monotone $h$, $(h(U)-h(V))(h(1-U)-h(1-V))\le 0$ ensures $\operatorname{Cov}(h(u),h(1-u))\le 0$. On the quadratic simulation benchmark, VRPO preserves unbiased mean **`0.4167`** while cutting variance from `0.0869` to `7.0×10^{-6}` (**`12,475×`** lower). If $h$ is non-monotone (such as $(u-0.5)^2$), antithetic pairing instead doubles variance (`2×`).
+**Symbols**: $h(u)=g_w(u)-g_l(u)$ is the shared-time margin difference, and $(u,1-u)$ with $u\sim\mathcal{U}(0,1)$ is an antithetic time pair. For any monotone $h$, $(h(U)-h(V))(h(1-U)-h(1-V))\le 0$ ensures $\operatorname{Cov}(h(u),h(1-u))\le 0$. On the quadratic simulation benchmark, VRPO preserves unbiased mean **`0.4167`** while cutting variance from `0.0869` to $7.0\times 10^{-6}$ (**`12,475×`** lower). If $h$ is non-monotone (such as $(u-0.5)^2$), antithetic pairing instead doubles variance (`2×`).
 
 | Sampling Strategy ($K=2$, true `+0.40`) | Winner Times $\tau_{\mathrm{mask}}^{(w)}$ | Loser Times $\tau_{\mathrm{mask}}^{(l)}$ | Margin Estimate $\widehat{\Delta}$ | Error vs. Truth |
 |---|---|---|---|---|
@@ -651,7 +651,7 @@ $$
 \end{bmatrix} \tag{23-49}
 $$
 
-**Properties**: Uniformization guarantees $\mathbf{P}(t)\ge\mathbf{0}$, $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$, and the semigroup law $\mathbf{P}(t_1)\mathbf{P}(t_2)=\mathbf{P}(t_1+t_2)$. With yield rate `3.5 s^{-1}` far exceeding barge-in rate `1.3 s^{-1}`, this generator converges to the unique stationary distribution **`[0.2912, 0.3606, 0.2629, 0.0853]`** (`8.53%` overlap). `verify_gate3.py` confirms probability conservation, semigroup associativity, and ergodicity to double precision.
+**Properties**: Uniformization guarantees $\mathbf{P}(t)\ge\mathbf{0}$, $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$, and the semigroup law $\mathbf{P}(t_1)\mathbf{P}(t_2)=\mathbf{P}(t_1+t_2)$. With yield rate $3.5\ \mathrm{s}^{-1}$ far exceeding barge-in rate $1.3\ \mathrm{s}^{-1}$, this generator converges to the unique stationary distribution **`[0.2912, 0.3606, 0.2629, 0.0853]`** (`8.53%` overlap). `verify_gate3.py` confirms probability conservation, semigroup associativity, and ergodicity to double precision.
 
 After the user pauses at $t=0$, let speaker hazards be $\lambda_{\mathrm{usr}}(t)$ and $\lambda_{\mathrm{sys}}(t)$. Silence survival $S(t)$ and system takeover probability satisfy:
 

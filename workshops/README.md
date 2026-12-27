@@ -1,5 +1,7 @@
 # 全模态与语音语言模型实战营（`workshops/`）
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本目录是 [手册 07（HB-07）](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 配套的 **4 营真实可导入、可单测、可命令行复跑** 工程代码库。所有 `cpu-offline` 路径仅依赖仓库根 `.venv`（Python 标准库 + NumPy），直接读取随仓真实 WAV 音频，无需 GPU 或付费 API Key。
 
 ## 目录结构与四营职责
@@ -13,14 +15,14 @@
 
 ## 真实音频资产解析
 
-公共入口 [`conftest.py`](conftest.py) 优先读取随仓 Audio Pack v2（[`assets/audio/v2/`](../assets/audio/v2/README.md)），同时支持回退至随仓 18 段真实 WAV 母源 [`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/)。4 营共配备 **17 项冒烟测试**，同时兼容 `pytest` 与标准库 `unittest`。
+公共入口 [`conftest.py`](conftest.py) 优先读取随仓 Audio Pack v2（[`assets/audio/v2/`](../assets/audio/v2/README.md)），同时支持回退至随仓 18 段真实 WAV 母源 [`assets/audio/real_voice/downloaded/`](../assets/audio/real_voice/downloaded/)。4 营共配备 **20 项冒烟测试**，同时兼容 `pytest` 与标准库 `unittest`。
 
 ## 一键验通与逐营运行
 
 在仓库根目录执行（总耗时 `< 5 s`）：
 
 ```bash
-# 通过统一 CLI 运行全部 4 营 17 项冒烟测试（也可直接运行 unittest 或 pytest workshops/）
+# 通过统一 CLI 运行全部 4 营 20 项冒烟测试（也可直接运行 unittest 或 pytest workshops/）
 .venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python -m unittest discover -s workshops -v
 

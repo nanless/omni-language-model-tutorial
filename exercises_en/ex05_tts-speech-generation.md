@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex05_tts-speech-generation.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation](../chapters_en/05_tts-speech-generation.md) (**18** exercises: `E05-01–E05-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **18** zero-GPU exercises and progressive solutions (`E05-01–E05-18`) for [Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation](../chapters_en/05_tts-speech-generation.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching & Conversational Generation](../chapters_en/05_tts-speech-generation.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch05`

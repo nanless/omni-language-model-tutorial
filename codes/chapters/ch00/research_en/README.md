@@ -1,4 +1,4 @@
-# Layer-2 Source Analysis & GPU Reproduction Handbooks Index (HB-00)
+# Source Analysis & GPU Practical Handbooks Index (HB-00)
 
 🌐 [简体中文](../research/README.md) ｜ **English**
 
@@ -9,7 +9,7 @@
 > - **10-minute minimal path**: Run `.venv/bin/python scripts/omni_lab.py doctor`, then try `omni_lab.py toy 02` and `omni_lab.py workshop smoke`. On GPU nodes, create an isolated `uv` venv per §4.
 > - **What to skip first**: If you already know which topic you need (such as codecs or SFT troubleshooting), jump straight to its link in §3.
 
-This directory houses all **8 Layer-2 source-code and reproduction handbooks**. They pair with the book's **26 core documents**, **169 bilingual figures** with **99 JSON reports** (`729` paths / `54` oracles), **39 chapter SVG pairs**, **338 runnable exercises**, **12 Karpathy-style audible-failure micro-toys** ([`codes/toys/`](../../../toys/README.md)), and **4 zero-GPU-compatible workshops** ([`workshops/01..04/`](../../../../workshops/README.md)). Audio and interactive companions include **Audio Pack v2** ([`assets/audio/v2/`](../../../../assets/audio/v2/README.md), 37 16 kHz assets) plus **18 real masters, 9 LibriVox clips, and 18 suites of 112 WAVs**, **14 offline browser tools**, **268 locked upstream repos**, and **36 pure-NumPy kernels**. Full model lineages, SOTA matrices, and three-track cost comparisons live in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)).
+This directory houses all **8 source-code and GPU practical handbooks**. They pair with the book's **26 core documents**, **169 bilingual figures** with **99 JSON reports** (`729` paths / `54` oracles), **45 chapter SVG pairs**, **338 runnable exercises**, **12 Karpathy-style audible-failure micro-toys** ([`codes/toys/`](../../../toys/README.md)), and **4 zero-GPU-compatible workshops** ([`workshops/01..04/`](../../../../workshops/README.md)). Audio and interactive companions include **Audio Pack v2** ([`assets/audio/v2/`](../../../../assets/audio/v2/README.md), 37 16 kHz assets) plus **18 real masters, 9 LibriVox clips, and 18 suites of 112 WAVs**, **14 offline browser tools**, **268 locked upstream repos**, and **36 pure-NumPy kernels**. Full model lineages, SOTA matrices, and three-track cost comparisons live in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html)** (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)).
 
 > **Information cutoff: 2026-12-25**. This catalog tracks full-duplex APIs and open weights released through `2026-12-25`, including `gemini-live-1/duplex-1`, `gpt-live-1.2`, `Meta Muse Realtime Voice`, `Voxtral 3.1`, `ZONOS3-Small`, `LongCat-AudioDiT2`, `Hy-SimulMT`, and `Ming-3.0`. API maturity, experimental tags, and measurement dates are recorded separately.
 
@@ -41,9 +41,9 @@ This directory houses all **8 Layer-2 source-code and reproduction handbooks**. 
 
 ---
 
-## 2. Bridge Between Layer-1 NumPy Kernels, Micro-Toys & Layer-2 Repos
+## 2. Bridge Between Pure-NumPy Kernels, Micro-Toys & Upstream Handbooks
 
-| Core Topic & Chapters | Layer-1 Pure-NumPy Kernels / Toys | Layer-2 Upstream Repos & Workshops | Entry Handbook |
+| Core Topic & Chapters | Pure-NumPy Kernels / Toys | Upstream Repos & Workshops | Entry Handbook |
 | :--- | :--- | :--- | :--- |
 | Mel spectra, causal RF & neural codecs (Ch 2–3) | `ch02/ch03` kernels; `toy01`–`toy03` | `kyutai-labs/moshi`, `neuphonic/neucodec`, `Qwen3-TTS`; `workshops/02` | [`HB-01`](01_codecs_and_tokenizers.md) |
 | Streaming ASR, flow TTS & understanding (Ch 4–8) | `ch05/ch06/ch08` kernels; `toy04`–`toy06` | `CosyVoice`, `F5-TTS`, `pocket-tts`, `Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
@@ -69,7 +69,7 @@ This directory houses all **8 Layer-2 source-code and reproduction handbooks**. 
 
 ## 4. Environment Isolation & Common Setup Troubleshooting
 
-The root `.venv` targets `Python >= 3.12` and pins only lightweight zero-GPU dependencies so all 12 micro-toys, 338 exercises, 4 workshops (`--mode cpu-offline`), and offline builds stay deterministic. Create separate external `uv` environments for PyTorch/CUDA, `vLLM-Omni`, `ms-swift`, `llama.cpp-omni`, or `LiveKit`/`Pipecat`:
+The root `.venv` targets `Python >= 3.10` (`3.12+` recommended) and pins only lightweight zero-GPU dependencies so all 12 micro-toys, 338 exercises, 4 workshops (`--mode cpu-offline`), and offline builds stay deterministic. Create separate external `uv` environments for PyTorch/CUDA, `vLLM-Omni`, `ms-swift`, `llama.cpp-omni`, or `LiveKit`/`Pipecat`:
 
 ```bash
 # Create an isolated GPU reproduction venv outside the repo (independent of root .venv)

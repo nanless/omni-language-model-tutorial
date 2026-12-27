@@ -206,6 +206,23 @@ def discover_evergreen_test_modules(root: Path = ROOT) -> list[str]:
     return modules
 
 
+def collect_prose_lint_en_targets(root: Path = ROOT) -> list[str]:
+    """Expand EN Markdown files in Python (Windows-safe, no shell globbing required)."""
+    targets: list[str] = []
+    for rel_dir in ("chapters_en", "codes/chapters/ch00/research_en", "exercises_en"):
+        base_dir = root / rel_dir
+        if not base_dir.is_dir():
+            continue
+        for md_path in sorted(base_dir.glob("*.md")):
+            if md_path.name.startswith("._"):
+                continue
+            targets.append(md_path.relative_to(root).as_posix())
+    readme_en = root / "README_EN.md"
+    if readme_en.is_file():
+        targets.append("README_EN.md")
+    return targets
+
+
 def run_step(label: str, cmd: list[str]) -> None:
     t0 = time.monotonic()
     print(f"\n>>> [{label}] {' '.join(cmd)}")
@@ -323,6 +340,15 @@ def main(argv: list[str] | None = None) -> int:
     run_step("Site Data Bundle Check", [py, "scripts/site_data_bundle.py", "--check"])
     run_step("Real-Voice Fade & SHA Check", [py, "scripts/apply_real_voice_fade.py", "--check"])
     run_step("Bilingual Glossary Sync Check", [py, "scripts/sync_glossary.py", "--check"])
+    run_step("v2.0 SSOT Artifacts Sync Check", [py, "scripts/sync_ssot_artifacts.py", "--check"])
+    run_step("v2.0 Audio Pack v2 Acoustic & Provenance Audit", [py, "scripts/audit_audio_v2.py"])
+    prose_en_files = collect_prose_lint_en_targets(ROOT)
+    if not prose_en_files:
+        raise SystemExit("CI step failed: no English Markdown targets discovered for prose_lint_en.py")
+    run_step(
+        f"v2.0 Native-English Prose Lint ({len(prose_en_files)} files)",
+        [py, "scripts/prose_lint_en.py", "--strict", "--files", *prose_en_files],
+    )
 
     node_bin = shutil.which("node")
     if node_bin:

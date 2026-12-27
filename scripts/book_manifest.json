@@ -29,7 +29,7 @@
     "min_audio_wavs": 112,
     "min_bundled_audio_wavs": 162,
     "min_site_audio_players": 157,
-    "min_language_bar_docs": 134,
+    "min_language_bar_docs": 138,
     "min_lockfile_pinned": 268
   },
   "v2_architecture": {
@@ -868,8 +868,8 @@
       "id": "hb05",
       "file": "05_exercises_audio_and_labs.md",
       "html": "05_exercises_audio_and_labs.html",
-      "title_zh": "手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南",
-      "title_en": "HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs & 14 Interactive Tools",
+      "title_zh": "手册 05 · 12 套微玩具、338 道练习、Audio Pack v2、14 枚交互工具与 4 座实战营",
+      "title_en": "HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools & 4 Workshops",
       "authored": true
     },
     {

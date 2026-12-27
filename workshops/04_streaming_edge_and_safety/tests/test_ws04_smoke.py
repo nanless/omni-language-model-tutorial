@@ -64,6 +64,12 @@ class TestWorkshop04StreamingEdgeAndSafety(unittest.TestCase):
         report = run_cpu_offline()
         self.assertTrue(report["overall_passed"])
 
+    def test_audio_pack_v2_estop_and_hero_lookup(self) -> None:
+        estop = workshops.conftest.resolve_wav("estop_urgent_zh.wav")
+        hero = workshops.conftest.resolve_wav("hero_zh_cafe_clean_3200ms.wav")
+        self.assertIn("assets/audio/v2/", estop.as_posix())
+        self.assertIn("assets/audio/v2/", hero.as_posix())
+
 
 if __name__ == "__main__":
     unittest.main()

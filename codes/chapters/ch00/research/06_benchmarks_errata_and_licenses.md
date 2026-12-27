@@ -58,7 +58,7 @@
 
 ## 1. 语料、基准评测方法论与单源生态看板入口（`[B-官方文档与论文]`）
 
-> **交互式全量明细直达（单源自动渲染）**：全书核验的 **88 项权威语料**（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 **88 项权威评测基准**（1,211 项基准字段）已统一收敛至单一机器源 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，并在 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)** 提供按赛道、许可、采样率与指标类型的实时检索与对比。
+> **交互式全量明细直达（单源自动渲染）**：全书核验的 **88 项权威语料**（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 **88 项权威评测基准**（1,211 项基准字段）统一归口至单一机器源 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，并在 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)** 提供按赛道、许可、采样率与指标类型的实时检索与对比。
 
 ### 1.1 音频评测八要素与四条不可妥协红线
 
@@ -175,7 +175,7 @@
 
 全书活跃题录登记 831 篇核验 arXiv 论文（[`reports/reference_titles.json`](../../../../reports/reference_titles.json)）。引用前先对照原文版本号与具体图表，避免从二手转述抄录 arXiv 编号。
 
-> **维护者专项治理总账**：面向仓库维护者与 CI 门禁的 **21 项永久禁用 arXiv 编号黑名单、6 项退役/虚构基准缩写、高易错论文正解表、技术规格消歧真值表与 18 组上游规范仓库迁移路径**已完整迁入独立维护者文档 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**，由 `scripts/audit_fact_preservation.py` 与 `scripts/style_lint.py` 自动守卫零泄漏。
+> **维护者专项治理总账**：面向仓库维护者与 CI 门禁的 **21 项永久禁用 arXiv 编号黑名单、6 项退役/虚构基准缩写、高易错论文正解表、技术规格消歧真值表与 18 组上游规范仓库迁移路径**收录于独立维护者文档 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**，由 `scripts/audit_fact_preservation.py` 与 `scripts/style_lint.py` 自动守卫零泄漏。
 
 ---
 

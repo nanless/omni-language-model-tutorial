@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="400021604a0e">
+<meta name="tutorial-source-digest" content="088fed73a206">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>源码与 GPU 复现研究手册总索引 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -141,7 +141,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 12 套微玩具、338 道练习、Audio Pack v2、14 枚交互工具与 4 座实战营</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul></details>
@@ -159,7 +159,7 @@ window.MathJax = {
     </nav>
     <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
     <div class="content">
-      <h1>Layer-2 源码剖析与 GPU 复现研究手册总索引（HB-00）</h1>
+      <h1>源码剖析与 GPU 实战手册总索引（HB-00）</h1>
 <blockquote>
 <p><strong>初学者四问导读卡</strong></p>
 <ul>
@@ -169,7 +169,7 @@ window.MathJax = {
 <li><strong>什么情况可以先跳过</strong>：如果你已经知道要查哪篇专题手册（例如直接做编解码或微调排障），可跳过总览直奔 §3 表格里的对应链接。</li>
 </ul>
 </blockquote>
-<p>本目录存放全书 <strong>8 篇 Layer-2 源码与工程复现手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、39 对章节教学 SVG、338 道可运行练习、12 套 Karpathy 式可听崩塌微玩具（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、4 座零 GPU 兼容端到端实战营（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）、Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核</strong>配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源渲染）。</p>
+<p>本目录存放全书 <strong>8 篇源码与 GPU 实战手册</strong>，与全书 <strong>26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG、338 道可运行练习、12 套 Karpathy 式可听崩塌微玩具（<a href="../../codes/toys/README.md"><code>codes/toys/</code></a>）、4 座零 GPU 兼容端到端实战营（<a href="../../workshops/README.md"><code>workshops/01..04/</code></a>）、Audio Pack v2（<a href="../../assets/audio/v2/README.md"><code>assets/audio/v2/</code></a>，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核</strong>配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong>（由 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 单源渲染）。</p>
 <blockquote>
 <p><strong>信息截止日期：2026-12-25</strong>。本目录核查截至 <code>2026-12-25</code> 发布的全双工 API 与开源模型，包括 <code>gemini-live-1/duplex-1</code>、<code>gpt-live-1.2</code>、<code>Meta Muse Realtime Voice</code>、<code>Voxtral 3.1</code>、<code>ZONOS3-Small</code>、<code>LongCat-AudioDiT2</code>、<code>Hy-SimulMT</code> 与 <code>Ming-3.0</code>。语音模型的接口状态、实验版本和实际测量日期分开标注。</p>
 <p><strong>统一语义命令行入口（<code>scripts/omni_lab.py</code> / <code>omni-lab</code>）与底层兼容代码目录速查</strong>：为保持历史测试与脚本导入稳定，物理目录名沿用初始编号，日常学习与验证统一推荐使用语义命令 <code>.venv/bin/python scripts/omni_lab.py &lt;doctor|toy|check|workshop|list|labs|run|audio&gt;</code>，无需记忆底层包偏移：</p>
@@ -233,7 +233,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p><strong>初学者阅读约定</strong>：<a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a>～<a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> 聚焦<strong>“20 行最小可运行 Hello-World → 核心源码逐行解剖 → 关键参数红线表 → 隔离复现配方”</strong>，原后置重复参考大表已统一收敛至 <a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a> 与 <a href="06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>。</p>
+<p><strong>初学者阅读约定</strong>：<a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a>～<a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> 聚焦<strong>“20 行最小可运行 Hello-World → 核心源码逐行解剖 → 关键参数红线表 → 隔离复现配方”</strong>，全量模型谱系与同口径参考大表统一归口 <a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a> 与 <a href="06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 按硬件条件 3 分钟起步路由（初学者入口）</h2>
@@ -274,13 +274,13 @@ window.MathJax = {
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-2">2. Layer-1 纯 NumPy 内核、微玩具与 Layer-2 真实仓库桥梁</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（正文核心主题与章节 / Layer-1 纯 NumPy 核 / 微玩具）"><table>
+<h2 id="sec-2">2. 纯 NumPy 内核、微玩具与实战手册仓库桥梁</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（正文核心主题与章节 / 纯 NumPy 核 / 微玩具）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">正文核心主题与章节</th>
-<th scope="col" style="text-align: left;">Layer-1 纯 NumPy 核 / 微玩具</th>
-<th scope="col" style="text-align: left;">Layer-2 上游仓库与实战营</th>
+<th scope="col" style="text-align: left;">纯 NumPy 核 / 微玩具</th>
+<th scope="col" style="text-align: left;">上游仓库与实战营</th>
 <th scope="col" style="text-align: left;">入口手册</th>
 </tr>
 </thead>
@@ -384,7 +384,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-4">4. 环境隔离约定与常见安装排障</h2>
-<p>仓库根目录的 <code>.venv</code> 面向 <code>Python &gt;= 3.12</code>，仅锁定零 GPU 轻量依赖，用于保障 12 套微玩具、338 道练习、4 座实战营 <code>--mode cpu-offline</code> 与离线构建的确定性。复现 PyTorch/CUDA、<code>vLLM-Omni</code>、<code>ms-swift</code>、<code>llama.cpp-omni</code> 或 <code>LiveKit</code>/<code>Pipecat</code> 时，请在仓库外创建独立 <code>uv</code> 环境，不要反向装进主 <code>.venv</code>：</p>
+<p>仓库根目录的 <code>.venv</code> 面向 <code>Python &gt;= 3.10</code>（推荐 <code>3.12+</code>），仅锁定零 GPU 轻量依赖，用于保障 12 套微玩具、338 道练习、4 座实战营 <code>--mode cpu-offline</code> 与离线构建的确定性。复现 PyTorch/CUDA、<code>vLLM-Omni</code>、<code>ms-swift</code>、<code>llama.cpp-omni</code> 或 <code>LiveKit</code>/<code>Pipecat</code> 时，请在仓库外创建独立 <code>uv</code> 环境，不要反向装进主 <code>.venv</code>：</p>
 <pre><code class="language-bash"># 在仓库外部创建隔离 GPU 复现环境（独立于根目录 .venv）
 uv venv ~/venvs/omni-layer2 --python 3.11
 source ~/venvs/omni-layer2/bin/activate
@@ -429,13 +429,13 @@ source ~/venvs/omni-layer2/bin/activate
 <li><strong><code>[D-仅索引登记]</code></strong>：仅登记于 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>，尚未执行本地编译或权重拉取。</li>
 </ul>
 <blockquote>
-<p><strong>文献查证与维护者治理</strong>：全书活跃题录登记 831 个 arXiv 编号（<a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>、<a href="../../reports/claim_readings.json"><code>claim_readings.json</code></a>、<a href="../../reports/paper_readings.tsv"><code>paper_readings.tsv</code></a>），核查方法见 <a href="../../docs/evidence-review.md"><code>docs/evidence-review.md</code></a>。面向仓库维护者的 <strong>21 条永久 CI 禁用 arXiv 编号黑名单、6 项退役缩写、18 组仓库迁移路径与引用勘误治理细则</strong>已独立归档于 <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>。</p>
+<p><strong>文献查证与维护者治理</strong>：全书活跃题录登记 831 个 arXiv 编号（<a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>、<a href="../../reports/claim_readings.json"><code>claim_readings.json</code></a>、<a href="../../reports/paper_readings.tsv"><code>paper_readings.tsv</code></a>），核查方法见 <a href="../../docs/evidence-review.md"><code>docs/evidence-review.md</code></a>。面向仓库维护者的 <strong>21 条永久 CI 禁用 arXiv 编号黑名单、6 项退役缩写、18 组仓库迁移路径与引用勘误治理细则</strong>归档于 <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>。</p>
 </blockquote>
     </div>
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>400021604a0e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>088fed73a206</code></div>
     </footer>
   </main>
   </div>

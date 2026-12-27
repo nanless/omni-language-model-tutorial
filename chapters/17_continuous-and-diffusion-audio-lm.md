@@ -423,7 +423,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 
 ### 配套动手微玩具与独立习题册（E17-01 ～ E17-14，共 14 题）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **14 道零 GPU 分阶练习（E17-01 ～ E17-14）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **14 道零 GPU 分阶练习（E17-01 ～ E17-14）**收录于《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy05`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 05`，亲耳对比“流匹配与连续/扩散轨迹直觉”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
 - **打开本章完整习题与分步解析**：[第 17 章 · 扩展专题 Ⅰ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 配套习题册（14 题）](../exercises/ex17_continuous-and-diffusion-audio-lm.md)

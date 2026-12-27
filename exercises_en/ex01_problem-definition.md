@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex01_problem-definition.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms](../chapters_en/01_problem-definition.md) (**12** exercises: `E01-01–E01-12`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **12** zero-GPU exercises and progressive solutions (`E01-01–E01-12`) for [Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms](../chapters_en/01_problem-definition.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms](../chapters_en/01_problem-definition.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch01`

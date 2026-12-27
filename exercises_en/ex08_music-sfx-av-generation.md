@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex08_music-sfx-av-generation.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation](../chapters_en/08_music-sfx-av-generation.md) (**16** exercises: `E08-01–E08-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **16** zero-GPU exercises and progressive solutions (`E08-01–E08-16`) for [Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation](../chapters_en/08_music-sfx-av-generation.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation](../chapters_en/08_music-sfx-av-generation.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch08`

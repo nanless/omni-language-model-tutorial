@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex12_multimodal-sft-and-preference.md)
 
-> 本文档为 [第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化](../chapters/12_multimodal-sft-and-preference.md) 的独立配套习题与零 GPU 分层解析（共 **10** 道题：E12-01 ～ E12-10）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
+> 本分册为 [第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化](../chapters/12_multimodal-sft-and-preference.md) 的独立配套习题册，收录本章全部 **10** 道零 GPU 练习与分层解析（`E12-01`–`E12-10`），归入《卷三：习题解析、微玩具与速查手册》，与主干正文分册编排便于对照查验。
 >
 > - **返回主干正文**：[第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化](../chapters/12_multimodal-sft-and-preference.md)
 > - **一键核验填空**：`.venv/bin/python scripts/omni_lab.py check ch12`

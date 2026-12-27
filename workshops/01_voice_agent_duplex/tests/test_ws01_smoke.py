@@ -115,6 +115,18 @@ class TestWorkshop01VoiceAgentDuplex(unittest.TestCase):
             report = run_cpu_offline(Path(tmp))
             self.assertTrue(report["overall_passed"])
 
+    def test_conftest_resolves_audio_pack_v2_recursively(self) -> None:
+        audio_root = workshops.conftest.resolve_audio_root()
+        self.assertEqual(audio_root, REPO_ROOT / "assets" / "audio" / "v2")
+        self.assertEqual(len(workshops.conftest.list_all_wavs()), 23)
+
+        hero = workshops.conftest.resolve_wav("hero_zh_cafe_clean_3200ms.wav")
+        estop = workshops.conftest.resolve_wav("estop_urgent_zh.wav")
+        self.assertEqual(hero, REPO_ROOT / "assets" / "audio" / "v2" / "hero" / "hero_zh_cafe_clean_3200ms.wav")
+        self.assertEqual(estop, REPO_ROOT / "assets" / "audio" / "v2" / "scenes" / "estop_urgent_zh.wav")
+        self.assertTrue(hero.is_file())
+        self.assertTrue(estop.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

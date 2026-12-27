@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex05_tts-speech-generation.md)
 
-> 本文档为 [第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声](../chapters/05_tts-speech-generation.md) 的独立配套习题与零 GPU 分层解析（共 **18** 道题：E05-01 ～ E05-18）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
+> 本分册为 [第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声](../chapters/05_tts-speech-generation.md) 的独立配套习题册，收录本章全部 **18** 道零 GPU 练习与分层解析（`E05-01`–`E05-18`），归入《卷三：习题解析、微玩具与速查手册》，与主干正文分册编排便于对照查验。
 >
 > - **返回主干正文**：[第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声](../chapters/05_tts-speech-generation.md)
 > - **一键核验填空**：`.venv/bin/python scripts/omni_lab.py check ch05`

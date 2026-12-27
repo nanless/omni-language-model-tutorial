@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex02_acoustic-frontends-ssl.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors](../chapters_en/02_acoustic-frontends-ssl.md) (**16** exercises: `E02-01–E02-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **16** zero-GPU exercises and progressive solutions (`E02-01–E02-16`) for [Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors](../chapters_en/02_acoustic-frontends-ssl.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors](../chapters_en/02_acoustic-frontends-ssl.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch02`

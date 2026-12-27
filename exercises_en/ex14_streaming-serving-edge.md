@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex14_streaming-serving-edge.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 14: Streaming Serving, Distillation, Quantization & Edge](../chapters_en/14_streaming-serving-edge.md) (**18** exercises: `E14-01–E14-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **18** zero-GPU exercises and progressive solutions (`E14-01–E14-18`) for [Chapter 14: Streaming Serving, Distillation, Quantization & Edge](../chapters_en/14_streaming-serving-edge.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 14: Streaming Serving, Distillation, Quantization & Edge](../chapters_en/14_streaming-serving-edge.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch14`

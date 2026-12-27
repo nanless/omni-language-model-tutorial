@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex22_appendix-guide.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Appendix B: Study Paths, Field Map, Fault Triage & Projects](../chapters_en/22_appendix-guide.md) (**12** exercises: `E22-01–E22-12`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **12** zero-GPU exercises and progressive solutions (`E22-01–E22-12`) for [Appendix B: Study Paths, Field Map, Fault Triage & Projects](../chapters_en/22_appendix-guide.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Appendix B: Study Paths, Field Map, Fault Triage & Projects](../chapters_en/22_appendix-guide.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check appendix_b`

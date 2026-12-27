@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/08_music-sfx-av-generation.md) ｜ **English**
 
-> **Estimated Reading Time**: Core track **35 min** ｜ With Audio Pack v2 listening & hands-on labs **60 min**
+> **Estimated Reading Time**: Core track **35 min** | With Audio Pack v2 listening & hands-on labs **60 min**
 >
 > **Skip-to-Audio-Delta (for LLM Engineers)**: If you already know Transformers, RoPE, and the OT-CFM straight flows from Chapter 5, skip the standard boilerplate and lock onto the **4 physical deltas** that actually govern broadband audio and video generation:
 > 1. **Zero-Init Deadlock Guard (§8.1)**: Audio DiT `AdaLN-Zero` scaling must be written as `1 + γ` rather than bare `γ`; otherwise, closing the residual valve at step 0 triggers a two-way zero-gradient deadlock.

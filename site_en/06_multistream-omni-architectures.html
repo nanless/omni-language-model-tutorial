@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="20570d9ff23e">
+<meta name="tutorial-source-digest" content="316aafe1cdad">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -281,7 +281,7 @@ $$</p>
 <tbody>
 <tr>
 <td>$s=1$</td>
-<td><code>(BOS, PAD, PAD, PAD)</code></td>
+<td>$(\mathrm{BOS}, \mathrm{PAD}, \mathrm{PAD}, \mathrm{PAD})$</td>
 <td>$t=1$</td>
 <td>—</td>
 <td>—</td>
@@ -290,7 +290,7 @@ $$</p>
 </tr>
 <tr>
 <td>$s=2$</td>
-<td><code>(c_{1,1}, BOS, PAD, PAD)</code></td>
+<td>$(c_{1,1}, \mathrm{BOS}, \mathrm{PAD}, \mathrm{PAD})$</td>
 <td>$t=2$</td>
 <td>$t=1$</td>
 <td>—</td>
@@ -299,7 +299,7 @@ $$</p>
 </tr>
 <tr>
 <td>$s=3$</td>
-<td><code>(c_{2,1}, c_{1,2}, BOS, PAD)</code></td>
+<td>$(c_{2,1}, c_{1,2}, \mathrm{BOS}, \mathrm{PAD})$</td>
 <td>$t=3$</td>
 <td>$t=2$</td>
 <td>$t=1$</td>
@@ -308,7 +308,7 @@ $$</p>
 </tr>
 <tr>
 <td>$s=4$</td>
-<td><code>(c_{3,1}, c_{2,2}, c_{1,3}, BOS)</code></td>
+<td>$(c_{3,1}, c_{2,2}, c_{1,3}, \mathrm{BOS})$</td>
 <td>$t=4$</td>
 <td>$t=3$</td>
 <td>$t=2$</td>
@@ -317,7 +317,7 @@ $$</p>
 </tr>
 <tr>
 <td>$s=5$</td>
-<td><code>(c_{4,1}, c_{3,2}, c_{2,3}, c_{1,4})</code></td>
+<td>$(c_{4,1}, c_{3,2}, c_{2,3}, c_{1,4})$</td>
 <td>—</td>
 <td>$t=4$</td>
 <td>$t=3$</td>
@@ -326,7 +326,7 @@ $$</p>
 </tr>
 <tr>
 <td>$s=6$</td>
-<td><code>(PAD, c_{4,2}, c_{3,3}, c_{2,4})</code></td>
+<td>$(\mathrm{PAD}, c_{4,2}, c_{3,3}, c_{2,4})$</td>
 <td>—</td>
 <td>—</td>
 <td>$t=4$</td>
@@ -335,7 +335,7 @@ $$</p>
 </tr>
 <tr>
 <td>$s=7$</td>
-<td><code>(PAD, PAD, c_{4,3}, c_{3,4})</code></td>
+<td>$(\mathrm{PAD}, \mathrm{PAD}, c_{4,3}, c_{3,4})$</td>
 <td>—</td>
 <td>—</td>
 <td>—</td>
@@ -1124,7 +1124,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_tts-speech-generation.html">← Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>20570d9ff23e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>316aafe1cdad</code></div>
     </footer>
   </main>
   </div>

@@ -13,7 +13,7 @@
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
 >
-> **Layer-2 反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.2](../../../../chapters/05_tts-speech-generation.md)。
+> **实战手册反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.2](../../../../chapters/05_tts-speech-generation.md)。
 
 ---
 
@@ -501,7 +501,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 ### 延伸与关联导航
 
 - **[第 6 章：多流全模态统一架构](../../../../chapters/06_multistream-omni-architectures.md)**与**[第 4 章：流式 ASR、语音翻译与说话人日志](../../../../chapters/04_asr-translation-speaker.md)**：Thinker–Talker 与流式前端投影/稳定器衔接详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
-- **[第 5 章：神经 TTS、零样本克隆与流匹配](../../../../chapters/05_tts-speech-generation.md)**与**[第 8 章：音乐、音效与音视频生成及分离](../../../../chapters/08_music-sfx-av-generation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)。
+- **[第 5 章：语音合成、零样本克隆、流匹配与对话式发声](../../../../chapters/05_tts-speech-generation.md)**与**[第 8 章：音乐、音效与音视频生成及分离](../../../../chapters/08_music-sfx-av-generation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)。
 - **[第 7 章：通用音频理解、推理与声音事件定位](../../../../chapters/07_audio-understanding-reasoning.md)**与**[第 17 章：连续潜空间与块扩散音频语言模型](../../../../chapters/17_continuous-and-diffusion-audio-lm.md)**：倒置扩展与 MGRD 见 [`fig111`](../../../../figures/fig111_concept_inverted_scaling_mgrd.png)，多声部计数盲区见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)，块扩散 KV 掩码见 [`fig167`](../../../../figures/fig167_concept_block_diffusion_kv_masks.png)。
 
 ---

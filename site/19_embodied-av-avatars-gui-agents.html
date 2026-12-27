@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="400021604a0e">
+<meta name="tutorial-source-digest" content="088fed73a206">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -545,9 +545,9 @@ $$</p>
 <p>画面有 $M$ 张人脸时，单声道 VAD 只知全局人声概率 $p_{\mathrm{vad}}$，无法区分说话人；叠加每张嘴唇包络与语音能量的短窗相关得分 $c_m$（经温度 $T_{\mathrm{temp}} > 0$ 做 Softmax 得视觉归属权重 $w_m$），说话人后验与消除的不确定度（信息增益）为（<code>E19-06</code>）：</p>
 <p id="eq-19-12" class="equation-anchor">$$P(\text{speaker} = m \;\vert\; \mathbf{a}, \mathbf{V}) = p_{\mathrm{vad}} \cdot \frac{\exp(c_m / T_{\mathrm{temp}})}{\sum_{j=1}^{M} \exp(c_j / T_{\mathrm{temp}})}, \qquad \Delta H_{\mathrm{ASD}} = H_{\mathrm{prior}} - H_{\mathrm{post}} = \log_2 M - \left(-\sum_{m=1}^{M} w_m \log_2 w_m\right) \tag{19-12}$$</p>
 <p>其中 $p_{\mathrm{vad}}$ 为音频人声概率，$c_m$ 为第 $m$ 张人脸唇动相关得分，$T_{\mathrm{temp}} > 0$ 为 Softmax 锐化温度，$w_m$ 为视觉归属权重，$\Delta H_{\mathrm{ASD}}$ 为视觉融合消除的归属不确定度（单位 <code>bit</code>）。三人同框（$M=3, p_{\mathrm{vad}}=0.92, c=(0.08, 0.78, 0.14), T_{\mathrm{temp}}=0.18$）时，纯音频均分每人仅 <code>0.307</code>，融入唇动后 2 号真说话人后验跃至 <strong><code>0.877</code></strong>，贡献 <strong><code>1.27 bit</code></strong> 信息增益。佩戴口罩、大侧脸或画外音会令唇动相关度坍塌，需设相关下限门控并结合第 18 章阵列 DOA 方位校验。</p>
-<figure id="fig-svg_ch19_asd_viseme_fusion" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch19_asd_viseme_fusion.svg" title="点击查看原尺寸图"><img alt="图 19-SVG-2：三人同框主动说话人检测（ASD）唇动聚焦与双唇音 /p,b,m/ 同视素坍缩对照" src="../figures/svg/svg_ch19_asd_viseme_fusion.svg" /></a><figcaption>图 19-SVG-2：三人同框主动说话人检测（ASD）唇动聚焦与双唇音 /p,b,m/ 同视素坍缩对照</figcaption></figure>
+<figure id="fig-svg_ch19_asd_viseme_fusion" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch19_asd_viseme_fusion.svg" title="点击查看原尺寸图"><img alt="图 19-SVG-1：三人同框主动说话人检测（ASD）唇动聚焦与双唇音 /p,b,m/ 同视素坍缩对照" src="../figures/svg/svg_ch19_asd_viseme_fusion.svg" /></a><figcaption>图 19-SVG-1：三人同框主动说话人检测（ASD）唇动聚焦与双唇音 /p,b,m/ 同视素坍缩对照</figcaption></figure>
 <h3 id="sec-19-3-2">19.3.2 音视频语音识别（AV-ASR）同口型天花板</h3>
-<p>低信噪比下融入唇读能大幅挽回识别率，但受制于构音解剖学的<strong>同口型冲突</strong>：双唇音 <code>/p, b, m/</code> 嘴唇闭合外观完全一致，声带清浊与鼻腔开合藏在口腔内部不可见（<a class="fig-ref" href="#fig-svg_ch19_asd_viseme_fusion">图 19-SVG-2</a> 右栏）。以逻辑斯蒂超额失效率 $p_{\mathrm{exc}}(\gamma) = [1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))]^{-1}$ 刻画信噪比 $\gamma$ 下的纯音频底噪错率 $p_{a0}$ 与视觉同口型下限 $p_{\mathrm{vis}}$，两类错率曲线写作（<code>E19-06</code>）：</p>
+<p>低信噪比下融入唇读能大幅挽回识别率，但受制于构音解剖学的<strong>同口型冲突</strong>：双唇音 <code>/p, b, m/</code> 嘴唇闭合外观完全一致，声带清浊与鼻腔开合藏在口腔内部不可见（<a class="fig-ref" href="#fig-svg_ch19_asd_viseme_fusion">图 19-SVG-1</a> 右栏）。以逻辑斯蒂超额失效率 $p_{\mathrm{exc}}(\gamma) = [1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))]^{-1}$ 刻画信噪比 $\gamma$ 下的纯音频底噪错率 $p_{a0}$ 与视觉同口型下限 $p_{\mathrm{vis}}$，两类错率曲线写作（<code>E19-06</code>）：</p>
 <p id="eq-19-13" class="equation-anchor">$$\mathrm{WER}_{\mathrm{A}}(\gamma) = p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\gamma), \qquad \mathrm{WER}_{\mathrm{AV}}(\gamma) = p_{a0} + (p_{\mathrm{vis}} - p_{a0})\,p_{\mathrm{exc}}(\gamma) \tag{19-13}$$</p>
 <p>其中 $\gamma$ 为声学信噪比（<code>dB</code>），$\gamma_0$ 与 $\beta_{\mathrm{snr}}$ 为曲线中点与斜率。反解达到同一目标错率 $e^* \in (p_{a0}, p_{\mathrm{vis}})$ 所需的等效信噪比差，可得唇读带来的等效信噪比增益：</p>
 <p id="eq-19-14" class="equation-anchor">$$\Delta \mathrm{SNR}_{\mathrm{eff}}(e^*) = \frac{1}{\beta_{\mathrm{snr}}}\left(\ln\frac{1 - e^*}{e^* - p_{a0}} - \ln\frac{p_{\mathrm{vis}} - e^*}{e^* - p_{a0}}\right) = \frac{1}{\beta_{\mathrm{snr}}}\ln\frac{1 - e^*}{p_{\mathrm{vis}} - e^*} \tag{19-14}$$</p>
@@ -748,9 +748,9 @@ $$</p>
 </tbody>
 </table></div>
 <p>惊呼与身体退缩协同于 <code>240 ms</code> 越过门限，比纯口头停止（<code>560 ms</code>）整整抢出 <strong><code>320 ms</code></strong>，在 <code>0.35 m/s</code> 臂速下避免 <strong><code>11.2 cm</code></strong> 危险滑行（车间突响无险巨声时需做相关性折减防误停）。</p>
-<figure id="fig-svg_ch19_av_sync_estop" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch19_av_sync_estop.svg" title="点击查看原尺寸图"><img alt="图 19-SVG 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹" src="../figures/svg/svg_ch19_av_sync_estop.svg" /></a><figcaption>图 19-SVG 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹</figcaption></figure>
+<figure id="fig-svg_ch19_av_sync_estop" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch19_av_sync_estop.svg" title="点击查看原尺寸图"><img alt="图 19-SVG-2 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹" src="../figures/svg/svg_ch19_av_sync_estop.svg" /></a><figcaption>图 19-SVG-2 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹</figcaption></figure>
 <figure id="fig-79" class="book-figure"><a class="figure-original" href="../figures/fig79_ch17_audiovla_multiclock_control.png" title="点击查看原尺寸图"><img loading="lazy" alt="图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 假设反应时间 65 ms 的本地制动运动学包络" src="../figures/fig79_ch17_audiovla_multiclock_control.png" /></a><figcaption>图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 假设反应时间 65 ms 的本地制动运动学包络</figcaption></figure>
-<p><strong><a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">图 19-SVG</a></strong> 与 <strong><a class="fig-ref" href="#fig-79">图 79</a></strong> 串联起整章的底层规律：慢时钟分支（<code>25 Hz</code> 视频或 <code>1 Hz</code> 动作块）不应牵制快感知与安全回路——数字人靠可控持音实现 PTS 锁相，机械臂靠本地硬件旁路夺回毫秒级急停主权，<a class="fig-ref" href="#fig-79">图 79</a>(b) 的蓝双箭头则标出了多模态提前 <code>320 ms</code> 省下的 <code>11.2 cm</code> 净空。</p>
+<p><strong><a class="fig-ref" href="#fig-svg_ch19_av_sync_estop">图 19-SVG-2</a></strong> 与 <strong><a class="fig-ref" href="#fig-79">图 79</a></strong> 串联起整章的底层规律：慢时钟分支（<code>25 Hz</code> 视频或 <code>1 Hz</code> 动作块）不应牵制快感知与安全回路——数字人靠可控持音实现 PTS 锁相，机械臂靠本地硬件旁路夺回毫秒级急停主权，<a class="fig-ref" href="#fig-79">图 79</a>(b) 的蓝双箭头则标出了多模态提前 <code>320 ms</code> 省下的 <code>11.2 cm</code> 净空。</p>
 <blockquote>
 <p><strong>即学即听 19-B <code>[Audio Pack v2 教学合成口令 + 真实工业故障背景]</code>：强车间底噪下的紧迫语音急停指令（试听前请调低音量）</strong></p>
 <p>该 <code>2.60 s / 16 kHz</code> 音频由离线普通话合成急停口令（“停！立刻停止！”，<code>controlled_tts_demo</code>，不冒充真人录音）叠加凯斯西储大学真实外圈故障轴承噪声（CWRU <code>135.mat</code>）按 <code>+3.0 dB</code> 活跃语音信噪比混制而成（导出增益 <code>1.058</code>，RMS <code>-18.3 dBFS</code>）：</p>
@@ -811,7 +811,7 @@ $$</p>
 </table></div>
 <h3 id="h3-配套动手微玩具与独立习题册-e19-01-e19-12-共-12-题">配套动手微玩具与独立习题册（E19-01 ～ E19-12，共 12 题）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>12 道零 GPU 分阶练习（E19-01 ～ E19-12）</strong>已独立迁入《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>12 道零 GPU 分阶练习（E19-01 ～ E19-12）</strong>收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy12</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 12</code>，亲耳对比“120 ms 音画失步可听对比”（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
 <li><strong>打开本章完整习题与分步解析</strong>：<a href="ex19_embodied-av-avatars-gui-agents.html">第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 配套习题册（12 题）</a></li>
@@ -828,7 +828,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_spatial-array-enhancement-bridge.html">← 第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="20_clinical-neuro-and-scientific-acoustics.html">第 20 章 · 扩展专题 Ⅳ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>400021604a0e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>088fed73a206</code></div>
     </footer>
   </main>
   </div>

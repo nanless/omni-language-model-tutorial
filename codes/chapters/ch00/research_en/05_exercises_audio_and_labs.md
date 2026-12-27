@@ -87,7 +87,7 @@ pip install -r requirements.txt
 | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | PCM16 clipping / MinHash LSH curation, 0% vs. 50% text-replay CPU backprop & Talker shard stitching | `omni_lab.py workshop run 03` |
 | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | Hop `RTF_hop` / FP8 VRAM ledger, RVQ watermark washout, PartialSpoof/McAdams privacy & factory E-stop clearance | `omni_lab.py workshop run 04` |
 
-> **Direct Module Access & Difficulty / Epistemic Badges**: For single-file debugging, you can still invoke `python -m codes.chapters.<code_pkg>.*` (e.g., `codes.chapters.ch00.quickstart_demo`). `--list --lang en` labels four tiers (`T1 Warmup`, `T2 Derivation`, `T3 Code Lab`, `T4 System`) and three epistemic layers (`Exact Algorithm`, `Mechanistic Toy`, `Stylized Model`).
+> **Direct Module Access & Difficulty / Epistemic Badges**: For single-file debugging, you can still invoke `.venv/bin/python -m codes.chapters.<code_pkg>.*` (e.g., `codes.chapters.ch00.quickstart_demo`). `--list --lang en` labels four tiers (`T1 Warmup`, `T2 Derivation`, `T3 Code Lab`, `T4 System`) and three epistemic layers (`Exact Algorithm`, `Mechanistic Toy`, `Stylized Model`).
 
 ---
 

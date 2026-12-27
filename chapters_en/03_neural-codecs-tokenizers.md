@@ -176,9 +176,9 @@ $$
 
 A single small codebook cannot capture 512-dimensional speech nuances, yet scaling one table to millions of rows bloats the LLM output head. Engineering practice splits into three complementary designs: **multi-stage residual relays (RVQ)**, **codebook-free scalar grids (FSQ / BSQ)**, and **hybrid semantic-VQ plus acoustic-FSQ (Voxtral Codec)**.
 
-![Figure 3-A: Four generations of discrete audio quantization: single VQ, residual RVQ, implicit FSQ grid, and Voxtral hybrid](../figures_en/svg/svg_ch03_vq_rvq_fsq.svg)
+![Figure 3-SVG-1: Four generations of discrete audio quantization: single VQ, residual RVQ, implicit FSQ grid, and Voxtral hybrid](../figures_en/svg/svg_ch03_vq_rvq_fsq.svg)
 
-*Figure 3-A contrasts four discretization designs from left to right: VQ and RVQ fit learned centroids to data density, FSQ uses a fixed hypercube grid with zero dead codes, and Voxtral's hybrid combines 1 semantic VQ with multi-axis acoustic FSQ.*
+*Figure 3-SVG-1 contrasts four discretization designs from left to right: VQ and RVQ fit learned centroids to data density, FSQ uses a fixed hypercube grid with zero dead codes, and Voxtral's hybrid combines 1 semantic VQ with multi-axis acoustic FSQ.*
 
 <a name="sec-3-2-1"></a>
 
@@ -521,9 +521,9 @@ Here $T_{\mathrm{frame}}$ is the single-frame accumulation period and $C_{\mathr
 >
 > What actually pins **real-time full-duplex dialogue** to `6.25–12.5 Hz` is the wall clock, not channel capacity. Natural human turn pauses hover near `200 ms`, and full-duplex first-response budgets sit near `320 ms`. At `3.125 Hz`, simply waiting for frame 1 burns `320 ms` (`640 ms` at `1.56 Hz`) before the model even starts computing.
 
-![Figure 3-B: Physical 6.25 Hz streaming accumulation floor vs. arXiv:2606.16969 offline 1.6-3.1 Hz breakthrough](../figures_en/svg/svg_ch03_low_fps_cliff.svg)
+![Figure 3-SVG-2: Physical 6.25 Hz streaming accumulation floor vs. arXiv:2606.16969 offline 1.6-3.1 Hz breakthrough](../figures_en/svg/svg_ch03_low_fps_cliff.svg)
 
-*Figure 3-B plots physical single-frame accumulation on a linear millisecond axis: the orange line marks the `6.25 Hz` (`160 ms`) streaming threshold and the red line marks the `320 ms` full-duplex ceiling. Keep live dialogue at `12.5 Hz` (or `6.25–7.5 Hz`), and unlock `1.6–3.1 Hz` for offline long-audio indexing by cropping on token count.*
+*Figure 3-SVG-2 plots physical single-frame accumulation on a linear millisecond axis: the orange line marks the `6.25 Hz` (`160 ms`) streaming threshold and the red line marks the `320 ms` full-duplex ceiling. Keep live dialogue at `12.5 Hz` (or `6.25–7.5 Hz`), and unlock `1.6–3.1 Hz` for offline long-audio indexing by cropping on token count.*
 
 <a name="sec-3-4-2"></a>
 
@@ -581,9 +581,9 @@ $$
 
 Here $m[n]$ counts how many shifted kernels cover output sample $n$ (`E03-13`). At stride $S = 2$ over interior samples `n = 4, 5, 6, 7, 8`, kernel width $K = 5$ (remainder `1`) produces sawtooth overlap counts **`3, 2, 3, 2, 3`**. Changing to $K = 4$ ($2 \mid 4$) flattens every sample to **`2, 2, 2, 2, 2`**, eliminating checkerboard buzz completely.
 
-![Figure 3-SVG-2: Transposed-convolution stamp overlap checkerboard artifacts (K=5, S=2 vs. K=4, S=2) and Vocos frequency-domain iSTFT](../figures_en/svg/svg_ch03_checkerboard_istft.svg)
+![Figure 3-SVG-3: Transposed-convolution stamp overlap checkerboard artifacts (K=5, S=2 vs. K=4, S=2) and Vocos frequency-domain iSTFT](../figures_en/svg/svg_ch03_checkerboard_istft.svg)
 
-*Figure 3-SVG-2 contrasts sawtooth overlap (`K=5, S=2`) against uniform overlap (`K=4, S=2`), while the lower track shows Vocos-style spectral vocoders predicting complex STFT coefficients directly and inverting via fixed iSTFT to bypass transposed convolution entirely.*
+*Figure 3-SVG-3 contrasts sawtooth overlap (`K=5, S=2`) against uniform overlap (`K=4, S=2`), while the lower track shows Vocos-style spectral vocoders predicting complex STFT coefficients directly and inverting via fixed iSTFT to bypass transposed convolution entirely.*
 
 <details data-pdf-mode="open-compact"><summary>Derivation: BigVGAN Snake Activation & iSTFT Unit-Circle Phase Tail Cache (Eqs. 3-28, 3-29)</summary>
 

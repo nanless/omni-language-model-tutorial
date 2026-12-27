@@ -9,7 +9,9 @@ on:
       - 'reports/**'
       - 'docs/**'
       - 'assets/audio/**'
-      - 'assets/audio/v2/**'
+      - 'workshops/**'
+      - 'codes/toys/**'
+      - 'schema/**'
       - 'README*.md'
       - 'codes/__init__.py'
       - 'requirements.txt'
@@ -71,13 +73,26 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           staged = Path("_pages")
+          expected_pdfs = sorted([
+              "omni-lm-tutorial.pdf",
+              "omni-lm-tutorial-vol1.pdf",
+              "omni-lm-tutorial-vol2.pdf",
+              "omni-lm-tutorial-vol3.pdf",
+              "omni-lm-tutorial-en.pdf",
+              "omni-lm-tutorial-en-vol1.pdf",
+              "omni-lm-tutorial-en-vol2.pdf",
+              "omni-lm-tutorial-en-vol3.pdf",
+          ])
           pdfs = sorted(p.name for p in (staged / "dist").glob("omni-lm-tutorial*.pdf"))
+          missing_pdfs = sorted(set(expected_pdfs) - set(pdfs))
           v2_audio = sorted((staged / "assets" / "audio" / "v2").rglob("*"))
-          if not pdfs:
-              raise SystemExit("No dist/omni-lm-tutorial*.pdf files staged in _pages/dist")
+          if missing_pdfs:
+              raise SystemExit(
+                  f"Missing expected staged PDFs in _pages/dist: {missing_pdfs} (found={pdfs})"
+              )
           if not any(p.is_file() for p in v2_audio):
               raise SystemExit("No assets/audio/v2/** files staged in _pages/assets/audio/v2")
-          print(f"Verified staged PDFs ({len(pdfs)}): {pdfs}")
+          print(f"Verified all {len(expected_pdfs)} staged PDFs: {pdfs}")
           print(f"Verified staged Audio Pack v2 files: {sum(1 for p in v2_audio if p.is_file())}")
           PY
       - name: Record the validated bundle before publishing

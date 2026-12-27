@@ -80,13 +80,13 @@ Take $T_a=4$ frames and $Q=4$ codebooks (`12.5 Hz`, `80 ms/frame`). Flatten take
 
 | Step $s$ | Input Sum $\mathbf{x}_s^{\mathrm{in}}$ (4-way sum) | `CB1` ($\Delta_1=0$) | `CB2` ($\Delta_2=1$) | `CB3` ($\Delta_3=2$) | `CB4` ($\Delta_4=3$) | Complete Frame Ready |
 |---|---|---|---|---|---|---|
-| $s=1$ | `(BOS, PAD, PAD, PAD)` | $t=1$ | — | — | — | None |
-| $s=2$ | `(c_{1,1}, BOS, PAD, PAD)` | $t=2$ | $t=1$ | — | — | None |
-| $s=3$ | `(c_{2,1}, c_{1,2}, BOS, PAD)` | $t=3$ | $t=2$ | $t=1$ | — | None |
-| $s=4$ | `(c_{3,1}, c_{2,2}, c_{1,3}, BOS)` | $t=4$ | $t=3$ | $t=2$ | $t=1$ | **`t=1` ready** |
-| $s=5$ | `(c_{4,1}, c_{3,2}, c_{2,3}, c_{1,4})` | — | $t=4$ | $t=3$ | $t=2$ | $t=2$ ready |
-| $s=6$ | `(PAD, c_{4,2}, c_{3,3}, c_{2,4})` | — | — | $t=4$ | $t=3$ | $t=3$ ready |
-| $s=7$ | `(PAD, PAD, c_{4,3}, c_{3,4})` | — | — | — | $t=4$ | $t=4$ ready |
+| $s=1$ | $(\mathrm{BOS}, \mathrm{PAD}, \mathrm{PAD}, \mathrm{PAD})$ | $t=1$ | — | — | — | None |
+| $s=2$ | $(c_{1,1}, \mathrm{BOS}, \mathrm{PAD}, \mathrm{PAD})$ | $t=2$ | $t=1$ | — | — | None |
+| $s=3$ | $(c_{2,1}, c_{1,2}, \mathrm{BOS}, \mathrm{PAD})$ | $t=3$ | $t=2$ | $t=1$ | — | None |
+| $s=4$ | $(c_{3,1}, c_{2,2}, c_{1,3}, \mathrm{BOS})$ | $t=4$ | $t=3$ | $t=2$ | $t=1$ | **`t=1` ready** |
+| $s=5$ | $(c_{4,1}, c_{3,2}, c_{2,3}, c_{1,4})$ | — | $t=4$ | $t=3$ | $t=2$ | $t=2$ ready |
+| $s=6$ | $(\mathrm{PAD}, c_{4,2}, c_{3,3}, c_{2,4})$ | — | — | $t=4$ | $t=3$ | $t=3$ ready |
+| $s=7$ | $(\mathrm{PAD}, \mathrm{PAD}, c_{4,3}, c_{3,4})$ | — | — | — | $t=4$ | $t=4$ ready |
 
 ![Figure 6-SVG-1: Multi-codebook scheduling—4×4 Delay Pattern staircase alignment versus Thinker–Talker dual-brain decoupling](../figures_en/svg/svg_ch06_multistream_delay.svg)
 

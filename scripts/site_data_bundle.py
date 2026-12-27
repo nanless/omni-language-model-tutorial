@@ -586,7 +586,11 @@ def parse_glossary_bundle_data(
             else:
                 current_domain = heading
             continue
-        if section_mode == "collisions" and ("历史旧别名收口" in line or "旧别名收口" in line) and "\\to" in line:
+        if (
+            section_mode == "collisions"
+            and any(k in line for k in ("历史旧别名收口", "旧别名收口", "别名对照", "symbols_ssot.json"))
+            and "\\to" in line
+        ):
             alias_part = line.split("——", 1)[-1].rstrip("。.")
             for seg in [p.strip() for p in alias_part.split("、") if "\\to" in p]:
                 lhs, rhs = seg.split("\\to", 1)
@@ -813,7 +817,8 @@ def _parse_en_legacy_alias_collisions(root: Path = ROOT) -> list[dict[str, str]]
             break
         if not in_collisions or "\\to" not in line:
             continue
-        if "legacy alias" not in line.lower() and "alias retirement" not in line.lower():
+        low_line = line.lower()
+        if not any(k in low_line for k in ("legacy alias", "alias retirement", "alias lookup", "symbols_ssot.json")):
             continue
         for seg in _ALIAS_MATH_PAIR_RE.findall(line):
             lhs_tex, rhs_tex = seg.split("\\to", 1)
@@ -931,19 +936,25 @@ def enrich_english_glossary_payload(
     symbols_ssot_ruling: dict[str, Any] = {}
     if sym_ssot_path.is_file():
         sym_ssot_raw = json.loads(sym_ssot_path.read_text(encoding="utf-8"))
+        def _clean_en_ruling(val: Any) -> Any:
+            if isinstance(val, dict):
+                cleaned_dict: dict[str, Any] = {}
+                for dk, dv in val.items():
+                    if str(dk).endswith("_zh"):
+                        continue
+                    cleaned_dict[dk] = _clean_en_ruling(dv)
+                return cleaned_dict
+            if isinstance(val, list):
+                return [_clean_en_ruling(item) for item in val]
+            if isinstance(val, str):
+                return _strip_cjk(_strip_md(val))
+            if isinstance(val, (int, float, bool)) or val is None:
+                return val
+            return _strip_cjk(_strip_md(str(val)))
+
         raw_ruling = sym_ssot_raw.get("red_team_ruling") or {}
         if isinstance(raw_ruling, dict):
-            for rk, rv in raw_ruling.items():
-                if rk.endswith("_zh"):
-                    continue
-                if isinstance(rv, str):
-                    symbols_ssot_ruling[rk] = _strip_cjk(_strip_md(rv))
-                elif isinstance(rv, list):
-                    symbols_ssot_ruling[rk] = [
-                        _strip_cjk(_strip_md(str(x))) for x in rv
-                    ]
-                elif isinstance(rv, (int, float, bool)) or rv is None:
-                    symbols_ssot_ruling[rk] = rv
+            symbols_ssot_ruling = _clean_en_ruling(raw_ruling)
         for rule in sym_ssot_raw.get("global_rules_n1_n9") or []:
             if isinstance(rule, dict):
                 symbols_ssot_rules.append(
@@ -2333,6 +2344,13 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
             errors.append("EN glossary bundle missing labs_lookup")
         if not (gl_en.get("symbols_ssot") or {}).get("symbols"):
             errors.append("EN glossary bundle missing symbols_ssot")
+        en_ruling = (gl_en.get("symbols_ssot") or {}).get("red_team_ruling") or {}
+        for arr_key in ("allowed_cross_chapter_reuse", "locked_pathology_classes"):
+            arr_val = en_ruling.get(arr_key)
+            if not isinstance(arr_val, list) or not arr_val or not all(isinstance(x, dict) for x in arr_val):
+                errors.append(
+                    f"EN symbols_ssot.red_team_ruling.{arr_key} must be a non-empty list of dicts"
+                )
         js_en = serialize_window_bundle("OMNI_GLOSSARY_DATA", gl_en, comment="glossary_data.js (EN)")
         if _CJK_STRIP_RE.search(js_en):
             errors.append("EN glossary_data.js contains stray CJK characters")

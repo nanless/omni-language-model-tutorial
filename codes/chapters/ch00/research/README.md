@@ -1,4 +1,4 @@
-# Layer-2 源码剖析与 GPU 复现研究手册总索引（HB-00）
+# 源码剖析与 GPU 实战手册总索引（HB-00）
 
 🌐 **简体中文** ｜ [English](../research_en/README.md)
 
@@ -9,7 +9,7 @@
 > - **10 分钟最小跑通路径**：先在仓库根目录执行 `.venv/bin/python scripts/omni_lab.py doctor` 完成环境体检，再试跑 `omni_lab.py toy 02` 与 `omni_lab.py workshop smoke`；有 GPU 时再按 §4 建仓外隔离 `uv` 环境跳转目标手册。
 > - **什么情况可以先跳过**：如果你已经知道要查哪篇专题手册（例如直接做编解码或微调排障），可跳过总览直奔 §3 表格里的对应链接。
 
-本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、39 对章节教学 SVG、338 道可运行练习、12 套 Karpathy 式可听崩塌微玩具（[`codes/toys/`](../../../toys/README.md)）、4 座零 GPU 兼容端到端实战营（[`workshops/01..04/`](../../../../workshops/README.md)）、Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核**配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 单源渲染）。
+本目录存放全书 **8 篇源码与 GPU 实战手册**，与全书 **26 篇主文档、169 张双语原理图与 99 份量化 JSON 报告（729 路径 / 54 预言机）、45 对章节教学 SVG、338 道可运行练习、12 套 Karpathy 式可听崩塌微玩具（[`codes/toys/`](../../../toys/README.md)）、4 座零 GPU 兼容端到端实战营（[`workshops/01..04/`](../../../../workshops/README.md)）、Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实音频母源 / 9 段 LibriVox 切片 / 18 套 112 段 WAV、14 枚离线交互工具、268 个锁定上游仓库及 36 个纯 NumPy 内核**配套。全量模型谱系、同口径 SOTA 榜单与三轨成本统一托管于交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 单源渲染）。
 
 > **信息截止日期：2026-12-25**。本目录核查截至 `2026-12-25` 发布的全双工 API 与开源模型，包括 `gemini-live-1/duplex-1`、`gpt-live-1.2`、`Meta Muse Realtime Voice`、`Voxtral 3.1`、`ZONOS3-Small`、`LongCat-AudioDiT2`、`Hy-SimulMT` 与 `Ming-3.0`。语音模型的接口状态、实验版本和实际测量日期分开标注。
 
@@ -26,7 +26,7 @@
 > | `Ch 10`（Voice Agent 工程） | **`ch12`** | `Ch 19`（具身数字人与 GUI） | **`ch18`** |
 > | `Ch 11`（数据工程与多模态预训练） | **`ch09`** | `Ch 20`（临床、神经与科学声学） / `App A–C` | **`ch19`** / `appendix_a..c` |
 
-> **初学者阅读约定**：[`HB-01`](01_codecs_and_tokenizers.md)～[`HB-04`](04_serving_edge_and_voice_agents.md) 聚焦**“20 行最小可运行 Hello-World → 核心源码逐行解剖 → 关键参数红线表 → 隔离复现配方”**，原后置重复参考大表已统一收敛至 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html) 与 [`HB-06`](06_benchmarks_errata_and_licenses.md)。
+> **初学者阅读约定**：[`HB-01`](01_codecs_and_tokenizers.md)～[`HB-04`](04_serving_edge_and_voice_agents.md) 聚焦**“20 行最小可运行 Hello-World → 核心源码逐行解剖 → 关键参数红线表 → 隔离复现配方”**，全量模型谱系与同口径参考大表统一归口 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html) 与 [`HB-06`](06_benchmarks_errata_and_licenses.md)。
 
 ---
 
@@ -41,9 +41,9 @@
 
 ---
 
-## 2. Layer-1 纯 NumPy 内核、微玩具与 Layer-2 真实仓库桥梁
+## 2. 纯 NumPy 内核、微玩具与实战手册仓库桥梁
 
-| 正文核心主题与章节 | Layer-1 纯 NumPy 核 / 微玩具 | Layer-2 上游仓库与实战营 | 入口手册 |
+| 正文核心主题与章节 | 纯 NumPy 核 / 微玩具 | 上游仓库与实战营 | 入口手册 |
 | :--- | :--- | :--- | :--- |
 | 梅尔谱、因果感受野与神经编解码（第 2～3 章） | `ch02/ch03` 核；`toy01`–`toy03` | `kyutai-labs/moshi`、`neuphonic/neucodec`、`Qwen3-TTS`；`workshops/02` | [`HB-01`](01_codecs_and_tokenizers.md) |
 | 流式 ASR、流匹配 TTS 与音频理解（第 4～8 章） | `ch05/ch06/ch08` 核；`toy04`–`toy06` | `CosyVoice`、`F5-TTS`、`pocket-tts`、`Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
@@ -69,7 +69,7 @@
 
 ## 4. 环境隔离约定与常见安装排障
 
-仓库根目录的 `.venv` 面向 `Python >= 3.12`，仅锁定零 GPU 轻量依赖，用于保障 12 套微玩具、338 道练习、4 座实战营 `--mode cpu-offline` 与离线构建的确定性。复现 PyTorch/CUDA、`vLLM-Omni`、`ms-swift`、`llama.cpp-omni` 或 `LiveKit`/`Pipecat` 时，请在仓库外创建独立 `uv` 环境，不要反向装进主 `.venv`：
+仓库根目录的 `.venv` 面向 `Python >= 3.10`（推荐 `3.12+`），仅锁定零 GPU 轻量依赖，用于保障 12 套微玩具、338 道练习、4 座实战营 `--mode cpu-offline` 与离线构建的确定性。复现 PyTorch/CUDA、`vLLM-Omni`、`ms-swift`、`llama.cpp-omni` 或 `LiveKit`/`Pipecat` 时，请在仓库外创建独立 `uv` 环境，不要反向装进主 `.venv`：
 
 ```bash
 # 在仓库外部创建隔离 GPU 复现环境（独立于根目录 .venv）
@@ -93,4 +93,4 @@ source ~/venvs/omni-layer2/bin/activate
 - **`[C-隔离环境复现配方]`**：提供可直接运行的 CLI / YAML / Python 最小配方（需独立 GPU 或客户端环境）。
 - **`[D-仅索引登记]`**：仅登记于 [`SOURCES.lock.json`](../SOURCES.lock.json)，尚未执行本地编译或权重拉取。
 
-> **文献查证与维护者治理**：全书活跃题录登记 831 个 arXiv 编号（[`reports/reference_titles.json`](../../../../reports/reference_titles.json)、[`claim_readings.json`](../../../../reports/claim_readings.json)、[`paper_readings.tsv`](../../../../reports/paper_readings.tsv)），核查方法见 [`docs/evidence-review.md`](../../../../docs/evidence-review.md)。面向仓库维护者的 **21 条永久 CI 禁用 arXiv 编号黑名单、6 项退役缩写、18 组仓库迁移路径与引用勘误治理细则**已独立归档于 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**。
+> **文献查证与维护者治理**：全书活跃题录登记 831 个 arXiv 编号（[`reports/reference_titles.json`](../../../../reports/reference_titles.json)、[`claim_readings.json`](../../../../reports/claim_readings.json)、[`paper_readings.tsv`](../../../../reports/paper_readings.tsv)），核查方法见 [`docs/evidence-review.md`](../../../../docs/evidence-review.md)。面向仓库维护者的 **21 条永久 CI 禁用 arXiv 编号黑名单、6 项退役缩写、18 组仓库迁移路径与引用勘误治理细则**归档于 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**。

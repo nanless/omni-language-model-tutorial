@@ -6,6 +6,7 @@ __pycache__/
 /tmp/
 /_pages/
 /release-record.json
+/first_vowel.wav
 build/
 *.egg-info/
 .pytest_cache/

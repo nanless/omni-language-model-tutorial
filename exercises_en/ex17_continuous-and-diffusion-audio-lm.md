@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex17_continuous-and-diffusion-audio-lm.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs](../chapters_en/17_continuous-and-diffusion-audio-lm.md) (**14** exercises: `E17-01–E17-14`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **14** zero-GPU exercises and progressive solutions (`E17-01–E17-14`) for [Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs](../chapters_en/17_continuous-and-diffusion-audio-lm.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 17: Extension I — Tokenizer-Free Continuous & Discrete Diffusion LMs](../chapters_en/17_continuous-and-diffusion-audio-lm.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch17`
@@ -198,7 +198,7 @@ $\hat{\Delta}_{\mathrm{ELBO}}=\mathbf{-1.105607}$, hand check $\ln(1+e^{0.165841
 
 #### E17-14: `[Challenge ★ · Derivation & Experiment]` Continuous-Time Zero-Gap Absorbing ELBO and Mutual Information Theorem
 
-**Prompt**: Run `E17-14` (strongly coupled $4\times 4$ joint distribution, 400-point Gauss–Legendre quadrature) and verify via §17.4.1 and [Appendix C §23.2](../chapters_en/23_appendix-advanced-math.md#sec-23-2) (Bayes-optimal continuous-time absorbing negative ELBO equals joint entropy $H(X_1,X_2)$, while a factorized model incurs excess loss equal to mutual information $I(X_1;X_2)$) the joint entropy, mutual information, linear and cosine Bayes-optimal gaps, and factorized excess loss.
+**Prompt**: Run `E17-14` (strongly coupled $4\times 4$ joint distribution, 400-point Gauss–Legendre quadrature) and verify the results via §17.4.1 and [Appendix C §23.2](../chapters_en/23_appendix-advanced-math.md#sec-23-2). Under that theorem, the Bayes-optimal continuous-time absorbing negative ELBO equals the joint entropy $H(X_1,X_2)$, while a factorized model incurs excess loss equal to the mutual information $I(X_1;X_2)$. Report the joint entropy, mutual information, linear and cosine Bayes-optimal gaps, and factorized excess loss.
 
 <details><summary>Reference Solution</summary>
 

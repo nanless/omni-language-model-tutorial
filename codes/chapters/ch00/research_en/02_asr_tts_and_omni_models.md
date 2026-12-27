@@ -13,7 +13,7 @@
 >
 > **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete four-layer license taxonomies, commercial API pricing, and Matrices 1–7 live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
 >
-> **Layer-2 Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.2](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
+> **Handbook Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.2](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
 
 ---
 
@@ -493,7 +493,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 ### Further Navigation
 
 - **[Chapter 6: Multi-Stream Omni-Modal Architectures](../../../../chapters_en/06_multistream-omni-architectures.md)** & **[Chapter 4: Streaming ASR, Speech Translation & Diarization](../../../../chapters_en/04_asr-translation-speaker.md)**: Thinker–Talker and streaming ASR stabilizer alignment appear in [`fig28`](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [`fig105`](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png).
-- **[Chapter 5: Neural TTS, Zero-Shot Cloning & Flow Matching](../../../../chapters_en/05_tts-speech-generation.md)** & **[Chapter 8: Music, SFX, AV Generation & Separation](../../../../chapters_en/08_music-sfx-av-generation.md)**: Masked OT-CFM and Sway-CFG sampling paths are illustrated in [`fig147`](../../../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png).
+- **[Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching & Conversational Synthesis](../../../../chapters_en/05_tts-speech-generation.md)** & **[Chapter 8: Music, SFX, AV Generation & Separation](../../../../chapters_en/08_music-sfx-av-generation.md)**: Masked OT-CFM and Sway-CFG sampling paths are illustrated in [`fig147`](../../../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png).
 - **[Chapter 7: General Audio Understanding, Reasoning & Event Grounding](../../../../chapters_en/07_audio-understanding-reasoning.md)** & **[Chapter 17: Continuous Latent & Block-Diffusion Audio LMs](../../../../chapters_en/17_continuous-and-diffusion-audio-lm.md)**: Inverted scaling and MGRD appear in [`fig111`](../../../../figures_en/fig111_concept_inverted_scaling_mgrd.png), polyphonic counting blind spots in [`fig161`](../../../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png), and block-diffusion KV masks in [`fig167`](../../../../figures_en/fig167_concept_block_diffusion_kv_masks.png).
 
 ---

@@ -11,8 +11,9 @@ and chapter-by-chapter 1:1 ZH==EN parity verifier covering:
   denylisted arXiv IDs, zero retired acronyms)
 - Registered EN figures & provenance parity via ``scripts.portable_figure_report_checks``
 - Full ``site_en/`` HTML accessibility, offline, audio parity, and anchor contracts
-- Tagged PDF/UA monograph ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
-  >=10000 /Formula & /ActualText, >=500 /LBody, /RoleMap, XMP ``pdfuaid:part``,
+- Tagged PDF/UA 3-volume hardcover series ``dist/omni-lm-tutorial-en-vol{1,2,3}.pdf``
+  plus byte-identical compatibility alias ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
+  per-volume /Formula, /ActualText & /LBody floors, /RoleMap, XMP ``pdfuaid:part``,
   clickable right-aligned TOC page numbers, zero narrow-column short-reference orphan wraps,
   cover-page hygiene rejecting ``bilingual_complete``, min_CTM >= 0.74,
   0 broken/file:// links, and canonical HTML input provenance).
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import build_pdf_en, build_site_en, language_bars, portable_figure_report_checks
+from scripts import build_pdf, build_pdf_en, build_site_en, language_bars, portable_figure_report_checks
 from scripts.manifest_utils import (
     authored_chapters,
     authored_exercise_docs,
@@ -56,9 +57,11 @@ from scripts.quality_check import (
     extract_markdown_wav_links,
     mask_fenced_code,
     normalize_bilingual_wav_rel,
+    pdf_volume_thresholds,
     validate_chapter_equation_tags,
     validate_chapter_exercise_anchors,
     validate_monotonic_equation_tags,
+    verify_pdf_alias_sha256,
     verify_pdf_contract,
     verify_site_contract,
 )
@@ -343,22 +346,54 @@ def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> No
     )
 
 
-def check_pdf_en(manifest: dict, errors: list[str]) -> None:
-    pdf_path = ROOT / "dist" / manifest["pdf_filename_en"]
-    floors = quality_floors(manifest)
-    verify_pdf_contract(
-        pdf_path,
-        manifest,
-        errors,
-        expected_lang="en-US",
-        expected_font_size=15.5,
-        expected_min_pages=floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
-        expected_min_formulas=floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
-        expected_min_lbody=EXPECTED_PDF_MIN_LBODY,
-        html_builder=lambda d: build_pdf_en.build_combined_html_en(d, manifest),
-        digest_fn=lambda: build_pdf_en.pdf_en_source_digest(manifest),
-        label="EN PDF",
-    )
+def check_pdf_en(
+    manifest: dict,
+    errors: list[str],
+    *,
+    pdf_path: Path | None = None,
+    volume: str = build_pdf.DEFAULT_PDF_VOLUME,
+) -> None:
+    if pdf_path is not None:
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, volume)
+        verify_pdf_contract(
+            pdf_path,
+            manifest,
+            errors,
+            expected_lang="en-US",
+            expected_font_size=15.5,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=volume: build_pdf_en.build_combined_html_en(d, manifest, volume=v),
+            digest_fn=lambda v=volume: build_pdf_en.pdf_en_source_digest(manifest, volume=v),
+            label=f"EN PDF ({volume})",
+            volume=volume,
+        )
+        return
+
+    dist_dir = ROOT / "dist"
+    for vol in build_pdf.THREE_VOLUME_KEYS:
+        vol_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, vol, english=True)
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, vol)
+        vol_slug = build_pdf.VOLUME_THEME_SPECS[vol]["slug"]
+        verify_pdf_contract(
+            vol_pdf,
+            manifest,
+            errors,
+            expected_lang="en-US",
+            expected_font_size=15.5,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=vol: build_pdf_en.build_combined_html_en(d, manifest, volume=v),
+            digest_fn=lambda v=vol: build_pdf_en.pdf_en_source_digest(manifest, volume=v),
+            label=f"EN PDF ({vol_slug})",
+            volume=vol,
+        )
+
+    alias_pdf = dist_dir / manifest["pdf_filename_en"]
+    vol1_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, "vol1_core", english=True)
+    verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="EN PDF")
 
 
 def main() -> int:
@@ -384,7 +419,7 @@ def main() -> int:
         f"{len(authored_figures(manifest))} EN figures & {len(portable_figure_report_checks.QUANT_CONTRACTS)} reports, "
         f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
         f"{total_en_exercises} exercises, {total_en_tags} equation tags, {site_en_audio_total} site_en players, "
-        f"site_en/ & dist/{manifest['pdf_filename_en']} verified."
+        f"site_en/ & 3-volume EN PDFs (+ {manifest['pdf_filename_en']} alias) verified."
     )
     return 0
 

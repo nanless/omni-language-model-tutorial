@@ -235,4 +235,4 @@ Through `toy 01`, `toy 02`, and `first_omni_lab`, your ears have already met hig
 
 ---
 
-> Previous: [Overview & Course Syllabus](00_overview.md) ｜ Next: [Chapter 0: Just-in-Time Signal, Information & Sequence Attention Foundations](00_math-foundations.md)
+> Previous: [Overview & Course Syllabus](00_overview.md) | Next: [Chapter 0: Just-in-Time Signal, Information & Sequence Attention Foundations](00_math-foundations.md)

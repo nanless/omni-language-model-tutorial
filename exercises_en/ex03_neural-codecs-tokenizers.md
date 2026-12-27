@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex03_neural-codecs-tokenizers.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md) (**20** exercises: `E03-01–E03-20`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **20** zero-GPU exercises and progressive solutions (`E03-01–E03-20`) for [Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders](../chapters_en/03_neural-codecs-tokenizers.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch03`

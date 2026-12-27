@@ -8,8 +8,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from scripts import verify_phase2_conservation as vpc
 from scripts.manifest_utils import load_manifest as _load_manifest
@@ -28,8 +30,25 @@ MAPPING_PATH = ROOT / "reports/carbon_phase2_chapter_mapping_2026-12-21.json"
 FROZEN_2996BE9_BASELINE_FILE_SHA256 = "139a89c2e8f121a6fa9c6a6a5391cece1640d7192c8d1a1fa18cfd3007b20cb7"
 
 
+_OVERLAY_SKIP_TOP_DIRS = frozenset({
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "dist",
+    "site",
+    "site_en",
+    "node_modules",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".agents",
+    ".dsh-meow",
+})
+
+
 def _make_overlay_repo(tmp_dir: Path, mutable_rel_paths: list[str]) -> Path:
-    """Create a fast zero-copy symlink overlay of ROOT with writable copies of ``mutable_rel_paths``."""
+    """Create a fast symlink overlay of ROOT (with safe copy fallback when symlinks are unavailable)."""
     mutable_set = {Path(p).as_posix() for p in mutable_rel_paths}
     mutable_ancestors: set[str] = set()
     for rel in mutable_set:
@@ -37,19 +56,34 @@ def _make_overlay_repo(tmp_dir: Path, mutable_rel_paths: list[str]) -> Path:
         for k in range(1, len(parts)):
             mutable_ancestors.add(Path(*parts[:k]).as_posix())
 
+    can_symlink = True
+    copy_ignore = shutil.ignore_patterns("__pycache__", "._*", ".git", "*.pyc")
+
     def _populate(src_dir: Path, dst_dir: Path, rel_prefix: str) -> None:
+        nonlocal can_symlink
         dst_dir.mkdir(parents=True, exist_ok=True)
         for entry in src_dir.iterdir():
             if entry.name in (".git", "__pycache__") or entry.name.startswith("._"):
                 continue
             rel = f"{rel_prefix}/{entry.name}" if rel_prefix else entry.name
+            if not rel_prefix and entry.name in _OVERLAY_SKIP_TOP_DIRS and rel not in mutable_set and rel not in mutable_ancestors:
+                continue
             dst_entry = dst_dir / entry.name
             if rel in mutable_set and entry.is_file():
                 dst_entry.write_bytes(entry.read_bytes())
             elif rel in mutable_ancestors and entry.is_dir():
                 _populate(entry, dst_entry, rel)
             else:
-                os.symlink(entry, dst_entry)
+                if can_symlink:
+                    try:
+                        os.symlink(entry, dst_entry, target_is_directory=entry.is_dir())
+                        continue
+                    except (OSError, NotImplementedError):
+                        can_symlink = False
+                if entry.is_dir():
+                    shutil.copytree(entry, dst_entry, ignore=copy_ignore)
+                else:
+                    shutil.copy2(entry, dst_entry)
 
     overlay = tmp_dir / "repo"
     _populate(ROOT, overlay, "")
@@ -754,6 +788,34 @@ class TestPhase2Conservation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             repo = _make_overlay_repo(Path(td), [snap_rel])
             sp = repo / snap_rel
+            sp.write_bytes(sp.read_bytes() + b"\n")
+            errs = vpc.verify_conservation(
+                repo,
+                self.baseline_2996be9,
+                mode="migration",
+                mapping_json=self.mapping,
+                approved_deltas=self.batch5_deltas,
+                extracted_state=self.clean_state,
+            )
+            self.assertTrue(any("snapshot_file_sha256 tamper/mismatch" in e for e in errs), errs)
+
+    def test_overlay_repo_windows_symlink_fallback(self) -> None:
+        """Verify _make_overlay_repo falls back to safe copy when os.symlink raises WinError 1314."""
+        snap_rel = "reports/phase2_conservation_batch5.json"
+        with (
+            mock.patch.object(
+                os,
+                "symlink",
+                side_effect=OSError(1314, "A required privilege is not held by the client"),
+            ),
+            tempfile.TemporaryDirectory() as td,
+        ):
+            repo = _make_overlay_repo(Path(td), [snap_rel])
+            self.assertFalse((repo / "dist").exists())
+            self.assertFalse((repo / "site").exists())
+            self.assertFalse((repo / ".git").exists())
+            sp = repo / snap_rel
+            self.assertTrue(sp.is_file() and not sp.is_symlink())
             sp.write_bytes(sp.read_bytes() + b"\n")
             errs = vpc.verify_conservation(
                 repo,

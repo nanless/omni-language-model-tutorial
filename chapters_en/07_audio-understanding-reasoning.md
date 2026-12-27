@@ -367,7 +367,7 @@ Test-time scaling bypasses single-chain dilution along three orthogonal axes:
 
 - **Acoustic counterfactual verifiers** mask target audio spans and check probability drops to reject answers guessed from text alone ([Not All Audio Counts, `2612.13543v1`](https://arxiv.org/html/2612.13543v1)).
 - **Tool-augmented Audio CoT** keeps the raw waveform on hand, scanning at low frame rate before invoking `replay_segment(t1, t2, fps=100)` or Chapter 8 source separation to defeat `E07-06` counting collapse.
-- **Streaming think-while-speaking** (`Step-Audio-R1.1`, `StepAudio 3 Realtime` `2609.14005`, `Gemini 4 Live`) pairs dual-brain decoupling or tiered `thinking_level` to keep startup fast while reasoning in the background (Chapters 9–10).
+- **Streaming think-while-speaking** (`Step-Audio-R1.1`, `StepAudio 3 Realtime` `2609.14005`, `Gemini Live 1` (`gemini-live-1`)) pairs dual-brain decoupling or tiered `thinking_level` to keep startup fast while reasoning in the background (Chapters 9–10).
 
 ---
 

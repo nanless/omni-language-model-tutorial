@@ -527,7 +527,7 @@ $$
 
 ### 配套动手微玩具与独立习题册（E14-01 ～ E14-18，共 18 题）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E14-01 ～ E14-18）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **18 道零 GPU 分阶练习（E14-01 ～ E14-18）**收录于《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy10`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 10 --in assets/audio/v2/scenes/broadcast_sibilant_zh.wav`，亲耳对比“声码器末层 INT4 金属蜂鸣 vs 混合精度保擦音”（支持 `--student` 填坑验通）。
 - **串联实战工坊（Workshop 4）**：运行 `.venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline`，一键联调流式帧移 RTF、24 GiB FP8 显存账本与第 16 章安全门禁。

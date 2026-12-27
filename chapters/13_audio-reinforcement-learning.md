@@ -94,7 +94,7 @@ L^{\mathrm{clip}}_t(\theta) = \min\!\Bigl(\rho_t\hat{A},\;\operatorname{clip}(\r
 \tag{13-2}
 $$
 
-其中 $\hat{A}$ 为轨迹优势（好推差压）。**15 秒心算两道防线**：① 若某冷门词旧概率 `0.02`、新概率涨到 `0.30`，原始比率冲到 **`15×`**，正优势下 $\min(15, 1.2) = \mathbf{1.2}$ 立刻截断梯度保命；② 但注意**负优势漏洞**：当 $\hat{A} < 0$ 且 $\rho_t$ 因 MoE 路由抖动冲上 `15×` 时，$\min(15\hat{A}, 1.2\hat{A})$ 反而选中了**更负的未裁剪分支 `15\hat{A}`**，单步负梯度瞬间放大 15 倍！同时 200 步长音频哪怕每步只偏 `5%`，连乘比率高达 $1.05^{200} \approx \mathbf{1.7\times 10^4}$——这正是下文 GSPO 必须改为整句几何平均的伏笔。
+其中 $\hat{A}$ 为轨迹优势（好推差压）。**15 秒心算两道防线**：① 若某冷门词旧概率 `0.02`、新概率涨到 `0.30`，原始比率冲到 **`15×`**，正优势下 $\min(15, 1.2) = \mathbf{1.2}$ 立刻截断梯度保命；② 但注意**负优势漏洞**：当 $\hat{A} < 0$ 且 $\rho_t$ 因 MoE 路由抖动冲上 `15×` 时，$\min(15\hat{A}, 1.2\hat{A})$ 反而选中了**更负的未裁剪分支 $15\hat{A}$**，单步负梯度瞬间放大 15 倍！同时 200 步长音频哪怕每步只偏 `5%`，连乘比率高达 $1.05^{200} \approx \mathbf{1.7\times 10^4}$——这正是下文 GSPO 必须改为整句几何平均的伏笔。
 
 <details data-pdf-mode="open-compact"><summary>推导证明：REINFORCE 对数导数恒等式与基线无偏降方差（式 13-1）</summary>
 
@@ -343,12 +343,12 @@ r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
 \mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
 &= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
 \end{aligned}
-\tag{13-11b}
+\tag{13-11a}
 $$
 
 其中 $\mathbf{u}_\tau$ 为直线流目标速度，$\beta_{\mathrm{nft}} > 0$ 为推拉步长。**负号反推直觉一目了然**：高分正例（$r_j = 1$）中 $\mathbf{v}_\theta^+ = (1-\beta)\mathbf{v}_{\mathrm{old}} + \beta\mathbf{v}_\theta$ 带**正号**，最小化误差把 $\mathbf{v}_\theta$ **拉向**好样本；低分负例（$r_j = 0$）中 $\mathbf{v}_\theta^- = (1+\beta)\mathbf{v}_{\mathrm{old}} - \beta\mathbf{v}_\theta$ 带**负号**，想减小误差就只能把 $\mathbf{v}_\theta$ **推离**坏样本（例如目标 `1.0`、旧速度 `0.8`、$\beta = 0.5$ 时，负例靠近 `1.0` 误差高达 `0.09`，反向逃离至 `0.6` 误差骤降至 `0.01`）。它彻底免去反向 SDE 撒噪，天然保高频擦音且兼容少步蒸馏（同类还有 **F5R-TTS** `2504.02407` 与 **DMOSpeech 2** `2507.14988`），但对奖励排序噪声更敏感。
 
-<details data-pdf-mode="open-compact"><summary>进阶推导：FlowTTS-GRPO 连续时间反向 SDE、Tweedie 得分与奇异边界（式 13-11a）</summary>
+<details data-pdf-mode="open-compact"><summary>进阶推导：FlowTTS-GRPO 连续时间反向 SDE、Tweedie 得分与奇异边界（式 13-11b）</summary>
 
 原论文及视觉先驱 **Flow-GRPO**（`2505.05470`）/ **DanceGRPO**（`2505.07818`）习惯采用逆向去噪时间轴 $\tau_{\mathrm{rev}} = 1 - \tau$（从 `1` 纯噪声走向 `0` 清晰语音，下方公式按原论文记号写作 $\tau \in (0, 1)$，与正向流时间互为 $1 - \tau$ 镜像）。在插值 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$ 下，由 Tweedie 恒等式导出边际得分 $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$，代入与原 ODE 保持相同边际分布的等价反向 SDE 并做 Euler–Maruyama 离散，导出显式转移均值与步级对数似然：
 
@@ -359,7 +359,7 @@ d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigm
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
 &= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
 \end{aligned}
-\tag{13-11a}
+\tag{13-11b}
 $$
 
 **双端奇异边界**：逆向终点 $\tau_{\mathrm{rev}} \to 0^+$ 时 $1/\tau$ 发散、$\sigma_\tau \to 0^+$ 时分母 $2\sigma_\tau^2\Delta\tau \to 0$ 引爆比率，工程上常取 $\sigma_\tau = a\sqrt{\tau/(1-\tau)}$ 并跳过最末一步。跨模态视觉 `Flow-GRPO` 不可直接硬套音频，须按 `FlowTTS-GRPO` 重调噪声表并绑定[第 5 章 §5.5](05_tts-speech-generation.md#sec-5-5)四维护栏。
@@ -556,7 +556,7 @@ $$
 
 ### 配套动手微玩具与独立习题册（E13-01 ～ E13-08，共 8 题）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **8 道零 GPU 分阶练习（E13-01 ～ E13-08）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **8 道零 GPU 分阶练习（E13-01 ～ E13-08）**收录于《卷三》配套习题册。
 >
 > - **10 秒可听崩塌微玩具（`toy09`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 09`，亲耳对比“GRPO 唯 WER 念经与韵律护栏”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
 > - **打开本章完整习题与分步解析**：[第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 配套习题册（8 题）](../exercises/ex13_audio-reinforcement-learning.md)

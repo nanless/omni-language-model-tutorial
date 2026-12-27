@@ -9,7 +9,7 @@
 > - **10-minute minimal path**: No GPU or cloud API key needed. Run `.venv/bin/python -m unittest discover -s workshops -v`, then execute all four `--mode cpu-offline` runners from §1.3.
 > - **What to skip first**: If you only need one low-level module or training flag, read `HB-01`–`HB-06` first and return here for end-to-end integration.
 
-> **Information cutoff: 2026-12-26**. This handbook is the master guide to the top-level [`workshops/`](../../../../workshops/README.md) engineering suite, replacing bulky static Markdown listings. All logic, YAML configs, local loopback fixtures, and smoke tests run on disk against real bundled WAV audio.
+> **Information cutoff: 2026-12-25**. This handbook is the master guide to the top-level [`workshops/`](../../../../workshops/README.md) engineering suite, replacing bulky static Markdown listings. All logic, YAML configs, local loopback fixtures, and smoke tests run on disk against real bundled WAV audio.
 >
 > **Environment & Evidence**: Every `cpu-offline` path uses only the root `.venv` (Python stdlib + NumPy). GPU and real-time voice extensions run in separate `uv` venvs. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`), and licenses match [`SOURCES.lock.json`](../SOURCES.lock.json) and [HB-06](06_benchmarks_errata_and_licenses.md) `L01`–`L29`.
 

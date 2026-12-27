@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex21_appendix-symbols-math.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Numerical Traps](../chapters_en/21_appendix-symbols-math.md) (**15** exercises: `E21-01–E21-15`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **15** zero-GPU exercises and progressive solutions (`E21-01–E21-15`) for [Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Numerical Traps](../chapters_en/21_appendix-symbols-math.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Numerical Traps](../chapters_en/21_appendix-symbols-math.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check appendix_a`
@@ -289,7 +289,7 @@ The difference vector is $\Delta\mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2,
 ```python
 # Wrong: passing Form A w=3.0 into Form B silently applies w_eff=4.0
 v_bad = v_c + w_target * (v_c - v_u)
-# Right: convert via alpha = w - 1 (Eq. 21-4), matching Form A to 8.88e-16
+# Right: convert via alpha = w - 1 (Eq. 21-4), matching Form A to machine precision
 v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 ```
 

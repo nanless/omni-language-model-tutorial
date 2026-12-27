@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex04_asr-translation-speaker.md)
 
-> 本文档为 [第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能](../chapters/04_asr-translation-speaker.md) 的独立配套习题与零 GPU 分层解析（共 **20** 道题：E04-01 ～ E04-20）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
+> 本分册为 [第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能](../chapters/04_asr-translation-speaker.md) 的独立配套习题册，收录本章全部 **20** 道零 GPU 练习与分层解析（`E04-01`–`E04-20`），归入《卷三：习题解析、微玩具与速查手册》，与主干正文分册编排便于对照查验。
 >
 > - **返回主干正文**：[第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能](../chapters/04_asr-translation-speaker.md)
 > - **一键核验填空**：`.venv/bin/python scripts/omni_lab.py check ch04`

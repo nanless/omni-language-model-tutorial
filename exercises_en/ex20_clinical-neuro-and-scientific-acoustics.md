@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex20_clinical-neuro-and-scientific-acoustics.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md) (**11** exercises: `E20-01–E20-11`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **11** zero-GPU exercises and progressive solutions (`E20-01–E20-11`) for [Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics](../chapters_en/20_clinical-neuro-and-scientific-acoustics.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch20`

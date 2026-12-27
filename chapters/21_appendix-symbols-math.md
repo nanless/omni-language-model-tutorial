@@ -60,7 +60,7 @@
 | $f,\ F,\ r,\ \rho,\ s$ | 频率 / 基频 / 共振峰；奖励 / 比率 | $f,f_s,f_r,f_0,F_1/F_2$；$r(x,y),\mathbf{r}_{t,q},\rho_{j,t},\rho_{\mathrm{ref}},s_j,\rho_{\mathrm{txt}},\rho_{\mathrm{util}}$ | Ch 0–3, 11, 13, 14, 20 |
 | $\alpha,\ H,\ V,\ \theta,\ \kappa$ | 存活 / CTC / 帧移 / 熵 / 词表 / 峰度 | $\bar{\alpha}_{\tau_{\mathrm{mask}}},\alpha_t(s),H,\mathbf{H}_l,V_{\mathrm{txt}},\mathbf{V},\theta_{\mathrm{base}},\theta_{\mathrm{el}},\kappa_{\mathrm{raw}},\kappa_{\mathrm{ex}}$ | 全书 |
 
-**历史旧别名收口速查**（与 `schema/symbols_ssot.json` `P3` 一致）：正文前半部曾见旧别名均已收口至全局权威记号——$H_q \to n_h$、$H_{\mathrm{kv}} \to n_{\mathrm{kv}}$、$d_h \to d_k$、$M_{\mathrm{KV}} \to \mathrm{VRAM}_{\mathrm{KV}}$、$B_{\mathrm{rope}} \to \theta_{\mathrm{base}}$、$T_{\mathrm{hop}}/T_{\mathrm{win}} \to D_{\mathrm{hop}}/D_{\mathrm{win}}$、$(p_t,p_h,p_w) \to (t_{\mathrm{clk}},h_{\mathrm{pos}},w_{\mathrm{pos}})$、$F_0 \to f_0$。
+**跨章常见别名对照速查**（与 `schema/symbols_ssot.json` `P3` 一致）：部分章节沿用的常见习惯别名与全局权威记号对照如下，跨章查阅时可按此换算——$H_q \to n_h$、$H_{\mathrm{kv}} \to n_{\mathrm{kv}}$、$d_h \to d_k$、$M_{\mathrm{KV}} \to \mathrm{VRAM}_{\mathrm{KV}}$、$B_{\mathrm{rope}} \to \theta_{\mathrm{base}}$、$T_{\mathrm{hop}}/T_{\mathrm{win}} \to D_{\mathrm{hop}}/D_{\mathrm{win}}$、$(p_t,p_h,p_w) \to (t_{\mathrm{clk}},h_{\mathrm{pos}},w_{\mathrm{pos}})$、$F_0 \to f_0$。
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1" data-sim-title="Lab 1 互动微模拟器：梅尔标度、RVQ 残差衰减与偶数级 FSQ 死码实验">
   <div class="sim-embed-bar">
@@ -394,7 +394,7 @@ $$\begin{aligned}
 
 ## 21.5 配套数值陷阱复算题库（独立习题册）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **15 道零 GPU 分阶练习（E21-01 ～ E21-15）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **15 道零 GPU 分阶练习（E21-01 ～ E21-15）**收录于《卷三》配套习题册。
 >
 - **打开本章完整习题与分步解析**：[附录 A · 全局符号基准、张量轴序桥接、术语速查与数值陷阱 · 配套习题册（15 题）](../exercises/ex21_appendix-symbols-math.md)
 - **按题号一键校验学生填空**：`.venv/bin/python scripts/omni_lab.py check E21-01` 或 `check appendix_a`

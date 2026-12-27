@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex00_math-foundations.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](../chapters_en/00_math-foundations.md) (**8** exercises: `E00-01–E00-08`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **8** zero-GPU exercises and progressive solutions (`E00-01–E00-08`) for [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](../chapters_en/00_math-foundations.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 0: Just-in-Time Signal, Information & Attention Foundations](../chapters_en/00_math-foundations.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch00`

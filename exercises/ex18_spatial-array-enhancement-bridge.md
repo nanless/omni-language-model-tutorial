@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex18_spatial-array-enhancement-bridge.md)
 
-> 本文档为 [第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强](../chapters/18_spatial-array-enhancement-bridge.md) 的独立配套习题与零 GPU 分层解析（共 **14** 道题：E18-01 ～ E18-14）。在 2.0 三卷结构中，全部章末练习已与主干正文物理分离，正文聚焦原理与直觉，本册统一归入《卷三：习题解析、微玩具与速查手册》。
+> 本分册为 [第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强](../chapters/18_spatial-array-enhancement-bridge.md) 的独立配套习题册，收录本章全部 **14** 道零 GPU 练习与分层解析（`E18-01`–`E18-14`），归入《卷三：习题解析、微玩具与速查手册》，与主干正文分册编排便于对照查验。
 >
 > - **返回主干正文**：[第 18 章 · 扩展专题 Ⅱ：空间音频、麦克风阵列前端衔接与生成式语音增强](../chapters/18_spatial-array-enhancement-bridge.md)
 > - **一键核验填空**：`.venv/bin/python scripts/omni_lab.py check ch18`

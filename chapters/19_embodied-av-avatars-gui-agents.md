@@ -237,13 +237,13 @@ $$P(\text{speaker} = m \;\vert\; \mathbf{a}, \mathbf{V}) = p_{\mathrm{vad}} \cdo
 
 其中 $p_{\mathrm{vad}}$ 为音频人声概率，$c_m$ 为第 $m$ 张人脸唇动相关得分，$T_{\mathrm{temp}} > 0$ 为 Softmax 锐化温度，$w_m$ 为视觉归属权重，$\Delta H_{\mathrm{ASD}}$ 为视觉融合消除的归属不确定度（单位 `bit`）。三人同框（$M=3, p_{\mathrm{vad}}=0.92, c=(0.08, 0.78, 0.14), T_{\mathrm{temp}}=0.18$）时，纯音频均分每人仅 `0.307`，融入唇动后 2 号真说话人后验跃至 **`0.877`**，贡献 **`1.27 bit`** 信息增益。佩戴口罩、大侧脸或画外音会令唇动相关度坍塌，需设相关下限门控并结合第 18 章阵列 DOA 方位校验。
 
-![图 19-SVG-2：三人同框主动说话人检测（ASD）唇动聚焦与双唇音 /p,b,m/ 同视素坍缩对照](../figures/svg/svg_ch19_asd_viseme_fusion.svg)
+![图 19-SVG-1：三人同框主动说话人检测（ASD）唇动聚焦与双唇音 /p,b,m/ 同视素坍缩对照](../figures/svg/svg_ch19_asd_viseme_fusion.svg)
 
 <a name="sec-19-3-2"></a>
 
 ### 19.3.2 音视频语音识别（AV-ASR）同口型天花板
 
-低信噪比下融入唇读能大幅挽回识别率，但受制于构音解剖学的**同口型冲突**：双唇音 `/p, b, m/` 嘴唇闭合外观完全一致，声带清浊与鼻腔开合藏在口腔内部不可见（图 19-SVG-2 右栏）。以逻辑斯蒂超额失效率 $p_{\mathrm{exc}}(\gamma) = [1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))]^{-1}$ 刻画信噪比 $\gamma$ 下的纯音频底噪错率 $p_{a0}$ 与视觉同口型下限 $p_{\mathrm{vis}}$，两类错率曲线写作（`E19-06`）：
+低信噪比下融入唇读能大幅挽回识别率，但受制于构音解剖学的**同口型冲突**：双唇音 `/p, b, m/` 嘴唇闭合外观完全一致，声带清浊与鼻腔开合藏在口腔内部不可见（图 19-SVG-1 右栏）。以逻辑斯蒂超额失效率 $p_{\mathrm{exc}}(\gamma) = [1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))]^{-1}$ 刻画信噪比 $\gamma$ 下的纯音频底噪错率 $p_{a0}$ 与视觉同口型下限 $p_{\mathrm{vis}}$，两类错率曲线写作（`E19-06`）：
 
 $$\mathrm{WER}_{\mathrm{A}}(\gamma) = p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\gamma), \qquad \mathrm{WER}_{\mathrm{AV}}(\gamma) = p_{a0} + (p_{\mathrm{vis}} - p_{a0})\,p_{\mathrm{exc}}(\gamma) \tag{19-13}$$
 
@@ -373,11 +373,11 @@ $$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c
 
 惊呼与身体退缩协同于 `240 ms` 越过门限，比纯口头停止（`560 ms`）整整抢出 **`320 ms`**，在 `0.35 m/s` 臂速下避免 **`11.2 cm`** 危险滑行（车间突响无险巨声时需做相关性折减防误停）。
 
-![图 19-SVG 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹](../figures/svg/svg_ch19_av_sync_estop.svg)
+![图 19-SVG-2 跨帧率 25→90 Hz 重采样与具身语音急停阻尼净空轨迹](../figures/svg/svg_ch19_av_sync_estop.svg)
 
 ![图79 具身 Audio-VLA >2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 假设反应时间 65 ms 的本地制动运动学包络](../figures/fig79_ch17_audiovla_multiclock_control.png)
 
-**图 19-SVG** 与 **图 79** 串联起整章的底层规律：慢时钟分支（`25 Hz` 视频或 `1 Hz` 动作块）不应牵制快感知与安全回路——数字人靠可控持音实现 PTS 锁相，机械臂靠本地硬件旁路夺回毫秒级急停主权，图 79(b) 的蓝双箭头则标出了多模态提前 `320 ms` 省下的 `11.2 cm` 净空。
+**图 19-SVG-2** 与 **图 79** 串联起整章的底层规律：慢时钟分支（`25 Hz` 视频或 `1 Hz` 动作块）不应牵制快感知与安全回路——数字人靠可控持音实现 PTS 锁相，机械臂靠本地硬件旁路夺回毫秒级急停主权，图 79(b) 的蓝双箭头则标出了多模态提前 `320 ms` 省下的 `11.2 cm` 净空。
 
 > **即学即听 19-B `[Audio Pack v2 教学合成口令 + 真实工业故障背景]`：强车间底噪下的紧迫语音急停指令（试听前请调低音量）**
 >
@@ -416,7 +416,7 @@ $$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c
 
 ### 配套动手微玩具与独立习题册（E19-01 ～ E19-12，共 12 题）
 
-> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **12 道零 GPU 分阶练习（E19-01 ～ E19-12）**已独立迁入《卷三》配套习题册。
+> 为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 **12 道零 GPU 分阶练习（E19-01 ～ E19-12）**收录于《卷三》配套习题册。
 >
 - **10 秒可听崩塌微玩具（`toy12`）**：运行 `.venv/bin/python scripts/omni_lab.py toy 12`，亲耳对比“120 ms 音画失步可听对比”（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
 - **打开本章完整习题与分步解析**：[第 19 章 · 扩展专题 Ⅲ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 配套习题册（12 题）](../exercises/ex19_embodied-av-avatars-gui-agents.md)

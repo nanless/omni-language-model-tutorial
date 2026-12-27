@@ -111,7 +111,7 @@ HB_TITLE_EN = {
     "hb02": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
-    "hb05": "HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs & 14 Interactive Tools",
+    "hb05": "HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools & 4 Workshops",
     "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 268-Repo Licenses",
     "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }

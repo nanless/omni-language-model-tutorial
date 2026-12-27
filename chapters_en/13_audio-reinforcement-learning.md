@@ -103,7 +103,7 @@ L^{\mathrm{clip}}_t(\theta) = \min\!\Bigl(\rho_t\hat{A},\;\operatorname{clip}(\r
 \tag{13-2}
 $$
 
-Here $\hat{A}$ is the trajectory advantage (positive boosts, negative suppresses). Check two edge cases in 15 seconds: first, if a rare token jumps from `0.02` to `0.30` ($\rho_t = \mathbf{15\times}$), positive advantage clips safely at $\min(15, 1.2) = \mathbf{1.2}$. Second, watch the **negative-advantage loophole**: when $\hat{A} < 0$ and MoE routing jitter spikes $\rho_t = 15\times$, $\min(15\hat{A}, 1.2\hat{A})$ picks the **unclipped `15\hat{A}` branch**, amplifying a single negative step 15×! Worse, over 200 speech tokens, even `5%` per-step drift compounds to $1.05^{200} \approx \mathbf{1.7 \times 10^4}$—setting the stage for GSPO's sequence geometric mean below.
+Here $\hat{A}$ is the trajectory advantage (positive boosts, negative suppresses). Check two edge cases in 15 seconds: first, if a rare token jumps from `0.02` to `0.30` ($\rho_t = \mathbf{15\times}$), positive advantage clips safely at $\min(15, 1.2) = \mathbf{1.2}$. Second, watch the **negative-advantage loophole**: when $\hat{A} < 0$ and MoE routing jitter spikes $\rho_t = 15\times$, $\min(15\hat{A}, 1.2\hat{A})$ picks the **unclipped $15\hat{A}$ branch**, amplifying a single negative step 15×! Worse, over 200 speech tokens, even `5%` per-step drift compounds to $1.05^{200} \approx \mathbf{1.7 \times 10^4}$—setting the stage for GSPO's sequence geometric mean below.
 
 <details data-pdf-mode="open-compact"><summary>Expand Proof: REINFORCE Log-Derivative Identity and Unbiased Baseline Variance Reduction (Eq. 13-1)</summary>
 
@@ -360,12 +360,12 @@ r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
 \mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
 &= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
 \end{aligned}
-\tag{13-11b}
+\tag{13-11a}
 $$
 
 Here $\mathbf{u}_\tau$ is the straight-line target velocity, $\mathbf{v}_{\mathrm{old}}$ is the reference velocity field, and $\beta_{\mathrm{nft}} > 0$ sets pull-push step size. Watch the sign flip: on high-reward wins ($r_j = 1$), $\mathbf{v}_\theta^+ = (1 - \beta)\mathbf{v}_{\mathrm{old}} + \beta\mathbf{v}_\theta$ carries a **plus sign**, pulling $\mathbf{v}_\theta$ toward good speech. On low-reward losses ($r_j = 0$), $\mathbf{v}_\theta^- = (1 + \beta)\mathbf{v}_{\mathrm{old}} - \beta\mathbf{v}_\theta$ carries a **minus sign**, forcing $\mathbf{v}_\theta$ to move away from bad speech (with target `1.0`, old `0.8`, $\beta = 0.5$, approaching `1.0` yields error `0.09` while retreating to `0.6` drops error to `0.01`). Skipping reverse-SDE noise preserves crisp fricatives and stays compatible with few-step distillation (alongside **F5R-TTS** `2504.02407` and **DMOSpeech 2** `2507.14988`), though it is more sensitive to reward-ranking noise.
 
-<details data-pdf-mode="open-compact"><summary>Advanced Derivation: FlowTTS-GRPO Continuous-Time Reverse SDE, Tweedie Score, and Singular Endpoints (Eq. 13-11a)</summary>
+<details data-pdf-mode="open-compact"><summary>Advanced Derivation: FlowTTS-GRPO Continuous-Time Reverse SDE, Tweedie Score, and Singular Endpoints (Eq. 13-11b)</summary>
 
 The original paper and vision pioneers **Flow-GRPO** (`2505.05470`) / **DanceGRPO** (`2505.07818`) index denoising in reverse time $\tau_{\mathrm{rev}} = 1 - \tau$ (from `1` pure noise to `0` clean speech; written $\tau \in (0, 1)$ below to match the papers). Under interpolation $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$, Tweedie's identity gives marginal score $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$. Substituting into the marginal-preserving reverse SDE and applying Euler–Maruyama discretization yields the explicit transition mean and step log-likelihood:
 
@@ -376,7 +376,7 @@ d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigm
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
 &= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
 \end{aligned}
-\tag{13-11a}
+\tag{13-11b}
 $$
 
 **Endpoint singularities**: As reverse time $\tau_{\mathrm{rev}} \to 0^+$, $1/\tau$ diverges and vanishing $\sigma_\tau$ explodes the $2\sigma_\tau^2\Delta\tau$ denominator. Implementations use $\sigma_\tau = a\sqrt{\tau/(1-\tau)}$ and skip the final step. Never port vision `Flow-GRPO` schedules blindly onto audio—retune noise schedules per `FlowTTS-GRPO` and bind [Chapter 5 §5.5](05_tts-speech-generation.md#sec-5-5)'s four-axis guardrails.

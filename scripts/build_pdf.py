@@ -280,9 +280,9 @@ def resolve_volume_documents(
             "path": ex_path,
             "title": str(ex[title_key]),
             "part": (
-                "Standalone Chapter Exercise Workbooks (23 Books · 338 Zero-GPU Problems)"
+                "Standalone Chapter Exercise Workbooks (23 Books · 332 Chapter Problems; +6 in App. C)"
                 if english
-                else "独立配套习题与零 GPU 分层解析（23 册 · 338 题）"
+                else "独立配套习题与零 GPU 分层解析（23 册 · 332 题，另 6 题见附录 C）"
             ),
             "site_rel": f"{site_prefix}/{ex['html']}",
             "meta": ex,
@@ -424,6 +424,8 @@ ol.tutorial-bib-list li, ul.tutorial-bib-list li { margin: 0.06em 0; orphans: 3;
 a { color: #1F5A92; text-decoration: none; overflow-wrap: anywhere; }
 a[href^="#e"]:not([href^="#ex"]), a[href*="-eq-"], a[href^="#eq-"], a.eq-ref, a.fig-ref, .tutorial-nowrap-ref, .tutorial-nowrap-ref code, .tutorial-nowrap-ref strong, .tutorial-nowrap-ref em, .tutorial-nowrap-ref a, code.tutorial-nowrap-ref, code .tutorial-nowrap-ref, td code.tutorial-nowrap-ref, th code.tutorial-nowrap-ref, td .tutorial-nowrap-ref, th .tutorial-nowrap-ref, td .tutorial-nowrap-ref code, th .tutorial-nowrap-ref code, td .tutorial-nowrap-ref a, th .tutorial-nowrap-ref a { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
 blockquote { margin: 12px 0; padding: 8px 12px; background: #F5F7F5; border-left: 3.5px solid #237263; break-inside: auto; }
+section.chap > blockquote:last-child,
+section.chap > blockquote:has(+ p.book-end) { break-inside: avoid; page-break-inside: avoid; }
 blockquote.callout { border-radius: 0 3px 3px 0; }
 blockquote.callout-boundary { background: #FDF4F2; border-left-color: #B84A2E; }
 blockquote.callout-calc { background: #F2F6FA; border-left-color: #1F5A92; }
@@ -723,6 +725,8 @@ blockquote > p:has(+ table) {
   .tutorial-solution-box > p.tutorial-solution-lead:last-child,
   details.tutorial-disclosure > p.tutorial-solution-lead:last-child { break-after: auto; page-break-after: auto; }
   .tutorial-problem-box, .tutorial-solution-box, .tutorial-hint-box, details { orphans: 3; widows: 3; break-inside: auto; page-break-inside: auto; }
+  section.chap > blockquote:last-child,
+  section.chap > blockquote:has(+ p.book-end) { break-inside: avoid; page-break-inside: avoid; }
   details[data-pdf-mode="open-compact"] {
     font-size: 9pt; line-height: 1.42;
     break-inside: auto; page-break-inside: auto;
@@ -1419,8 +1423,15 @@ def monograph_end_banner(
         return "— End of Volume II —" if english else "—— 第二卷完 · End of Volume II ——"
     if vol == "vol3_workbook_reference":
         return "— End of Volume III —" if english else "—— 第三卷完 · End of Volume III ——"
+    if vol == "vol1_core":
+        custom_key = "monograph_end_banner_en" if english else "monograph_end_banner_zh"
+        if manifest.get(custom_key):
+            return str(manifest[custom_key])
+        return "— End of Volume I —" if english else "—— 第一卷完 · End of Volume I ——"
     if english:
-        return "— End of Monograph —"
+        return str(manifest.get("monograph_end_banner_en") or "— End of Monograph —")
+    if manifest.get("monograph_end_banner_zh"):
+        return str(manifest["monograph_end_banner_zh"])
     if manifest.get("phase") in ("chinese_complete", "bilingual_complete"):
         return "—— 全书完 · End of Monograph ——"
     return "—— 本阶段合订本完 · End of Edition ——"

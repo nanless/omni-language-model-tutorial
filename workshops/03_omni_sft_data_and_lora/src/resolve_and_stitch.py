@@ -31,6 +31,51 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _remove_existing_link_or_path(path: Path) -> None:
+    """Safely remove an existing symlink, Windows directory junction, file, or directory."""
+    if path.is_symlink():
+        try:
+            path.unlink()
+        except PermissionError:
+            # On Windows, directory symlinks/junctions may require rmdir()
+            path.rmdir()
+    elif path.is_dir():
+        shutil.rmtree(path)
+    elif path.exists():
+        path.unlink()
+
+
+def _read_existing_best_pointer(root: Path) -> tuple[Path, str] | None:
+    """Resolve an existing ``checkpoint-best`` symlink or ``checkpoint-best.txt`` fallback pointer."""
+    symlink_path = root / "checkpoint-best"
+    if symlink_path.is_symlink() or symlink_path.is_dir():
+        target = symlink_path.resolve()
+        if target.is_dir():
+            return target, "checkpoint_best_symlink"
+
+    pointer_path = root / "checkpoint-best.txt"
+    if pointer_path.is_file():
+        raw_ref = pointer_path.read_text(encoding="utf-8").strip()
+        if raw_ref:
+            candidate = Path(raw_ref)
+            if not candidate.is_absolute():
+                candidate = (root / candidate).resolve()
+            if candidate.is_dir():
+                return candidate, "checkpoint_best_pointer_file"
+    return None
+
+
+def resolve_v0_checkpoint(output_dir: str | Path) -> Path:
+    """Resolve Stage 1 checkpoint directory, supporting symlinks, ``checkpoint-best.txt`` pointers, and ``v*-*/checkpoint-N``."""
+    root = Path(output_dir)
+    if not root.is_dir():
+        raise FileNotFoundError(f"ms-swift output directory does not exist: {root}")
+    existing = _read_existing_best_pointer(root)
+    if existing is not None:
+        return existing[0]
+    return Path(resolve_swift_checkpoint(root, create_symlink=False)["resolved_checkpoint"])
+
+
 def resolve_swift_checkpoint(
     output_dir: str | Path,
     *,
@@ -76,20 +121,38 @@ def resolve_swift_checkpoint(
         resolved = candidates[-1][2]
         strategy = "highest_version_and_step"
     else:
-        raise FileNotFoundError(f"No v*-*/checkpoint-N subdirectories found under {root}")
+        existing = _read_existing_best_pointer(root)
+        if existing is not None:
+            resolved, strategy = existing
+        else:
+            raise FileNotFoundError(f"No v*-*/checkpoint-N subdirectories found under {root}")
 
     symlink_path = root / "checkpoint-best"
+    pointer_path = root / "checkpoint-best.txt"
+    link_mode = "none"
+    created_symlink: str | None = None
+    created_pointer: str | None = None
     if create_symlink:
-        if symlink_path.is_symlink() or symlink_path.exists():
-            symlink_path.unlink()
+        _remove_existing_link_or_path(symlink_path)
         rel_target = os.path.relpath(resolved, root)
-        symlink_path.symlink_to(rel_target)
+        try:
+            symlink_path.symlink_to(rel_target, target_is_directory=True)
+            if pointer_path.is_file():
+                pointer_path.unlink()
+            link_mode = "symlink"
+            created_symlink = str(symlink_path)
+        except (OSError, NotImplementedError):
+            pointer_path.write_text(rel_target + "\n", encoding="utf-8")
+            link_mode = "pointer_file"
+            created_pointer = str(pointer_path)
 
     return {
         "output_dir": str(root),
         "resolved_checkpoint": str(resolved),
         "strategy": strategy,
-        "symlink": str(symlink_path) if create_symlink else None,
+        "symlink": created_symlink,
+        "pointer_file": created_pointer,
+        "link_mode": link_mode,
         "candidates_found": len(candidates),
     }
 

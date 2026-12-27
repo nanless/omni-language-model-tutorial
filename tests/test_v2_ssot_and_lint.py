@@ -183,6 +183,7 @@ class TestProseLintEn(unittest.TestCase):
                 [PYTHON, str(ROOT / "scripts" / "prose_lint_en.py"), "--files", str(clean_p), "--strict", "--json"],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=False,
             )
             self.assertEqual(r_clean.returncode, 0, r_clean.stderr)
@@ -193,6 +194,7 @@ class TestProseLintEn(unittest.TestCase):
                 [PYTHON, str(ROOT / "scripts" / "prose_lint_en.py"), "--files", str(dirty_p), "--strict", "--json"],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=False,
             )
             self.assertEqual(r_dirty.returncode, 1)
@@ -208,16 +210,20 @@ class TestProseLintEn(unittest.TestCase):
                 str(ROOT / "scripts" / "prose_lint_en.py"),
                 "--files",
                 str(ROOT / "chapters_en"),
+                "--strict",
                 "--json",
             ],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=False,
         )
-        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
         data = json.loads(proc.stdout)
         self.assertEqual(data["summary"]["files_checked"], len(en_files))
         self.assertGreater(data["summary"]["total_words"], 100000)
+        self.assertEqual(data["summary"]["total_errors"], 0, data["summary"])
+        self.assertEqual(data["summary"]["total_warnings"], 0, data["summary"])
 
 
 class TestSyncSSOTArtifacts(unittest.TestCase):
@@ -226,6 +232,7 @@ class TestSyncSSOTArtifacts(unittest.TestCase):
             [PYTHON, str(ROOT / "scripts" / "sync_ssot_artifacts.py"), "--check"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)

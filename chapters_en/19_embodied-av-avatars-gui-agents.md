@@ -251,13 +251,13 @@ $$
 
 Where $p_{\mathrm{vad}}$ is audio speech probability, $c_m$ is face $m$'s lip-motion correlation, $T_{\mathrm{temp}} > 0$ sharpens the softmax, $w_m$ is visual attribution weight, and $\Delta H_{\mathrm{ASD}}$ is information gain in `bits`. With three faces ($M = 3, p_{\mathrm{vad}} = 0.92, c = (0.08, 0.78, 0.14), T_{\mathrm{temp}} = 0.18$), audio-only splits `0.307` per person, while lip fusion lifts speaker 2 to **`0.877`**—contributing **`1.27 bits`** of gain. Masks, side profiles, or off-screen voices collapse lip correlation; gate on minimum correlation and cross-check with Chapter 18 array DOA.
 
-![Fig 19-SVG-2 Three-person active speaker detection (ASD) lip-motion focus and bilabial /p,b,m/ homophene viseme collapse](../figures_en/svg/svg_ch19_asd_viseme_fusion.svg)
+![Figure 19-SVG-1: Three-person active speaker detection (ASD) lip-motion focus and bilabial /p,b,m/ homophene viseme collapse](../figures_en/svg/svg_ch19_asd_viseme_fusion.svg)
 
 <a name="sec-19-3-2"></a>
 
 ### 19.3.2 Audio-Visual Speech Recognition (AV-ASR) & the Homophene Ceiling
 
-Lip-reading salvages noisy speech, yet hits an anatomical wall known as **homophene ambiguity**: bilabials `/p, b, m/` look identical on the lips because voicing and velum opening happen invisibly inside the vocal tract (Figure 19-SVG-2, right). Modeling excess error via a logistic curve $p_{\mathrm{exc}}(\gamma) = [1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))]^{-1}$ with clean audio floor $p_{a0}$ and visual homophene ceiling $p_{\mathrm{vis}}$ (`E19-06`):
+Lip-reading salvages noisy speech, yet hits an anatomical wall known as **homophene ambiguity**: bilabials `/p, b, m/` look identical on the lips because voicing and velum opening happen invisibly inside the vocal tract (Figure 19-SVG-1, right). Modeling excess error via a logistic curve $p_{\mathrm{exc}}(\gamma) = [1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))]^{-1}$ with clean audio floor $p_{a0}$ and visual homophene ceiling $p_{\mathrm{vis}}$ (`E19-06`):
 
 $$
 \mathrm{WER}_{\mathrm{A}}(\gamma) = p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\gamma), \qquad \mathrm{WER}_{\mathrm{AV}}(\gamma) = p_{a0} + (p_{\mathrm{vis}} - p_{a0})\,p_{\mathrm{exc}}(\gamma) \tag{19-13}
@@ -399,11 +399,11 @@ Where $p_g, p_v, p_s$ are gasp, visual-flinch, and spoken-stop probabilities, $\
 
 Combining a startled gasp with body recoil triggers at `240 ms`—**`320 ms`** ahead of the completed stop word (`560 ms`), saving **`11.2 cm`** of travel at `0.35 m/s` (apply cross-modal correlation discounting in noisy shops to curb false alarms from benign loud bangs).
 
-![Fig 19-SVG Cross-rate 25 to 90 Hz resampling comparison and embodied voice E-stop braking clearance envelope](../figures_en/svg/svg_ch19_av_sync_estop.svg)
+![Figure 19-SVG-2: Cross-rate 25 to 90 Hz resampling comparison and embodied voice E-stop braking clearance envelope](../figures_en/svg/svg_ch19_av_sync_estop.svg)
 
 ![Fig 79 Embodied Audio-VLA >2 kHz contact micro-transient detection (kurtosis 10.37 and z around 30) and local 65 ms E-stop braking clearance envelope](../figures_en/fig79_ch17_audiovla_multiclock_control.png)
 
-**Figure 19-SVG** and **Figure 79** capture the chapter's unifying rule: slow branches (`25 Hz` video or `1 Hz` action chunks) must never block fast perception or safety loops. Avatars lock PTS through bounded hold buffers, robots reclaim millisecond E-stop sovereignty via local bypasses, and the blue double arrow in Figure 79(b) marks the `11.2 cm` saved by `320 ms` multimodal early warning.
+**Figure 19-SVG-2** and **Figure 79** capture the chapter's unifying rule: slow branches (`25 Hz` video or `1 Hz` action chunks) must never block fast perception or safety loops. Avatars lock PTS through bounded hold buffers, robots reclaim millisecond E-stop sovereignty via local bypasses, and the blue double arrow in Figure 79(b) marks the `11.2 cm` saved by `320 ms` multimodal early warning.
 
 > **Listen & Verify 19-B `[Audio Pack v2 Controlled TTS Demo + Real Industrial Fault Background]`: Urgent English E-Stop Over Bearing-Fault Noise (lower volume first)**
 >

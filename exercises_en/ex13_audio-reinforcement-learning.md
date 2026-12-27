@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex13_audio-reinforcement-learning.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment](../chapters_en/13_audio-reinforcement-learning.md) (**8** exercises: `E13-01–E13-08`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **8** zero-GPU exercises and progressive solutions (`E13-01–E13-08`) for [Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment](../chapters_en/13_audio-reinforcement-learning.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 13: Online Audio Reinforcement Learning, Flow-RL & Full-Duplex Alignment](../chapters_en/13_audio-reinforcement-learning.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch13`

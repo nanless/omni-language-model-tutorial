@@ -48,13 +48,13 @@ register_workshop_packages()
 
 
 def resolve_audio_root(repo_root: Path | None = None) -> Path:
-    """Return the active real-audio directory, preferring ``assets/audio/v2/``."""
+    """Return the active real-audio directory, preferring ``assets/audio/v2/`` recursively."""
     base = REPO_ROOT if repo_root is None else Path(repo_root)
     v2_dir = base / "assets" / "audio" / "v2"
-    if v2_dir.is_dir() and any(v2_dir.glob("*.wav")):
+    if v2_dir.is_dir() and any(v2_dir.rglob("*.wav")):
         return v2_dir
     fallback = base / "assets" / "audio" / "real_voice" / "downloaded"
-    if fallback.is_dir() and any(fallback.glob("*.wav")):
+    if fallback.is_dir() and any(fallback.rglob("*.wav")):
         return fallback
     raise FileNotFoundError(
         f"No real WAV assets found under {v2_dir} or {fallback}."
@@ -62,30 +62,76 @@ def resolve_audio_root(repo_root: Path | None = None) -> Path:
 
 
 def resolve_wav(filename: str, repo_root: Path | None = None) -> Path:
-    """Resolve a specific WAV file from ``v2/`` first, falling back to ``downloaded/``."""
+    """Resolve a specific WAV file from ``assets/audio/v2/`` (including ``hero/`` and ``scenes/``) first,
+    then fall back to ``assets/audio/real_voice/downloaded/``."""
     base = REPO_ROOT if repo_root is None else Path(repo_root)
-    candidates = [
-        base / "assets" / "audio" / "v2" / filename,
-        base / "assets" / "audio" / "real_voice" / "downloaded" / filename,
+    v2_dir = base / "assets" / "audio" / "v2"
+    downloaded_dir = base / "assets" / "audio" / "real_voice" / "downloaded"
+
+    direct_candidates = [
+        v2_dir / filename,
+        v2_dir / "hero" / filename,
+        v2_dir / "scenes" / filename,
     ]
-    for path in candidates:
+    for path in direct_candidates:
         if path.is_file():
             return path
+    if v2_dir.is_dir():
+        for path in sorted(v2_dir.rglob("*.wav")):
+            if path.name == filename:
+                return path
+
+    fallback_direct = downloaded_dir / filename
+    if fallback_direct.is_file():
+        return fallback_direct
+    if downloaded_dir.is_dir():
+        for path in sorted(downloaded_dir.rglob("*.wav")):
+            if path.name == filename:
+                return path
+
+    searched = [str(p) for p in [*direct_candidates, fallback_direct]]
     raise FileNotFoundError(
-        f"WAV asset {filename!r} not found in {[str(p) for p in candidates]}"
+        f"WAV asset {filename!r} not found in {searched}"
     )
 
 
 def list_all_wavs(repo_root: Path | None = None) -> list[Path]:
-    """List all sorted WAV paths in the resolved audio root."""
-    return sorted(resolve_audio_root(repo_root).glob("*.wav"))
+    """List all sorted WAV paths recursively under the resolved audio root."""
+    return sorted(resolve_audio_root(repo_root).rglob("*.wav"))
+
+
+_V2_SPEECH_PREFIXES: tuple[str, ...] = (
+    "hero_zh_",
+    "hero_en_",
+    "broadcast_sibilant_",
+    "emo_same_text_",
+    "sarcasm_",
+    "estop_urgent_",
+    "zh_",
+    "en_",
+)
 
 
 def list_speech_wavs(repo_root: Path | None = None) -> list[Path]:
-    """List speech-focused WAV clips (zh_* and en_*) in deterministic order."""
-    wavs = list_all_wavs(repo_root)
-    speech = [p for p in wavs if p.name.startswith(("zh_", "en_"))]
-    return speech if speech else wavs
+    """List speech-focused WAV clips across Audio Pack v2 and bundled real_voice masters."""
+    base = REPO_ROOT if repo_root is None else Path(repo_root)
+    by_name: dict[str, Path] = {}
+
+    v2_dir = base / "assets" / "audio" / "v2"
+    if v2_dir.is_dir():
+        for path in sorted(v2_dir.rglob("*.wav")):
+            if path.name.startswith(_V2_SPEECH_PREFIXES):
+                by_name.setdefault(path.name, path)
+
+    downloaded_dir = base / "assets" / "audio" / "real_voice" / "downloaded"
+    if downloaded_dir.is_dir():
+        for path in sorted(downloaded_dir.rglob("*.wav")):
+            if path.name.startswith(("zh_", "en_")):
+                by_name.setdefault(path.name, path)
+
+    if by_name:
+        return [by_name[name] for name in sorted(by_name)]
+    return list_all_wavs(repo_root)
 
 
 def read_wav_raw_int16(wav_path: str | Path) -> tuple[np.ndarray, int]:

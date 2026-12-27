@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex07_audio-understanding-reasoning.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability](../chapters_en/07_audio-understanding-reasoning.md) (**16** exercises: `E07-01–E07-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **16** zero-GPU exercises and progressive solutions (`E07-01–E07-16`) for [Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability](../chapters_en/07_audio-understanding-reasoning.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability](../chapters_en/07_audio-understanding-reasoning.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch07`

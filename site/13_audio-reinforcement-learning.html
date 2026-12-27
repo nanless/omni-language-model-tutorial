@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="400021604a0e">
+<meta name="tutorial-source-digest" content="088fed73a206">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -263,7 +263,7 @@ $$</p>
 L^{\mathrm{clip}}_t(\theta) = \min\!\Bigl(\rho_t\hat{A},\;\operatorname{clip}(\rho_t,\,1-\varepsilon_{\mathrm{clip}},\,1+\varepsilon_{\mathrm{clip}})\hat{A}\Bigr)
 \tag{13-2}
 $$</p>
-<p>其中 $\hat{A}$ 为轨迹优势（好推差压）。<strong>15 秒心算两道防线</strong>：① 若某冷门词旧概率 <code>0.02</code>、新概率涨到 <code>0.30</code>，原始比率冲到 <strong><code>15×</code></strong>，正优势下 $\min(15, 1.2) = \mathbf{1.2}$ 立刻截断梯度保命；② 但注意<strong>负优势漏洞</strong>：当 $\hat{A} \lt  0$ 且 $\rho_t$ 因 MoE 路由抖动冲上 <code>15×</code> 时，$\min(15\hat{A}, 1.2\hat{A})$ 反而选中了<strong>更负的未裁剪分支 <code>15\hat{A}</code></strong>，单步负梯度瞬间放大 15 倍！同时 200 步长音频哪怕每步只偏 <code>5%</code>，连乘比率高达 $1.05^{200} \approx \mathbf{1.7\times 10^4}$——这正是下文 GSPO 必须改为整句几何平均的伏笔。</p>
+<p>其中 $\hat{A}$ 为轨迹优势（好推差压）。<strong>15 秒心算两道防线</strong>：① 若某冷门词旧概率 <code>0.02</code>、新概率涨到 <code>0.30</code>，原始比率冲到 <strong><code>15×</code></strong>，正优势下 $\min(15, 1.2) = \mathbf{1.2}$ 立刻截断梯度保命；② 但注意<strong>负优势漏洞</strong>：当 $\hat{A} \lt  0$ 且 $\rho_t$ 因 MoE 路由抖动冲上 <code>15×</code> 时，$\min(15\hat{A}, 1.2\hat{A})$ 反而选中了<strong>更负的未裁剪分支 $15\hat{A}$</strong>，单步负梯度瞬间放大 15 倍！同时 200 步长音频哪怕每步只偏 <code>5%</code>，连乘比率高达 $1.05^{200} \approx \mathbf{1.7\times 10^4}$——这正是下文 GSPO 必须改为整句几何平均的伏笔。</p>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：REINFORCE 对数导数恒等式与基线无偏降方差（式 13-1）</summary>
 <p>因回报 $R(x,y)$ 不显式依赖 $\theta$，展开期望得 $\nabla_\theta \sum_y \pi_\theta R = \sum_y \pi_\theta R \nabla_\theta \ln \pi_\theta$，代入链式法则导出<a class="eq-ref" href="#eq-13-1">式 (13-1)</a>。对任意与动作无关的常数基线 $b(x)$，有 $\sum_y b(x)\nabla_\theta \pi_\theta = b(x)\nabla_\theta 1 = 0$，故减去基线严格无偏且大幅降方差（如回报 <code>100</code> 与 <code>101</code> 减去均值 <code>100.5</code> 后变为 <code>-0.5</code> 与 <code>+0.5</code>，方差骤降逾 4 万倍）。</p>
@@ -512,7 +512,7 @@ $$</p>
     直接留在前向直线流速度监督里，按归一化奖励 $r_j \in [0, 1]$ 构造正例速度 $\mathbf{v}_\theta^+$ 与负例速度 $\mathbf{v}_\theta^-$：</p>
 </li>
 </ol>
-<p id="eq-13-11b" class="equation-anchor">$$
+<p id="eq-13-11a" class="equation-anchor">$$
 \begin{aligned}
 \mathcal{L}_{\mathrm{NFT}}(\theta)
 &= \mathbb{E}_{\tau,\, \mathbf{x}_0,\, \boldsymbol{\epsilon}}\!\left[
@@ -522,20 +522,20 @@ r_j\,\|\mathbf{v}_\theta^{+}(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2
 \mathbf{v}_\theta^{\pm}(\mathbf{x}_\tau, \tau)
 &= (1 \mp \beta_{\mathrm{nft}})\,\mathbf{v}_{\mathrm{old}}(\mathbf{x}_\tau, \tau) \pm \beta_{\mathrm{nft}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)
 \end{aligned}
-\tag{13-11b}
+\tag{13-11a}
 $$</p>
 <p>其中 $\mathbf{u}_\tau$ 为直线流目标速度，$\beta_{\mathrm{nft}} > 0$ 为推拉步长。<strong>负号反推直觉一目了然</strong>：高分正例（$r_j = 1$）中 $\mathbf{v}_\theta^+ = (1-\beta)\mathbf{v}_{\mathrm{old}} + \beta\mathbf{v}_\theta$ 带<strong>正号</strong>，最小化误差把 $\mathbf{v}_\theta$ <strong>拉向</strong>好样本；低分负例（$r_j = 0$）中 $\mathbf{v}_\theta^- = (1+\beta)\mathbf{v}_{\mathrm{old}} - \beta\mathbf{v}_\theta$ 带<strong>负号</strong>，想减小误差就只能把 $\mathbf{v}_\theta$ <strong>推离</strong>坏样本（例如目标 <code>1.0</code>、旧速度 <code>0.8</code>、$\beta = 0.5$ 时，负例靠近 <code>1.0</code> 误差高达 <code>0.09</code>，反向逃离至 <code>0.6</code> 误差骤降至 <code>0.01</code>）。它彻底免去反向 SDE 撒噪，天然保高频擦音且兼容少步蒸馏（同类还有 <strong>F5R-TTS</strong> <code>2504.02407</code> 与 <strong>DMOSpeech 2</strong> <code>2507.14988</code>），但对奖励排序噪声更敏感。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>进阶推导：FlowTTS-GRPO 连续时间反向 SDE、Tweedie 得分与奇异边界（式 13-11a）</summary>
+<summary>进阶推导：FlowTTS-GRPO 连续时间反向 SDE、Tweedie 得分与奇异边界（式 13-11b）</summary>
 <p>原论文及视觉先驱 <strong>Flow-GRPO</strong>（<code>2505.05470</code>）/ <strong>DanceGRPO</strong>（<code>2505.07818</code>）习惯采用逆向去噪时间轴 $\tau_{\mathrm{rev}} = 1 - \tau$（从 <code>1</code> 纯噪声走向 <code>0</code> 清晰语音，下方公式按原论文记号写作 $\tau \in (0, 1)$，与正向流时间互为 $1 - \tau$ 镜像）。在插值 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$ 下，由 Tweedie 恒等式导出边际得分 $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$，代入与原 ODE 保持相同边际分布的等价反向 SDE 并做 Euler–Maruyama 离散，导出显式转移均值与步级对数似然：</p>
-<p id="eq-13-11a" class="equation-anchor">$$
+<p id="eq-13-11b" class="equation-anchor">$$
 \begin{aligned}
 d\mathbf{x}_\tau &= \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigma_\tau^2}{2}\,\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)\right]d\tau + \sigma_\tau\, d\bar{\mathbf{w}}_\tau, \\
 \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau) &= \mathbf{x}_\tau - \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) + \frac{\sigma_\tau^2}{2\tau}\bigl(\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\bigr)\right]\Delta\tau, \\
 \ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)
 &= -\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau)\|_2^2}{2\sigma_\tau^2 \Delta\tau} + \mathrm{const}
 \end{aligned}
-\tag{13-11a}
+\tag{13-11b}
 $$</p>
 <p><strong>双端奇异边界</strong>：逆向终点 $\tau_{\mathrm{rev}} \to 0^+$ 时 $1/\tau$ 发散、$\sigma_\tau \to 0^+$ 时分母 $2\sigma_\tau^2\Delta\tau \to 0$ 引爆比率，工程上常取 $\sigma_\tau = a\sqrt{\tau/(1-\tau)}$ 并跳过最末一步。跨模态视觉 <code>Flow-GRPO</code> 不可直接硬套音频，须按 <code>FlowTTS-GRPO</code> 重调噪声表并绑定<a href="05_tts-speech-generation.html#sec-5-5">第 5 章 §5.5</a>四维护栏。</p>
 </details>
@@ -797,7 +797,7 @@ $$</p>
 </table></div>
 <h3 id="h3-配套动手微玩具与独立习题册-e13-01-e13-08-共-8-题">配套动手微玩具与独立习题册（E13-01 ～ E13-08，共 8 题）</h3>
 <blockquote>
-<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>8 道零 GPU 分阶练习（E13-01 ～ E13-08）</strong>已独立迁入《卷三》配套习题册。</p>
+<p>为保持主干正文聚焦核心原理、避免题干下方直接剧透解答，本章全部 <strong>8 道零 GPU 分阶练习（E13-01 ～ E13-08）</strong>收录于《卷三》配套习题册。</p>
 <ul>
 <li><strong>10 秒可听崩塌微玩具（<code>toy09</code>）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 09</code>，亲耳对比“GRPO 唯 WER 念经与韵律护栏”（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
 <li><strong>打开本章完整习题与分步解析</strong>：<a href="ex13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 配套习题册（8 题）</a></li>
@@ -821,7 +821,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>400021604a0e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>088fed73a206</code></div>
     </footer>
   </main>
   </div>

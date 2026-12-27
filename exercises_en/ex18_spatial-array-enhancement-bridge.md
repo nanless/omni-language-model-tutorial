@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex18_spatial-array-enhancement-bridge.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md) (**14** exercises: `E18-01–E18-14`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **14** zero-GPU exercises and progressive solutions (`E18-01–E18-14`) for [Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge & Generative SE](../chapters_en/18_spatial-array-enhancement-bridge.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch18`

@@ -12,8 +12,9 @@ and anti-regression verifier covering:
 - Offline interactive browser labs (manifest==disk parity, zero autoplay, zero CDN URLs)
 - ``SOURCES.lock.json`` (100% pinned 40-hex SHAs, >= quality_floors.min_lockfile_pinned)
 - Deterministic audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
-- Tagged PDF/UA monograph ``dist/omni-lm-tutorial.pdf`` structure, CTM scale,
-  links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
+- Tagged PDF/UA 3-volume hardcover series ``dist/omni-lm-tutorial-vol{1,2,3}.pdf``
+  plus byte-identical compatibility alias ``dist/omni-lm-tutorial.pdf``: structure,
+  CTM scale, links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
   HTML input provenance.
 """
 from __future__ import annotations
@@ -60,6 +61,49 @@ EXPECTED_SITE_MIN_EQ_ANCHORS = quality_floors().get("min_equations") or 150
 EXPECTED_PDF_MIN_PAGES = quality_floors().get("pdf_min_pages") or 320
 EXPECTED_PDF_MIN_FORMULAS = quality_floors().get("pdf_min_formulas") or 2500
 EXPECTED_PDF_MIN_LBODY = 500
+PDF_VOLUME_EXTRA_FLOORS: dict[str, dict[str, int]] = {
+    "vol2_frontiers_handbooks": {"min_pages": 150, "min_formulas": 500, "min_lbody": 200},
+    "vol3_workbook_reference": {"min_pages": 180, "min_formulas": 2000, "min_lbody": 250},
+}
+
+
+def pdf_volume_thresholds(manifest: dict, volume: str) -> tuple[int, int, int]:
+    """Return (min_pages, min_formulas, min_lbody) for a concrete PDF hardcover volume."""
+    vol = build_pdf.normalize_pdf_volume(volume)
+    if vol in PDF_VOLUME_EXTRA_FLOORS:
+        cfg = PDF_VOLUME_EXTRA_FLOORS[vol]
+        return cfg["min_pages"], cfg["min_formulas"], cfg["min_lbody"]
+    floors = quality_floors(manifest)
+    return (
+        floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
+        floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
+        EXPECTED_PDF_MIN_LBODY,
+    )
+
+
+def verify_pdf_alias_sha256(
+    alias_path: Path,
+    vol1_path: Path,
+    errors: list[str],
+    *,
+    label: str,
+) -> None:
+    """Verify the legacy single-filename PDF alias is byte-for-byte identical to Volume I."""
+    alias_disp = alias_path.relative_to(ROOT).as_posix() if alias_path.is_relative_to(ROOT) else str(alias_path)
+    vol1_disp = vol1_path.relative_to(ROOT).as_posix() if vol1_path.is_relative_to(ROOT) else str(vol1_path)
+    if not alias_path.is_file():
+        errors.append(f"Missing compatibility {label} alias: {alias_disp}")
+        return
+    if not vol1_path.is_file():
+        errors.append(f"Cannot verify compatibility {label} alias SHA-256: missing {vol1_disp}")
+        return
+    alias_sha = hashlib.sha256(alias_path.read_bytes()).hexdigest()
+    vol1_sha = hashlib.sha256(vol1_path.read_bytes()).hexdigest()
+    if alias_sha != vol1_sha:
+        errors.append(
+            f"Compatibility {label} alias SHA-256 mismatch: {alias_disp} ({alias_sha[:12]}) "
+            f"!= {vol1_disp} ({vol1_sha[:12]})"
+        )
 
 MD_ZH_FIG_RE = re.compile(r"\.\./figures/([A-Za-z0-9_.-]+\.png)")
 MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
@@ -939,10 +983,12 @@ def verify_pdf_contract(
     html_builder: Callable[[str], tuple[str, list[dict]]],
     digest_fn: Callable[[], str],
     label: str,
+    volume: str = build_pdf.DEFAULT_PDF_VOLUME,
 ) -> None:
     """Enforce PDF/UA structural tags, CTM scale, links, bookmarks, and input provenance."""
     if not pdf_path.is_file():
-        errors.append(f"Missing compiled {label}: {pdf_path.relative_to(ROOT).as_posix()}")
+        disp = pdf_path.relative_to(ROOT).as_posix() if pdf_path.is_relative_to(ROOT) else str(pdf_path)
+        errors.append(f"Missing compiled {label}: {disp}")
         return
     size = pdf_path.stat().st_size
     max_bytes = int(manifest["pdf_max_bytes"])
@@ -1053,7 +1099,7 @@ def verify_pdf_contract(
         errors.append(f"{label} structure tags validation failed: {exc}")
 
     english = expected_lang.lower().startswith("en")
-    end_marker = build_pdf.monograph_end_banner(manifest, english=english)
+    end_marker = build_pdf.monograph_end_banner(manifest, english=english, volume=volume)
     try:
         page_stats = build_pdf.validate_pdf_pages(
             reader,
@@ -1433,22 +1479,54 @@ def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     )
 
 
-def check_pdf(manifest: dict, errors: list[str]) -> None:
-    pdf_path = ROOT / "dist" / manifest["pdf_filename_zh"]
-    floors = quality_floors(manifest)
-    verify_pdf_contract(
-        pdf_path,
-        manifest,
-        errors,
-        expected_lang="zh-CN",
-        expected_font_size=16.0,
-        expected_min_pages=floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
-        expected_min_formulas=floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
-        expected_min_lbody=EXPECTED_PDF_MIN_LBODY,
-        html_builder=lambda d: build_pdf.build_combined_html(d, manifest),
-        digest_fn=lambda: build_pdf.pdf_source_digest(manifest),
-        label="ZH PDF",
-    )
+def check_pdf(
+    manifest: dict,
+    errors: list[str],
+    *,
+    pdf_path: Path | None = None,
+    volume: str = build_pdf.DEFAULT_PDF_VOLUME,
+) -> None:
+    if pdf_path is not None:
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, volume)
+        verify_pdf_contract(
+            pdf_path,
+            manifest,
+            errors,
+            expected_lang="zh-CN",
+            expected_font_size=16.0,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=volume: build_pdf.build_combined_html(d, manifest, volume=v),
+            digest_fn=lambda v=volume: build_pdf.pdf_source_digest(manifest, volume=v),
+            label=f"ZH PDF ({volume})",
+            volume=volume,
+        )
+        return
+
+    dist_dir = ROOT / "dist"
+    for vol in build_pdf.THREE_VOLUME_KEYS:
+        vol_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, vol, english=False)
+        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, vol)
+        vol_slug = build_pdf.VOLUME_THEME_SPECS[vol]["slug"]
+        verify_pdf_contract(
+            vol_pdf,
+            manifest,
+            errors,
+            expected_lang="zh-CN",
+            expected_font_size=16.0,
+            expected_min_pages=min_pages,
+            expected_min_formulas=min_formulas,
+            expected_min_lbody=min_lbody,
+            html_builder=lambda d, v=vol: build_pdf.build_combined_html(d, manifest, volume=v),
+            digest_fn=lambda v=vol: build_pdf.pdf_source_digest(manifest, volume=v),
+            label=f"ZH PDF ({vol_slug})",
+            volume=vol,
+        )
+
+    alias_pdf = dist_dir / manifest["pdf_filename_zh"]
+    vol1_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, "vol1_core", english=False)
+    verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="ZH PDF")
 
 
 def main() -> int:
@@ -1483,7 +1561,7 @@ def main() -> int:
         f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
         f"{wav_count} WAVs ({site_audio_total} site players), "
         f"{total_exercises} exercises, {total_tags} equation tags, "
-        f"{lockfile_total} lockfile repos, site/ & dist/{manifest['pdf_filename_zh']} verified."
+        f"{lockfile_total} lockfile repos, site/ & 3-volume ZH PDFs (+ {manifest['pdf_filename_zh']} alias) verified."
     )
     return 0
 

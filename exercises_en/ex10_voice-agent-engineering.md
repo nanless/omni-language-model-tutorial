@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex10_voice-agent-engineering.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 10: End-to-End Voice Agent Engineering & Economics](../chapters_en/10_voice-agent-engineering.md) (**18** exercises: `E10-01–E10-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **18** zero-GPU exercises and progressive solutions (`E10-01–E10-18`) for [Chapter 10: End-to-End Voice Agent Engineering & Economics](../chapters_en/10_voice-agent-engineering.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 10: End-to-End Voice Agent Engineering & Economics](../chapters_en/10_voice-agent-engineering.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch10`
@@ -101,7 +101,7 @@ Total utterance length is `7,999.2 ms`, synthesized in `1,199.9 ms`, leaving `5,
 
 #### E10-01: `[T1 Warm-Up · Paper]` Median Latency Decomposition Across Three Voice Agent Paradigms
 
-**Problem**: Given per-hop $(f_i, m_i)$ for the 8-hop typical cascade, 7-hop optimized cascade, and 4-hop Native S2S (parameters in §10.6.2 and script), use Eq. `(10-3)` to sum medians for each architecture and find the percentage reduction of Native S2S over typical cascade.
+**Problem**: Given per-hop $(f_i, m_i)$ for the 8-hop typical cascade, 7-hop optimized cascade, and 4-hop Native S2S (parameters in Chapter 10 §10.2.2 and script), use Eq. `(10-3)` to sum medians for each architecture and find the percentage reduction of Native S2S over typical cascade.
 
 <details><summary>Reference Solution</summary>
 

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="20570d9ff23e">
+<meta name="tutorial-source-digest" content="316aafe1cdad">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<title>HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools · Omni &amp; Speech LM Tutorial</title>
+<title>HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools &amp; 4 Workshops · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-repo-root" content="../../">
 <script>(function(){try{var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var d='';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){document.documentElement.dataset.readingDepth=d;if(d==='beginner')document.documentElement.classList.add('beginner-mode');}}catch(e){}})();</script>
@@ -141,7 +141,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</a></li>
+<li><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools &amp; 4 Workshops</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul></details>
@@ -151,7 +151,7 @@ window.MathJax = {
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><a class="topnav-link" href="../00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="../labs.html"><span>Labs</span></a><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 338 Zero-GPU Exercises, 139 Bundled WAVs &amp; 14 Interactive Tools</span>
+      <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 12 Micro-Toys, 338 Exercises, Audio Pack v2, 14 Interactive Tools &amp; 4 Workshops</span>
       <span class="lang-pill">
         <a href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
         <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
@@ -377,7 +377,7 @@ pip install -r requirements.txt
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Direct Module Access &amp; Difficulty / Epistemic Badges</strong>: For single-file debugging, you can still invoke <code>python -m codes.chapters.&lt;code_pkg&gt;.*</code> (e.g., <code>codes.chapters.ch00.quickstart_demo</code>). <code>--list --lang en</code> labels four tiers (<code>T1 Warmup</code>, <code>T2 Derivation</code>, <code>T3 Code Lab</code>, <code>T4 System</code>) and three epistemic layers (<code>Exact Algorithm</code>, <code>Mechanistic Toy</code>, <code>Stylized Model</code>).</p>
+<p><strong>Direct Module Access &amp; Difficulty / Epistemic Badges</strong>: For single-file debugging, you can still invoke <code>.venv/bin/python -m codes.chapters.&lt;code_pkg&gt;.*</code> (e.g., <code>codes.chapters.ch00.quickstart_demo</code>). <code>--list --lang en</code> labels four tiers (<code>T1 Warmup</code>, <code>T2 Derivation</code>, <code>T3 Code Lab</code>, <code>T4 System</code>) and three epistemic layers (<code>Exact Algorithm</code>, <code>Mechanistic Toy</code>, <code>Stylized Model</code>).</p>
 </blockquote>
 <hr />
 <h2 id="sec-2">2. Canonical Map of 26 Core Documents, 338 Exercises &amp; 36 Pure-NumPy Kernels (<code>[A-Source Verified]</code>)</h2>
@@ -1014,7 +1014,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>20570d9ff23e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>316aafe1cdad</code></div>
     </footer>
   </main>
   </div>

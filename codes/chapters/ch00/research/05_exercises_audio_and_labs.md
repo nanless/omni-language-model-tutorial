@@ -35,7 +35,7 @@
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 新版四大高阶实操子命令（环境体检 / 12 套微玩具 / 学生填空校验 / 4 座实战营）
+# 1. 四大高阶实操子命令（环境体检 / 12 套微玩具 / 学生填空校验 / 4 座实战营）
 .venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 12 微玩具
 .venv/bin/python scripts/omni_lab.py toy list                     # 列出 12 套可听崩塌微玩具（toy 02 / toy 02 --in my.wav / --student）
 .venv/bin/python scripts/omni_lab.py check --progress             # 查看全书学生 TODO 填空进度（或 check E06-02 / check ch03）
@@ -87,7 +87,7 @@ pip install -r requirements.txt
 | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | PCM16 削波/MinHash LSH 清洗、0% vs 50% 文本回放 CPU 反向传播对照与 Talker 分片回拼 | `omni_lab.py workshop run 03` |
 | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | 帧移 `RTF_hop` / FP8 显存账本、RVQ 水印洗白、PartialSpoof/McAdams 隐私与车间语音急停净空 | `omni_lab.py workshop run 04` |
 
-> **底层模块兼容直连与难度/认识论徽章**：调试单文件时仍可直接 `python -m codes.chapters.<code_pkg>.*`（例如 `codes.chapters.ch00.quickstart_demo`）。`--list` 标明四档难度（`T1 热身` / `T2 推导` / `T3 实验` / `T4 系统`）与三层认识论（`精确算法` / `机理仿真` / `现象学模型`）。
+> **底层模块兼容直连与难度/认识论徽章**：调试单文件时仍可直接 `.venv/bin/python -m codes.chapters.<code_pkg>.*`（例如 `codes.chapters.ch00.quickstart_demo`）。`--list` 标明四档难度（`T1 热身` / `T2 推导` / `T3 实验` / `T4 系统`）与三层认识论（`精确算法` / `机理仿真` / `现象学模型`）。
 
 ---
 

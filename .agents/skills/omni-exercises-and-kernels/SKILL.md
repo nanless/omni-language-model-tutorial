@@ -3,7 +3,7 @@ name: omni-exercises-and-kernels
 description: >-
   Guides authoring, modifying, and verifying the 36 logical pure-NumPy zero-GPU
   teaching kernels (58 core/*.py modules), 12 single-file micro-toys, 4
-  workshops (17 smoke tests), 23 cli_runner.py suites, 23+23 standalone
+  workshops (20 smoke tests), 23 cli_runner.py suites, 23+23 standalone
   exercise workbooks (338 textbook exercises plus 4 CLI-only extensions),
   io_contracts.py, and non-circular verification oracles. Activate when editing
   chapter kernels, micro-toys, workshops, CLI runners, exercise outputs, or
@@ -30,7 +30,7 @@ Every chapter CLI runner MUST satisfy all five invariants:
 - **Bilingual listing**: `--list` renders ZH cards; `--list --lang en` MUST emit **0 CJK characters** (enforced across all 23 suites by `tests/test_pedagogical_guardrails.py`).
 - **Traced & structured execution**: support `--exercise <ID> --trace` and `--json --lang en`. JSON output MUST preserve the exact registered `specs` key order and serialize strictly with `allow_nan=False` (finite values only).
 - **Zero-GPU & pure scientific stack**: use pure NumPy and the Python standard library only inside `.venv`, with fixed deterministic seeds so outputs are bit-reproducible across CPU platforms.
-- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **895**-test (**86**-suite) unittest run plus **4** workshops (**17** smoke tests) and portable CI remain fast offline.
+- **Per-chapter runtime budget**: each chapter runner MUST finish in **`<= 0.6 s`** on CPU so the full **892**-test (**86**-suite) unittest run plus **4** workshops (**17** smoke tests) and portable CI remain fast offline.
 - **Anchor & catalog parity**: every textbook `<a id="eNN-MM">` anchor across `exercises/*.md`, `exercises_en/*.md`, and Appendix C (`chapters{,_en}/23_appendix-advanced-math.md`) MUST map 1:1 through `spec.textbook_ids` in `scripts/check_exercise_catalog.py`.
 - **Student fill-in workbench (`--mode {ref,student}`, `--check-student`, `--param KEY=VAL`)**: `codes/chapters/ch00/cli_runner.py` remains stdlib-only and defaults to `--mode ref`. Across `codes/chapters/chNN/student/stubs.py`, `--mode student --check-student` MUST exit `1` on incomplete/mismatching stubs with **zero oracle numeric leakage**, and `--param KEY=VAL` overrides must reject invalid keys or out-of-range values with exit code `2`.
 

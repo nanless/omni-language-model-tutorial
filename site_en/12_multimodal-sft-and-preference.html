@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="20570d9ff23e">
+<meta name="tutorial-source-digest" content="316aafe1cdad">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -199,7 +199,7 @@ window.MathJax = {
 <tr>
 <td>Voice tax, five anti-forgetting defenses, and <code>50%</code> text replay (<a href="#sec-12-1">§12.1</a>)</td>
 <td><a class="eq-ref" href="#eq-12-1">Eq. (12-1)</a> (folded: (12-2)–(12-5))</td>
-<td><a class="fig-ref" href="#fig-svg_ch12_replay_ode_knee">Fig. 12-SVG-2</a>, <a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch12_replay_ode_knee">Fig. 12-SVG-1</a>, <a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en">Sim-09</a></td>
 <td><code>E12-01</code>–<code>E12-03</code></td>
 </tr>
 <tr>
@@ -211,7 +211,7 @@ window.MathJax = {
 <tr>
 <td>Offline preferences: DPO sign flip, SimPO fix, and KTO (<a href="#sec-12-3">§12.3</a>)</td>
 <td>Eqs. <a class="eq-ref" href="#eq-12-9">(12-9)</a>–<a class="eq-ref" href="#eq-12-12">(12-12)</a></td>
-<td><a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">Fig. 12-SVG</a>, <a class="fig-ref" href="#fig-157">Fig. 157</a></td>
+<td><a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">Fig. 12-SVG-2</a>, <a class="fig-ref" href="#fig-157">Fig. 157</a></td>
 <td><code>E12-08</code>–<code>E12-10</code></td>
 </tr>
 <tr>
@@ -369,8 +369,8 @@ r_{\mathrm{txt}}(S) = r_{\mathrm{txt}}^{\infty}(\rho) + \left(1 - r_{\mathrm{txt
 $$</p>
 <p>Whenever recovery outpaces forgetting ($\eta_r = \gamma_r / \gamma_f > 1$), equilibrium $r_{\mathrm{txt}}^{\infty}(\rho)$ is strictly concave in $\rho$, producing the smooth bimodal harmonic-mean plateau across <code>0.45–0.60</code>. Note that this pedagogical ODE illustrates qualitative dynamics only; real retention also depends on learning rates and parameter isolation.</p>
 </details>
-<figure id="fig-svg_ch12_replay_ode_knee" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch12_replay_ode_knee.svg" title="Open full-size figure"><img alt="Figure 12-SVG-2: Text-replay forgetting dynamics Pareto knee and architectural placement of the five anti-forgetting defenses" src="../figures_en/svg/svg_ch12_replay_ode_knee.svg" /></a><figcaption>Figure 12-SVG-2: Text-replay forgetting dynamics Pareto knee and architectural placement of the five anti-forgetting defenses</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-svg_ch12_replay_ode_knee">Figure 12-SVG-2</a></strong>: First, left panel <code>(a)</code> plots the trade-off against replay share $\rho$—text retention rises sharply at low $\rho$ before leveling off, forming a broad Pareto knee near $\rho^* \approx 0.55$. Second, <code>5%</code> replay hides damage on short runs but collapses over longer horizons. Third, right panel <code>(b)</code> maps where each of the five defenses intervenes in the network, letting teams pick rapidly between zero-drop isolation and full-parameter acoustic reasoning.</p>
+<figure id="fig-svg_ch12_replay_ode_knee" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch12_replay_ode_knee.svg" title="Open full-size figure"><img alt="Figure 12-SVG-1: Text-replay forgetting dynamics Pareto knee and architectural placement of the five anti-forgetting defenses" src="../figures_en/svg/svg_ch12_replay_ode_knee.svg" /></a><figcaption>Figure 12-SVG-1: Text-replay forgetting dynamics Pareto knee and architectural placement of the five anti-forgetting defenses</figcaption></figure>
+<p><strong>Reading <a class="fig-ref" href="#fig-svg_ch12_replay_ode_knee">Figure 12-SVG-1</a></strong>: First, left panel <code>(a)</code> plots the trade-off against replay share $\rho$—text retention rises sharply at low $\rho$ before leveling off, forming a broad Pareto knee near $\rho^* \approx 0.55$. Second, <code>5%</code> replay hides damage on short runs but collapses over longer horizons. Third, right panel <code>(b)</code> maps where each of the five defenses intervenes in the network, letting teams pick rapidly between zero-drop isolation and full-parameter acoustic reasoning.</p>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim09_data_mix_replay.html?lang=en&embed=1" data-sim-title="Sim-09 Live Kernel Lab: Multi-Domain Temperature Mixing, Text-Replay Pareto Knee, and DPO vs. SimPO">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
@@ -543,8 +543,8 @@ $$</p>
 </ul>
 </blockquote>
 <p>Keep two boundaries in mind. First, because SimPO drops $\pi_{\mathrm{ref}}$, long training or high learning rates can drift timbre and pacing—use small learning rates and early stopping. Second, <strong>naming disambiguation</strong>: <strong>SimPO</strong> (<code>2405.14734</code>) is offline preference optimization, whereas simultaneous translation paper <code>arXiv:2610.35042</code> (originally drafted as <code>SimPOTrans</code>, now renamed <strong>SimEvolve</strong>) is an unrelated algorithm.</p>
-<figure id="fig-svg_ch12_dpo_vs_simpo" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch12_dpo_vs_simpo.svg" title="Open full-size figure"><img alt="Figure 12-SVG: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin" src="../figures_en/svg/svg_ch12_dpo_vs_simpo.svg" /></a><figcaption>Figure 12-SVG: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin</figcaption></figure>
-<p><strong>Reading <a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">Figure 12-SVG</a></strong>: First, left panel <code>(a)</code> sums raw log-likelihoods for a <code>25 Hz</code> 30-second winning clip (<code>750</code> tokens) against a 15-second loser (<code>375</code> tokens), letting double duration drag the better clip into a deep negative margin. Second, right panel <code>(b)</code> divides each clip by its length (<code>-2.2</code> vs. <code>-2.7</code>), leaving a crisp <strong><code>+0.20</code></strong> net margin after deducting $\gamma = 0.3$. Third, default to SimPO whenever utterance duration ratios exceed <code>1.5×</code> or GPU memory is tight.</p>
+<figure id="fig-svg_ch12_dpo_vs_simpo" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch12_dpo_vs_simpo.svg" title="Open full-size figure"><img alt="Figure 12-SVG-2: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin" src="../figures_en/svg/svg_ch12_dpo_vs_simpo.svg" /></a><figcaption>Figure 12-SVG-2: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin</figcaption></figure>
+<p><strong>Reading <a class="fig-ref" href="#fig-svg_ch12_dpo_vs_simpo">Figure 12-SVG-2</a></strong>: First, left panel <code>(a)</code> sums raw log-likelihoods for a <code>25 Hz</code> 30-second winning clip (<code>750</code> tokens) against a 15-second loser (<code>375</code> tokens), letting double duration drag the better clip into a deep negative margin. Second, right panel <code>(b)</code> divides each clip by its length (<code>-2.2</code> vs. <code>-2.7</code>), leaving a crisp <strong><code>+0.20</code></strong> net margin after deducting $\gamma = 0.3$. Third, default to SimPO whenever utterance duration ratios exceed <code>1.5×</code> or GPU memory is tight.</p>
 <h3 id="sec-12-3-3">12.3.3 KTO Unpaired Prospect-Theory Preference and Loss Aversion</h3>
 <p>Real voice customer-service and TTS logs rarely contain paired A/B recordings of the exact same sentence. Instead, they overflow with <strong>isolated binary clicks</strong>—thumbs-down on a harsh glitch, thumbs-up on a smooth reply. <strong>Kahneman–Tversky Optimization (KTO, Ethayarajh et al., <code>arXiv:2402.01306</code>)</strong> translates prospect-theory <strong>loss aversion</strong>—listeners hate one harsh crackle more than they enjoy one clean utterance—straight into an unpaired loss over single samples $(x, y, s \in \{+1, -1\})$:</p>
 <p id="eq-12-12" class="equation-anchor">$$
@@ -702,7 +702,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_data-engineering-and-multimodal-pretraining.html">← Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>20570d9ff23e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>316aafe1cdad</code></div>
     </footer>
   </main>
   </div>

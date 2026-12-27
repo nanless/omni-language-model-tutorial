@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex09_full-duplex-dialogue.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption](../chapters_en/09_full-duplex-dialogue.md) (**18** exercises: `E09-01–E09-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **18** zero-GPU exercises and progressive solutions (`E09-01–E09-18`) for [Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption](../chapters_en/09_full-duplex-dialogue.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption](../chapters_en/09_full-duplex-dialogue.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch09`

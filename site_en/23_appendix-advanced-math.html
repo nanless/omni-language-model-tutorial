@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="20570d9ff23e">
+<meta name="tutorial-source-digest" content="316aafe1cdad">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -485,7 +485,7 @@ $$</p>
 \operatorname{Var}(h) &= \operatorname{Var}(g_w) + \operatorname{Var}(g_l) - 2\,\operatorname{Cov}(g_w, g_l).
 \end{aligned} \tag{23-22}
 $$</p>
-<p><strong>Symbols</strong>: $h(u)=g_w(u)-g_l(u)$ is the shared-time margin difference, and $(u,1-u)$ with $u\sim\mathcal{U}(0,1)$ is an antithetic time pair. For any monotone $h$, $(h(U)-h(V))(h(1-U)-h(1-V))\le 0$ ensures $\operatorname{Cov}(h(u),h(1-u))\le 0$. On the quadratic simulation benchmark, VRPO preserves unbiased mean <strong><code>0.4167</code></strong> while cutting variance from <code>0.0869</code> to <code>7.0×10^{-6}</code> (<strong><code>12,475×</code></strong> lower). If $h$ is non-monotone (such as $(u-0.5)^2$), antithetic pairing instead doubles variance (<code>2×</code>).</p>
+<p><strong>Symbols</strong>: $h(u)=g_w(u)-g_l(u)$ is the shared-time margin difference, and $(u,1-u)$ with $u\sim\mathcal{U}(0,1)$ is an antithetic time pair. For any monotone $h$, $(h(U)-h(V))(h(1-U)-h(1-V))\le 0$ ensures $\operatorname{Cov}(h(u),h(1-u))\le 0$. On the quadratic simulation benchmark, VRPO preserves unbiased mean <strong><code>0.4167</code></strong> while cutting variance from <code>0.0869</code> to $7.0\times 10^{-6}$ (<strong><code>12,475×</code></strong> lower). If $h$ is non-monotone (such as $(u-0.5)^2$), antithetic pairing instead doubles variance (<code>2×</code>).</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Sampling Strategy (, true +0.40) / Winner Times)"><table>
 <thead>
 <tr>
@@ -716,7 +716,7 @@ $$</p>
 0.2 & 3.5 & 1.3 & -5.0
 \end{bmatrix} \tag{23-49}
 $$</p>
-<p><strong>Properties</strong>: Uniformization guarantees $\mathbf{P}(t)\ge\mathbf{0}$, $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$, and the semigroup law $\mathbf{P}(t_1)\mathbf{P}(t_2)=\mathbf{P}(t_1+t_2)$. With yield rate <code>3.5 s^{-1}</code> far exceeding barge-in rate <code>1.3 s^{-1}</code>, this generator converges to the unique stationary distribution <strong><code>[0.2912, 0.3606, 0.2629, 0.0853]</code></strong> (<code>8.53%</code> overlap). <code>verify_gate3.py</code> confirms probability conservation, semigroup associativity, and ergodicity to double precision.</p>
+<p><strong>Properties</strong>: Uniformization guarantees $\mathbf{P}(t)\ge\mathbf{0}$, $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$, and the semigroup law $\mathbf{P}(t_1)\mathbf{P}(t_2)=\mathbf{P}(t_1+t_2)$. With yield rate $3.5\ \mathrm{s}^{-1}$ far exceeding barge-in rate $1.3\ \mathrm{s}^{-1}$, this generator converges to the unique stationary distribution <strong><code>[0.2912, 0.3606, 0.2629, 0.0853]</code></strong> (<code>8.53%</code> overlap). <code>verify_gate3.py</code> confirms probability conservation, semigroup associativity, and ergodicity to double precision.</p>
 <p>After the user pauses at $t=0$, let speaker hazards be $\lambda_{\mathrm{usr}}(t)$ and $\lambda_{\mathrm{sys}}(t)$. Silence survival $S(t)$ and system takeover probability satisfy:</p>
 <p id="eq-23-50" class="equation-anchor">$$
 S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm{sys}}(u)\bigr)\,\mathrm{d}u\right), \qquad P(\text{sys wins}) = \int_0^{\infty} \lambda_{\mathrm{sys}}(t)\,S(t)\,\mathrm{d}t \tag{23-50}
@@ -1008,7 +1008,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="22_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>20570d9ff23e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>316aafe1cdad</code></div>
     </footer>
   </main>
   </div>

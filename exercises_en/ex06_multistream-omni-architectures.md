@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex06_multistream-omni-architectures.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures](../chapters_en/06_multistream-omni-architectures.md) (**18** exercises: `E06-01–E06-18`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **18** zero-GPU exercises and progressive solutions (`E06-01–E06-18`) for [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures](../chapters_en/06_multistream-omni-architectures.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 6: Multi-Stream Autoregressive & Unified Omni Architectures](../chapters_en/06_multistream-omni-architectures.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch06`

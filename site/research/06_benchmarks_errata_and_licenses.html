@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="400021604a0e">
+<meta name="tutorial-source-digest" content="088fed73a206">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -141,7 +141,7 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、139 段随仓 WAV 与 14 枚交互工具指南</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 12 套微玩具、338 道练习、Audio Pack v2、14 枚交互工具与 4 座实战营</a></li>
 <li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul></details>
@@ -293,7 +293,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-1">1. 语料、基准评测方法论与单源生态看板入口（<code>[B-官方文档与论文]</code>）</h2>
 <blockquote>
-<p><strong>交互式全量明细直达（单源自动渲染）</strong>：全书核验的 <strong>88 项权威语料</strong>（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 <strong>88 项权威评测基准</strong>（1,211 项基准字段）已统一收敛至单一机器源 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>，并在 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong> 提供按赛道、许可、采样率与指标类型的实时检索与对比。</p>
+<p><strong>交互式全量明细直达（单源自动渲染）</strong>：全书核验的 <strong>88 项权威语料</strong>（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 <strong>88 项权威评测基准</strong>（1,211 项基准字段）统一归口至单一机器源 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>，并在 <strong><a href="../../site/ecosystem.html">全景生态看板（ecosystem.html）</a></strong> 提供按赛道、许可、采样率与指标类型的实时检索与对比。</p>
 </blockquote>
 <h3 id="sec-1-1">1.1 音频评测八要素与四条不可妥协红线</h3>
 <p>凡在论文或评审报告中给出定量听觉指标，必须同时交代八要素——<strong>数据集与划分、声学条件、算法与因果/前瞻配置、指标定义与方向、同条件基线、统计聚合与种子、算力与延迟语境、一手出处</strong>——并严守四条红线（自动化检验见 <code>workshops/02_codec_eval_and_redlines/</code> 与 <a href="07_capstone_voice_agent_and_omni_sft.html">HB-07</a>）：</p>
@@ -691,7 +691,7 @@ window.MathJax = {
 <h2 id="sec-4">4. 引用核验与维护者治理入口</h2>
 <p>全书活跃题录登记 831 篇核验 arXiv 论文（<a href="../../reports/reference_titles.json"><code>reports/reference_titles.json</code></a>）。引用前先对照原文版本号与具体图表，避免从二手转述抄录 arXiv 编号。</p>
 <blockquote>
-<p><strong>维护者专项治理总账</strong>：面向仓库维护者与 CI 门禁的 <strong>21 项永久禁用 arXiv 编号黑名单、6 项退役/虚构基准缩写、高易错论文正解表、技术规格消歧真值表与 18 组上游规范仓库迁移路径</strong>已完整迁入独立维护者文档 <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>，由 <code>scripts/audit_fact_preservation.py</code> 与 <code>scripts/style_lint.py</code> 自动守卫零泄漏。</p>
+<p><strong>维护者专项治理总账</strong>：面向仓库维护者与 CI 门禁的 <strong>21 项永久禁用 arXiv 编号黑名单、6 项退役/虚构基准缩写、高易错论文正解表、技术规格消歧真值表与 18 组上游规范仓库迁移路径</strong>收录于独立维护者文档 <strong><a href="../../docs/maintainers/denylist-and-governance.md"><code>docs/maintainers/denylist-and-governance.md</code></a></strong>，由 <code>scripts/audit_fact_preservation.py</code> 与 <code>scripts/style_lint.py</code> 自动守卫零泄漏。</p>
 </blockquote>
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
@@ -704,7 +704,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>400021604a0e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>088fed73a206</code></div>
     </footer>
   </main>
   </div>

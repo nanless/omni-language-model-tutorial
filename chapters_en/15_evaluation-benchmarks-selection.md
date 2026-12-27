@@ -384,7 +384,7 @@ Live cloud API rates and self-hosted H100 break-even math (including MLOps overh
 | **Omni & long-audio** | WorldSense + Daily-Omni + Video-MME + VoiceGiraffe | Modality ablation accuracy, hour-scale recall | Explicitly mark `w/ audio`; never mix `w/ sub` |
 | **Music / SFX / SE / anti-spoof** | AudioCaps + WildSongBench + URGENT 2026 + ASVspoof 5 | `fadtk` $\mathrm{FAD}_\infty$, DeSync, SAJ, min-tDCF | **MUSHRA** (hidden ref + low-pass anchors) + triple-isolation |
 
-> **Capstone Bridge**: With Chapter 15's evaluation and selection gates in hand, you can jump into Layer-2 [**`HB-07`**](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to assemble an end-to-end voice agent.
+> **Capstone Bridge**: With Chapter 15's evaluation and selection gates in hand, you can jump into practical handbook [**`HB-07`**](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to assemble an end-to-end voice agent.
 
 ---
 

@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex15_evaluation-benchmarks-selection.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection](../chapters_en/15_evaluation-benchmarks-selection.md) (**16** exercises: `E15-01–E15-16`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **16** zero-GPU exercises and progressive solutions (`E15-01–E15-16`) for [Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection](../chapters_en/15_evaluation-benchmarks-selection.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 15: Datasets, Benchmarks, Evaluation Red Lines & Selection](../chapters_en/15_evaluation-benchmarks-selection.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch15`

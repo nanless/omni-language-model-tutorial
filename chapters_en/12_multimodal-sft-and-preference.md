@@ -23,9 +23,9 @@ A speech foundation model stepping off the [Chapter 11](11_data-engineering-and-
 
 | Chapter Highlight | Core Equations | Figures / Interactive | Exercises & Workshop |
 |---|---|---|---|
-| Voice tax, five anti-forgetting defenses, and `50%` text replay ([§12.1](#sec-12-1)) | Eq. (12-1) (folded: (12-2)–(12-5)) | Fig. 12-SVG-2, [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) | `E12-01`–`E12-03` |
+| Voice tax, five anti-forgetting defenses, and `50%` text replay ([§12.1](#sec-12-1)) | Eq. (12-1) (folded: (12-2)–(12-5)) | Fig. 12-SVG-1, [Sim-09](../assets/readme/lab/sim09_data_mix_replay.html?lang=en) | `E12-01`–`E12-03` |
 | Synthetic dialogue, multi-stream masks, and `varlen` packing ([§12.2](#sec-12-2)) | Eqs. (12-7)–(12-8) | Fig. 166 (links to Fig. 148) | `E12-04`–`E12-07` |
-| Offline preferences: DPO sign flip, SimPO fix, and KTO ([§12.3](#sec-12-3)) | Eqs. (12-9)–(12-12) | Fig. 12-SVG, Fig. 157 | `E12-08`–`E12-10` |
+| Offline preferences: DPO sign flip, SimPO fix, and KTO ([§12.3](#sec-12-3)) | Eqs. (12-9)–(12-12) | Fig. 12-SVG-2, Fig. 157 | `E12-08`–`E12-10` |
 | Offline frameworks & runnable SFT/LoRA workshop ([§12.4](#sec-12-4)) | — | [Ecosystem Dashboard](../site_en/ecosystem.html) | [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md) |
 
 ---
@@ -140,9 +140,9 @@ Whenever recovery outpaces forgetting ($\eta_r = \gamma_r / \gamma_f > 1$), equi
 
 </details>
 
-![Figure 12-SVG-2: Text-replay forgetting dynamics Pareto knee and architectural placement of the five anti-forgetting defenses](../figures_en/svg/svg_ch12_replay_ode_knee.svg)
+![Figure 12-SVG-1: Text-replay forgetting dynamics Pareto knee and architectural placement of the five anti-forgetting defenses](../figures_en/svg/svg_ch12_replay_ode_knee.svg)
 
-**Reading Figure 12-SVG-2**: First, left panel `(a)` plots the trade-off against replay share $\rho$—text retention rises sharply at low $\rho$ before leveling off, forming a broad Pareto knee near $\rho^* \approx 0.55$. Second, `5%` replay hides damage on short runs but collapses over longer horizons. Third, right panel `(b)` maps where each of the five defenses intervenes in the network, letting teams pick rapidly between zero-drop isolation and full-parameter acoustic reasoning.
+**Reading Figure 12-SVG-1**: First, left panel `(a)` plots the trade-off against replay share $\rho$—text retention rises sharply at low $\rho$ before leveling off, forming a broad Pareto knee near $\rho^* \approx 0.55$. Second, `5%` replay hides damage on short runs but collapses over longer horizons. Third, right panel `(b)` maps where each of the five defenses intervenes in the network, letting teams pick rapidly between zero-drop isolation and full-parameter acoustic reasoning.
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim09_data_mix_replay.html?lang=en&embed=1" data-sim-title="Sim-09 Live Kernel Lab: Multi-Domain Temperature Mixing, Text-Replay Pareto Knee, and DPO vs. SimPO">
   <div class="sim-embed-bar">
@@ -340,9 +340,9 @@ Here $\lvert y_w \rvert$ and $\lvert y_l \rvert$ are winner and loser token leng
 
 Keep two boundaries in mind. First, because SimPO drops $\pi_{\mathrm{ref}}$, long training or high learning rates can drift timbre and pacing—use small learning rates and early stopping. Second, **naming disambiguation**: **SimPO** (`2405.14734`) is offline preference optimization, whereas simultaneous translation paper `arXiv:2610.35042` (originally drafted as `SimPOTrans`, now renamed **SimEvolve**) is an unrelated algorithm.
 
-![Figure 12-SVG: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin](../figures_en/svg/svg_ch12_dpo_vs_simpo.svg)
+![Figure 12-SVG-2: Audio DPO duration-bias sign flip vs. SimPO length-normalized margin](../figures_en/svg/svg_ch12_dpo_vs_simpo.svg)
 
-**Reading Figure 12-SVG**: First, left panel `(a)` sums raw log-likelihoods for a `25 Hz` 30-second winning clip (`750` tokens) against a 15-second loser (`375` tokens), letting double duration drag the better clip into a deep negative margin. Second, right panel `(b)` divides each clip by its length (`-2.2` vs. `-2.7`), leaving a crisp **`+0.20`** net margin after deducting $\gamma = 0.3$. Third, default to SimPO whenever utterance duration ratios exceed `1.5×` or GPU memory is tight.
+**Reading Figure 12-SVG-2**: First, left panel `(a)` sums raw log-likelihoods for a `25 Hz` 30-second winning clip (`750` tokens) against a 15-second loser (`375` tokens), letting double duration drag the better clip into a deep negative margin. Second, right panel `(b)` divides each clip by its length (`-2.2` vs. `-2.7`), leaving a crisp **`+0.20`** net margin after deducting $\gamma = 0.3$. Third, default to SimPO whenever utterance duration ratios exceed `1.5×` or GPU memory is tight.
 
 <a name="sec-12-3-3"></a>
 

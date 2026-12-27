@@ -8,7 +8,7 @@
 
 Whisper *"rebook my morning flight"* to your phone, and a modern voice assistant has to do far more than transcribe words. It needs to hear the urgency in your voice, separate you from a boarding announcement in the background, and stop speaking the instant you cut in to change your mind. Built as an open-source course paced like Stanford CS224S, this tutorial starts from raw one-dimensional air-pressure samples and moves in physical causal order through speech, general audio, and omni-modal language models—from mathematical foundations to real-time systems engineering.
 
-Every chapter, zero-GPU Python script, 12 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the [Interactive Plain-Language Glossary (`glossary.html`)](../site_en/glossary.html), the [Ecosystem & Cost Dashboard (`ecosystem.html`)](../site_en/ecosystem.html), and the unified command-line launcher `python3 scripts/omni_lab.py list --lang en`.
+Every chapter, zero-GPU Python script, 12 audible failure micro-toys, and 14 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the [Interactive Plain-Language Glossary (`glossary.html`)](../site_en/glossary.html), the [Ecosystem & Cost Dashboard (`ecosystem.html`)](../site_en/ecosystem.html), and the unified command-line launcher `.venv/bin/python scripts/omni_lab.py list --lang en`.
 
 ![Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents](../figures_en/svg/svg_overview_roadmap.svg)
 
@@ -46,7 +46,11 @@ Throughout the book, end-to-end Voice-to-Voice (`V2V`) latency follows three can
 
 ## 2. Course Syllabus: Three Volumes & 26 Core Chapters
 
-The tutorial separates conceptual understanding from hands-on drills and cluster recipes across three companion volumes. **Volume I (26 core chapters)** focuses on physical intuition, step-by-step derivations, and engineering trade-offs. **Volume III (`exercises_en/`) plus 12 audible micro-toys** turn every mechanism into zero-GPU code checks. **Eight practical handbooks (`HB-00`–`HB-07`)** supply multi-GPU training recipes, source walkthroughs, and production deployment checklists.
+The tutorial separates core principles, frontier recipes, and drills into three companion volumes:
+
+- **Volume I (Overview, `00a`, and Chapters 0–16)**: builds the beginner-first core spine covering physical intuition, step-by-step derivations, and engineering trade-offs.
+- **Volume II (Chapters 17–20 plus handbooks `HB-00`–`HB-07`)**: pairs frontier audio modalities with multi-GPU training recipes, source walkthroughs, and production deployment checklists.
+- **Volume III (`exercises_en/` plus Appendices A/B/C)**: holds all 338 zero-GPU exercises and 12 micro-toys alongside global notation tables, the six-layer fault triage tree, and on-demand proofs.
 
 | Course Module | Chapters | Core Problems You Will Solve |
 |---|---|---|
@@ -131,4 +135,4 @@ There is no need to memorize jargon or formulas up front. In the [Quickstart](00
 
 ---
 
-> Next: [Quickstart: Hear Sound Collapse & Run Your First Zero-GPU Lab in 10 Minutes](00a_quickstart.md) ｜ [Chapter 0: Just-in-Time Signal, Information & Sequence Attention Foundations](00_math-foundations.md) ｜ [Appendix C: Gate 3 Advanced Math Toolbox](23_appendix-advanced-math.md)
+> Next: [Quickstart: Hear Sound Collapse & Run Your First Zero-GPU Lab in 10 Minutes](00a_quickstart.md) | [Chapter 0: Just-in-Time Signal, Information & Sequence Attention Foundations](00_math-foundations.md) | [Appendix C: Gate 3 Advanced Math Toolbox](23_appendix-advanced-math.md)

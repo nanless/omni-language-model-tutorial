@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/09_full-duplex-dialogue.md) ｜ **English**
 
-> **Estimated Reading Time**: Core track **40 min** ｜ With stereo dual-track listening & `toy07` hands-on lab **65 min**
+> **Estimated Reading Time**: Core track **40 min** | With stereo dual-track listening & `toy07` hands-on lab **65 min**
 >
 > **Skip-to-Audio-Delta (for LLM Engineers)**: If you are used to "user hits Enter $\to$ model finishes generating $\to$ next turn" text chat, full-duplex spoken dialogue flips **4 counterintuitive system rules**:
 > 1. **The `200 ms` Cognitive Paradox (§9.1)**: Humans take turns with a `~200 ms` gap even though speech planning takes `~600 ms`, meaning both sides must plan while the other is still talking.

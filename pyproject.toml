@@ -58,10 +58,9 @@ dev = [
   "fonttools==4.65.0",
   "pytest>=8.0",
 ]
-# End-to-end zero-GPU workshops (core NumPy plus optional plotting).
+# End-to-end zero-GPU workshops (pure NumPy + Python stdlib).
 workshops = [
   "numpy>=1.26",
-  "matplotlib>=3.8",
 ]
 # Optional dependencies strictly for Layer-2 GPU reproduction handbooks (core textbook & labs are 100% zero-GPU).
 gpu-handbooks = ["torch", "torchaudio"]
@@ -78,7 +77,7 @@ omni-lab = "scripts.omni_lab:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["codes*", "scripts*"]
+include = ["codes*", "scripts*", "workshops*"]
 # Local research checkouts can contain Python packages even without __init__.py.
 exclude = [
   "codes.chapters.ch00.upstream._downloads",

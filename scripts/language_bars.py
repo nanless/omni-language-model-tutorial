@@ -29,6 +29,8 @@ _SUFFIXED = (
     "README.md",
     "scripts/README.md",
     "codes/chapters/README.md",
+    "codes/toys/README.md",
+    "workshops/README.md",
     "codes/chapters/ch00/COVERAGE.md",
     "codes/chapters/ch00/THIRD_PARTY.md",
     "codes/chapters/ch00/upstream/README.md",

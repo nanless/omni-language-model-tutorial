@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex12_multimodal-sft-and-preference.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 12: Multimodal SFT, Anti-Forgetting Defenses & Offline Preference Alignment](../chapters_en/12_multimodal-sft-and-preference.md) (**10** exercises: `E12-01–E12-10`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **10** zero-GPU exercises and progressive solutions (`E12-01–E12-10`) for [Chapter 12: Multimodal SFT, Anti-Forgetting Defenses & Offline Preference Alignment](../chapters_en/12_multimodal-sft-and-preference.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 12: Multimodal SFT, Anti-Forgetting Defenses & Offline Preference Alignment](../chapters_en/12_multimodal-sft-and-preference.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch12`

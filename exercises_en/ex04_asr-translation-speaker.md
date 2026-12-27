@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../exercises/ex04_asr-translation-speaker.md) ｜ **English**
 
-> Standalone zero-GPU exercises and step-by-step solutions for [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence](../chapters_en/04_asr-translation-speaker.md) (**20** exercises: `E04-01–E04-20`). In Edition 2.0, exercises are separated from the core text into Volume III.
+> This companion workbook collects all **20** zero-GPU exercises and progressive solutions (`E04-01–E04-20`) for [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence](../chapters_en/04_asr-translation-speaker.md) in Volume III alongside the main monograph.
 >
 > - **Back to chapter**: [Chapter 4: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence](../chapters_en/04_asr-translation-speaker.md)
 > - **Check student stubs**: `.venv/bin/python scripts/omni_lab.py check ch04`

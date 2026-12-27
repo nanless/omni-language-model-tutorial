@@ -3,21 +3,21 @@ name: omni-audio-lab-authoring
 description: >-
   Guides authoring, updating, and verifying the 18 real-audio masters
   (assets/audio/real_voice/downloaded/), 9 LibriVox human voice clips, 18
-  real-master-derived audio suites (112 comparison WAVs), Audio Pack v2 (23 new
-  WAVs under assets/audio/v2/; 162 bundled WAVs total), and 14 offline bilingual
-  browser tools (9 audio-enabled, supporting ?embed=1&tab=). Activate when
-  modifying audio generators, WAV manifests, real-voice assets, listening
+  real-master-derived audio suites (112 comparison WAVs), Audio Pack v2 (23
+  dedicated teaching WAVs under assets/audio/v2/; 162 bundled WAVs total), and
+  14 offline bilingual browser tools (9 audio-enabled, supporting
+  ?embed=1&tab=). Activate when modifying audio generators, WAV manifests, real-voice assets, listening
   walkthroughs, or HTML labs/sims. Do not use for matplotlib figures, chapter
   evidence sync, or PDF/CI releases.
 ---
 
 # Omni Audio & Browser Lab Authoring Runbook
 
-Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic audio suites (**112** shared-gain comparison WAVs across **36** groups: **108** real-master-derived + **4** pure physical-mechanism probes) + **Audio Pack v2** (**23** new WAVs under `assets/audio/v2/`, with `assets/audio/v2/MANIFEST_V2.json` indexing **37** clips incl. **14** reused real masters) = **162** total bundled WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`assets/audio/audio_peaks.json`, built by `scripts/build_audio_peaks.py` and copied to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json`); 8-subcommand semantic CLI router (`scripts/omni_lab.py` backed by `book_manifest:code_pkg`); **14** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html` + **8** chapter micro-simulators `assets/readme/lab/sim01..sim16_*.html`; **9** audio/Audio Pack v2 enabled: Labs 1/3/4/5/6 + Sim-01/02/13/16, all supporting `?embed=1&tab=<name>` and verified by `assets/readme/lab/export-labs.mjs` and `assets/readme/lab/check-labs-browser.mjs`).
+Ground truth: **18** bundled real-audio master clips (`assets/audio/real_voice/downloaded/`, `2.22 MiB`) + **9** standalone LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **18** deterministic audio suites (**112** shared-gain comparison WAVs across **36** groups: **108** real-master-derived + **4** pure physical-mechanism probes) + **Audio Pack v2** (**23** dedicated teaching WAVs under `assets/audio/v2/`, with `assets/audio/v2/MANIFEST_V2.json` indexing **37** clips incl. **14** reused real masters) = **162** total bundled WAV clips + **16** planned CC0/CC-BY-4.0 real-anchor specs; local HTTP `206` preview server (`scripts/serve_site.py`) & compact waveform peak bundle (`assets/audio/audio_peaks.json`, `89.8 KiB` across 162 WAVs, built by `scripts/build_audio_peaks.py` and copied to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json`); 8-subcommand semantic CLI router (`scripts/omni_lab.py` backed by `book_manifest:code_pkg`); **14** offline bilingual interactive browser tools (**6** full labs `assets/readme/lab/lab01..lab06_*.html` + **8** chapter micro-simulators `assets/readme/lab/sim01..sim16_*.html`; **9** audio/Audio Pack v2 enabled: Labs 1/3/4/5/6 + Sim-01/02/13/16, all supporting `?embed=1&tab=<name>` and verified by `assets/readme/lab/export-labs.mjs` and `assets/readme/lab/check-labs-browser.mjs`).
 
 ## 1. Real-Master-Derived Comparison WAVs (18 Generators, 112 WAVs)
 
-Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/` (**108** clips deterministically processed from the 18 real-audio masters + **4** pure physical-mechanism probes = **112** comparison WAVs; **139** bundled WAVs total).
+Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/` (**108** clips deterministically processed from the 18 real-audio masters + **4** pure physical-mechanism probes = **112** comparison WAVs; **162** bundled WAVs total across the repository: 18 real-audio masters + 9 LibriVox excerpts + 112 comparison WAVs + 23 dedicated Audio Pack v2 teaching WAVs).
 
 All 18 suites record generator input digests (including referenced real-audio master files under `assets/audio/real_voice/downloaded/` so missing or modified masters fail `--check` immediately) and support **both** module invocation (`.venv/bin/python -m codes.chapters.chNN.examples.generate_chNN_audio --check`) and direct script execution **without setting `PYTHONPATH`** (`.venv/bin/python codes/chapters/chNN/examples/generate_chNN_audio.py --check`). Chapter 0 lists explicit inputs; the other 17 use `codes/chapters/audio_inputs.py` to follow local imports and real-master dependencies. Run each generator’s `--check` after changing shared code or real-audio masters.
 
@@ -33,7 +33,7 @@ Mandatory contracts when authoring audio:
   - `--custom-*` (6 suites: `ch00`, `ch03`, `ch05`, `ch12`, `ch13`, `ch15`): export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, `MANIFEST.json` (`sha256` & `bytes`, zero fabricated `mos` keys), and offline zero-CDN `index.html` (no `autoplay`, `.vol-warn` present) to `--custom-out` (e.g., `/tmp/omni_custom_audio/<ch>`). Refuse out-of-range values and canonical `audio/` destinations with exit code `2`.
 - **Local HTTP `206 Partial Content` preview & waveform seeking (`scripts/serve_site.py` + `assets/audio/audio_peaks.json`)**:
   - Always serve local audio/site previews through `scripts/serve_site.py` (serves from repo root with strict path allowlist so `../codes/` and `../figures/` resolve cleanly, enforces RFC 9110 `Range` `206 Partial Content` seeking, returns `416` on out-of-bounds ranges, and blocks path traversal with `403`).
-  - Regenerate the compact 160-point envelope index (`assets/audio/audio_peaks.json`, currently **77.1 KiB** / `< 180 KiB` ceiling across all 139 bundled WAVs, published to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json` during site builds) via `scripts/build_audio_peaks.py` whenever any WAV changes; interactive Canvas waveforms use this bundle for click-to-seek playback and MUST remain strictly Web-only (never embedded into PDF builds). Both `assets/audio/audio_peaks.json` and the shared lab runtime `assets/readme/lab/lab_core.{css,js}` are governed by the `scripts/stage_pages.py` packaging whitelist—keep them present and synced when staging Pages.
+  - Regenerate the compact 160-point envelope index (`assets/audio/audio_peaks.json`, currently **89.8 KiB** / `< 180 KiB` ceiling across all 162 bundled WAVs, published to `site/assets/audio_peaks.json` & `site_en/assets/audio_peaks.json` during site builds) via `scripts/build_audio_peaks.py` whenever any WAV changes; interactive Canvas waveforms use this bundle for click-to-seek playback and MUST remain strictly Web-only (never embedded into PDF builds). Both `assets/audio/audio_peaks.json` and the shared lab runtime `assets/readme/lab/lab_core.{css,js}` are governed by the `scripts/stage_pages.py` packaging whitelist—keep them present and synced when staging Pages.
 - **Chapter routing (`omni_lab.py` & `book_manifest:code_pkg`)**:
   - Preserve underlying legacy directory paths (`codes/chapters/ch*/audio/` and `examples/generate_ch*_audio.py`) for backward compatibility; resolve modern 26-chapter IDs through `scripts/book_manifest.json` (`code_pkg`) and the unified CLI wrapper `omni_lab.py` (under `scripts/`).
 - **Overview & handbook table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§4`, `<a id="audio-assets"></a>`), and keep `codes/chapters/ch00/research{,_en}/05_exercises_audio_and_labs.md` (`HB-05`) and `docs/audio-listening.md` synchronized.
@@ -43,7 +43,7 @@ Mandatory contracts when authoring audio:
 
 ## 2. Real Human Voice Clips, Audio Pack v2 & Planned Anchors
 
-- `assets/audio/real_voice/downloaded/` holds **18** bundled real-audio master clips (`10` voice + `8` scenes, `2.22 MiB`), `assets/audio/real_voice/` holds **9** standalone LibriVox Public Domain Mark 1.0 clips (`rv_001..003_{20,50,80}.wav`, `0.66 MiB`) indexed by `assets/audio/real_voice/MANIFEST.json`, and `assets/audio/v2/` holds **23** new Audio Pack v2 WAVs (`assets/audio/v2/MANIFEST_V2.json` indexes **37** clips: **14** reused `real_public_archive` masters, **4** `real_derived_dsp` clips, and **19** MIT-licensed `controlled_tts_demo` teaching tracks explicitly tagged to never masquerade as human recordings); together with the **112** suite WAVs the repository bundles **162** WAV clips total, while **16** additional real-anchor specifications (CC0/CC-BY-4.0) are tracked separately.
+- `assets/audio/real_voice/downloaded/` holds **18** bundled real-audio master clips (`10` voice + `8` scenes, `2.22 MiB`), `assets/audio/real_voice/` holds **9** standalone LibriVox Public Domain Mark 1.0 clips (`rv_001..003_{20,50,80}.wav`, `0.66 MiB`) indexed by `assets/audio/real_voice/MANIFEST.json`, and `assets/audio/v2/` holds **23** dedicated Audio Pack v2 teaching WAVs (`assets/audio/v2/MANIFEST_V2.json` indexes **37** clips: **14** reused `real_public_archive` masters, **4** `real_derived_dsp` clips, and **19** MIT-licensed `controlled_tts_demo` teaching tracks explicitly tagged to never masquerade as human recordings); together with the **112** suite WAVs the repository bundles **162** WAV clips total, while **16** additional real-anchor specifications (CC0/CC-BY-4.0) are tracked separately.
 - Never re-license third-party audio or strip provenance fields from `MANIFEST.json` or `assets/audio/v2/MANIFEST_V2.json`.
 - Verify real-voice endpoint fade-in/out zeroing, byte-identical RIFF `LIST/INFO` metadata preservation, and manifest SHA-256 hashes via `scripts/apply_real_voice_fade.py --check`, verify Audio Pack v2 via `scripts/build_audio_pack_v2.py --check` and `scripts/audit_audio_v2.py`, and audit the 112 comparison WAVs + 9 LibriVox recorded clips via `scripts/audit_audio_inventory.py` (pass `--source-dir` to compare archived MP3s with FFmpeg):
   ```bash
@@ -94,8 +94,8 @@ for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
   .venv/bin/python -m "$mod" --guide --lang en >/dev/null
 done
 
-# 2. Verify real-voice endpoint fades & manifest SHA-256, Audio Pack v2 (23 new WAVs / 37 indexed),
-#    waveform peaks bundle, 121 tracked clips, and ch11 duplex pins (162 bundled WAVs total)
+# 2. Verify real-voice endpoint fades & manifest SHA-256, Audio Pack v2 (23 dedicated WAVs / 37 indexed),
+#    waveform peaks bundle (89.8 KiB / 162 WAVs), 139 core inventory clips, and ch11 duplex pins (162 bundled WAVs total)
 .venv/bin/python scripts/apply_real_voice_fade.py --check
 .venv/bin/python scripts/build_audio_pack_v2.py --check
 .venv/bin/python scripts/audit_audio_v2.py

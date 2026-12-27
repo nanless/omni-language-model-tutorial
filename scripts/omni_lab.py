@@ -235,13 +235,20 @@ def build_labs_catalog(
     }
 
 
-def _count_bundled_real_audio() -> tuple[int, int]:
-    """Count LibriVox real-voice clips and downloaded real source WAVs under assets/audio/real_voice."""
+def _count_bundled_real_audio() -> tuple[int, int, int]:
+    """Count LibriVox clips, downloaded real source WAVs, and Audio Pack v2 WAVs."""
     real_dir = REPO_ROOT / "assets" / "audio" / "real_voice"
     librivox_count = len(list(real_dir.glob("*.wav"))) if real_dir.is_dir() else 0
     downloaded_dir = real_dir / "downloaded"
     real_source_count = len(list(downloaded_dir.glob("*.wav"))) if downloaded_dir.is_dir() else 0
-    return librivox_count, real_source_count
+    v2_dir = REPO_ROOT / "assets" / "audio" / "v2"
+    audio_pack_v2_count = 0
+    if v2_dir.is_dir():
+        for sub in ("hero", "scenes"):
+            sub_dir = v2_dir / sub
+            if sub_dir.is_dir():
+                audio_pack_v2_count += len(list(sub_dir.glob("*.wav")))
+    return librivox_count, real_source_count, audio_pack_v2_count
 
 
 def _resolve_chapter_entry(target: str, catalog: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -482,8 +489,10 @@ def _cmd_audio(args: argparse.Namespace) -> int:
             item["counts_toward_dedup_total"] = not is_duplicate_pkg
             enriched_rows.append(item)
 
-        librivox_wavs, real_source_wavs = _count_bundled_real_audio()
-        total_bundled_wavs = dedup_contrast_wavs + librivox_wavs + real_source_wavs
+        librivox_wavs, real_source_wavs, audio_pack_v2_wavs = _count_bundled_real_audio()
+        total_bundled_wavs = (
+            dedup_contrast_wavs + librivox_wavs + real_source_wavs + audio_pack_v2_wavs
+        )
         summary = {
             "chapter_entries": len(enriched_rows),
             "dedup_contrast_suites": len(seen_pkgs),
@@ -491,6 +500,7 @@ def _cmd_audio(args: argparse.Namespace) -> int:
             "shared_packages": shared_packages,
             "librivox_real_voice_wavs": librivox_wavs,
             "real_source_wavs": real_source_wavs,
+            "audio_pack_v2_wavs": audio_pack_v2_wavs,
             "total_bundled_wavs": total_bundled_wavs,
         }
 
@@ -530,7 +540,7 @@ def _cmd_audio(args: argparse.Namespace) -> int:
                 f"Deduplicated total: {len(seen_pkgs)} contrast suites ({dedup_contrast_wavs} WAVs"
                 + (f"; {shared_desc}" if shared_desc else "")
                 + f") + {librivox_wavs} LibriVox real-voice WAVs + {real_source_wavs} real source WAVs"
-                + f" = {total_bundled_wavs} bundled WAVs"
+                + f" + {audio_pack_v2_wavs} Audio Pack v2 WAVs = {total_bundled_wavs} bundled WAVs"
             )
         else:
             shared_desc = "、".join(
@@ -540,7 +550,7 @@ def _cmd_audio(args: argparse.Namespace) -> int:
                 f"去重总计：{len(seen_pkgs)} 套 {dedup_contrast_wavs} 段对照 WAV"
                 + (f"（{shared_desc}，不重复计次）" if shared_desc else "")
                 + f" + {librivox_wavs} 段 LibriVox 真实人声 + {real_source_wavs} 段真实母源"
-                + f" = {total_bundled_wavs} 段随仓 WAV"
+                + f" + {audio_pack_v2_wavs} 段 Audio Pack v2 = {total_bundled_wavs} 段随仓 WAV"
             )
         return 0
 
@@ -677,8 +687,55 @@ def run_doctor() -> dict[str, Any]:
                     bad_wavs.append(w.name)
         except Exception:
             bad_wavs.append(w.name)
-    hero_wav = REPO_ROOT / "assets" / "audio" / "v2" / "hero" / "hero_zh_cafe_clean_3200ms.wav"
-    audio_ok = len(dl_wavs) >= 18 and not bad_wavs
+
+    v2_dir = REPO_ROOT / "assets" / "audio" / "v2"
+    v2_manifest_path = v2_dir / "MANIFEST_V2.json"
+    v2_expected_rel: list[str] = []
+    if v2_manifest_path.is_file():
+        try:
+            v2_meta = json.loads(v2_manifest_path.read_text(encoding="utf-8"))
+            v2_expected_rel = sorted(
+                str(c["path"])
+                for c in v2_meta.get("clips", [])
+                if isinstance(c, dict) and str(c.get("path", "")).startswith("assets/audio/v2/")
+            )
+        except Exception:
+            v2_expected_rel = []
+    if not v2_expected_rel and v2_dir.is_dir():
+        v2_expected_rel = sorted(
+            str(p.relative_to(REPO_ROOT).as_posix())
+            for sub in ("hero", "scenes")
+            if (v2_dir / sub).is_dir()
+            for p in (v2_dir / sub).glob("*.wav")
+        )
+
+    v2_missing: list[str] = []
+    v2_corrupted: list[str] = []
+    v2_valid_count = 0
+    for rel_path in v2_expected_rel:
+        w = REPO_ROOT / rel_path
+        if not w.is_file():
+            v2_missing.append(rel_path)
+            continue
+        try:
+            with wave.open(str(w), "rb") as wf:
+                if wf.getnframes() <= 0 or wf.getframerate() <= 0:
+                    v2_corrupted.append(rel_path)
+                else:
+                    v2_valid_count += 1
+        except Exception:
+            v2_corrupted.append(rel_path)
+
+    hero_wav = v2_dir / "hero" / "hero_zh_cafe_clean_3200ms.wav"
+    v2_expected_count = max(23, len(v2_expected_rel))
+    audio_v2_ok = (
+        len(v2_expected_rel) >= 23
+        and v2_valid_count == len(v2_expected_rel)
+        and not v2_missing
+        and not v2_corrupted
+        and hero_wav.is_file()
+    )
+    audio_ok = len(dl_wavs) >= 18 and not bad_wavs and audio_v2_ok
 
     toys_ok = False
     toy_count = 0
@@ -714,6 +771,11 @@ def run_doctor() -> dict[str, Any]:
             "corrupted": bad_wavs,
             "hero_v2_ready": hero_wav.is_file(),
             "hero_v2_path": str(hero_wav.relative_to(REPO_ROOT)),
+            "audio_pack_v2_ok": audio_v2_ok,
+            "audio_pack_v2_wavs": v2_valid_count,
+            "audio_pack_v2_expected": v2_expected_count,
+            "audio_pack_v2_missing": v2_missing,
+            "audio_pack_v2_corrupted": v2_corrupted,
         },
         "toys": {"ok": toys_ok, "count": toy_count, "issues": toy_over_limit},
     }
@@ -736,8 +798,13 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     print(f"  {pl_tag} 音频播放器   : {pl['command'] or '未检测到命令行播放器（可用系统默认播放器打开WAV）'}")
     print(f"  {tag(rep['manifest']['ok'])} 全书清单     : {rep['manifest']['chapters']} 章 ({rep['manifest']['path']})")
     ra = rep["real_audio"]
-    hero_lbl = "已就绪" if ra["hero_v2_ready"] else "未就绪（自动回退 real_voice）"
-    print(f"  {tag(ra['ok'])} 真实母源WAV  : {ra['downloaded_wavs']} 段完好 | hero_v2: {hero_lbl}")
+    v2_issues = ra["audio_pack_v2_missing"] + ra["audio_pack_v2_corrupted"]
+    v2_lbl = (
+        f"{ra['audio_pack_v2_wavs']}/{ra['audio_pack_v2_expected']} 段完好"
+        if ra["audio_pack_v2_ok"]
+        else f"{ra['audio_pack_v2_wavs']}/{ra['audio_pack_v2_expected']} 段（异常: {', '.join(v2_issues[:5])}）"
+    )
+    print(f"  {tag(ra['ok'])} 真实母源WAV  : {ra['downloaded_wavs']} 段完好 | Audio Pack v2: {v2_lbl}")
     ty = rep["toys"]
     print(f"  {tag(ty['ok'])} 12套微玩具   : {ty['count']}/12 套 (全部 <=120 行)" + (f" issues={ty['issues']}" if ty["issues"] else ""))
     opt_present = [k for k, v in rep["optional_publish"].items() if v]
@@ -976,6 +1043,56 @@ def _cmd_check(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(f"[omni-lab] Error: {exc}", file=sys.stderr)
         return 2
+
+    requested = [p.strip().upper() for p in target.split(",") if p.strip()]
+    available = _student_tasks_for_chapter(entry)
+    missing = [ex for ex in requested if ex not in available]
+    if missing:
+        cid = str(entry["id"])
+        sample_id = missing[0]
+        if args.json:
+            payload = {
+                "ok": False,
+                "chapter_id": cid,
+                "requested": requested,
+                "not_student_tasks": missing,
+                "available_student_tasks": available,
+                "run_hint": f"python3 scripts/omni_lab.py run {sample_id}",
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+            return 2
+        if args.lang == "en":
+            if available:
+                avail_txt = ", ".join(available)
+                print(
+                    f"[omni-lab check] {cid}: {', '.join(missing)} is not a student TODO stub. "
+                    f"Available student tasks in {cid}: {avail_txt}. "
+                    f"Run the reference exercise with: python3 scripts/omni_lab.py run {sample_id}",
+                    file=sys.stderr,
+                )
+            else:
+                print(
+                    f"[omni-lab check] {cid} currently has no student TODO stubs. "
+                    f"Run the reference exercise with: python3 scripts/omni_lab.py run {sample_id}",
+                    file=sys.stderr,
+                )
+        else:
+            if available:
+                avail_txt = ", ".join(available)
+                print(
+                    f"[omni-lab check] {cid} 中以下题号不是学生填空题：{', '.join(missing)}。"
+                    f"{cid} 可用学生填空题：{avail_txt}。"
+                    f"如需运行参考解，请执行：python3 scripts/omni_lab.py run {sample_id}",
+                    file=sys.stderr,
+                )
+            else:
+                print(
+                    f"[omni-lab check] 现行章节 {cid} 暂无学生填空 TODO 任务。"
+                    f"如需运行参考解，请执行：python3 scripts/omni_lab.py run {sample_id}",
+                    file=sys.stderr,
+                )
+        return 2
+
     cmd = [sys.executable, "-m", module, *forwarded, "--check-student", "--lang", args.lang]
     if args.json:
         cmd.append("--json")
