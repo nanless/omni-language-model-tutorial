@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 772" width="1080" height="772" role="img" aria-label="Speech, Dialect &amp; AVSR 34-Corpora Profile + 9 Industrial Annotation Schemas (Ch29)">
+  <title>Speech, Dialect &amp; AVSR 34-Corpora Profile + 9 Industrial Annotation Schemas (Ch29)</title>
+  <desc>Guide: 4D radar &amp; license structure of 34 featured Ch29 corpora (left) and 9 industrial annotation schemas with boundary traps (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1078.5" height="770.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Speech, Dialect &amp; AVSR 34-Corpora Profile + 9 Industrial Annotation Schemas (Ch29)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: 4D radar &amp; license structure of 34 featured Ch29 corpora (left) and 9 industrial annotation schemas with boundary traps (right)</tspan></text>
+  <line x1="20" y1="62.5" x2="1060" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="468" height="588" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="466" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="21" y1="103.5" x2="487" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. 34 Featured Corpora 4D Radar &amp; Profile</text>
+  <rect x="362.14" y="81" width="117.86" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="421.07" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">34 / 144 Corpora</text>
+  <rect x="30" y="112.5" width="448" height="286" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="31" y="113.5" width="446" height="25" fill="#FAF8F3" rx="6"/>
+  <line x1="31" y1="138.5" x2="477" y2="138.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="40" y="126" font-size="10.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A1. 4D Coverage Radar of 3 Core Corpus Families</text>
+  <rect x="374.53" y="117.5" width="95.47" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="422.26" y="126" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4 Dimensions</text>
+  <path d="M 254.00,225.74 L 277.76,249.50 L 254.00,273.26 L 230.24,249.50 Z" fill="none" stroke="#D6D0C4" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <path d="M 254.00,201.98 L 301.52,249.50 L 254.00,297.02 L 206.48,249.50 Z" fill="none" stroke="#D6D0C4" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <path d="M 254.00,177.50 L 326.00,249.50 L 254.00,321.50 L 182.00,249.50 Z" fill="#FAF8F3" stroke="#D6D0C4" stroke-width="0.9"/>
+  <line x1="254" y1="177.5" x2="254" y2="321.5" stroke="#C6BFB2" stroke-width="0.9"/>
+  <line x1="182" y1="249.5" x2="326" y2="249.5" stroke="#C6BFB2" stroke-width="0.9"/>
+  <path d="M 254.00,181.10 L 305.84,249.50 L 254.00,274.70 L 189.20,249.50 Z" fill="#E6F4F5" opacity="0.22"/>
+  <path d="M 254.00,181.10 L 305.84,249.50 L 254.00,274.70 L 189.20,249.50 Z" fill="none" stroke="#2A7B88" stroke-width="1.8"/>
+  <circle cx="254" cy="181.1" r="2.8" fill="#2A7B88" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="305.84" cy="249.5" r="2.8" fill="#2A7B88" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="254" cy="274.7" r="2.8" fill="#2A7B88" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="189.2" cy="249.5" r="2.8" fill="#2A7B88" stroke="#FFFFFF" stroke-width="0.8"/>
+  <path d="M 254.00,209.90 L 323.12,249.50 L 254.00,284.06 L 228.08,249.50 Z" fill="#FDF3E2" opacity="0.22"/>
+  <path d="M 254.00,209.90 L 323.12,249.50 L 254.00,284.06 L 228.08,249.50 Z" fill="none" stroke="#B87314" stroke-width="1.8"/>
+  <circle cx="254" cy="209.9" r="2.8" fill="#B87314" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="323.12" cy="249.5" r="2.8" fill="#B87314" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="254" cy="284.06" r="2.8" fill="#B87314" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="228.08" cy="249.5" r="2.8" fill="#B87314" stroke="#FFFFFF" stroke-width="0.8"/>
+  <path d="M 254.00,216.38 L 284.24,249.50 L 254.00,318.62 L 202.16,249.50 Z" fill="#E7F4EE" opacity="0.22"/>
+  <path d="M 254.00,216.38 L 284.24,249.50 L 254.00,318.62 L 202.16,249.50 Z" fill="none" stroke="#1F6F4A" stroke-width="1.8"/>
+  <circle cx="254" cy="216.38" r="2.8" fill="#1F6F4A" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="284.24" cy="249.5" r="2.8" fill="#1F6F4A" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="254" cy="318.62" r="2.8" fill="#1F6F4A" stroke="#FFFFFF" stroke-width="0.8"/>
+  <circle cx="202.16" cy="249.5" r="2.8" fill="#1F6F4A" stroke="#FFFFFF" stroke-width="0.8"/>
+  <text x="254" y="163.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Duration (10h-1.1M h)</text>
+  <text x="336" y="242.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Languages &amp;</text>
+  <text x="336" y="258.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dialects/Age</text>
+  <text x="254" y="336.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Far-Field Reverb / Array / AVSR</text>
+  <text x="172" y="242.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Open License</text>
+  <text x="172" y="258.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">G14 / Y7 / R13</text>
+  <rect x="40" y="359.5" width="428" height="30" fill="#FAF8F3" rx="4.5" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="48" y="369.5" width="10" height="10" fill="#2A7B88" rx="2"/>
+  <text x="63" y="374.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Multilingual ASR</text>
+  <rect x="190.67" y="369.5" width="10" height="10" fill="#B87314" rx="2"/>
+  <text x="205.67" y="374.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dialect/Age/Whisper</text>
+  <rect x="333.33" y="369.5" width="10" height="10" fill="#1F6F4A" rx="2"/>
+  <text x="348.33" y="374.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Meeting/SV/AVSR</text>
+  <rect x="30" y="410.5" width="448" height="246" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="31" y="411.5" width="446" height="25" fill="#E7F4EE" rx="6"/>
+  <line x1="31" y1="436.5" x2="477" y2="436.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="40" y="424" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A2. 34 Corpora 4D Reference &amp; License Mix</text>
+  <rect x="369.86" y="415.5" width="100.14" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="419.93" y="424" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">G14 / Y7 / R13</text>
+  <rect x="40" y="445.5" width="428" height="46" fill="#F2FAFB" rx="4.5" stroke="#8BC5CB" stroke-width="0.9"/>
+  <rect x="45" y="456.5" width="52" height="24" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="0.9"/>
+  <text x="71" y="468.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Scale</text>
+  <text x="105" y="458.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="105" dy="0">YODAS v3 (&gt;1.1M h), VoxPopuli (400k h), LibriHeavy (50k h),</tspan><tspan x="105" dy="12.54">WenetSpeech (10k h)</tspan></text>
+  <rect x="40" y="497.5" width="428" height="46" fill="#FFF9F0" rx="4.5" stroke="#E5BE84" stroke-width="0.9"/>
+  <rect x="45" y="508.5" width="52" height="24" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="0.9"/>
+  <text x="71" y="520.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dialect</text>
+  <text x="105" y="510.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="105" dy="0">Wu/Yue/Chuan/Min (WenetSpeech-Wu/Yue/Chuan, TAT-MOE) +</tspan><tspan x="105" dy="12.54">Child/Senior/Whisper (MyST, SeniorTalk)</tspan></text>
+  <rect x="40" y="549.5" width="428" height="46" fill="#F8F7FC" rx="4.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <rect x="45" y="560.5" width="52" height="24" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="0.9"/>
+  <text x="71" y="572.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Channel</text>
+  <text x="105" y="562.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="105" dy="0">Meetings (AMI, AISHELL-4, NOTSOFAR-1), In-Car (AISHELL-5),</tspan><tspan x="105" dy="12.54">SV/AVSR (VoxCeleb2, LRS3-TED)</tspan></text>
+  <rect x="40" y="601.5" width="428" height="46" fill="#F3FAF6" rx="4.5" stroke="#92CCB1" stroke-width="0.9"/>
+  <rect x="45" y="612.5" width="52" height="24" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="71" y="624.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">License</text>
+  <text x="105" y="614.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="105" dy="0">14 green direct-use, 7 yellow per-source check, 13 red</tspan><tspan x="105" dy="12.54">non-commercial/gated terms logged in ledger</tspan></text>
+  <rect x="502" y="74.5" width="558" height="588" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="503" y="75.5" width="556" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="503" y1="103.5" x2="1059" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="512" y="89.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. Ch29 9 Industrial Annotation Schemas &amp; Timestamp Traps</text>
+  <rect x="948.6" y="81" width="103.4" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="1000.3" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">9 / 21 Schemas</text>
+  <rect x="512" y="112.5" width="172.67" height="114" fill="#FCFBF8" rx="5.5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="520" y="127.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">01 Kaldi</text>
+  <rect x="518" y="139.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#CFC8BA" stroke-width="0.75"/>
+  <text x="598.33" y="150" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">wav.scp / utt2spk / text</text>
+  <text x="520" y="171.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">Classic offline split &amp;</tspan><tspan x="520" dy="12.16">speaker map; baseline ingest</tspan></text>
+  <rect x="694.67" y="112.5" width="172.67" height="114" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="702.67" y="127.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">02 Lhotse</text>
+  <rect x="700.67" y="139.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#8BC5CB" stroke-width="0.75"/>
+  <text x="781" y="150" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">RecordingSet + CutSet</text>
+  <text x="702.67" y="171.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="702.67" dy="0">Lazy cuts, multi-mic arrays</tspan><tspan x="702.67" dy="12.16">&amp; on-the-fly mixing</tspan></text>
+  <rect x="877.33" y="112.5" width="172.67" height="114" fill="#F8F7FC" rx="5.5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="885.33" y="127.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">03 TextGrid</text>
+  <rect x="883.33" y="139.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#B9B0DE" stroke-width="0.75"/>
+  <text x="963.67" y="150" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Praat Interval / Point</text>
+  <text x="885.33" y="171.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="885.33" dy="0">Millisecond phone/tone tiers</tspan><tspan x="885.33" dy="12.16">for alignment audit</tspan></text>
+  <rect x="512" y="236.5" width="172.67" height="114" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.15"/>
+  <text x="520" y="251.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">04 RTTM</text>
+  <rect x="518" y="263.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#E5BE84" stroke-width="0.75"/>
+  <text x="598.33" y="274" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SPEAKER file ch tbeg dur</text>
+  <text x="520" y="295.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">Multi-speaker diarization &amp;</tspan><tspan x="520" dy="12.16">DER overlap contract</tspan></text>
+  <rect x="694.67" y="236.5" width="172.67" height="114" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="702.67" y="251.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">05 STM / CTM</text>
+  <rect x="700.67" y="263.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#92CCB1" stroke-width="0.75"/>
+  <text x="781" y="274" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">NIST Segment / Word</text>
+  <text x="702.67" y="295.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="702.67" dy="0">Segment ref STM vs word</tspan><tspan x="702.67" dy="12.16">hyp CTM for NIST scoring</tspan></text>
+  <rect x="877.33" y="236.5" width="172.67" height="114" fill="#FCFBF8" rx="5.5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="885.33" y="251.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">06 VAD</text>
+  <rect x="883.33" y="263.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#CFC8BA" stroke-width="0.75"/>
+  <text x="963.67" y="274" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">start_ms / end_ms / lbl</text>
+  <text x="885.33" y="295.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="885.33" dy="0">Speech endpoints, pad guard</tspan><tspan x="885.33" dy="12.16">&amp; tail-cut intervals</tspan></text>
+  <rect x="512" y="360.5" width="172.67" height="114" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="520" y="375.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">08 SimulST VTT</text>
+  <rect x="518" y="387.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#8BC5CB" stroke-width="0.75"/>
+  <text x="598.33" y="398" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">cue_start / lag / AL</text>
+  <text x="520" y="419.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">Streaming SimulST cues</tspan><tspan x="520" dy="12.16">with Average Lagging logs</tspan></text>
+  <rect x="694.67" y="360.5" width="172.67" height="114" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.15"/>
+  <text x="702.67" y="375.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">17 Hotword CTM</text>
+  <rect x="700.67" y="387.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#E5BE84" stroke-width="0.75"/>
+  <text x="781" y="398" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">phrase / score / span</text>
+  <text x="702.67" y="419.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="702.67" dy="0">Hotword biasing spans,</tspan><tspan x="702.67" dy="12.16">confidence &amp; false alarms</tspan></text>
+  <rect x="877.33" y="360.5" width="172.67" height="114" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="885.33" y="375.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">18 SOT-SC</text>
+  <rect x="883.33" y="387.5" width="160.67" height="21" fill="#FAF8F3" rx="3.5" stroke="#92CCB1" stroke-width="0.75"/>
+  <text x="963.67" y="398" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">spk1 &lt;sc&gt; spk2 &lt;sc&gt;</text>
+  <text x="885.33" y="419.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="885.33" dy="0">Serialized overlapping</tspan><tspan x="885.33" dy="12.16">transcripts sorted by onset</tspan></text>
+  <rect x="512" y="488.5" width="538" height="166" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.3"/>
+  <text x="522" y="505.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3 High-Frequency Timestamp Boundary Traps (Check Before Scoring)</text>
+  <rect x="520" y="520.5" width="522" height="36" fill="#FFFFFF" rx="4" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="528" y="531.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Collar &amp; Overlap Drop</text>
+  <text x="528" y="546.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">0.25 s collars mask short turns; missing RTTM overlaps artificially deflate DER.</text>
+  <rect x="520" y="562.5" width="522" height="36" fill="#FFFFFF" rx="4" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="528" y="573.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Sample-Rate Drift</text>
+  <text x="528" y="588.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">16/48 kHz hop rounding accumulates over long meetings, shifting TextGrid vs CTM.</text>
+  <rect x="520" y="604.5" width="522" height="36" fill="#FFFFFF" rx="4" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="528" y="615.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Onset Inversion &amp; Lag</text>
+  <text x="528" y="630.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Unsorted SOT-SC &lt;sc&gt; order or omitted VTT emit timestamps invalidates SimulST AL.</text>
+  <rect x="20" y="674.5" width="1040" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="683" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="688.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="683" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="688.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="683" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="688.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="683" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="688.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="683" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="688.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <rect x="20" y="712.5" width="1040" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="712.5" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
+  <text x="34" y="727.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Rule: Ch29 covers 34 featured corpora (21 T1 ASR/dialect + 13 T2 meeting/SV/AVSR); verify 4-layer licenses and calibrate RTTM/TextGrid/CTM boundaries before</tspan><tspan x="34" dy="14.9">ingest.</tspan></text>
+</svg>

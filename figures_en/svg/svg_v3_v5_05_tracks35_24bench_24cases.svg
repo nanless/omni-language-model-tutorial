@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 820" width="1080" height="820" role="img" aria-label="Track 3-5: 24 Core Benchmarks &amp; 24 CLI Cases Across Angles A06-A11 (Ch33)">
+  <title>Track 3-5: 24 Core Benchmarks &amp; 24 CLI Cases Across Angles A06-A11 (Ch33)</title>
+  <desc>Guide: SSOT Track 3 (15 reasoning/long/AV), Track 4 (6 spoken dialog/agent) &amp; Track 5 (3 full-duplex) (top), and 24 CLI cases across A06-A11 (bottom)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1078.5" height="818.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Track 3-5: 24 Core Benchmarks &amp; 24 CLI Cases Across Angles A06-A11 (Ch33)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: SSOT Track 3 (15 reasoning/long/AV), Track 4 (6 spoken dialog/agent) &amp; Track 5 (3 full-duplex) (top), and 24 CLI cases across A06-A11 (bottom)</tspan></text>
+  <line x1="20" y1="62.5" x2="1060" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1040" height="286" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="1038" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="21" y1="103.5" x2="1059" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. SSOT Track 3 (15) / Track 4 (6) / Track 5 (3): 24 Featured Benchmarks</text>
+  <rect x="901.96" y="81" width="150.04" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="976.98" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">24 Featured (15+6+3)</text>
+  <rect x="30" y="112.5" width="332" height="236" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="31" y="113.5" width="330" height="25" fill="#E6F4F5" rx="6"/>
+  <line x1="31" y1="138.5" x2="361" y2="138.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="40" y="126" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Track 3: Reasoning / Long / AV</text>
+  <rect x="265.75" y="117.5" width="88.25" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="309.88" y="126" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">15 Featured</text>
+  <rect x="40" y="146.5" width="312" height="36" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="47" y="158" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MMAU / MMAU-Pro / MMAR / SAKURA</text>
+  <text x="47" y="172" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">27/49 skills, &lt;think&gt; strip &amp; hop retention</text>
+  <rect x="40" y="187.5" width="312" height="36" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="47" y="199" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">VoiceGiraffe / BLAB / AudioMarathon</text>
+  <text x="47" y="213" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Hour-scale recall, BLAB &amp; MultiChallenge</text>
+  <rect x="40" y="228.5" width="312" height="36" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="47" y="240" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">OmniBench / WorldSense / Daily-Omni</text>
+  <text x="47" y="254" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">OmniVideoBench &amp; Video-MME AV ablation</text>
+  <rect x="40" y="269.5" width="312" height="36" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="47" y="281" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Big-Bench Audio / SpeechMMLU</text>
+  <text x="47" y="295" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">UltraEval-Audio suite &amp; S2T/S2S split</text>
+  <rect x="40" y="313.5" width="312" height="24" fill="#FAF8F3" rx="4" stroke="#2A7B88" stroke-width="0.9"/>
+  <text x="196" y="325.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Focus: AR-01 ablation + long AV recall</text>
+  <rect x="374" y="112.5" width="332" height="236" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="375" y="113.5" width="330" height="25" fill="#F0EEF9" rx="6"/>
+  <line x1="375" y1="138.5" x2="705" y2="138.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="384" y="126" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Track 4: Dialog &amp; Voice Agent</text>
+  <rect x="616.98" y="117.5" width="81.02" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="657.49" y="126" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6 Featured</text>
+  <rect x="384" y="146.5" width="312" height="36" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="391" y="158" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">VoiceBench (B16)</text>
+  <text x="391" y="172" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Same-base spoken forgetting (vs mmsu)</text>
+  <rect x="384" y="187.5" width="312" height="36" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="391" y="199" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">OpenAudioBench / URO-Bench</text>
+  <text x="391" y="213" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Split metrics (B17) &amp; 40-set Pro (B20)</text>
+  <rect x="384" y="228.5" width="312" height="36" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="391" y="240" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">IFEval-Audio (B24)</text>
+  <text x="391" y="254" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Format-content OSR gate (no shell JSON)</text>
+  <rect x="384" y="269.5" width="312" height="36" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="391" y="281" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">VoiceAgentBench / τ-Voice</text>
+  <text x="391" y="295" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Tool Pass@1 &amp; τ³-Voice k-pass closure</text>
+  <rect x="384" y="313.5" width="312" height="24" fill="#FAF8F3" rx="4" stroke="#5B4B9E" stroke-width="0.9"/>
+  <text x="540" y="325.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Focus: Anti-forgetting + tool closure</text>
+  <rect x="718" y="112.5" width="332" height="236" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="719" y="113.5" width="330" height="25" fill="#E7F4EE" rx="6"/>
+  <line x1="719" y1="138.5" x2="1049" y2="138.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="728" y="126" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Track 5: Full-Duplex Realtime</text>
+  <rect x="960.98" y="117.5" width="81.02" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1001.49" y="126" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3 Featured</text>
+  <rect x="728" y="146.5" width="312" height="36" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="735" y="158" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Full-Duplex-Bench v3 (B38)</text>
+  <text x="735" y="172" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Chains v1/v1.5/v2: pause/BC TOR &amp; turn</text>
+  <rect x="728" y="187.5" width="312" height="36" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="735" y="199" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HumDial-FDBench (B39)</text>
+  <text x="735" y="213" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dual-channel human dialog &amp; overlap</text>
+  <rect x="728" y="228.5" width="312" height="36" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="735" y="240" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Talking Turns (B47)</text>
+  <text x="735" y="254" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Switchboard 40 ms causal semantic EOT</text>
+  <rect x="728" y="269.5" width="312" height="36" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="735" y="281" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">DuplexSLA / TickTock-Bench</text>
+  <text x="735" y="295" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sisters: non-blocking tools &amp; spec. dec.</text>
+  <rect x="728" y="313.5" width="312" height="24" fill="#FAF8F3" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="884" y="325.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Focus: 5D duplex Pareto + &lt;250 ms stop</text>
+  <rect x="20" y="374.5" width="1040" height="336" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="21" y="375.5" width="1038" height="28" fill="#FDF3E2" rx="6"/>
+  <line x1="21" y1="403.5" x2="1059" y2="403.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="30" y="389.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. 6 Diagnostic Angles A06-A11 &amp; 24 CLI Cases (Q-21..Q-44, benchmarks_cli.json)</text>
+  <rect x="937.41" y="381" width="114.59" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="994.7" y="389.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">24 Cases (6 x 4)</text>
+  <rect x="30" y="412.5" width="332" height="135" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.2"/>
+  <rect x="31" y="413.5" width="330" height="26" fill="#FCECEB" rx="5"/>
+  <text x="38" y="426.5" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A06 Anti-Text-Shortcut</text>
+  <rect x="271.72" y="418" width="84.28" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="313.86" y="426.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q-21..Q-24</text>
+  <text x="38" y="450.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Suites: SAKURA, HalluAudio, Daily-Omni, OmniBench &amp;</tspan><tspan x="38" dy="11.97">WorldSense</tspan></text>
+  <line x1="38" y1="482.5" x2="354" y2="482.5" stroke="#E9A9A4" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="38" y="493.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Check: Enforce AR-01 audio-blind ablation, Yes-Rate audit</tspan><tspan x="38" dy="11.97">&amp; subtitle-free trimodal tests.</tspan></text>
+  <rect x="374" y="412.5" width="332" height="135" fill="#F2FAFB" rx="6" stroke="#2A7B88" stroke-width="1.2"/>
+  <rect x="375" y="413.5" width="330" height="26" fill="#E6F4F5" rx="5"/>
+  <text x="382" y="426.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A07 Multi-Step Reasoning</text>
+  <rect x="615.72" y="418" width="84.28" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="657.86" y="426.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q-25..Q-28</text>
+  <text x="382" y="450.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="382" dy="0">Suites: MMAU v05.15.25, MMAU-Pro, MMAR, MMSU</tspan><tspan x="382" dy="11.97">(47 skills)</tspan></text>
+  <line x1="382" y1="482.5" x2="698" y2="482.5" stroke="#8BC5CB" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="382" y="493.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="382" dy="0">Check: Audit binaural mono-downmix loss, &lt;think&gt;</tspan><tspan x="382" dy="11.97">inverted scaling &amp; multi-hop retention.</tspan></text>
+  <rect x="718" y="412.5" width="332" height="135" fill="#FFF9F0" rx="6" stroke="#B87314" stroke-width="1.2"/>
+  <rect x="719" y="413.5" width="330" height="26" fill="#FDF3E2" rx="5"/>
+  <text x="726" y="426.5" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A08 Paraling &amp; Sarcasm</text>
+  <rect x="959.72" y="418" width="84.28" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="1001.86" y="426.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q-29..Q-32</text>
+  <text x="726" y="450.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="726" dy="0">Suites: ParaPairAudioBench, SD-Eval, WildSpeech-Bench,</tspan><tspan x="726" dy="11.97">EmoBox</tspan></text>
+  <line x1="726" y1="482.5" x2="1042" y2="482.5" stroke="#E5BE84" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="726" y="493.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="726" dy="0">Check: Flip literal intent via pitch/stress/sigh; forbid</tspan><tspan x="726" dy="11.97">heavy denoise &amp; enforce LOSO.</tspan></text>
+  <rect x="30" y="559.5" width="332" height="135" fill="#FCFBF8" rx="6" stroke="#A89F91" stroke-width="1.2"/>
+  <rect x="31" y="560.5" width="330" height="26" fill="#FAF8F3" rx="5"/>
+  <text x="38" y="573.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A09 Long Recall &amp; Format</text>
+  <rect x="271.72" y="565" width="84.28" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="313.86" y="573.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q-33..Q-36</text>
+  <text x="38" y="597.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Suites: VoiceGiraffe, BLAB, AudioMarathon,</tspan><tspan x="38" dy="11.97">MultiChallenge &amp; IFEval</tspan></text>
+  <line x1="38" y1="629.5" x2="354" y2="629.5" stroke="#CFC8BA" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="38" y="640.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Check: Hour-scale retrieval, duration/count &amp; VRAM</tspan><tspan x="38" dy="11.97">stress paired with multi-turn OSR.</tspan></text>
+  <rect x="374" y="559.5" width="332" height="135" fill="#F8F7FC" rx="6" stroke="#5B4B9E" stroke-width="1.2"/>
+  <rect x="375" y="560.5" width="330" height="26" fill="#F0EEF9" rx="5"/>
+  <text x="382" y="573.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A10 Music/AV &amp; Verticals</text>
+  <rect x="615.72" y="565" width="84.28" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="657.86" y="573.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q-37..Q-40</text>
+  <text x="382" y="597.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="382" dy="0">Suites: MuChoMusic, OmniVideo/Video-MME, AudioJudge,</tspan><tspan x="382" dy="11.97">MARVEL/DCASE</tspan></text>
+  <line x1="382" y1="629.5" x2="698" y2="629.5" stroke="#B9B0DE" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="382" y="640.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="382" dy="0">Check: Block lyric/subtitle shortcuts, audit judge bias &amp;</tspan><tspan x="382" dy="11.97">cover clinical/bio/DCASE.</tspan></text>
+  <rect x="718" y="559.5" width="332" height="135" fill="#F3FAF6" rx="6" stroke="#1F6F4A" stroke-width="1.2"/>
+  <rect x="719" y="560.5" width="330" height="26" fill="#E7F4EE" rx="5"/>
+  <text x="726" y="573.5" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A11 Duplex Pause &amp; EOT</text>
+  <rect x="959.72" y="565" width="84.28" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1001.86" y="573.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q-41..Q-44</text>
+  <text x="726" y="597.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="726" dy="0">Suites: Full-Duplex-Bench v1/v1.5, HumDial-FDBench,</tspan><tspan x="726" dy="11.97">Talking Turns</tspan></text>
+  <line x1="726" y1="629.5" x2="1042" y2="629.5" stroke="#92CCB1" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="726" y="640.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="726" dy="0">Check: Hold thinking pauses &amp; backchannels, yield &lt;250 ms</tspan><tspan x="726" dy="11.97">on barge-in &amp; calibrate EOT.</tspan></text>
+  <rect x="20" y="722.5" width="1040" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="731" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="736.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="731" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="736.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="731" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="736.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="731" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="736.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="731" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="736.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <rect x="20" y="760.5" width="1040" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="760.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="775.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Takeaway: Tracks 3-5 (15 + 6 + 3 = 24 benchmarks) paired with A06-A11 (Q-21..Q-44) audit text shortcuts, multi-hop reasoning, spoken forgetting &amp; full-duplex</tspan><tspan x="34" dy="14.9">timing.</tspan></text>
+</svg>

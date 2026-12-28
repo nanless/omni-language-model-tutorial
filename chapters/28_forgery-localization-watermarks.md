@@ -371,7 +371,7 @@ $$
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
-      <a href="../assets/readme/lab/sim13_watermark_privacy.html" target="_blank" rel="noopener">新窗口打开</a>
+      <a class="btn-link" href="../assets/readme/lab/sim13_watermark_privacy.html" target="_blank" rel="noopener">新窗口打开</a>
     </div>
   </div>
   <div class="sim-embed-stage"></div>

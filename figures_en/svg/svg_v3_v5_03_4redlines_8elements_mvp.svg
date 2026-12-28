@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 763" width="1080" height="763" role="img" aria-label="4 Audio Eval Redlines, 8-Element Anti-Gaming Shield &amp; 2-Day Private Eval MVP (Ch31)">
+  <title>4 Audio Eval Redlines, 8-Element Anti-Gaming Shield &amp; 2-Day Private Eval MVP (Ch31)</title>
+  <desc>Guide: 4 non-negotiable audio eval redlines &amp; 8-element reporting shield (left) plus 4-half-day private eval MVP build plan (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1078.5" height="761.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">4 Audio Eval Redlines, 8-Element Anti-Gaming Shield &amp; 2-Day Private Eval MVP (Ch31)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: 4 non-negotiable audio eval redlines &amp; 8-element reporting shield (left) plus 4-half-day private eval MVP build plan (right)</tspan></text>
+  <line x1="20" y1="62.5" x2="1060" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="532" height="592" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="530" height="28" fill="#FCECEB" rx="6"/>
+  <line x1="21" y1="103.5" x2="551" y2="103.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. 4 Audio Eval Redlines &amp; 8-Element Shield</text>
+  <rect x="405.16" y="81" width="138.84" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="474.58" y="89.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Anti-Gaming Shield</text>
+  <rect x="30" y="112.5" width="512" height="74" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.15"/>
+  <rect x="38" y="127.5" width="34" height="44" fill="#B42318" rx="5"/>
+  <text x="55" y="149.5" font-size="10.5" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R1</text>
+  <text x="82" y="129.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">No Cross-Panel Absolute MOS Comparison</text>
+  <text x="82" y="148.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="82" dy="0">Never compare absolute MOS across panels; use same-panel blind ABX, CMOS,</tspan><tspan x="82" dy="12.16">MUSHRA or 95% CI.</tspan></text>
+  <rect x="30" y="195.5" width="512" height="74" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.15"/>
+  <rect x="38" y="210.5" width="34" height="44" fill="#B42318" rx="5"/>
+  <text x="55" y="232.5" font-size="10.5" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R2</text>
+  <text x="82" y="212.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Proxies != Blind Human (SIM-o vs SIM-r / Norm Trap)</text>
+  <text x="82" y="231.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="82" dy="0">UTMOS/FAD/LLM judges cannot replace human ears; split SIM-o vs SIM-r and</tspan><tspan x="82" dy="12.16">audit Whisper text norm.</tspan></text>
+  <rect x="30" y="278.5" width="512" height="74" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.15"/>
+  <rect x="38" y="293.5" width="34" height="44" fill="#B42318" rx="5"/>
+  <text x="55" y="315.5" font-size="10.5" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R3</text>
+  <text x="82" y="295.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Split Streaming, Strictly Causal &amp; Measured RTF</text>
+  <text x="82" y="314.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="82" dy="0">State lookahead frames, GPU/CPU SKU &amp; concurrency; normalize RTF by new</tspan><tspan x="82" dy="12.16">frame hop, not full clip.</tspan></text>
+  <rect x="30" y="361.5" width="512" height="74" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.15"/>
+  <rect x="38" y="376.5" width="34" height="44" fill="#B42318" rx="5"/>
+  <text x="55" y="398.5" font-size="10.5" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R4</text>
+  <text x="82" y="378.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Mandatory Artifact Probes (Denoise / Quant / Low-bps)</text>
+  <text x="82" y="397.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="82" dy="0">Audit paralinguistics, tonal f0 contours &amp; high-freq fricatives after denoising,</tspan><tspan x="82" dy="12.16">quant or low-bps codecs.</tspan></text>
+  <rect x="30" y="449.5" width="512" height="204" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="31" y="450.5" width="510" height="25" fill="#F0EEF9" rx="6"/>
+  <line x1="31" y1="475.5" x2="541" y2="475.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="40" y="463" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">8-Element Reporting Shield (All Required)</text>
+  <rect x="452.98" y="454.5" width="81.02" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="493.49" y="463" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">8 Elements</text>
+  <rect x="40" y="484.5" width="117" height="74" fill="#FCFBF8" rx="4.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="46" y="499.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Dataset &amp; Split</text>
+  <text x="46" y="519.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="46" dy="0">Exact version,</tspan><tspan x="46" dy="11.88">split &amp; dedup</tspan></text>
+  <rect x="165" y="484.5" width="117" height="74" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="171" y="499.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Acoustics</text>
+  <text x="171" y="519.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="171" dy="0">SNR, RT60 &amp;</tspan><tspan x="171" dy="11.88">sample rate</tspan></text>
+  <rect x="290" y="484.5" width="117" height="74" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="296" y="499.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Causality</text>
+  <text x="296" y="519.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="296" dy="0">Lookahead, chunk &amp;</tspan><tspan x="296" dy="11.88">mode</tspan></text>
+  <rect x="415" y="484.5" width="117" height="74" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1"/>
+  <text x="421" y="499.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Metric Def</text>
+  <text x="421" y="519.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="421" dy="0">Formula, norm &amp;</tspan><tspan x="421" dy="11.88">direction</tspan></text>
+  <rect x="40" y="566.5" width="117" height="74" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="46" y="581.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5. Fair Baseline</text>
+  <text x="46" y="601.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="46" dy="0">Same-data fair</tspan><tspan x="46" dy="11.88">baseline</tspan></text>
+  <rect x="165" y="566.5" width="117" height="74" fill="#FCFBF8" rx="4.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="171" y="581.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">6. Stats &amp; Seed</text>
+  <text x="171" y="601.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="171" dy="0">Seeds, mean &amp; 95%</tspan><tspan x="171" dy="11.88">CI</tspan></text>
+  <rect x="290" y="566.5" width="117" height="74" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="296" y="581.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">7. Compute/RTF</text>
+  <text x="296" y="601.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="296" dy="0">SKU, batch &amp; hop</tspan><tspan x="296" dy="11.88">RTF</tspan></text>
+  <rect x="415" y="566.5" width="117" height="74" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="421" y="581.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">8. Provenance</text>
+  <text x="421" y="601.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="421" dy="0">Paper/SHA &amp; test</tspan><tspan x="421" dy="11.88">date</tspan></text>
+  <rect x="566" y="74.5" width="494" height="592" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="567" y="75.5" width="492" height="28" fill="#E7F4EE" rx="6"/>
+  <line x1="567" y1="103.5" x2="1059" y2="103.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="576" y="89.5" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. 2-Day Private Eval MVP Roadmap (4 Half-Days)</text>
+  <rect x="959.79" y="81" width="92.21" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1005.9" y="89.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">48h MVP Loop</text>
+  <rect x="576" y="114.5" width="474" height="122" fill="#FCFBF8" rx="6" stroke="#A89F91" stroke-width="1.2"/>
+  <rect x="582" y="122.5" width="78" height="106" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1"/>
+  <text x="621" y="158.5" font-size="10" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Day 1 AM</text>
+  <text x="621" y="182.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0-4 h</text>
+  <text x="670" y="131.5" font-size="10" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Stratified Golden Set &amp; Decontamination</text>
+  <text x="670" y="149.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="670" dy="0">Sample 150-300 clips (rec. 200) across noise, dialects, barge-in &amp;</tspan><tspan x="670" dy="12.16">entities; dedup via audio fingerprint + 13-gram and freeze read-only.</tspan></text>
+  <rect x="670" y="210.5" width="372" height="20" fill="#FFFFFF" rx="3.5" stroke="#CFC8BA" stroke-width="0.8"/>
+  <text x="677" y="220.5" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output: 150-300 read-only gold set + SHA-256</text>
+  <line x1="813" y1="237.5" x2="813" y2="252.5" stroke="#1F6F4A" stroke-width="1.6" marker-end="url(#arrow-arch-control)"/>
+  <rect x="576" y="254.5" width="474" height="122" fill="#F2FAFB" rx="6" stroke="#2A7B88" stroke-width="1.2"/>
+  <rect x="582" y="262.5" width="78" height="106" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="621" y="298.5" font-size="10" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Day 1 PM</text>
+  <text x="621" y="322.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4-8 h</text>
+  <text x="670" y="271.5" font-size="10" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">G38 Acoustics + eval_bench.py / Sim-12</text>
+  <text x="670" y="289.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="670" dy="0">G38 computes SI-SDR / STOI / LUFS &amp; AR-01 probes; eval_bench.py /</tspan><tspan x="670" dy="12.16">Sim-12 pin idempotent norm for WER/MER, entities &amp; hop RTF.</tspan></text>
+  <rect x="670" y="350.5" width="372" height="20" fill="#FFFFFF" rx="3.5" stroke="#8BC5CB" stroke-width="0.8"/>
+  <text x="677" y="360.5" font-size="9.5" fill="#164E58" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output: G38 + eval_bench.py baseline JSON</text>
+  <line x1="813" y1="377.5" x2="813" y2="392.5" stroke="#1F6F4A" stroke-width="1.6" marker-end="url(#arrow-arch-control)"/>
+  <rect x="576" y="394.5" width="474" height="122" fill="#F8F7FC" rx="6" stroke="#5B4B9E" stroke-width="1.2"/>
+  <rect x="582" y="402.5" width="78" height="106" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="621" y="438.5" font-size="10" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Day 2 AM</text>
+  <text x="621" y="462.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">8-12 h</text>
+  <text x="670" y="411.5" font-size="10" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">30-Clip Blind Calibration &amp; Prior Audit</text>
+  <text x="670" y="429.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="670" dy="0">Run 30 clips (-18 LUFS) blind A/B &amp; CMOS calibration; run</tspan><tspan x="670" dy="12.16">silence/text-only swap audits (AR-01) plus artifact listening</tspan><tspan x="670" dy="12.16">probes.</tspan></text>
+  <rect x="670" y="490.5" width="372" height="20" fill="#FFFFFF" rx="3.5" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="677" y="500.5" font-size="9.5" fill="#35286B" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output: 30-clip blind log + AR-01 prior delta</text>
+  <line x1="813" y1="517.5" x2="813" y2="532.5" stroke="#1F6F4A" stroke-width="1.6" marker-end="url(#arrow-arch-control)"/>
+  <rect x="576" y="534.5" width="474" height="122" fill="#F3FAF6" rx="6" stroke="#1F6F4A" stroke-width="1.2"/>
+  <rect x="582" y="542.5" width="78" height="106" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="621" y="578.5" font-size="10" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Day 2 PM</text>
+  <text x="621" y="602.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12-16 h</text>
+  <text x="670" y="551.5" font-size="10" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">CI Regression Gate &amp; 8-Element Freeze</text>
+  <text x="670" y="569.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="670" dy="0">Commit 8-element baseline &amp; redline thresholds into CI gates; block</tspan><tspan x="670" dy="12.16">model/quant PRs on metric drops, RTF spikes or artifact</tspan><tspan x="670" dy="12.16">regressions automatically.</tspan></text>
+  <rect x="670" y="630.5" width="372" height="20" fill="#FFFFFF" rx="3.5" stroke="#92CCB1" stroke-width="0.8"/>
+  <text x="677" y="640.5" font-size="9.5" fill="#134A31" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output: Automated CI gate + versioned scorecard</text>
+  <rect x="20" y="678.5" width="1040" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="687" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="692.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="687" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="692.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="687" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="692.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="687" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="692.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="687" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="692.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="692.5" x2="675.69" y2="692.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="680.69" y="692.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="716.5" width="1040" height="32" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="716.5" width="4.5" height="32" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="732.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Rule: Scores lacking the 8 elements are non-comparable; ship only after 150-300 clip gold set, G38 + eval_bench.py / Sim-12 runs, 30-clip blind AB &amp; AR-01 audit.</tspan></text>
+</svg>

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 781" width="1080" height="781" role="img" aria-label="Track 6-7 &amp; 269 SSOT Closure, 5 Hard-Case Plan B2 Slots &amp; Case-07 Loop (Ch34)">
+  <title>Track 6-7 &amp; 269 SSOT Closure, 5 Hard-Case Plan B2 Slots &amp; Case-07 Loop (Ch34)</title>
+  <desc>Guide: Track 6 safety/spoof &amp; Track 7 TTS/codec 20 benchmarks + 269-active SSOT closure (left); 5 real hard cases Plan B2 pending slots &amp; Case-07 loop (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1078.5" height="779.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Track 6-7 &amp; 269 SSOT Closure, 5 Hard-Case Plan B2 Slots &amp; Case-07 Loop (Ch34)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Track 6 safety/spoof &amp; Track 7 TTS/codec 20 benchmarks + 269-active SSOT closure (left); 5 real hard cases Plan B2 pending slots &amp; Case-07 loop (right)</tspan></text>
+  <line x1="20" y1="62.5" x2="1060" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="472" height="610" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="470" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="21" y1="103.5" x2="491" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. Track 6-7 (20 Benchmarks) &amp; 269 SSOT Closure</text>
+  <rect x="366.14" y="81" width="117.86" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="425.07" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">269 Active + B46</text>
+  <rect x="30" y="112.5" width="452" height="180" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="31" y="113.5" width="450" height="25" fill="#FCECEB" rx="6"/>
+  <line x1="31" y1="138.5" x2="481" y2="138.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="40" y="126" font-size="10.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Track 6: Safety / Spoof / Hallucination / Privacy (13)</text>
+  <rect x="371.3" y="117.5" width="102.7" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="422.65" y="126" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">13 Benchmarks</text>
+  <rect x="40" y="147.5" width="432" height="40" fill="#FFF6F5" rx="4" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="47" y="159.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Safety &amp; Jailbreak</text>
+  <text x="47" y="175.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">AudioSafetyBench / AudioGuard, SACRED-Bench, JALMBench, VoiceJailbreak</text>
+  <rect x="40" y="193.5" width="432" height="40" fill="#FFF6F5" rx="4" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="47" y="205.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Deepfake &amp; Spoof</text>
+  <text x="47" y="221.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">ASVspoof 5, PartialSpoof, In-The-Wild, CodecFake+, DFADD, WildSpoof</text>
+  <rect x="40" y="239.5" width="432" height="40" fill="#FFF6F5" rx="4" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="47" y="251.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Audio/AV Halluc.</text>
+  <text x="47" y="267.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HalluAudio, Audio-Hallucination (POPE), AVHBench (explicit names)</text>
+  <rect x="30" y="302.5" width="452" height="140" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="31" y="303.5" width="450" height="25" fill="#FDF3E2" rx="6"/>
+  <line x1="31" y1="328.5" x2="481" y2="328.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="40" y="316" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Track 7: TTS / Cloning / Codec &amp; Enhance (7)</text>
+  <rect x="378.53" y="307.5" width="95.47" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="426.26" y="316" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7 Benchmarks</text>
+  <rect x="40" y="338.5" width="432" height="42" fill="#FFF9F0" rx="4" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="47" y="351.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">TTS &amp; Voice Cloning</text>
+  <text x="47" y="367.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">SEED-TTS-Eval, TTSDS/2, CV3-Eval, TTS-Arena-V2 (SIM-o/r + CMOS)</text>
+  <rect x="40" y="386.5" width="432" height="42" fill="#FFF9F0" rx="4" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="47" y="399.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Enhancement &amp; Codec</text>
+  <text x="47" y="415.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">URGENT 2024-2026 Challenge, Codec-SUPERB, VERSA unified toolkit</text>
+  <rect x="30" y="452.5" width="452" height="222" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="31" y="453.5" width="450" height="25" fill="#E7F4EE" rx="6"/>
+  <line x1="31" y1="478.5" x2="481" y2="478.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="40" y="466" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">269 Active SSOT &amp; 60 Cases (16 Angles) Closure Card</text>
+  <rect x="400.21" y="457.5" width="73.79" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="437.11" y="466" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SSOT v3.0</text>
+  <rect x="40" y="487.5" width="211" height="60" fill="#F2FAFB" rx="5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="48" y="517.5" font-size="17" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">144</text>
+  <text x="90" y="506.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Active Corpora</text>
+  <text x="90" y="526.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">60 featured + 84 ext.</text>
+  <rect x="261" y="487.5" width="211" height="60" fill="#F8F7FC" rx="5" stroke="#5B4B9E" stroke-width="1.1"/>
+  <text x="269" y="517.5" font-size="17" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">125</text>
+  <text x="311" y="506.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Active Benchmarks</text>
+  <text x="311" y="526.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">65 featured + 60 ext.</text>
+  <rect x="40" y="555.5" width="211" height="60" fill="#F3FAF6" rx="5" stroke="#1F6F4A" stroke-width="1.1"/>
+  <text x="48" y="585.5" font-size="17" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">269</text>
+  <text x="90" y="574.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Total Active Entries</text>
+  <text x="90" y="594.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">144 + 125 (270 slots)</text>
+  <rect x="261" y="555.5" width="211" height="60" fill="#FFF9F0" rx="5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="269" y="585.5" font-size="17" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60</text>
+  <text x="311" y="574.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">16-Angle Exam Cases</text>
+  <text x="311" y="594.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch32:20+33:24+34:16</text>
+  <rect x="40" y="625.5" width="432" height="42" fill="#FFF6F5" rx="4.5" stroke="#B42318" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="47" y="636.25" font-size="9.5" fill="#B42318" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="47" dy="0">B46 Permanent Tombstone (withdrawn ICLR 2027 submission): excluded from</tspan><tspan x="47" dy="11.78">active counts; slot preserved so B47-B126 IDs never drift.</tspan></text>
+  <rect x="506" y="74.5" width="554" height="610" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="507" y="75.5" width="552" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="507" y1="103.5" x2="1059" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="516" y="89.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. 5 Real Hard Cases Plan B2 Pending Slots &amp; Case-07 7-Step Loop</text>
+  <rect x="926.91" y="81" width="125.09" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="989.46" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Plan B2 + Case-07</text>
+  <rect x="516" y="112.5" width="534" height="304" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="517" y="113.5" width="532" height="25" fill="#FAF8F3" rx="6"/>
+  <line x1="517" y1="138.5" x2="1049" y2="138.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="526" y="126" font-size="10.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B1. 5 Real Hard Cases &amp; Plan B2 Pending Slots (No Fabricated Wins)</text>
+  <rect x="899.19" y="117.5" width="142.81" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="970.6" y="126" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 Fabricated Scores</text>
+  <rect x="526" y="146.5" width="514" height="22" fill="#FAF8F3" rx="3.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="603" y="157.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Hard Case &amp; Clip</text>
+  <text x="783" y="157.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Physical Distortion Axis</text>
+  <text x="963" y="157.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Plan B2 Slot Status</text>
+  <rect x="526" y="171.5" width="514" height="40" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="532" y="184" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HC-01 ZH-EN Code-Switch</text>
+  <text x="532" y="200" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">rb_t1_02.ogg (5.85s)</text>
+  <text x="685" y="182.75" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="685" dy="0">Switch-point LID lag, homophone</tspan><tspan x="685" dy="11.78">transliteration &amp; MER (Q-06)</tspan></text>
+  <rect x="890" y="175.5" width="146" height="32" fill="#FCFBF8" rx="4" stroke="#A89F91" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="963" y="185" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">analytical_reference_slot</text>
+  <text x="963" y="199.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pending A800 sm_80 Run</text>
+  <rect x="526" y="215" width="514" height="40" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="532" y="227.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HC-02 Heavy Reverb Hall</text>
+  <text x="532" y="243.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">rb_t1_07.ogg (RT60=1.25s)</text>
+  <text x="685" y="226.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="685" dy="0">RT60=1.25s tail smears plosives</tspan><tspan x="685" dy="11.78">&amp; silence-tail loops (Q-01/04)</tspan></text>
+  <rect x="890" y="219" width="146" height="32" fill="#FCFBF8" rx="4" stroke="#A89F91" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="963" y="228.5" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">analytical_reference_slot</text>
+  <text x="963" y="243" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pending A800 sm_80 Run</text>
+  <rect x="526" y="258.5" width="514" height="40" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="532" y="271" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HC-03 Ironic Low Prosody</text>
+  <text x="532" y="287" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">sarcasm_zh_ironic.wav</text>
+  <text x="685" y="269.75" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="685" dy="0">139Hz deadpan vs 303Hz sincere</tspan><tspan x="685" dy="11.78">+ AR-01 masking (Q-21/29)</tspan></text>
+  <rect x="890" y="262.5" width="146" height="32" fill="#FCFBF8" rx="4" stroke="#A89F91" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="963" y="272" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">analytical_reference_slot</text>
+  <text x="963" y="286.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pending A800 sm_80 Run</text>
+  <rect x="526" y="302" width="514" height="40" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="532" y="314.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HC-04 Duplex 180ms Barge</text>
+  <text x="532" y="330.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">rb_t6_03...180ms_zh.ogg</text>
+  <text x="685" y="313.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="685" dy="0">1.65s onset / 180ms overlap</tspan><tspan x="685" dy="11.78">yield &amp; Ch0/Ch1 track (Q-13/45)</tspan></text>
+  <rect x="890" y="306" width="146" height="32" fill="#FCFBF8" rx="4" stroke="#A89F91" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="963" y="315.5" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">analytical_reference_slot</text>
+  <text x="963" y="330" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pending A800 sm_80 Run</text>
+  <rect x="526" y="345.5" width="514" height="40" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="532" y="358" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HC-05 Tone/Sibilant/Fix</text>
+  <text x="532" y="374" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">hero_zh_cafe...wav (3.2s)</text>
+  <text x="685" y="356.75" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="685" dy="0">Tones + 4-8kHz sibilants &amp;</tspan><tspan x="685" dy="11.78">mid-sentence fix (Q-09/17)</tspan></text>
+  <rect x="890" y="349.5" width="146" height="32" fill="#FCFBF8" rx="4" stroke="#A89F91" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="963" y="359" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">analytical_reference_slot</text>
+  <text x="963" y="373.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pending A800 sm_80 Run</text>
+  <text x="530" y="401" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Plan B2 Honesty Rule: All 5 measured_outputs stay empty until deterministic A800 sm_80 replay.</text>
+  <rect x="516" y="428.5" width="534" height="246" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="517" y="429.5" width="532" height="25" fill="#E7F4EE" rx="6"/>
+  <line x1="517" y1="454.5" x2="1049" y2="454.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="526" y="442" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B2. Case-07 7-Step Engineering Selection Loop (Budget to CI Gate)</text>
+  <rect x="953.75" y="433.5" width="88.25" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="997.88" y="442" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7-Step Loop</text>
+  <rect x="526" y="466.5" width="118" height="78" fill="#FCFBF8" rx="5.5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="585" y="481.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Step 1</text>
+  <text x="585" y="503.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Scene &amp; Latency</text>
+  <text x="585" y="525.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">TTFB / E2E cap</text>
+  <line x1="645.5" y1="505.5" x2="656" y2="505.5" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="658" y="466.5" width="118" height="78" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.15"/>
+  <text x="717" y="481.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Step 2</text>
+  <text x="717" y="503.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">License &amp; 7 Regs</text>
+  <text x="717" y="525.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4-layer + 7 regs</text>
+  <line x1="777.5" y1="505.5" x2="788" y2="505.5" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="790" y="466.5" width="118" height="78" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="849" y="481.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Step 3</text>
+  <text x="849" y="503.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">269 + Gold Set</text>
+  <text x="849" y="525.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Track + dedup</text>
+  <line x1="909.5" y1="505.5" x2="920" y2="505.5" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="922" y="466.5" width="118" height="78" fill="#F8F7FC" rx="5.5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="981" y="481.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Step 4</text>
+  <text x="981" y="503.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4 Redlines + 8E</text>
+  <text x="981" y="525.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Fair baseline</text>
+  <line x1="981" y1="545.5" x2="981" y2="555.5" stroke="#1F6F4A" stroke-width="1.4"/>
+  <line x1="981" y1="555.5" x2="607" y2="555.5" stroke="#1F6F4A" stroke-width="1.4"/>
+  <line x1="607" y1="555.5" x2="607" y2="564.5" stroke="#1F6F4A" stroke-width="1.4" marker-end="url(#arrow-arch-control)"/>
+  <rect x="526" y="566.5" width="162" height="78" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="607" y="581.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Step 5</text>
+  <text x="607" y="603.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5 Hard-Case Replay</text>
+  <text x="607" y="625.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Plan B2 A800 run</text>
+  <line x1="689.5" y1="605.5" x2="700" y2="605.5" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="702" y="566.5" width="162" height="78" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="783" y="581.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Step 6</text>
+  <text x="783" y="603.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">RTF &amp; VRAM Cost</text>
+  <text x="783" y="625.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">SKU hop-RTF cost</text>
+  <line x1="865.5" y1="605.5" x2="876" y2="605.5" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="878" y="566.5" width="162" height="78" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="959" y="581.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Step 7</text>
+  <text x="959" y="603.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Blind AB + CI Gate</text>
+  <text x="959" y="625.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Release CI guard</text>
+  <text x="783" y="660.5" font-size="9.5" fill="#1F6F4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Closed Loop: Production failures feed back into the golden set &amp; 5 hard cases for the next cycle.</text>
+  <rect x="20" y="696.5" width="1040" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="705" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="710.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="705" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="710.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="705" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="710.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="705" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="710.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="705" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="710.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="710.5" x2="675.69" y2="710.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="710.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="710.5" x2="789.74" y2="710.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="710.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="734.5" width="1040" height="32" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="734.5" width="4.5" height="32" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="750.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Finale: 269 active catalog entries (144 corpora + 125 active benchmarks; B46 tombstoned), 60 16-angle cases &amp; Plan B2 zero-fabrication protocol close the eval loop.</tspan></text>
+</svg>

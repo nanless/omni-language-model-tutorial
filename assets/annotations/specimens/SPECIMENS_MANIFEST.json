@@ -169,7 +169,7 @@
       "task": "simultaneous_speech_translation",
       "chapter_refs": [
         "Ch08",
-        "Ch30"
+        "Ch29"
       ],
       "sim_tab": "formats",
       "title_zh": "流式同传双语 WebVTT 字幕（含延迟与 SOV 倒装注释）",
@@ -415,6 +415,7 @@
       "chapter_refs": [
         "Ch09",
         "Ch29",
+        "Ch30",
         "Ch33"
       ],
       "sim_tab": "formats",

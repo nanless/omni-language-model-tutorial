@@ -140,7 +140,7 @@
     },
     {
       "angle_id": "A11",
-      "track": "Vol.5 Ch34",
+      "track": "Vol.5 Ch33",
       "name": "全双工停顿保持、附和与自然接话",
       "name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
       "question_ids": [
@@ -730,6 +730,7 @@
       "task": "neural_codec_reconstruction",
       "catalog_ids": [
         "D08",
+        "B104",
         "B61"
       ],
       "dataset": "LibriSpeech test-clean & Mandarin Tone Probe (Codec-SUPERB)",
@@ -1495,7 +1496,7 @@
       "angle_id": "A11",
       "angle_name": "全双工停顿保持、附和与自然接话",
       "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
-      "track": "Vol.5 Ch34",
+      "track": "Vol.5 Ch33",
       "task": "full_duplex_turntaking",
       "catalog_ids": [
         "B35",
@@ -1514,7 +1515,7 @@
       "eval_harness": "DanielLin94144/Full-Duplex-Bench",
       "command_template": "python codes/recipes/eval_bench.py --recipe Q-41 --model {MODEL_ID} --data-dir {DATA_DIR}/fdb_v1 --out {OUT_DIR}/q41.json",
       "chapter_refs": [
-        "Vol.5 Ch34",
+        "Vol.5 Ch33",
         "Ch09",
         "Ch15"
       ],
@@ -1527,7 +1528,7 @@
       "angle_id": "A11",
       "angle_name": "全双工停顿保持、附和与自然接话",
       "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
-      "track": "Vol.5 Ch34",
+      "track": "Vol.5 Ch33",
       "task": "full_duplex_overlap_resumption",
       "catalog_ids": [
         "B36"
@@ -1545,7 +1546,7 @@
       "eval_harness": "DanielLin94144/Full-Duplex-Bench",
       "command_template": "python codes/recipes/eval_bench.py --recipe Q-42 --model {MODEL_ID} --data-dir {DATA_DIR}/fdb_v15 --out {OUT_DIR}/q42.json",
       "chapter_refs": [
-        "Vol.5 Ch34",
+        "Vol.5 Ch33",
         "Ch09"
       ],
       "source_url": "https://arxiv.org/abs/2507.23159v4"
@@ -1557,7 +1558,7 @@
       "angle_id": "A11",
       "angle_name": "全双工停顿保持、附和与自然接话",
       "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
-      "track": "Vol.5 Ch34",
+      "track": "Vol.5 Ch33",
       "task": "natural_duplex_dialogue",
       "catalog_ids": [
         "B39",
@@ -1576,7 +1577,7 @@
       "eval_harness": "DanielLin94144/Full-Duplex-Bench",
       "command_template": "python codes/recipes/eval_bench.py --recipe Q-43 --model {MODEL_ID} --data-dir {DATA_DIR}/humdial_fdbench --out {OUT_DIR}/q43.json",
       "chapter_refs": [
-        "Vol.5 Ch34",
+        "Vol.5 Ch33",
         "Ch09",
         "Ch10"
       ],
@@ -1589,7 +1590,7 @@
       "angle_id": "A11",
       "angle_name": "全双工停顿保持、附和与自然接话",
       "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
-      "track": "Vol.5 Ch34",
+      "track": "Vol.5 Ch33",
       "task": "semantic_eot_prediction",
       "catalog_ids": [
         "B47",
@@ -1609,7 +1610,7 @@
       "eval_harness": "pipecat-ai/smart-turn",
       "command_template": "python codes/recipes/eval_bench.py --recipe Q-44 --model {MODEL_ID} --data-dir {DATA_DIR}/talking_turns --out {OUT_DIR}/q44.json",
       "chapter_refs": [
-        "Vol.5 Ch34",
+        "Vol.5 Ch33",
         "Ch09",
         "Ch10"
       ],

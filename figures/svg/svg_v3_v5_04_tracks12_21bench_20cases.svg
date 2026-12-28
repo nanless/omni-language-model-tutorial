@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 795" width="1080" height="795" role="img" aria-label="Track 1–2 21 大核心基准版图与 A01–A05 五角度 20 道诊断真题（Ch32）">
+  <title>Track 1–2 21 大核心基准版图与 A01–A05 五角度 20 道诊断真题（Ch32）</title>
+  <desc>导览：上方对齐 SSOT Track 1（15 精讲：ASR/方言/会议/声纹/AVSR）与 Track 2（6 精讲：通用音频/副语言/音乐），下方拆解 A01–A05 五角度 20 道真题</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1078.5" height="793.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">Track 1–2 21 大核心基准版图与 A01–A05 五角度 20 道诊断真题（Ch32）</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">导览：上方对齐 SSOT Track 1（15 精讲：ASR/方言/会议/声纹/AVSR）与 Track 2（6 精讲：通用音频/副语言/音乐），下方拆解 A01–A05 五角度 20 道真题</tspan></text>
+  <line x1="20" y1="62.5" x2="1060" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1040" height="286" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="1038" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="21" y1="103.5" x2="1059" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">A. SSOT Track 1（15 精讲：ASR/方言/会议/声纹/AVSR）与 Track 2（6 精讲：通用音频/副语言/音乐）</text>
+  <rect x="900.69" y="81" width="151.31" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="976.35" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">21 Featured (15 + 6)</text>
+  <rect x="30" y="112.5" width="503" height="236" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="31" y="113.5" width="501" height="25" fill="#FAF8F3" rx="6"/>
+  <line x1="31" y1="138.5" x2="532" y2="138.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="40" y="126" font-size="10.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Track 1：ASR / 方言 / 会议翻译 / 声纹 / AVSR</text>
+  <rect x="432.23" y="117.5" width="92.77" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="478.62" y="126" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">15 Featured</text>
+  <rect x="40" y="147.5" width="483" height="44" fill="#FCFBF8" rx="4.5" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="48" y="160.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">通用 / 长音频 / 多语 / 翻译（5）</text>
+  <text x="48" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Open ASR (B50)、FLEURS (B56)、Earnings-22 (B90)、WenetSpeech (B92)、CoVoST 2 (B96)</text>
+  <rect x="40" y="197.5" width="483" height="44" fill="#FCFBF8" rx="4.5" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="48" y="210.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">中文多域 / 方言 / 口音 / 热词（4）</text>
+  <text x="48" y="227.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">AISHELL-1/2/4 (B93)、WenetSpeech-Wu/Yue (B124)、EdAcc (B108)、ContextASR (B125)</text>
+  <rect x="40" y="247.5" width="483" height="44" fill="#FCFBF8" rx="4.5" stroke="#CFC8BA" stroke-width="0.9"/>
+  <text x="48" y="260.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">会议阵列 / 日志 / 声纹 / AVSR（6）</text>
+  <text x="48" y="277.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">AMI (B52)、DIHARD III (B55)、NOTSOFAR-1 (B94)、AISHELL-5 (B122)、CN-Celeb.E、LRS3/MuAViC</text>
+  <rect x="40" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="0.95"/>
+  <text x="97.38" y="315.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">WER / CER</text>
+  <rect x="162.75" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="0.95"/>
+  <text x="220.12" y="315.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">cpWER / DER</text>
+  <rect x="285.5" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="0.95"/>
+  <text x="342.88" y="315.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BLEU / MER</text>
+  <rect x="408.25" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="0.95"/>
+  <text x="465.62" y="315.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">EER / B-WER</text>
+  <rect x="547" y="112.5" width="503" height="236" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="548" y="113.5" width="501" height="25" fill="#F0EEF9" rx="6"/>
+  <line x1="548" y1="138.5" x2="1049" y2="138.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="557" y="126" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Track 2：通用音频 / 副语言 / 音乐问答</text>
+  <rect x="956.89" y="117.5" width="85.11" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="999.44" y="126" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6 Featured</text>
+  <rect x="557" y="147.5" width="483" height="44" fill="#F8F7FC" rx="4.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="565" y="160.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">综合声景与开放指令（B14 / B15）</text>
+  <text x="565" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">AIR-Bench（19 基础 + 2k 开放）、AudioBench（8 任务 / 26 集，Llama-3 裁判）</text>
+  <rect x="557" y="197.5" width="483" height="44" fill="#F8F7FC" rx="4.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="565" y="210.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">副语言隐式与精细感知（B19 / B04）</text>
+  <text x="565" y="227.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">SD-Eval（7,303 句情绪/口音/年龄/环境）、MMSU（5,000 题 / 47 项语音感知）</text>
+  <rect x="557" y="247.5" width="483" height="44" fill="#F8F7FC" rx="4.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="565" y="260.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">全谱系指令与音乐问答（B27 / B66）</text>
+  <text x="565" y="277.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Dynamic-SUPERB Phase-2（累计 180 任务）、MuChoMusic（1,187 音乐问答）</text>
+  <rect x="557" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#5B4B9E" stroke-width="0.95"/>
+  <text x="614.38" y="315.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Macro-Acc</text>
+  <rect x="679.75" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#5B4B9E" stroke-width="0.95"/>
+  <text x="737.12" y="315.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">AR-01 Gain</text>
+  <rect x="802.5" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#5B4B9E" stroke-width="0.95"/>
+  <text x="859.88" y="315.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Llama-3 Judge</text>
+  <rect x="925.25" y="303.5" width="114.75" height="24" fill="#FAF8F3" rx="4" stroke="#5B4B9E" stroke-width="0.95"/>
+  <text x="982.62" y="315.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4-Dim Cue</text>
+  <rect x="20" y="374.5" width="1040" height="324" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="21" y="375.5" width="1038" height="28" fill="#FDF3E2" rx="6"/>
+  <line x1="21" y1="403.5" x2="1059" y2="403.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="30" y="389.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">B. A01–A05 五大诊断角度与 20 道 CLI 真题矩阵（Q-01..Q-20，对应 benchmarks_cli.json）</text>
+  <rect x="931.32" y="381" width="120.68" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="991.66" y="389.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">20 Cases (5 x 4)</text>
+  <rect x="30" y="412.5" width="196.8" height="270" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.2"/>
+  <rect x="31" y="413.5" width="194.8" height="34" fill="#FCECEB" rx="5"/>
+  <text x="128.4" y="423.25" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="128.4" dy="0">A01 抗噪、混响与</tspan><tspan x="128.4" dy="11.59">多失真转写稳健性</tspan></text>
+  <rect x="37" y="452.5" width="182.8" height="20" fill="#FFFFFF" rx="3.5" stroke="#E9A9A4" stroke-width="0.8"/>
+  <text x="128.4" y="462.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A01 · Q-01..Q-04</text>
+  <text x="38" y="484.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="38" dy="0">HF Open ASR URGENT24、</tspan><tspan x="38" dy="11.97">LibriSpeech test-other、</tspan><tspan x="38" dy="11.97">URGENT 2026、DNS/WHAMR!</tspan></text>
+  <line x1="38" y1="556.5" x2="218.8" y2="556.5" stroke="#E9A9A4" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="38" y="568.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="38" dy="0">防静音复读幻觉与生成增强捏造音</tspan><tspan x="38" dy="11.97">素，联报 WER、插入率与</tspan><tspan x="38" dy="11.97">SI-SDRi。</tspan></text>
+  <rect x="37" y="654.5" width="182.8" height="21" fill="#FAF8F3" rx="3.5" stroke="#B42318" stroke-width="0.85"/>
+  <text x="128.4" y="665" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">WER / Ins / SI-SDRi</text>
+  <rect x="235.8" y="412.5" width="196.8" height="270" fill="#F2FAFB" rx="6" stroke="#2A7B88" stroke-width="1.2"/>
+  <rect x="236.8" y="413.5" width="194.8" height="34" fill="#E6F4F5" rx="5"/>
+  <text x="334.2" y="423.25" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="334.2" dy="0">A02 方言、口音与</tspan><tspan x="334.2" dy="11.59">语码转换识别</tspan></text>
+  <rect x="242.8" y="452.5" width="182.8" height="20" fill="#FFFFFF" rx="3.5" stroke="#8BC5CB" stroke-width="0.8"/>
+  <text x="334.2" y="462.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A02 · Q-05..Q-08</text>
+  <text x="243.8" y="484.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="243.8" dy="0">WenetSpeech / AISHELL-2、</tspan><tspan x="243.8" dy="11.97">SwitchLingua / CS、AfriSpeech、</tspan><tspan x="243.8" dy="11.97">FLEURS / CV</tspan></text>
+  <line x1="243.8" y1="556.5" x2="424.6" y2="556.5" stroke="#8BC5CB" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="243.8" y="568.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="243.8" dy="0">普通话 CER 极低却在混说与 102</tspan><tspan x="243.8" dy="11.97">语长尾飙升，须双边幂等算 MER。</tspan></text>
+  <rect x="242.8" y="654.5" width="182.8" height="21" fill="#FAF8F3" rx="3.5" stroke="#2A7B88" stroke-width="0.85"/>
+  <text x="334.2" y="665" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">CER / MER / Macro</text>
+  <rect x="441.6" y="412.5" width="196.8" height="270" fill="#F8F7FC" rx="6" stroke="#5B4B9E" stroke-width="1.2"/>
+  <rect x="442.6" y="413.5" width="194.8" height="34" fill="#F0EEF9" rx="5"/>
+  <text x="540" y="423.25" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="540" dy="0">A03 热词专名、长句</tspan><tspan x="540" dy="11.59">规范化与流式同传</tspan></text>
+  <rect x="448.6" y="452.5" width="182.8" height="20" fill="#FFFFFF" rx="3.5" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="540" y="462.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A03 · Q-09..Q-12</text>
+  <text x="449.6" y="484.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="449.6" dy="0">Earnings22 / SPGI、LibriHeavy、</tspan><tspan x="449.6" dy="11.97">RealSI 中英同传、SAP 非典型</tspan><tspan x="449.6" dy="11.97">发声</tspan></text>
+  <line x1="449.6" y1="556.5" x2="630.4" y2="556.5" stroke="#B9B0DE" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="449.6" y="568.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="449.6" dy="0">整体 WER 遮掩财经 OOV 漏召与</tspan><tspan x="449.6" dy="11.97">长句标点，同传须质量与延时 AL</tspan><tspan x="449.6" dy="11.97">同报。</tspan></text>
+  <rect x="448.6" y="654.5" width="182.8" height="21" fill="#FAF8F3" rx="3.5" stroke="#5B4B9E" stroke-width="0.85"/>
+  <text x="540" y="665" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Entity / ITN / AL</text>
+  <rect x="647.4" y="412.5" width="196.8" height="270" fill="#FCFBF8" rx="6" stroke="#A89F91" stroke-width="1.2"/>
+  <rect x="648.4" y="413.5" width="194.8" height="34" fill="#FAF8F3" rx="5"/>
+  <text x="745.8" y="423.25" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="745.8" dy="0">A04 多说话人重叠</tspan><tspan x="745.8" dy="11.59">分离与说话人日志</tspan></text>
+  <rect x="654.4" y="452.5" width="182.8" height="20" fill="#FFFFFF" rx="3.5" stroke="#CFC8BA" stroke-width="0.8"/>
+  <text x="745.8" y="462.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A04 · Q-13..Q-16</text>
+  <text x="655.4" y="484.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="655.4" dy="0">CHiME-8 / NOTSOFAR-1、</tspan><tspan x="655.4" dy="11.97">AliMeeting / AISHELL-4、</tspan><tspan x="655.4" dy="11.97">DIHARD III、AMI</tspan></text>
+  <line x1="655.4" y1="556.5" x2="836.2" y2="556.5" stroke="#CFC8BA" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="655.4" y="568.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="655.4" dy="0">0.25 s Collar 掩盖重叠话轮错配，</tspan><tspan x="655.4" dy="11.97">强制零容差 DER 联报</tspan><tspan x="655.4" dy="11.97">tcpWER/cpCER。</tspan></text>
+  <rect x="654.4" y="654.5" width="182.8" height="21" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="0.85"/>
+  <text x="745.8" y="665" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">tcpWER / cpCER / DER</text>
+  <rect x="853.2" y="412.5" width="196.8" height="270" fill="#F3FAF6" rx="6" stroke="#1F6F4A" stroke-width="1.2"/>
+  <rect x="854.2" y="413.5" width="194.8" height="34" fill="#E7F4EE" rx="5"/>
+  <text x="951.6" y="423.25" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="951.6" dy="0">A05 神经 Codec、声调</tspan><tspan x="951.6" dy="11.59">擦音与零样本合成</tspan></text>
+  <rect x="860.2" y="452.5" width="182.8" height="20" fill="#FFFFFF" rx="3.5" stroke="#92CCB1" stroke-width="0.8"/>
+  <text x="951.6" y="462.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A05 · Q-17..Q-20</text>
+  <text x="861.2" y="484.25" font-size="9.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="861.2" dy="0">Codec-SUPERB、SEED-TTS</tspan><tspan x="861.2" dy="11.97">hard、CV3-Eval / TTSDS2、</tspan><tspan x="861.2" dy="11.97">InstructTTS</tspan></text>
+  <line x1="861.2" y1="556.5" x2="1042" y2="556.5" stroke="#92CCB1" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="861.2" y="568.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="861.2" dy="0">低码率抹平声调与 4-8 kHz 擦音，</tspan><tspan x="861.2" dy="11.97">零样本难句须防复读与韵律失控。</tspan></text>
+  <rect x="860.2" y="654.5" width="182.8" height="21" fill="#FAF8F3" rx="3.5" stroke="#1F6F4A" stroke-width="0.85"/>
+  <text x="951.6" y="665" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">dWER / PESQ / SIM</text>
+  <rect x="20" y="710.5" width="1040" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="719" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="724.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
+  <rect x="123.86" y="719" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="139.86" y="724.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="215.72" y="719" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="231.72" y="724.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="307.58" y="719" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="323.58" y="724.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码/声码</text>
+  <rect x="399.44" y="719" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="415.44" y="724.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <rect x="20" y="748.5" width="1040" height="32" fill="#FFFFFF" rx="6" stroke="#E5BE84" stroke-width="1.2"/>
+  <rect x="20" y="748.5" width="4.5" height="32" fill="#B87314" rx="2"/>
+  <text x="34" y="764.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">诊断要点：Track 1（15 项）守住多语/方言/会议/声纹/AVSR 听清底线，Track 2（6 项）直测声景/副语言/音乐理解，A01–A05 20 题一键经 eval_bench.py 复现。</tspan></text>
+</svg>

@@ -6077,8 +6077,13 @@ def render_glossary_page(manifest: dict, digest: str, bundles: dict[str, dict]) 
 def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
     """Build the 6-tab interactive site/ecosystem.html workbench driven by assets/ecosystem_data.js."""
     cutoff = edition_cutoff_date(manifest)
-    eco_counts = (bundles.get("ecosystem") or {}).get("counts") or {}
+    eco_bundle = bundles.get("ecosystem") or {}
+    eco_counts = eco_bundle.get("counts") or {}
     repo_count = int(eco_counts.get("repos", 268))
+    ds_counts = (eco_bundle.get("datasets_benchmarks") or {}).get("counts") or {}
+    ds_active = int(ds_counts.get("active_total", eco_counts.get("datasets_benchmarks_active", 269)))
+    ds_corpora = int(ds_counts.get("corpora_active", 144))
+    ds_benchmarks = int(ds_counts.get("benchmarks_active", 125))
     sidebar = render_sidebar(manifest, "ecosystem.html", [], in_research=False)
     topbar = render_topbar(
         manifest,
@@ -6090,23 +6095,25 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
     body_html = f"""<div id="ecosystem-app" data-lang="zh">
   <section class="wb-hero" aria-labelledby="eco-page-title">
     <div class="wb-hero-top">
-      <span class="wb-kicker">2.0 六维生态工作台 · 场景向导 / 全价目计算器 / SOTA / 四层许可 / 指标尺 / 停服与 268 仓</span>
+      <span class="wb-kicker">生态工作台 · 场景向导 / 全价目计算器 / SOTA / {ds_active} 语料基准 / 四层许可 / 指标尺 / {repo_count} 仓</span>
       <span class="wb-cutoff-badge">信息更新截止：{escape(cutoff)}</span>
     </div>
     <h1 id="eco-page-title">全模态与语音生态图谱与选型看板</h1>
-    <p>数据单源编译自仓内 <code>SOURCES.lock.json</code> 与 <code>reports/snapshots/2026-12.json</code>，严格隔离动态生态快照与主教材底层原理。下方 6 个交互标签页覆盖场景选型向导、全价目与三轨计算器、七大赛道同口径榜单、四层许可红绿灯、评测指标尺以及 API 停服倒计时与 {repo_count} 个锁定仓库。</p>
+    <p>数据单源编译自仓内 <code>SOURCES.lock.json</code>、<code>schema/datasets_benchmarks_ssot.json</code> 与 <code>reports/snapshots/2026-12.json</code>，严格隔离动态生态快照与主教材底层原理。下方交互标签页覆盖场景选型向导、全价目与三轨计算器、七大赛道同口径榜单、{ds_active} 项语料与基准秒搜（{ds_corpora} 语料 + {ds_benchmarks} 基准）、四层许可红绿灯、评测指标尺以及 API 停服倒计时与 {repo_count} 个锁定仓库。</p>
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{repo_count}</strong><span>锁定上游开源仓</span></div>
+      <div class="wb-kpi"><strong>{ds_active} 项</strong><span>{ds_corpora} 语料 + {ds_benchmarks} 基准</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} 大赛道</strong><span>{int(eco_counts.get("sota_rows", 137))} 行同口径基准</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 29))} 条</strong><span>四层许可红绿灯</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 28))} 项</strong><span>API 停服与新发台账</span></div>
     </div>
   </section>
 
-  <div class="wb-tabs" role="tablist" aria-label="生态看板六大模块">
+  <div class="wb-tabs" role="tablist" aria-label="生态看板模块">
     <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-wizard">1. 场景选型向导</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">2. 全价目与三轨计算器</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">3. 七大赛道 SOTA</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-datasets">3b. 语料与基准秒搜 ({ds_active})</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">4. 四层许可红绿灯</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-metrics">5. 评测指标体感尺</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-ops">6. 停服 · 更新日志 · {repo_count} 仓</button>
@@ -6218,6 +6225,10 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
         <tbody id="sota-tbody"></tbody>
       </table>
     </div>
+  </section>
+
+  <section id="tab-datasets" class="eco-panel" data-eco-panel="tab-datasets" aria-label="语料与基准秒搜" hidden>
+    <p>正在加载 {ds_active} 项语料与评测基准索引（{ds_corpora} 语料 + {ds_benchmarks} 基准）…</p>
   </section>
 
   <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="四层许可红绿灯体检器" hidden>

@@ -4047,9 +4047,14 @@ def render_glossary_page_en(manifest: dict, digest: str, bundles: dict[str, dict
 def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
     """Build the strictly-English 6-tab interactive site_en/ecosystem.html workbench."""
     cutoff = edition_cutoff_date(manifest)
-    eco_counts = (bundles.get("ecosystem") or {}).get("counts") or {}
+    eco_bundle = bundles.get("ecosystem") or {}
+    eco_counts = eco_bundle.get("counts") or {}
     repo_count = int(eco_counts.get("repos", 268))
     labs_count = int(eco_counts.get("interactive_labs", 17))
+    ds_counts = (eco_bundle.get("datasets_benchmarks") or {}).get("counts") or {}
+    ds_active = int(ds_counts.get("active_total", eco_counts.get("datasets_benchmarks_active", 269)))
+    ds_corpora = int(ds_counts.get("corpora_active", 144))
+    ds_benchmarks = int(ds_counts.get("benchmarks_active", 125))
     sidebar = render_sidebar_en(manifest, "ecosystem.html", [], in_research=False)
     topbar = render_topbar_en(
         manifest,
@@ -4060,23 +4065,25 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
     body_html = f"""<div id="ecosystem-app" data-lang="en">
   <section class="wb-hero" aria-labelledby="eco-page-title">
     <div class="wb-hero-top">
-      <span class="wb-kicker">2.0 Six-Tab Ecosystem Workbench · Wizard / Full Pricing / SOTA / Licenses / Rulers / Ops &amp; {repo_count} Repos</span>
+      <span class="wb-kicker">Ecosystem Workbench · Wizard / Full Pricing / SOTA / {ds_active} Datasets &amp; Benchmarks / Licenses / Rulers / {repo_count} Repos</span>
       <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
     </div>
     <h1 id="eco-page-title">Omni &amp; Speech Ecosystem Dashboard &amp; Selection Workbench</h1>
-    <p>Compiled from single-source <code>SOURCES.lock.json</code> and <code>reports/snapshots/2026-12.json</code> to isolate dated ecosystem snapshots from timeless textbook derivations. Explore the scenario selection wizard, 3-track live pricing, 7 same-harness SOTA matrices, 4-layer license traffic lights, metric rulers, API sunsets, and {repo_count} pinned repos alongside {labs_count} browser tools.</p>
+    <p>Compiled from single-source <code>SOURCES.lock.json</code>, <code>schema/datasets_benchmarks_ssot.json</code>, and <code>reports/snapshots/2026-12.json</code> to isolate dated ecosystem snapshots from timeless textbook derivations. Explore the scenario selection wizard, 3-track live pricing, 7 same-harness SOTA matrices, {ds_active} active datasets &amp; benchmarks ({ds_corpora} corpora + {ds_benchmarks} benchmarks), 4-layer license traffic lights, metric rulers, API sunsets, and {repo_count} pinned repos alongside {labs_count} browser tools.</p>
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{repo_count}</strong><span>Pinned Open-Source Repos</span></div>
+      <div class="wb-kpi"><strong>{ds_active}</strong><span>{ds_corpora} Corpora + {ds_benchmarks} Benchmarks</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} Tracks</strong><span>{int(eco_counts.get("sota_rows", 137))} Same-Harness Rows</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 29))} Rules</strong><span>4-Layer License Gotchas</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 28))} Notices</strong><span>API Lifecycle &amp; Sunset Ledger</span></div>
     </div>
   </section>
 
-  <div class="wb-tabs" role="tablist" aria-label="Ecosystem workbench six tabs">
+  <div class="wb-tabs" role="tablist" aria-label="Ecosystem workbench tabs">
     <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-eco-tab="tab-wizard">1. Scenario Wizard</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-pricing">2. Full Pricing &amp; 3-Track Calc</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-sota">3. 7 SOTA Matrices</button>
+    <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-datasets">3b. Datasets &amp; Benchmarks ({ds_active})</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-license">4. 4-Layer License Audit</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-metrics">5. Metric Rulers</button>
     <button type="button" class="wb-tab" role="tab" aria-selected="false" data-eco-tab="tab-ops">6. Sunsets · Changelog · {repo_count} Repos</button>
@@ -4188,6 +4195,10 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
         <tbody id="sota-tbody"></tbody>
       </table>
     </div>
+  </section>
+
+  <section id="tab-datasets" class="eco-panel" data-eco-panel="tab-datasets" aria-label="Datasets and Benchmarks Instant Search" hidden>
+    <p>Loading {ds_active} active datasets &amp; benchmarks ({ds_corpora} corpora + {ds_benchmarks} benchmarks)...</p>
   </section>
 
   <section id="tab-license" class="eco-panel" data-eco-panel="tab-license" aria-label="Four-Layer License Traffic Light" hidden>

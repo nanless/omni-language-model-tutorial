@@ -2004,12 +2004,222 @@ def build_chapter_links(
     return {"by_id": by_id, "by_topic": by_topic}
 
 
+_DS_TRACK_DEFS: tuple[dict[str, Any], ...] = (
+    {
+        "id": "track_1",
+        "num": 1,
+        "label_zh": "Track 1 · ASR、多语、会议与声学前端",
+        "label_en": "Track 1 · ASR, Multilingual, Meeting & Front-End",
+        "task_zh": "ASR / 多语转写 / 会议 / 声纹 / AVSR / 前端分离",
+        "task_en": "ASR / Multilingual / Meeting / Speaker / AVSR / Front-End",
+    },
+    {
+        "id": "track_2",
+        "num": 2,
+        "label_zh": "Track 2 · 通用音频、声学事件与副语言",
+        "label_en": "Track 2 · General Audio, Events & Paralinguistics",
+        "task_zh": "通用音频 / 声学事件 / 音乐 / 视听理解 / 副语言",
+        "task_en": "General Audio / Sound Events / Music / AV / Paralinguistics",
+    },
+    {
+        "id": "track_3",
+        "num": 3,
+        "label_zh": "Track 3 · 听觉推理、长音频与多模态理解",
+        "label_en": "Track 3 · Audio Reasoning, Long-Audio & Multimodal",
+        "task_zh": "声学推理 / Audio-CoT / 长音频 / 跨模态理解",
+        "task_en": "Audio Reasoning / Audio-CoT / Long-Audio / Multimodal",
+    },
+    {
+        "id": "track_4",
+        "num": 4,
+        "label_zh": "Track 4 · 口语对话、副语言语料与语音智能体",
+        "label_en": "Track 4 · Spoken Dialogue, Paralinguistics & Voice Agents",
+        "task_zh": "口语对话 / 情绪韵律 / 语音智能体 / 工具调用",
+        "task_en": "Spoken Dialogue / Emotion & Prosody / Voice Agents / Tool Use",
+    },
+    {
+        "id": "track_5",
+        "num": 5,
+        "label_zh": "Track 5 · 全双工实时交互与打断",
+        "label_en": "Track 5 · Full-Duplex Interaction & Turn-Taking",
+        "task_zh": "全双工 / 实时打断 / 回馈词 / 话轮切换",
+        "task_en": "Full-Duplex / Barge-In / Backchannel / Turn-Taking",
+    },
+    {
+        "id": "track_6",
+        "num": 6,
+        "label_zh": "Track 6 · 安全、幻觉、防伪与临床无障碍",
+        "label_en": "Track 6 · Safety, Hallucination, Anti-Spoof & Clinical",
+        "task_zh": "音频安全 / 幻觉检测 / 深伪防伪 / 水印 / 临床无障碍",
+        "task_en": "Audio Safety / Hallucination / Anti-Spoofing / Watermark / Clinical",
+    },
+    {
+        "id": "track_7",
+        "num": 7,
+        "label_zh": "Track 7 · 语音合成、神经编解码与语音增强",
+        "label_en": "Track 7 · TTS, Neural Codecs & Speech Enhancement",
+        "task_zh": "TTS 合成 / 零样本克隆 / 神经 Codec / 语音增强 / MOS",
+        "task_en": "TTS / Zero-Shot Cloning / Neural Codecs / Speech Enhancement / MOS",
+    },
+)
+
+_DS_TRACK_BY_ID: dict[str, dict[str, Any]] = {d["id"]: d for d in _DS_TRACK_DEFS}
+
+_DS_RAW_TRACK_TO_CANONICAL: dict[str, str] = {
+    "T1_asr_multilingual": "track_1",
+    "T2_frontend_meeting_sv_avsr": "track_1",
+    "track_1_asr_meeting_sv": "track_1",
+    "track_1": "track_1",
+    "T3_audio_events_music_av": "track_2",
+    "track_2_general_audio_paraling": "track_2",
+    "track_2": "track_2",
+    "track_3_reasoning_long_av": "track_3",
+    "track_3": "track_3",
+    "T4_paralinguistics_duplex_dialog": "track_4",
+    "track_4_spoken_dialog_agent": "track_4",
+    "track_4": "track_4",
+    "track_5_full_duplex": "track_5",
+    "track_5": "track_5",
+    "T6_safety_spoof_clinical": "track_6",
+    "track_6_safety_halluc_spoof": "track_6",
+    "track_6": "track_6",
+    "T5_tts_codec_mos": "track_7",
+    "track_7_tts_codec_enhancement": "track_7",
+    "track_7": "track_7",
+}
+
+_DS_LICENSE_TOKEN_RE = re.compile(
+    r"\b("
+    r"CC0(?:\s*1\.0)?"
+    r"|CC[\s\-]BY[\s\-]NC[\s\-]SA(?:\s*\d\.\d)?"
+    r"|CC[\s\-]BY[\s\-]NC(?:\s*\d\.\d)?"
+    r"|CC[\s\-]BY[\s\-]SA(?:\s*\d\.\d)?"
+    r"|CC[\s\-]BY(?:\s*\d\.\d)?"
+    r"|Apache[\s\-]2\.0"
+    r"|MIT"
+    r"|BSD[\s\-]?\d?"
+    r"|GPL(?:v\d)?"
+    r"|LGPL"
+    r"|LDC"
+    r"|ODbL"
+    r"|Rail-M"
+    r"|Gated(?:\s+research)?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_DS_LANG_COUNT_RE = re.compile(r"\b(\d{1,3})\+?\s*(?:languages?|langs?)\b", re.IGNORECASE)
+_DS_ZH_LANG_COUNT_RE = re.compile(r"(\d{1,3})\+?\s*(?:种语言|语种|语)")
+
+
+def _canonical_dataset_track(raw_track: str) -> str:
+    t = str(raw_track or "").strip()
+    if t in _DS_RAW_TRACK_TO_CANONICAL:
+        return _DS_RAW_TRACK_TO_CANONICAL[t]
+    m = re.match(r"^(?:track|t)[_\-]?([1-7])\b", t, re.IGNORECASE)
+    if m:
+        return f"track_{m.group(1)}"
+    return "track_1"
+
+
+def _extract_ds_license_label(
+    explicit_license: str,
+    finding_en: str,
+    finding_zh: str,
+    light: str,
+    *,
+    is_en: bool,
+) -> str:
+    if explicit_license:
+        return _strip_cjk(explicit_license) if is_en else explicit_license
+    m = _DS_LICENSE_TOKEN_RE.search(finding_en or "") or _DS_LICENSE_TOKEN_RE.search(finding_zh or "")
+    if m:
+        tok = _norm_ws(m.group(1))
+        return _strip_cjk(tok) if is_en else tok
+    if light == "green":
+        return "Commercial (Green)" if is_en else "商用友好（绿灯）"
+    if light == "red":
+        return "Non-Commercial / Gated (Red)" if is_en else "仅限非商/门控（红灯）"
+    return "Check Clause (Yellow)" if is_en else "核查条款（黄灯）"
+
+
+def _extract_ds_languages_hint(
+    explicit_langs: str,
+    finding_en: str,
+    finding_zh: str,
+    *,
+    is_en: bool,
+) -> str:
+    if explicit_langs:
+        return _strip_cjk(explicit_langs) if is_en else explicit_langs
+    m_en = _DS_LANG_COUNT_RE.search(finding_en or "")
+    if m_en:
+        n = m_en.group(1)
+        return f"{n} languages" if is_en else f"{n} 语种"
+    m_zh = _DS_ZH_LANG_COUNT_RE.search(finding_zh or "")
+    if m_zh:
+        n = m_zh.group(1)
+        return f"{n} languages" if is_en else f"{n} 语种"
+    blob = f"{finding_en} {finding_zh}".lower()
+    tags: list[str] = []
+    if any(k in blob for k in ("multilingual", "cross-lingual", "多语", "多语言")):
+        tags.append("Multilingual" if is_en else "多语种")
+    if any(k in blob for k in ("mandarin", "chinese", "中文", "普通话", "汉语", "粤语", "cantonese", "方言")):
+        tags.append("ZH" if is_en else "中文/方言")
+    if any(k in blob for k in ("english", "英语", "英文")):
+        tags.append("EN" if is_en else "英文")
+    if any(k in blob for k in ("code-switch", "混说", "语码转换")):
+        tags.append("Code-Switch" if is_en else "中英混说")
+    return " / ".join(tags)
+
+
+def _load_eval_recipes_by_catalog_id(*, root: Path = ROOT) -> dict[str, list[dict[str, str]]]:
+    """Index assets/eval_recipes/benchmarks_cli.json recipes by catalog ID (e.g., B50 -> [Q-01, ...])."""
+    cli_path = root / "assets" / "eval_recipes" / "benchmarks_cli.json"
+    if not cli_path.is_file():
+        return {}
+    try:
+        raw = json.loads(cli_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    by_id: dict[str, list[dict[str, str]]] = {}
+    for rec in raw.get("benchmarks") or []:
+        if not isinstance(rec, dict):
+            continue
+        qid = _strip_md(str(rec.get("id") or ""))
+        if not qid:
+            continue
+        meta = {
+            "id": qid,
+            "task": _strip_md(str(rec.get("task") or "")),
+            "metric": _strip_md(str(rec.get("primary_metric") or "")),
+        }
+        for cid in rec.get("catalog_ids") or []:
+            key = _strip_md(str(cid or "")).upper()
+            if not key:
+                continue
+            bucket = by_id.setdefault(key, [])
+            if not any(x["id"] == qid for x in bucket):
+                bucket.append(meta)
+    return by_id
+
+
+def _clean_ds_plain(text: str) -> str:
+    """Strip markdown and convert inline LaTeX (e.g. ``$\\tau$-Voice``) to clean Unicode text."""
+    return _tex_to_readable_plain(_strip_md(text))
+
+
 def parse_datasets_benchmarks_ssot(
     *,
     root: Path = ROOT,
     lang: str = "zh",
 ) -> dict[str, Any]:
-    """Load and clean ``schema/datasets_benchmarks_ssot.json`` for the ecosystem search workbench."""
+    """Load and clean ``schema/datasets_benchmarks_ssot.json`` for the ecosystem search workbench.
+
+    Emits strictly the 269 active catalog entries (144 corpora + 125 active benchmarks) in
+    ``items`` while preserving tombstoned slots (e.g., B46) separately in ``tombstones``,
+    ``tombstone_records``, and ``counts.tombstone_count``.
+    """
     is_en = str(lang or "zh").lower().startswith("en")
     ssot_path = root / "schema" / "datasets_benchmarks_ssot.json"
     if not ssot_path.is_file():
@@ -2018,6 +2228,8 @@ def parse_datasets_benchmarks_ssot(
             "cutoff_date": DEFAULT_CUTOFF_DATE,
             "target_active_v3": 269,
             "tombstones": [],
+            "tombstone_records": {},
+            "tracks": [],
             "counts": {
                 "corpora_total": 0,
                 "corpora_active": 0,
@@ -2036,12 +2248,18 @@ def parse_datasets_benchmarks_ssot(
     if not isinstance(raw, dict):
         raise ValueError(f"Invalid datasets_benchmarks_ssot.json root: {type(raw).__name__}")
 
+    recipes_by_cid = _load_eval_recipes_by_catalog_id(root=root)
+
     items: list[dict[str, Any]] = []
+    tombstone_records: dict[str, dict[str, Any]] = {}
     corpora_total = 0
     corpora_active = 0
     benchmarks_total = 0
     benchmarks_active = 0
     book_featured_count = 0
+    track_counts: dict[str, dict[str, int]] = {
+        d["id"]: {"total": 0, "corpora": 0, "benchmarks": 0} for d in _DS_TRACK_DEFS
+    }
 
     for group_key, default_kind in (("corpora", "corpus"), ("benchmarks", "benchmark")):
         for entry in raw.get(group_key) or []:
@@ -2050,8 +2268,9 @@ def parse_datasets_benchmarks_ssot(
             eid = _strip_md(str(entry.get("id") or ""))
             if not eid:
                 continue
-            kind = _strip_md(str(entry.get("kind") or default_kind))
-            is_active = bool(entry.get("active", True))
+            kind = _strip_md(str(entry.get("kind") or default_kind)).lower()
+            status_clean = _strip_md(str(entry.get("status") or "active"))
+            is_active = bool(entry.get("active", True)) and status_clean.lower() != "retracted_tombstone"
             is_featured = bool(entry.get("book_featured", False))
             if kind == "corpus":
                 corpora_total += 1
@@ -2061,57 +2280,117 @@ def parse_datasets_benchmarks_ssot(
                 benchmarks_total += 1
                 if is_active:
                     benchmarks_active += 1
-            if is_active and is_featured:
-                book_featured_count += 1
 
             src_url = str(entry.get("source_url") or "").strip()
             if not _is_safe_url(src_url):
                 src_url = ""
+            name_clean = _clean_ds_plain(str(entry.get("name") or eid))
+            finding_zh = _clean_ds_plain(str(entry.get("finding_zh") or ""))
+            finding_en = _strip_cjk(_clean_ds_plain(str(entry.get("finding_en") or entry.get("locator") or "")))
+            tombstone_reason = (
+                _clean_ds_plain(str(entry.get("tombstone_reason") or ""))
+                if entry.get("tombstone_reason")
+                else ""
+            )
+
+            # Exclude tombstoned/inactive slots (e.g. B46) from active items; keep rich metadata in tombstone_records
+            if not is_active:
+                t_rec: dict[str, Any] = {
+                    "id": _strip_cjk(eid) if is_en else eid,
+                    "kind": _strip_cjk(kind) if is_en else kind,
+                    "name": _strip_cjk(name_clean) if is_en else name_clean,
+                    "status": _strip_cjk(status_clean) if is_en else status_clean,
+                    "source_url": src_url,
+                }
+                if is_en:
+                    t_rec["reason_en"] = _strip_cjk(tombstone_reason or finding_en)
+                    t_rec["note_en"] = _strip_cjk(finding_en or tombstone_reason)
+                else:
+                    t_rec["reason_zh"] = finding_zh or tombstone_reason
+                    t_rec["reason_en"] = _strip_cjk(tombstone_reason or finding_en)
+                    t_rec["note_zh"] = finding_zh or tombstone_reason
+                    t_rec["note_en"] = _strip_cjk(finding_en or tombstone_reason)
+                tombstone_records[eid.upper()] = t_rec
+                continue
+
+            if is_featured:
+                book_featured_count += 1
+
             arxiv_id = _strip_md(str(entry.get("arxiv_id") or "")) if entry.get("arxiv_id") else ""
-            name_clean = _strip_md(str(entry.get("name") or eid))
-            finding_zh = _strip_md(str(entry.get("finding_zh") or ""))
-            finding_en = _strip_cjk(_strip_md(str(entry.get("finding_en") or entry.get("locator") or "")))
-            tombstone_reason = _strip_md(str(entry.get("tombstone_reason") or "")) if entry.get("tombstone_reason") else ""
-            track_clean = _strip_md(str(entry.get("track") or ""))
-            lic_clean = _strip_md(str(entry.get("license") or ""))
-            lic_light = _strip_md(str(entry.get("license_light") or ""))
+            raw_track = _clean_ds_plain(str(entry.get("track") or ""))
+            track_id = _canonical_dataset_track(raw_track)
+            track_def = _DS_TRACK_BY_ID[track_id]
+            track_counts[track_id]["total"] += 1
+            if kind == "corpus":
+                track_counts[track_id]["corpora"] += 1
+            else:
+                track_counts[track_id]["benchmarks"] += 1
+
+            lic_light_raw = _strip_md(
+                str(entry.get("license_traffic_light") or entry.get("license_light") or "")
+            ).lower()
+            if lic_light_raw not in ("green", "yellow", "red"):
+                lic_light_raw = "yellow"
+            explicit_lic = _clean_ds_plain(str(entry.get("license") or ""))
+            lic_label = _extract_ds_license_label(
+                explicit_lic, finding_en, finding_zh, lic_light_raw, is_en=is_en
+            )
+            langs_hint = _extract_ds_languages_hint(
+                _clean_ds_plain(str(entry.get("languages") or "")), finding_en, finding_zh, is_en=is_en
+            )
+
+            linked_recipes = recipes_by_cid.get(eid.upper(), [])
+            recipe_ids = [r["id"] for r in linked_recipes]
+            recipe_metrics = [_clean_ds_plain(r["metric"]) for r in linked_recipes if r.get("metric")]
+
+            book_ch = _clean_ds_plain(str(entry.get("book_chapter") or "")) if entry.get("book_chapter") else ""
+            ch_ref = f"{book_ch} · HB-06" if book_ch else "HB-06"
             ch_href = str(entry.get("chapter_href") or "").strip()
-            if not _is_safe_url(ch_href):
-                ch_href = ""
+            if not ch_href or not _is_safe_url(ch_href):
+                ch_href = "research/06_benchmarks_errata_and_licenses.html"
+
+            tier_clean = _strip_md(str(entry.get("tier") or ("book_featured" if is_featured else "site_only")))
+            task_label = track_def["task_en"] if is_en else track_def["task_zh"]
+            track_label = track_def["label_en"] if is_en else track_def["label_zh"]
 
             rec: dict[str, Any] = {
                 "id": _strip_cjk(eid) if is_en else eid,
                 "kind": _strip_cjk(kind) if is_en else kind,
                 "name": _strip_cjk(name_clean) if is_en else name_clean,
-                "status": _strip_cjk(_strip_md(str(entry.get("status") or "active"))) if is_en else _strip_md(str(entry.get("status") or "active")),
-                "active": is_active,
+                "status": _strip_cjk(status_clean) if is_en else status_clean,
+                "active": True,
                 "book_featured": is_featured,
+                "tier": _strip_cjk(tier_clean) if is_en else tier_clean,
                 "source_url": src_url,
                 "arxiv_id": _strip_cjk(arxiv_id) if is_en else arxiv_id,
-                "catalog_origin": _strip_cjk(_strip_md(str(entry.get("catalog_origin") or ""))) if is_en else _strip_md(str(entry.get("catalog_origin") or "")),
+                "catalog_origin": _strip_cjk(_strip_md(str(entry.get("catalog_origin") or "")))
+                if is_en
+                else _strip_md(str(entry.get("catalog_origin") or "")),
+                "track": _strip_cjk(raw_track) if is_en else raw_track,
+                "track_id": track_id,
+                "track_num": int(track_def["num"]),
+                "track_label": track_label,
+                "task": task_label,
+                "license": lic_label,
+                "license_light": lic_light_raw,
+                "license_traffic_light": lic_light_raw,
+                "languages": langs_hint,
+                "chapter_ref": _strip_cjk(ch_ref) if is_en else ch_ref,
+                "chapter_href": ch_href,
             }
+            if book_ch:
+                rec["book_chapter"] = _strip_cjk(book_ch) if is_en else book_ch
+            if recipe_ids:
+                rec["eval_recipes"] = recipe_ids
+            if recipe_metrics:
+                rec["metrics"] = _strip_cjk(" / ".join(recipe_metrics[:2])) if is_en else " / ".join(recipe_metrics[:2])
+
             if is_en:
                 rec["finding_en"] = finding_en or _strip_cjk(finding_zh)
-                if tombstone_reason:
-                    rec["tombstone_reason"] = _strip_cjk(tombstone_reason)
-                if track_clean:
-                    rec["track"] = _strip_cjk(track_clean)
-                if lic_clean:
-                    rec["license"] = _strip_cjk(lic_clean)
             else:
                 rec["finding_zh"] = finding_zh
-                if entry.get("finding_en"):
+                if finding_en:
                     rec["finding_en"] = finding_en
-                if tombstone_reason:
-                    rec["tombstone_reason"] = tombstone_reason
-                if track_clean:
-                    rec["track"] = track_clean
-                if lic_clean:
-                    rec["license"] = lic_clean
-            if lic_light:
-                rec["license_light"] = _strip_cjk(lic_light) if is_en else lic_light
-            if ch_href:
-                rec["chapter_href"] = ch_href
             items.append(rec)
 
     tombstones = [
@@ -2119,13 +2398,32 @@ def parse_datasets_benchmarks_ssot(
         for t in (raw.get("tombstones") or [])
         if str(t).strip()
     ]
+    tracks_summary: list[dict[str, Any]] = []
+    for tdef in _DS_TRACK_DEFS:
+        tid = tdef["id"]
+        tc = track_counts[tid]
+        tracks_summary.append(
+            {
+                "id": tid,
+                "num": int(tdef["num"]),
+                "label": tdef["label_en"] if is_en else tdef["label_zh"],
+                "task": tdef["task_en"] if is_en else tdef["task_zh"],
+                "total": tc["total"],
+                "corpora": tc["corpora"],
+                "benchmarks": tc["benchmarks"],
+            }
+        )
+
     active_total = corpora_active + benchmarks_active
     raw_counts = raw.get("counts") if isinstance(raw.get("counts"), dict) else {}
-    return {
+    total_slots = corpora_total + benchmarks_total
+    result = {
         "schema_version": _strip_md(str(raw.get("schema_version") or "3.0")),
         "cutoff_date": _strip_md(str(raw.get("cutoff_date") or DEFAULT_CUTOFF_DATE)),
         "target_active_v3": int(raw.get("target_active_v3") or 269),
         "tombstones": tombstones,
+        "tombstone_records": tombstone_records,
+        "tracks": tracks_summary,
         "counts": {
             "corpora_total": corpora_total,
             "corpora_active": corpora_active,
@@ -2133,12 +2431,18 @@ def parse_datasets_benchmarks_ssot(
             "benchmarks_active": benchmarks_active,
             "tombstone_count": int(raw_counts.get("tombstone_count", len(tombstones))),
             "active_total": active_total,
-            "total_slots": len(items),
+            "total_slots": total_slots,
             "book_featured": book_featured_count,
             "site_only": max(0, active_total - book_featured_count),
         },
         "items": items,
     }
+    if is_en:
+        _assert_zero_cjk_text(
+            json.dumps(result, ensure_ascii=False, sort_keys=True),
+            "ecosystem_data.js datasets_benchmarks (EN payload)",
+        )
+    return result
 
 
 def parse_ecosystem_bundle_data(
@@ -3356,6 +3660,70 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
                 errors.append(f"extended_catalog {ext_item.get('id')} missing {en_field}")
             elif _CJK_STRIP_RE.search(val):
                 errors.append(f"extended_catalog {ext_item.get('id')}.{en_field} contains stray CJK")
+
+    def _scan_raw_md(obj: Any, path: str) -> list[str]:
+        leaks: list[str] = []
+        if isinstance(obj, str):
+            if "**" in obj or "`" in obj:
+                leaks.append(f"{path}: {obj[:120]!r}")
+        elif isinstance(obj, list):
+            for idx_item, val in enumerate(obj):
+                leaks.extend(_scan_raw_md(val, f"{path}[{idx_item}]"))
+        elif isinstance(obj, dict):
+            for key_item, val in obj.items():
+                leaks.extend(_scan_raw_md(val, f"{path}.{key_item}"))
+        return leaks
+
+    # Verify datasets_benchmarks SSOT bundle (269 active = 144 corpora + 125 benchmarks; B46 tombstoned)
+    ds_ssot_path = root / "schema" / "datasets_benchmarks_ssot.json"
+    if ds_ssot_path.is_file():
+        ds_zh = eco.get("datasets_benchmarks") or {}
+        ds_zh_items = ds_zh.get("items") or []
+        ds_zh_counts = ds_zh.get("counts") or {}
+        if len(ds_zh_items) != 269:
+            errors.append(f"datasets_benchmarks (ZH) active items {len(ds_zh_items)} != 269")
+        if int(ds_zh_counts.get("corpora_active", 0)) != 144:
+            errors.append(f"datasets_benchmarks (ZH) corpora_active {ds_zh_counts.get('corpora_active')} != 144")
+        if int(ds_zh_counts.get("benchmarks_active", 0)) != 125:
+            errors.append(f"datasets_benchmarks (ZH) benchmarks_active {ds_zh_counts.get('benchmarks_active')} != 125")
+        if int(ds_zh_counts.get("active_total", 0)) != 269:
+            errors.append(f"datasets_benchmarks (ZH) active_total {ds_zh_counts.get('active_total')} != 269")
+        if int(ds_zh_counts.get("tombstone_count", 0)) != 1:
+            errors.append(f"datasets_benchmarks (ZH) tombstone_count {ds_zh_counts.get('tombstone_count')} != 1")
+        if any((not it.get("active", True)) or str(it.get("id", "")).upper() == "B46" for it in ds_zh_items):
+            errors.append("datasets_benchmarks (ZH) items must exclude inactive/tombstoned B46")
+        if len(ds_zh.get("tracks") or []) != 7:
+            errors.append(f"datasets_benchmarks (ZH) tracks count {len(ds_zh.get('tracks') or [])} != 7")
+        valid_track_ids = {f"track_{n}" for n in range(1, 8)}
+        _ds_tex_leak_re = re.compile(r"\$[^$\n]+\$|\\[A-Za-z]+")
+        for it in ds_zh_items:
+            if it.get("track_id") not in valid_track_ids:
+                errors.append(f"datasets_benchmarks item {it.get('id')} has invalid track_id {it.get('track_id')!r}")
+                break
+            if it.get("license_light") not in ("green", "yellow", "red"):
+                errors.append(f"datasets_benchmarks item {it.get('id')} has invalid license_light {it.get('license_light')!r}")
+                break
+            for k, v in it.items():
+                if isinstance(v, str) and k not in ("source_url", "chapter_href") and _ds_tex_leak_re.search(v):
+                    errors.append(f"datasets_benchmarks (ZH) raw LaTeX leak in {it.get('id')}.{k}: {v[:80]!r}")
+                    break
+        try:
+            ds_en = parse_datasets_benchmarks_ssot(root=root, lang="en")
+        except Exception as exc:
+            errors.append(f"failed to compile datasets_benchmarks (EN): {exc}")
+        else:
+            if len(ds_en.get("items") or []) != 269:
+                errors.append(f"datasets_benchmarks (EN) active items {len(ds_en.get('items') or [])} != 269")
+            ds_en_json = json.dumps(ds_en, ensure_ascii=False, sort_keys=True)
+            if _CJK_STRIP_RE.search(ds_en_json):
+                errors.append("datasets_benchmarks (EN) contains stray CJK characters")
+            for leak in _scan_raw_md(ds_en, "datasets_benchmarks (EN)")[:10]:
+                errors.append(f"raw markdown leak in {leak}")
+            for it in ds_en.get("items") or []:
+                for k, v in it.items():
+                    if isinstance(v, str) and k not in ("source_url", "chapter_href") and _ds_tex_leak_re.search(v):
+                        errors.append(f"datasets_benchmarks (EN) raw LaTeX leak in {it.get('id')}.{k}: {v[:80]!r}")
+                        break
     cp_out = eco.get("commercial_pricing") or {}
     for tbl_key in (
         "streaming_stt_usd_per_min",
@@ -3396,19 +3764,6 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
             errors.append(f"lab {item.get('id')} summary_en contains stray CJK")
         if _CJK_RE.search(item.get("keywords_en", "")):
             errors.append(f"lab {item.get('id')} keywords_en contains stray CJK")
-
-    def _scan_raw_md(obj: Any, path: str) -> list[str]:
-        leaks: list[str] = []
-        if isinstance(obj, str):
-            if "**" in obj or "`" in obj:
-                leaks.append(f"{path}: {obj[:120]!r}")
-        elif isinstance(obj, list):
-            for idx_item, val in enumerate(obj):
-                leaks.extend(_scan_raw_md(val, f"{path}[{idx_item}]"))
-        elif isinstance(obj, dict):
-            for key_item, val in obj.items():
-                leaks.extend(_scan_raw_md(val, f"{path}.{key_item}"))
-        return leaks
 
     for name, var_name, payload in (
         ("glossary_data.js", "OMNI_GLOSSARY_DATA", gl),
@@ -3512,12 +3867,17 @@ def main() -> int:
         eco = parse_ecosystem_bundle_data(manifest, root=ROOT)
         labs = parse_labs_bundle_data(manifest, root=ROOT)
         arch = parse_architectures_bundle_data(root=ROOT, lang="zh")
+        ds_counts = (eco.get("datasets_benchmarks") or {}).get("counts") or {}
         print(
             f"[OK] site_data_bundle check passed (cutoff={eco['cutoff_date']}): "
             f"glossary={gl['counts']['terms']} terms + {gl['counts']['symbols']} symbols + {gl['counts']['collisions']} collisions; "
             f"ecosystem={eco['counts']['repos']} repos + {eco['counts']['sota_matrices']} matrices ({eco['counts']['sota_rows']} rows) + "
             f"{eco['counts']['license_gotchas']} licenses + {eco['counts']['regulations']} regulations + "
-            f"{eco['counts']['extended_catalog']} extended models + {eco['counts']['api_lifecycle']} API notices; "
+            f"{eco['counts']['extended_catalog']} extended models + "
+            f"{eco['counts']['datasets_benchmarks']} datasets/benchmarks "
+            f"({ds_counts.get('corpora_active', 0)} corpora + {ds_counts.get('benchmarks_active', 0)} benchmarks, "
+            f"{ds_counts.get('tombstone_count', 0)} tombstone) + "
+            f"{eco['counts']['api_lifecycle']} API notices; "
             f"labs={labs['count']} labs (all non-empty); "
             f"architectures={arch['counts']['exhibits']} exhibits ({arch['counts']['categories']} categories)"
         )
