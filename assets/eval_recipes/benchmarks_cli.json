@@ -483,10 +483,10 @@
       "split": "test_financial_entities",
       "failure_mode": "企业缩写、人名、股票代码与数字量词在无热词偏置下严重漏识",
       "failure_mode_en": "Severe missed recognition of corporate acronyms, personal names, ticker symbols, and numeric quantifiers without hotword biasing",
-      "primary_metric": "Entity Recall / U-WER (%)",
+      "primary_metric": "Entity Recall / B-WER (%)",
       "secondary_metrics": [
         "Overall WER (%)",
-        "B-WER (%)"
+        "U-WER (%)"
       ],
       "higher_is_better": false,
       "eval_harness": "huggingface/open_asr_leaderboard",

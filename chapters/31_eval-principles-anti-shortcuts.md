@@ -31,7 +31,7 @@
 | $\alpha_{\mathrm{proj}},\; \mathrm{SI\text{-}SDR},\; \mathrm{STOI},\; L_K$ | 尺度投影系数、尺度不变信噪比、短时可懂度与 K-加权门控响度 | 无量纲、`dB`、`[0, 1]`、`LUFS` |
 | $\beta_{\mathrm{col}},\; \mathrm{SIM\text{-}o},\; \mathrm{SIM\text{-}r}$ | 编解码染色强度、对原始参考与对重建参考的余弦相似度 | $\beta_{\mathrm{col}} \ge 0$、`[-1, 1]` |
 | $N_C,\; N_S,\; N_D,\; N_I,\; N,\; M$ | 编辑距离匹配、替换、删除、插入计数与参考、假设序列长度 | 非负整数（$N_C+N_S+N_D=N$） |
-| $\mathbf{P}_\perp,\; \Delta_{\mathrm{audio}},\; \mathrm{OSR},\; \mathrm{pass}^k$ | 设备正交去混杂投影阵、声学净增益、格式内容与门、$k$ 次全通率 | 投影阵、`pp`、`{0, 1}`、`[0, 1]` |
+| $\mathbf{P}_\perp,\; \Delta_{\mathrm{audio}},\; \mathrm{OSR},\; \mathrm{Pass}^k$ | 设备正交去混杂投影阵、声学净增益、格式内容与门、$k$ 次全通率 | 投影阵、`pp`、`{0, 1}`、`[0, 1]` |
 | $\beta_i,\; R_i,\; \mathrm{FAD}_\infty$ | Bradley–Terry 对数实力、400 分制 Elo 评分与无偏外推音频距离 | 实标量、分值、$\ge 0$ |
 
 ---
@@ -145,7 +145,7 @@ $$
 
 ## 31.2 `G38` 声学客观指标、直角三角形 `SIM-r` 陷阱与 `toy14` 实跑对拍
 
-理解评测红线后，我们需要把最常用的声学客观指标拆解到逐行可手算、可实跑对拍的程度。本节依托纯 NumPy 教学内核 [`codes/kernels/g38_sisdr_stoi_lufs_blind.py`](../codes/kernels/g38_sisdr_stoi_lufs_blind.py) 与微玩具 [`codes/toys/toy14_eval_trap_norm_simr.py`](../codes/toys/toy14_eval_trap_norm_simr.py)，一次性把 `SI-SDR`、`STOI`、`LUFS`、`SIM-o / SIM-r` 与 `pass^k` 全部讲透并核验精确输出。
+理解评测红线后，我们需要把最常用的声学客观指标拆解到逐行可手算、可实跑对拍的程度。本节依托纯 NumPy 教学内核 [`codes/kernels/g38_sisdr_stoi_lufs_blind.py`](../codes/kernels/g38_sisdr_stoi_lufs_blind.py) 与微玩具 [`codes/toys/toy14_eval_trap_norm_simr.py`](../codes/toys/toy14_eval_trap_norm_simr.py)，一次性把 `SI-SDR`、`STOI`、`LUFS`、`SIM-o / SIM-r` 与 `Pass^k` 全部讲透并核验精确输出。
 
 <a name="sec-31-2-1"></a>
 
@@ -246,7 +246,7 @@ $$
 
 <a name="sec-31-2-3"></a>
 
-### 31.2.3 全栈客观指标刻度尺、近真人区 UTMOS 反转与重复通过率 $\mathrm{pass}^k$
+### 31.2.3 全栈客观指标刻度尺、近真人区 UTMOS 反转与重复通过率 $\mathrm{Pass}^k$
 
 把信号级、无参考代理、分布距离与智能体可靠性指标放进同一张刻度尺表，可以快速明确每类指标的适用区间与核心盲区：
 
@@ -255,7 +255,7 @@ $$
 | **全参考信号级** | SI-SDR（$\uparrow$）、PESQ-WB（$\uparrow$）、STOI（$\uparrow$） | `PESQ > 3.2` 清晰、`STOI > 0.90` 可懂、`SI-SDR > 20 dB` 透明 | 传统降噪与波形编解码；生成式相位重写令原始 SI-SDR 失效 |
 | **无参考感知代理** | UTMOS/v2、DNSMOS、Audiobox-Aesthetics（均 $\uparrow$） | `UTMOS > 4.1` 进入反转警戒区；`Audiobox > 7.5` 偏优 | 训练期快筛；近真人高分区必须配同面板真人盲听 |
 | **分布与音画同步** | `fadtk` $\mathrm{FAD}_\infty$（$\downarrow$）、CLAP（$\uparrow$）、TTSDS2（$\uparrow$）、DeSync（$\downarrow$） | `DeSync < 0.4 s` 紧锁；$\mathrm{FAD}_\infty$ 须查拟合 $R^2$ | 音效音乐与高保真 TTS；CLAP 缺乏事件先后时序分辨力 |
-| **全双工与工具智能体** | TOR/FIR（$\downarrow$）、止语延迟（$\downarrow$）、$\mathrm{pass}^k$（$\uparrow$） | 单次 `0.80` 时 `4` 次全通仅 `0.41`；必报 `p50 + p95/p99` | 实时语音交互与工具事务；须区分独立会话与同会话话轮 |
+| **全双工与工具智能体** | TOR/FIR（$\downarrow$）、止语延迟（$\downarrow$）、$\mathrm{Pass}^k$（$\uparrow$） | 单次 `0.80` 时 `4` 次全通仅 `0.41`；必报 `p50 + p95/p99` | 实时语音交互与工具事务；须区分独立会话与同会话话轮 |
 
 在 `E15-15` 实验中，当 8 套语音合成系统跨越 `MOS 2.45～4.65` 宽区间时，UTMOS 的全局 Spearman 秩相关尚有 `0.76`（多维分布指标 `TTSDS2` 达 `0.98`）；但只要把视线聚焦到真正决定发版胜负的近真人 Top-4 区间（`MOS > 4.0`），UTMOS 立刻出现彻底的排序倒挂（$\rho_S = \mathbf{-1.00}$），而 `TTSDS2` 稳守 **`+1.00`**：
 
@@ -270,14 +270,14 @@ $$
 
 *图 31-5 三联图将红线一与红线二的实证数据并置呈现：左图记录跨面板 MOS 虚差 `+0.83` 分；中图揭示高保真 Top-4 区间 UTMOS 从全局正相关倒挂为完全负相关；右图直观对比 `SIM-r` 染色反超与 `SIM-o` 扶正排序。*
 
-面向语音智能体与带工具调用的客服系统，一次偶然蒙对毫无生产意义。遵循 $\tau$-bench 定义，同一复杂任务独立执行 $k$ 次且全部成功才算可靠，即**重复通过率 $\mathrm{pass}^k$**（`E15-08`）：
+面向语音智能体与带工具调用的客服系统，一次偶然蒙对毫无生产意义。遵循 $\tau$-bench 定义，同一复杂任务独立执行 $k$ 次且全部成功才算可靠，即**重复通过率** $\mathrm{Pass}^k$（`E15-08`）：
 
 $$
-\mathrm{pass}^k = \frac{1}{N_{\mathrm{task}}} \sum_{i=1}^{N_{\mathrm{task}}} p_i^k
+\mathrm{Pass}^k = \frac{1}{N_{\mathrm{task}}} \sum_{i=1}^{N_{\mathrm{task}}} p_i^k
 \tag{31-9}
 $$
 
-式中 $N_{\mathrm{task}}$ 为独立测试任务总数，$p_i \in [0, 1]$ 为第 $i$ 个任务单次独立会话的成功率，$k$ 为连续独立验证次数。多任务汇总时务必遵守**先逐任务乘方再求均值**的运算顺序：若任务一稳过（$p_1 = 1.0$）、任务二全败（$p_2 = 0.0$），真实 $\mathrm{pass}^4 = (1^4 + 0^4) / 2 = \mathbf{0.50}$；若错误地先算均值 `0.50` 再四次方，就会把指标误压成 `0.0625`。
+式中 $N_{\mathrm{task}}$ 为独立测试任务总数，$p_i \in [0, 1]$ 为第 $i$ 个任务单次独立会话的成功率，$k$ 为连续独立验证次数。多任务汇总时务必遵守**先逐任务乘方再求均值**的运算顺序：若任务一稳过（$p_1 = 1.0$）、任务二全败（$p_2 = 0.0$），真实 $\mathrm{Pass}^4 = (1^4 + 0^4) / 2 = \mathbf{0.50}$；若错误地先算均值 `0.50` 再四次方，就会把指标误压成 `0.0625`。
 
 ---
 
@@ -474,7 +474,7 @@ $$
 
 ### 31.4.3 事故四与事故五复盘：盲测样本量、Bradley–Terry Elo 与减偏 $\mathrm{FAD}_\infty$
 
-评测的最后一道统计底线，是在有限样本下老实面对抽样方差。回到开篇的**事故五**：为什么 `600` 场双盲对决里领先 `16` 个 Elo 分不足以宣布登顶？用**丢硬币经验法则**可以直接估算清楚——两款实力接近的模型直接对抗就像抛一枚略微偏心的硬币，胜率抽样标准误约为 $0.5 / \sqrt{n}$；换算成 400 分制 Elo 标尺，95% 置信区间半宽约为 **$681 / \sqrt{n}$ 分**。因此，若要统计显著地区分 `20` 个 Elo 分差距（约 `3%` 胜率差），两模型间至少需要约 **`1,160` 场**直接对决；若想分辨 `10` 个 Elo 分差距，样本量要翻四倍达到约 **`4,640` 场**。
+评测的最后一道统计底线，是在有限样本下老实面对抽样方差。回到开篇的**事故五**：为什么 `600` 场双盲对决里领先 `16` 个 Elo 分不足以宣布登顶？用**丢硬币经验法则**可以直接估算清楚——两款实力接近的模型直接对抗就像抛一枚略微偏心的硬币，胜率抽样标准误约为 $0.5 / \sqrt{n}$；换算成 400 分制 Elo 标尺，95% 置信区间半宽约为 $681 / \sqrt{n}$ 分。因此，若要统计显著地区分 `20` 个 Elo 分差距（约 `3%` 胜率差），两模型间至少需要约 **`1,160` 场**直接对决；若想分辨 `10` 个 Elo 分差距，样本量要翻四倍达到约 **`4,640` 场**。
 
 主流盲听竞技场（如 `TTS-Arena-V2`）摒弃会随投票录入顺序漂移的在线增量 Elo，改用顺序无关的 **Bradley–Terry 极大似然估计**（图拉普拉斯海森阵与双序去偏证明归口卷七附录 C），再通过非参数 Bootstrap 重抽构造 95% 置信区间（`E15-14`）：
 
@@ -496,7 +496,7 @@ $$
 \tag{31-17}
 $$
 
-式中 $\boldsymbol{\mu}_r, \boldsymbol{\mu}_g$ 与 $\boldsymbol{\Sigma}_r, \boldsymbol{\Sigma}_g$ 分别为真实参考集与生成集嵌入的样本均值向量与协方差矩阵，$\operatorname{Tr}(\cdot)$ 为矩阵迹。即便真实集与生成集来自完全相同的标准正态分布（理论距离为 `0`），只要样本量 $n$ 较小，样本均值与样本协方差的随机起伏就会带来按 $1/n$ 衰减的正向“抽样抖动税”。依照 `fadtk`（`arXiv:2311.01616`）的无偏外推方案，在多档子样本规模 $n$ 上计算朴素 $\widehat{\mathrm{FAD}}(n)$ 并对 $1/n$ 做线性回归，读取 $1/n \to 0$ 处的纵轴截距作为减偏估计 **$\mathrm{FAD}_\infty$**：
+式中 $\boldsymbol{\mu}_r, \boldsymbol{\mu}_g$ 与 $\boldsymbol{\Sigma}_r, \boldsymbol{\Sigma}_g$ 分别为真实参考集与生成集嵌入的样本均值向量与协方差矩阵，$\operatorname{Tr}(\cdot)$ 为矩阵迹。即便真实集与生成集来自完全相同的标准正态分布（理论距离为 `0`），只要样本量 $n$ 较小，样本均值与样本协方差的随机起伏就会带来按 $1/n$ 衰减的正向“抽样抖动税”。依照 `fadtk`（`arXiv:2311.01616`）的无偏外推方案，在多档子样本规模 $n$ 上计算朴素 $\widehat{\mathrm{FAD}}(n)$ 并对 $1/n$ 做线性回归，读取 $1/n \to 0$ 处的纵轴截距作为无偏 $\mathrm{FAD}_\infty$：
 
 $$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n}
@@ -656,7 +656,7 @@ def check_release_gate(base: dict, cand: dict) -> tuple[bool, list[str]]:
 
 <div id="q-e31-10"></div>
 
-10. **`E31-10`（盲测样本量、$\mathrm{pass}^k$ 与 $\mathrm{FAD}_\infty$ 估算）**：① 若要以 95% 置信度分辨 `15` 个 Elo 分差距，按丢硬币半宽公式 $681 / \sqrt{n}$ 估算所需最少直接对决场次；② 两项语音工具任务单次成功率分别为 `0.90` 与 `0.50`，计算正确的 $\mathrm{pass}^4$ 与错误“先平均再四次方”之间的偏差；③ 解释式 `(31-18)` 为何能剥离 $n=40$ 时的抽样抖动税。
+10. **`E31-10`（盲测样本量、$\mathrm{Pass}^k$ 与 $\mathrm{FAD}_\infty$ 估算）**：① 若要以 95% 置信度分辨 `15` 个 Elo 分差距，按丢硬币半宽公式 $681 / \sqrt{n}$ 估算所需最少直接对决场次；② 两项语音工具任务单次成功率分别为 `0.90` 与 `0.50`，计算正确的 $\mathrm{Pass}^4$ 与错误“先平均再四次方”之间的偏差；③ 解释式 `(31-18)` 为何能剥离 $n=40$ 时的抽样抖动税。
 
 <div id="q-e31-11"></div>
 

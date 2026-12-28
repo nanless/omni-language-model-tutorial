@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/29_corpora-asr-dialects-speaker.md)
 
-> **卷五开篇专章定位**：作为《卷五 · 音频数据工程、评测基准与全栈选型》的首章，本章承接卷一至卷四关于编码器、声纹分离、全模态骨干与后训练算法的系统推导，将视角拉回决定模型能力下限的物理源头——**音频语料工程与工业标注原件**。本章完整拆解 `schema/datasets_benchmarks_ssot.json` 中归口本篇的 **34 个核心精讲语料**（覆盖英语/多语 ASR、中文普通话与吴/粤/川/闽方言、码切、老幼/耳语特殊人群、声学前端增强、远场会议、说话人声纹与视听 AVSR），并就近逐字段剖析 **9 类真实工业标注标本**（`SPEC-01` 至 `SPEC-06`、`SPEC-08`、`SPEC-17` 与 `SPEC-18`）。
+> **卷五开篇专章定位**：作为《卷五 · 音频语料体系、评测基准与多模型难例剖析》的首章，本章承接卷一至卷四关于编码器、声纹分离、全模态骨干与后训练算法的系统推导，将视角拉回决定模型能力下限的物理源头——**音频语料工程与工业标注原件**。本章完整拆解 `schema/datasets_benchmarks_ssot.json` 中归口本篇的 **34 个核心精讲语料**（覆盖英语/多语 ASR、中文普通话与吴/粤/川/闽方言、码切、老幼/耳语特殊人群、声学前端增强、远场会议、说话人声纹与视听 AVSR），并就近逐字段剖析 **9 类真实工业标注标本**（`SPEC-01` 至 `SPEC-06`、`SPEC-08`、`SPEC-17` 与 `SPEC-18`）。
 >
 > - **双人群分流导读（`Skip-to-Delta`）**：已具备传统 Kaldi 或语音识别数据准备经验的工程师，可快速浏览 §29.1 的基础硬件阶梯，直奔 **§29.1.2（Track-T 与 Track-S 六维清洗分水岭）**、**§29.3（中文四大方言、双口径码切与老幼/耳语语料）** 及 **§29.4（远场会议 `SOT <sc>` 与 `RTTM` 互补边界）**；刚开始搭建首个语音实验环境的新手，建议按 §29.1.1 的 `Level 0` 至 `Level 4` 阶梯从 `AISHELL-1`、`LibriSpeech` 与 `ASCEND` 起步，边读边对照随仓原件检查字段含义。
 > - **参考阅读预算**：速览数据体检方法论与 34 语料全景 `25 分钟` ｜ 精读 9 类工业标注逐字段解析与公式手算 `70 分钟` ｜ 在浏览器打开 `Sim-21` 标注透视镜并核对本地标本原件 `35 分钟`。
@@ -294,12 +294,12 @@ $$
 在医疗问诊、金融投研与企业专名场景下，仅靠通用语料微调很难记住不断涌现的新药名、财报缩写和员工姓名，因此工业界普遍引入**上下文热词偏置（Contextual Biasing）**。但偏置不是“把词典权重调高就完事”，必须同时度量**目标实体召回收益**与**正常词误触发代价（False Biasing Rate, FBR）**：
 
 $$
-\Delta_{\mathrm{bias}} = \mathrm{U\text{-}WER}_{\mathrm{base}} - \mathrm{U\text{-}WER}_{\mathrm{bias}}, \qquad
+\Delta_{\mathrm{bias}} = \mathrm{B\text{-}WER}_{\mathrm{base}} - \mathrm{B\text{-}WER}_{\mathrm{bias}}, \qquad
 \mathrm{FBR} = \frac{N_{\mathrm{false\_hijack}}}{N_{\mathrm{normal\_words}}}
 \tag{29-3}
 $$
 
-式中 $\mathrm{U\text{-}WER}_{\mathrm{base}}$ 与 $\mathrm{U\text{-}WER}_{\mathrm{bias}}$ 分别为启用热词偏置前后的偏置实体词错率（或字错率），$\Delta_{\mathrm{bias}}$ 为热词召回净降幅，$N_{\mathrm{false\_hijack}}$ 为原本识别正确、却因偏置权重过高被劫持替换成近音热词的普通词数量，$N_{\mathrm{normal\_words}}$ 为句子中非热词普通词总数。
+式中 $\mathrm{B\text{-}WER}_{\mathrm{base}}$ 与 $\mathrm{B\text{-}WER}_{\mathrm{bias}}$ 分别为启用热词偏置前后的热词偏置实体词错率（或字错率；与第 32 章式 `(32-2)` 标准 `ContextASR-Bench` 口径完全一致，$\mathrm{U\text{-}WER}$ 专指非热词常规词错率），$\Delta_{\mathrm{bias}}$ 为热词召回净降幅，$N_{\mathrm{false\_hijack}}$ 为原本识别正确、却因偏置权重过高被劫持替换成近音热词的普通词数量，$N_{\mathrm{normal\_words}}$ 为句子中非热词普通词总数。
 
 下面逐字摘录仓内真实标本 [`17_hotword_bias_ctm_diff.txt`](../assets/annotations/specimens/17_hotword_bias_ctm_diff.txt) 第 7–39 行（跳过原件头 6 行头部说明注释，锚定 `ContextASR-Bench`，`arXiv:2507.05727`）：
 
