@@ -1,0 +1,27 @@
+{
+  "schema_version": "3.0",
+  "manifest_type": "real_bench_audio",
+  "description": "Manifest for v3 real-world audio benchmark clips (Opus/WAV) with shared group export gain and explicit license provenance.",
+  "format_contract": {
+    "container": "ogg/opus",
+    "target_rms_dbfs": -18.0,
+    "max_peak_linear": 0.85,
+    "shared_export_gain_per_group": true
+  },
+  "required_clip_fields": [
+    "id",
+    "group_id",
+    "path",
+    "codec",
+    "sample_rate",
+    "channels",
+    "duration_s",
+    "license",
+    "source_url",
+    "sha256",
+    "bytes"
+  ],
+  "count": 0,
+  "groups": {},
+  "clips": []
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "3.0",
+  "manifest_type": "paper_figures",
+  "description": "Registry of verified primary-paper figures and curated visual excerpts for v3 tutorial modules.",
+  "license_policy": "Preserve original upstream license and attribution per item; never re-license third-party paper artwork.",
+  "required_item_fields": [
+    "id",
+    "path",
+    "arxiv_id",
+    "paper_title",
+    "figure_ref",
+    "license",
+    "source_url",
+    "chapter_refs",
+    "sha256",
+    "bytes"
+  ],
+  "count": 0,
+  "figures": []
+}

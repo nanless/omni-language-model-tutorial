@@ -1,0 +1,18 @@
+{
+  "schema_version": "3.0",
+  "manifest_type": "annotation_specimens",
+  "description": "Manifest of real-format audio/speech annotation specimens (RTTM, TextGrid, CTM, JSONL, WebDataset tar metadata) for v3 data-engineering modules.",
+  "required_item_fields": [
+    "id",
+    "path",
+    "format",
+    "task",
+    "chapter_refs",
+    "license",
+    "source_url",
+    "sha256",
+    "bytes"
+  ],
+  "count": 0,
+  "specimens": []
+}

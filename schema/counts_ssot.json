@@ -1,0 +1,95 @@
+{
+  "schema_version": "3.0",
+  "cutoff_date": "2026-12-25",
+  "generated_by": "scripts/sync_counts_ssot.py",
+  "documents": {
+    "chapters_zh": 26,
+    "chapters_en": 26,
+    "exercise_books_zh": 23,
+    "exercise_books_en": 23,
+    "capstone_books_zh": 0,
+    "capstone_books_en": 0,
+    "research_handbooks_zh": 8,
+    "research_handbooks_en": 8
+  },
+  "figures": {
+    "self_drawn_png_zh": 169,
+    "self_drawn_png_en": 169,
+    "paper_figures_tier1": 0,
+    "paper_figures_tier2": 0,
+    "paper_figures_total": 0,
+    "svg_zh": 92,
+    "svg_en": 92,
+    "bilingual_svg_pairs": 92,
+    "bilingual_svg_arch_pairs": 47,
+    "bilingual_svg_teaching_pairs": 45
+  },
+  "audio": {
+    "bundled_wav_total": 162,
+    "chapter_comparison_wavs": 112,
+    "librivox_real_voice_wavs": 9,
+    "downloaded_master_wavs": 18,
+    "audio_pack_v2_wavs": 23,
+    "bundled_opus_total": 0
+  },
+  "interactive_tools": {
+    "active_browser_tools": 17,
+    "active_labs": 6,
+    "active_micro_simulators": 11,
+    "has_v2_audio_tools": 7,
+    "has_audio_tools": 9,
+    "html_v2_audio_ref_tools": 9,
+    "redirect_shells": 0,
+    "total_lab_html_files": 17
+  },
+  "code_and_workshops": {
+    "micro_toys": 14,
+    "workshops": 4
+  },
+  "upstream_and_data": {
+    "upstream_locked_repos": 278,
+    "datasets_active": 88,
+    "benchmarks_active": 87,
+    "datasets_benchmarks_tombstones": 1,
+    "datasets_benchmarks_active_total": 175,
+    "datasets_benchmarks_total_slots": 176
+  },
+  "exercises": {
+    "registered_textbook_exercises": 338,
+    "active_cli_specs": 334,
+    "archived_cli_extensions": 4,
+    "registered_cli_specs_total": 338,
+    "legacy_specs_covered": 338,
+    "legacy_physical_packages": 23,
+    "v3_extension_packages": 0,
+    "student_tasks_mapped": 48
+  },
+  "reports_guard": {
+    "reports_file_count": 21,
+    "expected_exact_count": 21,
+    "files": [
+      "reports/benchmark_followup.tsv",
+      "reports/benchmark_sources.json",
+      "reports/bilingual_conditions.tsv",
+      "reports/bilingual_readings.json",
+      "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
+      "reports/catalog_readings.tsv",
+      "reports/claim_readings.json",
+      "reports/paper_readings.tsv",
+      "reports/phase2_batch2_approved_deltas.json",
+      "reports/phase2_batch3_approved_deltas.json",
+      "reports/phase2_batch5_approved_deltas.json",
+      "reports/phase2_conservation_baseline_2996be9.json",
+      "reports/phase2_conservation_batch2.json",
+      "reports/phase2_conservation_batch3.json",
+      "reports/phase2_conservation_batch5.json",
+      "reports/quant_part1_data.json",
+      "reports/quant_part2_data.json",
+      "reports/reference_titles.json",
+      "reports/replay_duplex.json",
+      "reports/snapshots/2026-12.json",
+      "reports/upstream_readings.json"
+    ]
+  },
+  "counts_sha256": "40cced68d510237851658e1bd6e9e8485816cb897a7aa5deebfa2a9b001552ef"
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": "3.0",
+  "manifest_type": "eval_recipes_cli",
+  "description": "Machine-readable registry of reproducible CLI evaluation recipes paired with codes/recipes/eval_bench.py.",
+  "required_item_fields": [
+    "id",
+    "name",
+    "task",
+    "dataset",
+    "split",
+    "primary_metric",
+    "higher_is_better",
+    "command_template",
+    "chapter_refs",
+    "source_url"
+  ],
+  "count": 0,
+  "benchmarks": []
+}

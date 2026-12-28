@@ -1,0 +1,19 @@
+{
+  "schema_version": "3.0",
+  "manifest_type": "config_specimens",
+  "description": "Manifest of annotated upstream training, serving, and inference configuration specimens for v3 engineering modules.",
+  "required_item_fields": [
+    "id",
+    "path",
+    "format",
+    "framework",
+    "upstream_repo",
+    "upstream_commit",
+    "chapter_refs",
+    "license",
+    "sha256",
+    "bytes"
+  ],
+  "count": 0,
+  "configs": []
+}

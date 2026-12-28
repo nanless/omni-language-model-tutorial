@@ -318,6 +318,273 @@ def extract_formula_signature(latex: str) -> dict[str, Any]:
     }
 
 
+def _normalize_chapter_rel(raw: str) -> str | None:
+    """Normalize a chapter HTML/MD reference to `chapters/<name>.md`, skipping non-chapter files."""
+    if not raw or not isinstance(raw, str):
+        return None
+    clean = raw.split("#", 1)[0].strip()
+    if not clean:
+        return None
+    name = Path(clean).name
+    if name == "index.html":
+        return "chapters/00_overview.md"
+    if name.startswith(("ex", "hb", "lab", "sim")):
+        return None
+    if name.endswith(".html"):
+        stem = name[:-5]
+        return f"chapters/{stem}.md"
+    if name.endswith(".md"):
+        if clean.startswith("chapters/"):
+            return clean
+        if "/" not in clean:
+            return f"chapters/{name}"
+    return None
+
+
+def _extract_eq_tag_from_fragment(fragment: str) -> str | None:
+    frag = fragment.strip().lstrip("#")
+    m = re.fullmatch(r"eq-(.+)", frag)
+    return m.group(1) if m else None
+
+
+def load_chapter_mapping(path: Path) -> dict[str, Any]:
+    """Load chapter rename/split mapping from legacy_redirects.json or explicit mapping JSON."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Chapter mapping file not found: {path}")
+    data = strict_json_loads(path.read_bytes())
+    if not isinstance(data, dict):
+        raise ValueError(f"Chapter mapping JSON must be an object: {path}")
+
+    new_to_old: dict[str, list[str]] = {}
+    old_to_new: dict[str, list[str]] = {}
+    tag_remap_by_old: dict[str, dict[str, str]] = {}
+    global_tag_remap: dict[str, str] = {}
+
+    def _link(old_rel: str | None, new_rel: str | None) -> None:
+        if not old_rel or not new_rel:
+            return
+        olds = new_to_old.setdefault(new_rel, [])
+        if old_rel not in olds:
+            olds.append(old_rel)
+        news = old_to_new.setdefault(old_rel, [])
+        if new_rel not in news:
+            news.append(new_rel)
+
+    if isinstance(data.get("redirects"), dict):
+        for old_html, spec in data["redirects"].items():
+            old_rel = _normalize_chapter_rel(old_html)
+            if not old_rel or not isinstance(spec, dict):
+                continue
+            default_new = _normalize_chapter_rel(spec.get("default", ""))
+            _link(old_rel, default_new)
+            frags = spec.get("fragments")
+            if isinstance(frags, dict):
+                old_tags = tag_remap_by_old.setdefault(old_rel, {})
+                for src_frag, dst in frags.items():
+                    if not isinstance(dst, str):
+                        continue
+                    if "#" in dst:
+                        dst_page, dst_frag = dst.split("#", 1)
+                        _link(old_rel, _normalize_chapter_rel(dst_page))
+                    else:
+                        dst_frag = dst
+                    old_tag = _extract_eq_tag_from_fragment(src_frag)
+                    new_tag = _extract_eq_tag_from_fragment(dst_frag)
+                    if old_tag and new_tag:
+                        old_tags[old_tag] = new_tag
+                        global_tag_remap.setdefault(old_tag, new_tag)
+    elif isinstance(data.get("option_c_chapters"), list):
+        for item in data["option_c_chapters"]:
+            if not isinstance(item, dict):
+                continue
+            new_rel = _normalize_chapter_rel(str(item.get("new_file", "")))
+            for raw_src in item.get("old_sources", []):
+                if not isinstance(raw_src, str):
+                    continue
+                for md_name in re.findall(r"[0-9a-zA-Z_-]+\.md", raw_src):
+                    _link(_normalize_chapter_rel(md_name), new_rel)
+    else:
+        raw_map = data.get("chapter_mapping") or data.get("mappings") or data
+        if isinstance(raw_map, dict):
+            for k, v in raw_map.items():
+                if k in {"schema_version", "tag_mapping", "equation_tag_mapping", "description"}:
+                    continue
+                new_rel = _normalize_chapter_rel(k)
+                if not new_rel:
+                    continue
+                vals = v if isinstance(v, list) else [v]
+                for item in vals:
+                    if isinstance(item, str):
+                        _link(_normalize_chapter_rel(item), new_rel)
+        raw_tags = data.get("tag_mapping") or data.get("equation_tag_mapping")
+        if isinstance(raw_tags, dict):
+            for k, v in raw_tags.items():
+                if isinstance(k, str) and isinstance(v, str):
+                    global_tag_remap[k.strip()] = v.strip()
+
+    return {
+        "source_path": str(path),
+        "new_to_old": new_to_old,
+        "old_to_new": old_to_new,
+        "tag_remap_by_old": tag_remap_by_old,
+        "global_tag_remap": global_tag_remap,
+    }
+
+
+def _normalize_fact_key(raw: str) -> str:
+    extracted = extract_numeric_unit_facts(raw, strip_fp_residuals=False)
+    if len(extracted) == 1:
+        return next(iter(extracted))
+    text = re.sub(r"\s+", " ", raw.strip())
+    if text.startswith("$"):
+        return re.sub(r"\s*/\s*", "/", text.lower())
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    parts = text.rsplit(" ", 1)
+    if len(parts) == 2:
+        unit = parts[1].lower()
+        if unit == "bits":
+            unit = "bit"
+        elif unit == "×":
+            unit = "x"
+        elif unit == "°":
+            unit = "deg"
+        elif unit == "μs":
+            unit = "us"
+        return f"{parts[0]} {unit}"
+    return text.lower()
+
+
+def _path_matches_rule(rel_path: str, rule_path: str | None) -> bool:
+    if not rule_path or rule_path in {"*", "all"}:
+        return True
+    norm_rel = rel_path.replace("\\", "/")
+    norm_rule = rule_path.strip().replace("\\", "/")
+    if norm_rel == norm_rule:
+        return True
+    if "/" not in norm_rule and Path(norm_rel).name == norm_rule:
+        return True
+    norm_chapter = _normalize_chapter_rel(norm_rule)
+    return norm_chapter is not None and norm_rel == norm_chapter
+
+
+def load_approved_deltas(path: Path) -> dict[str, Any]:
+    """Load reviewed errata numeric/formula delta allowlist JSON."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Approved deltas file not found: {path}")
+    data = strict_json_loads(path.read_bytes())
+    if not isinstance(data, dict):
+        raise ValueError(f"Approved deltas JSON must be an object: {path}")
+
+    numeric_rules: list[dict[str, Any]] = []
+    formula_rules: list[dict[str, Any]] = []
+
+    for key in ("approved_numeric_deltas", "numeric_deltas", "numeric", "deltas"):
+        entries = data.get(key)
+        if isinstance(entries, list):
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                rule_path = entry.get("path") or entry.get("chapter") or entry.get("file")
+                raw_removed = (
+                    entry.get("removed")
+                    if "removed" in entry
+                    else entry.get("baseline", entry.get("fact", entry.get("old")))
+                )
+                if raw_removed is None:
+                    continue
+                removed_list = raw_removed if isinstance(raw_removed, list) else [raw_removed]
+                raw_repl = entry.get("replacement", entry.get("current", entry.get("new")))
+                repl_facts: set[str] = set()
+                if isinstance(raw_repl, str) and raw_repl.strip():
+                    repl_facts = extract_numeric_unit_facts(raw_repl, strip_fp_residuals=False)
+                elif isinstance(raw_repl, list):
+                    for item in raw_repl:
+                        if isinstance(item, str):
+                            repl_facts |= extract_numeric_unit_facts(item, strip_fp_residuals=False)
+                reason = str(entry.get("reason") or entry.get("rationale") or "approved errata delta").strip()
+                for item in removed_list:
+                    if isinstance(item, str) and item.strip():
+                        numeric_rules.append({
+                            "path": str(rule_path).strip() if isinstance(rule_path, str) else None,
+                            "removed": _normalize_fact_key(item),
+                            "raw_removed": item.strip(),
+                            "replacement_facts": sorted(repl_facts),
+                            "replacement": raw_repl,
+                            "reason": reason,
+                        })
+        elif isinstance(entries, dict):
+            for ch_key, items in entries.items():
+                if not isinstance(items, list):
+                    continue
+                for item in items:
+                    if isinstance(item, str) and item.strip():
+                        numeric_rules.append({
+                            "path": str(ch_key).strip(),
+                            "removed": _normalize_fact_key(item),
+                            "raw_removed": item.strip(),
+                            "replacement_facts": [],
+                            "replacement": None,
+                            "reason": "approved errata delta",
+                        })
+
+    by_chapter = data.get("numeric_by_chapter")
+    if isinstance(by_chapter, dict):
+        for ch_key, items in by_chapter.items():
+            if not isinstance(items, list):
+                continue
+            for item in items:
+                if isinstance(item, str) and item.strip():
+                    numeric_rules.append({
+                        "path": str(ch_key).strip(),
+                        "removed": _normalize_fact_key(item),
+                        "raw_removed": item.strip(),
+                        "replacement_facts": [],
+                        "replacement": None,
+                        "reason": "approved errata delta",
+                    })
+
+    for key in ("approved_formula_deltas", "formula_deltas", "formulas"):
+        entries = data.get(key)
+        if isinstance(entries, list):
+            for entry in entries:
+                if not isinstance(entry, dict) or not entry.get("tag"):
+                    continue
+                rule_path = entry.get("path") or entry.get("chapter") or entry.get("file")
+                raw_kinds = entry.get("kinds") or ([entry["kind"]] if entry.get("kind") else [])
+                kinds = [str(k).strip() for k in raw_kinds if isinstance(k, str) and k.strip()]
+                formula_rules.append({
+                    "path": str(rule_path).strip() if isinstance(rule_path, str) else None,
+                    "tag": str(entry["tag"]).strip(),
+                    "kinds": kinds,
+                    "reason": str(entry.get("reason") or entry.get("rationale") or "approved formula delta").strip(),
+                })
+
+    return {
+        "source_path": str(path),
+        "numeric_rules": numeric_rules,
+        "formula_rules": formula_rules,
+    }
+
+
+def _match_approved_formula_rule(
+    rel_path: str,
+    tag: str,
+    kind: str,
+    approved_deltas: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    if not approved_deltas:
+        return None
+    for rule in approved_deltas.get("formula_rules", ()):
+        if rule["tag"] != tag:
+            continue
+        if not _path_matches_rule(rel_path, rule.get("path")):
+            continue
+        if rule["kinds"] and kind not in rule["kinds"]:
+            continue
+        return rule
+    return None
+
+
 def diff_formula_blocks(
     baseline_text: str,
     current_text: str,
@@ -325,12 +592,18 @@ def diff_formula_blocks(
     *,
     v2_tolerance: bool = False,
     extra_curr_by_tag: dict[str, FormulaBlock] | None = None,
+    tag_remap: dict[str, str] | None = None,
+    approved_deltas: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compare tagged display equations between baseline and current markdown text."""
     base_blocks = extract_display_formulas(baseline_text)
     curr_blocks = extract_display_formulas(current_text)
 
-    base_by_tag = {b.tag: b for b in base_blocks if b.tag is not None}
+    base_by_tag: dict[str, FormulaBlock] = {}
+    for b in base_blocks:
+        if b.tag is not None:
+            mapped_tag = tag_remap.get(b.tag, b.tag) if tag_remap else b.tag
+            base_by_tag[mapped_tag] = b
     curr_by_tag = {b.tag: b for b in curr_blocks if b.tag is not None}
     if extra_curr_by_tag:
         for tag, blk in extra_curr_by_tag.items():
@@ -344,14 +617,20 @@ def diff_formula_blocks(
     added_tags = sorted(set(curr_by_tag) - set(base_by_tag))
 
     for tag in removed_tags:
-        alerts.append({
+        alert: dict[str, Any] = {
             "path": rel_path,
             "tag": tag,
             "line": base_by_tag[tag].line,
             "severity": "info" if v2_tolerance else "medium",
             "kind": "tagged_equation_removed",
             "detail": f"Equation \\tag{{{tag}}} present in baseline was removed",
-        })
+        }
+        matched_rule = _match_approved_formula_rule(rel_path, tag, alert["kind"], approved_deltas)
+        if matched_rule is not None:
+            alert["severity"] = "info"
+            alert["kind"] = f"approved_delta_{alert['kind']}"
+            alert["approved_reason"] = matched_rule["reason"]
+        alerts.append(alert)
 
     for tag in sorted(set(base_by_tag) & set(curr_by_tag)):
         base_body = base_by_tag[tag].body
@@ -439,6 +718,14 @@ def diff_formula_blocks(
                 "detail": f"Core symbols removed from \\tag{{{tag}}}: {dropped_syms}",
             })
 
+        if approved_deltas and tag_alerts:
+            for alert in tag_alerts:
+                matched_rule = _match_approved_formula_rule(rel_path, tag, alert["kind"], approved_deltas)
+                if matched_rule is not None:
+                    alert["severity"] = "info"
+                    alert["kind"] = f"approved_delta_{alert['kind']}"
+                    alert["approved_reason"] = matched_rule["reason"]
+
         if v2_tolerance and tag_alerts:
             base_lines = _count_derivation_lines(base_body)
             curr_lines = _count_derivation_lines(curr_body)
@@ -450,8 +737,9 @@ def diff_formula_blocks(
             )
             if simplified_multistep or folded_to_details:
                 for alert in tag_alerts:
-                    alert["severity"] = "info"
-                    alert["kind"] = f"v2_tolerated_{alert['kind']}"
+                    if not alert["kind"].startswith("approved_delta_"):
+                        alert["severity"] = "info"
+                        alert["kind"] = f"v2_tolerated_{alert['kind']}"
 
         alerts.extend(tag_alerts)
 
@@ -509,6 +797,8 @@ def diff_numeric_unit_facts(
     *,
     v2_tolerance: bool = False,
     rel_tol: float = V2_NUMERIC_REL_TOL,
+    extra_curr_facts: set[str] | None = None,
+    approved_deltas: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     raw_base_facts = extract_numeric_unit_facts(baseline_text, strip_fp_residuals=False)
     base_facts = (
@@ -517,17 +807,19 @@ def diff_numeric_unit_facts(
         else raw_base_facts
     )
     curr_facts = extract_numeric_unit_facts(current_text, strip_fp_residuals=v2_tolerance)
-    raw_removed = sorted(base_facts - curr_facts)
+    effective_curr_facts = (curr_facts | extra_curr_facts) if extra_curr_facts else curr_facts
+    raw_removed = sorted(base_facts - effective_curr_facts)
     added = sorted(curr_facts - base_facts)
 
     rounded_preserved: list[dict[str, Any]] = []
+    approved_exempted: list[dict[str, Any]] = []
     stripped_fp: list[str] = sorted(raw_base_facts - base_facts) if v2_tolerance else []
     extra_fp_ignored: list[str] = []
-    removed: list[str] = []
+    candidate_removed: list[str] = []
 
     if v2_tolerance:
         parsed_curr: dict[tuple[str, str], list[tuple[float, str]]] = {}
-        for cf in curr_facts:
+        for cf in effective_curr_facts:
             p = _parse_numeric_fact(cf)
             if p is not None:
                 parsed_curr.setdefault((p[0], p[2]), []).append((p[1], cf))
@@ -554,15 +846,43 @@ def diff_numeric_unit_facts(
             if matched_rounded is not None:
                 rounded_preserved.append(matched_rounded)
             else:
+                candidate_removed.append(bf)
+    else:
+        candidate_removed = raw_removed
+
+    removed: list[str] = []
+    if approved_deltas and candidate_removed:
+        applicable_rules = [
+            rule
+            for rule in approved_deltas.get("numeric_rules", ())
+            if _path_matches_rule(rel_path, rule.get("path"))
+        ]
+        for bf in candidate_removed:
+            matched_rule = None
+            for rule in applicable_rules:
+                if rule["removed"] != bf:
+                    continue
+                repl_facts = rule.get("replacement_facts") or []
+                if repl_facts and not any(rf in effective_curr_facts for rf in repl_facts):
+                    continue
+                matched_rule = rule
+                break
+            if matched_rule is not None:
+                approved_exempted.append({
+                    "baseline": bf,
+                    "replacement": matched_rule.get("replacement"),
+                    "reason": matched_rule["reason"],
+                })
+            else:
                 removed.append(bf)
     else:
-        removed = raw_removed
+        removed = candidate_removed
 
     fp_residual_ignored = stripped_fp + extra_fp_ignored
-    effective_base = len(base_facts) - len(extra_fp_ignored)
-    preserved = len(base_facts & curr_facts) + len(rounded_preserved)
+    effective_base = len(base_facts) - len(extra_fp_ignored) - len(approved_exempted)
+    preserved = len(base_facts & effective_curr_facts) + len(rounded_preserved)
     rate = 100.0 if effective_base <= 0 else round(100.0 * preserved / effective_base, 2)
-    return {
+    result: dict[str, Any] = {
         "path": rel_path,
         "baseline_count": len(base_facts),
         "current_count": len(curr_facts),
@@ -576,6 +896,9 @@ def diff_numeric_unit_facts(
         "fp_residual_ignored": fp_residual_ignored,
         "v2_tolerance": v2_tolerance,
     }
+    if approved_deltas is not None:
+        result["approved_delta_exempted"] = approved_exempted
+    return result
 
 
 def _iter_repo_markdown_files(root: Path) -> list[Path]:
@@ -764,6 +1087,8 @@ def audit_baseline_diff(
     raw_chapters: list[str] | None = None,
     *,
     v2_tolerance: bool | None = None,
+    chapter_mapping: dict[str, Any] | None = None,
+    approved_deltas: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compare current Chinese chapters against `<baseline_ref>` via numeric-unit & Formula Diff Guard."""
     effective_v2_tol = (
@@ -778,15 +1103,78 @@ def audit_baseline_diff(
                 if blk.tag is not None:
                     exercise_curr_by_tag.setdefault(blk.tag, blk)
 
+    current_text_cache: dict[str, str] = {}
+
+    def _get_current_text(rel_posix: str) -> str | None:
+        if rel_posix not in current_text_cache:
+            cand = root / rel_posix
+            if cand.is_file():
+                current_text_cache[rel_posix] = cand.read_text(encoding="utf-8")
+            else:
+                return None
+        return current_text_cache[rel_posix]
+
     chapter_reports: list[dict[str, Any]] = []
     total_high_formula_alerts = 0
     total_formula_alerts = 0
     total_numeric_removed = 0
+    total_approved_numeric_exempted = 0
 
     for path in targets:
         rel = path.relative_to(root).as_posix()
         curr_text = path.read_text(encoding="utf-8")
-        base_text = _read_git_file(root, baseline_ref, rel)
+        current_text_cache[rel] = curr_text
+
+        baseline_paths: list[str] = []
+        tag_remap: dict[str, str] | None = None
+        extra_curr_facts: set[str] | None = None
+        extra_curr_by_tag = dict(exercise_curr_by_tag)
+
+        if chapter_mapping is not None:
+            mapped_olds = chapter_mapping["new_to_old"].get(rel) or []
+            base_chunks: list[str] = []
+            for old_rel in mapped_olds:
+                txt = _read_git_file(root, baseline_ref, old_rel)
+                if txt is not None:
+                    baseline_paths.append(old_rel)
+                    base_chunks.append(txt)
+            if base_chunks:
+                base_text: str | None = "\n\n".join(base_chunks)
+                # Build tag remap from mapped old files if distinct from current path.
+                merged_remap: dict[str, str] = {}
+                for old_rel in baseline_paths:
+                    if old_rel != rel:
+                        merged_remap.update(chapter_mapping["tag_remap_by_old"].get(old_rel, {}))
+                if not merged_remap and any(old_rel != rel for old_rel in baseline_paths):
+                    merged_remap.update(chapter_mapping["global_tag_remap"])
+                tag_remap = merged_remap or None
+
+                # For 1-to-N chapter splits, include sibling chapters' facts & tagged equations.
+                siblings: list[str] = []
+                for old_rel in baseline_paths:
+                    for sib in chapter_mapping["old_to_new"].get(old_rel, ()):
+                        if sib != rel and sib not in siblings:
+                            siblings.append(sib)
+                if siblings:
+                    sib_facts: set[str] = set()
+                    for sib in siblings:
+                        sib_text = _get_current_text(sib)
+                        if sib_text is None:
+                            continue
+                        sib_facts |= extract_numeric_unit_facts(sib_text, strip_fp_residuals=effective_v2_tol)
+                        for blk in extract_display_formulas(sib_text):
+                            if blk.tag is not None:
+                                extra_curr_by_tag.setdefault(blk.tag, blk)
+                    extra_curr_facts = sib_facts or None
+            else:
+                base_text = _read_git_file(root, baseline_ref, rel)
+                if base_text is not None:
+                    baseline_paths = [rel]
+        else:
+            base_text = _read_git_file(root, baseline_ref, rel)
+            if base_text is not None:
+                baseline_paths = [rel]
+
         if base_text is None:
             chapter_reports.append({
                 "path": rel,
@@ -796,26 +1184,37 @@ def audit_baseline_diff(
             })
             continue
         num_diff = diff_numeric_unit_facts(
-            base_text, curr_text, rel_path=rel, v2_tolerance=effective_v2_tol
+            base_text,
+            curr_text,
+            rel_path=rel,
+            v2_tolerance=effective_v2_tol,
+            extra_curr_facts=extra_curr_facts,
+            approved_deltas=approved_deltas,
         )
         form_diff = diff_formula_blocks(
             base_text,
             curr_text,
             rel_path=rel,
             v2_tolerance=effective_v2_tol,
-            extra_curr_by_tag=exercise_curr_by_tag or None,
+            extra_curr_by_tag=extra_curr_by_tag or None,
+            tag_remap=tag_remap,
+            approved_deltas=approved_deltas,
         )
         total_numeric_removed += num_diff["removed_count"]
         total_formula_alerts += len(form_diff["alerts"])
         total_high_formula_alerts += form_diff["high_alert_count"]
-        chapter_reports.append({
+        total_approved_numeric_exempted += len(num_diff.get("approved_delta_exempted", ()))
+        entry: dict[str, Any] = {
             "path": rel,
             "status": "compared",
             "numeric_diff": num_diff,
             "formula_diff": form_diff,
-        })
+        }
+        if chapter_mapping is not None:
+            entry["baseline_paths"] = baseline_paths
+        chapter_reports.append(entry)
 
-    return {
+    out: dict[str, Any] = {
         "baseline_ref": baseline_ref,
         "v2_tolerance": effective_v2_tol,
         "chapters_checked": len(targets),
@@ -825,6 +1224,12 @@ def audit_baseline_diff(
         "chapters": chapter_reports,
         "passed": total_high_formula_alerts == 0,
     }
+    if chapter_mapping is not None:
+        out["chapter_mapping"] = chapter_mapping["source_path"]
+    if approved_deltas is not None:
+        out["approved_deltas"] = approved_deltas["source_path"]
+        out["total_approved_numeric_exempted"] = total_approved_numeric_exempted
+    return out
 
 
 def run_audit(
@@ -834,13 +1239,31 @@ def run_audit(
     baseline_ref: str | None = None,
     fail_on_numeric_drop: bool = False,
     v2_tolerance: bool | None = None,
+    chapter_mapping: Path | dict[str, Any] | None = None,
+    approved_deltas: Path | dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     manifest = load_manifest(root)
     denylist_res = audit_denylisted_arxiv(root, manifest)
     cutoff_res = audit_edition_cutoff_date(root, manifest)
+    loaded_mapping = (
+        load_chapter_mapping(chapter_mapping)
+        if isinstance(chapter_mapping, Path)
+        else chapter_mapping
+    )
+    loaded_deltas = (
+        load_approved_deltas(approved_deltas)
+        if isinstance(approved_deltas, Path)
+        else approved_deltas
+    )
     baseline_res = (
         audit_baseline_diff(
-            root, manifest, baseline_ref, chapters, v2_tolerance=v2_tolerance
+            root,
+            manifest,
+            baseline_ref,
+            chapters,
+            v2_tolerance=v2_tolerance,
+            chapter_mapping=loaded_mapping,
+            approved_deltas=loaded_deltas,
         )
         if baseline_ref
         else None
@@ -886,11 +1309,20 @@ def _print_text_report(report: dict[str, Any]) -> None:
         print(f"    [{mark}] {chk['surface']}: observed=[{obs}]")
 
     if base is not None:
+        extra_bits = []
+        if base.get("chapter_mapping"):
+            extra_bits.append(f"mapping={base['chapter_mapping']}")
+        if base.get("approved_deltas"):
+            extra_bits.append(
+                f"approved_deltas={base['approved_deltas']} "
+                f"(exempted_num={base.get('total_approved_numeric_exempted', 0)})"
+            )
+        suffix = f" [{', '.join(extra_bits)}]" if extra_bits else ""
         print(
             f"[C] Baseline Diff vs `{base['baseline_ref']}` ({base['chapters_checked']} chapter(s)): "
             f"high_formula_alerts={base['total_high_formula_alerts']}, "
             f"all_formula_alerts={base['total_formula_alerts']}, "
-            f"removed_numeric_facts={base['total_numeric_removed']}"
+            f"removed_numeric_facts={base['total_numeric_removed']}{suffix}"
         )
         for ch in base["chapters"]:
             if ch["status"] != "compared":
@@ -933,6 +1365,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Git ref (commit/tag/branch) to diff Chinese chapters against for numeric+unit & Formula Diff Guard.",
     )
     parser.add_argument(
+        "--chapter-mapping",
+        type=Path,
+        default=None,
+        help=(
+            "Optional JSON mapping (e.g. scripts/legacy_redirects.json) to pair renamed/split "
+            "chapters and remapped equation tags against --baseline-ref."
+        ),
+    )
+    parser.add_argument(
+        "--approved-deltas",
+        type=Path,
+        default=None,
+        help=(
+            "Optional JSON allowlist of reviewed errata numeric/formula deltas to exempt from "
+            "silent factual-loss alerts."
+        ),
+    )
+    parser.add_argument(
         "--mode",
         choices=("check", "report"),
         default="check",
@@ -968,6 +1418,8 @@ def main(argv: list[str] | None = None) -> int:
             baseline_ref=args.baseline_ref,
             fail_on_numeric_drop=args.fail_on_numeric_drop,
             v2_tolerance=args.v2_tolerance,
+            chapter_mapping=args.chapter_mapping,
+            approved_deltas=args.approved_deltas,
         )
     except (FileNotFoundError, ValueError, OSError) as exc:
         print(f"audit_fact_preservation error: {exc}", file=sys.stderr)

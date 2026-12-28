@@ -1,11 +1,11 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "3.0.0",
   "ssot_id": "omni-lm-symbols-ssot",
   "cutoff_date": "2026-12-25",
   "source_reference": "chapters/21_appendix-symbols-math.md",
   "red_team_ruling": {
-    "summary_zh": "保留语音与机器学习领域跨章通用习惯符号（如 σ、α_t(s)、γ、θ、φ 等在不同章节无歧义时的自然复用），重点锁定三类真病灶：① 流时间统一正向 τ∈[0,1] 与逆向 τ_rev；② 同章贴脸撞车（Ch13/Ch17 的 Sigmoid 与标准差/噪声尺度、Ch10 双 M、Ch14 三 S 与矩阵 Q 撞车）；③ 历史旧别名收口（H_q/H_kv→n_h/n_kv、M_KV→VRAM_KV、禁裸写温度 T/CFG w/β/FOA W）。",
-    "summary_en": "Preserve standard cross-chapter speech and ML notation conventions (such as σ, α_t(s), γ, θ, φ when unambiguous in separate chapters) and strictly lock three real pathology classes: (1) unified forward flow time τ∈[0,1] vs. reverse τ_rev; (2) same-chapter face-to-face collisions (Sigmoid vs. std/noise scale in Ch13/Ch17, dual M in Ch10, triple S and matrix Q collisions in Ch14); (3) legacy alias consolidation (H_q/H_kv→n_h/n_kv, M_KV→VRAM_KV, no bare temperature T / CFG w / β / FOA W).",
+    "summary_zh": "保留语音与机器学习领域跨章通用习惯符号（如 σ、α_t(s)、γ、θ、φ 等在不同章节无歧义时的自然复用），重点锁定 30 项跨卷与同章真病灶：① 流时间统一正向 τ∈[0,1] 与逆向 τ_rev，禁止用 τ_* 表示温度或声学滞后；② 同章贴脸撞车（Sigmoid 与标准差/噪声尺度、双 M、三 S、矩阵 Q 六轨分流含安全子空间 Q_safe、LoRA 秩 r_lora 与隐式奖励、声纹门限 θ_sv 与 JumpReLU 门限 θ_jmp,j）；③ 历史旧别名收口（H_q/H_kv→n_h/n_kv、M_KV→VRAM_KV、B_rope→θ_base、(p_t,p_h,p_w)→(t_clk,h_pos,w_pos)、π_behavior→π_beh，禁裸写温度 T/CFG w/β/FOA W）。",
+    "summary_en": "Preserve standard cross-chapter speech and ML notation conventions (such as sigma, alpha_t(s), gamma, theta, phi when unambiguous in separate chapters) and strictly lock 30 real cross-volume and same-chapter pathology symbols: (1) unified forward flow time tau in [0,1] vs. reverse tau_rev while reserving T_* for all temperatures and k_lag/Delta t_tdoa for acoustic lags; (2) same-chapter face-to-face collisions (Sigmoid vs. std/noise scale, dual M, triple S, six-track matrix Q including safety subspace Q_safe, LoRA rank r_lora vs. implicit reward, speaker threshold theta_sv and JumpReLU threshold theta_jmp,j); (3) legacy alias consolidation (H_q/H_kv->n_h/n_kv, M_KV->VRAM_KV, B_rope->theta_base, (p_t,p_h,p_w)->(t_clk,h_pos,w_pos), pi_behavior->pi_beh, and no bare temperature T / CFG w / beta / FOA W).",
     "allowed_cross_chapter_reuse": [
       {
         "symbol": "\\sigma",
@@ -37,7 +37,11 @@
         "class_id": "P1_flow_time_direction",
         "title_zh": "流时间方向统一（正向 τ ∈ [0,1] vs 逆向 τ_rev）",
         "title_en": "Unified Flow-Time Direction (Forward τ ∈ [0,1] vs Reverse τ_rev)",
-        "canonical_symbols": ["tau_flow", "tau_rev", "tau_mask"],
+        "canonical_symbols": [
+          "tau_flow",
+          "tau_rev",
+          "tau_mask"
+        ],
         "rule_zh": "全书 OT-CFM 统一使用正向流时间 τ ∈ [0,1]（τ=0 为先验高斯噪声 x_0，τ=1 为目标数据 x_1）；引用 DDPM/EDM/VP-SDE 逆向调度时必须写作 τ_rev = 1 - τ（不得裸写 s 或 t 混用），并显式注明速度场反号 v_OT = -v_rev；离散吸收态掩码时间写作 τ_mask = 1 - τ。",
         "rule_en": "Use forward flow time τ ∈ [0,1] across all OT-CFM equations (τ=0 prior noise x_0 to τ=1 target data x_1). Whenever citing DDPM/EDM/VP-SDE reverse-time schedules, write τ_rev = 1 - τ with the explicit velocity sign flip v_OT = -v_rev; write discrete absorbing-mask time as τ_mask = 1 - τ."
       },
@@ -47,22 +51,47 @@
         "title_en": "Same-Chapter Face-to-Face Collisions (Ch13/17 σ, Ch10 Dual M, Ch14 Triple S & Matrix Q)",
         "hotspots": [
           {
-            "chapters": ["Ch 13", "Ch 17"],
+            "chapters": [
+              "Ch 13",
+              "Ch 17"
+            ],
             "raw_symbol": "\\sigma",
             "resolution_zh": "Sigmoid 激活统一记为 \\operatorname{sigmoid}(\\cdot)（或 \\sigma_{\\mathrm{sig}}(\\cdot)）；组内奖励标准差记为 \\sigma_R，VAE 注入噪声标准差记为 \\sigma_{\\mathrm{inj}}，SDE 扩散系数记为 \\sigma_\\tau。",
             "resolution_en": "Write logistic sigmoid as \\operatorname{sigmoid}(\\cdot) (or \\sigma_{\\mathrm{sig}}(\\cdot)); write group reward std as \\sigma_R, VAE injected noise std as \\sigma_{\\mathrm{inj}}, and SDE diffusion coefficient as \\sigma_\\tau."
           },
           {
-            "chapters": ["Ch 10"],
+            "chapters": [
+              "Ch 10"
+            ],
             "raw_symbol": "M",
             "resolution_zh": "关键路径串联跳数记为 M_{\\mathrm{hop}}，月度通话总分钟数记为 M_{\\mathrm{vol}}（盈亏平衡阈值记 M^*），禁止同章均裸写 M。",
             "resolution_en": "Write serial critical-path hop count as M_{\\mathrm{hop}} and monthly call volume as M_{\\mathrm{vol}} (breakeven M^*); never leave both as bare M in Chapter 10."
           },
           {
-            "chapters": ["Ch 14"],
+            "chapters": [
+              "Ch 14"
+            ],
             "raw_symbol": "S, \\mathbf{Q}",
             "resolution_zh": "三个 S 严格分轨：单步处理 token 步长 S_{\\mathrm{step}}、投机解码净加速比 S_{\\mathrm{spec}}、GPU 流多处理器切分数 S_{\\mathrm{LM}}/S_{\\mathrm{cod}}/S_{\\mathrm{tot}}；矩阵 Q 严格分轨：注意力查询矩阵 \\mathbf{Q}、定点量化整数张量 \\mathbf{Q}_{\\mathrm{int}}、正交消峰旋转矩阵 \\mathbf{Q}_{\\mathrm{rot}}。",
             "resolution_en": "Keep the three S symbols strictly subscripted: step length S_{\\mathrm{step}}, speculative speedup S_{\\mathrm{spec}}, and GPU SM partitions S_{\\mathrm{LM}}/S_{\\mathrm{cod}}/S_{\\mathrm{tot}}. Separate matrix Q into attention queries \\mathbf{Q}, quantized integer tensor \\mathbf{Q}_{\\mathrm{int}}, and orthogonal rotation matrix \\mathbf{Q}_{\\mathrm{rot}}."
+          },
+          {
+            "chapters": [
+              "Ch 16"
+            ],
+            "raw_symbol": "\\mathbf{Q}, \\theta",
+            "resolution_zh": "SARSteer 良性子空间正交基记为 \\mathbf{Q}_{\\mathrm{safe}}（正交投影 \\mathbf{P}_\\perp），纳入矩阵 Q 六轨防线；AudioSAE JumpReLU 稀疏门限记为 \\theta_{\\mathrm{jmp},j}，与 SAE 参数 \\theta 隔离。",
+            "resolution_en": "Write the SARSteer safe-subspace orthonormal basis as \\mathbf{Q}_{\\mathrm{safe}} (projection \\mathbf{P}_\\perp) inside the six-track matrix Q guard, and write AudioSAE JumpReLU thresholds as \\theta_{\\mathrm{jmp},j} distinct from model weights \\theta."
+          },
+          {
+            "chapters": [
+              "Ch 09",
+              "Ch 24",
+              "Ch 25"
+            ],
+            "raw_symbol": "\\theta, r, \\pi, \\epsilon",
+            "resolution_zh": "声纹判决阈值记为 \\theta_{\\mathrm{sv}}（AAM 类夹角用 \\theta_{y_i}）；LoRA 秩与缩放记为 r_{\\mathrm{lora}}, \\alpha_{\\mathrm{lora}}（防撞 DPO 隐式奖励 r_\\theta）；异步行为策略统一为 \\pi_{\\mathrm{beh}}；DAPO 与 GSPO 裁剪区分 \\epsilon_{\\mathrm{low}}/\\epsilon_{\\mathrm{high}} 与 \\varepsilon_{\\mathrm{GSPO}}。",
+            "resolution_en": "Write speaker-verification threshold as \\theta_{\\mathrm{sv}} (with AAM class angle \\theta_{y_i}); LoRA rank/scale as r_{\\mathrm{lora}}, \\alpha_{\\mathrm{lora}} (distinct from DPO implicit reward r_\\theta); async rollout policy as \\pi_{\\mathrm{beh}}; and separate DAPO clips \\epsilon_{\\mathrm{low}}/\\epsilon_{\\mathrm{high}} from sequence-level \\varepsilon_{\\mathrm{GSPO}}."
           }
         ]
       },
@@ -71,32 +100,146 @@
         "title_zh": "历史旧别名收口与禁裸写红线",
         "title_en": "Legacy Alias Consolidation & Bare-Symbol Prohibitions",
         "redirects": [
-          {"legacy": "H_q", "canonical_id": "n_h", "canonical_latex": "n_h", "note": "Query head count"},
-          {"legacy": "H_{\\mathrm{kv}}", "canonical_id": "n_kv", "canonical_latex": "n_{\\mathrm{kv}}", "note": "Key-value head count"},
-          {"legacy": "d_h", "canonical_id": "d_k", "canonical_latex": "d_k", "note": "Per-head attention dimension"},
-          {"legacy": "M_{\\mathrm{KV}}", "canonical_id": "vram_kv", "canonical_latex": "\\mathrm{VRAM}_{\\mathrm{KV}}", "note": "KV-cache memory footprint in binary GiB/MiB"},
-          {"legacy": "B_{\\mathrm{rope}}", "canonical_id": "theta_base", "canonical_latex": "\\theta_{\\mathrm{base}}", "note": "RoPE frequency base"},
-          {"legacy": "T_{\\mathrm{hop}}", "canonical_id": "d_hop", "canonical_latex": "D_{\\mathrm{hop}}", "note": "Streaming new hop duration"},
-          {"legacy": "T_{\\mathrm{win}}", "canonical_id": "d_win", "canonical_latex": "D_{\\mathrm{win}}", "note": "Overlapping analysis window duration"},
-          {"legacy": "(p_t, p_h, p_w)", "canonical_id": "tmrope_coords", "canonical_latex": "(t_{\\mathrm{clk}}, h_{\\mathrm{pos}}, w_{\\mathrm{pos}})", "note": "3D TMRoPE wall-clock and spatial coordinates"},
-          {"legacy": "T (temperature)", "canonical_id": "t_temp", "canonical_latex": "T_{\\mathrm{temp}}", "note": "Never write bare T for temperature; collides with audio sequence length T"},
-          {"legacy": "w (CFG)", "canonical_id": "w_cfg", "canonical_latex": "w_{\\mathrm{cfg}}", "note": "Never write bare w for CFG guidance; collides with text token w_i and window w_win[n]"},
-          {"legacy": "W (FOA pressure)", "canonical_id": "w_foa", "canonical_latex": "W_{\\mathrm{FOA}}", "note": "Never write bare W for Ambisonics pressure channel"},
-          {"legacy": "F_0 (pitch)", "canonical_id": "f0", "canonical_latex": "f_0", "note": "Lowercase f_0 for fundamental pitch; reserve uppercase F_1, F_2 for formants"}
+          {
+            "legacy": "H_q",
+            "canonical_id": "n_h",
+            "canonical_latex": "n_h",
+            "note": "Query head count"
+          },
+          {
+            "legacy": "H_{\\mathrm{kv}}",
+            "canonical_id": "n_kv",
+            "canonical_latex": "n_{\\mathrm{kv}}",
+            "note": "Key-value head count"
+          },
+          {
+            "legacy": "d_h",
+            "canonical_id": "d_k",
+            "canonical_latex": "d_k",
+            "note": "Per-head attention dimension"
+          },
+          {
+            "legacy": "M_{\\mathrm{KV}}",
+            "canonical_id": "vram_kv",
+            "canonical_latex": "\\mathrm{VRAM}_{\\mathrm{KV}}",
+            "note": "KV-cache memory footprint in binary GiB/MiB"
+          },
+          {
+            "legacy": "B_{\\mathrm{rope}}",
+            "canonical_id": "theta_base",
+            "canonical_latex": "\\theta_{\\mathrm{base}}",
+            "note": "RoPE frequency base"
+          },
+          {
+            "legacy": "T_{\\mathrm{hop}}",
+            "canonical_id": "d_hop",
+            "canonical_latex": "D_{\\mathrm{hop}}",
+            "note": "Streaming new hop duration"
+          },
+          {
+            "legacy": "T_{\\mathrm{win}}",
+            "canonical_id": "d_win",
+            "canonical_latex": "D_{\\mathrm{win}}",
+            "note": "Overlapping analysis window duration"
+          },
+          {
+            "legacy": "(p_t, p_h, p_w)",
+            "canonical_id": "tmrope_coords",
+            "canonical_latex": "(t_{\\mathrm{clk}}, h_{\\mathrm{pos}}, w_{\\mathrm{pos}})",
+            "note": "3D TMRoPE wall-clock and spatial coordinates"
+          },
+          {
+            "legacy": "T (temperature)",
+            "canonical_id": "t_temp",
+            "canonical_latex": "T_{\\mathrm{temp}}",
+            "note": "Never write bare T for temperature; collides with audio sequence length T"
+          },
+          {
+            "legacy": "w (CFG)",
+            "canonical_id": "w_cfg",
+            "canonical_latex": "w_{\\mathrm{cfg}}",
+            "note": "Never write bare w for CFG guidance; collides with text token w_i and window w_win[n]"
+          },
+          {
+            "legacy": "W (FOA pressure)",
+            "canonical_id": "w_foa",
+            "canonical_latex": "W_{\\mathrm{FOA}}",
+            "note": "Never write bare W for Ambisonics pressure channel"
+          },
+          {
+            "legacy": "F_0 (pitch)",
+            "canonical_id": "f0",
+            "canonical_latex": "f_0",
+            "note": "Lowercase f_0 for fundamental pitch; reserve uppercase F_1, F_2 for formants"
+          },
+          {
+            "legacy": "\\pi_{\\mathrm{behavior}}",
+            "canonical_id": "pi_beh_stale",
+            "canonical_latex": "\\pi_{\\mathrm{beh}}",
+            "note": "Use concise async rollout behavior policy symbol"
+          },
+          {
+            "legacy": "\\tau_{\\mathrm{gumbel}}, \\tau_{\\mathrm{hub}}, \\tau_{\\mathrm{remask}}",
+            "canonical_id": "t_temp",
+            "canonical_latex": "T_g, T_{\\mathrm{hub}}, T_{\\mathrm{remask}}",
+            "note": "Keep all temperatures in the T_* family rather than \\tau_*"
+          },
+          {
+            "legacy": "C_L, C_M, C_R",
+            "canonical_id": "c_cache_aware",
+            "canonical_latex": "C_{\\mathrm{left}}, C_{\\mathrm{chunk}}, C_{\\mathrm{right}}",
+            "note": "Explicit Cache-Aware streaming window counts without ambiguous C_M"
+          }
         ]
       }
     ]
   },
   "global_rules_n1_n9": [
-    {"id": "N1", "title_zh": "时间与六类索引分离", "title_en": "Separate physical time and six index families"},
-    {"id": "N2", "title_zh": "流时间与流式延迟", "title_en": "Forward flow time τ, reverse τ_rev, mask τ_mask, and delay offset Δ"},
-    {"id": "N3", "title_zh": "张量、向量、掩码与词表", "title_en": "Bold vectors/matrices, Mel spectrogram, binary mask, and vocabularies"},
-    {"id": "N4", "title_zh": "双流交互与双系统上标", "title_en": "Superscripts (usr)/(sys) and think/talk"},
-    {"id": "N5", "title_zh": "引导权重、温度与强化学习", "title_en": "Subscripted CFG weight w_cfg, temperatures T_temp/T_g/T_mix, and β"},
-    {"id": "N6", "title_zh": "基频、空间角、峰度与判别器", "title_en": "Lowercase f_0, W_FOA, spherical angles, kurtosis, and discriminator"},
-    {"id": "N7", "title_zh": "码率、二进制显存与帧移 RTF", "title_en": "Decimal bps/kbps, binary KiB/MiB/GiB memory, and hop-normalized RTF"},
-    {"id": "N8", "title_zh": "算符与 TeX 卫生", "title_en": "Operator hygiene, no CJK inside TeX, no obsolete \\rm"},
-    {"id": "N9", "title_zh": "跨仓张量轴序桥接", "title_en": "Canonical time-first tensor layouts and explicit swapaxes/repeat bridges"}
+    {
+      "id": "N1",
+      "title_zh": "时间与六类索引分离",
+      "title_en": "Separate physical time and six index families"
+    },
+    {
+      "id": "N2",
+      "title_zh": "流时间与流式延迟",
+      "title_en": "Forward flow time τ, reverse τ_rev, mask τ_mask, and delay offset Δ"
+    },
+    {
+      "id": "N3",
+      "title_zh": "张量、向量、掩码与词表",
+      "title_en": "Bold vectors/matrices, Mel spectrogram, binary mask, and vocabularies"
+    },
+    {
+      "id": "N4",
+      "title_zh": "双流交互与双系统上标",
+      "title_en": "Superscripts (usr)/(sys) and think/talk"
+    },
+    {
+      "id": "N5",
+      "title_zh": "引导权重、温度与强化学习",
+      "title_en": "Subscripted CFG weight w_cfg, temperatures T_temp/T_g/T_mix, and β"
+    },
+    {
+      "id": "N6",
+      "title_zh": "基频、空间角、峰度与判别器",
+      "title_en": "Lowercase f_0, W_FOA, spherical angles, kurtosis, and discriminator"
+    },
+    {
+      "id": "N7",
+      "title_zh": "码率、二进制显存与帧移 RTF",
+      "title_en": "Decimal bps/kbps, binary KiB/MiB/GiB memory, and hop-normalized RTF"
+    },
+    {
+      "id": "N8",
+      "title_zh": "算符与 TeX 卫生",
+      "title_en": "Operator hygiene, no CJK inside TeX, no obsolete \\rm"
+    },
+    {
+      "id": "N9",
+      "title_zh": "跨仓张量轴序桥接",
+      "title_en": "Canonical time-first tensor layouts and explicit swapaxes/repeat bridges"
+    }
   ],
   "symbols": [
     {
@@ -776,18 +919,19 @@
     },
     {
       "id": "delta_q",
-      "latex": "\\Delta_q",
+      "latex": "\\Delta_q\\ (\\Delta_a)",
       "role": "attention_arch",
-      "name_zh": "多流码本延迟步偏移",
-      "name_en": "Multi-stream codebook delay offset",
+      "name_zh": "多流码本延迟步偏移（含 Moshi 声学流偏移）",
+      "name_en": "Multi-stream codebook delay offset (incl. Moshi acoustic offset)",
       "plain_zh": "让细粒度音色码本比主语义码本晚错开几拍输出，既并行省步数又不丢失前后因果依赖。",
       "plain_en": "Step lag staggering acoustic codebook q behind semantic layer 1 so parallel output stays causal.",
       "unit_zh": "非负整数步（Moshi 声学流取 1 帧）",
       "unit_en": "non-negative integer steps (1 frame for Moshi acoustic streams)",
       "forbidden_bare": false,
       "primary_chapter": "Ch 6 §6.1",
-      "disambiguation_zh": "区别于人类轮次停顿 \\Delta_{\\mathrm{TRP}} 与音画偏移 \\Delta_{\\mathrm{sync}}（规则 N2）。",
-      "disambiguation_en": "Distinct from human turn gap \\Delta_{\\mathrm{TRP}} and lip-sync offset \\Delta_{\\mathrm{sync}} (Rule N2)."
+      "disambiguation_zh": "显式注明 Moshi 声学流整体偏移 \\Delta_a = 1 为 \\Delta_q（q >= 1）特例；区别于轮次停顿 \\Delta_{\\mathrm{TRP}} 与音画偏移 \\Delta_{\\mathrm{sync}}（规则 N2）。",
+      "disambiguation_en": "Moshi's acoustic-stream offset \\Delta_a = 1 is the q >= 1 special case of \\Delta_q; distinct from turn gap \\Delta_{\\mathrm{TRP}} and lip-sync offset \\Delta_{\\mathrm{sync}} (Rule N2).",
+      "v3_primary_chapter": "Ch 19"
     },
     {
       "id": "vram_kv",
@@ -896,18 +1040,19 @@
     },
     {
       "id": "t_temp",
-      "latex": "T_{\\mathrm{temp}},\\ T_g,\\ T_{\\mathrm{mix}}",
+      "latex": "T_{\\mathrm{temp}},\\ T_g,\\ T_{\\mathrm{mix}},\\ T_{\\mathrm{nce}}",
       "role": "generation_guidance",
-      "name_zh": "采样温度、Gumbel 温度与多域混合温度",
-      "name_en": "Sampling, Gumbel-Softmax, and multi-domain mixing temperatures",
-      "plain_zh": "控制随机性或稀缺语料抬权幅度的“温度计”：低温更死板保守，高温更放飞均匀。",
-      "plain_en": "Sharpness dials for token sampling, Gumbel relaxation, or corpus reweighting—low is greedy, high is flatter.",
+      "name_zh": "采样温度、Gumbel 温度、混合温度与对比温度",
+      "name_en": "Sampling, Gumbel-Softmax, mixing, and InfoNCE temperatures",
+      "plain_zh": "控制随机性、稀缺语料抬权幅度或对比学习尖锐度的“温度计”：低温更尖锐保守，高温更平滑均匀。",
+      "plain_en": "Sharpness dials for token sampling, Gumbel relaxation, corpus reweighting, or InfoNCE contrast—low is sharp, high is flatter.",
       "unit_zh": "正实数（常用 0.7–2.0）",
       "unit_en": "positive scalar (typically 0.7–2.0)",
       "forbidden_bare": true,
       "primary_chapter": "Ch 0 §0.1",
-      "disambiguation_zh": "红队病灶③与规则 N5 严禁裸写无下标 T 表温度（防撞音频总帧长 T）。",
-      "disambiguation_en": "Red-team rule #3 & N5 strictly forbid bare T for temperature (collides with sequence length T)."
+      "disambiguation_zh": "红队防线与规则 N5 严禁裸写 T 或用 \\tau_* 表示温度（含 wav2vec 2.0 对比温度 T_{\\mathrm{nce}} 与局部 T_{\\mathrm{hub}}/T_{\\mathrm{remask}}）。",
+      "disambiguation_en": "Red-team policy and Rule N5 forbid bare T or \\tau_* for temperatures; keep wav2vec 2.0 InfoNCE temperature as T_{\\mathrm{nce}} (and local T_{\\mathrm{hub}}/T_{\\mathrm{remask}}).",
+      "v3_primary_chapter": "Ch 05 / Ch 25 / Ch 35"
     },
     {
       "id": "s_curv",
@@ -1091,18 +1236,19 @@
     },
     {
       "id": "pi_policy",
-      "latex": "\\pi_\\theta,\\ \\pi_{\\mathrm{ref}},\\ \\pi_{\\mathrm{old}}",
+      "latex": "\\pi_\\theta,\\ \\pi_{\\mathrm{ref}},\\ \\pi_{\\mathrm{old}},\\ \\pi_{\\mathrm{beh}}",
       "role": "rl_alignment",
-      "name_zh": "当前策略、冻结参考策略与旧采样策略",
-      "name_en": "Current, frozen reference, and old rollout policies",
-      "plain_zh": "正在训练的新模型、用来防止学歪的“原版对照锚点”，以及刚才生成候选答案的上一版模型。",
-      "plain_en": "The policy being updated, the frozen anchor preventing drift, and the snapshot that generated rollouts.",
+      "name_zh": "当前策略、参考策略、旧采样策略与异步行为策略",
+      "name_en": "Current, reference, old rollout, and async behavior policies",
+      "plain_zh": "正在更新的新模型、防学歪的冻结原版锚点、本轮采样的旧快照，以及异步推理引擎实际吐出样本的行为策略。",
+      "plain_en": "The policy being updated, the frozen anchor, the rollout snapshot, and the async serving behavior policy that produced trajectories.",
       "unit_zh": "条件概率分布",
       "unit_en": "conditional probability distributions",
       "forbidden_bare": false,
       "primary_chapter": "Ch 12 §12.3",
-      "disambiguation_zh": "带下标区分三类策略；圆周率仍为无下标 \\pi，CTC 路径用粗体 \\boldsymbol{\\pi}。",
-      "disambiguation_en": "Subscripted to separate policy roles; bare \\pi remains the mathematical constant and bold \\boldsymbol{\\pi} is a CTC path."
+      "disambiguation_zh": "三分布漂移统一用 \\pi_{\\mathrm{beh}}, \\pi_{\\mathrm{old}}, \\pi_\\theta（废止冗长 \\pi_{\\mathrm{behavior}}）；圆周率仍为裸 \\pi，CTC 路径用粗体 \\boldsymbol{\\pi}。",
+      "disambiguation_en": "Use \\pi_{\\mathrm{beh}}, \\pi_{\\mathrm{old}}, \\pi_\\theta for three-distribution drift (retiring \\pi_{\\mathrm{behavior}}); bare \\pi remains the mathematical constant and bold \\boldsymbol{\\pi} is a CTC path.",
+      "v3_primary_chapter": "Ch 24-Ch 25"
     },
     {
       "id": "beta_dpo",
@@ -1211,18 +1357,19 @@
     },
     {
       "id": "tau_sapo",
-      "latex": "\\tau_{\\mathrm{sapo}}",
+      "latex": "\\tau_{\\mathrm{sapo}}^+,\\ \\tau_{\\mathrm{sapo}}^-",
       "role": "rl_alignment",
-      "name_zh": "SAPO 强化学习软门控温度",
-      "name_en": "SAPO soft-gating temperature",
-      "plain_zh": "用平滑 S 形缓冲坡替代 PPO 硬剪刀裁剪的柔顺度旋钮。",
-      "plain_en": "Smoothness temperature controlling SAPO's soft sigmoid gate instead of PPO's hard clip.",
+      "name_zh": "SAPO 正负优势非对称软门控双温",
+      "name_en": "SAPO asymmetric positive/negative soft-gating temperatures",
+      "plain_zh": "用平滑 S 形缓冲坡替代 PPO 硬剪刀裁剪的柔顺度旋钮，可为正奖励与负奖励分别设定不同缓坡。",
+      "plain_en": "Smoothness temperatures controlling SAPO's soft sigmoid gate separately for positive and negative advantages (compactly \\tau_{\\mathrm{sapo}}^\\pm).",
       "unit_zh": "正实数",
       "unit_en": "positive scalar",
       "forbidden_bare": true,
       "primary_chapter": "Ch 13 §13.2",
-      "disambiguation_zh": "必须带下标 sapo，严禁与流匹配正向时间 τ 混淆（规则 N2）。",
-      "disambiguation_en": "Must retain subscript sapo to stay distinct from continuous flow time τ (Rule N2)."
+      "disambiguation_zh": "必须带下标 sapo（可合写 \\tau_{\\mathrm{sapo}}^\\pm），严禁与流匹配正向时间 \\tau 混淆（规则 N2）。",
+      "disambiguation_en": "Must retain subscript sapo (or compact \\tau_{\\mathrm{sapo}}^\\pm) to stay distinct from continuous flow time \\tau (Rule N2).",
+      "v3_primary_chapter": "Ch 25"
     },
     {
       "id": "sigma_inj",
@@ -1481,18 +1628,19 @@
     },
     {
       "id": "cpwer",
-      "latex": "\\mathrm{cpWER}",
+      "latex": "\\mathrm{cpWER},\\ \\mathrm{tcpWER}",
       "role": "evaluation_metric",
-      "name_zh": "多说话人最优配对拼接词错率",
-      "name_en": "Concatenated minimum-permutation WER",
-      "plain_zh": "多人会议转写既要听清字又要分对谁说的，尝试所有说话人配对方案取错率最低的那一组。",
-      "plain_en": "Multi-speaker WER evaluated under the optimal one-to-one permutation matching predicted to true speakers.",
+      "name_zh": "多说话人最优配对拼接词错率与时间约束词错率",
+      "name_en": "Concatenated minimum-permutation WER and time-constrained cpWER",
+      "plain_zh": "多人会议转写既要听清字又要分对谁说的，尝试所有说话人配对取错率最低者；tcpWER 额外要求词时间戳落在容差窗内。",
+      "plain_en": "Multi-speaker WER under the optimal speaker permutation; tcpWER additionally enforces a temporal collar window on word timestamps.",
       "unit_zh": "百分比 % (↓)",
       "unit_en": "percentage % (↓)",
       "forbidden_bare": false,
       "primary_chapter": "Ch 15 §15.3",
-      "disambiguation_zh": "区分于单说话人 WER 以及带时间容差约束的 tcpWER。",
-      "disambiguation_en": "Distinct from single-speaker WER and time-constrained tcpWER."
+      "disambiguation_zh": "区分于单说话人 WER；最优说话人排列记为 \\pi_{\\mathrm{perm}}^* \\in \\mathcal{S}_S。",
+      "disambiguation_en": "Distinct from single-speaker WER; write the optimal speaker permutation as \\pi_{\\mathrm{perm}}^* \\in \\mathcal{S}_S.",
+      "v3_primary_chapter": "Ch 09 / Ch 31"
     },
     {
       "id": "sim_o_r",
@@ -1793,6 +1941,497 @@
       "primary_chapter": "Ch 11 §11.3",
       "disambiguation_zh": "必须保留下标 dns / lsh，严禁与流匹配连续时间 τ 混写（规则 N2）。",
       "disambiguation_en": "Keep subscripts dns / lsh to stay separate from continuous flow time τ (Rule N2)."
+    },
+    {
+      "id": "pi_beh_stale",
+      "latex": "\\pi_{\\mathrm{beh}},\\ w_{\\mathrm{stale}}",
+      "role": "rl_alignment",
+      "name_zh": "异步采样行为策略与离策陈旧漂移比",
+      "name_en": "Async rollout behavior policy and off-policy staleness ratio",
+      "plain_zh": "推理引擎异步吐出候选答案时的实际旧模型分布，以及它与训练端策略之间的概率偏差倍数。",
+      "plain_en": "The serving policy that actually generated async rollouts and its importance ratio \\pi_{\\mathrm{old}}/\\pi_{\\mathrm{beh}} against the learner.",
+      "unit_zh": "条件分布与无量纲正实数比",
+      "unit_en": "conditional distribution and positive dimensionless ratio",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 25",
+      "disambiguation_zh": "统一替代冗长写法 \\pi_{\\mathrm{behavior}}，与当前策略 \\pi_\\theta、更新快照 \\pi_{\\mathrm{old}} 构成三分布隔离。",
+      "disambiguation_en": "Replaces verbose \\pi_{\\mathrm{behavior}} and cleanly separates the three-policy async RL stack (\\pi_{\\mathrm{beh}}, \\pi_{\\mathrm{old}}, \\pi_\\theta)."
+    },
+    {
+      "id": "q_safe_proj",
+      "latex": "\\mathbf{Q}_{\\mathrm{safe}},\\ \\mathbf{P}_\\perp",
+      "role": "safety_clinical",
+      "name_zh": "良性语音子空间正交基与正交投影矩阵",
+      "name_en": "Safe-subspace orthonormal basis and orthogonal projector",
+      "plain_zh": "安全干预时先用良性正常语音张成的“安全保护区”正交基，把拒答方向投到其垂直方向上，避免误伤正常提问。",
+      "plain_en": "Orthonormal SVD basis of benign speech activations and projector \\mathbf{I}-\\mathbf{Q}_{\\mathrm{safe}}\\mathbf{Q}_{\\mathrm{safe}}^\\top that prevents over-refusal.",
+      "unit_zh": "实数矩阵 (d x r_safe) 与 (d x d)",
+      "unit_en": "real matrices (d x r_safe) and (d x d)",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 16",
+      "disambiguation_zh": "红队矩阵 Q 第六轨强制带下标 safe，严禁裸写 \\mathbf{Q} 撞注意力查询阵 \\mathbf{Q}。",
+      "disambiguation_en": "Sixth track of the red-team matrix Q guard; never write bare \\mathbf{Q} where attention queries appear."
+    },
+    {
+      "id": "theta_sv",
+      "latex": "\\theta_{\\mathrm{sv}}",
+      "role": "evaluation_metric",
+      "name_zh": "说话人验证决策阈值",
+      "name_en": "Speaker-verification decision threshold",
+      "plain_zh": "判断两段声音是不是同一个人的及格线：相似度高于它就放行，低于它就拒识。",
+      "plain_en": "Score cutoff for accepting or rejecting a speaker-verification trial when computing EER and minDCF.",
+      "unit_zh": "实数得分阈值（余弦或对数似然比）",
+      "unit_en": "real score cutoff (cosine or log-likelihood ratio)",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 09",
+      "disambiguation_zh": "强制带下标 sv，防止同节与模型参数 \\theta 及 AAM-Softmax 类夹角 \\theta_{y_i} 贴脸撞车。",
+      "disambiguation_en": "Must carry subscript sv to avoid same-section collisions with weights \\theta and AAM-Softmax class angle \\theta_{y_i}."
+    },
+    {
+      "id": "theta_jmp",
+      "latex": "\\theta_{\\mathrm{jmp},j}",
+      "role": "safety_clinical",
+      "name_zh": "AudioSAE JumpReLU 第 j 特征稀疏门限",
+      "name_en": "AudioSAE JumpReLU sparsity threshold for feature j",
+      "plain_zh": "稀疏自编码器里第 j 个听觉概念神经元的“起跳开关”，激活值跨过这道门槛才亮灯。",
+      "plain_en": "Learnable activation cutoff for latent feature j in a JumpReLU sparse autoencoder.",
+      "unit_zh": "正实数阈值",
+      "unit_en": "positive real threshold",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 16",
+      "disambiguation_zh": "强制带下标 jmp,j，防同式与模型参数 \\theta 及声纹门限 \\theta_{\\mathrm{sv}} 混淆。",
+      "disambiguation_en": "Must retain subscript jmp,j to stay separate from SAE weights \\theta and speaker threshold \\theta_{\\mathrm{sv}}."
+    },
+    {
+      "id": "theta_g_mgrd",
+      "latex": "\\theta_g,\\ \\lambda_g",
+      "role": "rl_alignment",
+      "name_zh": "MGRD 反事实遮音增益门限与声学忠实惩罚权重",
+      "name_en": "MGRD counterfactual audio-gain threshold and grounding penalty weight",
+      "plain_zh": "检验模型是不是真听懂了声音的最低分数线 \\theta_g，以及抓到“只靠猜文字”时的扣分力度 \\lambda_g。",
+      "plain_en": "Minimum acoustic-grounding gain threshold \\theta_g and penalty weight \\lambda_g discouraging text-only guessing in MGRD.",
+      "unit_zh": "无量纲实数门限与非负权重",
+      "unit_en": "dimensionless threshold and non-negative weight",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 26",
+      "disambiguation_zh": "带下标 g 专指声学忠实门控（grounding），与模型参数 \\theta、音频特征值 \\lambda_k^+ 严格隔离。",
+      "disambiguation_en": "Subscript g denotes acoustic grounding, separating these parameters from weights \\theta and eigenvalues \\lambda_k^+."
+    },
+    {
+      "id": "r_alpha_lora",
+      "latex": "r_{\\mathrm{lora}},\\ \\alpha_{\\mathrm{lora}}",
+      "role": "rl_alignment",
+      "name_zh": "LoRA 低秩适配器秩与缩放系数",
+      "name_en": "LoRA adapter rank and scaling factor",
+      "plain_zh": "微调外挂小矩阵的通道宽度 r_lora 与输出放大倍数 \\alpha_lora，决定旁路更新幅度 \\alpha_lora / r_lora。",
+      "plain_en": "Low-rank bottleneck width r_lora and scaling constant \\alpha_lora controlling adapter update magnitude \\alpha_lora / r_lora.",
+      "unit_zh": "正整数秩与正实数缩放",
+      "unit_en": "positive integer rank and positive scalar",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 24",
+      "disambiguation_zh": "强制带下标 lora（多模态子式用 r_m, \\alpha_m），防止同章与 DPO 隐式奖励 r_\\theta 及其余 \\alpha 贴脸撞车。",
+      "disambiguation_en": "Must carry subscript lora (or modality index r_m, \\alpha_m) to avoid colliding with DPO implicit reward r_\\theta and other \\alpha terms."
+    },
+    {
+      "id": "eps_dapo_gspo",
+      "latex": "\\epsilon_{\\mathrm{low}},\\ \\epsilon_{\\mathrm{high}},\\ \\varepsilon_{\\mathrm{GSPO}}",
+      "role": "rl_alignment",
+      "name_zh": "DAPO 非对称裁剪上下界与 GSPO 序列级裁剪阈值",
+      "name_en": "DAPO asymmetric clip bounds and GSPO sequence-level clip threshold",
+      "plain_zh": "限制单步策略更新幅度的安全护栏：DAPO 允许正向放宽到 0.28、负向守在 0.20，而序列级 GSPO 须收紧至 4e-4。",
+      "plain_en": "Trust-region clip bounds: asymmetric DAPO Clip-Higher (typically 0.20/0.28) vs. tight sequence-level GSPO clip (typically 4e-4).",
+      "unit_zh": "无量纲正实数",
+      "unit_en": "dimensionless positive scalars",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 25",
+      "disambiguation_zh": "显式区分 token 级 DAPO 裁剪与序列级 GSPO 极窄裁剪，避免量级差两个数量级引发配置崩塌。",
+      "disambiguation_en": "Explicitly separates token-level DAPO clipping from two-orders-tighter sequence-level GSPO clipping."
+    },
+    {
+      "id": "c_cache_aware",
+      "latex": "C_{\\mathrm{left}},\\ C_{\\mathrm{chunk}},\\ C_{\\mathrm{right}}",
+      "role": "asr_alignment",
+      "name_zh": "流式缓存感知左上下文、块宽与右前瞻帧数",
+      "name_en": "Cache-Aware streaming left-context, chunk, and right-lookahead frame counts",
+      "plain_zh": "流式编码器每次向前看的“三格视窗”：回看多少历史帧、当前一次处理几帧、再偷看几帧未来音频。",
+      "plain_en": "Streaming encoder window geometry: cached past frames, active chunk frames, and finite future lookahead frames.",
+      "unit_zh": "非负整数帧数",
+      "unit_en": "non-negative integer frames",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 04",
+      "disambiguation_zh": "统一替代易歧义简写 C_L/C_M/C_R，与声道数 C 及最大并发路数 C_{\\max} 严格隔离。",
+      "disambiguation_en": "Replaces ambiguous C_L/C_M/C_R shorthands and stays distinct from channel count C and max concurrency C_{\\max}."
+    },
+    {
+      "id": "beta_dcf",
+      "latex": "\\beta_{\\mathrm{dcf}}",
+      "role": "safety_clinical",
+      "name_zh": "minDCF 与防伪评测有效代价比",
+      "name_en": "Effective cost ratio for minDCF and spoofing evaluation",
+      "plain_zh": "把“漏放假声”和“误拦真人”的代价与先验概率折算成一个综合权重比，决定系统更怕哪种错。",
+      "plain_en": "Composite prior-and-cost weighting ratio balancing false accepts against false rejects (e.g. 1.90 in ASVspoof 5).",
+      "unit_zh": "无量纲正实数",
+      "unit_en": "dimensionless positive scalar",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 28",
+      "disambiguation_zh": "遵守规则 N5 禁裸写 \\beta，与 \\beta_{\\mathrm{KL}}/\\beta_{\\mathrm{DPO}}/\\beta_{\\mathrm{cmt}} 严格区分。",
+      "disambiguation_en": "Follows Rule N5 forbidding bare \\beta; stays distinct from \\beta_{\\mathrm{KL}}, \\beta_{\\mathrm{DPO}}, and \\beta_{\\mathrm{cmt}}."
+    },
+    {
+      "id": "delta_tdoa_klag",
+      "latex": "\\Delta t_{\\mathrm{tdoa}},\\ k_{\\mathrm{lag}}",
+      "role": "spatial_acoustics",
+      "name_zh": "到达时间差（TDOA）与离散样点滞后",
+      "name_en": "Time difference of arrival (TDOA) and discrete sample lag",
+      "plain_zh": "声音先后到达两只麦克风的真实时间差 \\Delta t_tdoa，以及换算成采样点格子数的整数位移 k_lag。",
+      "plain_en": "Physical arrival-time delay between microphones (seconds/ms) and its integer-sample offset for YIN or GCC-PHAT.",
+      "unit_zh": "秒 (s) / 毫秒 (ms) 与整数样点",
+      "unit_en": "seconds (s) / ms and integer samples",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 37",
+      "disambiguation_zh": "彻底堵死 YIN/GCC-PHAT 滥用裸 \\tau 表示声学滞后，保护正向流时间 \\tau \\in [0,1]（规则 N2）。",
+      "disambiguation_en": "Replaces bare \\tau for acoustic lag in YIN/GCC-PHAT so bare \\tau stays exclusively reserved for flow time (Rule N2)."
+    },
+    {
+      "id": "delta_ppm_sro",
+      "latex": "\\delta_{\\mathrm{ppm}}",
+      "role": "signal_frontend",
+      "name_zh": "双晶振采样率相对时钟漂移率",
+      "name_en": "Relative sample-rate offset (SRO) clock drift",
+      "plain_zh": "麦克风和扬声器各自石英表走得快慢不一的百万分比偏差（如 62.5 ppm），积少成多会让回声消除失锁。",
+      "plain_en": "Parts-per-million clock mismatch between capture and playback oscillators (e.g. 62.5 ppm) that causes AEC drift.",
+      "unit_zh": "百万分比 ppm（10^-6）",
+      "unit_en": "parts per million (ppm, 10^-6)",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 02",
+      "disambiguation_zh": "标量带下标 ppm，与 GRPO 防除零常数 \\delta 及对抗扰动向量 \\boldsymbol{\\delta}_{\\mathrm{adv}} 严格隔离。",
+      "disambiguation_en": "Scalar with subscript ppm, isolated from GRPO stability epsilon \\delta and adversarial waveform vector \\boldsymbol{\\delta}_{\\mathrm{adv}}."
+    },
+    {
+      "id": "alpha_proj_sisdr",
+      "latex": "\\alpha_{\\mathrm{proj}}",
+      "role": "evaluation_metric",
+      "name_zh": "SI-SDR 尺度不变正交投影系数",
+      "name_en": "SI-SDR scale-invariant orthogonal projection factor",
+      "plain_zh": "算增强音频信噪比前，先把干净参考声按最贴合的音量缩放倍率对齐，消除单纯调大音量带来的虚高分。",
+      "plain_en": "Optimal scalar gain <s_hat, s> / ||s||_2^2 aligning target reference amplitude before measuring residual distortion.",
+      "unit_zh": "无量纲实数增益",
+      "unit_en": "dimensionless real gain",
+      "forbidden_bare": true,
+      "red_team_required": true,
+      "primary_chapter": "Ch 31",
+      "disambiguation_zh": "强制带下标 proj，与投机解码接受率 \\alpha、CTC 前向概率 \\alpha_t(s) 及 LoRA \\alpha_{\\mathrm{lora}} 隔离。",
+      "disambiguation_en": "Must carry subscript proj to stay separate from speculative acceptance \\alpha, CTC \\alpha_t(s), and \\alpha_{\\mathrm{lora}}."
+    },
+    {
+      "id": "p_vap_shift",
+      "latex": "p_{\\mathrm{shift}},\\ c_t",
+      "role": "duplex_agent",
+      "name_zh": "VAP 轮次切换概率与 256 态未来窗口编码",
+      "name_en": "VAP turn-shift probability and 256-state future-window code",
+      "plain_zh": "预测未来 2 秒谁会开口的 256 种静音/发声组合编号 c_t，以及汇总出的“该我接话了”净概率 p_shift。",
+      "plain_en": "Discrete 8-bin dual-speaker future activity state c_t in {0,...,255} and marginalized probability p_shift of a turn shift.",
+      "unit_zh": "概率 [0, 1] 与整数态 {0, ..., 255}",
+      "unit_en": "probability in [0, 1] and integer state {0, ..., 255}",
+      "forbidden_bare": false,
+      "red_team_required": false,
+      "primary_chapter": "Ch 18",
+      "disambiguation_zh": "小写 c_t 表 VAP 离散态，与流式缓存窗宽大写 C_{\\mathrm{chunk}} 及声道数 C 自然区分。",
+      "disambiguation_en": "Lowercase c_t denotes the discrete VAP state, distinct from uppercase channel count C and chunk width C_{\\mathrm{chunk}}."
+    },
+    {
+      "id": "lambda_ilm_elm",
+      "latex": "\\lambda_{\\mathrm{ILM}},\\ \\lambda_{\\mathrm{ELM}}",
+      "role": "asr_alignment",
+      "name_zh": "内部语言模型扣除权重与外部语言模型浅融合权重",
+      "name_en": "Internal LM subtraction weight and external LM shallow-fusion weight",
+      "plain_zh": "换领域识别专业词时，扣掉识别器自带口音偏见的力度 \\lambda_ILM，以及引入外部词典大模型的权重 \\lambda_ELM。",
+      "plain_en": "Decoding weights subtracting the ASR model's internal language prior (\\lambda_ILM) and adding an external LM (\\lambda_ELM).",
+      "unit_zh": "非负实数权重",
+      "unit_en": "non-negative scalar weights",
+      "forbidden_bare": true,
+      "red_team_required": false,
+      "primary_chapter": "Ch 06",
+      "disambiguation_zh": "大写下标 ILM/ELM 与同式概率 P_{\\mathrm{ILM}}, P_{\\mathrm{ELM}} 严格对称，不写小写 \\lambda_{\\mathrm{ilm}}。",
+      "disambiguation_en": "Uppercase subscripts ILM/ELM stay symmetric with P_{\\mathrm{ILM}} and P_{\\mathrm{ELM}} rather than lowercase \\lambda_{\\mathrm{ilm}}."
+    },
+    {
+      "id": "der_decomp",
+      "latex": "\\mathrm{DER},\\ \\mathrm{MS},\\ \\mathrm{FA},\\ \\mathrm{SC}",
+      "role": "evaluation_metric",
+      "name_zh": "说话人日志错率与漏检/虚警/混淆三分解",
+      "name_en": "Diarization Error Rate and Missed/False-Alarm/Confusion breakdown",
+      "plain_zh": "多人录音切分总出错时长占比 DER，精确拆成漏听说话（MS）、把噪音当说话（FA）与张冠李戴（SC）三笔账。",
+      "plain_en": "Total speaker-diarization error decomposed into missed speech (MS), false alarm (FA), and speaker confusion (SC).",
+      "unit_zh": "百分比 % (↓)",
+      "unit_en": "percentage % (↓)",
+      "forbidden_bare": false,
+      "red_team_required": false,
+      "primary_chapter": "Ch 09",
+      "disambiguation_zh": "正体多字母缩写专用于日志时间轴评测，与 WER 编辑操作计数 N_S, N_D, N_I 零冲突。",
+      "disambiguation_en": "Roman multi-letter acronyms for timeline diarization error; zero collision with WER edit counts N_S, N_D, N_I."
+    },
+    {
+      "id": "pi_perm_cpwer",
+      "latex": "\\pi_{\\mathrm{perm}}^*",
+      "role": "evaluation_metric",
+      "name_zh": "多说话人评测最优置换映射",
+      "name_en": "Optimal speaker permutation mapping for cpWER/tcpWER",
+      "plain_zh": "在不知道模型把“甲/乙”编号标成“1/2”还是“2/1”时，用匈牙利算法找到错词最少的那套一一对应关系。",
+      "plain_en": "Minimum-cost bijection in the symmetric group \\mathcal{S}_S aligning predicted speaker labels to reference speakers.",
+      "unit_zh": "置换群 \\mathcal{S}_S 中的双射",
+      "unit_en": "bijection in symmetric group \\mathcal{S}_S",
+      "forbidden_bare": false,
+      "red_team_required": false,
+      "primary_chapter": "Ch 09",
+      "disambiguation_zh": "带下标 perm 隔离强化学习策略 \\pi_\\theta、圆周率 \\pi 及先验概率 \\pi_{\\mathrm{tar}}。",
+      "disambiguation_en": "Subscript perm separates speaker assignment permutations from RL policy \\pi_\\theta, constant \\pi, and priors \\pi_{\\mathrm{tar}}."
+    },
+    {
+      "id": "pi_tar_spf",
+      "latex": "\\pi_{\\mathrm{tar}},\\ \\pi_{\\mathrm{spf}}",
+      "role": "safety_clinical",
+      "name_zh": "声纹验证目标先验与防伪冒名先验概率",
+      "name_en": "Target-speaker and spoofing prior probabilities",
+      "plain_zh": "在真实业务流量里，来访音频本身是本人真声（\\pi_tar）或是伪造攻击（\\pi_spf）的预计比例。",
+      "plain_en": "Operating-point prior probabilities of bona fide target trials (\\pi_tar) and spoofed attack trials (\\pi_spf).",
+      "unit_zh": "概率 (0, 1)",
+      "unit_en": "probabilities in (0, 1)",
+      "forbidden_bare": true,
+      "red_team_required": false,
+      "primary_chapter": "Ch 09",
+      "disambiguation_zh": "强制带下标 tar/spf，防止在含圆周率 \\pi 或策略 \\pi_\\theta 的公式中裸写混淆。",
+      "disambiguation_en": "Must retain subscripts tar/spf to stay distinct from mathematical constant \\pi and RL policy \\pi_\\theta."
+    },
+    {
+      "id": "cu_seqlens",
+      "latex": "\\mathrm{cu\\_seqlens}",
+      "role": "attention_arch",
+      "name_zh": "变长打包样本边界累积前缀和数组",
+      "name_en": "Cumulative sequence-length offsets for variable-length packing",
+      "plain_zh": "把多段长短不一的录音首尾拼接塞进同一条计算流水线时，用来标出“每段话从哪起、到哪停”的边界刻度表。",
+      "plain_en": "Prefix-sum boundary index array telling FlashAttention varlen kernels where each packed utterance starts and ends.",
+      "unit_zh": "非递减整数数组 (int32, 长度 B+1)",
+      "unit_en": "non-decreasing int32 array of length B+1",
+      "forbidden_bare": false,
+      "red_team_required": false,
+      "primary_chapter": "Ch 23",
+      "disambiguation_zh": "与 TMRoPE 跨样本归零复位协同使用，防止注意力越过样本边界串音。",
+      "disambiguation_en": "Paired with per-sample TMRoPE resets to prevent cross-utterance attention leakage inside packed batches."
+    },
+    {
+      "id": "delta_lat_stream",
+      "latex": "\\Delta_{\\mathrm{lat}}",
+      "role": "asr_alignment",
+      "name_zh": "流式延迟条件化目标偏移",
+      "name_en": "Target streaming-latency conditioning offset",
+      "plain_zh": "告诉单个流式识别模型“今天你想快出字（低延迟）还是多等半秒求更准（高延迟）”的实时调节旋钮。",
+      "plain_en": "Explicit target-latency conditioning value (e.g. via AdaRMSNorm in Voxtral-Realtime) trading latency against accuracy.",
+      "unit_zh": "毫秒 (ms) 或帧步",
+      "unit_en": "milliseconds (ms) or frame steps",
+      "forbidden_bare": true,
+      "red_team_required": false,
+      "primary_chapter": "Ch 07",
+      "disambiguation_zh": "带下标 lat 区别于码本偏移 \\Delta_q、轮次停顿 \\Delta_{\\mathrm{TRP}} 与到达时间差 \\Delta t_{\\mathrm{tdoa}}。",
+      "disambiguation_en": "Subscript lat separates latency conditioning from codebook lag \\Delta_q, turn gap \\Delta_{\\mathrm{TRP}}, and TDOA \\Delta t_{\\mathrm{tdoa}}."
+    },
+    {
+      "id": "delta_blind_audio",
+      "latex": "\\Delta_{\\mathrm{blind}},\\ \\Delta_{\\mathrm{audio}}",
+      "role": "evaluation_metric",
+      "name_zh": "句级反事实遮音对数似然差与数据集级净声学增益",
+      "name_en": "Utterance-level blind-audio log-likelihood delta and dataset net acoustic gain",
+      "plain_zh": "把音频静音遮掉后再考同一道题，对比“听见声音”和“闭眼瞎猜”的得分差，戳穿只靠文字常识背题的假听力。",
+      "plain_en": "Performance gap between real-audio and muted/shuffled counterfactual runs, exposing text-only shortcutting.",
+      "unit_zh": "纳特 (nats) 与百分点 (%)",
+      "unit_en": "nats and percentage points (%)",
+      "forbidden_bare": true,
+      "red_team_required": false,
+      "primary_chapter": "Ch 31",
+      "disambiguation_zh": "带下标 blind/audio 与时间延迟 \\Delta_* 族隔离，配合 MGRD 门限 \\theta_g 构成听觉忠实度校验闭环。",
+      "disambiguation_en": "Subscripts blind/audio keep acoustic-grounding deltas separate from timing lags \\Delta_* and pair with MGRD threshold \\theta_g."
+    },
+    {
+      "id": "sigma_min_cfm",
+      "latex": "\\sigma_{\\min}",
+      "role": "generation_guidance",
+      "name_zh": "OT-CFM 终点最小噪声平滑尺度",
+      "name_en": "OT-CFM minimum endpoint noise scale",
+      "plain_zh": "流匹配路径走到终点 \\tau=1 时保留的一丝极微弱噪声底（常见 1e-4），防止除法分母归零引起梯度爆炸。",
+      "plain_en": "Small non-zero terminal noise floor (e.g. 1e-4) in \\sigma_\\tau = 1 - (1 - \\sigma_{\\min})\\tau preventing singular endpoints.",
+      "unit_zh": "极小正实数（典型 10^-4）",
+      "unit_en": "tiny positive scalar (typically 10^-4)",
+      "forbidden_bare": true,
+      "red_team_required": false,
+      "primary_chapter": "Ch 35",
+      "disambiguation_zh": "遵守同章 \\sigma 消歧铁律，与奖励标准差 \\sigma_R、注入噪声 \\sigma_{\\mathrm{inj}} 及 Sigmoid 隔离。",
+      "disambiguation_en": "Follows the \\sigma disambiguation rule, separate from \\sigma_R, \\sigma_{\\mathrm{inj}}, and logistic sigmoid."
+    },
+    {
+      "id": "gamma_lufs_gate",
+      "latex": "\\Gamma_a,\\ \\Gamma_r,\\ \\mathrm{LUFS}",
+      "role": "evaluation_metric",
+      "name_zh": "ITU-R BS.1770 响度绝对门控、相对门控与综合响度",
+      "name_en": "ITU-R BS.1770 absolute/relative loudness gates and integrated LUFS",
+      "plain_zh": "先过滤掉纯静音段（绝对门控 -70 LKFS）和太轻的背景气口（相对门控 -10 LU），再算人耳真正感受到的综合音量。",
+      "plain_en": "Two-stage loudness gating (-70 LKFS absolute, -10 LU relative) defining broadcast-standard integrated loudness in LUFS.",
+      "unit_zh": "LKFS / LU / LUFS（对数响度单位）",
+      "unit_en": "LKFS / LU / LUFS (logarithmic loudness units)",
+      "forbidden_bare": false,
+      "red_team_required": false,
+      "primary_chapter": "Ch 31",
+      "disambiguation_zh": "大写 \\Gamma_a, \\Gamma_r 全书零冲突，与小写 SimPO 边际 \\gamma 和 CTC 后验 \\gamma_t(c) 清晰区分。",
+      "disambiguation_en": "Uppercase \\Gamma_a, \\Gamma_r have zero collisions across the book and remain distinct from lowercase \\gamma."
+    },
+    {
+      "id": "r_rubric_audio",
+      "latex": "R_{\\mathrm{rubric}},\\ w_k,\\ \\lambda_{\\mathrm{rub}}",
+      "role": "rl_alignment",
+      "name_zh": "AudioRubrics 评分卡聚合奖励、有符号细则权重与融合系数",
+      "name_en": "AudioRubrics checklist reward, signed criterion weight, and mixing coefficient",
+      "plain_zh": "把“语气对不对、有没有幻觉、是否漏关键信息”拆成逐条打勾的加分项（w_k>0）与扣分项（w_k<0），汇总成可验证奖励。",
+      "plain_en": "Structured checklist reward aggregating signed per-criterion weights w_k (positive rewards, negative penalties) with blend weight \\lambda_{\\mathrm{rub}}.",
+      "unit_zh": "归一化标量奖励与实数权重",
+      "unit_en": "normalized scalar reward and real weights",
+      "forbidden_bare": false,
+      "red_team_required": false,
+      "primary_chapter": "Ch 26",
+      "disambiguation_zh": "采用有符号权重 w_k 直接消除多余符号 s_k，融合系数记 \\lambda_{\\mathrm{rub}} 避免与 SimPO \\gamma 撞车。",
+      "disambiguation_en": "Signed weights w_k eliminate redundant sign variable s_k, and \\lambda_{\\mathrm{rub}} avoids colliding with SimPO margin \\gamma."
+    },
+    {
+      "id": "delta_adv_eps",
+      "latex": "\\boldsymbol{\\delta}_{\\mathrm{adv}},\\ \\epsilon_{\\mathrm{adv}}",
+      "role": "safety_clinical",
+      "name_zh": "对抗波形扰动向量与 L-infinity 扰动预算",
+      "name_en": "Adversarial waveform perturbation vector and L-infinity perturbation budget",
+      "plain_zh": "偷偷叠加在正常语音上、人耳几乎听不出异样却能让模型误判或越狱的微小噪声向量及其最大振幅上限。",
+      "plain_en": "Imperceptible additive waveform perturbation vector and its maximum elementwise amplitude bound for audio jailbreaks.",
+      "unit_zh": "波形向量（长度 N_sig）与无量纲幅值上限",
+      "unit_en": "waveform vector (length N_sig) and dimensionless amplitude bound",
+      "forbidden_bare": true,
+      "red_team_required": false,
+      "primary_chapter": "Ch 27",
+      "disambiguation_zh": "粗体向量 \\boldsymbol{\\delta}_{\\mathrm{adv}} 与标量时钟漂移 \\delta_{\\mathrm{ppm}}、GRPO 分母 \\delta 严格分轨；预算 \\epsilon_{\\mathrm{adv}} 与 RL 裁剪界隔离。",
+      "disambiguation_en": "Bold vector \\boldsymbol{\\delta}_{\\mathrm{adv}} stays separate from scalar \\delta_{\\mathrm{ppm}} and GRPO \\delta; \\epsilon_{\\mathrm{adv}} is distinct from RL clip bounds."
+    }
+  ],
+  "v3_source_reference": "chapters/38_appendix-symbols-math.md",
+  "red_team_required_ids": [
+    "tau_flow",
+    "tau_rev",
+    "tau_mask",
+    "sigma_r_std",
+    "sigmoid_fn",
+    "sigma_inj",
+    "m_hops",
+    "m_vol",
+    "s_step",
+    "s_spec",
+    "s_sm_part",
+    "q_attn",
+    "q_int_tensor",
+    "q_rot_matrix",
+    "n_h",
+    "n_kv",
+    "vram_kv",
+    "t_temp",
+    "pi_beh_stale",
+    "q_safe_proj",
+    "theta_sv",
+    "theta_jmp",
+    "theta_g_mgrd",
+    "r_alpha_lora",
+    "eps_dapo_gspo",
+    "c_cache_aware",
+    "beta_dcf",
+    "delta_tdoa_klag",
+    "delta_ppm_sro",
+    "alpha_proj_sisdr"
+  ],
+  "local_scope_disambiguation_tier_c": [
+    {
+      "chapter": "Ch 02",
+      "latex": "c_k",
+      "note_zh": "DCT-II 正交归一化系数（替代撞旧轴承角的 \\alpha_c）",
+      "note_en": "DCT-II orthonormal scaling coefficient (replaces \\alpha_c)"
+    },
+    {
+      "chapter": "Ch 03",
+      "latex": "\\xi,\\ \\alpha_{\\mathrm{os}},\\ \\theta_{\\mathrm{on}},\\ \\theta_{\\mathrm{off}}",
+      "note_zh": "先验信噪比、谱减过减因子与 VAD 施密特滞回双门限",
+      "note_en": "A priori SNR, spectral-subtraction oversubtraction factor, and VAD hysteresis thresholds"
+    },
+    {
+      "chapter": "Ch 05",
+      "latex": "\\lambda_{\\mathrm{div}},\\ \\mathcal{Q}_t,\\ \\alpha_{\\mathrm{mask}},\\ \\mathbf{C}",
+      "note_zh": "wav2vec 2.0 多样性损权重与负例集、HuBERT 掩码帧权与 BEST-RQ 随机码本",
+      "note_en": "wav2vec 2.0 diversity weight and distractor set, HuBERT masked-frame weight, and BEST-RQ random codebook"
+    },
+    {
+      "chapter": "Ch 06",
+      "latex": "\\gamma_t(c),\\ \\beta_{\\mathrm{len}},\\ P_{\\mathrm{gen}}",
+      "note_zh": "CTC 帧后验、ILME 长度奖励权与 TCPGen 生成门概率",
+      "note_en": "CTC frame posterior, ILME length bonus weight, and TCPGen generation gate probability"
+    },
+    {
+      "chapter": "Ch 09",
+      "latex": "\\theta_{y_i},\\ m,\\ u_t(s),\\ \\boldsymbol{\\gamma}_{\\mathrm{film}},\\ \\boldsymbol{\\beta}_{\\mathrm{film}},\\ \\theta_v,\\ \\theta_a,\\ \\alpha_g",
+      "note_zh": "AAM 类夹角与间隔、Sortformer 排他纯净分、PSE FiLM 仿射向量、AV-TSE 双门限与 Whisper-Flamingo 零初始化门",
+      "note_en": "AAM class angle/margin, Sortformer exclusivity score, PSE FiLM affine vectors, AV-TSE thresholds, and Whisper-Flamingo zero-init gate"
+    },
+    {
+      "chapter": "Ch 12",
+      "latex": "\\alpha_t,\\ \\beta_t,\\ \\lambda_j^{\\mathrm{sec}},\\ \\lambda_m",
+      "note_zh": "Gated DeltaNet 遗忘/写入门、TMRoPE 物理波长与分模态 MoE 权重",
+      "note_en": "Gated DeltaNet forget/write gates, TMRoPE physical wavelength, and modality-specific MoE weight"
+    },
+    {
+      "chapter": "Ch 16",
+      "latex": "\\gamma_{\\mathrm{sae}},\\ r_{\\mathrm{safe}}",
+      "note_zh": "AudioSAE 激活干预系数与 SARSteer 安全子空间 SVD 截断秩",
+      "note_en": "AudioSAE steering coefficient and SARSteer truncated SVD rank"
+    },
+    {
+      "chapter": "Ch 21",
+      "latex": "\\theta_{\\mathrm{cov}}",
+      "note_zh": "打断回滚 played_ms 词覆盖截断阈值",
+      "note_en": "Word-coverage truncation threshold for played_ms barge-in rollback"
+    },
+    {
+      "chapter": "Ch 25-26",
+      "latex": "C_{\\mathrm{is}},\\ \\lambda_{\\mathrm{len}}",
+      "note_zh": "异步离策重要性采样截断上限与 AudioRubrics 长度惩罚权重",
+      "note_en": "Async off-policy importance-sampling clip cap and AudioRubrics length-penalty weight"
+    },
+    {
+      "chapter": "Ch 28",
+      "latex": "C_{\\mathrm{llr}},\\ \\alpha_{\\mathrm{mc}}",
+      "note_zh": "ASVspoof 校准对数似然比损失与 McAdams 极角弯曲系数",
+      "note_en": "ASVspoof calibrated log-likelihood-ratio cost and McAdams pole-angle warping factor"
+    },
+    {
+      "chapter": "Ch 31",
+      "latex": "\\beta_{\\mathrm{clip}}",
+      "note_zh": "STOI 局部失真限幅下界（-15 dB）",
+      "note_en": "STOI lower clipping bound for local distortion (-15 dB)"
+    },
+    {
+      "chapter": "Ch 35-36",
+      "latex": "s,\\ w_{\\mathrm{spk}},\\ w_{\\mathrm{txt}},\\ \\lambda_{\\mathrm{aux}}",
+      "note_zh": "Sway Sampling 采样偏斜参数、Dual-CFG 音色/文本双权重与 SAM Audio 事件辅助损权重",
+      "note_en": "Sway Sampling schedule skew, Dual-CFG speaker/text guidance weights, and SAM Audio auxiliary event-loss weight"
     }
   ]
 }

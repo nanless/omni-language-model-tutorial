@@ -21,6 +21,21 @@ ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DEFAULT_EDITION_CUTOFF_DATE = "2026-12-25"
 DEFAULT_WORKFLOW_STAGE = "zh_rewrite"
 VALID_WORKFLOW_STAGES = frozenset({"zh_rewrite", "bilingual_release"})
+DEFAULT_PDF_DELIVERY_MODE = "local"
+VALID_PDF_DELIVERY_MODES = frozenset({"local", "release-manifest"})
+
+# v3.0 9-volume mutually exclusive equation prefix grammar (90 file-level prefixes, R14-04 §4.3):
+# Vol.0: 0, 0a..0c (4) | Ch01-37: 1..37 (37) | AppA-C: A, B, C (3) |
+# Vol.7 exercises: S1..S38 (38) | Vol.8 handbooks: H0..H7 (8) => 90 unique namespaces.
+V3_EQ_PREFIX_PAT = r"(?:0[a-c]?|[1-9]|[12]\d|3[0-7]|[ABC]|S(?:[1-9]|[12]\d|3[0-8])|H[0-7])"
+V3_EQ_PREFIX_RE = re.compile(rf"^{V3_EQ_PREFIX_PAT}$")
+
+DEFAULT_FIGURE_HOST_DIRS: tuple[str, ...] = (
+    "chapters/",
+    "exercises/",
+    "docs/extensions/",
+    "ecosystem/",
+)
 
 DEFAULT_QUALITY_FLOORS: dict[str, int] = {
     "min_chapters": 26,
@@ -125,9 +140,123 @@ def v2_architecture(manifest: dict | None = None) -> dict:
     return arch if isinstance(arch, dict) else {}
 
 
+def v3_architecture(manifest: dict | None = None) -> dict:
+    data = manifest if manifest is not None else load_manifest()
+    arch = data.get("v3_architecture")
+    return arch if isinstance(arch, dict) else {}
+
+
+def is_v3_active(manifest: dict | None = None) -> bool:
+    return v3_architecture(manifest).get("active") is True
+
+
+def active_architecture(manifest: dict | None = None) -> dict:
+    data = manifest if manifest is not None else load_manifest()
+    return v3_architecture(data) if is_v3_active(data) else v2_architecture(data)
+
+
+def pdf_delivery_mode(manifest: dict | None = None) -> str:
+    data = load_manifest() if manifest is None else manifest
+    val = data.get("pdf_delivery_mode")
+    if val is None:
+        return DEFAULT_PDF_DELIVERY_MODE
+    if not isinstance(val, str) or val not in VALID_PDF_DELIVERY_MODES:
+        raise ValueError(
+            f"Invalid pdf_delivery_mode in book_manifest.json: {val!r} "
+            f"(expected one of {sorted(VALID_PDF_DELIVERY_MODES)})"
+        )
+    return val
+
+
 def pdf_volumes(manifest: dict | None = None) -> dict[str, dict]:
     vols = v2_architecture(manifest).get("pdf_volumes")
     return vols if isinstance(vols, dict) else {}
+
+
+def active_volume_keys(manifest: dict | None = None) -> list[str]:
+    vols = active_architecture(manifest).get("pdf_volumes")
+    return list(vols.keys()) if isinstance(vols, dict) else []
+
+
+def volume_pdf_gates(manifest: dict | None = None, volume_key: str = "") -> dict[str, int | float]:
+    """Return per-volume PDF quality gates for `volume_key`.
+
+    Searches active architecture first, then falls back to `v3_architecture` and
+    `v2_architecture` so v3 gates can be validated even while `v3_architecture.active`
+    remains `false`. For legacy v2 volumes without an explicit `pdf_gates` block,
+    synthesizes compatible defaults from `quality_floors` and `pdf_max_bytes`.
+    """
+    data = load_manifest() if manifest is None else manifest
+    if not isinstance(volume_key, str) or not volume_key:
+        raise KeyError(f"Unknown volume_key in book_manifest.json: {volume_key!r}")
+
+    vol_spec: dict | None = None
+    for arch in (active_architecture(data), v3_architecture(data), v2_architecture(data)):
+        vols = arch.get("pdf_volumes") if isinstance(arch, dict) else None
+        if isinstance(vols, dict) and volume_key in vols and isinstance(vols[volume_key], dict):
+            vol_spec = vols[volume_key]
+            break
+
+    if vol_spec is None:
+        raise KeyError(f"Unknown volume_key in book_manifest.json: {volume_key!r}")
+
+    explicit = vol_spec.get("pdf_gates")
+    if isinstance(explicit, dict) and explicit:
+        return dict(explicit)
+
+    floors = quality_floors(data)
+    max_bytes = data.get("pdf_max_bytes")
+    return {
+        "min_pages": int(floors["pdf_min_pages"]),
+        "min_formulas": int(floors["pdf_min_formulas"]),
+        "max_bytes": int(max_bytes) if isinstance(max_bytes, int) and not isinstance(max_bytes, bool) else 52428800,
+        "min_ctm": 0.74,
+    }
+
+
+def retired_lab_redirects(manifest: dict | None = None) -> dict[str, dict]:
+    """Return retired browser-lab redirect specifications (`sim02/sim14/sim18/sim19`)."""
+    data = load_manifest() if manifest is None else manifest
+    raw = v3_architecture(data).get("retired_lab_redirects")
+    if not isinstance(raw, dict):
+        raw = data.get("retired_lab_redirects")
+    if not isinstance(raw, dict):
+        return {}
+    return copy.deepcopy(raw)
+
+
+def all_appendix_entries(manifest: dict | None = None) -> list[dict]:
+    """Return all authored appendix chapter entries from `book_manifest.json`."""
+    entries: list[dict] = []
+    for ch in authored_chapters(manifest):
+        cid = str(ch.get("id", ""))
+        fname = str(ch.get("file", ""))
+        if cid.startswith("appendix_") or "appendix" in fname.lower():
+            entries.append(ch)
+    return entries
+
+
+def valid_figure_host_dirs(manifest: dict | None = None) -> tuple[str, ...]:
+    """Return normalized repository-relative directories allowed to host/reference figures."""
+    data = load_manifest() if manifest is None else manifest
+    dirs: list[str] = list(DEFAULT_FIGURE_HOST_DIRS)
+    v3 = v3_architecture(data)
+    for key in ("extension_pages", "ecosystem_pages"):
+        pages = v3.get(key)
+        if not isinstance(pages, list):
+            continue
+        for page in pages:
+            if not isinstance(page, str) or "/" not in page:
+                continue
+            parent = page.rsplit("/", 1)[0].strip("/") + "/"
+            if parent and parent not in dirs:
+                dirs.append(parent)
+    return tuple(dirs)
+
+
+def v3_equation_prefix_regex() -> re.Pattern[str]:
+    """Return the compiled regex matching the 90 mutually exclusive v3 equation prefixes."""
+    return V3_EQ_PREFIX_RE
 
 
 def authored_exercise_docs(manifest: dict | None = None) -> list[dict]:
@@ -248,11 +377,20 @@ def manifest_figure_html_ids(manifest: dict | None = None) -> frozenset[str]:
 
 
 def pdf_manifest_digest_bytes(manifest: dict | None = None) -> bytes:
-    """Canonical UTF-8 JSON bytes of `book_manifest.json` excluding non-print `code_pkg` bindings."""
+    """Canonical UTF-8 JSON bytes of `book_manifest.json` excluding non-print bindings.
+
+    Strips non-print `code_pkg` bindings. While `v3_architecture.active` is `False`,
+    also strips the inactive `v3_architecture` block (and default `pdf_delivery_mode="local"`)
+    so existing v2.1.0 PDF `/SourceDigest` checks remain bit-identical until v3 activates.
+    """
     data = copy.deepcopy(manifest if manifest is not None else load_manifest())
     chapters = data.get("chapters")
     if isinstance(chapters, list):
         for ch in chapters:
             if isinstance(ch, dict):
                 ch.pop("code_pkg", None)
+    if not is_v3_active(data):
+        data.pop("v3_architecture", None)
+        if data.get("pdf_delivery_mode") == DEFAULT_PDF_DELIVERY_MODE:
+            data.pop("pdf_delivery_mode", None)
     return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

@@ -12,6 +12,7 @@
   "pdf_filename_en": "omni-lm-tutorial-en.pdf",
   "pdf_max_bytes": 52428800,
   "pdf_warn_bytes": 48234496,
+  "pdf_delivery_mode": "local",
   "chapter_soft_kb": 235,
   "chapter_hard_kb": 250,
   "quality_floors": {
@@ -420,6 +421,358 @@
         ]
       }
     ]
+  },
+  "v3_architecture": {
+    "active": false,
+    "edition": "3.0",
+    "pdf_distribution_mode": "github_releases",
+    "pdf_volumes": {
+      "vol0_beginner_ramp": {
+        "volume_code": "Vol.0",
+        "slug": "vol0",
+        "title_zh": "导引卷 · 声音、频谱与语音大模型入门",
+        "title_en": "Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs",
+        "chapters": [
+          "overview",
+          "quickstart",
+          "ch00b",
+          "ch00c"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 102,
+        "hard_cap_kb": 112,
+        "pdf_gates": {
+          "min_pages": 34,
+          "max_pages": 70,
+          "min_formulas": 80,
+          "min_lbody": 40,
+          "min_bookmarks": 20,
+          "max_bytes": 10485760,
+          "min_ctm": 0.74
+        }
+      },
+      "vol1_perception_asr": {
+        "volume_code": "Vol.1",
+        "slug": "vol1",
+        "title_zh": "卷一 · 声学基础、前端门控、自监督表征、语音识别与多说话人处理",
+        "title_en": "Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing",
+        "chapters": [
+          "ch01",
+          "ch02",
+          "ch03",
+          "ch04",
+          "ch05",
+          "ch06",
+          "ch07",
+          "ch08",
+          "ch09"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 636,
+        "hard_cap_kb": 675,
+        "pdf_gates": {
+          "min_pages": 185,
+          "max_pages": 340,
+          "min_formulas": 1100,
+          "min_lbody": 200,
+          "min_bookmarks": 90,
+          "max_bytes": 20971520,
+          "min_ctm": 0.74
+        }
+      },
+      "vol2_thinker_brain": {
+        "volume_code": "Vol.2",
+        "slug": "vol2",
+        "title_zh": "卷二 · 通用音频理解、副语言、全模态主干架构、声学推理与可解释性",
+        "title_en": "Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability",
+        "chapters": [
+          "ch10",
+          "ch11",
+          "ch12",
+          "ch13",
+          "ch14",
+          "ch15",
+          "ch16"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 514,
+        "hard_cap_kb": 545,
+        "pdf_gates": {
+          "min_pages": 150,
+          "max_pages": 280,
+          "min_formulas": 900,
+          "min_lbody": 160,
+          "min_bookmarks": 70,
+          "max_bytes": 20971520,
+          "min_ctm": 0.74
+        }
+      },
+      "vol3_duplex_agent_serving": {
+        "volume_code": "Vol.3",
+        "slug": "vol3",
+        "title_zh": "卷三 · 流式语音输出、全双工实时交互、语音智能体与流式推理服务",
+        "title_en": "Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving",
+        "chapters": [
+          "ch17",
+          "ch18",
+          "ch19",
+          "ch20",
+          "ch21",
+          "ch22"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 468,
+        "hard_cap_kb": 500,
+        "pdf_gates": {
+          "min_pages": 135,
+          "max_pages": 255,
+          "min_formulas": 800,
+          "min_lbody": 150,
+          "min_bookmarks": 60,
+          "max_bytes": 20971520,
+          "min_ctm": 0.74
+        }
+      },
+      "vol4_training_rl_safety": {
+        "volume_code": "Vol.4",
+        "slug": "vol4",
+        "title_zh": "卷四 · 多模态预训练、监督微调、在线强化学习与音频安全",
+        "title_en": "Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety",
+        "chapters": [
+          "ch23",
+          "ch24",
+          "ch25",
+          "ch26",
+          "ch27",
+          "ch28"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 442,
+        "hard_cap_kb": 475,
+        "pdf_gates": {
+          "min_pages": 130,
+          "max_pages": 240,
+          "min_formulas": 750,
+          "min_lbody": 140,
+          "min_bookmarks": 60,
+          "max_bytes": 20971520,
+          "min_ctm": 0.74
+        }
+      },
+      "vol5_datasets_benchmarks": {
+        "volume_code": "Vol.5",
+        "slug": "vol5",
+        "title_zh": "卷五 · 音频语料体系、评测基准与多模型难例剖析",
+        "title_en": "Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies",
+        "chapters": [
+          "ch29",
+          "ch30",
+          "ch31",
+          "ch32",
+          "ch33",
+          "ch34"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 464,
+        "hard_cap_kb": 495,
+        "pdf_gates": {
+          "min_pages": 135,
+          "max_pages": 250,
+          "min_formulas": 450,
+          "min_lbody": 150,
+          "min_bookmarks": 60,
+          "max_bytes": 20971520,
+          "min_ctm": 0.74
+        }
+      },
+      "vol6_electives_gen_spatial": {
+        "volume_code": "Vol.6",
+        "slug": "vol6",
+        "title_zh": "卷六 · 选修扩展：声学生成模型、音乐分离与空间具身交互",
+        "title_en": "Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio",
+        "chapters": [
+          "ch35",
+          "ch36",
+          "ch37"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 216,
+        "hard_cap_kb": 235,
+        "pdf_gates": {
+          "min_pages": 70,
+          "max_pages": 145,
+          "min_formulas": 350,
+          "min_lbody": 70,
+          "min_bookmarks": 30,
+          "max_bytes": 14680064,
+          "min_ctm": 0.74
+        }
+      },
+      "vol7_workbook_appendices": {
+        "volume_code": "Vol.7",
+        "slug": "vol7",
+        "title_zh": "卷七 · 分章习题全解、系统设计案例与数学工程附录",
+        "title_en": "Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices",
+        "chapters": [
+          "appendix_a",
+          "appendix_b",
+          "appendix_c"
+        ],
+        "research_handbooks": [],
+        "include_exercise_books": true,
+        "include_capstones": true,
+        "target_kb": 668,
+        "hard_cap_kb": 700,
+        "pdf_gates": {
+          "min_pages": 220,
+          "max_pages": 340,
+          "min_formulas": 1900,
+          "min_lbody": 330,
+          "min_bookmarks": 75,
+          "max_bytes": 20971520,
+          "min_ctm": 0.74
+        }
+      },
+      "vol8_handbooks_workshops": {
+        "volume_code": "Vol.8",
+        "slug": "vol8",
+        "title_zh": "卷八 · 源码解析、模型配置、复现指南与实战手册",
+        "title_en": "Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops",
+        "chapters": [],
+        "research_handbooks": [
+          "hb00",
+          "hb01",
+          "hb02",
+          "hb03",
+          "hb04",
+          "hb05",
+          "hb06",
+          "hb07"
+        ],
+        "include_exercise_books": false,
+        "include_capstones": false,
+        "target_kb": 640,
+        "hard_cap_kb": 680,
+        "pdf_gates": {
+          "min_pages": 190,
+          "max_pages": 325,
+          "min_formulas": 550,
+          "min_lbody": 220,
+          "min_bookmarks": 70,
+          "max_bytes": 20971520,
+          "min_ctm": 0.74
+        }
+      }
+    },
+    "retired_lab_redirects": {
+      "sim02_frontend_mel_rf.html": {
+        "id": "sim02",
+        "source": "assets/readme/lab/sim02_frontend_mel_rf.html",
+        "default_target": "sim01_math_sampling_stft_rope.html?tab=mel_rf",
+        "default_target_path": "assets/readme/lab/sim01_math_sampling_stft_rope.html",
+        "default_tab": "mel_rf",
+        "tab_routes": {
+          "rf": "sim01_math_sampling_stft_rope.html?tab=rf",
+          "conv": "sim01_math_sampling_stft_rope.html?tab=rf",
+          "receptive": "sim01_math_sampling_stft_rope.html?tab=rf"
+        },
+        "preserve_params": [
+          "lang",
+          "embed",
+          "theme"
+        ]
+      },
+      "sim14_masked_diffusion_lm.html": {
+        "id": "sim14",
+        "source": "assets/readme/lab/sim14_masked_diffusion_lm.html",
+        "default_target": "lab03_flow_matching_ode.html?tab=mdlm",
+        "default_target_path": "assets/readme/lab/lab03_flow_matching_ode.html",
+        "default_tab": "mdlm",
+        "tab_routes": {
+          "sigma": "lab03_flow_matching_ode.html?tab=sigma",
+          "vae": "lab03_flow_matching_ode.html?tab=sigma",
+          "continuous": "lab03_flow_matching_ode.html?tab=sigma"
+        },
+        "preserve_params": [
+          "lang",
+          "embed",
+          "theme"
+        ]
+      },
+      "sim18_duplex_timeline_microscope.html": {
+        "id": "sim18",
+        "source": "assets/readme/lab/sim18_duplex_timeline_microscope.html",
+        "default_target": "lab04_duplex_latency_bargein.html?tab=microscope",
+        "default_target_path": "assets/readme/lab/lab04_duplex_latency_bargein.html",
+        "default_tab": "microscope",
+        "tab_routes": {},
+        "preserve_params": [
+          "lang",
+          "embed",
+          "theme"
+        ]
+      },
+      "sim19_serving_rl_step_sandbox.html": {
+        "id": "sim19",
+        "source": "assets/readme/lab/sim19_serving_rl_step_sandbox.html",
+        "default_target": "lab06_quantization_vram_spatial.html?tab=serving",
+        "default_target_path": "assets/readme/lab/lab06_quantization_vram_spatial.html",
+        "default_tab": "serving",
+        "tab_routes": {
+          "grpo": "lab05_grpo_diffro_alignment.html?tab=grpo",
+          "rl": "lab05_grpo_diffro_alignment.html?tab=grpo",
+          "judge": "lab05_grpo_diffro_alignment.html?tab=grpo",
+          "ch13": "lab05_grpo_diffro_alignment.html?tab=grpo"
+        },
+        "preserve_params": [
+          "lang",
+          "embed",
+          "theme"
+        ],
+        "note": "Dual-target split: grpo/rl/judge/ch13 -> lab05_grpo_diffro_alignment.html?tab=grpo; default -> lab06_quantization_vram_spatial.html?tab=serving"
+      }
+    },
+    "extension_pages": [
+      "docs/extensions/clinical-neuro-scientific-acoustics.md"
+    ],
+    "ecosystem_pages": [
+      "ecosystem/README.md"
+    ],
+    "quality_floors_v3": {
+      "enforcement_profile": "v3-release",
+      "min_chapters": 44,
+      "min_research_handbooks": 8,
+      "min_exercise_books": 38,
+      "min_exercises": 420,
+      "min_capstones": 16,
+      "min_browser_labs": 6,
+      "min_micro_simulators": 8,
+      "min_micro_toys": 18,
+      "min_workshops": 5,
+      "min_workshop_smoke_tests": 28,
+      "min_figures": 169,
+      "min_quant_reports": 99,
+      "min_paper_figures_tier1": 69,
+      "min_bundled_audio_opus": 120,
+      "min_bundled_audio_wavs": 162,
+      "min_equations": 580,
+      "min_pdf_volumes": 9,
+      "min_lockfile_pinned": 278
+    }
   },
   "denylisted_arxiv_ids": [
     "1906.06735",
