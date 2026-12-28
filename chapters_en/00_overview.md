@@ -1,146 +1,143 @@
-# Omni & Speech Language Model Tutorial: Overview & Course Syllabus
+# Overview: Audience, Prerequisites, and Reading Paths
 
 🌐 [简体中文](../chapters/00_overview.md) ｜ **English**
 
 > **Reading Pace**: 15 min close reading · 3 min listening · 2 min track selection (Information cutoff: 2026-12-25)
 >
-> **Equation numbering**: Equation numbers are stable anchors and are not required to be consecutive; a few chapters skip numbers so that cross-chapter references stay valid.
+> **Equation numbering**: Equation numbers serve as stable cross-chapter anchors rather than strictly consecutive counters, so skipping a number keeps older references valid.
 >
-> **Skip-to-Audio-Delta (for LLM Engineers)**: Already comfortable with Transformers, GQA, and KV caching? Skim Section 1 for the `6,000×` rate gap and three latency tiers, then jump straight into [Chapter 1](01_problem-definition.md) and [Chapters 2–3](02_acoustic-frontends-ssl.md) to pick up acoustic front-ends, neural codecs, and full-duplex timing. If audio signal processing is new to you, start with the four-week roadmap below via the Quickstart.
+> **Skip-to-Audio-Delta (for LLM Engineers)**: Already comfortable with language-model attention and KV caching? Skim Section 1 for the three core audio tensions and latency tiers, check [00c Audio-LLM Interfaces](00c_audio-llm-interfaces-metrics.md) for sequence cliffs and routes, and jump straight into [Vol.1 Ch. 1](01_problem-definition.md) and `Vol.1 Ch02` to fill in the acoustic delta. Complete beginners can read all four Vol.0 chapters in order to build solid intuition in four hours.
 
-Whisper *"rebook my morning flight"* to your phone, and a modern voice assistant has to do far more than transcribe words. It needs to hear the urgency in your voice, separate you from a boarding announcement in the background, and stop speaking the instant you cut in to change your mind. Built as an open-source course paced like Stanford CS224S, this tutorial starts from raw one-dimensional air-pressure samples and moves in physical causal order through speech, general audio, and omni-modal language models—from mathematical foundations to real-time systems engineering.
+Speak *"rebook my morning flight"* to a voice assistant in a noisy terminal, and the system must capture your words over gate announcements, hear the urgency in your tone, and yield the floor the instant you cut in. Built as an open-source textbook for beginners, algorithm researchers, and voice-system engineers, this tutorial walks in physical causal order from raw one-dimensional air-pressure samples through listening, understanding, speaking, and low-latency serving.
 
-Every chapter, zero-GPU Python script, 14 audible failure micro-toys, and 17 interactive browser tools runs on an ordinary CPU laptop. You do not need a GPU or gigabytes of model checkpoints to start. As you read, keep three companions open: the [Interactive Plain-Language Glossary (`glossary.html`)](../site_en/glossary.html), the [Ecosystem & Cost Dashboard (`ecosystem.html`)](../site_en/ecosystem.html#tab-wizard), and the unified command-line launcher `.venv/bin/python scripts/omni_lab.py list --lang en`.
+Beginners often bounce off audio textbooks for two reasons: facing dense equations before ever hearing what audio distortion sounds like, or assuming they must buy an expensive GPU first. Vol.0 removes both barriers. Every core chapter, zero-GPU Python script, audible micro-toy, and offline browser tool runs on an ordinary CPU laptop without multi-gigabyte downloads. Keep three companions nearby: the [Interactive Plain-Language Glossary (`glossary.html`)](../site_en/glossary.html), the [Live Ecosystem Workbench (`ecosystem.html`)](../site_en/ecosystem.html#tab-wizard), and `.venv/bin/python scripts/omni_lab.py list --lang en`.
 
 ![Global Knowledge Relay Map: From 16 kHz Sound Waves to Real-Time Full-Duplex Voice Agents](../figures_en/svg/svg_overview_roadmap.svg)
 
-Read the roadmap above from left to right in physical causal order. First, front-ends and codecs compress continuous `16–24 kHz` waveforms into compact discrete tokens. Next, multi-stream backbones unify listening, speaking, and vision. Finally, real-time duplex control, post-training alignment, and evaluation gates turn research prototypes into shippable voice systems.
+Read the roadmap above from left to right in physical causal order. Microphones first turn continuous air pressure into discrete numbers, front-ends and audio encoders compress long waveforms into compact low-frame-rate sequences, multimodal backbones handle listening, reasoning, and speech generation, and streaming serving plus safety gates carry the system into production.
 
 ---
 
 <a name="sec-1"></a>
 
-## 1. The Three Hard Problems This Course Solves
+## 1. Three Hard Tensions This Course Solves
 
-Classic voice assistants wire three separate systems in series: automatic speech recognition (`ASR`), a text large language model (`LLM`), and text-to-speech (`TTS`). Talking to such a pipeline feels like using a walkie-talkie. You finish a sentence, wait for silence detection, wait for transcription, wait for text generation, and wait again for speech synthesis. Along the way, laughter, sarcasm, hesitation, and background acoustics collapse into flat text while serial waits pile past a full second.
+Classic voice assistants chain speech recognition, a text language model, and text-to-speech in series like a walkie-talkie. After you finish speaking, the system waits through a silence pause, converts sound into plain text, thinks in text, and finally reads words aloud. That serial chain creates two built-in flaws: laughter, sighs, stress, and sarcasm vanish the instant speech becomes plain text, and stage-by-stage waiting routinely stacks over a full second of dead air.
 
-Modern speech and omni-modal language models exist to solve the three coupled tensions summarized in Figure 0:
+Modern speech and omni-modal language models tackle three coupled tensions shown in Figure 0:
 
-![Figure 0: Modality rate gap, RVQ bitrate-distortion curve, and full-duplex latency comparison](../figures_en/fig00_omni_overview.png)
+![Figure 0: Modality rate gap, multi-layer compression distortion, and full-duplex latency comparison](../figures_en/fig00_omni_overview.png)
 
-- **The rate gap (Figure 0, left)**: Everyday speech conveys roughly `4` text tokens per second (`4 tok/s`), yet a `24 kHz` microphone captures `24,000` pressure samples every second. Raw audio is `6,000×` longer than the matching transcript. Successive stages—`100 Hz` log-Mel spectrograms, `50 Hz` self-supervised speech encoders, and `12.5 Hz` neural codecs—compress that stream down to lengths a Transformer backbone can afford.
-- **The bitrate–distortion trade-off (Figure 0, center)**: Quantizing continuous acoustics into discrete IDs via Residual Vector Quantization (`RVQ`) obeys diminishing marginal returns. In a controlled `25 Hz` synthetic-vowel experiment where each codebook stage adds `50 bps`, stepping from Stage 1 to Stage 2 lifts signal-to-noise ratio by `+2.97 dB` (`3.35 → 6.32 dB`). Stepping from Stage 3 to Stage 4 yields only `+1.45 dB` (`7.98 → 9.43 dB`), forcing a tight balance between fidelity and token budget.
-- **Real-time conversational latency (Figure 0, right)**: Human face-to-face turn-taking pauses average around `200 ms`. A classic unoptimized cascade stacks silence endpointing (`300 ms`), transcription (`200 ms`), LLM time to first token (`350 ms`), TTS first packet (`220 ms`), and network buffering (`80 ms`) into `1,150 ms` of dead air. Native full-duplex speech-to-speech (`S2S`) drops the text handoff and processes input and output concurrently, cutting first-audio latency to `320 ms` (`3.59×` faster).
+- **The rate gap (Figure 0, left)**: Everyday speech conveys roughly `4` text tokens per second (`4 tok/s`), yet a `24 kHz` microphone captures `24,000` pressure samples per second—a `6,000x` cliff compressed step by step through `100 Hz` Mel spectrograms, `50 Hz` acoustic encoders, and `12.5 Hz` low-frame-rate codecs.
+- **Bitrate vs. distortion (Figure 0, center)**: Multi-layer discrete compression shows steep diminishing returns. In our `25 Hz` synthetic vowel test (`50 bps` per layer), adding Layer 2 jumps signal-to-noise ratio by `+2.97 dB` (`3.35 -> 6.32 dB`), whereas adding Layer 4 yields only `+1.45 dB` (`7.98 -> 9.43 dB`), forcing a clear quality-vs-rate trade-off.
+- **Real-time latency (Figure 0, right)**: Natural human turn pauses average `~200 ms`. A classic cascade stacks silence waiting (`300 ms`), transcription (`200 ms`), first language-model token (`350 ms`), first speech packet (`220 ms`), and network (`80 ms`) into `1,150 ms`; native full-duplex models listen while speaking and cut first-audio delay including network to `320 ms` (`3.59x` faster).
 
-> Figure 0's SNR curve uses controlled synthetic vowels strictly to isolate rate–distortion mechanics. For real-model leaderboards and matched selection criteria, see [Chapter 15](15_evaluation-benchmarks-selection.md) and the [Ecosystem Dashboard](../site_en/ecosystem.html#tab-sota).
+> The middle panel of Figure 0 uses controlled synthetic vowels solely to isolate rate-distortion trends; real-model matched leaderboards live in `Vol.5 Ch31` and the [Live Ecosystem Workbench](../site_en/ecosystem.html#tab-sota).
 
-Throughout the book, end-to-end Voice-to-Voice (`V2V`) latency follows three canonical tiers (production P95 tail breakdowns live in [Chapter 10](10_voice-agent-engineering.md#sec-10-1) and [Appendix B](22_appendix-guide.md#sec-22-3)):
+Across the tutorial, end-to-end Voice-to-Voice (`V2V`) latency follows three consistent tiers (tail-latency breakdowns live in `Vol.3 Ch19` and [Appendix B](22_appendix-guide.md#sec-22-3)):
 
-| Latency Tier | Representative Total Latency | Conversational Feel & System Profile | Primary Chapters |
+| Latency Tier | Representative Delay | Conversational Feel | Primary Chapters |
 |---|---|---|---|
-| **Classic Unoptimized Cascade** | `1,150 ms` (with conservative silence and network/queue budgets; serial stage medians sum to `785 ms`) | Walkie-talkie turn-taking with noticeable dead air | Fig. 0, `00a`, Ch. 1, 10 |
-| **Optimized Speculative Cascade** | `370–410 ms` | Much snappier via semantic endpointing, speculative LLM pre-generation, and clause-level streaming TTS | Ch. 1, Ch. 10 |
-| **Native Full-Duplex S2S** | `240 ms` on-server; `320 ms` with an `80 ms` network buffer | Phone-call cadence—listening while speaking, approaching the ~`200 ms` human gap | Fig. 0, `00a`, Ch. 1, 9–10 |
+| **Classic Unoptimized Cascade** | `1,150 ms` (stage medians sum to `785 ms`) | Walkie-talkie pauses with noticeable dead air | Fig. 0, `00a`, `00c`, `Vol.1 Ch01`, `Vol.3 Ch19` |
+| **Optimized Speculative Cascade** | `370–410 ms` | Snappy half-duplex via semantic endpointing and streaming speech output | `00c`, `Vol.1 Ch01`, `Vol.3 Ch19` |
+| **Native Full-Duplex S2S** | `240 ms` server; `320 ms` with `80 ms` network | Phone-call cadence—listening while speaking | Fig. 0, `00a`, `00c`, `Vol.1 Ch01`, `Vol.3 Ch18–Ch19` |
 
-> **Preview Card — One 3.20-Second Cafe Order Across All 8 Modules** (lower volume first): listen to [hero_en_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) (*"Please cancel order forty-two... wait, actually send it to the third-floor cafe."*, `16 kHz` mono). This single clip threads through the whole book:
->
-> - **Modules 0–2 (Front-End, Codecs & Core Tasks)**: hear `4×` aliasing and the rate gap, compress the wave via `100 Hz` Mel frames and `12.5 Hz` neural codecs, then transcribe digits and drive flow-matching plus multi-stream backbones.
-> - **Modules 3–4 (Reasoning & Full-Duplex)**: read hesitation and mid-sentence intent shifts, answer in `320 ms`, and yield on real barge-in (`150 ms` engineering target; `170 ms` measured in the stereo clip with fade-out).
-> - **Modules 5–8 (Alignment, Serving & Frontiers)**: filter cafe babble with text-replay SFT and audio RL, guard crisp `/s/` sibilants with mixed precision and four evaluation checks, and bridge into spatial arrays, diffusion LMs, and the four `HB-07` workshops.
+> **3.20-Second Cafe Order Hero Clip Preview** (lower volume before pressing play): Audition our shared course benchmark—[hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) (Mandarin) and [hero_en_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) (*"Please cancel order forty-two... wait, actually send it to the third-floor cafe."*, `16 kHz` mono `3.20 s`). Both clips pack tonal movement, crisp high-frequency sibilants, spoken numerals, and a mid-sentence self-correction pause into one three-second file used across later experiments.
 
 ---
 
 <a name="sec-2"></a>
 
-## 2. Course Syllabus: Three Volumes & 26 Core Chapters
+## 2. Audience, Prerequisites, and the Nine-Volume Plus Live Ecosystem Map
 
-The tutorial separates core principles, frontier recipes, and drills into three companion volumes:
+Before diving in, check your starting point honestly. Reading Vol.0 requires only two light prerequisites: **high-school math basics** (logarithms, powers, and simple averages) and **basic Python syntax** (running scripts and indexing arrays). You need zero contour integrals, zero digital signal processing courses, zero deep-learning frameworks, and zero discrete GPU hardware. Whenever deeper math appears later, the text clearly flags what you can skip on pass one.
 
-- **Volume I (Overview, `00a`, and Chapters 0–16)**: builds the beginner-first core spine covering physical intuition, step-by-step derivations, and engineering trade-offs.
-- **Volume II (Chapters 17–20 plus handbooks `HB-00`–`HB-07`)**: pairs frontier audio modalities with multi-GPU training recipes, source walkthroughs, and production deployment checklists.
-- **Volume III (`exercises_en/` plus Appendices A/B/C)**: holds all 338 zero-GPU exercises and 14 micro-toys alongside global notation tables, the six-layer fault triage tree, and on-demand proofs.
+To keep core theory durable while cloud pricing and model leaderboards move every quarter, the book splits material by half-life into **nine modular volumes (`Vol.0–Vol.8`)** plus an online **Layer-4 Live Ecosystem and Extensions** board. Foundational principles stay inside the printed volumes, multi-GPU source guides live in Vol.8, and volatile pricing, API retirement calendars, and quarterly model picks stay isolated in Layer-4.
 
-| Course Module | Chapters | Core Problems You Will Solve |
-|---|---|---|
-| **Module 0 · Entry & Auditory Intuition** | [Overview](00_overview.md) · [Quickstart `00a`](00a_quickstart.md) · [Ch. 0 Math Foundations](00_math-foundations.md) · [Ch. 1 Problem Definition & Six Paradigms](01_problem-definition.md) | 10-min first listen to acoustic failure modes + 15-min first zero-GPU lab; master sampling, STFT, causal convolutions, attention, and RoPE; budget the rate gap, KV VRAM, and the voice tax |
-| **Module 1 · Front-Ends & Neural Codecs** | [Ch. 2 Acoustic Front-Ends & SSL](02_acoustic-frontends-ssl.md) · [Ch. 3 Neural Codecs & Tokenizers](03_neural-codecs-tokenizers.md) | Compress waveforms down to `50 → 12.5 Hz` representations and discrete codebooks while fixing codebook collapse, flattened lexical tones, and chunk clicks |
-| **Module 2 · Hearing, Speaking & Omni Backbones** | [Ch. 4 ASR, Translation & Speakers](04_asr-translation-speaker.md) · [Ch. 5 Speech Generation & Cloning](05_tts-speech-generation.md) · [Ch. 6 Multi-Stream Omni Architectures](06_multistream-omni-architectures.md) | Connect CTC transcription, OT-CFM flow-matching synthesis, Delay Patterns, 3D TMRoPE, and Thinker–Talker dual-brain decoupling |
-| **Module 3 · Audio Reasoning & AV Generation** | [Ch. 7 Audio Understanding & Reasoning](07_audio-understanding-reasoning.md) · [Ch. 8 Music, SFX & AV Generation](08_music-sfx-av-generation.md) | Catch sarcasm, pauses, and ambient cues without acoustic hallucination; generate beat-stable music and synchronized audio-video scenes |
-| **Module 4 · Full-Duplex & Voice Agents** | [Ch. 9 Full-Duplex Dialogue](09_full-duplex-dialogue.md) · [Ch. 10 Voice Agent Engineering](10_voice-agent-engineering.md) | Separate polite backchannels from true interruptions, hit the `150 ms` yield target (`170 ms` measured clip stop), roll back history by `played_ms`, and budget per-minute call costs |
-| **Module 5 · Data, SFT & Audio RL** | [Ch. 11 Data & Pretraining](11_data-engineering-and-multimodal-pretraining.md) · [Ch. 12 SFT & Preference Alignment](12_multimodal-sft-and-preference.md) · [Ch. 13 Audio Reinforcement Learning](13_audio-reinforcement-learning.md) | Clean wild recordings, prevent catastrophic forgetting with text replay, cure DPO duration bias, and stop GRPO robotic reward hacking |
-| **Module 6 · Streaming Serving, Eval & Safety** | [Ch. 14 Streaming Serving & Quantization](14_streaming-serving-edge.md) · [Ch. 15 Evaluation & Selection](15_evaluation-benchmarks-selection.md) · [Ch. 16 Safety, Watermarking & Privacy](16_safety-watermarking-privacy.md) | Diagnose VRAM bandwidth walls, protect fragile vocoders under mixed quantization, and apply four evaluation red lines plus four-layer license gates |
-| **Module 7 · Frontier Topics (Elective)** | [Ch. 17 Continuous & Diffusion Audio LM](17_continuous-and-diffusion-audio-lm.md) · [Ch. 18 Spatial Sound & Arrays](18_spatial-array-enhancement-bridge.md) · [Ch. 19 Embodied AV & GUI Agents](19_embodied-av-avatars-gui-agents.md) · [Ch. 20 Clinical, Neuro & Scientific Acoustics](20_clinical-neuro-and-scientific-acoustics.md) | Explore tokenizer-free continuous/diffusion audio, the `5 ms` hearing-aid latency floor, robot emergency stops, clinical speech, and industrial fault acoustics |
-| **Module 8 · Reference Appendices & Handbooks** | [App. A Symbols & Axes](21_appendix-symbols-math.md) · [App. B Triage & Guide](22_appendix-guide.md) · [App. C Advanced Proofs](23_appendix-advanced-math.md) · [`HB-00`–`HB-07` Handbooks](../codes/chapters/ch00/research_en/README.md) | Look up global notation, run the six-layer production triage tree, verify advanced proofs, and ship the `HB-07` Voice Agent capstone |
+| Volume / Layer | Core Focus and Problems Solved | Repository Entry Points | Safe to Skip on Pass One? |
+|---|---|---|---|
+| **Vol.0 · Beginner Ramp** | Four-hour zero-GPU on-ramp: course guide, setup and VRAM budgets, audio I/O and spectrogram troubleshooting, audio-LLM interfaces, and `Q1–Q20` index | [00 Overview](00_overview.md) · [00a Quickstart](00a_quickstart.md) · [00b Sound and Spectrograms](00b_sound-io-and-spectrograms.md) · [00c Audio-LLM Interfaces](00c_audio-llm-interfaces-metrics.md) | Essential for beginners; audio veterans may skip `00b` |
+| **Vol.1 · Perception and ASR (`Ch01–Ch09`)** | Problem definition, audio containers and clock drift, front-end noise/echo/wake/VAD gating, continuous encoders, self-supervised representations, streaming and flagship ASR, forced alignment, speech translation, and multi-speaker separation | [Ch. 1](01_problem-definition.md) · `Vol.1 Ch02–Ch09` (front-end physics, gating, encoders, self-supervised learning, streaming/flagship ASR, alignment, multi-speaker) | Architecture selectors may skip proofs and read Ch. 1 plus summary tables |
+| **Vol.2 · Understanding, Paralinguistics, and Omni Backbones (`Ch10–Ch16`)** | General audio understanding, emotion and sarcasm cues, discrete codecs and specialized multi-stream audio-text backbones, acoustic reasoning, and interpretability | `Vol.2 Ch10–Ch16` (audio understanding, multi-stream backbones, reasoning) | Traditional ASR/TTS builders may skip interpretability sections initially |
+| **Vol.3 · Speech Output, Full-Duplex, and Serving (`Ch17–Ch22`)** | Streaming speech synthesis, real-time full-duplex turn-taking and barge-in, Voice Agent engineering, quantization, and low-latency edge/cloud serving | `Vol.3 Ch17–Ch22` (streaming speech output, full-duplex, Voice Agents, serving) | Offline audio analysis readers may skip duplex and live serving |
+| **Vol.4 · Pretraining, Fine-Tuning, Alignment, and Safety (`Ch23–Ch28`)** | Large-scale audio data engineering, multimodal pretraining, supervised fine-tuning, preference and reinforcement learning alignment, watermarking, and safety | `Vol.4 Ch23–Ch28` (data pipelines, fine-tuning, alignment, safety) | API-only application engineers may skip training chapters |
+| **Vol.5 · Corpora, Benchmarks, and Case Studies (`Ch29–Ch34`)** | Audio dataset design, the four audio evaluation red lines, benchmark analysis, and multi-model error auditing | `Vol.5 Ch29–Ch34` (corpora, four evaluation red lines, leaderboards) | Everyone should read the four red lines; consult leaderboards on demand |
+| **Vol.6 · Frontier Electives (`Ch35–Ch37`)** | Continuous and diffusion acoustic generators, music/SFX and prompted separation, microphone arrays, and spatial embodied audio-visual agents | `Vol.6 Ch35–Ch37` (frontier special topics) | Entire volume is optional on a first pass |
+| **Vol.7 · Workbooks and Technical Appendices** | Standalone per-chapter zero-GPU exercise solutions (`exercises_en/`), system design capstones, notation and axis tables (App. A), fault tree (App. B), and advanced proofs (App. C) | [App. A](21_appendix-symbols-math.md) · [App. B](22_appendix-guide.md) · [App. C](23_appendix-advanced-math.md) | Reference shelf—consult as needed rather than cover to cover |
+| **Vol.8 · Source Handbooks and Workshops** | `HB-00`–`HB-07` multi-GPU source walkthroughs, model configs, reproducibility lockfiles, and zero-GPU workshops | [`HB-00`–`HB-07` Index](../codes/chapters/ch00/research_en/README.md) · [`workshops/`](../workshops/README.md) | Read module by module when building or reproducing code |
+| **Layer-4 · Live Ecosystem and Extensions** | Quarterly pricing and self-hosting cost curves, API retirement calendar, quarterly selection matrix, and cross-disciplinary web extensions | [`ecosystem/README_EN.md`](../ecosystem/README_EN.md) · [`docs/extensions/`](../docs/extensions/README.md) | Maintained online outside printed volumes; check live before decisions |
 
 ---
 
 <a name="sec-3"></a>
 
-## 3. Four-Week Project Roadmap & Study Tracks
+## 3. Three Tailored Learning Tracks and Skippable Volumes
 
-The quickest way to stall in speech modeling is to read hundreds of pages without hearing a single waveform. Follow the **four-week, four-artifact roadmap** below so every week ends with a concrete, audible zero-GPU build:
+Reading a nine-volume handbook from page one to the final appendix rarely fits real schedules. Pick the track below that matches your immediate goal and deliberately skip everything outside it on pass one. Sections marked `[★★]` and collapsible derivations are always safe to skip initially.
 
-| Week | Primary Reading | Concrete Deliverable | Verification Check |
-|---|---|---|---|
-| **Week 1 · Auditory Diagnostics** | `00a` → Ch. 0 (Gates 1A→1B) → Ch. 1 | Audition the 3.20 s cafe Hero Clip collapse contrasts and build the four-vowel synthesizer | Run `omni_lab.py doctor`, `toy 01 / 02`, and `first_omni_lab`; explain the `6,000×` rate gap and voice tax |
-| **Week 2 · Codecs & Single-Stream Speech** | Ch. 2–5 (skip `[★★]` electives on pass one) | Wire an end-to-end chain: acoustic front-end + RVQ codec + CTC decoding + OT-CFM synthesis | Run `toy 03–05` and Labs 1 & 3; hear flattened tones, hard-cut clicks, and high-CFG clipping |
-| **Week 3 · Multi-Stream & Full-Duplex** | Ch. 6–10 | Implement dual-stream delay scheduling, a five-state barge-in controller, and `played_ms` rollback | Run `toy 06–07` and Labs 2 & 4; verify backchannel hold, `150 ms` yield, and echo rejection |
-| **Week 4 · Alignment, Quantization & Ship Gate** | Ch. 11–16 → `HB-07` | Combine anti-forgetting text replay, mixed-precision vocoder protection, and a four-layer license audit | Run `toy 08–12` and Labs 5 & 6; sign off on the `HB-07 Stage A` sub-400 ms Voice Agent prototype |
+![Figure 143: Reading tracks and progressive math ladder](../figures_en/fig143_concept_quickstart_tracks_map.png)
 
-If your schedule or background differs from the four-week spine, match your path against Figure 143 and the four tracks below. Sections marked `[★★]` and collapsible proofs can always be skipped on a first pass, and deep theorems sit on demand in [Appendix C](23_appendix-advanced-math.md).
+### Track 1: Zero-Background and Real-Time Voice Assistant Builder (`4 weeks`)
 
-![Figure 143: Subway map of the four reading tracks and four-gate linear math ladder](../figures_en/fig143_concept_quickstart_tracks_map.png)
+Spend your first four hours reading **all four Vol.0 chapters** (`00_overview` -> `00a` -> `00b` -> `00c`) to calibrate your ears and troubleshooting habits. Next, walk through **Vol.1** ([Ch. 1](01_problem-definition.md), `Vol.1 Ch02–Ch03` front-ends and gating, and `Vol.1 Ch06–Ch08` streaming speech recognition) plus **Vol.2** for core multi-stream understanding. Then focus on **Vol.3** (streaming speech output, full-duplex turn-taking, Voice Agents, and low-latency serving) and **Vol.5** (the four evaluation red lines), finishing with a zero-GPU Voice Agent workshop in **Vol.8**. **Skip on pass one**: **Vol.4** (pretraining and reinforcement learning alignment), **Vol.6** (frontier electives), `[★★]` sections, and [Appendix C](23_appendix-advanced-math.md).
 
-| Track | Best For & Time Budget | Required Scope & Focus |
-|---|---|---|
-| **Track A · Sprint & Selection** | Architects, tech leads (`6 hours`) | `00a` → Ch. 0 Gate 1A → Ch. 1, 9–10, §11.2, §14.2–14.3, Ch. 15 |
-| **Track B · Zero-Background Spine** | Beginners & systems engineers (`4–6 weeks`) | Follow the 4-week roadmap through Ch. 0–16 (including §3.3.4 lexical tones, §4.2.5 code-switching, §4.3 simultaneous translation) → `HB-07` |
-| **Track C · DSP / LLM Fast-Track** | Readers with DSP or text-LLM experience (`2–4 weeks`) | Skip familiar basics; target Ch. 3, 5–6, 9–14 (LLM engineers add Ch. 1–2; DSP engineers add Ch. 18) → `HB-07` |
-| **Track D · Frontier Research** | Researchers & full-stack reproducers (`10–14 weeks`) | Full Track B + `[★★]` sections + Ch. 17–20 + Appendix C + `HB-00`–`HB-07` |
+### Track 2: Fine-Tuning, Data, Evaluation, and Selection (`1–2 weeks`)
+
+Read **Vol.0** ([00 Overview](00_overview.md), [00a VRAM budgets](00a_quickstart.md), and [00c interfaces, routes, and metrics](00c_audio-llm-interfaces-metrics.md)). Then focus on the **Vol.1** deltas ([Ch. 1](01_problem-definition.md), `Vol.1 Ch04` continuous encoders, and `Vol.1 Ch08–Ch09` engineering diagnostics and speaker separation), **Vol.4** (audio data governance, lightweight parameter-efficient fine-tuning, alignment, and safety), and **Vol.5** (four evaluation red lines and benchmark audits). Finish in **Layer-4** (`ecosystem/pricing-and-tco.md`, `ecosystem/quarterly-selection.md`, and `ecosystem/sunset-calendar.md`) to lock down cost and API lifecycles. **Skip on pass one**: introductory I/O basics in `00b`, **Vol.6** electives, and [Appendix C](23_appendix-advanced-math.md).
+
+### Track 3: Full-Stack Algorithm Research and Reproduction (`2–4 weeks`)
+
+Take one hour to scan **Vol.0** ([00a](00a_quickstart.md) VRAM formulas, [00b](00b_sound-io-and-spectrograms.md) six-point failure table, and [00c](00c_audio-llm-interfaces-metrics.md) sequence cliff). Then work through all nine chapters of **Vol.1** ([Ch. 1](01_problem-definition.md) plus `Vol.1 Ch02–Ch09`) and **Vol.2** (understanding, multi-stream backbones, reasoning, and interpretability). Continue with **Vol.3** (speech output, full-duplex, and serving), **Vol.4** (multimodal pretraining and alignment), and **Vol.5**, pairing theory with **Vol.6** electives and **Vol.8** (`HB-00`–`HB-07`) source reproductions. **Skip on pass one**: basic virtual-environment setup in `00a` and unrelated **Vol.6** chapters.
 
 <a id="omni-mini-14d"></a>
 
-> **14-Day Compact Route (`Omni-Mini`: 9 Thematic Stations, 12 Hands-On Checkpoints)**: Short on time? Complete only the 12 pure-NumPy coding checkpoints organized into 9 thematic stations across the book (Stations 1, 8, and 9 each split into an `a`/`b` pair), then step straight into `HB-07`. Walk sequentially through [Ch. 0 · Station 1a](00_math-foundations.md#omni-mini-1a), [Ch. 2 · Station 1b](02_acoustic-frontends-ssl.md#omni-mini-1b), [Ch. 3 · Station 2](03_neural-codecs-tokenizers.md#omni-mini-2), [Ch. 4 · Station 3](04_asr-translation-speaker.md#omni-mini-3), [Ch. 5 · Station 4](05_tts-speech-generation.md#omni-mini-4), and [Ch. 6 · Station 5](06_multistream-omni-architectures.md#omni-mini-5). Finish with [Ch. 9 · Station 6](09_full-duplex-dialogue.md#omni-mini-6), [Ch. 10 · Station 7](10_voice-agent-engineering.md#omni-mini-7), [Ch. 12 · Station 8a](12_multimodal-sft-and-preference.md#omni-mini-8a), [Ch. 13 · Station 8b](13_audio-reinforcement-learning.md#omni-mini-8b), [Ch. 14 · Station 9a](14_streaming-serving-edge.md#omni-mini-9a), and [Ch. 15 · Station 9b](15_evaluation-benchmarks-selection.md#omni-mini-9b).
+> **14-Day Compact Route (`Omni-Mini` 9-Station Hands-On Thread)**: Short on time? Follow nine pure-NumPy coding stations across the book. Start with **Vol.0** (`00a` prototype and `toy 01 / 02`) and **Vol.1** ([Ch. 1](01_problem-definition.md) rate/memory ledger, `Vol.1 Ch02` time-frequency features, `Vol.1 Ch03` front-end gating, `Vol.1 Ch04` continuous encoders, `Vol.1 Ch06` streaming decoding). Then complete **Vol.2** (multi-stream backbones and sarcasm), **Vol.3** (speech output, full-duplex, and serving), **Vol.4** (fine-tuning replay), and **Vol.5** (hop-normalized RTF and license sign-off), landing directly in **Vol.8** `HB-07`.
 
 ---
 
 <a name="sec-4"></a>
 <a name="sec-5"></a>
 
-## 4. Unified CLI, Audio Assets & Week-1 Launchpad
+## 4. Two Hands-On Doors, Listening Safety, and Vol.0 Launch Checklist
 
-Once you create the lightweight `.venv` in the [Quickstart](00a_quickstart.md), [`scripts/omni_lab.py`](../scripts/omni_lab.py) dispatches every experiment, student stub check, micro-toy, and listening guide from one place. On Windows PowerShell, substitute `.\.venv\Scripts\python.exe` for `.venv/bin/python`:
+You never have to wait until later volumes to touch real sound. Pick whichever hands-on door matches your setup right now—both work completely offline with zero GPU hardware and mirror each other closely.
+
+### Door A: Zero-Install Offline Browser Workbench (Listen and See First)
+
+If you prefer exploring before installing Python packages, launch the local preview server from the repository root (or open the static pages directly) to access every offline interactive tool and gain-matched listening strip. The server supports HTTP `206` byte ranges so every audio clip scrubs smoothly:
 
 ```bash
-.venv/bin/python scripts/omni_lab.py doctor           # 10-second environment & asset check
-.venv/bin/python scripts/omni_lab.py toy 01           # Hear aliasing foldback & STFT smearing
-.venv/bin/python scripts/omni_lab.py toy 02           # Hear RVQ Q=1 metallic grit & chunk clicks
-.venv/bin/python scripts/omni_lab.py list --lang en   # Browse all 26 chapters & exercise IDs
-.venv/bin/python scripts/omni_lab.py check --progress # Track your coding stub progress
-.venv/bin/python scripts/serve_site.py                # Start local HTTP 206 preview server
+.venv/bin/python scripts/serve_site.py
+# Then open http://127.0.0.1:8877/site_en/index.html
+```
+
+Always append `?lang=en` to open standalone simulators in English. Four starter stops work best for beginners: the homepage [four curated failure A/B strips](../site_en/index.html#course-play), [Lab 1 (Multi-Layer Speech Codec Simulator)](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en) to drag compression depth and hear tone flattening, [Sim-01 (Sampling Aliasing and Window Trade-Off)](../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en) to watch high frequencies fold downward, and [Lab 4 (Full-Duplex Latency and Barge-In)](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) to feel `1,150 ms` cascade pauses against `320 ms` full-duplex flow.
+
+### Door B: Local Pure-NumPy Unified CLI (Tweak Parameters Directly)
+
+Once you create the lightweight `.venv` (`numpy>=1.26` only) in [00a Quickstart](00a_quickstart.md), [`scripts/omni_lab.py`](../scripts/omni_lab.py) dispatches environment checks, audible micro-toys, chapter exercises, and workshops through one command (on Windows PowerShell, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`):
+
+```bash
+.venv/bin/python scripts/omni_lab.py doctor           # 10-second environment and asset check
+.venv/bin/python scripts/omni_lab.py toy 01 --break   # Hear aliasing foldback and window smear
+.venv/bin/python scripts/omni_lab.py toy 13 --break   # Hear same-text sarcasm break text-only models
+.venv/bin/python scripts/omni_lab.py list --lang en   # List chapter packages and exercise IDs
+.venv/bin/python scripts/omni_lab.py check --progress # Track hands-on exercise completion
 ```
 
 <a id="audio-assets"></a>
 
-> **Audio Assets & Listening Safety**: The repository ships with **Audio Pack v2** (the 3.20 s cafe Hero Clip suite, same-sentence sarcasm and four-emotion clips, stereo full-duplex dialogues, and sibilant stress tests) alongside 18 chapter-matched contrast suites. Browse the full catalog and blind-listening protocol in [`HB-05`](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md#sec-3) or run `.venv/bin/python scripts/omni_lab.py audio all --lang en`. Always lower your playback volume before pressing play—pure tones, splice clicks, high-CFG clipping, and INT4 electrical buzz sound markedly louder than normal speech. Use headphones for stereo full-duplex clips (Ch. 9) and binaural spatial scenes (Ch. 18).
+> **Audio Assets and Listening Safety**: The repository bundles **Audio Pack v2** (3.20-second cafe Hero Clips, same-sentence sarcasm contrasts, stereo full-duplex clips, and sibilant tests) plus real-source benchmark clips under `assets/audio/real_bench/`; full listening guides live in [`HB-05`](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md#sec-3) and `.venv/bin/python scripts/omni_lab.py audio all --lang en`. Always lower playback volume before pressing play—aliasing chirps, hard clipping, and coarse quantization noise sound noticeably louder than normal speech. Wear headphones for stereo full-duplex clips.
 
-### Four Common Questions Before You Begin
+### Four-Hour Vol.0 Launch Checklist
 
-- **Can I finish the course on an ordinary CPU laptop?** Yes. All 26 chapters, standalone workbooks, 14 audible micro-toys, and 17 interactive tools run in seconds on CPU. You only need a cloud GPU when fine-tuning multi-billion-parameter checkpoints or stress-testing concurrent serving via [`HB-01`–`HB-07`](../codes/chapters/ch00/research_en/README.md).
-- **What if my math or signal-processing background is rusty?** Listen to the four failure contrasts, run `toy 01 / 02` in the [Quickstart](00a_quickstart.md), and read only the four real-valued sections of [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) before moving into [Chapter 1](01_problem-definition.md). Come back for Gate 1B before Chapter 2, and treat [Appendix C](23_appendix-advanced-math.md) strictly as an on-demand reference.
-- **Why can't I rank papers by raw WER, MOS, or UTMOS?** Text normalization choices alone can shift the same ASR model's word error rate by several percentage points, and different human panels shift absolute MOS scores. Always align test conditions using the four evaluation red lines in [Chapter 15](15_evaluation-benchmarks-selection.md).
-- **Why won't audio scrub bars or embedded simulators work when I open a single Markdown file?** Keep the repository folder structure intact and run `.venv/bin/python scripts/serve_site.py` from the repository root. Opening `http://127.0.0.1:8877/site_en/index.html` enables HTTP `206` range seeking for every WAV file and loads all embedded micro-simulators cleanly; the compiled offline PDF also includes full vector equations and multi-level bookmarks.
+- [ ] **Hour 1**: Finish this overview, pick Track 1, 2, or 3, and listen to the 3.20-second cafe Hero Clip to set your acoustic anchor.
+- [ ] **Hour 2**: Complete [00a Quickstart](00a_quickstart.md)—set up `.venv` in three minutes, run `doctor`, `toy 01 / 02`, and `first_omni_lab`, and size your hardware with the four VRAM formulas.
+- [ ] **Hour 3**: Complete [00b Sound and Spectrograms](00b_sound-io-and-spectrograms.md)—blind-audition all 12 real-source clips, learn the four visual spectrogram fingerprints, and bookmark the six-point failure table.
+- [ ] **Hour 4**: Complete [00c Audio-LLM Interfaces](00c_audio-llm-interfaces-metrics.md)—run the 15-line KV-cache demo, master the three starter metrics, and scan the `Q1–Q20` index.
 
-### Five-Step Week-1 Launch Checklist
-
-- [ ] **Step 1**: Turn your volume down, open the [4 Featured A/B Failure Contrasts](../site_en/index.html#course-play) and [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), and anchor your ears on distortion and latency first.
-- [ ] **Step 2**: Follow the [Quickstart (`00a`)](00a_quickstart.md) to set up `.venv` and run `omni_lab.py doctor` plus `toy 01 / 02`.
-- [ ] **Step 3**: Run `first_omni_lab --save-wav` and vary all four knobs to see bitrate, frame rate, and first-audio latency move together.
-- [ ] **Step 4**: Read the four real-valued sections of [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1), then step straight into [Chapter 1](01_problem-definition.md) for the field map.
-- [ ] **Step 5**: Bookmark the [Interactive Glossary](../site_en/glossary.html), [Ecosystem Dashboard](../site_en/ecosystem.html#tab-wizard), and [Appendix B Triage Tree](22_appendix-guide.md) before entering Week 2.
-
-There is no need to memorize jargon or formulas up front. In the [Quickstart](00a_quickstart.md) right ahead, 10 minutes for your first listen and environment check plus 15 minutes for your first pure-NumPy lab is all it takes to hear a 3.20-second cafe order fall apart under bad sampling and single-stage quantization. Whenever you are ready, turn the page and dive in.
+Turn the page to [00a Quickstart](00a_quickstart.md) to verify your zero-GPU workbench and hear how sound breaks under bad settings.
 
 ---
 
-> Next: [Quickstart: Hear Sound Collapse & Run Your First Zero-GPU Lab in 10 Minutes](00a_quickstart.md) | [Chapter 0: Just-in-Time Signal, Information & Sequence Attention Foundations](00_math-foundations.md) | [Appendix C: Gate 3 Advanced Math Toolbox](23_appendix-advanced-math.md)
+> Next: [00a Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers](00a_quickstart.md) | [00b Sound Physics, Audio I/O Conventions, and Spectrogram Reading](00b_sound-io-and-spectrograms.md) | [00c Interfacing Audio with LLMs, Metrics, and 20-Question Index](00c_audio-llm-interfaces-metrics.md)

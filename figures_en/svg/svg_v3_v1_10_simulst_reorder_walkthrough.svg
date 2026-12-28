@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 600" width="1040" height="600" role="img" aria-label="SimulST German SOV Verb-Reordering Walkthrough: Wait-k vs. AlignAtt vs. SeamlessStreaming">
+  <title>SimulST German SOV Verb-Reordering Walkthrough: Wait-k vs. AlignAtt vs. SeamlessStreaming</title>
+  <desc>Guide: German 'gelesen' arrives at beat t6 while English SVO needs 'read' early—comparing fixed Wait-k vs adaptive policies</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="598.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">SimulST German SOV Verb-Reordering Walkthrough: Wait-k vs. AlignAtt vs. SeamlessStreaming</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: German 'gelesen' arrives at beat t6 while English SVO needs 'read' early—comparing fixed Wait-k vs adaptive policies</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1000" height="74" fill="#FCFBF8" rx="7" stroke="#A89F91" stroke-width="1.2"/>
+  <text x="32" y="98.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Source (German SOV)</text>
+  <text x="32" y="122.5" font-size="10.5" fill="#4E5A67" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Target (English SVO)</text>
+  <rect x="210" y="82.5" width="108.29" height="34" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="264.14" y="92.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t1</text>
+  <text x="264.14" y="106.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ich</text>
+  <text x="264.14" y="130.5" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">I</text>
+  <rect x="326.29" y="82.5" width="108.29" height="34" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="380.43" y="92.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t2</text>
+  <text x="380.43" y="106.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">habe</text>
+  <text x="380.43" y="130.5" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">have</text>
+  <rect x="442.57" y="82.5" width="108.29" height="34" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="496.71" y="92.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t3</text>
+  <text x="496.71" y="106.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">gestern</text>
+  <text x="496.71" y="130.5" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">(time)</text>
+  <rect x="558.86" y="82.5" width="108.29" height="34" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="613" y="92.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t4</text>
+  <text x="613" y="106.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">ein</text>
+  <text x="613" y="130.5" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">a</text>
+  <rect x="675.14" y="82.5" width="108.29" height="34" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="729.29" y="92.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t5</text>
+  <text x="729.29" y="106.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Buch</text>
+  <text x="729.29" y="130.5" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">book</text>
+  <rect x="791.43" y="82.5" width="108.29" height="34" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.3"/>
+  <text x="845.57" y="92.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t6</text>
+  <text x="845.57" y="106.5" font-size="11" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">gelesen.</text>
+  <text x="845.57" y="130.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">READ!</text>
+  <rect x="907.71" y="82.5" width="108.29" height="34" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="961.86" y="92.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t7</text>
+  <text x="961.86" y="106.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">&lt;EOS&gt;</text>
+  <text x="961.86" y="130.5" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">yesterday.</text>
+  <line x1="206" y1="158.5" x2="206" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="322.29" y1="158.5" x2="322.29" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="438.57" y1="158.5" x2="438.57" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="554.86" y1="158.5" x2="554.86" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="671.14" y1="158.5" x2="671.14" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="787.43" y1="158.5" x2="787.43" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="903.71" y1="158.5" x2="903.71" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="1020" y1="158.5" x2="1020" y2="476.5" stroke="#ECE8DE" stroke-width="1"/>
+  <line x1="845.57" y1="148.5" x2="845.57" y2="476.5" stroke="#B42318" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <rect x="20" y="162.5" width="1000" height="96" fill="#FFFFFF" rx="7" stroke="#E5BE84" stroke-width="1.2"/>
+  <rect x="21" y="163.5" width="184" height="94" fill="#FFF9F0" rx="6"/>
+  <rect x="20" y="162.5" width="4.5" height="96" fill="#B87314" rx="2"/>
+  <text x="32" y="182.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Policy 1 · Wait-k (k=3)</text>
+  <text x="32" y="201.5" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Fixed wait 3, then write</text>
+  <rect x="32" y="226" width="157.96" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="110.98" y="234.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">LAAL: Low · BLEU: Drop</text>
+  <rect x="211" y="176.5" width="106.29" height="42" fill="#FAF8F3" rx="5" stroke="#B8B09E" stroke-width="1.25" stroke-dasharray="3,2"/>
+  <text x="264.14" y="197.5" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">READ</text>
+  <rect x="327.29" y="176.5" width="106.29" height="42" fill="#FAF8F3" rx="5" stroke="#B8B09E" stroke-width="1.25" stroke-dasharray="3,2"/>
+  <text x="380.43" y="197.5" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">READ</text>
+  <rect x="443.57" y="176.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="496.71" y="197.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">I</text>
+  <rect x="559.86" y="176.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="613" y="197.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">have</text>
+  <rect x="676.14" y="176.5" width="106.29" height="42" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.25"/>
+  <text x="729.29" y="197.5" font-size="10.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">bought?</text>
+  <rect x="792.43" y="176.5" width="106.29" height="42" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.25"/>
+  <text x="845.57" y="197.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">a book [!]</text>
+  <rect x="908.71" y="176.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="961.86" y="197.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">yesterday</text>
+  <text x="216" y="238.5" font-size="10.5" fill="#B42318" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">t5 guesses verb before hearing gelesen -&gt; irreversible error</text>
+  <rect x="20" y="270.5" width="1000" height="96" fill="#FFFFFF" rx="7" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="21" y="271.5" width="184" height="94" fill="#F8F7FC" rx="6"/>
+  <rect x="20" y="270.5" width="4.5" height="96" fill="#5B4B9E" rx="2"/>
+  <text x="32" y="290.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Policy 2 · AlignAtt</text>
+  <text x="32" y="309.5" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Tracks cross-attn edge f_bar</text>
+  <rect x="32" y="334" width="178.95" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="121.47" y="342.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Adaptive · Training-Free</text>
+  <rect x="211" y="284.5" width="106.29" height="42" fill="#FAF8F3" rx="5" stroke="#B8B09E" stroke-width="1.25" stroke-dasharray="3,2"/>
+  <text x="264.14" y="305.5" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">READ</text>
+  <rect x="327.29" y="284.5" width="106.29" height="42" fill="#FAF8F3" rx="5" stroke="#B8B09E" stroke-width="1.25" stroke-dasharray="3,2"/>
+  <text x="380.43" y="305.5" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">READ</text>
+  <rect x="443.57" y="284.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="496.71" y="305.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">I</text>
+  <rect x="559.86" y="284.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="613" y="305.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">have</text>
+  <rect x="676.14" y="284.5" width="106.29" height="42" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="4,2"/>
+  <text x="729.29" y="305.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">WAIT (f≥t)</text>
+  <rect x="792.43" y="284.5" width="106.29" height="42" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.25"/>
+  <text x="845.57" y="305.5" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">read a book</text>
+  <rect x="908.71" y="284.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="961.86" y="305.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">yesterday.</text>
+  <text x="216" y="346.5" font-size="10.5" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">t5 sees attn pinned to input edge -&gt; defers WRITE until t6 verb arrives</text>
+  <rect x="20" y="378.5" width="1000" height="96" fill="#FFFFFF" rx="7" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="21" y="379.5" width="184" height="94" fill="#F3FAF6" rx="6"/>
+  <rect x="20" y="378.5" width="4.5" height="96" fill="#1F6F4A" rx="2"/>
+  <text x="32" y="398.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Policy 3 · SeamlessStream</text>
+  <text x="32" y="417.5" font-size="10" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">EMMA monotonic speech-ST</text>
+  <rect x="32" y="442" width="157.26" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="110.63" y="450.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Pareto · Audio-Direct</text>
+  <rect x="211" y="392.5" width="106.29" height="42" fill="#FAF8F3" rx="5" stroke="#B8B09E" stroke-width="1.25" stroke-dasharray="3,2"/>
+  <text x="264.14" y="413.5" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LISTEN</text>
+  <rect x="327.29" y="392.5" width="106.29" height="42" fill="#FAF8F3" rx="5" stroke="#B8B09E" stroke-width="1.25" stroke-dasharray="3,2"/>
+  <text x="380.43" y="413.5" font-size="10.5" fill="#66707C" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LISTEN</text>
+  <rect x="443.57" y="392.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="496.71" y="413.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">I</text>
+  <rect x="559.86" y="392.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="613" y="413.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">have</text>
+  <rect x="676.14" y="392.5" width="106.29" height="42" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="4,2"/>
+  <text x="729.29" y="413.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HOLD (p&lt;th)</text>
+  <rect x="792.43" y="392.5" width="106.29" height="42" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.25"/>
+  <text x="845.57" y="413.5" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">read a book</text>
+  <rect x="908.71" y="392.5" width="106.29" height="42" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="961.86" y="413.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">yesterday.</text>
+  <text x="216" y="454.5" font-size="10.5" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">No ASR error cascade; learned EMMA policy hits latency-quality Pareto frontier</text>
+  <rect x="20" y="488.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="497" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="502.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="497" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="502.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="497" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="502.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="497" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="502.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="497" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="502.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="502.5" x2="675.69" y2="502.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="680.69" y="502.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="526.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="526.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="541.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Core trade-off: Fixed Wait-k on SOV-&gt;SVO reordering must choose between blind verb guessing or high latency; AlignAtt and EMMA dynamically defer WRITE</tspan><tspan x="34" dy="14.9">on the Pareto frontier.</tspan></text>
+</svg>

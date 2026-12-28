@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 646" width="1040" height="646" role="img" aria-label="Four-Layer Auditory Funnel, 6,000x Step Ratio, and Six Paradigms (A-F)">
+  <title>Four-Layer Auditory Funnel, 6,000x Step Ratio, and Six Paradigms (A-F)</title>
+  <desc>Guide: Abstracting 24 kHz PCM samples to 4 tok/s semantics and tracing Ch01 §1.3 Paradigms A-F topology evolution</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="644.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Four-Layer Auditory Funnel, 6,000x Step Ratio, and Six Paradigms (A-F)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Abstracting 24 kHz PCM samples to 4 tok/s semantics and tracing Ch01 §1.3 Paradigms A-F topology evolution</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="708" height="224" fill="#FAF8F3" rx="8" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="32" y="89.5" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. Four-Layer Auditory Funnel (Waveform -&gt; Spectrogram -&gt; Neural Reps -&gt; Semantics)</text>
+  <rect x="40" y="104.5" width="668" height="40" fill="#FAF8F3" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <text x="52" y="117.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L1 Raw PCM Wave</text>
+  <rect x="525.58" y="109" width="172.42" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="611.79" y="117.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">16-48 kHz · 256-768 kbps</text>
+  <text x="52" y="134.5" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Full phase &amp; acoustics; too long for LMs</text>
+  <line x1="374" y1="145.5" x2="374" y2="151" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="76" y="152.5" width="596" height="40" fill="#E6F4F5" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <text x="88" y="165.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L2 Short-Time Mel</text>
+  <rect x="492.84" y="157" width="169.16" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="577.42" y="165.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">50-100 Hz · 10-20 ms hop</text>
+  <text x="88" y="182.5" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">STFT / Log-Mel frame energy envelope</text>
+  <line x1="374" y1="193.5" x2="374" y2="199" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="112" y="200.5" width="524" height="40" fill="#F0EEF9" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <text x="124" y="213.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L3 Neural / Codec</text>
+  <rect x="439.12" y="205" width="186.88" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="532.56" y="213.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6.25-50 Hz · 0.16-2.2 kbps</text>
+  <text x="124" y="230.5" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">AuT / SSL vectors or Mimi/FSQ discrete tokens</text>
+  <line x1="374" y1="241.5" x2="374" y2="247" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="148" y="248.5" width="452" height="40" fill="#E7F4EE" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <text x="160" y="261.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L4 Semantics / Act</text>
+  <rect x="424.81" y="253" width="165.19" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="507.4" y="261.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3-6 tok/s · ~40-120 bps</text>
+  <text x="160" y="278.5" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Text, intent &amp; tool calls; drops speaker timbre</text>
+  <rect x="744" y="74.5" width="276" height="224" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="745" y="75.5" width="274" height="28" fill="#FCECEB" rx="6"/>
+  <rect x="745" y="97.5" width="274" height="6" fill="#FCECEB"/>
+  <line x1="745" y1="103.5" x2="1019" y2="103.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="882" y="89.5" font-size="11" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">6,000x Step-Rate Span</text>
+  <line x1="768" y1="120.5" x2="768" y2="232.5" stroke="#B42318" stroke-width="2.2" marker-end="url(#arrow-arch-interrupt)" marker-start="url(#arrow-arch-interrupt)"/>
+  <text x="782" y="126.5" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">24,000 samples/s (24 kHz)</text>
+  <text x="782" y="164.5" font-size="18" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6,000x</text>
+  <text x="782" y="186.5" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">24,000 / 4 tok/s (step ratio)</text>
+  <text x="782" y="228.5" font-size="10.5" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4 tok/s (spoken text steps)</text>
+  <text x="756" y="251.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="756" dy="0">Definition: 6,000x is the step-rate ratio</tspan><tspan x="756" dy="14.07">(not bit-rate), setting context &amp; KV</tspan><tspan x="756" dy="14.07">limits.</tspan></text>
+  <text x="24" y="320.5" font-size="11.2" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. Six Architectural Paradigms (A-F) Topology Evolution (Aligned with Ch01 §1.3)</text>
+  <rect x="20" y="334.5" width="325.33" height="106" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="21" y="335.5" width="323.33" height="27" fill="#FAF8F3" rx="6"/>
+  <rect x="21" y="356.5" width="323.33" height="6" fill="#FAF8F3"/>
+  <line x1="21" y1="362.5" x2="344.33" y2="362.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="30" y="349" font-size="11" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm A · Cascaded</text>
+  <rect x="231.37" y="340.5" width="105.97" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="284.35" y="349" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ASR-&gt;LLM-&gt;TTS</text>
+  <text x="30" y="376.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">3-stage serial ASR-&gt;LLM-&gt;TTS; zero IQ loss &amp;</tspan><tspan x="30" dy="14.28">auditable, but text gate drops prosody</tspan><tspan x="30" dy="14.28">(700-1,500 ms).</tspan></text>
+  <rect x="357.33" y="334.5" width="325.33" height="106" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="358.33" y="335.5" width="323.33" height="27" fill="#E6F4F5" rx="6"/>
+  <rect x="358.33" y="356.5" width="323.33" height="6" fill="#E6F4F5"/>
+  <line x1="358.33" y1="362.5" x2="681.67" y2="362.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="367.33" y="349" font-size="11" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm B · Cont. Adapter</text>
+  <rect x="568.7" y="340.5" width="105.97" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="621.68" y="349" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Enc+Proj-&gt;LLM</text>
+  <text x="367.33" y="376.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="367.33" dy="0">Continuous encoder + projector -&gt; LLM</tspan><tspan x="367.33" dy="14.28">(Qwen2-Audio/AF3); keeps prosody, text-only</tspan><tspan x="367.33" dy="14.28">output.</tspan></text>
+  <rect x="694.67" y="334.5" width="325.33" height="106" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="695.67" y="335.5" width="323.33" height="27" fill="#F0EEF9" rx="6"/>
+  <rect x="695.67" y="356.5" width="323.33" height="6" fill="#F0EEF9"/>
+  <line x1="695.67" y1="362.5" x2="1019" y2="362.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="704.67" y="349" font-size="11" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm C · Single-Stream</text>
+  <rect x="934.25" y="340.5" width="77.75" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="973.12" y="349" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz AR</text>
+  <text x="704.67" y="376.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="704.67" dy="0">Interleaves discrete speech tokens in LLM</tspan><tspan x="704.67" dy="14.28">(GLM-4-Voice/Step-Audio); 300-800 ms,</tspan><tspan x="704.67" dy="14.28">single-codebook cap.</tspan></text>
+  <rect x="20" y="450.5" width="325.33" height="106" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="21" y="451.5" width="323.33" height="27" fill="#FDF3E2" rx="6"/>
+  <rect x="21" y="472.5" width="323.33" height="6" fill="#FDF3E2"/>
+  <line x1="21" y1="478.5" x2="344.33" y2="478.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="30" y="465" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm D · Multi-Stream</text>
+  <rect x="245.12" y="456.5" width="92.21" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="291.23" y="465" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Temp + Depth</text>
+  <text x="30" y="492.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Delayed parallel or Temporal+Depth AR</tspan><tspan x="30" dy="14.28">(MusicGen/Moshi); 12.5 Hz native L2 duplex,</tspan><tspan x="30" dy="14.28">160-250 ms.</tspan></text>
+  <rect x="357.33" y="450.5" width="325.33" height="106" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="358.33" y="451.5" width="323.33" height="27" fill="#E7F4EE" rx="6"/>
+  <rect x="358.33" y="472.5" width="323.33" height="6" fill="#E7F4EE"/>
+  <line x1="358.33" y1="478.5" x2="681.67" y2="478.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="367.33" y="465" font-size="11" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm E · Thinker-Talker</text>
+  <rect x="590.38" y="456.5" width="84.28" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="632.53" y="465" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Dual-Brain</text>
+  <text x="367.33" y="492.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="367.33" dy="0">Thinker reasons while Talker hears raw audio</tspan><tspan x="367.33" dy="14.28">(Qwen3/3.5-Omni/MiniCPM-o); near-zero tax,</tspan><tspan x="367.33" dy="14.28">210-250 ms.</tspan></text>
+  <rect x="694.67" y="450.5" width="325.33" height="106" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="695.67" y="451.5" width="323.33" height="27" fill="#FCECEB" rx="6"/>
+  <rect x="695.67" y="472.5" width="323.33" height="6" fill="#FCECEB"/>
+  <line x1="695.67" y1="478.5" x2="1019" y2="478.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="704.67" y="465" font-size="11" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm F · Cont. / Diffusion</text>
+  <rect x="934.25" y="456.5" width="77.75" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="973.12" y="465" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">VAE + Flow</text>
+  <text x="704.67" y="492.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="704.67" dy="0">Tokenizer-free latent flow matching or diffusion</tspan><tspan x="704.67" dy="14.28">(F5-TTS/VibeVoice/VoxCPM2/DIFFA-2); studio</tspan><tspan x="704.67" dy="14.28">fidelity.</tspan></text>
+  <rect x="20" y="568.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="577" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="582.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="577" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="582.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="577" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="582.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="577" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="582.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="577" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="582.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="582.5" x2="675.69" y2="582.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="582.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="582.5" x2="789.74" y2="582.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="794.74" y="582.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="606.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="606.5" width="4.5" height="32" fill="#2A7B88" rx="2"/>
+  <text x="34" y="622.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Core trade-off: Lower layers shrink step counts for long-context reasoning yet discard prosody, tone, and phase; select entry layer and paradigm by task.</tspan></text>
+</svg>

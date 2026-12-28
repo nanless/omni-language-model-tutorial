@@ -100,8 +100,18 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(len(chapters), len(m["chapters"]))
         self.assertGreaterEqual(len(chapters), floors["min_chapters"])
         self.assertGreaterEqual(len(chapters), 26)
-        self.assertEqual(len(list((repo_root / "chapters").glob("*.md"))), len(chapters))
-        self.assertEqual(len(list((repo_root / "chapters_en").glob("*.md"))), len(chapters))
+        zh_files = list((repo_root / "chapters").glob("*.md"))
+        en_files = list((repo_root / "chapters_en").glob("*.md"))
+        if workflow_stage(m) == "zh_rewrite" and not is_v3_active(m):
+            # Incremental v3 staging waves legitimately add new chapter files before v3 cutover
+            self.assertGreaterEqual(len(zh_files), len(chapters))
+            self.assertGreaterEqual(len(en_files), len(chapters))
+            for ch in chapters:
+                self.assertTrue((repo_root / "chapters" / ch["file"]).is_file())
+                self.assertTrue((repo_root / "chapters_en" / ch["file"]).is_file())
+        else:
+            self.assertEqual(len(zh_files), len(chapters))
+            self.assertEqual(len(en_files), len(chapters))
         for ch in chapters:
             pkg = validate_chapter_code_pkg(ch, root=repo_root)
             if ch["id"] == "overview":

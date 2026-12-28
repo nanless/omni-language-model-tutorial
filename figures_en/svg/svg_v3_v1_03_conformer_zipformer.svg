@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 682.2" width="1040" height="682.2" role="img" aria-label="Three Speech Encoder Architectures: Conformer, Cache-Aware FastConformer, and Zipformer">
+  <title>Three Speech Encoder Architectures: Conformer, Cache-Aware FastConformer, and Zipformer</title>
+  <desc>Guide: Evolving from 4x Macaron blocks to 8x dual ring-cache streaming and U-Net 6-stack shared-QK^T Zipformer</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="680.7" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Three Speech Encoder Architectures: Conformer, Cache-Aware FastConformer, and Zipformer</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Evolving from 4x Macaron blocks to 8x dual ring-cache streaming and U-Net 6-stack shared-QK^T Zipformer</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="324" height="366.5" fill="#FFFFFF" rx="7.5" stroke="#CFC8BA" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="322" height="30" fill="#FAF8F3" rx="6.5"/>
+  <rect x="21" y="99.5" width="322" height="6" fill="#FAF8F3"/>
+  <line x1="21" y1="105.5" x2="343" y2="105.5" stroke="#CFC8BA" stroke-width="1"/>
+  <text x="182" y="90.5" font-size="12" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Conformer (Macaron)</text>
+  <text x="182" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="182" dy="0">4x Subsample · Global + Local</tspan></text>
+  <rect x="32" y="133" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.35"/>
+  <rect x="33" y="134" width="298" height="23" fill="#FAF8F3" rx="5"/>
+  <rect x="33" y="152" width="298" height="5" fill="#FAF8F3"/>
+  <line x1="33" y1="157" x2="331" y2="157" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="182" y="145.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="182" dy="0">2D Conv 4x Stem</tspan></text>
+  <text x="40" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">100 Hz Mel -&gt; 25 Hz frames</tspan></text>
+  <rect x="32" y="208" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="33" y="209" width="298" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="33" y="227" width="298" height="5" fill="#E6F4F5"/>
+  <line x1="33" y1="232" x2="331" y2="232" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="182" y="220.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="182" dy="0">Half-Step FFN + MHSA</tspan></text>
+  <text x="40" y="242.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">0.5 FFN -&gt; Rel-Pos MHSA</tspan></text>
+  <rect x="32" y="283" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="33" y="284" width="298" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="33" y="302" width="298" height="5" fill="#F0EEF9"/>
+  <line x1="33" y1="307" x2="331" y2="307" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="182" y="295.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="182" dy="0">Depthwise ConvMod + 0.5 FFN</tspan></text>
+  <text x="40" y="317.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">GLU + k=31 DWConv + Swish + LN</tspan></text>
+  <line x1="182" y1="187" x2="182" y2="206" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="182" y1="262" x2="182" y2="281" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="133.91" y="416.5" width="96.17" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="182" y="425" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25 Hz (40 ms)</text>
+  <text x="182" y="385.68" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="182" dy="0">Strong offline baseline; sliding-window streaming</tspan><tspan x="182" dy="14.07">recomputes.</tspan></text>
+  <rect x="358" y="74.5" width="324" height="366.5" fill="#FFFFFF" rx="7.5" stroke="#8BC5CB" stroke-width="1.3"/>
+  <rect x="359" y="75.5" width="322" height="30" fill="#E6F4F5" rx="6.5"/>
+  <rect x="359" y="99.5" width="322" height="6" fill="#E6F4F5"/>
+  <line x1="359" y1="105.5" x2="681" y2="105.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="520" y="90.5" font-size="12" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Cache-Aware FastConformer</text>
+  <text x="520" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">8x DW Stem + Dual Ring Cache</tspan></text>
+  <rect x="370" y="133" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
+  <rect x="371" y="134" width="298" height="23" fill="#E6F4F5" rx="5"/>
+  <rect x="371" y="152" width="298" height="5" fill="#E6F4F5"/>
+  <line x1="371" y1="157" x2="669" y2="157" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="520" y="145.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">3-Stage DW 8x Stem</tspan></text>
+  <text x="378" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="378" dy="0">100 Hz -&gt; 12.5 Hz (80 ms/fr)</tspan></text>
+  <rect x="370" y="208" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="371" y="209" width="298" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="371" y="227" width="298" height="5" fill="#F0EEF9"/>
+  <line x1="371" y1="232" x2="669" y2="232" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="520" y="220.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">Bounded Left KV-Cache Attn</tspan></text>
+  <text x="378" y="242.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="378" dy="0">Caches last L left KV frames; O(1) mem</tspan></text>
+  <rect x="370" y="283" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="371" y="284" width="298" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="371" y="302" width="298" height="5" fill="#E7F4EE"/>
+  <line x1="371" y1="307" x2="669" y2="307" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="520" y="295.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">Causal Conv Left-Context Cache</tspan></text>
+  <text x="378" y="317.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="378" dy="0">Pads k-1 past frames; zero chunk overlap</tspan></text>
+  <line x1="520" y1="187" x2="520" y2="206" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="520" y1="262" x2="520" y2="281" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="484.45" y="263.5" width="71.09" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="520" y="271.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dual Cache</text>
+  <rect x="441.02" y="416.5" width="157.96" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="520" y="425" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz · Zero Overlap</text>
+  <text x="520" y="385.68" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">Parakeet backbone; 2.4-2.8x faster streaming</tspan><tspan x="520" dy="14.07">inference.</tspan></text>
+  <rect x="696" y="74.5" width="324" height="366.5" fill="#FFFFFF" rx="7.5" stroke="#B9B0DE" stroke-width="1.3"/>
+  <rect x="697" y="75.5" width="322" height="30" fill="#F0EEF9" rx="6.5"/>
+  <rect x="697" y="99.5" width="322" height="6" fill="#F0EEF9"/>
+  <line x1="697" y1="105.5" x2="1019" y2="105.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="858" y="90.5" font-size="12" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Zipformer (6-Stack U-Net)</text>
+  <text x="858" y="119.75" font-size="10.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="858" dy="0">Multi-Scale [1,2,4,8,4,2]</tspan></text>
+  <rect x="708" y="133" width="300" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
+  <rect x="709" y="134" width="298" height="23" fill="#F0EEF9" rx="5"/>
+  <rect x="709" y="152" width="298" height="5" fill="#F0EEF9"/>
+  <line x1="709" y1="157" x2="1007" y2="157" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="858" y="145.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="858" dy="0">U-Net 6 Stacks [1,2,4,8,4,2]</tspan></text>
+  <text x="716" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="716" dy="0">Middle stack runs at 6.25 Hz (8x); exits at</tspan><tspan x="716" dy="14.07">25 Hz</tspan></text>
+  <rect x="708" y="222" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.35"/>
+  <rect x="709" y="223" width="298" height="23" fill="#FDF3E2" rx="5"/>
+  <rect x="709" y="241" width="298" height="5" fill="#FDF3E2"/>
+  <line x1="709" y1="246" x2="1007" y2="246" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="858" y="234.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="858" dy="0">Compute QK^T Once, Reuse 3x</tspan></text>
+  <text x="716" y="256.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="716" dy="0">Shared A matrix feeds 2x Value + 1x NonlinAttn</tspan></text>
+  <rect x="708" y="297" width="300" height="53" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
+  <rect x="709" y="298" width="298" height="23" fill="#E7F4EE" rx="5"/>
+  <rect x="709" y="316" width="298" height="5" fill="#E7F4EE"/>
+  <line x1="709" y1="321" x2="1007" y2="321" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="858" y="309.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="858" dy="0">BiasNorm + SwooshR + Bypass</tspan></text>
+  <text x="716" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="716" dy="0">Prevents norm collapse; faster convergence</tspan></text>
+  <line x1="858" y1="201" x2="858" y2="220" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="858" y1="276" x2="858" y2="295" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="833.41" y="277.5" width="49.17" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="858" y="285.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Bypass</text>
+  <rect x="789.86" y="416.5" width="136.28" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="858" y="425" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1x QK^T -&gt; 3x Reuse</text>
+  <text x="858" y="385.68" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="858" dy="0">Lower memory &amp; WER at equal FLOPs; edge</tspan><tspan x="858" dy="14.07">streaming favorite.</tspan></text>
+  <rect x="20" y="453" width="1000" height="110" fill="#FFFFFF" rx="6.5" stroke="#B8B09E" stroke-width="1.15"/>
+  <rect x="21" y="454" width="998" height="26" fill="#FAF8F3" rx="5.5"/>
+  <line x1="20" y1="479" x2="1020" y2="479" stroke="#B8B09E" stroke-width="1"/>
+  <text x="30" y="466" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dimension</text>
+  <line x1="152" y1="453" x2="152" y2="563" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="296.67" y="466" font-size="10.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Conformer (Macaron)</text>
+  <line x1="441.33" y1="453" x2="441.33" y2="563" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="586" y="466" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Cache-Aware FastConformer</text>
+  <line x1="730.67" y1="453" x2="730.67" y2="563" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="875.33" y="466" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Zipformer (6-Stack U-Net)</text>
+  <text x="30" y="493" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Frame Rate</tspan></text>
+  <text x="296.67" y="493" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="296.67" dy="0">25 Hz (4x)</tspan></text>
+  <text x="586" y="493" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="586" dy="0">12.5 Hz (8x)</tspan></text>
+  <rect x="732.67" y="481" width="285.33" height="24" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="875.33" y="493" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="875.33" dy="0">50-&gt;25-&gt;12.5-&gt;6.25-&gt;12.5-&gt;25 Hz</tspan></text>
+  <line x1="20" y1="507" x2="1020" y2="507" stroke="#DBD5C7" stroke-width="0.85"/>
+  <rect x="21" y="507.5" width="998" height="27" fill="#FAF9F5"/>
+  <text x="30" y="521" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Streaming State</tspan></text>
+  <text x="296.67" y="521" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="296.67" dy="0">Overlap recompute</tspan></text>
+  <rect x="443.33" y="509" width="285.33" height="24" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.8"/>
+  <text x="586" y="521" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="586" dy="0">KV + Conv dual cache</tspan></text>
+  <text x="875.33" y="521" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="875.33" dy="0">Per-stack causal cache</tspan></text>
+  <line x1="20" y1="535" x2="1020" y2="535" stroke="#DBD5C7" stroke-width="0.85"/>
+  <text x="30" y="549" font-size="10.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Speedup Lever</tspan></text>
+  <text x="296.67" y="549" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="296.67" dy="0">Local conv + global attn</tspan></text>
+  <text x="586" y="549" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="586" dy="0">8x stem + DWConv</tspan></text>
+  <rect x="732.67" y="537" width="285.33" height="24" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="875.33" y="549" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="875.33" dy="0">U-Net + 3x QK^T reuse</tspan></text>
+  <rect x="20" y="575" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="583.5" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="589" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="583.5" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="589" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="583.5" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="589" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="583.5" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="589" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="583.5" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="589" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="589" x2="675.69" y2="589" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="589" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="589" x2="789.74" y2="589" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="589" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="613" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="613" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="628.15" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Boundary: 8x downsampling (80 ms/fr) can starve CTC frames on rapid speech (pair with larger BPE or TDT/LLM); short ring caches lose long-range</tspan><tspan x="34" dy="14.9">context.</tspan></text>
+</svg>

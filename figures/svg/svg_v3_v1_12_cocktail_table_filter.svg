@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 610" width="1040" height="610" role="img" aria-label="3 人咖啡桌鸡尾酒会滤镜对照：盲源分离 BSS vs. 声纹 PSE vs. 零声纹唇动 AV-TSE">
+  <title>3 人咖啡桌鸡尾酒会滤镜对照：盲源分离 BSS vs. 声纹 PSE vs. 零声纹唇动 AV-TSE</title>
+  <desc>导览：同一路 3 人混叠咖啡桌录音，看三种滤镜如何解决“排列模糊、预先注册与目标闭嘴防串台”三大难题</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="608.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">3 人咖啡桌鸡尾酒会滤镜对照：盲源分离 BSS vs. 声纹 PSE vs. 零声纹唇动 AV-TSE</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">导览：同一路 3 人混叠咖啡桌录音，看三种滤镜如何解决“排列模糊、预先注册与目标闭嘴防串台”三大难题</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1000" height="128" fill="#FAF8F3" rx="8" stroke="#B8B09E" stroke-width="1.15"/>
+  <text x="34" y="90.5" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">共享输入场景：3 人咖啡桌混叠录音 y(t) = s_A(t) + s_B(t) + s_C(t) + n_cafe(t)</text>
+  <circle cx="170" cy="148.5" r="24" fill="#EFE6D5" stroke="#A89274" stroke-width="1.4"/>
+  <text x="170" y="148.5" font-size="9.8" fill="#6E5A42" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">咖啡桌</text>
+  <circle cx="92" cy="134.5" r="16" fill="#E6F4F5" stroke="#2A7B88" stroke-width="1.8"/>
+  <text x="92" y="134.5" font-size="11.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">A</text>
+  <text x="92" y="159.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">目标说话人 A</text>
+  <circle cx="248" cy="126.5" r="15" fill="#FDF3E2" stroke="#B87314" stroke-width="1.4"/>
+  <text x="248" y="126.5" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">B</text>
+  <text x="272" y="126.5" font-size="9.8" fill="#7A4A08" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">邻座干扰 B</text>
+  <circle cx="248" cy="168.5" r="15" fill="#FAF8F3" stroke="#A89F91" stroke-width="1.4"/>
+  <text x="248" y="168.5" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">C</text>
+  <text x="272" y="168.5" font-size="9.8" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">远端旁人 C + 机噪</text>
+  <rect x="456" y="110.5" width="546" height="76" fill="#FFFFFF" rx="6" stroke="#B8B09E" stroke-width="1.1"/>
+  <path d="M 468 136.04 L 469.93 136.08 L 471.85 141.55 L 473.78 138.63 L 475.71 139.28 L 477.63 147.8 L 479.56 145.55 L 481.49 131.84 L 483.41 131.04 L 485.34 146.16 L 487.27 155.63 L 489.19 157.49 L 491.12 165.39 L 493.05 170.54 L 494.97 158.35 L 496.9 144.78 L 498.83 149.02 L 500.75 157.28 L 502.68 153.22 L 504.61 148.43 L 506.53 150.16 L 508.46 142.68 L 510.39 125.8 L 512.31 123.49 L 514.24 138.36 L 516.17 147.27 L 518.09 146.91 L 520.02 152.54 L 521.94 158.38 L 523.87 150.53 L 525.8 143.31 L 527.72 154.38 L 529.65 168.19 L 531.58 166.2 L 533.5 159.86 L 535.43 159.23 L 537.36 150.77 L 539.28 133.58 L 541.21 130.29 L 543.14 142.89 L 545.06 147.44 L 546.99 140.41 L 548.92 139.61 L 550.84 142.68 L 552.77 136.28 L 554.7 132.72 L 556.62 148.1 L 558.55 165.81 L 560.48 166.02 L 562.4 160.55 L 564.33 162 L 566.26 158.04 L 568.18 145.78 L 570.11 145.33 L 572.04 157.82 L 573.96 158.95 L 575.89 145.5 L 577.82 137.93 L 579.74 137.03 L 581.67 129.46 L 583.6 125.33 L 585.52 139.6 L 587.45 155.83 L 589.38 154.27 L 591.3 147.9 L 593.23 151.82 L 595.16 154.27 L 597.08 149.49 L 599.01 154.62 L 600.94 169.99 L 602.86 171.32 L 604.79 155.8 L 606.72 145.9 L 608.64 144.44 L 610.57 137.09 L 612.5 131.22 L 614.42 141.05 L 616.35 151.39 L 618.28 143.75 L 620.2 132.83 L 622.13 136.15 L 624.06 142.23 L 625.98 142.36 L 627.91 151.06 L 629.83 168.71 L 631.76 171.86 L 633.69 158.16 L 635.61 151.24 L 637.54 154.62 L 639.47 151.84 L 641.39 146.98 L 643.32 153.64 L 645.25 158.47 L 647.17 144.65 L 649.1 128.37 L 651.03 128.98 L 652.95 134.93 L 654.88 134.88 L 656.81 141.63 L 658.73 156.96 L 660.66 159.36 L 662.59 147.26 L 664.51 144.81 L 666.44 155.41 L 668.37 159.9 L 670.29 158.95 L 672.22 165.82 L 674.15 169.24 L 676.07 153.75 L 678 136.04" fill="none" stroke="#333E4A" stroke-width="1.4"/>
+  <text x="692" y="132.5" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">单路混合音频 y(t)（SNR ~ 0 dB）</text>
+  <text x="692" y="151.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="692" dy="0">三位说话人在时频谱高度重叠；下方三种滤镜分别</tspan><tspan x="692" dy="13.86">用不同先验条件解开混叠。</tspan></text>
+  <line x1="364" y1="148.5" x2="454" y2="148.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="220.5" width="324" height="282" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="21" y="221.5" width="322" height="27" fill="#FDF3E2" rx="6"/>
+  <rect x="21" y="242.5" width="322" height="6" fill="#FDF3E2"/>
+  <line x1="21" y1="248.5" x2="343" y2="248.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="182" y="235" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">滤镜 1 · 盲源分离 BSS</text>
+  <rect x="87.57" y="256" width="188.85" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="182" y="264.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MossFormer2 / TF-GridNet</text>
+  <rect x="30" y="279.5" width="304" height="36" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="38" y="297.5" font-size="10.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="38" dy="0">引导线索：无外部先验（仅看混合波形）</tspan></text>
+  <rect x="30" y="321.5" width="304" height="36" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="38" y="339.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="38" dy="0">输出形态：N 条匿名轨道 [s1, s2, s3]</tspan></text>
+  <rect x="30" y="365.5" width="304" height="26" fill="#FCECEB" rx="4.5" stroke="#B42318" stroke-width="1"/>
+  <text x="182" y="378.5" font-size="10" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">核心难题：排列模糊（PIT）</text>
+  <text x="30" y="404.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="30" dy="0">• 必须预知或估计人数 N</tspan><tspan x="30" dy="14.18">• 输出轨道无身份标签，不知哪路是 A</tspan><tspan x="30" dy="14.18">• 适合离线全轨转写与后期分轨</tspan></text>
+  <line x1="182" y1="202.5" x2="182" y2="218.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="358" y="220.5" width="324" height="282" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="359" y="221.5" width="322" height="27" fill="#F0EEF9" rx="6"/>
+  <rect x="359" y="242.5" width="322" height="6" fill="#F0EEF9"/>
+  <line x1="359" y1="248.5" x2="681" y2="248.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="520" y="235" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">滤镜 2 · 声纹注册 PSE</text>
+  <rect x="432.86" y="256" width="174.28" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="520" y="264.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">ReDimNet2 + FiLM / UDiT</text>
+  <rect x="368" y="279.5" width="304" height="36" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="376" y="297.5" font-size="10.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="376" dy="0">引导线索：目标 A 的 3-5 s 干净注册音</tspan></text>
+  <rect x="368" y="321.5" width="304" height="36" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="376" y="339.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="376" dy="0">输出形态：单一纯净目标流 s_hat_A</tspan></text>
+  <rect x="368" y="365.5" width="304" height="26" fill="#F0EEF9" rx="4.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="520" y="378.5" font-size="10" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">核心权衡：免 PIT 但需预注册</text>
+  <text x="368" y="404.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="368" dy="0">• 直接锚定目标 A，彻底消除排列模糊</tspan><tspan x="368" dy="14.18">• 遇同性相似音色或强噪易串台</tspan><tspan x="368" dy="14.18">• 适合手机/个人耳机固定机主场景</tspan></text>
+  <line x1="520" y1="202.5" x2="520" y2="218.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="696" y="220.5" width="324" height="282" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="697" y="221.5" width="322" height="27" fill="#E7F4EE" rx="6"/>
+  <rect x="697" y="242.5" width="322" height="6" fill="#E7F4EE"/>
+  <line x1="697" y1="248.5" x2="1019" y2="248.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="858" y="235" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">滤镜 3 · 25 fps 唇动 AV-TSE</text>
+  <rect x="749.62" y="256" width="216.76" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="858" y="264.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SCRFD + LR-ASD + 4-State Gate</text>
+  <rect x="706" y="279.5" width="304" height="36" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="714" y="297.5" font-size="10.5" fill="#14191F" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="714" dy="0">引导线索：目标 A 25 fps 唇部画面</tspan></text>
+  <rect x="706" y="321.5" width="304" height="36" fill="#F3FAF6" rx="5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="714" y="339.5" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="714" dy="0">输出形态：门控纯净目标流 s_hat_A</tspan></text>
+  <rect x="706" y="365.5" width="304" height="26" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="858" y="378.5" font-size="10" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">核心优势：零注册 + 闭嘴防串台</text>
+  <text x="706" y="404.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="706" dy="0">• 视听同步即锁目标，零预先注册成本</tspan><tspan x="706" dy="14.18">• 滚存 e_online 抗低头遮挡，闭嘴压零</tspan><tspan x="706" dy="14.18">• 局限：依赖摄像头可见且算力略增</tspan></text>
+  <line x1="858" y1="202.5" x2="858" y2="218.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="514.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="523" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="528.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
+  <rect x="123.86" y="523" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="139.86" y="528.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="215.72" y="523" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="231.72" y="528.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="307.58" y="523" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="323.58" y="528.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码/声码</text>
+  <rect x="399.44" y="523" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="415.44" y="528.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <line x1="491.29" y1="528.5" x2="512.29" y2="528.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="517.29" y="528.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">数据主干流</text>
+  <rect x="20" y="552.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="552.5" width="4.5" height="32" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="568.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">选型结论：无视觉且无人声样本只能用 BSS（需下游选轨）；有固定用户注册选 PSE；带摄像头的会议/穿戴设备优先 25 fps 零声纹 AV-TSE。</tspan></text>
+</svg>

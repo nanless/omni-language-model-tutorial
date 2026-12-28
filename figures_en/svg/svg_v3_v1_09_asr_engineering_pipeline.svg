@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 511.3" width="1040" height="511.3" role="img" aria-label="ASR Production Five-Loop Pipeline: 30s Seek -&gt; Biasing -&gt; LCP -&gt; Forced Alignment -&gt; ITN">
+  <title>ASR Production Five-Loop Pipeline: 30s Seek -&gt; Biasing -&gt; LCP -&gt; Forced Alignment -&gt; ITN</title>
+  <desc>Guide: Low raw WER is not production-ready—wire anti-hallucination seek, hotword biasing, flicker-free LCP, alignment, and semantic ITN</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="509.8" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">ASR Production Five-Loop Pipeline: 30s Seek -&gt; Biasing -&gt; LCP -&gt; Forced Alignment -&gt; ITN</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Low raw WER is not production-ready—wire anti-hallucination seek, hotword biasing, flicker-free LCP, alignment, and semantic ITN</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="124.5" width="1000" height="142.2" fill="#F8F7FC" rx="9" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="28" y="129.5" width="305.91" height="17.5" fill="#E2DDF4" rx="4"/>
+  <text x="35" y="138.3" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Production ASR Main Chain (Five Closed Loops)</text>
+  <rect x="28" y="148.5" width="171.2" height="110.2" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.45"/>
+  <rect x="29" y="149.5" width="169.2" height="24" fill="#FAF8F3" rx="6"/>
+  <rect x="29" y="167.5" width="169.2" height="6" fill="#FAF8F3"/>
+  <line x1="29" y1="173.5" x2="198.2" y2="173.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="113.6" y="161.5" font-size="11.4" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="113.6" dy="0">1. 30s Seek 3-Valve</tspan></text>
+  <text x="37" y="185.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">V1: VAD silence gate</tspan></text>
+  <text x="37" y="199.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">V2: zlib ratio &gt; 2.4</tspan></text>
+  <text x="37" y="212.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">V3: no_speech + temp</tspan></text>
+  <rect x="64.23" y="237.2" width="98.74" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="113.6" y="245.7" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Anti-Halluc.</text>
+  <rect x="231.2" y="148.5" width="171.2" height="110.2" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="232.2" y="149.5" width="169.2" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="232.2" y="167.5" width="169.2" height="6" fill="#E6F4F5"/>
+  <line x1="232.2" y1="173.5" x2="401.4" y2="173.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="316.8" y="161.5" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="316.8" dy="0">2. TCPGen Trie Bias</tspan></text>
+  <text x="240.2" y="185.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="240.2" dy="0">Compile hotwords Trie</tspan></text>
+  <text x="240.2" y="199.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="240.2" dy="0">Dynamic pointer P_gen</tspan></text>
+  <text x="240.2" y="212.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="240.2" dy="0">Zero-shot rare recall</tspan></text>
+  <rect x="265.45" y="237.2" width="102.7" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="316.8" y="245.7" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Hotword Boost</text>
+  <rect x="434.4" y="148.5" width="171.2" height="110.2" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
+  <rect x="435.4" y="149.5" width="169.2" height="24" fill="#F0EEF9" rx="6"/>
+  <rect x="435.4" y="167.5" width="169.2" height="6" fill="#F0EEF9"/>
+  <line x1="435.4" y1="173.5" x2="604.6" y2="173.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="520" y="161.5" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">3. LCP Anti-Flicker</tspan></text>
+  <text x="443.4" y="185.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="443.4" dy="0">Longest common prefix</tspan></text>
+  <text x="443.4" y="199.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="443.4" dy="0">Commit prefix, draft tail</tspan></text>
+  <text x="443.4" y="212.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="443.4" dy="0">Stability vs lag trade</tspan></text>
+  <rect x="463.4" y="237.2" width="113.19" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="520" y="245.7" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">LocalAgreement</text>
+  <rect x="637.6" y="148.5" width="171.2" height="110.2" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
+  <rect x="638.6" y="149.5" width="169.2" height="24" fill="#FDF3E2" rx="6"/>
+  <rect x="638.6" y="167.5" width="169.2" height="6" fill="#FDF3E2"/>
+  <line x1="638.6" y1="173.5" x2="807.8" y2="173.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="723.2" y="161.5" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="723.2" dy="0">4. Word Alignment</tspan></text>
+  <text x="646.6" y="185.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="646.6" dy="0">5 routes for ms edges</tspan></text>
+  <text x="646.6" y="199.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="646.6" dy="0">Captions, edit &amp; QA</tspan></text>
+  <text x="646.6" y="212.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="646.6" dy="0">Decouple ASR &amp; stamp</tspan></text>
+  <rect x="669.87" y="237.2" width="106.67" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="723.2" y="245.7" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">5 Align Routes</text>
+  <rect x="840.8" y="148.5" width="171.2" height="110.2" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45"/>
+  <rect x="841.8" y="149.5" width="169.2" height="24" fill="#E7F4EE" rx="6"/>
+  <rect x="841.8" y="167.5" width="169.2" height="6" fill="#E7F4EE"/>
+  <line x1="841.8" y1="173.5" x2="1011" y2="173.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="926.4" y="161.5" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926.4" dy="0">5. Semantic ITN</tspan></text>
+  <text x="849.8" y="185.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="849.8" dy="0">Spoken -&gt; dates/money</tspan></text>
+  <text x="849.8" y="199.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="849.8" dy="0">Context-aware rewrite</tspan></text>
+  <text x="849.8" y="212.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="849.8" dy="0">Audit raw + ITN WER</tspan></text>
+  <rect x="871.43" y="237.2" width="109.93" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="926.4" y="245.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Shippable Text</text>
+  <rect x="28" y="286.7" width="984" height="83.4" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <rect x="29" y="287.7" width="982" height="38.6" fill="#FDF3E2" rx="6"/>
+  <rect x="29" y="320.3" width="982" height="6" fill="#FDF3E2"/>
+  <line x1="29" y1="326.3" x2="1011" y2="326.3" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="520" y="299.7" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">Five Forced-Alignment Routes: A. CTC Viterbi  |  B. AED Cross-Attn DTW  |  C. TDT Duration Head  |  D. Wav2Vec2 Phoneme  |  E. Dedicated</tspan><tspan x="520" dy="14.59">NAR Aligner (Qwen3-ForcedAligner)</tspan></text>
+  <text x="37" y="338.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">Tip: CTC/TDT give free streaming timestamps; for tight millisecond bounds on long audio, use a dedicated phoneme CTC or NAR aligner to avoid AR attention</tspan><tspan x="37" dy="14.28">drift.</tspan></text>
+  <line x1="200.2" y1="203.6" x2="229.2" y2="203.6" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="403.4" y1="203.6" x2="432.4" y2="203.6" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="606.6" y1="203.6" x2="635.6" y2="203.6" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="809.8" y1="203.6" x2="838.8" y2="203.6" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="520" y1="285.2" x2="723.2" y2="260.2" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="589.9" y="264.7" width="63.4" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="621.6" y="272.7" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pluggable</text>
+  <path d="M 926.4 147 L 926.4 114.5 Q 926.4 108.5 920.4 108.5 L 119.6 108.5 Q 113.6 108.5 113.6 114.5 L 113.6 147" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="455.89" y="86.5" width="128.22" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="520" y="94.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">QA Feedback / Retry</text>
+  <rect x="20" y="384.1" width="1000" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="392.6" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="398.1" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="392.6" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="398.1" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="392.6" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="398.1" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="392.6" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="398.1" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="392.6" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="398.1" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="398.1" x2="675.69" y2="398.1" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="398.1" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="398.1" x2="789.74" y2="398.1" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="398.1" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="418.1" x2="53" y2="418.1" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="418.1" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="442.1" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#E5BE84" stroke-width="1.2"/>
+  <rect x="20" y="442.1" width="4.5" height="45.2" fill="#B87314" rx="2"/>
+  <text x="34" y="457.25" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Boundary: Oversized hotword lists (&gt;5,000 terms) increase false biasing (pre-filter by context); each extra LCP confirmation step cuts flicker at +1 chunk</tspan><tspan x="34" dy="14.9">latency.</tspan></text>
+</svg>

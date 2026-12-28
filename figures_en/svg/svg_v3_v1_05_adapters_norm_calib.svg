@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 616" width="1040" height="616" role="img" aria-label="Five Audio-to-LLM Adapters and Pre-RMSNorm Residual Norm Calibration">
+  <title>Five Audio-to-LLM Adapters and Pre-RMSNorm Residual Norm Calibration</title>
+  <desc>Guide: Match adapter topology to frame rate and reasoning depth, then align audio vector norms to the text embedding band</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="614.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Five Audio-to-LLM Adapters and Pre-RMSNorm Residual Norm Calibration</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Match adapter topology to frame rate and reasoning depth, then align audio vector norms to the text embedding band</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <text x="24" y="82.5" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. Five Audio-to-LLM Adapter Families (Compressing 50-100 Hz Frames to LLM Space)</text>
+  <rect x="20" y="96.5" width="192" height="166" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="97.5" width="190" height="25" fill="#E6F4F5" rx="6"/>
+  <rect x="21" y="116.5" width="190" height="6" fill="#E6F4F5"/>
+  <line x1="21" y1="122.5" x2="211" y2="122.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="116" y="110" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Stack-MLP</text>
+  <rect x="59.05" y="129" width="113.89" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="116" y="137.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz (r=4/8)</text>
+  <text x="30" y="158.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Concats r frames + 2-layer</tspan><tspan x="30" dy="14.07">MLP.</tspan><tspan x="30" dy="14.07">Best temporal fidelity</tspan><tspan x="30" dy="14.07">(Qwen/SLAM); longer</tspan><tspan x="30" dy="14.07">prefix.</tspan></text>
+  <rect x="222" y="96.5" width="192" height="166" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="223" y="97.5" width="190" height="25" fill="#E7F4EE" rx="6"/>
+  <rect x="223" y="116.5" width="190" height="6" fill="#E7F4EE"/>
+  <line x1="223" y1="122.5" x2="413" y2="122.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="318" y="110" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Causal Conv1D</text>
+  <rect x="267.93" y="129" width="100.14" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="318" y="137.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz · 0 ms</text>
+  <text x="232" y="158.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="232" dy="0">Strided causal 1D conv</tspan><tspan x="232" dy="14.07">smoothing.</tspan><tspan x="232" dy="14.07">Zero lookahead; ideal for</tspan><tspan x="232" dy="14.07">realtime streaming.</tspan></text>
+  <rect x="424" y="96.5" width="192" height="166" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="425" y="97.5" width="190" height="25" fill="#F0EEF9" rx="6"/>
+  <rect x="425" y="116.5" width="190" height="6" fill="#F0EEF9"/>
+  <line x1="425" y1="122.5" x2="615" y2="122.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="520" y="110" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Win Q-Former</text>
+  <rect x="470.28" y="129" width="99.44" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="520" y="137.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~3.0 Hz (17x)</text>
+  <text x="434" y="158.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="434" dy="0">Nq learned queries attend</tspan><tspan x="434" dy="14.07">per window.</tspan><tspan x="434" dy="14.07">Tiny KV footprint; wide</tspan><tspan x="434" dy="14.07">windows blur syllables.</tspan></text>
+  <rect x="626" y="96.5" width="192" height="166" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="627" y="97.5" width="190" height="25" fill="#FDF3E2" rx="6"/>
+  <rect x="627" y="116.5" width="190" height="6" fill="#FDF3E2"/>
+  <line x1="627" y1="122.5" x2="817" y2="122.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="722" y="110" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. CIF Soft-Align</text>
+  <rect x="679.51" y="129" width="84.98" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="722" y="137.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~3.5 Hz Var</text>
+  <text x="636" y="158.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="636" dy="0">Accumulates frame weights</tspan><tspan x="636" dy="14.07">to 1.0.</tspan><tspan x="636" dy="14.07">Skips silence cleanly; relies</tspan><tspan x="636" dy="14.07">on alignment labels.</tspan></text>
+  <rect x="828" y="96.5" width="192" height="166" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="829" y="97.5" width="190" height="25" fill="#FAF8F3" rx="6"/>
+  <rect x="829" y="116.5" width="190" height="6" fill="#FAF8F3"/>
+  <line x1="829" y1="122.5" x2="1019" y2="122.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="924" y="110" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5. Gated XATTN</text>
+  <rect x="867.05" y="129" width="113.89" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="924" y="137.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0-Pfx (+Ext KV)</text>
+  <text x="838" y="158.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="838" dy="0">Audio stays in external KV</tspan><tspan x="838" dy="14.07">via gated XATTN.</tspan><tspan x="838" dy="14.07">Zero prefix cost; weaker</tspan><tspan x="838" dy="14.07">deep multi-hop reasoning.</tspan></text>
+  <text x="24" y="286.5" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. Pre-RMSNorm Residual Norm Calibration: Before vs. After</text>
+  <rect x="20" y="300.5" width="481" height="202" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="21" y="301.5" width="479" height="28" fill="#FCECEB" rx="6"/>
+  <rect x="21" y="323.5" width="479" height="6" fill="#FCECEB"/>
+  <line x1="21" y1="329.5" x2="500" y2="329.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="30" y="315.5" font-size="11" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Before: Audio Norm Mismatch (15x Spike)</text>
+  <rect x="423.17" y="307" width="69.83" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="458.09" y="315.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Unstable</text>
+  <rect x="34" y="340.5" width="453" height="90" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <line x1="48" y1="410.5" x2="473" y2="410.5" stroke="#B8B09E" stroke-width="1"/>
+  <rect x="48" y="396.5" width="236" height="12" fill="#F3FAF6"/>
+  <rect x="70" y="400.5" width="62" height="10" fill="#1F6F4A" rx="2.5"/>
+  <text x="101" y="391.5" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">||e_txt|| ~ 1.2</text>
+  <text x="101" y="420.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Text Emb</text>
+  <rect x="196" y="362.5" width="62" height="48" fill="#B42318" rx="2.5"/>
+  <text x="227" y="353.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">||h_aud|| ~ 18.5</text>
+  <text x="227" y="420.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Raw Audio Proj</text>
+  <text x="292" y="372.03" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="292" dy="0">Audio dominates residual</tspan><tspan x="292" dy="12.94">Early attn skews &amp; spikes</tspan></text>
+  <text x="30" y="443.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Pre-RMSNorm normalizes sublayer inputs, yet the skip stream x +</tspan><tspan x="30" dy="14.07">F(RMSNorm(x)) carries raw magnitudes—letting huge audio norms drown out</tspan><tspan x="30" dy="14.07">text prompts.</tspan></text>
+  <line x1="504" y1="401.5" x2="536" y2="401.5" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="539" y="300.5" width="481" height="202" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="540" y="301.5" width="479" height="28" fill="#E7F4EE" rx="6"/>
+  <rect x="540" y="323.5" width="479" height="6" fill="#E7F4EE"/>
+  <line x1="540" y1="329.5" x2="1019" y2="329.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="549" y="315.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">After: End RMSNorm + Scalar Gate gamma Aligned</text>
+  <rect x="949.4" y="307" width="62.6" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="980.7" y="315.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Aligned</text>
+  <rect x="553" y="340.5" width="453" height="90" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <line x1="567" y1="410.5" x2="992" y2="410.5" stroke="#B8B09E" stroke-width="1"/>
+  <rect x="567" y="374.5" width="236" height="20" fill="#E7F4EE" rx="3" stroke="#92CCB1" stroke-width="0.9" stroke-dasharray="4,2"/>
+  <rect x="589" y="384.5" width="62" height="26" fill="#1F6F4A" rx="2.5"/>
+  <text x="620" y="366.5" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">||e_txt|| ~ 1.2</text>
+  <text x="620" y="420.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Text Emb</text>
+  <rect x="715" y="382.5" width="62" height="28" fill="#2A7B88" rx="2.5"/>
+  <text x="746" y="366.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">||h'_aud|| ~ 1.3</text>
+  <text x="746" y="420.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Calib Audio</text>
+  <text x="811" y="372.03" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="811" dy="0">h' = gamma * RMSNorm(MLP(z))</tspan><tspan x="811" dy="12.94">Matched residual magnitude</tspan></text>
+  <text x="549" y="443.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="549" dy="0">Terminal RMSNorm removes encoder scale drift while scalar gate gamma</tspan><tspan x="549" dy="14.07">matches the text embedding norm band, letting audio and text tokens</tspan><tspan x="549" dy="14.07">coexist smoothly.</tspan></text>
+  <rect x="20" y="514.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="523" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="528.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="523" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="528.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="523" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="528.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="523" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="528.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="523" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="528.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="528.5" x2="675.69" y2="528.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="680.69" y="528.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="552.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="552.5" width="4.5" height="45.2" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="567.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Rule of thumb: Uncalibrated audio prefixes shock Pre-RMSNorm residuals and cause instruction forgetting; terminate projectors with RMSNorm + learnable</tspan><tspan x="34" dy="14.9">gate gamma.</tspan></text>
+</svg>
