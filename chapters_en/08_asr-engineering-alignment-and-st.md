@@ -482,6 +482,7 @@ We have now closed the entire speech-recognition loop—from core algorithms (Ch
 
 ---
 
+<a id="sec-8-5"></a>
 <a name="sec-8-5"></a>
 
 ## 8.5 Practice Exercises and Thought Questions

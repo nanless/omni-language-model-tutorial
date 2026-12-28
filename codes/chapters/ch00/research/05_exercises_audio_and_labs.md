@@ -1,17 +1,17 @@
-# 手册 05 · 零 GPU 实操总指南：14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营（HB-05）
+# 手册 05 · 零 GPU 实操总指南：18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营（HB-05）
 
 🌐 **简体中文** ｜ [English](../research_en/05_exercises_audio_and_labs.md)
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：手头只有普通笔记本（无 GPU），想马上动手听出声学崩塌、验证正文公式、完成学生填空实验、跑通 4 座实战营或在浏览器交互实验时看这篇。
-> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py`（`doctor / toy / check / workshop / run / audio / labs`）一键调起 14 套单文件微玩具、338 道纯 NumPy 练习、Audio Pack v2（37 段）、18 套 112 段对照 WAV、17 枚离线交互工具（6 个综合实验室 + 11 枚分章微仿真器）与 `workshops/01..04/` 真实实战营。
+> - **什么时候看这篇**：手头只有普通笔记本（无 GPU），想马上动手听出声学崩塌、验证正文公式、完成学生填空实验、跑通 `Omni-Mini` 6 站与 5 座实战营或在浏览器交互实验时看这篇。
+> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py`（`doctor / toy / check / workshop / list / labs / run / audio`）一键调起 18 套单文件微玩具（`toy01..18`）、420 道活跃 CLI 练习（配 38 册独立纯题解与 16 道 `CAP` 大题）、`G01–G40` 独立纯 NumPy 核、6 个隔离极速新题包（约 `179 ms`）、6 站 `Omni-Mini`、162 段随仓 WAV（含 Audio Pack v2）与 120 段共享增益 Opus 真声库、18 枚离线交互工具（含 `sim21`）与 `workshops/01..05/` 5 座实战营（28 项冒烟）。
 > - **10 分钟最小跑通路径**：先执行 `.venv/bin/python scripts/omni_lab.py doctor` 完成 10 秒体检，再运行 `omni_lab.py toy 02` 亲耳听出 RVQ 金属电音，接着双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 或运行 `omni_lab.py workshop smoke`。
 > - **什么情况可以先跳过**：如果你正在跑云端多卡微调或生产 Serving，可先跳过 §6 的维护者契约与 CI 门禁，等需要查某道具体练习号、跑某套微玩具或试听某章反例时再回查。
 
-> **手册定位（信息截止日期：2026-12-25）**。本手册是全书零 GPU 动手生态总入口：覆盖 **14 套单文件可听崩塌微玩具**（[`codes/toys/`](../../../toys/README.md)）、**338 道正文练习与 36 个纯 NumPy 内核**（23 套入口）、**Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，37 段 16 kHz 资产）+ 既有 18 段真实母源 / 9 段 LibriVox 切片 / 18 套 112 段对照 WAV**、**17 枚离线交互浏览器工具（6 个综合实验室 + 11 枚分章微仿真器）**，以及 **4 座零 GPU 兼容实战营**（[`workshops/01..04/`](../../../../workshops/README.md)）。
+> **手册定位（信息截止日期：2026-12-25，v3.0 增量总纲）**。本手册是全书零 GPU 动手生态总入口：覆盖 **18 套单文件可听崩塌微玩具**（[`codes/toys/`](../../../toys/README.md)，`toy01..18`）、**420 道活跃 CLI 练习 + 82 项归档物理 spec = 502 项注册规格**（38 册独立纯题解、16 道统一 `CAP-01..16` 系统设计大题、23 套兼容包 + 6 个隔离极速新题包约 `179 ms`、既有 36 套章级核 + **`G01–G40` 40 个独立纯 NumPy 核**）、**6 站有状态 `Omni-Mini` 微骨架**（`codes/omni_mini/s01..s06`）、**162 段随仓 WAV**（Audio Pack v2 [`assets/audio/v2/`](../../../../assets/audio/v2/README.md) 37 索引 / 23 新建 + 18 段真实母源 + 9 段 LibriVox 切片 + 18 套 112 段对照 WAV）与 **120 段共享增益 Opus 真声库**（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../../../assets/audio/real_bench/MANIFEST_REAL.json)）、**18 枚离线交互浏览器工具（6 个综合实验室 + 12 枚分章微仿真器，含 `sim21`）**，以及 **5 座零 GPU 兼容实战营（28 项冒烟：`6+5+5+6+6`）**（[`workshops/01..05/`](../../../../workshops/README.md)）。
 >
-> **证据徽章**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、命令、题号与音频清单均直接核验自本仓库当前代码树。
+> **证据徽章**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、命令、题号与音频清单均直接核验自本仓库当前代码树及 `schema/counts_ssot.json`、`schema/exercise_registry_v3.json`。
 
 ---
 
@@ -19,87 +19,107 @@
 
 ## 1. 学习者起步：30 分钟实操路线与统一 CLI 速查卡（`[A-一手源码核验]`）
 
-本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线跑通全部 **14 套微玩具**、**338 道练习**、**4 座实战营 `cpu-offline` 闭环**、盲听 **Audio Pack v2 + 112 段受控 WAV**，并在浏览器双击体验 **17 枚离线交互工具**。
+本教材在 Layer 1 严格执行“**零 GPU、零网络、纯 NumPy 确定性**”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 [`requirements.txt`](../../../../requirements.txt) 锁定的基础包，即可离线跑通全部 **18 套微玩具**、**420 道活跃 CLI 练习**（含 6 个隔离极速新题包与 `G01–G40` 独立纯 NumPy 内核）、**6 站 `Omni-Mini` 微骨架**、**5 座实战营 `cpu-offline` 闭环（28 项冒烟）**、盲听 **162 段随仓 WAV 与 120 段共享增益 Opus 真声库**，并在浏览器双击体验 **18 枚离线交互工具**。
 
 <a name="sec-1-1"></a>
 
 ### 1.1 只有 30 分钟？初学者四步起步路线
 
-1. **第 0～5 分钟（10 秒体检 + 首套微玩具）**：执行 `.venv/bin/python scripts/omni_lab.py doctor` 检查环境与母源音频，再跑 `.venv/bin/python scripts/omni_lab.py toy 02` 亲耳对比 RVQ `Q=1` 金属电音与 `Q=4` 清晰人声。
-2. **第 5～15 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”。
+1. **第 0～5 分钟（10 秒体检 + 首套微玩具）**：执行 `.venv/bin/python scripts/omni_lab.py doctor` 检查环境与母源音频，再跑 `.venv/bin/python scripts/omni_lab.py toy 02` 亲耳对比 RVQ `Q=1` 金属电音与 `Q=4` 清晰人声（进阶可跑 `toy 15`～`toy 18` 体验 Audio-Zoom、TMRoPE 标尺与 SARSteer 正交防线）。
+2. **第 5～15 分钟（免安装双实验室）**：浏览器双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 拖动 `Q=1→8` 并勾选“普通话四声反例”；再打开 [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 勾选“咖啡馆噪声回馈词”（或打开 [`Sim-21`](../../../../assets/readme/lab/sim21_token_packing_mask_formats.html) 核对 Varlen Packing 与 `labels=-100` 掩码）。
 3. **第 15～25 分钟（学生填坑 + 单题 `--trace`）**：执行 `omni_lab.py toy 06 --student` 定位 `stubs.py` 填空题，补全后跑 `omni_lab.py check E06-02` 与 `omni_lab.py run E11-01 --trace`。
-4. **第 25～30 分钟（端到端实战营冒烟）**：执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 在 5 秒内验通 `workshops/01..04/` 全套 20 项工程冒烟测试。
+4. **第 25～30 分钟（端到端实战营冒烟 + `Omni-Mini` 毕业门禁）**：执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 验通 `workshops/01..05/` 全套 **28 项工程冒烟测试（`6+5+5+6+6`）**，并可进一步运行 `codes/omni_mini/s06_eval_graduation_gate.py` 串联 6 站微骨架账本。
 
 <a name="sec-1-2"></a>
 
 ### 1.2 统一零 GPU 运行器 CLI 速查卡（`omni-lab`）
 
-日常学习与实操统一主推语义入口 **`.venv/bin/python scripts/omni_lab.py`**（执行 `pip install -e . --no-deps` 后可简写为 `omni-lab`）。它由 `scripts/book_manifest.json` 驱动，支持 8 个核心子命令：
+日常学习与实操统一主推语义入口 **`.venv/bin/python scripts/omni_lab.py`**（执行 `pip install -e . --no-deps` 后可简写为 `omni-lab`）。它由 `scripts/book_manifest.json` 与 `schema/exercise_registry_v3.json` 驱动，支持 8 个核心子命令：
 
 ```bash
 # 0. 在仓库根目录创建并激活零 GPU 主环境
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. 四大高阶实操子命令（环境体检 / 14 套微玩具 / 学生填空校验 / 4 座实战营）
-.venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 14 套微玩具
-.venv/bin/python scripts/omni_lab.py toy list                     # 列出 14 套可听崩塌微玩具（toy 02 / toy 02 --in my.wav / --student）
-.venv/bin/python scripts/omni_lab.py check --progress             # 查看全书学生 TODO 填空进度（或 check E06-02 / check ch03）
-.venv/bin/python scripts/omni_lab.py workshop list                # 列出 4 座实战营（workshop smoke / workshop run 01）
+# 1. 四大高阶实操子命令（环境体检 / 18 套微玩具 / 48 项学生填空校验 / 5 座实战营 28 项冒烟）
+.venv/bin/python scripts/omni_lab.py doctor                       # 10 秒核查 Python/NumPy、播放器、母源 WAV 与 18 套微玩具
+.venv/bin/python scripts/omni_lab.py toy list                     # 列出 18 套可听崩塌微玩具（toy 02 / toy 15..18 / --in my.wav / --student）
+.venv/bin/python scripts/omni_lab.py check --progress             # 查看全书 48 项学生 TODO 填空进度（或 check E06-02 / check ch03）
+.venv/bin/python scripts/omni_lab.py workshop list                # 列出 5 座实战营（workshop smoke 跑 28 项 / workshop run 01..05）
 
-# 2. 章节练习、盲听导览与 17 枚交互工具路由
-.venv/bin/python scripts/omni_lab.py list                         # 列出全书 26 篇与底层兼容包映射（labs 列出 17 枚浏览器工具）
-.venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 按现行题号运行单题并打印分步追踪（或 run ch04 --list）
-.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 查看第 9 章全双工盲听导览（支持 --check / all）
+# 2. 章节练习、盲听导览与 18 枚交互工具路由
+.venv/bin/python scripts/omni_lab.py list                         # 列出章节与底层兼容包映射（labs 列出 18 枚浏览器工具含 sim21）
+.venv/bin/python scripts/omni_lab.py run E04-01 --trace           # 按题号运行单题并打印分步追踪（或 run ch04 --list）
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang zh         # 查看全双工盲听导览（支持 --check / all）
 ```
 
 | 子命令 / 标志 | 作用与参数写法 | 典型用法 |
 | :--- | :--- | :--- |
-| **`omni_lab.py doctor`** | 10 秒体检 Python、NumPy、系统音频播放器、真实母源 WAV 与 14 套微玩具就绪状态（支持 `--json`） | `omni_lab.py doctor` |
-| **`omni_lab.py toy <target>`** | 运行 `codes/toys/` 14 套单文件微玩具：`list \| all \| 01..14`，支持 `--in WAV` 传入本人录音、`--out DIR`、`--student` | `omni_lab.py toy 02 --in voice.wav` |
-| **`omni_lab.py check [<target>]`** | 校验 `codes/chapters/<pkg>/student/stubs.py` 填空实现；支持单题 `E??-??`、整章 `chXX`、`all` 与 `--progress` | `omni_lab.py check --progress` |
-| **`omni_lab.py workshop [cmd]`** | 列出、冒烟测试或运行顶层 `workshops/01..04/` 真实实战营：`list \| smoke \| run <01..04>` | `omni_lab.py workshop smoke` |
-| **`omni_lab.py run <target>`** | 按现行章号（`ch00..ch20`、`appendix_a..c`）、题号（`E??-??`）或排障卡（`C01..C08`）运行（支持 `--list`/`--tier`/`--trace`/`--json`/`--mode student`/`--param KEY=VAL`） | `omni_lab.py run E11-01 --trace` |
+| **`omni_lab.py doctor`** | 10 秒体检 Python、NumPy、系统音频播放器、真实母源 WAV 与 18 套微玩具就绪状态（支持 `--json`） | `omni_lab.py doctor` |
+| **`omni_lab.py toy <target>`** | 运行 `codes/toys/` 18 套单文件微玩具：`list \| all \| 01..18`，支持 `--in WAV` 传入本人录音、`--out DIR`、`--student` | `omni_lab.py toy 15` |
+| **`omni_lab.py check [<target>]`** | 校验 `codes/chapters/<pkg>/student/stubs.py` 48 项填空实现；支持单题 `E??-??`、整章 `chXX`、`all` 与 `--progress` | `omni_lab.py check --progress` |
+| **`omni_lab.py workshop [cmd]`** | 列出、冒烟测试或运行顶层 `workshops/01..05/` 5 座实战营（28 项冒烟）：`list \| smoke \| run <01..05>` | `omni_lab.py workshop smoke` |
+| **`omni_lab.py run <target>`** | 按章号、题号（`E??-??`）或排障卡（`C01..C08`）运行（支持 `--list`/`--tier`/`--trace`/`--json`/`--mode student`/`--param KEY=VAL`） | `omni_lab.py run E11-01 --trace` |
 | **`omni_lab.py audio <chID>`** | 运行指定章节音频盲听导览或零写入校验（支持 `--lang zh\|en` / `--check` / `--list-only` / `all`） | `omni_lab.py audio ch09 --lang zh` |
-| **`omni_lab.py list` / `labs`** | 列出全书 26 篇章节映射或全部 17 枚离线交互工具本地访问 URL | `omni_lab.py labs` |
+| **`omni_lab.py list` / `labs`** | 列出章节与底层代码包映射或全部 18 枚离线交互工具本地访问 URL | `omni_lab.py labs` |
 
 <a name="sec-1-3"></a>
 
-### 1.3 14 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（`codes/toys/`）
+### 1.3 18 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（`codes/toys/`）
 
-[`codes/toys/`](../../../toys/README.md) 收录 **14 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验，即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
+[`codes/toys/`](../../../toys/README.md) 收录 **18 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验（14 套经典基线 + `v3.0` 新增 `toy15`～`toy18`），即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
 
 | 编号 | 单文件脚本（`codes/toys/`） | 关联章节 | 可听崩塌 A/B 对照机制 | `--student` 对应题目 |
 | :-: | :--- | :---: | :--- | :---: |
-| `01` | `toy01_aliasing_stft.py` | 第 0 章 | 混叠怪音 + STFT 4 ms vs 128 ms 测不准拖尾 | `E00-04` |
-| `02` | `toy02_rvq_metal.py` | 第 3 章 | RVQ Q=1 金属电音 vs Q=4 清晰 + 160 ms 硬切喀哒声 | `E03-08` |
-| `03` | `toy03_tonal_collapse.py` | 第 3 章 | 语义粗量化压平普通话四声 $f_0$ | `E03-03` |
-| `04` | `toy04_ctc_collapse.py` | 第 4 章 | CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉 | `E04-02` |
-| `05` | `toy05_cfg_overshoot.py` | 第 5/8 章 | OT-CFM CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲削波 | `E08-05` |
-| `06` | `toy06_delay_desync.py` | 第 6 章 | 多流 Delay Pattern 错位重影 vs 正确阶梯延迟 | `E06-02` |
-| `07` | `toy07_duplex_collision.py` | 第 9 章 | 双声道全双工：回馈词误停 + 回声自打断 vs AEC 干净抢话 | `E09-06` |
-| `08` | `toy08_data_collapse.py` | 第 11 章 | 8 代递归合成数据模型塌缩 vs 50% 真实人声稳定基线 | `E11-06` |
-| `09` | `toy09_grpo_chanting.py` | 第 13 章 | GRPO 唯 WER 刷分机械念经 vs 韵律 + KL 护栏 | `E13-01` |
-| `10` | `toy10_int4_vocoder_buzz.py` | 第 14 章 | 声码器末层 INT4 高频金属蜂鸣 vs 混合精度保擦音 | `E14-07` |
-| `11` | `toy11_spatial_comb_se.py` | 第 18 章 | 过度降噪空洞失真 + 2 ms 双麦梳状滤波金属腔 | `E18-12` |
-| `12` | `toy12_watermark_wash.py` | 第 16/19 章 | 扩频波形水印过 RVQ 洗白 vs 潜空间存活 + 120 ms 音画失步 | `E16-02` |
-| `13` | `toy13_sarcasm_audio_blind.py` | 第 7 章 | 副语言反讽 vs Audio-Blind 纯文本失明（实时 $f_0$/停顿/气声反转） | `E07-01` |
-| `14` | `toy14_eval_trap_norm_simr.py` | 第 15 章 | 评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / `SIM-r` 染色反转 | `E15-01` |
+| `01` | `toy01_aliasing_stft.py` | 第 0 章 / `V1 Ch02` | 混叠怪音 + STFT 4 ms vs 128 ms 测不准拖尾 | `E00-04` |
+| `02` | `toy02_rvq_metal.py` | 第 3 章 / `V3 Ch17` | RVQ Q=1 金属电音 vs Q=4 清晰 + 160 ms 硬切喀哒声 | `E03-08` |
+| `03` | `toy03_tonal_collapse.py` | 第 3 章 / `V3 Ch17` | 语义粗量化压平普通话四声 $f_0$ | `E03-03` |
+| `04` | `toy04_ctc_collapse.py` | 第 4 章 / `V1 Ch06` | CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉 | `E04-02` |
+| `05` | `toy05_cfg_overshoot.py` | 第 5/8 章 / `V6 Ch35` | OT-CFM CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲削波 | `E08-05` |
+| `06` | `toy06_delay_desync.py` | 第 6 章 / `V2 Ch12` | 多流 Delay Pattern 错位重影 vs 正确阶梯延迟 | `E06-02` |
+| `07` | `toy07_duplex_collision.py` | 第 9 章 / `V3 Ch18–19` | 双声道全双工：回馈词误停 + 回声自打断 vs AEC 干净抢话 | `E09-06` |
+| `08` | `toy08_data_collapse.py` | 第 11 章 / `V4 Ch23` | 8 代递归合成数据模型塌缩 vs 50% 真实人声稳定基线 | `E11-06` |
+| `09` | `toy09_grpo_chanting.py` | 第 13 章 / `V4 Ch25` | GRPO 唯 WER 刷分机械念经 vs 韵律 + KL 护栏 | `E13-01` |
+| `10` | `toy10_int4_vocoder_buzz.py` | 第 14 章 / `V3 Ch22` | 声码器末层 INT4 高频金属蜂鸣 vs 混合精度保擦音 | `E14-07` |
+| `11` | `toy11_spatial_comb_se.py` | 第 18 章 / `V6 Ch37` | 过度降噪空洞失真 + 2 ms 双麦梳状滤波金属腔 | `E18-12` |
+| `12` | `toy12_watermark_wash.py` | 第 16/19 章 / `V4 Ch28` | 扩频波形水印过 RVQ 洗白 vs 潜空间存活 + 120 ms 音画失步 | `E16-02` |
+| `13` | `toy13_sarcasm_audio_blind.py` | 第 7 章 / `V2 Ch11` | 副语言反讽 vs Audio-Blind 纯文本失明（实时 $f_0$/停顿/气声反转） | `E07-01` |
+| `14` | `toy14_eval_trap_norm_simr.py` | 第 15 章 / `V5 Ch31` | 评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / `SIM-r` 染色反转 | `E15-01` |
+| `15` | `toy15_audio_zoom_and_mgrd_rl.py` | `V2 Ch15` / `V4 Ch26` | Audio-Zoom 12.5 Hz 瞬态漏检 vs 100 Hz 局部重听 + MGRD 反事实静音去盲门 | `G22` / `G36` |
+| `16` | `toy16_tmrope_ruler_scale.py` | `V2 Ch12` | 3D TMRoPE 6.4 s 毫米尺 vs 112.52 h 公里尺标度塌缩与轮次碰撞 | `G19` |
+| `17` | `toy17_audiosae_sarsteer_defense.py` | `V2 Ch16` / `V4 Ch27` | AudioSAE 残差保持抑制与 SARSteer SVD 零空间正交安全转向 | `G23` |
+| `18` | `toy18_deltanet_rollback_and_transport.py` | `V2 Ch12` / `V3 Ch18,22` | Gated DeltaNet 8 快照回滚（96 MiB/路）与 WebRTC vs TCP 600 ms RTO 黑洞 | `G21` |
 
-> **独立系统设计大题（12 题）**：除下方 §2 的 338 道分章练习外，独立习题册另配 12 道跨章综合系统设计大题（不占 `E??-??` CLI 编号），聚焦架构权衡、全双工延迟预算与容量核算：[CAP-03](../../../../exercises/ex03_neural-codecs-tokenizers.md#cap-03)、[CAP-04](../../../../exercises/ex04_asr-translation-speaker.md#cap-04)、[CAP-05](../../../../exercises/ex05_tts-speech-generation.md#cap-05)、[CAP-06](../../../../exercises/ex06_multistream-omni-architectures.md#cap-06)、[CAP-07](../../../../exercises/ex07_audio-understanding-reasoning.md#cap-07)、[CAP-09](../../../../exercises/ex09_full-duplex-dialogue.md#cap-09)、[CAP-10](../../../../exercises/ex10_voice-agent-engineering.md#cap-10)、[CAP-11](../../../../exercises/ex11_data-engineering-and-multimodal-pretraining.md#cap-11)、[CAP-13](../../../../exercises/ex13_audio-reinforcement-learning.md#cap-13)、[CAP-14](../../../../exercises/ex14_streaming-serving-edge.md#cap-14)、[CAP-15](../../../../exercises/ex15_evaluation-benchmarks-selection.md#cap-15) 与 [CAP-19](../../../../exercises/ex19_embodied-av-avatars-gui-agents.md#cap-19)。
+> **统一系统设计大题全集（`CAP-01`～`CAP-16`，共 16 题）**：除下方 §2 的 420 道活跃 CLI 练习外，Vol.7 独立合集 [`exercises/capstones.md`](../../../../exercises/capstones.md) 汇总 **16 道跨章综合系统设计大题**（12 道升级继承旧版 `v2.1.0` + 4 道 `v3.0` 新增 `CAP-01/02/07/13`，不占 `E??-??` CLI 编号），覆盖前端时钟分叉、方言流式 ASR、Thinker–Talker 显存、16 步全双工、回滚 Serving、百万小时清洗、在线 RL、纵深安全合规、全栈评测与具身急停，全部附 100 分自评 Rubric 与规范锚点 `#cap-01`～`#cap-16`（详见 [HB-07 §4.3](07_capstone_voice_agent_and_omni_sft.md#sec-4-3) 完整映射表）。
 
 <a name="sec-1-4"></a>
 
-### 1.4 顶层 4 座零 GPU 兼容真实实战营（`workshops/01..04/`）
+### 1.4 顶层 5 座零 GPU 兼容真实实战营（`workshops/01..05/`，28 项冒烟：`6+5+5+6+6`）
 
-[`workshops/`](../../../../workshops/README.md) 提供 4 座可导入、可单测、支持纯 CPU 离线闭环（`--mode cpu-offline`）的端到端工程代码库，总控文档见 **[HB-07](07_capstone_voice_agent_and_omni_sft.md#sec-1)**：
+[`workshops/`](../../../../workshops/README.md) 提供 5 座可导入、可单测、支持纯 CPU 离线闭环（`--mode cpu-offline`）的端到端工程代码库，累计 **28 项非循环冒烟测试（`6 + 5 + 5 + 6 + 6`）**，总控文档见 **[HB-07](07_capstone_voice_agent_and_omni_sft.md#sec-1)**：
 
-| 实战营目录 | 核心工程闭环 | 纯 CPU 验通入口 |
-| :--- | :--- | :--- |
-| [`workshops/01_voice_agent_duplex/`](../../../../workshops/README.md) | 亚 400 ms 全双工双处理器拓扑（上游 `BargeInFenceProcessor` + 下游 `AssistantTurnAssembler`）、回环 MCP 与双声道 ERLE 取证 | `omni_lab.py workshop run 01` |
-| [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/README.md) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR 探针、锁定双语 MER 与文件驱动四红线 + 第五合规门禁 CI | `omni_lab.py workshop run 02` |
-| [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/README.md) | PCM16 削波/MinHash LSH 清洗、0% vs 50% 文本回放 CPU 反向传播对照与 Talker 分片回拼 | `omni_lab.py workshop run 03` |
-| [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/README.md) | 帧移 `RTF_hop` / FP8 显存账本、RVQ 水印洗白、PartialSpoof/McAdams 隐私与车间语音急停净空 | `omni_lab.py workshop run 04` |
+| 实战营目录 | 冒烟测试数 | 核心工程闭环 | 纯 CPU 验通入口 |
+| :--- | :---: | :--- | :--- |
+| [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/README.md) | `6` | 亚 400 ms 全双工双处理器拓扑（上游 `BargeInFenceProcessor` + 下游 `AssistantTurnAssembler`）、回环 MCP 与双声道 ERLE 取证 | `omni_lab.py workshop run 01` |
+| [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/README.md) | `5` | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR 探针、锁定双语 MER 与文件驱动四红线 + 第五合规门禁 CI | `omni_lab.py workshop run 02` |
+| [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/README.md) | `5` | PCM16 削波/MinHash LSH 清洗、0% vs 50% 文本回放 CPU 反向传播对照与 Talker 分片回拼 | `omni_lab.py workshop run 03` |
+| [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/README.md) | `6` | 帧移 `RTF_hop` / FP8 显存账本、RVQ 水印洗白、PartialSpoof/McAdams 隐私与车间语音急停净空 | `omni_lab.py workshop run 04` |
+| [`workshops/05_thinker_rl_and_safety/`](../../../../workshops/05_thinker_rl_and_safety/README.md) | `6` | `cu_seqlens` 打包隔离与 `labels=-100`、六大 RLVR 与 KL $k_3$、MGRD 反事实去盲、DuplexPO 关键窗与 SARSteer / `AR-01..08` 安全红队 | `omni_lab.py workshop run 05` |
+
+<a name="sec-1-5"></a>
+
+### 1.5 六站有状态 `Omni-Mini` 端到端微骨架（`codes/omni_mini/s01..s06`，`[A-一手源码核验]`）
+
+为把分散的单章算法核串联成一条有状态、跨站落盘 JSON 账本与 WAV 产物的最小全模态系统，v3.0 在 `codes/omni_mini/` 新增 **6 站纯 NumPy 流水线**，单步可独立运行，末站 `s06` 自动聚合 `S01`–`S05` 账本执行 fail-closed 毕业门禁：
+
+| 站点 | 脚本路径（`codes/omni_mini/`） | 核心贯通链路与验证要点 | 关联 v3.0 卷章 |
+| :-: | :--- | :--- | :---: |
+| `S01` | `s01_listen_clear.py` | 听清前端：`62.5 ppm` 时钟漂移（SRO）线性 ASRC 补偿 + WOLA Wiener 频谱降噪 | `V1 Ch02–03` |
+| `S02` | `s02_understand_and_zoom.py` | 听懂与重听：CTC 词级强制对齐 + 3D TMRoPE 标尺 + 12.5→100 Hz Audio-Zoom 局部放大 | `V1 Ch08` / `V2 Ch12,15` |
+| `S03` | `s03_duplex_and_rollback.py` | 全双工打断（`900 ms`）：NLMS AEC、VAP 轮次预测、`played_ms` 截断与 DeltaNet 状态回滚 | `V3 Ch18–22` |
+| `S04` | `s04_train_without_blindness.py` | 防盲后训练：`cu_seqlens` 打包隔离、`labels=-100`、KL $k_3$ 与 MGRD 反事实去盲 | `V4 Ch23–26` |
+| `S05` | `s05_safety_guardrails.py` | 纵深安全护栏：SARSteer SVD 零空间正交转向、QIM 潜空间水印与 `min-tDCF` 鉴伪 | `V2 Ch16` / `V4 Ch27–28` |
+| `S06` | `s06_eval_graduation_gate.py` | 毕业终审门禁：汇聚 `S01`–`S05` 状态账本与实测 WAV，任一门禁失守即 fail-closed 阻断 | `V5 Ch31–34` / `WS 05` |
 
 > **底层模块兼容直连与难度/认识论徽章**：调试单文件时仍可直接 `.venv/bin/python -m codes.chapters.<code_pkg>.*`（例如 `codes.chapters.ch00.quickstart_demo`）。`--list` 标明四档难度（`T1 热身` / `T2 推导` / `T3 实验` / `T4 系统`）与三层认识论（`精确算法` / `机理仿真` / `现象学模型`）。
 
@@ -168,6 +188,29 @@ pip install -r requirements.txt
 | [`22_appendix-guide.md`](../../../../chapters/22_appendix-guide.md)<br>附录 B（查阅型）· 排障树与值班诊断 | `E22-01`～`E22-12`<br>**12 张排障卡** | `codes.chapters.appendix_b.verify_appendix_b` | `appendix_b/core/cascade_triage.py` | 六级 Voice Agent 故障归因树（L1–L6 上游物理优先）、端到端系统验收打分与瓶颈根因定量定位 |
 | [`23_appendix-advanced-math.md`](../../../../chapters/23_appendix-advanced-math.md)<br>附录 C（证明型）· 关卡 3 进阶数学工具箱 | `E23-01`～`E23-06`<br>**6 题** | `codes.chapters.appendix_c.verify_gate3` | `appendix_c/verify_gate3.py`（含缩放平方 `expm` 与 PSD 安全 Bures FAD） | DPO 配分函数消去、CTMC 反幂等半群、InfoNCE 下界与秩亏 PSD FAD、FOA $\mathrm{SO}(3)$ Wigner-D、Kingman G/G/1 与满 $2^B$ 电平 KKT 位宽分配 |
 
+<a name="sec-2-5"></a>
+
+### 2.5 v3.0 双命名空间题库总账：420 活跃 CLI 题、38 册独立纯题解、6 隔离极速新题包与 `G01–G40` 独立纯 NumPy 内核（`[A-一手源码核验]`）
+
+v3.0 在保留上述 23 套兼容物理包与 36 个既有内核零破坏的前提下，以 [`schema/exercise_registry_v3.json`](../../../../schema/exercise_registry_v3.json) 建立三层解耦双命名空间总账：全书 **38 册独立纯题解**（`exercises/ex01_problem-definition.md` 至 `exercises/ex38_appendix-advanced-math.md`）登记 **420 道活跃 CLI 习题**（由 `256` 道映射继承题与 `164` 道 `v3.0` 新增题构成），另将 `82` 项历史规格（`78` 归档教材题 + `4` 仅 CLI 扩展）完整归档为只读兼容层，物理规格总数严格守恒：
+
+$$
+N_{\mathrm{spec}} = N_{\mathrm{active}} + N_{\mathrm{arch}} = (N_{\mathrm{leg}} + N_{\mathrm{ext}}) + N_{\mathrm{arch}} = (256 + 164) + 82 = 502 \tag{H5-1}
+$$
+
+其中 $N_{\mathrm{spec}} = 502$ 表示仓内注册物理 CLI 规格总数，$N_{\mathrm{active}} = 420$ 表示 v3.0 活跃教材题数，$N_{\mathrm{leg}} = 256$ 表示活跃传统物理包规格数，$N_{\mathrm{ext}} = 164$ 表示 6 个隔离新题包新增规格数，$N_{\mathrm{arch}} = 82$ 表示保留可运行的归档物理规格数。全部 **164 道 `v3.0` 新增题**封装在 6 个独立极速包中，单轮全量 CPU 验收实测仅需约 **`179 ms`**：
+
+| 隔离新题包（`codes/kernels/exercises/`） | 对应 v3.0 卷与独立纯题解 | 新增题数 | 关联独立纯 NumPy 核（`codes/kernels/g01..g40`） |
+| :--- | :--- | :---: | :--- |
+| `vol1_v3_exercises.py` | 卷一 `Ch01–09`（`ex01`～`ex09`） | `41` | `G01–G17`（STFT COLA、Mel、SRO、YIN、LPC、Wiener、VAD、FastConformer、CTC/RNN-T/TDT、Whisper Seek、TCPGen、对齐与日志） |
+| `vol2_v3_exercises.py` | 卷二 `Ch10–16`（`ex10`～`ex16`） | `38` | `G18–G23`（BBPE 词表偏移、3D TMRoPE、MoE 模态均衡、Gated DeltaNet WY、RoPE 衰减重注与 Audio-Zoom、AudioSAE/SARSteer SVD） |
+| `vol3_v3_exercises.py` | 卷三 `Ch17–22`（`ex17`～`ex22`） | `14` | `G24–G32`（VQ/FSQ、Griffin-Lim、PBFDAF AEC3、VAP 256 态、Moshi 17 流、xgrammar FSM、Online Softmax、Paged Prefix 与 MTP） |
+| `vol4_v3_exercises.py` | 卷四 `Ch23–28`（`ex23`～`ex28`） | `25` | `G33–G37`（`cu_seqlens` Varlen 打包、LoRA/MoLoRA 与 `labels=-100`、六大 RLVR 与 KL $k_3$、MGRD/DuplexPO、`min-tDCF`/水印/McAdams） |
+| `vol5_v3_exercises.py` | 卷五 `Ch29–34`（`ex29`～`ex34`） | `42` | `G38`（SI-SDR、短时 STOI、ITU-R BS.1770 门控 LUFS 与反听觉失明探针）与语料/基准防污染核验 |
+| `vol6_v3_exercises.py` | 卷六 `Ch35–37`（`ex35`～`ex37`） | `4` | `G39–G40`（双峰 OT-CFM Euler/Heun 与 Sway Sampling、GCC-PHAT 符号约定、双麦 MVDR 与 FOA $\mathrm{SO}(3)$ 旋转） |
+
+`codes/kernels/g01_stft_cola_ola.py` 至 `codes/kernels/g40_gcc_phat_mvdr_foa.py` 共 **40 个纯 NumPy 独立核**（`G01–G40`）全部遵循零 GPU、无外部重依赖与非循环解析验算契约，可直接被 6 个隔离新题包、`codes/omni_mini/` 6 站流水线及 `workshops/05_thinker_rl_and_safety/` 统一调用。
+
 ---
 
 <a name="sec-3"></a>
@@ -222,13 +265,14 @@ pip install -r requirements.txt
 
 <a name="sec-4"></a>
 
-## 4. 随仓音频母源库与 Audio Pack v2（37 段现代场景资产 + 18 段真声母源 + 9 段切片）（`[A-一手源码核验]`）
+## 4. 随仓音频库：162 段 WAV（Audio Pack v2 + 母源 + 切片 + 章级对照）与 120 段共享增益 Opus 真声库（`[A-一手源码核验]`）
 
-> **音频清单边界**。本仓库并行托管三类独立核验的音频资产，互不覆盖（另见[听测记录规范](../../../../docs/audio-listening.md)与 [`THIRD_PARTY.md`](../THIRD_PARTY.md)）：
+> **音频清单边界**。本仓库并行托管四类独立核验的音频资产，合计 **162 段随仓 WAV + 120 段共享增益 Opus 真声切片**，互不覆盖（另见[听测记录规范](../../../../docs/audio-listening.md)与 [`THIRD_PARTY.md`](../THIRD_PARTY.md)）：
 >
 > 1. **Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，[`MANIFEST_V2.json`](../../../../assets/audio/v2/MANIFEST_V2.json)，共索引 37 段 16 kHz PCM16 WAV）**：由 **23 段本目录新建 WAV** 叠加 **14 段只读复用真实公开母源**构成。新建部分包含严格 `3.200 s` 的 Hero Clip 5 段双轨组（`hero/`）与六大教学场景 18 段（`scenes/`：中英反讽对照、同句四情对照、双人全双工立体声分轨、密集擦音干声、车间语音急停、120 BPM 真实打击乐与 `0/+120 ms` 音画同步）。所有条目按 `real_public_archive`（14）、`real_derived_dsp`（4）与 `controlled_tts_demo`（19，如实标示合成来源、不冒充真人录音）三层溯源登记，满足 `-18.0 ± 1.5 dBFS` 共享导出增益与宽松许可白名单。离线校验执行 `.venv/bin/python scripts/build_audio_pack_v2.py --check` 与 `.venv/bin/python scripts/audit_audio_v2.py`。
 > 2. **18 段真实音频母源库（`assets/audio/real_voice/downloaded/`，合计 2,324,312 字节 / 2.22 MiB）**：统一为 16 kHz 单声道 16-bit PCM WAV。其中 **10 段中英文真实人声**（[`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)，1.24 MiB）包含 9 段 LibriVox Public Domain Mark 1.0 朗读与 1 段 Wikimedia Commons CC BY 3.0 普通话四声调；**8 段真实非人声母源**（[`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json)，0.98 MiB）涵盖 ESC-50 / Freesound CC0 雨声与警笛、Wikimedia Commons 餐厅底噪、巴赫钢琴、陶瓷非洲鼓、野生夜莺鸟鸣，以及 CWRU 轴承数据中心公开学术 48 kHz 驱动端健康与外圈故障振动 3:1 抗混叠降采 WAV。全部 18 段文件的完整来源、许可与 SHA-256 逐条登记在 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
-> 3. **9 段独立真人朗读切片（`assets/audio/real_voice/`，合计 693,690 字节 / 0.66 MiB）**：[`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) 登记 9 段 LibriVox `sestinas_1808_librivox` 2.4 s 切片（Public Domain Mark 1.0），与 112 段章级对照 WAV、18 段母源及 Audio Pack v2 分开核验。
+> 3. **9 段独立真人朗读切片（`assets/audio/real_voice/`，合计 693,690 字节 / 0.66 MiB）**：[`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) 登记 9 段 LibriVox `sestinas_1808_librivox` 2.4 s 切片（Public Domain Mark 1.0），与 112 段章级对照 WAV、18 段母源及 Audio Pack v2 分开核验（112 + 18 + 9 + 23 = **162 段随仓 WAV**）。
+> 4. **v3.0 新增：120 段共享增益 Opus 真声库（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../../../assets/audio/real_bench/MANIFEST_REAL.json)，合计 2,327,089 字节 / 2.22 MiB）**：面向真实评测、难例剖析与网页听诊室，全库按 **20 个实验组**收纳 **120 段 `48 kHz` `ogg/opus` 音频**（码率 `24–64 kbps`：`24 kbps` 61 段、`32 kbps` 44 段、`48 kbps` 4 段、`64 kbps` 11 段）。格式契约强制锁死 `target_rms_dbfs = -18.0`、`max_peak_linear = 0.85` 与 `shared_export_gain_per_group = true`，确保同组多条件对比不做逐条响度拉平。全部 120 段均逐条登记 12 字段元数据与 SHA-256，源自公域 LibriVox、CC0、CC-BY 与 CWRU 公开学术母源及其确定性 DSP 衍生，零非商传染风险。
 
 除上述已随仓核验的 18 段母源与 9 段切片外，后续若继续按第 15 章（`§15.1.2`）扩展 16 段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响），合入前须同时满足六项准入契约（该计划清单不计入当前实有数量）：
 
@@ -243,11 +287,11 @@ pip install -r requirements.txt
 
 <a name="sec-5"></a>
 
-## 5. 17 枚免安装离线交互浏览器工具（6 个综合实验室 + 11 枚分章微仿真器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
+## 5. 18 枚免安装离线交互浏览器工具（6 个综合实验室 + 12 枚分章微仿真器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-`assets/readme/lab/` 目录完整收录 **17 枚**零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**6 个综合浏览器实验室（`lab01`～`lab06`，见 §5.1）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`）——以及 §5.3 所列的 **11 枚分章微仿真器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`、`sim17`、`sim18`、`sim19`）**。
+`assets/readme/lab/` 目录完整收录 **18 枚**零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**6 个综合浏览器实验室（`lab01`～`lab06`，见 §5.1）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`）——以及 §5.3 所列的 **12 枚分章微仿真器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`、`sim17`、`sim18`、`sim19` 与 v3.0 新增 `sim21`）**。
 
-全部 17 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 `file://` 的 `?lang=zh|en` 与页内双语实时切换、全部 6 枚含音频工具（Lab 1、3、4、5、6 与 Sim-16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。在 6 个综合实验室中，**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
+全部 18 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 `file://` 的 `?lang=zh|en` 与页内双语实时切换、全部 9 枚含音频工具（Lab 1、3、4、5、6 与 Sim-01、02、13、16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。在 6 个综合实验室中，**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
 
 <a name="sec-5-1"></a>
 
@@ -273,13 +317,13 @@ pip install -r requirements.txt
 3. **双语零泄漏验收**：以 `?lang=en` 遍历全部模式与反例开关，断言标题、DOM、`aria-label` 与所有 Canvas `fillText/strokeText` 输出均为 **0 残留 CJK 字符**。
 
 ```bash
-# 1. Node VM 契约核验（覆盖全部 17 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
+# 1. Node VM 契约核验（覆盖全部 18 枚工具的离线/切栏/?lang=en 零 CJK 校验 + 6 个综合实验室的确定性数值/WAV 不变量）
 node assets/readme/lab/export-labs.mjs --check --verbose
-# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 17 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
+# 2. 本机 Chrome/Chromium 无头 CDP 真浏览器集成核验（覆盖全部 18 枚工具的 390/1366 视口渲染与交互回放，零 npm 依赖）
 node assets/readme/lab/check-labs-browser.mjs
 ```
 
-两套脚本分工明确：`export-labs.mjs` 在沙盒 VM 中对**全部 17 枚交互工具**执行离线/零 CDN/17 工具切换器/`?lang=en` 零 CJK 校验，并对 **6 个综合实验室（`lab01`–`lab06`）**附加确定性数学核与 WAV 不变量校验；[`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) 则在真实无头 Chrome/Chromium 中检验全部 17 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。
+两套脚本分工明确：`export-labs.mjs` 在沙盒 VM 中对**全部 18 枚交互工具**执行离线/零 CDN/切换器/`?lang=en` 零 CJK 校验，并对 **6 个综合实验室（`lab01`–`lab06`）**附加确定性数学核与 WAV 不变量校验；[`assets/readme/lab/check-labs-browser.mjs`](../../../../assets/readme/lab/check-labs-browser.mjs) 则在真实无头 Chrome/Chromium 中检验全部 18 枚工具的 Canvas/SVG 渲染、390/1366 零横向溢出、音频安全提示与真实交互回放。
 
 如需针对单个纯数学核执行独立的 Node.js ↔ Python 跨语言逐项对拍，可直接抽取 `<script id="lab-model">` 中的 `Lab2` 并与 `ch04/core/delay_pattern.py` 中的 `generalized_delay_schedule` 实时比对：
 
@@ -315,23 +359,24 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 <a name="sec-5-3"></a>
 
-### 5.3 11 枚分章微仿真器（共 17 枚交互工具，`[A-一手源码核验]`）
+### 5.3 12 枚分章微仿真器（含 v3.0 新增 `Sim-21`，共 18 枚交互工具，`[A-一手源码核验]`）
 
-除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **11 枚分章微仿真器（共 17 枚交互工具）**。每枚微仿真器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
+除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **12 枚分章微仿真器（共 18 枚交互工具）**。每枚微仿真器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
 
 | 编号与文件路径 | 关联章节 | 核心真核互动机制与反例验证 |
 | :--- | :---: | :--- |
-| **Sim-01**<br>[`sim01_math_sampling_stft_rope.html`](../../../../assets/readme/lab/sim01_math_sampling_stft_rope.html) | 第 0 章 | 实 FFT 奈奎斯特混叠折叠、STFT 窗长时频权衡与二维复平面 RoPE 旋转 |
-| **Sim-02**<br>[`sim02_frontend_mel_rf.html`](../../../../assets/readme/lab/sim02_frontend_mel_rf.html) | 第 2 章 | HTK 与 Slaney 梅尔滤波器组增益斜率对比及因果膨胀一维卷积感受野增长 |
-| **Sim-04**<br>[`sim04_ctc_rnnt_lattice.html`](../../../../assets/readme/lab/sim04_ctc_rnnt_lattice.html) | 第 4 章 | CTC 空白符路径坍缩与二维 RNN-T / TDT 网格动态规划转移 |
-| **Sim-09**<br>[`sim09_data_mix_replay.html`](../../../../assets/readme/lab/sim09_data_mix_replay.html) | 第 11–12 章 | 多域温度混合配比、文本回放抗遗忘常微分方程与长句 DPO 对比 SimPO 符号反转 |
-| **Sim-12**<br>[`sim12_wer_cer_mer_diff.html`](../../../../assets/readme/lab/sim12_wer_cer_mer_diff.html) | 第 15 章 | 真实 Levenshtein 编辑距离逐词对比，拆解中英混说 WER/CER/MER 归一化陷阱 |
-| **Sim-13**<br>[`sim13_watermark_privacy.html`](../../../../assets/readme/lab/sim13_watermark_privacy.html) | 第 16 章 | 三代音频水印编解码攻击 BER、McAdams 极点角扭曲与 `2026-12-25` 全球合规清单 |
-| **Sim-14**<br>[`sim14_masked_diffusion_lm.html`](../../../../assets/readme/lab/sim14_masked_diffusion_lm.html) | 第 17 章 | 吸收态掩码并行解蔽、$1/\tau$ 期望考分拉平与 $\sigma$-VAE 双级香农带检核 |
-| **Sim-16**<br>[`sim16_av_lipsync_estop.html`](../../../../assets/readme/lab/sim16_av_lipsync_estop.html) | 第 19 章 | ITU-R BT.1359 口型同步体感窗与具身机器人语音急停制动净空计算器 |
-| **Sim-17**<br>[`sim17_audio_reasoning_sarcasm.html`](../../../../assets/readme/lab/sim17_audio_reasoning_sarcasm.html) | 第 7 章 | 副语言反讽声文融合边界、Audio-CoT 倒置扩展与 SARSteer 推理期干预仿真 |
-| **Sim-18**<br>[`sim18_duplex_timeline_microscope.html`](../../../../assets/readme/lab/sim18_duplex_timeline_microscope.html) | 第 9 章 | 全双工 5 类架构时间轴显微镜：回馈词保流、真实抢话让权与回声自打断逐帧对照 |
-| **Sim-19**<br>[`sim19_serving_rl_step_sandbox.html`](../../../../assets/readme/lab/sim19_serving_rl_step_sandbox.html) | 第 13–14 章 | 200 ms 推理延迟预算、三子系统离群值量化与 GRPO 复合裁判沙盒 |
+| **Sim-01**<br>[`sim01_math_sampling_stft_rope.html`](../../../../assets/readme/lab/sim01_math_sampling_stft_rope.html) | 第 0 章 / `V1 Ch02` | 实 FFT 奈奎斯特混叠折叠、STFT 窗长时频权衡与二维复平面 RoPE 旋转 |
+| **Sim-02**<br>[`sim02_frontend_mel_rf.html`](../../../../assets/readme/lab/sim02_frontend_mel_rf.html) | 第 2 章 / `V1 Ch02,04` | HTK 与 Slaney 梅尔滤波器组增益斜率对比及因果膨胀一维卷积感受野增长 |
+| **Sim-04**<br>[`sim04_ctc_rnnt_lattice.html`](../../../../assets/readme/lab/sim04_ctc_rnnt_lattice.html) | 第 4 章 / `V1 Ch06` | CTC 空白符路径坍缩与二维 RNN-T / TDT 网格动态规划转移 |
+| **Sim-09**<br>[`sim09_data_mix_replay.html`](../../../../assets/readme/lab/sim09_data_mix_replay.html) | 第 11–12 章 / `V4 Ch23–24` | 多域温度混合配比、文本回放抗遗忘常微分方程与长句 DPO 对比 SimPO 符号反转 |
+| **Sim-12**<br>[`sim12_wer_cer_mer_diff.html`](../../../../assets/readme/lab/sim12_wer_cer_mer_diff.html) | 第 15 章 / `V5 Ch31` | 真实 Levenshtein 编辑距离逐词对比，拆解中英混说 WER/CER/MER 归一化陷阱 |
+| **Sim-13**<br>[`sim13_watermark_privacy.html`](../../../../assets/readme/lab/sim13_watermark_privacy.html) | 第 16 章 / `V4 Ch28` | 三代音频水印编解码攻击 BER、McAdams 极点角扭曲与 `2026-12-25` 全球合规清单 |
+| **Sim-14**<br>[`sim14_masked_diffusion_lm.html`](../../../../assets/readme/lab/sim14_masked_diffusion_lm.html) | 第 17 章 / `V6 Ch35` | 吸收态掩码并行解蔽、$1/\tau$ 期望考分拉平与 $\sigma$-VAE 双级香农带检核 |
+| **Sim-16**<br>[`sim16_av_lipsync_estop.html`](../../../../assets/readme/lab/sim16_av_lipsync_estop.html) | 第 19 章 / `V6 Ch37` | ITU-R BT.1359 口型同步体感窗与具身机器人语音急停制动净空计算器 |
+| **Sim-17**<br>[`sim17_audio_reasoning_sarcasm.html`](../../../../assets/readme/lab/sim17_audio_reasoning_sarcasm.html) | 第 7 章 / `V2 Ch11,15` | 副语言反讽声文融合边界、Audio-CoT 倒置扩展与 SARSteer 推理期干预仿真 |
+| **Sim-18**<br>[`sim18_duplex_timeline_microscope.html`](../../../../assets/readme/lab/sim18_duplex_timeline_microscope.html) | 第 9 章 / `V3 Ch18–19` | 全双工 5 类架构时间轴显微镜：回馈词保流、真实抢话让权与回声自打断逐帧对照 |
+| **Sim-19**<br>[`sim19_serving_rl_step_sandbox.html`](../../../../assets/readme/lab/sim19_serving_rl_step_sandbox.html) | 第 13–14 章 / `V3 Ch22` / `V4 Ch25` | 200 ms 推理延迟预算、三子系统离群值量化与 GRPO 复合裁判沙盒 |
+| **Sim-21**<br>[`sim21_token_packing_mask_formats.html`](../../../../assets/readme/lab/sim21_token_packing_mask_formats.html) | `V4 Ch23–24`（`v3.0` 新增） | `cu_seqlens` 变长打包块对角掩码、`labels=-100` 梯度隔离、Chat Template 与音频张量账本 |
 
 ---
 
@@ -360,18 +405,21 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 单元测试遵循**非循环验证原则**：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 `< 1e-6`）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。
 
 ```bash
-# 1. 运行全书单元测试（覆盖第 0～20 章兼容包 ch00-ch19、三篇附录与对抗门禁）
+# 1. 运行全书单元测试、5 座实战营 28 项冒烟与 Omni-Mini 毕业门禁
 .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python scripts/omni_lab.py workshop smoke
+.venv/bin/python codes/omni_mini/s06_eval_graduation_gate.py
 
-# 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 54 项领域预言机，覆盖 169 张双语插图）、17 枚离线交互工具、版面/证据审计与双语 CI 门禁
+# 2. 执行音频、99 份分图 JSON 报告（覆盖 169 张双语插图）、18 枚离线交互工具、arXiv 白名单与双语 CI 门禁
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
 # 可选：无头 Chrome/Chromium CDP 浏览器烟测
 node assets/readme/lab/check-labs-browser.mjs
+.venv/bin/python scripts/verify_arxiv_ids.py --check
 .venv/bin/python scripts/language_bars.py --check
-.venv/bin/python scripts/style_lint.py --strict
-.venv/bin/python scripts/style_lint.py --strict --en
+.venv/bin/python scripts/style_lint.py --strict --v3-checks
+.venv/bin/python scripts/style_lint.py --strict --en --v3-checks
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 .venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/quality_check.py
@@ -384,7 +432,7 @@ node assets/readme/lab/check-labs-browser.mjs
 ## 延伸与关联导航
 
 - 15 分钟入门流水线与零 GPU 实验路径总览：详见 [`00a_quickstart.md`](../../../../chapters/00a_quickstart.md) 与 [`fig165`](../../../../figures/fig165_concept_quickstart_lab_pipeline.png)。
-- 从零 GPU 练习进阶到端到端生产实战（4 座实战营：营 1 全双工 Voice Agent + 异步 MCP、营 2 编解码听诊与四红线 CI、营 3 双语清洗/防遗忘 SFT 与 Talker 回拼、营 4 流式压测/端侧回退/水印与安全急停）：详见 [手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战](07_capstone_voice_agent_and_omni_sft.md#sec-1)。
-- 全书 26 篇主文档、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`COVERAGE.md`](../COVERAGE.md)；配套维护文档见 `docs/figure-evidence.md` 与 `docs/README.md`，工作区协作技能见 `.agents/skills/omni-audio-lab-authoring/SKILL.md`、`.agents/skills/omni-figure-pipeline/SKILL.md` 与 `.agents/skills/omni-exercises-and-kernels/SKILL.md`。
-- 第三方组件与真实短语音锚点许可登记：详见 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
-- 评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 [手册 06 · 语料、榜单、许可与勘误总账](06_benchmarks_errata_and_licenses.md#sec-0)。
+- 从零 GPU 练习进阶到端到端生产实战，覆盖 5 座实战营与 28 项冒烟（含全双工与 MCP、编解码四红线 CI、防遗忘 SFT 与 Talker 回拼、流式水印急停，以及 Thinker RL 与安全红队）：详见 [手册 07 · 端到端 Voice Agent、Omni 微调与 Thinker 安全实战](07_capstone_voice_agent_and_omni_sft.md#sec-1)。
+- 全书 v3.0 唯一事实源总清单：详见 [`schema/counts_ssot.json`](../../../../schema/counts_ssot.json)、[`schema/exercise_registry_v3.json`](../../../../schema/exercise_registry_v3.json)、[`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`COVERAGE.md`](../COVERAGE.md)；配套维护文档见 `docs/figure-evidence.md` 与 `docs/README.md`，工作区协作技能见 `.agents/skills/omni-audio-lab-authoring/SKILL.md`、`.agents/skills/omni-figure-pipeline/SKILL.md` 与 `.agents/skills/omni-exercises-and-kernels/SKILL.md`。
+- 第三方组件与 162 WAV + 120 Opus 音频许可登记：详见 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 与 [`assets/audio/real_bench/MANIFEST_REAL.json`](../../../../assets/audio/real_bench/MANIFEST_REAL.json)。
+- 评测红线、269 有效语料基准、15 大主流基准一键复现 CLI 与四层许可审计：详见 [手册 06 · 评测方法论、单源榜单与四层开源许可总账](06_benchmarks_errata_and_licenses.md#sec-0)。

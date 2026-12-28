@@ -511,6 +511,7 @@ Tables 6-1 and 6-2 summarize all four end-to-end paradigms alongside flagship op
 
 > **Handoff to [Chapter 7 · Flagship ASR Architectures and Frontier Evolution](07_flagship-asr-architectures.md)**: We have now built all five core streaming ASR mathematical engines—CTC collapse and dual-track prefix beam search, Bayesian ILME prior subtraction, Pruned RNN-T and TDT frame skipping, and Whisper's 30-second anti-loop seek machine. Next comes the systems question: how do flagship open-source models assemble these algorithms into production checkpoints? Chapter 7 dissects real architectures and `config.json` specs across Whisper, Parakeet-TDT, SenseVoice, Granite-5.0-TurboCTC, FireRedASR2S, Qwen3-ASR, and Voxtral-Realtime, before Chapters 8–9 tackle hotword biasing, forced alignment, text hygiene, simultaneous speech translation, speaker diarization, and target speaker extraction.
 
+<a id="sec-6-6-2"></a>
 <a name="sec-6-6-2"></a>
 
 ### 6.6.2 Hands-On Exercises (E06-01 to E06-06)

@@ -14,9 +14,13 @@
 
 ---
 
+<a id="sec-38-1"></a>
+
 ## A.1 全局符号基准（N1–N9）与 P3 历史旧别名收口
 
 全书符号治理遵守三项原则：跨卷无歧义时保留社区通用记号；触及流时间 $\tau$、温度族 $T_*$、禁裸 $\beta$、矩阵 $\mathbf{Q}$ 六轨、异步策略 $\pi_{\mathrm{beh}}$ 或同章撞车病灶时锁定唯一单下标权威记号；不滥造三重下标。
+
+<a id="sec-38-1-1"></a>
 
 ### A.1.1 九条全局符号基准（N1–N9）
 
@@ -31,6 +35,8 @@
 | **N7** | 码率、显存与 RTF | 十进制 `bps/kbps`；二进制 `KiB/MiB/GiB`；$\mathrm{RTF}=T_{\mathrm{comp}}/D_{\mathrm{hop}}$ | 不混 `GiB/GB`（差 `7.37%`）；不除窗长 $D_{\mathrm{win}}$；区分 $b_w,b_{\mathrm{kv}}$ 与 $B_{\mathrm{bit}}$ |
 | **N8** | 算符与卫生 | $\mathrm{j}$、$^{\top}$、$^{H}$、$\mathbb{E}[\cdot]$、$\odot$、$\operatorname{sg}[\cdot]$ | 公式无汉字与全角标点；表格行内公式用 `\lvert` 与 `\mid` |
 | **N9** | 张量轴序 | `(B,C,N_sig)`、`(C,F,L_stft)`、`(B,B_mel,L_stft)`、`(B,T,Q)`、`(B,T,d_model)` | `(B,Q,T) ↔ (B,T,Q)` 必用 `swapaxes`；GQA 必用 `repeat` |
+
+<a id="sec-38-1-2"></a>
 
 ### A.1.2 P3 历史旧别名收口与跨章缩写消歧
 
@@ -54,9 +60,13 @@
 
 ---
 
+<a id="sec-38-2"></a>
+
 ## A.2 全书 137 条权威符号分组速查总表
 
 本节按 6 个主题完整列出 `schema/symbols_ssot.json`（v3.0.0）全部 **`137` 条权威符号**，LaTeX 写法与机器单源 100% 一致；标星（`★`）者属于 §A.3 的 30 条红队必锁防线。
+
+<a id="sec-38-2-1"></a>
 
 ### A.2.1 声学物理、时间索引与流时间（26 条）
 
@@ -89,6 +99,8 @@
 | $N_{\mathrm{look}}$ | 前瞻帧数（`0` 为因果） | 04 |
 | $\delta_{\mathrm{ppm}}$ ★ | 双晶振采样率相对漂移率（`ppm`） | 02 |
 
+<a id="sec-38-2-2"></a>
+
 ### A.2.2 神经编解码、量化与语音识别对齐（17 条）
 
 | 符号 | 含义与锚点 | 章 |
@@ -115,6 +127,8 @@
 
 *图 A-1 将表 A.2.2 的核心记号（$Q$、$a_{t,q}$、$L_j$、$\beta_{\mathrm{cmt}}$、$\mathcal{D}_\phi$）锚定到六类发声接口。*
 
+<a id="sec-38-2-3"></a>
+
 ### A.2.3 全模态主干、注意力、3D TMRoPE、DeltaNet 与显存（15 条）
 
 | 符号 | 含义与锚点 | 章 |
@@ -134,6 +148,8 @@
 | $\Delta_q\ (\Delta_a)$ | 码本延迟偏移（Moshi $\Delta_a=1$） | 19 |
 | $\mathrm{cu\_seqlens}$ | 变长打包前缀和（`int32`, $B+1$） | 23 |
 | $\mathrm{VRAM}_{\mathrm{KV}}$ ★ | KV 显存占用（二进制 `MiB/GiB`） | 22 |
+
+<a id="sec-38-2-4"></a>
 
 ### A.2.4 全双工交互、Voice Agent、流式 Serving 与量化（25 条）
 
@@ -172,6 +188,8 @@
   </div>
   <div class="sim-embed-stage"></div>
 </div>
+
+<a id="sec-38-2-5"></a>
 
 ### A.2.5 数据治理、SFT、音频 RL 与安全鉴伪（30 条）
 
@@ -214,6 +232,8 @@
 
 *图 A-2 将表 A.2.5 中的在线 RL 核心记号（$\pi_{\mathrm{beh}}$、$w_{\mathrm{stale}}$、裁剪护栏与双温）对齐到六大优化器流向。*
 
+<a id="sec-38-2-6"></a>
+
 ### A.2.6 声学生成引导、评测基准与空间阵列（24 条）
 
 | 符号 | 含义与锚点 | 章 |
@@ -243,6 +263,8 @@
 | $M_{\mathrm{mic}},\ M_{\mathrm{spk}}$ | 阵元数（`4/8`）与说话人数 | 37 |
 | $\Delta t_{\mathrm{tdoa}},\ k_{\mathrm{lag}}$ ★ | 到达时间差与离散样点滞后 | 37 |
 
+<a id="sec-38-2-7"></a>
+
 ### A.2.7 Tier C 局部作用域消歧清单（12 组，不滥造三重下标）
 
 | 章节 | 局部规范符号 | 局部含义与避让说明 |
@@ -255,6 +277,8 @@
 | Ch 28 / 31 / 35–36 | $C_{\mathrm{llr}},\ \alpha_{\mathrm{mc}}$；$\beta_{\mathrm{clip}}$；$s,\ w_{\mathrm{spk}},\ w_{\mathrm{txt}},\ \lambda_{\mathrm{aux}}$ | ASVspoof 校准与 McAdams；STOI 限幅；Sway、Dual-CFG 与 SAM 权 |
 
 ---
+
+<a id="sec-38-3"></a>
 
 ## A.3 30 条红队防撞符号总表
 
@@ -301,7 +325,11 @@
 
 ---
 
+<a id="sec-38-4"></a>
+
 ## A.4 N9 跨仓张量轴序总对照与 11 大旗舰模型轴序速查
+
+<a id="sec-38-4-1"></a>
 
 ### A.4.1 九类基础音频张量跨框架轴序对照
 
@@ -316,6 +344,8 @@
 | FOA 全景声 | `(4,N_sig)` | AmbiX $[W_{\mathrm{FOA}},Y,Z,X]$；FuMa $[W_{\mathrm{FOA}}/\sqrt{2},X,Y,Z]$ | 重排 `[0,2,3,1]`，仅 $W$ 通道 $\times\sqrt{2}$ | 方位偏转 `90°` 俯仰反转 |
 | TMRoPE/视频 | `(3,B,T)`；`(B,T,C,H,W)` | Qwen `(3,B,T)`；视频 `(B,C,T,H,W)` | `moveaxis(vid,1,2)` | 颜色维与时间维错位 |
 | 双工双流 | `(B,2,T,Q)` | Moshi 拼 `(B,T,Q_usr+Q_sys)` | `swapaxes` 后切片 | 用户流当系统流触发回声 |
+
+<a id="sec-38-4-2"></a>
 
 ### A.4.2 11 大核心旗舰模型张量轴序速查对照表
 
@@ -348,6 +378,8 @@ v_tgt, v_res = np.split(v_dual, [128], axis=-1)               # SAM Audio 256d �
 assert good_btq[0, 0, 1] == "a0" and z_btd.shape == (2, 2, 3) and np.all(v_tgt == 1.0)
 ```
 
+<a id="sec-38-4-3"></a>
+
 ### A.4.3 Case-10 第一部分：2.00 s 真实音频 9 级端到端张量形状贯通表
 
 截取随仓真实母源 [`hero_zh_cafe_clean_3200ms.wav`](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（`16 kHz` `16-bit PCM`）前 **`2.00 s`（`32,000` 点，$B=1$）**，串联全书 9 级形状尺标：
@@ -364,7 +396,7 @@ assert good_btq[0, 0, 1] == "a0" and z_btd.shape == (2, 2, 3) and np.all(v_tgt =
 | **8** | 17 路隐态融合 | `(1, 25, 4096)` | `12.5 Hz` | `80 ms` | 1 文 + 8 系统 + 8 用户聚合，Ch 19 |
 | **9** | Mimi 解码 24 kHz | `(1, 48000)` | `24,000 Hz` | `0.0417 ms` | `25×1920` 还原 `2.00 s`，环形缓存+OLA，Ch 17 |
 
-线上多红灯并发排障承接详见《卷七》附录 B `39_appendix-triage-and-review.md`。
+线上多红灯并发排障承接详见《卷七》[附录 B](39_appendix-triage-and-review.md)。
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab06_quantization_vram_spatial.html?embed=1" data-sim-title="Lab 6 二进制 GiB 显存并发与异构量化验证">
   <div class="sim-embed-bar">
@@ -376,7 +408,11 @@ assert good_btq[0, 0, 1] == "a0" and z_btd.shape == (2, 2, 3) and np.all(v_tgt =
 
 ---
 
+<a id="sec-38-5"></a>
+
 ## A.5 全书 90 个互斥公式命名空间与高频数学恒等式速查
+
+<a id="sec-38-5-1"></a>
 
 ### A.5.1 全书九卷 90 个严格互斥公式命名空间总表
 
@@ -396,6 +432,8 @@ V3_EQ_PREFIX_PAT = r"(?:0[a-c]?|[1-9]|[12]\d|3[0-7]|[ABC]|S(?:[1-9]|[12]\d|3[0-8
 EQ_TAG_RE = rf"\\tag\{{({V3_EQ_PREFIX_PAT}-[1-9]\d*[a-z]?)\}}"
 EQ_ANCHOR_ID_RE = rf"^eq-({V3_EQ_PREFIX_PAT})-([1-9]\d*)([a-z]?)$"
 ```
+
+<a id="sec-38-5-2"></a>
 
 ### A.5.2 高频核心数学恒等式速查卡（式 A-1 ～ 式 A-20）
 
@@ -577,6 +615,8 @@ $$\begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X \end{bmatrix}_{\mathrm{AmbiX}}
 式中：$W_{\mathrm{FOA}},Y,Z,X$ 为 AmbiX 四通道，$W_{\mathrm{FuMa}}$ 为旧 FuMa 压力通道，$d_{\mathrm{mic}}$ 为阵元距，$(\phi,\theta_{\mathrm{el}})$ 为方位/俯仰角，$c_{\mathrm{snd}}\approx 343\ \mathrm{m/s}$，$f_s$ 为采样率，$\Delta t_{\mathrm{tdoa}}$ 与 $k_{\mathrm{lag}}$ 为时差与离散滞后；此处水平线阵沿 $y$ 轴放置、宽边正前方 $+x$ 轴为 $\phi=0^\circ$（与第 37 章坐标系一致）；一般任意阵元矢量 $\Delta\mathbf{p}$ 则为 $\Delta\mathbf{p}^\top\mathbf{u}(\phi,\theta_{\mathrm{el}})/c_{\mathrm{snd}}$（$\mathbf{u}$ 为单位来波方向矢量）。
 
 ---
+
+<a id="sec-38-6"></a>
 
 ## A.6 双语术语词典单源与配套数值陷阱复算题库
 

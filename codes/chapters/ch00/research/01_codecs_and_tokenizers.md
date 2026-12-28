@@ -4,14 +4,20 @@
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：学完正文第 2～3 章的梅尔谱、RVQ 与 FSQ 原理，想在真实开源编解码器上看到离散码矩阵，或遇到采样率错配、轴序转置与音质劣化卡点时看这篇。
-> - **看完能解决什么**：亲手在普通笔记本上把 24 kHz 波形压成 `(1, 8, 25)` 离散码并还原试听，同时掌握 7 款主流编解码器的张量契约与商用许可边界。
+> - **什么时候看这篇**：学完 v3.0 正文[第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)的可插拔输出接口与 RVQ/FSQ 原理，或对照[第 35 章](../../../../chapters/35_elective-modern-acoustic-generation.md)声学生成数学总纲落地真实开源编解码器时，用本篇查张量契约与采样率排障。
+> - **看完能解决什么**：亲手在普通笔记本上把 24 kHz 波形压成 `(1, 8, 25)` 离散码并还原试听，同时掌握 7 款主流编解码器（含 `MOSS-Audio-Tokenizer v1/v2/Nano`）的张量契约与商用许可边界。
 > - **10 分钟最小跑通路径**：只跑 §1 的 20 行 `kyutai/mimi` Hello-World（CPU 即可运行），观察 `Q=8` 与 `Q=16` 的码率与重建音质差异。
 > - **什么情况可以先跳过**：如果你只调用云端全模态 API 或只做纯文本端微调，可以先跳过 §4.2～§4.7 的 6 套扩展配方，等需要自选编解码器时再回查。
 
-> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 2 章](../../../../chapters/02_acoustic-frontends-ssl.md)与[第 3 章](../../../../chapters/03_neural-codecs-tokenizers.md)，按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 七大编解码器隔离配方”**四步展开，帮助初学者先在普通笔记本上亲手把 24 kHz 波形压成 `(1, 8, 25)` 离散码矩阵，再掌握跨仓张量桥接与复现配方。
+> **手册定位与 v3.0 章号映射**（信息截止日期：2026-12-25）：本手册在 v3.0 九册精装体系中主锚定 **Vol.3 [第 17 章（可插拔流式语音输出接口与神经音频编解码基础）](../../../../chapters/17_pluggable-speech-output-codecs.md)** 与 **Vol.6 [第 35 章（现代声学生成唯一数学 SSOT）](../../../../chapters/35_elective-modern-acoustic-generation.md)**，并向上衔接 Vol.1 [第 2 章（数字音频与梅尔前端）](../../../../chapters/02_audio-io-physics-classical-features.md)及[第 4～5 章（连续编码器与自监督表征）](../../../../chapters/04_continuous-audio-encoders-alignment.md)（底层纯 NumPy 兼容代码目录仍通过 `omni_lab.py` 保留 `ch02`/`ch03`）。全篇按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 七大编解码器隔离配方”**四步展开。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部编解码器全景谱系、Pareto 榜单与四层开源许可字典统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)。
+
+| v3.0 归属章节与分卷 | 核心边界（避免与正文章节重复推导） | 本手册对应源码与 HF 配置标本 |
+| :--- | :--- | :--- |
+| **Vol.1 [第 2 章](../../../../chapters/02_audio-io-physics-classical-features.md) / [第 4～5 章](../../../../chapters/04_continuous-audio-encoders-alignment.md)** | 采样率重采样、HTK/Slaney 梅尔标度与 SSL 教师表征 | §3 梅尔红线表、WavLM 蒸馏与 `ch02` 纯 NumPy 核 |
+| **Vol.3 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)（接口 SSOT）** | Thinker→Talker 六类可插拔输出协议、VQ-STE/EMA/RVQ/FSQ（`G24`）、`6.25 Hz` 悬崖（`arXiv:2606.16969`）与声码器相位/OLA/TTFA 预算（`G25`） | §2 Split-RVQ/8D FSQ/N9 轴序、§3.1 四大声码器、§4.1–§4.7 七大 Codec；HF 标本 `#08`（Mimi）、`#19`（Qwen3-TTS-12Hz） |
+| **Vol.6 [第 35 章](../../../../chapters/35_elective-modern-acoustic-generation.md)（生成数学 SSOT）** | AR/混合 TTS 防卡带、OT-CFM 唯一数学推导（`G39`）、无 Tokenizer 连续潜空间（`MELLE`/`σ-VAE`/`VibeVoice`/`Pocket-TTS`）与块扩散/`VRPO` | §4.2 S3 Tokenizer 流匹配前端衔接、§4.6 `MOSS-Audio-Tokenizer` 宽带生成底座；HF 标本 `#12`（VibeVoice-1.5B）、`#15`（MiMo Tokenizer） |
 
 ---
 
@@ -84,7 +90,7 @@ with torch.no_grad():
 
 ## 2. 核心源码逐行解剖：Split-RVQ、8D FSQ 与轴序桥接（`[A-一手源码核验]`）
 
-跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把正文第 3 章的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 **Mimi Split-RVQ**，另一套是免码表平坦单流标杆 **NeuCodec / S3 Tokenizer 8D FSQ**。
+跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把 v3.0 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)（原 2.0 第 3 章）的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 **Mimi Split-RVQ**，另一套是免码表平坦单流标杆 **NeuCodec / S3 Tokenizer 8D FSQ**。
 
 <a name="sec-2-1"></a>
 
@@ -542,10 +548,24 @@ sf.write("out_focalcodec.wav", recon, 16000)
 
 <a name="sec-4-6"></a>
 
-### 4.6 MOSS-Audio-Tokenizer（12.5 Hz 无卷积纯因果 Transformer，Apache-2.0）
+### 4.6 MOSS-Audio-Tokenizer v1 / v2 / Nano（`12.5 Hz × 32 RVQ` 无卷积纯因果 Transformer，Apache-2.0）
 
-- **官方仓库**：[`OpenMOSS/MOSS-Audio-Tokenizer`](https://github.com/OpenMOSS/MOSS-Audio-Tokenizer) · 论文：`arXiv:2602.10934`（OpenMOSS / 复旦大学，2026-02，覆盖 `v1` 1.6B 24 kHz 单声道）；后续 `Nano`（~20～22M）与 `v2`（2B 48 kHz 立体声）出自 **2026-04 / 2026-06 OpenMOSS 官方发布页**（非 2 月原始论文）。
-- **关键结构**：采用无卷积均质严格因果 Transformer（CAT），从零在 300 万小时语音、音效与音乐上联合预训练。输出 12.5 Hz、32 层因子化 RVQ（$V=1024$/层），推理期可按需截断码本层数以在 **0.125～4.0 kbps** 间平滑切换，提供 `v1`（1.6B 24 kHz 单声道，2 月论文）以及官方后续发布的 `v2`（2B 48 kHz 立体声）与 `Nano`（~20～22M）checkpoint，全量 Apache-2.0 商用可用。
+- **官方仓库与锁表**：[`OpenMOSS/MOSS-Audio-Tokenizer`](https://github.com/OpenMOSS/MOSS-Audio-Tokenizer)（`SOURCES.lock.json` 编号 `C1-16`，commit `592d42ab75`，全量 Apache-2.0）· 论文：`arXiv:2602.10934`（OpenMOSS / 复旦大学，2026-02，覆盖 `v1` 1.6B 24 kHz 单声道）；后续 `Nano`（~20～22M）与 `v2`（2B 48 kHz 立体声）出自 **2026-04 / 2026-06 OpenMOSS 官方发布页**（非 2 月原始论文）。
+- **核心架构与三档家族对照**：采用无卷积均质严格因果 Transformer（CAT），摒弃外部 SSL 教师依赖，从零在 300 万小时语音、音效与音乐上联合预训练。三档权重统一采用 **`12.5 Hz × 32` 层因子化 RVQ**（每层词表 $V = 1024$，单码 10 bit）与 `(Q, B, T)` 输出轴序，在推理期通过截取前 $Q \in \{1,\dots,32\}$ 层实现码率与采样帧步长的精确缩放：
+
+$$
+R(Q) = f_r \cdot Q \cdot \log_2 V = 12.5 \times Q \times 10 \;\mathrm{bps} = 0.125\,Q\;\mathrm{kbps}, \qquad H = \frac{f_s}{f_r} \tag{H1-1}
+$$
+
+式中，$R(Q)$ 为截断至前 $Q$ 层 RVQ 时的离散总码率，$f_r = 12.5\;\mathrm{Hz}$ 为帧率（单帧 `80 ms`），$V = 1024$ 为单层码本规模，$H$ 为单帧采样步长，$f_s$ 为输入输出采样率（`24 kHz` 时 $H = 1920$ 采样点，`48 kHz` 时 $H = 3840$ 采样点）。当 $Q$ 从 `1` 增至 `32` 时，码率平滑覆盖 `0.125～4.00 kbps`，无需重新训练即可对接 `Ch17` 可插拔流式语音输出接口或 `Ch35` 宽带声学生成主干。
+
+| 家族档位 | 参数量与出处 | 采样率与声道 | 离散接口与帧步长 | 码率范围（$Q=1..32$） | 适用场景与 v3.0 章节对接 |
+| :--- | :--- | :---: | :--- | :---: | :--- |
+| **`v1`（主力版）** | `1.6B`（`2602.10934`，2026-02） | `24 kHz` 单声道 | `12.5 Hz × 32 RVQ`，`H=1920` | `0.125～4.00 kbps` | 通用语音+音效+音乐全能基座（`Ch17` / `Ch35`） |
+| **`v2`（全频立体声）** | `2B`（OpenMOSS 官方，2026-06） | `48 kHz` 立体声 | `12.5 Hz × 32 RVQ`，`H=3840` | `0.125～4.00 kbps` | 高保真音乐、立体声场与 `>12 kHz` 宽带生成（`Ch35` / `Ch36`） |
+| **`Nano`（端侧轻量）** | `~20～22M`（OpenMOSS 官方，2026-04） | `24 kHz` 单声道 | `12.5 Hz × 32 RVQ`，`H=1920` | `0.125～4.00 kbps` | 低显存/CPU 端侧流式 Talker 可插拔输出口（`Ch17` / `Ch22`） |
+
+- **跨仓桥接红线**：`MOSS-Audio-Tokenizer` 输出 `enc.audio_codes` 的轴序为 **`(Q, B, T)`**，送入 `Mimi` 风格的 `(B, Q, T)` 或 `Qwen3-TTS` 风格的 `(B, T, Q)` 管线前，务必先走 §2.3 的 `to_canonical_bqt(codes, expected_q=n_q, vocab_size=1024, src_layout="QBT")`；流式长音频推理时需开启 `chunk_duration=0.08` 并按 `H` 整数倍对齐分块。
 
 ```bash
 pip install "torch>=2.4" "torchaudio>=2.4" "transformers>=4.49" "accelerate" "soundfile"
@@ -561,6 +581,7 @@ import torchaudio
 from transformers import AutoModel
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+# 按需切换 v1 / v2 (48 kHz 立体声) / Nano (~20-22M) 官方 Apache-2.0 checkpoint
 model = AutoModel.from_pretrained(
     "OpenMOSS-Team/MOSS-Audio-Tokenizer", trust_remote_code=True, low_cpu_mem_usage=True
 ).eval().to(device)
@@ -573,7 +594,7 @@ wav = wav.repeat(n_ch, 1) if wav.shape[0] == 1 else wav[:n_ch]
 wav = wav.unsqueeze(0).to(device)  # (B=1, C, T_wav)
 
 with torch.no_grad():
-    # 长音频流式场景可追加 chunk_duration=0.08
+    # 长音频流式场景可追加 chunk_duration=0.08（单帧 80 ms @ 12.5 Hz）
     enc = model.encode(wav, return_dict=True)
     for n_q in (8, 32):
         dec = model.decode(enc.audio_codes[:n_q], return_dict=True)
@@ -634,10 +655,11 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 - **需要单码本平坦词表直接接入标准文本 LLM**：商业合规优先 **NeuCodec**（Apache-2.0，8D FSQ `[4]*8`，零 NC 数据污染）、**S3 Tokenizer / CosyVoice 3**（Apache-2.0，配合因果流匹配）或 **FocalCodec**（Apache-2.0）；纯学术复现 LLaSA 体系可选 **X-Codec 2.0**（权重 CC-BY-NC-4.0）。
 - **需要同时编码音乐、多声部歌声、复杂音效或走连续潜空间**：可选 **MOSS-Audio-Tokenizer v2 (48 kHz)**、**DAC (44.1 kHz)**、**FlowDec (48 kHz)**、**MingTok-Audio (50 Hz 因果连续 VAE)** 或 **Stable Audio Open Oobleck VAE (44.1 kHz 立体声)**（注意营收许可边界）。
 
-### 延伸与关联导航
+### 延伸与关联导航（v3.0 章号校准）
 
-- **[第 2 章：声学前端、流式梅尔谱与语音 SSL](../../../../chapters/02_acoustic-frontends-ssl.md)**：前端 HTK 与 Slaney 标度增益差异见 [`fig09`](../../../../figures/fig09_ch02_htk_vs_slaney_mel.png)。
-- **[第 3 章：神经音频编解码器、离散 Tokenizer 与流式声码器](../../../../chapters/03_neural-codecs-tokenizers.md)**：码本坍塌与 FSQ 对比见 [`fig15`](../../../../figures/fig15_ch03_codebook_collapse_vs_fsq.png)，Mimi 三档码率权衡见 [`fig16`](../../../../figures/fig16_ch03_mimi_three_bitrates.png)，因果分块声码器 OLA 重叠相加见 [`fig18`](../../../../figures/fig18_ch03_vocoder_streaming_ola.png)。
+- **[第 2 章：数字音频封装、硬件时钟漂移与经典声学特征](../../../../chapters/02_audio-io-physics-classical-features.md)** 与 **[第 4～5 章：连续编码器与自监督表征](../../../../chapters/04_continuous-audio-encoders-alignment.md)**：前端 HTK 与 Slaney 标度增益差异见 [`fig09`](../../../../figures/fig09_ch02_htk_vs_slaney_mel.png)。
+- **[第 17 章：可插拔流式语音输出接口与神经音频编解码基础](../../../../chapters/17_pluggable-speech-output-codecs.md)**（Vol.3 接口与编解码主责章）：码本坍塌与 FSQ 对比见 [`fig15`](../../../../figures/fig15_ch03_codebook_collapse_vs_fsq.png)，Mimi 三档码率权衡见 [`fig16`](../../../../figures/fig16_ch03_mimi_three_bitrates.png)，因果分块声码器 OLA 重叠相加见 [`fig18`](../../../../figures/fig18_ch03_vocoder_streaming_ola.png)。
+- **[第 35 章：选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型](../../../../chapters/35_elective-modern-acoustic-generation.md)**（Vol.6 声学生成唯一数学 SSOT）：承接离散/连续 Tokenizer 之后的流式 AR TTS、OT-CFM（`G39`）、`VibeVoice`/`Pocket-TTS` 连续潜空间与块扩散生成推导。
 
 ---
 
@@ -662,3 +684,4 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 17. Li J., et al. *DualCodec* (`arXiv:2505.13000`); Gong Y., et al. *XY-Tokenizer* (`arXiv:2506.23325`); FireRedTeam. *FireRedTTS-2* (`arXiv:2509.02020`).
 18. Wu H., et al. *Codec-SUPERB* (`arXiv:2402.13071`); Mousavi P., et al. *DASB: Discrete Audio and Speech Benchmark* (`arXiv:2406.14294`).
 19. Music & Multilingual & JEPA SSL Landmarks: *MERT* (`arXiv:2306.00107`); *MuQ* (`arXiv:2501.01108`); *CLaMP 2/3* (`arXiv:2410.13267`, `2502.10362`); *Google USM* (`arXiv:2303.01037`); *XLS-R* (`arXiv:2111.09296`); *MMS* (`arXiv:2305.13516`); *Omnilingual ASR* (`arXiv:2511.09690`); *Audio-JEPA* (`arXiv:2507.02915`); *WavJEPA* (`arXiv:2509.23238`); *Whisper-AT* (`arXiv:2307.03183`); *Sylber* (`arXiv:2410.07168`); *SPARC* (`arXiv:2406.12998`).
+20. Low Frame-Rate Degradation Analysis: *Probing Low Frame Rate Degradation in Neural Audio Codecs* (`arXiv:2606.16969`), 2026.

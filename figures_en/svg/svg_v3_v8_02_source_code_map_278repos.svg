@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 779" width="1140" height="779" role="img" aria-label="278 Pinned Repos 4-Layer License, 20 HF Config Specimens &amp; Vol.0-Vol.8 Map (HB-00)">
+  <title>278 Pinned Repos 4-Layer License, 20 HF Config Specimens &amp; Vol.0-Vol.8 Map (HB-00)</title>
+  <desc>Guide: 278 repos 4-layer license &amp; 9 categories (left), 20 pinned HF config specimens &amp; 2 gated exclusions (mid), Vol.0-7 &lt;-&gt; HB-00-07 index map (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1138.5" height="777.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="18" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="32" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="32" dy="0">278 Pinned Repos 4-Layer License, 20 HF Config Specimens &amp; Vol.0-Vol.8 Map (HB-00)</tspan></text>
+  <text x="32" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="32" dy="0">Guide: 278 repos 4-layer license &amp; 9 categories (left), 20 pinned HF config specimens &amp; 2 gated exclusions (mid), Vol.0-7 &lt;-&gt; HB-00-07 index map (right)</tspan></text>
+  <line x1="18" y1="62.5" x2="1122" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="18" y="74.5" width="368" height="608" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="19" y="75.5" width="366" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="19" y1="103.5" x2="385" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="28" y="89.5" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. 278 Repos 4-Layer License</text>
+  <rect x="279.26" y="81" width="98.74" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="328.63" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SOURCES.lock</text>
+  <rect x="28" y="110.5" width="348" height="114" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="29" y="111.5" width="346" height="24" fill="#FAF8F3" rx="6"/>
+  <line x1="29" y1="135.5" x2="375" y2="135.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="38" y="123.5" font-size="10.2" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A1. 4-Layer Audit Gate (L01-L29)</text>
+  <rect x="276.49" y="115" width="91.51" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="322.24" y="123.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Fail-Closed</text>
+  <rect x="38" y="144.5" width="77.5" height="46" fill="#E6F4F5" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="76.75" y="159.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Code</text>
+  <text x="76.75" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MIT/Apache</text>
+  <rect x="121.5" y="144.5" width="77.5" height="46" fill="#F0EEF9" rx="4.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="160.25" y="159.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Weights</text>
+  <text x="160.25" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Card/NC</text>
+  <rect x="205" y="144.5" width="77.5" height="46" fill="#FDF3E2" rx="4.5" stroke="#B87314" stroke-width="1"/>
+  <text x="243.75" y="159.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Data</text>
+  <text x="243.75" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Emilia/YODAS</text>
+  <rect x="288.5" y="144.5" width="77.5" height="46" fill="#FCECEB" rx="4.5" stroke="#B42318" stroke-width="1"/>
+  <text x="327.25" y="159.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Deps</text>
+  <text x="327.25" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">InsightFace</text>
+  <text x="202" y="206.5" font-size="9.5" fill="#333E4A" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Any NC, revenue cap, or copyleft hit triggers fetch isolation</text>
+  <rect x="28" y="234.5" width="348" height="224" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="29" y="235.5" width="346" height="24" fill="#E7F4EE" rx="6"/>
+  <line x1="29" y1="259.5" x2="375" y2="259.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="38" y="247.5" font-size="10.2" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A2. 278-Repo Traffic-Light Split</text>
+  <rect x="260.63" y="239" width="107.37" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="314.32" y="247.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">210 On / 68 Iso</text>
+  <rect x="38" y="270.5" width="223.04" height="24" fill="#C5E8D5" rx="3" stroke="#1F6F4A" stroke-width="1.05"/>
+  <rect x="261.04" y="270.5" width="19.68" height="24" fill="#E7F0C5" rx="2" stroke="#7F9928" stroke-width="1"/>
+  <rect x="280.72" y="270.5" width="72.16" height="24" fill="#FDF3E2" rx="2" stroke="#B87314" stroke-width="1"/>
+  <rect x="352.88" y="270.5" width="13.12" height="24" fill="#FCECEB" rx="2" stroke="#B42318" stroke-width="1"/>
+  <text x="149.52" y="282.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">206 (74.1%)</text>
+  <text x="316.8" y="282.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">66 (23.7%)</text>
+  <rect x="38" y="304.5" width="328" height="33" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="45" y="315.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Green: permissive</text>
+  <text x="359" y="315.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">206 (74.1%)</text>
+  <text x="45" y="329.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MIT/Apache/BSD/CC-BY | Default on</text>
+  <rect x="38" y="342.5" width="328" height="33" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="45" y="353.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Light: weak_copyleft</text>
+  <text x="359" y="353.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4 (1.4%)</text>
+  <text x="45" y="367.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Zonos/SLAM-LLM/SimulEval/MuCho</text>
+  <rect x="38" y="380.5" width="328" height="33" fill="#FFF9F0" rx="4" stroke="#E5BE84" stroke-width="0.9"/>
+  <text x="45" y="391.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Amber: nc_research</text>
+  <text x="359" y="391.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">66 (23.7%)</text>
+  <text x="45" y="405.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">NC/Rev cap/No license | Isolated</text>
+  <rect x="38" y="418.5" width="328" height="33" fill="#FFF6F5" rx="4" stroke="#E9A9A4" stroke-width="0.9"/>
+  <text x="45" y="429.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Red: strong_copyleft</text>
+  <text x="359" y="429.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2 (0.7%)</text>
+  <text x="45" y="443.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">unsloth Studio(AGPL)/seed-vc(GPL)</text>
+  <rect x="28" y="468.5" width="348" height="204" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="29" y="469.5" width="346" height="24" fill="#E6F4F5" rx="6"/>
+  <line x1="29" y1="493.5" x2="375" y2="493.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="38" y="481.5" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A3. 9 Canonical Repo Categories</text>
+  <rect x="297.47" y="473" width="70.53" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="332.74" y="481.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Sum = 278</text>
+  <rect x="38" y="503.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="44" y="517.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C1</text>
+  <text x="137.33" y="517.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">32</text>
+  <text x="90.67" y="534.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Codecs</text>
+  <rect x="149.33" y="503.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="155.33" y="517.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C2</text>
+  <text x="248.67" y="517.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">49</text>
+  <text x="202" y="534.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Omni/S2S</text>
+  <rect x="260.67" y="503.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="266.67" y="517.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C3</text>
+  <text x="360" y="517.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">68</text>
+  <text x="313.33" y="534.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">ASR/TTS</text>
+  <rect x="38" y="551.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="44" y="565.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C4</text>
+  <text x="137.33" y="565.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">18</text>
+  <text x="90.67" y="582.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Train/RL</text>
+  <rect x="149.33" y="551.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="155.33" y="565.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C5</text>
+  <text x="248.67" y="565.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">18</text>
+  <text x="202" y="582.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Serve/Edge</text>
+  <rect x="260.67" y="551.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="266.67" y="565.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C6</text>
+  <text x="360" y="565.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">23</text>
+  <text x="313.33" y="582.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Duplex</text>
+  <rect x="38" y="599.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="44" y="613.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C7</text>
+  <text x="137.33" y="613.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">35</text>
+  <text x="90.67" y="630.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Eval/Bench</text>
+  <rect x="149.33" y="599.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="155.33" y="613.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C8</text>
+  <text x="248.67" y="613.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">17</text>
+  <text x="202" y="630.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Safety</text>
+  <rect x="260.67" y="599.5" width="105.33" height="42" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="266.67" y="613.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">C9</text>
+  <text x="360" y="613.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">18</text>
+  <text x="313.33" y="630.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Enhance</text>
+  <rect x="398" y="74.5" width="344" height="608" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="399" y="75.5" width="342" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="399" y1="103.5" x2="741" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="408" y="89.5" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. 20 Pinned HF Config Specimens</text>
+  <rect x="597.72" y="81" width="136.28" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="665.86" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25 Files / 89.6 KiB</text>
+  <rect x="408" y="110.5" width="324" height="46" fill="#F8F7FC" rx="5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="416" y="125.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">assets/configs/specimens/CONFIGS_MANIFEST.json</text>
+  <text x="416" y="143.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">20 groups / 25 files (89.6 KiB &lt; 120 KiB) | SHA-256 | Diff drawer</text>
+  <rect x="408" y="166.5" width="324" height="106" fill="#F8F7FC" rx="5.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="416" y="181.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Omni &amp; Duplex Backbones (8)</text>
+  <rect x="676.16" y="173" width="48.84" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="700.58" y="181.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">8 / 20</text>
+  <text x="416" y="201.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="416" dy="0">#01 Qwen3-Omni (12.5Hz MoE) | #02 Qwen2.5-Omni</tspan><tspan x="416" dy="12.16">(25Hz) | #05 MiniCPM-o 4.5 | #06 Phi-4-MM | #07</tspan><tspan x="416" dy="12.16">Voxtral-3B | #13 Step-Audio 2 | #14 Kimi-Audio | #17</tspan><tspan x="416" dy="12.16">Fun-Audio-Chat</tspan></text>
+  <rect x="408" y="281.5" width="324" height="88" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="416" y="296.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Streaming ASR &amp; AVSR (5)</text>
+  <rect x="676.16" y="288" width="48.84" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="700.58" y="296.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">5 / 20</text>
+  <text x="416" y="316.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="416" dy="0">#03 Whisper-v3-Turbo | #04 Parakeet-TDT-0.6B v3 |</tspan><tspan x="416" dy="12.16">#09 SenseVoice-S (yaml+json) | #16 Qwen3-ASR-1.7B</tspan><tspan x="416" dy="12.16">(+chat) | #20 Whisper-Flamingo AVSR</tspan></text>
+  <rect x="408" y="378.5" width="324" height="76" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.05"/>
+  <text x="416" y="393.5" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Audio Understanding &amp; RT (3)</text>
+  <rect x="676.16" y="385" width="48.84" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="700.58" y="393.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3 / 20</text>
+  <text x="416" y="413.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="416" dy="0">#10 Audio-Flamingo 3 | #11 Qwen2-Audio-7B</tspan><tspan x="416" dy="12.16">(transformers 4.48) | #18 Voxtral-Mini-4B-Realtime</tspan><tspan x="416" dy="12.16">(2602)</tspan></text>
+  <rect x="408" y="463.5" width="324" height="82" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="416" y="478.5" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Neural Codecs &amp; TTS (4)</text>
+  <rect x="676.16" y="470" width="48.84" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="700.58" y="478.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4 / 20</text>
+  <text x="416" y="498.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="416" dy="0">#08 Kyutai Mimi (12.5Hz) | #12 VibeVoice-1.5B (7.5Hz) |</tspan><tspan x="416" dy="12.16">#15 MiMo-Audio-7B (+Tokenizer) | #19 Qwen3-TTS-12Hz-</tspan><tspan x="416" dy="12.16">1.7B (+Tokenizer)</tspan></text>
+  <rect x="408" y="554.5" width="324" height="118" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="416" y="569.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gated Repo Exclusions (HTTP 401 | Excluded)</text>
+  <text x="416" y="589.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="416" dy="0">google/gemma-3n-E4B-it (manual gate) &amp;</tspan><tspan x="416" dy="12.16">nvidia/personaplex-7b-v1 (auto gate) return HTTP 401;</tspan><tspan x="416" dy="12.16">only logged-in check commands appear in HB-05.</tspan></text>
+  <rect x="754" y="74.5" width="368" height="608" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="755" y="75.5" width="366" height="28" fill="#E7F4EE" rx="6"/>
+  <line x1="755" y1="103.5" x2="1121" y2="103.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="764" y="89.5" font-size="10.2" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">C. Vol.0-7 &lt;-&gt; HB-00-07 Index Map</text>
+  <rect x="1040.21" y="81" width="73.79" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="1077.11" y="89.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Vol.8 Hub</text>
+  <rect x="764" y="110.5" width="161" height="22" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="0.95"/>
+  <text x="844.5" y="121.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Core Volumes (Vol.0-7)</text>
+  <rect x="951" y="110.5" width="161" height="22" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.95"/>
+  <text x="1031.5" y="121.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.8 Handbooks (HB-00-07)</text>
+  <rect x="764" y="140.5" width="161" height="54" fill="#FCFBF8" rx="4.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="771" y="157.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.0 Ramp</text>
+  <text x="771" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">00a-00c Intro</text>
+  <rect x="951" y="140.5" width="161" height="54" fill="#FAF8F3" rx="4.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="958" y="157.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-00 Hub</text>
+  <text x="958" y="177.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Tier0-3 &amp; Lock</text>
+  <line x1="928" y1="163.5" x2="948" y2="163.5" stroke="#A89F91" stroke-width="1.25" marker-end="url(#arrow-arch-data)"/>
+  <line x1="948" y1="171.5" x2="928" y2="171.5" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="201" width="161" height="54" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="771" y="218" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.1 Percept</text>
+  <text x="771" y="238" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch01-09 SSL/ASR</text>
+  <rect x="951" y="201" width="161" height="54" fill="#E6F4F5" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="958" y="218" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-01 + HB-02</text>
+  <text x="958" y="238" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Codec/Voc/ASR</text>
+  <line x1="928" y1="224" x2="948" y2="224" stroke="#2A7B88" stroke-width="1.25" marker-end="url(#arrow-arch-encode)"/>
+  <line x1="948" y1="232" x2="928" y2="232" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="261.5" width="161" height="54" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="771" y="278.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.2 Thinker</text>
+  <text x="771" y="298.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch10-16 Omni/CoT</text>
+  <rect x="951" y="261.5" width="161" height="54" fill="#F0EEF9" rx="4.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="958" y="278.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-02 + HB-05</text>
+  <text x="958" y="298.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Flagship/20 Cfg</text>
+  <line x1="928" y1="284.5" x2="948" y2="284.5" stroke="#5B4B9E" stroke-width="1.25" marker-end="url(#arrow-arch-backbone)"/>
+  <line x1="948" y1="292.5" x2="928" y2="292.5" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="322" width="161" height="54" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1"/>
+  <text x="771" y="339" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.3 Duplex</text>
+  <text x="771" y="359" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch17-22 Agent/Srv</text>
+  <rect x="951" y="322" width="161" height="54" fill="#FDF3E2" rx="4.5" stroke="#B87314" stroke-width="1"/>
+  <text x="958" y="339" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-04 Serving</text>
+  <text x="958" y="359" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">vLLM/Edge/MCP</text>
+  <line x1="928" y1="345" x2="948" y2="345" stroke="#B87314" stroke-width="1.25" marker-end="url(#arrow-arch-decode)"/>
+  <line x1="948" y1="353" x2="928" y2="353" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="382.5" width="161" height="54" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="771" y="399.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.4 Train/Safe</text>
+  <text x="771" y="419.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch23-28 SFT/RL</text>
+  <rect x="951" y="382.5" width="161" height="54" fill="#E6F4F5" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="958" y="399.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-03 Recipes</text>
+  <text x="958" y="419.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">r01-08/ZeRO-3</text>
+  <line x1="928" y1="405.5" x2="948" y2="405.5" stroke="#2A7B88" stroke-width="1.25" marker-end="url(#arrow-arch-encode)"/>
+  <line x1="948" y1="413.5" x2="928" y2="413.5" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="443" width="161" height="54" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="771" y="460" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.5 Eval/Case</text>
+  <text x="771" y="480" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch29-34 Eval/Case</text>
+  <rect x="951" y="443" width="161" height="54" fill="#F0EEF9" rx="4.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="958" y="460" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-06 Eval/Lic</text>
+  <text x="958" y="480" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">60-Q / L01-L29</text>
+  <line x1="928" y1="466" x2="948" y2="466" stroke="#5B4B9E" stroke-width="1.25" marker-end="url(#arrow-arch-backbone)"/>
+  <line x1="948" y1="474" x2="928" y2="474" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="503.5" width="161" height="54" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1"/>
+  <text x="771" y="520.5" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.6 Electives</text>
+  <text x="771" y="540.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch35-37 Gen/Spat</text>
+  <rect x="951" y="503.5" width="161" height="54" fill="#FDF3E2" rx="4.5" stroke="#B87314" stroke-width="1"/>
+  <text x="958" y="520.5" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-01/02/04 Ext</text>
+  <text x="958" y="540.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Diff/FOA/E-Stop</text>
+  <line x1="928" y1="526.5" x2="948" y2="526.5" stroke="#B87314" stroke-width="1.25" marker-end="url(#arrow-arch-decode)"/>
+  <line x1="948" y1="534.5" x2="928" y2="534.5" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="564" width="161" height="54" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="771" y="581" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vol.7 Solutions</text>
+  <text x="771" y="601" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Solns/CAP/App A-C</text>
+  <rect x="951" y="564" width="161" height="54" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="958" y="581" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">HB-05 + HB-07</text>
+  <text x="958" y="601" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">18 Toys / 5 WS</text>
+  <line x1="928" y1="587" x2="948" y2="587" stroke="#1F6F4A" stroke-width="1.25" marker-end="url(#arrow-arch-output)"/>
+  <line x1="948" y1="595" x2="928" y2="595" stroke="#333E4A" stroke-width="1.15" stroke-dasharray="3,2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="764" y="628" width="348" height="34" fill="#FAF8F3" rx="4.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="938" y="645" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Linked Layer-4 Live Board: ecosystem/ (TCO | Q4 | Sunsets | Non-PDF)</text>
+  <rect x="18" y="694.5" width="1104" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="30" y="703" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="46" y="708.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="144.15" y="703" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="160.15" y="708.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="288.12" y="703" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="304.12" y="708.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="419.11" y="703" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="435.11" y="708.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="543.6" y="703" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="559.6" y="708.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="652.69" y1="708.5" x2="673.69" y2="708.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="678.69" y="708.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="766.74" y1="708.5" x2="787.74" y2="708.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="792.74" y="708.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="18" y="732.5" width="1104" height="32" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="18" y="732.5" width="4.5" height="32" fill="#1F6F4A" rx="2"/>
+  <text x="32" y="748.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="32" dy="0">Rule: All 278 repos pass 4-layer Fail-Closed auditing (210 default-on / 68 isolated); 20 HF configs carry SHA-256 locks and HTTP 401 gated repos stay excluded.</tspan></text>
+</svg>

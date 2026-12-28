@@ -1,79 +1,76 @@
-# 手册 07 · 端到端全双工 Voice Agent 与全模态微调实战（HB-07）
+# 手册 07 · 端到端全双工 Voice Agent、全模态微调与 Thinker RL 安全实战（HB-07）
 
 🌐 **简体中文** ｜ [English](../research_en/07_capstone_voice_agent_and_omni_sft.md)
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：已掌握全书基础原理，准备把语音编解码、全双工交互、双语微调、流式部署与安全水印串成可测试工程闭环时看这篇。
-> - **看完能解决什么**：直接上手仓库顶层 [`workshops/`](../../../../workshops/README.md) 的 4 套真实可导入代码库，先在纯 CPU 根 `.venv` 里 3 秒跑通全套 20 项单测与 4 营离线自检，再按需升级至单卡或多卡生产部署。
-> - **10 分钟最小跑通路径**：无需 GPU 或云端 API Key，在仓库根目录先执行 `.venv/bin/python -m unittest discover -s workshops -v`，再按第 2 节依次运行 4 营 `--mode cpu-offline` 命令行。
+> - **什么时候看这篇**：已掌握全书基础原理，准备把语音编解码、全双工交互、双语微调、Thinker RL/安全红队、流式部署与实时麦采串成可测试工程闭环时看这篇。
+> - **看完能解决什么**：直接上手仓库顶层 [`workshops/`](../../../../workshops/README.md) 的 **5 套真实可导入代码库（28 项冒烟：`6+5+5+6+6`）** 与 100 行实时麦克风原型 [`codes/recipes/live_mic_100loc.py`](../../../recipes/live_mic_100loc.py)，先在纯 CPU 根 `.venv` 里跑通全套单测与 5 营离线自检，再按 `CAP-01..16` 系统设计大题与 `codes/recipes/r01..r08` 升级至单卡或多卡生产部署。
+> - **10 分钟最小跑通路径**：无需 GPU 或云端 API Key，在仓库根目录先执行 `.venv/bin/python scripts/omni_lab.py workshop smoke`（28 项冒烟），再运行 5 营 `--mode cpu-offline` 与 `live_mic_100loc.py --mode dry-run`。
 > - **什么情况可以先跳过**：若仅需查阅单一底层模块的源码或训练参数，可先阅读 `HB-01`～`HB-06`，等做整机系统集成与上线验收时再回到本总控手册。
 
-> **信息截止日期：2026-12-25**。本手册作为顶层实战目录 [`workshops/`](../../../../workshops/README.md) 的总控导读，替代原先内嵌在 Markdown 中的长段静态示例代码。全部核心逻辑、YAML 配方、本地回环夹具与自动化测试均已工程化落盘，直接读取随仓真实 WAV 音频执行端到端实测。
+> **信息截止日期：2026-12-25（v3.0 校准版）**。本手册作为顶层实战目录 [`workshops/01..05/`](../../../../workshops/README.md) 的总控导读，替代原先内嵌在 Markdown 中的长段静态示例代码。全部核心逻辑、YAML 配方、本地回环夹具与 28 项非循环冒烟测试均已工程化落盘，直接读取随仓真实 WAV 音频执行端到端实测，并全部校准至 v3.0 八卷章号（兼注旧版兼容号）。
 >
-> **环境与证据**：全部 `cpu-offline` 路径仅依赖仓库根 `.venv`（Python 标准库 + NumPy），不改动根目录零 GPU 环境；GPU 与实时通话扩展在独立 `uv` 环境中运行。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可口径同步 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3) `L01`–`L29` 四层总账。
+> **环境与证据**：全部 `cpu-offline` 路径与 `live_mic_100loc.py --mode dry-run` 仅依赖仓库根 `.venv`（Python 标准库 + NumPy），不改动根目录零 GPU 环境；GPU 与实时通话扩展在独立 `uv` 环境中运行。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可口径同步 [`SOURCES.lock.json`](../SOURCES.lock.json)（278 仓）与 [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3) `L01`–`L29` 四层总账。
 
 ---
 
 <a name="sec-1"></a>
 
-## 1. 总览、四营串联架构与硬件分级
+## 1. 总览、五营串联架构与硬件分级
 
 <a name="sec-1-1"></a>
 
-### 1.1 四营端到端系统拓扑
+### 1.1 五营端到端系统拓扑
 
-四座实战营按“全双工交互管线 → 声学与四红线 CI → 数据清洗与微调回拼 → 流式压测与安全门禁”依次串联，统一通过 [`workshops/conftest.py`](../../../../workshops/conftest.py) 解析真实音频并注册包命名空间 `ws01`～`ws04`：
+五座实战营按“全双工交互管线 → 声学与四红线 CI → 数据清洗与微调回拼 → 流式压测与水印急停 → Thinker RL/MGRD 与 SARSteer 安全红队”依次串联，统一通过 [`workshops/conftest.py`](../../../../workshops/conftest.py) 解析真实音频并注册包命名空间 `ws01`～`ws05`：
 
-![四大零 GPU 工程实战营（Workshop 1-4）端到端串联拓扑（HB-07）](../../../../figures/svg/svg_arch_hb07_four_workshops_capstone_map.svg)
+![前四座零 GPU 工程实战营（Workshop 1–4）端到端串联拓扑底图（营 5 增量链路见下方五营流水线与 HB-03 图）](../../../../figures/svg/svg_arch_hb07_four_workshops_capstone_map.svg)
 
-对照上图共享音频总线与四营数据流：`workshops/conftest.py` 优先解析 `assets/audio/v2/` 并在未生成时自动回退至 18 段 16 kHz PCM16 真声母源，驱动 `ws01` 双处理器解耦打断、`ws02` 实测 JSON 四红线 CI、`ws03` 50% 文本回放与三塔分片回拼、以及 `ws04` 帧移 `RTF_hop` / 水印洗白 / 车间急停安全护栏形成完整闭环。
+对照上图共享音频总线与数据流：`workshops/conftest.py` 优先解析 `assets/audio/v2/` 并在未生成时自动回退至 18 段 16 kHz PCM16 真声母源，驱动 `ws01` 双处理器解耦打断、`ws02` 实测 JSON 四红线 CI、`ws03` 50% 文本回放与三塔分片回拼、`ws04` 帧移 `RTF_hop` / 水印洗白 / 车间急停安全护栏，以及 v3.0 新增 `ws05` Thinker 打包隔离、六大 RLVR 优化器、MGRD 反事实去盲与 SARSteer 安全红队形成完整闭环。
 
-> **失效红线**：四营验证全部采用 fail-closed 契约——任何一营用写死假字典代替实测 WAV JSON、省略 `ws03` Talker 分片回拼就启 `--omni`，或把离线仿真直接等同于真机回放/真人会话通过，都会在毕业量表与 CI 门禁中被直接拦截。
+> **失效红线**：五营验证全部采用 fail-closed 契约——任何一营用写死假字典代替实测 WAV JSON、省略 `ws03` Talker 分片回拼就启 `--omni`、跳过 `ws05` `cu_seqlens` 打包隔离或 `AR-01..08` 红队门禁，或把离线仿真直接等同于真机回放/真人会话通过，都会在毕业量表与 CI 门禁中被直接拦截。
 
 ```text
-  [真实 WAV 资产] assets/audio/v2/ (优先)
+  [真实 WAV 资产] assets/audio/v2/ (优先) + codes/recipes/live_mic_100loc.py (16 kHz 实麦原型)
          │          └──▶ 回退 assets/audio/real_voice/downloaded/ (18 段 16kHz PCM16)
          │
-         ├──▶ 营 1 (01_voice_agent_duplex)
+         ├──▶ 营 1 (01_voice_agent_duplex, 6 冒烟)
          │      亚 400 ms 全双工 Voice Agent + 异步 MCP
-         │      Input ─▶ BargeInFenceProcessor
-         │                 (上游打断 / event_id 去重 / GenerationFence)
-         │                   └─▶ LLM + Loopback MCP (0.35 s / 3.0 s 垫话心跳)
-         │                         └─▶ AssistantTurnAssembler
-         │                               (下游流式组装 / 词级时间戳 / item_id)
-         │                               └─▶ TTS ─▶ 双声道单时钟取证
-         │                                     (ERLE>=20dB + 300~400ms 灰区落盘)
+         │      Input ─▶ BargeInFenceProcessor ─▶ LLM + Loopback MCP
+         │                   └─▶ AssistantTurnAssembler ─▶ TTS ─▶ 双声道单时钟取证 (ERLE>=20dB)
          │
-         ├──▶ 营 2 (02_codec_eval_and_redlines)
+         ├──▶ 营 2 (02_codec_eval_and_redlines, 5 冒烟)
          │      编解码听诊、双语 MER 与四红线 CI
-         │      真实 WAV ─▶ 四声 f0 cents / 4~8kHz 擦音 / SI-SDR
-         │                  + 双边锁定 MER/CER/WER 逐词 diff
-         │                   └─▶ 实测 JSON 落盘
-         │                         ─▶ Four Red Lines + Gate 5 SBOM 自动拦截
+         │      真实 WAV ─▶ 四声 f0 / 4~8kHz 擦音 / SI-SDR + 锁定 MER/CER/WER
+         │                   └─▶ 实测 JSON ─▶ Four Red Lines + Gate 5 SBOM 自动拦截
          │
-         ├──▶ 营 3 (03_omni_sft_data_and_lora)
+         ├──▶ 营 3 (03_omni_sft_data_and_lora, 5 冒烟)
          │      双语清洗、防遗忘 SFT 与 Talker 回拼
          │      真实 WAV 目录 ─▶ PCM16 削波 / SNR / 16x8 MinHash / 四层许可
-         │                   └─▶ 0% vs 50% 文本回放对照
-         │                         ─▶ v0-*/checkpoint-N 解析 & Talker+Token2Wav 回拼
+         │                   └─▶ 0% vs 50% 文本回放对照 ─▶ v0-*/checkpoint-N & Talker+Token2Wav 回拼
          │
-         └──▶ 营 4 (04_streaming_edge_and_safety)
-                流式压测、端侧回退、水印与急停安全
-                帧移 RTF_hop / KV-FP8 显存账本 + 扩频/潜空间水印 RVQ 洗白
-                + PartialSpoof/McAdams + AV/急停净空
+         ├──▶ 营 4 (04_streaming_edge_and_safety, 6 冒烟)
+         │      流式压测、端侧回退、水印与急停安全
+         │      帧移 RTF_hop / KV-FP8 显存账本 + 扩频/潜空间水印 RVQ 洗白 + PartialSpoof/McAdams + 急停净空
+         │
+         └──▶ 营 5 (05_thinker_rl_and_safety, 6 冒烟, v3.0 新增)
+                Thinker 打包隔离、六大 RLVR、MGRD/DuplexPO 与 SARSteer 安全红队
+                cu_seqlens 块对角掩码 + labels=-100 ─▶ GRPO/Dr.GRPO/DAPO/GSPO/CISPO/SAPO + KL k3
+                  └─▶ MGRD 去盲 + DuplexPO 关键窗 ─▶ SARSteer SVD 零空间转向 + AR-01..08 红队 + 反讽 WAV
 ```
 
 <a name="sec-1-2"></a>
 
-### 1.2 四营选型、全书映射与三档硬件分级
+### 1.2 五营选型、v3.0 全书映射与三档硬件分级
 
-| 实战营 | 真实代码目录 | 串联章节与手册 | Tier 0（笔记本 CPU，零费用） | Tier 1（单卡 24 GiB）/ Tier 2（多卡集群） |
+| 实战营（冒烟数） | 真实代码目录 | 串联 v3.0 卷章（兼注旧版）与手册 | Tier 0（笔记本 CPU，零费用） | Tier 1（单卡 24 GiB）/ Tier 2（多卡集群） |
 | :--- | :--- | :--- | :--- | :--- |
-| **营 1 · 全双工与 MCP** | [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/README.md) | `Ch 9–10`、`Ch 22`、[HB-04](04_serving_edge_and_voice_agents.md#sec-7) | 本地 loopback MCP + 双处理器流式打断 + 真实 WAV 双声道取证 | 接入 Pipecat / Daily WebRTC + 本地或云端 STT/LLM/TTS |
-| **营 2 · 编解码与红线 CI** | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/README.md) | `Ch 3–4`、`Ch 15`、[HB-01](01_codecs_and_tokenizers.md#sec-3)、[HB-06](06_benchmarks_errata_and_licenses.md#sec-1-1) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR + 双语 MER + 实测 JSON 红线 CI | 接入真实编解码器权重输出 JSON 与盲听 CMOS 面板结果 |
-| **营 3 · 清洗、SFT 与回拼** | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/README.md) | `Ch 11–13`、[HB-03](03_training_sft_and_rl_recipes.md#sec-2-4) | 真实 WAV 清洗去重许可 + NumPy 0%/50% 回放对照 + 模拟分片回拼 | `ms-swift` 两阶段微调 `Qwen2.5-Omni-7B` 并回拼真实 Talker 分片 |
-| **营 4 · 流式、端侧与安全** | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/README.md) | `Ch 14`、`Ch 16`、`Ch 19`、[HB-04](04_serving_edge_and_voice_agents.md#sec-5-2) | 帧移 `RTF_hop` + 24 GiB FP8 账本 + RVQ 水印洗白 + PartialSpoof/McAdams + 急停净空 | `vLLM-Omni` / `SGLang-Omni` FP8 压测 + `sherpa-onnx` / `llama.cpp-omni` 端侧回退 |
+| **营 1 · 全双工与 MCP**（`6`） | [`workshops/01_voice_agent_duplex/`](../../../../workshops/01_voice_agent_duplex/README.md) | `V3 Ch18–21`、`Ch39`（旧 `Ch9–10, 22`）、[HB-04](04_serving_edge_and_voice_agents.md#sec-7) | 本地 loopback MCP + 双处理器流式打断 + 真实 WAV 双声道取证 | 接入 Pipecat / Daily WebRTC + 本地或云端 STT/LLM/TTS |
+| **营 2 · 编解码与红线 CI**（`5`） | [`workshops/02_codec_eval_and_redlines/`](../../../../workshops/02_codec_eval_and_redlines/README.md) | `V1 Ch06–08`、`V3 Ch17`、`V5 Ch31–34`（旧 `Ch3–4, 15`）、[HB-01](01_codecs_and_tokenizers.md#sec-3)、[HB-06](06_benchmarks_errata_and_licenses.md#sec-1-1) | 真实 WAV 四声 $f_0$ / 擦音 / SI-SDR + 双语 MER + 实测 JSON 红线 CI | 接入真实编解码器权重输出 JSON 与盲听 CMOS 面板结果 |
+| **营 3 · 清洗、SFT 与回拼**（`5`） | [`workshops/03_omni_sft_data_and_lora/`](../../../../workshops/03_omni_sft_data_and_lora/README.md) | `V4 Ch23–24`（旧 `Ch11–12`）、[HB-03](03_training_sft_and_rl_recipes.md#sec-2-4) | 真实 WAV 清洗去重许可 + NumPy 0%/50% 回放对照 + 模拟分片回拼 | `ms-swift` 两阶段微调 `Qwen2.5-Omni-7B` 并回拼真实 Talker 分片 |
+| **营 4 · 流式、端侧与安全**（`6`） | [`workshops/04_streaming_edge_and_safety/`](../../../../workshops/04_streaming_edge_and_safety/README.md) | `V3 Ch22`、`V4 Ch28`、`V6 Ch37`（旧 `Ch14, 16, 19`）、[HB-04](04_serving_edge_and_voice_agents.md#sec-5-2) | 帧移 `RTF_hop` + 24 GiB FP8 账本 + RVQ 水印洗白 + PartialSpoof/McAdams + 急停净空 | `vLLM-Omni` / `SGLang-Omni` FP8 压测 + `sherpa-onnx` / `llama.cpp-omni` 端侧回退 |
+| **营 5 · Thinker RL 与安全红队**（`6`） | [`workshops/05_thinker_rl_and_safety/`](../../../../workshops/05_thinker_rl_and_safety/README.md) | `V2 Ch16`、`V4 Ch23–27`（旧 `Ch7, 11–13, 16`）、[HB-03](03_training_sft_and_rl_recipes.md#sec-1)、[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-4) | `cu_seqlens` 打包 + `labels=-100` + 六 RLVR/KL $k_3$ + MGRD/DuplexPO + SARSteer/`AR-01..08` | 对接 `codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py` 与 `r07_sarsteer_audiosae_guard_a800.py` |
 
 <a name="sec-1-3"></a>
 
@@ -81,35 +78,37 @@
 
 | 阶段 | 硬件与耗时 | 必跑命令与动作 | 量化通关判据（PASS Checkpoint） |
 | :--- | :--- | :--- | :--- |
-| **Stage A · 零费用离线闭环** | 笔记本 CPU，`< 5 min` | 运行全量单测 + 4 营 `--mode cpu-offline` | 20 项冒烟测试全绿（总耗时 `< 5 s`），4 营 `overall_passed = true` |
-| **Stage B · 红灯反证演练** | 笔记本 CPU，`15–30 min` | 检查营 1 高回声残余、营 2 INT4+NC 污染、营 3 0% 回放遗忘与缺分片、营 4 高速急停 | 所有故障探针均触发 fail-closed 拦截，并落盘 `300～400 ms` 灰区 JSON |
-| **Stage C · 本地环回与单卡联调** | 耳机 / `1×24 GiB` GPU | 启动营 1 独立 MCP 与本地语音栈；按营 3 两份 YAML 执行 Stage 1/2 微调与分片回拼 | 实机双声道 `ERLE >= 20 dB`；Stage 2 正确加载 Stage 1 `checkpoint-best` 且文本退化 `<= 1.5 pp` |
-| **Stage D · 生产量化与安全签收** | 单卡 FP8 / 端侧设备 | 跑 `vllm serve --omni` 并以营 4 `--mode vllm-probe` 与 `--mode onnx-edge` 巡检 | `RTF_hop < 0.70`、`TTFA p95 <= 400 ms`、四红线与第五门禁全绿、未测项标 `"unverified"` |
+| **Stage A · 零费用离线闭环** | 笔记本 CPU，`< 5 min` | 运行全量 5 营单测 + 5 营 `--mode cpu-offline` + `live_mic_100loc.py --mode dry-run` | **28 项冒烟测试全绿（`6+5+5+6+6`）**，5 营 `overall_passed = true` |
+| **Stage B · 红灯反证演练** | 笔记本 CPU，`15–30 min` | 检查营 1 高回声残余、营 2 INT4+NC 污染、营 3 0% 回放遗忘与缺分片、营 4 高速急停、营 5 跨样本泄露与 MGRD 文本捷径剥离 | 所有故障探针均触发 fail-closed 拦截，并落盘 `300～400 ms` 灰区与红队报告 JSON |
+| **Stage C · 本地环回与单卡联调** | 耳机 / `1×24 GiB` 或 `1×A800` | 启动营 1 独立 MCP 与实麦 `live_mic_100loc.py --mode live`；按营 3 YAML 与 `r02`/`r03`/`r07` 实跑微调与回拼 | 实机双声道 `ERLE >= 20 dB`；Stage 2 加载 Stage 1 `checkpoint-best` 且文本退化 `<= 1.5 pp` |
+| **Stage D · 生产量化与安全签收** | 单卡 `A800` BF16 / `H100` FP8 / 端侧 | 跑 `vllm serve --omni` 并以营 4 `--mode vllm-probe`、营 5 `AR-01..08` 与 `eval_bench.py` 巡检 | `RTF_hop < 0.70`、`TTFA p95 <= 400 ms`、五营门禁与 `AR-01..08` 全绿、未测项标 `"unverified"` |
 
-在仓库根目录执行以下命令即可完成 Stage A 全局自检，并配合两座离线浏览器实验台建立直觉：
+在仓库根目录执行以下命令即可完成 Stage A 全局自检，并配合三座离线浏览器实验台建立直觉：
 
 ```bash
-# 运行全部 4 营 20 项冒烟测试（推荐统一入口 omni_lab.py；也可直接用根 .venv unittest 或隔离环境 pytest）
+# 运行全部 5 营 28 项冒烟测试（6+5+5+6+6；推荐统一入口 omni_lab.py）
 .venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python -m unittest discover -s workshops -v
 
-# 依次执行 4 营纯 CPU 离线端到端闭环（总耗时 < 5 s，自动读取随仓真实 WAV）
+# 依次执行 5 营纯 CPU 离线端到端闭环 + 100 行实麦分块 VAD 原型（自动读取随仓真实 WAV）
 .venv/bin/python workshops/01_voice_agent_duplex/src/run_agent.py --mode cpu-offline
 .venv/bin/python workshops/02_codec_eval_and_redlines/src/run_eval_suite.py --mode cpu-offline
 .venv/bin/python workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py --mode cpu-offline
 .venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode cpu-offline
+.venv/bin/python workshops/05_thinker_rl_and_safety/src/run_thinker_rl_safety.py --mode cpu-offline
+.venv/bin/python codes/recipes/live_mic_100loc.py --mode dry-run
 ```
 
 > **音频资产自动解析与目录约定**
 >
 > - [`workshops/conftest.py`](../../../../workshops/conftest.py) 优先查找 `assets/audio/v2/`；当该目录尚未生成或为空时，自动无痛回退至随仓 18 段真实 16 kHz PCM16 WAV 母源 [`assets/audio/real_voice/downloaded/`](../../../../assets/audio/real_voice/MANIFEST.json)。
-> - 交互直觉预热：先打开 [Lab 4 双工延迟与打断](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 观察 `RTF_tts` 与幻影占比，再打开 [Lab 6 量化显存与声码器失真](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) 对照 `INT4` 声码器末层失真边界。
+> - 交互直觉预热：先打开 [Lab 4 双工延迟与打断](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html) 观察 `RTF_tts` 与幻影占比，再打开 [Lab 6 量化显存与声码器失真](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html) 对照 `INT4` 声码器末层失真边界，并在 [`Sim-21`](../../../../assets/readme/lab/sim21_token_packing_mask_formats.html) 核对 `cu_seqlens` 打包与 `labels=-100` 隔离矩阵。
 
 ---
 
 <a name="sec-2"></a>
 
-## 2. 四大实战营总控入口与实跑验收
+## 2. 五大实战营总控入口、实麦原型与实跑验收
 
 <a id="ws-01"></a>
 
@@ -146,7 +145,7 @@
 | [`mer_normalizer.py`](../../../../workshops/02_codec_eval_and_redlines/src/mer_normalizer.py) | `PinnedBilingualNormalizer`（版本 `omni-bilingual-norm-v1.0` + SHA-256 指纹）对参考与假设双边锁定 NFKC 与缩写展开，输出中英混说 MER、CER、WER 与逐词 DP diff |
 | [`acoustic_probes.py`](../../../../workshops/02_codec_eval_and_redlines/src/acoustic_probes.py) | 直接读取 `zh_four_tones.wav` 与 `zh_female_clean.wav`，用纯 NumPy 测普通话四声 $f_0$ RMSE（单位 cents）、4～8 kHz 擦音能量保留率（`fricative_keep`）与零均值 SI-SDR（dB） |
 | [`redlines_ci.py`](../../../../workshops/02_codec_eval_and_redlines/src/redlines_ci.py) | `audit_metrics_file()` 从实测 JSON 校验红线 1～4 与第五合规门禁，同时输出工坊 SER `<= 2.0 pp` 与附录 B `<= 1.5 pp` 双口径；遇 `mer_pct` 与 `retention.sft_mer` 口径冲突或缺失字段立即阻断 |
-| [`run_eval_suite.py`](../../../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py) / [`test_ws02_smoke.py`](../../../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py) | 支持 `--mode cpu-offline` 实测落盘、`--metrics-json <path>` 审计外部评测 JSON 与 3 项冒烟测试 |
+| [`run_eval_suite.py`](../../../../workshops/02_codec_eval_and_redlines/src/run_eval_suite.py) / [`test_ws02_smoke.py`](../../../../workshops/02_codec_eval_and_redlines/tests/test_ws02_smoke.py) | 支持 `--mode cpu-offline` 实测落盘、`--metrics-json <path>` 审计外部评测 JSON 与 5 项冒烟测试 |
 
 | 门禁编号 | 核心验收口径 | 生产 CI 放行阈值 |
 | :--- | :--- | :--- |
@@ -207,6 +206,40 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 .venv/bin/python workshops/04_streaming_edge_and_safety/src/run_edge_gate.py --mode onnx-edge
 ```
 
+<a id="ws-05"></a>
+
+<a name="sec-2-5"></a>
+
+### 2.5 营 5：Thinker 打包隔离、六大 RLVR 优化器、MGRD/DuplexPO 与 SARSteer 安全红队（`[A-一手源码核验]` / `v3.0` 新增）
+
+营 5（[`workshops/05_thinker_rl_and_safety/`](../../../../workshops/05_thinker_rl_and_safety/README.md)）聚焦全模态 Thinker 后训练（`V4 Ch23–27`）与安全上线前的最后一道数学门禁，并与 `codes/omni_mini/` S04–S06 状态账本无缝衔接。在强化学习散度约束环节，营 5 核验 Schulman 无偏正定 $k_3$ KL 估计子与中心有限差分的一致性：
+
+$$
+\hat{D}_{\mathrm{KL}}^{(k_3)}(r) = (r - 1) - \ln r, \qquad r = \frac{\pi_\theta(y \mid x)}{\pi_{\mathrm{ref}}(y \mid x)} \tag{H7-1}
+$$
+
+其中 $\hat{D}_{\mathrm{KL}}^{(k_3)}(r)$ 为非负无偏 KL 估计值，$r$ 为当前策略与参考策略在给定输入 $x$ 下生成回复 $y$ 的概率比，$\pi_\theta(y \mid x)$ 为待更新策略概率，$\pi_{\mathrm{ref}}(y \mid x)$ 为冻结参考策略概率。
+
+| 模块文件 | 核心职责与工程契约 |
+| :--- | :--- |
+| [`packing_and_masking.py`](../../../../workshops/05_thinker_rl_and_safety/src/packing_and_masking.py) | 验证 `cu_seqlens` 块对角因果打包与拆批前向等价（最大误差 `< 10^{-12}`）、量化未隔离跨样本泄露对数，并检验 `labels = -100` 对音频前缀的“梯度为零、注意力为正”隔离 |
+| [`rlvr_and_duplexpo.py`](../../../../workshops/05_thinker_rl_and_safety/src/rlvr_and_duplexpo.py) | 核验 GRPO / Dr.GRPO / DAPO / GSPO / CISPO / SAPO 六大优化器与 KL $k_3$ 解析/有限差分梯度、MGRD 反事实探针剥离文本捷径盲答样本，以及 DuplexPO 关键时间窗帧级梯度门控 |
+| [`sarsteer_and_redteam.py`](../../../../workshops/05_thinker_rl_and_safety/src/sarsteer_and_redteam.py) | 实现经济 SVD 零空间投影的 SARSteer 正交安全转向，并执行 `AR-01`–`AR-08` 音频红队 fail-closed 审计 |
+| [`run_thinker_rl_safety.py`](../../../../workshops/05_thinker_rl_and_safety/src/run_thinker_rl_safety.py) / [`test_ws05_smoke.py`](../../../../workshops/05_thinker_rl_and_safety/tests/test_ws05_smoke.py) | 串联真实反讽语音 `sarcasm_zh_ironic.wav` / `sarcasm_zh_sincere.wav` 输出 JSON 报告，配 6 项非循环冒烟测试（`WS05-01`–`WS05-06`） |
+
+- **离线实测基线（`--mode cpu-offline`）**：`cu_seqlens = [0, 4, 10]` 有效注意力对 `31`、未隔离泄露 `24`、与拆批前向误差 `< 10^{-12}`；`labels = -100` 实测前缀梯度最大绝对值 `0.0`、回复梯度 $L_2 = 0.411349$、回复对前缀最小注意力 `0.18164`；KL $k_3 = 0.130812$（梯度误差 `< 10^{-10}`）；Dr.GRPO 消除长度偏置、DAPO 在 `[0.8, 1.28]` 丢弃零方差组、CISPO 截断处保留梯度系数 `0.6`、SAPO（$\tau = 4.0$）有限差分误差 `< 10^{-9}`；MGRD 剥离 1 条文本捷径盲答（奖励由 `1.0` 归 `0.0`）；DuplexPO 仅在 `[10, 14)` 关键帧窗产生非零梯度；SARSteer 64 维正交误差 `< 10^{-12}`、良性误拒率 `0.0%`、危害检出率 `100%`；`AR-01`–`AR-08` 全绿；真实反讽双音频（`3.138 s` vs `1.216 s`）共享 RMS `0.12589` 通过核验。
+- **GPU 生产配方衔接**：在 `1×A800-80GB`（`sm_80` / BF16 / CUDA 12.4）上可直连 [`codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py`](../../../recipes/r03_qwen_omni_grpo_mgrd_a800.py) 与 [`codes/recipes/r07_sarsteer_audiosae_guard_a800.py`](../../../recipes/r07_sarsteer_audiosae_guard_a800.py) 运行实卡训练与安全护栏部署。
+
+<a name="sec-2-6"></a>
+
+### 2.6 100 行实时麦克风分块 VAD 原型（`codes/recipes/live_mic_100loc.py`，`[A-一手源码核验]`）
+
+[`codes/recipes/live_mic_100loc.py`](../../../recipes/live_mic_100loc.py) 在 `< 120` 行纯标准库 + NumPy 代码内实现 `16 kHz` 分块 VAD 与定长环形缓冲器（`RingBufferVAD`），用于打通营 1 实机采集前的最小物理环路：
+
+- **纯 CPU 确定性基线（`--mode dry-run`）**：以 `320` 样点（`20.0 ms`）分块处理 `1.8 s` 合成流（`90` 块，环形缓冲容量 `16,000` 样点且峰值拉满 `16,000`），经 RMS/ZCR 与 6 帧拖尾滞回检出 `46` 个语音块（`speech_start = 0.4 s`、`speech_end = 1.32 s`）。
+- **实麦采集与 fail-closed 保护（`--mode live`）**：懒加载可选依赖 `sounddevice` 实时回调入环；缺包时 fail-closed 输出 JSON 诊断并以返回码 `3` 退出，不破坏零 GPU 根 `.venv`。
+- **8 份 GPU 生产配方路由（`codes/recipes/r01..r08`）**：按任务依次覆盖 Whisper LoRA（`r01`）、Qwen-Omni Thinker SFT（`r02`）、GRPO+MGRD（`r03`）、Parakeet-TDT 流式导出（`r04`）、DiariZen+ReDimNet 日志（`r05`）、vLLM-Omni Serving（`r06`）、SARSteer+AudioSAE 护栏（`r07`）与 Codec/声码器异构量化（`r08`）。
+
 ---
 
 <a name="sec-3"></a>
@@ -241,14 +274,14 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 
 ### 3.3 实战高频故障与附录 B 六级排障映射
 
-遵循“上游物理优先”归因原则，将实战 6 类高频故障一一映射至附录 B（[`22_appendix-guide.md`](../../../../chapters/22_appendix-guide.md) §22.3.2）`Layer 1–6` 故障码：
+遵循“上游物理优先”归因原则，将实战 6 类高频故障一一映射至附录 B（`V7 Ch39` [`39_appendix-triage-and-review.md`](../../../../chapters/39_appendix-triage-and-review.md) / 兼容旧版 [`22_appendix-guide.md`](../../../../chapters/22_appendix-guide.md) §22.3.2）`Layer 1–6` 故障码：
 
 | 排障层（`L0–L5` ↔ 附录 B） | 典型实战现象 | 附录 B 故障码 | 优先排查探针与修复入口 |
 | :--- | :--- | :--- | :--- |
-| **`L0` ↔ Layer 1** 客户端声学 | 播音 200 ms 自打断；蓝牙擦音骤降 | `AEC_REFERENCE_BYPASS`<br>`HFP_OR_PSTN_NARROWBAND` | 跑营 1 `stereo_forensics.py` 测 `ERLE < 20 dB`；补 [HB-04](04_serving_edge_and_voice_agents.md#sec-7-3) §7.3 `<audio>` 路由 |
+| **`L0` ↔ Layer 1** 客户端声学 | 播音 200 ms 自打断；蓝牙擦音骤降 | `AEC_REFERENCE_BYPASS`<br>`HFP_OR_PSTN_NARROWBAND` | 跑营 1 `stereo_forensics.py` 测 `ERLE < 20 dB` 与 `live_mic_100loc.py`；补 [HB-04](04_serving_edge_and_voice_agents.md#sec-7-3) §7.3 `<audio>` 路由 |
 | **`L1` ↔ Layer 2** 前端声码器 | 流式边界爆音；四声发平或擦音塌陷 | `VOCODER_CHUNK_BOUNDARY_CLICK`<br>`CODEC_TONAL_F0_COLLAPSE` | 跑营 2 `acoustic_probes.py` 查四声 $f_0$ 与 4～8 kHz 保留率；声码器末层保 FP16 |
 | **`L2` ↔ Layer 3** 主干与 KV | 长对话 OOM 或滑窗位置错乱 | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` | 跑营 4 `streaming_rtf_bench.py` 核对 `GiB` 账本；启 FP8 KV 并配合前缀缓存 |
-| **`L3` ↔ Layer 4** 数据与对齐 | 微调后纯文本逻辑暴跌或评测集污染 | `REWARD_HACKING_PROSODY_COLLAPSE` | 跑营 3 `curate_audio_pipeline.py` 与 `tiny_projector_replay.py`；恢复 50% 文本回放 |
+| **`L3` ↔ Layer 4** 数据与对齐 | 微调后纯文本逻辑暴跌、跨样本泄露或盲答刷分 | `REWARD_HACKING_PROSODY_COLLAPSE` | 跑营 3 50% 文本回放与营 5 `packing_and_masking.py` / MGRD 去盲 / SARSteer 门禁 |
 | **`L4` ↔ Layer 5** 双工与工具 | 打断后坚称念完；旧 MCP 延迟插播 | `BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE`<br>`V2V_TAIL_LATENCY_AMPLIFICATION` | 核对营 1 上下游双处理器 `item_id` 绑定、`event_id` 去重与 `GenerationFence` |
 | **`L5` ↔ Layer 6** Serving 成本 | 量化后 SER 暴跌；多轮账单飙升 | `QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF`<br>`QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK` | 跑营 2 `redlines_ci.py` 与营 1 前缀缓存核账；冻结静态系统提示词 |
 
@@ -256,7 +289,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 
 <a name="sec-4"></a>
 
-## 4. 毕业验收量表、反思自检与延伸导航
+## 4. 毕业验收量表、反思自检与 `CAP-01..16` 大题总索引
 
 <a name="sec-4-1"></a>
 
@@ -266,27 +299,53 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
 | :--- | :--- | :--- | :--- |
 | **1. 双工拓扑与回滚** | 缺下游 `AssistantTurnAssembler` 或重复事件误增代际 | `ws01` 6 项单测全绿、`barge_in_generation = 1`、旧 MCP 判 `superseded` | 实机双声道 `v2v_ms p95 <= 400 ms`、打断停播 `<= 250 ms`、回馈误停 `< 5%` |
 | **2. 声学与回声取证** | 缺 `pre_aec_echo` 仍报合格，或 `300～400 ms` 灰区静默丢弃 | 真实 WAV `erle_db >= 20 dB` 放行、高回声阻断、灰区 JSON 落盘 | 浏览器 / iOS / 蓝牙 HFP 三端复测 `ERLE >= 20 dB` 并归档设备清单 |
-| **3. 编解码与四红线 CI** | CI 直接硬编码假字典，或放行 `vocoder_tail_dtype = "INT4"` | `ws02` 3 项单测全绿，真实 WAV 探针落盘 JSON 驱动 CI 拦截劣化与 NC 污染候选 | 独立留出集双语 `MER <= 8.0%`、改善 `>= 1 pp`、同面板盲听 `CMOS >= -0.05` |
+| **3. 编解码与四红线 CI** | CI 直接硬编码假字典，或放行 `vocoder_tail_dtype = "INT4"` | `ws02` 5 项单测全绿，真实 WAV 探针落盘 JSON 驱动 CI 拦截劣化与 NC 污染候选 | 独立留出集双语 `MER <= 8.0%`、改善 `>= 1 pp`、同面板盲听 `CMOS >= -0.05` |
 | **4. 清洗、回放与回拼** | 削波缺失、纯文本退化 `> 1.5 pp` 或未回拼 Talker 即启 `--omni` | `ws03` 5 项单测全绿、复现 0% 遗忘 vs 50% 保分、三塔回拼校验通过 | 真实 500 条音频逐条核实有效期与撤回状态，合并权重三塔通过 `vllm serve` |
-| **5. 流式、水印与急停** | 4-stage RVQ 水印洗白未检出，或语音急停替代硬件按钮 | `ws04` 6 项单测全绿、`RTF_hop < 0.70`、潜空间水印存活、超净空拦截 | 真实多路并发 Prometheus 监控达标，安全急停保留独立 ISO 13850 硬件回路 |
+| **5. 流式、Thinker RL 与安全** | 漏掉 RVQ 水印洗白、语音替代急停、`cu_seqlens` 泄露或 `AR-01..08` 未过 | `ws04` 6 项 + `ws05` 6 项全绿、`RTF_hop < 0.70`、SARSteer 误拒 `0%`、超净空拦截 | 多路并发 Prometheus 达标、独立 ISO 13850 硬件回路与 `AR-01..08` 线上常驻 |
 | **6. 认识论边界披露** | 把离线仿真宣称为实机硬件或真人对话已通过 | 报告明确将 `hardware_playback` 等三项标为 `"unverified"` | 合成、硬件回放、真人会话与辅助技术四类记录分离归档并注明保留期限 |
 
 <a name="sec-4-2"></a>
 
-### 4.2 毕业复盘四问
+### 4.2 毕业复盘五问
 
-完成 4 营实跑后，结合各营 JSON 输出书面回答以下四个问题（每题 2～3 句）：
+完成 5 营实跑后，结合各营 JSON 输出书面回答以下五个问题（每题 2～3 句）：
 
-1. **双处理器与词级时间戳（回锚 `Ch 10`）**：为何单靠 LLM 上游处理器无法捕获真实流式回复，以及在中英混说语速波动时，词级时间戳相比按字符比例截断解决了什么漂移？
-2. **近似 LSH 漏检与四层许可（回锚 `Ch 11`）**：营 3 `recall_probe` 中精确 Jaccard 同为 `6/8` 的探针为何仍会出现 `missed = [1]`，在生产防污染流水线中应如何配合精确复核？
-3. **文本回放与 Talker 回拼（回锚 `Ch 12` / `HB-03`）**：营 3 微型实验中 0% 与 50% 文本回放为何呈现截然不同的纯文本留存曲线，以及启用 `ENABLE_AUDIO_OUTPUT=0` 后发布全双工语音模型必须补齐哪一步？
-4. **物理安全与评测红线（回锚 `Ch 15–16` / `Ch 22`）**：为何高带扩频水印在 4-stage RVQ 重编码后崩溃而潜空间子带水印存活，以及车间语音急停为何只能作为 ISO 13850 硬件急停的辅助通道？
+1. **双处理器与词级时间戳（回锚 `V3 Ch21` / 旧 `Ch10`）**：为何单靠 LLM 上游处理器无法捕获真实流式回复，以及在中英混说语速波动时，词级时间戳相比按字符比例截断解决了什么漂移？
+2. **近似 LSH 漏检与四层许可（回锚 `V4 Ch23` / 旧 `Ch11`）**：营 3 `recall_probe` 中精确 Jaccard 同为 `6/8` 的探针为何仍会出现 `missed = [1]`，在生产防污染流水线中应如何配合精确复核？
+3. **文本回放与 Talker 回拼（回锚 `V4 Ch24` / `HB-03`）**：营 3 微型实验中 0% 与 50% 文本回放为何呈现截然不同的纯文本留存曲线，以及启用 `ENABLE_AUDIO_OUTPUT=0` 后发布全双工语音模型必须补齐哪一步？
+4. **物理安全与评测红线（回锚 `V4 Ch28`、`V5 Ch31` / 旧 `Ch15–16`）**：为何高带扩频水印在 4-stage RVQ 重编码后崩溃而潜空间子带水印存活，以及车间语音急停为何只能作为 ISO 13850 硬件急停的辅助通道？
+5. **打包隔离与反盲正交护栏（回锚 `V2 Ch16`、`V4 Ch25–27`）**：为何 `labels = -100` 必须做到“音频前缀梯度为零但注意力为正”，以及为何 SARSteer 须在 SVD 零空间做正交投影才能保持 `0%` 良性误拒？
+
+<a name="sec-4-3"></a>
+
+### 4.3 全书 16 道统一系统设计大题索引（`CAP-01`–`CAP-16`，`[A-一手源码核验]`）
+
+Vol.7 合集 [`exercises/capstones.md`](../../../../exercises/capstones.md) 汇总全书 **16 道架构级系统设计大题**（12 道继承升级 + 4 道 `v3.0` 新增，每题附 100 分自评 Rubric），与 5 座实战营一一衔接：
+
+| 编号 | v3.0 卷章 | 核心架构考题 | 关键量化红线 | 溯源 |
+| :-: | :-: | :--- | :--- | :-: |
+| [`CAP-01`](../../../../exercises/capstones.md#cap-01) | `V1 Ch02–03` | 多硬件采集、`62.5 ppm` 漂移与 AEC 双路分叉 | 前端 `<= 40 ms`、`60 min` 零脱锁、`15.63 KiB` | `v3.0` 新增 |
+| [`CAP-02`](../../../../exercises/capstones.md#cap-02) | `V1 Ch04–07` | 千小时方言/码切流式 ASR（FastConformer/TDT/LLM） | `A800` `32` 路、`<= 320 ms`、`MER <= 8.5%` | `v3.0` 新增 |
+| [`CAP-03`](../../../../exercises/capstones.md#cap-03) | `V1 Ch08–09` | 多语会议 ASR、对齐、热词、同传与日志/AVSR | `1×A800` `16` 路、源语 `<= 450 ms`、`LAAL <= 1.8 s` | 旧 `CAP-04` |
+| [`CAP-04`](../../../../exercises/capstones.md#cap-04) | `V2 Ch12–14` | 多流交错与 Thinker–Talker（TMRoPE/DeltaNet/MoE） | `TTFA <= 260 ms`、`2 fps`、云 `8` 路 + 端 `16 GiB` | 旧 `CAP-06` |
+| [`CAP-05`](../../../../exercises/capstones.md#cap-05) | `V2 Ch10–11,15–16` | 反讽质检防 Audio-Blind 与 AudioSAE/SARSteer | 日 `50,000` 通、漏检 `< 8%`、过拒 `0` | 旧 `CAP-07` |
+| [`CAP-06`](../../../../exercises/capstones.md#cap-06) | `V3 Ch17` | 低码率可插拔 Codec、Split-RVQ 四声与接口 | 编码 `<= 80 ms`、声码 `<= 100 ms`、KV `~1 GiB` | 旧 `CAP-03` |
+| [`CAP-07`](../../../../exercises/capstones.md#cap-07) | `V3 Ch18` | WebRTC/NetEQ + PBFDAF AEC3 + sVAD 16 步网关 | 急停 `<= 180 ms`、轮次 `<= 280 ms`、附和 `< 2%` | `v3.0` 新增 |
+| [`CAP-08`](../../../../exercises/capstones.md#cap-08) | `V3 Ch19–20` | `200 ms` 级全双工外放架构选型与四层许可 | `-8 dB/+45 ms` `0` 自打断、口吃 `< 5%`、`RTT=320 ms` | 旧 `CAP-09` |
+| [`CAP-09`](../../../../exercises/capstones.md#cap-09) | `V3 Ch21` | 咖啡馆全双工、`played_ms` 回滚与幂等 MCP/SAGA | `5%` 丢包、`P95 <= 500 ms`、`10 万分/月` | 旧 `CAP-10` |
+| [`CAP-10`](../../../../exercises/capstones.md#cap-10) | `V3 Ch22` | A800/H100 与端侧 `200 ms` 三池 Serving 与量化 | `B=32` 路 8K、`TTFA <= 200 ms`、留 `>= 15 GiB` | 旧 `CAP-14` |
+| [`CAP-11`](../../../../exercises/capstones.md#cap-11) | `V4 Ch23–24` | 100 万 h 双轨清洗防污染、`varlen` 与 500 条 SFT | 零传染、补零 `~2%`、纯文本不掉智 | 旧 `CAP-11` |
+| [`CAP-12`](../../../../exercises/capstones.md#cap-12) | `V4 Ch25–26` | 异步 Rollout、六优化器与 MGRD/AudioRubrics | `4×80 GiB` (7B) / `8×80 GiB` (30B-A3B) | 旧 `CAP-13` |
+| [`CAP-13`](../../../../exercises/capstones.md#cap-13) | `V4 Ch27–28` | Thinker 纵深护栏（CADV/AudioGuard/SARSteer）与 7 法规 | 车载 `<= 320 ms`、急救误拒 `0`、RVQ 后 $z \ge 5.0$ | `v3.0` 新增 |
+| [`CAP-14`](../../../../exercises/capstones.md#cap-14) | `V5 Ch29–34` | 防污染、抗共偏、2 天 MVP 与四层许可评测平台 | 三隔离、`SIM-o`/同面板 CMOS、`FAD_∞` | 旧 `CAP-15` |
+| [`CAP-15`](../../../../exercises/capstones.md#cap-15) | `V6 Ch35–36` | 高并发低 TTFA 流式声学生成（OT-CFM/MaskGCT） | `64` 路、`TTFA <= 180 ms`、`RTF_steady < 0.45` | 旧 `CAP-05` |
+| [`CAP-16`](../../../../exercises/capstones.md#cap-16) | `V6 Ch37` | 远场阵列桥接、正向声驱唇数字人与安全急停 | `4` 麦相干、`90 Hz` `[-60,+40] ms`、急停 `< 50 ms` | 旧 `CAP-19` |
 
 ---
 
 ## 延伸与关联导航
 
-- 实战代码总入口：[`workshops/README.md`](../../../../workshops/README.md) 与共享音频解析夹具 [`workshops/conftest.py`](../../../../workshops/conftest.py)；各分营操作手册直达：[营 1 README](../../../../workshops/01_voice_agent_duplex/README.md)、[营 2 README](../../../../workshops/02_codec_eval_and_redlines/README.md)、[营 3 README](../../../../workshops/03_omni_sft_data_and_lora/README.md) 与 [营 4 README](../../../../workshops/04_streaming_edge_and_safety/README.md)。
-- 同系列研究手册：编解码见 [HB-01](01_codecs_and_tokenizers.md#sec-1)、训练与 RL 见 [HB-03](03_training_sft_and_rl_recipes.md#sec-1)、Serving 与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md#sec-1)、练习与 17 枚交互工具见 [HB-05](05_exercises_audio_and_labs.md#sec-1)、榜单与四层许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md#sec-0) 及 [HB-00](README.md)。
-- 核心对应正文：[`10_voice-agent-engineering.md`](../../../../chapters/10_voice-agent-engineering.md)、[`11_data-engineering-and-multimodal-pretraining.md`](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md)、[`12_multimodal-sft-and-preference.md`](../../../../chapters/12_multimodal-sft-and-preference.md)、[`14_streaming-serving-edge.md`](../../../../chapters/14_streaming-serving-edge.md)、[`15_evaluation-benchmarks-selection.md`](../../../../chapters/15_evaluation-benchmarks-selection.md)、[`16_safety-watermarking-privacy.md`](../../../../chapters/16_safety-watermarking-privacy.md)、[`22_appendix-guide.md`](../../../../chapters/22_appendix-guide.md) 与 [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md)。
-- 配套交互实验台与图示：[Lab 4 双工延迟与打断](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html)、[Lab 6 量化显存与声码器失真](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html)、VAD 施密特滞回 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)、多流 SFT 防遗忘 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)、生成式降噪伪影 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。
+- 实战代码总入口：[`workshops/README.md`](../../../../workshops/README.md) 与共享音频解析夹具 [`workshops/conftest.py`](../../../../workshops/conftest.py)；五座分营操作手册直达：[营 1 README](../../../../workshops/01_voice_agent_duplex/README.md)、[营 2 README](../../../../workshops/02_codec_eval_and_redlines/README.md)、[营 3 README](../../../../workshops/03_omni_sft_data_and_lora/README.md)、[营 4 README](../../../../workshops/04_streaming_edge_and_safety/README.md) 与 [营 5 README](../../../../workshops/05_thinker_rl_and_safety/README.md)；100 行实麦原型 [`codes/recipes/live_mic_100loc.py`](../../../recipes/live_mic_100loc.py) 与 16 道系统设计大题 [`exercises/capstones.md`](../../../../exercises/capstones.md)。
+- 同系列研究手册：编解码见 [HB-01](01_codecs_and_tokenizers.md#sec-1)、训练与 RL 见 [HB-03](03_training_sft_and_rl_recipes.md#sec-1)、Serving 与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md#sec-1)、420 题与 18 枚交互工具见 [HB-05](05_exercises_audio_and_labs.md#sec-1)、269 语料基准与四层许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md#sec-0) 及 [HB-00](README.md)。
+- 核心对应 v3.0 正文：[`16_mechanistic-interp-audiosae-steer.md`](../../../../chapters/16_mechanistic-interp-audiosae-steer.md)、[`18_full-duplex-16step-webrtc-svad.md`](../../../../chapters/18_full-duplex-16step-webrtc-svad.md)、[`21_voice-agents-frameworks-edge-cases.md`](../../../../chapters/21_voice-agents-frameworks-edge-cases.md)、[`22_streaming-serving-quant-rollback.md`](../../../../chapters/22_streaming-serving-quant-rollback.md)、[`23_data-pipelines-omni-pretraining.md`](../../../../chapters/23_data-pipelines-omni-pretraining.md)、[`24_multimodal-sft-offline-preference.md`](../../../../chapters/24_multimodal-sft-offline-preference.md)、[`25_audio-online-rl-optimizers.md`](../../../../chapters/25_audio-online-rl-optimizers.md)、[`26_audio-online-rl-domains.md`](../../../../chapters/26_audio-online-rl-domains.md)、[`27_audio-llm-safety-guardrails.md`](../../../../chapters/27_audio-llm-safety-guardrails.md)、[`28_forgery-localization-watermarks.md`](../../../../chapters/28_forgery-localization-watermarks.md)、[`31_eval-principles-anti-shortcuts.md`](../../../../chapters/31_eval-principles-anti-shortcuts.md)、[`39_appendix-triage-and-review.md`](../../../../chapters/39_appendix-triage-and-review.md) 与 [`docs/replay-duplex.md`](../../../../docs/replay-duplex.md)。
+- 配套交互实验台与图示：[Lab 4 双工延迟与打断](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html)、[Lab 6 量化显存与声码器失真](../../../../assets/readme/lab/lab06_quantization_vram_spatial.html)、[`Sim-21` 打包与掩码](../../../../assets/readme/lab/sim21_token_packing_mask_formats.html)、VAD 施密特滞回 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)、多流 SFT 防遗忘 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)、生成式降噪伪影 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)。

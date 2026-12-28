@@ -1,25 +1,25 @@
-# Handbook 02: ASR, TTS & Omni-Modal Open-Source Inference Analysis (HB-02)
+# Handbook 02: ASR, TTS and Omni-Modal Open-Source Inference Analysis (HB-02)
 
 🌐 [简体中文](../research/02_asr_tts_and_omni_models.md) ｜ **English**
 
 > **Beginner Four-Question Orientation Card**
 >
-> - **When to read**: Read this after Chapters 4–8 when you want to run open-source ASR, TTS, audio-understanding, or separation models on a laptop or single GPU.
-> - **What you gain**: Run your first faster-than-real-time CPU speech synthesis script, and learn streaming caption stabilization, cross-modal projector shapes, and Thinker–Talker contracts.
+> - **When to read**: Read this after v3.0 `Ch04–09` (continuous encoders, SSL, streaming/flagship ASR, alignment/ST, speaker), `Ch12–14` (omni Thinker backbones), and `Ch17`/`Ch35–36` (pluggable output, modern acoustic generation, separation) when running open-source inference on a laptop or GPU.
+> - **What you gain**: Run your first faster-than-real-time CPU speech synthesis script, learn streaming caption stabilization, cross-modal projector shapes, and Thinker–Talker contracts, and consult v3.0 flagship Thinker and ASR source/config reference cards.
 > - **10-minute minimal path**: Install only Env B (pure CPU) in §1 and run the 20-line `hello_pocket_tts.py` script to measure local `RTF < 1.0`.
-> - **What to skip first**: If your focus is fine-tuning or production serving, skip the eight task recipes in §4 and jump straight to `HB-03` or `HB-04`.
+> - **What to skip first**: If your focus is fine-tuning or production serving, skip the extended recipes in §4 and jump straight to `HB-03` or `HB-04`.
 
-> **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 4](../../../../chapters_en/04_asr-translation-speaker.md), [Chapter 5](../../../../chapters_en/05_tts-speech-generation.md), [Chapter 7](../../../../chapters_en/07_audio-understanding-reasoning.md), and [Chapter 8](../../../../chapters_en/08_music-sfx-av-generation.md). It progresses in four steps: **20-line CPU Hello-World → streaming ASR, projector & Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered eight-task recipes**.
+> **Handbook Scope and v3.0 Chapter Mapping** (Information cutoff: 2026-12-25): In the v3.0 nine-volume architecture, this handbook spans **Vol. 1 [Chapters 4–9](../../../../chapters_en/04_continuous-audio-encoders-alignment.md)** (continuous encoders, SSL, streaming and flagship ASR, alignment/ST, diarization/AVSR), **Vol. 2 [Chapters 10–15](../../../../chapters_en/12_omni-backbone-tmrope-deltanet.md)** (audio understanding, omni backbones and flagship Thinkers, acoustic reasoning), **Vol. 3 [Chapter 17](../../../../chapters_en/17_pluggable-speech-output-codecs.md)** (pluggable speech output), and **Vol. 6 [Chapters 35–36](../../../../chapters_en/35_elective-modern-acoustic-generation.md)** (modern acoustic generation mathematical SSOT, music, SFX, and separation). It progresses in four steps: **20-line CPU Hello-World → streaming ASR, projector, and Thinker–Talker source anatomy → critical flag red-line table → hardware-tiered task recipes plus v3.0 flagship Thinker and ASR reference cards**.
 >
-> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete four-layer license taxonomies, commercial API pricing, and Matrices 1–7 live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md#sec-0-1) (`HB-06`).
+> **Evidence Badges and Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete four-layer license taxonomies, commercial API pricing, and Matrices 1–7 live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md#sec-0-1) (`HB-06`).
 >
-> **Handbook Back-Links**: This handbook pairs with the main textbook chapters—see [Chapter 4 §4.1.5 / §4.4.3](../../../../chapters_en/04_asr-translation-speaker.md#sec-4-1-5) for ASR lineage and multi-talker transcription, and [Chapter 5 §5.1.2 / §5.4.2](../../../../chapters_en/05_tts-speech-generation.md) for TTS and omni-modal speech generation.
+> **Handbook Back-Links (v3.0)**: See [Chapters 6–7](../../../../chapters_en/07_flagship-asr-architectures.md) for streaming and flagship ASR, [Chapter 8](../../../../chapters_en/08_asr-engineering-alignment-and-st.md) for alignment and S2ST, [Chapter 9](../../../../chapters_en/09_speaker-diarization-tse-avsr.md) for diarization and AVSR, [Chapters 12–14](../../../../chapters_en/13_omni-thinker-architectures-part1.md) for flagship Thinker architectures and config specimens, and [Chapter 17](../../../../chapters_en/17_pluggable-speech-output-codecs.md) / [Chapter 35](../../../../chapters_en/35_elective-modern-acoustic-generation.md) for pluggable speech output and acoustic generation SSOT.
 
 ---
 
 <a name="sec-1"></a>
 
-## 1. 20-Line Runnable Hello-World & Environment Baselines `[Tier 0 CPU]`
+## 1. 20-Line Runnable Hello-World and Environment Baselines `[Tier 0 CPU]`
 
 You do not need an 80 GiB GPU node for your first open-source speech inference run. With the ~100M-parameter **`Kyutai Pocket TTS`** (Continuous Audio Language Model, CALM, `arXiv:2509.06926`), any ordinary laptop CPU synthesizes natural speech faster than real time and reports the live real-time factor `RTF`.
 
@@ -87,13 +87,13 @@ Once your laptop loop works, pick your next model tier using the memory budget m
 
 <a name="sec-2"></a>
 
-## 2. Core Upstream Source Anatomy: Streaming ASR, Projectors & Thinker–Talker (`[A-Source Verified]`)
+## 2. Core Upstream Source Anatomy: Streaming ASR, Projectors and Thinker–Talker (`[A-Source Verified]`)
 
 Black-box API calls produce outputs, but reading core upstream code is how you diagnose production failures. This section walks line by line through three locally audited mechanisms: a streaming ASR anti-flicker stabilizer, three audio-to-LLM cross-modal projectors, and the `Qwen3-Omni` / `CosyVoice 3` front-end contracts.
 
 <a name="sec-2-1"></a>
 
-### 2.1 Streaming ASR Anti-Flicker Stabilizer & VAD Silence Gate (`qwen3-asr-streaming` & `sherpa-asr-mic`)
+### 2.1 Streaming ASR Anti-Flicker Stabilizer and VAD Silence Gate (`qwen3-asr-streaming` and `sherpa-asr-mic`)
 
 Run from the tutorial root. This teaching adapter skips silence and commits only the longest prefix shared by all four speech hypotheses. Keep the consumed raw prefix apart from its [display normalization](../../ch05/core/ctc_rnnt_beam.py). A conflicting hypothesis clears the pending window and preserves committed text. Start a fresh instance for the next utterance.
 
@@ -142,7 +142,7 @@ class StreamingCaptionStabilizer:
 
 ### 2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (`funasr/models/llm_asr/adaptor.py`)
 
-Auditing `funasr-repo/funasr/models/llm_asr/adaptor.py` (154 lines) shows how `@tables.register` implements all three dominant audio-to-LLM frame-reduction projectors in concise PyTorch (companion to Chapter 2 and [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)):
+Auditing `funasr-repo/funasr/models/llm_asr/adaptor.py` (154 lines) shows how `@tables.register` implements all three dominant audio-to-LLM frame-reduction projectors in concise PyTorch (companion to v3.0 [Chapter 4](../../../../chapters_en/04_continuous-audio-encoders-alignment.md) and [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)):
 
 ```python
 # Source anatomy: funasr/models/llm_asr/adaptor.py (154-line core tensor shape flow)
@@ -172,7 +172,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
     return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
-Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain `X2Streaming-ASR`, `arXiv:2609.08672`) are distilled below alongside Chapter 4 [Figure 28](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [Figure 105](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png):
+Four locally source-verified streaming ASR codebases (contrasted with adaptive wait-when-uncertain `X2Streaming-ASR`, `arXiv:2609.08672`) are distilled below alongside v3.0 [Chapters 6–8](../../../../chapters_en/08_asr-engineering-alignment-and-st.md) companion diagrams [`fig28`](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [`fig105`](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png):
 
 | Local Repo | Paradigm & Key Source Files | Chunking, Endpointing & Anti-Flicker Mechanisms | Measured Latency & Accuracy Profile |
 | :--- | :--- | :--- | :--- |
@@ -190,7 +190,7 @@ Four locally source-verified streaming ASR codebases (contrasted with adaptive w
 
 <a name="sec-2-3"></a>
 
-### 2.3 `Qwen3-Omni` Thinker–Talker Three-Point Contract & `CosyVoice 3` Front-End
+### 2.3 `Qwen3-Omni` Thinker–Talker Three-Point Contract and `CosyVoice 3` Front-End
 
 In [`QwenLM/Qwen3-Omni`](https://github.com/QwenLM/Qwen3-Omni), the full Instruct bundle pairs a **30.5B Thinker** (3.3B active MoE) with **Talker (3B-A0.3B) + AuT (~0.6B) + ViT + 5L MTP + Code2Wav** (totaling **~35.3B parameters**). Its inference chain carries one notoriously fragile three-point flag coupling:
 
@@ -219,7 +219,7 @@ The diagram condenses all four audited repositories into one function-level flow
 
 <a name="sec-3"></a>
 
-## 3. Critical Flag Red-Line Table & High-Frequency Troubleshooting
+## 3. Critical Flag Red-Line Table and High-Frequency Troubleshooting
 
 Mastering these eight inference switches prevents 90% of silent outputs, garbled speech, metallic clipping, and hallucination failures:
 
@@ -261,7 +261,7 @@ Recipes below escalate from **Tier 0 CPU → Tier 1 Single 16–24 GiB GPU → T
 
 <a name="sec-4-1"></a>
 
-### 4.1 `[Tier 0 CPU]` `Kyutai Pocket TTS` & `sherpa-onnx` Zero-GPU Loop
+### 4.1 `[Tier 0 CPU]` `Kyutai Pocket TTS` and `sherpa-onnx` Zero-GPU Loop
 
 - **`Kyutai Pocket TTS` (CALM Continuous Audio LM, ~100M faster-than-real-time CPU)**: [`kyutai-labs/pocket-tts`](https://github.com/kyutai-labs/pocket-tts) (`arXiv:2509.06926`, **MIT code / HF-gated `CC-BY-4.0` weights**, commercially permissible with attribution; see `HB-06` `L13`/`L22`). See §1 Hello-World for the complete runnable script.
 - **`sherpa-onnx` zero-GPU microphone dictation**: After installing `sherpa-onnx` and `sounddevice`, invoke `OnlineRecognizer.from_transducer` (`max_active_paths=8`) with `X-ASR` or Zipformer ONNX checkpoints for sub-200 ms offline streaming captions on a laptop CPU.
@@ -303,7 +303,7 @@ print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 
 <a name="sec-4-3"></a>
 
-### 4.3 `[Tier 1 Single GPU]` `CosyVoice 3` & `F5-TTS` (Zero-Shot Cloning & Flow-Matching TTS)
+### 4.3 `[Tier 1 Single GPU]` `CosyVoice 3` and `F5-TTS` (Zero-Shot Cloning and Flow-Matching TTS)
 
 - **`CosyVoice 3` (Apache-2.0, 25 Hz FSQ + chunk-aware causal flow matching)**: [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) (`arXiv:2505.17589`). The open checkpoint below is `Fun-CosyVoice3-0.5B`; keep its scores separate from the `1.5B` benchmark harness (see §6).
 
@@ -348,7 +348,7 @@ Beyond single-utterance cloning, multi-turn dialogue and controllable expressivi
 
 <a name="sec-4-4"></a>
 
-### 4.4 `[Tier 1 Single GPU]` `MiDashengLM-7B` & `Audio Flamingo Next (AF-Next)` (Long-Audio Understanding)
+### 4.4 `[Tier 1 Single GPU]` `MiDashengLM-7B` and `Audio Flamingo Next (AF-Next)` (Long-Audio Understanding)
 
 - **`MiDashengLM-7B` (Apache-2.0, publicly reproducible training data)**: [`xiaomi-research/dasheng-lm`](https://github.com/xiaomi-research/dasheng-lm) (`arXiv:2508.03983`; siblings `-Gen` `2608.11804` and `-Spatial` `2610.11156`). Pairs the Dasheng audio encoder with Qwen2.5 for 4× faster TTFT:
 
@@ -413,7 +413,7 @@ print(reply)
 
 <a name="sec-4-5"></a>
 
-### 4.5 `[Tier 1 Single GPU]` `Meta SAM Audio`, `MMAudio` & `ACE-Step 1.5` (Separation, V2A & Music)
+### 4.5 `[Tier 1 Single GPU]` `Meta SAM Audio`, `MMAudio` and `ACE-Step 1.5` (Separation, V2A and Music)
 
 - **`Meta SAM Audio` (SAM License, HF gated)**: [`facebookresearch/sam-audio`](https://github.com/facebookresearch/sam-audio) (`arXiv:2512.18099`), 48 kHz DAC-VAE dual-track flow matching with 16-step Midpoint ODE and $k=8$ candidate reranking:
 
@@ -471,7 +471,7 @@ Video-to-audio Foley and general sound separation diverge into three conditionin
 
 <a name="sec-4-6"></a>
 
-### 4.6 `[Tier 2 Multi-GPU 80 GiB]` `Qwen3-Omni-30B-A3B` & `Step-Audio-R1` (33B)
+### 4.6 `[Tier 2 Multi-GPU 80 GiB]` `Qwen3-Omni-30B-A3B` and `Step-Audio-R1` (33B)
 
 - **`Qwen3-Omni` (Apache-2.0, Thinker–Talker Omni Bundle)**: [`QwenLM/Qwen3-Omni`](https://github.com/QwenLM/Qwen3-Omni) (`arXiv:2509.17765`) and [`QwenLM/Qwen3-ASR`](https://github.com/QwenLM/Qwen3-ASR) (`arXiv:2601.21337`). A dedicated low-hallucination captioner (`Qwen3-Omni-30B-A3B-Captioner`) is also released.
 
@@ -544,7 +544,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 <a name="sec-4-7"></a>
 
-### 4.7 `[Tier 0/1 Edge & Modular]` `Gemma 3n/4`, `Phi-4-Multimodal` & `Voxtral` Source Architecture Comparison
+### 4.7 `[Tier 0/1 Edge and Modular]` `Gemma 3n/4`, `Phi-4-Multimodal` and `Voxtral` Source Architecture Comparison
 
 ![Edge and modular omni-modal backbones: Gemma 3n/4 vs. Phi-4-Multimodal vs. Voxtral](../../../../figures_en/svg/svg_arch_hb02_edge_omni_gemma3n_phi4_voxtral.svg)
 
@@ -552,31 +552,65 @@ Within 8–16 GiB single-GPU or mobile memory budgets, three compact omni-modal 
 
 > **Failure boundary**: When deploying `Gemma 4`, verify audio-capable checkpoints (`E2B`, `E4B`, and `12B Unified` only) rather than pulling text-vision-only weights. When adopting `Voxtral`, separate modality licenses strictly: recognition weights are Apache-2.0, whereas `Voxtral-4B-TTS` carries non-commercial `CC-BY-NC-4.0` (see [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L02`/`L03`).
 
+<a name="sec-4-8"></a>
+
+### 4.8 `[v3.0 Flagship Thinker Cards]` Source and HF Config Pitfall Reference Across Six Omni Backbones (`Ch12–14`)
+
+v3.0 [Chapters 12–14](../../../../chapters_en/13_omni-thinker-architectures-part1.md) dissect how six flagship omni Thinker architectures pack long audio into LLM context windows via front-end downsampling, discrete patch folding, or frame-wise fusion. Before wiring a model loader, verify the effective input token budget using the frame-compression ledger below:
+
+$$
+f_{\mathrm{llm}} = \frac{f_{\mathrm{enc}}}{g}, \qquad L_{\mathrm{audio}} = \left\lceil D \cdot f_{\mathrm{llm}} \right\rceil \tag{H2-1}
+$$
+
+where $f_{\mathrm{llm}}$ is the effective audio frame rate entering the language backbone (in `Hz`), $f_{\mathrm{enc}}$ is the raw acoustic encoder or tokenizer output rate, $g$ is the temporal stride, pooling factor, or patch grouping factor, $D$ is the clip duration (in `s`), and $L_{\mathrm{audio}}$ is the resulting audio context length in backbone slots. For instance, `MiMo-Audio-7B` groups $g = 4$ frames of `8-RVQ` codes (`32:1` discrete folding) from $f_{\mathrm{enc}} = 25\;\mathrm{Hz}$ down to $f_{\mathrm{llm}} = 6.25\;\mathrm{Hz}$, whereas `Qwen3.5-Omni` deepens its `AuT` front-end to four stride-2 Conv2D layers (`16×`) to emit `6.25 Hz` directly. The table below consolidates source/config contracts and loading traps across all six flagship Thinker families (specimens archived in [`assets/configs/specimens/`](../../../../assets/configs/specimens/CONFIGS_MANIFEST.json)):
+
+| Flagship Thinker Family | Paper, Lock and Specimen | Acoustic Front-End and Rate | Backbone and Context Window | Verified Loading Pitfalls and License |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Qwen3.5-Omni` / `Qwen3.8-Omni-Flash`** | `2604.15804` / `2609.25611`; compare open `#01` | `40M h` `16×` 4L Conv2D `AuT` (`6.25 Hz`); `3.8-Flash` adds parallel multi-channel **`Spatial AuT`** | `3.5`: `3:1` GDN hybrid MoE (`256K` window, >`10 h` audio); `3.8-Flash`: `1M` window + `48 kHz` `Code2Wav` (`RTF 0.1538`) | `ARIA` adaptive interleaved alignment sits on the Talker output side, not the Thinker input; `3.8-Flash` is a closed API (compare open `#01` at `12.5 Hz`, `position_id_per_seconds=13`) |
+| **`Step-Audio 2` / `Step-Audio-R1.5`** | `2507.16632` / `2604.25719`; `C2-07` / Specimen `#13` | Frozen 25 Hz 128-mel (`32L, d=1280`) compressed via `adapter_stride=2` to `12.5 Hz` | Qwen2.5-7B with `+6.6K` audio output vocab (`vocab=158,720`, `n_codebook_size=4096`) + native search; `R1.5` uses `AQTA` Rubric RLHF | Specimen `#13` relies on `auto_map` (`trust_remote_code=True`), and upstream `tokenizer_config.json` is `1,175.25 KiB`; `v2-mini` is Apache-2.0 while `R1.5` weights remain closed |
+| **`MiMo-Audio-7B`** | `2512.23808`; `C2-09` / Specimen `#15` | `25 Hz × 8-RVQ` (1.2B Tokenizer) → 6L Patch Encoder `group_size=4` (`32:1` → **`6.25 Hz`**) | `MiMo-7B` (`36L, d=4096, 32Q/8KV`) + `delay_pattern=0-1-2-3-4-5-6-7` + `empty_loss_weight=0.01` | **Dual loading trap**: sets `model_type="qwen2"` with no `auto_map`, so `AutoModelForCausalLM` silently drops Patch and RVQ heads; `max_pos=8,192` vs. tokenizer metadata `131,072` (MIT) |
+| **`Kimi-Audio-7B`** | `2504.18425`; `C2-05` / Specimen `#14` | Continuous Whisper-v3 `4×` (`input_dim=5120`) **summed frame-by-frame** with discrete GLM-4-Voice `12.5 Hz / 16,384` VQ | Shared Qwen2.5-7B `L0–L21` branching into parallel Text (`152,064`) and Audio (`16,896`, total `vocab=168,448`) heads | **Omits top-level `model_type`** (`null`), so `AutoConfig` without `trust_remote_code=True` raises `ValueError` immediately; audio-only, no vision (MIT / Apache-2.0 derived) |
+| **`LongCat-Flash-Omni`** | `2511.00279`; `C2-16` | High-efficiency audio-visual perception encoders feeding sparse routing | **`560B / 27B`** `LongCat-Flash ScMoE` (with zero-computation experts) + 6-stage curriculum (OmniBench `61.38%`, Video-MME `78.2%`) | BF16 weights exceed `1.1 TiB`, and even Q4 requires an `8×80 GiB` expert-parallel (EP) cluster rather than single-GPU serving (MIT) |
+| **`Audio Flamingo 3` / `AF-Next`** | `2507.08128` / `2604.10905`; `C2-10` / Specimen `#10` | 32L AF-Whisper (`128-mel, 50 Hz`) → `stride=2` pooling (`25 Hz`) + GELU MLP | 28L Qwen2 (`d=3584, vocab=151,672`, `audio_token_id=151669`) + on-demand `<think>` LoRA; `AF-Next` scales to `30 min` | Specimen `#10` defaults to **`use_cache=false`** and `float32`, slowing inference `5–10×` unless overridden; HF `cardData` shows `other`, while weights enforce **NVIDIA OneWay NC** |
+
+<a name="sec-4-9"></a>
+
+### 4.9 `[v3.0 Flagship ASR Cards]` Source and Config Reference Across Four Open Transcription Backbones (`Ch06–08`)
+
+Paired with v3.0 [Chapters 6–8](../../../../chapters_en/07_flagship-asr-architectures.md), the reference card below covers four flagship open transcription backbones spanning offline peak accuracy, ultra-high-throughput batching, one-hour context MoE, and 1,600+ global languages (see §4.2 for the runnable `Granite 5.0` script, and specimens `#16` and `#09` for `Qwen3-ASR` and `SenseVoiceSmall`):
+
+| Flagship ASR Model | Paper and Lock ID | Architecture and Input Contract | Protocol-Pinned Accuracy and H200 RTFx | Loading Contract and License Boundary |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Cohere Transcribe 2.0`** | `2612.19230` · `C3-32` (`CohereLabs/cohere-transcribe-2.0`) | `[Non-streaming]` FastConformer encoder → lightweight Transformer AED + native word-timestamp alignment head (`2.0B` flagship + `450M` Nano, 14 langs) | Revised 9-Set **`4.97%`** WER (7 public sets **`4.39%`**, URGENT24 `6.77%`); `8,718×` / Nano `20,472×` | Non-causal offline batching rather than strict streaming; excels at high-accuracy multilingual transcription with timestamps (**Apache-2.0**) |
+| **`IBM Granite-Speech-5.0-470M-TurboCTC`** | `2609.20104` · `C3-31` (`ibm-granite/granite-speech-5.0-470m-turboctc`) | Non-AR `16L` Pyramidal Conformer + single-pass parallel CTC (`16,384` punctuated/cased BPE, `7` langs) | Paper 7-Set `5.72%` (7-lang `5.51%`, 9-Set EN-v1 `7.41%`); H200 **`21,435×`** (H100 b128 `13,715×`) | Requires `transformers>=5.16.0` `AutoModelForCTC.generate()` (see §4.2); bidirectional by default, so streaming needs chunked adaptation (**Apache-2.0**) |
+| **`NVIDIA Nemotron-3.5-Transcribe-30B-A4B`** | `C3-67` (`nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`) | `[Non-streaming]` long-context audio encoder → `30B / 4B` active sparse MoE LLM supporting **1-hour single-pass context** (40-lang ASR + 31-lang AST + diarization) | Revised 9-Set `6.13%` (7 public sets `5.51%`); H200 `473×` | High VRAM footprint for 30B total weights and non-streaming latency; review **OpenMDW-1.1** terms carefully (see [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L12`) |
+| **`Meta Omnilingual ASR`** | `2511.09690` · `C3-30` (`facebookresearch/omnilingual-asr`) | `fairseq2`-based (`C4-15`) self-supervised multilingual encoder → **dual `300M–7B` CTC and LLM-ASR decoder families** | Covers **`1,600+`** global languages with low-resource tonal and few-shot in-context language adaptation | Built for global long-tail language coverage; for max-throughput high-resource ZH/EN batching, prefer `Granite 5.0` or `Parakeet-TDT` (**Apache-2.0**) |
+
 ---
 
 <a name="sec-5"></a>
 
-## 5. Ecosystem Taxonomy, Benchmarks & Four-Layer Licenses (Single-Source Dashboard)
+## 5. Ecosystem Taxonomy, Benchmarks and Four-Layer Licenses (Single-Source Dashboard)
 
 > **Single-Source Dashboard**: Full ASR, TTS, audio-understanding, omni, and audio-visual model taxonomies, four-layer open-source licenses (including `Kyutai Pocket TTS` MIT code / HF-gated `CC-BY-4.0` weights and `L01`–`L29` traps), and Matrices 1–7 live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**. When comparing scores, keep Open ASR 8-set vs. 2026 9-set, CosyVoice 3 0.5B vs. 1.5B, and MMAU `v05.15.25` splits strictly separated, and never treat proxy metrics (`FAD`/`CLAP`/`DeSync`) as substitutes for human blind listening.
 
-### Further Navigation
+### Further Navigation (v3.0 Chapter Calibration)
 
-- **[Chapter 6: Multi-Stream Omni-Modal Architectures](../../../../chapters_en/06_multistream-omni-architectures.md)** & **[Chapter 4: Streaming ASR, Speech Translation & Diarization](../../../../chapters_en/04_asr-translation-speaker.md)**: Thinker–Talker and streaming ASR stabilizer alignment appear in [`fig28`](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [`fig105`](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png).
-- **[Chapter 5: Text-to-Speech, Zero-Shot Cloning, Flow Matching & Conversational Synthesis](../../../../chapters_en/05_tts-speech-generation.md)** & **[Chapter 8: Music, SFX, AV Generation & Separation](../../../../chapters_en/08_music-sfx-av-generation.md)**: Masked OT-CFM and Sway-CFG sampling paths are illustrated in [`fig147`](../../../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png).
-- **[Chapter 7: General Audio Understanding, Reasoning & Event Grounding](../../../../chapters_en/07_audio-understanding-reasoning.md)** & **[Chapter 17: Continuous Latent & Block-Diffusion Audio LMs](../../../../chapters_en/17_continuous-and-diffusion-audio-lm.md)**: Inverted scaling and MGRD appear in [`fig111`](../../../../figures_en/fig111_concept_inverted_scaling_mgrd.png), polyphonic counting blind spots in [`fig161`](../../../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png), and block-diffusion KV masks in [`fig167`](../../../../figures_en/fig167_concept_block_diffusion_kv_masks.png).
+- **[Chapters 4–5: Continuous Audio Encoders and Speech SSL](../../../../chapters_en/04_continuous-audio-encoders-alignment.md)** and **[Chapters 6–9: Streaming and Flagship ASR, Alignment, S2ST and Speaker Intelligence](../../../../chapters_en/07_flagship-asr-architectures.md)**: Streaming projector and post-ASR stabilizer alignment appear in [`fig28`](../../../../figures_en/fig28_ch05_post_asr_stabilizer.png) and [`fig105`](../../../../figures_en/fig105_concept_rnnt_lattice_stabilizer.png).
+- **[Chapters 12–14: Omni Backbone Primitives and Flagship Thinker Architectures](../../../../chapters_en/13_omni-thinker-architectures-part1.md)** and **[Chapters 10–11 and 15: Audio Understanding, Paralinguistics and Acoustic Reasoning](../../../../chapters_en/15_acoustic-reasoning-long-memory.md)**: Inverted scaling and MGRD appear in [`fig111`](../../../../figures_en/fig111_concept_inverted_scaling_mgrd.png), and polyphonic counting blind spots in [`fig161`](../../../../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png).
+- **[Chapter 17: Pluggable Speech Output Interfaces and Codecs](../../../../chapters_en/17_pluggable-speech-output-codecs.md)**, **[Chapter 35: Modern Acoustic Generation Mathematical SSOT](../../../../chapters_en/35_elective-modern-acoustic-generation.md)**, and **[Chapter 36: Music, SFX, AV Sync and Prompted Separation](../../../../chapters_en/36_elective-music-sfx-av-separation.md)**: Masked OT-CFM and Sway-CFG sampling paths are illustrated in [`fig147`](../../../../figures_en/fig147_concept_masked_otcfm_sway_cfg.png), and block-diffusion KV masks in [`fig167`](../../../../figures_en/fig167_concept_block_diffusion_kv_masks.png).
 
 ---
 
 ## References
 
 1. Xu J., et al. (Qwen Team). *Qwen3-Omni* (`arXiv:2509.17765`); Shi X., et al. (Qwen Team). *Qwen3-ASR* (`arXiv:2601.21337`); Hu H., et al. (Qwen Team). *Qwen3-TTS* (`arXiv:2601.15621`); Qwen Team. *Qwen3.5-Omni* (`arXiv:2604.15804`); *Qwen3.8-Omni* (`arXiv:2609.25611`).
-2. IBM Research. *Granite Speech 5.0 TurboCTC* (`arXiv:2609.20104`); Mistral AI. *Voxtral* (`arXiv:2507.13264`); *Voxtral Realtime* (`arXiv:2602.11298`); *Voxtral TTS* (`arXiv:2603.25551`).
+2. IBM Research. *Granite Speech 5.0 TurboCTC* (`arXiv:2609.20104`); Cohere Labs. *Cohere Transcribe 2.0* (`arXiv:2612.19230`); Meta AI. *Omnilingual ASR* (`arXiv:2511.09690`); Mistral AI. *Voxtral* (`arXiv:2507.13264`); *Voxtral Realtime* (`arXiv:2602.11298`); *Voxtral TTS* (`arXiv:2603.25551`).
 3. Moonshine AI. *Moonshine v1* (`arXiv:2410.15608`); *Moonshine v2* (`arXiv:2602.12241`); FireRedTeam. *FireRedASR* (`arXiv:2501.14350`); *FireRedASR2S* (`arXiv:2603.10420`); Lin Z., et al. *X2Streaming-ASR* (`arXiv:2609.08672`).
 4. Koluguri N. R., et al. (NVIDIA). *Granary* (`arXiv:2505.13404`); Medennikov I., Park T., et al. *Streaming Sortformer* (`arXiv:2507.18446`); Park T., et al. *Sortformer* (`arXiv:2409.06656`).
 5. Fujita Y., et al. *EEND* (`arXiv:1909.05952`); Bredin H., et al. *pyannote.audio* (`arXiv:1911.01255`); Han J., Landini F., et al. *DiariZen* (`arXiv:2409.09408`); Microsoft. *VibeVoice-ASR* (`arXiv:2601.18184`).
 6. Goel A., et al. (NVIDIA). *Audio Flamingo 3* (`arXiv:2507.08128`); Ghosh S., et al. (NVIDIA). *Audio Flamingo Next* (`arXiv:2604.10905`).
-7. StepFun Audio Team. *Step-Audio-R1* (`arXiv:2511.15848`); *Step-Audio-R1.5* (`arXiv:2604.25719`); *StepAudio 3 Realtime* (`arXiv:2609.14005`), *Gen* (`arXiv:2609.12945`), *Music* (`arXiv:2609.16034`).
-8. Tongyi Fun Team. *Fun-Audio-Chat* (`arXiv:2512.20156`); Xiaomi Research. *MiDashengLM* (`arXiv:2508.03983`), *-Gen* (`arXiv:2608.11804`), *-Spatial* (`arXiv:2610.11156`); Liquid AI. *LFM2* (`arXiv:2511.23404`); Google DeepMind. *Gemma 4* (`arXiv:2607.02770`).
+7. StepFun Audio Team. *Step-Audio 2* (`arXiv:2507.16632`); *Step-Audio-R1* (`arXiv:2511.15848`); *Step-Audio-R1.5* (`arXiv:2604.25719`); *StepAudio 3 Realtime* (`arXiv:2609.14005`), *Gen* (`arXiv:2609.12945`), *Music* (`arXiv:2609.16034`).
+8. Tongyi Fun Team. *Fun-Audio-Chat* (`arXiv:2512.20156`); Xiaomi MiMo Team. *MiMo-Audio* (`arXiv:2512.23808`); Moonshot AI. *Kimi-Audio* (`arXiv:2504.18425`); Meituan LongCat Team. *LongCat-Flash-Omni* (`arXiv:2511.00279`); Xiaomi Research. *MiDashengLM* (`arXiv:2508.03983`), *-Gen* (`arXiv:2608.11804`), *-Spatial* (`arXiv:2610.11156`); Liquid AI. *LFM2* (`arXiv:2511.23404`); Google DeepMind. *Gemma 4* (`arXiv:2607.02770`).
 9. Du Z., et al. *CosyVoice 3* (`arXiv:2505.17589`); Chen Y., et al. *F5-TTS* (`arXiv:2410.06885`); Kyutai. *CALM / Pocket TTS* (`arXiv:2509.06926`); Supertone. *SupertonicTTS* (`arXiv:2503.23108`); Fish Audio. *Fish Audio S2* (`arXiv:2603.08823`), *Drama 3* (`arXiv:2610.18010`); Zhang X., et al. *Vevo* (`arXiv:2502.07243`), *Vevo2* (`arXiv:2508.16332`).
 10. Meta AI. *SAM Audio* (`arXiv:2512.18099`); Cheng H. K., et al. *MMAudio* (`arXiv:2412.15322`); QwenAudio. *ThinkSound* (`arXiv:2506.21448`); Kuaishou. *Kling-Foley* (`arXiv:2506.19774`); M-A-P. *YuE2* (`arXiv:2609.33757`); ACE-Step. *ACE-Step 1.5* (`arXiv:2602.00744`); ASLP-lab. *DiffRhythm 2* (`arXiv:2510.22950`); Stability AI. *Stable Audio Open Small* (`arXiv:2505.08175`).

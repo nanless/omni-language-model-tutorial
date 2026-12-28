@@ -1,5 +1,7 @@
 # Layer-4 2026 Q4 全赛道选型与四层商用合规季更指南
 
+🌐 **简体中文** ｜ [English](quarterly-selection_EN.md)
+
 > **Layer-4 生态文档声明**：数据快照截止 `2026-12-25` · 仅在线与仓库发布，不编入印刷 PDF · 基准与合规口径单源锚定 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)（共锁定 `278` 个开源仓库）。
 
 ## 2026 Q4 选型总纲与优先判断

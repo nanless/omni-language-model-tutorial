@@ -4,16 +4,16 @@
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：学完正文第 4～8 章的 ASR、TTS、音频理解与分离生成理论，想在本地笔记本或单卡 GPU 上实际跑通主流开源推理模型时看这篇。
-> - **看完能解决什么**：先在普通笔记本 CPU 上跑出第一个超实时语音合成脚本，并理解流式字幕防闪烁、跨模态投影器维度与 Thinker–Talker 的关键调用契约。
+> - **什么时候看这篇**：学完 v3.0 正文 `Ch04–09`（连续前端、SSL、流式与旗舰 ASR、同传与说话人）、`Ch12–14`（全模态 Thinker 主干）以及 `Ch17` / `Ch35–36`（可插拔输出、现代声学生成与分离），想在本地笔记本或单卡 GPU 上实际跑通主流开源推理模型时看这篇。
+> - **看完能解决什么**：先在普通笔记本 CPU 上跑出第一个超实时语音合成脚本，掌握流式字幕防闪烁、跨模态投影器维度与 Thinker–Talker 的关键调用契约，并一键速查 v3.0 旗舰 Thinker 与旗舰 ASR 的源码/配置实坑对照卡。
 > - **10 分钟最小跑通路径**：只装 §1 的“环境 B（纯 CPU）”，运行 20 行 `hello_pocket_tts.py` 测出本地 `RTF < 1.0` 的实时发声结果。
-> - **什么情况可以先跳过**：如果你当前只关注模型微调或生产级 Serving 部署，可跳过 §4 的八大任务配方，直接转去 `HB-03` 或 `HB-04`。
+> - **什么情况可以先跳过**：如果你当前只关注模型微调或生产级 Serving 部署，可跳过 §4 的扩展配方，直接转去 `HB-03` 或 `HB-04`。
 
-> **手册定位**（信息截止日期：2026-12-25）：本手册对应正文[第 4 章](../../../../chapters/04_asr-translation-speaker.md)、[第 5 章](../../../../chapters/05_tts-speech-generation.md)、[第 7 章](../../../../chapters/07_audio-understanding-reasoning.md)与[第 8 章](../../../../chapters/08_music-sfx-av-generation.md)，按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 按硬件阶梯编排的八大任务配方”**四步展开，帮助初学者先在普通笔记本上跑通第一个超实时语音模型，再平滑过渡到单卡 24 GiB 与多卡 80 GiB 全模态推理。
+> **手册定位与 v3.0 章号映射**（信息截止日期：2026-12-25）：本手册在 v3.0 九册精装体系中横跨 **Vol.1 [第 4～9 章](../../../../chapters/04_continuous-audio-encoders-alignment.md)**（连续编码器、SSL、流式与旗舰 ASR、对齐同传与说话人）、**Vol.2 [第 10～15 章](../../../../chapters/12_omni-backbone-tmrope-deltanet.md)**（通用音频理解、全模态主干与旗舰 Thinker 剖析、声学推理）、**Vol.3 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)**（可插拔输出接口）及 **Vol.6 [第 35～36 章](../../../../chapters/35_elective-modern-acoustic-generation.md)**（现代声学生成数学 SSOT、音乐音效与指令分离）。全篇按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 硬件阶梯任务配方与 v3.0 旗舰 Thinker / ASR 源码对照卡”**四步展开。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md#sec-0-1)（`HB-06`）。
 >
-> **实战手册反向章节索引**：本手册与正文双轨联动——ASR 谱系与多说话人转写见 [第 4 章 §4.1.5 / §4.4.3](../../../../chapters/04_asr-translation-speaker.md#sec-4-1-5)，TTS 与全模态语音合成谱系见 [第 5 章 §5.1.2 / §5.4.2](../../../../chapters/05_tts-speech-generation.md)。
+> **实战手册反向章节索引（v3.0）**：流式与旗舰 ASR 架构见 [第 6～7 章](../../../../chapters/07_flagship-asr-architectures.md)、工程对齐与同传见 [第 8 章](../../../../chapters/08_asr-engineering-alignment-and-st.md)、说话人与唇读见 [第 9 章](../../../../chapters/09_speaker-diarization-tse-avsr.md)；旗舰 Thinker 剖析与配置标本见 [第 12～14 章](../../../../chapters/13_omni-thinker-architectures-part1.md)；可插拔语音输出与现代声学生成数学总纲见 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md) 与 [第 35 章](../../../../chapters/35_elective-modern-acoustic-generation.md)。
 
 ---
 
@@ -99,7 +99,7 @@ print(
 
 <a name="sec-2-1"></a>
 
-### 2.1 流式 ASR 防闪烁稳定器与 VAD 静音门控（`qwen3-asr-streaming` & `sherpa-asr-mic`）
+### 2.1 流式 ASR 防闪烁稳定器与 VAD 静音门控（`qwen3-asr-streaming` 与 `sherpa-asr-mic`）
 
 流式语音识别在说话过程中常把刚输出的字反复改来改去，静音段还容易吐出幻觉字幕。下面这个教学适配器先用 VAD 跳过静音，只把连续 4 次解码都一致的最长公共前缀锁定为已提交字幕，并分开保存“已消费原文”和经[叠词清洗后的展示文本](../../ch05/core/ctc_rnnt_beam.py)两份状态；一旦新假设改写了已锁定前缀，就清空投票窗口并保留既有提交结果，切到下一句时重新实例化即可。
 
@@ -150,7 +150,7 @@ class StreamingCaptionStabilizer:
 
 ### 2.2 三类音频-LLM 跨模态投影器维度对比（`funasr/models/llm_asr/adaptor.py`）
 
-核验 `funasr-repo/funasr/models/llm_asr/adaptor.py`（154 行）可见，短短百余行代码通过 `@tables.register` 实现了三套主流音频到 LLM 空间的降帧投影器（对应正文第 2 章与 [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)）：
+核验 `funasr-repo/funasr/models/llm_asr/adaptor.py`（154 行）可见，短短百余行代码通过 `@tables.register` 实现了三套主流音频到 LLM 空间的降帧投影器（对应 v3.0 [第 4 章](../../../../chapters/04_continuous-audio-encoders-alignment.md)与 [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)）：
 
 ```python
 # 源码解剖：funasr/models/llm_asr/adaptor.py (154 行核心张量形状流转)
@@ -180,7 +180,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
     return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
-四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见[第 4 章图 28](../../../../figures/fig28_ch05_post_asr_stabilizer.png)与[图 105](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)）：
+四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见 v3.0 [第 6～8 章](../../../../chapters/08_asr-engineering-alignment-and-st.md)配套图 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)）：
 
 | 本地仓库 | 范式与核心源码文件 | 流式分块、端点与防闪烁机制 | 实测延迟与精度特征 |
 | :--- | :--- | :--- | :--- |
@@ -560,6 +560,40 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 > **失效红线**：部署 `Gemma 4` 时须核对音频能力子集（仅 `E2B`、`E4B` 与 `12B Unified` 包含原生音频分支），避免误拉纯图文权重报错；选型 `Voxtral` 须严分模态许可——识别类权重为 Apache-2.0，而 `Voxtral-4B-TTS` 为非商用 `CC-BY-NC-4.0`（见 [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L02`/`L03`）。
 
+<a name="sec-4-8"></a>
+
+### 4.8 `[v3.0 旗舰 Thinker 对照卡]` 六大全模态主干源码与 HF Config 排雷（`Ch12–14`）
+
+v3.0 [第 12～14 章](../../../../chapters/13_omni-thinker-architectures-part1.md)系统剖析了六代主流 Thinker 主干如何通过前端压帧、离散折叠或同帧相加把长音频塞进大语言模型窗口。部署或二次开发前，先用下面这条跨框架帧率压缩账本核对音频输入序列长度：
+
+$$
+f_{\mathrm{llm}} = \frac{f_{\mathrm{enc}}}{g}, \qquad L_{\mathrm{audio}} = \left\lceil D \cdot f_{\mathrm{llm}} \right\rceil \tag{H2-1}
+$$
+
+式中，$f_{\mathrm{llm}}$ 为送入语言主干的等效音频帧率（单位 `Hz`），$f_{\mathrm{enc}}$ 为声学编码器或 Tokenizer 的原始输出帧率，$g$ 为卷积步长、池化因子或 Patch 聚块倍数，$D$ 为单段音频时长（单位 `s`），$L_{\mathrm{audio}}$ 为占用的主干上下文槽位数。例如 `MiMo-Audio-7B` 在 $f_{\mathrm{enc}} = 25\;\mathrm{Hz}$ 下以 $g = 4$ 帧（乘 `8` 码本即 `32:1` 离散折叠）压至 $f_{\mathrm{llm}} = 6.25\;\mathrm{Hz}$，而 `Qwen3.5-Omni` 通过 4 层步长为 2（`16×`）二维卷积直接将 `AuT` 输出降至 `6.25 Hz`。下表汇总六大旗舰 Thinker 的源码/配置对照卡与高频排雷点（实存标本位于 [`assets/configs/specimens/`](../../../../assets/configs/specimens/CONFIGS_MANIFEST.json)）：
+
+| 旗舰 Thinker 家族 | 论文 / 锁表与标本 | 声学前端与等效帧率 | 主干结构与上下文边界 | 源码加载实坑与许可红线 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Qwen3.5-Omni` / `Qwen3.8-Omni-Flash`** | `2604.15804` / `2609.25611`；对照开源 `#01` | `40M h` `16×` 4L Conv2D `AuT`（`6.25 Hz`）；`3.8-Flash` 并行增设多通道 **`Spatial AuT`** | `3.5`: `3:1` GDN 混合 MoE（`256K` 窗，>`10 h` 音频）；`3.8-Flash`: `1M` 窗 + `48 kHz` `Code2Wav`（`RTF 0.1538`） | `ARIA` 自适应交错对齐属 Talker 输出侧而非 Thinker 输入；`3.8-Flash` 现为闭源 API，开源对照基线见 `#01`（`12.5 Hz`，`position_id_per_seconds=13`） |
+| **`Step-Audio 2` / `Step-Audio-R1.5`** | `2507.16632` / `2604.25719`；`C2-07` / 标本 `#13` | 冻结 25 Hz 128-mel（`32L, d=1280`）经 `adapter_stride=2` 压至 `12.5 Hz` | Qwen2.5-7B 扩 `+6.6K` 音频词表（`vocab=158,720`，`n_codebook_size=4096`）+ 原生搜索；`R1.5` 走 `AQTA` Rubric RLHF | `#13` 依赖 `auto_map` 必传 `trust_remote_code=True`，原版 `tokenizer_config.json` 达 `1,175.25 KiB`；`v2-mini` Apache-2.0，`R1.5` 权重闭源 |
+| **`MiMo-Audio-7B`** | `2512.23808`；`C2-09` / 标本 `#15` | `25 Hz × 8-RVQ`（1.2B Tokenizer）→ 6L Patch Encoder `group_size=4`（`32:1` → **`6.25 Hz`**） | `MiMo-7B`（`36L, d=4096, 32Q/8KV`）+ `delay_pattern=0-1-2-3-4-5-6-7` + `empty_loss_weight=0.01` | **高危双坑**：`model_type="qwen2"` 无 `auto_map`，用 `AutoModelForCausalLM` 会静默丢 Patch 与 RVQ 头；`max_pos=8,192` 远小于 Tokenizer 标称 `131,072`（MIT） |
+| **`Kimi-Audio-7B`** | `2504.18425`；`C2-05` / 标本 `#14` | 连续 Whisper-v3 `4×`（`input_dim=5120`）与离散 GLM-4-Voice `12.5 Hz / 16,384` VQ **同帧相加** | 共享 Qwen2.5-7B `L0–L21` 后分叉 Text（`152,064`）与 Audio（`16,896`，总词表 `168,448`）并行双头 | **顶层缺失 `model_type`**（解析为 `null`），不传 `trust_remote_code=True` 调用 `AutoConfig` 必抛 `ValueError`；纯音频无视觉（MIT / Apache-2.0 衍生） |
+| **`LongCat-Flash-Omni`** | `2511.00279`；`C2-16` | 高效音视感知编码器接入稀疏路由 | **`560B / 27B`** `LongCat-Flash ScMoE`（含零计算专家）+ 六阶段渐进多模态课程（OmniBench `61.38%` / Video-MME `78.2%`） | BF16 权重 `>1.1 TiB`，即使 Q4 仍须 `8×80 GiB` 专家并行（EP）集群部署，无法单卡运行（MIT） |
+| **`Audio Flamingo 3` / `AF-Next`** | `2507.08128` / `2604.10905`；`C2-10` / 标本 `#10` | 32L AF-Whisper（`128-mel, 50 Hz`）→ `stride=2` 池化（`25 Hz`）+ GELU MLP | 28L Qwen2（`d=3584, vocab=151,672`, `audio_token_id=151669`）+ 按需 `<think>` LoRA；`AF-Next` 扩至 `30 min` | `#10` 默认 **`use_cache=false`** 且 `float32`，推理不覆写降速 `5–10×`；HF `cardData` 仅写 `other`，权重实为 **NVIDIA OneWay NC** |
+
+<a name="sec-4-9"></a>
+
+### 4.9 `[v3.0 旗舰 ASR 对照卡]` 四大开源转写主干源码与配置核查（`Ch06–08`）
+
+面向 v3.0 [第 6～8 章](../../../../chapters/07_flagship-asr-architectures.md)的离线高精度、极速批处理、超长上下文与全球长尾四大工业转写需求，下表补全四套最新旗舰 ASR 仓的源码架构、同口径基准、加载契约与许可边界（其中 `Granite 5.0` 完整推理脚本见 §4.2，`Qwen3-ASR` 与 `SenseVoiceSmall` 实存配置标本分别对应 `#16` 与 `#09`）：
+
+| 旗舰 ASR 模型 | 论文与锁表编号 | 架构路线与输入契约 | 严格口径指标与吞吐（H200） | 源码加载要点与许可边界 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Cohere Transcribe 2.0`** | `2612.19230` · `C3-32` (`CohereLabs/cohere-transcribe-2.0`) | `[非流式]` FastConformer 编码器 → 轻量 Transformer AED + 原生词时间戳对齐头（`2.0B` 主力 + `450M` Nano，14 语） | Revised 9-Set **`4.97%`** WER（7 公开集 **`4.39%`**，URGENT24 `6.77%`）；`8,718×` / Nano `20,472×` | 不支持原生严格因果流式，适合高准确率离线多语批转写与词级时间戳导出（**Apache-2.0**） |
+| **`IBM Granite-Speech-5.0-470M-TurboCTC`** | `2609.20104` · `C3-31` (`ibm-granite/granite-speech-5.0-470m-turboctc`) | NAR `16L` 金字塔 Conformer + 单遍并行 CTC（`16,384` 含标点大小写 BPE，`7` 语） | Paper 7-Set `5.72%`（7 语版 `5.51%`，9-Set EN-v1 `7.41%`）；H200 **`21,435×`**（H100 b128 `13,715×`） | 强依赖 `transformers>=5.16.0` 的 `AutoModelForCTC.generate()`（见 §4.2）；默认双向注意力，流式须改造成分块滑窗（**Apache-2.0**） |
+| **`NVIDIA Nemotron-3.5-Transcribe-30B-A4B`** | `C3-67` (`nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`) | `[非流式]` 长上下文音频编码器 → `30B / 4B` 激活稀疏 MoE 主干，支持**单次 1 小时上下文**（40 语 ASR + 31 语 AST + 日志） | Revised 9-Set `6.13%`（7 公开集 `5.51%`）；H200 `473×` | 30B 总参显存门槛高且非流式，适合长会议全局跨句一致性转写；须专门审阅 **OpenMDW-1.1** 协议（见 [`HB-06`](06_benchmarks_errata_and_licenses.md#sec-3-3) `L12`） |
+| **`Meta Omnilingual ASR`** | `2511.09690` · `C3-30` (`facebookresearch/omnilingual-asr`) | 基于 `fairseq2`（`C4-15`）的自监督多语编码器 → **`300M–7B` CTC 与 LLM-ASR 双系解码头** | 覆盖全球 **`1,600+`** 语言，支持低资源声调语言与少样本上下文语言适配 | 面向全球长尾与低资源语言覆盖标杆；单语高并发中英商业吞吐应优先选 `Granite 5.0` 或 `Parakeet-TDT`（**Apache-2.0**） |
+
 ---
 
 <a name="sec-5"></a>
@@ -568,23 +602,23 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 > **单一事实源直达**：ASR、TTS、音频理解、全模态与音视频生成全量旗舰模型的架构谱系、四层开源许可（含 `Kyutai Pocket TTS` 代码 MIT / 权重门控 `CC-BY-4.0` 与 `L01`–`L29` 陷阱）以及 Matrix 1–7 同口径定量榜单，已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**。对拍榜单时须锁定 Open ASR 经典 8 集与 2026 9 集、CosyVoice 3 0.5B/1.5B 与 MMAU `v05.15.25` 同协议口径，且代理分（FAD/CLAP/DeSync）不替代真人盲听。
 
-### 延伸与关联导航
+### 延伸与关联导航（v3.0 章号校准）
 
-- **[第 6 章：多流全模态统一架构](../../../../chapters/06_multistream-omni-architectures.md)**与**[第 4 章：流式 ASR、语音翻译与说话人日志](../../../../chapters/04_asr-translation-speaker.md)**：Thinker–Talker 与流式前端投影/稳定器衔接详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
-- **[第 5 章：语音合成、零样本克隆、流匹配与对话式发声](../../../../chapters/05_tts-speech-generation.md)**与**[第 8 章：音乐、音效与音视频生成及分离](../../../../chapters/08_music-sfx-av-generation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)。
-- **[第 7 章：通用音频理解、推理与声音事件定位](../../../../chapters/07_audio-understanding-reasoning.md)**与**[第 17 章：连续潜空间与块扩散音频语言模型](../../../../chapters/17_continuous-and-diffusion-audio-lm.md)**：倒置扩展与 MGRD 见 [`fig111`](../../../../figures/fig111_concept_inverted_scaling_mgrd.png)，多声部计数盲区见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)，块扩散 KV 掩码见 [`fig167`](../../../../figures/fig167_concept_block_diffusion_kv_masks.png)。
+- **[第 4～5 章：连续音频编码器与自监督表征](../../../../chapters/04_continuous-audio-encoders-alignment.md)** 与 **[第 6～9 章：流式与旗舰 ASR、工程对齐、同传与说话人](../../../../chapters/07_flagship-asr-architectures.md)**：流式前端投影与后 ASR 防闪烁稳定器详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
+- **[第 12～14 章：全模态主干底层机制与旗舰 Thinker 剖析](../../../../chapters/13_omni-thinker-architectures-part1.md)** 与 **[第 10～11 / 15 章：音频理解、副语言与声学推理](../../../../chapters/15_acoustic-reasoning-long-memory.md)**：倒置扩展与 MGRD 见 [`fig111`](../../../../figures/fig111_concept_inverted_scaling_mgrd.png)，多声部计数盲区见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)。
+- **[第 17 章：可插拔语音输出接口与编解码基础](../../../../chapters/17_pluggable-speech-output-codecs.md)**、**[第 35 章：现代声学生成唯一数学 SSOT](../../../../chapters/35_elective-modern-acoustic-generation.md)** 与 **[第 36 章：音乐、音效、音画同步与开放指令分离](../../../../chapters/36_elective-music-sfx-av-separation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)，块扩散 KV 掩码见 [`fig167`](../../../../figures/fig167_concept_block_diffusion_kv_masks.png)。
 
 ---
 
 ## 参考文献
 
 1. Xu J., et al. (Qwen Team). *Qwen3-Omni* (`arXiv:2509.17765`); Shi X., et al. (Qwen Team). *Qwen3-ASR* (`arXiv:2601.21337`); Hu H., et al. (Qwen Team). *Qwen3-TTS* (`arXiv:2601.15621`); Qwen Team. *Qwen3.5-Omni* (`arXiv:2604.15804`); *Qwen3.8-Omni* (`arXiv:2609.25611`).
-2. IBM Research. *Granite Speech 5.0 TurboCTC* (`arXiv:2609.20104`); Mistral AI. *Voxtral* (`arXiv:2507.13264`); *Voxtral Realtime* (`arXiv:2602.11298`); *Voxtral TTS* (`arXiv:2603.25551`).
+2. IBM Research. *Granite Speech 5.0 TurboCTC* (`arXiv:2609.20104`); Cohere Labs. *Cohere Transcribe 2.0* (`arXiv:2612.19230`); Meta AI. *Omnilingual ASR* (`arXiv:2511.09690`); Mistral AI. *Voxtral* (`arXiv:2507.13264`); *Voxtral Realtime* (`arXiv:2602.11298`); *Voxtral TTS* (`arXiv:2603.25551`).
 3. Moonshine AI. *Moonshine v1* (`arXiv:2410.15608`); *Moonshine v2* (`arXiv:2602.12241`); FireRedTeam. *FireRedASR* (`arXiv:2501.14350`); *FireRedASR2S* (`arXiv:2603.10420`); Lin Z., et al. *X2Streaming-ASR* (`arXiv:2609.08672`).
 4. Koluguri N. R., et al. (NVIDIA). *Granary* (`arXiv:2505.13404`); Medennikov I., Park T., et al. *Streaming Sortformer* (`arXiv:2507.18446`); Park T., et al. *Sortformer* (`arXiv:2409.06656`).
 5. Fujita Y., et al. *EEND* (`arXiv:1909.05952`); Bredin H., et al. *pyannote.audio* (`arXiv:1911.01255`); Han J., Landini F., et al. *DiariZen* (`arXiv:2409.09408`); Microsoft. *VibeVoice-ASR* (`arXiv:2601.18184`).
 6. Goel A., et al. (NVIDIA). *Audio Flamingo 3* (`arXiv:2507.08128`); Ghosh S., et al. (NVIDIA). *Audio Flamingo Next* (`arXiv:2604.10905`).
-7. StepFun Audio Team. *Step-Audio-R1* (`arXiv:2511.15848`); *Step-Audio-R1.5* (`arXiv:2604.25719`); *StepAudio 3 Realtime* (`arXiv:2609.14005`), *Gen* (`arXiv:2609.12945`), *Music* (`arXiv:2609.16034`).
-8. Tongyi Fun Team. *Fun-Audio-Chat* (`arXiv:2512.20156`); Xiaomi Research. *MiDashengLM* (`arXiv:2508.03983`), *-Gen* (`arXiv:2608.11804`), *-Spatial* (`arXiv:2610.11156`); Liquid AI. *LFM2* (`arXiv:2511.23404`); Google DeepMind. *Gemma 4* (`arXiv:2607.02770`).
+7. StepFun Audio Team. *Step-Audio 2* (`arXiv:2507.16632`); *Step-Audio-R1* (`arXiv:2511.15848`); *Step-Audio-R1.5* (`arXiv:2604.25719`); *StepAudio 3 Realtime* (`arXiv:2609.14005`), *Gen* (`arXiv:2609.12945`), *Music* (`arXiv:2609.16034`).
+8. Tongyi Fun Team. *Fun-Audio-Chat* (`arXiv:2512.20156`); Xiaomi MiMo Team. *MiMo-Audio* (`arXiv:2512.23808`); Moonshot AI. *Kimi-Audio* (`arXiv:2504.18425`); Meituan LongCat Team. *LongCat-Flash-Omni* (`arXiv:2511.00279`); Xiaomi Research. *MiDashengLM* (`arXiv:2508.03983`), *-Gen* (`arXiv:2608.11804`), *-Spatial* (`arXiv:2610.11156`); Liquid AI. *LFM2* (`arXiv:2511.23404`); Google DeepMind. *Gemma 4* (`arXiv:2607.02770`).
 9. Du Z., et al. *CosyVoice 3* (`arXiv:2505.17589`); Chen Y., et al. *F5-TTS* (`arXiv:2410.06885`); Kyutai. *CALM / Pocket TTS* (`arXiv:2509.06926`); Supertone. *SupertonicTTS* (`arXiv:2503.23108`); Fish Audio. *Fish Audio S2* (`arXiv:2603.08823`), *Drama 3* (`arXiv:2610.18010`); Zhang X., et al. *Vevo* (`arXiv:2502.07243`), *Vevo2* (`arXiv:2508.16332`).
 10. Meta AI. *SAM Audio* (`arXiv:2512.18099`); Cheng H. K., et al. *MMAudio* (`arXiv:2412.15322`); QwenAudio. *ThinkSound* (`arXiv:2506.21448`); Kuaishou. *Kling-Foley* (`arXiv:2506.19774`); M-A-P. *YuE2* (`arXiv:2609.33757`); ACE-Step. *ACE-Step 1.5* (`arXiv:2602.00744`); ASLP-lab. *DiffRhythm 2* (`arXiv:2510.22950`); Stability AI. *Stable Audio Open Small* (`arXiv:2505.08175`).

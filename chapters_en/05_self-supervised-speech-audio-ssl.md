@@ -433,6 +433,7 @@ To present all twelve technical fields clearly without cramped horizontal overfl
 
 > **Handoff to Chapter 6**: We have now opened every black box inside the eight self-supervised speech and general-audio families, forging noise-robust `50 Hz` and `25 Hz` auditory representations straight from unlabeled sound. Yet in live captions, voice assistants, and simultaneous translation, continuous vectors alone are not enough: how do we decode `50 Hz` frames into exact, low-latency, monotonic text without hallucinating on long silences or blowing up GPU memory under large vocabularies? Next, [Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines](06_streaming-asr-core-algorithms.md) builds the five workhorse decoding engines from scratch—CTC collapse and prefix beam search, ILME prior subtraction, Pruned RNN-T and TDT frame skipping, and Whisper's 30-second anti-loop seek state machine.
 
+<a id="sec-5-6-2"></a>
 <a name="sec-5-6-2"></a>
 
 ### 5.6.2 Hands-On Exercises (E05-01 to E05-06)

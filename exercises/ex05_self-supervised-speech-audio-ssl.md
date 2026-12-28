@@ -21,17 +21,17 @@ $$
 
 | 题号 | 难度与类型 | 核心主题 | CLI 复现 ID |
 |---|---|---|---|
-| `E05-01` | `T3` 实验 · 聚类 | 确定性 k-means++ 惯量单调下降与四元音纯度 | `E02-09` |
-| `E05-02` | `T3` 实验 · 推导 | wav2vec 2.0 掩码对比 InfoNCE 与正交退化极限 | `E02-10` |
-| `E05-03` | `T3` 实验 · 探针 | HuBERT 掩码交叉熵与浅/中/顶三层表征纯度演化 | `E02-11` |
-| `E05-04` | `T4` 系统 · 走查 | CIF 自适应静音跳过与权重精确守恒验证 | `E02-14` |
-| `E05-05` | `T4` 系统 · 算账 | 10 分钟音频下五类适配器的算力与 KV 缓存总账 | `E02-16` |
-| `E05-06` | `T1` 热身 · 推导 | 大边距 logits 常温/高温稳定 Softmax 与 fp16 防溢出 | `E00-02` |
-| `E05-07` | `T1` 热身 · 推导 | 尖锐分布下前向与反向 KL 散度的不对称性 | `E00-03` |
-| `E05-08` | `T2` 推导 · 闭式 | wav2vec 2.0 批均熵码本多样性惩罚闭式验证 | `V3-E05-08` |
-| `E05-09` | `T2` 推导 · 几何 | BEST-RQ 单位球 L2 归一余弦最近邻尺度不变性 | `V3-E05-09` |
-| `E05-10` | `T3` 实验 · 算账 | Dasheng 64x4 1D 谱块切分与 75% MAE 可见帧加速 | `V3-E05-10` |
-| `E05-11` | `T3` 实验 · 算账 | EAT M=16 多视角克隆蒸馏教师前向摊薄算账 | `V3-E05-11` |
+| [`E05-01`](#e05-01) | `T3` 实验 · 聚类 | 确定性 k-means++ 惯量单调下降与四元音纯度 | `E02-09` |
+| [`E05-02`](#e05-02) | `T3` 实验 · 推导 | wav2vec 2.0 掩码对比 InfoNCE 与正交退化极限 | `E02-10` |
+| [`E05-03`](#e05-03) | `T3` 实验 · 探针 | HuBERT 掩码交叉熵与浅/中/顶三层表征纯度演化 | `E02-11` |
+| [`E05-04`](#e05-04) | `T4` 系统 · 走查 | CIF 自适应静音跳过与权重精确守恒验证 | `E02-14` |
+| [`E05-05`](#e05-05) | `T4` 系统 · 算账 | 10 分钟音频下五类适配器的算力与 KV 缓存总账 | `E02-16` |
+| [`E05-06`](#e05-06) | `T1` 热身 · 推导 | 大边距 logits 常温/高温稳定 Softmax 与 fp16 防溢出 | `E00-02` |
+| [`E05-07`](#e05-07) | `T1` 热身 · 推导 | 尖锐分布下前向与反向 KL 散度的不对称性 | `E00-03` |
+| [`E05-08`](#e05-08) | `T2` 推导 · 闭式 | wav2vec 2.0 批均熵码本多样性惩罚闭式验证 | `V3-E05-08` |
+| [`E05-09`](#e05-09) | `T2` 推导 · 几何 | BEST-RQ 单位球 L2 归一余弦最近邻尺度不变性 | `V3-E05-09` |
+| [`E05-10`](#e05-10) | `T3` 实验 · 算账 | Dasheng 64x4 1D 谱块切分与 75% MAE 可见帧加速 | `V3-E05-10` |
+| [`E05-11`](#e05-11) | `T3` 实验 · 算账 | EAT M=16 多视角克隆蒸馏教师前向摊薄算账 | `V3-E05-11` |
 
 ### 正文章尾思考题 ↔ 本册 CLI 题解双向导航
 
@@ -75,14 +75,16 @@ $$
 
 **题干**：按式 `(S5-1)` 的 wav2vec 2.0 对比损失，设负样本数 $N_{\mathrm{neg}} = 3$、温度 $\kappa = 0.1$。手算两种构型的损失值（单位 `nats`）：（1）上下文向量与正例余弦 `1.0`、与 `3` 个负例均为 `0.0`；（2）上下文与正负例全正交（余弦均为 `0.0`），并核验其与理论极限 $\ln(1 + N_{\mathrm{neg}})$ 的偏差。
 
+$$
+\mathcal{L}_{\mathrm{align}} = -\ln\frac{e^{10}}{e^{10} + 3 e^0} = \ln(1 + 3 e^{-10}) \approx 0.000136\ \mathrm{nats}
+\tag{S5-2}
+$$
+
+式中：$e^{-10} \approx 4.540 \times 10^{-5}$，分子正例占据绝对主导，损失趋近于零。
+
 <details><summary>展开参考解答与数值验算</summary>
 
-1. **完全对齐构型**：余弦相似度除以 $\kappa = 0.1$ 后 logits 为 `(10, 0, 0, 0)`，代入式 `(S5-1)`：
-   $$
-   \mathcal{L}_{\mathrm{align}} = -\ln\frac{e^{10}}{e^{10} + 3 e^0} = \ln(1 + 3 e^{-10}) \approx 0.000136\ \mathrm{nats}
-   \tag{S5-2}
-   $$
-   式中：$e^{-10} \approx 4.540 \times 10^{-5}$，分子正例占据绝对主导，损失趋近于零。
+1. **完全对齐构型**：余弦相似度除以 $\kappa = 0.1$ 后 logits 为 `(10, 0, 0, 0)`，代入式 `(S5-1)` 得到式 `(S5-2)`。
 2. **全正交退化极限**：全部 logits 为 `0`，分子分母简化为 $-\ln(1/4) = \ln 4 \approx 1.386294\ \mathrm{nats}$，实测与理论值 $\ln(1 + N_{\mathrm{neg}})$ 偏差精确为 `0.0`。
 
 </details>
@@ -126,14 +128,16 @@ $$
 
 **题干**：给定 `T' = 10` 帧 CIF 权重序列 $\boldsymbol{\alpha} = [0.05, 0.05, 0.05, 0.40, 0.50, 0.30, 0.05, 0.05, 0.60, 0.70]$，积分发放阈值 $\beta_{\mathrm{cif}} = 1.0$。逐帧手算累积水位，求总权重、发射 token 数、触发帧下标、尾部残余权重及守恒误差。
 
+$$
+\tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1} \alpha_t
+\tag{S5-3}
+$$
+
+式中：$\tilde{L}$ 为累计发放 token 数，$a_{\mathrm{rem}} \in [0, \beta_{\mathrm{cif}})$ 为末帧残余水位。
+
 <details><summary>展开参考解答与数值验算</summary>
 
-1. **逐帧水位扫描与守恒律**：每当累积水位 $a + \alpha_t \ge \beta_{\mathrm{cif}}$ 时触发发放，并将溢出的结转权重 $\alpha_{t,2} = a + \alpha_t - \beta_{\mathrm{cif}}$ 注入下一轮；全序列扫描结束必满足守恒方程：
-   $$
-   \tilde{L}\,\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=0}^{T'-1} \alpha_t
-   \tag{S5-3}
-   $$
-   式中：$\tilde{L}$ 为累计发放 token 数，$a_{\mathrm{rem}} \in [0, \beta_{\mathrm{cif}})$ 为末帧残余水位。
+1. **逐帧水位扫描与守恒律**：每当累积水位 $a + \alpha_t \ge \beta_{\mathrm{cif}}$ 时触发发放，并将溢出的结转权重 $\alpha_{t,2} = a + \alpha_t - \beta_{\mathrm{cif}}$ 注入下一轮；全序列扫描结束必满足守恒方程 `(S5-3)`。
 2. **逐帧手算结果**：
     - `t = 0～2`（静音低权）：累积 `0.05 -> 0.10 -> 0.15`；
     - `t = 3`（`+0.40`）：累积 `0.55`；
@@ -184,15 +188,17 @@ $$
 
 **题干**：设三分类 logits $\mathbf{z} = [4.0, 1.0, 0.0]^\top$、真实类 $y = 0$。分别求常温 $T_{\mathrm{temp}} = 1.0$ 与蒸馏高温 $T_{\mathrm{temp}} = 2.0$ 下的概率向量 $\mathbf{p}$、交叉熵 $\mathcal{L}_{\mathrm{CE}}$ 与困惑度 $\mathrm{PPL}$；验证整体平移 `+80.0` 后的数值最大误差，并对比 `float16` 与 `float32` 累加 `70,000` 个 `1` 的溢出表现。
 
+$$
+p_k(T_{\mathrm{temp}}) = \frac{\exp\bigl((z_k - m)/T_{\mathrm{temp}}\bigr)}{\sum_{j}\exp\bigl((z_j - m)/T_{\mathrm{temp}}\bigr)}, \qquad
+\mathrm{PPL} = \exp(\mathcal{L}_{\mathrm{CE}}) = \frac{1}{p_y}
+\tag{S5-4}
+$$
+
+式中：$T_{\mathrm{temp}} > 0$ 为蒸馏温度，$p_y$ 为真实类别预测概率。
+
 <details><summary>展开参考解答与数值验算</summary>
 
-1. **平移稳定 Softmax 公式**：为防止大 logits 触发指数上溢，先减去最大分量 $m = \max_k z_k = 4.0$：
-   $$
-   p_k(T_{\mathrm{temp}}) = \frac{\exp\bigl((z_k - m)/T_{\mathrm{temp}}\bigr)}{\sum_{j}\exp\bigl((z_j - m)/T_{\mathrm{temp}}\bigr)}, \qquad
-   \mathrm{PPL} = \exp(\mathcal{L}_{\mathrm{CE}}) = \frac{1}{p_y}
-   \tag{S5-4}
-   $$
-   式中：$T_{\mathrm{temp}} > 0$ 为蒸馏温度，$p_y$ 为真实类别预测概率。
+1. **平移稳定 Softmax 公式**：为防止大 logits 触发指数上溢，先减去最大分量 $m = \max_k z_k = 4.0$ 再按式 `(S5-4)` 计算概率与困惑度。
 2. **精确数值核验**：
     - **常温**（$T_{\mathrm{temp}} = 1.0$）：平移向量 `[0, -3, -4]`，配分函数 $Z_1 = 1 + e^{-3} + e^{-4} \approx 1.068103$，概率 `[0.936240, 0.046613, 0.017148]`，交叉熵 `0.065884 nats`，`PPL = 1.068103`；
     - **高温**（$T_{\mathrm{temp}} = 2.0$）：缩放向量 `[0, -1.5, -2.0]`，配分函数 $Z_2 = 1 + e^{-1.5} + e^{-2} \approx 1.358465$，概率软化为 `[0.736125, 0.164252, 0.099624]`，交叉熵 `0.306356 nats`，`PPL = 1.358465`；
@@ -213,15 +219,17 @@ $$
 
 **题干**：设高置信真实分布 $\mathbf{p} = [0.90, 0.10]^\top$ 与均匀近似分布 $\mathbf{q} = [0.50, 0.50]^\top$，分别手算前向散度 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ 与反向散度 $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$（单位 `nats`）。
 
+$$
+D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = \sum_i p_i \ln\frac{p_i}{q_i}, \qquad
+D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = \sum_i q_i \ln\frac{q_i}{p_i}
+\tag{S5-5}
+$$
+
+式中：前向 KL 按真实分布 $\mathbf{p}$ 加权，反向 KL 按近似分布 $\mathbf{q}$ 加权。
+
 <details><summary>展开参考解答与数值验算</summary>
 
-1. **逐项代入公式**：
-   $$
-   D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = \sum_i p_i \ln\frac{p_i}{q_i}, \qquad
-   D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = \sum_i q_i \ln\frac{q_i}{p_i}
-   \tag{S5-5}
-   $$
-   式中：前向 KL 按真实分布 $\mathbf{p}$ 加权，反向 KL 按近似分布 $\mathbf{q}$ 加权。
+1. **逐项代入公式**：分别按式 `(S5-5)` 代入 $\mathbf{p} = [0.90, 0.10]^\top$ 与 $\mathbf{q} = [0.50, 0.50]^\top$。
 2. **数值核验**：
     - **前向 KL**：$0.90\ln(0.90/0.50) + 0.10\ln(0.10/0.50) = 0.90\ln 1.8 - 0.10\ln 5 \approx 0.368064\ \mathrm{nats}$；
     - **反向 KL**：$0.50\ln(0.50/0.90) + 0.50\ln(0.50/0.10) = 0.50\ln(25/9) \approx 0.510826\ \mathrm{nats}$。
@@ -265,15 +273,17 @@ $$
 
 **题干**：构建 BEST-RQ 冻结随机量化器（`n_frames = 16, d_in = 12, d_proj = 8, V = 32`，种子 `509`），对输入特征分别施加 `10×` 放大与 `0.01×` 缩小，证明并实测单位球 $L_2$ 归一化下的余弦最近邻码字索引变化数严格为 `0`。
 
+$$
+\frac{(\lambda\mathbf{x})\mathbf{A}}{\|(\lambda\mathbf{x})\mathbf{A}\|_2} = \frac{\lambda(\mathbf{x}\mathbf{A})}{\lambda\|\mathbf{x}\mathbf{A}\|_2} = \hat{\mathbf{z}}, \qquad
+\|\hat{\mathbf{z}} - \hat{\mathbf{c}}_v\|_2^2 = 2 - 2\,\hat{\mathbf{z}}^\top \hat{\mathbf{c}}_v
+\tag{S5-6}
+$$
+
+式中：$\hat{\mathbf{z}}$ 与 $\hat{\mathbf{c}}_v$ 分别为归一化后的投影向量与第 $v$ 号冻结码字。
+
 <details><summary>展开参考解答与数值验算</summary>
 
-1. **单位球尺度不变性证明**：对任意正标量 $\lambda > 0$，线性投影满足 $(\lambda\mathbf{x})\mathbf{A} = \lambda(\mathbf{x}\mathbf{A})$，经 $L_2$ 归一化投射到单位超球面后尺度因子精确抵消：
-   $$
-   \frac{(\lambda\mathbf{x})\mathbf{A}}{\|(\lambda\mathbf{x})\mathbf{A}\|_2} = \frac{\lambda(\mathbf{x}\mathbf{A})}{\lambda\|\mathbf{x}\mathbf{A}\|_2} = \hat{\mathbf{z}}, \qquad
-   \|\hat{\mathbf{z}} - \hat{\mathbf{c}}_v\|_2^2 = 2 - 2\,\hat{\mathbf{z}}^\top \hat{\mathbf{c}}_v
-   \tag{S5-6}
-   $$
-   式中：$\hat{\mathbf{z}}$ 与 $\hat{\mathbf{c}}_v$ 分别为归一化后的投影向量与第 $v$ 号冻结码字。在单位球面上最小化欧氏距离严格等价于最大化余弦相似度，且对输入整体正缩放完全不变。
+1. **单位球尺度不变性证明**：对任意正标量 $\lambda > 0$，线性投影满足 $(\lambda\mathbf{x})\mathbf{A} = \lambda(\mathbf{x}\mathbf{A})$，经 $L_2$ 归一化投射到单位超球面后尺度因子如式 `(S5-6)` 精确抵消。在单位球面上最小化欧氏距离严格等价于最大化余弦相似度，且对输入整体正缩放完全不变。
 2. **实验核验**：基准前 `8` 帧量化索引为 `[9, 16, 27, 13, 9, 12, 3, 18]`；输入放大 `10×` 后全 `16` 帧索引失配数为 `0`，缩小 `0.01×` 后失配数同样为 `0`（`exact_scale_invariant = True`）。
 
 </details>
@@ -291,17 +301,19 @@ $$
 
 **题干**：一段 `10.0 s` 通用音频经 `100 Hz` 64 维梅尔前端生成 `1,000` 帧。Dasheng 使用全频带 `64 × 4` 一维谱块切分，并在预训练编码器阶段施加 `75%` 高比例 MAE 掩码（仅把可见块送入重型编码器）。计算切分后的总帧数、帧率、可见帧数、掩码帧数以及编码器自注意力二次方理论加速比。
 
+$$
+\mathrm{Speedup}_{\mathrm{MAE}} = \left(\frac{N_{\mathrm{patch}}}{N_{\mathrm{vis}}}\right)^2 = \left(\frac{250}{62}\right)^2 \approx 16.2591\times
+\tag{S5-7}
+$$
+
+式中：$N_{\mathrm{patch}}$ 为满序列块数，$N_{\mathrm{vis}}$ 为送入编码器的可见块数。
+
 <details><summary>展开参考解答与数值验算</summary>
 
 1. **块切分与可见帧核算**：
     - 全频带 `64 × 4` 切分在频率轴一次打包全部 `64` 维、时间轴每 `4` 帧合并 `1` 块，故总块数 $N_{\mathrm{patch}} = 1{,}000 / 4 = 250$ 帧，帧率 `25.0 Hz`；
     - 在 `75%` 遮蔽率下，保留可见帧数 $N_{\mathrm{vis}} = \lfloor 250 \times (1 - 0.75) \rfloor = 62$ 帧，掩码帧数 $250 - 62 = 188$ 帧。
-2. **二次注意力加速比**：
-   $$
-   \mathrm{Speedup}_{\mathrm{MAE}} = \left(\frac{N_{\mathrm{patch}}}{N_{\mathrm{vis}}}\right)^2 = \left(\frac{250}{62}\right)^2 \approx 16.2591\times
-   \tag{S5-7}
-   $$
-   式中：$N_{\mathrm{patch}}$ 为满序列块数，$N_{\mathrm{vis}}$ 为送入编码器的可见块数。仅保留四分之一可见块即可换取逾 `16×` 的编码器自注意力计算压缩，使十亿级音频 SSL 预训练成为可能。
+2. **二次注意力加速比**：按式 `(S5-7)`，仅保留四分之一可见块即可换取逾 `16×` 的编码器自注意力计算压缩，使十亿级音频 SSL 预训练成为可能。
 
 </details>
 
@@ -318,15 +330,17 @@ $$
 
 **题干**：在 EAT 自监督蒸馏框架中，EMA 教师模型对完整序列做 `1` 次前向开销记为 `1.0`，学生模型在 `80%` 高掩码下每个独立掩码视角的可见比例为 `0.20`（单视角学生前向开销 `0.20`）。对比单视角（$M = 1$）与 `Clone Factor` 为 $M = 16$ 时，教师前向分摊到单个学生视角的成本及教师开销占总前向算力的比例。
 
+$$
+c_{\mathrm{teacher/clone}}(M) = \frac{C_T}{M}, \qquad
+\rho_T(M) = \frac{C_T}{C_T + M\,C_S}
+\tag{S5-8}
+$$
+
+式中：$C_T = 1.0$ 为一次全序列教师前向成本，$C_S = 0.20$ 为单个高掩码学生视角前向成本，$M$ 为共享同一次教师输出的学生克隆视角数。
+
 <details><summary>展开参考解答与数值验算</summary>
 
-1. **多视角摊薄算力模型**：
-   $$
-   c_{\mathrm{teacher/clone}}(M) = \frac{C_T}{M}, \qquad
-   \rho_T(M) = \frac{C_T}{C_T + M\,C_S}
-   \tag{S5-8}
-   $$
-   式中：$C_T = 1.0$ 为一次全序列教师前向成本，$C_S = 0.20$ 为单个高掩码学生视角前向成本，$M$ 为共享同一次教师输出的学生克隆视角数。
+1. **多视角摊薄算力模型**：按式 `(S5-8)` 分别核算 $M = 1$ 与 $M = 16$ 两种克隆配置下的分摊成本与教师占比。
 2. **数值对比与 CLI 核验**：
     - **单视角基线（$M = 1$）**：教师前向占比 $1.0 / (1.0 + 0.20) = 0.833333$（超过八成算力耗在无梯度的教师前向上）；
     - **EAT 多克隆（$M = 16$）**：教师单视角分摊成本直降 `16×` 至 $1/16 = 0.0625$，教师占总前向算力比例骤降至 $1.0 / (1.0 + 16 \times 0.20) = 1/4.2 \approx 0.238095$（约 `23.81%`），把超七成半算力释放给了真正产生梯度更新的学生支路。

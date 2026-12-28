@@ -608,6 +608,7 @@ We have traced sound across its entire pre-neural journey: digital packaging, ha
 | [`g05_cepstrum_lpc_mfcc.py`](../codes/kernels/g05_cepstrum_lpc_mfcc.py) | Real cepstrum, Levinson–Durbin LPC, orthogonal MFCC | AR(1) `r=[4,2]` gives `a1=-0.5, E1=3.0`; `13×40` DCT-II orthogonality error $< 10^{-12}$ (`5 ulp`) | Classical feature scale drift and unstable all-pole filters |
 | `omni_lab.py toy 01 / 03` | Aliasing foldback, window uncertainty, Mandarin tone flattening | `4×` raw decimation artifacts; flattened $f_0$ loses lexical tones | Slicing-based downsampling and low-bitrate tonal collapse |
 
+<a id="sec-2-7-2"></a>
 <a name="sec-2-7-2"></a>
 
 ### 2.7.2 Core Chapter Exercises (Quick Problem Overview)

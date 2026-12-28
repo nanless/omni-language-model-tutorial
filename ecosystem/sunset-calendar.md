@@ -1,5 +1,7 @@
 # Layer-4 2026-12 API 生命周期、退市日历与迁移替代路线
 
+🌐 **简体中文** ｜ [English](sunset-calendar_EN.md)
+
 > **Layer-4 生态文档声明**：数据快照截止 `2026-12-25` · 仅在线与仓库发布，不编入印刷 PDF · 全部 `27` 条 API 生命周期通告单源锚定 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) 的 `api_lifecycle_notices` 字段。
 
 ## 紧急行动摘要（90 天窗口红警）

@@ -1,17 +1,23 @@
-# Handbook 01: Neural Audio Codecs & Speech Tokenizer Reproduction (HB-01)
+# Handbook 01: Neural Audio Codecs and Speech Tokenizer Reproduction (HB-01)
 
 🌐 [简体中文](../research/01_codecs_and_tokenizers.md) ｜ **English**
 
 > **Beginner Four-Question Orientation Card**
 >
-> - **When to read**: Read this after Chapters 2–3 when you want to inspect real discrete code matrices from open codecs or debug sample-rate, axis-order, and audio-quality issues.
-> - **What you gain**: Compress a 24 kHz clip into a `(1, 8, 25)` code matrix on an everyday laptop, and master tensor contracts and commercial license boundaries for seven flagship codecs.
+> - **When to read**: Read this after v3.0 [Chapter 17](../../../../chapters_en/17_pluggable-speech-output-codecs.md) on pluggable output interfaces and RVQ/FSQ, or when mapping [Chapter 35](../../../../chapters_en/35_elective-modern-acoustic-generation.md) acoustic generation theory to real open-source codecs and debugging sample-rate or axis-order bugs.
+> - **What you gain**: Compress a 24 kHz clip into a `(1, 8, 25)` code matrix on an everyday laptop, and master tensor contracts and commercial license boundaries for seven flagship codecs (including `MOSS-Audio-Tokenizer v1/v2/Nano`).
 > - **10-minute minimal path**: Run only the 20-line `kyutai/mimi` Hello-World in §1 (CPU-friendly) and compare `Q=8` vs. `Q=16` bitrate and reconstruction quality.
 > - **What to skip first**: If you only call cloud omni APIs or run text-side fine-tuning, skip §4.2–§4.7 and return when choosing a custom codec.
 
-> **Handbook Scope** (Information cutoff: 2026-12-25): Companion to [Chapter 2](../../../../chapters_en/02_acoustic-frontends-ssl.md) and [Chapter 3](../../../../chapters_en/03_neural-codecs-tokenizers.md). It progresses in four steps: **20-line runnable Hello-World → core upstream source anatomy → critical flag red-line table → isolated recipes for seven flagship codecs**.
+> **Handbook Scope and v3.0 Chapter Mapping** (Information cutoff: 2026-12-25): In the v3.0 nine-volume architecture, this handbook anchors **Vol. 3 [Chapter 17 (Pluggable Speech Output Interfaces and Neural Audio Codecs)](../../../../chapters_en/17_pluggable-speech-output-codecs.md)** and **Vol. 6 [Chapter 35 (Elective Modern Acoustic Generation Mathematical SSOT)](../../../../chapters_en/35_elective-modern-acoustic-generation.md)**, bridging upstream to Vol. 1 [Chapter 2](../../../../chapters_en/02_audio-io-physics-classical-features.md) and [Chapters 4–5](../../../../chapters_en/04_continuous-audio-encoders-alignment.md) (legacy pure-NumPy packages remain accessible as `ch02`/`ch03` via `omni_lab.py`). It progresses in four steps: **20-line runnable Hello-World → core upstream source anatomy → critical flag red-line table → isolated recipes for seven flagship codecs**.
 >
-> **Evidence Badges & Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete codec taxonomies, Pareto leaderboards, and four-layer open-source licenses live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3).
+> **Evidence Badges and Single Source**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**. Complete codec taxonomies, Pareto leaderboards, and four-layer open-source licenses live canonically in the interactive [Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota) (rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../SOURCES.lock.json)) and [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3).
+
+| v3.0 Chapter and Volume | Core Boundary (Preventing Duplicate Derivations) | Mapped Source Code and HF Specimens |
+| :--- | :--- | :--- |
+| **Vol. 1 [Ch. 2](../../../../chapters_en/02_audio-io-physics-classical-features.md) / [Ch. 4–5](../../../../chapters_en/04_continuous-audio-encoders-alignment.md)** | Sample-rate resampling, HTK/Slaney mel scales, and SSL teacher representations | §3 mel red lines, WavLM distillation, and `ch02` pure-NumPy kernel |
+| **Vol. 3 [Ch. 17](../../../../chapters_en/17_pluggable-speech-output-codecs.md) (Interface SSOT)** | Six Thinker→Talker pluggable output protocols, VQ-STE/EMA/RVQ/FSQ (`G24`), the `6.25 Hz` cliff (`arXiv:2606.16969`), and vocoder phase/OLA/TTFA budgets (`G25`) | §2 Split-RVQ/8D FSQ/N9 axis contracts, §3.1 four vocoders, §4.1–§4.7 codecs; HF specimens `#08` (`kyutai/mimi`), `#19` (`Qwen3-TTS-12Hz`) |
+| **Vol. 6 [Ch. 35](../../../../chapters_en/35_elective-modern-acoustic-generation.md) (Generation Math SSOT)** | AR/hybrid TTS stability, sole OT-CFM mathematical SSOT (`G39`), tokenizer-free continuous latents (`MELLE`/`σ-VAE`/`VibeVoice`/`Pocket-TTS`), and block diffusion/`VRPO` | §4.2 S3 Tokenizer flow-matching bridge, §4.6 `MOSS-Audio-Tokenizer` wideband foundation; HF specimens `#12` (`VibeVoice-1.5B`), `#15` (`MiMo Tokenizer`) |
 
 ---
 
@@ -78,13 +84,13 @@ Expected terminal output (exact integer IDs may vary slightly by checkpoint revi
 
 <a name="sec-2"></a>
 
-## 2. Core Upstream Source Anatomy: Split-RVQ, 8D FSQ & Axis Bridging (`[A-Source Verified]`)
+## 2. Core Upstream Source Anatomy: Split-RVQ, 8D FSQ and Axis Bridging (`[A-Source Verified]`)
 
-After running a black-box call, open two canonical upstream codebases to map Chapter 3's equations directly onto live tensor flows: **Mimi Split-RVQ** (low-frame-rate multi-codebook standard) and **NeuCodec / S3 Tokenizer 8D FSQ** (codebook-free flat single-stream standard).
+After running a black-box call, open two canonical upstream codebases to map v3.0 [Chapter 17](../../../../chapters_en/17_pluggable-speech-output-codecs.md) equations (formerly Chapter 3) directly onto live tensor flows: **Mimi Split-RVQ** (low-frame-rate multi-codebook standard) and **NeuCodec / S3 Tokenizer 8D FSQ** (codebook-free flat single-stream standard).
 
 <a name="sec-2-1"></a>
 
-### 2.1 Mimi Causal SEANet & Split-RVQ (`kyutai-labs/moshi`)
+### 2.1 Mimi Causal SEANet and Split-RVQ (`kyutai-labs/moshi`)
 
 In [`kyutai-labs/moshi`](https://github.com/kyutai-labs/moshi) (`moshi/models/compression.py::MimiModel` and `moshi/quantization/vq.py::SplitResidualVectorQuantizer`), a 2.0 s, 24 kHz clip passes through five strictly causal stages:
 
@@ -124,7 +130,7 @@ class SplitResidualVectorQuantizerAnatomy(torch.nn.Module):
 
 <a name="sec-2-2"></a>
 
-### 2.2 8D FSQ Source Anatomy in NeuCodec & S3 Tokenizer
+### 2.2 8D FSQ Source Anatomy in NeuCodec and S3 Tokenizer
 
 To avoid managing 8 or 16 delayed codebooks inside a language model, the alternative paradigm uses **Finite Scalar Quantization (FSQ)** to compress continuous latents into a single flat vocabulary. [`neuphonic/neucodec`](https://github.com/neuphonic/neucodec) (8D `[4]*8`, vocab `65,536`) and S3 Tokenizer v2/v3 in [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) (8D `[3]*8`, vocab `6,561`) need no learnable codebook vectors at all (matching [`ch03/core/vq_rvq_fsq.py`](../../ch03/core/vq_rvq_fsq.py)`::fsq_encode_decode`):
 
@@ -156,7 +162,7 @@ Watch two subtle implementation details when bridging across repos: first, the `
 
 <a name="sec-2-3"></a>
 
-### 2.3 Cross-Repo Tensor Axis Bridging & Silent Transposition Failure Demo (`N9`)
+### 2.3 Cross-Repo Tensor Axis Bridging and Silent Transposition Failure Demo (`N9`)
 
 Open-source repositories split sharply on discrete codebook axis order. Before looking at the full adapter, examine a 10-line failure demo: a 2.0 s clip encoded by Mimi produces `(1, 8, 25)`, whereas a downstream consumer expects time-major `(B, T, Q)` and transposes it to `(1, 25, 8)`—passing it back unchecked into a `(B, Q, T)` decoder silently corrupts the audio:
 
@@ -329,7 +335,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 
 <a name="sec-3"></a>
 
-## 3. Critical Flag Red-Line Table: Why Set It & Failure Modes
+## 3. Critical Flag Red-Line Table: Why Set It and Failure Modes
 
 Over half of auditory reproduction failures—pitch shifts, wrong playback speed, harsh highs, chunk clicks, or sudden reconstruction WER spikes—stem from parameter or contract mismatches rather than corrupted checkpoints. Guard these eight red lines:
 
@@ -348,7 +354,7 @@ Over half of auditory reproduction failures—pitch shifts, wrong playback speed
 
 <a name="sec-3-1"></a>
 
-### 3.1 Four Neural Vocoder Source Architectures: BigVGAN v2, Vocos, HiFTNet & Code2Wav
+### 3.1 Four Neural Vocoder Source Architectures: BigVGAN v2, Vocos, HiFTNet and Code2Wav
 
 ![Four neural vocoder source architectures: upsampling artifacts, iSTFT synthesis, and causal streaming](../../../../figures_en/svg/svg_arch_hb01_vocoders_bigvgan_vocos_code2wav.svg)
 
@@ -504,7 +510,7 @@ sf.write("out_qwen_12hz.wav", wavs[0], sr)  # sr == 24000
 
 <a name="sec-4-5"></a>
 
-### 4.5 FocalCodec & FocalCodec-Stream (Single-Codebook BSQ, 0.16–0.80 kbps)
+### 4.5 FocalCodec and FocalCodec-Stream (Single-Codebook BSQ, 0.16–0.80 kbps)
 
 - **Official Repo**: [`lucadellalib/focalcodec`](https://github.com/lucadellalib/focalcodec)
 - **Core Architecture**: Compresses WavLM representations down to 50 / 25 / 12.5 Hz via Focal Modulation networks and Binary Spherical Quantization (BSQ, $V=2^{13}=8192$ or $2^{16}=65536$). `FocalCodec-Stream` applies multi-stage causal distillation to reach an **80 ms** theoretical algorithmic latency.
@@ -536,10 +542,24 @@ sf.write("out_focalcodec.wav", recon, 16000)
 
 <a name="sec-4-6"></a>
 
-### 4.6 MOSS-Audio-Tokenizer (12.5 Hz CNN-Free Causal Transformer, Apache-2.0)
+### 4.6 MOSS-Audio-Tokenizer v1 / v2 / Nano (`12.5 Hz × 32 RVQ` CNN-Free Causal Transformer, Apache-2.0)
 
-- **Official Repo**: [`OpenMOSS/MOSS-Audio-Tokenizer`](https://github.com/OpenMOSS/MOSS-Audio-Tokenizer) · Paper: `arXiv:2602.10934` (OpenMOSS / Fudan Univ., 2026-02, covering `v1` 1.6B 24 kHz mono); subsequent `Nano` (~20–22M) and `v2` (2B 48 kHz stereo) releases originate from the **2026-04 / 2026-06 official OpenMOSS release pages** (not the February paper).
-- **Core Architecture**: A homogeneous, CNN-free strictly causal Transformer (CAT) trained from scratch on 3M hours of speech, sound effects, and music. It emits 12.5 Hz, 32-layer factorized RVQ tokens ($V=1024$/layer) with inference-time bitrate scaling from **0.125 to 4.0 kbps** across `v1` (1.6B 24 kHz mono, Feb paper) plus subsequent official `v2` (2B 48 kHz stereo) and `Nano` (~20–22M) Apache-2.0 checkpoints.
+- **Official Repo and Lock**: [`OpenMOSS/MOSS-Audio-Tokenizer`](https://github.com/OpenMOSS/MOSS-Audio-Tokenizer) (`SOURCES.lock.json` ID `C1-16`, commit `592d42ab75`, full Apache-2.0) · Paper: `arXiv:2602.10934` (OpenMOSS / Fudan Univ., 2026-02, covering `v1` 1.6B 24 kHz mono); subsequent `Nano` (~20–22M) and `v2` (2B 48 kHz stereo) releases originate from the **2026-04 / 2026-06 official OpenMOSS release pages** (not the February paper).
+- **Core Architecture and Three-Tier Family**: A homogeneous, CNN-free strictly causal Transformer (CAT) trained from scratch on 3M hours of speech, sound effects, and music without an external SSL teacher. All three tiers share a **`12.5 Hz × 32`** factorized RVQ interface ($V = 1024$, 10 bits per codebook) and `(Q, B, T)` output layout, scaling bitrate continuously at inference time by slicing the first $Q \in \{1,\dots,32\}$ layers:
+
+$$
+R(Q) = f_r \cdot Q \cdot \log_2 V = 12.5 \times Q \times 10 \;\mathrm{bps} = 0.125\,Q\;\mathrm{kbps}, \qquad H = \frac{f_s}{f_r} \tag{H1-1}
+$$
+
+where $R(Q)$ denotes the total discrete bitrate when keeping the top $Q$ RVQ levels, $f_r = 12.5\;\mathrm{Hz}$ is the frame rate (`80 ms` per frame), $V = 1024$ is the per-codebook vocabulary size, $H$ is the hop length in samples, and $f_s$ is the waveform sample rate (`H = 1920` samples at `24 kHz`, or `H = 3840` samples at `48 kHz`). Slicing $Q$ from `1` to `32` sweeps `0.125–4.00 kbps` without retraining, bridging cleanly to both `Ch17` pluggable speech output interfaces and `Ch35` wideband acoustic generation backbones.
+
+| Variant Tier | Scale and Provenance | Rate and Channels | Token Interface and Hop | Bitrate Range ($Q=1..32$) | Target Role and v3.0 Chapters |
+| :--- | :--- | :---: | :--- | :---: | :--- |
+| **`v1` (Flagship)** | `1.6B` (`2602.10934`, 2026-02) | `24 kHz` mono | `12.5 Hz × 32 RVQ`, `H=1920` | `0.125–4.00 kbps` | Unified speech + SFX + music foundation (`Ch17` / `Ch35`) |
+| **`v2` (Full-Band Stereo)** | `2B` (OpenMOSS release, 2026-06) | `48 kHz` stereo | `12.5 Hz × 32 RVQ`, `H=3840` | `0.125–4.00 kbps` | High-fidelity music, stereo imaging, and `>12 kHz` generation (`Ch35` / `Ch36`) |
+| **`Nano` (Edge Compact)** | `~20–22M` (OpenMOSS release, 2026-04) | `24 kHz` mono | `12.5 Hz × 32 RVQ`, `H=1920` | `0.125–4.00 kbps` | Low-VRAM / CPU edge streaming pluggable Talker head (`Ch17` / `Ch22`) |
+
+- **Cross-Repo Bridging Red Line**: `enc.audio_codes` uses **`(Q, B, T)`** layout; pass it through `to_canonical_bqt(codes, expected_q=n_q, vocab_size=1024, src_layout="QBT")` from §2.3 before feeding `Mimi`-style `(B, Q, T)` or `Qwen3-TTS`-style `(B, T, Q)` pipelines, and pass `chunk_duration=0.08` with `H`-aligned chunks during long-form streaming.
 
 ```bash
 pip install "torch>=2.4" "torchaudio>=2.4" "transformers>=4.49" "accelerate" "soundfile"
@@ -555,6 +575,7 @@ import torchaudio
 from transformers import AutoModel
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+# Swap checkpoint ID across v1 / v2 (48 kHz stereo) / Nano (~20-22M) Apache-2.0 releases as needed
 model = AutoModel.from_pretrained(
     "OpenMOSS-Team/MOSS-Audio-Tokenizer", trust_remote_code=True, low_cpu_mem_usage=True
 ).eval().to(device)
@@ -567,7 +588,7 @@ wav = wav.repeat(n_ch, 1) if wav.shape[0] == 1 else wav[:n_ch]
 wav = wav.unsqueeze(0).to(device)  # (B=1, C, T_wav)
 
 with torch.no_grad():
-    # Pass chunk_duration=0.08 for streaming long-form audio chunks
+    # Pass chunk_duration=0.08 (one 80 ms frame at 12.5 Hz) for streaming long-form audio chunks
     enc = model.encode(wav, return_dict=True)
     for n_q in (8, 32):
         dec = model.decode(enc.audio_codes[:n_q], return_dict=True)
@@ -612,7 +633,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 <a name="sec-5"></a>
 
-## 5. Ecosystem Selection, Pareto Leaderboards & Four-Layer Licenses (Single-Source Dashboard)
+## 5. Ecosystem Selection, Pareto Leaderboards and Four-Layer Licenses (Single-Source Dashboard)
 
 > **Single-Source Dashboard**: Full codec and SSL encoder taxonomies, LibriSpeech `test-clean` and ultra-low-bitrate Pareto leaderboards, and four-layer license audits (code × weights × upstream data × dependencies) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-sota)** (auto-rendered from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) Matrix 3 and [`SOURCES.lock.json`](../SOURCES.lock.json)). Check commercial traffic lights and `L01`–`L29` traps in **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**, and authoritative retest protocols in [`docs/source-authority.md`](../../../../docs/source-authority.md#english).
 
@@ -628,10 +649,11 @@ Filter candidates top-down by hard product constraints rather than chasing a sin
 - **Single-codebook flat vocabulary plugged directly into a standard text LLM**: For commercial compliance, choose **NeuCodec** (Apache-2.0, 8D FSQ `[4]*8`, zero NC data taint), **S3 Tokenizer / CosyVoice 3** (Apache-2.0 with causal flow matching), or **FocalCodec** (Apache-2.0). For academic LLaSA reproduction, **X-Codec 2.0** remains available (CC-BY-NC-4.0 weights).
 - **Music, polyphonic vocals, complex SFX, or continuous latents**: Switch to **MOSS-Audio-Tokenizer v2 (48 kHz)**, **DAC (44.1 kHz)**, **FlowDec (48 kHz)**, **MingTok-Audio (50 Hz causal continuous VAE)**, or **Stable Audio Open Oobleck VAE (44.1 kHz stereo)** (respecting ARR license terms).
 
-### Further Navigation
+### Further Navigation (v3.0 Chapter Calibration)
 
-- **[Chapter 2: Acoustic Front-Ends, Streaming Mel Spectrograms & Speech SSL](../../../../chapters_en/02_acoustic-frontends-ssl.md)**: HTK vs. Slaney filterbank gain tilt is shown in [`fig09`](../../../../figures_en/fig09_ch02_htk_vs_slaney_mel.png).
-- **[Chapter 3: Neural Audio Codecs, Discrete Tokenizers & Vocoders](../../../../chapters_en/03_neural-codecs-tokenizers.md)**: Codebook collapse vs. FSQ appears in [`fig15`](../../../../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png), Mimi three-bitrate trade-offs in [`fig16`](../../../../figures_en/fig16_ch03_mimi_three_bitrates.png), and causal streaming vocoder OLA in [`fig18`](../../../../figures_en/fig18_ch03_vocoder_streaming_ola.png).
+- **[Chapter 2: Digital Audio I/O Physics and Classical Acoustic Features](../../../../chapters_en/02_audio-io-physics-classical-features.md)** and **[Chapters 4–5: Continuous Audio Encoders and Speech SSL](../../../../chapters_en/04_continuous-audio-encoders-alignment.md)**: HTK vs. Slaney filterbank gain tilt is shown in [`fig09`](../../../../figures_en/fig09_ch02_htk_vs_slaney_mel.png).
+- **[Chapter 17: Pluggable Speech Output Interfaces and Neural Audio Codecs](../../../../chapters_en/17_pluggable-speech-output-codecs.md)** (Vol. 3 interface and codec anchor): Codebook collapse vs. FSQ appears in [`fig15`](../../../../figures_en/fig15_ch03_codebook_collapse_vs_fsq.png), Mimi three-bitrate trade-offs in [`fig16`](../../../../figures_en/fig16_ch03_mimi_three_bitrates.png), and causal streaming vocoder OLA in [`fig18`](../../../../figures_en/fig18_ch03_vocoder_streaming_ola.png).
+- **[Chapter 35: Elective Modern Acoustic Generation](../../../../chapters_en/35_elective-modern-acoustic-generation.md)** (Vol. 6 sole mathematical SSOT for acoustic generation): Covers streaming AR/hybrid TTS, OT-CFM (`G39`), tokenizer-free continuous latents (`VibeVoice`/`Pocket-TTS`), and discrete block diffusion.
 
 ---
 
@@ -656,3 +678,4 @@ Filter candidates top-down by hard product constraints rather than chasing a sin
 17. Li J., et al. *DualCodec* (`arXiv:2505.13000`); Gong Y., et al. *XY-Tokenizer* (`arXiv:2506.23325`); FireRedTeam. *FireRedTTS-2* (`arXiv:2509.02020`).
 18. Wu H., et al. *Codec-SUPERB* (`arXiv:2402.13071`); Mousavi P., et al. *DASB: Discrete Audio and Speech Benchmark* (`arXiv:2406.14294`).
 19. Music, Multilingual & JEPA SSL Landmarks: *MERT* (`arXiv:2306.00107`); *MuQ* (`arXiv:2501.01108`); *CLaMP 2/3* (`arXiv:2410.13267`, `2502.10362`); *Google USM* (`arXiv:2303.01037`); *XLS-R* (`arXiv:2111.09296`); *MMS* (`arXiv:2305.13516`); *Omnilingual ASR* (`arXiv:2511.09690`); *Audio-JEPA* (`arXiv:2507.02915`); *WavJEPA* (`arXiv:2509.23238`); *Whisper-AT* (`arXiv:2307.03183`); *Sylber* (`arXiv:2410.07168`); *SPARC* (`arXiv:2406.12998`).
+20. Low Frame-Rate Degradation Analysis: *Probing Low Frame Rate Degradation in Neural Audio Codecs* (`arXiv:2606.16969`), 2026.

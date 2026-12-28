@@ -47,7 +47,7 @@ $$
 
 ### E17-02 · VQ-VAE 直通估计前向等价与承诺损失解析梯度验证
 
-**题型与难度**：`[T1 热身 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-03 --trace`（含填空 `E03-03`；对应 `§17.2.2`、[`q-e17-04`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-04)）。
+**题型与难度**：`[T1 热身 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-03 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E03-03`（对应 `§17.2.2`、[`q-e17-04`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-04)）。
 
 给定 $\mathbf{Z}_e = \begin{bmatrix}1.2 & -0.7\\ -0.8 & 0.9\end{bmatrix}$、码本 $\mathbf{E} = \begin{bmatrix}1.0 & -1.0\\ -1.0 & 1.0\\ 0.0 & 0.0\end{bmatrix}$ 与 $\beta_{\mathrm{cmt}} = 0.25$，按 STE 与对称损失求最近邻索引、前向偏差、码本损失及 $z_{e,0,0}$ 的承诺偏导：
 
@@ -85,7 +85,7 @@ $$
 
 ### E17-04 · 8 级 RVQ 残差信噪比递进、截断等价与轴序桥接
 
-**题型与难度**：`[T2 推导 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-08 --trace`（含填空 `E03-08`；对应 `§17.2.3`）。
+**题型与难度**：`[T2 推导 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-08 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E03-08`（对应 `§17.2.3`）。
 
 对 `128` 帧 `8` 维高斯潜态拟合 `8` 级 RVQ（每级 `8` 码字），统计 $Q \in \{1, 2, 4, 8\}$ 级累积 SNR（`dB`），核验前 `4` 级截断与全 `8` 级第 `4` 级的 MSE 等价性，并将 `(128, 8)` 转为码本优先布局。
 
@@ -133,7 +133,7 @@ $$
 
 ### E17-07 · Mimi、Qwen 与四款单流码率核算
 
-**题型与难度**：`[T3 算账 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-11 --trace`（含填空 `E03-11`；对应 `§17.3.2`）。
+**题型与难度**：`[T3 算账 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-11 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E03-11`（对应 `§17.3.2`）。
 
 按十进制比特率式 `(S17-3)` 核算 `Mimi`（`12.5 Hz`, $V=2{,}048$）6/8/16/32 码本、`Qwen3-TTS-12Hz`（16 码本）及四款单流 tokenizer 码率：
 

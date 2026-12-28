@@ -15,6 +15,8 @@
 
 ---
 
+<a id="sec-39-1"></a>
+
 ## B.1 全栈阅读、复现与实验排障指南
 
 全书 `1 + 8` 九册覆盖 `Vol.0`（导引预科）至 `Vol.8`（源码手册），易腐报价与退市日历托管于不入纸的 Layer-4 目录 [`ecosystem/`](../ecosystem/README.md)。开工前请先沿下方 3 条 Guided Track 选定最短主路。
@@ -95,6 +97,8 @@
 </div>
 
 ---
+
+<a id="sec-39-2"></a>
 
 ## B.2 六级全链路排障树与 8 条核心诊断预算公式
 
@@ -229,6 +233,8 @@ $$
 
 ---
 
+<a id="sec-39-3"></a>
+
 ## B.3 8 类高频生产崩溃速查总表（Symptom → Root Cause → 60-Second Probe → Fix）
 
 本节将全书 6 卷一线故障收束为 **8 类高频生产崩溃速查表**，统一按 **现象（Symptom）→ 根因（Root Cause）→ 60 秒探针（60-Second Probe）→ 修复（Fix）→ 章节锚点** 五栏展开。
@@ -336,6 +342,8 @@ $$
 
 ---
 
+<a id="sec-39-4"></a>
+
 ## B.4 线上值班四步急救协议与 Case-10 第二部分（4 篇多红灯排障实录）
 
 多盏告警并发时遵循 **`L1` 物理层硬抢占 `L2`–`L6`**、`L1` 正常再按归一化严重度降序裁决的四步协议：① 边缘抓 `30 s` 双声道原始录音算 $\mathrm{ERLE}$、带宽与 $\delta_{\mathrm{ppm}}$（异常则暂停下游调参）；② 跳过 LLM 做最小环回核梅尔 MAE、四声 $f_0$、$\mathrm{Click}_{\mathrm{dB}}$、轴序 SNR 与 AR-01 净增益；③ 查单通 OTel 瀑布图按式 `(B-2)` 拆方差并验 `played_ms`、脏尾 `epoch_id` 与 $r = g_j$；④ 按帧移重算 $\mathrm{RTF}_{\mathrm{hop}}$、核 DeltaNet 快照回滚、`cached_tokens` 命中率与四项量化探针。
@@ -374,6 +382,8 @@ $$
 - **三步定位与闭环**：依次跑 `omni_lab.py run C07,C08 --trace`、`omni_lab.py run E21-08 --trace`（旧兼容 `appendix_a` 编号）、`omni_lab.py run E22-11 --trace` 与 `toy 10`。离线误除 `320 ms` 窗长掩盖真实 $\mathrm{RTF}_{\mathrm{hop}} = 1.24$ 且长 Prefill 阻塞 Decode，声码器全 INT4 击穿 `Snake` 激活毁坏擦音；按 [Ch 22](22_streaming-serving-quant-rollback.md) 启 `E → P → D` 分离、分块 Prefill、CUDA Graph 与异构量化（声码器末两层锁 FP16/FP32），10 分钟压测零积压且蜂鸣消除。
 
 ---
+
+<a id="sec-39-5"></a>
 
 ## B.5 30 问音频大模型论文与系统评审清单（`R-01`–`R-30`）
 
@@ -458,6 +468,8 @@ $$
 | **`R-30` 显著性与 Elo 半宽** | `N=600`（半宽 `±27.8`）凭 `+16` 称登顶，漏校正 | 请按式 `(B-5)` 报双盲对局数与 95% Elo 置信区间，并补配对非参数显著性检验 $p$ 值。 | [Ch 31](31_eval-principles-anti-shortcuts.md)、式 `(B-5)` |
 
 ---
+
+<a id="sec-39-6"></a>
 
 ## B.6 配套跨章综合诊断题库与统一校验入口
 

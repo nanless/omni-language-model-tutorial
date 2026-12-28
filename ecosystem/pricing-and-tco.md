@@ -1,5 +1,7 @@
 # Layer-4 商业计费、TCO 盈亏平衡与实时 API 价格季更看板
 
+🌐 **简体中文** ｜ [English](pricing-and-tco_EN.md)
+
 > **Layer-4 生态文档声明**：数据快照截止 `2026-12-25` · 仅在线与仓库发布，不编入印刷 PDF · 商业挂牌价与回本基线单源锚定 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)，估算参数均显式标注 `[参数估算]`。
 
 ## 核心结论与财务决策红线

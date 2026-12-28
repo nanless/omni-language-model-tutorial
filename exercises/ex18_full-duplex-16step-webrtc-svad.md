@@ -47,7 +47,7 @@ $$
 
 ### E18-02 · 声学 VAD 施密特迟滞与尾挂延迟税的刚性权衡
 
-**题型与难度**：`[T1 热身 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-02 --trace`（含填空 `E09-02`；对应 `§18.4.1`、[`q-e18-06`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-06)）。
+**题型与难度**：`[T1 热身 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-02 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E09-02`（对应 `§18.4.1`、[`q-e18-06`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-06)）。
 
 一条 `61` 帧（$H_{\mathrm{ms}} = 20\ \mathrm{ms}$）语音概率序列含 `80 ms`（4 帧）塞音微断与 `240 ms`（12 帧）句中犹豫。施密特滞回取高门限 `0.65`、低门限 `0.35`、起音 `2` 帧，核算 $N_{\mathrm{hang}} \in \{1, 5, 13\}$ 下的端点数与尾挂延迟税。
 
@@ -101,7 +101,7 @@ $$
 
 ### E18-05 · Lu 等人五态全双工 FSM 对比朴素二态 VAD 轨迹
 
-**题型与难度**：`[T2 推导 · 轨迹仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-05 --trace`（含填空 `E09-05`；对应 `§18.4.3`）。
+**题型与难度**：`[T2 推导 · 轨迹仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-05 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E09-05`（对应 `§18.4.3`）。
 
 在 `22` 拍（`80 ms`/帧）轨迹上依次编排 `320 ms` 犹豫（$p_{\mathrm{eot}} = 0.20$）、完整句（$0.88$）、播报期 `240 ms` 轻声附和（$p^{\mathrm{int}} = 0.18$）及连续强插（$0.85$，确认门限 $K_{\mathrm{int}} = 2$），对比五态 FSM 与二态 VAD 表现。
 
@@ -117,7 +117,7 @@ $$
 
 ### E18-06 · 系统播报期四类重叠声学事件的联合判别
 
-**题型与难度**：`[T2 推导 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-06 --trace`（含填空 `E09-06`；对应 `§18.4.3`、[`q-e18-08`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-08)）。
+**题型与难度**：`[T2 推导 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-06 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E09-06`（对应 `§18.4.3`、[`q-e18-08`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-08)）。
 
 打断门限 `0.55`，硬门控 $\eta_{\mathrm{harm}} < 0.35 \to 0.05$、$\mathrm{SNR} < 3.0\ \mathrm{dB} \to 0.15$。判别四例：① 轻声附和（`280 ms, 7.0, 0.92, 14.0 dB, 0.80`）；② 强力打断（`520 ms, 18.0, 0.05, 16.0 dB, 0.82`）；③ 远场旁白（`900 ms, 1.2 dB, 0.72`）；④ 咳嗽（`190 ms, 22.0, 15.0 dB, 0.18`）。
 
@@ -171,7 +171,7 @@ $$
 
 ### E18-09 · 排障卡 C05（L5 双工状态机）：超实时合成幻影回滚与代际围栏
 
-**题型与难度**：`[T2 推导 · 排障卡]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run C05 --trace`（等价 `run E22-09 --trace`；对应 `§18.1.3`、[`q-e18-01`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-01)）。底层注册表物理 spec 对应 `appendix_b` 的 `E22-05`，请勿直接运行 `run E22-05`，以免落入 `TEXTBOOK_EXERCISE_SPECS` 的 L3 卡片。
+**题型与难度**：`[T2 推导 · 排障卡]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run C05 --trace`（等价 `run E22-09 --trace`；对应 `§18.1.3`、[`q-e18-01`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-01)）。底层注册表物理 spec 对应 `appendix_b` 的 `E22-05`，请勿直接执行 `omni_lab.py run E22-05`，该命令会路由至旧版习题注册表的 L3 卡片。
 
 流式 TTS 以 $\mathrm{RTF} = 0.15$ 合成，用户在 `0.90 s` 打断，核算后台生成时长与未播幻影占比；随后主目标升代至 $g = 2$，按 $(b_{\mathrm{fork}} = 1)\lor(r = g)$ 裁决旧主回调（$r = 1$）、只读旁路 `"Baggage 23 kg"` 与新主回调 `"Wednesday nonstop"`（$r = 2$）。
 

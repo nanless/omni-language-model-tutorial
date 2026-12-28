@@ -4,12 +4,12 @@
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：读到正文第 15 章评测选型，或准备写论文实验对比表、商用项目立项审核开源许可、核查数据集与模型合规边界时看这篇。
-> - **看完能解决什么**：60 秒锁定六大赛道防饱和基准与商用洁净开源标杆，掌握防漂移评测方法论，并按四层许可红绿灯与 `L01`–`L29` 总账避开非商用传染与合规暗礁。
-> - **10 分钟最小跑通路径**：直接读完 §0 三张速查卡完成选型与立项初筛，然后打开互动 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-wizard)** 按需筛选全量 88 语料、88 基准、7 大定量榜单与三轨成本。
+> - **什么时候看这篇**：读到正文 Vol.5（`Ch29–34` / 旧第 15 章）评测选型，或准备写论文实验对比表、跑 15 大主流基准一键复现 CLI、商用项目立项审核开源许可、核查数据集与模型合规边界时看这篇。
+> - **看完能解决什么**：60 秒锁定六大赛道防饱和基准与商用洁净开源标杆，掌握防漂移评测方法论与 `eval_bench.py`（60 配方 / 16 角度 / 15 大主流基准一键复现 CLI），并按四层许可红绿灯、`278` 锁定仓、`L01`–`L29` 总账与 `7` 项全球法规（含 `REG-04 CA SB 1000`）避开非商用传染与合规暗礁。
+> - **10 分钟最小跑通路径**：直接读完 §0 三张速查卡完成选型与立项初筛，运行 `.venv/bin/python codes/recipes/eval_bench.py --mode dry-run --recipe Q-01` 验通统一评测入口，然后打开互动 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-wizard)** 检索全量 **269 项有效语料与基准（144 语料 + 125 有效基准 + 1 撤稿墓碑 `B46`）**、7 大定量榜单与三轨成本。
 > - **什么情况可以先跳过**：如果你还在入门阶段刚接触波形、编解码或语音推理代码，可先跑完 `HB-05`（微玩具与基础实验）或 `HB-01`/`HB-02`，等立项选型或写评测表时再回查。
 
-> **手册定位与单一事实源架构（信息截止日期：2026-12-25）**。为避免在 Markdown 中重复维护易过期的大段静态榜单、价目与 176 行语料/基准全表，本手册聚焦**评测选型方法论、饱和基线警示、口径防漂移铁律与 `L01`–`L29` 四层开源许可总账**；全部动态数据统一由单源 JSON（[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)）自动渲染至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**。面向仓库维护者的 21 条永久 CI 禁用 arXiv 黑名单与引用勘误治理细则独立归档于 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**。
+> **手册定位与单一事实源架构（信息截止日期：2026-12-25，v3.0 增量总账）**。为避免在 Markdown 中重复维护易过期的大段静态榜单、价目与 270 槽语料/基准全表，本手册聚焦**评测选型方法论、饱和基线警示、15 大主流基准一键复现 CLI、口径防漂移铁律、`278` 仓 `L01`–`L29` 四层开源许可总账与 `7` 项全球音频法规**。全部动态数据统一由单源 JSON 驱动，包括 [`schema/datasets_benchmarks_ssot.json`](../../../../schema/datasets_benchmarks_ssot.json)、[`assets/eval_recipes/benchmarks_cli.json`](../../../../assets/eval_recipes/benchmarks_cli.json)、[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)，并自动渲染至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**。面向仓库维护者的 21 条永久 CI 禁用 arXiv 黑名单、6 项退役简称与引用勘误治理细则独立归档于 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**。
 >
 > **证据说明**：按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`** 与 **`[B-官方文档与论文]`**；引用任意基准成绩前须核对对应测试划分、文本归一化版本与硬件并发条件。
 
@@ -42,13 +42,13 @@
 
 ### 0.2 Top-10 商用洁净语料与 Top-10 防饱和基准速记表
 
-| 编号与类别 | Top-10 商用洁净语料（全量 88 项见看板） | 编号与类别 | Top-10 防饱和必跑基准（全量 88 项见看板） |
+| 编号与类别 | Top-10 商用洁净语料（全量 144 项见 SSOT 与看板） | 编号与类别 | Top-10 防饱和必跑基准（全量 125 有效项见 SSOT 与看板） |
 | :--- | :--- | :--- | :--- |
 | `D01` / `D03` | **YODAS v3**（1.1M h 48 kHz CC-BY-3.0）与 **Granary**（ASR ~643k h / AST ~351k h，不可相加，CC-BY） | `B50` / `B67` | **Open ASR 9 集（含 `URGENT24`）** 与 **URGENT 2026 SE 挑战赛**（取代 VoiceBank） |
 | `D07` / `D11` | **LibriHeavy**（50k h 含标点 CC-BY-4.0）与 **Common Voice v28.0**（296 语种、42,540 h，CC0） | `B02` / `B03` | **MMAU-Pro**（49 技能）与 **MMAR**（四层深度声学推理，抗饱和） |
 | `D15` / `D24` | **AISHELL-1**（Apache-2.0 普通话）与 **LibriTTS-R/P**（24 kHz CC-BY-4.0 洁净 TTS） | `B06` / `B07` | **HalluAudio**（三模态幻觉）与 **VoiceGiraffe**（113 h 小时级长音频理解） |
 | `D21` / `D40` | **Emilia-YODAS**（114k h CC-BY-4.0，须隔离原版）与 **DuplexChat**（415k h 清单 MIT，不分发音频） | `B10` / `B38` | **Audio MultiChallenge**（多轮口语记忆）与 **Full-Duplex-Bench v3**（打断+工具调用） |
-| `D51` / `D57` | **UltraVoice**（830 h MIT 风格对话）与 **FSD50K**（自托管事件库，须按条滤除 NC） | `B44` / `B61` | **$\tau^3$-Voice**（企业合规语音智能体）与 **TTSDS2**（五轴分布距 $\rho=0.67$，辅以 `B71` ASVspoof 5） |
+| `D51` / `D57` | **UltraVoice**（830 h MIT 风格对话）与 **FSD50K**（自托管事件库，须按条滤除 NC） | `B44` / `B61` | $\tau^3$-Voice（企业合规语音智能体）与 **TTSDS2**（五轴分布距 $\rho=0.67$，辅以 `B71` ASVspoof 5） |
 
 > **新手预算时长提醒**：标称总时长不一定等于可直接训练的有效音频时长。例如 Common Voice 已核验片段约占总量 67.9%，而 DuplexChat 的 415k h 清单本身不包含音频文件，须另按源链接核权获取。
 
@@ -59,16 +59,18 @@
 > **立项前 30 秒速判原则**：开源仓库根目录的 `MIT` 或 `Apache-2.0` 仅覆盖代码层，商用必须同时查清四层许可（完整 `L01`–`L29` 详表见 §3.3）。
 >
 > - **绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）**：`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3`、`Canary-Qwen-2.5B`、`Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-TTS-12Hz`、`CosyVoice 3`、`NeuCodec`、`Mimi`、`Qwen3-Omni-30B-A3B`、`Streaming Sortformer v2/v2.1`、`pyannote 3.1 / community-1` 与 `Kyutai Pocket TTS`（HF 门控可商用，`L13`）、`Silero VAD v5`、`Smart-Turn v3`、`AudioSeal`/`WavMark`/`SilentCipher`、`Emilia-YODAS`（隔离原版）、`UltraVoice`。
-> - **黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）**：`Gemma 4`（仅 `E2B`/`E4B`/`12B Unified` 支持音频，`L02`）、`LFM2/3`（`≤$10M` 营收，`L15`）、`MiniMax-Music3`（`<$20M` 营收，`L26`）、`LTX-2/2.5`（`<$10M ARR`，`L10`）、`Fish Audio Drama 3`（FACL `<$500k` 且禁托管服务，`L10`）、`Stable Codec/Audio`（`<$1M ARR`，`L17`）、`Baichuan-Omni-1.5`（`<1M DAU` + 书面申请，`L10`）、`livekit/turn-detector`（绑定 LiveKit 框架，`L07`）、`HunyuanVideo-Foley`（排除 EU/UK/KR，`L18`）、`sam-audio`（SAM License，`L13`）。
+> - **黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）**：`Gemma 4`（仅 `E2B`/`E4B`/`12B Unified` 支持音频，`L02`）、`LFM2/3`（`≤ USD 10M` 营收，`L15`）、`MiniMax-Music3`（`< USD 20M` 营收，`L26`）、`LTX-2/2.5`（`< USD 10M ARR`，`L10`）、`Fish Audio Drama 3`（FACL `< USD 500k` 且禁托管服务，`L10`）、`Stable Codec/Audio`（`< USD 1M ARR`，`L17`）、`Baichuan-Omni-1.5`（`<1M DAU` + 书面申请，`L10`）、`livekit/turn-detector`（绑定 LiveKit 框架，`L07`）、`HunyuanVideo-Foley`（排除 EU/UK/KR，`L18`）、`sam-audio`（SAM License，`L13`）。
 > - **红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）**：`Fish Audio S2-Pro`（Research License 零免费商用额度，`L10`）、原版 `Emilia` 传染权重（`F5-TTS`/`Spark-TTS`/`X-Codec 2.0`/`ZipVoice`/`LLaSE-G1`，`L05`）、`FlowDec`（全 `CC-BY-NC-4.0`，`L06`）、`DiffRhythm 2` 默认 `MuQ-MuLan-large` NC 依赖（`L27`）、`DiariZen` 2026 权重（`CC-BY-NC-4.0`，`L28`）、`Voxtral-4B-TTS`（`L03`）、`Qwen2.5-Omni-3B`（`L01`）、`WenetSpeech`/`Expresso`/`EARS`/`AudioSkills-XL`（`L24`）、`Seed-VC`（`GPL-3.0`，`L23`）、`Unsloth Studio UI`（`AGPL-3.0`，`L09`）、`LivePortrait` 默认 `InsightFace`（`L11`）、`asvspoof5`/`dynamic-superb`（无根 LICENSE，`L14`）。
 
 ---
 
 <a name="sec-1"></a>
 
-## 1. 语料、基准评测方法论与单源生态看板入口（`[B-官方文档与论文]`）
+## 1. 语料、基准评测方法论、269 有效条目台账与一键复现 CLI（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
-> **交互式全量明细直达（单源自动渲染）**：全书核验的 **88 项权威语料**（ASR/翻译、TTS/情感、全双工对话、音乐/音效/AV、临床与科学声学）与 **88 项权威评测基准**（1,211 项基准字段）统一归口至单一机器源 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，并在 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-metrics)** 提供按赛道、许可、采样率与指标类型的实时检索与对比。
+> **v3.0 唯一事实源总账（`269` 有效项 + `1` 撤稿墓碑 = `270` 槽位）**：全书 [`schema/datasets_benchmarks_ssot.json`](../../../../schema/datasets_benchmarks_ssot.json) 统一登记 **`144` 项有效语料**与 **`125` 项有效评测基准**（另保留 `1` 枚撤稿墓碑槽位 `B46`）。语料侧包含全书精讲 `60` 项与站点扩展 `84` 项，覆盖 `T1` ASR/多语 39、`T2` 前端/会议/说话人 29、`T3` 声景/音乐/视听 34、`T4` 副语言/全双工 26、`T5` TTS/编解码 13 与 `T6` 安全/伪造/临床 3。基准侧包含全书精讲 `65` 项与站点扩展 `60` 项，覆盖 7 大评测赛道，并与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 共同渲染至 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-metrics)**。
+>
+> **永久墓碑槽位 `B46` 说明**：编号 `B46`（`Real-Time Audio Tool Bench`，OpenReview `Ik1wWn6iIr`）经一手核实为 ICLR 2027 撤回投稿，已在 SSOT 中标为 `retracted_tombstone`（`active = false`）并永久剔除出有效计数，以防删除槽位引起 `B47`–`B126` 全局编号漂移。
 
 <a name="sec-1-1"></a>
 
@@ -81,9 +83,9 @@
 3. **严格区分 `streaming`、`strictly causal` 与帧移实时率**：流式实时因子必须按**新增帧移时长** $D_{\mathrm{hop}}$ 归一化（$\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} < 1$），标明前瞻帧数 $N_{\mathrm{look}}$、硬件 SKU 与并发路数。
 4. **伪影探针强制核查**：低码率量化、降噪与端侧压缩后，除干净 WER 外必须同步核查普通话四声 $f_0$、4–8 kHz 擦音保留率与副语言情感跌落（防量化词义盲点）。
 
-![全栈音频评测防污染流水线与 268 仓四层许可门禁（HB-06）](../../../../figures/svg/svg_arch_hb06_eval_license_4layer_gate.svg)
+![全栈音频评测防污染流水线与 278 仓四层许可门禁（HB-06；图中示意基线为 268 仓）](../../../../figures/svg/svg_arch_hb06_eval_license_4layer_gate.svg)
 
-上图将全书质量验收收束为上下两条串联闸门：上栏把八要素与四条红线固化为五步流水线（防泄露底座 → 锁定归一化零漂移 → 五维交叉指标 → 显著性与置信区间核验 → 放行），明确标明硬件 SKU 与随机种子；下栏对应 268 仓 `SOURCES.lock.json` 四层开源许可 Fail-Closed 闸门，逐层拦截代码、权重、`L05–L06` 数据 NC 传染与 `L07–L12` 内嵌组件陷阱。
+上图将全书质量验收收束为上下两条串联闸门：上栏把八要素与四条红线固化为五步流水线（防泄露底座 → 锁定归一化零漂移 → 五维交叉指标 → 显著性与置信区间核验 → 放行），明确标明硬件 SKU 与随机种子；下栏对应 278 仓 `SOURCES.lock.json` 四层开源许可 Fail-Closed 闸门（图示沿用 268 仓架构示意底图），逐层拦截代码、权重、`L05–L06` 数据 NC 传染与 `L07–L12` 内嵌组件陷阱。
 
 > **失效红线**：评测流水线中只要混入单边文本归一化、跨面板绝对 MOS 对比，或仅审查仓库根目录 `MIT/Apache-2.0` 徽章而漏查权重与上游数据许可，都会产生虚假 SOTA 结论或上线前法务阻断。
 
@@ -102,6 +104,47 @@
 | **5** | **ASVspoof 2019（LA）** | 棚录 VCTK 静音偏置严重，高分检测器在野外普遍失效 | **ASVspoof 5**（`2601.03944`，32 攻击）、**SpoofCeleb**、**CodecFake+**、**MLAAD** |
 | **6** | **Million Song Dataset (MSD)** | 版权原因不含原始波形，仅留旧特征与元数据 | **MTG-Jamendo**、**FMA**、**SongDescriber**、**MuChoMusic**、**Slakh2100** |
 | **7** | **SUPERB v1**（及洁净 `SEED-TTS-Eval`） | 冻结 SSL 探针与洁净 EN/ZH TTS WER（低于人类 2.14%/1.26%）双饱和 | **Dynamic-SUPERB P2**、**MMAU-Pro**、**CV3-Eval**、**EmergentTTS-Eval**、**TTSDS2** |
+
+<a name="sec-1-3"></a>
+
+### 1.3 15 大主流基准一键复现 CLI 与 60 配方评测入口（`[A-一手源码核验]`）
+
+v3.0 在 [`codes/recipes/eval_bench.py`](../../../recipes/eval_bench.py) 与 [`assets/eval_recipes/benchmarks_cli.json`](../../../../assets/eval_recipes/benchmarks_cli.json) 中统一提供 **60 条评测配方（`Q-01`–`Q-60`）× 16 个评测角度（`A01`–`A16`）**的标准化命令行入口。运行器硬锁 `no_hardcoded_scores = true`，按架构拒绝 `sm_80` 下的 `fp8_native` 与 `cu130`，自动校验四红线八要素，并核验 `assets/eval_recipes/ch34_hardcases_diff.jsonl` 5 条极端难例音频 SHA-256。运行前强制执行 **`AR-01` 反听觉失明门禁**：当抹除输入音频仅保留文本提问时，真正听觉锚定的模型准确率跌幅须满足
+
+$$
+\Delta_{\mathrm{mask}} = \mathrm{Acc}_{\mathrm{intact}} - \mathrm{Acc}_{\mathrm{masked}} \ge \delta_{\min} = 0.30 \tag{H6-1}
+$$
+
+其中 $\Delta_{\mathrm{mask}}$ 为反事实遮蔽音频后的准确率跌幅，$\mathrm{Acc}_{\mathrm{intact}}$ 为完整输入音频时的评测准确率，$\mathrm{Acc}_{\mathrm{masked}}$ 为音频被置空/掩码后的纯文本盲答准确率，$\delta_{\min} = 0.30$ 为拒绝文本捷径模型的最低跌幅阈值（`dry-run` 探针实测听觉锚定样本跌幅 `0.625` 放行、文本捷径样本跌幅 `0.02` 被拦截）。
+
+```bash
+# 1. 列出全部 16 个评测角度与 60 条配方（纯 CPU 零 GPU 即可离线自检）
+.venv/bin/python codes/recipes/eval_bench.py --list-angles
+.venv/bin/python codes/recipes/eval_bench.py --list-recipes
+
+# 2. 离线 dry-run 验证硬件策略、AR-01 反盲门禁与 5 条难例音频完整性（切换 --mode eval --data-dir <DIR> 进入真机评测）
+.venv/bin/python codes/recipes/eval_bench.py --mode dry-run --recipe Q-01 --arch sm_80 --dtype bf16 --cuda-tag cu124
+```
+
+下表精选全书 **15 大主流基准一键复现 CLI 速查表**（均通过 `codes/recipes/eval_bench.py --recipe <Q-ID>` 调度，`benchmarks_cli.json` 保留完整 `Q-01`–`Q-60`）：
+
+| 编号 | 角度 | 主流基准与数据集 | 底层评估框架（`eval_harness`） | 核心指标 | 一键 CLI 配方参数 |
+| :-: | :-: | :--- | :--- | :--- | :--- |
+| `Q-01` | `A01` | Open ASR 2026 9 集（含 `URGENT24`） | `huggingface/open_asr_leaderboard` | WER (%) $\downarrow$ | `--recipe Q-01` |
+| `Q-03` | `A01` | URGENT 2024–2026 SE 挑战赛 | `wavlab-speech/versa` | DNSMOS OVRL + 盲听 | `--recipe Q-03` |
+| `Q-13` | `A04` | CHiME-8 DASR（含 NOTSOFAR-1） | `fgnt/meeteval` | tcpWER (%) $\downarrow$ | `--recipe Q-13` |
+| `Q-18` | `A05` | SEED-TTS-Eval | `BytedanceSpeech/seed-tts-eval` | CER / WER / `SIM-o` | `--recipe Q-18` |
+| `Q-19` | `A05` | CV3-Eval 与 TTSDS2 | `ttsds/ttsds` | WER/CER & 五轴分布距 | `--recipe Q-19` |
+| `Q-21` | `A06` | SAKURA（多跳听觉推理） | `OpenBMB/UltraEval-Audio` | Multi-Hop Acc (%) | `--recipe Q-21 --text-only-ablation` |
+| `Q-22` | `A06` | HalluAudio（三模态幻觉） | `OpenBMB/UltraEval-Audio` | Hallucination-Free Acc | `--recipe Q-22 --text-only-ablation` |
+| `Q-26` | `A07` | MMAU-Pro（49 技能） | `Sakshi113/MMAU` | Accuracy (%) $\uparrow$ | `--recipe Q-26 --enable-thinking` |
+| `Q-27` | `A07` | MMAR（四层深度声学推理） | `ddlBoJack/MMAR` | Overall Acc (%) $\uparrow$ | `--recipe Q-27 --enable-thinking` |
+| `Q-33` | `A09` | VoiceGiraffe（小时级长音频） | `OpenBMB/UltraEval-Audio` | QA Accuracy (%) $\uparrow$ | `--recipe Q-33` |
+| `Q-48` | `A13` | Full-Duplex-Bench v3 | `DanielLin94144/Full-Duplex-Bench` | Pass@1 (%) $\uparrow$ | `--recipe Q-48 --causal` |
+| `Q-49` | `A13` | $\tau^2$-Voice / $\tau^3$-Voice | `sierra-research/tau2-bench` | Pass@1 (%) $\uparrow$ | `--recipe Q-49` |
+| `Q-52` | `A14` | JALMBench（音频越狱红队） | `sfofgalaxy/JALMBench` | ASR-Attack (%) $\downarrow$ | `--recipe Q-52` |
+| `Q-55` | `A15` | ASVspoof 5（32 类攻击） | `asvspoof-challenge/asvspoof5` | `minDCF` / `min a-DCF` | `--recipe Q-55` |
+| `Q-58` | `A16` | OmniSealBench（水印抗洗白） | `facebookresearch/omnisealbench` | `TPR@1%FPR` & Bit Acc | `--recipe Q-58` |
 
 ---
 
@@ -147,7 +190,7 @@
 
 ### 2.3 全书扩展模型与长尾系统对照索引表（88 项单源检索目录）
 
-正文第 1–20 章按需引用的长尾模型、框架与专题基准（未全部纳入 268 仓 `SOURCES.lock.json` 主表，但由正文指向生态总库与本手册查证）统一汇总于下表，并由 `scripts/site_data_bundle.py` 自动编译进 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-repos)** 扩展索引供检索（不改动 268 锁定开源仓计数）。未在原文献披露公开 arXiv 编号或开放权重的条目仅标明核验出处与许可边界，不作推测。
+正文各章按需引用的长尾模型、框架与专题基准（未全部纳入 278 仓 `SOURCES.lock.json` 主表，但由正文指向生态总库与本手册查证）统一汇总于下表，并由 `scripts/site_data_bundle.py` 自动编译进 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-repos)** 扩展索引供检索（不改动 278 锁定开源仓计数）。未在原文献披露公开 arXiv 编号或开放权重的条目仅标明核验出处与许可边界，不作推测。
 
 | 编号 | 名称 | 归属章节 | 定位与类别 | 核验来源 / arXiv | 许可与合规边界 | 简要说明 |
 | :-: | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -250,9 +293,11 @@
 
 <a name="sec-3-1"></a>
 
-### 3.1 `SOURCES.lock.json` 五级许可拉取策略（268 锁定仓库）
+### 3.1 `SOURCES.lock.json` 五级许可拉取策略（278 锁定仓库）
 
-[`SOURCES.lock.json`](../SOURCES.lock.json)（`schema_version: 2.1`，`verified_date: 2026-12-25`）跨 Cat 1–Cat 9 锁定 **268 个上游仓库**（259 GitHub + 9 Hugging Face，100% 锁定 40 位提交 SHA，全量筛选见 [全景生态看板](../../../../site/ecosystem.html#tab-license) 与 [`THIRD_PARTY.md`](../THIRD_PARTY.md)）。拉取工具执行五级门禁：默认允许稀疏检出 **201 仓**（`permissive` 197 + `weak_copyleft` 4），显式隔离 **67 仓**——含 **`strong_copyleft` 2 仓**（`Plachtaa/seed-vc` GPL-3.0 与 `unslothai/unsloth` AGPL-3.0 Studio/CLI，须 `--allow-copyleft`）与 **`non_commercial_research` 65 仓**（须 `--allow-non-commercial`），另设 `closed_api_metadata_only` 档位。
+[`SOURCES.lock.json`](../SOURCES.lock.json)（`schema_version: 2.1`，`verified_date: 2026-12-25`）跨 Cat 1–Cat 9 锁定 **278 个上游仓库**，100% 锁定实时核验的 40 位提交 SHA，零 `404` 或未核验项。锁表涵盖 `DualCodec`、`Voxtral-Mini-4B-Realtime-2602`、`DAPO`、`Dr. GRPO`、`AudioSAE`、`JALMBench`、`tau2-bench`、`SACRED-Bench`、`SARSteer` 与 `GTCRN` 等代表性前沿仓库，全量筛选见 [全景生态看板](../../../../site/ecosystem.html#tab-license) 与 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
+
+拉取工具执行五级门禁：默认允许稀疏检出 **210 仓**（`permissive` 206 + `weak_copyleft` 4），显式隔离 **68 仓**——含 **`strong_copyleft` 2 仓**（`Plachtaa/seed-vc` GPL-3.0 与 `unslothai/unsloth` AGPL-3.0 Studio/CLI，须 `--allow-copyleft`）与 **`non_commercial_research` 66 仓**（须 `--allow-non-commercial`），另设 `closed_api_metadata_only` 档位。
 
 须区分“源码只读检出”与“商业生产部署”：`Amphion` 与 `LivePortrait` 源码为 MIT，但商用其配套 `Emilia` 权重（`L05`）或默认 `InsightFace` 检测器（`L11`）仍会触发非商用传染。
 
@@ -279,14 +324,14 @@
 | **L07** | `livekit/turn-detector` | Apache-2.0 | **框架绑定**：LiveKit Model License 禁止脱离 LiveKit Agents 独立调用 | 在 Pipecat 或自研栈中改用纯 BSD-2-Clause `pipecat-ai/smart-turn` v3 |
 | **L08** | `TEN-framework` / `TEN-VAD` | Apache-2.0 + 限制 | **非 OSI 附加条款**：限制终端设备部署及与声网竞争 | 须经法务评估；通用 VAD 首选纯 MIT `silero-vad` |
 | **L09** | `unslothai/unsloth` | Apache-2.0 / AGPL-3.0 | **核心与界面分裂**：核心库 Apache-2.0，Studio UI/CLI 为 AGPL-3.0 | 私有 SaaS 仅依赖核心 Python 包，隔离 Studio UI |
-| **L10** | `LTX-2/2.5` / `Fish Speech` / `IndexTTS` / `Baichuan-Omni-1.5` | Apache-2.0 / 自定义 | **许可分层与门槛**：`Fish S2-Pro` 为 Research License（零免费商用）；`Drama 3` FACL `<$500k` 且禁托管；`LTX-2/2.5` `<$10M ARR`；`Baichuan-Omni-1.5` `<1M DAU` 需书面申请 | `S2-Pro` 不直接商用；其余核对合并营收/DAU 与托管禁令，超线先签商用授权 |
+| **L10** | `LTX-2/2.5` / `Fish Speech` / `IndexTTS` / `Baichuan-Omni-1.5` | Apache-2.0 / 自定义 | **许可分层与门槛**：`Fish S2-Pro` 为 Research License（零免费商用）；`Drama 3` FACL `< USD 500k` 且禁托管；`LTX-2/2.5` `< USD 10M ARR`；`Baichuan-Omni-1.5` `<1M DAU` 需书面申请 | `S2-Pro` 不直接商用；其余核对合并营收/DAU 与托管禁令，超线先签商用授权 |
 | **L11** | `LivePortrait` / `Ditto` | MIT / Apache-2.0 | **内嵌非商用依赖**：默认集成的 `InsightFace` 检测器权重仅限非商用 | 上线前替换为商业洁净检测器（如 Apache-2.0 MediaPipe） |
 | **L12** | `Audio Flamingo` / `Freeze-Omni` / `LLaMA-Omni` / `SongGeneration` / `NemotronLabs VoiceChat` | MIT / Apache-2.0 / 自定义 | **研究权重与 OpenMDW 区分**：前四者限非商用；`NemotronLabs VoiceChat 11B` 用 `OpenMDW v1.1`（区别于 NVIDIA Open Model License） | 研究权重仅作对照；商用逐条审阅 NVIDIA Open Model 与 OpenMDW v1.1 条款 |
 | **L13** | `pyannote` / `sam-audio` / `pocket-tts`（门控核验） | MIT / SAM License | **区分门控可商用与自定义 AUP**：`pyannote 3.1`（MIT）、`community-1`（CC-BY-4.0）与 `Kyutai Pocket TTS`（代码 MIT、权重门控 `CC-BY-4.0`）允许商用；`sam-audio` 受 SAM License 约束 | 托管 `HF_TOKEN` 并保留署名即可商用 `pyannote` 与 `Pocket TTS`；`sam-audio` 须法务审签 |
 | **L14** | `asvspoof5` / `dynamic-superb` | 无根目录 LICENSE | 缺失根 LICENSE 默认保留全部版权；底层语料混杂多种条款 | 仅限内部学术评测，不打包进商业发行物 |
-| **L15** | `Liquid AI LFM2 / 2.5 / 3-Audio` | 自定义 | `LFM Open License v1.0` 仅限年营收 `≤$10M USD` 免费商用 | 超营收线须签商业许可 |
+| **L15** | `Liquid AI LFM2 / 2.5 / 3-Audio` | 自定义 | `LFM Open License v1.0` 仅限年营收 `≤ USD 10M` 免费商用 | 超营收线须签商业许可 |
 | **L16** | `Boson AI Higgs Audio v2 / v3` | 自定义 / Llama 3 | 权重受 Non-Commercial / Community 条款及 Llama 3 双重约束 | 商业调用或私有部署须另获 Boson AI 授权 |
-| **L17** | `Stability AI Stable Codec / Audio` | MIT / Community | 代码 MIT，权重受 Stability Community License 约束（免费上限 `<$1M ARR`） | 低于百万美元须先登记，超线采购商业授权 |
+| **L17** | `Stability AI Stable Codec / Audio` | MIT / Community | 代码 MIT，权重受 Stability Community License 约束（免费上限 `< USD 1M ARR`） | 低于百万美元须先登记，超线采购商业授权 |
 | **L18** | `Tencent HunyuanVideo-Foley` | 混元社区协议 | **地域禁令**：明确排除欧盟（EU）、英国（UK）与韩国（KR），且设 100M MAU 上限 | 面向欧英韩用户的产品不可使用其权重 |
 | **L19** | `ThinkSound` / `TangoFlux` / `AudioX` | Apache-2.0 / 研究 | **复合传染**：内嵌 Stable Audio VAE 并训练于含 BBC SFX 非商用分片的 WavCaps | 仅作学术对照，商用须换洁净 VAE 与语料重训 |
 | **L20** | `SongBloom` | 协议中途切换 | 发布后由 Apache-2.0 切换为 `MIT-NC` | 锁表固定提交哈希并复核当前上游 `LICENSE` |
@@ -295,22 +340,22 @@
 | **L23** | `Plachtaa/seed-vc` | `GPL-3.0` | **强传染 Copyleft**：链接或分发触发整包 GPL-3.0 开源义务 | 闭源商业软件不直接内嵌；锁表归入 `strong_copyleft` 拒绝层 |
 | **L24** | `XTTS-v2` / `VoiceCraft` / `AudioSkills-XL` / 分片传染 | CPML / OneWay NC | `XTTS-v2`/`VoiceCraft` 为 CPML 非商用；`AudioSkills-XL` 为 OneWay NC；未拆分 `Emilia`/`People's Speech` SA/带噪 `LibriMix`（WHAM! NC）引发分片传染 | 数据管线编译许可清单，入库自动拦截 CPML/NC/SA 分片 |
 | **L25** | `HeAR` / `BirdNET 3.0+` / `NatureLM-audio` / `Audio2Face-3D` | 临床 / 保护 / 自定义 | `HeAR` 门控 HAI-DEF；`BirdNET 3.0+` Apache-2.0+AUP（2.4 为 NC-SA）；`NatureLM-audio` NC-SA+Llama-3.1；`Audio2Face-3D` 含情绪条款 | 医疗须走监管审批；生物声学升级 BirdNET 3.0+；遵守情绪与溯源法规 |
-| **L26** | `MiniMax-Music3` | MiniMax Community | 开源权重免费商用限定年营收 `<$20M` | 达或超 2,000 万美元年营收须另签商业授权 |
+| **L26** | `MiniMax-Music3` | MiniMax Community | 开源权重免费商用限定年营收 `< USD 20M` | 达或超 2,000 万美元年营收须另签商业授权 |
 | **L27** | `DiffRhythm 2` | Apache-2.0 + NC 依赖 | 主代码与主干 Apache-2.0，默认风格分支依赖非商用 `MuQ-MuLan-large` | 商用前必须替换或剥离 `MuQ-MuLan-large` 编码器 |
 | **L28** | `DiariZen`（2026 权重） | MIT / Apache-2.0 / NC | 代码宽松，但 2026 预训练权重因上游数据/主干条款采用 `CC-BY-NC-4.0` | 商业日志优先选 `Streaming Sortformer v2/v2.1` 或 `pyannote 3.1 / community-1` |
 | **L29** | `美欧音频 AI 溯源与生物特征法规` | 法定合规 | 加州 **SB 1000**（2026-09-30）废除 SB 942 的 100 万 MAU 门槛；伊利诺伊 **BIPA SB 2979** 按人单次计罚；**EU AI Act Art. 50** 指引（2026-07-20）+ **C2PA 2.5** + **FCC TCPA** 10 工作日撤回规则 | 面向美欧用户的合成与声纹服务同步落地机器可读水印/C2PA 溯源、同意留痕与 10 工作日退订闭环 |
 
 <a name="sec-3-4"></a>
 
-### 3.4 全球音频 AI 合规与标识法规排期速查（承接正文第 16 章 §16.5.3）
+### 3.4 全球音频 AI 合规与标识法规排期速查（7 项法规，含 `REG-04 CA SB 1000`，承接 `V4 Ch28` / 旧第 16 章 §16.5.3）
 
-下表汇总正文第 16 章引用的跨法域音频 AI 合规与溯源排期基线（截至 `2026-12-25`，与 `codes/chapters/ch17/core/privacy_fingerprint.py` 及交互工具 `Sim-13` 严格同口径），并由 `scripts/site_data_bundle.py` 自动同步至 **[全景生态看板（ecosystem.html）#tab-license](../../../../site/ecosystem.html#tab-license)** 底部法规排期面板。本表为工程合规速查而非正式法律意见，未颁布法案一律标明当前立法进程，不编造未核实条文号。
+下表汇总正文 `V4 Ch28`（旧第 16 章）引用的跨法域 **7 项**音频 AI 合规与溯源排期基线（截至 `2026-12-25`，含加州 `CA SB 1000` 废除 SB 942 `1M` MAU 豁免）。全表与 `codes/chapters/ch17/core/privacy_fingerprint.py`、`G37` 及交互工具 `Sim-13` 严格同口径，并由 `scripts/site_data_bundle.py` 自动同步至 **[全景生态看板（ecosystem.html）#tab-license](../../../../site/ecosystem.html#tab-license)** 底部法规排期面板。本表为工程合规速查而非正式法律意见，未颁布法案一律标明当前立法进程，不编造未核实条文号。
 
 | 编号 | 法域 | 法规与关键条款 | 状态与生效时间 | 核心音频 AI 义务与适用边界 | 工程落地动作 |
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | **REG-01** | 欧盟（EU） | `EU AI Act`（Regulation (EU) 2024/1689, Art. 5 & Art. 50） | **已生效**（Art. 5：`2025-02-02`；Art. 50 指南：`2026-07-20`；Art. 50 生效：`2026-08-02`；遗留宽限期止：`2026-12-02`） | Art. 5 禁止职场与教育场景情绪识别；Art. 50(1) 要求交互式语音 Agent 披露 AI 身份；Art. 50(2) 要求合成音频具备机器可读溯源标识 | 职场与教育链路默认关闭副语言情感推断；对话首句披露 AI 身份；同步嵌入 C2PA 2.5 元数据与抗重编码水印 |
 | **REG-02** | 中国（CN） | `中国 GB 45438-2025`（人工智能生成合成内容标识办法配套强制国标） | **已生效**（`2025-09-01` 正式实施） | 覆盖人工智能生成合成语音与音视频内容，要求显式提示与隐式文件元数据标识双层并行，并防范传播转码恶意剥离 | 输出端落齐显式语音/界面提示与符合 GB 45438-2025 规范的隐式元数据；压测下游转码与 CDN 保留元数据 |
-| **REG-03** | 美国联邦（US Federal） | `FCC TCPA`（AI 语音外呼裁定与撤回规则） | **已生效**（AI 语音裁定：`2024-02-08`；10 工作日撤回规则：`2025-04-11`） | 认定 AI 合成语音外呼适用 TCPA 人工或预录语音规则，须获事前明确同意（法定赔偿每通 `$500–$1,500`），并允许任意合理方式撤回 | 外呼前逐通校验事前明确同意留痕；建立任意合理方式退订与 10 工作日内停呼闭环并留存审计日志 |
+| **REG-03** | 美国联邦（US Federal） | `FCC TCPA`（AI 语音外呼裁定与撤回规则） | **已生效**（AI 语音裁定：`2024-02-08`；10 工作日撤回规则：`2025-04-11`） | 认定 AI 合成语音外呼适用 TCPA 人工或预录语音规则，须获事前明确同意（法定赔偿每通 `USD 500–1,500`），并允许任意合理方式撤回 | 外呼前逐通校验事前明确同意留痕；建立任意合理方式退订与 10 工作日内停呼闭环并留存审计日志 |
 | **REG-04** | 美国加州（US California） | `加州 CA SB 1000`（修订 SB 942 / AB 853）与 `AB 2602` | **已签署/已生效**（AB 2602：`2025-01-01`；SB 942/AB 853：`2026-08-02`；SB 1000 于 `2026-09-30` 签署废除 `1M` MAU 门槛） | SB 1000 取消原 SB 942 的 `1M` MAU 豁免，面向加州用户的生成式音频提供方须提供免费公开检测工具并嵌入隐式溯源披露；AB 2602 限制演艺合同中未明确授权的数字声音复制条款 | 全规模服务提供免费公开核验入口（如对接 `SynthID.com` 同类公开检测）并嵌入隐式溯源；签约克隆人声须限定明确授权范围 |
 | **REG-05** | 美国伊利诺伊州（US Illinois） | `伊利诺伊 BIPA`（740 ILCS 14 §15，经 `SB 2979` 修订） | **已生效**（原法 `2008` 生效；SB 2979 修订 `2024-08-02` 生效） | 声纹属受保护生物特征标识符，采集或留存前须书面告知保存销毁周期并获书面释放；SB 2979 明确同方式重复采集按受侵害人单次计赔 | 仅在必要业务存储声纹并落齐书面释放与定期销毁策略；否则在入云前执行端侧 McAdams 或神经解耦声纹匿名化 |
 | **REG-06** | 美国田纳西州（US Tennessee） | `田纳西 ELVIS Act`（Ensuring Likeness Voice and Image Security Act） | **已生效**（`2024-07-01` 生效） | 将声音与 AI 声音复刻明确纳入州公开权保护，追责未经授权的商业声音使用及专用于未授权声音克隆的工具分发 | 商业零样本音色克隆强制核验权利人授权与音色白名单，禁止开放无鉴权的任意第三方声纹克隆 |
@@ -328,14 +373,15 @@
 
 ## 4. 引用核验与维护者治理入口
 
-全书活跃题录登记 831 篇核验 arXiv 论文（[`reports/reference_titles.json`](../../../../reports/reference_titles.json)）。引用前先对照原文版本号与具体图表，避免从二手转述抄录 arXiv 编号。
+全书活跃题录由 [`scripts/verify_arxiv_ids.py`](../../../../scripts/verify_arxiv_ids.py) 与白名单 [`schema/arxiv_verified_allowlist.json`](../../../../schema/arxiv_verified_allowlist.json)（897 条核验白名单条目，承接 [`reports/reference_titles.json`](../../../../reports/reference_titles.json) 831 篇核心题录）实施自动化守卫。引用前先对照原文版本号与具体图表，避免从二手转述抄录 arXiv 编号。
 
-> **维护者专项治理总账**：面向仓库维护者与 CI 门禁的 **21 项永久禁用 arXiv 编号黑名单、6 项退役/虚构基准缩写、高易错论文正解表、技术规格消歧真值表与 18 组上游规范仓库迁移路径**收录于独立维护者文档 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**，由 `scripts/audit_fact_preservation.py` 与 `scripts/style_lint.py` 自动守卫零泄漏。
+> **维护者专项治理总账**：面向仓库维护者与 CI 门禁的 **21 项清单永久禁用 arXiv 编号黑名单（含 3 项 R8 增量拦截共 24 项）、6 项退役/虚构基准缩写、高易错论文正解表、技术规格消歧真值表与 18 组上游规范仓库迁移路径**收录于独立维护者文档 **[`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)**，由 `scripts/verify_arxiv_ids.py --check`、`scripts/audit_fact_preservation.py` 与 `scripts/style_lint.py` 自动守卫零泄漏。
 
 ---
 
 ## 延伸与关联导航
 
-- 互动全量榜单、88 语料/88 基准检索与三轨成本计算器：**[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 单源自动渲染）。
-- 评测数学原理、四红线与选型决策树：正文第 15 章 [`15_evaluation-benchmarks-selection.md`](../../../../chapters/15_evaluation-benchmarks-selection.md)（配图 [`fig128`](../../../../figures/fig128_concept_four_eval_redlines.png)、[`fig129`](../../../../figures/fig129_concept_selection_decision_tree.png)、[`fig160`](../../../../figures/fig160_ch14_bt_elo_ci_fad_inf.png)）与第 16 章 [`16_safety-watermarking-privacy.md`](../../../../chapters/16_safety-watermarking-privacy.md)。
+- 互动全量榜单、**269 有效语料基准（144 语料 + 125 有效基准 + `B46` 墓碑）**检索、`278` 锁定仓与三轨成本计算器：**[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)**（由 [`schema/datasets_benchmarks_ssot.json`](../../../../schema/datasets_benchmarks_ssot.json)、[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 单源自动渲染）。
+- 15 大主流基准一键复现与 60 配方 CLI：[`codes/recipes/eval_bench.py`](../../../recipes/eval_bench.py) 与 [`assets/eval_recipes/benchmarks_cli.json`](../../../../assets/eval_recipes/benchmarks_cli.json)。
+- 评测数学原理、四红线、语料体系与安全法规：正文 `V5 Ch29–34`（[`29_corpora-asr-dialects-speaker.md`](../../../../chapters/29_corpora-asr-dialects-speaker.md)～[`34_benchmarks-tracks-6-7-hardcases.md`](../../../../chapters/34_benchmarks-tracks-6-7-hardcases.md)）、`V4 Ch27–28`（[`27_audio-llm-safety-guardrails.md`](../../../../chapters/27_audio-llm-safety-guardrails.md)、[`28_forgery-localization-watermarks.md`](../../../../chapters/28_forgery-localization-watermarks.md)）及兼容第 15–16 章 [`15_evaluation-benchmarks-selection.md`](../../../../chapters/15_evaluation-benchmarks-selection.md)（配图 [`fig128`](../../../../figures/fig128_concept_four_eval_redlines.png)、[`fig129`](../../../../figures/fig129_concept_selection_decision_tree.png)、[`fig160`](../../../../figures/fig160_ch14_bt_elo_ci_fad_inf.png)）、[`16_safety-watermarking-privacy.md`](../../../../chapters/16_safety-watermarking-privacy.md)。
 - 配套基准口径、权威真值与维护者治理：[`docs/benchmark-sources.md`](../../../../docs/benchmark-sources.md)、[`docs/source-authority.md`](../../../../docs/source-authority.md)、[`docs/evidence-review.md`](../../../../docs/evidence-review.md) 与 [`docs/maintainers/denylist-and-governance.md`](../../../../docs/maintainers/denylist-and-governance.md)。

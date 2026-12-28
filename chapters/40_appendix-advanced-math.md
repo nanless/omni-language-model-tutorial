@@ -4,7 +4,7 @@
 
 > **卷七定位与分级阅读契约**：本附录隶属 **Vol.7 习题与附录卷**，专门承接正文 41 篇（Vol.0～Vol.6）中标注 `T3` 下沉的高阶数学证明，绝不向初级读者倒灌推导焦虑。全篇完整继承原有六大高阶证明模块，并补足全书六大新增核心定理（`C-N1`～`C-N6`）的零跳步证明、退化极限自检与失效边界。
 >
-> **手册、内核与实验联动**：分布式 RL 配方见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-3-1)，验证套件见 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md#sec-2-4)；零 GPU 核包括 [证明核验程序](../codes/chapters/appendix_c/verify_gate3.py)（`0.08 s` 复验六大模块，现行兼容参数 `--exercise E23-01..06`）与新增五核 [`g19`](../codes/kernels/g19_tmrope_3d_interleaved.py)、[`g21`](../codes/kernels/g21_gated_deltanet_wy.py)、[`g23`](../codes/kernels/g23_audiosae_sarsteer_svd.py)、[`g35`](../codes/kernels/g35_six_rlvr_kl_k3.py)、[`g39`](../codes/kernels/g39_otcfm_bimodal_euler_heun.py)；交互工具见 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html)、[Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html)。
+> **手册、内核与实验联动**：分布式 RL 配方见 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-3-1)，验证套件见 [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md#sec-2-4)；零 GPU 核包括 [证明核验程序](../codes/chapters/appendix_c/verify_gate3.py)（`0.08 s` 复验六大模块；`PYTHONPATH=. .venv/bin/python codes/chapters/appendix_c/verify_gate3.py`，兼容参数 `--exercise E23-01..06`）与新增五核 [`g19`](../codes/kernels/g19_tmrope_3d_interleaved.py)、[`g21`](../codes/kernels/g21_gated_deltanet_wy.py)、[`g23`](../codes/kernels/g23_audiosae_sarsteer_svd.py)、[`g35`](../codes/kernels/g35_six_rlvr_kl_k3.py)、[`g39`](../codes/kernels/g39_otcfm_bimodal_euler_heun.py)；交互工具见 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html)、[Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 与 [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html)。
 
 全篇展示公式统一使用附录 C 专属命名空间 `C-1` ～ `C-56` 连续递增，严格遵守 [附录 A](38_appendix-symbols-math.md) 的 137 条权威符号与 30 条红队防撞规则。具体区分正向流时间 $\tau$、逆向扩散时间 $\tau_{\mathrm{rev}}$ 与掩码时间 $\tau_{\mathrm{mask}}$；区分异步行为策略 $\pi_{\mathrm{beh}}$ 与旧快照 $\pi_{\mathrm{old}}$；并严格隔离良性正交基 $\mathbf{Q}_{\mathrm{safe}}$、注意力查询阵 $\mathbf{Q}$、吸收态生成元 $\mathbf{Q}_{\mathrm{abs}}$ 与轮次生成元 $\mathbf{Q}_{\mathrm{ctmc}}$。
 
@@ -35,9 +35,7 @@
 
 **二动作最优基线口算锚点**：设二动作策略 $\boldsymbol{\pi} = [\frac{4}{5}, \frac{1}{5}]^\top$、奖励 $\mathbf{r} = [2, 1]^\top$。得分向量 $\mathbf{s}_0 = [\frac{1}{5}, -\frac{1}{5}]^\top$、$\mathbf{s}_1 = [-\frac{4}{5}, \frac{4}{5}]^\top$ 的平方范数比为 $16:1$，按得分平方范数加权得最优基线 $b^* = \frac{\frac{4}{5}\cdot 2\cdot 1 + \frac{1}{5}\cdot 1\cdot 16}{\frac{4}{5}\cdot 1 + \frac{1}{5}\cdot 16} = \mathbf{\frac{6}{5}}$（低于均值基线 `1.8`）。代入验算，两分支梯度同为 $[\frac{4}{25}, -\frac{4}{25}]^\top$，方差精确归零；`verify_gate3.py` 四动作复现将迹方差由 `0.3506` 经均值基线 `0.1623` 压至 `0.1442`（期望偏差 `8.33e-17`）。
 
-<details data-pdf-mode="open-compact"><summary>前置推导：REINFORCE 得分恒等式与无偏基线引理（式 C-1）</summary>
-
-设 $\pi_\theta(y\mid x)>0$ 对 $\theta$ 可微且满足控制收敛条件，由 $\nabla_\theta\pi_\theta=\pi_\theta\nabla_\theta\ln\pi_\theta$ 及常数基线 $b(x)$ 概率和导数为零得：
+**前置推导——REINFORCE 得分恒等式与无偏基线引理（式 C-1）**：设 $\pi_\theta(y\mid x)>0$ 对 $\theta$ 可微且满足控制收敛条件，由 $\nabla_\theta\pi_\theta=\pi_\theta\nabla_\theta\ln\pi_\theta$ 及常数基线 $b(x)$ 概率和导数为零得：
 
 $$\begin{aligned}
 \nabla_\theta J(\theta)
@@ -48,8 +46,6 @@ $$\begin{aligned}
 \end{aligned} \tag{C-1}$$
 
 式中：$J(\theta)$ 为期望回报，$\pi_\theta(y\mid x)$ 为策略分布，$r(x,y)$ 为轨迹奖励，$b(x)$ 为常数基线。记 $\mathbf{s}_\theta=\nabla_\theta\ln\pi_\theta$ 与 $\hat{\mathbf{g}}_b=(r-b)\mathbf{s}_\theta$，对迹方差 $\mathbb{E}[\|\hat{\mathbf{g}}_b\|_2^2]-\|\nabla_\theta J\|_2^2$ 求 $b$ 的一阶导置零，结合二阶导严格为正得出唯一驻点式 `(C-2)`。
-
-</details>
 
 在得分二阶矩有限且非退化下，最小化 REINFORCE 迹方差的唯一最优常数基线为：
 
@@ -70,9 +66,7 @@ L^{\mathrm{CLIP}}(\theta) &= \mathbb{E}_{t}\!\left[\min\!\Big(\rho_t(\theta)\,\h
 
 式中：$\rho_t(\theta)=\pi_\theta(y_t\mid x,y_{<t})/\pi_{\mathrm{old}}(y_t\mid x,y_{<t})$ 为重要性比率，$\hat{A}_t$ 为估计优势，$\varepsilon_{\mathrm{clip}}\in(0,1)$ 为截断半径。仅在“正向推过头”或“负向压过头”两个象限锁零，反方向偏离保留全额纠偏梯度；同策略首步 $\rho_t=1$ 退化为标准策略梯度。
 
-<details data-pdf-mode="open-compact"><summary>前置推导：KL 正则吉布斯最优解与 DPO 配分消元（式 C-4）</summary>
-
-求解变分目标 $\max_{\pi}\ \mathbb{E}_{y\sim\pi}[r(x,y)] - \beta_{\mathrm{DPO}}\, D_{\mathrm{KL}}(\pi\,\|\,\pi_{\mathrm{ref}})$（$\beta_{\mathrm{DPO}}>0$）。在 $\pi\ll\pi_{\mathrm{ref}}$ 且 $Z(x)=\sum_y\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})<\infty$ 下，构造 $\pi^*(y\mid x)=\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})/Z(x)$ 并配凑得：
+**前置推导——KL 正则吉布斯最优解与 DPO 配分消元（式 C-4）**：求解变分目标 $\max_{\pi}\ \mathbb{E}_{y\sim\pi}[r(x,y)] - \beta_{\mathrm{DPO}}\, D_{\mathrm{KL}}(\pi\,\|\,\pi_{\mathrm{ref}})$（$\beta_{\mathrm{DPO}}>0$）。在 $\pi\ll\pi_{\mathrm{ref}}$ 且 $Z(x)=\sum_y\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})<\infty$ 下，构造 $\pi^*(y\mid x)=\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})/Z(x)$ 并配凑得：
 
 $$\begin{aligned}
 \mathbb{E}_{y\sim\pi}\!\left[\ln\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} - \frac{r(x,y)}{\beta_{\mathrm{DPO}}}\right]
@@ -81,8 +75,6 @@ r(x,y) &= \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid 
 \end{aligned} \tag{C-4}$$
 
 式中：$Z(x)$ 仅依赖输入 $x$，$\pi_{\mathrm{ref}}$ 为冻结参考策略。由吉布斯不等式知唯一极小点为 $\pi\equiv\pi^*$；胜负轨迹 $y_w,y_l$ 共享同一 $x$，作差时 $\beta_{\mathrm{DPO}}\ln Z(x)$ 精确相消。
-
-</details>
 
 在 Bradley–Terry 偏好假设且最优吉布斯策略可实现时，DPO 消去配分函数，得到难例权重 $\operatorname{sigmoid}(-m_\theta)$ 调制的自适应梯度：
 
@@ -122,17 +114,13 @@ $$\operatorname{Var}(\ln s_j) = \frac{\sigma_{\mathrm{jit}}^2}{L}, \qquad \opera
 
 **读图 85**：左图 `(a)` 中约 `15%` 抖动 Token 将 GRPO 比率方差推至 `0.444`，GSPO 几何均值 $s_j$ 将其压至 `0.0018` 并锁在 `[0.8, 1.2]`；右图 `(b)` 中 $k_3$ 逐点非负且较 $k_1$ 降噪 `62.5×`。
 
-<details data-pdf-mode="open-compact"><summary>前置推导与反例：Gumbel-Max 精确分布与直通估计极限偏差（式 C-9）</summary>
-
-由 $u_v\sim\mathcal{U}(0,1)$ 构造 $g_v=-\ln(-\ln u_v)$（CDF $F(x)=e^{-e^{-x}}$、密度 $f(x)=e^{-x-e^{-x}}$），利用通道独立性与换元 $w=Ce^{-g_c}$ 证得 Gumbel-Max 精确还原 Softmax 分布：
+**前置推导与反例——Gumbel-Max 精确分布与直通估计极限偏差（式 C-9）**：由 $u_v\sim\mathcal{U}(0,1)$ 构造 $g_v=-\ln(-\ln u_v)$（CDF $F(x)=e^{-e^{-x}}$、密度 $f(x)=e^{-x-e^{-x}}$），利用通道独立性与换元 $w=Ce^{-g_c}$ 证得 Gumbel-Max 精确还原 Softmax 分布：
 
 $$P\!\left(c = \arg\max_{v}(z_v + g_v)\right) = \int_{-\infty}^{+\infty} f(g_c) \prod_{v\ne c} F(z_c + g_c - z_v)\,\mathrm{d}g_c = \frac{e^{z_c}}{\sum_{v=1}^{V} e^{z_v}} \tag{C-9}$$
 
 式中：$z_v$ 为第 $v$ 项对数几率，$g_v$ 为独立标准 Gumbel 噪声。
 
 **直通估计极限偏差反例（`1/4` vs `3/8`）**：二分类 logit 差为 $a$，两独立 Gumbel 差 $G=g_1-g_0$ 服从标准逻辑斯蒂分布（密度 $f_G(0)=1/4$）。取软输出 $s=\operatorname{sigmoid}((a+G)/T_g)$、硬输出 $h=\mathbf{1}_{s>1/2}$ 与损失 $\mathcal{L}(y)=y^3$，硬期望 $\mathbb{E}[h^3]=\operatorname{sigmoid}(a)$ 在 $a=0$ 处真导数为 `1/4`。令 $u=s$ 代换且 $T_g\to 0^+$：软梯度积分 $\int_0^1 3u^2\cdot\frac{1}{4}\mathrm{d}u=\mathbf{1/4}$（无偏），而直通估计把硬输出代入 $\mathcal{L}'(h)=3h^2$ 得 $\int_{1/2}^1 3\cdot\frac{1}{4}\mathrm{d}u=\mathbf{3/8}$，存在不可消系统偏差（`verify_gate3.py` 复现为 `0.25` 对 `0.375`）。
-
-</details>
 
 DiffRO 借助温度 $T_g>0$ 的 Gumbel-Softmax 软松弛 $\tilde{y}_v$ 将冻结多任务奖励器的解析梯度反传至词表对数几率 $z_k$：
 
@@ -228,9 +216,7 @@ $$\mathbf{P}(\tau_{\mathrm{mask}}) = \mathbf{I} - \left(\sum_{k=1}^{\infty}\frac
 
 式中：$\Lambda(\tau_{\mathrm{mask}})=\int_0^{\tau_{\mathrm{mask}}}\sigma(u)\,\mathrm{d}u$ 为累积掩码强度，$\bar{\alpha}_{\tau_{\mathrm{mask}}}=e^{-\Lambda(\tau_{\mathrm{mask}})}\in[0,1]$ 为洁净存活概率；`verify_gate3.py` 在 $V=4,\Lambda=0.75$ 上与缩放平方矩阵指数吻合至 `2.22e-16`。
 
-<details data-pdf-mode="open-compact"><summary>前置推导：离散单步后验与单位置逆向 KL 化简（式 C-17）</summary>
-
-将 $[0,1]$ 均分 $N$ 步（$\delta=1/N$），洁净态逆向 KL 为零；仅当 $x_k=\mathrm{[M]}$ 时，由单步存活比 $\bar{\alpha}_k/\bar{\alpha}_{k-1}$ 套用贝叶斯公式得单步后验，再将逆向模型 $p_\theta$ 中的独热 $\mathbf{e}_{x_0}$ 替换为预测分布 $\hat{\mathbf{p}}_\theta(\cdot\mid\mathbf{x}_k)$（掩码位对数比为零），单位置 KL 精确化简为：
+**前置推导——离散单步后验与单位置逆向 KL 化简（式 C-17）**：将 $[0,1]$ 均分 $N$ 步（$\delta=1/N$），洁净态逆向 KL 为零；仅当 $x_k=\mathrm{[M]}$ 时，由单步存活比 $\bar{\alpha}_k/\bar{\alpha}_{k-1}$ 套用贝叶斯公式得单步后验，再将逆向模型 $p_\theta$ 中的独热 $\mathbf{e}_{x_0}$ 替换为预测分布 $\hat{\mathbf{p}}_\theta(\cdot\mid\mathbf{x}_k)$（掩码位对数比为零），单位置 KL 精确化简为：
 
 $$\begin{aligned}
 q(x_{k-1} \mid x_k = \mathrm{[M]},\, x_0) &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\mathbf{e}_{x_0} + \frac{1 - \bar{\alpha}_{k-1}}{1 - \bar{\alpha}_k}\,\mathbf{e}_{\mathrm{M}}, \\
@@ -239,8 +225,6 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 \end{aligned} \tag{C-17}$$
 
 式中：$x_{k-1},x_k$ 为相邻离散时刻状态，$\hat{p}_\theta(x_0\mid\mathbf{x}_k)$ 为网络对原洁净 Token 的预测概率；各位置条件独立拆为 $L$ 项求和，令 $\delta\to 0^+$ 收敛至式 `(C-18)`。
-
-</details>
 
 令步长 $\delta\to 0^+$，离散负变分下界收敛为连续时间加权掩码交叉熵积分：
 
@@ -504,9 +488,7 @@ $$\frac{\partial \mathcal{L}_{\mathrm{InfoNCE}}}{\partial \mathbf{u}_a} = \frac{
 
 式中：$p_{1j}$ 为批内 Softmax 匹配概率，拉近正例 $\mathbf{v}_{t_1}$ 并按概率推开负例。
 
-<details data-pdf-mode="open-compact"><summary>前置推导：高斯 2-Wasserstein 最优传输、舒尔补与冯·诺依曼迹上界（式 C-41）</summary>
-
-对 $d$ 维高斯 $P_r=\mathcal{N}(\boldsymbol{\mu}_r,\boldsymbol{\Sigma}_r)$ 与 $P_g=\mathcal{N}(\boldsymbol{\mu}_g,\boldsymbol{\Sigma}_g)$ 中心化展开 2-Wasserstein 平方距离，记交叉协方差 $\mathbf{C}=\mathbb{E}[\tilde{\mathbf{x}}\tilde{\mathbf{y}}^\top]$。由舒尔补约束 $\boldsymbol{\Sigma}_g-\mathbf{C}^\top\boldsymbol{\Sigma}_r^{-1}\mathbf{C}\succeq\mathbf{0}$ 令白化收缩阵 $\mathbf{V}=\boldsymbol{\Sigma}_r^{-1/2}\mathbf{C}\boldsymbol{\Sigma}_g^{-1/2}$（$\|\mathbf{V}\|_2\le 1$），结合 SVD 与冯·诺依曼迹不等式得：
+**前置推导——高斯 2-Wasserstein 最优传输、舒尔补与冯·诺依曼迹上界（式 C-41）**：对 $d$ 维高斯 $P_r=\mathcal{N}(\boldsymbol{\mu}_r,\boldsymbol{\Sigma}_r)$ 与 $P_g=\mathcal{N}(\boldsymbol{\mu}_g,\boldsymbol{\Sigma}_g)$ 中心化展开 2-Wasserstein 平方距离，记交叉协方差 $\mathbf{C}=\mathbb{E}[\tilde{\mathbf{x}}\tilde{\mathbf{y}}^\top]$。由舒尔补约束 $\boldsymbol{\Sigma}_g-\mathbf{C}^\top\boldsymbol{\Sigma}_r^{-1}\mathbf{C}\succeq\mathbf{0}$ 令白化收缩阵 $\mathbf{V}=\boldsymbol{\Sigma}_r^{-1/2}\mathbf{C}\boldsymbol{\Sigma}_g^{-1/2}$（$\|\mathbf{V}\|_2\le 1$），结合 SVD 与冯·诺依曼迹不等式得：
 
 $$\begin{aligned}
 W_2^2(P_r, P_g) &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r) + \operatorname{Tr}(\boldsymbol{\Sigma}_g) - 2\sup_{\mathbf{C}}\operatorname{Tr}(\mathbf{C}), \\
@@ -514,8 +496,6 @@ W_2^2(P_r, P_g) &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorna
 \end{aligned} \tag{C-41}$$
 
 式中：$\|\cdot\|_*$ 为核范数；极分解线性映射精确取等，对 $\boldsymbol{\Sigma}+\varepsilon\mathbf{I}$ 取 $\varepsilon\to 0^+$ 延拓至秩亏情形导出式 `(C-42)`。
-
-</details>
 
 在秩亏（$n<d$）或非对易协方差下，直接求非对称积 $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ 的平方根会引入复共轭或负特征值，须改用显式对称化的半正定（PSD）安全形式配 `eigvalsh` 与 $\lambda_k^+=\max(\lambda_k,0)$ 截断：
 
@@ -671,9 +651,7 @@ S(t) &= \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm
 
 **读图 86**：左图 `(a)` 示出 $\rho_{\mathrm{util}}>0.80$ 雪崩区（`19.0×`）与定长减半收益；右图 `(b)` 叠加四态 CTMC 演化与沉默存活曲线。
 
-<details data-pdf-mode="open-compact"><summary>扩展推导：非齐次 Weibull 停顿风险与 Fenton–Wilkinson 尾延迟卷积（式 C-53）</summary>
-
-采用形状 $k>1$、尺度 $\eta>0$ 的 Weibull 风险率刻画“短换气不接管、长停顿果断接管”；对串联 $M_{\mathrm{hop}}$ 阶段对数正态延迟 $L_m\sim\mathrm{LogNormal}(\mu_m,\sigma_m^2)$，Fenton–Wilkinson 矩匹配速算端到端 $p95$（$z_{0.95}\approx 1.6449$）：
+**扩展推导——非齐次 Weibull 停顿风险与 Fenton–Wilkinson 尾延迟卷积（式 C-53）**：采用形状 $k>1$、尺度 $\eta>0$ 的 Weibull 风险率刻画“短换气不接管、长停顿果断接管”；对串联 $M_{\mathrm{hop}}$ 阶段对数正态延迟 $L_m\sim\mathrm{LogNormal}(\mu_m,\sigma_m^2)$，Fenton–Wilkinson 矩匹配速算端到端 $p95$（$z_{0.95}\approx 1.6449$）：
 
 $$\begin{aligned}
 \lambda_{\mathrm{sys}}(t) &= \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1}, \qquad S_{\mathrm{sys}}(t) = \exp\!\left(-\left(\frac{t}{\eta}\right)^{k}\right), \\
@@ -682,8 +660,6 @@ M_1 &= \sum_{m=1}^{M_{\mathrm{hop}}} e^{\mu_m + \sigma_m^2 / 2}, \qquad V_{\math
 \end{aligned} \tag{C-53}$$
 
 式中：$M_1, V_{\mathrm{tot}}$ 为总均值与总方差，$\sigma_{\mathrm{eff}}$ 为等效对数标准差。两阶段中位数 `100 / 200 ms`（$\sigma=0.4$）手算得 $p95\approx\mathbf{511.2\ \mathrm{ms}}$（仿真 `512.1 ms`，误差仅 `0.9 ms`；直接相加两段 $p95$ 会虚高至 `579.3 ms`）。
-
-</details>
 
 <a name="sec-c-6-2"></a>
 
@@ -756,28 +732,28 @@ $$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)
 
 ### C.7.2 附录 C 进阶习题题干（E38-01 ～ E38-06）
 
-> 以下为附录 C 全部 6 道进阶证明与数值核验题干；完整分步解答与非循环机器断言物理隔离于独立习题册 `exercises/ex38_appendix-advanced-math.md`（卷七独立题解册 `ex01`–`ex38` 合龙时接入）。
+> 以下为附录 C 全部 6 道进阶证明与数值核验题干；完整分步解答与非循环机器断言物理隔离于独立习题册 [`ex38_appendix-advanced-math.md`](../exercises/ex38_appendix-advanced-math.md)。
 
 <a id="q-e38-01"></a>
 
-1. **`E38-01`（PPO 不对称截断与三分布异步离策 · §C.1 / `C-N3`）**：（1）在 $\varepsilon_{\mathrm{clip}}=0.2$ 下，某音频 Token 优势 $\hat{A}_t=+1.5$、比率 $\rho_t=0.65$，按式 `(C-3)` 判定梯度是否锁零；（2）对 $\pi_{\mathrm{beh}}=[0.99,0.01]$、$\pi_{\mathrm{old}}=[0.95,0.05]$、$\pi_\theta=[0.90,0.10]$（$g=[1,1]$），按式 `(C-11)`～`(C-13)` 计算未截断与 $C_{\mathrm{is}}=2.0$ 截断后的偏差、方差与单样本 MSE。解答见 `exercises/ex38_appendix-advanced-math.md`（卷七独立题解册 `ex01`–`ex38` 合龙时接入）。
+1. **`E38-01`（PPO 不对称截断与三分布异步离策 · §C.1 / `C-N3`）**：（1）在 $\varepsilon_{\mathrm{clip}}=0.2$ 下，某音频 Token 优势 $\hat{A}_t=+1.5$、比率 $\rho_t=0.65$，按式 `(C-3)` 判定梯度是否锁零；（2）对 $\pi_{\mathrm{beh}}=[0.99,0.01]$、$\pi_{\mathrm{old}}=[0.95,0.05]$、$\pi_\theta=[0.90,0.10]$（$g=[1,1]$），按式 `(C-11)`～`(C-13)` 计算未截断与 $C_{\mathrm{is}}=2.0$ 截断后的偏差、方差与单样本 MSE。解答见 [`E38-01`](../exercises/ex38_appendix-advanced-math.md#e38-01)。
 
 <a id="q-e38-02"></a>
 
-2. **`E38-02`（吸收态 ELBO、VRPO 琴生收敛与双峰 OT-CFM · §C.2 / `C-N4` / `C-N6`）**：（1）在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下，依据式 `(C-18)` 证明发散权重 $1/\tau_{\mathrm{mask}}$ 为何不致积分发散；（2）构造关于 $\tau_{\mathrm{rev}}=0.5$ 偶对称函数验证对偶采样 $\rho=+1$ 方差翻倍；（3）对 $\mu=\pm 2,\ \sigma_0=1,\ \sigma_1=0$，按式 `(C-24)` 算 $(\tau=0.5, x=0.5)$ 处边缘速度，并证 $x'(\tau)=2\tau$ 上单步 Heun 误差为零。解答见 `exercises/ex38_appendix-advanced-math.md`（卷七独立题解册 `ex01`–`ex38` 合龙时接入）。
+2. **`E38-02`（吸收态 ELBO、VRPO 琴生收敛与双峰 OT-CFM · §C.2 / `C-N4` / `C-N6`）**：（1）在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下，依据式 `(C-18)` 证明发散权重 $1/\tau_{\mathrm{mask}}$ 为何不致积分发散；（2）构造关于 $\tau_{\mathrm{rev}}=0.5$ 偶对称函数验证对偶采样 $\rho=+1$ 方差翻倍；（3）对 $\mu=\pm 2,\ \sigma_0=1,\ \sigma_1=0$，按式 `(C-24)` 算 $(\tau=0.5, x=0.5)$ 处边缘速度，并证 $x'(\tau)=2\tau$ 上单步 Heun 误差为零。解答见 [`E38-02`](../exercises/ex38_appendix-advanced-math.md#e38-02)。
 
 <a id="q-e38-03"></a>
 
-3. **`E38-03`（3D 交错 TMRoPE、DeltaNet 谱界与 SARSteer · §C.3 / `C-N1` / `C-N2` / `C-N5`）**：（1）在 $\theta_{\mathrm{base}}=10^6,d_k=128$ 下按式 `(C-29)` 复算连续 `[16,24,24]`（`25 Hz`）与交错 `[24,20,20]`（`12.5 Hz`）时长比，解释纯音频为何不受 `6.40 s` 限制；（2）对 $\|\mathbf{k}_t\|_2=2,\ \alpha_t=1,\ \beta_t=1.5$ 按式 `(C-31)` 判别稳定性；（3）对 $\mathbf{Q}_{\mathrm{safe}}=[1,0,0]^\top,\ \mathbf{v}_{\mathrm{ref}}=[0.8,0.6,0]^\top$ 按式 `(C-37)`～`(C-38)` 求最优单位转向向量与保留比。解答见 `exercises/ex38_appendix-advanced-math.md`（卷七独立题解册 `ex01`–`ex38` 合龙时接入）。
+3. **`E38-03`（3D 交错 TMRoPE、DeltaNet 谱界与 SARSteer · §C.3 / `C-N1` / `C-N2` / `C-N5`）**：（1）在 $\theta_{\mathrm{base}}=10^6,d_k=128$ 下按式 `(C-29)` 复算连续 `[16,24,24]`（`25 Hz`）与交错 `[24,20,20]`（`12.5 Hz`）时长比，解释纯音频为何不受 `6.40 s` 限制；（2）对 $\|\mathbf{k}_t\|_2=2,\ \alpha_t=1,\ \beta_t=1.5$ 按式 `(C-31)` 判别稳定性；（3）对 $\mathbf{Q}_{\mathrm{safe}}=[1,0,0]^\top,\ \mathbf{v}_{\mathrm{ref}}=[0.8,0.6,0]^\top$ 按式 `(C-37)`～`(C-38)` 求最优单位转向向量与保留比。解答见 [`E38-03`](../exercises/ex38_appendix-advanced-math.md#e38-03)。
 
 <a id="q-e38-04"></a>
 
-4. **`E38-04`（InfoNCE 天花板、PSD FAD 与 BT-Elo 去偏 · §C.4）**：（1）真实互信息 $I(A;T)=5.0\ \mathrm{nats}$、$K=32$ 时，按式 `(C-39)` 求 InfoNCE 下界天花板及触及真值的最小候选数 $K_{\min}$；（2）手算同均值对角高斯 $\boldsymbol{\Sigma}_r=\operatorname{diag}(4,1),\ \boldsymbol{\Sigma}_g=\operatorname{diag}(1,4)$ 的精确 FAD；（3）按式 `(C-46)` 证明对称双序互换如何消去先手偏置 $\delta_{\mathrm{pos}}$。解答见 `exercises/ex38_appendix-advanced-math.md`（卷七独立题解册 `ex01`–`ex38` 合龙时接入）。
+4. **`E38-04`（InfoNCE 天花板、PSD FAD 与 BT-Elo 去偏 · §C.4）**：（1）真实互信息 $I(A;T)=5.0\ \mathrm{nats}$、$K=32$ 时，按式 `(C-39)` 求 InfoNCE 下界天花板及触及真值的最小候选数 $K_{\min}$；（2）手算同均值对角高斯 $\boldsymbol{\Sigma}_r=\operatorname{diag}(4,1),\ \boldsymbol{\Sigma}_g=\operatorname{diag}(1,4)$ 的精确 FAD；（3）按式 `(C-46)` 证明对称双序互换如何消去先手偏置 $\delta_{\mathrm{pos}}$。解答见 [`E38-04`](../exercises/ex38_appendix-advanced-math.md#e38-04)。
 
 <a id="q-e38-05"></a>
 
-5. **`E38-05`（FOA 非保相镜像反转与 Wigner-D 旋转守恒 · §C.5）**：（1）若独立压缩在 $X$ 轴相对 $W_{\mathrm{FOA}}$ 引入 $120^\circ$ 相位滞后，按式 `(C-48)` 判断正前声源重建后的定位方向与幅值衰减；（2）按式 `(C-49)` 验证绕 $+z$ 轴逆时针旋转 $90^\circ$ 的一阶 Wigner-D 阵作用于 $[1,0,0,1]^\top$ 后的通道结果与能量守恒。解答见 `exercises/ex38_appendix-advanced-math.md`（卷七独立题解册 `ex01`–`ex38` 合龙时接入）。
+5. **`E38-05`（FOA 非保相镜像反转与 Wigner-D 旋转守恒 · §C.5）**：（1）若独立压缩在 $X$ 轴相对 $W_{\mathrm{FOA}}$ 引入 $120^\circ$ 相位滞后，按式 `(C-48)` 判断正前声源重建后的定位方向与幅值衰减；（2）按式 `(C-49)` 验证绕 $+z$ 轴逆时针旋转 $90^\circ$ 的一阶 Wigner-D 阵作用于 $[1,0,0,1]^\top$ 后的通道结果与能量守恒。解答见 [`E38-05`](../exercises/ex38_appendix-advanced-math.md#e38-05)。
 
 <a id="q-e38-06"></a>
 
-6. **`E38-06`（Kingman 排队定长减半与海森 KKT / SmoothQuant · §C.6）**：（1）$\mathbb{E}[S]=20\ \mathrm{ms}$、$c_a^2=1$、$\rho_{\mathrm{util}}=0.75$ 时，启用 CUDA Graph 将 $c_s^2$ 由 `1` 压至 `0`，按式 `(C-51)` 算平均排队等待 $W_q$ 降幅；（2）若编码器单位海森灵敏度比主干高 `256×`，按式 `(C-55)` 算应多拨比特数；（3）若 $M_X=64, M_W=1$，按式 `(C-56)` 求 SmoothQuant 最优 $s_j^*$ 与均衡峰值。解答见 `exercises/ex38_appendix-advanced-math.md`（卷七独立题解册 `ex01`–`ex38` 合龙时接入）。
+6. **`E38-06`（Kingman 排队定长减半与海森 KKT / SmoothQuant · §C.6）**：（1）$\mathbb{E}[S]=20\ \mathrm{ms}$、$c_a^2=1$、$\rho_{\mathrm{util}}=0.75$ 时，启用 CUDA Graph 将 $c_s^2$ 由 `1` 压至 `0`，按式 `(C-51)` 算平均排队等待 $W_q$ 降幅；（2）若编码器单位海森灵敏度比主干高 `256×`，按式 `(C-55)` 算应多拨比特数；（3）若 $M_X=64, M_W=1$，按式 `(C-56)` 求 SmoothQuant 最优 $s_j^*$ 与均衡峰值。解答见 [`E38-06`](../exercises/ex38_appendix-advanced-math.md#e38-06)。
