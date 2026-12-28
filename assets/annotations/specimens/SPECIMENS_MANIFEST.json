@@ -20,7 +20,7 @@
     "bytes"
   ],
   "count": 21,
-  "total_bytes": 60502,
+  "total_bytes": 60504,
   "specimens": [
     {
       "id": "SPEC-01",
@@ -299,8 +299,8 @@
       "license": "MIT",
       "source_url": "https://arxiv.org/abs/2503.20783",
       "path": "assets/annotations/specimens/14_rlvr_tiou_rubrics.jsonl",
-      "bytes": 3198,
-      "sha256": "285fbff9248dbce42e6cdbd7095154af321edd504bcfb47c4cbc92444ddc4052"
+      "bytes": 3200,
+      "sha256": "3bdb0be35c1e67e85a5b7645720d1104d69161c342f789bc57d4a07003702622"
     },
     {
       "id": "SPEC-15",

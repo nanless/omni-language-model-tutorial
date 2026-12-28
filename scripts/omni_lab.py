@@ -448,8 +448,16 @@ def _resolve_chapter_entry(target: str, catalog: list[dict[str, Any]]) -> dict[s
 def _lookup_registry_exercise(
     token: str,
     registry: dict[str, Any] | None,
+    *,
+    v3_active: bool = False,
 ) -> dict[str, Any] | None:
-    """Look up an exercise token against schema/exercise_registry_v3.json if available."""
+    """Look up an exercise token against schema/exercise_registry_v3.json if available.
+
+    When ``v3_active`` is False (legacy v2.x routing mode), prefer exact ``cli_spec_id`` /
+    ``legacy_cli_spec_id`` matches so legacy IDs like ``E00-01`` or ``E06-01`` never collide
+    with renumbered v3 ``book_id`` entries, while still allowing direct ``V3-*`` invocations.
+    When ``v3_active`` is True, prefer canonical v3 ``book_id`` matches first.
+    """
     if not isinstance(registry, dict):
         return None
     upper = token.strip().upper()
@@ -459,19 +467,23 @@ def _lookup_registry_exercise(
         registry.get("active_exercises", []),
         registry.get("archived_cli_extensions", []),
     )
-    for items in collections:
-        for rec in items:
-            if not isinstance(rec, dict):
-                continue
-            candidates = [
-                rec.get("book_id"),
-                rec.get("cli_spec_id"),
-                rec.get("legacy_cli_spec_id"),
-                *(rec.get("textbook_ids") or []),
-            ]
-            if any(isinstance(c, str) and c.upper() == upper for c in candidates):
-                return rec
-    return None
+
+    def _search(fields: tuple[str, ...]) -> dict[str, Any] | None:
+        for items in collections:
+            for rec in items:
+                if not isinstance(rec, dict):
+                    continue
+                for fld in fields:
+                    val = rec.get(fld)
+                    if isinstance(val, str) and val.upper() == upper:
+                        return rec
+                    if isinstance(val, list) and any(isinstance(c, str) and c.upper() == upper for c in val):
+                        return rec
+        return None
+
+    if v3_active:
+        return _search(("book_id",)) or _search(("cli_spec_id", "legacy_cli_spec_id", "textbook_ids"))
+    return _search(("cli_spec_id", "legacy_cli_spec_id", "textbook_ids")) or _search(("book_id",))
 
 
 def resolve_run_target(
@@ -482,6 +494,7 @@ def resolve_run_target(
     """Resolve a chapter ID, exercise ID (`E??-??`), or triage card (`C01..C08`) to `(entry, module, args)`."""
     rows = catalog if catalog is not None else build_chapter_catalog()
     registry = _load_exercise_registry()
+    v3_on = is_v3_active(_load_manifest())
     token = target.strip()
     forwarded = list(extra_args)
 
@@ -518,20 +531,37 @@ def resolve_run_target(
                     forwarded = ["--exercise", token, *forwarded]
                 return app_c, app_c["runner_module"], forwarded
 
-    # 3. Registry-assisted resolution (supports v3 decoupled exercise IDs & all 338 legacy spec.ids)
-    reg_hit = _lookup_registry_exercise(first, registry)
+    # 3. Registry-assisted resolution (active when v3_architecture.active=True or explicit V3-* token)
+    reg_hit = (
+        _lookup_registry_exercise(first, registry, v3_active=v3_on)
+        if (v3_on or first.upper().startswith("V3-"))
+        else None
+    )
     if reg_hit is not None:
         ch_id = str(reg_hit.get("chapter_id") or "")
         ch_entry = _resolve_chapter_entry(ch_id, rows) if ch_id else None
-        mod = (ch_entry.get("runner_module") if ch_entry else None) or reg_hit.get("runner_module")
+        mod = reg_hit.get("runner_module") or (ch_entry.get("runner_module") if ch_entry else None)
         if mod:
-            resolved_entry = ch_entry or {
-                "id": ch_id or str(reg_hit.get("physical_pkg") or "registry"),
-                "code_pkg": reg_hit.get("physical_pkg"),
-                "runner_module": str(mod),
+            mod_str = str(mod)
+            mod_pkg = None
+            if mod_str.startswith("codes.chapters."):
+                mod_parts = mod_str.split(".")
+                if len(mod_parts) >= 3:
+                    mod_pkg = mod_parts[2]
+            resolved_entry = {
+                "id": ch_id or str(reg_hit.get("physical_pkg") or mod_pkg or "registry"),
+                "code_pkg": reg_hit.get("physical_pkg") or mod_pkg or (ch_entry.get("code_pkg") if ch_entry else None),
+                "runner_module": mod_str,
             }
             if not any(a in ("--exercise", "-e") or a.startswith("--exercise=") for a in forwarded):
-                forwarded = ["--exercise", ",".join(p.upper() for p in parts), *forwarded]
+                mapped_ids: list[str] = []
+                for p in parts:
+                    hit = _lookup_registry_exercise(p, registry, v3_active=v3_on)
+                    if hit is not None and v3_on and hit.get("cli_spec_id"):
+                        mapped_ids.append(str(hit["cli_spec_id"]))
+                    else:
+                        mapped_ids.append(p.upper())
+                forwarded = ["--exercise", ",".join(mapped_ids), *forwarded]
             return resolved_entry, str(mod), forwarded
 
     # 4. Standard exercise ID E??-?? (including E00b-01, E21-*, E38-*, E39..41-*)

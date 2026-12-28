@@ -1840,108 +1840,152 @@ def make_fig141_concept_six_layer_triage_map() -> Path:
 
 
 def make_fig142_concept_gate3_math_unification() -> Path:
-    """Wave-4 D-tier slim redraw: clean high-readability 3-tier math dependency cards + Ch17-20 frontiers, zero legacy numbers."""
+    """v3.0 unified advanced math map aligned 1:1 with Vol.7 AppC C.1–C.6 (40_appendix-advanced-math.md)."""
     fig, ax = setup_canvas(
-        (13.6, 6.7), (0, 13.6), (0, 6.7),
-        "三层数学依赖网络：底层 4 基础关卡 → 关卡 3 工具箱 (§23.1–§23.6) → 主干与 Ch17–20 前沿专题",
+        (14.4, 7.05), (0, 14.4), (0, 7.05),
+        "v3.0 全书高阶数学统一图谱（对齐 Vol.7 附录 C · C.1–C.6 六大证明支柱）",
     )
 
-    # ---- TOP TIER (y = 5.18 .. 6.26): Host Engineering & Frontier Chapters ----
-    chapters = [
-        (0.18, 2.04, "Ch12–13 · 后训练/RL", "音频 RL / 偏好对齐", PALETTE["rust"], TINTS["rust"]),
-        (2.40, 2.04, "Ch17 · 扩散音频 LM", "前沿Ⅰ · 块扩散/连续", PALETTE["plum"], TINTS["plum"]),
-        (4.62, 2.04, "Ch15 · 评测红线", "对比表征 (+Ch7/8)", PALETTE["blue"], TINTS["blue"]),
-        (6.84, 2.04, "Ch18 · 空间与阵列", "前沿Ⅱ · FOA/SO(3)", PALETTE["teal"], TINTS["teal"]),
-        (9.06, 2.06, "Ch9–10 · 双工智能体", "轮次/排队 (+Ch19)", PALETTE["ochre"], TINTS["ochre"]),
-        (11.30, 2.12, "Ch14 · Serving 量化", "异构 KKT (+Ch16/20)", PALETTE["slate"], TINTS["slate"]),
-    ]
-    ch_centers = []
-    for cx0, cw, chead, cbody, cec, cfc in chapters:
-        draw_box(ax, cx0, 5.20, cw, 1.02, "", fc=cfc, ec=cec, lw=1.2, rounding=0.09, zorder=2)
-        ax.add_patch(Rectangle((cx0 + 0.08, 6.13), cw - 0.16, 0.08, facecolor=cec, edgecolor="none", zorder=3))
-        ax.text(cx0 + cw / 2, 5.88, chead, ha="center", va="center", fontsize=8.45, fontweight=600, color=cec, zorder=4)
-        ax.text(cx0 + cw / 2, 5.48, cbody, ha="center", va="center", fontsize=8.1, color=PALETTE["ink"], zorder=4)
-        ch_centers.append(cx0 + cw / 2)
+    col_w = 2.18
+    col_gap = 0.18
+    col_xs = [0.21 + i * (col_w + col_gap) for i in range(6)]
+    col_centers = [x + col_w / 2.0 for x in col_xs]
 
-    # ---- MIDDLE TIER (y = 2.60 .. 4.46): Appendix C Gate 3 Six Toolboxes (§23.1 .. §23.6) ----
-    gate_colors = {
-        "1A": PALETTE["teal"],
-        "1B": PALETTE["rust"],
-        "2a": PALETTE["blue"],
-        "2b": PALETTE["plum"],
-    }
-    toolboxes = [
-        (0.18, 2.04, "§23.1 RL / DiffRO",
-         [r"$k_3(\rho_{\mathrm{ref}})$ · $s_j=(\prod_t\rho_t)^{1/L}$",
-          r"严分 $\rho_{\mathrm{ref}},\,\rho_t$ 与奖励 $r$"],
-         ["1A", "1B"], PALETTE["rust"]),
-        (2.40, 2.04, "§23.2 吸收态扩散",
-         [r"反幂等 $\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$",
-          r"$e^{\Lambda\mathbf{Q}_{\mathrm{abs}}}$ · VRPO 对偶"],
-         ["2b"], PALETTE["plum"]),
-        (4.62, 2.04, "§23.3 InfoNCE/FAD",
-         [r"$I\geq\ln K-\mathcal{L}_{\mathrm{InfoNCE}}$",
-          r"Bures 距离 · 无偏 $\mathrm{FAD}_\infty$"],
-         ["1A", "2a"], PALETTE["blue"]),
-        (6.84, 2.04, r"§23.4 FOA / $\mathrm{SO}(3)$",
-         [r"$\vec{I}_a=\mathrm{Re}\{W_{\mathrm{FOA}}^*\vec{v}\}$",
-          r"$\mathrm{diag}(1,\mathbf{D}^{(1)}(\mathbf{R}))$ 等变"],
-         ["1A", "1B"], PALETTE["teal"]),
-        (9.06, 2.06, "§23.5 排队与轮次",
-         [r"Kingman 尾延迟 $W_q$",
-          r"CTMC $\dot{\mathbf{p}}=\mathbf{p}\mathbf{Q}$ 风险率"],
-         ["1B", "2b"], PALETTE["ochre"]),
-        (11.30, 2.12, "§23.6 海森 KKT",
-         [r"$\Delta\mathcal{L}\approx\frac{1}{2}\mathrm{tr}(\mathbf{H})\sigma_q^2$",
-          r"峰度 $\kappa\mapsto B_\ell^*$ 最优位宽"],
-         ["1A", "2a"], PALETTE["slate"]),
+    # ---- TOP TIER (y = 5.66 .. 6.66): v3.0 Host Volumes & Chapters (strict 1:1 with C.1..C.6) ----
+    chapters = [
+        ("Vol.4 · Ch24–26", "偏好对齐 · 离策 RL\n可微旁路安全训练", PALETTE["rust"], TINTS["rust"]),
+        ("Vol.6 · Ch35–36", "连续扩散 · 离散解蔽\n音乐与指令声学分离", PALETTE["plum"], TINTS["plum"]),
+        ("Vol.2 · Ch12 / 16", "Thinker 混合主干\n可解释与正交转向", PALETTE["teal"], TINTS["teal"]),
+        ("Vol.5 · Ch31–34", "客观代理 · 盲听去偏\n七大赛道基准评测", PALETTE["slate"], TINTS["slate"]),
+        ("Vol.6 · Ch37", "空间麦克风阵列\n具身音视频 3D 定位", PALETTE["blue"], TINTS["blue"]),
+        ("Vol.3 · Ch21–22", "流式服务 · 尾延迟\n异构混合精度量化", PALETTE["ochre"], TINTS["ochre"]),
     ]
-    tb_centers = []
-    for tx0, tw, thead, tlines, prereqs, tec in toolboxes:
-        draw_box(ax, tx0, 2.60, tw, 1.84, "", fc="#FFFFFF", ec=tec, lw=1.25, rounding=0.09, zorder=2)
-        ax.add_patch(Rectangle((tx0 + 0.08, 4.35), tw - 0.16, 0.08, facecolor=tec, edgecolor="none", zorder=3))
-        ax.text(tx0 + tw / 2, 4.14, thead, ha="center", va="center", fontsize=8.45, fontweight=600, color=tec, zorder=4)
-        ax.plot([tx0 + 0.16, tx0 + tw - 0.16], [3.92, 3.92], color=PALETTE["line"], lw=0.75, zorder=3)
-        ax.text(tx0 + tw / 2, 3.62, tlines[0], ha="center", va="center", fontsize=8.1, color=PALETTE["ink"], zorder=4)
-        ax.text(tx0 + tw / 2, 3.22, tlines[1], ha="center", va="center", fontsize=8.0, color=PALETTE["muted"], zorder=4)
-        # Clean inline prerequisite badge text (replaces 11 crowded tiny boxes)
-        pw_p, pgap_p = 0.44, 0.10
-        tot_w = len(prereqs) * pw_p + (len(prereqs) - 1) * pgap_p
-        px_start = tx0 + tw / 2.0 - tot_w / 2.0 + 0.22
-        ax.text(px_start - 0.08, 2.82, "前置:", ha="right", va="center", fontsize=7.9, color=PALETTE["muted"], fontweight=600, zorder=5)
-        for pi, gkey in enumerate(prereqs):
-            gec = gate_colors[gkey]
+    for i, (chead, cbody, cec, cfc) in enumerate(chapters):
+        cx0 = col_xs[i]
+        draw_box(ax, cx0, 5.66, col_w, 1.00, "", fc=cfc, ec=cec, lw=1.25, rounding=0.09, zorder=2)
+        ax.add_patch(Rectangle((cx0 + 0.08, 6.57), col_w - 0.16, 0.08, facecolor=cec, edgecolor="none", zorder=3))
+        ax.text(col_centers[i], 6.34, chead, ha="center", va="center", fontsize=8.0, fontweight=600, color=cec, zorder=4)
+        ax.text(col_centers[i], 5.93, cbody, ha="center", va="center", fontsize=7.6, color=PALETTE["ink"], linespacing=1.28, zorder=4)
+
+    # ---- MIDDLE TIER (y = 2.48 .. 5.14): 6 Unified Proof Pillars (C.1..C.6) ----
+    eng_colors = {
+        "F1": PALETTE["blue"],
+        "F2": PALETTE["teal"],
+        "F3": PALETTE["rust"],
+        "F4": PALETTE["plum"],
+    }
+    pillars = [
+        (
+            "① C.1 强化学习与对齐",
+            "• REINFORCE/PPO/DPO\n• GRPO/GSPO · DiffRO\n• 三分布离策 (C-N3)",
+            r"$k_3(\rho)$ · $\mathrm{clip}(\rho_{\mathrm{beh}})$",
+            None,
+            ["F1", "F3"],
+            PALETTE["rust"],
+        ),
+        (
+            "② C.2 扩散流匹配与 VRPO",
+            "• 吸收态 ELBO 消奇点\n• VRPO 对偶 (C-N4)\n• 双峰 OT-CFM (C-N6)",
+            r"$\mathcal{L}_{\mathrm{ELBO}}$ · $x_{\tau+h}^{\mathrm{Heun}}$",
+            None,
+            ["F1", "F4"],
+            PALETTE["plum"],
+        ),
+        (
+            "③ C.3 主干时空与可解释",
+            "• 3D TMRoPE (C-N1)\n• DeltaNet WY (C-N2)\n• SARSteer SVD (C-N5)",
+            r"$\mathbf{R}_{\Theta,t}$ · $\mathbf{P}_\perp=\mathbf{I}-\mathbf{Q}\mathbf{Q}^\top$",
+            "回滚 → Ch22",
+            ["F2", "F3"],
+            PALETTE["teal"],
+        ),
+        (
+            "④ C.4 评测指标与去偏",
+            "• InfoNCE 互信息上界\n• PSD FAD · SIM-r 共偏\n• BT-Elo 伪逆与去偏",
+            r"$I\geq\ln K-\mathcal{L}$ · $\mathrm{FAD}$",
+            None,
+            ["F1", "F2"],
+            PALETTE["slate"],
+        ),
+        (
+            "⑤ C.5 空间阵列与球谐",
+            "• FOA/HOA AmbiX\n• Wigner-D $\\mathrm{SO}(3)$ 旋转\n• 有功声强 · MVDR",
+            r"$\mathrm{diag}(1,\mathbf{D}^{(1)})$ · $\mathbf{w}_{\mathrm{MVDR}}$",
+            None,
+            ["F2", "F4"],
+            PALETTE["blue"],
+        ),
+        (
+            "⑥ C.6 排队论与异构量化",
+            "• Kingman G/G/1 尾延\n• CTMC / Weibull 轮次\n• 海森 KKT · SmoothQuant",
+            r"$\Delta\mathcal{L}\approx\frac{1}{2}\mathrm{tr}(\mathbf{H})\sigma_q^2$",
+            None,
+            ["F1", "F4"],
+            PALETTE["ochre"],
+        ),
+    ]
+
+    for i, (phead, pbody, pformula, link_badge, prereqs, pec) in enumerate(pillars):
+        px0 = col_xs[i]
+        draw_box(ax, px0, 2.48, col_w, 2.66, "", fc="#FFFFFF", ec=pec, lw=1.3, rounding=0.09, zorder=2)
+        ax.add_patch(Rectangle((px0 + 0.08, 5.05), col_w - 0.16, 0.08, facecolor=pec, edgecolor="none", zorder=3))
+        ax.text(col_centers[i], 4.84, phead, ha="center", va="center", fontsize=7.85, fontweight=600, color=pec, zorder=4)
+        ax.plot([px0 + 0.12, px0 + col_w - 0.12], [4.64, 4.64], color=PALETTE["line"], lw=0.75, zorder=3)
+        draw_box(
+            ax, px0 + 0.07, 3.56, col_w - 0.14, 1.00, pbody,
+            fc=PALETTE["bg"], ec="none", lw=0.0, fontsize=7.5,
+            text_color=PALETTE["ink"], ha="left", va="center", pad_x=0.05,
+            linespacing=1.36, rounding=0.05, zorder=3,
+        )
+        ax.text(col_centers[i], 3.30, pformula, ha="center", va="center",
+                fontsize=7.65, color=pec, fontweight=600, zorder=4)
+        if link_badge:
             ax.text(
-                px_start + pi * (pw_p + pgap_p) + pw_p / 2,
-                2.82,
-                gkey,
-                ha="center", va="center", fontsize=7.9, color="#FFFFFF", fontweight=600,
-                bbox=dict(boxstyle="round,pad=0.14", fc=gec, ec=gec, lw=0.5),
+                col_centers[i], 2.99, link_badge,
+                ha="center", va="center", fontsize=7.5, color=pec, fontweight=600,
+                bbox=dict(boxstyle="round,pad=0.14", fc=TINTS["teal"], ec=pec, lw=0.75),
                 zorder=5,
             )
-        tb_centers.append(tx0 + tw / 2)
 
-    # 1-to-1 primary upward dependency arrows + secondary cross-link (§23.5 -> Ch14)
-    primary_cols = [PALETTE["rust"], PALETTE["plum"], PALETTE["blue"], PALETTE["teal"], PALETTE["ochre"], PALETTE["slate"]]
-    for idx, col in enumerate(primary_cols):
-        draw_arrow(ax, (tb_centers[idx], 4.47), (ch_centers[idx], 5.17), color=col, lw=1.7, zorder=4)
-    draw_arrow(ax, (tb_centers[4] + 0.34, 4.47), (ch_centers[5] - 0.34, 5.17), color=PALETTE["ochre"], lw=1.3, ls="--", rad=-0.06, zorder=4)
+        # Prerequisite badges
+        pw_p, pgap_p = 0.40, 0.09
+        tot_w = len(prereqs) * pw_p + (len(prereqs) - 1) * pgap_p
+        px_start = col_centers[i] - tot_w / 2.0 + 0.24
+        ax.text(px_start - 0.07, 2.68, "前置:", ha="right", va="center",
+                fontsize=7.6, color=PALETTE["muted"], fontweight=600, zorder=5)
+        for pi, gkey in enumerate(prereqs):
+            gec = eng_colors[gkey]
+            ax.text(
+                px_start + pi * (pw_p + pgap_p) + pw_p / 2.0,
+                2.68,
+                gkey,
+                ha="center", va="center", fontsize=7.6, color="#FFFFFF", fontweight=600,
+                bbox=dict(boxstyle="round,pad=0.13", fc=gec, ec=gec, lw=0.5),
+                zorder=5,
+            )
 
-    # Airy tier cue (plain text between tiers, no extra strip box)
+        # Pure vertical upward arrow to host chapter card (zero crossings!)
+        draw_arrow(ax, (col_centers[i], 5.17), (col_centers[i], 5.63), color=pec, lw=1.75, zorder=4)
+
+    # Airy tier cue
     ax.text(
-        6.80, 2.26,
-        "▲  色标前置映射（零交叉线）：各 §23.x 底部色标 [1A] [1B] [2a] [2b] 对应下方四座基础数学关卡  ▲",
-        ha="center", va="center", fontsize=8.2, color=PALETTE["slate"], fontweight=600, zorder=4,
+        7.20, 2.20,
+        "▲  色标前置映射（零交叉线）：各支柱底部色标 [F1] [F2] [F3] [F4] 对应下方四座基础数学引擎  ▲",
+        ha="center", va="center", fontsize=8.1, color=PALETTE["slate"], fontweight=600, zorder=4,
     )
 
-    # ---- BOTTOM FOUNDATION TIER (y = 0.96 .. 1.96): 4 Gate 1/2 Engines ----
+    # ---- BOTTOM FOUNDATION TIER (y = 0.96 .. 1.94): 4 Foundation Engines ----
+    fw = 3.34
+    fgap = 0.21
+    fxs = [0.21 + i * (fw + fgap) for i in range(4)]
     foundations = [
-        (0.18, 3.12, "1A", "关卡 1A（Ch0 §0.1）", "采样定理 · 分贝 · 交叉熵/KL", PALETTE["teal"], TINTS["teal"]),
-        (3.54, 3.12, "1B", "关卡 1B（Ch0 §0.2）", "STFT · Transformer · RoPE", PALETTE["rust"], TINTS["rust"]),
-        (6.90, 3.12, "2a", "关卡 2a（Ch3–4）", "VQ 信息瓶颈 · CTC · 互信息", PALETTE["blue"], TINTS["blue"]),
-        (10.26, 3.16, "2b", "关卡 2b（Ch5–6）", "OT-CFM 流匹配 · 马尔可夫传输", PALETTE["plum"], TINTS["plum"]),
+        ("F1", "微积分与概率信息论", "采样定理 · 交叉熵 · KL 散度 · 方差界", PALETTE["blue"], TINTS["blue"]),
+        ("F2", "线性代数与复变谱分析", "傅里叶 / STFT · SVD 正交投影 · 矩阵分解", PALETTE["teal"], TINTS["teal"]),
+        ("F3", "动态规划与序列状态机", "CTC 格点 · 因果注意力 · 门控递推", PALETTE["rust"], TINTS["rust"]),
+        ("F4", "传输流、排队与最优化", "ODE 数值积分 · 排队论 · 拉格朗日 KKT", PALETTE["plum"], TINTS["plum"]),
     ]
-    for fx0, fw, fbadge, fhead, fbody, fec, ffc in foundations:
+    for i, (fbadge, fhead, fbody, fec, ffc) in enumerate(foundations):
+        fx0 = fxs[i]
         draw_box(ax, fx0, 0.96, fw, 0.98, "", fc=ffc, ec=fec, lw=1.2, rounding=0.09, zorder=2)
         ax.text(
             fx0 + 0.36, 1.66, fbadge,
@@ -1949,14 +1993,15 @@ def make_fig142_concept_gate3_math_unification() -> Path:
             bbox=dict(boxstyle="round,pad=0.16", fc=fec, ec=fec, lw=0.5),
             zorder=5,
         )
-        ax.text(fx0 + 0.68, 1.66, fhead, ha="left", va="center", fontsize=8.55, fontweight=600, color=fec, zorder=4)
-        ax.text(fx0 + fw / 2, 1.22, fbody, ha="center", va="center", fontsize=8.25, color=PALETTE["ink"], zorder=4)
+        ax.text(fx0 + 0.68, 1.66, fhead, ha="left", va="center", fontsize=8.4, fontweight=600, color=fec, zorder=4)
+        ax.text(fx0 + fw / 2.0, 1.22, fbody, ha="center", va="center", fontsize=7.95, color=PALETTE["ink"], zorder=4)
 
-    # Bottom closure ribbon anchoring Ch17-20 frontier scope + NumPy verification
+    # Bottom closure ribbon
     draw_box(
-        ax, 0.18, 0.18, 13.24, 0.56,
-        "四大前沿专题：Ch17 连续/扩散 · Ch18 空间/阵列 · Ch19 数字人/具身 · Ch20 临床/脑机/生物  ｜  §23.1–§23.6 全由纯 NumPy 独立验证",
-        fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=8.35, text_color=PALETTE["teal"], fontweight=600, rounding=0.08, zorder=2,
+        ax, 0.21, 0.16, 13.98, 0.56,
+        "对齐 Vol.7 附录 C（40_appendix-advanced-math.md）：C.1–C.6 六大证明支柱与 C-N1–C-N6 新定理全配零 GPU 纯 NumPy 核验",
+        fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=8.1, text_color=PALETTE["teal"],
+        fontweight=600, rounding=0.08, zorder=2,
     )
 
     return save_concept_png(fig, FIG_DIR / "fig142_concept_gate3_math_unification.png")

@@ -284,166 +284,279 @@ def setup_canvas(
 
 def make_fig88_concept_gate_roadmap() -> Path:
     fig, ax = setup_canvas(
-        (13.8, 5.05),
-        (0, 13.8),
-        (0, 5.05),
-        "全书五步四级数学与深度学习关卡阶梯（零先用后定义路线图）",
+        (14.2, 6.75),
+        (0, 14.2),
+        (0, 6.75),
+        "v3.0 全书 1 + 8 九册精装学习地图与 Thinker-First 主干路径",
     )
 
-    gates = [
+    # ---- Top Band (y = 5.42 .. 6.52): Three Reader Shortcut Tracks ----
+    card_w = 2.18
+    card_gap = 0.15
+    xs = [0.20 + i * (card_w + card_gap) for i in range(6)]
+    cxs = [x + card_w / 2.0 for x in xs]
+
+    reader_tracks = [
         (
-            0.22,
-            "① 阶段 1 · 采样与概率",
-            "关卡 1A · 第 0 章 §0.1",
-            "信号与概率基础",
-            "• 奈奎斯特采样与混叠\n• 均匀 PCM / SQNR / dB\n• Softmax、温度与交叉熵\n• KL 散度与困惑度 PPL",
-            "支撑：第 1、10、15 章",
-            TINTS["blue"],
+            6.32,
+            "读者 A · 零基础（Vol.0 起）",
             PALETTE["blue"],
+            TINTS["blue"],
+            [1, 2, 3, 5],
+            [4],
+            [(11.74, "跳 Vol.4 / 6")],
         ),
         (
-            2.94,
-            "② 阶段 1 · 时频与主干",
-            "关卡 1B · 第 0 章 §0.2",
-            "频谱与 Transformer",
-            "• STFT、Hann 窗与 COLA\n• HTK / Slaney 梅尔滤频\n• 1D 因果卷积与感受野\n• GQA、KV 显存与 1D RoPE",
-            "支撑：第 2、3、14 章",
-            TINTS["teal"],
-            PALETTE["teal"],
-        ),
-        (
-            5.66,
-            "③ 阶段 2 · 离散量化",
-            "关卡 2a · Ch3 主讲（Ch5/6/8）",
-            "离散量化原语",
-            "• VQ-VAE 与直通估计 STE\n• EMA 更新与死码重启\n• 多级残差量化 RVQ\n• 隐式格点 FSQ / BSQ",
-            "支撑：第 3、5、6、8 章",
-            TINTS["ochre"],
-            PALETTE["ochre"],
-        ),
-        (
-            8.38,
-            "④ 阶段 2 · 对齐与生成",
-            "关卡 2b · Ch4–6 嵌入式主讲",
-            "多流对齐与流生成",
-            "• 多码本延迟调度矩阵\n• 3D TMRoPE 时钟（第 6 章）\n• CTC 前向动态规划 DP\n• OT-CFM 直线流与 CFG",
-            "支撑：第 4～12、\n19～20 章",
-            TINTS["rust"],
+            5.94,
+            "读者 B · 算法 / Thinker",
             PALETTE["rust"],
+            TINTS["rust"],
+            [1, 2, 4, 5],
+            [3],
+            [(4.78, "核心深研"), (9.42, "跳 Vol.3")],
         ),
         (
-            11.10,
-            "⑤ 阶段 3 · 后训练与前沿工具箱",
-            "关卡 3 · 附录 C §23",
-            "后训练与前沿工具箱",
-            "• GRPO、GSPO、DiffRO\n• 离散掩码扩散与 CTMC\n• FOA 空间球谐与阵列\n• 海森量化与 Roofline",
-            "支撑：第 13～18 章进阶推导",
-            TINTS["plum"],
-            PALETTE["plum"],
+            5.56,
+            "读者 C · 实时 Agent / 工程",
+            PALETTE["ochre"],
+            TINTS["ochre"],
+            [3],
+            [1, 2],
+            [(4.78, "直跳 Vol.3"), (11.74, "下接 Vol.8 实战")],
         ),
     ]
 
-    card_w = 2.46
-    for idx, (gx, pill, tag, head, body, foot, fc, ec) in enumerate(gates):
-        is_optional_card = idx == len(gates) - 1
-        # Top step progression pill
+    for ry, rlabel, rcol, rfc, stops, skips, notes in reader_tracks:
         draw_box(
-            ax, gx + 0.05, 4.50, card_w - 0.10, 0.36, pill,
-            fc=fc, ec=ec, lw=0.95, ls="--" if is_optional_card else "-",
-            fontsize=7.3, text_color=ec, rounding=0.07, zorder=3,
+            ax, 0.20, ry - 0.14, 2.66, 0.28, rlabel,
+            fc=rfc, ec=rcol, lw=1.0, fontsize=7.6, text_color=rcol, fontweight=600,
+            rounding=0.06, zorder=4,
         )
-        if idx < len(gates) - 1:
-            is_opt_conn = idx == len(gates) - 2
+        # Draw horizontal guide and segments across Vol.1..Vol.5 columns
+        first_stop = stops[0]
+        if first_stop == 1:
+            ax.plot([2.88, cxs[1]], [ry, ry], color=rcol, lw=2.0, zorder=3)
+        else:
+            ax.plot([2.88, cxs[first_stop]], [ry, ry], color=rcol, lw=1.7, ls="--", zorder=3)
             draw_arrow(
-                ax, (gx + card_w - 0.03, 4.68), (gates[idx + 1][0] + 0.03, 4.68),
-                color=PALETTE["plum"] if is_opt_conn else PALETTE["slate"],
-                lw=1.15, ls="--" if is_opt_conn else "-",
-                head_length=4.5, head_width=2.8, zorder=4,
+                ax, (cxs[first_stop] - 0.34, ry), (cxs[first_stop] - 0.12, ry),
+                color=rcol, lw=1.7, head_length=4.5, head_width=2.8, zorder=5,
             )
 
-        # Main gate card
+        for idx in range(len(stops) - 1):
+            s0, s1 = stops[idx], stops[idx + 1]
+            x0, x1 = cxs[s0], cxs[s1]
+            is_jump = (s1 - s0) > 1
+            ax.plot([x0, x1], [ry, ry], color=rcol, lw=2.0 if not is_jump else 1.7,
+                    ls="--" if is_jump else "-", zorder=3)
+            draw_arrow(
+                ax, (x1 - 0.36, ry), (x1 - 0.12, ry),
+                color=rcol, lw=1.8, head_length=4.5, head_width=2.8, zorder=5,
+            )
+
+        # For Reader C, add rightward dashed tail pointing directly into Vol.8 note
+        if rcol == PALETTE["ochre"]:
+            ax.plot([cxs[3], 10.96], [ry, ry], color=rcol, lw=1.7, ls="--", zorder=3)
+            draw_arrow(
+                ax, (10.72, ry), (10.99, ry),
+                color=rcol, lw=1.7, head_length=4.5, head_width=2.8, zorder=5,
+            )
+
+        for s_idx in stops:
+            ax.add_patch(Circle((cxs[s_idx], ry), 0.105, facecolor=rcol, edgecolor="#FFFFFF", lw=1.2, zorder=6))
+            ax.add_patch(Circle((cxs[s_idx], ry), 0.042, facecolor="#FFFFFF", edgecolor="none", zorder=7))
+
+        for s_idx in skips:
+            ax.add_patch(Circle((cxs[s_idx], ry), 0.085, facecolor="#FFFFFF", edgecolor=rcol, lw=1.1, ls="--", zorder=6))
+
+        for nx, ntxt in notes:
+            ax.text(
+                nx, ry, ntxt, ha="center", va="center", fontsize=7.5, color=rcol, fontweight=600,
+                bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec=rcol, lw=0.75),
+                zorder=8,
+            )
+
+    # Vertical subtle column alignment ticks down to main spine cards
+    for i in range(1, 6):
+        ax.plot([cxs[i], cxs[i]], [5.04, 5.44], color=PALETTE["line"], lw=0.85, ls=":", zorder=2)
+
+    # ---- Middle Main Spine (y = 2.48 .. 5.02): Vol.0 .. Vol.5 ----
+    main_vols = [
+        (
+            "Vol.0 · 导引卷",
+            "4 轻章 · 00 / 00a–c",
+            "• 声波与语谱图排障\n• 零 GPU 首个原型\n• 显存账与 20 问索引",
+            "必读起点 · 3.5–4h",
+            TINTS["blue"],
+            PALETTE["blue"],
+            False,
+        ),
+        (
+            "Vol.1 · 感知与识别",
+            "Ch01–09",
+            "• 降噪 / AEC / VAD\n• 连续编码器与 SSL\n• 流式 ASR / 分离唇读",
+            "听得清 · 感知底座",
+            TINTS["teal"],
+            PALETTE["teal"],
+            False,
+        ),
+        (
+            "Vol.2 · Thinker 主干",
+            "Ch10–16",
+            "• 通用理解与副语言\n• TMRoPE / DeltaNet\n• 声学推理与 AudioSAE",
+            "听得懂 · Thinker 核心",
+            TINTS["rust"],
+            PALETTE["rust"],
+            True,
+        ),
+        (
+            "Vol.3 · 输出与实时",
+            "Ch17–22",
+            "• 编解码与可插拔发声\n• 全双工 16 步与打断\n• Agent 与 Serving 量化",
+            "说得顺 · 实时闭环",
+            TINTS["ochre"],
+            PALETTE["ochre"],
+            False,
+        ),
+        (
+            "Vol.4 · 训练/RL/安全",
+            "Ch23–28",
+            "• 语料治理与预训练\n• 多模态 SFT 与在线 RL\n• 安全护栏与水印合规",
+            "训得稳 · 对齐防线",
+            TINTS["plum"],
+            PALETTE["plum"],
+            False,
+        ),
+        (
+            "Vol.5 · 语料与基准",
+            "Ch29–34",
+            "• ASR / 理解语料体系\n• 四条评测红线反捷径\n• 7 大赛道难例签收",
+            "评得准 · 科学度量",
+            TINTS["slate"],
+            PALETTE["slate"],
+            False,
+        ),
+    ]
+
+    for i, (vhead, vsub, vbody, vfoot, vfc, vec, is_hub) in enumerate(main_vols):
+        gx = xs[i]
         draw_header_card(
-            ax, gx, 0.18, card_w, 4.16, tag,
-            ec=ec, fc=fc, header_h=0.44, title_fs=7.5, rounding=0.11, lw=1.35,
-            ls="--" if is_optional_card else "-", zorder=2,
+            ax, gx, 2.48, card_w, 2.54, vhead,
+            ec=vec, fc=vfc, header_h=0.40, title_fs=8.1, rounding=0.09,
+            lw=2.1 if is_hub else 1.3, zorder=3,
         )
-        ax.text(gx + card_w / 2.0, 3.64, head, ha="center", va="center", fontsize=8.8, color=ec, fontweight=600, zorder=4)
-
-        # Mini conceptual icon box inside each gate
-        ix, iy, iw, ih = gx + 0.14, 2.76, card_w - 0.28, 0.66
-        draw_box(ax, ix, iy, iw, ih, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, rounding=0.06, zorder=3)
-        if idx == 0:
-            draw_wave_segment(ax, ix + 0.08, ix + 1.12, iy + 0.33, 0.20, ec, cycles=2.5, lw=1.1, zorder=5)
-            xs_s = np.linspace(ix + 0.18, ix + 1.04, 7)
-            u_s = (xs_s - (ix + 0.08)) / 1.04
-            ys_s = iy + 0.33 + 0.20 * (np.sin(np.pi * u_s) ** 0.7) * np.sin(2.0 * np.pi * 2.5 * u_s)
-            ax.scatter(xs_s, ys_s, color=PALETTE["rust"], s=12, zorder=6)
-            for bi, bh in enumerate([0.14, 0.42, 0.24, 0.10]):
-                ax.add_patch(Rectangle((ix + 1.26 + bi * 0.20, iy + 0.10), 0.14, bh, facecolor=TINTS["blue"], edgecolor=ec, lw=0.7, zorder=5))
-        elif idx == 1:
-            for r in range(3):
-                for c in range(4):
-                    ax.add_patch(Rectangle((ix + 0.10 + c * 0.22, iy + 0.10 + r * 0.15), 0.19, 0.12,
-                                           facecolor=TINTS["teal"] if (r + c) % 2 == 0 else "#C4E4DC",
-                                           edgecolor=ec, lw=0.55, zorder=5))
-            for r in range(4):
-                for c in range(4):
-                    ok = c <= r
-                    ax.add_patch(Rectangle((ix + 1.20 + c * 0.20, iy + 0.44 - r * 0.115), 0.17, 0.095,
-                                           facecolor=ec if ok else "#E8E4DC", edgecolor=ec if ok else "#C4BEB2",
-                                           lw=0.45, alpha=0.85 if ok else 0.7, zorder=5))
-        elif idx == 2:
-            draw_arrow(ax, (ix + 0.12, iy + 0.14), (ix + 0.64, iy + 0.44), color=PALETTE["blue"], lw=1.3, head_length=4.0, head_width=2.6, zorder=5)
-            draw_arrow(ax, (ix + 0.64, iy + 0.44), (ix + 0.96, iy + 0.54), color=PALETTE["teal"], lw=1.3, head_length=4.0, head_width=2.6, zorder=5)
-            ax.scatter([ix + 0.98], [iy + 0.55], color=PALETTE["rust"], s=18, zorder=6)
-            for gx_i in range(3):
-                for gy_i in range(3):
-                    ax.scatter([ix + 1.30 + gx_i * 0.30], [iy + 0.14 + gy_i * 0.19], color=ec, s=16, edgecolor="#222222", lw=0.5, zorder=5)
-        elif idx == 3:
-            for k in range(3):
-                ax.add_patch(Rectangle((ix + 0.10 + k * 0.24, iy + 0.42 - k * 0.15), 0.20, 0.13,
-                                       facecolor=ec, edgecolor="#222222", lw=0.5, alpha=0.85, zorder=5))
-            tx = np.linspace(0, 1, 25)
-            ax.plot(ix + 1.10 + 0.90 * tx, iy + 0.16 + 0.36 * tx + 0.14 * np.sin(2 * np.pi * tx),
-                    color=PALETTE["slate"], lw=1.0, ls="--", zorder=5)
-            draw_arrow(ax, (ix + 1.10, iy + 0.16), (ix + 2.02, iy + 0.52),
-                       color=PALETTE["teal"], lw=1.5, head_length=4.2, head_width=2.6, zorder=6)
-        else:
-            for bi, bh in enumerate([0.16, 0.30, 0.46, 0.24]):
-                ax.add_patch(Rectangle((ix + 0.12 + bi * 0.19, iy + 0.10), 0.14, bh,
-                                       facecolor=ec if bi == 2 else TINTS["plum"], edgecolor=ec, lw=0.65, zorder=5))
-            ax.plot([ix + 1.08, ix + 1.50, ix + 2.04], [iy + 0.14, iy + 0.50, iy + 0.50],
-                    color=PALETTE["blue"], lw=1.4, zorder=5)
-            ax.scatter([ix + 1.50], [iy + 0.50], color=PALETTE["rust"], s=18, zorder=6)
-
-        # Bullet body card (strictly 4 lines, crisp spacing, zero wasted whitespace)
+        if is_hub:
+            draw_box(
+                ax, gx + 0.10, 5.06, card_w - 0.20, 0.28,
+                "★ Thinker-First 主干核心",
+                fc=vec, ec=vec, lw=0.8, fontsize=7.5, text_color="#FFFFFF", fontweight=600,
+                rounding=0.06, zorder=6,
+            )
+        ax.text(gx + card_w / 2.0, 4.38, vsub, ha="center", va="center",
+                fontsize=8.0, color=vec, fontweight=600, zorder=5)
         draw_box(
-            ax, gx + 0.14, 1.02, card_w - 0.28, 1.58, body,
+            ax, gx + 0.08, 3.06, card_w - 0.16, 1.16, vbody,
             fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.55,
-            text_color=PALETTE["ink"], ha="left", va="center", pad_x=0.10, linespacing=1.42, rounding=0.06, zorder=3,
+            text_color=PALETTE["ink"], ha="left", va="center", pad_x=0.07,
+            linespacing=1.38, rounding=0.06, zorder=4,
         )
-
-        # Support chapter footer pill
         draw_box(
-            ax, gx + 0.14, 0.30, card_w - 0.28, 0.58, foot,
-            fc="#FFFFFF", ec=ec, lw=0.95, fontsize=7.55, text_color=ec, linespacing=1.28, rounding=0.06, zorder=3,
+            ax, gx + 0.08, 2.58, card_w - 0.16, 0.38, vfoot,
+            fc="#FFFFFF", ec=vec, lw=0.95, fontsize=7.55, text_color=vec, fontweight=600,
+            rounding=0.06, zorder=4,
+        )
+        if i < 5:
+            is_primary_spine = i < 2
+            draw_arrow(
+                ax, (gx + card_w + 0.01, 3.74), (xs[i + 1] - 0.01, 3.74),
+                color=PALETTE["rust"] if is_primary_spine else PALETTE["slate"],
+                lw=2.0 if is_primary_spine else 1.55,
+                head_length=4.8, head_width=3.0, zorder=5,
+            )
+
+    # ---- Bottom Support Band (y = 0.14 .. 1.94): Vol.6 / Vol.7 / Vol.8 / Layer-4 ----
+    sub_w = 3.28
+    sub_gap = 0.20
+    sub_xs = [0.24 + i * (sub_w + sub_gap) for i in range(4)]
+    sub_cards = [
+        (
+            "Vol.6 · 选修扩展卷（Ch35–37）",
+            "• Ch35 连续与扩散声学生成\n• Ch36 音乐 / 音效与指令分离\n• Ch37 空间阵列与具身音视频",
+            "选修专题 · 首遍可跳过",
+            TINTS["plum"],
+            PALETTE["plum"],
+            "--",
+        ),
+        (
+            "Vol.7 · 习题册与附录卷",
+            "• 分章独立习题与 16 道 CAP 大题\n• AppA 全局符号 / AppB 排障树\n• AppC 高阶数学证明与核验",
+            "配套工具书 · 随查随练",
+            TINTS["blue"],
+            PALETTE["blue"],
+            "-",
+        ),
+        (
+            "Vol.8 · 源码手册与实战营",
+            "• HB-00–HB-07 上游源码精读\n• 5 营零 GPU 实战与 18 微玩具\n• 端到端语音助手可复现工程",
+            "配套实战 · 代码落地",
+            TINTS["teal"],
+            PALETTE["teal"],
+            "-",
+        ),
+        (
+            "Layer-4 · 活体生态（不入纸）",
+            "• ecosystem/ 季度定价与 TCO\n• API 退市日历与季度选型榜\n• docs/extensions/ 延伸专题",
+            "高频在线维护 · 独立隔离",
+            TINTS["slate"],
+            PALETTE["slate"],
+            "-.",
+        ),
+    ]
+
+    for j, (shead, sbody, sfoot, sfc, sec, sls) in enumerate(sub_cards):
+        sx = sub_xs[j]
+        draw_header_card(
+            ax, sx, 0.14, sub_w, 1.80, shead,
+            ec=sec, fc=sfc, header_h=0.36, title_fs=8.0, rounding=0.09,
+            lw=1.3, ls=sls, zorder=3,
+        )
+        draw_box(
+            ax, sx + 0.12, 0.64, sub_w - 0.24, 0.88, sbody,
+            fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.65,
+            text_color=PALETTE["ink"], ha="left", va="center", pad_x=0.10,
+            linespacing=1.36, rounding=0.06, zorder=4,
+        )
+        draw_box(
+            ax, sx + 0.12, 0.23, sub_w - 0.24, 0.32, sfoot,
+            fc="#FFFFFF", ec=sec, lw=0.90, ls=sls, fontsize=7.6, text_color=sec, fontweight=600,
+            rounding=0.05, zorder=4,
         )
 
-        if idx < len(gates) - 1:
-            is_opt_conn = idx == len(gates) - 2
-            if is_opt_conn:
-                x_s = gx + card_w + 0.01
-                x_e = gates[idx + 1][0] - 0.01
-                ax.plot([x_s, x_e - 0.08], [2.25, 2.25], color=PALETTE["plum"], lw=1.55, ls=(0, (2.2, 1.6)), zorder=5)
-                draw_arrow(
-                    ax, (x_e - 0.10, 2.25), (x_e, 2.25),
-                    color=PALETTE["plum"], lw=1.55, head_length=4.6, head_width=3.0, zorder=5,
-                )
-            else:
-                draw_arrow(
-                    ax, (gx + card_w + 0.03, 2.25), (gates[idx + 1][0] - 0.03, 2.25),
-                    color=PALETTE["slate"], lw=1.55, zorder=5,
-                )
+    # Horizontal bracket bus collecting the entire Main Spine (Vol.0..Vol.5) before fanning out to Bottom Band
+    y_bus = 2.35
+    ax.plot([cxs[0], cxs[-1]], [y_bus, y_bus], color=PALETTE["slate"], lw=1.35, zorder=4)
+    for cx_spine in cxs:
+        ax.plot([cx_spine, cx_spine], [y_bus, 2.48], color=PALETTE["slate"], lw=1.1, zorder=4)
+        ax.add_patch(Circle((cx_spine, y_bus), 0.036, facecolor=PALETTE["slate"], edgecolor="#FFFFFF", lw=0.6, zorder=5))
+
+    connectors = [
+        (sub_xs[0] + sub_w / 2.0, PALETTE["plum"], "--", "选修延伸"),
+        (sub_xs[1] + sub_w / 2.0, PALETTE["blue"], "-", "习题与附录"),
+        (sub_xs[2] + sub_w / 2.0, PALETTE["ochre"], "-", "Agent / 实战落地"),
+        (sub_xs[3] + sub_w / 2.0, PALETTE["slate"], "-.", "季度快照隔离"),
+    ]
+    for cx_conn, ccol, cls, clbl in connectors:
+        ax.add_patch(Circle((cx_conn, y_bus), 0.044, facecolor=ccol, edgecolor="#FFFFFF", lw=0.7, zorder=6))
+        draw_arrow(
+            ax, (cx_conn, y_bus - 0.02), (cx_conn, 1.96),
+            color=ccol, lw=1.55, ls=cls, head_length=4.6, head_width=2.9, zorder=5,
+        )
+        ax.text(
+            cx_conn + 0.11, 2.15, clbl, ha="left", va="center",
+            fontsize=7.55, color=ccol, fontweight=600,
+            bbox=dict(boxstyle="round,pad=0.10", fc="#FFFFFF", ec="none", alpha=0.95),
+            zorder=6,
+        )
 
     return save_concept_png(fig, FIG_DIR / "fig88_concept_gate_roadmap.png")
 

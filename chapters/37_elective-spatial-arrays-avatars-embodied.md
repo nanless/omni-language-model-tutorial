@@ -530,6 +530,7 @@ $$\mathbf{m}(t_{\mathrm{int}} + k - 1) = \bigl(1 - w(u_k)\bigr)\,\mathbf{m}_{\ma
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
+      <a class="btn-link" href="../assets/readme/lab/sim16_av_lipsync_estop.html" target="_blank" rel="noopener">全屏打开</a>
     </div>
   </div>
   <div class="sim-embed-stage"></div>

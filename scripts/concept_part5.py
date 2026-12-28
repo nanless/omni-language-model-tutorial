@@ -257,103 +257,130 @@ def setup_canvas(
 
 def make_fig143_concept_quickstart_tracks_map() -> Path:
     fig, ax = setup_canvas(
-        (14.4, 6.05), (0, 14.4), (0, 6.05),
-        "全书四条阅读轨道 (Track A–D) 与四关卡线性数学阶梯地铁图",
+        (14.4, 6.35), (0, 14.4), (0, 6.35),
+        "v3.0 三条最短学习路径（路径 A / B / C）与零 GPU 动手入口地铁图",
     )
 
-    # Background vertical Math-Gate zones + independent HB-07 capstone exit (x from 2.38 to 14.20)
-    gates = [
-        (2.38, 2.32, "关卡 1A (Ch0 §0.1)", "采样 · 分贝 · 熵", TINTS["slate"], PALETTE["slate"]),
-        (4.80, 1.90, "关卡 1B (§0.2)", "STFT · Conv1D · 注意力", TINTS["blue"], PALETTE["blue"]),
-        (6.80, 3.16, "关卡 2a / 2b (Ch3–6 · §0.3 索引)", "RVQ · CTC · 多流 · OT-CFM", TINTS["teal"], PALETTE["teal"]),
-        (10.06, 2.54, "关卡 3 (附录 C)", "高阶数学与前沿专题", TINTS["plum"], PALETTE["plum"]),
-        (12.70, 1.50, "工程实战出口", "无需关卡 3", TINTS["ochre"], PALETTE["ochre"]),
+    # Background vertical volume zones (x from 2.74 to 14.20, y from 1.12 to 5.96)
+    zones = [
+        (2.74, 2.66, "Vol.0 + 零 GPU 入口", "4 轻章 · toy01–18", TINTS["blue"], PALETTE["blue"]),
+        (5.50, 2.58, "Vol.1–2 核心底座", "感知识别 · Thinker 主干", TINTS["teal"], PALETTE["teal"]),
+        (8.18, 1.40, "Vol.3 实时", "输出/双工/服务", TINTS["ochre"], PALETTE["ochre"]),
+        (9.68, 2.60, "Vol.4–5 训练与评测", "对齐安全 · 语料红线", TINTS["rust"], PALETTE["rust"]),
+        (12.38, 1.82, "实战出口", "Omni-Mini / Vol.8", TINTS["plum"], PALETTE["plum"]),
     ]
-    for gx, gw, gtitle, gsub, gfc, gec in gates:
-        draw_box(ax, gx, 0.90, gw, 4.90, "", fc=gfc, ec=gec, lw=1.0, ls="--", rounding=0.08, zorder=1)
-        draw_box(ax, gx + 0.08, 5.36, gw - 0.16, 0.36, gtitle,
-                 fc=gec, ec=gec, lw=0.7, fontsize=7.9, text_color="#FFFFFF", fontweight=600, rounding=0.05, zorder=2)
-        ax.text(gx + gw / 2.0, 5.15, gsub, ha="center", va="center", fontsize=7.4, color=gec, fontweight=600, zorder=2)
+    for zx, zw, ztitle, zsub, zfc, zec in zones:
+        draw_box(ax, zx, 1.12, zw, 4.84, "", fc=zfc, ec=zec, lw=1.0, ls="--", rounding=0.08, zorder=1)
+        draw_box(ax, zx + 0.08, 5.50, zw - 0.16, 0.36, ztitle,
+                 fc=zec, ec=zec, lw=0.7, fontsize=8.0, text_color="#FFFFFF", fontweight=600, rounding=0.05, zorder=2)
+        ax.text(zx + zw / 2.0, 5.30, zsub, ha="center", va="center", fontsize=7.5, color=zec, fontweight=600, zorder=2)
 
-    # 8 Station columns aligned cleanly across the 4 Math Gates + standalone HB-07 exit
+    # 8 Station columns cleanly aligned inside the 5 zones
     stations = [
-        (2.98, "00a 入门前哨\n4 实验 15 分钟"),
-        (4.12, "Ch1 问题定义\n六大范式"),
-        (5.75, "Ch2 声学前端\nMel 与 SSL"),
-        (7.58, "Ch3–6 编解码\n与多流主干"),
-        (9.14, "Ch7–16 理解\n双工/RL/部署"),
-        (10.74, "Ch17–20 扩散\n空间/具身/临床"),
-        (11.98, "附录 C\n高阶数学证明"),
-        (13.45, "HB-07\n端到端实战"),
+        (3.36, "Vol.0 导引\n4 轻章 · 3.5–4h"),
+        (4.74, "零 GPU 入口\ntoy01–18 / Web"),
+        (6.14, "Vol.1 感知识别\nCh01–09"),
+        (7.44, "Vol.2 Thinker\nCh10–16 ★"),
+        (8.88, "Vol.3 实时系统\nCh17–22"),
+        (10.34, "Vol.4 训练安全\nCh23–28"),
+        (11.64, "Vol.5 语料基准\nCh29–34"),
+        (13.29, "Vol.8 实战营\nOmni-Mini / HB"),
     ]
     for sx, sname in stations:
-        ax.plot([sx, sx], [1.46, 4.52], color=PALETTE["line"], lw=0.95, ls=":", zorder=2)
-        ax.text(sx, 1.36, sname, ha="center", va="top", fontsize=7.7, color=PALETTE["ink"], linespacing=1.22, zorder=4)
+        ax.plot([sx, sx], [1.74, 4.92], color=PALETTE["line"], lw=0.95, ls=":", zorder=2)
+        ax.text(sx, 1.66, sname, ha="center", va="top", fontsize=7.75, color=PALETTE["ink"], linespacing=1.22, zorder=4)
 
-    # 4 Colored Metro Lines (Track A..D), 100% aligned with 00_overview.md track table
+    # 3 v3.0 Shortest Reading Tracks
     tracks = [
-        ("Track A · 工程选型", "6～8 小时", 4.26, PALETTE["rust"], [0, 1, 4], [2, 3]),
-        ("Track B · 核心主线", "约 6 周", 3.40, PALETTE["teal"], [0, 1, 2, 3, 4, 7], [5, 6]),
-        ("Track C · DSP/LLM", "2～4 周", 2.54, PALETTE["blue"], [0, 3, 4, 7], [1, 2, 5, 6]),
-        ("Track D · 前沿深研", "10～14 周", 1.68, PALETTE["plum"], [0, 1, 2, 3, 4, 5, 6, 7], []),
+        (
+            "路径 A · 零基础入门",
+            "3.5–4h 通关 Vol.0",
+            4.58,
+            PALETTE["teal"],
+            [0, 1, 7],
+            [2, 3, 4, 5, 6],
+            False,
+            {(1, 7): ("Omni-Mini 9 站贯通（按需补 Vol.1–3）", 8.88)},
+        ),
+        (
+            "路径 B · 算法 / Thinker",
+            "语音与多模态研究者",
+            3.52,
+            PALETTE["blue"],
+            [2, 3, 5, 6],
+            [0, 1, 4, 7],
+            True,
+            {(3, 5): ("跳过 Vol.3", 8.88)},
+        ),
+        (
+            "路径 C · 实时 Agent",
+            "全双工系统工程师",
+            2.46,
+            PALETTE["rust"],
+            [0, 4, 7],
+            [1, 2, 3, 5, 6],
+            False,
+            {(0, 4): ("直跳 Vol.3（可补 toy07/10/18）", 6.14), (4, 7): ("直达 Vol.8 实战", 11.00)},
+        ),
     ]
 
-    for tlabel, tdur, ty, tcol, stops, skips in tracks:
+    for tlabel, tdur, ty, tcol, stops, skips, dashed_entry, skip_labels in tracks:
         # Left track badge card
-        draw_box(ax, 0.20, ty - 0.30, 2.02, 0.60, f"{tlabel}\n{tdur}",
-                 fc="#FFFFFF", ec=tcol, lw=1.45, fontsize=8.1, text_color=tcol, fontweight=600, rounding=0.07, zorder=4)
-        # Connector from badge to first stop
+        draw_box(ax, 0.20, ty - 0.34, 2.38, 0.68, f"{tlabel}\n{tdur}",
+                 fc="#FFFFFF", ec=tcol, lw=1.5, fontsize=8.1, text_color=tcol, fontweight=600,
+                 rounding=0.07, zorder=4)
         first_x = stations[stops[0]][0]
-        ax.plot([2.24, first_x], [ty, ty], color=tcol, lw=2.8, zorder=3)
+        if dashed_entry:
+            ax.plot([2.60, first_x], [ty, ty], color=tcol, lw=2.1, ls="--", zorder=3)
+            ax.text(4.00, ty + 0.16, "速览 Vol.0", ha="center", va="bottom",
+                    fontsize=7.55, color=tcol, fontweight=600, zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.14", fc="#FFFFFF", ec="none", alpha=0.96))
+        else:
+            ax.plot([2.60, first_x], [ty, ty], color=tcol, lw=2.9, zorder=3)
 
-        # Draw segments between consecutive stops (solid if adjacent, dashed bypass arc if skipping stations)
         for i in range(len(stops) - 1):
             s0, s1 = stops[i], stops[i + 1]
             x0, x1 = stations[s0][0], stations[s1][0]
             if s1 - s0 == 1:
                 ax.plot([x0, x1], [ty, ty], color=tcol, lw=3.2, zorder=3)
             else:
-                # Subtle arched dashed express skip over bypassed stations
-                xs_arc = np.linspace(x0, x1, 40)
+                xs_arc = np.linspace(x0, x1, 60)
                 u = (xs_arc - x0) / (x1 - x0)
-                ys_arc = ty + 0.21 * np.sin(np.pi * u)
-                ax.plot(xs_arc, ys_arc, color=tcol, lw=2.1, ls="--", zorder=3)
-                lbl_x = (x0 + x1) / 2.0
-                if tcol == PALETTE["rust"] and s0 == 1 and s1 == 4:
-                    lbl_x = 5.75
+                arch_h = 0.24 if (s1 - s0) >= 3 else 0.20
+                ys_arc = ty + arch_h * np.sin(np.pi * u)
+                ax.plot(xs_arc, ys_arc, color=tcol, lw=2.2, ls="--", zorder=3)
+                lbl_text, lbl_x = skip_labels.get((s0, s1), ("跳读", (x0 + x1) / 2.0))
                 ax.text(
-                    lbl_x, ty + 0.25, "跳读", ha="center", va="bottom",
+                    lbl_x, ty + arch_h + 0.04, lbl_text, ha="center", va="bottom",
                     fontsize=7.6, color=tcol, fontweight=600, zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.16", fc="#FFFFFF", ec="none", alpha=1.0),
+                    bbox=dict(boxstyle="round,pad=0.15", fc="#FFFFFF", ec=tcol, lw=0.75, alpha=0.98),
                 )
 
-        # Draw crisp metro station dots
+        # Crisp metro station dots
         for s_idx in stops:
             sx = stations[s_idx][0]
-            ax.add_patch(Circle((sx, ty), 0.13, facecolor=tcol, edgecolor="#FFFFFF", lw=1.5, zorder=6))
+            ax.add_patch(Circle((sx, ty), 0.135, facecolor=tcol, edgecolor="#FFFFFF", lw=1.5, zorder=6))
             ax.add_patch(Circle((sx, ty), 0.055, facecolor="#FFFFFF", edgecolor="none", zorder=7))
 
-        # Small hollow markers on skipped / optional stations
         for s_idx in skips:
             sx = stations[s_idx][0]
-            ax.add_patch(Circle((sx, ty), 0.085, facecolor="#FFFFFF", edgecolor=tcol, lw=1.15, ls="--", zorder=5))
+            ax.add_patch(Circle((sx, ty), 0.088, facecolor="#FFFFFF", edgecolor=tcol, lw=1.15, ls="--", zorder=5))
 
-    # Track A exact coverage callout aligned with 00_overview.md (Ch9–10, 11.2, 14.2–14.3, 15)
-    draw_box(ax, 7.04, 4.55, 2.80, 0.37, "Ch9–10、11.2、14.2～14.3 与 15",
-             fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, fontsize=7.5, text_color=PALETTE["rust"], fontweight=600, rounding=0.05, zorder=6)
-
-    # Track C exact scope & cross-domain callouts (aligned with 00_overview.md)
-    draw_box(ax, 4.24, 2.04, 1.40, 0.33, "LLM 补 Ch1–2",
-             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.90, ls="--", fontsize=7.3, text_color=PALETTE["blue"], fontweight=600, rounding=0.05, zorder=6)
-    draw_box(ax, 7.22, 2.75, 2.28, 0.34, "直通 Ch3、5–6 与 9–14",
-             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.90, fontsize=7.5, text_color=PALETTE["blue"], fontweight=600, rounding=0.05, zorder=6)
-    draw_box(ax, 10.14, 2.04, 1.24, 0.33, "DSP 补 Ch18",
-             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.90, ls="--", fontsize=7.3, text_color=PALETTE["blue"], fontweight=600, rounding=0.05, zorder=6)
-
-    # Bottom concise legend bar
-    draw_box(ax, 0.20, 0.16, 14.00, 0.50,
-             "读图规则：实心彩圈 = 必停精读   |   虚线拱桥 / 空心圈 = 首遍跳过或按需选读   |   仅 Track D 实心停靠关卡 3（附录 C）；HB-07 实战独立于关卡 3 之外",
-             fc=PALETTE["bg"], ec=PALETTE["slate"], lw=1.05, fontsize=8.3, text_color=PALETTE["ink"], rounding=0.06, zorder=4)
+    # Bottom dual info bar: Zero-GPU Hands-on Entry + Elective Vol.6 Skip Note
+    draw_box(
+        ax, 0.20, 0.16, 8.36, 0.78,
+        "零 GPU 动手双入口：CLI 跑 omni_lab.py doctor / toy 01..18 / workshop smoke\n"
+        "浏览器离线开 18 枚 Lab/Sim 与 Audio Pack v2   ｜   实心圈 = 必停，空心 / 虚桥 = 首遍跳过",
+        fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, fontsize=7.95, text_color=PALETTE["ink"],
+        linespacing=1.40, rounding=0.07, zorder=4,
+    )
+    draw_box(
+        ax, 8.76, 0.16, 5.44, 0.78,
+        "选修 Vol.6（Ch35–37 扩散 / 音乐 / 空间）\n"
+        "与 Layer-4 活体生态：三条路径首遍均可按需跳过",
+        fc=TINTS["plum"], ec=PALETTE["plum"], lw=1.15, ls="--", fontsize=8.0, text_color=PALETTE["plum"],
+        fontweight=600, linespacing=1.40, rounding=0.07, zorder=4,
+    )
 
     return save_concept_png(fig, FIG_DIR / "fig143_concept_quickstart_tracks_map.png")
 

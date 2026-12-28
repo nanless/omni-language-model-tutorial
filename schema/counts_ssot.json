@@ -3,11 +3,11 @@
   "cutoff_date": "2026-12-25",
   "generated_by": "scripts/sync_counts_ssot.py",
   "documents": {
-    "chapters_zh": 65,
-    "chapters_en": 61,
+    "chapters_zh": 67,
+    "chapters_en": 64,
     "exercise_books_zh": 23,
     "exercise_books_en": 23,
-    "capstone_books_zh": 0,
+    "capstone_books_zh": 1,
     "capstone_books_en": 0,
     "research_handbooks_zh": 8,
     "research_handbooks_en": 8
@@ -56,13 +56,13 @@
     "datasets_benchmarks_total_slots": 270
   },
   "exercises": {
-    "registered_textbook_exercises": 338,
-    "active_cli_specs": 334,
-    "archived_cli_extensions": 4,
-    "registered_cli_specs_total": 338,
+    "registered_textbook_exercises": 420,
+    "active_cli_specs": 420,
+    "archived_cli_extensions": 82,
+    "registered_cli_specs_total": 502,
     "legacy_specs_covered": 338,
     "legacy_physical_packages": 23,
-    "v3_extension_packages": 0,
+    "v3_extension_packages": 6,
     "student_tasks_mapped": 48
   },
   "reports_guard": {
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "2637b604e1f6f5bcc62b7a004b9c7291302c189e952631bf3f42be9d06be4588"
+  "counts_sha256": "88d5578c21a44b56cf97f0e76dc138d55d9781ab8b22f47fad850b175d335bd3"
 }

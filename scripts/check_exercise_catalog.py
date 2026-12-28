@@ -30,13 +30,16 @@ _SOLUTION_ANCHOR_RE = re.compile(r'<a\s+id="(e\d+[a-z]?-\d+)"')
 _PROMPT_ANCHOR_RE = re.compile(r'<a\s+id="q-(e\d+[a-z]?-\d+)"')
 
 
-def suites():
+def suites(include_v3=None):
     root = ROOT / "codes/chapters"
     paths = sorted(root.glob("ch*/chapter*.py")) + sorted(root.glob("appendix_*/verify_*.py"))
-    kernels_root = ROOT / "codes/kernels"
-    if kernels_root.is_dir():
-        paths.extend(sorted(kernels_root.glob("**/chapter*.py")))
-        paths.extend(sorted(kernels_root.glob("**/*_exercises.py")))
+    if include_v3 is None:
+        include_v3 = bool(load_manifest().get("v3_architecture", {}).get("active", False))
+    if include_v3:
+        kernels_root = ROOT / "codes/kernels"
+        if kernels_root.is_dir():
+            paths.extend(sorted(kernels_root.glob("**/chapter*.py")))
+            paths.extend(sorted(kernels_root.glob("**/*_exercises.py")))
     for path in paths:
         module_name = ".".join(path.relative_to(ROOT).with_suffix("").parts)
         module = import_module(module_name)
