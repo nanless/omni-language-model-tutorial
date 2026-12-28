@@ -327,16 +327,16 @@ $$
 
 ### 3.4.2 四大工业声学 VAD 深度横评与开源许可核查
 
-当前工业生产环境最常部署的四款开源声学 VAD 各有清晰的骨架取舍、步长粒度与合规边界。选型前除了比较噪声下召回与延迟，更必须同步核验其上游许可证条款——其中 **`TEN-VAD` 的许可证并非标准 OSI 开源协议，而是 `Apache-2.0 + Additional Restrictions (Non-OSI，含非竞争条款)`**，在商用语音产品立项前必须经过法务评审，不可按普通 `Apache-2.0` 一笔带过。
+当前工业生产环境最常部署的四款开源声学 VAD 各有清晰的骨架取舍、步长粒度与合规边界。选型前除了比较噪声下召回与延迟，更必须同步核验其上游许可证条款——其中 **`TEN-VAD`** 并非标准 OSI 开源协议，而受许可审计 **`L08`** 条款约束，即 **`Apache-2.0 + Additional Restrictions`（Non-OSI）**，明确禁止终端/端侧设备部署，且禁止与声网 Agora 竞争；在商用语音产品立项前必须经过法务评审，不可按普通 `Apache-2.0` 一笔带过。
 
 | 工业声学 VAD | 核心网络骨架与分类设计 | 步长 / 典型延迟 | 许可证与合规边界 | 核心优势与典型短板 |
 |---|---|---|---|---|
 | **Silero-VAD** | STFT + Conv/LSTM（~`2 MiB` ONNX/JIT，极低单核 CPU 消耗） | `32 ms`（`512` 样本 @ `16 kHz`） | **`MIT`**（商业友好） | 生态最完善、开箱即用；强非稳态噪声与极快抢话边界响应略逊于细步长模型 |
-| **TEN-VAD** | 轻量低延迟时频神经检测器，原生面向实时全双工对话优化 | `10 ms` / `16 ms` 细粒度步移 | **`Apache-2.0 + Additional Restrictions (Non-OSI，含非竞争条款)`**\* | 语音起止紧贴真实边界、极速响应打断；必须按非 OSI 附加条款做合规隔离与法务核准 |
+| **TEN-VAD** | 轻量低延迟时频神经检测器，原生面向实时全双工对话优化 | `10 ms` / `16 ms` 细粒度步移 | **`Apache-2.0 + Additional Restrictions`**（`L08` Non-OSI：禁止终端/端侧设备部署，且禁止与声网 Agora 竞争）\* | 语音起止紧贴真实边界、极速响应打断；必须按 `L08` 非 OSI 附加条款做合规隔离与法务核准 |
 | **FireRedVAD**（`arXiv:2603.10420`） | 轻量 **DFSMN**（~`0.6 M` 参数），支持流式 VAD 与 **mVAD 三分类（语音 / 歌声 / 音乐噪声）** | `10 ms` 帧移，典型端点等待 `~160 ms` | `Apache-2.0`（以仓库声明为准） | mVAD 三分类专治车载与客厅背景歌声误触发；流式与离线统一接口 |
 | **FSMN-VAD**（Deep-FSMN 2018 / FunASR 2023） | 前馈序列记忆网络（DFSMN），以有限脉冲记忆块替代 RNN 递归 | `10 ms` 帧移，可控有限前瞻 | `MIT`（FunASR 仓库） | 零循环依赖吞吐极高、中文长音频切分极其稳健；强噪声下小片段精修不如专用新模型 |
 
-\*表注（合规红线）：`TEN-VAD` 上游仓库在 `Apache-2.0` 文本之外附加了额外的非竞争与使用限制条款，属于 **`Apache-2.0 + Additional Restrictions (Non-OSI，含非竞争条款)`**，绝不可将其简写或混同为纯 `Apache-2.0` 许可。
+\*表注（合规红线）：`TEN-VAD` 上游仓库在 `Apache-2.0` 文本之外附加了 `L08` 非 OSI 限制条款，明确禁止终端/端侧设备部署，且禁止与声网 Agora 竞争，属于 **`Apache-2.0 + Additional Restrictions`（`L08` Non-OSI）**，绝不可将其简写或混同为纯 `Apache-2.0` 许可。
 
 在评测不同声学 VAD 时，还有一个常被忽视的基准变量：**分析窗长与帧移 $H$ 的对齐口径**。Kumar 等人的系统噪声基准研究（`arXiv:2610.14607`）将 LibriSpeech 干净语音与 9 大类环境噪声在 `-5 dB` 至 `+20 dB` 信噪比范围内混合，再将强制对齐得到的逐采样真值标签映射到帧移 $H$ 网格上计算 `AUC`、`AP` 与 `F1@0.5`。在线查看原论文评测管线见 [PF-56：噪声下 VAD 窗长评测管线（arXiv:2610.14607 Fig. 1，Tier-2 网页直览）](../figures/papers/tier2/PF-56.png)。该基准证明，把 `10 ms` 细步长模型与 `32 ms` 粗步长模型放在不同窗长口径下直接比 F1 会产生系统偏差；工程对比必须在统一的采样级真值与相同帧移网格下进行，才能公平衡量噪声鲁棒性与边界紧密度。
 
@@ -426,7 +426,7 @@ $$
 
 > **交互实测与 10 秒可听反例**：展开下方 **Lab 4** 交互工作台，拖动 `VAD 静音等待` 滑块或一键切换 `FireRedVAD (0.6M DFSMN · 160 ms)` 预设，直观观察端点等待如何直接占据级联语音交互延迟的大头；同时在终端运行 `.venv/bin/python scripts/omni_lab.py toy 07`（对应 [`codes/toys/toy07_duplex_collision.py`](../codes/toys/toy07_duplex_collision.py)），亲耳对比“朴素能量 VAD 把用户正常‘嗯嗯’附和词误判为打断、粗暴将助手声音砍到 4%”与“动态多特征判别保流”的巨大听感落差。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&tab=vad_aec" data-sim-title="Lab 4 · 端到端语音交互延迟拆解、VAD 端点与双工打断实验室">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;tab=vad_aec" data-sim-title="Lab 4 · 端到端语音交互延迟拆解、VAD 端点与双工打断实验室">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Lab 4 前端门控与全双工延迟实验室——声学 VAD 等待、AEC 回声与级联/双工预算对比
@@ -458,7 +458,7 @@ $$
 | **盲目单路神经降噪** | 把强降噪直接串联在编码器之前会诱发 `SE-ASR Mismatch` 且令全模态模型丧失环境警报与副语言感知 | 强制执行 **AEC 后双路分叉**：A 路直通/轻混湿供编码器，B 路强增强供 VAD/KWS |
 | **无 SRO 对齐的线性 AEC** | `62.5 ppm` 采播时钟漂移会在数秒内令线性自适应滤波器相位失锁，导致扬声器回声周期性反弹自打断 | 前端先做 SRO 同步重采样，再级联神经残余抑制（Align-CRUSE / Align-ULCNet） |
 | **无 Pre-roll 的唤醒交接** | 唤醒确认滞后 `120～250 ms` 时再开麦推流，One-Shot 连读指令首字被系统性截断 | 常驻 `0.5 s`（`15.63 KiB`）至 `1.75 s`（`54.69 KiB`）A 路环形预缓冲并突发追平 |
-| **单阈值能量 VAD 与许可漏检** | 能量门控遇键盘/咳嗽即误触发，单阈值概率切碎弱音节；将 `TEN-VAD` 误当作普通 `Apache-2.0` 上线会触发合规风险 | 改用神经人声概率 + 四态施密特滞回机 + 语义端点联防；明确核查 `TEN-VAD` 的 **`Apache-2.0 + Additional Restrictions (Non-OSI，含非竞争条款)`** |
+| **单阈值能量 VAD 与许可漏检** | 能量门控遇键盘/咳嗽即误触发，单阈值概率切碎弱音节；将 `TEN-VAD` 误当作普通 `Apache-2.0` 上线会触发合规风险 | 改用神经人声概率 + 四态施密特滞回机 + 语义端点联防；明确核查 `TEN-VAD` 的 **`L08` 非 OSI 限制**（禁止终端/端侧设备部署，且禁止与声网 Agora 竞争） |
 
 <a name="sec-3-5-2"></a>
 

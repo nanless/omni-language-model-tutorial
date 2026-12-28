@@ -86,9 +86,9 @@ $$
 - **前进一格**（$s-1 \to s$）：从空白进入下一实字，或从实字退出到空白；
 - **跨空跳两格**（$s-2 \to s$）：**仅当 $s \ge 3$、当前格为实字（$y'_s \ne \varnothing$）且与前一个实字不同（$y'_s \ne y'_{s-2}$）时合法**——如果两字相同（如 `"book"` 的两个 `'o'`），跨空跳两格被红叉禁止，强迫路径必须踩进中间的 `<blank>` 格！
 
-![图 4-SVG-1 CTC 扩展序列跳格合法与禁止规则示意](../figures/svg/svg_ch04_ctc_trellis_rules.svg)
+![图 6-SVG-1 CTC 扩展序列跳格合法与禁止规则示意](../figures/svg/svg_ch04_ctc_trellis_rules.svg)
 
-*图 4-SVG-1 标出 CTC 扩展轨的三类合法转移与禁止跳格红叉：遇到 `<blank>` 或相邻重复字符时禁止跨两格，以几何拓扑硬保证折叠算子 $\mathcal{B}$ 的合法性。*
+*图 6-SVG-1 标出 CTC 扩展轨的三类合法转移与禁止跳格红叉：遇到 `<blank>` 或相邻重复字符时禁止跨两格，以几何拓扑硬保证折叠算子 $\mathcal{B}$ 的合法性。*
 
 为避免几十上百帧概率连乘在浮点精度下迅速下溢成零，全部动态规划必须在对数域借 `logsumexp` 完成。令 $\ell_{t,k} = \ln P_{t,k} = \ln \operatorname{Softmax}(\mathbf{z}_t)_k$ 为帧 $t$ 发射符号 $k$ 的对数概率。定义**含本帧发射**的对数前向变量 $\alpha_t(s)$（从第 `1` 帧到第 $t$ 帧停在状态 $s$ 的所有合法前缀概率之和的对数）与**不含本帧发射**的对数后向变量 $\beta_t(s)$（从第 $t$ 帧状态 $s$ 出发走完剩余 $t+1 \dots T$ 帧的所有合法后缀概率之和的对数），二者满足精确递推：
 
@@ -247,9 +247,9 @@ CTC 虽然快，却受制于帧间条件独立假设与 $U \le T$ 的硬长度�
 
 **RNN 换能器（RNN-T，`arXiv:1211.3711`）**由三块积木构成：① **转录网络（Encoder）**把声学特征编成 $\mathbf{h}_t$（$t = 1, \dots, T$）；② **预测网络（Predictor）**类似一个只看历史已吐非空白文字的轻型语言模型，维护状态 $\mathbf{g}_u$（$u = 0, \dots, U$）；③ **联合网络（Joiner）**把任意声学帧 $\mathbf{h}_t$ 与任意文本状态 $\mathbf{g}_u$ 广播相加、过非线性激活后投影到扩充词表（含 `<blank>`），给出格点 $(t, u)$ 上的转移概率分布。
 
-![图 6-SVG-1 一维 CTC 路径折叠、二维 RNN-T 格点流与 TDT 斜弧跳步解码全景对照](../figures/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg)
+![图 6-SVG-2 一维 CTC 路径折叠、二维 RNN-T 格点流与 TDT 斜弧跳步解码全景对照](../figures/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg)
 
-*图 6-SVG-1 并排展示一维 CTC 折叠、二维 RNN-T 格点（横走 `<blank>` 消费帧、竖走实字推进文本）与 TDT 斜弧跳步的几何结构与步数差异。*
+*图 6-SVG-2 并排展示一维 CTC 折叠、二维 RNN-T 格点（横走 `<blank>` 消费帧、竖走实字推进文本）与 TDT 斜弧跳步的几何结构与步数差异。*
 
 在二维 $(t, u)$ 格点上，从左下角起点 $(1, 0)$ 出发，向右走一步代表吐 `<blank>` 消费当前帧（$t \to t+1$，概率记为 $\varnothing(t, u)$），向上走一步代表吐出下一个目标字 $y_{u+1}$ 但停在当前声学帧（$u \to u+1$，概率记为 $y(t, u)$）。由于允许在单帧内连续竖直吐字，RNN-T 彻底解除了 CTC 的 $U \le T$ 约束。注意与 CTC 的口径细微差别：**RNN-T 的前向变量 $\alpha(t, u)$ 定义为“抵达节点 $(t, u)$、尚未发出本格转移”的总概率**，因此抵达右上角 $(T, U)$ 后必须再乘一次退出空白 $\varnothing(T, U)$ 才算完整结束整句：
 
@@ -342,7 +342,7 @@ $$
 
 *图 27 左栏展示流式分块编码器在洁净与远场会议上的前瞻延迟–精度权衡曲线；右栏直观量化 TDT ($D_{\max}=4$) 相对标准 RNN-T 大幅削减 Joiner 评估步数的加速红利。*
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?embed=1&tab=rnnt" data-sim-title="Sim-04 真核实验室：CTC 路径折叠与 RNN-T / TDT 二维格点动态规划">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?embed=1&amp;tab=rnnt" data-sim-title="Sim-04 真核实验室：CTC 路径折叠与 RNN-T / TDT 二维格点动态规划">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Sim-04 真核实验室——CTC 路径折叠与 RNN-T / TDT 二维格点跳步解码
@@ -417,9 +417,9 @@ $$
 
 至于识别框之后的生产级文本卫生与多说话人工程防线——包括免重训前缀树热词偏置（**TCPGen** `arXiv:2109.00627`）、静默注意力探针与幻觉空间正交投影（`arXiv:2609.04561`），以及区分“三五个人”与日期数字的语义感知 `DF-ASR ITN` 与临床逐字转写（详见文末延伸阅读）——将在后续后处理文本层与多说话人专章展开。
 
-![图 4-ARCH-1：四代语音识别架构全景对照（Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR）](../figures/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg)
+![图 6-ARCH-1：四代语音识别架构全景对照（Whisper / Parakeet-TDT / Granite TurboCTC / Qwen3-ASR）](../figures/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg)
 
-*图 4-ARCH-1 拆解四代主流开源 ASR 旗舰的数据流、帧率压缩与单调防幻觉机制：从 30 秒整块自回归听写，演进到跳帧换能器、单遍并行极速 CTC 与 12.5 Hz LLM-ASR 联合强制对齐。*
+*图 6-ARCH-1 拆解四代主流开源 ASR 旗舰的数据流、帧率压缩与单调防幻觉机制：从 30 秒整块自回归听写，演进到跳帧换能器、单遍并行极速 CTC 与 12.5 Hz LLM-ASR 联合强制对齐。*
 
 <a name="sec-6-5-2"></a>
 
@@ -484,7 +484,7 @@ $$
 | **Parakeet-TDT-0.6B v3**（`2509.14128`） | FastConformer + TDT | H200 9-Set: `6.95`（7 公开集 `6.38`；Legacy A100 8-Set `6.32`） | $14{,}320\times$（H200） | CC-BY-4.0；25 欧语跳帧流式标杆 |
 | **FireRedASR2S**（`2603.10420`） | 编码器 + LLM + VAD/Punc | 中文 4 集均 CER: **2.89** | — | Apache-2.0；中文普通话与 19 方言全栈 |
 | **Whisper-large-v3**（1.55B，`2212.04356`） | 30 s 固定窗 AED | Legacy A100 8-Set: `7.44`（H200 9-Set `8.24`） | **`145.5×`**（A100） | MIT；99 语开源多语转写基准 |
-| **SenseVoice**（`2407.04051`） | 非自回归 SAN-M + CTC | 50+ 语多任务（ASR/情感/事件） | 单句毫秒级 | 代码 **MIT**（权重 FunASR 协议）；极速多任务理解基线 |
+| **SenseVoice**（`2407.04051`） | 非自回归 SAN-M + CTC | 50+ 语多任务（ASR/情感/事件） | `~70 ms / 10 s`（单句毫秒级） | 代码 **MIT**（权重 FunASR 协议）；极速多任务理解基线 |
 
 ![图26 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比](../figures/fig26_ch05_open_asr_frontier.png)
 

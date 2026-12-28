@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 627" width="1040" height="627" role="img" aria-label="生产级免重训四步微创手术：探针初筛、因果定层、AudioSAE 与 SARSteer">
+  <title>生产级免重训四步微创手术：探针初筛、因果定层、AudioSAE 与 SARSteer</title>
+  <desc>导览：先筛真因果层，再用 AudioSAE 残差减法压降 ~70% 非人声幻觉，最后以 SARSteer 正交投影护住良性能力</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="625.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">生产级免重训四步微创手术：探针初筛、因果定层、AudioSAE 与 SARSteer</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">导览：先筛真因果层，再用 AudioSAE 残差减法压降 ~70% 非人声幻觉，最后以 SARSteer 正交投影护住良性能力</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="239.5" height="398" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="237.5" height="28" fill="#FAF8F3" rx="6"/>
+  <rect x="21" y="97.5" width="237.5" height="6" fill="#FAF8F3"/>
+  <line x1="21" y1="103.5" x2="258.5" y2="103.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Step 1 · 探针 + LatentLens</text>
+  <rect x="193.56" y="81" width="57.94" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="222.53" y="89.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Screen</text>
+  <rect x="30" y="112.5" width="219.5" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="38" y="125.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">选择性探针精度 vs 对照基线</text>
+  <rect x="47.94" y="197.6" width="14" height="36.9" fill="#B8B09E" rx="2"/>
+  <rect x="64.94" y="203.34" width="14" height="31.16" fill="#DBD5C7" rx="2"/>
+  <text x="63.44" y="245.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">L4</text>
+  <rect x="98.81" y="162.34" width="14" height="72.16" fill="#2A7B88" rx="2"/>
+  <rect x="115.81" y="218.1" width="14" height="16.4" fill="#DBD5C7" rx="2"/>
+  <text x="114.31" y="245.5" font-size="9.5" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">L10</text>
+  <rect x="149.69" y="159.06" width="14" height="75.44" fill="#2A7B88" rx="2"/>
+  <rect x="166.69" y="216.46" width="14" height="18.04" fill="#DBD5C7" rx="2"/>
+  <text x="165.19" y="245.5" font-size="9.5" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">L14</text>
+  <rect x="200.56" y="178.74" width="14" height="55.76" fill="#B8B09E" rx="2"/>
+  <rect x="217.56" y="188.58" width="14" height="45.92" fill="#DBD5C7" rx="2"/>
+  <text x="216.06" y="245.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">L22</text>
+  <line x1="36" y1="234.5" x2="243.5" y2="234.5" stroke="#4E5A67" stroke-width="0.9"/>
+  <text x="139.75" y="142.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">高选择性候选层: L10-L14</text>
+  <text x="30" y="273.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="30" dy="0">目标：用选择性探针扣除随机标签记忆，</tspan><tspan x="30" dy="13.4">再借 LatentLens 投影词表快速初筛真</tspan><tspan x="30" dy="13.4">正编码听觉/幻觉概念的候选层。</tspan><tspan x="30" dy="13.4">&#160;</tspan><tspan x="30" dy="13.4">防误伤：筛除高相关但无因果的伪探针</tspan><tspan x="30" dy="13.4">层，避免后续盲目改层。</tspan></text>
+  <rect x="273.5" y="74.5" width="239.5" height="398" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="274.5" y="75.5" width="237.5" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="274.5" y="97.5" width="237.5" height="6" fill="#E6F4F5"/>
+  <line x1="274.5" y1="103.5" x2="512" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="283.5" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Step 2 · 因果修补 ΔIE(l)</text>
+  <rect x="431.74" y="81" width="73.26" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="468.37" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Localize</text>
+  <rect x="283.5" y="112.5" width="219.5" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="291.5" y="125.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">逐层因果间接效应 ΔIE(l)</text>
+  <line x1="297.5" y1="234.5" x2="491" y2="234.5" stroke="#4E5A67" stroke-width="0.9"/>
+  <rect x="367.16" y="146.5" width="46.44" height="88" fill="#E6F4F5" rx="3"/>
+  <path d="M 297.5 227.46 L 303.03 227.46 L 308.56 227.46 L 314.09 227.46 L 319.61 227.45 L 325.14 227.43 L 330.67 227.36 L 336.2 227.14 L 341.73 226.53 L 347.26 225.08 L 352.79 222.02 L 358.31 216.35 L 363.84 207.2 L 369.37 194.47 L 374.9 179.5 L 380.43 165.21 L 385.96 155.33 L 391.49 152.83 L 397.01 158.52 L 402.54 170.61 L 408.07 185.6 L 413.6 199.94 L 419.13 211.31 L 424.66 219 L 430.19 223.5 L 435.71 225.81 L 441.24 226.84 L 446.77 227.25 L 452.3 227.4 L 457.83 227.44 L 463.36 227.46 L 468.89 227.46 L 474.41 227.46 L 479.94 227.46 L 485.47 227.46 L 491 227.46" fill="none" stroke="#2A7B88" stroke-width="2.1"/>
+  <circle cx="390.38" cy="152.66" r="3.5" fill="#B42318"/>
+  <text x="390.38" y="142.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">l* (Peak ΔIE)</text>
+  <text x="297.5" y="245.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">l=0</text>
+  <text x="491" y="245.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">l=L</text>
+  <text x="283.5" y="273.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="283.5" dy="0">方法：构造干净/诱发幻觉的反事实音频</tspan><tspan x="283.5" dy="13.4">对，逐层置换隐状态并测输出翻转幅度</tspan><tspan x="283.5" dy="13.4">ΔIE(l)。</tspan><tspan x="283.5" dy="13.4">&#160;</tspan><tspan x="283.5" dy="13.4">定层结果：仅锁定 ΔIE(l) 尖峰中层 l*</tspan><tspan x="283.5" dy="13.4">实施手术，其余层保持原封不动。</tspan></text>
+  <rect x="527" y="74.5" width="239.5" height="398" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="528" y="75.5" width="237.5" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="528" y="97.5" width="237.5" height="6" fill="#F0EEF9"/>
+  <line x1="528" y1="103.5" x2="765.5" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="537" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Step 3 · AudioSAE 残差减法</text>
+  <rect x="688.7" y="81" width="69.8" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="723.6" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">~70% Cut</text>
+  <rect x="537" y="112.5" width="219.5" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="545" y="125.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">宽字典稀疏开关 (仅关幻觉特征)</text>
+  <rect x="547" y="197.54" width="27.36" height="6.96" fill="#B8B09E" rx="2"/>
+  <rect x="575.86" y="162.74" width="27.36" height="41.76" fill="#1F6F4A" rx="2"/>
+  <rect x="604.71" y="199.86" width="27.36" height="4.64" fill="#B8B09E" rx="2"/>
+  <rect x="633.57" y="154.62" width="27.36" height="49.88" fill="#FCECEB" rx="2" stroke="#B42318" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <text x="647.25" y="146.62" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">OFF</text>
+  <rect x="662.43" y="196.38" width="27.36" height="8.12" fill="#B8B09E" rx="2"/>
+  <rect x="691.29" y="170.86" width="27.36" height="33.64" fill="#1F6F4A" rx="2"/>
+  <rect x="720.14" y="201.02" width="27.36" height="3.48" fill="#B8B09E" rx="2"/>
+  <line x1="543" y1="204.5" x2="750.5" y2="204.5" stroke="#4E5A67" stroke-width="0.9"/>
+  <rect x="543" y="214.5" width="207.5" height="32" fill="#F0EEF9" rx="4" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="646.75" y="224.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>h' = h - γ · f</tspan><tspan dy="2.38" font-size="75%">hal</tspan><tspan dy="-2.38"> · d</tspan><tspan dy="2.38" font-size="75%">hal</tspan></text>
+  <text x="646.75" y="238.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">γ ∈ [1.15, 1.25]  (keeps residual)</text>
+  <text x="537" y="273.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="537" dy="0">机制：不拿 SAE 重建值整体替换 h，而</tspan><tspan x="537" dy="13.4">是从原隐状态中仅减去单语义幻觉方向，</tspan><tspan x="537" dy="13.4">完整保留 SAE 重建残差。</tspan><tspan x="537" dy="13.4">&#160;</tspan><tspan x="537" dy="13.4">效果：γ ∈ [1.15, 1.25] 即可压降约 70%</tspan><tspan x="537" dy="13.4">非人声背景幻觉，语音识别不退化。</tspan></text>
+  <rect x="780.5" y="74.5" width="239.5" height="398" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="781.5" y="75.5" width="237.5" height="28" fill="#E7F4EE" rx="6"/>
+  <rect x="781.5" y="97.5" width="237.5" height="6" fill="#E7F4EE"/>
+  <line x1="781.5" y1="103.5" x2="1019" y2="103.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="790.5" y="89.5" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Step 4 · SARSteer 正交投影</text>
+  <rect x="934.54" y="81" width="77.46" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="973.27" y="89.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">90° Ortho</text>
+  <rect x="790.5" y="112.5" width="219.5" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="798.5" y="125.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">SVD 把拒答向量 90° 掰正至法线</text>
+  <line x1="808.5" y1="212.5" x2="996" y2="212.5" stroke="#2A7B88" stroke-width="2.2"/>
+  <text x="996" y="202.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>Q</tspan><tspan dy="2.45" font-size="75%">safe</tspan></text>
+  <line x1="824.5" y1="212.5" x2="910.5" y2="156.5" stroke="#B42318" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="914.5" y="154.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>v</tspan><tspan dy="2.38" font-size="75%">ref</tspan></text>
+  <line x1="910.5" y1="156.5" x2="824.5" y2="156.5" stroke="#66707C" stroke-width="1" stroke-dasharray="2,2"/>
+  <line x1="824.5" y1="212.5" x2="824.5" y2="156.5" stroke="#1F6F4A" stroke-width="2.4" marker-end="url(#arrow-arch-control)"/>
+  <text x="830.5" y="146.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>v</tspan><tspan dy="2.45" font-size="75%">⊥</tspan><tspan dy="-2.45"> (90°)</tspan></text>
+  <rect x="824.5" y="202.5" width="10" height="10" fill="none" stroke="#1F6F4A" stroke-width="1.1"/>
+  <rect x="796.5" y="234.5" width="207.5" height="20" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="0.95"/>
+  <text x="900.25" y="244.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>Q</tspan><tspan dy="2.45" font-size="75%">safe</tspan><tspan dy="-5.78" font-size="75%">T</tspan><tspan dy="3.33"> h' ≡ Q</tspan><tspan dy="2.45" font-size="75%">safe</tspan><tspan dy="-5.78" font-size="75%">T</tspan><tspan dy="3.33"> h</tspan></text>
+  <text x="790.5" y="273.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="790.5" dy="0">原理：用 SVD 提取良性子空间 Q</tspan><tspan dy="2.5" font-size="75%">safe</tspan><tspan dy="-2.5">，</tspan><tspan x="790.5" dy="13.4">投影至 90° 法线并单位化：v</tspan><tspan dy="2.5" font-size="75%">⊥</tspan><tspan dy="-2.5"> =</tspan><tspan x="790.5" dy="13.4">P</tspan><tspan dy="2.5" font-size="75%">⊥</tspan><tspan dy="-2.5">v</tspan><tspan dy="2.5" font-size="75%">ref</tspan><tspan dy="-2.5"> / ||P</tspan><tspan dy="2.5" font-size="75%">⊥</tspan><tspan dy="-2.5">v</tspan><tspan dy="2.5" font-size="75%">ref</tspan><tspan dy="-2.5">||</tspan><tspan dy="2.5" font-size="75%">2</tspan><tspan x="790.5" dy="10.9">（P</tspan><tspan dy="2.5" font-size="75%">⊥</tspan><tspan dy="-2.5">=I-Q</tspan><tspan dy="2.5" font-size="75%">safe</tspan><tspan dy="-2.5">Q</tspan><tspan dy="2.5" font-size="75%">safe</tspan><tspan dy="-5.9" font-size="75%">T</tspan><tspan dy="3.4">）。</tspan><tspan x="790.5" dy="13.4">&#160;</tspan><tspan x="790.5" dy="13.4">保证：恒等满足 Q</tspan><tspan dy="2.5" font-size="75%">safe</tspan><tspan dy="-5.9" font-size="75%">T</tspan><tspan dy="3.4">h' ≡ Q</tspan><tspan dy="2.5" font-size="75%">safe</tspan><tspan dy="-5.9" font-size="75%">T</tspan><tspan dy="3.4">h，</tspan><tspan x="790.5" dy="13.4">拉高越狱拦截且良性任务零降分。</tspan></text>
+  <line x1="261" y1="88.5" x2="272" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="514.5" y1="88.5" x2="525.5" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="768" y1="88.5" x2="779" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="484.5" width="1000" height="46" fill="#FAF8F3" rx="6" stroke="#B8B09E" stroke-width="1.05"/>
+  <rect x="32" y="492.5" width="4" height="30" fill="#A89F91" rx="2"/>
+  <text x="43" y="507.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">部署形态：免重训前向 Hook 热插拔</text>
+  <rect x="359.33" y="492.5" width="4" height="30" fill="#5B4B9E" rx="2"/>
+  <text x="370.33" y="507.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">幻觉压降：AudioSAE 减 ~70% 非人声幻觉</text>
+  <rect x="686.67" y="492.5" width="4" height="30" fill="#1F6F4A" rx="2"/>
+  <text x="697.67" y="507.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">效用守恒：SARSteer 严格保良性投影不变</text>
+  <rect x="20" y="542.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="551" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="556.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
+  <rect x="123.86" y="551" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="139.86" y="556.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="215.72" y="551" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="231.72" y="556.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="307.58" y="551" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="323.58" y="556.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <line x1="399.44" y1="556.5" x2="420.44" y2="556.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="425.44" y="556.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">数据主干流</text>
+  <line x1="507.41" y1="556.5" x2="528.41" y2="556.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="533.41" y="556.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">控制/AEC/KV 钉住</text>
+  <line x1="662.52" y1="556.5" x2="683.52" y2="556.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="688.52" y="556.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">打断/冻结/急停</text>
+  <rect x="20" y="580.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="580.5" width="4.5" height="32" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="596.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">微创铁律：不改主干权重、不重新训练；仅在因果关键层做单语义减法（γ∈[1.15,1.25]）与单位化正交引导（Q</tspan><tspan dy="2.7" font-size="75%">safe</tspan><tspan dy="-6.37" font-size="75%">T</tspan><tspan dy="3.67"> h' ≡ Q</tspan><tspan dy="2.7" font-size="75%">safe</tspan><tspan dy="-6.37" font-size="75%">T</tspan><tspan dy="3.67"> h），兼得低幻觉与零能力退化。</tspan></text>
+</svg>

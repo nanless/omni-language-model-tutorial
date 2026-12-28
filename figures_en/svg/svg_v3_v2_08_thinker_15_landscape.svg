@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 714" width="1040" height="714" role="img" aria-label="Four-Quadrant Technical Landscape of 15 Flagship Audio Thinkers">
+  <title>Four-Quadrant Technical Landscape of 15 Flagship Audio Thinkers</title>
+  <desc>Guide: X-axis spans scale (Edge &lt;4 GiB &lt;-&gt; Cloud Sparse MoE); Y-axis spans paradigm (Discrete/Interleaved &lt;-&gt; Continuous/Isolated LoRA)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="712.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Four-Quadrant Technical Landscape of 15 Flagship Audio Thinkers</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: X-axis spans scale (Edge &lt;4 GiB &lt;-&gt; Cloud Sparse MoE); Y-axis spans paradigm (Discrete/Interleaved &lt;-&gt; Continuous/Isolated LoRA)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="68" y="100.5" width="439.92" height="234" fill="#F2FAFB"/>
+  <rect x="507.92" y="100.5" width="496.08" height="234" fill="#F8F7FC"/>
+  <rect x="68" y="334.5" width="439.92" height="234" fill="#F3FAF6"/>
+  <rect x="507.92" y="334.5" width="496.08" height="234" fill="#FFF9F0"/>
+  <rect x="68" y="100.5" width="936" height="468" fill="none" rx="6" stroke="#B8B09E" stroke-width="1.2"/>
+  <line x1="287.96" y1="100.5" x2="287.96" y2="568.5" stroke="#ECE8DE" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="755.96" y1="100.5" x2="755.96" y2="568.5" stroke="#ECE8DE" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="68" y1="217.5" x2="1004" y2="217.5" stroke="#ECE8DE" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="68" y1="451.5" x2="1004" y2="451.5" stroke="#ECE8DE" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="68" y1="334.5" x2="1004" y2="334.5" stroke="#333E4A" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <line x1="507.92" y1="100.5" x2="507.92" y2="568.5" stroke="#333E4A" stroke-width="1.45" stroke-dasharray="5,3"/>
+  <text x="507.92" y="88.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">↑ Continuous Projection / Modality-Isolated LoRA</text>
+  <text x="507.92" y="583.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">↓ Discrete Codec / Single-Stream Interleaved AR</text>
+  <text x="68" y="601.5" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">← Edge Lightweight (&lt;4 GiB)</text>
+  <text x="1004" y="601.5" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Cloud Multi-10B / Sparse MoE →</text>
+  <text x="42" y="217.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Cont.</text>
+  <text x="42" y="451.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Disc.</text>
+  <rect x="78" y="107" width="154.7" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="155.35" y="115.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q2 · Edge Cont. / LoRA</text>
+  <rect x="839.3" y="107" width="154.7" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="916.65" y="115.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q1 · Cloud Cont. / MoE</text>
+  <rect x="78" y="545" width="176.38" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="166.19" y="553.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q3 · Edge Discrete / Chat</text>
+  <rect x="795.93" y="545" width="198.07" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="894.97" y="553.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Q4 · Cloud Discrete / Hybrid</text>
+  <circle cx="96.08" cy="161.34" r="6.2" fill="#FFFFFF" stroke="#2A7B88" stroke-width="2"/>
+  <circle cx="96.08" cy="161.34" r="3" fill="#2A7B88"/>
+  <rect x="106.08" y="146.34" width="88" height="30" fill="#FFFFFF" rx="4.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="112.08" y="155.84" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Phi-4-MM</text>
+  <text x="112.08" y="168.34" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Isolated LoRA</text>
+  <circle cx="96.08" cy="231.54" r="6.2" fill="#FFFFFF" stroke="#2A7B88" stroke-width="2"/>
+  <circle cx="96.08" cy="231.54" r="3" fill="#2A7B88"/>
+  <rect x="106.08" y="216.54" width="93.38" height="30" fill="#FFFFFF" rx="4.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="112.08" y="226.04" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gemma 3n/4</text>
+  <text x="112.08" y="238.54" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Edge USM/PLE</text>
+  <circle cx="292.64" cy="175.38" r="6.2" fill="#FFFFFF" stroke="#2A7B88" stroke-width="2"/>
+  <circle cx="292.64" cy="175.38" r="3" fill="#2A7B88"/>
+  <rect x="302.64" y="160.38" width="95.95" height="30" fill="#FFFFFF" rx="4.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="308.64" y="169.88" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MiniCPM-o 4.5</text>
+  <text x="308.64" y="182.38" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Edge Duplex</text>
+  <circle cx="273.92" cy="278.34" r="6.2" fill="#FFFFFF" stroke="#2A7B88" stroke-width="2"/>
+  <circle cx="273.92" cy="278.34" r="3" fill="#2A7B88"/>
+  <rect x="283.92" y="263.34" width="143.09" height="30" fill="#FFFFFF" rx="4.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="289.92" y="272.84" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Voxtral Mini/Realtime</text>
+  <text x="289.92" y="285.34" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Causal 480 ms</text>
+  <circle cx="96.08" cy="385.98" r="6.2" fill="#FFFFFF" stroke="#1F6F4A" stroke-width="2"/>
+  <circle cx="96.08" cy="385.98" r="3" fill="#1F6F4A"/>
+  <rect x="106.08" y="370.98" width="102.92" height="30" fill="#FFFFFF" rx="4.5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="112.08" y="380.48" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LFM3-Audio-2B</text>
+  <text x="112.08" y="392.98" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Liquid 2B</text>
+  <circle cx="96.08" cy="470.22" r="6.2" fill="#FFFFFF" stroke="#1F6F4A" stroke-width="2"/>
+  <circle cx="96.08" cy="470.22" r="3" fill="#1F6F4A"/>
+  <rect x="106.08" y="455.22" width="183.74" height="30" fill="#FFFFFF" rx="4.5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="112.08" y="464.72" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LLaMA-Omni 2 (Half-Duplex)</text>
+  <text x="112.08" y="477.22" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">8B Half-Duplex</text>
+  <circle cx="311.36" cy="376.62" r="6.2" fill="#FFFFFF" stroke="#1F6F4A" stroke-width="2"/>
+  <circle cx="311.36" cy="376.62" r="3" fill="#1F6F4A"/>
+  <rect x="321.36" y="361.62" width="88.49" height="30" fill="#FFFFFF" rx="4.5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="327.36" y="371.12" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">GLM-4-Voice</text>
+  <text x="327.36" y="383.62" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">12.5 Hz 1-CB</text>
+  <circle cx="320.72" cy="460.86" r="6.2" fill="#FFFFFF" stroke="#1F6F4A" stroke-width="2"/>
+  <circle cx="320.72" cy="460.86" r="3" fill="#1F6F4A"/>
+  <rect x="330.72" y="445.86" width="118.8" height="30" fill="#FFFFFF" rx="4.5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="336.72" y="455.36" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Baichuan-Omni-1.5</text>
+  <text x="336.72" y="467.86" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">7B Single 8-RVQ</text>
+  <circle cx="526.64" cy="161.34" r="6.2" fill="#FFFFFF" stroke="#5B4B9E" stroke-width="2"/>
+  <circle cx="526.64" cy="161.34" r="3" fill="#5B4B9E"/>
+  <rect x="536.64" y="146.34" width="98.83" height="30" fill="#FFFFFF" rx="4.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="542.64" y="155.84" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">AF3 / AF-Next</text>
+  <text x="542.64" y="168.34" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Audio Reason</text>
+  <circle cx="526.64" cy="306.42" r="6.2" fill="#FFFFFF" stroke="#5B4B9E" stroke-width="2"/>
+  <circle cx="526.64" cy="306.42" r="3" fill="#5B4B9E"/>
+  <rect x="536.64" y="291.42" width="116.03" height="30" fill="#FFFFFF" rx="4.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="542.64" y="300.92" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Step-Audio 2</text>
+  <text x="542.64" y="313.42" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Cont-In + Disc-Out</text>
+  <circle cx="713.84" cy="156.66" r="6.2" fill="#FFFFFF" stroke="#5B4B9E" stroke-width="2"/>
+  <circle cx="713.84" cy="156.66" r="3" fill="#5B4B9E"/>
+  <rect x="723.84" y="141.66" width="107.25" height="30" fill="#FFFFFF" rx="4.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="729.84" y="151.16" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Qwen3/3.8-Omni</text>
+  <text x="729.84" y="163.66" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">AuT+MoE Dual</text>
+  <circle cx="751.28" cy="203.46" r="6.2" fill="#FFFFFF" stroke="#5B4B9E" stroke-width="2"/>
+  <circle cx="751.28" cy="203.46" r="3" fill="#5B4B9E"/>
+  <rect x="761.28" y="188.46" width="126.34" height="30" fill="#FFFFFF" rx="4.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="767.28" y="197.96" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">ZONOS3-Small</text>
+  <text x="767.28" y="210.46" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">61B/3.9B Latent MoE</text>
+  <circle cx="732.56" cy="254.94" r="6.2" fill="#FFFFFF" stroke="#5B4B9E" stroke-width="2"/>
+  <circle cx="732.56" cy="254.94" r="3" fill="#5B4B9E"/>
+  <rect x="742.56" y="239.94" width="75.9" height="30" fill="#FFFFFF" rx="4.5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="748.56" y="249.44" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ming-Omni</text>
+  <text x="748.56" y="261.94" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sparse MoE</text>
+  <circle cx="966.56" cy="306.42" r="6.2" fill="#FFFFFF" stroke="#B42318" stroke-width="2"/>
+  <circle cx="966.56" cy="306.42" r="3" fill="#B42318"/>
+  <rect x="725.92" y="291.42" width="230.64" height="30" fill="#FFFFFF" rx="4.5" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="731.92" y="300.92" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LongCat-Flash-Omni (560B/27B MIT)</text>
+  <text x="731.92" y="313.42" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">560B/27B MIT</text>
+  <circle cx="582.8" cy="395.34" r="6.2" fill="#FFFFFF" stroke="#B87314" stroke-width="2"/>
+  <circle cx="582.8" cy="395.34" r="3" fill="#B87314"/>
+  <rect x="592.8" y="380.34" width="96.97" height="30" fill="#FFFFFF" rx="4.5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="598.8" y="389.84" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MiMo-Audio</text>
+  <text x="598.8" y="402.34" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Few-Shot Disc.</text>
+  <circle cx="592.16" cy="474.9" r="6.2" fill="#FFFFFF" stroke="#B87314" stroke-width="2"/>
+  <circle cx="592.16" cy="474.9" r="3" fill="#B87314"/>
+  <rect x="602.16" y="459.9" width="75.74" height="30" fill="#FFFFFF" rx="4.5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="608.16" y="469.4" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Kimi-Audio</text>
+  <text x="608.16" y="481.9" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Cont.+Disc.</text>
+  <rect x="20" y="616.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="625" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="630.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="175.97" y="625" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="191.97" y="630.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="306.96" y="625" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="322.96" y="630.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="431.45" y="625" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="447.45" y="630.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <rect x="20" y="654.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="654.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="669.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Selection map: Edge privacy sits Left (Phi-4-MM/Gemma/MiniCPM-o/Voxtral/LFM3); cloud sparse MoE sits Top-Right</tspan><tspan x="34" dy="14.9">(Qwen3/3.8-Omni/ZONOS3-Small/AF3/LongCat); single-stream discrete sits Bottom (Baichuan-1.5/GLM-4-Voice/Kimi/MiMo).</tspan></text>
+</svg>

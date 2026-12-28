@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 637" width="1040" height="637" role="img" aria-label="Qwen-Omni 四代 Thinker-Talker 架构演进纵览（Qwen2.5 → 3 → 3.5 → 3.8-Flash）">
+  <title>Qwen-Omni 四代 Thinker-Talker 架构演进纵览（Qwen2.5 → 3 → 3.5 → 3.8-Flash）</title>
+  <desc>导览：纵向拆解音频前端压缩（25 -&gt; 12.5 -&gt; 6.25 Hz + Spatial）、Thinker 大脑与 Talker/声码器四代升级脉络</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="635.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">Qwen-Omni 四代 Thinker-Talker 架构演进纵览（Qwen2.5 → 3 → 3.5 → 3.8-Flash）</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">导览：纵向拆解音频前端压缩（25 -&gt; 12.5 -&gt; 6.25 Hz + Spatial）、Thinker 大脑与 Talker/声码器四代升级脉络</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="236" height="28" fill="#FAF8F3" rx="6"/>
+  <rect x="21" y="97.5" width="236" height="6" fill="#FAF8F3"/>
+  <line x1="21" y1="103.5" x2="257" y2="103.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Gen 1 · Qwen2.5-Omni</text>
+  <rect x="203.17" y="81" width="46.83" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="226.59" y="89.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25 Hz</text>
+  <rect x="30" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="37" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">音频前端：流式 Whisper</text>
+  <text x="37" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">分块流式 Whisper 编码器，25 Hz 输</tspan><tspan x="37" dy="12.74">出；首创 TMRoPE 音视频绝对时钟</tspan><tspan x="37" dy="12.74">同步。</tspan></text>
+  <rect x="30" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="37" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Thinker：稠密 7B 解耦</text>
+  <text x="37" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">确立 Thinker-Talker 双脑解耦范式，</tspan><tspan x="37" dy="12.74">大脑专职多模态理解与文本生成。</tspan></text>
+  <rect x="30" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="37" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Talker：单流 + DiT</text>
+  <text x="37" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="37" dy="0">单轨离散码自回归 + 滑动窗 DiT</tspan><tspan x="37" dy="12.74">Token2Wav 流式合成，验证端到端</tspan><tspan x="37" dy="12.74">发声。</tspan></text>
+  <rect x="30" y="442.5" width="218" height="26" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="139" y="455.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">里程碑：双脑架构奠基</text>
+  <line x1="259.5" y1="88.5" x2="272.5" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="259.5" y1="273.5" x2="272.5" y2="273.5" stroke="#4E5A67" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="274" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="275" y="75.5" width="236" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="275" y="97.5" width="236" height="6" fill="#E6F4F5"/>
+  <line x1="275" y1="103.5" x2="511" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="284" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Gen 2 · Qwen3-Omni</text>
+  <rect x="441.86" y="81" width="62.14" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="472.93" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz</text>
+  <rect x="284" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="291" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">音频前端：AuT 8x</text>
+  <text x="291" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="291" dy="0">自研 AuT 8x 下采样至 12.5 Hz，动态</tspan><tspan x="291" dy="12.74">窗 FlashAttn（1s/2s/4s/8s）替代</tspan><tspan x="291" dy="12.74">Whisper。</tspan></text>
+  <rect x="284" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="291" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Thinker：MoE 零语音税</text>
+  <text x="291" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="291" dy="0">稀疏 MoE（30B-A3B）大幅降激活算</tspan><tspan x="291" dy="12.74">力，音视频联合训练不损纯文本能力。</tspan></text>
+  <rect x="284" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="291" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Talker：多码本 + Code2Wav</text>
+  <text x="291" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="291" dy="0">多码本自回归 Talker + 8L 因果</tspan><tspan x="291" dy="12.74">Transformer + 卷积 Code2Wav；纯</tspan><tspan x="291" dy="12.74">音 C=1 首包 234 ms。</tspan></text>
+  <rect x="284" y="442.5" width="218" height="26" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="393" y="455.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">实测：234 ms 纯音 C=1</text>
+  <line x1="513.5" y1="88.5" x2="526.5" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="513.5" y1="273.5" x2="526.5" y2="273.5" stroke="#4E5A67" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="528" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="529" y="75.5" width="236" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="529" y="97.5" width="236" height="6" fill="#F0EEF9"/>
+  <line x1="529" y1="103.5" x2="765" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="538" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Gen 3 · Qwen3.5-Omni</text>
+  <rect x="695.86" y="81" width="62.14" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="726.93" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6.25 Hz</text>
+  <rect x="538" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="545" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">音频前端：AuT 16x</text>
+  <text x="545" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="545" dy="0">AuT 16x 下采样压至 6.25 Hz，序列长</tspan><tspan x="545" dy="12.74">度再折半，同等显存承载双倍时长。</tspan></text>
+  <rect x="538" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="545" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Thinker：3:1 GDN 混合 MoE (256K 窗)</text>
+  <text x="545" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="545" dy="0">3:1 Gated DeltaNet 混合稀疏 MoE</tspan><tspan x="545" dy="12.74">与 256K 长窗，强化小时级音视频推</tspan><tspan x="545" dy="12.74">理与记忆。</tspan></text>
+  <rect x="538" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="545" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Talker：ARIA 架构</text>
+  <text x="545" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="545" dy="0">引入 ARIA 新一代流式 Talker，提升</tspan><tspan x="545" dy="12.74">韵律自然度、情感表现与实时打断</tspan><tspan x="545" dy="12.74">衔接。</tspan></text>
+  <rect x="538" y="442.5" width="218" height="26" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="647" y="455.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">突破：6.25 Hz + ARIA</text>
+  <line x1="767.5" y1="88.5" x2="780.5" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="767.5" y1="273.5" x2="780.5" y2="273.5" stroke="#4E5A67" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="782" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="783" y="75.5" width="236" height="28" fill="#E7F4EE" rx="6"/>
+  <rect x="783" y="97.5" width="236" height="6" fill="#E7F4EE"/>
+  <line x1="783" y1="103.5" x2="1019" y2="103.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="792" y="89.5" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Gen 4 · Qwen3.8-Flash</text>
+  <rect x="957.52" y="81" width="54.48" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="984.76" y="89.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">48 kHz</text>
+  <rect x="792" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="799" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端：AuT + Spatial AuT</text>
+  <text x="799" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="799" dy="0">6.25 Hz AuT 叠加 Spatial AuT 空间</tspan><tspan x="799" dy="12.74">听觉分支，解析多声道声源方位与</tspan><tspan x="799" dy="12.74">声场。</tspan></text>
+  <rect x="792" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="799" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Thinker：Flash 极速</text>
+  <text x="799" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="799" dy="0">高吞吐 Flash 稀疏推理主干，兼顾低</tspan><tspan x="799" dy="12.74">首响实时交互与多路高并发部署。</tspan></text>
+  <rect x="792" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="799" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">声码：48 kHz Code2Wav</text>
+  <text x="799" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="799" dy="0">全带宽 48 kHz Code2Wav 因果重建，</tspan><tspan x="799" dy="12.74">高保真覆盖人声唇齿音、音乐与空间</tspan><tspan x="799" dy="12.74">声效。</tspan></text>
+  <rect x="792" y="442.5" width="218" height="26" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="901" y="455.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">旗舰：空间听觉 + 48 kHz</text>
+  <rect x="20" y="484.5" width="1000" height="56" fill="#FAF8F3" rx="6" stroke="#B8B09E" stroke-width="1.05"/>
+  <rect x="32" y="492.5" width="4" height="40" fill="#2A7B88" rx="2"/>
+  <text x="42" y="506.13" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="42" dy="0">音频帧率压缩：25 Hz -&gt; 12.5 Hz (AuT 8x) -&gt;</tspan><tspan x="42" dy="12.74">6.25 Hz (AuT 16x)</tspan></text>
+  <rect x="359.33" y="492.5" width="4" height="40" fill="#5B4B9E" rx="2"/>
+  <text x="369.33" y="506.13" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="369.33" dy="0">感知维度升级：单声道语音/声景 -&gt; 多声道 Spatial</tspan><tspan x="369.33" dy="12.74">AuT 空间听觉</tspan></text>
+  <rect x="686.67" y="492.5" width="4" height="40" fill="#1F6F4A" rx="2"/>
+  <text x="696.67" y="506.13" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="696.67" dy="0">声学输出跃迁：DiT -&gt; 8L Tf+Conv Code2Wav</tspan><tspan x="696.67" dy="12.74">(234 ms) -&gt; ARIA / 48 kHz</tspan></text>
+  <rect x="20" y="552.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="561" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="566.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
+  <rect x="123.86" y="561" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="139.86" y="566.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="215.72" y="561" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="231.72" y="566.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="307.58" y="561" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="323.58" y="566.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码/声码</text>
+  <rect x="399.44" y="561" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="415.44" y="566.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <line x1="491.29" y1="566.5" x2="512.29" y2="566.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="517.29" y="566.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">数据主干流</text>
+  <rect x="20" y="590.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="590.5" width="4.5" height="32" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="606.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">演进主线：音频前端帧率压缩 4x（25 -&gt; 6.25 Hz）释放长上下文，Talker 由单流 DiT 演进至 ARIA 与 48 kHz Code2Wav，迈向空间全双工。</tspan></text>
+</svg>

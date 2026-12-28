@@ -3,8 +3,8 @@
   "cutoff_date": "2026-12-25",
   "generated_by": "scripts/sync_counts_ssot.py",
   "documents": {
-    "chapters_zh": 36,
-    "chapters_en": 28,
+    "chapters_zh": 43,
+    "chapters_en": 36,
     "exercise_books_zh": 23,
     "exercise_books_en": 23,
     "capstone_books_zh": 0,
@@ -18,11 +18,11 @@
     "paper_figures_tier1": 54,
     "paper_figures_tier2": 33,
     "paper_figures_total": 87,
-    "svg_zh": 106,
-    "svg_en": 106,
-    "bilingual_svg_pairs": 106,
+    "svg_zh": 116,
+    "svg_en": 116,
+    "bilingual_svg_pairs": 116,
     "bilingual_svg_arch_pairs": 47,
-    "bilingual_svg_teaching_pairs": 59,
+    "bilingual_svg_teaching_pairs": 69,
     "architecture_exhibits": 59
   },
   "audio": {
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "93010ee0f2d06d7432fc93fccd282ba3c31fcd4b86587ed2cc47e30661144db1"
+  "counts_sha256": "4679a31a7648ed45bcf08e4a521b2a0e652f088790e6fef584abcdeb24bbeed4"
 }

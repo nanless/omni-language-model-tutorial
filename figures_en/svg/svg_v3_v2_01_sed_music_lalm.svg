@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 660" width="1040" height="660" role="img" aria-label="Non-Speech Audio Landscape: 3D Acoustics, SED PSDS1/2, Music SSL &amp; Early LALMs">
+  <title>Non-Speech Audio Landscape: 3D Acoustics, SED PSDS1/2, Music SSL &amp; Early LALMs</title>
+  <desc>Guide: Beyond speech—contrasting 3 acoustic domains, PSDS1/2 vs frame mAP, CQT-&gt;MERT/MuQ, and early LALM evolution</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="658.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Non-Speech Audio Landscape: 3D Acoustics, SED PSDS1/2, Music SSL &amp; Early LALMs</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Beyond speech—contrasting 3 acoustic domains, PSDS1/2 vs frame mAP, CQT-&gt;MERT/MuQ, and early LALM evolution</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="325.33" height="296" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="323.33" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="21" y="97.5" width="323.33" height="6" fill="#E6F4F5"/>
+  <line x1="21" y1="103.5" x2="344.33" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. 3-Domain Acoustic Profile</text>
+  <rect x="278" y="81" width="59.33" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="307.67" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3D Axes</text>
+  <rect x="30" y="112.5" width="305.33" height="152" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="40" y="120.5" width="9" height="9" fill="#2A7B88" rx="2"/>
+  <text x="53" y="125" font-size="9.5" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Speech</text>
+  <rect x="124" y="120.5" width="9" height="9" fill="#B87314" rx="2"/>
+  <text x="137" y="125" font-size="9.5" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Env</text>
+  <rect x="218" y="120.5" width="9" height="9" fill="#5B4B9E" rx="2"/>
+  <text x="231" y="125" font-size="9.5" fill="#333E4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Music</text>
+  <text x="40" y="147.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Temporal Order</text>
+  <rect x="40" y="156.5" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="156.5" width="242.53" height="5.5" fill="#2A7B88" rx="2.5"/>
+  <rect x="40" y="164" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="164" width="85.6" height="5.5" fill="#B87314" rx="2.5"/>
+  <rect x="40" y="171.5" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="171.5" width="262.51" height="5.5" fill="#5B4B9E" rx="2.5"/>
+  <text x="40" y="187.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Harmonic Pitch</text>
+  <rect x="40" y="196.5" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="196.5" width="205.44" height="5.5" fill="#2A7B88" rx="2.5"/>
+  <rect x="40" y="204" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="204" width="62.77" height="5.5" fill="#B87314" rx="2.5"/>
+  <rect x="40" y="211.5" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="211.5" width="273.92" height="5.5" fill="#5B4B9E" rx="2.5"/>
+  <text x="40" y="227.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Overlap Density</text>
+  <rect x="40" y="236.5" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="236.5" width="79.89" height="5.5" fill="#2A7B88" rx="2.5"/>
+  <rect x="40" y="244" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="244" width="251.09" height="5.5" fill="#B87314" rx="2.5"/>
+  <rect x="40" y="251.5" width="285.33" height="5.5" fill="#ECE8DE" rx="2.5"/>
+  <rect x="40" y="251.5" width="268.21" height="5.5" fill="#5B4B9E" rx="2.5"/>
+  <text x="30" y="277.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Speech: formants &amp; phoneme chains;</tspan><tspan x="30" dy="14.07">Env: non-harmonic transients &amp; heavy overlap;</tspan><tspan x="30" dy="14.07">Music: log-octave harmony, meter &amp; polyphony.</tspan></text>
+  <rect x="357.33" y="74.5" width="325.33" height="296" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="358.33" y="75.5" width="323.33" height="28" fill="#FDF3E2" rx="6"/>
+  <rect x="358.33" y="97.5" width="323.33" height="6" fill="#FDF3E2"/>
+  <line x1="358.33" y1="103.5" x2="681.67" y2="103.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="367.33" y="89.5" font-size="10.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Weak SED: PSDS1/2 vs mAP</text>
+  <rect x="604.14" y="81" width="70.53" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="639.4" y="89.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">DTC / GTC</text>
+  <rect x="367.33" y="112.5" width="305.33" height="152" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="375.33" y="136.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">GT Event</text>
+  <rect x="429.33" y="127.5" width="233.33" height="18" fill="#FFFFFF" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="480.67" y="128.5" width="107.33" height="16" fill="#E7F4EE" rx="3" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="534.33" y="136.5" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Dog Bark</text>
+  <text x="375.33" y="174.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frag Pred</text>
+  <rect x="429.33" y="165.5" width="233.33" height="18" fill="#FFFFFF" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="483" y="167.5" width="23.33" height="14" fill="#FCECEB" rx="2" stroke="#B42318" stroke-width="1"/>
+  <rect x="515.67" y="167.5" width="18.67" height="14" fill="#FCECEB" rx="2" stroke="#B42318" stroke-width="1"/>
+  <rect x="543.67" y="167.5" width="21" height="14" fill="#FCECEB" rx="2" stroke="#B42318" stroke-width="1"/>
+  <rect x="571.67" y="167.5" width="14" height="14" fill="#FCECEB" rx="2" stroke="#B42318" stroke-width="1"/>
+  <text x="546" y="194.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">High frame mAP, yet PSDS1 penalizes splits</text>
+  <text x="375.33" y="226.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PSDS1/2</text>
+  <rect x="429.33" y="216.5" width="233.33" height="18" fill="#FFFFFF" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <rect x="468.67" y="214.5" width="131.33" height="22" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1" stroke-dasharray="3,2"/>
+  <rect x="477.67" y="218.5" width="113.33" height="14" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="546" y="248.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">PSDS1: tight onset/offset | PSDS2: class sep.</text>
+  <text x="367.33" y="277.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="367.33" dy="0">Weak labels give clip tags only; frame mAP ignores</tspan><tspan x="367.33" dy="14.07">fragmentation, while PSDS1/2 enforce DTC/GTC</tspan><tspan x="367.33" dy="14.07">tolerances and cross-trigger penalties.</tspan></text>
+  <rect x="694.67" y="74.5" width="325.33" height="296" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="695.67" y="75.5" width="323.33" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="695.67" y="97.5" width="323.33" height="6" fill="#F0EEF9"/>
+  <line x1="695.67" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="704.67" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Music: CQT/Chroma -&gt; MERT/MuQ</text>
+  <rect x="934.95" y="81" width="77.05" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="973.47" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Log-Pitch</text>
+  <rect x="704.67" y="112.5" width="305.33" height="152" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="714.67" y="122.5" width="285.33" height="52" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="722.67" y="137.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Acoustic Prior: CQT + 12D Chroma</text>
+  <text x="722.67" y="156.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Log-spaced bins match semitones &amp; fold octaves</text>
+  <line x1="857.33" y1="175.5" x2="857.33" y2="196.5" stroke="#5B4B9E" stroke-width="1.6" marker-end="url(#arrow-arch-backbone)"/>
+  <text x="865.33" y="185.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Acoustic+Music SSL</text>
+  <rect x="714.67" y="198.5" width="285.33" height="56" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="722.67" y="213.5" font-size="10" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MERT / MuQ (Music SSL)</text>
+  <text x="722.67" y="232.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MERT: EnCodec+CQT targets | MuQ: Mel-RVQ mask</text>
+  <text x="704.67" y="277.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="704.67" dy="0">Linear Mel blurs bass &amp; chords; CQT aligns with</tspan><tspan x="704.67" dy="14.07">12-TET semitones, and MERT/MuQ learn timbre</tspan><tspan x="704.67" dy="14.07">plus harmonic structure via masked prediction.</tspan></text>
+  <rect x="20" y="384.5" width="1000" height="166" fill="#FAF8F3" rx="8" stroke="#B8B09E" stroke-width="1.1"/>
+  <text x="32" y="399.5" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Early LALM Evolution Stream: From Multi-Encoder Patching to Unified Omni Thinkers</text>
+  <rect x="32" y="414.5" width="227.5" height="124" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="33" y="415.5" width="225.5" height="26" fill="#FAF8F3" rx="6"/>
+  <rect x="33" y="435.5" width="225.5" height="6" fill="#FAF8F3"/>
+  <line x1="33" y1="441.5" x2="258.5" y2="441.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="42" y="428.5" font-size="10.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LTU-AS (2023)</text>
+  <rect x="159.29" y="420" width="92.21" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="205.4" y="428.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Whisper + AT</text>
+  <text x="42" y="455.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">Pairs Whisper speech +</tspan><tspan x="42" dy="14.07">Whisper-AT event features via</tspan><tspan x="42" dy="14.07">LoRA into LLaMA for joint QA.</tspan></text>
+  <line x1="261.5" y1="476.5" x2="279.5" y2="476.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="281.5" y="414.5" width="227.5" height="124" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="282.5" y="415.5" width="225.5" height="26" fill="#E6F4F5" rx="6"/>
+  <rect x="282.5" y="435.5" width="225.5" height="6" fill="#E6F4F5"/>
+  <line x1="282.5" y1="441.5" x2="508" y2="441.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="291.5" y="428.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">SALMONN (2023)</text>
+  <rect x="387.11" y="420" width="113.89" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="444.05" y="428.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Dual + Q-Former</text>
+  <text x="291.5" y="455.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291.5" dy="0">Whisper + BEATs dual encoders</tspan><tspan x="291.5" dy="14.07">bridged by Window Q-Former;</tspan><tspan x="291.5" dy="14.07">unlocks emergent reasoning.</tspan></text>
+  <line x1="511" y1="476.5" x2="529" y2="476.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="531" y="414.5" width="227.5" height="124" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="532" y="415.5" width="225.5" height="26" fill="#F0EEF9" rx="6"/>
+  <rect x="532" y="435.5" width="225.5" height="6" fill="#F0EEF9"/>
+  <line x1="532" y1="441.5" x2="757.5" y2="441.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="541" y="428.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Qwen2-Audio (2024)</text>
+  <rect x="662.25" y="420" width="88.25" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="706.38" y="428.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Unified Enc</text>
+  <text x="541" y="455.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="541" dy="0">Single Whisper-large-v3</tspan><tspan x="541" dy="14.07">continuous projector; drops task</tspan><tspan x="541" dy="14.07">tags for free chat + audio</tspan><tspan x="541" dy="14.07">analysis.</tspan></text>
+  <line x1="760.5" y1="476.5" x2="778.5" y2="476.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="780.5" y="414.5" width="227.5" height="124" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="781.5" y="415.5" width="225.5" height="26" fill="#E7F4EE" rx="6"/>
+  <rect x="781.5" y="435.5" width="225.5" height="6" fill="#E7F4EE"/>
+  <line x1="781.5" y1="441.5" x2="1007" y2="441.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="790.5" y="428.5" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Native Omni Thinker</text>
+  <rect x="904.53" y="420" width="95.47" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="952.26" y="428.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Ch12-Ch14 -&gt;</text>
+  <text x="790.5" y="455.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="790.5" dy="0">Custom low-rate AuT encoders,</tspan><tspan x="790.5" dy="14.07">3D TMRoPE alignment, and</tspan><tspan x="790.5" dy="14.07">dual-brain duplex (Ch12-Ch14).</tspan></text>
+  <rect x="20" y="562.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="571" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="576.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="571" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="576.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="571" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="576.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="571" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="576.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="571" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="576.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="576.5" x2="675.69" y2="576.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="576.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <rect x="20" y="600.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="600.5" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
+  <text x="34" y="615.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Takeaway: Speech-only encoders under-represent transient events and polyphonic music; unified audio understanding pairs PSDS1/2 evaluation with</tspan><tspan x="34" dy="14.9">multi-domain encoders.</tspan></text>
+</svg>

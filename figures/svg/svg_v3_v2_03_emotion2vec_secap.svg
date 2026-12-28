@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 635" width="1040" height="635" role="img" aria-label="情感表征、自然语言描述与副语言评测对照：emotion2vec、SECap 与 SD-Eval">
+  <title>情感表征、自然语言描述与副语言评测对照：emotion2vec、SECap 与 SD-Eval</title>
+  <desc>导览：左侧 emotion2vec 借帧级+句级自监督提炼通用表征，右侧 SECap 解耦语言与声学生成描述，底部锚定 SD-Eval 四维基准</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="633.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">情感表征、自然语言描述与副语言评测对照：emotion2vec、SECap 与 SD-Eval</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">导览：左侧 emotion2vec 借帧级+句级自监督提炼通用表征，右侧 SECap 解耦语言与声学生成描述，底部锚定 SD-Eval 四维基准</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="493" height="264" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="491" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="21" y="97.5" width="491" height="6" fill="#E6F4F5"/>
+  <line x1="21" y1="103.5" x2="512" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">A. emotion2vec：逐帧 + 逐句自监督情感表征</text>
+  <rect x="389.26" y="81" width="115.74" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="447.13" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Online Distill</text>
+  <rect x="30" y="112.5" width="473" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="40" y="156.5" width="98" height="56" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="89" y="176.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">原始语音</text>
+  <text x="89" y="194.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">无情感标签</text>
+  <rect x="160" y="124.5" width="152" height="48" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="236" y="140.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">EMA 教师 (全视图)</text>
+  <text x="236" y="157.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">无掩码目标特征</text>
+  <rect x="160" y="196.5" width="152" height="50" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="236" y="212.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">学生 (掩码 + [UTT])</text>
+  <text x="236" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">可学习全局句级 Token</text>
+  <rect x="334" y="124.5" width="166" height="52" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="417" y="140.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>逐帧局部损失 L</tspan><tspan dy="2.45" font-size="75%">frame</tspan></text>
+  <text x="417" y="159.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">捕获局部重音/颤音</text>
+  <rect x="334" y="192.5" width="166" height="54" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.15"/>
+  <text x="417" y="210.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>逐句全局损失 L</tspan><tspan dy="2.45" font-size="75%">utt</tspan></text>
+  <text x="417" y="229.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">聚合整句主情绪态</text>
+  <path d="M 138 170.5 L 144.38 170.5 Q 149 170.5 149 165.88 L 149 153.12 Q 149 148.5 153.62 148.5 L 160 148.5" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 138 198.5 L 144.38 198.5 Q 149 198.5 149 203.12 L 149 216.88 Q 149 221.5 153.62 221.5 L 160 221.5" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <line x1="312" y1="148.5" x2="334" y2="150.5" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <line x1="312" y1="221.5" x2="334" y2="219.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="323" y1="150.5" x2="323" y2="219.5" stroke="#4E5A67" stroke-width="1" stroke-dasharray="2,2"/>
+  <text x="30" y="271.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="30" dy="0">优势：冻结通用特征提取器，仅需极轻线性头即可在多语种 SER、歌唱情绪与对</tspan><tspan x="30" dy="14.07">话情感任务上刷新精度，免去全参数微调。</tspan></text>
+  <rect x="527" y="74.5" width="493" height="264" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="528" y="75.5" width="491" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="528" y="97.5" width="491" height="6" fill="#F0EEF9"/>
+  <line x1="528" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="537" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">B. SECap：语言与声学情感解耦生成自然描述</text>
+  <rect x="911.57" y="81" width="100.43" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="961.79" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Open Caption</text>
+  <rect x="537" y="112.5" width="473" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="547" y="156.5" width="82" height="56" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="588" y="176.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">音频编码器</text>
+  <text x="588" y="194.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">HuBERT</text>
+  <rect x="645" y="122.5" width="212" height="48" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="751" y="138.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">语言内容分支 (ASR)</text>
+  <text x="751" y="155.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">词面约束，剥离语义泄露</text>
+  <text x="751" y="183.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">CLUB 互信息上界解耦</text>
+  <rect x="645" y="196.5" width="212" height="50" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="751" y="212.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">声学情感 Q-Former</text>
+  <text x="751" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">仅保留韵律/语气特征</text>
+  <rect x="873" y="140.5" width="127" height="96" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="936.5" y="156.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">LLM 描述生成</text>
+  <text x="936.5" y="175.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="936.5" dy="0">「压低声音、语速急</tspan><tspan x="936.5" dy="11.97">促，显露克制焦虑」</tspan></text>
+  <path d="M 629 170.5 L 633.64 170.5 Q 637 170.5 637 167.14 L 637 149.86 Q 637 146.5 640.36 146.5 L 645 146.5" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 629 198.5 L 633.64 198.5 Q 637 198.5 637 201.86 L 637 218.14 Q 637 221.5 640.36 221.5 L 645 221.5" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <path d="M 857 221.5 L 861.64 221.5 Q 865 221.5 865 218.14 L 865 197.86 Q 865 194.5 868.36 194.5 L 873 194.5" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <text x="537" y="271.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="537" dy="0">价值：借 CLUB 互信息上界解耦剥离文本词面干扰，使 LLM 依据纯声学线索生成</tspan><tspan x="537" dy="14.07">细粒度自然语言情绪描述，打破离散标签瓶颈。</tspan></text>
+  <rect x="20" y="352.5" width="1000" height="186" fill="#FFFFFF" rx="8" stroke="#B87314" stroke-width="1.25"/>
+  <rect x="21" y="353.5" width="998" height="29" fill="#FDF3E2" rx="7"/>
+  <rect x="21" y="376.5" width="998" height="6" fill="#FDF3E2"/>
+  <text x="34" y="368" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">C. SD-Eval 四维副语言对话评测基准（考“听懂语气并得体回应”，非纯分类）</text>
+  <rect x="831.27" y="359.5" width="178.73" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="920.64" y="368" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7,303 句 · 8.76 h · 4 维度</text>
+  <rect x="32" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="33" y="393.5" width="233" height="25" fill="#FCECEB" rx="6"/>
+  <rect x="33" y="412.5" width="233" height="6" fill="#FCECEB"/>
+  <line x1="33" y1="418.5" x2="266" y2="418.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="42" y="406" font-size="10.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">1. 情绪 (Emotion)</text>
+  <rect x="193.4" y="397.5" width="65.6" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="226.2" y="406" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Empathy</text>
+  <text x="42" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="42" dy="0">同一句话带愤怒、悲伤或兴奋；考察</tspan><tspan x="42" dy="13.67">模型能否感知情绪并给出共情回应，</tspan><tspan x="42" dy="13.67">而非机械复读文字。</tspan></text>
+  <rect x="279" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="280" y="393.5" width="233" height="25" fill="#E6F4F5" rx="6"/>
+  <rect x="280" y="412.5" width="233" height="6" fill="#E6F4F5"/>
+  <line x1="280" y1="418.5" x2="513" y2="418.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="289" y="406" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">2. 口音 (Accent)</text>
+  <rect x="432.74" y="397.5" width="73.26" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="469.37" y="406" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Regional</text>
+  <text x="289" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="289" dy="0">覆盖多区域英语/方言口音差异；检验</tspan><tspan x="289" dy="13.67">跨口音指令理解与稳健应答，避免口</tspan><tspan x="289" dy="13.67">音偏见。</tspan></text>
+  <rect x="526" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="527" y="393.5" width="233" height="25" fill="#F0EEF9" rx="6"/>
+  <rect x="527" y="412.5" width="233" height="6" fill="#F0EEF9"/>
+  <line x1="527" y1="418.5" x2="760" y2="418.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="536" y="406" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">3. 年龄 (Age)</text>
+  <rect x="649.12" y="397.5" width="103.88" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="701.06" y="406" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Child/Senior</text>
+  <text x="536" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="536" dy="0">区分儿童、成人与老年声学特质；要</tspan><tspan x="536" dy="13.67">求自动调整措辞复杂度、礼貌度与安</tspan><tspan x="536" dy="13.67">全引导策略。</tspan></text>
+  <rect x="773" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="774" y="393.5" width="233" height="25" fill="#E7F4EE" rx="6"/>
+  <rect x="774" y="412.5" width="233" height="6" fill="#E7F4EE"/>
+  <line x1="774" y1="418.5" x2="1007" y2="418.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="783" y="406" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">4. 环境 (Environment)</text>
+  <rect x="884.26" y="397.5" width="115.74" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="942.13" y="406" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Acoustic Scene</text>
+  <text x="783" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="783" dy="0">叠加咖啡馆、街头、雨声或警报等背</tspan><tspan x="783" dy="13.67">景；考模型主动结合声景提出合理建</tspan><tspan x="783" dy="13.67">议的能力。</tspan></text>
+  <rect x="20" y="550.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="559" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="564.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
+  <rect x="123.86" y="559" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="139.86" y="564.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="215.72" y="559" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="231.72" y="564.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="307.58" y="559" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="323.58" y="564.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码/声码</text>
+  <rect x="399.44" y="559" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="415.44" y="564.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <line x1="491.29" y1="564.5" x2="512.29" y2="564.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="517.29" y="564.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">数据主干流</text>
+  <line x1="599.27" y1="564.5" x2="620.27" y2="564.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="625.27" y="564.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">控制/AEC/KV 钉住</text>
+  <rect x="20" y="588.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#E5BE84" stroke-width="1.2"/>
+  <rect x="20" y="588.5" width="4.5" height="32" fill="#B87314" rx="2"/>
+  <text x="34" y="604.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">评测范式跃迁：从 4-7 类闭集情感分类转向开放式副语言描述（SECap）与对话级四维应答评测（SD-Eval 7,303 句 / 8.76 h）。</tspan></text>
+</svg>

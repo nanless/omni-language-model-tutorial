@@ -78,7 +78,7 @@ $$
 
 **反向梯度流与工程失效边界**。反向传播时，$\mathcal{L}_m$ 的梯度沿 $\mathbf{c}_t$ 回传更新 Transformer 和前端 CNN，同时经量化目标 $\mathbf{q}_t$ 和 STE 回传更新乘积量化投影矩阵与码本向量（通常还在 CNN 输出端加轻量 $\ell_2$ 惩罚防潜特征幅值发散）；$\mathcal{L}_d$ 则专门经软概率流回量化投影头。然而 wav2vec 2.0 存在一道结构性硬伤——**同句负采样假负例死穴**：因为 $K = 100$ 个负例全部采自同一条语音的其他掩码帧，当说话人发出较长元音（如持续 `200 ms` 占 10 帧的 `/a/`）或在句中重复出现同一音节时，抽到的负例 $\tilde{\mathbf{q}}$ 在声学与音素上与正例 $\mathbf{q}_t$ 完全相同，InfoNCE 却强行把二者余弦相似度压低，造成梯度内部互相打架。
 
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1&tab=vq" data-sim-title="Lab-01 交互实验室：向量量化码本使用率、死码坍缩与多样性均衡">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1&amp;tab=vq" data-sim-title="Lab-01 交互实验室：向量量化码本使用率、死码坍缩与多样性均衡">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
       微模拟器：Lab-01 听觉前端与量化实验室——VQ 码本利用率与死码坍缩直觉
@@ -239,9 +239,9 @@ $$
 
 走出纯语音舒适区后，前面五大家族都会在真实环境声里迅速吃瘪。原因来自物理声学结构的根本差异：单人语音近似是一条沿时间推进的**一维单声部轨迹**（同一时刻口腔只发一个音素，能量按单一基频谐波分布），因此把频率轴压成通道维的 1D 序列建模如鱼得水；但街头环境音、厨房做饭声或电影配乐是**二维时频平面上的多源并发纹理**——低频 `150 Hz` 的引擎轰鸣、中频 `1 kHz` 的人声谈笑与高频 `6 kHz` 的玻璃碎裂可以在同一毫秒并行存在。面向通用声景与全频音频的 SSL 架构，因此演化出三种极具代表性的现代设计。
 
-![图 2-ARCH-1：自监督听觉前端四大路线整机架构对比（WavLM / BEST-RQ / BEATs / EAT-MERT）](../figures/svg/svg_arch_ch02_ssl_wavlm_beats_mert.svg)
+![图 5-ARCH-1：自监督听觉前端四大路线整机架构对比（WavLM / BEST-RQ / BEATs / EAT-MERT）](../figures/svg/svg_arch_ch02_ssl_wavlm_beats_mert.svg)
 
-*图 2-ARCH-1 将纯语音一维路线（WavLM、BEST-RQ）与通用音频二维谱块路线（BEATs、EAT）并排对照，直观呈现频谱切块几何与监考目标的差异。*
+*图 5-ARCH-1 将纯语音一维路线（WavLM、BEST-RQ）与通用音频二维谱块路线（BEATs、EAT）并排对照，直观呈现频谱切块几何与监考目标的差异。*
 
 <a name="sec-5-4-1"></a>
 

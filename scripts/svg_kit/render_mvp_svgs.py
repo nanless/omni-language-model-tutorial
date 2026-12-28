@@ -1249,7 +1249,7 @@ def build_ch06_gated_deltanet() -> tuple[str, SvgCanvas]:
     canvas.rect(rx, ry, rw, 30.0, fill=SEMANTIC["teal"]["tint"], stroke=SEMANTIC["teal"]["border"], stroke_width=1.1, rx=5)
     canvas.text(
         rx + rw / 2.0, ry + 15.0,
-        "S_t = α_t·S_{t-1} + β_t·(v_t - S_{t-1}k_t)k_t^T",
+        "S_t = α_t·S_{t-1} + β_t·(v_t - α_t·S_{t-1}k_t)k_t^T",
         size=11.0, fill=SEMANTIC["teal"]["dark"], weight=700, anchor="middle", mono=True, math_sub_sup=True,
     )
 

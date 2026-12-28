@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 630" width="1040" height="630" role="img" aria-label="Multimodal Sparse MoE Dual Pathologies &amp; Gated DeltaNet 3:1 Hybrid Memory">
+  <title>Multimodal Sparse MoE Dual Pathologies &amp; Gated DeltaNet 3:1 Hybrid Memory</title>
+  <desc>Guide: Resolving MoE collapse &amp; gradient tearing (left) and Gated DeltaNet 3-step whiteboard vs 1-hour A/V GQA KV (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="628.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Multimodal Sparse MoE Dual Pathologies &amp; Gated DeltaNet 3:1 Hybrid Memory</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Resolving MoE collapse &amp; gradient tearing (left) and Gated DeltaNet 3-step whiteboard vs 1-hour A/V GQA KV (right)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="474" height="446" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="472" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="21" y="97.5" width="472" height="6" fill="#F0EEF9"/>
+  <line x1="21" y1="103.5" x2="493" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. Multimodal Sparse MoE Pathologies &amp; Fixes</text>
+  <rect x="397.75" y="81" width="88.25" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="441.88" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MoE Routing</text>
+  <rect x="30" y="112.5" width="454" height="174" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.2"/>
+  <text x="40" y="127.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Dual Pathologies When Feeding Audio into Text MoE</text>
+  <rect x="38" y="140.5" width="215" height="136" fill="#FFFFFF" rx="5" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="46" y="154.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Load Collapse</text>
+  <rect x="46" y="172.5" width="31.5" height="38" fill="#B42318" rx="2"/>
+  <rect x="79.5" y="175.3" width="31.5" height="35.2" fill="#B42318" rx="2"/>
+  <rect x="113" y="204.9" width="31.5" height="5.6" fill="#B8B09E" rx="2"/>
+  <rect x="146.5" y="207.3" width="31.5" height="3.2" fill="#B8B09E" rx="2"/>
+  <rect x="180" y="206.5" width="31.5" height="4" fill="#B8B09E" rx="2"/>
+  <rect x="213.5" y="208.1" width="31.5" height="2.4" fill="#B8B09E" rx="2"/>
+  <line x1="44" y1="210.5" x2="247" y2="210.5" stroke="#4E5A67" stroke-width="0.9"/>
+  <text x="45" y="223.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="45" dy="0">Audio floods 1-2 hot experts,</tspan><tspan x="45" dy="12.16">dropping tokens while others starve.</tspan></text>
+  <rect x="261" y="140.5" width="215" height="136" fill="#FFFFFF" rx="5" stroke="#E9A9A4" stroke-width="1"/>
+  <text x="269" y="154.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Gradient Tearing</text>
+  <circle cx="368.5" cy="188.5" r="7" fill="#F0EEF9" stroke="#5B4B9E" stroke-width="1.2"/>
+  <line x1="360.5" y1="188.5" x2="277" y2="176.5" stroke="#2A7B88" stroke-width="2" marker-end="url(#arrow-arch-encode)"/>
+  <line x1="376.5" y1="188.5" x2="460" y2="200.5" stroke="#B42318" stroke-width="2" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="273" y="169.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>∇L</tspan><tspan dy="2.38" font-size="75%">text</tspan></text>
+  <text x="466" y="208.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>∇L</tspan><tspan dy="2.38" font-size="75%">audio</tspan></text>
+  <text x="268" y="223.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="268" dy="0">High-norm audio gradients fight text</tspan><tspan x="268" dy="12.16">gradients, destabilizing shared</tspan><tspan x="268" dy="12.16">routers.</tspan></text>
+  <line x1="257" y1="288.5" x2="257" y2="310.5" stroke="#1F6F4A" stroke-width="2" marker-end="url(#arrow-arch-control)"/>
+  <text x="267" y="299.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Engineering Fixes</text>
+  <rect x="30" y="312.5" width="454" height="196" fill="#F3FAF6" rx="6" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="40" y="327.5" font-size="10" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Fixes: Aux-Loss-Free Bias + Modality-Aware &amp; Shared Experts</text>
+  <rect x="38" y="340.5" width="438" height="74" fill="#FFFFFF" rx="5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="46" y="355.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Fix 1 · Aux-Loss-Free Dynamic Bias (g'</tspan><tspan dy="2.45" font-size="75%">i,e</tspan><tspan dy="-2.45"> = s</tspan><tspan dy="2.45" font-size="75%">i,e</tspan><tspan dy="-2.45"> + b</tspan><tspan dy="2.45" font-size="75%">e</tspan><tspan dy="-2.45">)</tspan></text>
+  <text x="46" y="373.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="46" dy="0">Replaces interfering aux loss with per-expert bias b</tspan><tspan dy="2.5" font-size="75%">e</tspan><tspan dy="-2.5"> updates: lowers</tspan><tspan x="46" dy="13.2">overloaded experts without polluting task gradients.</tspan></text>
+  <rect x="38" y="424.5" width="438" height="74" fill="#FFFFFF" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="46" y="439.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Fix 2 · Modality-Aware Routing + Shared Expert</text>
+  <text x="46" y="457.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="46" dy="0">Modality-aware gates isolate modality gradients while a shared expert</tspan><tspan x="46" dy="13.2">holds common reasoning, minimizing the speech tax.</tspan></text>
+  <rect x="508" y="74.5" width="512" height="446" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="509" y="75.5" width="510" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="509" y="97.5" width="510" height="6" fill="#E6F4F5"/>
+  <line x1="509" y1="103.5" x2="1019" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="518" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. Gated DeltaNet Whiteboard &amp; 3:1 Hybrid Memory</text>
+  <rect x="930.98" y="81" width="81.02" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="971.49" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">O(1) State</text>
+  <rect x="518" y="112.5" width="492" height="152" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="0.95"/>
+  <text x="528" y="126.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Gated DeltaNet 3-Step Whiteboard (Fixed State S</tspan><tspan dy="2.45" font-size="75%">t</tspan><tspan dy="-2.45"> ∈ R</tspan><tspan dy="-3.33" font-size="75%">d_v x d_k</tspan><tspan dy="3.33">)</tspan></text>
+  <rect x="528" y="138.5" width="148" height="88" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.15"/>
+  <text x="602" y="152.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>1. α</tspan><tspan dy="2.45" font-size="75%">t</tspan><tspan dy="-2.45"> Decay</tspan></text>
+  <rect x="534" y="163.5" width="136" height="22" fill="#FFFFFF" rx="3.5" stroke="#E5BE84" stroke-width="0.8"/>
+  <text x="602" y="174.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S &lt;- α</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> S</tspan><tspan dy="2.38" font-size="75%">t-1</tspan></text>
+  <text x="602" y="197.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="602" dy="0">Fades stale entries via</tspan><tspan x="602" dy="11.78">α</tspan><tspan dy="2.38" font-size="75%">t</tspan></text>
+  <line x1="677.5" y1="182.5" x2="688.5" y2="182.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="690" y="138.5" width="148" height="88" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="764" y="152.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Error Query</text>
+  <rect x="696" y="163.5" width="136" height="22" fill="#FFFFFF" rx="3.5" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="764" y="174.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>δ</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> = v</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> - S k</tspan><tspan dy="2.38" font-size="75%">t</tspan></text>
+  <text x="764" y="197.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="764" dy="0">Reads old memory; gets</tspan><tspan x="764" dy="11.78">error</tspan></text>
+  <line x1="839.5" y1="182.5" x2="850.5" y2="182.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="852" y="138.5" width="148" height="88" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="926" y="152.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>3. β</tspan><tspan dy="2.45" font-size="75%">t</tspan><tspan dy="-2.45"> Write</tspan></text>
+  <rect x="858" y="163.5" width="136" height="22" fill="#FFFFFF" rx="3.5" stroke="#92CCB1" stroke-width="0.8"/>
+  <text x="926" y="174.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> += β</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> δ</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> k</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-5.61" font-size="75%">T</tspan></text>
+  <text x="926" y="197.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="926" dy="0">Writes only residual</tspan><tspan x="926" dy="11.78">update</tspan></text>
+  <text x="764" y="249.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Full rule: S</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-2.4"> = α</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-2.4"> S</tspan><tspan dy="2.4" font-size="75%">t-1</tspan><tspan dy="-2.4">(I - β</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-2.4"> k</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-2.4"> k</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-5.66" font-size="75%">T</tspan><tspan dy="3.26">) + β</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-2.4"> v</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-2.4"> k</tspan><tspan dy="2.4" font-size="75%">t</tspan><tspan dy="-5.66" font-size="75%">T</tspan><tspan dy="3.26"> (O(1) RAM)</tspan></text>
+  <rect x="518" y="276.5" width="492" height="232" fill="#FAF8F3" rx="6" stroke="#DBD5C7" stroke-width="0.95"/>
+  <text x="528" y="291.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1-Hour A/V Stream (12.5 Hz Audio + 2 fps Video) Memory</text>
+  <line x1="570" y1="418.5" x2="992" y2="418.5" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="564" y="418.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">8G</text>
+  <line x1="570" y1="382.5" x2="992" y2="382.5" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="564" y="382.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">16G</text>
+  <line x1="570" y1="346.5" x2="992" y2="346.5" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="564" y="346.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">24G</text>
+  <line x1="570" y1="310.5" x2="992" y2="310.5" stroke="#ECE8DE" stroke-width="0.9"/>
+  <text x="564" y="310.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">32G</text>
+  <line x1="570" y1="454.5" x2="992" y2="454.5" stroke="#333E4A" stroke-width="1.1"/>
+  <line x1="570" y1="310.5" x2="570" y2="454.5" stroke="#333E4A" stroke-width="1.1"/>
+  <line x1="570" y1="346.5" x2="992" y2="346.5" stroke="#B42318" stroke-width="1.1" stroke-dasharray="5,3"/>
+  <text x="576" y="338.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">24 GiB Single-GPU OOM Line</text>
+  <path d="M 570 454.5 L 675.5 419.77 L 781 385.04 L 886.5 350.31 L 992 315.59" fill="none" stroke="#B42318" stroke-width="2.3"/>
+  <circle cx="992" cy="315.59" r="3.5" fill="#B42318"/>
+  <text x="986" y="328.59" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Full GQA: 30.87 GiB</text>
+  <path d="M 570 454.08 L 675.5 445.4 L 781 436.72 L 886.5 428.04 L 992 419.36" fill="none" stroke="#1F6F4A" stroke-width="2.4"/>
+  <circle cx="570" cy="454.08" r="3" fill="#1F6F4A"/>
+  <circle cx="992" cy="419.36" r="3.5" fill="#1F6F4A"/>
+  <text x="576" y="444.5" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">0m: 96 MiB snap base</text>
+  <text x="986" y="408.36" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3:1 Hybrid (8 snaps): 7.81 GiB</text>
+  <text x="570" y="466.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0m</text>
+  <text x="675.5" y="466.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">15m</text>
+  <text x="781" y="466.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">30m</text>
+  <text x="886.5" y="466.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">45m</text>
+  <text x="992" y="466.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60m</text>
+  <text x="526" y="483.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="526" dy="0">Ch12 SSOT (32L A/V 12.5 Hz + 2 fps): Full GQA 30.87 GiB vs 3:1 hybrid + 8 snaps</tspan><tspan x="526" dy="12.8">7.81 GiB (-74.7%).</tspan></text>
+  <rect x="20" y="532.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="541" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="546.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="175.97" y="541" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="191.97" y="546.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="306.96" y="541" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="322.96" y="546.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="431.45" y="541" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="447.45" y="546.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="540.55" y1="546.5" x2="561.55" y2="546.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="566.55" y="546.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="654.59" y1="546.5" x2="675.59" y2="546.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="680.59" y="546.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="829.73" y1="546.5" x2="850.73" y2="546.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="855.73" y="546.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="570.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="570.5" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
+  <text x="34" y="585.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Scaling takeaway: Sparse MoE preserves text IQ at low active FLOPs, while 3:1 hybrid cuts 1-hour A/V KV from 30.87 GiB to 7.81 GiB (incl. 96 MiB 8</tspan><tspan x="34" dy="14.9">snapshots).</tspan></text>
+</svg>

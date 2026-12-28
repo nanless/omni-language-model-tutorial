@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 619" width="1040" height="619" role="img" aria-label="Deep Audio Reasoning Triad: Periodic Re-Injection &amp; Bias, Think-with-Audio &amp; Memory">
+  <title>Deep Audio Reasoning Triad: Periodic Re-Injection &amp; Bias, Think-with-Audio &amp; Memory</title>
+  <desc>Guide: 1. Periodic re-injection + audio bias (17.71% / 26.19%) | 2. 4 audio tool primitives (-87.3% tokens) | 3. 4 memory engines</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="617.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Deep Audio Reasoning Triad: Periodic Re-Injection &amp; Bias, Think-with-Audio &amp; Memory</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: 1. Periodic re-injection + audio bias (17.71% / 26.19%) | 2. 4 audio tool primitives (-87.3% tokens) | 3. 4 memory engines</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="325.33" height="448" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="323.33" height="28" fill="#FCECEB" rx="6"/>
+  <rect x="21" y="97.5" width="323.33" height="6" fill="#FCECEB"/>
+  <line x1="21" y1="103.5" x2="344.33" y2="103.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Inverse Scaling &amp; Audio Bias</text>
+  <rect x="223.44" y="81" width="113.89" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="280.39" y="89.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">17.71% / 26.19%</text>
+  <rect x="30" y="112.5" width="305.33" height="214" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.95"/>
+  <text x="38" y="126.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Audio Attention (0%-45%) vs CoT Step k</text>
+  <line x1="70" y1="244.5" x2="321.33" y2="244.5" stroke="#ECE8DE" stroke-width="0.85"/>
+  <text x="65" y="244.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">15%</text>
+  <line x1="70" y1="194.5" x2="321.33" y2="194.5" stroke="#ECE8DE" stroke-width="0.85"/>
+  <text x="65" y="194.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">30%</text>
+  <line x1="70" y1="144.5" x2="321.33" y2="144.5" stroke="#ECE8DE" stroke-width="0.85"/>
+  <text x="65" y="144.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">45%</text>
+  <line x1="70" y1="294.5" x2="321.33" y2="294.5" stroke="#333E4A" stroke-width="1"/>
+  <line x1="70" y1="144.5" x2="70" y2="294.5" stroke="#333E4A" stroke-width="1"/>
+  <path d="M 76.28 154.63 L 82.57 169.48 L 88.85 182.68 L 95.13 194.41 L 101.42 204.83 L 107.7 214.1 L 113.98 222.33 L 120.27 229.65 L 126.55 236.15 L 132.83 241.93 L 139.12 247.07 L 145.4 251.63 L 151.68 255.69 L 157.97 259.3 L 164.25 262.5 L 170.53 265.35 L 176.82 267.88 L 183.1 270.13 L 189.38 272.13 L 195.67 273.91 L 201.95 275.49 L 208.23 276.89 L 214.52 278.14 L 220.8 279.24 L 227.08 280.23 L 233.37 281.11 L 239.65 281.88 L 245.93 282.58 L 252.22 283.19 L 258.5 283.74 L 264.78 284.22 L 271.07 284.65 L 277.35 285.04 L 283.63 285.38 L 289.92 285.68 L 296.2 285.95 L 302.48 286.19 L 308.77 286.4 L 315.05 286.59 L 321.33 288.1" fill="none" stroke="#B42318" stroke-width="2.1" stroke-dasharray="5,3"/>
+  <path d="M 76.28 154.63 L 110.21 205.17 L 150.43 221.17 L 190.64 228.5 L 230.85 232.17 L 271.07 234.17 L 321.33 235.47" fill="none" stroke="#2A7B88" stroke-width="2.2"/>
+  <path d="M 76.28 154.63 L 110.21 176.5 L 150.43 190.5 L 190.64 198.5 L 230.85 202.83 L 271.07 205.5 L 321.33 207.2" fill="none" stroke="#1F6F4A" stroke-width="2.3"/>
+  <circle cx="76.28" cy="154.63" r="3.5" fill="#B42318"/>
+  <circle cx="321.33" cy="288.1" r="3.5" fill="#B42318"/>
+  <circle cx="321.33" cy="235.47" r="3.6" fill="#2A7B88"/>
+  <circle cx="321.33" cy="207.2" r="3.6" fill="#1F6F4A"/>
+  <text x="84.28" y="156.63" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">k=10: 41.96%</text>
+  <text x="315.33" y="196.2" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">26.19% (b=2.0)</text>
+  <text x="315.33" y="224.47" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">17.71% (b=1.5)</text>
+  <text x="315.33" y="278.1" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1.92% (No bias)</text>
+  <text x="70" y="306.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0</text>
+  <text x="195.67" y="306.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">200</text>
+  <text x="321.33" y="306.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">400 CoT</text>
+  <rect x="30" y="336.5" width="305.33" height="178" fill="#F3FAF6" rx="5" stroke="#92CCB1" stroke-width="1"/>
+  <text x="38" y="351.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Pathology: RoPE decay + text bias drop audio</tspan><tspan x="38" dy="13.67">attention from 41.96% (k=10) to 1.92% (k=400)</tspan><tspan x="38" dy="13.67">(inverse scaling).</tspan><tspan x="38" dy="13.67">&#160;</tspan><tspan x="38" dy="13.67">Periodic Re-injection + Audio Bias (optional</tspan><tspan x="38" dy="13.67">cross-layer): Re-injecting every 64 steps with</tspan><tspan x="38" dy="13.67">bias holds 17.71% (b=1.5) &amp; 26.19% (b=2.0).</tspan></text>
+  <rect x="357.33" y="74.5" width="325.33" height="448" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="358.33" y="75.5" width="323.33" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="358.33" y="97.5" width="323.33" height="6" fill="#E6F4F5"/>
+  <line x1="358.33" y1="103.5" x2="681.67" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="367.33" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Think-with-Audio 4 Primitives</text>
+  <rect x="593.65" y="81" width="81.02" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="634.16" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-87.3% Tok</text>
+  <rect x="367.33" y="112.5" width="305.33" height="82" fill="#E7F4EE" rx="5.5" stroke="#1F6F4A" stroke-width="1.4"/>
+  <text x="376.33" y="126.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. crop_and_zoom</text>
+  <rect x="610.3" y="118" width="55.37" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="637.98" y="126.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-87.3%</text>
+  <text x="376.33" y="144.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="376.33" dy="0">Crops target span at 100 Hz fine rate—resolves</tspan><tspan x="376.33" dy="13">fast transients while saving 87.3% tokens!</tspan></text>
+  <line x1="520" y1="195.5" x2="520" y2="209" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="367.33" y="210.5" width="305.33" height="82" fill="#FAF8F3" rx="5.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="376.33" y="224.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. separate_source</text>
+  <text x="376.33" y="242.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="376.33" dy="0">Runs lightweight source separation to isolate</tspan><tspan x="376.33" dy="13">overlapping speech, music, or masked sirens.</tspan></text>
+  <line x1="520" y1="293.5" x2="520" y2="307" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="367.33" y="308.5" width="305.33" height="82" fill="#FAF8F3" rx="5.5" stroke="#5B4B9E" stroke-width="1.1"/>
+  <text x="376.33" y="322.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. pitch_tempo_probe</text>
+  <text x="376.33" y="340.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="376.33" dy="0">Deterministic DSP extracts f</tspan><tspan dy="2.5" font-size="75%">0</tspan><tspan dy="-2.5"> IQR, syllable rate</tspan><tspan x="376.33" dy="13">&amp; pauses (&lt;5 ms) for zero-hallucination proof.</tspan></text>
+  <line x1="520" y1="391.5" x2="520" y2="405" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="367.33" y="406.5" width="305.33" height="82" fill="#FAF8F3" rx="5.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="376.33" y="420.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. verify_timestamp</text>
+  <text x="376.33" y="438.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="376.33" dy="0">Runs 10 ms spectral-flux &amp; energy check around</tspan><tspan x="376.33" dy="13">hints, tightening event bounds to ±20 ms.</tspan></text>
+  <rect x="367.33" y="496.5" width="305.33" height="24" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="520" y="508.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">↻ Iterative loop if unsure: re-crop -&gt; zoom</text>
+  <rect x="694.67" y="74.5" width="325.33" height="448" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="695.67" y="75.5" width="323.33" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="695.67" y="97.5" width="323.33" height="6" fill="#F0EEF9"/>
+  <line x1="695.67" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="704.67" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Four Hour-Long Memory Engines</text>
+  <rect x="952.67" y="81" width="59.33" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="982.33" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1+ Hour</text>
+  <rect x="704.67" y="112.5" width="305.33" height="90" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="713.67" y="127.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Sliding Window KV</text>
+  <rect x="962.09" y="119" width="40.91" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="982.54" y="127.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">O(W)</text>
+  <text x="713.67" y="147.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="713.67" dy="0">Keeps last W sec of high-res KV at flat latency;</tspan><tspan x="713.67" dy="13.2">evicts older details.</tspan></text>
+  <rect x="704.67" y="214.5" width="305.33" height="90" fill="#FCFBF8" rx="5.5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="713.67" y="229.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Hierarchical Summary</text>
+  <rect x="929.21" y="221" width="73.79" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="966.11" y="229.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Text Tree</text>
+  <text x="713.67" y="249.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="713.67" dy="0">Rolls 1-5 min chunks into structured notes for</tspan><tspan x="713.67" dy="13.2">multi-hour coherence.</tspan></text>
+  <rect x="704.67" y="316.5" width="305.33" height="90" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.15"/>
+  <text x="713.67" y="331.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Vector RAG Index</text>
+  <rect x="954.86" y="323" width="48.14" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="978.93" y="331.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Top-k</text>
+  <text x="713.67" y="351.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="713.67" dy="0">Indexes audio/speaker embeddings to retrieve</tspan><tspan x="713.67" dy="13.2">exact distant clips on demand.</tspan></text>
+  <rect x="704.67" y="418.5" width="305.33" height="90" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="713.67" y="433.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. State Compression</text>
+  <rect x="943.67" y="425" width="59.33" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="973.33" y="433.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>O(1) S</tspan><tspan dy="2.38" font-size="75%">t</tspan></text>
+  <text x="713.67" y="453.5" font-size="10" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="713.67" dy="0">Folds history into fixed-size DeltaNet/SSM</tspan><tspan x="713.67" dy="13.2">states for unbounded streams.</tspan></text>
+  <rect x="20" y="534.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="543" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="548.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="543" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="548.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="543" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="548.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="543" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="548.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="543" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="548.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="548.5" x2="675.69" y2="548.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="548.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <rect x="20" y="572.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="572.5" width="4.5" height="32" fill="#2A7B88" rx="2"/>
+  <text x="34" y="588.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Reasoning rule: Long CoT cannot guess from text alone—combine periodic re-injection + audio bias, 4 on-demand audio tools, and tiered memory.</tspan></text>
+</svg>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 635" width="1040" height="635" role="img" aria-label="Emotion SSL, Captioning &amp; Paralinguistic Eval: emotion2vec, SECap &amp; SD-Eval">
+  <title>Emotion SSL, Captioning &amp; Paralinguistic Eval: emotion2vec, SECap &amp; SD-Eval</title>
+  <desc>Guide: emotion2vec frame+utterance SSL (left), SECap content/emotion disentanglement (right), anchored by SD-Eval 4D eval</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="633.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Emotion SSL, Captioning &amp; Paralinguistic Eval: emotion2vec, SECap &amp; SD-Eval</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: emotion2vec frame+utterance SSL (left), SECap content/emotion disentanglement (right), anchored by SD-Eval 4D eval</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="493" height="264" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="491" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="21" y="97.5" width="491" height="6" fill="#E6F4F5"/>
+  <line x1="21" y1="103.5" x2="512" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. emotion2vec: Frame + Utterance SSL</text>
+  <rect x="395.07" y="81" width="109.93" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="450.03" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Online Distill</text>
+  <rect x="30" y="112.5" width="473" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="40" y="156.5" width="98" height="56" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="89" y="176.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Raw Speech</text>
+  <text x="89" y="194.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Unlabeled</text>
+  <rect x="160" y="124.5" width="152" height="48" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="236" y="140.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">EMA Teacher (Full)</text>
+  <text x="236" y="157.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Unmasked targets</text>
+  <rect x="160" y="196.5" width="152" height="50" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="236" y="212.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Student (Mask+[UTT])</text>
+  <text x="236" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Learnable global token</text>
+  <rect x="334" y="124.5" width="166" height="52" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="417" y="140.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Frame Loss L</tspan><tspan dy="2.45" font-size="75%">frame</tspan></text>
+  <text x="417" y="159.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Local pitch/tremor</text>
+  <rect x="334" y="192.5" width="166" height="54" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.15"/>
+  <text x="417" y="210.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Utterance Loss L</tspan><tspan dy="2.45" font-size="75%">utt</tspan></text>
+  <text x="417" y="229.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Global emotion state</text>
+  <path d="M 138 170.5 L 144.38 170.5 Q 149 170.5 149 165.88 L 149 153.12 Q 149 148.5 153.62 148.5 L 160 148.5" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 138 198.5 L 144.38 198.5 Q 149 198.5 149 203.12 L 149 216.88 Q 149 221.5 153.62 221.5 L 160 221.5" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <line x1="312" y1="148.5" x2="334" y2="150.5" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <line x1="312" y1="221.5" x2="334" y2="219.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="323" y1="150.5" x2="323" y2="219.5" stroke="#4E5A67" stroke-width="1" stroke-dasharray="2,2"/>
+  <text x="30" y="271.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Strength: Frozen universal extractor needs only a tiny linear head across</tspan><tspan x="30" dy="14.07">multilingual SER, singing &amp; dialogue emotion without full fine-tuning.</tspan></text>
+  <rect x="527" y="74.5" width="493" height="264" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="528" y="75.5" width="491" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="528" y="97.5" width="491" height="6" fill="#F0EEF9"/>
+  <line x1="528" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="537" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. SECap: Content/Emotion Disentangled Captioning</text>
+  <rect x="916.53" y="81" width="95.47" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="964.26" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Open Caption</text>
+  <rect x="537" y="112.5" width="473" height="146" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="547" y="156.5" width="82" height="56" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="588" y="176.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Audio Enc</text>
+  <text x="588" y="194.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">HuBERT</text>
+  <rect x="645" y="122.5" width="212" height="48" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="751" y="138.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Content Branch (ASR)</text>
+  <text x="751" y="155.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Isolates lexical text</text>
+  <text x="751" y="183.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">CLUB MI-Upper-Bound Disentanglement</text>
+  <rect x="645" y="196.5" width="212" height="50" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="751" y="212.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Emotion Q-Former</text>
+  <text x="751" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Pure prosody &amp; affect</text>
+  <rect x="873" y="140.5" width="127" height="96" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="936.5" y="156.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">LLM Captioner</text>
+  <text x="936.5" y="175.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="936.5" dy="0">'Low hurried voice,</tspan><tspan x="936.5" dy="11.97">restrained anxiety'</tspan></text>
+  <path d="M 629 170.5 L 633.64 170.5 Q 637 170.5 637 167.14 L 637 149.86 Q 637 146.5 640.36 146.5 L 645 146.5" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <path d="M 629 198.5 L 633.64 198.5 Q 637 198.5 637 201.86 L 637 218.14 Q 637 221.5 640.36 221.5 L 645 221.5" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <path d="M 857 221.5 L 861.64 221.5 Q 865 221.5 865 218.14 L 865 197.86 Q 865 194.5 868.36 194.5 L 873 194.5" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5"/>
+  <text x="537" y="271.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="537" dy="0">Value: CLUB MI-upper-bound disentanglement strips lexical leakage so the</tspan><tspan x="537" dy="14.07">LLM writes rich emotion captions directly from acoustics.</tspan></text>
+  <rect x="20" y="352.5" width="1000" height="186" fill="#FFFFFF" rx="8" stroke="#B87314" stroke-width="1.25"/>
+  <rect x="21" y="353.5" width="998" height="29" fill="#FDF3E2" rx="7"/>
+  <rect x="21" y="376.5" width="998" height="6" fill="#FDF3E2"/>
+  <text x="34" y="368" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">C. SD-Eval 4D Paralinguistic Spoken-Dialogue Benchmark (Response-Level)</text>
+  <rect x="851.34" y="359.5" width="158.66" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="930.67" y="368" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7,303 utt · 8.76 h · 4D</text>
+  <rect x="32" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="33" y="393.5" width="233" height="25" fill="#FCECEB" rx="6"/>
+  <rect x="33" y="412.5" width="233" height="6" fill="#FCECEB"/>
+  <line x1="33" y1="418.5" x2="266" y2="418.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="42" y="406" font-size="10.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Emotion</text>
+  <rect x="196.4" y="397.5" width="62.6" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="227.7" y="406" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Empathy</text>
+  <text x="42" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">Same text spoken angrily, sadly, or</tspan><tspan x="42" dy="13.67">joyfully; tests empathetic replies</tspan><tspan x="42" dy="13.67">instead of literal parroting.</tspan></text>
+  <rect x="279" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="280" y="393.5" width="233" height="25" fill="#E6F4F5" rx="6"/>
+  <rect x="280" y="412.5" width="233" height="6" fill="#E6F4F5"/>
+  <line x1="280" y1="418.5" x2="513" y2="418.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="289" y="406" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Accent</text>
+  <rect x="436.17" y="397.5" width="69.83" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="471.09" y="406" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Regional</text>
+  <text x="289" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="289" dy="0">Multi-region accent variations;</tspan><tspan x="289" dy="13.67">checks cross-accent comprehension</tspan><tspan x="289" dy="13.67">and bias-free replies.</tspan></text>
+  <rect x="526" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="527" y="393.5" width="233" height="25" fill="#F0EEF9" rx="6"/>
+  <rect x="527" y="412.5" width="233" height="6" fill="#F0EEF9"/>
+  <line x1="527" y1="418.5" x2="760" y2="418.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="536" y="406" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Age</text>
+  <rect x="654.26" y="397.5" width="98.74" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="703.63" y="406" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Child/Senior</text>
+  <text x="536" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="536" dy="0">Child, adult &amp; senior vocal profiles;</tspan><tspan x="536" dy="13.67">requires adapting tone, simplicity,</tspan><tspan x="536" dy="13.67">and safety framing.</tspan></text>
+  <rect x="773" y="392.5" width="235" height="134" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="774" y="393.5" width="233" height="25" fill="#E7F4EE" rx="6"/>
+  <rect x="774" y="412.5" width="233" height="6" fill="#E7F4EE"/>
+  <line x1="774" y1="418.5" x2="1007" y2="418.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="783" y="406" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Environment</text>
+  <rect x="890.07" y="397.5" width="109.93" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="945.03" y="406" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Acoustic Scene</text>
+  <text x="783" y="432.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="783" dy="0">Cafe, traffic, rain, or alarm scenes;</tspan><tspan x="783" dy="13.67">tests scene-aware conversational</tspan><tspan x="783" dy="13.67">suggestions.</tspan></text>
+  <rect x="20" y="550.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="559" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="564.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="559" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="564.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="559" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="564.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="559" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="564.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="559" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="564.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="564.5" x2="675.69" y2="564.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="564.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="564.5" x2="789.74" y2="564.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="564.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="588.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#E5BE84" stroke-width="1.2"/>
+  <rect x="20" y="588.5" width="4.5" height="32" fill="#B87314" rx="2"/>
+  <text x="34" y="604.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Paradigm shift: Moving from 4-7 fixed emotion classes to open-ended captions (SECap) and 4D spoken-dialogue evaluation (SD-Eval: 7,303 utt / 8.76 h).</tspan></text>
+</svg>

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 622" width="1040" height="622" role="img" aria-label="从 1D RoPE 时钟阶梯到 3D 交错 TMRoPE（分块 6.40 s 卷绕上限 vs 108.19 h / 112.52 h）">
+  <title>从 1D RoPE 时钟阶梯到 3D 交错 TMRoPE（分块 6.40 s 卷绕上限 vs 108.19 h / 112.52 h）</title>
+  <desc>导览：对比分块 MRoPE [16,24,24] 的 6.40 s 提前卷绕与交错 TMRoPE [24,20,20] 的 T/H/W 通道分配（θ_base=10^6）</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="620.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">从 1D RoPE 时钟阶梯到 3D 交错 TMRoPE（分块 6.40 s 卷绕上限 vs 108.19 h / 112.52 h）</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">导览：对比分块 MRoPE [16,24,24] 的 6.40 s 提前卷绕与交错 TMRoPE [24,20,20] 的 T/H/W 通道分配（θ_base=10^6）</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="382" height="266" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="380" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="21" y="97.5" width="380" height="6" fill="#E6F4F5"/>
+  <line x1="21" y1="103.5" x2="401" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">A. 1D RoPE 多频时钟阶梯</text>
+  <rect x="313.09" y="81" width="80.91" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="353.54" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>θ</tspan><tspan dy="2.38" font-size="75%">base</tspan><tspan dy="-2.38">=10</tspan><tspan dy="-3.23" font-size="75%">6</tspan></text>
+  <circle cx="90.33" cy="162.5" r="30" fill="#FAF8F3" stroke="#B42318" stroke-width="1.6"/>
+  <line x1="115.33" y1="162.5" x2="118.83" y2="162.5" stroke="#66707C" stroke-width="1"/>
+  <line x1="90.33" y1="187.5" x2="90.33" y2="191" stroke="#66707C" stroke-width="1"/>
+  <line x1="65.33" y1="162.5" x2="61.83" y2="162.5" stroke="#66707C" stroke-width="1"/>
+  <line x1="90.33" y1="137.5" x2="90.33" y2="134" stroke="#66707C" stroke-width="1"/>
+  <line x1="90.33" y1="162.5" x2="102.95" y2="144.48" stroke="#B42318" stroke-width="2.2"/>
+  <circle cx="90.33" cy="162.5" r="3" fill="#B42318"/>
+  <text x="90.33" y="206.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">高频对 i=0</text>
+  <text x="90.33" y="221.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">快转·细分辨</text>
+  <circle cx="211" cy="162.5" r="30" fill="#FAF8F3" stroke="#2A7B88" stroke-width="1.6"/>
+  <line x1="236" y1="162.5" x2="239.5" y2="162.5" stroke="#66707C" stroke-width="1"/>
+  <line x1="211" y1="187.5" x2="211" y2="191" stroke="#66707C" stroke-width="1"/>
+  <line x1="186" y1="162.5" x2="182.5" y2="162.5" stroke="#66707C" stroke-width="1"/>
+  <line x1="211" y1="137.5" x2="211" y2="134" stroke="#66707C" stroke-width="1"/>
+  <line x1="211" y1="162.5" x2="229.02" y2="175.12" stroke="#2A7B88" stroke-width="2.2"/>
+  <circle cx="211" cy="162.5" r="3" fill="#2A7B88"/>
+  <text x="211" y="206.5" font-size="9.8" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">中频对 i=d/4</text>
+  <text x="211" y="221.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">中速·句段</text>
+  <circle cx="331.67" cy="162.5" r="30" fill="#FAF8F3" stroke="#5B4B9E" stroke-width="1.6"/>
+  <line x1="356.67" y1="162.5" x2="360.17" y2="162.5" stroke="#66707C" stroke-width="1"/>
+  <line x1="331.67" y1="187.5" x2="331.67" y2="191" stroke="#66707C" stroke-width="1"/>
+  <line x1="306.67" y1="162.5" x2="303.17" y2="162.5" stroke="#66707C" stroke-width="1"/>
+  <line x1="331.67" y1="137.5" x2="331.67" y2="134" stroke="#66707C" stroke-width="1"/>
+  <line x1="331.67" y1="162.5" x2="319.05" y2="180.52" stroke="#5B4B9E" stroke-width="2.2"/>
+  <circle cx="331.67" cy="162.5" r="3" fill="#5B4B9E"/>
+  <text x="331.67" y="206.5" font-size="9.8" fill="#5B4B9E" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">低频对 i=d/2-1</text>
+  <text x="331.67" y="221.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">慢转·长程</text>
+  <rect x="30" y="236.5" width="362" height="28" fill="#E6F4F5" rx="4.5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="211" y="250.5" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>ω</tspan><tspan dy="2.55" font-size="75%">i</tspan><tspan dy="-2.55"> = θ</tspan><tspan dy="2.55" font-size="75%">base</tspan><tspan dy="-6.02" font-size="75%">-2i/d</tspan><tspan dy="3.47"> ,   T</tspan><tspan dy="2.55" font-size="75%">i</tspan><tspan dy="-2.55"> = 2π / ω</tspan><tspan dy="2.55" font-size="75%">i</tspan></text>
+  <text x="30" y="277.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="30" dy="0">内积仅依赖相对位移 (m - n)；高频抓毫秒音素，低频保长程不</tspan><tspan x="30" dy="13.46">卷绕。</tspan></text>
+  <rect x="416" y="74.5" width="604" height="266" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="417" y="75.5" width="602" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="417" y="97.5" width="602" height="6" fill="#F0EEF9"/>
+  <line x1="417" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="426" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">B. 传统分块 MRoPE 频带失配 vs 修正 3D 交错 TMRoPE</text>
+  <rect x="944.92" y="81" width="67.08" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="978.46" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T / H / W</text>
+  <text x="432" y="118.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">高频通道 (短周期 / 细粒度)</text>
+  <text x="1004" y="118.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">低频通道 (长周期 / 长程)</text>
+  <line x1="592" y1="118.5" x2="844" y2="118.5" stroke="#B8B09E" stroke-width="1.1" marker-end="url(#arrow-arch-data)"/>
+  <text x="426" y="142.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">分块 MRoPE [16,24,24]（时间 T 锁死在 j=0..15 高频段，6.40 s 即提前卷绕！）</text>
+  <rect x="426" y="154.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="440.81" y="168.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="458.61" y="154.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="473.42" y="168.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="491.22" y="154.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="506.03" y="168.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="523.83" y="154.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="538.64" y="168.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="556.44" y="154.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="571.25" y="168.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="589.06" y="154.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="603.86" y="168.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="621.67" y="154.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="636.47" y="168.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="654.28" y="154.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="669.08" y="168.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="686.89" y="154.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="701.69" y="168.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="719.5" y="154.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="734.31" y="168.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="752.11" y="154.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="766.92" y="168.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="784.72" y="154.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="799.53" y="168.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="817.33" y="154.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="832.14" y="168.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="849.94" y="154.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="864.75" y="168.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="882.56" y="154.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="897.36" y="168.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="915.17" y="154.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="929.97" y="168.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="947.78" y="154.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="962.58" y="168.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="980.39" y="154.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="995.19" y="168.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <text x="507.76" y="192.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">T 止步 j=15 -&gt; 6.40 s 卷绕</text>
+  <text x="823.12" y="192.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">H/W 占满低频长程预算</text>
+  <text x="426" y="220.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">修正交错 TMRoPE [24,20,20]（T/H/W 轮发 + 最慢尾段 j=60..63 全配给 T）</text>
+  <rect x="426" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="440.81" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="458.61" y="232.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="473.42" y="246.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="491.22" y="232.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="506.03" y="246.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="523.83" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="538.64" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="556.44" y="232.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="571.25" y="246.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="589.06" y="232.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="603.86" y="246.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="621.67" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="636.47" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="654.28" y="232.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="669.08" y="246.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="686.89" y="232.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="701.69" y="246.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="719.5" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="734.31" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="752.11" y="232.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="766.92" y="246.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="784.72" y="232.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="799.53" y="246.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="817.33" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="832.14" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="849.94" y="232.5" width="29.61" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="864.75" y="246.5" font-size="10" fill="#2A7B88" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">H</text>
+  <rect x="882.56" y="232.5" width="29.61" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1.1"/>
+  <text x="897.36" y="246.5" font-size="10" fill="#B87314" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">W</text>
+  <rect x="915.17" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="929.97" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="947.78" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="962.58" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <rect x="980.39" y="232.5" width="29.61" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="995.19" y="246.5" font-size="10" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">T</text>
+  <text x="718" y="272.5" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">对应式 12-10：最右侧最低频通道落给时间 T，音画共享物理时钟且长程不卷绕</text>
+  <text x="426" y="291.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="426" dy="0">核心修正：Qwen3/3.5-Omni 改用交错发牌 [24,20,20]，让时间 T 拿到最慢旋转对 j=60..63，跨模态音</tspan><tspan x="426" dy="13.46">画对齐拉长逾 6 万倍。</tspan></text>
+  <rect x="20" y="354.5" width="1000" height="158" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="21" y="355.5" width="998" height="28" fill="#E7F4EE" rx="6"/>
+  <rect x="21" y="377.5" width="998" height="6" fill="#E7F4EE"/>
+  <line x1="21" y1="383.5" x2="1019" y2="383.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="30" y="369.5" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>C. θ</tspan><tspan dy="2.7" font-size="75%">base</tspan><tspan dy="-2.7"> = 10</tspan><tspan dy="-3.67" font-size="75%">6</tspan><tspan dy="3.67"> 物理时钟标尺：分块 [16,24,24] 6.40 s 卷绕上限 vs 交错 [24,20,20] 108.19 h / 112.52 h</tspan></text>
+  <rect x="934.54" y="361" width="77.46" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="973.27" y="369.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Log Scale</text>
+  <line x1="54" y1="454.5" x2="986" y2="454.5" stroke="#333E4A" stroke-width="2" marker-end="url(#arrow-arch-data)"/>
+  <rect x="54" y="445.5" width="279.6" height="18" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1.1"/>
+  <circle cx="54" cy="454.5" r="4" fill="#2A7B88"/>
+  <text x="54" y="430.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">j=0 (0.25 s)</text>
+  <text x="54" y="478.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">最快高频刻度 @ 25 Hz</text>
+  <text x="193.8" y="454.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0.25 s -&gt; 6.40 s</text>
+  <line x1="333.6" y1="436.5" x2="333.6" y2="472.5" stroke="#B42318" stroke-width="1.8" stroke-dasharray="3,2"/>
+  <circle cx="333.6" cy="454.5" r="4.2" fill="#B42318"/>
+  <text x="333.6" y="424.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">分块 [16,24,24] 提前卷绕上限：6.40 s</text>
+  <text x="333.6" y="478.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>j</tspan><tspan dy="2.38" font-size="75%">max</tspan><tspan dy="-2.38">=15 @ 25 Hz（秒级卷绕！）</tspan></text>
+  <rect x="343.6" y="446.5" width="567.84" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.1"/>
+  <circle cx="725.04" cy="454.5" r="4.5" fill="#1F6F4A"/>
+  <circle cx="911.44" cy="454.5" r="4.5" fill="#5B4B9E"/>
+  <text x="725.04" y="426.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">108.19 h (13/s)</text>
+  <text x="911.44" y="426.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">112.52 h (12.5 Hz)</text>
+  <text x="663.52" y="478.5" font-size="9.6" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>交错 [24,20,20] j</tspan><tspan dy="2.4" font-size="75%">max</tspan><tspan dy="-2.4">=63：108.19 h (13/s) / 112.52 h (12.5 Hz)</tspan></text>
+  <rect x="20" y="524.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="533" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="538.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="123.86" y="533" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="139.86" y="538.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="215.72" y="533" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="231.72" y="538.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码/声码</text>
+  <rect x="307.58" y="533" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="323.58" y="538.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <line x1="399.44" y1="538.5" x2="420.44" y2="538.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="425.44" y="538.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">数据主干流</text>
+  <rect x="20" y="562.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="562.5" width="4.5" height="45.2" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="577.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">关键机制：分块 [16,24,24] 将时间 T 锁死在前 16 对高频通道（j</tspan><tspan dy="2.7" font-size="75%">max</tspan><tspan dy="-2.7">=15 @ 25 Hz 仅 6.40 s 即卷绕）；交错 [24,20,20] 将最慢通道 j=60..63 配给时间 T，把跨</tspan><tspan x="34" dy="14.9">模态音画无碰撞上限拉长至 108.19 h (13/s) / 112.52 h (12.5 Hz)。</tspan></text>
+</svg>

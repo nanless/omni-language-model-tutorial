@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 650" width="1040" height="650" role="img" aria-label="Qwen-Omni Four-Generation Thinker-Talker Evolution (Qwen2.5 -&gt; 3 -&gt; 3.5 -&gt; 3.8-Flash)">
+  <title>Qwen-Omni Four-Generation Thinker-Talker Evolution (Qwen2.5 -&gt; 3 -&gt; 3.5 -&gt; 3.8-Flash)</title>
+  <desc>Guide: Tracing 4 generations across audio encoders (25 -&gt; 12.5 -&gt; 6.25 Hz + Spatial), Thinker backbones, and Talker/vocoders</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="648.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Qwen-Omni Four-Generation Thinker-Talker Evolution (Qwen2.5 -&gt; 3 -&gt; 3.5 -&gt; 3.8-Flash)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Tracing 4 generations across audio encoders (25 -&gt; 12.5 -&gt; 6.25 Hz + Spatial), Thinker backbones, and Talker/vocoders</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="236" height="28" fill="#FAF8F3" rx="6"/>
+  <rect x="21" y="97.5" width="236" height="6" fill="#FAF8F3"/>
+  <line x1="21" y1="103.5" x2="257" y2="103.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gen 1 · Qwen2.5-Omni</text>
+  <rect x="205.12" y="81" width="44.88" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="227.56" y="89.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25 Hz</text>
+  <rect x="30" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="37" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frontend: Chunk Whisper</text>
+  <text x="37" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">Blockwise Whisper encoder at 25 Hz;</tspan><tspan x="37" dy="12.74">debuts TMRoPE AV clock sync.</tspan></text>
+  <rect x="30" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="37" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Thinker: Dense 7B</text>
+  <text x="37" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">Establishes Thinker-Talker split;</tspan><tspan x="37" dy="12.74">dense brain focuses on multimodal</tspan><tspan x="37" dy="12.74">reasoning.</tspan></text>
+  <rect x="30" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="37" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Talker: Single + DiT</text>
+  <text x="37" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="37" dy="0">Single-track AR tokens +</tspan><tspan x="37" dy="12.74">sliding-window DiT Token2Wav</tspan><tspan x="37" dy="12.74">streaming vocoder.</tspan></text>
+  <rect x="30" y="442.5" width="218" height="26" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="139" y="455.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Milestone: Dual-Brain Base</text>
+  <line x1="259.5" y1="88.5" x2="272.5" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="259.5" y1="273.5" x2="272.5" y2="273.5" stroke="#4E5A67" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="274" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="275" y="75.5" width="236" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="275" y="97.5" width="236" height="6" fill="#E6F4F5"/>
+  <line x1="275" y1="103.5" x2="511" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="284" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gen 2 · Qwen3-Omni</text>
+  <rect x="444.67" y="81" width="59.33" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="474.33" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz</text>
+  <rect x="284" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="291" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frontend: AuT 8x</text>
+  <text x="291" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291" dy="0">Custom AuT 8x at 12.5 Hz with</tspan><tspan x="291" dy="12.74">dynamic-window FlashAttn</tspan><tspan x="291" dy="12.74">replacing Whisper.</tspan></text>
+  <rect x="284" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="291" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Thinker: MoE Zero-Tax</text>
+  <text x="291" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291" dy="0">Sparse MoE (30B-A3B) preserves</tspan><tspan x="291" dy="12.74">pure-text IQ with low active</tspan><tspan x="291" dy="12.74">compute.</tspan></text>
+  <rect x="284" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="291" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Talker: Multi-CB + C2W</text>
+  <text x="291" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291" dy="0">Multi-codebook AR + 8L causal</tspan><tspan x="291" dy="12.74">Transformer + Conv Code2Wav;</tspan><tspan x="291" dy="12.74">audio C=1 TTFA 234 ms.</tspan></text>
+  <rect x="284" y="442.5" width="218" height="26" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="393" y="455.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Spec: 234 ms Audio C=1</text>
+  <line x1="513.5" y1="88.5" x2="526.5" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="513.5" y1="273.5" x2="526.5" y2="273.5" stroke="#4E5A67" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="528" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="529" y="75.5" width="236" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="529" y="97.5" width="236" height="6" fill="#F0EEF9"/>
+  <line x1="529" y1="103.5" x2="765" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="538" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gen 3 · Qwen3.5-Omni</text>
+  <rect x="698.67" y="81" width="59.33" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="728.33" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6.25 Hz</text>
+  <rect x="538" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="545" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frontend: AuT 16x</text>
+  <text x="545" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="545" dy="0">AuT 16x compresses rate to 6.25 Hz,</tspan><tspan x="545" dy="12.74">halving tokens and doubling</tspan><tspan x="545" dy="12.74">duration.</tspan></text>
+  <rect x="538" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="545" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Thinker: 3:1 GDN Hybrid MoE (256K)</text>
+  <text x="545" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="545" dy="0">3:1 Gated DeltaNet hybrid MoE with</tspan><tspan x="545" dy="12.74">256K window for hour-long AV</tspan><tspan x="545" dy="12.74">reasoning &amp; memory.</tspan></text>
+  <rect x="538" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="545" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Talker: ARIA Talker</text>
+  <text x="545" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="545" dy="0">Introduces ARIA streaming Talker</tspan><tspan x="545" dy="12.74">for richer prosody, affect &amp; smooth</tspan><tspan x="545" dy="12.74">barge-in.</tspan></text>
+  <rect x="538" y="442.5" width="218" height="26" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="647" y="455.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Leap: 6.25 Hz + ARIA</text>
+  <line x1="767.5" y1="88.5" x2="780.5" y2="88.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <line x1="767.5" y1="273.5" x2="780.5" y2="273.5" stroke="#4E5A67" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <rect x="782" y="74.5" width="238" height="398" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="783" y="75.5" width="236" height="28" fill="#E7F4EE" rx="6"/>
+  <rect x="783" y="97.5" width="236" height="6" fill="#E7F4EE"/>
+  <line x1="783" y1="103.5" x2="1019" y2="103.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="792" y="89.5" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Gen 4 · Qwen3.8-Flash</text>
+  <rect x="959.9" y="81" width="52.1" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="985.95" y="89.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">48 kHz</text>
+  <rect x="792" y="112.5" width="218" height="100" fill="#F2FAFB" rx="5" stroke="#8BC5CB" stroke-width="1"/>
+  <text x="799" y="126.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frontend: AuT + Spatial</text>
+  <text x="799" y="144.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="799" dy="0">6.25 Hz AuT + Spatial AuT captures</tspan><tspan x="799" dy="12.74">multichannel source direction &amp;</tspan><tspan x="799" dy="12.74">room field.</tspan></text>
+  <rect x="792" y="220.5" width="218" height="100" fill="#F8F7FC" rx="5" stroke="#B9B0DE" stroke-width="1"/>
+  <text x="799" y="234.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Thinker: Flash Sparse</text>
+  <text x="799" y="252.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="799" dy="0">High-throughput Flash sparse</tspan><tspan x="799" dy="12.74">backbone tuned for low latency &amp;</tspan><tspan x="799" dy="12.74">high concurrency.</tspan></text>
+  <rect x="792" y="328.5" width="218" height="104" fill="#FFF9F0" rx="5" stroke="#E5BE84" stroke-width="1"/>
+  <text x="799" y="342.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Vocoder: 48 kHz C2W</text>
+  <text x="799" y="360.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="799" dy="0">Full-band 48 kHz causal Code2Wav</tspan><tspan x="799" dy="12.74">covering speech, music &amp; spatial</tspan><tspan x="799" dy="12.74">audio.</tspan></text>
+  <rect x="792" y="442.5" width="218" height="26" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="901" y="455.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Flagship: Spatial + 48 kHz</text>
+  <rect x="20" y="484.5" width="1000" height="56" fill="#FAF8F3" rx="6" stroke="#B8B09E" stroke-width="1.05"/>
+  <rect x="32" y="492.5" width="4" height="40" fill="#2A7B88" rx="2"/>
+  <text x="42" y="506.13" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">Audio Rate: 25 Hz -&gt; 12.5 Hz (AuT 8x) -&gt; 6.25 Hz</tspan><tspan x="42" dy="12.74">(AuT 16x)</tspan></text>
+  <rect x="359.33" y="492.5" width="4" height="40" fill="#5B4B9E" rx="2"/>
+  <text x="369.33" y="506.13" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="369.33" dy="0">Perception: Mono Speech/Scene -&gt; Multichannel</tspan><tspan x="369.33" dy="12.74">Spatial AuT</tspan></text>
+  <rect x="686.67" y="492.5" width="4" height="40" fill="#1F6F4A" rx="2"/>
+  <text x="696.67" y="506.13" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="696.67" dy="0">Synthesis: DiT -&gt; 8L Tf+Conv C2W (234 ms) -&gt; ARIA</tspan><tspan x="696.67" dy="12.74">/ 48 kHz</tspan></text>
+  <rect x="20" y="552.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="561" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="566.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="561" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="566.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="561" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="566.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="561" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="566.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="561" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="566.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="566.5" x2="675.69" y2="566.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="566.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <rect x="20" y="590.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="590.5" width="4.5" height="45.2" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="605.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Trajectory: 4x audio rate compression (25 -&gt; 6.25 Hz) unlocks long context, while Talker evolves from DiT to ARIA and 48 kHz Code2Wav with spatial</tspan><tspan x="34" dy="14.9">hearing.</tspan></text>
+</svg>

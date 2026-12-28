@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 670" width="1040" height="670" role="img" aria-label="Six Audio Frontends Ledger, G18 BBPE masked_scatter &amp; 4-Stage Streaming KV Cache">
+  <title>Six Audio Frontends Ledger, G18 BBPE masked_scatter &amp; 4-Stage Streaming KV Cache</title>
+  <desc>Guide: Auditing 6 frontend rates/dims, splicing via G18 BBPE masked_scatter, and managing 4-stage streaming KV with barge-in rollback</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="668.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Six Audio Frontends Ledger, G18 BBPE masked_scatter &amp; 4-Stage Streaming KV Cache</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Auditing 6 frontend rates/dims, splicing via G18 BBPE masked_scatter, and managing 4-stage streaming KV with barge-in rollback</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="574" height="286" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="572" height="28" fill="#E6F4F5" rx="6"/>
+  <rect x="21" y="97.5" width="572" height="6" fill="#E6F4F5"/>
+  <line x1="21" y1="103.5" x2="593" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. Six Audio Frontends Rate &amp; Dimension Ledger</text>
+  <rect x="497.75" y="81" width="88.25" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="541.88" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6 Frontends</text>
+  <rect x="30" y="112.5" width="554" height="24" fill="#D4ECEE" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="36" y="124.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frontend</text>
+  <text x="172" y="124.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frame Rate</text>
+  <text x="264" y="124.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Shape / Dim</text>
+  <text x="360" y="124.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Systems &amp; Trade-off</text>
+  <rect x="30" y="139.5" width="554" height="32" fill="#FAF8F3" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="36" y="155.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Whisper + 2x</text>
+  <text x="172" y="155.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25.0 Hz</text>
+  <text x="264" y="155.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Cont. (50-&gt;25)</text>
+  <text x="360" y="155.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Qwen2-Audio/2.5-Omni; 30s chunk, 2x KV</text>
+  <rect x="30" y="173.5" width="554" height="32" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="36" y="189.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. AuT / Conformer</text>
+  <text x="172" y="189.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 / 6.25 Hz</text>
+  <text x="264" y="189.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">8x/16x Cont.</text>
+  <text x="360" y="189.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Qwen3/3.5-Omni, Phi-4; streaming dyn win</text>
+  <rect x="30" y="207.5" width="554" height="32" fill="#FAF8F3" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="36" y="223.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Single-Codebook</text>
+  <text x="172" y="223.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz</text>
+  <text x="264" y="223.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1D 16K VQ</text>
+  <text x="360" y="223.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">GLM-4-Voice; 13:26 interleave, VQ loss</text>
+  <rect x="30" y="241.5" width="554" height="32" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="36" y="257.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Multi-RVQ Codec</text>
+  <text x="172" y="257.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">100 / 12.5 Hz</text>
+  <text x="264" y="257.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">8-RVQ Flat/Dly</text>
+  <text x="360" y="257.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Moshi/Mimi; flat 64x, delay needs Depth</text>
+  <rect x="30" y="275.5" width="554" height="32" fill="#FAF8F3" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="36" y="291.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5. Cont. + Disc. Sum</text>
+  <text x="172" y="291.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12.5 Hz</text>
+  <text x="264" y="291.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Dual-Path Add</text>
+  <text x="360" y="291.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Kimi-Audio; same-frame sum, ~1.4x enc</text>
+  <rect x="30" y="309.5" width="554" height="32" fill="#FFFFFF" rx="3.5" stroke="#DBD5C7" stroke-width="0.75"/>
+  <text x="36" y="325.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">6. Patch Fold / AV</text>
+  <text x="172" y="325.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">6.25 / ~3.5 Hz</text>
+  <text x="264" y="325.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">32:1 / AV Rate</text>
+  <text x="360" y="325.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MiMo-Audio / MMS-LLaMA; 160 ms floor</text>
+  <rect x="608" y="74.5" width="412" height="286" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="609" y="75.5" width="410" height="28" fill="#F0EEF9" rx="6"/>
+  <rect x="609" y="97.5" width="410" height="6" fill="#F0EEF9"/>
+  <line x1="609" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="618" y="89.5" font-size="10.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. G18 BBPE Offset &amp; masked_scatter Splice</text>
+  <rect x="930.98" y="81" width="81.02" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="971.49" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">G18 Splice</text>
+  <text x="618" y="121.5" font-size="9.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>1. Token Sequence (Audio IDs Offset After V</tspan><tspan dy="2.45" font-size="75%">txt</tspan><tspan dy="-2.45">)</tspan></text>
+  <rect x="618" y="132.5" width="61.17" height="26" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="648.58" y="145.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&lt;|im|&gt;</text>
+  <rect x="684.17" y="132.5" width="61.17" height="26" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="714.75" y="145.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Hear</text>
+  <rect x="750.33" y="132.5" width="61.17" height="26" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1.1"/>
+  <text x="780.92" y="145.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&lt;|A|&gt;</text>
+  <rect x="816.5" y="132.5" width="61.17" height="26" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1.1"/>
+  <text x="847.08" y="145.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&lt;|A|&gt;</text>
+  <rect x="882.67" y="132.5" width="61.17" height="26" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1.1"/>
+  <text x="913.25" y="145.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&lt;|A|&gt;</text>
+  <rect x="948.83" y="132.5" width="61.17" height="26" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="979.42" y="145.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Mood?</text>
+  <text x="814" y="170.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>G18: id</tspan><tspan dy="2.38" font-size="75%">glob</tspan><tspan dy="-2.38">(q,k) = V</tspan><tspan dy="2.38" font-size="75%">txt</tspan><tspan dy="-2.38"> + q·V</tspan><tspan dy="2.38" font-size="75%">a</tspan><tspan dy="-2.38"> + k</tspan></text>
+  <rect x="618" y="188.5" width="392" height="44" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="628" y="202.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>2. Frontend Adapter -&gt; Thinker Hidden d</tspan><tspan dy="2.45" font-size="75%">model</tspan></text>
+  <text x="628" y="219.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>h</tspan><tspan dy="2.38" font-size="75%">aud</tspan><tspan dy="-2.38"> ∈ R</tspan><tspan dy="-3.23" font-size="75%">N_a x d_model</tspan><tspan dy="3.23">   (Pre-RMSNorm norm-calibrated)</tspan></text>
+  <line x1="814" y1="233.5" x2="814" y2="252.5" stroke="#5B4B9E" stroke-width="1.6" marker-end="url(#arrow-arch-backbone)"/>
+  <text x="822" y="242.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>embeds.masked_scatter(mask, h</tspan><tspan dy="2.38" font-size="75%">aud</tspan><tspan dy="-2.38">)</tspan></text>
+  <rect x="618" y="254.5" width="392" height="54" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.25"/>
+  <text x="628" y="268.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Spliced Unified Embeddings -&gt; Thinker Transformer</text>
+  <rect x="626" y="280.5" width="58.5" height="21" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="655.25" y="291" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">E_txt</text>
+  <rect x="689.5" y="280.5" width="58.5" height="21" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="718.75" y="291" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">E_txt</text>
+  <rect x="753" y="280.5" width="58.5" height="21" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="782.25" y="291" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">h_a0</text>
+  <rect x="816.5" y="280.5" width="58.5" height="21" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="845.75" y="291" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">h_a1</text>
+  <rect x="880" y="280.5" width="58.5" height="21" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="909.25" y="291" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">h_a2</text>
+  <rect x="943.5" y="280.5" width="58.5" height="21" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="972.75" y="291" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">E_txt</text>
+  <text x="618" y="320.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="618" dy="0">Zero grad on &lt;|audio_pad|&gt;; in-place audio write; delimiters train</tspan><tspan x="618" dy="13.26">normally.</tspan></text>
+  <rect x="20" y="374.5" width="1000" height="186" fill="#FAF8F3" rx="8" stroke="#B8B09E" stroke-width="1.15"/>
+  <text x="34" y="390.5" font-size="11" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">C. Four-Stage Streaming KV Cache Continuation &amp; Barge-in Rollback</text>
+  <rect x="32" y="404.5" width="227.5" height="144" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.3"/>
+  <rect x="33" y="405.5" width="225.5" height="25" fill="#FAF8F3" rx="6"/>
+  <rect x="33" y="424.5" width="225.5" height="6" fill="#FAF8F3"/>
+  <line x1="33" y1="430.5" x2="258.5" y2="430.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="42" y="418" font-size="10.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Prefill Pin</text>
+  <rect x="173.75" y="409.5" width="77.75" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="212.62" y="418" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Sys + Hist</text>
+  <rect x="42" y="439.5" width="50.88" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="67.44" y="450.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SYS</text>
+  <rect x="96.88" y="439.5" width="50.88" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="122.31" y="450.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">HIST</text>
+  <text x="42" y="474.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="42" dy="0">Encodes system prompt &amp; turn</tspan><tspan x="42" dy="13.67">history once; pinned in KV without</tspan><tspan x="42" dy="13.67">recompute.</tspan></text>
+  <line x1="261.5" y1="476.5" x2="279.5" y2="476.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="281.5" y="404.5" width="227.5" height="144" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="282.5" y="405.5" width="225.5" height="25" fill="#E6F4F5" rx="6"/>
+  <rect x="282.5" y="424.5" width="225.5" height="6" fill="#E6F4F5"/>
+  <line x1="282.5" y1="430.5" x2="508" y2="430.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="291.5" y="418" font-size="10.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Chunk Append</text>
+  <rect x="427.21" y="409.5" width="73.79" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="464.11" y="418" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80-160 ms</text>
+  <rect x="291.5" y="439.5" width="49.88" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="316.44" y="450.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SYS</text>
+  <rect x="345.38" y="439.5" width="49.88" height="22" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="370.31" y="450.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A0</text>
+  <rect x="399.25" y="439.5" width="49.88" height="22" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="424.19" y="450.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A1</text>
+  <text x="291.5" y="474.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="291.5" dy="0">Appends incoming audio chunks</tspan><tspan x="291.5" dy="13.67">incrementally into KV at O(L) step</tspan><tspan x="291.5" dy="13.67">cost.</tspan></text>
+  <line x1="511" y1="476.5" x2="529" y2="476.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="531" y="404.5" width="227.5" height="144" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="532" y="405.5" width="225.5" height="25" fill="#E7F4EE" rx="6"/>
+  <rect x="532" y="424.5" width="225.5" height="6" fill="#E7F4EE"/>
+  <line x1="532" y1="430.5" x2="757.5" y2="430.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="541" y="418" font-size="10.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Decode</text>
+  <rect x="672.75" y="409.5" width="77.75" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="711.62" y="418" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">AR + Stamp</text>
+  <rect x="541" y="439.5" width="48.88" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="565.44" y="450.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SYS</text>
+  <rect x="593.88" y="439.5" width="48.88" height="22" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="618.31" y="450.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A*</text>
+  <rect x="646.75" y="439.5" width="48.88" height="22" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1.1"/>
+  <text x="671.19" y="450.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">D0</text>
+  <rect x="699.62" y="439.5" width="48.88" height="22" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1.1"/>
+  <text x="724.06" y="450.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">D1</text>
+  <text x="541" y="474.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="541" dy="0">Autoregressively appends reply KV</tspan><tspan x="541" dy="13.67">blocks tagged with playback</tspan><tspan x="541" dy="13.67">timestamps.</tspan></text>
+  <line x1="760.5" y1="476.5" x2="778.5" y2="476.5" stroke="#B42318" stroke-width="1.8" stroke-dasharray="4,2.5" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="780.5" y="404.5" width="227.5" height="144" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="781.5" y="405.5" width="225.5" height="25" fill="#FCECEB" rx="6"/>
+  <rect x="781.5" y="424.5" width="225.5" height="6" fill="#FCECEB"/>
+  <line x1="781.5" y1="430.5" x2="1007" y2="430.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="790.5" y="418" font-size="10.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Barge-in Rollback</text>
+  <rect x="911.75" y="409.5" width="88.25" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="955.88" y="418" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Truncate KV</text>
+  <rect x="790.5" y="439.5" width="48.88" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="814.94" y="450.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SYS</text>
+  <rect x="843.38" y="439.5" width="48.88" height="22" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1.1"/>
+  <text x="867.81" y="450.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">A*</text>
+  <rect x="896.25" y="439.5" width="48.88" height="22" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1.1"/>
+  <text x="920.69" y="450.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">D0</text>
+  <rect x="949.12" y="439.5" width="48.88" height="22" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <text x="973.56" y="450.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">X</text>
+  <text x="790.5" y="474.6" font-size="10.2" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="790.5" dy="0">On barge-in: truncates unplayed</tspan><tspan x="790.5" dy="13.67">D1..Dn KV to heard offset &amp;</tspan><tspan x="790.5" dy="13.67">appends new audio.</tspan></text>
+  <rect x="20" y="572.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="581" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="586.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="581" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="586.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="581" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="586.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="581" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="586.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="581" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="586.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="586.5" x2="675.69" y2="586.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="586.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="586.5" x2="789.74" y2="586.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="794.74" y="586.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="610.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="610.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="625.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Engineering rule: Frontend frame rate linearly scales context KV memory; duplex systems must stamp output KV blocks with timestamps for instant</tspan><tspan x="34" dy="14.9">rollback.</tspan></text>
+</svg>
