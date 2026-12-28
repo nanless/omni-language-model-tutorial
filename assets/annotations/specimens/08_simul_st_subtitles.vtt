@@ -1,0 +1,37 @@
+WEBVTT
+Kind: captions
+Language: zh-en
+
+NOTE Simultaneous Speech Translation (SimulST) Bilingual WebVTT Specimen
+NOTE Provenance: Format anchored to FLEURS / CoVoST 2 / ASCEND bilingual alignment (CC BY 4.0)
+NOTE Pitfall 1: WebVTT uses a DOT before milliseconds (00:00:01.280), whereas SubRip (.srt) uses a COMMA (00:00:01,280) and numeric cue IDs.
+NOTE Pitfall 2: Streaming latency AL/LAAL is computed from (emit_ms, read_src_idx) per target token, NOT offline subtitle end time.
+NOTE Pitfall 3: SOV-to-SVO languages (German, Japanese) defer the main verb to clause end; premature Wait-k emission causes lexical hallucination.
+
+00:00:00.420 --> 00:00:02.180 align:start position:10%
+[SRC | read_idx=1..6] We will launch the new audio model
+[TGT | emit_ms=1280, lag_ms=860] 我们即将发布全新的音频模型
+
+00:00:02.180 --> 00:00:04.050 align:start position:10%
+[SRC | read_idx=7..13] after completing the real-time latency audit
+[TGT | emit_ms=3410, lag_ms=1230] 在完成实时延迟审计之后
+
+00:00:04.050 --> 00:00:06.120 align:start position:10%
+[SRC | read_idx=14..20] across all eight microphone array channels.
+[TGT | emit_ms=5640, lag_ms=1590] 覆盖全部八个麦克风阵列通道。
+
+00:00:06.450 --> 00:00:08.340 align:start position:10%
+[SRC | ja->en SOV_reordering, read_idx=21..26] 彼は明日東京へ出発する予定です。
+[TGT | emit_ms=7920, lag_ms=1470] He plans to depart for Tokyo tomorrow.
+
+00:00:08.600 --> 00:00:11.420 align:start position:10%
+[SRC | de->en verb_final, read_idx=27..35] Weil der Konferenzraum stark nachhallt, müssen wir das Richtmikrofon einschalten.
+[TGT | emit_ms=10890, lag_ms=2290] Because the conference room reverberates strongly, we must switch on the directional microphone.
+
+00:00:11.800 --> 00:00:14.250 align:start position:10%
+[SRC | zh-en code_switching, read_idx=36..42] 我刚刚开始 record 这段 benchmark 测试，请确认一下 sample rate。
+[TGT | emit_ms=13580, lag_ms=1780] I just started recording this benchmark test; please verify the sample rate.
+
+00:00:14.600 --> 00:00:17.150 align:start position:10%
+[SRC | read_idx=43..50] Report SacreBLEU with explicit zh/ja-mecab tokenizers alongside BLASER 2.0.
+[TGT | emit_ms=16420, lag_ms=1820] 请在报告 BLASER 2.0 的同时明确标注 SacreBLEU 的 zh/ja-mecab 分词口径。

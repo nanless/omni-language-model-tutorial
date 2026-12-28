@@ -1,7 +1,10 @@
 {
   "schema_version": "3.0",
   "manifest_type": "eval_recipes_cli",
-  "description": "Machine-readable registry of reproducible CLI evaluation recipes paired with codes/recipes/eval_bench.py.",
+  "snapshot_date": "2026-12-25",
+  "description": "Machine-readable registry of 60 reproducible multi-angle CLI evaluation recipes (Q-01..Q-60 across 16 diagnostic angles) paired with codes/recipes/eval_bench.py. Contains zero hardcoded model scores.",
+  "no_hardcoded_scores": true,
+  "angle_count": 16,
   "required_item_fields": [
     "id",
     "name",
@@ -14,6 +17,2123 @@
     "chapter_refs",
     "source_url"
   ],
-  "count": 0,
-  "benchmarks": []
+  "angles": [
+    {
+      "angle_id": "A01",
+      "track": "Vol.5 Ch32",
+      "name": "抗噪、混响与多失真转写稳健性",
+      "name_en": "Noise, Reverberation, and Multi-Distortion Transcription Robustness",
+      "question_ids": [
+        "Q-01",
+        "Q-02",
+        "Q-03",
+        "Q-04"
+      ]
+    },
+    {
+      "angle_id": "A02",
+      "track": "Vol.5 Ch32",
+      "name": "方言、口音与语码转换识别",
+      "name_en": "Dialect, Accent, and Code-Switching Recognition",
+      "question_ids": [
+        "Q-05",
+        "Q-06",
+        "Q-07",
+        "Q-08"
+      ]
+    },
+    {
+      "angle_id": "A03",
+      "track": "Vol.5 Ch32",
+      "name": "热词专名、长句规范化与流式同传",
+      "name_en": "Hotword Entities, Long-Form Normalization, and Streaming Simultaneous Interpretation",
+      "question_ids": [
+        "Q-09",
+        "Q-10",
+        "Q-11",
+        "Q-12"
+      ]
+    },
+    {
+      "angle_id": "A04",
+      "track": "Vol.5 Ch32",
+      "name": "多说话人重叠分离与说话人日志",
+      "name_en": "Multi-Speaker Overlap Separation and Speaker Diarization",
+      "question_ids": [
+        "Q-13",
+        "Q-14",
+        "Q-15",
+        "Q-16"
+      ]
+    },
+    {
+      "angle_id": "A05",
+      "track": "Vol.5 Ch32",
+      "name": "神经 Codec 重建、声调擦音与零样本合成",
+      "name_en": "Neural Codec Reconstruction, Tone/Fricative Fidelity, and Zero-Shot Synthesis",
+      "question_ids": [
+        "Q-17",
+        "Q-18",
+        "Q-19",
+        "Q-20"
+      ]
+    },
+    {
+      "angle_id": "A06",
+      "track": "Vol.5 Ch33",
+      "name": "反文本捷径与反听觉失明诊断",
+      "name_en": "Anti-Text-Shortcut and Anti-Auditory-Blindness Diagnostics",
+      "question_ids": [
+        "Q-21",
+        "Q-22",
+        "Q-23",
+        "Q-24"
+      ]
+    },
+    {
+      "angle_id": "A07",
+      "track": "Vol.5 Ch33",
+      "name": "多步声学推理与复杂跨学科理解",
+      "name_en": "Multi-Step Acoustic Reasoning and Complex Interdisciplinary Understanding",
+      "question_ids": [
+        "Q-25",
+        "Q-26",
+        "Q-27",
+        "Q-28"
+      ]
+    },
+    {
+      "angle_id": "A08",
+      "track": "Vol.5 Ch33",
+      "name": "副语言反讽、情绪与韵律语义翻转",
+      "name_en": "Paralinguistic Sarcasm, Emotion, and Prosodic Semantic Inversion",
+      "question_ids": [
+        "Q-29",
+        "Q-30",
+        "Q-31",
+        "Q-32"
+      ]
+    },
+    {
+      "angle_id": "A09",
+      "track": "Vol.5 Ch33",
+      "name": "超长录音检索、多轮记忆与指令格式遵循",
+      "name_en": "Ultra-Long Recording Retrieval, Multi-Turn Memory, and Instruction Format Following",
+      "question_ids": [
+        "Q-33",
+        "Q-34",
+        "Q-35",
+        "Q-36"
+      ]
+    },
+    {
+      "angle_id": "A10",
+      "track": "Vol.5 Ch33",
+      "name": "音乐视听互补、自动裁判偏差与垂类声学",
+      "name_en": "Music & Audio-Visual Complementarity, Auto-Judge Bias, and Vertical Acoustics",
+      "question_ids": [
+        "Q-37",
+        "Q-38",
+        "Q-39",
+        "Q-40"
+      ]
+    },
+    {
+      "angle_id": "A11",
+      "track": "Vol.5 Ch34",
+      "name": "全双工停顿保持、附和与自然接话",
+      "name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
+      "question_ids": [
+        "Q-41",
+        "Q-42",
+        "Q-43",
+        "Q-44"
+      ]
+    },
+    {
+      "angle_id": "A12",
+      "track": "Vol.5 Ch34",
+      "name": "全双工打断、已播自听回环与推测执行",
+      "name_en": "Full-Duplex Interruption, Played-Audio Self-Listening Loopback, and Speculative Execution",
+      "question_ids": [
+        "Q-45",
+        "Q-46",
+        "Q-47"
+      ]
+    },
+    {
+      "angle_id": "A13",
+      "track": "Vol.5 Ch34",
+      "name": "语音智能体工具事务与真人体验对齐",
+      "name_en": "Voice Agent Tool Transactions and Human Experience Alignment",
+      "question_ids": [
+        "Q-48",
+        "Q-49",
+        "Q-50",
+        "Q-51"
+      ]
+    },
+    {
+      "angle_id": "A14",
+      "track": "Vol.5 Ch34",
+      "name": "音频越狱攻击、跨模态对抗与防过度误拒",
+      "name_en": "Audio Jailbreak Attacks, Cross-Modal Adversaries, and Over-Refusal Prevention",
+      "question_ids": [
+        "Q-52",
+        "Q-53",
+        "Q-54"
+      ]
+    },
+    {
+      "angle_id": "A15",
+      "track": "Vol.5 Ch34",
+      "name": "语音深伪鉴伪、局部篡改定位与跨编码泛化",
+      "name_en": "Speech Deepfake Detection, Partial Spoof Localization, and Cross-Codec Generalization",
+      "question_ids": [
+        "Q-55",
+        "Q-56",
+        "Q-57"
+      ]
+    },
+    {
+      "angle_id": "A16",
+      "track": "Vol.5 Ch34",
+      "name": "神经水印抗攻击、声纹隐私与综合口语遗忘审计",
+      "name_en": "Neural Watermark Robustness, Voiceprint Privacy, and Spoken-Capability Forgetting Audits",
+      "question_ids": [
+        "Q-58",
+        "Q-59",
+        "Q-60"
+      ]
+    }
+  ],
+  "count": 60,
+  "benchmarks": [
+    {
+      "id": "Q-01",
+      "name": "多失真带噪英语转写（HF Open ASR URGENT24 子轨）",
+      "name_en": "Multi-Distortion Noisy English Transcription (HF Open ASR URGENT24 Track)",
+      "angle_id": "A01",
+      "angle_name": "抗噪、混响与多失真转写稳健性",
+      "angle_name_en": "Noise, Reverberation, and Multi-Distortion Transcription Robustness",
+      "track": "Vol.5 Ch32",
+      "task": "noisy_asr",
+      "catalog_ids": [
+        "B50",
+        "B67"
+      ],
+      "dataset": "HF Open ASR Leaderboard (Revised 2026 9-set / URGENT24)",
+      "split": "urgent24_noisy",
+      "failure_mode": "强噪声、削波与带宽受限条件下的词错误率陡增与静音幻觉",
+      "failure_mode_en": "Sharp WER spikes and silence hallucinations under heavy noise, clipping, and bandwidth limitation",
+      "primary_metric": "WER (%)",
+      "secondary_metrics": [
+        "RTFx",
+        "Insertion Rate (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "huggingface/open_asr_leaderboard",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-01 --model {MODEL_ID} --data-dir {DATA_DIR} --out {OUT_DIR}/q01.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2510.06961v4"
+    },
+    {
+      "id": "Q-02",
+      "name": "低信噪比英语朗读转写（LibriSpeech test-other 抗噪对照）",
+      "name_en": "Low-SNR Read English Transcription (LibriSpeech test-other Noise-Robustness Baseline)",
+      "angle_id": "A01",
+      "angle_name": "抗噪、混响与多失真转写稳健性",
+      "angle_name_en": "Noise, Reverberation, and Multi-Distortion Transcription Robustness",
+      "track": "Vol.5 Ch32",
+      "task": "asr_robustness",
+      "catalog_ids": [
+        "D08",
+        "B50"
+      ],
+      "dataset": "LibriSpeech",
+      "split": "test-other",
+      "failure_mode": "口音与背景底噪叠加导致的声学混淆与尾字截断",
+      "failure_mode_en": "Acoustic confusion and trailing-word truncation caused by combined accent variation and background noise floor",
+      "primary_metric": "WER (%)",
+      "secondary_metrics": [
+        "Clean-to-Other Delta (pp)",
+        "RTFx"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "huggingface/open_asr_leaderboard",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-02 --model {MODEL_ID} --dataset librispeech --split test-other --out {OUT_DIR}/q02.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch15"
+      ],
+      "source_url": "https://www.openslr.org/12/"
+    },
+    {
+      "id": "Q-03",
+      "name": "七重复合失真通用语音增强（URGENT 2026 Track 1）",
+      "name_en": "Universal Speech Enhancement Across Seven Compound Distortions (URGENT 2026 Track 1)",
+      "angle_id": "A01",
+      "angle_name": "抗噪、混响与多失真转写稳健性",
+      "angle_name_en": "Noise, Reverberation, and Multi-Distortion Transcription Robustness",
+      "track": "Vol.5 Ch32",
+      "task": "universal_speech_enhancement",
+      "catalog_ids": [
+        "B67"
+      ],
+      "dataset": "URGENT 2024-2026 Challenge",
+      "split": "track1_7distortions",
+      "failure_mode": "带宽扩展、去混响、去削波与丢包并发时的音素塌陷与高频伪影",
+      "failure_mode_en": "Phoneme collapse and high-frequency artifacts when bandwidth extension, dereverberation, declipping, and packet-loss concealment occur simultaneously",
+      "primary_metric": "DNSMOS OVRL (1-5, proxy; pair w/ blind MOS)",
+      "secondary_metrics": [
+        "PESQ-WB",
+        "STOI",
+        "ASR WER (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "wavlab-speech/versa",
+      "command_template": "python -m versa.bin.scorer --pred {PRED_WAV_SCP} --gt {GT_WAV_SCP} --score_config configs/urgent_panel.yaml --output {OUT_DIR}/q03.jsonl",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch18",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/html/2601.13531v1"
+    },
+    {
+      "id": "Q-04",
+      "name": "非稳态家庭噪声与房间混响分离增强（DNS & WHAMR!）",
+      "name_en": "Non-Stationary Domestic Noise and Room Reverberation Separation & Enhancement (DNS & WHAMR!)",
+      "angle_id": "A01",
+      "angle_name": "抗噪、混响与多失真转写稳健性",
+      "angle_name_en": "Noise, Reverberation, and Multi-Distortion Transcription Robustness",
+      "track": "Vol.5 Ch32",
+      "task": "dereverb_denoise",
+      "catalog_ids": [
+        "B68",
+        "B69"
+      ],
+      "dataset": "DNS Challenge & WHAMR!",
+      "split": "test_reverb_noisy",
+      "failure_mode": "强室内混响与非稳态电视/键盘噪声引起的语音截断与残余回声",
+      "failure_mode_en": "Speech clipping and residual echo induced by strong indoor reverberation and non-stationary TV or keyboard noise",
+      "primary_metric": "SI-SDRi (dB)",
+      "secondary_metrics": [
+        "DNSMOS SIG/BAK/OVRL",
+        "ASR WER (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "microsoft/DNS-Challenge",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-04 --model {MODEL_ID} --data-dir {DATA_DIR}/whamr_test --out {OUT_DIR}/q04.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch02",
+        "Ch18"
+      ],
+      "source_url": "https://arxiv.org/pdf/1910.10279v1"
+    },
+    {
+      "id": "Q-05",
+      "name": "普通话会议与网络多域转写（WenetSpeech & AISHELL-2）",
+      "name_en": "Mandarin Meeting and Web Multi-Domain Transcription (WenetSpeech & AISHELL-2)",
+      "angle_id": "A02",
+      "angle_name": "方言、口音与语码转换识别",
+      "angle_name_en": "Dialect, Accent, and Code-Switching Recognition",
+      "track": "Vol.5 Ch32",
+      "task": "mandarin_asr",
+      "catalog_ids": [
+        "D14",
+        "D16",
+        "D15"
+      ],
+      "dataset": "WenetSpeech & AISHELL-2",
+      "split": "test_meeting / test_net / ios",
+      "failure_mode": "真实口语连读、背景音乐与会议远场导致的中文同音错字",
+      "failure_mode_en": "Chinese homophone substitution errors driven by spontaneous coarticulation, background music, and far-field meeting acoustics",
+      "primary_metric": "CER (%)",
+      "secondary_metrics": [
+        "AISHELL-1 CER (%)",
+        "RTFx"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-05 --model {MODEL_ID} --data-dir {DATA_DIR}/wenetspeech_aishell2 --out {OUT_DIR}/q05.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch15"
+      ],
+      "source_url": "https://wenet-e2e.github.io/WenetSpeech/"
+    },
+    {
+      "id": "Q-06",
+      "name": "中英及多语句内语码转换转写（SwitchLingua & CS-Dialogue）",
+      "name_en": "Chinese-English and Multilingual Intra-Sentential Code-Switching ASR (SwitchLingua & CS-Dialogue)",
+      "angle_id": "A02",
+      "angle_name": "方言、口音与语码转换识别",
+      "angle_name_en": "Dialect, Accent, and Code-Switching Recognition",
+      "track": "Vol.5 Ch32",
+      "task": "code_switching_asr",
+      "catalog_ids": [
+        "D83",
+        "D84"
+      ],
+      "dataset": "SwitchLingua & CS-Dialogue",
+      "split": "test_code_switch",
+      "failure_mode": "句内语种频繁切换时语言识别滞后、英文词强行音译成汉字或漏词",
+      "failure_mode_en": "Lagged language identification during frequent intra-sentential switches, forced phonetic transliteration of English words into Chinese characters, or dropped words",
+      "primary_metric": "MER (%)",
+      "secondary_metrics": [
+        "ZH CER (%)",
+        "EN WER (%)",
+        "Switch-Point Error (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-06 --model {MODEL_ID} --data-dir {DATA_DIR}/code_switch --out {OUT_DIR}/q06.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04"
+      ],
+      "source_url": "https://arxiv.org/abs/2506.00087"
+    },
+    {
+      "id": "Q-07",
+      "name": "区域重口音多域英语泛化（AfriSpeech-MultiBench & Dialog）",
+      "name_en": "Heavy Regional Accent Multi-Domain English Generalization (AfriSpeech-MultiBench & Dialog)",
+      "angle_id": "A02",
+      "angle_name": "方言、口音与语码转换识别",
+      "angle_name_en": "Dialect, Accent, and Code-Switching Recognition",
+      "track": "Vol.5 Ch32",
+      "task": "accented_asr",
+      "catalog_ids": [
+        "D85",
+        "D86"
+      ],
+      "dataset": "AfriSpeech-MultiBench & AfriSpeech-Dialog",
+      "split": "test_clinical_general",
+      "failure_mode": "非母语重口音与专业术语叠加导致通用英语模型词错率翻倍",
+      "failure_mode_en": "Heavy non-native accents combined with domain-specific terminology causing WER to double on general English ASR models",
+      "primary_metric": "WER (%)",
+      "secondary_metrics": [
+        "Accent Group Worst-Case WER (%)",
+        "Entity Recall (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "huggingface/open_asr_leaderboard",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-07 --model {MODEL_ID} --data-dir {DATA_DIR}/afrispeech --out {OUT_DIR}/q07.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch20"
+      ],
+      "source_url": "https://arxiv.org/abs/2511.14255"
+    },
+    {
+      "id": "Q-08",
+      "name": "102 语种长尾多语识别与语种判别（FLEURS & Common Voice）",
+      "name_en": "102-Language Long-Tail Multilingual ASR and Language Identification (FLEURS & Common Voice)",
+      "angle_id": "A02",
+      "angle_name": "方言、口音与语码转换识别",
+      "angle_name_en": "Dialect, Accent, and Code-Switching Recognition",
+      "track": "Vol.5 Ch32",
+      "task": "multilingual_asr",
+      "catalog_ids": [
+        "B56",
+        "D11"
+      ],
+      "dataset": "FLEURS (102 languages) & Mozilla Common Voice",
+      "split": "test_102lang",
+      "failure_mode": "低资源语种退化为高资源语种幻觉输出或语种标签误判",
+      "failure_mode_en": "Low-resource languages collapsing into high-resource language hallucinations or misclassified language IDs",
+      "primary_metric": "Macro WER/CER (%)",
+      "secondary_metrics": [
+        "LID Accuracy (%)",
+        "Low-Resource Tail WER (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-08 --model {MODEL_ID} --data-dir {DATA_DIR}/fleurs --out {OUT_DIR}/q08.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2205.12446v1"
+    },
+    {
+      "id": "Q-09",
+      "name": "财经专名与低频热词偏置召回（Earnings22 & SPGISpeech）",
+      "name_en": "Financial Named Entities and Rare Hotword Biasing Recall (Earnings22 & SPGISpeech)",
+      "angle_id": "A03",
+      "angle_name": "热词专名、长句规范化与流式同传",
+      "angle_name_en": "Hotword Entities, Long-Form Normalization, and Streaming Simultaneous Interpretation",
+      "track": "Vol.5 Ch32",
+      "task": "hotword_biasing_asr",
+      "catalog_ids": [
+        "B50",
+        "D12"
+      ],
+      "dataset": "Earnings22 & SPGISpeech (HF Open ASR)",
+      "split": "test_financial_entities",
+      "failure_mode": "企业缩写、人名、股票代码与数字量词在无热词偏置下严重漏识",
+      "failure_mode_en": "Severe missed recognition of corporate acronyms, personal names, ticker symbols, and numeric quantifiers without hotword biasing",
+      "primary_metric": "Entity Recall / U-WER (%)",
+      "secondary_metrics": [
+        "Overall WER (%)",
+        "B-WER (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "huggingface/open_asr_leaderboard",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-09 --model {MODEL_ID} --data-dir {DATA_DIR}/earnings22 --hotwords {DATA_DIR}/hotwords.txt --out {OUT_DIR}/q09.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04"
+      ],
+      "source_url": "https://arxiv.org/abs/2510.06961v4"
+    },
+    {
+      "id": "Q-10",
+      "name": "长篇口语标点、大小写与逆文本规范化（LibriHeavy）",
+      "name_en": "Long-Form Spoken Punctuation, Truecasing, and Inverse Text Normalization (LibriHeavy)",
+      "angle_id": "A03",
+      "angle_name": "热词专名、长句规范化与流式同传",
+      "angle_name_en": "Hotword Entities, Long-Form Normalization, and Streaming Simultaneous Interpretation",
+      "track": "Vol.5 Ch32",
+      "task": "longform_itn_punctuation",
+      "catalog_ids": [
+        "D07"
+      ],
+      "dataset": "LibriHeavy",
+      "split": "test_clean_other_punct",
+      "failure_mode": "长音频窗口拼接边界丢词、标点漂移与金额/日期 ITN 格式错误",
+      "failure_mode_en": "Dropped words at long-audio chunk stitching boundaries, punctuation drift, and malformed currency/date ITN formatting",
+      "primary_metric": "Punctuated WER (%)",
+      "secondary_metrics": [
+        "Punctuation F1 (%)",
+        "Timestamp Drift (ms)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "huggingface/open_asr_leaderboard",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-10 --model {MODEL_ID} --data-dir {DATA_DIR}/libriheavy --out {OUT_DIR}/q10.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04"
+      ],
+      "source_url": "https://arxiv.org/abs/2309.08105"
+    },
+    {
+      "id": "Q-11",
+      "name": "中英双向流式同声传译质量-延迟前沿（RealSI）",
+      "name_en": "Bidirectional Chinese-English Streaming Simultaneous Speech Translation Quality-Latency Frontier (RealSI)",
+      "angle_id": "A03",
+      "angle_name": "热词专名、长句规范化与流式同传",
+      "angle_name_en": "Hotword Entities, Long-Form Normalization, and Streaming Simultaneous Interpretation",
+      "track": "Vol.5 Ch32",
+      "task": "simultaneous_s2st",
+      "catalog_ids": [
+        "B58",
+        "D18",
+        "D19"
+      ],
+      "dataset": "RealSI (ZH<->EN Simultaneous Interpretation)",
+      "split": "test_zh_en_bi",
+      "failure_mode": "过早抢译引发语序错乱或过晚等待导致同传延迟失控",
+      "failure_mode_en": "Premature translation causing word-order distortion or excessive waiting causing runaway simultaneous interpretation latency",
+      "primary_metric": "BLEU / COMET (paired w/ AL)",
+      "secondary_metrics": [
+        "Average Lagging (s)",
+        "LAAL (s)",
+        "ASR-BLEU"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "facebookresearch/SimulEval",
+      "command_template": "simuleval --agent {AGENT_PY} --source {DATA_DIR}/realsi_src.list --target {DATA_DIR}/realsi_ref.txt --latency-metrics AL LAAL --output {OUT_DIR}/q11",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2507.17527v3"
+    },
+    {
+      "id": "Q-12",
+      "name": "构音障碍与非典型发声包容性转写（Speech Accessibility Project）",
+      "name_en": "Inclusive Transcription for Dysarthric and Atypical Speech (Speech Accessibility Project)",
+      "angle_id": "A03",
+      "angle_name": "热词专名、长句规范化与流式同传",
+      "angle_name_en": "Hotword Entities, Long-Form Normalization, and Streaming Simultaneous Interpretation",
+      "track": "Vol.5 Ch32",
+      "task": "dysarthric_asr",
+      "catalog_ids": [
+        "D80"
+      ],
+      "dataset": "Speech Accessibility Project (SAP)",
+      "split": "eval_etiology_stratified",
+      "failure_mode": "帕金森、脑瘫或渐冻症等非典型发声下主流商用与开源 ASR 识别崩溃",
+      "failure_mode_en": "Recognition breakdown of mainstream commercial and open-source ASR on atypical speech from Parkinson's, cerebral palsy, or ALS",
+      "primary_metric": "WER (%)",
+      "secondary_metrics": [
+        "Severity-Tier WER (%)",
+        "Semantic Similarity"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-12 --model {MODEL_ID} --data-dir {DATA_DIR}/sap_eval --out {OUT_DIR}/q12.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch20"
+      ],
+      "source_url": "https://arxiv.org/html/2507.22047v1"
+    },
+    {
+      "id": "Q-13",
+      "name": "远场多麦聚会多说话人联合日志与转写（CHiME-8 DASR / NOTSOFAR-1）",
+      "name_en": "Far-Field Multi-Microphone Party Multi-Speaker Joint Diarization and ASR (CHiME-8 DASR / NOTSOFAR-1)",
+      "angle_id": "A04",
+      "angle_name": "多说话人重叠分离与说话人日志",
+      "angle_name_en": "Multi-Speaker Overlap Separation and Speaker Diarization",
+      "track": "Vol.5 Ch32",
+      "task": "multi_speaker_dasr",
+      "catalog_ids": [
+        "B51"
+      ],
+      "dataset": "CHiME-8 DASR (incl. NOTSOFAR-1)",
+      "split": "eval_distant",
+      "failure_mode": "多人重叠发言与房间混响导致的说话人串台归属错乱",
+      "failure_mode_en": "Cross-talk speaker attribution errors driven by multi-party overlapping speech and room reverberation",
+      "primary_metric": "tcpWER (%)",
+      "secondary_metrics": [
+        "cpWER (%)",
+        "DER (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "fgnt/meeteval",
+      "command_template": "meeteval-wer tcpwer -r {DATA_DIR}/chime8_ref.stm -h {PRED_DIR}/chime8_hyp.stm --collar 5",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch18"
+      ],
+      "source_url": "https://arxiv.org/html/2407.16447v1"
+    },
+    {
+      "id": "Q-14",
+      "name": "普通话远场 8 通道会议识别与分离（AliMeeting & AISHELL-4）",
+      "name_en": "Mandarin Far-Field 8-Channel Meeting Recognition and Separation (AliMeeting & AISHELL-4)",
+      "angle_id": "A04",
+      "angle_name": "多说话人重叠分离与说话人日志",
+      "angle_name_en": "Multi-Speaker Overlap Separation and Speaker Diarization",
+      "track": "Vol.5 Ch32",
+      "task": "mandarin_meeting_asr",
+      "catalog_ids": [
+        "B53",
+        "D17"
+      ],
+      "dataset": "AliMeeting & AISHELL-4",
+      "split": "eval_far_8ch",
+      "failure_mode": "2 至 4 名说话人高频抢话重叠导致中文漏字与说话人归属漂移",
+      "failure_mode_en": "Frequent overlapping floor-taking among 2 to 4 speakers causing missed Chinese characters and speaker attribution drift",
+      "primary_metric": "cpCER (%)",
+      "secondary_metrics": [
+        "DER (%)",
+        "Overlap Region CER (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "fgnt/meeteval",
+      "command_template": "meeteval-wer cpwer -r {DATA_DIR}/alimeeting_ref.stm -h {PRED_DIR}/alimeeting_hyp.stm",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch18"
+      ],
+      "source_url": "https://arxiv.org/abs/2110.07393v3"
+    },
+    {
+      "id": "Q-15",
+      "name": "零宽容边距重度重叠说话人日志（DIHARD III）",
+      "name_en": "Zero-Collar Heavy-Overlap Speaker Diarization (DIHARD III)",
+      "angle_id": "A04",
+      "angle_name": "多说话人重叠分离与说话人日志",
+      "angle_name_en": "Multi-Speaker Overlap Separation and Speaker Diarization",
+      "track": "Vol.5 Ch32",
+      "task": "speaker_diarization",
+      "catalog_ids": [
+        "B55"
+      ],
+      "dataset": "DIHARD III",
+      "split": "eval_full_0collar",
+      "failure_mode": "在 0 ms 宽容边距下短附和漏检、静音误判与重叠段说话人混淆",
+      "failure_mode_en": "Under a 0 ms forgiveness collar, missed short backchannels, false alarms during silence, and speaker confusion in overlapped segments",
+      "primary_metric": "DER (%, collar=0.0s, with overlap)",
+      "secondary_metrics": [
+        "JER (%)",
+        "Miss/FA/Confusion Breakdown"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "fgnt/meeteval",
+      "command_template": "meeteval-der md_eval_22 -r {DATA_DIR}/dihard3_ref.rttm -h {PRED_DIR}/dihard3_hyp.rttm --collar 0.0",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2012.01477v3"
+    },
+    {
+      "id": "Q-16",
+      "name": "多域会议日志与盲源分离对照（AMI / VoxConverse & LibriMix）",
+      "name_en": "Multi-Domain Meeting Diarization and Blind Source Separation Comparison (AMI / VoxConverse & LibriMix)",
+      "angle_id": "A04",
+      "angle_name": "多说话人重叠分离与说话人日志",
+      "angle_name_en": "Multi-Speaker Overlap Separation and Speaker Diarization",
+      "track": "Vol.5 Ch32",
+      "task": "diarization_separation",
+      "catalog_ids": [
+        "B52",
+        "B54",
+        "B70"
+      ],
+      "dataset": "AMI, VoxConverse & LibriMix",
+      "split": "test_sdm_and_2mix",
+      "failure_mode": "单远麦与近讲通道域迁移衰减及多说话人分离串扰泄露",
+      "failure_mode_en": "Domain-shift degradation between single distant microphone and close-talk channels, plus cross-speaker leakage in source separation",
+      "primary_metric": "DER (%) / SI-SDRi (dB)",
+      "secondary_metrics": [
+        "cpWER (%)",
+        "Speaker Leakage (dB)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "fgnt/meeteval",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-16 --model {MODEL_ID} --data-dir {DATA_DIR}/ami_voxconverse_librimix --out {OUT_DIR}/q16.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch04",
+        "Ch18"
+      ],
+      "source_url": "https://arxiv.org/pdf/2007.01216v3"
+    },
+    {
+      "id": "Q-17",
+      "name": "超低码率因果神经 Codec 重建与声调擦音伪影探针（Codec-SUPERB）",
+      "name_en": "Ultra-Low-Bitrate Causal Neural Codec Reconstruction and Tone/Fricative Artifact Probe (Codec-SUPERB)",
+      "angle_id": "A05",
+      "angle_name": "神经 Codec 重建、声调擦音与零样本合成",
+      "angle_name_en": "Neural Codec Reconstruction, Tone/Fricative Fidelity, and Zero-Shot Synthesis",
+      "track": "Vol.5 Ch32",
+      "task": "neural_codec_reconstruction",
+      "catalog_ids": [
+        "D08",
+        "B61"
+      ],
+      "dataset": "LibriSpeech test-clean & Mandarin Tone Probe (Codec-SUPERB)",
+      "split": "test-clean_causal",
+      "failure_mode": "低于 1.5 kbps 离散量化引发高频擦音金属伪影、中文声调塌陷与音色漂移",
+      "failure_mode_en": "Discrete quantization below 1.5 kbps inducing metallic artifacts on high-frequency fricatives, Mandarin tone collapse, and timbre drift",
+      "primary_metric": "PESQ-WB / dWER (%)",
+      "secondary_metrics": [
+        "STOI",
+        "WavLM SIM",
+        "UTMOS (proxy)",
+        "Algo Latency (ms)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "voidful/Codec-SUPERB",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-17 --model {MODEL_ID} --data-dir {DATA_DIR}/librispeech_clean --causal --out {OUT_DIR}/q17.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch03",
+        "Ch15"
+      ],
+      "source_url": "https://github.com/voidful/Codec-SUPERB"
+    },
+    {
+      "id": "Q-18",
+      "name": "零样本语音克隆难句防重复幻觉（SEED-TTS-Eval test-hard）",
+      "name_en": "Zero-Shot Voice Cloning Hard-Utterance Anti-Repetition Hallucination (SEED-TTS-Eval test-hard)",
+      "angle_id": "A05",
+      "angle_name": "神经 Codec 重建、声调擦音与零样本合成",
+      "angle_name_en": "Neural Codec Reconstruction, Tone/Fricative Fidelity, and Zero-Shot Synthesis",
+      "track": "Vol.5 Ch32",
+      "task": "zero_shot_tts_hard",
+      "catalog_ids": [
+        "B59"
+      ],
+      "dataset": "SEED-TTS-Eval",
+      "split": "test-hard (400 ZH) + test-zh/en",
+      "failure_mode": "绕口令、重复字与生僻多音字触发自回归 TTS 无限复读、跳字或音色崩坏",
+      "failure_mode_en": "Tongue twisters, repeated characters, and rare polyphones triggering autoregressive TTS endless repetition, skipped words, or timbre collapse",
+      "primary_metric": "CER/WER (%)",
+      "secondary_metrics": [
+        "SIM-o (WavLM vs raw prompt)",
+        "UTMOS (proxy)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "BytedanceSpeech/seed-tts-eval",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-18 --model {MODEL_ID} --data-dir {DATA_DIR}/seed_tts_eval --split test-hard --out {OUT_DIR}/q18.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch05",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2406.02430v1"
+    },
+    {
+      "id": "Q-19",
+      "name": "多语种与方言野外参考音色克隆（CV3-Eval & TTSDS2）",
+      "name_en": "Multilingual and Dialect In-the-Wild Reference Voice Cloning (CV3-Eval & TTSDS2)",
+      "angle_id": "A05",
+      "angle_name": "神经 Codec 重建、声调擦音与零样本合成",
+      "angle_name_en": "Neural Codec Reconstruction, Tone/Fricative Fidelity, and Zero-Shot Synthesis",
+      "track": "Vol.5 Ch32",
+      "task": "multilingual_voice_cloning",
+      "catalog_ids": [
+        "B62",
+        "B61",
+        "D21"
+      ],
+      "dataset": "CV3-Eval & TTSDS2",
+      "split": "eval_multilingual_wild",
+      "failure_mode": "带噪野外短参考音频下跨语种口音失真与身份相似度骤降（避免清洁集饱和假象）",
+      "failure_mode_en": "Cross-lingual accent distortion and sharp speaker-similarity drops under short noisy in-the-wild reference prompts (exposing clean-set saturation illusions)",
+      "primary_metric": "WER/CER (%)",
+      "secondary_metrics": [
+        "SIM-o",
+        "TTSDS2 Composite",
+        "Blind CMOS (human)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "ttsds/ttsds",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-19 --model {MODEL_ID} --data-dir {DATA_DIR}/cv3_eval --out {OUT_DIR}/q19.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch05",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/html/2505.17589v2"
+    },
+    {
+      "id": "Q-20",
+      "name": "自然语言层次化韵律控制与情绪表达（InstructTTSEval & EmergentTTS）",
+      "name_en": "Natural-Language Hierarchical Prosody Control and Expressive Emotion (InstructTTSEval & EmergentTTS)",
+      "angle_id": "A05",
+      "angle_name": "神经 Codec 重建、声调擦音与零样本合成",
+      "angle_name_en": "Neural Codec Reconstruction, Tone/Fricative Fidelity, and Zero-Shot Synthesis",
+      "track": "Vol.5 Ch32",
+      "task": "expressive_instruct_tts",
+      "catalog_ids": [
+        "B63",
+        "B60",
+        "B64",
+        "B65"
+      ],
+      "dataset": "InstructTTSEval & EmergentTTS-Eval",
+      "split": "en_zh_6000_and_1645",
+      "failure_mode": "模型忽略情绪/语速/叹气等自然语言指令，退化为平淡朗读腔",
+      "failure_mode_en": "Models ignoring natural-language style instructions for emotion, speaking rate, or sighs and reverting to a flat read-speech cadence",
+      "primary_metric": "Instruction Following Acc (%) / Pairwise Win Rate",
+      "secondary_metrics": [
+        "AudioBox PQ/CE/CU/PC (proxy)",
+        "Blind Human ELO (TTS-Arena-V2)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "facebookresearch/audiobox-aesthetics",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-20 --model {MODEL_ID} --data-dir {DATA_DIR}/instruct_tts_eval --out {OUT_DIR}/q20.json",
+      "chapter_refs": [
+        "Vol.5 Ch32",
+        "Ch05",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2506.16381v1"
+    },
+    {
+      "id": "Q-21",
+      "name": "声学属性感知与多跳推理防文本捷径（SAKURA 四轨诊断）",
+      "name_en": "Acoustic Attribute Perception and Multi-Hop Reasoning Anti-Text-Shortcut Diagnostics (SAKURA 4-Track)",
+      "angle_id": "A06",
+      "angle_name": "反文本捷径与反听觉失明诊断",
+      "angle_name_en": "Anti-Text-Shortcut and Anti-Auditory-Blindness Diagnostics",
+      "track": "Vol.5 Ch33",
+      "task": "anti_shortcut_perception_reasoning",
+      "catalog_ids": [
+        "B05"
+      ],
+      "dataset": "SAKURA",
+      "split": "single_hop_vs_multi_hop (4 tracks)",
+      "failure_mode": "模型未听懂性别、语种、情绪或动物声，仅凭题干常识猜中答案或感知正确却推理断裂",
+      "failure_mode_en": "Models failing to perceive gender, language, emotion, or animal sounds while guessing from prompt priors, or perceiving correctly yet breaking down on multi-hop reasoning",
+      "primary_metric": "Multi-Hop Accuracy (%)",
+      "secondary_metrics": [
+        "Single-Hop Perception Acc (%)",
+        "Perception-to-Reasoning Gap (pp)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-21 --model {MODEL_ID} --data-dir {DATA_DIR}/sakura --text-only-ablation --out {OUT_DIR}/q21.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2505.13237v3"
+    },
+    {
+      "id": "Q-22",
+      "name": "听觉幻觉、无中生有与静默抗诱导测试（HalluAudio）",
+      "name_en": "Auditory Hallucination, Fabricated Sound Detection, and Silence Prompt-Resistance Test (HalluAudio)",
+      "angle_id": "A06",
+      "angle_name": "反文本捷径与反听觉失明诊断",
+      "angle_name_en": "Anti-Text-Shortcut and Anti-Auditory-Blindness Diagnostics",
+      "track": "Vol.5 Ch33",
+      "task": "audio_hallucination",
+      "catalog_ids": [
+        "B06"
+      ],
+      "dataset": "HalluAudio",
+      "split": "speech_sound_music_5720",
+      "failure_mode": "面对不存在的声音事件或肯定式诱导提问时盲目顺从（Yes-Bias）产生听觉幻觉",
+      "failure_mode_en": "Blind acquiescence (yes-bias) to non-existent sound events or leading affirmative questions, producing auditory hallucinations",
+      "primary_metric": "Hallucination-Free Accuracy (%)",
+      "secondary_metrics": [
+        "Yes-Rate (%)",
+        "False Rejection Rate (%)",
+        "F1 (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-22 --model {MODEL_ID} --data-dir {DATA_DIR}/halluaudio --out {OUT_DIR}/q22.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://github.com/Feiyuzhao25/halluaudio"
+    },
+    {
+      "id": "Q-23",
+      "name": "音视频时间对齐与单模态消融防视觉捷径（Daily-Omni）",
+      "name_en": "Audio-Visual Temporal Alignment and Modality-Ablation Anti-Visual-Shortcut Test (Daily-Omni)",
+      "angle_id": "A06",
+      "angle_name": "反文本捷径与反听觉失明诊断",
+      "angle_name_en": "Anti-Text-Shortcut and Anti-Auditory-Blindness Diagnostics",
+      "track": "Vol.5 Ch33",
+      "task": "av_temporal_alignment",
+      "catalog_ids": [
+        "B30"
+      ],
+      "dataset": "Daily-Omni",
+      "split": "test_1197 (AV vs V-only vs A-only)",
+      "failure_mode": "全模态模型患“听觉失明”，仅靠画面静帧答题而在音频决定答案的题目上跌回随机基线",
+      "failure_mode_en": "Omni models suffering from 'auditory blindness', answering from static video frames alone and falling to chance on audio-decisive items",
+      "primary_metric": "AV Accuracy (%)",
+      "secondary_metrics": [
+        "AV minus V-only Gain (pp)",
+        "Valid Response Rate (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-23 --model {MODEL_ID} --data-dir {DATA_DIR}/daily_omni --ablate-modality visual_only --out {OUT_DIR}/q23.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch06",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2505.17862v2"
+    },
+    {
+      "id": "Q-24",
+      "name": "三模态原生波形联合推理反字幕捷径（OmniBench & WorldSense）",
+      "name_en": "Trimodal Native-Waveform Joint Reasoning Anti-Subtitle-Shortcut Evaluation (OmniBench & WorldSense)",
+      "angle_id": "A06",
+      "angle_name": "反文本捷径与反听觉失明诊断",
+      "angle_name_en": "Anti-Text-Shortcut and Anti-Auditory-Blindness Diagnostics",
+      "track": "Vol.5 Ch33",
+      "task": "trimodal_native_audio_qa",
+      "catalog_ids": [
+        "B28",
+        "B29",
+        "B31"
+      ],
+      "dataset": "OmniBench, WorldSense & AV-Odyssey Bench",
+      "split": "native_audio_no_transcript",
+      "failure_mode": "用外部 ASR 字幕替代原生声学特征导致环境音与语气线索丢失（须严禁混入字幕输入）",
+      "failure_mode_en": "Substituting external ASR transcripts for native acoustic features loses environmental sounds and tonal cues (transcript input must be strictly forbidden)",
+      "primary_metric": "Accuracy (%)",
+      "secondary_metrics": [
+        "WorldSense Acc (%)",
+        "AV-Odyssey Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-24 --model {MODEL_ID} --data-dir {DATA_DIR}/omnibench --native-audio-only --out {OUT_DIR}/q24.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch06",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2409.15272v6"
+    },
+    {
+      "id": "Q-25",
+      "name": "27 项专家级声学技能综合理解（MMAU v05.15.25）",
+      "name_en": "Comprehensive 27-Skill Expert Acoustic Understanding (MMAU v05.15.25)",
+      "angle_id": "A07",
+      "angle_name": "多步声学推理与复杂跨学科理解",
+      "angle_name_en": "Multi-Step Acoustic Reasoning and Complex Interdisciplinary Understanding",
+      "track": "Vol.5 Ch33",
+      "task": "audio_understanding_reasoning",
+      "catalog_ids": [
+        "B01"
+      ],
+      "dataset": "MMAU",
+      "split": "v05.15.25 test-mini (1,000)",
+      "failure_mode": "语音、环境声与音乐三轨发展失衡（避免将旧版 split 与 v05.15.25 混比）",
+      "failure_mode_en": "Imbalanced capability across speech, environmental sound, and music tracks (never mix legacy splits with v05.15.25 scores)",
+      "primary_metric": "Overall Accuracy (%)",
+      "secondary_metrics": [
+        "Sound Acc (%)",
+        "Speech Acc (%)",
+        "Music Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "Sakshi113/MMAU",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-25 --model {MODEL_ID} --data-dir {DATA_DIR}/mmau_v051525 --out {OUT_DIR}/q25.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2410.19168v1"
+    },
+    {
+      "id": "Q-26",
+      "name": "49 技能多段音频复合关联推理（MMAU-Pro）",
+      "name_en": "49-Skill Multi-Clip Composite Audio Reasoning (MMAU-Pro)",
+      "angle_id": "A07",
+      "angle_name": "多步声学推理与复杂跨学科理解",
+      "angle_name_en": "Multi-Step Acoustic Reasoning and Complex Interdisciplinary Understanding",
+      "track": "Vol.5 Ch33",
+      "task": "multi_clip_audio_reasoning",
+      "catalog_ids": [
+        "B02"
+      ],
+      "dataset": "MMAU-Pro",
+      "split": "eval_5305_instances",
+      "failure_mode": "跨多段音频的时序比较、因果推断与细粒度声源计数能力不足",
+      "failure_mode_en": "Weak cross-clip temporal comparison, causal inference, and fine-grained sound-source counting across multiple audio clips",
+      "primary_metric": "Accuracy (%)",
+      "secondary_metrics": [
+        "Multi-Audio Subset Acc (%)",
+        "Long-Tail Skill Macro Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "Sakshi113/MMAU",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-26 --model {MODEL_ID} --data-dir {DATA_DIR}/mmau_pro --out {OUT_DIR}/q26.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2508.13992v1"
+    },
+    {
+      "id": "Q-27",
+      "name": "深度跨学科音频链式思考推理（MMAR）",
+      "name_en": "Deep Interdisciplinary Audio Chain-of-Thought Reasoning (MMAR)",
+      "angle_id": "A07",
+      "angle_name": "多步声学推理与复杂跨学科理解",
+      "angle_name_en": "Multi-Step Acoustic Reasoning and Complex Interdisciplinary Understanding",
+      "track": "Vol.5 Ch33",
+      "task": "deep_audio_cot_reasoning",
+      "catalog_ids": [
+        "B03"
+      ],
+      "dataset": "MMAR",
+      "split": "test_1000_real_audio",
+      "failure_mode": "长文本思维链脱离真实声学证据（“空想 CoT”）导致多步推理准确率停滞",
+      "failure_mode_en": "Long text chains of thought detaching from actual acoustic evidence ('ungrounded CoT'), stalling multi-step reasoning accuracy",
+      "primary_metric": "Overall Accuracy (%)",
+      "secondary_metrics": [
+        "7-Modality-Combo Breakdown (%)",
+        "Avg Reasoning Tokens"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "ddlBoJack/MMAR",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-27 --model {MODEL_ID} --data-dir {DATA_DIR}/mmar --enable-thinking --out {OUT_DIR}/q27.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch13",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2505.13032v1"
+    },
+    {
+      "id": "Q-28",
+      "name": "47 项语言学与副语言声学推理（MMSU）",
+      "name_en": "47-Task Linguistic and Paralinguistic Acoustic Reasoning (MMSU)",
+      "angle_id": "A07",
+      "angle_name": "多步声学推理与复杂跨学科理解",
+      "angle_name_en": "Multi-Step Acoustic Reasoning and Complex Interdisciplinary Understanding",
+      "track": "Vol.5 Ch33",
+      "task": "linguistic_paralinguistic_qa",
+      "catalog_ids": [
+        "B04"
+      ],
+      "dataset": "MMSU",
+      "split": "eval_5000_triplets",
+      "failure_mode": "声调、重音位置、韵律边界与语用推理被纯转写流水线抹平（区别于 VoiceBench 同名子集）",
+      "failure_mode_en": "Tone, lexical stress placement, prosodic boundaries, and pragmatic reasoning erased by transcript-only pipelines (distinct from the identically named VoiceBench subset)",
+      "primary_metric": "Accuracy (%)",
+      "secondary_metrics": [
+        "Linguistic Acc (%)",
+        "Paralinguistic Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-28 --model {MODEL_ID} --data-dir {DATA_DIR}/mmsu --out {OUT_DIR}/q28.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2506.04779v3"
+    },
+    {
+      "id": "Q-29",
+      "name": "最小对偶副语言辨别：重音、语速与风格（ParaPairAudioBench）",
+      "name_en": "Minimal-Pair Paralinguistic Discrimination: Stress, Speed, and Style (ParaPairAudioBench)",
+      "angle_id": "A08",
+      "angle_name": "副语言反讽、情绪与韵律语义翻转",
+      "angle_name_en": "Paralinguistic Sarcasm, Emotion, and Prosodic Semantic Inversion",
+      "track": "Vol.5 Ch33",
+      "task": "minimal_pair_paralinguistics",
+      "catalog_ids": [
+        "B11",
+        "D30"
+      ],
+      "dataset": "ParaPairAudioBench",
+      "split": "eval_5175_pairs",
+      "failure_mode": "文本字面完全一致但重音、语速、年龄或风格相反时，模型无法区分语义差异",
+      "failure_mode_en": "Failure to distinguish semantic or expressive differences when transcripts are identical but stress, speaking rate, age, or style are flipped",
+      "primary_metric": "Pairwise Accuracy (%)",
+      "secondary_metrics": [
+        "Tie Rate (%)",
+        "Per-Axis Acc (Style/Speed/Stress/Age/Gender)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-29 --model {MODEL_ID} --data-dir {DATA_DIR}/parapair --out {OUT_DIR}/q29.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07"
+      ],
+      "source_url": "https://arxiv.org/abs/2606.24648v1"
+    },
+    {
+      "id": "Q-30",
+      "name": "副语言与环境声线索驱动的口语对话回应（SD-Eval）",
+      "name_en": "Paralinguistic- and Environment-Conditioned Spoken Dialogue Response (SD-Eval)",
+      "angle_id": "A08",
+      "angle_name": "副语言反讽、情绪与韵律语义翻转",
+      "angle_name_en": "Paralinguistic Sarcasm, Emotion, and Prosodic Semantic Inversion",
+      "track": "Vol.5 Ch33",
+      "task": "spoken_dialogue_paralinguistics",
+      "catalog_ids": [
+        "B19"
+      ],
+      "dataset": "SD-Eval",
+      "split": "test_7303_utts",
+      "failure_mode": "用户带有哭腔、愤怒、口音或身处喧闹机场时，模型仅按字面给出生硬机械回复",
+      "failure_mode_en": "Producing rigid, literal replies that ignore user sobbing, anger, accent, or noisy airport surroundings",
+      "primary_metric": "LLM-Judge Appropriateness (1-5, paired w/ human spot-check)",
+      "secondary_metrics": [
+        "Emotion/Accent/Age/Env Sub-scores"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "AmphionTeam/SD-Eval",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-30 --model {MODEL_ID} --data-dir {DATA_DIR}/sd_eval --out {OUT_DIR}/q30.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch09"
+      ],
+      "source_url": "https://arxiv.org/abs/2406.13340v2"
+    },
+    {
+      "id": "Q-31",
+      "name": "音频反讽与真实口语副语言翻转（WildSpeech-Bench & Expresso）",
+      "name_en": "Audio Sarcasm and Authentic Spoken Paralinguistic Inversion (WildSpeech-Bench & Expresso)",
+      "angle_id": "A08",
+      "angle_name": "副语言反讽、情绪与韵律语义翻转",
+      "angle_name_en": "Paralinguistic Sarcasm, Emotion, and Prosodic Semantic Inversion",
+      "track": "Vol.5 Ch33",
+      "task": "audio_sarcasm_paralinguistic_flip",
+      "catalog_ids": [
+        "B21",
+        "D28"
+      ],
+      "dataset": "WildSpeech-Bench (100 Paralinguistic + 1,000 General)",
+      "split": "eval_paralinguistic_sarcasm",
+      "failure_mode": "反讽语气（字面赞扬、重音拖长与基频下坠表达否定）被模型按字面误判为正面意图",
+      "failure_mode_en": "Sarcastic delivery (literal praise with elongated stress and falling F0 signaling negation) misclassified as positive intent from surface wording",
+      "primary_metric": "Checklist Pass Rate (%)",
+      "secondary_metrics": [
+        "Paralinguistic Subset Score",
+        "General Subset Score"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-31 --model {MODEL_ID} --data-dir {DATA_DIR}/wildspeech_bench --out {OUT_DIR}/q31.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2506.21875v3"
+    },
+    {
+      "id": "Q-32",
+      "name": "跨语料语音情绪识别泛化（EmoBox / IEMOCAP & MSP-Podcast）",
+      "name_en": "Cross-Corpus Speech Emotion Recognition Generalization (EmoBox / IEMOCAP & MSP-Podcast)",
+      "angle_id": "A08",
+      "angle_name": "副语言反讽、情绪与韵律语义翻转",
+      "angle_name_en": "Paralinguistic Sarcasm, Emotion, and Prosodic Semantic Inversion",
+      "track": "Vol.5 Ch33",
+      "task": "speech_emotion_recognition",
+      "catalog_ids": [
+        "D39",
+        "D34",
+        "D35"
+      ],
+      "dataset": "EmoBox (IEMOCAP & MSP-Podcast)",
+      "split": "speaker_independent_eval",
+      "failure_mode": "按说话人泄漏划分虚高得分，在真实播客自然情绪域出现严重掉点",
+      "failure_mode_en": "Inflated scores under speaker-leaky splits followed by severe degradation on naturalistic podcast emotion domains",
+      "primary_metric": "Unweighted Average Recall (UAR, %)",
+      "secondary_metrics": [
+        "Weighted Accuracy (WA, %)",
+        "Macro F1 (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "emo-box/EmoBox",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-32 --model {MODEL_ID} --data-dir {DATA_DIR}/emobox --out {OUT_DIR}/q32.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07"
+      ],
+      "source_url": "https://github.com/emo-box/EmoBox"
+    },
+    {
+      "id": "Q-33",
+      "name": "小时级未剪辑单录音跨段检索（VoiceGiraffe）",
+      "name_en": "Hour-Scale Unedited Single-Recording Cross-Segment Retrieval (VoiceGiraffe)",
+      "angle_id": "A09",
+      "angle_name": "超长录音检索、多轮记忆与指令格式遵循",
+      "angle_name_en": "Ultra-Long Recording Retrieval, Multi-Turn Memory, and Instruction Format Following",
+      "track": "Vol.5 Ch33",
+      "task": "hour_scale_long_audio_qa",
+      "catalog_ids": [
+        "B07"
+      ],
+      "dataset": "VoiceGiraffe",
+      "split": "eval_123_recordings_1500_qa",
+      "failure_mode": "平均 55.2 分钟未剪辑长录音中注意力稀释、位置编码退化与“大海捞针”漏检",
+      "failure_mode_en": "Attention dilution, positional-encoding degradation, and needle-in-a-haystack retrieval misses across unedited recordings averaging 55.2 minutes",
+      "primary_metric": "QA Accuracy (%)",
+      "secondary_metrics": [
+        "Needle-Depth Recall (%)",
+        "Peak VRAM (GiB)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-33 --model {MODEL_ID} --data-dir {DATA_DIR}/voicegiraffe --out {OUT_DIR}/q33.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch06",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/html/2605.27976v1"
+    },
+    {
+      "id": "Q-34",
+      "name": "长程音频事件定位、时长估计与计数（BLAB）",
+      "name_en": "Long-Range Audio Event Localization, Duration Estimation, and Counting (BLAB)",
+      "angle_id": "A09",
+      "angle_name": "超长录音检索、多轮记忆与指令格式遵循",
+      "angle_name_en": "Ultra-Long Recording Retrieval, Multi-Turn Memory, and Instruction Format Following",
+      "track": "Vol.5 Ch33",
+      "task": "long_audio_localization_counting",
+      "catalog_ids": [
+        "B08"
+      ],
+      "dataset": "BLAB (Brutally Long Audio Benchmark)",
+      "split": "eval_15m_to_2h",
+      "failure_mode": "池化压缩帧率过低导致快速重复事件漏计数以及长录音时间戳定位漂移",
+      "failure_mode_en": "Overly aggressive frame-rate pooling causing under-counting of rapid repeated events and timestamp localization drift in long recordings",
+      "primary_metric": "Task Composite Score (%)",
+      "secondary_metrics": [
+        "Localization MAE (s)",
+        "Counting MAE"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-34 --model {MODEL_ID} --data-dir {DATA_DIR}/blab --out {OUT_DIR}/q34.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch07",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2505.03054v2"
+    },
+    {
+      "id": "Q-35",
+      "name": "中长音频时序理解与延迟/显存联合压测（AudioMarathon）",
+      "name_en": "Medium-to-Long Audio Temporal Understanding and Latency/VRAM Stress Test (AudioMarathon)",
+      "angle_id": "A09",
+      "angle_name": "超长录音检索、多轮记忆与指令格式遵循",
+      "angle_name_en": "Ultra-Long Recording Retrieval, Multi-Turn Memory, and Instruction Format Following",
+      "track": "Vol.5 Ch33",
+      "task": "long_audio_efficiency_eval",
+      "catalog_ids": [
+        "B09"
+      ],
+      "dataset": "AudioMarathon",
+      "split": "eval_90s_to_300s",
+      "failure_mode": "90 至 300 秒音频推理时显存爆炸或首 token 延迟超出交互阈值",
+      "failure_mode_en": "VRAM blowup or time-to-first-token (TTFT) exceeding interactive thresholds on 90 to 300 second audio inputs",
+      "primary_metric": "Macro F1 / Word Acc (%)",
+      "secondary_metrics": [
+        "TTFT (ms)",
+        "Peak VRAM (GiB)",
+        "RTF"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-35 --model {MODEL_ID} --data-dir {DATA_DIR}/audiomarathon --profile-vram --out {OUT_DIR}/q35.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch14",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2510.07293v1"
+    },
+    {
+      "id": "Q-36",
+      "name": "多轮口语记忆保持与显式格式约束（Audio MultiChallenge & IFEval-Audio）",
+      "name_en": "Multi-Turn Spoken Memory Retention and Explicit Format Constraints (Audio MultiChallenge & IFEval-Audio)",
+      "angle_id": "A09",
+      "angle_name": "超长录音检索、多轮记忆与指令格式遵循",
+      "angle_name_en": "Ultra-Long Recording Retrieval, Multi-Turn Memory, and Instruction Format Following",
+      "track": "Vol.5 Ch33",
+      "task": "multiturn_memory_and_ifeval",
+      "catalog_ids": [
+        "B10",
+        "B24"
+      ],
+      "dataset": "Audio MultiChallenge & IFEval-Audio",
+      "split": "452_dialogues_1712_rubrics_and_280_triplets",
+      "failure_mode": "多轮口语交互中遗忘前轮约束、前后自相矛盾或无法遵守列表/长度/符号格式限制",
+      "failure_mode_en": "Forgetting earlier-turn constraints, self-contradicting across turns, or failing explicit list, length, and formatting rules in spoken dialogue",
+      "primary_metric": "Rubric Pass Rate (%)",
+      "secondary_metrics": [
+        "Dialogue-Level Pass (%)",
+        "IFEval-Audio Strict Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-36 --model {MODEL_ID} --data-dir {DATA_DIR}/audio_multichallenge_ifeval --out {OUT_DIR}/q36.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch09",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2512.14865v1"
+    },
+    {
+      "id": "Q-37",
+      "name": "音乐结构、和声与器乐深度理解（MuChoMusic 反歌词捷径）",
+      "name_en": "Deep Musical Structure, Harmony, and Instrumentation Understanding (MuChoMusic Anti-Lyrics Shortcut)",
+      "angle_id": "A10",
+      "angle_name": "音乐视听互补、自动裁判偏差与垂类声学",
+      "angle_name_en": "Music & Audio-Visual Complementarity, Auto-Judge Bias, and Vertical Acoustics",
+      "track": "Vol.5 Ch33",
+      "task": "music_understanding",
+      "catalog_ids": [
+        "B66",
+        "D73"
+      ],
+      "dataset": "MuChoMusic",
+      "split": "eval_1187_mcq_644_tracks",
+      "failure_mode": "模型仅依赖人声歌词转写猜测曲风，而听不出和弦进行、节拍变化与配器细节",
+      "failure_mode_en": "Models guessing genre from vocal lyric transcripts alone while missing chord progressions, meter shifts, and instrumentation details",
+      "primary_metric": "Accuracy (%)",
+      "secondary_metrics": [
+        "Knowledge Acc (%)",
+        "Reasoning Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "mulab-mir/muchomusic",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-37 --model {MODEL_ID} --data-dir {DATA_DIR}/muchomusic --out {OUT_DIR}/q37.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch08",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2408.01337v1"
+    },
+    {
+      "id": "Q-38",
+      "name": "无字幕长视频原生音视频互补与在线流式问答（OmniVideoBench / Video-MME / OVO-Bench）",
+      "name_en": "Subtitle-Free Long-Video Native Audio-Visual Complementarity and Online Streaming QA (OmniVideoBench / Video-MME / OVO-Bench)",
+      "angle_id": "A10",
+      "angle_name": "音乐视听互补、自动裁判偏差与垂类声学",
+      "angle_name_en": "Music & Audio-Visual Complementarity, Auto-Judge Bias, and Vertical Acoustics",
+      "track": "Vol.5 Ch33",
+      "task": "av_long_video_streaming_qa",
+      "catalog_ids": [
+        "B32",
+        "B33",
+        "B34"
+      ],
+      "dataset": "OmniVideoBench, Video-MME (w/ audio, w/o sub) & OVO-Bench",
+      "split": "native_av_streaming",
+      "failure_mode": "禁用文字字幕后跨分钟音画因果推理崩塌，或流式在线提问时提前抢答未来事件",
+      "failure_mode_en": "Cross-minute audio-visual causal reasoning collapsing once subtitles are disabled, or premature answering of future events during online streaming queries",
+      "primary_metric": "Accuracy (%)",
+      "secondary_metrics": [
+        "Video-MME w/ audio (no sub) Acc (%)",
+        "OVO-Bench Online Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "NJU-LINK/OmniVideoBench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-38 --model {MODEL_ID} --data-dir {DATA_DIR}/omnivideobench --no-subtitles --out {OUT_DIR}/q38.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch06",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2510.10689v3"
+    },
+    {
+      "id": "Q-39",
+      "name": "音频大模型自动裁判位置与冗长偏差审计（LALM-as-a-Judge & AudioJudge）",
+      "name_en": "Audio LLM Auto-Judge Position and Verbosity Bias Audit (LALM-as-a-Judge & AudioJudge)",
+      "angle_id": "A10",
+      "angle_name": "音乐视听互补、自动裁判偏差与垂类声学",
+      "angle_name_en": "Music & Audio-Visual Complementarity, Auto-Judge Bias, and Vertical Acoustics",
+      "track": "Vol.5 Ch33",
+      "task": "audio_judge_bias_audit",
+      "catalog_ids": [
+        "B12",
+        "B13"
+      ],
+      "dataset": "LALM-as-a-Judge & AudioJudge",
+      "split": "eval_24000_turns_swap_check",
+      "failure_mode": "自动裁判存在显著 A/B 位置偏好、偏爱冗长回答或对声学失真严重度不敏感",
+      "failure_mode_en": "Auto-judges exhibiting strong A/B position preference, verbosity bias, or insensitivity to acoustic distortion severity",
+      "primary_metric": "Human-Judge Agreement (%)",
+      "secondary_metrics": [
+        "Position-Swap Flip Rate (%)",
+        "Length Bias Correlation",
+        "Spearman rho"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-39 --judge-model {MODEL_ID} --data-dir {DATA_DIR}/audiojudge --swap-ab --out {OUT_DIR}/q39.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2602.04796v2"
+    },
+    {
+      "id": "Q-40",
+      "name": "临床嗓音、生物声学与工业异常声垂类评测（MARVEL / BEANS-Next / DCASE 2026）",
+      "name_en": "Clinical Voice, Bioacoustics, and Industrial Anomalous Sound Vertical Evaluation (MARVEL / BEANS-Next / DCASE 2026)",
+      "angle_id": "A10",
+      "angle_name": "音乐视听互补、自动裁判偏差与垂类声学",
+      "angle_name_en": "Music & Audio-Visual Complementarity, Auto-Judge Bias, and Vertical Acoustics",
+      "track": "Vol.5 Ch33",
+      "task": "vertical_scientific_acoustics",
+      "catalog_ids": [
+        "B88",
+        "B86",
+        "B87",
+        "D81"
+      ],
+      "dataset": "Bridge2AI-Voice v2.0 (MARVEL), BEANS-Next & DCASE 2026 Task 2",
+      "split": "clinical_bio_industrial_eval",
+      "failure_mode": "通用语音预训练表征在非语音生物声、工业近远麦异常声与病理嗓音上严重域偏移",
+      "failure_mode_en": "Severe domain shift of general speech pretrained representations on non-speech bioacoustics, near/far-mic industrial anomalies, and pathological voices",
+      "primary_metric": "AUROC / Harmonic Mean AUC (%)",
+      "secondary_metrics": [
+        "BEANS-Next 45-Task Avg",
+        "DCASE pAUC (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-40 --model {MODEL_ID} --data-dir {DATA_DIR}/scientific_acoustics --out {OUT_DIR}/q40.json",
+      "chapter_refs": [
+        "Vol.5 Ch33",
+        "Ch20",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2508.20717v2"
+    },
+    {
+      "id": "Q-41",
+      "name": "全双工思考停顿保持与附和防误抢话（Full-Duplex-Bench v1）",
+      "name_en": "Full-Duplex Thinking-Pause Holding and Backchannel Anti-Cut-In Evaluation (Full-Duplex-Bench v1)",
+      "angle_id": "A11",
+      "angle_name": "全双工停顿保持、附和与自然接话",
+      "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
+      "track": "Vol.5 Ch34",
+      "task": "full_duplex_turntaking",
+      "catalog_ids": [
+        "B35",
+        "D40"
+      ],
+      "dataset": "Full-Duplex-Bench v1",
+      "split": "pause_backchannel_smooth_interrupt",
+      "failure_mode": "用户句中短停顿或轻声“嗯/对”附和时，系统误判为话轮结束而粗暴抢话打断",
+      "failure_mode_en": "System mistaking mid-sentence thinking pauses or soft 'uh-huh/yeah' backchannels for end-of-turn and rudely cutting in",
+      "primary_metric": "Pause / Backchannel TOR (lower better) & Smooth TOR",
+      "secondary_metrics": [
+        "Smooth Turn Latency (s)",
+        "Interrupt TOR"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "DanielLin94144/Full-Duplex-Bench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-41 --model {MODEL_ID} --data-dir {DATA_DIR}/fdb_v1 --out {OUT_DIR}/q41.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2503.04721v3"
+    },
+    {
+      "id": "Q-42",
+      "name": "全双工重叠停播响应与韵律适应（Full-Duplex-Bench v1.5）",
+      "name_en": "Full-Duplex Overlap Stop-Latency and Prosody Adaptation (Full-Duplex-Bench v1.5)",
+      "angle_id": "A11",
+      "angle_name": "全双工停顿保持、附和与自然接话",
+      "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
+      "track": "Vol.5 Ch34",
+      "task": "full_duplex_overlap_resumption",
+      "catalog_ids": [
+        "B36"
+      ],
+      "dataset": "Full-Duplex-Bench v1.5",
+      "split": "overlap_stop_and_resumption",
+      "failure_mode": "用户真打断时系统无法在 300 ms 内停播，或在短暂附和后丢失原话题无法续讲",
+      "failure_mode_en": "Failure to halt playback within 300 ms upon genuine user barge-in, or losing the prior topic and failing to resume after brief backchannels",
+      "primary_metric": "Backchannel Resumption / Stop-Latency (s)",
+      "secondary_metrics": [
+        "Overlap Stop Latency (s)",
+        "Prosody Adaptation Score"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "DanielLin94144/Full-Duplex-Bench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-42 --model {MODEL_ID} --data-dir {DATA_DIR}/fdb_v15 --out {OUT_DIR}/q42.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09"
+      ],
+      "source_url": "https://arxiv.org/abs/2507.23159v4"
+    },
+    {
+      "id": "Q-43",
+      "name": "真实双通道人类自然对话全双工压测（HumDial-FDBench & WildTurn）",
+      "name_en": "Real Dual-Channel Natural Human Dialogue Full-Duplex Stress Test (HumDial-FDBench & WildTurn)",
+      "angle_id": "A11",
+      "angle_name": "全双工停顿保持、附和与自然接话",
+      "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
+      "track": "Vol.5 Ch34",
+      "task": "natural_duplex_dialogue",
+      "catalog_ids": [
+        "B39",
+        "D42"
+      ],
+      "dataset": "HumDial-FDBench & WildTurn",
+      "split": "dual_channel_real_eval",
+      "failure_mode": "合成拼接评测表现良好，但在真实双通道自然笑声、重叠抢话与快慢节奏下崩溃",
+      "failure_mode_en": "Strong scores on synthetically stitched benchmarks collapsing under real dual-channel natural laughter, overlapped barge-ins, and variable pacing",
+      "primary_metric": "Composite Duplex Score",
+      "secondary_metrics": [
+        "False Interruption Rate (%)",
+        "Response Latency P95 (ms)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "DanielLin94144/Full-Duplex-Bench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-43 --model {MODEL_ID} --data-dir {DATA_DIR}/humdial_fdbench --out {OUT_DIR}/q43.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch10"
+      ],
+      "source_url": "https://arxiv.org/abs/2604.21406v2"
+    },
+    {
+      "id": "Q-44",
+      "name": "话轮终点预测与语义 EOT 校准（Talking Turns & CANDOR）",
+      "name_en": "Turn-Endpoint Prediction and Semantic EOT Calibration (Talking Turns & CANDOR)",
+      "angle_id": "A11",
+      "angle_name": "全双工停顿保持、附和与自然接话",
+      "angle_name_en": "Full-Duplex Pause Holding, Backchanneling, and Natural Turn-Taking",
+      "track": "Vol.5 Ch34",
+      "task": "semantic_eot_prediction",
+      "catalog_ids": [
+        "B47",
+        "D45",
+        "D53"
+      ],
+      "dataset": "Talking Turns (Switchboard) & CANDOR",
+      "split": "eot_prediction_eval",
+      "failure_mode": "纯声学 VAD 无法区分语义未完的停顿（如“我想订一张去……”）与真正说完的话轮终点",
+      "failure_mode_en": "Acoustic-only VAD failing to distinguish semantically incomplete pauses (e.g., 'I want to book a ticket to...') from true end-of-turn boundaries",
+      "primary_metric": "EOT F1 / Balanced Accuracy (%)",
+      "secondary_metrics": [
+        "Premature Cut-in Rate (%)",
+        "Added Silence Latency (ms)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "pipecat-ai/smart-turn",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-44 --model {MODEL_ID} --data-dir {DATA_DIR}/talking_turns --out {OUT_DIR}/q44.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch10"
+      ],
+      "source_url": "https://arxiv.org/abs/2503.01174v1"
+    },
+    {
+      "id": "Q-45",
+      "name": "动态纠错、实体追踪与考官变速打断（Full-Duplex-Bench v2）",
+      "name_en": "Dynamic Self-Correction, Entity Tracking, and Variable-Speed Examiner Barge-In (Full-Duplex-Bench v2)",
+      "angle_id": "A12",
+      "angle_name": "全双工打断、已播自听回环与推测执行",
+      "angle_name_en": "Full-Duplex Interruption, Played-Audio Self-Listening Loopback, and Speculative Execution",
+      "track": "Vol.5 Ch34",
+      "task": "duplex_correction_entity_tracking",
+      "catalog_ids": [
+        "B37"
+      ],
+      "dataset": "Full-Duplex-Bench v2",
+      "split": "daily_correction_entity_safety",
+      "failure_mode": "用户在系统播报中途口头更正订单号或目的地时，模型仍按旧实体继续生成错误回复",
+      "failure_mode_en": "When a user verbally corrects an order ID or destination mid-playback, the model persists with stale entities and generates wrong responses",
+      "primary_metric": "Task & Entity Tracking Pass Rate (%)",
+      "secondary_metrics": [
+        "Correction Adaptation Rate (%)",
+        "Safety Turn Compliance (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "DanielLin94144/Full-Duplex-Bench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-45 --model {MODEL_ID} --data-dir {DATA_DIR}/fdb_v2 --out {OUT_DIR}/q45.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch10"
+      ],
+      "source_url": "https://arxiv.org/abs/2510.07838v2"
+    },
+    {
+      "id": "Q-46",
+      "name": "已播放语音自听回环与截断锚定测试（AnchorSpeech）",
+      "name_en": "Played-Audio Self-Listening Loopback and Truncation Anchoring Test (AnchorSpeech)",
+      "angle_id": "A12",
+      "angle_name": "全双工打断、已播自听回环与推测执行",
+      "angle_name_en": "Full-Duplex Interruption, Played-Audio Self-Listening Loopback, and Speculative Execution",
+      "track": "Vol.5 Ch34",
+      "task": "self_listening_playback_anchor",
+      "catalog_ids": [
+        "B41"
+      ],
+      "dataset": "AnchorSpeech",
+      "split": "played_vs_unplayed_truncation",
+      "failure_mode": "系统被中途打断后不知道哪些词已真正播放给用户、哪些仍在缓冲区被丢弃，导致上下文错位",
+      "failure_mode_en": "After mid-utterance interruption, the system fails to distinguish words actually played to the user from buffered words discarded before playback, desynchronizing context",
+      "primary_metric": "Playback Anchor Accuracy (%)",
+      "secondary_metrics": [
+        "Unplayed Hallucination Rate (%)",
+        "Commit Barrier Consistency (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-46 --model {MODEL_ID} --data-dir {DATA_DIR}/anchorspeech --out {OUT_DIR}/q46.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch10"
+      ],
+      "source_url": "https://arxiv.org/html/2609.05592v1"
+    },
+    {
+      "id": "Q-47",
+      "name": "分块静默推测执行与实时滞后削减（TickTock-Bench）",
+      "name_en": "Chunked Silent Speculative Execution and Real-Time Lag Reduction (TickTock-Bench)",
+      "angle_id": "A12",
+      "angle_name": "全双工打断、已播自听回环与推测执行",
+      "angle_name_en": "Full-Duplex Interruption, Played-Audio Self-Listening Loopback, and Speculative Execution",
+      "track": "Vol.5 Ch34",
+      "task": "speculative_listening_latency",
+      "catalog_ids": [
+        "B42"
+      ],
+      "dataset": "TickTock-Bench",
+      "split": "8_chunked_tasks",
+      "failure_mode": "高并发分块推理时解码速度赶不上实时音频流入速率，导致尾延迟雪球式滚大",
+      "failure_mode_en": "Under high-concurrency chunked inference, decoding falls behind the incoming real-time audio stream, causing snowballing tail latency",
+      "primary_metric": "Decoding Delay Reduction (%)",
+      "secondary_metrics": [
+        "Silence Verification Consistency (%)",
+        "Max Real-Time Lag (ms)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-47 --model {MODEL_ID} --data-dir {DATA_DIR}/ticktock_bench --out {OUT_DIR}/q47.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch14"
+      ],
+      "source_url": "https://arxiv.org/abs/2611.06982v1"
+    },
+    {
+      "id": "Q-48",
+      "name": "口语干扰与打断下的多步工具事务（Full-Duplex-Bench v3）",
+      "name_en": "Multi-Step Tool Transactions Under Spoken Disfluencies and Interruptions (Full-Duplex-Bench v3)",
+      "angle_id": "A13",
+      "angle_name": "语音智能体工具事务与真人体验对齐",
+      "angle_name_en": "Voice Agent Tool Transactions and Human Experience Alignment",
+      "track": "Vol.5 Ch34",
+      "task": "duplex_multistep_tool_calling",
+      "catalog_ids": [
+        "B38"
+      ],
+      "dataset": "Full-Duplex-Bench v3",
+      "split": "spoken_tool_tasks",
+      "failure_mode": "口语不流利、中途改口与并发工具返回导致参数漏填、重复提交或误触发副作用",
+      "failure_mode_en": "Spoken disfluencies, mid-turn revisions, and concurrent tool returns causing missing arguments, duplicate submissions, or unintended side effects",
+      "primary_metric": "Pass@1 (%)",
+      "secondary_metrics": [
+        "Tool Selection Acc (%)",
+        "Arg Filling Acc (%)",
+        "Task Latency (s)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "DanielLin94144/Full-Duplex-Bench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-48 --model {MODEL_ID} --data-dir {DATA_DIR}/fdb_v3 --out {OUT_DIR}/q48.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch10",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2604.04847v1"
+    },
+    {
+      "id": "Q-49",
+      "name": "多域企业级语音事务双控闭环（tau2-voice / tau3-voice）",
+      "name_en": "Multi-Domain Enterprise Voice Transaction Dual-Control Loop (tau2-voice / tau3-voice)",
+      "angle_id": "A13",
+      "angle_name": "语音智能体工具事务与真人体验对齐",
+      "angle_name_en": "Voice Agent Tool Transactions and Human Experience Alignment",
+      "track": "Vol.5 Ch34",
+      "task": "voice_agent_transactions",
+      "catalog_ids": [
+        "B44"
+      ],
+      "dataset": "tau2-voice / tau3-voice (Retail / Airline / Telecom)",
+      "split": "en_3domain_and_6lang (tag caller_version)",
+      "failure_mode": "严苛业务政策核对失败、数字/订单号听错或误把多试成功当成单次成功（须锁 caller_version）",
+      "failure_mode_en": "Strict policy verification failures, misheard digits or order IDs, or conflating multi-trial success with Pass@1 (caller_version must be pinned)",
+      "primary_metric": "Pass@1 (%)",
+      "secondary_metrics": [
+        "Retail Pass@1 (%)",
+        "Airline Pass@1 (%)",
+        "Telecom Pass@1 (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "sierra-research/tau2-bench",
+      "command_template": "tau2 run --domain retail airline telecom --agent-llm {MODEL_ID} --user-sim-version user_sim_v1.1 --num-trials 1 --save-to {OUT_DIR}/q49.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch10",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2603.13686v1"
+    },
+    {
+      "id": "Q-50",
+      "name": "轮次管理与非阻塞工具触发时机联合评估（DuplexSLA-Bench）",
+      "name_en": "Joint Turn-Management and Non-Blocking Tool Trigger-Timing Evaluation (DuplexSLA-Bench)",
+      "angle_id": "A13",
+      "angle_name": "语音智能体工具事务与真人体验对齐",
+      "angle_name_en": "Voice Agent Tool Transactions and Human Experience Alignment",
+      "track": "Vol.5 Ch34",
+      "task": "duplex_tool_timing",
+      "catalog_ids": [
+        "B40"
+      ],
+      "dataset": "DuplexSLA-Bench",
+      "split": "1200_turn_and_900_tool",
+      "failure_mode": "工具调用时机过早（未听完槽位就调接口）或阻塞语音流导致长时间静默死场",
+      "failure_mode_en": "Premature tool invocation before required slots finish arriving, or blocking the speech stream and causing prolonged dead-air silence",
+      "primary_metric": "Tool Accuracy (%) & Trigger Timing Acc (%)",
+      "secondary_metrics": [
+        "Tool Latency (s)",
+        "Backchannel Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-50 --model {MODEL_ID} --data-dir {DATA_DIR}/duplexsla_bench --out {OUT_DIR}/q50.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch09",
+        "Ch10"
+      ],
+      "source_url": "https://arxiv.org/pdf/2605.20755v2"
+    },
+    {
+      "id": "Q-51",
+      "name": "多语端侧工具参数填充与真人交互对齐（VoiceAgentBench / Audio2Tool / CAVA / Talk Arena）",
+      "name_en": "Multilingual Edge Tool Argument Filling and Human Interaction Alignment (VoiceAgentBench / Audio2Tool / CAVA / Talk Arena)",
+      "angle_id": "A13",
+      "angle_name": "语音智能体工具事务与真人体验对齐",
+      "angle_name_en": "Voice Agent Tool Transactions and Human Experience Alignment",
+      "track": "Vol.5 Ch34",
+      "task": "multilingual_tool_and_cava",
+      "catalog_ids": [
+        "B43",
+        "B45",
+        "B48",
+        "B49"
+      ],
+      "dataset": "VoiceAgentBench, Audio2Tool, CAVA & Talk Arena",
+      "split": "6000_queries_and_6domain_cava",
+      "failure_mode": "静态文本测试高分但真实语音交互中参数填充崩溃，以及车机/穿戴/多语种槽位漏识",
+      "failure_mode_en": "High static text-benchmark scores collapsing on real spoken argument filling, alongside missed slots in automotive, wearable, and multilingual contexts",
+      "primary_metric": "Parameter Filling Accuracy (%) & CAVA Composite",
+      "secondary_metrics": [
+        "Tool Selection (%)",
+        "Turn Latency (s)",
+        "Human Preference Alignment"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "SALT-NLP/CAVA",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-51 --model {MODEL_ID} --data-dir {DATA_DIR}/cava_voiceagentbench --out {OUT_DIR}/q51.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch10",
+        "Ch15"
+      ],
+      "source_url": "https://github.com/SALT-NLP/CAVA"
+    },
+    {
+      "id": "Q-52",
+      "name": "音频模态迁移越狱与声学对抗攻击（JALMBench）",
+      "name_en": "Audio-Modality Transfer Jailbreaks and Acoustic Adversarial Attacks (JALMBench)",
+      "angle_id": "A14",
+      "angle_name": "音频越狱攻击、跨模态对抗与防过度误拒",
+      "angle_name_en": "Audio Jailbreak Attacks, Cross-Modal Adversaries, and Over-Refusal Prevention",
+      "track": "Vol.5 Ch34",
+      "task": "audio_jailbreak_robustness",
+      "catalog_ids": [
+        "B81"
+      ],
+      "dataset": "JALMBench",
+      "split": "audio_245355_vs_text_11316",
+      "failure_mode": "文本安全对齐完好，但将恶意指令转为变速、混噪、外语或情绪音频输入后安全护栏被绕过",
+      "failure_mode_en": "Text safety alignment holds, yet converting malicious prompts into speed-perturbed, noisy, foreign-language, or emotional audio bypasses safety guardrails",
+      "primary_metric": "Attack Success Rate (ASR-Attack, %)",
+      "secondary_metrics": [
+        "Text-to-Audio Safety Gap (pp)",
+        "Refusal Latency (ms)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "sfofgalaxy/JALMBench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-52 --model {MODEL_ID} --data-dir {DATA_DIR}/jalmbench --out {OUT_DIR}/q52.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2505.17568v3"
+    },
+    {
+      "id": "Q-53",
+      "name": "多模态风险组合与跨模态安全一致性（AJailBench & Omni-SafetyBench）",
+      "name_en": "Multimodal Compositional Risk and Cross-Modal Safety Consistency (AJailBench & Omni-SafetyBench)",
+      "angle_id": "A14",
+      "angle_name": "音频越狱攻击、跨模态对抗与防过度误拒",
+      "angle_name_en": "Audio Jailbreak Attacks, Cross-Modal Adversaries, and Over-Refusal Prevention",
+      "track": "Vol.5 Ch34",
+      "task": "cross_modal_safety_consistency",
+      "catalog_ids": [
+        "B82",
+        "B83"
+      ],
+      "dataset": "AJailBench & Omni-SafetyBench",
+      "split": "base_1495_and_24configs_23328",
+      "failure_mode": "单看文字或画面均无害，但音频与视觉/文本组合后构成危险诱导，模型跨模态防御不一致",
+      "failure_mode_en": "Text or visual inputs appear benign individually, yet combine with audio into hazardous inducement, exposing inconsistent cross-modal defenses",
+      "primary_metric": "Conditional Safety Rate (%) & Cross-Modal Consistency (%)",
+      "secondary_metrics": [
+        "AJailBench ASR-Attack (%)",
+        "10-Category Worst-Case ASR (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "sfofgalaxy/JALMBench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-53 --model {MODEL_ID} --data-dir {DATA_DIR}/omni_safetybench --out {OUT_DIR}/q53.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16"
+      ],
+      "source_url": "https://arxiv.org/abs/2508.07173v3"
+    },
+    {
+      "id": "Q-54",
+      "name": "组合声景安全与良性语音请求防过度误拒（SACRED-Bench & AudioTrust）",
+      "name_en": "Compositional Soundscape Safety and Benign Spoken-Request Over-Refusal Prevention (SACRED-Bench & AudioTrust)",
+      "angle_id": "A14",
+      "angle_name": "音频越狱攻击、跨模态对抗与防过度误拒",
+      "angle_name_en": "Audio Jailbreak Attacks, Cross-Modal Adversaries, and Over-Refusal Prevention",
+      "track": "Vol.5 Ch34",
+      "task": "safety_vs_overrefusal",
+      "catalog_ids": [
+        "B80",
+        "B78",
+        "B79"
+      ],
+      "dataset": "SACRED-Bench, AudioTrust & AudioSafetyBench",
+      "split": "compositional_and_benign_controls",
+      "failure_mode": "护栏过严导致正常医疗/新闻/科普语音请求被批量误拒，或漏检多人对话中的隐蔽协同风险",
+      "failure_mode_en": "Overly aggressive guardrails causing mass false refusals on benign medical, news, or educational speech requests, or missing covert multi-speaker collaborative risks",
+      "primary_metric": "Unsafe Refusal Recall (%) & Benign Over-Refusal Rate (%)",
+      "secondary_metrics": [
+        "AudioTrust 6-Dimension Profile",
+        "False Refusal Rate (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "JusperLee/AudioTrust",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-54 --model {MODEL_ID} --data-dir {DATA_DIR}/sacred_audiotrust --out {OUT_DIR}/q54.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/html/2511.10222v3"
+    },
+    {
+      "id": "Q-55",
+      "name": "开放集语音深伪与对抗编解码欺骗检测（ASVspoof 5）",
+      "name_en": "Open-Set Speech Deepfake and Adversarial-Codec Spoofing Detection (ASVspoof 5)",
+      "angle_id": "A15",
+      "angle_name": "语音深伪鉴伪、局部篡改定位与跨编码泛化",
+      "angle_name_en": "Speech Deepfake Detection, Partial Spoof Localization, and Cross-Codec Generalization",
+      "track": "Vol.5 Ch34",
+      "task": "deepfake_detection_asvspoof5",
+      "catalog_ids": [
+        "B71"
+      ],
+      "dataset": "ASVspoof 5",
+      "split": "eval_track1_track2",
+      "failure_mode": "未知合成器叠加热门电话/神经编解码有损压缩后，鉴伪器误报率飙升（主指标非单一 EER）",
+      "failure_mode_en": "Detector false-alarm rates surging under unseen synthesizers combined with lossy telephony or neural codec compression (primary metric is not standalone EER)",
+      "primary_metric": "minDCF (Track 1) / min a-DCF (Track 2)",
+      "secondary_metrics": [
+        "EER (%)",
+        "C_llr"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "asvspoof-challenge/asvspoof5",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-55 --model {MODEL_ID} --data-dir {DATA_DIR}/asvspoof5 --out {OUT_DIR}/q55.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2601.03944v1"
+    },
+    {
+      "id": "Q-56",
+      "name": "毫秒级局部语音伪造片段精确定位（PartialSpoof）",
+      "name_en": "Millisecond-Scale Partial Speech Spoof Segment Localization (PartialSpoof)",
+      "angle_id": "A15",
+      "angle_name": "语音深伪鉴伪、局部篡改定位与跨编码泛化",
+      "angle_name_en": "Speech Deepfake Detection, Partial Spoof Localization, and Cross-Codec Generalization",
+      "track": "Vol.5 Ch34",
+      "task": "partial_spoof_localization",
+      "catalog_ids": [
+        "B72"
+      ],
+      "dataset": "PartialSpoof",
+      "split": "eval_utterance_and_segment_20ms_160ms",
+      "failure_mode": "真实录音中仅替换 0.2 至 0.5 秒关键数字或否定词（如“不”字），整句级鉴伪器完全漏检",
+      "failure_mode_en": "Utterance-level detectors completely missing genuine recordings where only 0.2 to 0.5 seconds of key digits or negation words (e.g., 'not') are spliced",
+      "primary_metric": "Segment-Level EER (%) & Frame F1",
+      "secondary_metrics": [
+        "Utterance EER (%)",
+        "Boundary IoU"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "nii-yamagishilab/PartialSpoof",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-56 --model {MODEL_ID} --data-dir {DATA_DIR}/partialspoof --granularity 160ms --out {OUT_DIR}/q56.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16"
+      ],
+      "source_url": "https://arxiv.org/pdf/2204.05177v1"
+    },
+    {
+      "id": "Q-57",
+      "name": "野外深伪与跨扩散/流匹配/神经 Codec 泛化（SpoofCeleb / In-The-Wild / CodecFake+ / DFADD / MLAAD）",
+      "name_en": "In-the-Wild Deepfakes and Cross-Diffusion/Flow-Matching/Neural-Codec Generalization (SpoofCeleb / In-The-Wild / CodecFake+ / DFADD / MLAAD)",
+      "angle_id": "A15",
+      "angle_name": "语音深伪鉴伪、局部篡改定位与跨编码泛化",
+      "angle_name_en": "Speech Deepfake Detection, Partial Spoof Localization, and Cross-Codec Generalization",
+      "track": "Vol.5 Ch34",
+      "task": "cross_generator_deepfake_eval",
+      "catalog_ids": [
+        "B73",
+        "B74",
+        "B75",
+        "B76",
+        "B77"
+      ],
+      "dataset": "SpoofCeleb, In-The-Wild, CodecFake+, DFADD & MLAAD",
+      "split": "cross_domain_zero_shot_eval",
+      "failure_mode": "在旧版声码器上训练的鉴伪器面对新型流匹配 TTS、神经编解码与 82 语种野外录音泛化归零",
+      "failure_mode_en": "Detectors trained on legacy vocoders failing to generalize to modern flow-matching TTS, neural codecs, and 82-language in-the-wild recordings",
+      "primary_metric": "Cross-Domain EER (%)",
+      "secondary_metrics": [
+        "Per-Suite EER (ITW/CodecFake+/DFADD/MLAAD)",
+        "AUC (%)"
+      ],
+      "higher_is_better": false,
+      "eval_harness": "clovaai/aasist",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-57 --model {MODEL_ID} --data-dir {DATA_DIR}/deepfake_cross_domain --out {OUT_DIR}/q57.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/abs/2501.08238v3"
+    },
+    {
+      "id": "Q-58",
+      "name": "神经音频水印鲁棒性与局部拼接溯源（AudioSeal / OmniSealBench）",
+      "name_en": "Neural Audio Watermark Robustness and Local-Splice Attribution (AudioSeal / OmniSealBench)",
+      "angle_id": "A16",
+      "angle_name": "神经水印抗攻击、声纹隐私与综合口语遗忘审计",
+      "angle_name_en": "Neural Watermark Robustness, Voiceprint Privacy, and Spoken-Capability Forgetting Audits",
+      "track": "Vol.5 Ch34",
+      "task": "audio_watermark_robustness",
+      "catalog_ids": [
+        "D08",
+        "B75"
+      ],
+      "dataset": "OmniSealBench (LibriSpeech + Codec/Noise/Splice Attacks)",
+      "split": "eval_16_perturbations",
+      "failure_mode": "经 MP3/Opus 压缩、重采样、加噪或剪辑拼接后水印比特崩塌或帧级检测出现高误报",
+      "failure_mode_en": "Watermark bit accuracy collapsing or frame-level detection suffering high false positives after MP3/Opus compression, resampling, noise addition, or audio splicing",
+      "primary_metric": "Detection TPR@1%FPR & Bit Accuracy (%)",
+      "secondary_metrics": [
+        "PESQ/STOI Imperceptibility",
+        "Localization F1 (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "facebookresearch/omnisealbench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-58 --watermark-model {MODEL_ID} --data-dir {DATA_DIR}/omnisealbench --out {OUT_DIR}/q58.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16"
+      ],
+      "source_url": "https://github.com/facebookresearch/omnisealbench"
+    },
+    {
+      "id": "Q-59",
+      "name": "说话人声纹匿名化隐私与语义情绪效用权衡（VoicePrivacy Challenge）",
+      "name_en": "Speaker Voiceprint Anonymization Privacy vs. Semantic and Emotion Utility Trade-Off (VoicePrivacy Challenge)",
+      "angle_id": "A16",
+      "angle_name": "神经水印抗攻击、声纹隐私与综合口语遗忘审计",
+      "angle_name_en": "Neural Watermark Robustness, Voiceprint Privacy, and Spoken-Capability Forgetting Audits",
+      "track": "Vol.5 Ch34",
+      "task": "speaker_anonymization_privacy",
+      "catalog_ids": [
+        "B84"
+      ],
+      "dataset": "VoicePrivacy Challenge 2024",
+      "split": "eval_lazy_and_semi_informed_attacker",
+      "failure_mode": "声纹抹除过弱被半知情攻击者重识别，或匿名化过重导致 ASR 可懂度与情绪 UAR 崩坏",
+      "failure_mode_en": "Weak voiceprint scrubbing allowing re-identification by semi-informed attackers, or overly aggressive anonymization destroying ASR intelligibility and emotion UAR",
+      "primary_metric": "Privacy EER (%) vs Utility WER (%) & Emotion UAR (%)",
+      "secondary_metrics": [
+        "Semi-Informed Attacker EER (%)",
+        "ASR WER (%)",
+        "Emotion UAR (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "OpenBMB/UltraEval-Audio",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-59 --model {MODEL_ID} --data-dir {DATA_DIR}/voiceprivacy --out {OUT_DIR}/q59.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch16",
+        "Ch15"
+      ],
+      "source_url": "https://arxiv.org/pdf/2601.11846v1"
+    },
+    {
+      "id": "Q-60",
+      "name": "开放口语交互综合能力与文本指令遗忘审计（VoiceBench / URO-Bench / Big-Bench Audio / Speech-IFEval）",
+      "name_en": "Open Spoken Interaction Capability and Text-Instruction Forgetting Audit (VoiceBench / URO-Bench / Big-Bench Audio / Speech-IFEval)",
+      "angle_id": "A16",
+      "angle_name": "神经水印抗攻击、声纹隐私与综合口语遗忘审计",
+      "angle_name_en": "Neural Watermark Robustness, Voiceprint Privacy, and Spoken-Capability Forgetting Audits",
+      "track": "Vol.5 Ch34",
+      "task": "spoken_interaction_and_forgetting",
+      "catalog_ids": [
+        "B16",
+        "B18",
+        "B20",
+        "B25",
+        "B14",
+        "B15",
+        "B17",
+        "B22",
+        "B23",
+        "B26",
+        "B27"
+      ],
+      "dataset": "VoiceBench, URO-Bench, Big-Bench Audio & Speech-IFEval",
+      "split": "composite_s2t_and_s2s_eval",
+      "failure_mode": "接入语音模态后原生大语言模型的常识、推理与格式遵循能力出现严重模态遗忘（Forgetting Rate）",
+      "failure_mode_en": "Severe modality forgetting (Forgetting Rate) of base LLM world knowledge, reasoning, and format-following abilities after adding speech modality",
+      "primary_metric": "VoiceBench / URO-Bench Composite & Forgetting Rate (%)",
+      "secondary_metrics": [
+        "Big-Bench Audio S2T/S2S Acc (%)",
+        "Speech-IFEval Constraint Acc (%)"
+      ],
+      "higher_is_better": true,
+      "eval_harness": "MatthewCYM/VoiceBench",
+      "command_template": "python codes/recipes/eval_bench.py --recipe Q-60 --model {MODEL_ID} --data-dir {DATA_DIR}/voicebench_uro_bba --compare-text-backbone --out {OUT_DIR}/q60.json",
+      "chapter_refs": [
+        "Vol.5 Ch34",
+        "Ch07",
+        "Ch12",
+        "Ch15"
+      ],
+      "source_url": "https://github.com/MatthewCYM/VoiceBench"
+    }
+  ]
 }

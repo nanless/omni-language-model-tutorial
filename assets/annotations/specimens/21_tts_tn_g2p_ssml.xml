@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TTS Text Frontend (TN -> G2P Polyphone Disambiguation -> Prosody #1-#4 -> W3C SSML 1.1) Specimen
+  Anchor: AISHELL-3 (D25) 4-level prosody hierarchy & W3C SSML 1.1 production override contract (Q-60)
+  Pitfall 1: Chinese polyphones require context-sensitive G2P disambiguation:
+             "银行(yin2 hang2)行长(hang2 zhang3)" uses hang2, NOT xing2, whereas "行动(xing2 dong4)计划可行(ke3 xing2)" uses xing2.
+             <phoneme> provides a deterministic production hotfix when neural G2P misreads rare names or homographs.
+  Pitfall 2: 4 prosody boundaries (#1 prosodic word 40ms, #2 prosodic phrase 120ms, #3 intonational phrase 260ms, #4 sentence 500ms)
+             govern breathing rhythm and prevent flat robotic cadence.
+  Pitfall 3: Text Normalization (TN) must expand dates ("2026-05-12"), currencies ("$3.25 million"), fractions ("3/4"),
+             and phone digits ("400-820-8820") before acoustic generation; skipping TN causes character-by-character mispronunciation.
+-->
+<speak version="1.1"
+       xmlns="http://www.w3.org/2001/10/synthesis"
+       xml:lang="zh-CN">
+  <p>
+    <s>
+      <!-- Prosody #1..#4 markup: "2026年5月12日#2，银行#1行长#2表示#1新行动#1计划#1可行#4。" -->
+      <say-as interpret-as="date" format="ymd">2026-05-12</say-as>
+      <break time="120ms" strength="weak"/>
+      <phoneme alphabet="x-pinyin" ph="yin2 hang2">银行</phoneme>
+      <break time="40ms" strength="x-weak"/>
+      <phoneme alphabet="x-pinyin" ph="hang2 zhang3">行长</phoneme>
+      <break time="120ms" strength="weak"/>
+      <prosody rate="95%" pitch="+2st">正式宣布</prosody>
+      <break time="40ms" strength="x-weak"/>
+      新
+      <phoneme alphabet="x-pinyin" ph="xing2 dong4">行动</phoneme>
+      方案完全
+      <phoneme alphabet="x-pinyin" ph="ke3 xing2">可行</phoneme>
+      ，如需核实请致电
+      <say-as interpret-as="telephone">400-820-8820</say-as>
+      。
+      <break time="500ms" strength="strong"/>
+    </s>
+    <s xml:lang="en-US">
+      <!-- Code-switching, financial TN, fraction TN, and English homograph ("read" past /ɹɛd/ vs present /ɹiːd/) -->
+      Revenue reached
+      <say-as interpret-as="currency">$3.25 million</say-as>
+      <break time="120ms" strength="weak"/>
+      covering
+      <say-as interpret-as="fraction">3/4</say-as>
+      of the annual target
+      <break time="260ms" strength="medium"/>
+      after the board
+      <phoneme alphabet="ipa" ph="ɹɛd">read</phoneme>
+      the Q4 audit report.
+      <break time="500ms" strength="strong"/>
+    </s>
+  </p>
+</speak>

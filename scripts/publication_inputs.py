@@ -35,7 +35,7 @@ def _paper_figure_assets(root: Path) -> list[Path]:
         rel = Path(raw_path)
         if rel.is_absolute() or ".." in rel.parts:
             raise ValueError(f"Unsafe paper figure path in figures/papers/MANIFEST.json: {raw_path!r}")
-        candidate = root / rel if len(rel.parts) > 1 else papers_dir / rel.name
+        candidate = root / rel if rel.as_posix().startswith("figures/papers/") else papers_dir / rel
         if candidate not in seen:
             seen.add(candidate)
             images.append(candidate)

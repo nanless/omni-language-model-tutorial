@@ -1,0 +1,118 @@
+{
+  "file_metadata": {
+    "title": "Waltz Modulation Study (C major to D major at 6.0s, 3/4 time)",
+    "artist": "Omni Tutorial Pedagogical Specimen",
+    "release": "MusicBench (D75) & MuChoMusic (B66) Format Anchor",
+    "duration": 12.0,
+    "identifiers": {
+      "specimen_id": "19_music_jams_abc",
+      "anchor_question": "Q-52"
+    },
+    "jams_version": "0.3.4"
+  },
+  "annotations": [
+    {
+      "annotation_metadata": {
+        "curator": {"name": "omni-language-model-tutorial", "email": "tutorial@example.org"},
+        "version": "1.0",
+        "corpus": "MusicBench_Pedagogical_Specimen",
+        "annotator": {"method": "symbolic_score_alignment"},
+        "annotation_tools": "jams-0.3.4",
+        "annotation_rules": "Exact beat, chord, key modulation, and tempo boundaries",
+        "validation": "Strict JAMS JSON schema validated",
+        "data_source": "Pedagogical symbolic transcription"
+      },
+      "namespace": "key_mode",
+      "data": [
+        {"time": 0.0, "duration": 6.0, "value": "C:major", "confidence": 1.0},
+        {"time": 6.0, "duration": 6.0, "value": "D:major", "confidence": 1.0}
+      ],
+      "sandbox": {"modulation_semitones": 2, "pitfall": "Speech-only Whisper encoders miss the +2 semitone modulation at 6.0s."},
+      "time": 0.0,
+      "duration": 12.0
+    },
+    {
+      "annotation_metadata": {
+        "curator": {"name": "omni-language-model-tutorial", "email": "tutorial@example.org"},
+        "version": "1.0",
+        "corpus": "MusicBench_Pedagogical_Specimen",
+        "annotator": {"method": "symbolic_score_alignment"},
+        "annotation_tools": "jams-0.3.4",
+        "annotation_rules": "Harte chord shorthand",
+        "validation": "Strict JAMS JSON schema validated",
+        "data_source": "Pedagogical symbolic transcription"
+      },
+      "namespace": "chord",
+      "data": [
+        {"time": 0.0, "duration": 1.5, "value": "C:maj", "confidence": 1.0},
+        {"time": 1.5, "duration": 1.5, "value": "F:maj", "confidence": 1.0},
+        {"time": 3.0, "duration": 1.5, "value": "G:7", "confidence": 1.0},
+        {"time": 4.5, "duration": 1.5, "value": "C:maj", "confidence": 1.0},
+        {"time": 6.0, "duration": 1.5, "value": "D:maj", "confidence": 1.0},
+        {"time": 7.5, "duration": 1.5, "value": "G:maj", "confidence": 1.0},
+        {"time": 9.0, "duration": 1.5, "value": "A:7", "confidence": 1.0},
+        {"time": 10.5, "duration": 1.5, "value": "D:maj", "confidence": 1.0}
+      ],
+      "sandbox": {},
+      "time": 0.0,
+      "duration": 12.0
+    },
+    {
+      "annotation_metadata": {
+        "curator": {"name": "omni-language-model-tutorial", "email": "tutorial@example.org"},
+        "version": "1.0",
+        "corpus": "MusicBench_Pedagogical_Specimen",
+        "annotator": {"method": "symbolic_score_alignment"},
+        "annotation_tools": "jams-0.3.4",
+        "annotation_rules": "3/4 waltz meter at 120 BPM (0.5 s per beat, 1.5 s per measure)",
+        "validation": "Strict JAMS JSON schema validated",
+        "data_source": "Pedagogical symbolic transcription"
+      },
+      "namespace": "beat",
+      "data": [
+        {"time": 0.0, "duration": 0.0, "value": 1, "confidence": 1.0},
+        {"time": 0.5, "duration": 0.0, "value": 2, "confidence": 1.0},
+        {"time": 1.0, "duration": 0.0, "value": 3, "confidence": 1.0},
+        {"time": 1.5, "duration": 0.0, "value": 1, "confidence": 1.0},
+        {"time": 2.0, "duration": 0.0, "value": 2, "confidence": 1.0},
+        {"time": 2.5, "duration": 0.0, "value": 3, "confidence": 1.0},
+        {"time": 6.0, "duration": 0.0, "value": 1, "confidence": 1.0},
+        {"time": 6.5, "duration": 0.0, "value": 2, "confidence": 1.0},
+        {"time": 7.0, "duration": 0.0, "value": 3, "confidence": 1.0}
+      ],
+      "sandbox": {"time_signature": "3/4", "vocal_offbeat_lag_beats": 0.5, "pitfall": "Audio-blind LLMs guess 4/4 by prior; CQT/MERT + beat tracking exposes 3/4 meter."},
+      "time": 0.0,
+      "duration": 12.0
+    },
+    {
+      "annotation_metadata": {
+        "curator": {"name": "omni-language-model-tutorial", "email": "tutorial@example.org"},
+        "version": "1.0",
+        "corpus": "MusicBench_Pedagogical_Specimen",
+        "annotator": {"method": "symbolic_score_alignment"},
+        "annotation_tools": "jams-0.3.4",
+        "annotation_rules": "BPM tempo tracking",
+        "validation": "Strict JAMS JSON schema validated",
+        "data_source": "Pedagogical symbolic transcription"
+      },
+      "namespace": "tempo",
+      "data": [
+        {"time": 0.0, "duration": 12.0, "value": 120.0, "confidence": 1.0}
+      ],
+      "sandbox": {},
+      "time": 0.0,
+      "duration": 12.0
+    }
+  ],
+  "sandbox": {
+    "abc_notation": "X:1\nT:Waltz Modulation Study\nM:3/4\nL:1/4\nQ:1/4=120\nK:C\nC E G | F A c | G B d | c2 z |\nK:D\nD F A | G B d | A c e | d2 z |]",
+    "midi_events_sample": [
+      {"onset_s": 0.0, "offset_s": 0.5, "pitch_midi": 60, "note_name": "C4", "velocity": 84},
+      {"onset_s": 0.5, "offset_s": 1.0, "pitch_midi": 64, "note_name": "E4", "velocity": 76},
+      {"onset_s": 1.0, "offset_s": 1.5, "pitch_midi": 67, "note_name": "G4", "velocity": 78},
+      {"onset_s": 6.0, "offset_s": 6.5, "pitch_midi": 62, "note_name": "D4", "velocity": 86},
+      {"onset_s": 6.5, "offset_s": 7.0, "pitch_midi": 66, "note_name": "F#4", "velocity": 80},
+      {"onset_s": 7.0, "offset_s": 7.5, "pitch_midi": 69, "note_name": "A4", "velocity": 82}
+    ]
+  }
+}

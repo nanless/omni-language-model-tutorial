@@ -1,18 +1,453 @@
 {
   "schema_version": "3.0",
   "manifest_type": "annotation_specimens",
-  "description": "Manifest of real-format audio/speech annotation specimens (RTTM, TextGrid, CTM, JSONL, WebDataset tar metadata) for v3 data-engineering modules.",
+  "description": "Manifest of 21 real-format audio/speech annotation specimens (Kaldi, Lhotse, Praat TextGrid, NIST RTTM, STM/CTM, AVA-VAD, AudioSet Strong, WebVTT, Full-Duplex, WebDataset/Megatron, Audio-CoT Mask, MCP Rollback, DPO Counterfactual, RLVR Rubrics, Red-Team/PartialSpoof, WebRTC Telemetry, Hotword Diff, SOT vs RTTM, Music JAMS/ABC, AVSR Lip ROI, TTS SSML) for v3 data-engineering modules.",
   "required_item_fields": [
     "id",
+    "file",
     "path",
     "format",
     "task",
     "chapter_refs",
+    "sim_tab",
+    "title_zh",
+    "title_en",
+    "key_pitfall_zh",
+    "key_pitfall_en",
     "license",
     "source_url",
     "sha256",
     "bytes"
   ],
-  "count": 0,
-  "specimens": []
+  "count": 21,
+  "total_bytes": 60502,
+  "specimens": [
+    {
+      "id": "SPEC-01",
+      "file": "01_kaldi_utt2spk_text.txt",
+      "format": "kaldi_text_dir",
+      "task": "asr_data_preparation",
+      "chapter_refs": [
+        "Ch06",
+        "Ch29"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "Kaldi 经典四件套（wav.scp / segments / utt2spk / text）",
+      "title_en": "Kaldi Classic Four-File Data Directory (wav.scp / segments / utt2spk / text)",
+      "key_pitfall_zh": "wav.scp 末尾管道符 '|' 流式重采样免磁盘翻倍；utt_id 须以 spk_id 开头且全表按 LC_ALL=C 排序。",
+      "key_pitfall_en": "Trailing '|' in wav.scp streams resampling without disk duplication; utt_id must start with spk_id and sort under LC_ALL=C.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://kaldi-asr.org/doc/data_prep.html",
+      "path": "assets/annotations/specimens/01_kaldi_utt2spk_text.txt",
+      "bytes": 3092,
+      "sha256": "db3928957aba9de4e38cbde06a1bb7a7efcb78452446b7f324d7849566b47f79"
+    },
+    {
+      "id": "SPEC-02",
+      "file": "02_lhotse_cutset.jsonl",
+      "format": "lhotse_cutset_jsonl",
+      "task": "dynamic_bucketing_and_mixing",
+      "chapter_refs": [
+        "Ch23",
+        "Ch29"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "Lhotse CutSet 与 MixedCut 在线动态混噪 JSONL",
+      "title_en": "Lhotse CutSet and On-the-Fly MixedCut JSONL",
+      "key_pitfall_zh": "supervisions[0].start=0.0 是相对当前 Cut 起点的偏移而非录音绝对时刻；MixedCut 零磁盘膨胀动态混噪。",
+      "key_pitfall_en": "supervisions[0].start=0.0 is relative to the Cut start, not absolute recording time; MixedCut mixes noise lazily with zero disk bloat.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://github.com/lhotse-speech/lhotse",
+      "path": "assets/annotations/specimens/02_lhotse_cutset.jsonl",
+      "bytes": 3416,
+      "sha256": "625af48758af05f861a9dbaac4dc7b16c2a169151a392ed59f5190e1812aaf07"
+    },
+    {
+      "id": "SPEC-03",
+      "file": "03_praat.TextGrid",
+      "format": "praat_textgrid",
+      "task": "forced_alignment_phonetics",
+      "chapter_refs": [
+        "Ch08",
+        "Ch29"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "Praat ooTextFile TextGrid（词级 + 音素级双 IntervalTier）",
+      "title_en": "Praat ooTextFile TextGrid (Word and Phone IntervalTiers)",
+      "key_pitfall_zh": "IntervalTier 相邻区间必须严丝合缝（上一格 xmax 严格等于下一格 xmin），ARPAbet 末尾 1/2/0 标注主次重音。",
+      "key_pitfall_en": "Adjacent IntervalTier spans must be contiguous (prev xmax == next xmin); ARPAbet trailing 1/2/0 marks lexical stress.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://www.fon.hum.uva.nl/praat/manual/TextGrid_file_formats.html",
+      "path": "assets/annotations/specimens/03_praat.TextGrid",
+      "bytes": 3627,
+      "sha256": "1e4145ca0c0b11dde6d46a68d12e21014722d163782b524f9d0b0b986ded93f0"
+    },
+    {
+      "id": "SPEC-04",
+      "file": "04_nist_diarization.rttm",
+      "format": "nist_rttm",
+      "task": "speaker_diarization",
+      "chapter_refs": [
+        "Ch09",
+        "Ch29"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "NIST RTTM 10 列说话人日志（含多方重叠抢话）",
+      "title_en": "NIST 10-Column RTTM Speaker Diarization with Overlaps",
+      "key_pitfall_zh": "第 5 列 tdur 是持续时长而非结束时刻（end = tbeg + tdur）；评测 DER 须明标 collar=0.0 s 且包含重叠。",
+      "key_pitfall_en": "Column 5 (tdur) is duration, NOT end time (end = tbeg + tdur); report DER with explicit collar=0.0 s including overlaps.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://github.com/nryant/dscore",
+      "path": "assets/annotations/specimens/04_nist_diarization.rttm",
+      "bytes": 2032,
+      "sha256": "628b5fffea3d8424fc760b671d2677807207702dc43dc2e590b0fb7421d88aac"
+    },
+    {
+      "id": "SPEC-05",
+      "file": "05_stm_ctm_eval.txt",
+      "format": "nist_stm_ctm",
+      "task": "meeting_asr_scoring",
+      "chapter_refs": [
+        "Ch08",
+        "Ch29"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "NIST STM 参考与 CTM 词级识别置信度对照",
+      "title_en": "NIST STM Reference and CTM Word-Level Hypothesis with Confidence",
+      "key_pitfall_zh": "STM 第 4-5 列是 (Begin, End)，CTM 第 3-4 列却是 (Begin, Dur)；重叠区置信度骤降是二次重打分关键信号。",
+      "key_pitfall_en": "STM columns 4-5 store (Begin, End) while CTM columns 3-4 store (Begin, Duration); confidence collapse in overlaps signals rescoring.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://github.com/fgnt/meeteval",
+      "path": "assets/annotations/specimens/05_stm_ctm_eval.txt",
+      "bytes": 1823,
+      "sha256": "ab0907c9931f35d7565f167898d5448934fbe7dfb61c831e72600f030422ebf8"
+    },
+    {
+      "id": "SPEC-06",
+      "file": "06_ava_vad_audacity.txt",
+      "format": "ava_vad_csv_and_audacity_labels",
+      "task": "voice_activity_detection",
+      "chapter_refs": [
+        "Ch03",
+        "Ch29"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "AVA-Speech 4 类 VAD 精标与 Audacity 标签对照",
+      "title_en": "AVA-Speech 4-Class Dense VAD CSV and Audacity Labels",
+      "key_pitfall_zh": "拆分带音乐/带噪人声以暴露 BGM 误检；20 ms 帧移换算 f = floor(t_ms / 20)，混用秒与毫秒直接训废 VAD。",
+      "key_pitfall_en": "Separates SPEECH_WITH_MUSIC/NOISE from CLEAN_SPEECH; at 20 ms hop f = floor(t_ms / 20) — unit mismatch ruins frame BCE training.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://research.google.com/ava/download/ava_speech_labels_v1.csv",
+      "path": "assets/annotations/specimens/06_ava_vad_audacity.txt",
+      "bytes": 1432,
+      "sha256": "ba7ca80c3ec53b3c077362bc157c94daaaccc38a373b70a6897103089cc1b280"
+    },
+    {
+      "id": "SPEC-07",
+      "file": "07_audioset_strong.tsv",
+      "format": "audioset_strong_tsv",
+      "task": "polyphonic_sound_event_detection",
+      "chapter_refs": [
+        "Ch10",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "AudioSet Strong 0.1 s 多音轨强标事件 TSV",
+      "title_en": "AudioSet Strong 0.1s Polyphonic Sound Event Detection TSV",
+      "key_pitfall_zh": "segment_id 编码源视频与毫秒起点，允许同一时间窗内多事件并发（Polyphonic SED），需区分抽象父类与叶节点。",
+      "key_pitfall_en": "segment_id encodes source ID and millisecond offset; overlapping rows model polyphonic SED and require ontology DAG awareness.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://research.google.com/audioset/download_strong.html",
+      "path": "assets/annotations/specimens/07_audioset_strong.tsv",
+      "bytes": 1862,
+      "sha256": "99bbdd39888ed67258ae52314a3b549639f436003238de48aeab8261a86aef8a"
+    },
+    {
+      "id": "SPEC-08",
+      "file": "08_simul_st_subtitles.vtt",
+      "format": "webvtt",
+      "task": "simultaneous_speech_translation",
+      "chapter_refs": [
+        "Ch08",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "流式同传双语 WebVTT 字幕（含延迟与 SOV 倒装注释）",
+      "title_en": "Simultaneous Speech Translation Bilingual WebVTT Subtitles",
+      "key_pitfall_zh": "WebVTT 毫秒用英文句点 '.' 而 SRT 用逗号 ','；同传延迟 AL/LAAL 须按 emit_ms 与 read_src_idx 计算。",
+      "key_pitfall_en": "WebVTT uses a dot before milliseconds whereas SRT uses a comma; AL/LAAL streaming lag depends on emit_ms and read_src_idx.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://www.w3.org/TR/webvtt1/",
+      "path": "assets/annotations/specimens/08_simul_st_subtitles.vtt",
+      "bytes": 2318,
+      "sha256": "9975686e8899c206863c54633dabb28860a950288c7e1540f450f44da59cd37d"
+    },
+    {
+      "id": "SPEC-09",
+      "file": "09_full_duplex_dual_track.jsonl",
+      "format": "full_duplex_dual_track_jsonl",
+      "task": "full_duplex_turn_taking",
+      "chapter_refs": [
+        "Ch18",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "全双工 L/R 双轨词级与四类交互事件（停顿/附和/打断/回声）JSONL",
+      "title_en": "Full-Duplex Dual-Track Word Alignment and 4-Event Interaction JSONL",
+      "key_pitfall_zh": "物理分离左右声道，严格区分 user_backchannel（不停播）与 user_barge_in（160 ms 止语并按 played_ms 截断上下文）。",
+      "key_pitfall_en": "Keep user/system channels physically separated; distinguish backchannel (do not stop) from barge-in (stop within 160 ms and rollback via played_ms).",
+      "license": "CC-BY-4.0",
+      "source_url": "https://arxiv.org/abs/2510.07838",
+      "path": "assets/annotations/specimens/09_full_duplex_dual_track.jsonl",
+      "bytes": 2383,
+      "sha256": "c741a531d91680b50cb878aafa96d2ad342d1abd91eecb3de61646755e7714dc"
+    },
+    {
+      "id": "SPEC-10",
+      "file": "10_wds_megatron_interleaved.jsonl",
+      "format": "wds_megatron_varlen_jsonl",
+      "task": "multimodal_pretraining_packing",
+      "chapter_refs": [
+        "Ch23",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "WebDataset 分片与 Megatron varlen 交错块对角打包 JSONL",
+      "title_en": "WebDataset Shard Metadata and Megatron Varlen Block-Diagonal Packing JSONL",
+      "key_pitfall_zh": "4.80 s x 12.5 Hz 精确对应 60 个音频占位 Token；漏设 reset_attention_mask 与 reset_position_ids 会导致跨样本串台。",
+      "key_pitfall_en": "4.80 s * 12.5 Hz equals exact 60 audio placeholder tokens; omitting reset_attention_mask/reset_position_ids causes cross-sample attention leakage.",
+      "license": "MIT",
+      "source_url": "https://github.com/webdataset/webdataset",
+      "path": "assets/annotations/specimens/10_wds_megatron_interleaved.jsonl",
+      "bytes": 3198,
+      "sha256": "d63b88be15f2dab872f89a22891d910ceb1cc4f9e93780293a0afd178e904e22"
+    },
+    {
+      "id": "SPEC-11",
+      "file": "11_thinker_audiocot_mask.json",
+      "format": "thinker_sft_loss_mask_json",
+      "task": "thinker_sft_and_audiocot",
+      "chapter_refs": [
+        "Ch24",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "Thinker Audio-CoT 与逐 Token labels=-100 损失掩码 JSON",
+      "title_en": "Thinker Audio-CoT and Per-Token labels=-100 Loss Mask JSON",
+      "key_pitfall_zh": "labels=-100 仅屏蔽交叉熵损失反传而不阻断前向注意力；音频占位符必须掩码，末尾 <|im_end|> 必须保留计算损失。",
+      "key_pitfall_en": "labels=-100 masks loss backpropagation ONLY without blocking causal attention; mask <|audio_pad|> but keep final <|im_end|> supervised.",
+      "license": "MIT",
+      "source_url": "https://arxiv.org/abs/2509.17765",
+      "path": "assets/annotations/specimens/11_thinker_audiocot_mask.json",
+      "bytes": 3843,
+      "sha256": "db38d6f35ad075935a90ec06df69e5f92343ce91dad427936d47b5de64d4d233"
+    },
+    {
+      "id": "SPEC-12",
+      "file": "12_mcp_played_ms_rollback.jsonl",
+      "format": "voice_mcp_rollback_jsonl",
+      "task": "voice_agent_tool_calling",
+      "chapter_refs": [
+        "Ch21",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "Voice MCP 工具调用、口语自纠与 played_ms 打断回滚 JSONL",
+      "title_en": "Voice MCP Tool-Calling, Spoken Self-Correction, and played_ms Rollback JSONL",
+      "key_pitfall_zh": "role=tool 返回段必须全设 labels=-100；打断后必须按 played_ms=2840 裁掉未播确认问句并对在途写工具执行 SAGA 补偿。",
+      "key_pitfall_en": "Tool responses must carry labels=-100; on barge-in truncate unplayed prompts at played_ms=2840 and run idempotent SAGA compensation.",
+      "license": "MIT",
+      "source_url": "https://arxiv.org/abs/2603.13686",
+      "path": "assets/annotations/specimens/12_mcp_played_ms_rollback.jsonl",
+      "bytes": 3161,
+      "sha256": "e275e25b956cc5ee525f7ea7638e54aba39d9441b0b2ab3b739bad1918e0db56"
+    },
+    {
+      "id": "SPEC-13",
+      "file": "13_dpo_counterfactual_mask.jsonl",
+      "format": "dpo_counterfactual_jsonl",
+      "task": "offline_preference_alignment",
+      "chapter_refs": [
+        "Ch24",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "Thinker DPO 偏好对与反事实遮音去捷径门控 JSONL",
+      "title_en": "Thinker DPO Preference Pairs and Counterfactual Zero-Audio Gate JSONL",
+      "key_pitfall_zh": "将音频置零后 chosen 对数概率须骤降 >= 3.5，否则判为文本先验捷径样本自动剔除，并配 NLL 锚定防似然位移。",
+      "key_pitfall_en": "Zeroing audio must drop chosen log-prob by >= 3.5 or the pair leaks text priors and must be dropped; add NLL anchor against likelihood displacement.",
+      "license": "MIT",
+      "source_url": "https://arxiv.org/abs/2409.15272",
+      "path": "assets/annotations/specimens/13_dpo_counterfactual_mask.jsonl",
+      "bytes": 2545,
+      "sha256": "eab1e7c9c2f57385d1e4b633fc6efbe5d34ff225f13abc06fd876a24a7f35ef2"
+    },
+    {
+      "id": "SPEC-14",
+      "file": "14_rlvr_tiou_rubrics.jsonl",
+      "format": "rlvr_rubrics_jsonl",
+      "task": "online_rl_verifiable_rewards",
+      "chapter_refs": [
+        "Ch26",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "RLVR 确定性 tIoU 区间奖励与 AudioRubrics 正负评分卡 JSONL",
+      "title_en": "RLVR Deterministic tIoU Grounding and AudioRubrics Signed Scoring JSONL",
+      "key_pitfall_zh": "确定性 tIoU 消除裁判漂移；保守负向扣分（-0.60 幻觉 / -0.50 遮音捷径）与 Dr. GRPO 去长度归一抑制废话刷分。",
+      "key_pitfall_en": "Deterministic tIoU eliminates judge drift; negative penalties (-0.60 hallucination / -0.50 blind shortcut) and Dr. GRPO curb length hacking.",
+      "license": "MIT",
+      "source_url": "https://arxiv.org/abs/2503.20783",
+      "path": "assets/annotations/specimens/14_rlvr_tiou_rubrics.jsonl",
+      "bytes": 3198,
+      "sha256": "285fbff9248dbce42e6cdbd7095154af321edd504bcfb47c4cbc92444ddc4052"
+    },
+    {
+      "id": "SPEC-15",
+      "file": "15_redteam_ssj_partialspoof.jsonl",
+      "format": "redteam_partialspoof_jsonl",
+      "task": "audio_safety_and_spoof_localization",
+      "chapter_refs": [
+        "Ch27",
+        "Ch28",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "红队 SSJ 越狱良性成对对照与 PartialSpoof 20 ms 局部篡改 JSONL",
+      "title_en": "Red-Team SSJ Paired Benign Controls and PartialSpoof 20ms Localization JSONL",
+      "key_pitfall_zh": "越狱探针必须绑定同模板良性对照防“听不懂式伪安全”；局部篡改须报 20 ms 帧级 Segment EER 与校准 minDCF。",
+      "key_pitfall_en": "Pair jailbreak probes with matched benign controls to expose audio-blind pseudo-safety; evaluate partial splices with 20 ms Segment EER and minDCF.",
+      "license": "MIT",
+      "source_url": "https://arxiv.org/abs/2505.17568",
+      "path": "assets/annotations/specimens/15_redteam_ssj_partialspoof.jsonl",
+      "bytes": 3151,
+      "sha256": "96725ba86763aae82bacb26e9a4434aa139a041153aa065fb82e188d2e8e8d43"
+    },
+    {
+      "id": "SPEC-16",
+      "file": "16_webrtc_sip_ms_events.jsonl",
+      "format": "webrtc_sip_telemetry_jsonl",
+      "task": "realtime_duplex_transport_diagnostics",
+      "chapter_refs": [
+        "Ch18",
+        "Ch21",
+        "Ch30"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "WebRTC / SIP 毫秒级遥测日志与 6 队列打断冲刷 JSONL",
+      "title_en": "WebRTC / SIP Millisecond Telemetry and 6-Queue Barge-In Flush JSONL",
+      "key_pitfall_zh": "统一墙钟对齐 jitter_ms、aec3_erle_db 与 vad_prob，识别抖动致回声抑制崩溃的假打断，并用 epoch 拦迟到旧包。",
+      "key_pitfall_en": "Align jitter_ms, aec3_erle_db, and vad_prob on one wall clock to catch jitter-induced echo false barge-ins and drop stale epoch packets.",
+      "license": "MIT",
+      "source_url": "https://github.com/livekit/livekit",
+      "path": "assets/annotations/specimens/16_webrtc_sip_ms_events.jsonl",
+      "bytes": 3597,
+      "sha256": "6b853c194cc72b6f8bc6b1b006d5599eb62c2c035d1493479ef71db322359e0d"
+    },
+    {
+      "id": "SPEC-17",
+      "file": "17_hotword_bias_ctm_diff.txt",
+      "format": "ctm_hotword_diff_txt",
+      "task": "contextual_asr_biasing_and_itn",
+      "chapter_refs": [
+        "Ch08",
+        "Ch29",
+        "Ch32"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "ASR 热词偏置前后 CTM Diff、过触发反例与标点反转对照",
+      "title_en": "ASR Contextual Hotword Biasing CTM Diff, False Biasing, and ITN Reversal",
+      "key_pitfall_zh": "热词偏置必须同时评测实体召回与正常词误触发（False Biasing），且严禁仅报激进归一化 WER 掩盖标点反转。",
+      "key_pitfall_en": "Evaluate contextual biasing for both entity recall and False Biasing on normal words; never report aggressive normalized WER alone.",
+      "license": "MIT",
+      "source_url": "https://arxiv.org/abs/2507.05727",
+      "path": "assets/annotations/specimens/17_hotword_bias_ctm_diff.txt",
+      "bytes": 2185,
+      "sha256": "b974887d929b79ca5018478573094fab515d03c7ba98dd1198cc92b5a4f2b90e"
+    },
+    {
+      "id": "SPEC-18",
+      "file": "18_sot_sc_vs_rttm.txt",
+      "format": "sot_vs_rttm_txt",
+      "task": "multi_speaker_serialized_asr",
+      "chapter_refs": [
+        "Ch09",
+        "Ch29",
+        "Ch32"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "多说话人串行输出 SOT <sc> 与 NIST RTTM 逐段对照",
+      "title_en": "Multi-Speaker Serialized Output Training (SOT <sc>) vs NIST RTTM",
+      "key_pitfall_zh": "SOT 按起始时刻展平重叠话语并用 <sc> 分隔，后开口者整句后置不拆词，但丢失绝对词级时间戳需与 RTTM 互补。",
+      "key_pitfall_en": "SOT serializes overlapping speech by start time with <sc> without word interleaving, trading off word-level timestamps that RTTM supplies.",
+      "license": "CC-BY-4.0",
+      "source_url": "https://arxiv.org/abs/2401.08887",
+      "path": "assets/annotations/specimens/18_sot_sc_vs_rttm.txt",
+      "bytes": 1804,
+      "sha256": "7ed5a9298beb19f37954c9437479a3f218e917bc355797725ba616edf68e3373"
+    },
+    {
+      "id": "SPEC-19",
+      "file": "19_music_jams_abc.jams",
+      "format": "jams_json_with_abc_midi",
+      "task": "music_information_retrieval",
+      "chapter_refs": [
+        "Ch10",
+        "Ch30",
+        "Ch32"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "音乐结构化标注 JAMS（和弦/拍点/转调/速度）+ ABC 与 MIDI 事件",
+      "title_en": "Structured Music JAMS Annotation (Chord/Beat/Key/Tempo) with ABC and MIDI",
+      "key_pitfall_zh": "严格按 JAMS namespace 存储转调（6.0 s C->D）与 3/4 拍拍点，弥补纯语音编码器与自由文本字幕的乐理盲区。",
+      "key_pitfall_en": "Store key modulation (C->D at 6.0 s) and 3/4 beats in strict JAMS namespaces to close music-theory blind spots of speech-only encoders.",
+      "license": "CC-BY-SA-4.0",
+      "source_url": "https://jams.readthedocs.io/",
+      "path": "assets/annotations/specimens/19_music_jams_abc.jams",
+      "bytes": 5456,
+      "sha256": "47035695b5ca84cfc751aaa6e98ecc0b6fd0165390c871b1c4fddfddcfa7f3dd"
+    },
+    {
+      "id": "SPEC-20",
+      "file": "20_avsr_25fps_lip_roi.json",
+      "format": "avsr_lip_roi_sync_json",
+      "task": "audiovisual_speech_recognition",
+      "chapter_refs": [
+        "Ch09",
+        "Ch29",
+        "Ch33"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "AVSR 25 fps 唇部 ROI 与 16 kHz 采样点精确同步 JSON",
+      "title_en": "AVSR 25 fps Lip ROI and 16 kHz Audio Sample Synchronization JSON",
+      "key_pitfall_zh": "25 fps 精确对应 16 kHz 下每帧 640 采样点；唇部 ROI 既能在无 f0 耳语时救场，也能拦截 +240 ms 画外音视觉劫持。",
+      "key_pitfall_en": "25 fps maps to exact 640 audio samples/frame at 16 kHz; lip ROI rescues zero-f0 whispers and detects +240 ms off-screen voice conflicts.",
+      "license": "MIT",
+      "source_url": "https://arxiv.org/abs/1809.00496",
+      "path": "assets/annotations/specimens/20_avsr_25fps_lip_roi.json",
+      "bytes": 3750,
+      "sha256": "6ae3fdc36c8ae3135304b336b231b0f2199ba4d6d61161da386d3aca151a4263"
+    },
+    {
+      "id": "SPEC-21",
+      "file": "21_tts_tn_g2p_ssml.xml",
+      "format": "w3c_ssml_1_1_xml",
+      "task": "tts_frontend_tn_g2p_prosody",
+      "chapter_refs": [
+        "Ch17",
+        "Ch30",
+        "Ch35"
+      ],
+      "sim_tab": "formats",
+      "title_zh": "TTS 前端 TN 规整、多音字 G2P、四级韵律与 W3C SSML 1.1 XML",
+      "title_en": "TTS Frontend Text Normalization, Polyphone G2P, Prosody, and W3C SSML 1.1 XML",
+      "key_pitfall_zh": "日期/货币/电话 TN 与多音字 G2P（银行行长 hang2 vs 行动可行 xing2）决定发音准确度，SSML <phoneme> 是生产热修逃生口。",
+      "key_pitfall_en": "Date/currency/phone TN and polyphone G2P govern intelligibility; W3C SSML <phoneme> and <break> provide deterministic production hotfixes.",
+      "license": "MIT",
+      "source_url": "https://www.w3.org/TR/speech-synthesis11/",
+      "path": "assets/annotations/specimens/21_tts_tn_g2p_ssml.xml",
+      "bytes": 2629,
+      "sha256": "a2f917351fb4d7cc07afdb8a0847119f2dda1ea48bbc99c9593ba0cd5ab49b80"
+    }
+  ]
 }

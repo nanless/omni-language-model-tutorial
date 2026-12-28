@@ -1,0 +1,1055 @@
+{
+  "schema_version": "3.0",
+  "manifest_type": "official_demo_cards",
+  "verified_date": "2026-12-28",
+  "description": "Registry of all 32 live-verified official interactive/listening demo cards (OD-01..OD-38 active set) with R14-01 URL hardening and strict no-audio-redistribution compliance.",
+  "count": 32,
+  "status_summary": {
+    "online": 29,
+    "sleeping_space": 1,
+    "meta_edge_400_fallback": 2
+  },
+  "no_audio_redistribution": true,
+  "cards": [
+    {
+      "id": "OD-01",
+      "title_zh": "NVIDIA PersonaPlex-7B 全双工角色对话",
+      "title_en": "NVIDIA PersonaPlex-7B Full-Duplex Persona Dialogue",
+      "chapter_id": "Ch19",
+      "chapter_refs": [
+        "Ch19"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://research.nvidia.com/labs/adlr/personaplex/",
+      "urls": [
+        {
+          "sub_id": "OD-01",
+          "label_zh": "NVIDIA ADLR 官方试听页",
+          "label_en": "NVIDIA ADLR Official Demo",
+          "url": "https://research.nvidia.com/labs/adlr/personaplex/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "听辨 KV Pinning 角色提示锁定后，在频繁打断与抢话场景下的音色一致性与接话响应延迟。",
+      "listening_focus_en": "Listen for persona voice consistency under KV pinning and low-latency turn resumption during frequent interruptions.",
+      "license_note_zh": "仅外链试听；权重为 gated=auto 的 NVIDIA Open Model License，严禁搬运音视频。",
+      "license_note_en": "External link only; model weights are gated under NVIDIA Open Model License; no media redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-03",
+      "title_zh": "Full-Duplex-Bench v3 与 v2 全双工基准试听",
+      "title_en": "Full-Duplex-Bench v3 & v2 Official Audio Demos",
+      "chapter_id": "Ch33",
+      "chapter_refs": [
+        "Ch18",
+        "Ch33"
+      ],
+      "volume": "Vol.5",
+      "status": "online",
+      "primary_url": "https://daniellin94144.github.io/FDB-v3-demo/",
+      "urls": [
+        {
+          "sub_id": "OD-03a",
+          "label_zh": "Full-Duplex-Bench v3（边对话边调工具）",
+          "label_en": "Full-Duplex-Bench v3 (Tool-Use Duplex)",
+          "url": "https://daniellin94144.github.io/FDB-v3-demo/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-03b",
+          "label_zh": "Full-Duplex-Bench v2（多轮全双工对比）",
+          "label_en": "Full-Duplex-Bench v2 (Multi-Turn Duplex)",
+          "url": "https://ericsunkuan.github.io/full-duplex-bench-v2-demo/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "对比多轮全双工中的思考停顿保活、轻应附和（Backchannel）防误停播，以及 v3 边口语回复边异步调用工具的时序表现。",
+      "listening_focus_en": "Compare pause-holding, backchannel non-interruption, and v3 concurrent spoken responses during asynchronous tool calls.",
+      "license_note_zh": "官方基准试听外链，不二次分发原音频。",
+      "license_note_en": "Official benchmark demo links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-04",
+      "title_zh": "NVIDIA Audio Flamingo 3 全音频理解与长推理",
+      "title_en": "NVIDIA Audio Flamingo 3 Audio Understanding & Reasoning",
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch13",
+        "Ch15"
+      ],
+      "volume": "Vol.2",
+      "status": "online",
+      "primary_url": "https://research.nvidia.com/labs/adlr/AF3/",
+      "urls": [
+        {
+          "sub_id": "OD-04",
+          "label_zh": "NVIDIA ADLR AF3 官方演示页",
+          "label_en": "NVIDIA ADLR AF3 Demo Page",
+          "url": "https://research.nvidia.com/labs/adlr/AF3/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "听辨长达数分钟的多声源混合片段中，语音、音乐与环境音联合推理及思考链（Think）模式前后回答差异。",
+      "listening_focus_en": "Inspect multi-minute speech, music, and environmental sound reasoning and compare answers with and without thinking mode.",
+      "license_note_zh": "模型权重为 NVIDIA OneWay Noncommercial License，仅外链访问。",
+      "license_note_en": "Model weights use NVIDIA OneWay Noncommercial License; external demo link only.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-05",
+      "title_zh": "Xiaomi MiMo-Audio Patch-LLM 语音大模型",
+      "title_en": "Xiaomi MiMo-Audio Patch-LLM Demo",
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch13"
+      ],
+      "volume": "Vol.2",
+      "status": "online",
+      "primary_url": "https://xiaomimimo.github.io/MiMo-Audio-Demo/",
+      "urls": [
+        {
+          "sub_id": "OD-05",
+          "label_zh": "MiMo-Audio 官方博客与试听页",
+          "label_en": "MiMo-Audio Official Blog & Demo",
+          "url": "https://xiaomimimo.github.io/MiMo-Audio-Demo/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "体验 6.25 Hz Patch-LLM 的上下文少样本音频续写、风格迁移与多任务语音生成自然度。",
+      "listening_focus_en": "Evaluate 6.25 Hz Patch-LLM in-context few-shot audio continuation, style transfer, and speech generation naturalness.",
+      "license_note_zh": "仅外链试听，不搬运官方页面音频。",
+      "license_note_en": "External demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-06",
+      "title_zh": "OmniFlatten 全双工渐进展平对话",
+      "title_en": "OmniFlatten Progressive Full-Duplex Dialogue",
+      "chapter_id": "Ch19",
+      "chapter_refs": [
+        "Ch19"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://omniflatten.github.io/",
+      "urls": [
+        {
+          "sub_id": "OD-06",
+          "label_zh": "OmniFlatten 官方试听页",
+          "label_en": "OmniFlatten Official Demo",
+          "url": "https://omniflatten.github.io/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "重点听双人交错词块展平后的重叠抢话、插话切题与中文口语实时接话节奏。",
+      "listening_focus_en": "Focus on overlapped barge-in handling, topic switching, and Mandarin conversational pacing under flattened dual-stream chunks.",
+      "license_note_zh": "仅外链试听，不二次分发原音频。",
+      "license_note_en": "External demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-07",
+      "title_zh": "SyncLLM 160 ms 时钟同步全双工",
+      "title_en": "SyncLLM 160 ms Clock-Synchronized Full-Duplex",
+      "chapter_id": "Ch19",
+      "chapter_refs": [
+        "Ch19"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://syncllm.cs.washington.edu/",
+      "urls": [
+        {
+          "sub_id": "OD-07",
+          "label_zh": "UW SyncLLM 官方演示页",
+          "label_en": "UW SyncLLM Official Demo",
+          "url": "https://syncllm.cs.washington.edu/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "听辨 160 ms 固定同步块交错机制下，双声道对话的自然重叠比例与停顿无缝衔接。",
+      "listening_focus_en": "Listen for natural overlap ratios and smooth pause transitions produced by 160 ms interleaved synchronization blocks.",
+      "license_note_zh": "仅外链试听，不二次分发原音频。",
+      "license_note_en": "External demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-08",
+      "title_zh": "Meta dGSLM 双轨生成式口语对话",
+      "title_en": "Meta dGSLM Dual-Track Generative Spoken Dialogue",
+      "chapter_id": "Ch19",
+      "chapter_refs": [
+        "Ch19"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://speechbot.github.io/dgslm/",
+      "urls": [
+        {
+          "sub_id": "OD-08",
+          "label_zh": "Meta dGSLM 官方试听页",
+          "label_en": "Meta dGSLM Official Demo",
+          "url": "https://speechbot.github.io/dgslm/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "作为现代全双工奠基对照，听辨无文本监督下自发涌现的笑声、附和与双轨轮替节奏（同时观察语义漂移边界）。",
+      "listening_focus_en": "Classic full-duplex baseline: hear emergent laughter, backchannels, and turn-taking without text supervision alongside semantic drift limits.",
+      "license_note_zh": "仅外链试听，不二次分发原音频。",
+      "license_note_en": "External demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-09",
+      "title_zh": "Qwen2-Audio 语音聊天与音频分析博客",
+      "title_en": "Qwen2-Audio Voice Chat & Audio Analysis Blog",
+      "chapter_id": "Ch10",
+      "chapter_refs": [
+        "Ch10",
+        "Ch24"
+      ],
+      "volume": "Vol.2",
+      "status": "online",
+      "primary_url": "https://qwenlm.github.io/blog/qwen2-audio/",
+      "urls": [
+        {
+          "sub_id": "OD-09",
+          "label_zh": "Qwen2-Audio 官方博客试听页",
+          "label_en": "Qwen2-Audio Official Blog Demo",
+          "url": "https://qwenlm.github.io/blog/qwen2-audio/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "对比 Voice Chat 与 Audio Analysis 双模式下的情绪感知、多语种对话与环境声问答基线。",
+      "listening_focus_en": "Compare Voice Chat vs. Audio Analysis modes across emotion perception, multilingual speech, and environmental sound QA.",
+      "license_note_zh": "仅外链试听，不二次分发原音频。",
+      "license_note_en": "External demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-10",
+      "title_zh": "Qwen3-Omni 与 Qwen2.5-Omni-7B 在线交互 Space",
+      "title_en": "Qwen3-Omni & Qwen2.5-Omni-7B Interactive HF Spaces",
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch12",
+        "Ch13"
+      ],
+      "volume": "Vol.2",
+      "status": "online",
+      "primary_url": "https://huggingface.co/spaces/Qwen/Qwen3-Omni-Demo",
+      "urls": [
+        {
+          "sub_id": "OD-10a",
+          "label_zh": "Qwen3-Omni-Demo HF Space",
+          "label_en": "Qwen3-Omni-Demo HF Space",
+          "url": "https://huggingface.co/spaces/Qwen/Qwen3-Omni-Demo",
+          "http_status": 200,
+          "space_runtime": "RUNNING (cpu-basic)"
+        },
+        {
+          "sub_id": "OD-10b",
+          "label_zh": "Qwen2.5-Omni-7B-Demo HF Space",
+          "label_en": "Qwen2.5-Omni-7B-Demo HF Space",
+          "url": "https://huggingface.co/spaces/Qwen/Qwen2.5-Omni-7B-Demo",
+          "http_status": 200,
+          "space_runtime": "RUNNING (cpu-basic)"
+        }
+      ],
+      "listening_focus_zh": "同题横比两代 Thinker-Talker 的音画理解、副语言语调适配与多语种流式语音回复质量。",
+      "listening_focus_en": "Side-by-side comparison of two Thinker-Talker generations on audiovisual comprehension, paralinguistic tone, and spoken replies.",
+      "license_note_zh": "在线 HF Space 外链，不抓取或再分发音频。",
+      "license_note_en": "Live HF Space links only; no audio capture or redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-11",
+      "title_zh": "OpenBMB MiniCPM-o 4.5 端侧全模态实时 Space",
+      "title_en": "OpenBMB MiniCPM-o 4.5 Omni Streaming HF Space",
+      "chapter_id": "Ch19",
+      "chapter_refs": [
+        "Ch14",
+        "Ch19"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://huggingface.co/spaces/openbmb/MiniCPM-o-4_5-Demo",
+      "urls": [
+        {
+          "sub_id": "OD-11",
+          "label_zh": "MiniCPM-o 4.5 官方 HF Space",
+          "label_en": "MiniCPM-o 4.5 Official HF Space",
+          "url": "https://huggingface.co/spaces/openbmb/MiniCPM-o-4_5-Demo",
+          "http_status": 200,
+          "space_runtime": "RUNNING (cpu-basic)"
+        }
+      ],
+      "listening_focus_zh": "实测 1 Hz 时分复用（TDM）音画切片下的低资源端侧多模态交互、情绪语音控制与中英双语切换。",
+      "listening_focus_en": "Test 1 Hz time-division multiplexed (TDM) audiovisual streaming, expressive voice control, and bilingual Chinese-English switching.",
+      "license_note_zh": "在线 HF Space 外链，不二次分发原音频。",
+      "license_note_en": "Live HF Space link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-12",
+      "title_zh": "Freeze-Omni 与 VITA-1.5 旁路全双工试听页",
+      "title_en": "Freeze-Omni & VITA-1.5 Sidecar Full-Duplex Demos",
+      "chapter_id": "Ch20",
+      "chapter_refs": [
+        "Ch20"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://freeze-omni.github.io/",
+      "urls": [
+        {
+          "sub_id": "OD-12a",
+          "label_zh": "Freeze-Omni 官方试听页",
+          "label_en": "Freeze-Omni Official Demo",
+          "url": "https://freeze-omni.github.io/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-12b",
+          "label_zh": "VITA-1.5 官方试听页",
+          "label_en": "VITA-1.5 Official Demo",
+          "url": "https://vita-home.github.io/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "体验冻结 LLM 主干旁挂三态状态机（Freeze-Omni）与双工声学交互（VITA-1.5）的打断切入速度与文本保真度。",
+      "listening_focus_en": "Observe barge-in speed and text-capability retention in frozen-LLM sidecar duplex designs (Freeze-Omni and VITA-1.5).",
+      "license_note_zh": "对应 GitHub 仓根目录无开源 LICENSE（R14-01 P0 复核），严格仅保留官方外链试听，严禁搬运任何图片或音频。",
+      "license_note_en": "Upstream GitHub repos lack OSI LICENSE files (R14-01 audit); strictly external demo links only—no figures or audio redistributed.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-13",
+      "title_zh": "Audio-Reasoner 与 Step-Audio-R1 深度音频推理演示",
+      "title_en": "Audio-Reasoner & Step-Audio-R1 Deep Audio Reasoning Demos",
+      "chapter_id": "Ch15",
+      "chapter_refs": [
+        "Ch15",
+        "Ch26"
+      ],
+      "volume": "Vol.2",
+      "status": "online",
+      "primary_url": "https://xzf-thu.github.io/Audio-Reasoner/",
+      "urls": [
+        {
+          "sub_id": "OD-13a",
+          "label_zh": "Audio-Reasoner 官方试听页",
+          "label_en": "Audio-Reasoner Official Demo",
+          "url": "https://xzf-thu.github.io/Audio-Reasoner/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-13b",
+          "label_zh": "Step-Audio-R1 ModelScope Studio（前端交互）",
+          "label_en": "Step-Audio-R1 ModelScope Studio",
+          "url": "https://modelscope.cn/studios/stepfun-ai/Step-Audio-R1",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "对照结构化多步音频 CoT 推理链与 Step-Audio-R1（MGRD）在复杂声景、音乐逻辑与反事实陷阱上的显式思考过程。",
+      "listening_focus_en": "Compare structured audio CoT reasoning chains and Step-Audio-R1 (MGRD) explicit thinking traces on complex scenes and acoustic traps.",
+      "license_note_zh": "仅外链体验，不抓取或搬运媒体文件。",
+      "license_note_en": "External demo links only; no media redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-15",
+      "title_zh": "NVIDIA Parakeet-TDT-0.6B-v3 & v2 实时转写 Space",
+      "title_en": "NVIDIA Parakeet-TDT-0.6B-v3 & v2 ASR HF Spaces",
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch06",
+        "Ch07"
+      ],
+      "volume": "Vol.1",
+      "status": "online",
+      "primary_url": "https://huggingface.co/spaces/nvidia/parakeet-tdt-0.6b-v3",
+      "urls": [
+        {
+          "sub_id": "OD-15a",
+          "label_zh": "Parakeet-TDT-0.6B-v3 Space（25 欧语）",
+          "label_en": "Parakeet-TDT-0.6B-v3 Space (25 European Languages)",
+          "url": "https://huggingface.co/spaces/nvidia/parakeet-tdt-0.6b-v3",
+          "http_status": 200,
+          "space_runtime": "RUNNING (zero-a10g)"
+        },
+        {
+          "sub_id": "OD-15b",
+          "label_zh": "Parakeet-TDT-0.6B-v2 Space（英语标杆）",
+          "label_en": "Parakeet-TDT-0.6B-v2 Space (English Benchmark)",
+          "url": "https://huggingface.co/spaces/nvidia/parakeet-tdt-0.6b-v2",
+          "http_status": 200,
+          "space_runtime": "RUNNING (zero-a10g)"
+        }
+      ],
+      "listening_focus_zh": "上传长音频与快语速片段，实测 80 ms FastConformer + TDT 跳步解码的极速吞吐、标点大小写及词级时间戳精度。",
+      "listening_focus_en": "Test 80 ms FastConformer + TDT duration-skipping throughput, punctuation/casing, and word-level timestamp accuracy on long or fast speech.",
+      "license_note_zh": "在线 HF Space（zero-a10g）外链，权重 CC-BY-4.0，不二次分发音频。",
+      "license_note_en": "Live HF Space (zero-a10g) links; CC-BY-4.0 weights; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-17",
+      "title_zh": "Qwen3-ASR 1.7B 多语种与方言识别 Space",
+      "title_en": "Qwen3-ASR 1.7B Multilingual & Dialect HF Space",
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch07",
+        "Ch08"
+      ],
+      "volume": "Vol.1",
+      "status": "online",
+      "primary_url": "https://huggingface.co/spaces/Qwen/Qwen3-ASR",
+      "urls": [
+        {
+          "sub_id": "OD-17a",
+          "label_zh": "Qwen3-ASR 官方 HF Space",
+          "label_en": "Qwen3-ASR Official HF Space",
+          "url": "https://huggingface.co/spaces/Qwen/Qwen3-ASR",
+          "http_status": 200,
+          "space_runtime": "RUNNING (zero-a10g)"
+        },
+        {
+          "sub_id": "OD-17b",
+          "label_zh": "Qwen3-ASR 官方技术博客（SPA）",
+          "label_en": "Qwen3-ASR Official Blog (SPA)",
+          "url": "https://qwen.ai/blog?id=qwen3asr",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-17c",
+          "label_zh": "Qwen3-ASR GitHub 官仓（含 ForcedAligner 说明）",
+          "label_en": "Qwen3-ASR GitHub Repository (with ForcedAligner)",
+          "url": "https://github.com/QwenLM/Qwen3-ASR",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "实测普通话/粤语/中英码切与强背景音乐歌唱人声的识别稳健性，对照 ForcedAligner 非自回归时间戳槽机制。",
+      "listening_focus_en": "Test Mandarin, Cantonese, code-switching, and singing-over-music robustness alongside Qwen3-ForcedAligner non-autoregressive timestamps.",
+      "license_note_zh": "在线 Space 与官方仓外链，不二次分发原音频。",
+      "license_note_en": "Official Space and repo links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-19",
+      "title_zh": "FireRedASR / FireRedASR2S 工业级中文 ASR Space（休眠可唤醒）",
+      "title_en": "FireRedASR / FireRedASR2S Industrial ASR Space (Sleeping / Restartable)",
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch07"
+      ],
+      "volume": "Vol.1",
+      "status": "sleeping_space",
+      "primary_url": "https://huggingface.co/spaces/FireRedTeam/FireRedASR",
+      "urls": [
+        {
+          "sub_id": "OD-19a",
+          "label_zh": "FireRedASR HF Space（休眠时点 Restart 唤醒）",
+          "label_en": "FireRedASR HF Space (Click Restart if Sleeping)",
+          "url": "https://huggingface.co/spaces/FireRedTeam/FireRedASR",
+          "http_status": 200,
+          "space_runtime": "SLEEPING"
+        },
+        {
+          "sub_id": "OD-19b",
+          "label_zh": "FireRedASR2S 稳定 GitHub 官仓",
+          "label_en": "FireRedASR2S Stable GitHub Repository",
+          "url": "https://github.com/FireRedTeam/FireRedASR2S",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "实测小红书工业级 AED/LLM 级联中文方言、歌唱及噪杂短语音识别；若 Space 处于 SLEEPING 状态可点击 Restart 唤醒或查阅 FireRedASR2S 官仓。",
+      "listening_focus_en": "Evaluate industrial AED/LLM Mandarin, dialect, and noisy short-utterance ASR; click Restart to wake the SLEEPING Space or consult the FireRedASR2S GitHub repo.",
+      "license_note_zh": "HF Space 与 GitHub 官仓外链，不二次分发原音频。",
+      "license_note_en": "External Space and GitHub links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-20",
+      "title_zh": "Meta Seamless Communication 多语流式同传交互 Demo",
+      "title_en": "Meta Seamless Communication Interactive Streaming Translation Demo",
+      "chapter_id": "Ch08",
+      "chapter_refs": [
+        "Ch08",
+        "Ch09"
+      ],
+      "volume": "Vol.1",
+      "status": "meta_edge_400_fallback",
+      "primary_url": "https://seamless.metademolab.com/",
+      "urls": [
+        {
+          "sub_id": "OD-20b",
+          "label_zh": "Meta FAIR Seamless 交互 Demo（稳定 HTTP 200 主链）",
+          "label_en": "Meta FAIR Seamless Interactive Demo (Primary HTTP 200)",
+          "url": "https://seamless.metademolab.com/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-20c",
+          "label_zh": "facebookresearch/seamless_communication 官仓",
+          "label_en": "facebookresearch/seamless_communication GitHub",
+          "url": "https://github.com/facebookresearch/seamless_communication",
+          "http_status": 200
+        }
+      ],
+      "deprecated_urls": [
+        {
+          "url": "https://ai.meta.com/research/seamless-communication/",
+          "reason": "Meta edge returns HTTP 400 to non-browser automated probes (X-FB-Debug); replaced as primary by seamless.metademolab.com"
+        }
+      ],
+      "listening_focus_zh": "实听 SeamlessStreaming 低延迟边说边译的停顿切分与 SeamlessExpressive 跨语种情感/语速韵律保留。",
+      "listening_focus_en": "Listen to SeamlessStreaming simultaneous speech translation chunking and SeamlessExpressive cross-lingual prosody preservation.",
+      "license_note_zh": "仅外链试听，不二次分发原音频。",
+      "license_note_en": "External demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-21",
+      "title_zh": "Ming-Omni 模态路由全模态演示",
+      "title_en": "Ming-Omni Modality-Routed Omni Demo",
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch13"
+      ],
+      "volume": "Vol.2",
+      "status": "online",
+      "primary_url": "https://lucaria-academy.github.io/Ming-Omni/",
+      "urls": [
+        {
+          "sub_id": "OD-21",
+          "label_zh": "Ming-Omni 官方演示页",
+          "label_en": "Ming-Omni Official Demo",
+          "url": "https://lucaria-academy.github.io/Ming-Omni/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "对比 MoE 模态特定路由器（Modality-Specific Router）在语音理解、方言对话与多模态生成中的表现。",
+      "listening_focus_en": "Review modality-specific MoE routing across speech understanding, dialect dialogue, and multimodal generation samples.",
+      "license_note_zh": "仅外链试听，不二次分发原音频。",
+      "license_note_en": "External demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-22",
+      "title_zh": "Mistral Voxtral 与 Voxtral Transcribe 2 Realtime",
+      "title_en": "Mistral Voxtral & Voxtral Transcribe 2 Realtime",
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch07",
+        "Ch14"
+      ],
+      "volume": "Vol.1",
+      "status": "online",
+      "primary_url": "https://mistral.ai/news/voxtral-transcribe-2/",
+      "urls": [
+        {
+          "sub_id": "OD-22b",
+          "label_zh": "Voxtral Transcribe 2 Realtime 发布页",
+          "label_en": "Voxtral Transcribe 2 Realtime Announcement",
+          "url": "https://mistral.ai/news/voxtral-transcribe-2/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-22a",
+          "label_zh": "Voxtral 初代发布与试听页",
+          "label_en": "Voxtral Original Announcement & Demo",
+          "url": "https://mistral.ai/news/voxtral/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "对比离线版 Voxtral-Mini-3B 与因果流式版 Voxtral Realtime（可调延迟档位）的多语种长音频转写与指令跟随。",
+      "listening_focus_en": "Compare offline Voxtral-Mini-3B against causal Voxtral Realtime configurable-delay streaming transcription and audio instruction following.",
+      "license_note_zh": "官方新闻与演示页外链，不二次分发原音频。",
+      "license_note_en": "Official announcement and demo links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-24",
+      "title_zh": "SAKURA 多跳声学推理基准演示页",
+      "title_en": "SAKURA Multi-Hop Acoustic Reasoning Demo",
+      "chapter_id": "Ch15",
+      "chapter_refs": [
+        "Ch15",
+        "Ch33"
+      ],
+      "volume": "Vol.2",
+      "status": "online",
+      "primary_url": "https://ckyang1124.github.io/SAKURA/",
+      "urls": [
+        {
+          "sub_id": "OD-24",
+          "label_zh": "SAKURA 官方示例页",
+          "label_en": "SAKURA Official Demo Page",
+          "url": "https://ckyang1124.github.io/SAKURA/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "对照同一段录音的“单跳感知题”与“多跳因果推理题”，直观听懂为何许多模型单跳高分却在多跳任务断崖失分。",
+      "listening_focus_en": "Compare single-hop perception vs. multi-hop reasoning questions on the same audio clips to see why models collapse on multi-hop chains.",
+      "license_note_zh": "学术基准演示页外链，不二次分发原音频。",
+      "license_note_en": "Academic benchmark demo link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-25",
+      "title_zh": "MMAU-Pro 与 MMAU-Eval 音频理解评测平台",
+      "title_en": "MMAU-Pro & MMAU-Eval Audio Understanding Suite",
+      "chapter_id": "Ch33",
+      "chapter_refs": [
+        "Ch31",
+        "Ch33"
+      ],
+      "volume": "Vol.5",
+      "status": "online",
+      "primary_url": "https://sonalkum.github.io/mmau-pro/",
+      "urls": [
+        {
+          "sub_id": "OD-25a",
+          "label_zh": "MMAU-Pro 官方试听与技能图谱页",
+          "label_en": "MMAU-Pro Official Demo & Taxonomy",
+          "url": "https://sonalkum.github.io/mmau-pro/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-25b",
+          "label_zh": "MMAU-Eval HF Space 评测台",
+          "label_en": "MMAU-Eval HF Space",
+          "url": "https://huggingface.co/spaces/sonalkum/MMAU-Eval",
+          "http_status": 200,
+          "space_runtime": "RUNNING (cpu-basic)"
+        }
+      ],
+      "listening_focus_zh": "浏览 49 项技能、最长 10 分钟音频与空间双耳样题，理解为何必须扣除 Audio-Blind 盲猜基线。",
+      "listening_focus_en": "Explore 49-skill samples up to 10 minutes long—including spatial binaural clips—and see why audio-blind baselines are mandatory.",
+      "license_note_zh": "官方基准页与 HF Space 外链，不二次分发原音频。",
+      "license_note_en": "Official benchmark and HF Space links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-26",
+      "title_zh": "Kyutai Moshi Chat 与 Unmute 实时全双工体验站",
+      "title_en": "Kyutai Moshi Chat & Unmute Live Full-Duplex Suite",
+      "chapter_id": "Ch19",
+      "chapter_refs": [
+        "Ch18",
+        "Ch19"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://kyutai.org/unmute/",
+      "urls": [
+        {
+          "sub_id": "OD-26b",
+          "label_zh": "Kyutai Unmute 稳定官页（固定主链）",
+          "label_en": "Kyutai Unmute Official Page (Primary)",
+          "url": "https://kyutai.org/unmute/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-26a",
+          "label_zh": "Kyutai Moshi 实时对话入口",
+          "label_en": "Kyutai Moshi Live Chat",
+          "url": "https://moshi-chat.kyutai.org",
+          "http_status": 200
+        }
+      ],
+      "deprecated_urls": [
+        {
+          "url": "https://unmute.sh",
+          "reason": "Verified HTTP 502 Bad Gateway in R14-01; permanently retired as primary link in favor of https://kyutai.org/unmute/"
+        }
+      ],
+      "listening_focus_zh": "实测 80 ms 帧步进的原生全双工（Moshi）与模块化延迟流（Unmute DSM）在抢话打断、自然附和与低延迟对话上的差异。",
+      "listening_focus_en": "Compare 80 ms native full-duplex (Moshi) against modular Delayed Streams Modeling (Unmute) on barge-in, backchannels, and latency.",
+      "license_note_zh": "仅外链交互体验，不录制或再分发音频。",
+      "license_note_en": "Live external demo links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-27",
+      "title_zh": "Meta SAM Audio 与 Microsoft VibeVoice 演示套件",
+      "title_en": "Meta SAM Audio & Microsoft VibeVoice Demo Suite",
+      "chapter_id": "Ch35",
+      "chapter_refs": [
+        "Ch35",
+        "Ch36"
+      ],
+      "volume": "Vol.6",
+      "status": "meta_edge_400_fallback",
+      "primary_url": "https://microsoft.github.io/VibeVoice/",
+      "urls": [
+        {
+          "sub_id": "OD-27a-gh",
+          "label_zh": "Meta SAM Audio 官方 GitHub（稳定 HTTP 200）",
+          "label_en": "Meta SAM Audio Official GitHub (HTTP 200)",
+          "url": "https://github.com/facebookresearch/sam-audio",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-27a-hf",
+          "label_zh": "Meta SAM Audio-Large HF 模型卡（稳定 HTTP 200）",
+          "label_en": "Meta SAM Audio-Large HF Model Card (HTTP 200)",
+          "url": "https://huggingface.co/facebook/sam-audio-large",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-27b",
+          "label_zh": "Microsoft VibeVoice 长对话播客试听页",
+          "label_en": "Microsoft VibeVoice Long-Form Podcast Demo",
+          "url": "https://microsoft.github.io/VibeVoice/",
+          "http_status": 200
+        }
+      ],
+      "deprecated_urls": [
+        {
+          "url": "https://ai.meta.com/samaudio/",
+          "reason": "Meta edge returns HTTP 400 after 301 redirect on automated probes (X-FB-Debug); paired with HTTP 200 GitHub & HF entries"
+        }
+      ],
+      "listening_focus_zh": "分别听辨 SAM Audio 基于文本/时间跨度/视觉提示的任意声音分离，以及 VibeVoice 7.5 Hz 连续 VAE 生成数十分钟多说话人播客的稳定性。",
+      "listening_focus_en": "Explore SAM Audio promptable sound separation (text/span/visual) alongside VibeVoice 7.5 Hz continuous-VAE multi-speaker long-form podcasts.",
+      "license_note_zh": "仅外链试听与官仓直达，不二次分发原音频。",
+      "license_note_en": "External demo and official repo links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-28",
+      "title_zh": "OpenBMB VoxCPM 无分词器 TTS 试听页与 Space",
+      "title_en": "OpenBMB VoxCPM Tokenizer-Free TTS Demo & HF Space",
+      "chapter_id": "Ch35",
+      "chapter_refs": [
+        "Ch35"
+      ],
+      "volume": "Vol.6",
+      "status": "online",
+      "primary_url": "https://openbmb.github.io/VoxCPM-demopage/",
+      "urls": [
+        {
+          "sub_id": "OD-28a",
+          "label_zh": "VoxCPM 官方试听页",
+          "label_en": "VoxCPM Official Demo Page",
+          "url": "https://openbmb.github.io/VoxCPM-demopage/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-28b",
+          "label_zh": "VoxCPM-Demo HF Space（规范小写终链）",
+          "label_en": "VoxCPM-Demo HF Space (Canonical Lowercase URL)",
+          "url": "https://huggingface.co/spaces/openbmb/VoxCPM-Demo",
+          "http_status": 200,
+          "space_runtime": "RUNNING (cpu-basic)"
+        }
+      ],
+      "listening_focus_zh": "重点听无离散分词器（Tokenizer-Free）连续潜空间扩散自回归 TTS 在中英文情绪起伏与零样本音色克隆中的高频保真度。",
+      "listening_focus_en": "Evaluate tokenizer-free continuous diffusion-AR TTS high-frequency fidelity on expressive Chinese/English speech and zero-shot cloning.",
+      "license_note_zh": "仅外链试听与在线 Space 体验，不二次分发原音频。",
+      "license_note_en": "External demo and HF Space links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-30",
+      "title_zh": "Whisper-Flamingo AVSR 强噪唇读抗噪对比视频",
+      "title_en": "Whisper-Flamingo AVSR Noisy Lip-Reading Comparison Video",
+      "chapter_id": "Ch09",
+      "chapter_refs": [
+        "Ch09"
+      ],
+      "volume": "Vol.1",
+      "status": "online",
+      "primary_url": "https://youtu.be/elHF-EQgmNs",
+      "urls": [
+        {
+          "sub_id": "OD-30",
+          "label_zh": "Interspeech 2024 官方视频（oEmbed 实证在线）",
+          "label_en": "Interspeech 2024 Official Video (oEmbed Verified)",
+          "url": "https://youtu.be/elHF-EQgmNs",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "直观对比 0 dB 嘈杂人声下纯音频 Whisper 彻底听错时，引入 25 fps 唇部视觉门控交叉注意力如何逐词拉回准确转写。",
+      "listening_focus_en": "Watch how 25 fps lip-reading gated cross-attention recovers accurate transcripts when audio-only Whisper fails under 0 dB babble noise.",
+      "license_note_zh": "YouTube 官方作者视频外链，严禁下载或裁片入仓。",
+      "license_note_en": "Official author YouTube link only; downloading or clip redistribution is prohibited.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-31",
+      "title_zh": "Qwen3-TTS 12 Hz 端到端语音合成 Space",
+      "title_en": "Qwen3-TTS 12 Hz End-to-End TTS HF Space",
+      "chapter_id": "Ch17",
+      "chapter_refs": [
+        "Ch17",
+        "Ch35"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://huggingface.co/spaces/Qwen/Qwen3-TTS",
+      "urls": [
+        {
+          "sub_id": "OD-31",
+          "label_zh": "Qwen3-TTS 官方 HF Space",
+          "label_en": "Qwen3-TTS Official HF Space",
+          "url": "https://huggingface.co/spaces/Qwen/Qwen3-TTS",
+          "http_status": 200,
+          "space_runtime": "RUNNING (zero-a10g)"
+        }
+      ],
+      "listening_focus_zh": "实测 12.5 Hz 超低帧率多码本语音分词器在零样本克隆、中英文自然韵律与流式首包生成速度上的听感表现。",
+      "listening_focus_en": "Test 12.5 Hz low-frame-rate multi-codebook TTS quality on zero-shot cloning, bilingual prosody, and streaming first-packet speed.",
+      "license_note_zh": "在线 HF Space（zero-a10g）外链，不二次分发音频。",
+      "license_note_en": "Live HF Space (zero-a10g) link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-32",
+      "title_zh": "SpeechTokenizer 语义-声学解耦 RVQ 官页",
+      "title_en": "SpeechTokenizer Semantic-Acoustic Disentangled RVQ Demo",
+      "chapter_id": "Ch17",
+      "chapter_refs": [
+        "Ch17"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://0nutation.github.io/SpeechTokenizer.github.io/",
+      "urls": [
+        {
+          "sub_id": "OD-32",
+          "label_zh": "SpeechTokenizer 官方试听页",
+          "label_en": "SpeechTokenizer Official Demo",
+          "url": "https://0nutation.github.io/SpeechTokenizer.github.io/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "分听仅保留 RVQ-1（纯语义内容、丢失音色）与叠加 RVQ-2..8（逐步还原声纹与声学细节）的分层重建对照。",
+      "listening_focus_en": "Listen to RVQ-1-only reconstructions (linguistic content without timbre) vs. adding RVQ-2..8 (restoring speaker identity and acoustics).",
+      "license_note_zh": "仅外链试听，严禁搬运官页音频文件。",
+      "license_note_en": "External demo link only; redistributing page audio is strictly prohibited.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-33",
+      "title_zh": "F5-TTS 零样本流匹配（OT-CFM + Sway）试听页",
+      "title_en": "F5-TTS Zero-Shot Flow Matching (OT-CFM + Sway) Demo",
+      "chapter_id": "Ch35",
+      "chapter_refs": [
+        "Ch35"
+      ],
+      "volume": "Vol.6",
+      "status": "online",
+      "primary_url": "https://swivid.github.io/F5-TTS/",
+      "urls": [
+        {
+          "sub_id": "OD-33",
+          "label_zh": "F5-TTS 官方试听页",
+          "label_en": "F5-TTS Official Demo Page",
+          "url": "https://swivid.github.io/F5-TTS/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "重点听 OT-CFM 配合 Sway Sampling 在跨语种零样本克隆、快慢语速迁移与 16/32 NFE 步数消融下的清晰度对比。",
+      "listening_focus_en": "Compare OT-CFM with Sway Sampling on cross-lingual zero-shot cloning, speaking-rate transfer, and 16 vs. 32 NFE step ablations.",
+      "license_note_zh": "代码 MIT / 权重 CC-BY-NC-4.0（四层许可分离）；仅外链试听，不搬运音频。",
+      "license_note_en": "Code MIT / weights CC-BY-NC-4.0 (four-layer license split); external demo link only.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-34",
+      "title_zh": "YuE 开源全长带人声歌曲生成试听页",
+      "title_en": "YuE Open Full-Length Vocal Song Generation Demo",
+      "chapter_id": "Ch36",
+      "chapter_refs": [
+        "Ch36"
+      ],
+      "volume": "Vol.6",
+      "status": "online",
+      "primary_url": "https://map-yue.github.io/",
+      "urls": [
+        {
+          "sub_id": "OD-34",
+          "label_zh": "YuE 官方试听页",
+          "label_en": "YuE Official Demo Page",
+          "url": "https://map-yue.github.io/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "听辨 3–5 分钟完整歌曲的主歌/副歌结构一致性、双轨人声与伴奏分离度以及中英粤多语种歌词咬字。",
+      "listening_focus_en": "Evaluate 3-5 minute full-song verse/chorus coherence, dual-track vocal-accompaniment balance, and multilingual lyric intelligibility.",
+      "license_note_zh": "Apache-2.0 开源项目外链，不二次分发示例歌曲。",
+      "license_note_en": "Apache-2.0 project external demo link only; no song audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-35",
+      "title_zh": "MMAudio 原生视频到音频（V2A）帧同步拟音演示",
+      "title_en": "MMAudio Video-to-Audio (V2A) Frame-Synced Foley Demo",
+      "chapter_id": "Ch36",
+      "chapter_refs": [
+        "Ch36"
+      ],
+      "volume": "Vol.6",
+      "status": "online",
+      "primary_url": "https://hkchengrex.com/MMAudio/video_main.html",
+      "urls": [
+        {
+          "sub_id": "OD-35",
+          "label_zh": "MMAudio 官方视频拟音对比页",
+          "label_en": "MMAudio Official Video Foley Demo",
+          "url": "https://hkchengrex.com/MMAudio/video_main.html",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "紧盯击打、脚步、玻璃碎裂等瞬态动作帧与拟音冲击峰值的毫秒级对齐（DeSync 指标直观体验）。",
+      "listening_focus_en": "Observe millisecond-level synchronization between transient visual impacts (hits, footsteps, glass breaks) and generated Foley peaks (DeSync).",
+      "license_note_zh": "MIT 开源项目外链，不二次分发原演示视频。",
+      "license_note_en": "MIT project external demo link only; no video/audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-36",
+      "title_zh": "Spark-TTS 与 Chatterbox 双开源可控 TTS 试听页",
+      "title_en": "Spark-TTS & Chatterbox Open Controllable TTS Demos",
+      "chapter_id": "Ch35",
+      "chapter_refs": [
+        "Ch35"
+      ],
+      "volume": "Vol.6",
+      "status": "online",
+      "primary_url": "https://spark-tts.github.io/",
+      "urls": [
+        {
+          "sub_id": "OD-36a",
+          "label_zh": "Spark-TTS（BiCodec 属性可控合成）",
+          "label_en": "Spark-TTS (BiCodec Attribute-Controlled Synthesis)",
+          "url": "https://spark-tts.github.io/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-36b",
+          "label_zh": "Chatterbox（情感夸张度连续控制）",
+          "label_en": "Chatterbox (Continuous Emotion Exaggeration Control)",
+          "url": "https://resemble-ai.github.io/chatterbox_demopage/",
+          "http_status": 200
+        }
+      ],
+      "listening_focus_zh": "对比 Spark-TTS 单流 BiCodec 显式性别/音高/语速属性生成，与 Chatterbox 情感夸张滑块（exaggeration）的连续表现力变化。",
+      "listening_focus_en": "Compare Spark-TTS single-stream BiCodec pitch/rate/gender control against Chatterbox continuous emotion exaggeration scaling.",
+      "license_note_zh": "Apache-2.0（Spark-TTS）与 MIT（Chatterbox）官页外链，不二次分发原音频。",
+      "license_note_en": "Apache-2.0 (Spark-TTS) and MIT (Chatterbox) external demo links only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-37",
+      "title_zh": "ACE-Step 极速音乐生成在线 Space",
+      "title_en": "ACE-Step Fast Music Generation Live HF Space",
+      "chapter_id": "Ch36",
+      "chapter_refs": [
+        "Ch36"
+      ],
+      "volume": "Vol.6",
+      "status": "online",
+      "primary_url": "https://huggingface.co/spaces/ACE-Music/ACE-Step",
+      "urls": [
+        {
+          "sub_id": "OD-37",
+          "label_zh": "ACE-Music/ACE-Step 官方 HF Space（规范终链）",
+          "label_en": "ACE-Music/ACE-Step Official HF Space (Canonical URL)",
+          "url": "https://huggingface.co/spaces/ACE-Music/ACE-Step",
+          "http_status": 200,
+          "space_runtime": "RUNNING (zero-a10g)"
+        }
+      ],
+      "deprecated_urls": [
+        {
+          "url": "https://huggingface.co/spaces/ACE-Step/ACE-Step",
+          "reason": "307 redirected after HF org rename to ACE-Music/ACE-Step (verified RUNNING on zero-a10g)"
+        }
+      ],
+      "listening_focus_zh": "零安装输入中英文歌词与风格标签，现场实测高压缩线性 DiT 音乐模型几十秒生成完整 4 分钟歌曲的吞吐与局部重绘能力。",
+      "listening_focus_en": "Enter Chinese or English lyrics and style tags to test fast linear-DiT 4-minute music generation and localized repainting live.",
+      "license_note_zh": "在线 HF Space（zero-a10g）外链，不二次分发生成音频。",
+      "license_note_en": "Live HF Space (zero-a10g) link only; no audio redistribution.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    },
+    {
+      "id": "OD-38",
+      "title_zh": "QwenAudio CosyVoice2 与 WenetSpeech-Wu 吴语实听页",
+      "title_en": "QwenAudio CosyVoice2 & WenetSpeech-Wu Wu-Dialect Demos",
+      "chapter_id": "Ch17",
+      "chapter_refs": [
+        "Ch17",
+        "Ch32"
+      ],
+      "volume": "Vol.3",
+      "status": "online",
+      "primary_url": "https://qwenaudio.github.io/cosyvoice2/",
+      "urls": [
+        {
+          "sub_id": "OD-38a",
+          "label_zh": "QwenAudio CosyVoice2 官页（已修正旧 404 域名）",
+          "label_en": "QwenAudio CosyVoice2 Official Demo (Migrated URL)",
+          "url": "https://qwenaudio.github.io/cosyvoice2/",
+          "http_status": 200
+        },
+        {
+          "sub_id": "OD-38b",
+          "label_zh": "WenetSpeech-Wu 吴语多方言官方试听页（Apache-2.0）",
+          "label_en": "WenetSpeech-Wu Official Wu-Dialect Demo (Apache-2.0)",
+          "url": "https://hujingbin1.github.io/WenetSpeechWu-Demo-Page-Public/",
+          "http_status": 200
+        }
+      ],
+      "deprecated_urls": [
+        {
+          "url": "https://funaudiollm.github.io/cosyvoice2/",
+          "reason": "Verified HTTP 404; migrated to https://qwenaudio.github.io/cosyvoice2/"
+        }
+      ],
+      "listening_focus_zh": "同步对比 CosyVoice2 流式 FSQ 单码本指令控制 TTS，以及全书首个 Apache-2.0 吴语（上海/苏州/温州等 8 次方言）真实语音试听样本。",
+      "listening_focus_en": "Compare CosyVoice2 streaming FSQ single-codebook instruct TTS alongside the Apache-2.0 WenetSpeech-Wu multi-subdialect Wu speech samples.",
+      "license_note_zh": "仅外链试听；WenetSpeech-Wu 语料主许可为 Apache-2.0，卡片不二次打包音频。",
+      "license_note_en": "External demo links only; WenetSpeech-Wu is Apache-2.0; no audio bundled in this card.",
+      "no_audio_redistribution": true,
+      "verified_date": "2026-12-28"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# ASR Contextual Hotword Biasing CTM Diff & False-Biasing Counterexample Specimen
+# Anchor Benchmark: ContextASR-Bench (B125, arXiv:2507.05727) & Q-49 / Q-03 Orthographic ITN
+# Hotword Bias List (boost_weight=4.5): ["阿司匹林", "张伟", "non-GAAP", "EMEA"]
+# Pitfall 1: Positive recall on rare medical/financial entities MUST be evaluated alongside False Biasing on acoustically similar normal words.
+# Pitfall 2: Aggressive text normalization erases punctuation reversals ("不要，给张伟转" vs "不要给张伟转") into a fake 0% WER tie!
+
+=== CASE A: POSITIVE HOTWORD RECOVERY (Medical + Financial Entities) ===
+# BEFORE BIASING (CTM: file ch begin dur word conf)
+CTX_001 1 0.120 0.420 阿斯匹灵 0.44
+CTX_001 1 0.560 0.280 每日 0.96
+CTX_001 1 0.860 0.340 一百毫克 0.91
+CTX_002 1 0.150 0.480 non-gap 0.39
+CTX_002 1 0.650 0.310 revenue 0.98
+CTX_002 1 0.980 0.240 in 0.99
+CTX_002 1 1.240 0.390 Emilia 0.42
+
+# AFTER BIASING (boost=4.5)
+CTX_001 1 0.120 0.420 阿司匹林 0.94   # +0.50 conf, entity fixed
+CTX_001 1 0.560 0.280 每日 0.96
+CTX_001 1 0.860 0.340 一百毫克 0.92
+CTX_002 1 0.150 0.480 non-GAAP 0.93   # +0.54 conf, acronym fixed
+CTX_002 1 0.650 0.310 revenue 0.98
+CTX_002 1 0.980 0.240 in 0.99
+CTX_002 1 1.240 0.390 EMEA 0.91       # +0.49 conf, region fixed
+
+=== CASE B: FALSE BIASING OVER-TRIGGER COUNTEREXAMPLE (boost=4.5 too high!) ===
+# Ground Truth: "请医生检查一下，病人张嘴呼吸困难。"
+# BEFORE BIASING (correct):
+CTX_003 1 1.420 0.360 张嘴 0.92
+CTX_003 1 1.800 0.540 呼吸困难 0.95
+# AFTER OVER-AGGRESSIVE BIASING (FALSE BIASING ERROR!):
+CTX_003 1 1.420 0.360 张伟 0.79       # ERROR: normal word '张嘴' hijacked into hotword '张伟'!
+CTX_003 1 1.800 0.540 呼吸困难 0.95
+
+=== CASE C: PUNCTUATION & ITN MEANING REVERSAL (Normalized WER hides catastrophic flip) ===
+REF_ORTHOGRAPHIC : 不要，给张伟转五万零三百元。
+HYP_ORTHOGRAPHIC : 不要给张伟转五万零三百元。
+NORMALIZED_WER   : 0.00%   # DANGEROUS ARTIFACT: stripping comma turns opposite financial intent into 0% WER!
+ORTHOGRAPHIC_ERR : FAIL    # Mandatory dual-report per AR-05 (Normalized + Orthographic WER/CER + ITN exact match).

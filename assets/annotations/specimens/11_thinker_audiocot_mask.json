@@ -1,0 +1,90 @@
+{
+  "specimen_id": "11_thinker_audiocot_mask",
+  "anchor_benchmark": "MMAR / MMAU-test-mini (wedding_ring_drop_example)",
+  "tokenizer_family": "Qwen3-Omni-Thinker",
+  "audio_placeholder_token": "<|audio_pad|>",
+  "audio_duration_s": 7.6,
+  "audio_frame_rate_hz": 12.5,
+  "audio_token_count": 95,
+  "ignore_index": -100,
+  "core_semantics": {
+    "labels_neg100_effect": "Masks cross-entropy loss backpropagation ONLY; does NOT block forward causal self-attention.",
+    "pitfall_1_unmasked_audio_pad": "Computing loss on <|audio_pad|> forces the LM head to predict audio placeholder IDs and destroys weights within steps.",
+    "pitfall_2_masked_im_end": "Setting labels=-100 on the final <|im_end|> removes EOS supervision and causes endless repetition at inference.",
+    "pitfall_3_placeholder_rename": "Qwen2.5-Omni used <|AUDIO|>; Qwen3-Omni uses <|audio_pad|>. Wrong token ID causes silent audio blindness."
+  },
+  "segments": [
+    {
+      "segment_index": 0,
+      "role": "system",
+      "text": "<|im_start|>system\nYou are an audio reasoning assistant. Ground every conclusion in acoustic evidence.<|im_end|>\n",
+      "token_span": [0, 19],
+      "attention_visible": true,
+      "compute_loss": false,
+      "label_value": -100
+    },
+    {
+      "segment_index": 1,
+      "role": "user_audio_prefix",
+      "text": "<|im_start|>user\n<|audio_start|>",
+      "token_span": [19, 23],
+      "attention_visible": true,
+      "compute_loss": false,
+      "label_value": -100
+    },
+    {
+      "segment_index": 2,
+      "role": "user_audio_tokens",
+      "text": "<|audio_pad|> * 95",
+      "token_span": [23, 118],
+      "attention_visible": true,
+      "compute_loss": false,
+      "label_value": -100
+    },
+    {
+      "segment_index": 3,
+      "role": "user_question",
+      "text": "<|audio_end|>What likely just happened in this ceremony?\nA) A phone rang\nB) A wedding ring dropped\nC) A glass shattered\nD) A door slammed<|im_end|>\n<|im_start|>assistant\n",
+      "token_span": [118, 162],
+      "attention_visible": true,
+      "compute_loss": false,
+      "label_value": -100
+    },
+    {
+      "segment_index": 4,
+      "role": "assistant_think_cot",
+      "text": "<think>\n[Acoustic events] 0.0-3.2s pipe organ melody stops abruptly; 3.4s light high-pitched metallic clink and roll on stone floor; 4.6-6.9s whispered voice says 'Tell me that was not the ring.'\n[Deduction] Pipe organ + metallic ring clink + whispered line uniquely identify a dropped wedding ring.\n</think>\n",
+      "token_span": [162, 234],
+      "attention_visible": true,
+      "compute_loss": true,
+      "label_value": "input_ids[162:234]"
+    },
+    {
+      "segment_index": 5,
+      "role": "assistant_final_answer",
+      "text": "B) A wedding ring dropped.",
+      "token_span": [234, 241],
+      "attention_visible": true,
+      "compute_loss": true,
+      "label_value": "input_ids[234:241]"
+    },
+    {
+      "segment_index": 6,
+      "role": "assistant_eos",
+      "text": "<|im_end|>",
+      "token_span": [241, 242],
+      "attention_visible": true,
+      "compute_loss": true,
+      "label_value": "input_ids[241:242]"
+    }
+  ],
+  "token_level_sample_window": [
+    {"pos": 116, "token": "<|audio_pad|>", "input_id": 151646, "attention_mask": 1, "label": -100},
+    {"pos": 117, "token": "<|audio_pad|>", "input_id": 151646, "attention_mask": 1, "label": -100},
+    {"pos": 118, "token": "<|audio_end|>", "input_id": 151648, "attention_mask": 1, "label": -100},
+    {"pos": 161, "token": "\n", "input_id": 198, "attention_mask": 1, "label": -100},
+    {"pos": 162, "token": "<think>", "input_id": 151667, "attention_mask": 1, "label": 151667},
+    {"pos": 240, "token": ".", "input_id": 13, "attention_mask": 1, "label": 13},
+    {"pos": 241, "token": "<|im_end|>", "input_id": 151645, "attention_mask": 1, "label": 151645}
+  ]
+}

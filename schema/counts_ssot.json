@@ -15,9 +15,9 @@
   "figures": {
     "self_drawn_png_zh": 169,
     "self_drawn_png_en": 169,
-    "paper_figures_tier1": 0,
-    "paper_figures_tier2": 0,
-    "paper_figures_total": 0,
+    "paper_figures_tier1": 54,
+    "paper_figures_tier2": 33,
+    "paper_figures_total": 87,
     "svg_zh": 92,
     "svg_en": 92,
     "bilingual_svg_pairs": 92,
@@ -31,7 +31,7 @@
     "librivox_real_voice_wavs": 9,
     "downloaded_master_wavs": 18,
     "audio_pack_v2_wavs": 23,
-    "bundled_opus_total": 0
+    "bundled_opus_total": 120
   },
   "interactive_tools": {
     "active_browser_tools": 17,
@@ -49,11 +49,11 @@
   },
   "upstream_and_data": {
     "upstream_locked_repos": 278,
-    "datasets_active": 88,
-    "benchmarks_active": 87,
+    "datasets_active": 144,
+    "benchmarks_active": 125,
     "datasets_benchmarks_tombstones": 1,
-    "datasets_benchmarks_active_total": 175,
-    "datasets_benchmarks_total_slots": 176
+    "datasets_benchmarks_active_total": 269,
+    "datasets_benchmarks_total_slots": 270
   },
   "exercises": {
     "registered_textbook_exercises": 338,
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "6be66bf60d3caad4e181048fb86f7911412a5ac4e28b1f809d66b2078319bded"
+  "counts_sha256": "e633b6adfd0d235b219e9416620e40f442fb58302c8f533327e2815e02756408"
 }

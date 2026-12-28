@@ -16,12 +16,13 @@
     "retired_acronyms_count": 6
   },
   "stats": {
-    "total_verified_ids": 845,
+    "total_verified_ids": 897,
     "cited_in_scanned_docs": 544,
     "from_reference_titles_catalog": 832,
     "pre_registered_r11_r14_2026": 31,
     "scanned_markdown_files": 120,
-    "excluded_files": []
+    "excluded_files": [],
+    "allowlist_total": 897
   },
   "verified_ids": {
     "1211.3711": {
@@ -31,6 +32,13 @@
       ],
       "cited_in_docs": true,
       "title": "Sequence Transduction with Recurrent Neural Networks"
+    },
+    "1510.08484": {
+      "title": "MUSAN: A Music, Speech, and Noise Corpus",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "1611.01144": {
       "sources": [
@@ -45,6 +53,13 @@
       ],
       "cited_in_docs": false,
       "title": "FMA: A Dataset For Music Analysis"
+    },
+    "1706.08612": {
+      "title": "VoxCeleb: a large-scale speaker identification dataset",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "1709.05522": {
       "sources": [
@@ -69,6 +84,41 @@
       "cited_in_docs": true,
       "title": "ArcFace: Additive Angular Margin Loss for Deep Face Recognition"
     },
+    "1804.03209": {
+      "title": "Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "1804.03619": {
+      "title": "Looking to Listen at the Cocktail Party: A Speaker-Independent Audio-Visual Model for Speech Separation",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "1806.05622": {
+      "title": "VoxCeleb2: Deep Speaker Recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "1806.06053": {
+      "title": "Deep Lip Reading: a comparison of models and an online application",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "1808.00606": {
+      "title": "AVA-Speech: A Densely Labeled Dataset of Speech Activity in Movies",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "1808.02480": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -83,6 +133,13 @@
       "cited_in_docs": false,
       "title": "AISHELL-2: Transforming Mandarin ASR Research Into Industrial Scale"
     },
+    "1809.00496": {
+      "title": "LRS3-TED: a large-scale dataset for visual speech recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "1809.07454": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -96,6 +153,13 @@
       ],
       "cited_in_docs": false,
       "title": "MELD: A Multimodal Multi-Party Dataset for Emotion Recognition in Conversations"
+    },
+    "1810.05512": {
+      "title": "Federated Learning for Keyword Spotting",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "1810.08398": {
       "sources": [
@@ -195,6 +259,20 @@
       "cited_in_docs": true,
       "title": "pyannote.audio: neural building blocks for speaker diarization"
     },
+    "1911.01601": {
+      "title": "ASVspoof 2019: A large-scale public database of synthesized, converted and replayed speech",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "1911.01799": {
+      "title": "CN-CELEB: a challenging Chinese speaker recognition dataset",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "1911.03852": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -230,6 +308,13 @@
       ],
       "cited_in_docs": false,
       "title": "The INTERSPEECH 2020 Deep Noise Suppression Challenge: Datasets, Subjective Speech Quality and Testing Framework"
+    },
+    "2001.11482": {
+      "title": "Continuous speech separation: dataset and analysis",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2003.12687": {
       "sources": [
@@ -337,6 +422,13 @@
       "cited_in_docs": true,
       "title": "A Lip Sync Expert Is All You Need for Speech to Lip Generation In The Wild"
     },
+    "2009.04972": {
+      "title": "ICASSP 2021 Acoustic Echo Cancellation Challenge: Datasets, Testing Framework, and Results",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2010.00475": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -411,6 +503,13 @@
       "cited_in_docs": false,
       "title": "MLS: A Large-Scale Multilingual Dataset for Speech Research"
     },
+    "2012.12468": {
+      "title": "CN-Celeb: multi-genre speaker recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2101.00390": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -448,6 +547,13 @@
       "cited_in_docs": true,
       "title": "AST: Audio Spectrogram Transformer"
     },
+    "2104.02014": {
+      "title": "SPGISpeech: 5,000 hours of transcribed financial audio for fully formatted end-to-end speech recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2104.02518": {
       "sources": [
         "v2.1.0_docs",
@@ -477,6 +583,20 @@
       ],
       "cited_in_docs": true,
       "title": "SUPERB: Speech processing Universal PERformance Benchmark"
+    },
+    "2105.02373": {
+      "title": "How do Voices from Past Speech Synthesis Challenges Compare Today?",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "2105.07031": {
+      "title": "The Benefit Of Temporally-Strong Labels In Audio Event Classification",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2106.06909": {
       "sources": [
@@ -508,6 +628,13 @@
       ],
       "cited_in_docs": true,
       "title": "Layer-wise Analysis of a Self-supervised Speech Representation Model"
+    },
+    "2109.00537": {
+      "title": "ASVspoof 2021: accelerating progress in spoofed and deepfake speech detection",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2109.00627": {
       "sources": [
@@ -575,6 +702,13 @@
       ],
       "cited_in_docs": false,
       "title": "M2MeT: The ICASSP 2022 Multi-Channel Multi-Party Meeting Transcription Challenge"
+    },
+    "2110.09958": {
+      "title": "The Cocktail Fork Problem: Three-Stem Audio Separation for Real-World Soundtracks",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2110.12561": {
       "sources": [
@@ -676,6 +810,13 @@
       "cited_in_docs": true,
       "title": "g2pW: A Conditional Weighted Softmax BERT for Polyphone Disambiguation in Mandarin"
     },
+    "2203.11389": {
+      "title": "The VoiceMOS Challenge 2022",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2203.14072": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -689,6 +830,13 @@
       ],
       "cited_in_docs": false,
       "title": "Filler Word Detection and Classification: A Dataset and Benchmark"
+    },
+    "2203.15591": {
+      "title": "Earnings-22: A Practical Benchmark for Accents in the Wild",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2203.15952": {
       "sources": [
@@ -720,6 +868,13 @@
       ],
       "cited_in_docs": true,
       "title": "CUSIDE: Chunking, Simulating Future Context and Decoding for Streaming ASR"
+    },
+    "2203.16844": {
+      "title": "Open Source MagicData-RAMC: A Rich Annotated Mandarin Conversational(RAMC) Speech Dataset",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2204.02152": {
       "sources": [
@@ -826,6 +981,13 @@
       "cited_in_docs": false,
       "title": "SoundSpaces 2.0: A Simulation Platform for Visual-Acoustic Learning"
     },
+    "2206.13236": {
+      "title": "Pruned RNN-T for fast, memory-efficient ASR training",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2207.00857": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -885,6 +1047,13 @@
       "cited_in_docs": false,
       "title": "BEANS: The Benchmark of Animal Sounds"
     },
+    "2210.13352": {
+      "title": "ESB: A Benchmark For Multi-Domain End-to-End Speech Recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2210.13438": {
       "sources": [
         "v2.1.0_docs",
@@ -937,6 +1106,13 @@
       ],
       "cited_in_docs": true,
       "title": "Comparative layer-wise analysis of self-supervised speech models"
+    },
+    "2211.04508": {
+      "title": "SpeechMatrix: A Large-Scale Mined Corpus of Multilingual Speech-to-Speech Translations",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2211.06687": {
       "sources": [
@@ -999,12 +1175,26 @@
       "cited_in_docs": true,
       "title": "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models"
     },
+    "2302.00646": {
+      "title": "Epic-Sounds: A Large-scale Dataset of Actions That Sound",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2302.12979": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Jointly Optimizing Translations and Speech Timing to Improve Isochrony in Automatic Dubbing"
+    },
+    "2303.00628": {
+      "title": "MuAViC: A Multilingual Audio-Visual Corpus for Robust Speech Recognition and Robust Speech-to-Text Translation",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2303.00747": {
       "sources": [
@@ -1030,6 +1220,20 @@
       "cited_in_docs": true,
       "title": "Speak Foreign Languages with Your Own Voice: Cross-Lingual Neural Codec Language Modeling"
     },
+    "2303.06326": {
+      "title": "The Multimodal Information based Speech Processing (MISP) 2022 Challenge: Audio-Visual Diarization and Recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "2303.11510": {
+      "title": "ICASSP 2023 Deep Noise Suppression Challenge",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2303.17395": {
       "sources": [
         "v2.1.0_docs",
@@ -1037,6 +1241,13 @@
       ],
       "cited_in_docs": true,
       "title": "WavCaps: A ChatGPT-Assisted Weakly-Labelled Audio Captioning Dataset for Audio-Language Multimodal Research"
+    },
+    "2303.18110": {
+      "title": "The Edinburgh International Accents of English Corpus: Towards the Democratization of English ASR",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2304.00830": {
       "sources": [
@@ -1160,6 +1371,13 @@
       "cited_in_docs": true,
       "title": "Scaling Speech Technology to 1,000+ Languages"
     },
+    "2305.18283": {
+      "title": "CommonAccent: Exploring Large Acoustic Pretrained Models for Accent Classification Based on Common Voice",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2305.18290": {
       "sources": [
         "v2.1.0_docs",
@@ -1262,6 +1480,13 @@
       "cited_in_docs": true,
       "title": "MeetEval: A Toolkit for Computation of Word Error Rates for Meeting Transcription Systems"
     },
+    "2307.15913": {
+      "title": "Moisesdb: A dataset for source separation beyond 4-stems",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2307.16372": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -1319,6 +1544,13 @@
       ],
       "cited_in_docs": false,
       "title": "WavMark: Watermarking for Audio Generation"
+    },
+    "2308.16692": {
+      "title": "SpeechTokenizer: Unified Speech Tokenizer for Speech Large Language Models",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2309.02612": {
       "sources": [
@@ -1552,6 +1784,13 @@
       "cited_in_docs": true,
       "title": "SECap: Speech Emotion Captioning with Large Language Model"
     },
+    "2312.11825": {
+      "title": "MossFormer2: Combining Transformer and RNN-Free Recurrent Network for Enhanced Time-Domain Monaural Speech Separation",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2312.15185": {
       "sources": [
         "v2.1.0_docs",
@@ -1574,6 +1813,13 @@
       ],
       "cited_in_docs": false,
       "title": "Unified-IO 2: Scaling Autoregressive Multimodal Models with Vision, Language, Audio, and Action"
+    },
+    "2312.17279": {
+      "title": "Stateful Conformer with Cache-based Inference for Streaming Automatic Speech Recognition",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2401.03497": {
       "sources": [
@@ -2122,6 +2368,13 @@
       "cited_in_docs": false,
       "title": "Codecfake: An Initial Dataset for Detecting LLM-based Deepfake Audio"
     },
+    "2406.08402": {
+      "title": "Understanding Sounds, Missing the Questions: The Challenge of Object Hallucination in Large Audio-Language Models",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2406.08801": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -2259,6 +2512,13 @@
       "cited_in_docs": true,
       "title": "FunAudioLLM: Voice Understanding and Generation Foundation Models for Natural Interaction Between Humans and LLMs"
     },
+    "2407.04082": {
+      "title": "DASS: Distilled Audio State Space Models Are Stronger and More Duration-Scalable Learners",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2407.04675": {
       "sources": [
         "v2.1.0_docs",
@@ -2282,6 +2542,13 @@
       ],
       "cited_in_docs": true,
       "title": "CosyVoice: A Scalable Multilingual Zero-shot Text-to-speech Synthesizer based on Supervised Semantic Tokens"
+    },
+    "2407.07275": {
+      "title": "Remastering Divide and Remaster: A Cinematic Audio Source Separation Dataset with Multilingual Support",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2407.08136": {
       "sources": [
@@ -2777,6 +3044,13 @@
       "cited_in_docs": true,
       "title": "One Step Diffusion via Shortcut Models"
     },
+    "2410.12787": {
+      "title": "The Curse of Multi-Modalities: Evaluating Hallucinations of Large Multimodal Models across Language, Visual, and Audio",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2410.13267": {
       "sources": [
         "v2.1.0_docs",
@@ -2790,6 +3064,13 @@
         "r11_r14_2026_verified"
       ],
       "cited_in_docs": false
+    },
+    "2410.13720": {
+      "title": "Movie Gen: A Cast of Media Foundation Models",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2410.15608": {
       "sources": [
@@ -2821,6 +3102,13 @@
       ],
       "cited_in_docs": true,
       "title": "OmniFlatten: An End-to-end GPT Model for Seamless Voice Conversation"
+    },
+    "2410.18325": {
+      "title": "AVHBench: A Cross-Modal Hallucination Benchmark for Audio-Visual Large Language Models",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2410.19168": {
       "sources": [
@@ -3036,6 +3324,13 @@
       ],
       "cited_in_docs": true,
       "title": "Speech Retrieval-Augmented Generation without Automatic Speech Recognition"
+    },
+    "2412.17667": {
+      "title": "VERSA: A Versatile Evaluation Toolkit for Speech, Audio, and Music",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2412.17829": {
       "sources": [
@@ -3920,6 +4215,13 @@
       "cited_in_docs": true,
       "title": "EmergentTTS-Eval: Evaluating TTS Models on Complex Prosodic, Expressiveness, and Linguistic Challenges Using Model-as-a-Judge"
     },
+    "2505.23036": {
+      "title": "AISHELL-5: The First Open-Source In-Car Multi-Channel Multi-Speaker Speech Dataset for Automatic Speech Diarization and Recognition",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2505.23212": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -3991,6 +4293,13 @@
       ],
       "cited_in_docs": true,
       "title": "Step-Audio-AQAA: a Fully End-to-End Expressive Large Audio Language Model"
+    },
+    "2506.09344": {
+      "title": "Ming-Omni: A Unified Multimodal Model for Perception and Generation",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2506.10097": {
       "sources": [
@@ -4773,6 +5082,13 @@
       "cited_in_docs": true,
       "title": "LongCat-Audio-Codec: An Audio Tokenizer and Detokenizer Solution Designed for Speech Large Language Models"
     },
+    "2510.16567": {
+      "title": "Hallucination Benchmark for Speech Foundation Models",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2510.16841": {
       "sources": [
         "v2.1.0_docs",
@@ -4969,6 +5285,13 @@
       "cited_in_docs": true,
       "title": "LFM2 Technical Report"
     },
+    "2512.02306": {
+      "title": "OmniGuard: Unified Omni-Modal Guardrails with Deliberate Reasoning",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2512.02523": {
       "sources": [
         "v2.1.0_docs",
@@ -5054,6 +5377,13 @@
       ],
       "cited_in_docs": true,
       "title": "Avatar Forcing: Real-Time Interactive Head Avatar Generation for Natural Conversation"
+    },
+    "2601.01373": {
+      "title": "UltraEval-Audio: A Unified Framework for Comprehensive Evaluation of Audio Foundation Models",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2601.02944": {
       "sources": [
@@ -5688,6 +6018,13 @@
       "cited_in_docs": true,
       "title": "Description and Discussion on DCASE 2026 Challenge Task 2: Noise-aware Unsupervised Anomalous Sound Detection for Machine Condition Monitoring"
     },
+    "2606.02642": {
+      "title": "SVHalluc: Benchmarking Speech-Vision Hallucination in Audio-Visual Large Language Models",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2606.06928": {
       "sources": [
         "v2.1.0_docs",
@@ -6124,6 +6461,13 @@
       "cited_in_docs": true,
       "title": "Tokens Change, Structure Endures: Spectral Watermarking for Generated Speech"
     },
+    "2609.33893": {
+      "title": "MISHAP-Bench: A Hallucination Benchmark for Large Audio-Language Models",
+      "sources": [
+        "wave1a_w7_arxiv_api_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
     "2609.34347": {
       "sources": [
         "v2.1.0_docs",
@@ -6192,6 +6536,20 @@
       ],
       "cited_in_docs": true,
       "title": "AudioTETRIS: Token Elimination via Transitional Importance Signals for Efficient Audio LLMs"
+    },
+    "2610.14309": {
+      "title": "ASSET: Adaptive Speech Segmentation via Reinforcement Learning",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
+    },
+    "2610.14607": {
+      "title": "Window Size Matters: Benchmarking Voice Activity Detectors in Noise",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2610.16313": {
       "sources": [
@@ -6292,6 +6650,13 @@
         "r11_r14_2026_verified"
       ],
       "cited_in_docs": false
+    },
+    "2612.10637": {
+      "title": "SONATINE: Spatial Audio Understanding via Tool-Integrated Reasoning in Audio LLMs",
+      "sources": [
+        "wave1a_paper_figures_verified"
+      ],
+      "verified_date": "2026-12-28"
     },
     "2612.11226": {
       "sources": [

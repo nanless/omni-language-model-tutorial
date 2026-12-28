@@ -1,0 +1,48 @@
+# Kaldi Classic 4-File Data Directory Specimen (wav.scp / segments / utt2spk / text)
+# Provenance: Derived from AMI Meeting Corpus (EN2002a, CC BY 4.0) & LibriSpeech (CC BY 4.0)
+# Pitfall 1: Trailing pipe '|' in wav.scp streams on-the-fly resampling via sox/ffmpeg without duplicating audio on disk.
+# Pitfall 2: segments uses (start_sec, end_sec) logical slicing so long multi-hour meetings are never fragmented physically.
+# Pitfall 3: Every utt_id MUST start with its spk_id prefix and ALL files MUST be sorted under LC_ALL=C, or utils/validate_data_dir.sh fails.
+
+=== wav.scp (recording_id <space> extended_filename_or_pipe) ===
+AMI_EN2002a_IHM_A sox -t wav /data/ami/EN2002a/audio/EN2002a.Headset-0.wav -r 16000 -c 1 -b 16 -t wav - |
+AMI_EN2002a_IHM_B sox -t wav /data/ami/EN2002a/audio/EN2002a.Headset-1.wav -r 16000 -c 1 -b 16 -t wav - |
+AMI_EN2002a_SDM01 ffmpeg -nostdin -loglevel error -i /data/ami/EN2002a/audio/EN2002a.Array1-01.wav -ar 16000 -ac 1 -f wav - |
+LS_1089_134686_0000 /data/librispeech/test-clean/1089/134686/1089-134686-0000.flac
+
+=== segments (utt_id recording_id start_sec end_sec) ===
+AMI_EN2002a_SPKA-035475-035713 AMI_EN2002a_IHM_A 354.75 357.13
+AMI_EN2002a_SPKA-035740-036085 AMI_EN2002a_IHM_A 357.40 360.85
+AMI_EN2002a_SPKA-036110-036390 AMI_EN2002a_SDM01 361.10 363.90
+AMI_EN2002a_SPKB-035680-035945 AMI_EN2002a_IHM_B 356.80 359.45
+AMI_EN2002a_SPKB-036090-036320 AMI_EN2002a_IHM_B 360.90 363.20
+LS_1089-134686-0000 LS_1089_134686_0000 0.00 10.43
+
+=== utt2spk (utt_id spk_id; strictly LC_ALL=C sorted, spk_id prefix matches utt_id) ===
+AMI_EN2002a_SPKA-035475-035713 AMI_EN2002a_SPKA
+AMI_EN2002a_SPKA-035740-036085 AMI_EN2002a_SPKA
+AMI_EN2002a_SPKA-036110-036390 AMI_EN2002a_SPKA
+AMI_EN2002a_SPKB-035680-035945 AMI_EN2002a_SPKB
+AMI_EN2002a_SPKB-036090-036320 AMI_EN2002a_SPKB
+LS_1089-134686-0000 LS_1089
+
+=== spk2utt (auto-generated via utils/utt2spk_to_spk2utt.pl, never hand-edited out of sync) ===
+AMI_EN2002a_SPKA AMI_EN2002a_SPKA-035475-035713 AMI_EN2002a_SPKA-035740-036085 AMI_EN2002a_SPKA-036110-036390
+AMI_EN2002a_SPKB AMI_EN2002a_SPKB-035680-035945 AMI_EN2002a_SPKB-036090-036320
+LS_1089 LS_1089-134686-0000
+
+=== text (utt_id transcript; case/punctuation normalization must match scoring recipe) ===
+AMI_EN2002a_SPKA-035475-035713 SO WE SHOULD KEEP THE BUDGET UNDER FIFTY THOUSAND
+AMI_EN2002a_SPKA-035740-036085 ACTUALLY WAIT LET US REVISE THAT TO THIRTY THOUSAND
+AMI_EN2002a_SPKA-036110-036390 CAN EVERYONE HEAR THE FAR FIELD MICROPHONE CLEARLY
+AMI_EN2002a_SPKB-035680-035945 YEAH THIRTY THOUSAND MAKES MORE SENSE FOR Q FOUR
+AMI_EN2002a_SPKB-036090-036320 YES THE ARRAY PICKUP SOUNDS CLEAN ENOUGH
+LS_1089-134686-0000 HE HOPED THERE WOULD BE STEW FOR DINNER TURNIPS AND CARROTS AND BRUISED POTATOES AND FAT MUTTON PIECES TO BE LADLED OUT IN THICK PEPPERED FLOUR FATTENED SAUCE
+
+=== utt2dur (cached duration in seconds for bucketed batching) ===
+AMI_EN2002a_SPKA-035475-035713 2.38
+AMI_EN2002a_SPKA-035740-036085 3.45
+AMI_EN2002a_SPKA-036110-036390 2.80
+AMI_EN2002a_SPKB-035680-035945 2.65
+AMI_EN2002a_SPKB-036090-036320 2.30
+LS_1089-134686-0000 10.43

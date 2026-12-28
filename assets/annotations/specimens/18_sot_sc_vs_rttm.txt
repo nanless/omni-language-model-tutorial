@@ -1,0 +1,21 @@
+# Multi-Speaker Serialized Output Training (SOT <sc>) vs NIST RTTM Comparison Specimen
+# Anchor: NOTSOFAR-1 (D98/B94) & AMI EN2002a Overlap Barge-In (Q-05)
+# Pitfall 1: SOT flattens overlapping multi-speaker speech into ONE token stream ordered strictly by utterance START time, separated by <sc>.
+# Pitfall 2: Even when SPK_B barges in mid-sentence (at 356.80s while SPK_A finishes at 357.13s), SPK_B's ENTIRE utterance comes AFTER <sc> without word-level interleaving.
+# Pitfall 3: Pure text SOT sacrifices exact word-level start/end timestamps — pair with RTTM or timestamped tokens when downstream UI needs millisecond alignment.
+
+=== PART 1: GROUND-TRUTH OVERLAPPING RTTM (10-COLUMN NIST FORMAT) ===
+SPEAKER AMI_EN2002a 1 354.750 2.380 <NA> <NA> SPK_A <NA> <NA>
+SPEAKER AMI_EN2002a 1 356.800 2.650 <NA> <NA> SPK_B <NA> <NA>
+SPEAKER AMI_EN2002a 1 357.400 3.450 <NA> <NA> SPK_A <NA> <NA>
+# Overlap 1: [356.800, 357.130] = 330 ms (SPK_A & SPK_B simultaneous)
+# Overlap 2: [357.400, 359.450] = 2050 ms (SPK_B & SPK_A simultaneous retraction!)
+
+=== PART 2: SERIALIZED OUTPUT TRAINING (SOT) TARGET SEQUENCE ===
+UTT_ID: AMI_EN2002a_window_35475_36085
+SOT_REF: so we should keep the budget under fifty thousand <sc> yeah thirty thousand makes more sense for q four <sc> actually wait let us revise that to thirty thousand
+
+=== PART 3: FAILURE MODE OF NAIVE SINGLE-STREAM ASR (NO <sc> ATTRIBUTION) ===
+NAIVE_ASR_HYP: so we should keep the budget under thirty thousand makes more sense for q four
+FAILURE_DIAGNOSIS: Single-speaker ASR deletes the quieter overlapping voice and wrongly attributes the 30k proposal to SPK_A, reversing meeting ownership!
+SCORING_REQUIREMENT: Evaluate multi-speaker meetings with MeetEval cpWER / tcpWER (collar=0.0s, overlaps included) rather than standard single-stream WER.

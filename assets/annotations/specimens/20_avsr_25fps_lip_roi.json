@@ -1,0 +1,63 @@
+{
+  "specimen_id": "20_avsr_25fps_lip_roi",
+  "anchor_corpora": ["LRS3-TED (D123)", "AISHELL-6-Whisper (D143)", "AVHBench (B112)"],
+  "video_fps": 25.0,
+  "frame_duration_ms": 40.0,
+  "audio_sample_rate_hz": 16000,
+  "audio_samples_per_video_frame": 640,
+  "exact_sync_identity": "16000 Hz / 25 fps = 640 exact audio samples per 40 ms video frame",
+  "human_av_sync_tolerance_ms": {
+    "audio_early_limit_ms": -45,
+    "audio_late_limit_ms": 125
+  },
+  "tracks": [
+    {
+      "clip_id": "aishell6_whisper_0042",
+      "speech_mode": "whispered_zero_f0",
+      "audio_rms_dbfs": -28.4,
+      "f0_voiced_ratio": 0.0,
+      "transcript": "请把空调调到二十四度",
+      "energy_vad_missed": true,
+      "visual_lip_rescue": true,
+      "av_offset_ms": 0,
+      "frames": [
+        {"frame_idx": 0, "t_ms": 0, "audio_sample_range": [0, 640], "lip_bbox_xyxy": [118, 162, 184, 198], "mouth_open_ratio": 0.06, "active_speaker_prob": 0.12},
+        {"frame_idx": 1, "t_ms": 40, "audio_sample_range": [640, 1280], "lip_bbox_xyxy": [117, 160, 186, 204], "mouth_open_ratio": 0.28, "active_speaker_prob": 0.91},
+        {"frame_idx": 2, "t_ms": 80, "audio_sample_range": [1280, 1920], "lip_bbox_xyxy": [116, 158, 188, 209], "mouth_open_ratio": 0.41, "active_speaker_prob": 0.96},
+        {"frame_idx": 3, "t_ms": 120, "audio_sample_range": [1920, 2560], "lip_bbox_xyxy": [118, 161, 185, 201], "mouth_open_ratio": 0.22, "active_speaker_prob": 0.93},
+        {"frame_idx": 4, "t_ms": 160, "audio_sample_range": [2560, 3200], "lip_bbox_xyxy": [117, 159, 187, 206], "mouth_open_ratio": 0.35, "active_speaker_prob": 0.95},
+        {"frame_idx": 5, "t_ms": 200, "audio_sample_range": [3200, 3840], "lip_bbox_xyxy": [119, 163, 183, 199], "mouth_open_ratio": 0.14, "active_speaker_prob": 0.88}
+      ],
+      "pitfall_note": "Whispered speech has zero vocal-fold vibration (f0=0) at -28 dBFS; audio-only VAD drops it, while 25 fps lip ROI rescues ASR."
+    },
+    {
+      "clip_id": "lrs3_babble_neg5db_0088",
+      "speech_mode": "noisy_avsr_babble_snr_neg5db",
+      "noise_source": "MUSAN_babble",
+      "snr_db": -5.0,
+      "transcript": "THIS EXPERIMENT DEMONSTRATES NOISE ROBUST FUSION",
+      "audio_only_asr_wer_pct": 42.9,
+      "avsr_fused_wer_pct": 7.1,
+      "av_offset_ms": 0,
+      "frames": [
+        {"frame_idx": 0, "t_ms": 0, "audio_sample_range": [0, 640], "lip_bbox_xyxy": [94, 144, 162, 184], "mouth_open_ratio": 0.31, "active_speaker_prob": 0.97},
+        {"frame_idx": 1, "t_ms": 40, "audio_sample_range": [640, 1280], "lip_bbox_xyxy": [93, 142, 164, 188], "mouth_open_ratio": 0.44, "active_speaker_prob": 0.98},
+        {"frame_idx": 2, "t_ms": 80, "audio_sample_range": [1280, 1920], "lip_bbox_xyxy": [95, 145, 161, 183], "mouth_open_ratio": 0.19, "active_speaker_prob": 0.94},
+        {"frame_idx": 3, "t_ms": 120, "audio_sample_range": [1920, 2560], "lip_bbox_xyxy": [94, 143, 163, 186], "mouth_open_ratio": 0.37, "active_speaker_prob": 0.96}
+      ],
+      "pitfall_note": "Never benchmark AVSR only on clean LRS3; evaluate across MUSAN babble SNR (-5, 0, +5, +10 dB) to prove real visual fusion gain."
+    },
+    {
+      "clip_id": "avhbench_conflict_0119",
+      "speech_mode": "off_screen_voice_conflict",
+      "av_offset_ms": 240,
+      "sync_violation": true,
+      "on_screen_person_A_mouth_open_ratio": 0.04,
+      "on_screen_person_A_active_speaker_prob": 0.05,
+      "audio_transcript": "Confirm and submit the order.",
+      "true_speaker": "off_screen_person_B",
+      "naive_omni_hallucination": "On-screen person A confirmed the order.",
+      "pitfall_note": "Both +240 ms AV desync (outside -45..+125 ms tolerance) and low mouth_open_ratio=0.04 flag an off-screen speaker, preventing visual hijacking."
+    }
+  ]
+}

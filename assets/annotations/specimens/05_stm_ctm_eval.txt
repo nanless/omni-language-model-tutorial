@@ -1,0 +1,30 @@
+;; NIST STM (Reference) + CTM (Word-Level Hypothesis with Confidence) Specimen
+;; Provenance: Derived from AMI Meeting Corpus (EN2002a, CC BY 4.0) with simulated Whisper/MeetEval scoring alignment
+;; Pitfall 1: STM cols 4-5 are (Begin_Time, End_Time), whereas CTM cols 3-4 are (Begin_Time, Duration)! Mixing them corrupts tcpWER.
+;; Pitfall 2: During the 356.80-357.13s barge-in overlap, CTM word confidence drops from 0.97 to 0.38 — prime signal for second-pass rescoring.
+;; Pitfall 3: MeetEval tcpWER applies a configurable time-collar (e.g., 5.0 s) across STM/CTM to penalize both speaker attribution swaps and timestamp drift.
+
+;; === SECTION 1: NIST STM REFERENCE (file channel speaker begin_time end_time <labels> transcript) ===
+AMI_EN2002a 1 SPK_A 354.750 357.130 <o,f0,male> so we should keep the budget under fifty thousand
+AMI_EN2002a 1 SPK_B 356.800 359.450 <o,f0,female> yeah thirty thousand makes more sense for q four
+AMI_EN2002a 1 SPK_A 357.400 360.850 <o,f0,male> actually wait let us revise that to thirty thousand
+
+;; === SECTION 2: NIST CTM HYPOTHESIS (file channel begin_time duration word confidence) ===
+AMI_EN2002a 1 354.780 0.160 so 0.98
+AMI_EN2002a 1 354.960 0.140 we 0.99
+AMI_EN2002a 1 355.120 0.220 should 0.97
+AMI_EN2002a 1 355.360 0.240 keep 0.98
+AMI_EN2002a 1 355.620 0.120 the 0.99
+AMI_EN2002a 1 355.760 0.340 budget 0.96
+AMI_EN2002a 1 356.120 0.280 under 0.95
+AMI_EN2002a 1 356.420 0.340 fifty 0.91
+AMI_EN2002a 1 356.810 0.310 thousand 0.38
+AMI_EN2002a 1 356.860 0.240 yeah 0.41
+AMI_EN2002a 1 357.150 0.320 thirty 0.89
+AMI_EN2002a 1 357.490 0.360 thousand 0.93
+AMI_EN2002a 1 357.880 0.260 makes 0.95
+AMI_EN2002a 1 358.160 0.220 more 0.96
+AMI_EN2002a 1 358.400 0.300 sense 0.97
+AMI_EN2002a 1 358.720 0.180 for 0.98
+AMI_EN2002a 1 358.920 0.140 q 0.88
+AMI_EN2002a 1 359.080 0.310 four 0.94

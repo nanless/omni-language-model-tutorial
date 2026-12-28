@@ -1,19 +1,1308 @@
 {
   "schema_version": "3.0",
   "manifest_type": "config_specimens",
-  "description": "Manifest of annotated upstream training, serving, and inference configuration specimens for v3 engineering modules.",
+  "verified_date": "2026-12-28",
+  "description": "Manifest of 19+1 anonymously reproducible upstream Hugging Face / GitHub configuration specimens for v3 engineering modules and the HF Config Diff drawer.",
   "required_item_fields": [
     "id",
-    "path",
-    "format",
-    "framework",
-    "upstream_repo",
-    "upstream_commit",
-    "chapter_refs",
-    "license",
+    "repo_id",
+    "commit_sha",
+    "files",
+    "primary_file",
+    "model_type",
+    "architecture_summary",
+    "audio_frame_rate_hz",
+    "known_pitfall_zh",
+    "known_pitfall_en",
+    "license_spdx",
+    "nc_isolated",
+    "chapter_id",
+    "bytes",
     "sha256",
-    "bytes"
+    "source_url"
   ],
-  "count": 0,
-  "configs": []
+  "count": 20,
+  "total_files": 25,
+  "total_bytes": 91720,
+  "budget_max_bytes": 122880,
+  "gated_exclusions": [
+    {
+      "repo_id": "google/gemma-3n-E4B-it",
+      "commit_sha": "c1221e9c62e3",
+      "gated": "manual",
+      "license": "gemma",
+      "anonymous_http_status": 401,
+      "reason_zh": "人工门控仓库，匿名拉取 config.json 返回 HTTP 401；严禁入仓，仅在 HB-05 提供登录后自检命令。",
+      "reason_en": "Manual gated repo returning HTTP 401 on anonymous config.json fetch; excluded from repository."
+    },
+    {
+      "repo_id": "nvidia/personaplex-7b-v1",
+      "commit_sha": "fdaf4090a61c",
+      "gated": "auto",
+      "license": "nvidia-open-model-license",
+      "anonymous_http_status": 401,
+      "reason_zh": "自动门控仓库，匿名拉取 config.json 返回 HTTP 401；严禁入仓，仅在 HB-05 提供登录后自检命令。",
+      "reason_en": "Auto gated repo returning HTTP 401 on anonymous config.json fetch; excluded from repository."
+    }
+  ],
+  "configs": [
+    {
+      "id": "cfg-01-qwen3-omni",
+      "specimen_no": "#01",
+      "name_zh": "Qwen3-Omni-30B-A3B-Instruct",
+      "name_en": "Qwen3-Omni-30B-A3B-Instruct",
+      "model_id": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+      "repo_id": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+      "upstream_repo": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+      "commit_sha": "26291f793822",
+      "upstream_commit": "26291f793822",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/01_qwen3_omni_config.json",
+      "primary_file": "assets/configs/specimens/01_qwen3_omni_config.json",
+      "files": [
+        "assets/configs/specimens/01_qwen3_omni_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/01_qwen3_omni_config.json",
+          "filename": "01_qwen3_omni_config.json",
+          "upstream_file": "config.json",
+          "bytes": 13671,
+          "sha256": "eab5093d47807aaf894119506b238b2b1cee70d08456e894fee9a012d88f2e0d",
+          "source_url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct/resolve/26291f793822/config.json"
+        }
+      ],
+      "model_type": "qwen3_omni_moe",
+      "architecture_summary": "MoE Thinker (48L, d=2048, 128 experts top-8) + MoE Talker (20L, d=1024, 128 experts top-6) + 32L AuT 128-mel encoder with interleaved 3D TMRoPE [24,20,20].",
+      "architecture_summary_zh": "MoE Thinker（48 层、d=2048、128 专家 top-8）+ MoE Talker（20 层、d=1024、128 专家 top-6）+ 32 层 AuT 128-mel 编码器，启用交错式 3D TMRoPE [24,20,20]。",
+      "architecture_summary_en": "MoE Thinker (48L, d=2048, 128 experts top-8) + MoE Talker (20L, d=1024, 128 experts top-6) + 32L AuT 128-mel encoder with interleaved 3D TMRoPE [24,20,20].",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "position_id_per_seconds=13（对应 12.5 Hz AuT 帧率向上取整槽位）且 mrope_interleaved=true，与 Qwen2.5-Omni 的非交错 25 Hz 布局不兼容；HF 仓库无独立 LICENSE 文件，Apache-2.0 仅声明于 README frontmatter。",
+      "known_pitfall_en": "Uses position_id_per_seconds=13 (matching 12.5 Hz AuT framing) and mrope_interleaved=true, which is incompatible with Qwen2.5-Omni's non-interleaved 25 Hz layout; the HF repo lacks a standalone LICENSE file and declares Apache-2.0 only in README frontmatter.",
+      "pitfall_zh": "position_id_per_seconds=13（对应 12.5 Hz AuT 帧率向上取整槽位）且 mrope_interleaved=true，与 Qwen2.5-Omni 的非交错 25 Hz 布局不兼容；HF 仓库无独立 LICENSE 文件，Apache-2.0 仅声明于 README frontmatter。",
+      "pitfall_en": "Uses position_id_per_seconds=13 (matching 12.5 Hz AuT framing) and mrope_interleaved=true, which is incompatible with Qwen2.5-Omni's non-interleaved 25 Hz layout; the HF repo lacks a standalone LICENSE file and declares Apache-2.0 only in README frontmatter.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "HF cardData license=other, license_name=apache-2.0 (README frontmatter; standalone LICENSE file 404 on HF repo)",
+      "nc_isolated": false,
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch12",
+        "Ch13",
+        "HB-05"
+      ],
+      "bytes": 13671,
+      "group_bytes": 13671,
+      "sha256": "eab5093d47807aaf894119506b238b2b1cee70d08456e894fee9a012d88f2e0d",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct/resolve/26291f793822/config.json",
+      "fields": {
+        "model_type": "qwen3_omni_moe",
+        "architectures": "Qwen3OmniMoeForConditionalGeneration",
+        "audio_frame_rate_hz": "12.5 (position_id_per_seconds=13)",
+        "audio_encoder": "qwen3_omni_moe_audio_encoder (32L, d=1280, 128 mel, n_window=50)",
+        "thinker_llm": "MoE 48L, d=2048, 128 experts (top-8), vocab=152064",
+        "talker_llm": "MoE 20L, d=1024, 128 experts (top-6), vocab=3072",
+        "rope_scaling": "interleaved TMRoPE [24, 20, 20]",
+        "trust_remote_code": "false",
+        "license_spdx": "Apache-2.0 (README frontmatter)"
+      }
+    },
+    {
+      "id": "cfg-02-qwen2-5-omni",
+      "specimen_no": "#02",
+      "name_zh": "Qwen2.5-Omni-7B",
+      "name_en": "Qwen2.5-Omni-7B",
+      "model_id": "Qwen/Qwen2.5-Omni-7B",
+      "repo_id": "Qwen/Qwen2.5-Omni-7B",
+      "upstream_repo": "Qwen/Qwen2.5-Omni-7B",
+      "commit_sha": "ae9e1690543f",
+      "upstream_commit": "ae9e1690543f",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/02_qwen2_5_omni_config.json",
+      "primary_file": "assets/configs/specimens/02_qwen2_5_omni_config.json",
+      "files": [
+        "assets/configs/specimens/02_qwen2_5_omni_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/02_qwen2_5_omni_config.json",
+          "filename": "02_qwen2_5_omni_config.json",
+          "upstream_file": "config.json",
+          "bytes": 13186,
+          "sha256": "f85f5a078951471e32d6ce5dd169acf619e3480c83daf195e5016ef3eb89b1a9",
+          "source_url": "https://huggingface.co/Qwen/Qwen2.5-Omni-7B/resolve/ae9e1690543f/config.json"
+        }
+      ],
+      "model_type": "qwen2_5_omni",
+      "architecture_summary": "Dense Thinker (28L, d=3584) + Talker (24L, d=896, vocab=8448) + 32L 128-mel audio encoder at 25 Hz (seconds_per_chunk=2) with non-interleaved TMRoPE [16,24,24].",
+      "architecture_summary_zh": "稠密 Thinker（28 层、d=3584）+ Talker（24 层、d=896、词表 8448）+ 32 层 128-mel 25 Hz 音频编码器（seconds_per_chunk=2），采用非交错 TMRoPE [16,24,24]。",
+      "architecture_summary_en": "Dense Thinker (28L, d=3584) + Talker (24L, d=896, vocab=8448) + 32L 128-mel audio encoder at 25 Hz (seconds_per_chunk=2) with non-interleaved TMRoPE [16,24,24].",
+      "audio_frame_rate_hz": 25.0,
+      "known_pitfall_zh": "mrope_section=[16,24,24] 且为非交错排布，position_id_per_seconds=25；与 Qwen3-Omni 跨代对比时需注意 25 Hz 到 12.5 Hz 的两倍令牌压缩变化，以及 enable_talker 与 enable_audio_output 双开关。",
+      "known_pitfall_en": "Uses non-interleaved mrope_section=[16,24,24] with position_id_per_seconds=25; when diffing against Qwen3-Omni, note the 2x audio token compression (25 Hz -> 12.5 Hz) and dual enable_talker / enable_audio_output flags.",
+      "pitfall_zh": "mrope_section=[16,24,24] 且为非交错排布，position_id_per_seconds=25；与 Qwen3-Omni 跨代对比时需注意 25 Hz 到 12.5 Hz 的两倍令牌压缩变化，以及 enable_talker 与 enable_audio_output 双开关。",
+      "pitfall_en": "Uses non-interleaved mrope_section=[16,24,24] with position_id_per_seconds=25; when diffing against Qwen3-Omni, note the 2x audio token compression (25 Hz -> 12.5 Hz) and dual enable_talker / enable_audio_output flags.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "HF cardData license_name=apache-2.0 with standard Apache-2.0 LICENSE file in repo",
+      "nc_isolated": false,
+      "chapter_id": "Ch12",
+      "chapter_refs": [
+        "Ch12",
+        "Ch35",
+        "HB-05"
+      ],
+      "bytes": 13186,
+      "group_bytes": 13186,
+      "sha256": "f85f5a078951471e32d6ce5dd169acf619e3480c83daf195e5016ef3eb89b1a9",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-Omni-7B/resolve/ae9e1690543f/config.json",
+      "fields": {
+        "model_type": "qwen2_5_omni",
+        "architectures": "Qwen2_5OmniModel",
+        "audio_frame_rate_hz": "25.0 (position_id_per_seconds=25)",
+        "audio_encoder": "qwen2_5_omni_audio_encoder (32L, d=1280, 128 mel, n_window=100)",
+        "thinker_llm": "Dense 28L, d=3584, vocab=152064",
+        "talker_llm": "Dense 24L, d=896, vocab=8448",
+        "rope_scaling": "non-interleaved TMRoPE [16, 24, 24]",
+        "trust_remote_code": "false",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-03-whisper-large-v3-turbo",
+      "specimen_no": "#03",
+      "name_zh": "Whisper-large-v3-turbo",
+      "name_en": "Whisper-large-v3-turbo",
+      "model_id": "openai/whisper-large-v3-turbo",
+      "repo_id": "openai/whisper-large-v3-turbo",
+      "upstream_repo": "openai/whisper-large-v3-turbo",
+      "commit_sha": "41f01f3fe87f",
+      "upstream_commit": "41f01f3fe87f",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/03_whisper_large_v3_turbo_config.json",
+      "primary_file": "assets/configs/specimens/03_whisper_large_v3_turbo_config.json",
+      "files": [
+        "assets/configs/specimens/03_whisper_large_v3_turbo_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/03_whisper_large_v3_turbo_config.json",
+          "filename": "03_whisper_large_v3_turbo_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1256,
+          "sha256": "c5b526b3e3cd64cd8940dabb45e8ba726629e22d8ed389c29b552f9140daf04a",
+          "source_url": "https://huggingface.co/openai/whisper-large-v3-turbo/resolve/41f01f3fe87f/config.json"
+        }
+      ],
+      "model_type": "whisper",
+      "architecture_summary": "Asymmetric encoder-decoder ASR: full 32L encoder (d=1280, 128 mel, 1500 source positions for 30 s) paired with a pruned 4L decoder (vocab=51866).",
+      "architecture_summary_zh": "非对称编码器-解码器 ASR：保留完整 32 层编码器（d=1280、128 mel、30 s 固定 1500 帧），并将解码器从 32 层剪枝为 4 层（词表 51866）。",
+      "architecture_summary_en": "Asymmetric encoder-decoder ASR: full 32L encoder (d=1280, 128 mel, 1500 source positions for 30 s) paired with a pruned 4L decoder (vocab=51866).",
+      "audio_frame_rate_hz": 50.0,
+      "known_pitfall_zh": "编码器固定 30 s 窗（max_source_positions=1500，非因果自注意力）且输入为 128-mel（区别于 v1/v2 的 80-mel）；直接接入短流式语音会导致静音填充算力浪费与末尾重复幻觉。",
+      "known_pitfall_en": "Encoder enforces a non-causal 30 s window (max_source_positions=1500) with 128 mel bins (unlike 80-mel v1/v2); feeding short streaming clips pads to 30 s and can trigger trailing repetition hallucinations.",
+      "pitfall_zh": "编码器固定 30 s 窗（max_source_positions=1500，非因果自注意力）且输入为 128-mel（区别于 v1/v2 的 80-mel）；直接接入短流式语音会导致静音填充算力浪费与末尾重复幻觉。",
+      "pitfall_en": "Encoder enforces a non-causal 30 s window (max_source_positions=1500) with 128 mel bins (unlike 80-mel v1/v2); feeding short streaming clips pads to 30 s and can trigger trailing repetition hallucinations.",
+      "license_spdx": "MIT",
+      "license": "MIT",
+      "license_detail": "MIT License",
+      "nc_isolated": false,
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch07",
+        "HB-05"
+      ],
+      "bytes": 1256,
+      "group_bytes": 1256,
+      "sha256": "c5b526b3e3cd64cd8940dabb45e8ba726629e22d8ed389c29b552f9140daf04a",
+      "source_url": "https://huggingface.co/openai/whisper-large-v3-turbo/resolve/41f01f3fe87f/config.json",
+      "fields": {
+        "model_type": "whisper",
+        "architectures": "WhisperForConditionalGeneration",
+        "audio_frame_rate_hz": "50.0 (1500 frames / 30 s)",
+        "audio_encoder": "32L Transformer, d=1280, 128 mel",
+        "decoder": "4L pruned Transformer, d=1280, vocab=51866",
+        "trust_remote_code": "false",
+        "license_spdx": "MIT"
+      }
+    },
+    {
+      "id": "cfg-04-parakeet-tdt-0-6b-v3",
+      "specimen_no": "#04",
+      "name_zh": "Parakeet-TDT-0.6B-v3",
+      "name_en": "Parakeet-TDT-0.6B-v3",
+      "model_id": "nvidia/parakeet-tdt-0.6b-v3",
+      "repo_id": "nvidia/parakeet-tdt-0.6b-v3",
+      "upstream_repo": "nvidia/parakeet-tdt-0.6b-v3",
+      "commit_sha": "541d1f99c6b0",
+      "upstream_commit": "541d1f99c6b0",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/04_parakeet_tdt_0_6b_v3_config.json",
+      "primary_file": "assets/configs/specimens/04_parakeet_tdt_0_6b_v3_config.json",
+      "files": [
+        "assets/configs/specimens/04_parakeet_tdt_0_6b_v3_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/04_parakeet_tdt_0_6b_v3_config.json",
+          "filename": "04_parakeet_tdt_0_6b_v3_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1153,
+          "sha256": "e747b85e1bdfd300c8b8ac63bac8dd5221f8fe9bc275b48d06c735fcd6971b6e",
+          "source_url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0/config.json"
+        }
+      ],
+      "model_type": "parakeet_tdt",
+      "architecture_summary": "24L FastConformer encoder (d=1024, 128 mel, 8x subsampling -> 12.5 Hz) + 2L TDT predictor (d=640, durations=[0,1,2,3,4], blank=8192, vocab=8193).",
+      "architecture_summary_zh": "24 层 FastConformer 编码器（d=1024、128 mel、8 倍下采样至 12.5 Hz / 80 ms）+ 2 层 TDT 预测网络（d=640、跳步时长 [0,1,2,3,4]、blank=8192、词表 8193）。",
+      "architecture_summary_en": "24L FastConformer encoder (d=1024, 128 mel, 8x subsampling -> 12.5 Hz) + 2L TDT predictor (d=640, durations=[0,1,2,3,4], blank=8192, vocab=8193).",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "config.json 记录 transformers_version=5.6.0.dev0，旧版 Transformers 无法直接加载 parakeet_tdt（生产常改走 NeMo .nemo 包）；许可为 CC-BY-4.0 而非 MIT，商用须履行署名义务。",
+      "known_pitfall_en": "config.json pins transformers_version=5.6.0.dev0, so older Transformers releases fail to resolve parakeet_tdt (production often loads via NeMo); licensed under CC-BY-4.0 (attribution required), not MIT.",
+      "pitfall_zh": "config.json 记录 transformers_version=5.6.0.dev0，旧版 Transformers 无法直接加载 parakeet_tdt（生产常改走 NeMo .nemo 包）；许可为 CC-BY-4.0 而非 MIT，商用须履行署名义务。",
+      "pitfall_en": "config.json pins transformers_version=5.6.0.dev0, so older Transformers releases fail to resolve parakeet_tdt (production often loads via NeMo); licensed under CC-BY-4.0 (attribution required), not MIT.",
+      "license_spdx": "CC-BY-4.0",
+      "license": "CC-BY-4.0",
+      "license_detail": "CC-BY-4.0 (verified via HF cardData)",
+      "nc_isolated": false,
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch06",
+        "Ch07",
+        "HB-05"
+      ],
+      "bytes": 1153,
+      "group_bytes": 1153,
+      "sha256": "e747b85e1bdfd300c8b8ac63bac8dd5221f8fe9bc275b48d06c735fcd6971b6e",
+      "source_url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0/config.json",
+      "fields": {
+        "model_type": "parakeet_tdt",
+        "architectures": "ParakeetForTDT",
+        "audio_frame_rate_hz": "12.5 (subsampling_factor=8 on 10 ms mel)",
+        "audio_encoder": "24L FastConformer, d=1024, 128 mel, conv_kernel=9",
+        "decoder": "2L TDT, d=640, durations=[0,1,2,3,4], vocab=8193, blank=8192",
+        "transformers_version": "5.6.0.dev0",
+        "trust_remote_code": "false",
+        "license_spdx": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "cfg-05-minicpm-o-4-5",
+      "specimen_no": "#05",
+      "name_zh": "MiniCPM-o 4.5",
+      "name_en": "MiniCPM-o 4.5",
+      "model_id": "openbmb/MiniCPM-o-4_5",
+      "repo_id": "openbmb/MiniCPM-o-4_5",
+      "upstream_repo": "openbmb/MiniCPM-o-4_5",
+      "commit_sha": "fb09628e98b1",
+      "upstream_commit": "fb09628e98b1",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/05_minicpm_o_4_5_config.json",
+      "primary_file": "assets/configs/specimens/05_minicpm_o_4_5_config.json",
+      "files": [
+        "assets/configs/specimens/05_minicpm_o_4_5_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/05_minicpm_o_4_5_config.json",
+          "filename": "05_minicpm_o_4_5_config.json",
+          "upstream_file": "config.json",
+          "bytes": 6439,
+          "sha256": "b0c03cf9f0cfc1178ade50e4ba62727ca7a77aa6a6a71eda6668d8f289e96c1d",
+          "source_url": "https://huggingface.co/openbmb/MiniCPM-o-4_5/resolve/fb09628e98b1/config.json"
+        }
+      ],
+      "model_type": "minicpmo",
+      "architecture_summary": "36L Qwen-style omni backbone (d=4096, vocab=151748) + 24L Whisper-medium 80-mel encoder (audio_chunk_length=1.0 s, audio_pool_step=5 -> 10 Hz) + SigLIP vision + CosyVoice/TTS head.",
+      "architecture_summary_zh": "36 层全模态主干（d=4096、词表 151748）+ 24 层 Whisper-medium 80-mel 编码器（audio_chunk_length=1.0 s、audio_pool_step=5 池化至 10 Hz）+ 视觉与 TTS 支路，支持 1 Hz TDM 音画切片。",
+      "architecture_summary_en": "36L omni backbone (d=4096, vocab=151748) + 24L Whisper-medium 80-mel encoder (audio_chunk_length=1.0 s, audio_pool_step=5 -> 10 Hz) + vision and TTS heads for 1 Hz TDM streaming.",
+      "audio_frame_rate_hz": 10.0,
+      "known_pitfall_zh": "依赖 auto_map（必须开启 trust_remote_code=True），且需按部署目标显式设置 init_audio/init_vision/init_tts 三组开关，避免纯音频推理误加载视觉与 TTS 权重导致显存暴涨。",
+      "known_pitfall_en": "Relies on auto_map (requires trust_remote_code=True) and exposes init_audio/init_vision/init_tts toggles; failing to disable unused modalities inflates VRAM during audio-only serving.",
+      "pitfall_zh": "依赖 auto_map（必须开启 trust_remote_code=True），且需按部署目标显式设置 init_audio/init_vision/init_tts 三组开关，避免纯音频推理误加载视觉与 TTS 权重导致显存暴涨。",
+      "pitfall_en": "Relies on auto_map (requires trust_remote_code=True) and exposes init_audio/init_vision/init_tts toggles; failing to disable unused modalities inflates VRAM during audio-only serving.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0 (verified via HF cardData)",
+      "nc_isolated": false,
+      "chapter_id": "Ch19",
+      "chapter_refs": [
+        "Ch14",
+        "Ch19",
+        "HB-05"
+      ],
+      "bytes": 6439,
+      "group_bytes": 6439,
+      "sha256": "b0c03cf9f0cfc1178ade50e4ba62727ca7a77aa6a6a71eda6668d8f289e96c1d",
+      "source_url": "https://huggingface.co/openbmb/MiniCPM-o-4_5/resolve/fb09628e98b1/config.json",
+      "fields": {
+        "model_type": "minicpmo",
+        "architectures": "MiniCPMO",
+        "audio_frame_rate_hz": "10.0 (50 Hz / audio_pool_step=5; 1.0 s TDM chunks)",
+        "audio_encoder": "Whisper 24L, d=1024, 80 mel",
+        "backbone_llm": "36L, d=4096, vocab=151748",
+        "modality_flags": "init_audio=true, init_vision=true, init_tts=true",
+        "trust_remote_code": "true (auto_map)",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-06-phi4-multimodal",
+      "specimen_no": "#06",
+      "name_zh": "Phi-4-multimodal-instruct",
+      "name_en": "Phi-4-multimodal-instruct",
+      "model_id": "microsoft/Phi-4-multimodal-instruct",
+      "repo_id": "microsoft/Phi-4-multimodal-instruct",
+      "upstream_repo": "microsoft/Phi-4-multimodal-instruct",
+      "commit_sha": "93f923e1a772",
+      "upstream_commit": "93f923e1a772",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/06_phi4_multimodal_config.json",
+      "primary_file": "assets/configs/specimens/06_phi4_multimodal_config.json",
+      "files": [
+        "assets/configs/specimens/06_phi4_multimodal_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/06_phi4_multimodal_config.json",
+          "filename": "06_phi4_multimodal_config.json",
+          "upstream_file": "config.json",
+          "bytes": 4631,
+          "sha256": "49e1c05f93d43d7f17715b779a2576235b019f587285d7d914e5b05156253f62",
+          "source_url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct/resolve/93f923e1a772/config.json"
+        }
+      ],
+      "model_type": "phi4mm",
+      "architecture_summary": "Frozen 32L Phi-4 backbone (d=3072, vocab=200064) with MoLoRA adapters (speech_lora r=320/alpha=640, vision_lora r=256/alpha=512) and 24L causal Conformer (80 mel, time_reduction=8 -> 12.5 Hz).",
+      "architecture_summary_zh": "冻结 32 层 Phi-4 主干（d=3072、词表 200064）+ MoLoRA 双适配器（speech_lora r=320/alpha=640、vision_lora r=256/alpha=512）+ 24 层因果 Conformer（80 mel、time_reduction=8 至 12.5 Hz）。",
+      "architecture_summary_en": "Frozen 32L Phi-4 backbone (d=3072, vocab=200064) with MoLoRA adapters (speech_lora r=320/alpha=640, vision_lora r=256/alpha=512) and 24L causal Conformer (80 mel, time_reduction=8 -> 12.5 Hz).",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "采用 MoLoRA 路由（speech_lora 与 vision_lora 各自绑定不同层正则与秩）且依赖 auto_map；微调或量化时若直接合并单个 LoRA 权重而不保留输入模式切换，会摧毁另一模态能力。",
+      "known_pitfall_en": "Uses MoLoRA routing (distinct regex targets and ranks for speech_lora vs vision_lora) via auto_map; naively merging a single LoRA adapter into the frozen backbone breaks the other modality.",
+      "pitfall_zh": "采用 MoLoRA 路由（speech_lora 与 vision_lora 各自绑定不同层正则与秩）且依赖 auto_map；微调或量化时若直接合并单个 LoRA 权重而不保留输入模式切换，会摧毁另一模态能力。",
+      "pitfall_en": "Uses MoLoRA routing (distinct regex targets and ranks for speech_lora vs vision_lora) via auto_map; naively merging a single LoRA adapter into the frozen backbone breaks the other modality.",
+      "license_spdx": "MIT",
+      "license": "MIT",
+      "license_detail": "MIT License",
+      "nc_isolated": false,
+      "chapter_id": "Ch14",
+      "chapter_refs": [
+        "Ch14",
+        "Ch23",
+        "HB-05"
+      ],
+      "bytes": 4631,
+      "group_bytes": 4631,
+      "sha256": "49e1c05f93d43d7f17715b779a2576235b019f587285d7d914e5b05156253f62",
+      "source_url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct/resolve/93f923e1a772/config.json",
+      "fields": {
+        "model_type": "phi4mm",
+        "architectures": "Phi4MMForCausalLM",
+        "audio_frame_rate_hz": "12.5 (causal Conformer time_reduction=8)",
+        "audio_encoder": "24L causal Conformer (cascades), d=1024, 80 mel, left_chunk=18",
+        "backbone_llm": "32L, d=3072, vocab=200064",
+        "molora": "speech_lora r=320/a=640; vision_lora r=256/a=512",
+        "trust_remote_code": "true (auto_map)",
+        "license_spdx": "MIT"
+      }
+    },
+    {
+      "id": "cfg-07-voxtral-mini-3b-2507",
+      "specimen_no": "#07",
+      "name_zh": "Voxtral-Mini-3B-2507",
+      "name_en": "Voxtral-Mini-3B-2507",
+      "model_id": "mistralai/Voxtral-Mini-3B-2507",
+      "repo_id": "mistralai/Voxtral-Mini-3B-2507",
+      "upstream_repo": "mistralai/Voxtral-Mini-3B-2507",
+      "commit_sha": "3060fe34b35b",
+      "upstream_commit": "3060fe34b35b",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/07_voxtral_mini_3b_2507_config.json",
+      "primary_file": "assets/configs/specimens/07_voxtral_mini_3b_2507_config.json",
+      "files": [
+        "assets/configs/specimens/07_voxtral_mini_3b_2507_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/07_voxtral_mini_3b_2507_config.json",
+          "filename": "07_voxtral_mini_3b_2507_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1361,
+          "sha256": "368124c9a9171b3a6c0cdb35cd7fedeff465eefecf315e2a621684bbed7dcd7e",
+          "source_url": "https://huggingface.co/mistralai/Voxtral-Mini-3B-2507/resolve/3060fe34b35b/config.json"
+        }
+      ],
+      "model_type": "voxtral",
+      "architecture_summary": "Offline Voxtral: 32L Whisper-derived voxtral_encoder (d=1280, 128 mel) + 4x projector (12.5 Hz) into 30L Llama-style Ministral decoder (d=3072, vocab=131072).",
+      "architecture_summary_zh": "离线版 Voxtral：32 层 Whisper 衍生 voxtral_encoder（d=1280、128 mel）经 4 倍降采样适配器（12.5 Hz）接入 30 层 Llama 风格解码器（d=3072、词表 131072）。",
+      "architecture_summary_en": "Offline Voxtral: 32L Whisper-derived voxtral_encoder (d=1280, 128 mel) + 4x projector (12.5 Hz) into 30L Llama-style decoder (d=3072, vocab=131072).",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "audio_config 沿用非因果 30 s Whisper 编码器（vocab_size=51866 残留字段），与 #18 Voxtral-Mini-4B-Realtime-2602 的因果流式编码器完全不同，切勿误把 2507 当低延迟流式模型部署。",
+      "known_pitfall_en": "audio_config retains a non-causal 30 s Whisper encoder (with legacy vocab_size=51866), unlike #18 Voxtral-Mini-4B-Realtime-2602's causal streaming encoder; do not deploy 2507 for low-latency streaming.",
+      "pitfall_zh": "audio_config 沿用非因果 30 s Whisper 编码器（vocab_size=51866 残留字段），与 #18 Voxtral-Mini-4B-Realtime-2602 的因果流式编码器完全不同，切勿误把 2507 当低延迟流式模型部署。",
+      "pitfall_en": "audio_config retains a non-causal 30 s Whisper encoder (with legacy vocab_size=51866), unlike #18 Voxtral-Mini-4B-Realtime-2602's causal streaming encoder; do not deploy 2507 for low-latency streaming.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch14",
+      "chapter_refs": [
+        "Ch07",
+        "Ch14",
+        "HB-05"
+      ],
+      "bytes": 1361,
+      "group_bytes": 1361,
+      "sha256": "368124c9a9171b3a6c0cdb35cd7fedeff465eefecf315e2a621684bbed7dcd7e",
+      "source_url": "https://huggingface.co/mistralai/Voxtral-Mini-3B-2507/resolve/3060fe34b35b/config.json",
+      "fields": {
+        "model_type": "voxtral",
+        "architectures": "VoxtralForConditionalGeneration",
+        "audio_frame_rate_hz": "12.5 (50 Hz encoder + 4x projector)",
+        "audio_encoder": "voxtral_encoder 32L, d=1280, 128 mel (non-causal)",
+        "text_llm": "llama 30L, d=3072, vocab=131072",
+        "trust_remote_code": "false",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-08-kyutai-mimi",
+      "specimen_no": "#08",
+      "name_zh": "Kyutai Mimi 12.5 Hz Codec",
+      "name_en": "Kyutai Mimi 12.5 Hz Codec",
+      "model_id": "kyutai/mimi",
+      "repo_id": "kyutai/mimi",
+      "upstream_repo": "kyutai/mimi",
+      "commit_sha": "89091b3e466e",
+      "upstream_commit": "89091b3e466e",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/08_kyutai_mimi_config.json",
+      "primary_file": "assets/configs/specimens/08_kyutai_mimi_config.json",
+      "files": [
+        "assets/configs/specimens/08_kyutai_mimi_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/08_kyutai_mimi_config.json",
+          "filename": "08_kyutai_mimi_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1117,
+          "sha256": "aca6f44b04f7bc2e7466b71597d2d51e463ed1cf3cd7025d8848595580546c36",
+          "source_url": "https://huggingface.co/kyutai/mimi/resolve/89091b3e466e/config.json"
+        }
+      ],
+      "model_type": "mimi",
+      "architecture_summary": "Streaming 24 kHz split-RVQ neural audio codec: causal SEANet + 8L Transformer bottleneck (d=512), frame_rate=12.5 Hz (80 ms/frame), codebook_size=2048, codebook_dim=256.",
+      "architecture_summary_zh": "24 kHz 流式 Split-RVQ 神经音频编解码器：因果 SEANet + 8 层 Transformer 瓶颈（d=512）、frame_rate=12.5 Hz（80 ms/帧）、codebook_size=2048、codebook_dim=256。",
+      "architecture_summary_en": "Streaming 24 kHz split-RVQ neural audio codec: causal SEANet + 8L Transformer bottleneck (d=512), frame_rate=12.5 Hz (80 ms/frame), codebook_size=2048, codebook_dim=256.",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "sampling_rate=24000（而非 ASR 常见的 16000 Hz），传入 16 kHz 波形不做重采样会导致帧率偏移 1.5 倍与音调畸变；权重许可为 CC-BY-4.0，发布须保留署名。",
+      "known_pitfall_en": "Requires sampling_rate=24000 (not 16000 Hz); feeding 16 kHz audio without resampling shifts frame timing by 1.5x and distorts pitch. Weights are licensed under CC-BY-4.0 (attribution required).",
+      "pitfall_zh": "sampling_rate=24000（而非 ASR 常见的 16000 Hz），传入 16 kHz 波形不做重采样会导致帧率偏移 1.5 倍与音调畸变；权重许可为 CC-BY-4.0，发布须保留署名。",
+      "pitfall_en": "Requires sampling_rate=24000 (not 16000 Hz); feeding 16 kHz audio without resampling shifts frame timing by 1.5x and distorts pitch. Weights are licensed under CC-BY-4.0 (attribution required).",
+      "license_spdx": "CC-BY-4.0",
+      "license": "CC-BY-4.0",
+      "license_detail": "CC-BY-4.0 (verified via HF cardData)",
+      "nc_isolated": false,
+      "chapter_id": "Ch17",
+      "chapter_refs": [
+        "Ch17",
+        "Ch19",
+        "HB-05"
+      ],
+      "bytes": 1117,
+      "group_bytes": 1117,
+      "sha256": "aca6f44b04f7bc2e7466b71597d2d51e463ed1cf3cd7025d8848595580546c36",
+      "source_url": "https://huggingface.co/kyutai/mimi/resolve/89091b3e466e/config.json",
+      "fields": {
+        "model_type": "mimi",
+        "architectures": "MimiModel",
+        "audio_frame_rate_hz": "12.5 (explicit frame_rate=12.5)",
+        "sampling_rate": "24000 Hz",
+        "backbone": "SEANet + 8L causal Transformer, d=512",
+        "quantizer": "Split-RVQ, codebook_size=2048, codebook_dim=256",
+        "trust_remote_code": "false",
+        "license_spdx": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "cfg-09-sensevoice-small",
+      "specimen_no": "#09",
+      "name_zh": "SenseVoiceSmall (FunASR YAML + Configuration)",
+      "name_en": "SenseVoiceSmall (FunASR YAML + Configuration)",
+      "model_id": "FunAudioLLM/SenseVoiceSmall",
+      "repo_id": "FunAudioLLM/SenseVoiceSmall",
+      "upstream_repo": "FunAudioLLM/SenseVoiceSmall",
+      "commit_sha": "af041d3fdb11",
+      "upstream_commit": "af041d3fdb11",
+      "framework": "funasr",
+      "format": "yaml",
+      "path": "assets/configs/specimens/09_sensevoice_small_config.yaml",
+      "primary_file": "assets/configs/specimens/09_sensevoice_small_config.yaml",
+      "files": [
+        "assets/configs/specimens/09_sensevoice_small_config.yaml",
+        "assets/configs/specimens/09_sensevoice_small_configuration.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/09_sensevoice_small_config.yaml",
+          "filename": "09_sensevoice_small_config.yaml",
+          "upstream_file": "config.yaml",
+          "bytes": 1855,
+          "sha256": "f71e239ba36705564b5bf2d2ffd07eece07b8e3f2bbf6d2c99d8df856339ac19",
+          "source_url": "https://huggingface.co/FunAudioLLM/SenseVoiceSmall/resolve/af041d3fdb11/config.yaml"
+        },
+        {
+          "path": "assets/configs/specimens/09_sensevoice_small_configuration.json",
+          "filename": "09_sensevoice_small_configuration.json",
+          "upstream_file": "configuration.json",
+          "bytes": 396,
+          "sha256": "02810a7f8e9e8aee10370a265f7e799728ce25b4c00cdbf4602b303ee395a38e",
+          "source_url": "https://huggingface.co/FunAudioLLM/SenseVoiceSmall/resolve/af041d3fdb11/configuration.json"
+        }
+      ],
+      "model_type": "sensevoice_small",
+      "architecture_summary": "Non-autoregressive CTC/AED speech foundation model: 50-block SANM encoder (tp_blocks=20, output_size=512, kernel_size=11) on 16 kHz 80-mel LFR(m=7, n=6) -> 16.67 Hz (60 ms/frame).",
+      "architecture_summary_zh": "非自回归 CTC 语音理解模型：50 层 SANM 编码器（tp_blocks=20、output_size=512、kernel_size=11），输入 16 kHz 80-mel 经 LFR(m=7, n=6) 降至 16.67 Hz（60 ms/帧）。",
+      "architecture_summary_en": "Non-autoregressive CTC speech foundation model: 50-block SANM encoder (tp_blocks=20, output_size=512, kernel_size=11) on 16 kHz 80-mel LFR(m=7, n=6) -> 16.67 Hz (60 ms/frame).",
+      "audio_frame_rate_hz": 16.67,
+      "known_pitfall_zh": "P0 经典双坑：① HF 仓内根本没有 config.json（直接用 AutoConfig 拉取必报 404），真实配置是 FunASR 的 config.yaml + ModelScope 的 configuration.json；② 代码为 MIT，但权重为 FunASR Model License v1.1（四层许可分离，不可统标 MIT）。",
+      "known_pitfall_en": "Two P0 pitfalls: (1) the HF repo has no config.json (AutoConfig hits HTTP 404); real configs are FunASR config.yaml + ModelScope configuration.json; (2) code is MIT while weights are under FunASR Model License v1.1 (four-layer license split).",
+      "pitfall_zh": "P0 经典双坑：① HF 仓内根本没有 config.json（直接用 AutoConfig 拉取必报 404），真实配置是 FunASR 的 config.yaml + ModelScope 的 configuration.json；② 代码为 MIT，但权重为 FunASR Model License v1.1（四层许可分离，不可统标 MIT）。",
+      "pitfall_en": "Two P0 pitfalls: (1) the HF repo has no config.json (AutoConfig hits HTTP 404); real configs are FunASR config.yaml + ModelScope configuration.json; (2) code is MIT while weights are under FunASR Model License v1.1 (four-layer license split).",
+      "license_spdx": "MIT (code) / FunASR-Model-License-v1.1 (weights)",
+      "license": "MIT (code) / FunASR-Model-License-v1.1 (weights)",
+      "license_detail": "Code: MIT (GitHub FunAudioLLM/SenseVoice); Weights: FunASR Model Open Source License Agreement v1.1 (HF cardData license=other, license_name=funasr-model-license-v1.1)",
+      "nc_isolated": false,
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch07",
+        "HB-05"
+      ],
+      "bytes": 1855,
+      "group_bytes": 2251,
+      "sha256": "f71e239ba36705564b5bf2d2ffd07eece07b8e3f2bbf6d2c99d8df856339ac19",
+      "source_url": "https://huggingface.co/FunAudioLLM/SenseVoiceSmall/resolve/af041d3fdb11/config.yaml",
+      "fields": {
+        "model_type": "sensevoice_small (FunASR YAML; no config.json)",
+        "architectures": "SenseVoiceSmall (SenseVoiceEncoderSmall)",
+        "audio_frame_rate_hz": "16.67 (10 ms shift x LFR n=6 = 60 ms/frame)",
+        "audio_encoder": "50-block SANM (tp_blocks=20), d=512, kernel=11, 80 mel",
+        "frontend": "WavFrontend 16 kHz, 80 mel, LFR m=7/n=6",
+        "trust_remote_code": "n/a (FunASR native loader)",
+        "license_spdx": "Code: MIT / Weights: FunASR-Model-License-v1.1"
+      }
+    },
+    {
+      "id": "cfg-10-audio-flamingo-3",
+      "specimen_no": "#10",
+      "name_zh": "Audio Flamingo 3 (HF · 🔒NC)",
+      "name_en": "Audio Flamingo 3 (HF · NC)",
+      "model_id": "nvidia/audio-flamingo-3-hf",
+      "repo_id": "nvidia/audio-flamingo-3-hf",
+      "upstream_repo": "nvidia/audio-flamingo-3-hf",
+      "commit_sha": "7d4bae64ee29",
+      "upstream_commit": "7d4bae64ee29",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/10_audio_flamingo_3_config.json",
+      "primary_file": "assets/configs/specimens/10_audio_flamingo_3_config.json",
+      "files": [
+        "assets/configs/specimens/10_audio_flamingo_3_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/10_audio_flamingo_3_config.json",
+          "filename": "10_audio_flamingo_3_config.json",
+          "upstream_file": "config.json",
+          "bytes": 2093,
+          "sha256": "547254e919aad4846ddd90340f30a9a935c3c4d033fead9cc1121ecdd3b13ef7",
+          "source_url": "https://huggingface.co/nvidia/audio-flamingo-3-hf/resolve/7d4bae64ee29/config.json"
+        }
+      ],
+      "model_type": "audioflamingo3",
+      "architecture_summary": "32L AF-Whisper audioflamingo3_encoder (d=1280, 128 mel) + MLP projector into 28L Qwen2 backbone (d=3584, vocab=151672).",
+      "architecture_summary_zh": "32 层 AF-Whisper 编码器（audioflamingo3_encoder、d=1280、128 mel）+ 投影层接入 28 层 Qwen2 主干（d=3584、词表 151672）。",
+      "architecture_summary_en": "32L AF-Whisper audioflamingo3_encoder (d=1280, 128 mel) + MLP projector into 28L Qwen2 backbone (d=3584, vocab=151672).",
+      "audio_frame_rate_hz": 25.0,
+      "known_pitfall_zh": "🔒NC 许可隔离警示：HF 仓 cardData 仅标 license=other 且根目录无 LICENSE 文件，穿透 README 实锤为 NVIDIA OneWay Noncommercial License（并受上游数据协议约束），严禁未经授权用于商业权重部署。",
+      "known_pitfall_en": "NC license isolation warning: HF cardData lists license=other with no standalone LICENSE file, and README enforces NVIDIA OneWay Noncommercial License (plus upstream data terms); strictly non-commercial without separate licensing.",
+      "pitfall_zh": "🔒NC 许可隔离警示：HF 仓 cardData 仅标 license=other 且根目录无 LICENSE 文件，穿透 README 实锤为 NVIDIA OneWay Noncommercial License（并受上游数据协议约束），严禁未经授权用于商业权重部署。",
+      "pitfall_en": "NC license isolation warning: HF cardData lists license=other with no standalone LICENSE file, and README enforces NVIDIA OneWay Noncommercial License (plus upstream data terms); strictly non-commercial without separate licensing.",
+      "license_spdx": "NVIDIA-OneWay-Noncommercial (NC)",
+      "license": "NVIDIA-OneWay-Noncommercial (NC)",
+      "license_detail": "🔒NC · NVIDIA OneWay Noncommercial License (verified in README.md; standalone LICENSE file 404)",
+      "nc_isolated": true,
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch13",
+        "Ch15",
+        "HB-05"
+      ],
+      "bytes": 2093,
+      "group_bytes": 2093,
+      "sha256": "547254e919aad4846ddd90340f30a9a935c3c4d033fead9cc1121ecdd3b13ef7",
+      "source_url": "https://huggingface.co/nvidia/audio-flamingo-3-hf/resolve/7d4bae64ee29/config.json",
+      "fields": {
+        "model_type": "audioflamingo3",
+        "architectures": "AudioFlamingo3ForConditionalGeneration",
+        "audio_frame_rate_hz": "25.0 (AF-Whisper 50 Hz + 2x pooling)",
+        "audio_encoder": "audioflamingo3_encoder 32L, d=1280, 128 mel",
+        "text_llm": "qwen2 28L, d=3584, vocab=151672",
+        "trust_remote_code": "false",
+        "license_spdx": "NC: NVIDIA OneWay Noncommercial License"
+      }
+    },
+    {
+      "id": "cfg-11-qwen2-audio-7b",
+      "specimen_no": "#11",
+      "name_zh": "Qwen2-Audio-7B-Instruct",
+      "name_en": "Qwen2-Audio-7B-Instruct",
+      "model_id": "Qwen/Qwen2-Audio-7B-Instruct",
+      "repo_id": "Qwen/Qwen2-Audio-7B-Instruct",
+      "upstream_repo": "Qwen/Qwen2-Audio-7B-Instruct",
+      "commit_sha": "0a095220c30b",
+      "upstream_commit": "0a095220c30b",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/11_qwen2_audio_7b_config.json",
+      "primary_file": "assets/configs/specimens/11_qwen2_audio_7b_config.json",
+      "files": [
+        "assets/configs/specimens/11_qwen2_audio_7b_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/11_qwen2_audio_7b_config.json",
+          "filename": "11_qwen2_audio_7b_config.json",
+          "upstream_file": "config.json",
+          "bytes": 853,
+          "sha256": "ab122e112e2450f10cec59216185bd519ccd7529c79d4c1c00255d43b97a037d",
+          "source_url": "https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct/resolve/0a095220c30b/config.json"
+        }
+      ],
+      "model_type": "qwen2_audio",
+      "architecture_summary": "Classic AudioLLM baseline: 32L Whisper-large-v3 audio encoder (d=1280, 128 mel, 2x avgpool -> 25 Hz) + Qwen2-7B text backbone (vocab=156032, audio_token_index=151646, ignore_index=-100).",
+      "architecture_summary_zh": "经典音频理解大模型基线：32 层 Whisper-large-v3 编码器（d=1280、128 mel、2 倍池化至 25 Hz）+ Qwen2-7B 文本主干（词表 156032、audio_token_index=151646、ignore_index=-100）。",
+      "architecture_summary_en": "Classic AudioLLM baseline: 32L Whisper-large-v3 audio encoder (d=1280, 128 mel, 2x avgpool -> 25 Hz) + Qwen2-7B text backbone (vocab=156032, audio_token_index=151646, ignore_index=-100).",
+      "audio_frame_rate_hz": 25.0,
+      "known_pitfall_zh": "config.json 的 text_config 极其精简（大量 Qwen2 隐藏层维度依赖类默认值而非显式写出），且单段音频硬上限 30 s（Whisper 1500 位置编码），长音频必须滑窗切段。",
+      "known_pitfall_en": "text_config omits many Qwen2 architectural fields (relying on class defaults), and the Whisper encoder enforces a 30 s per-chunk ceiling (1500 source positions), requiring chunking for long audio.",
+      "pitfall_zh": "config.json 的 text_config 极其精简（大量 Qwen2 隐藏层维度依赖类默认值而非显式写出），且单段音频硬上限 30 s（Whisper 1500 位置编码），长音频必须滑窗切段。",
+      "pitfall_en": "text_config omits many Qwen2 architectural fields (relying on class defaults), and the Whisper encoder enforces a 30 s per-chunk ceiling (1500 source positions), requiring chunking for long audio.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch10",
+      "chapter_refs": [
+        "Ch10",
+        "Ch24",
+        "HB-05"
+      ],
+      "bytes": 853,
+      "group_bytes": 853,
+      "sha256": "ab122e112e2450f10cec59216185bd519ccd7529c79d4c1c00255d43b97a037d",
+      "source_url": "https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct/resolve/0a095220c30b/config.json",
+      "fields": {
+        "model_type": "qwen2_audio",
+        "architectures": "Qwen2AudioForConditionalGeneration",
+        "audio_frame_rate_hz": "25.0 (50 Hz Whisper + 2x avgpool)",
+        "audio_encoder": "qwen2_audio_encoder 32L, d=1280, 128 mel",
+        "text_llm": "qwen2, vocab=156032 (defaults for hidden_size/layers)",
+        "special_tokens": "audio_token_index=151646, ignore_index=-100",
+        "trust_remote_code": "false",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-12-vibevoice-1-5b",
+      "specimen_no": "#12",
+      "name_zh": "Microsoft VibeVoice-1.5B",
+      "name_en": "Microsoft VibeVoice-1.5B",
+      "model_id": "microsoft/VibeVoice-1.5B",
+      "repo_id": "microsoft/VibeVoice-1.5B",
+      "upstream_repo": "microsoft/VibeVoice-1.5B",
+      "commit_sha": "c00898d257e6",
+      "upstream_commit": "c00898d257e6",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/12_vibevoice_1_5b_config.json",
+      "primary_file": "assets/configs/specimens/12_vibevoice_1_5b_config.json",
+      "files": [
+        "assets/configs/specimens/12_vibevoice_1_5b_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/12_vibevoice_1_5b_config.json",
+          "filename": "12_vibevoice_1_5b_config.json",
+          "upstream_file": "config.json",
+          "bytes": 2762,
+          "sha256": "b0d6db52f45dd5179b42217c55112aa2ee66e7ad7b40b0950833c9f6780a0f21",
+          "source_url": "https://huggingface.co/microsoft/VibeVoice-1.5B/resolve/c00898d257e6/config.json"
+        }
+      ],
+      "model_type": "vibevoice",
+      "architecture_summary": "Ultra-low-rate 7.5 Hz dual causal continuous VAE (ratios [8,5,5,4,2,2]=3200x at 24 kHz; acoustic_vae_dim=64, semantic_vae_dim=128) + 28L Qwen2 decoder (d=1536) + 4L DDPM v-prediction head.",
+      "architecture_summary_zh": "超低帧率 7.5 Hz 双路因果连续 VAE（下采样比 [8,5,5,4,2,2]=3200 倍 @ 24 kHz；声学 64 维 / 语义 128 维）+ 28 层 Qwen2 解码器（d=1536）+ 4 层 DDPM v-prediction 扩散头。",
+      "architecture_summary_en": "Ultra-low-rate 7.5 Hz dual causal continuous VAE (ratios [8,5,5,4,2,2]=3200x at 24 kHz; acoustic_vae_dim=64, semantic_vae_dim=128) + 28L Qwen2 decoder (d=1536) + 4L DDPM v-prediction head.",
+      "audio_frame_rate_hz": 7.5,
+      "known_pitfall_zh": "声学与语义双路分词器均无离散码本（std_dist_type 为 gaussian vs none、连续 VAE 隐向量），且扩散头采用 v_prediction（20 步推理、1000 训练步），不可按标准离散 RVQ AR 模型套用采样代码。",
+      "known_pitfall_en": "Both acoustic and semantic tokenizers output continuous VAE latents (no discrete codebook; gaussian vs deterministic std_dist_type) with a v_prediction DDPM head (20 inference steps), incompatible with standard discrete RVQ AR samplers.",
+      "pitfall_zh": "声学与语义双路分词器均无离散码本（std_dist_type 为 gaussian vs none、连续 VAE 隐向量），且扩散头采用 v_prediction（20 步推理、1000 训练步），不可按标准离散 RVQ AR 模型套用采样代码。",
+      "pitfall_en": "Both acoustic and semantic tokenizers output continuous VAE latents (no discrete codebook; gaussian vs deterministic std_dist_type) with a v_prediction DDPM head (20 inference steps), incompatible with standard discrete RVQ AR samplers.",
+      "license_spdx": "MIT",
+      "license": "MIT",
+      "license_detail": "MIT License",
+      "nc_isolated": false,
+      "chapter_id": "Ch35",
+      "chapter_refs": [
+        "Ch17",
+        "Ch35",
+        "HB-05"
+      ],
+      "bytes": 2762,
+      "group_bytes": 2762,
+      "sha256": "b0d6db52f45dd5179b42217c55112aa2ee66e7ad7b40b0950833c9f6780a0f21",
+      "source_url": "https://huggingface.co/microsoft/VibeVoice-1.5B/resolve/c00898d257e6/config.json",
+      "fields": {
+        "model_type": "vibevoice",
+        "architectures": "VibeVoiceForConditionalGeneration",
+        "audio_frame_rate_hz": "7.5 (24000 / prod([8,5,5,4,2,2]) = 24000/3200)",
+        "tokenizers": "causal dual continuous VAE (acoustic=64d, semantic=128d)",
+        "decoder_llm": "qwen2 28L, d=1536, max_pos=65536",
+        "diffusion_head": "4L DDPM, cosine schedule, v_prediction, 20 infer steps",
+        "trust_remote_code": "false",
+        "license_spdx": "MIT"
+      }
+    },
+    {
+      "id": "cfg-13-step-audio-2-mini",
+      "specimen_no": "#13",
+      "name_zh": "Step-Audio-2-mini",
+      "name_en": "Step-Audio-2-mini",
+      "model_id": "stepfun-ai/Step-Audio-2-mini",
+      "repo_id": "stepfun-ai/Step-Audio-2-mini",
+      "upstream_repo": "stepfun-ai/Step-Audio-2-mini",
+      "commit_sha": "e36fdd5d71e0",
+      "upstream_commit": "e36fdd5d71e0",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/13_step_audio_2_mini_config.json",
+      "primary_file": "assets/configs/specimens/13_step_audio_2_mini_config.json",
+      "files": [
+        "assets/configs/specimens/13_step_audio_2_mini_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/13_step_audio_2_mini_config.json",
+          "filename": "13_step_audio_2_mini_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1030,
+          "sha256": "bb3bc7cbfc4f11f7e32c55709b66cf76eb8a80e72856944409fabe1e13a300f5",
+          "source_url": "https://huggingface.co/stepfun-ai/Step-Audio-2-mini/resolve/e36fdd5d71e0/config.json"
+        }
+      ],
+      "model_type": "step_audio_2",
+      "architecture_summary": "28L Qwen-style text/audio backbone (d=3584, vocab=158720) + 128-mel audio encoder with n_codebook_size=4096 and adapter_stride=2 (25 Hz -> 12.5 Hz).",
+      "architecture_summary_zh": "28 层语言主干（d=3584、词表 158720）+ 128-mel 音频编码器（n_codebook_size=4096、adapter_stride=2 将 25 Hz 压缩至 12.5 Hz），经 auto_map 接入。",
+      "architecture_summary_en": "28L language backbone (d=3584, vocab=158720) + 128-mel audio encoder with n_codebook_size=4096 and adapter_stride=2 (25 Hz -> 12.5 Hz) via auto_map.",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "依赖 auto_map（需 trust_remote_code=True），且仓库原版 tokenizer_config.json 因内嵌全量音频扩展词表高达 1,175.25 KiB（> 30 KiB，防爆 .git 仅收主 config.json），解析器需防范大 JSON 慢加载。",
+      "known_pitfall_en": "Requires trust_remote_code=True via auto_map; upstream tokenizer_config.json is 1,175.25 KiB (embedding full audio vocab, omitted here to protect .git budget), which can cause slow startup in naive JSON parsers.",
+      "pitfall_zh": "依赖 auto_map（需 trust_remote_code=True），且仓库原版 tokenizer_config.json 因内嵌全量音频扩展词表高达 1,175.25 KiB（> 30 KiB，防爆 .git 仅收主 config.json），解析器需防范大 JSON 慢加载。",
+      "pitfall_en": "Requires trust_remote_code=True via auto_map; upstream tokenizer_config.json is 1,175.25 KiB (embedding full audio vocab, omitted here to protect .git budget), which can cause slow startup in naive JSON parsers.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch13",
+        "HB-05"
+      ],
+      "bytes": 1030,
+      "group_bytes": 1030,
+      "sha256": "bb3bc7cbfc4f11f7e32c55709b66cf76eb8a80e72856944409fabe1e13a300f5",
+      "source_url": "https://huggingface.co/stepfun-ai/Step-Audio-2-mini/resolve/e36fdd5d71e0/config.json",
+      "fields": {
+        "model_type": "step_audio_2",
+        "architectures": "StepAudio2ForCausalLM",
+        "audio_frame_rate_hz": "12.5 (25 Hz / adapter_stride=2)",
+        "audio_encoder": "128 mel, n_codebook_size=4096, adapter_stride=2",
+        "text_llm": "28L, d=3584, vocab=158720",
+        "trust_remote_code": "true (auto_map)",
+        "license_spdx": "Apache-2.0"
+      },
+      "omitted_files_note_zh": "tokenizer_config.json 实测 1,203,453 B（1,175.25 KiB > 30 KiB，含全量音频词表），按仓库体积红线未落盘。",
+      "omitted_files_note_en": "Upstream tokenizer_config.json measured 1,203,453 B (1,175.25 KiB > 30 KiB, full audio vocab); omitted to protect .git budget."
+    },
+    {
+      "id": "cfg-14-kimi-audio-7b",
+      "specimen_no": "#14",
+      "name_zh": "Kimi-Audio-7B-Instruct (model_type: null 真坑)",
+      "name_en": "Kimi-Audio-7B-Instruct (model_type: null Pitfall)",
+      "model_id": "moonshotai/Kimi-Audio-7B-Instruct",
+      "repo_id": "moonshotai/Kimi-Audio-7B-Instruct",
+      "upstream_repo": "moonshotai/Kimi-Audio-7B-Instruct",
+      "commit_sha": "9a82a84c37ad",
+      "upstream_commit": "9a82a84c37ad",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/14_kimi_audio_7b_config.json",
+      "primary_file": "assets/configs/specimens/14_kimi_audio_7b_config.json",
+      "files": [
+        "assets/configs/specimens/14_kimi_audio_7b_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/14_kimi_audio_7b_config.json",
+          "filename": "14_kimi_audio_7b_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1239,
+          "sha256": "515a352843ad45896514ecf707b0983fa39bd3ee2c32bd88cc4fa98a50516ba1",
+          "source_url": "https://huggingface.co/moonshotai/Kimi-Audio-7B-Instruct/resolve/9a82a84c37ad/config.json"
+        }
+      ],
+      "model_type": null,
+      "architecture_summary": "Dual-stream MoonshotKimiaForCausalLM (28L, d=3584, vocab=168448) with continuous Whisper adaptor (dim=5120) + discrete 12.5 Hz audio output head (kimia_audio_output_vocab=16896).",
+      "architecture_summary_zh": "双路输入输出架构 MoonshotKimiaForCausalLM（28 层、d=3584、总词表 168448），融合连续声学适配（kimia_adaptor_input_dim=5120）与离散 12.5 Hz 音频输出头（kimia_audio_output_vocab=16896）。",
+      "architecture_summary_en": "Dual-stream MoonshotKimiaForCausalLM (28L, d=3584, vocab=168448) combining continuous acoustic adaptor (dim=5120) and discrete 12.5 Hz audio output head (kimia_audio_output_vocab=16896).",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "经典教学真坑：顶层 config.json 根本没有 model_type 字段（解析为 null），不传 trust_remote_code=True 调用 AutoConfig.from_pretrained 必直接抛 ValueError；另 tokenizer_config.json 达 109.99 KiB（> 30 KiB，防爆 .git 仅收主 config.json）。",
+      "known_pitfall_en": "Classic engineering pitfall: top-level config.json omits model_type (resolves to null), so AutoConfig.from_pretrained without trust_remote_code=True immediately raises ValueError; upstream tokenizer_config.json is 109.99 KiB (> 30 KiB, omitted here).",
+      "pitfall_zh": "经典教学真坑：顶层 config.json 根本没有 model_type 字段（解析为 null），不传 trust_remote_code=True 调用 AutoConfig.from_pretrained 必直接抛 ValueError；另 tokenizer_config.json 达 109.99 KiB（> 30 KiB，防爆 .git 仅收主 config.json）。",
+      "pitfall_en": "Classic engineering pitfall: top-level config.json omits model_type (resolves to null), so AutoConfig.from_pretrained without trust_remote_code=True immediately raises ValueError; upstream tokenizer_config.json is 109.99 KiB (> 30 KiB, omitted here).",
+      "license_spdx": "MIT",
+      "license": "MIT",
+      "license_detail": "MIT License (HF repo); GitHub repo notes Qwen2.5-7B derivatives under Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch13",
+        "HB-05"
+      ],
+      "bytes": 1239,
+      "group_bytes": 1239,
+      "sha256": "515a352843ad45896514ecf707b0983fa39bd3ee2c32bd88cc4fa98a50516ba1",
+      "source_url": "https://huggingface.co/moonshotai/Kimi-Audio-7B-Instruct/resolve/9a82a84c37ad/config.json",
+      "fields": {
+        "model_type": "null (OMITTED — classic AutoConfig trap!)",
+        "architectures": "MoonshotKimiaForCausalLM",
+        "audio_frame_rate_hz": "12.5 (discrete semantic + continuous Whisper adaptor)",
+        "backbone_llm": "28L, d=3584, vocab=168448",
+        "kimia_fields": "adaptor_in=5120, audio_out_vocab=16896",
+        "trust_remote_code": "true (REQUIRED; fails without auto_map)",
+        "license_spdx": "MIT"
+      },
+      "omitted_files_note_zh": "tokenizer_config.json 实测 112,634 B（109.99 KiB > 30 KiB），按仓库体积红线未落盘。",
+      "omitted_files_note_en": "Upstream tokenizer_config.json measured 112,634 B (109.99 KiB > 30 KiB); omitted to protect .git budget."
+    },
+    {
+      "id": "cfg-15-mimo-audio-7b",
+      "specimen_no": "#15",
+      "name_zh": "MiMo-Audio-7B-Instruct (Patch-LLM)",
+      "name_en": "MiMo-Audio-7B-Instruct (Patch-LLM)",
+      "model_id": "XiaomiMiMo/MiMo-Audio-7B-Instruct",
+      "repo_id": "XiaomiMiMo/MiMo-Audio-7B-Instruct",
+      "upstream_repo": "XiaomiMiMo/MiMo-Audio-7B-Instruct",
+      "commit_sha": "8a2c84e1762c",
+      "upstream_commit": "8a2c84e1762c",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/15_mimo_audio_7b_config.json",
+      "primary_file": "assets/configs/specimens/15_mimo_audio_7b_config.json",
+      "files": [
+        "assets/configs/specimens/15_mimo_audio_7b_config.json",
+        "assets/configs/specimens/15_mimo_audio_7b_tokenizer_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/15_mimo_audio_7b_config.json",
+          "filename": "15_mimo_audio_7b_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1300,
+          "sha256": "43f610f3f6b6ff92b8e11e27ed0a81a72a1f247423d78fb958d538f2e7fded03",
+          "source_url": "https://huggingface.co/XiaomiMiMo/MiMo-Audio-7B-Instruct/resolve/8a2c84e1762c/config.json"
+        },
+        {
+          "path": "assets/configs/specimens/15_mimo_audio_7b_tokenizer_config.json",
+          "filename": "15_mimo_audio_7b_tokenizer_config.json",
+          "upstream_file": "tokenizer_config.json",
+          "bytes": 8666,
+          "sha256": "a11693c10f98beb91679862a48cf4fa6e315939510ccaf6bdf2a535f84125ce9",
+          "source_url": "https://huggingface.co/XiaomiMiMo/MiMo-Audio-7B-Instruct/resolve/8a2c84e1762c/tokenizer_config.json"
+        }
+      ],
+      "model_type": "qwen2",
+      "architecture_summary": "Patch-LLM MiMoAudioModel (36L, d=4096, vocab=151680) grouping 4 RVQ frames per patch (group_size=4 -> 6.25 Hz global steps) with input/output local Transformers, delay_pattern=0-1-2-3-4-5-6-7, and empty_loss_weight=0.01.",
+      "architecture_summary_zh": "Patch-LLM 架构 MiMoAudioModel（36 层、d=4096、词表 151680），按 group_size=4 将 25 Hz 帧聚块为 6.25 Hz 全局步，配输入/输出局部 Transformer、delay_pattern=0-1-2-3-4-5-6-7 与 empty_loss_weight=0.01。",
+      "architecture_summary_en": "Patch-LLM MiMoAudioModel (36L, d=4096, vocab=151680) grouping 25 Hz RVQ frames by group_size=4 (6.25 Hz global steps) with local Transformers, delay_pattern=0-1-2-3-4-5-6-7, and empty_loss_weight=0.01.",
+      "audio_frame_rate_hz": 6.25,
+      "known_pitfall_zh": "顶层 model_type 写为 qwen2 且无 auto_map，直接用 AutoModelForCausalLM 加载会静默丢弃 Patch 局部 Transformer 与 8 路延迟 RVQ 头权重，必须通过官方 MiMoAudioModel 类加载。",
+      "known_pitfall_en": "Sets model_type='qwen2' without auto_map; loading via AutoModelForCausalLM silently drops the Patch local Transformers and 8-channel delayed RVQ heads—must load with the dedicated MiMoAudioModel class.",
+      "pitfall_zh": "顶层 model_type 写为 qwen2 且无 auto_map，直接用 AutoModelForCausalLM 加载会静默丢弃 Patch 局部 Transformer 与 8 路延迟 RVQ 头权重，必须通过官方 MiMoAudioModel 类加载。",
+      "pitfall_en": "Sets model_type='qwen2' without auto_map; loading via AutoModelForCausalLM silently drops the Patch local Transformers and 8-channel delayed RVQ heads—must load with the dedicated MiMoAudioModel class.",
+      "license_spdx": "MIT",
+      "license": "MIT",
+      "license_detail": "MIT License",
+      "nc_isolated": false,
+      "chapter_id": "Ch13",
+      "chapter_refs": [
+        "Ch13",
+        "HB-05"
+      ],
+      "bytes": 1300,
+      "group_bytes": 9966,
+      "sha256": "43f610f3f6b6ff92b8e11e27ed0a81a72a1f247423d78fb958d538f2e7fded03",
+      "source_url": "https://huggingface.co/XiaomiMiMo/MiMo-Audio-7B-Instruct/resolve/8a2c84e1762c/config.json",
+      "fields": {
+        "model_type": "qwen2 (custom MiMoAudioModel class required)",
+        "architectures": "MiMoAudioModel",
+        "audio_frame_rate_hz": "6.25 (25 Hz / group_size=4 Patch-LLM)",
+        "backbone_llm": "36L, d=4096, vocab=151680",
+        "patch_params": "group_size=4, delay_pattern=0-1-2-3-4-5-6-7, empty_loss_weight=0.01",
+        "local_transformer": "add_input_local_transformer=true",
+        "trust_remote_code": "false (custom repo class)",
+        "license_spdx": "MIT"
+      }
+    },
+    {
+      "id": "cfg-16-qwen3-asr-1-7b",
+      "specimen_no": "#16",
+      "name_zh": "Qwen3-ASR-1.7B (+ chat_template.json)",
+      "name_en": "Qwen3-ASR-1.7B (+ chat_template.json)",
+      "model_id": "Qwen/Qwen3-ASR-1.7B",
+      "repo_id": "Qwen/Qwen3-ASR-1.7B",
+      "upstream_repo": "Qwen/Qwen3-ASR-1.7B",
+      "commit_sha": "7278e1e70fe2",
+      "upstream_commit": "7278e1e70fe2",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/16_qwen3_asr_1_7b_config.json",
+      "primary_file": "assets/configs/specimens/16_qwen3_asr_1_7b_config.json",
+      "files": [
+        "assets/configs/specimens/16_qwen3_asr_1_7b_config.json",
+        "assets/configs/specimens/16_qwen3_asr_chat_template.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/16_qwen3_asr_1_7b_config.json",
+          "filename": "16_qwen3_asr_1_7b_config.json",
+          "upstream_file": "config.json",
+          "bytes": 6194,
+          "sha256": "2e74a751548b8ad7d7526d29365ad8144c345d8b412b1152d25dc6698452712f",
+          "source_url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B/resolve/7278e1e70fe2/config.json"
+        },
+        {
+          "path": "assets/configs/specimens/16_qwen3_asr_chat_template.json",
+          "filename": "16_qwen3_asr_chat_template.json",
+          "upstream_file": "chat_template.json",
+          "bytes": 1161,
+          "sha256": "75a8cfca24f00de72d796fbfed6858fc9614ef3dabd8696684cc3bc03a9c58ff",
+          "source_url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B/resolve/7278e1e70fe2/chat_template.json"
+        }
+      ],
+      "model_type": "qwen3_asr",
+      "architecture_summary": "LLM-ASR architecture: 24L AuT encoder (d=1024, 128 mel, n_window=50 -> 12.5 Hz) + 28L Qwen3 backbone (d=2048, vocab=151936, interleaved MRoPE) covering 30 explicit support_languages + dedicated chat_template.json.",
+      "architecture_summary_zh": "LLM-ASR 架构：24 层 AuT 编码器（d=1024、128 mel、n_window=50 至 12.5 Hz）+ 28 层 Qwen3 主干（d=2048、词表 151936、交错 MRoPE），显式声明 30 种 support_languages 并配独立 chat_template.json。",
+      "architecture_summary_en": "LLM-ASR architecture: 24L AuT encoder (d=1024, 128 mel, n_window=50 -> 12.5 Hz) + 28L Qwen3 backbone (d=2048, vocab=151936, interleaved MRoPE) with 30 explicit support_languages and standalone chat_template.json.",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "语种提示严格依赖 chat_template.json 中的系统标签与 support_languages 精确英文名（如 Cantonese / Chinese）；随意改写提示词或漏传音频占位符会显著拉高 WER 与语种误判。",
+      "known_pitfall_en": "Language conditioning relies strictly on chat_template.json formatting and exact support_languages strings (e.g., Cantonese / Chinese); ad-hoc prompt edits or missing audio placeholders degrade WER.",
+      "pitfall_zh": "语种提示严格依赖 chat_template.json 中的系统标签与 support_languages 精确英文名（如 Cantonese / Chinese）；随意改写提示词或漏传音频占位符会显著拉高 WER 与语种误判。",
+      "pitfall_en": "Language conditioning relies strictly on chat_template.json formatting and exact support_languages strings (e.g., Cantonese / Chinese); ad-hoc prompt edits or missing audio placeholders degrade WER.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch07",
+        "Ch08",
+        "HB-05"
+      ],
+      "bytes": 6194,
+      "group_bytes": 7355,
+      "sha256": "2e74a751548b8ad7d7526d29365ad8144c345d8b412b1152d25dc6698452712f",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B/resolve/7278e1e70fe2/config.json",
+      "fields": {
+        "model_type": "qwen3_asr",
+        "architectures": "Qwen3ASRForConditionalGeneration",
+        "audio_frame_rate_hz": "12.5 (AuT n_window=50)",
+        "audio_encoder": "qwen3_asr_audio_encoder 24L, d=1024, 128 mel",
+        "text_llm": "qwen3 28L, d=2048, vocab=151936",
+        "support_languages": "30 languages (incl. Chinese, Cantonese, English...)",
+        "chat_template": "standalone chat_template.json included",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-17-fun-audio-chat-8b",
+      "specimen_no": "#17",
+      "name_zh": "Fun-Audio-Chat-8B (+ chat_template.jinja)",
+      "name_en": "Fun-Audio-Chat-8B (+ chat_template.jinja)",
+      "model_id": "FunAudioLLM/Fun-Audio-Chat-8B",
+      "repo_id": "FunAudioLLM/Fun-Audio-Chat-8B",
+      "upstream_repo": "FunAudioLLM/Fun-Audio-Chat-8B",
+      "commit_sha": "7bf72dc7c705",
+      "upstream_commit": "7bf72dc7c705",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/17_fun_audio_chat_8b_config.json",
+      "primary_file": "assets/configs/specimens/17_fun_audio_chat_8b_config.json",
+      "files": [
+        "assets/configs/specimens/17_fun_audio_chat_8b_config.json",
+        "assets/configs/specimens/17_fun_audio_chat_template.jinja"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/17_fun_audio_chat_8b_config.json",
+          "filename": "17_fun_audio_chat_8b_config.json",
+          "upstream_file": "config.json",
+          "bytes": 2668,
+          "sha256": "93baa3e53d75dd055f4979c32faae25a868bb322a81deab09bfe3487339cc8d2",
+          "source_url": "https://huggingface.co/FunAudioLLM/Fun-Audio-Chat-8B/resolve/7bf72dc7c705/config.json"
+        },
+        {
+          "path": "assets/configs/specimens/17_fun_audio_chat_template.jinja",
+          "filename": "17_fun_audio_chat_template.jinja",
+          "upstream_file": "chat_template.jinja",
+          "bytes": 4040,
+          "sha256": "40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541",
+          "source_url": "https://huggingface.co/FunAudioLLM/Fun-Audio-Chat-8B/resolve/7bf72dc7c705/chat_template.jinja"
+        }
+      ],
+      "model_type": "funaudiochat",
+      "architecture_summary": "Dual-resolution 5 Hz/25 Hz speech chat model: 32L funaudiochat_audio_encoder (d=1280, 128 mel, group_size=5 -> 5 Hz LLM steps) + 36L Qwen3 backbone (d=4096, vocab=151936) + XML tool-call chat_template.jinja.",
+      "architecture_summary_zh": "双分辨率 5 Hz/25 Hz 语音对话模型：32 层音频编码器（d=1280、128 mel、group_size=5 压缩至 5 Hz 主干步进）+ 36 层 Qwen3 主干（d=4096、词表 151936），附带含 XML 工具调用规范的 chat_template.jinja。",
+      "architecture_summary_en": "Dual-resolution 5 Hz/25 Hz speech chat model: 32L funaudiochat_audio_encoder (d=1280, 128 mel, group_size=5 -> 5 Hz LLM steps) + 36L Qwen3 backbone (d=4096, vocab=151936) + XML tool-call chat_template.jinja.",
+      "audio_frame_rate_hz": 5.0,
+      "known_pitfall_zh": "group_size=5 将 25 Hz 编码特征以 5 帧为组压入 5 Hz 主干，训练 SFT 时必须同时保持 audio_token_index=151669 与 ignore_index=-100 对齐，并在多步工具调用时完整保留 chat_template.jinja 中的 <tool_call> 模板。",
+      "known_pitfall_en": "Uses group_size=5 to compress 25 Hz features to 5 Hz LLM steps; SFT must align audio_token_index=151669 and ignore_index=-100 while preserving the <tool_call> XML blocks in chat_template.jinja.",
+      "pitfall_zh": "group_size=5 将 25 Hz 编码特征以 5 帧为组压入 5 Hz 主干，训练 SFT 时必须同时保持 audio_token_index=151669 与 ignore_index=-100 对齐，并在多步工具调用时完整保留 chat_template.jinja 中的 <tool_call> 模板。",
+      "pitfall_en": "Uses group_size=5 to compress 25 Hz features to 5 Hz LLM steps; SFT must align audio_token_index=151669 and ignore_index=-100 while preserving the <tool_call> XML blocks in chat_template.jinja.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch20",
+      "chapter_refs": [
+        "Ch20",
+        "Ch21",
+        "HB-05"
+      ],
+      "bytes": 2668,
+      "group_bytes": 6708,
+      "sha256": "93baa3e53d75dd055f4979c32faae25a868bb322a81deab09bfe3487339cc8d2",
+      "source_url": "https://huggingface.co/FunAudioLLM/Fun-Audio-Chat-8B/resolve/7bf72dc7c705/config.json",
+      "fields": {
+        "model_type": "funaudiochat",
+        "architectures": "FunAudioChatForConditionalGeneration",
+        "audio_frame_rate_hz": "5.0 (25 Hz / group_size=5 DRSR backbone)",
+        "audio_encoder": "funaudiochat_audio_encoder 32L, d=1280, 128 mel, group_size=5",
+        "text_llm": "qwen3 36L, d=4096, vocab=151936",
+        "special_tokens": "audio_token_index=151669, ignore_index=-100",
+        "chat_template": "standalone chat_template.jinja with <tool_call> XML",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-18-voxtral-mini-4b-realtime-2602",
+      "specimen_no": "#18",
+      "name_zh": "Voxtral-Mini-4B-Realtime-2602",
+      "name_en": "Voxtral-Mini-4B-Realtime-2602",
+      "model_id": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+      "repo_id": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+      "upstream_repo": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+      "commit_sha": "8160ae27f747",
+      "upstream_commit": "8160ae27f747",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/18_voxtral_mini_4b_realtime_2602_config.json",
+      "primary_file": "assets/configs/specimens/18_voxtral_mini_4b_realtime_2602_config.json",
+      "files": [
+        "assets/configs/specimens/18_voxtral_mini_4b_realtime_2602_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/18_voxtral_mini_4b_realtime_2602_config.json",
+          "filename": "18_voxtral_mini_4b_realtime_2602_config.json",
+          "upstream_file": "config.json",
+          "bytes": 1572,
+          "sha256": "96582f5809ad179531d47f9f89d76c696058fbdeff608d6611dcb7e076ea7e93",
+          "source_url": "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602/resolve/8160ae27f747/config.json"
+        }
+      ],
+      "model_type": "voxtral_realtime",
+      "architecture_summary": "Causal streaming ASR/audio LLM: 32L voxtral_realtime_encoder (d=1280, 128 mel) + 26L text decoder (d=3072, vocab=131072) with downsample_factor=4, audio_length_per_tok=8 (80 ms / 12.5 Hz), default_num_delay_tokens=6 (480 ms).",
+      "architecture_summary_zh": "因果流式模型：32 层 voxtral_realtime_encoder（d=1280、128 mel）+ 26 层解码器（d=3072、词表 131072），显式暴露 downsample_factor=4、audio_length_per_tok=8（80 ms / 12.5 Hz）与 default_num_delay_tokens=6（480 ms 默认延迟）。",
+      "architecture_summary_en": "Causal streaming model: 32L voxtral_realtime_encoder (d=1280, 128 mel) + 26L decoder (d=3072, vocab=131072) exposing downsample_factor=4, audio_length_per_tok=8 (80 ms / 12.5 Hz), and default_num_delay_tokens=6 (480 ms).",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "流式首字延迟直接受 default_num_delay_tokens × 80 ms 控制（默认 6 令牌 = 480 ms）；调低延迟令牌可压到 80 ms 档但会按可预见幅度牺牲多语种 WER，评测必须显式报告所用延迟档位。",
+      "known_pitfall_en": "Streaming emission delay is directly governed by default_num_delay_tokens * 80 ms (default 6 tokens = 480 ms); reducing delay tokens toward 80 ms trades off WER, so benchmarks must state the active delay setting.",
+      "pitfall_zh": "流式首字延迟直接受 default_num_delay_tokens × 80 ms 控制（默认 6 令牌 = 480 ms）；调低延迟令牌可压到 80 ms 档但会按可预见幅度牺牲多语种 WER，评测必须显式报告所用延迟档位。",
+      "pitfall_en": "Streaming emission delay is directly governed by default_num_delay_tokens * 80 ms (default 6 tokens = 480 ms); reducing delay tokens toward 80 ms trades off WER, so benchmarks must state the active delay setting.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch07",
+      "chapter_refs": [
+        "Ch07",
+        "Ch18",
+        "HB-05"
+      ],
+      "bytes": 1572,
+      "group_bytes": 1572,
+      "sha256": "96582f5809ad179531d47f9f89d76c696058fbdeff608d6611dcb7e076ea7e93",
+      "source_url": "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602/resolve/8160ae27f747/config.json",
+      "fields": {
+        "model_type": "voxtral_realtime",
+        "architectures": "VoxtralRealtimeForConditionalGeneration",
+        "audio_frame_rate_hz": "12.5 (audio_length_per_tok=8 -> 80 ms/tok)",
+        "audio_encoder": "voxtral_realtime_encoder 32L, d=1280, 128 mel (causal)",
+        "text_llm": "voxtral_realtime_text 26L, d=3072, vocab=131072",
+        "streaming_delay": "downsample_factor=4, default_num_delay_tokens=6 (480 ms)",
+        "trust_remote_code": "false",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-19-qwen3-tts-12hz-1-7b",
+      "specimen_no": "#19",
+      "name_zh": "Qwen3-TTS-12Hz-1.7B-Base (+ tokenizer_config.json)",
+      "name_en": "Qwen3-TTS-12Hz-1.7B-Base (+ tokenizer_config.json)",
+      "model_id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "upstream_repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "commit_sha": "fd4b25438912",
+      "upstream_commit": "fd4b25438912",
+      "framework": "transformers",
+      "format": "json",
+      "path": "assets/configs/specimens/19_qwen3_tts_12hz_1_7b_config.json",
+      "primary_file": "assets/configs/specimens/19_qwen3_tts_12hz_1_7b_config.json",
+      "files": [
+        "assets/configs/specimens/19_qwen3_tts_12hz_1_7b_config.json",
+        "assets/configs/specimens/19_qwen3_tts_12hz_tokenizer_config.json"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/19_qwen3_tts_12hz_1_7b_config.json",
+          "filename": "19_qwen3_tts_12hz_1_7b_config.json",
+          "upstream_file": "config.json",
+          "bytes": 4494,
+          "sha256": "b4f01752d15a488abde3e1ab44723ae4f4b9e68a4037257b098b3737893cc1f9",
+          "source_url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/resolve/fd4b25438912/config.json"
+        },
+        {
+          "path": "assets/configs/specimens/19_qwen3_tts_12hz_tokenizer_config.json",
+          "filename": "19_qwen3_tts_12hz_tokenizer_config.json",
+          "upstream_file": "tokenizer_config.json",
+          "bytes": 7344,
+          "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670",
+          "source_url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/resolve/fd4b25438912/tokenizer_config.json"
+        }
+      ],
+      "model_type": "qwen3_tts",
+      "architecture_summary": "12.5 Hz end-to-end TTS base model: 28L qwen3_tts_talker (d=2048, vocab=3072, position_id_per_seconds=13) + 24 kHz speaker_encoder_config + qwen3_tts_tokenizer_12hz (tts_bos/eos/pad=151672/151673/151671).",
+      "architecture_summary_zh": "12.5 Hz 端到端语音合成基座：28 层 Talker（d=2048、音频词表 3072、position_id_per_seconds=13）+ 24 kHz 说话人编码器 + qwen3_tts_tokenizer_12hz（tts_bos/eos/pad=151672/151673/151671）。",
+      "architecture_summary_en": "12.5 Hz end-to-end TTS base model: 28L qwen3_tts_talker (d=2048, vocab=3072, position_id_per_seconds=13) + 24 kHz speaker encoder + qwen3_tts_tokenizer_12hz (tts_bos/eos/pad=151672/151673/151671).",
+      "audio_frame_rate_hz": 12.5,
+      "known_pitfall_zh": "speaker_encoder_config 固定 sample_rate=24000 且 tts_model_type=base（面向零样本音色克隆而非指令式风格控制），参考音频采样率或特殊边界符（151671/151672/151673）错位会引发杂音与音色漂移。",
+      "known_pitfall_en": "speaker_encoder_config fixes sample_rate=24000 and tts_model_type='base' (for voice cloning rather than instruct style control); mismatched reference sample rates or TTS boundary IDs (151671/151672/151673) cause artifacts and speaker drift.",
+      "pitfall_zh": "speaker_encoder_config 固定 sample_rate=24000 且 tts_model_type=base（面向零样本音色克隆而非指令式风格控制），参考音频采样率或特殊边界符（151671/151672/151673）错位会引发杂音与音色漂移。",
+      "pitfall_en": "speaker_encoder_config fixes sample_rate=24000 and tts_model_type='base' (for voice cloning rather than instruct style control); mismatched reference sample rates or TTS boundary IDs (151671/151672/151673) cause artifacts and speaker drift.",
+      "license_spdx": "Apache-2.0",
+      "license": "Apache-2.0",
+      "license_detail": "Apache-2.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch17",
+      "chapter_refs": [
+        "Ch17",
+        "Ch35",
+        "HB-05"
+      ],
+      "bytes": 4494,
+      "group_bytes": 11838,
+      "sha256": "b4f01752d15a488abde3e1ab44723ae4f4b9e68a4037257b098b3737893cc1f9",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/resolve/fd4b25438912/config.json",
+      "fields": {
+        "model_type": "qwen3_tts",
+        "architectures": "Qwen3TTSForConditionalGeneration",
+        "audio_frame_rate_hz": "12.5 (qwen3_tts_tokenizer_12hz, pos/s=13)",
+        "talker_llm": "qwen3_tts_talker 28L, d=2048, vocab=3072",
+        "speaker_encoder": "sample_rate=24000 Hz, tts_model_type=base",
+        "tts_tokens": "pad=151671, bos=151672, eos=151673",
+        "trust_remote_code": "false",
+        "license_spdx": "Apache-2.0"
+      }
+    },
+    {
+      "id": "cfg-20-whisper-flamingo-avsr",
+      "specimen_no": "#20",
+      "name_zh": "Whisper-Flamingo AVSR (GitHub YAML)",
+      "name_en": "Whisper-Flamingo AVSR (GitHub YAML)",
+      "model_id": "roudimit/whisper-flamingo",
+      "repo_id": "roudimit/whisper-flamingo",
+      "upstream_repo": "roudimit/whisper-flamingo",
+      "commit_sha": "a0e7e47f9ab6",
+      "upstream_commit": "a0e7e47f9ab6",
+      "framework": "pytorch_lightning",
+      "format": "yaml",
+      "path": "assets/configs/specimens/20_whisper_flamingo_av_en_xlarge.yaml",
+      "primary_file": "assets/configs/specimens/20_whisper_flamingo_av_en_xlarge.yaml",
+      "files": [
+        "assets/configs/specimens/20_whisper_flamingo_av_en_xlarge.yaml"
+      ],
+      "file_details": [
+        {
+          "path": "assets/configs/specimens/20_whisper_flamingo_av_en_xlarge.yaml",
+          "filename": "20_whisper_flamingo_av_en_xlarge.yaml",
+          "upstream_file": "config/audio-visual/av_en-x_large.yaml",
+          "bytes": 1239,
+          "sha256": "abeddba7e26528052c2f5ecb142185cce607fa0f3843ed29d5facdddceb194fe",
+          "source_url": "https://raw.githubusercontent.com/roudimit/whisper-flamingo/a0e7e47f9ab6e3f076ca3473812ce8c70003e1f1/config/audio-visual/av_en-x_large.yaml"
+        }
+      ],
+      "model_type": "whisper_flamingo_avsr",
+      "architecture_summary": "Audio-visual gated cross-attention YAML recipe: Whisper large-v2 (50 Hz audio, audio_max_length=240000) fused with frozen AV-HuBERT lip-reading encoder (25 fps video) trained under 0 dB babble noise.",
+      "architecture_summary_zh": "音视频门控交叉注意力训练配方 YAML：Whisper large-v2（50 Hz 音频、最大 15 s = 240,000 采样点）融合冻结 AV-HuBERT 25 fps 唇部视觉编码器，在 0 dB 嘈杂人声（babble）下训练。",
+      "architecture_summary_en": "Audio-visual gated cross-attention YAML recipe: Whisper large-v2 (50 Hz audio, max 240,000 samples) fused with frozen 25 fps AV-HuBERT lip encoder trained under 0 dB babble noise.",
+      "audio_frame_rate_hz": 50.0,
+      "known_pitfall_zh": "微妙训练细节：freeze_video_model=True 但 freeze_video_batch_norm_stats=False（冻结视觉权重的同时允许 BN 统计量适应新域）；且代码仓为 BSD-3-Clause，但所引用的 AV-HuBERT 预训练权重属于 CC-BY-NC-4.0 四层许可分离。",
+      "known_pitfall_en": "Subtle training detail: freeze_video_model=True while freeze_video_batch_norm_stats=False (keeps BN running stats adapting); code repo is BSD-3-Clause whereas the referenced AV-HuBERT weights carry CC-BY-NC-4.0 (four-layer license split).",
+      "pitfall_zh": "微妙训练细节：freeze_video_model=True 但 freeze_video_batch_norm_stats=False（冻结视觉权重的同时允许 BN 统计量适应新域）；且代码仓为 BSD-3-Clause，但所引用的 AV-HuBERT 预训练权重属于 CC-BY-NC-4.0 四层许可分离。",
+      "pitfall_en": "Subtle training detail: freeze_video_model=True while freeze_video_batch_norm_stats=False (keeps BN running stats adapting); code repo is BSD-3-Clause whereas the referenced AV-HuBERT weights carry CC-BY-NC-4.0 (four-layer license split).",
+      "license_spdx": "BSD-3-Clause (code/config) / CC-BY-NC-4.0 (upstream AV-HuBERT weights)",
+      "license": "BSD-3-Clause (code/config) / CC-BY-NC-4.0 (upstream AV-HuBERT weights)",
+      "license_detail": "Code & YAML config: BSD-3-Clause (verified root LICENSE on GitHub); referenced AV-HuBERT checkpoint carries CC-BY-NC-4.0",
+      "nc_isolated": false,
+      "chapter_id": "Ch09",
+      "chapter_refs": [
+        "Ch09",
+        "HB-05"
+      ],
+      "bytes": 1239,
+      "group_bytes": 1239,
+      "sha256": "abeddba7e26528052c2f5ecb142185cce607fa0f3843ed29d5facdddceb194fe",
+      "source_url": "https://raw.githubusercontent.com/roudimit/whisper-flamingo/a0e7e47f9ab6e3f076ca3473812ce8c70003e1f1/config/audio-visual/av_en-x_large.yaml",
+      "fields": {
+        "model_type": "whisper_flamingo_avsr (YAML recipe)",
+        "architectures": "Whisper large-v2 + gated cross-attention + AV-HuBERT",
+        "audio_frame_rate_hz": "50.0 (audio) / 25.0 fps (lip video)",
+        "training_noise": "noise_prob=1.0, noise_snr_train=0 dB (MUSAN / LRS3 babble)",
+        "video_freeze": "freeze_video_model=true, freeze_video_batch_norm_stats=false",
+        "trust_remote_code": "n/a (PyTorch Lightning YAML)",
+        "license_spdx": "BSD-3-Clause (code/YAML); AV-HuBERT ckpt CC-BY-NC-4.0"
+      }
+    }
+  ]
 }

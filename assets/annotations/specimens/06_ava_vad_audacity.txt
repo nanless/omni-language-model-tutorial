@@ -1,0 +1,23 @@
+# AVA-Speech 4-Class Dense VAD CSV + 20ms Frame Index + Audacity Labels Specimen
+# Provenance: Format & sample segment structure anchored to Google AVA-Speech v1 (5BDj0ow5hnA, arXiv:1808.00606)
+# Pitfall 1: AVA-Speech splits SPEECH_WITH_MUSIC and SPEECH_WITH_NOISE from CLEAN_SPEECH to expose BGM-induced VAD false positives/negatives.
+# Pitfall 2: At 20 ms hop (50 Hz), frame index f = floor(t_ms / 20), e.g., 5670 ms -> frame 283; off-by-one or sec/ms mix ruins frame-level BCE training.
+# Pitfall 3: Audacity Labels uses 3 TAB-separated columns (start_sec\tend_sec\tlabel); drop straight onto waveform to audit breath/tail truncation.
+
+=== SECTION 1: AVA-SPEECH DENSE CSV (video_id,start_sec,end_sec,label) ===
+5BDj0ow5hnA,900.00,902.18,NO_SPEECH
+5BDj0ow5hnA,902.18,905.67,SPEECH_WITH_MUSIC
+5BDj0ow5hnA,905.67,907.40,NO_SPEECH
+5BDj0ow5hnA,907.40,911.82,CLEAN_SPEECH
+5BDj0ow5hnA,911.82,915.26,SPEECH_WITH_NOISE
+5BDj0ow5hnA,915.26,917.90,NO_SPEECH
+5BDj0ow5hnA,917.90,922.44,SPEECH_WITH_MUSIC
+
+=== SECTION 2: AUDACITY LABELS (TAB-SEPARATED, RELATIVE TO 900.00s CLIP START) ===
+0.000000	2.180000	NO_SPEECH [frames 0..108]
+2.180000	5.670000	SPEECH_WITH_MUSIC [frames 109..283]
+5.670000	7.400000	NO_SPEECH [frames 283..369]
+7.400000	11.820000	CLEAN_SPEECH [frames 370..590]
+11.820000	15.260000	SPEECH_WITH_NOISE [frames 591..762]
+15.260000	17.900000	NO_SPEECH [frames 763..894]
+17.900000	22.440000	SPEECH_WITH_MUSIC [frames 895..1121]
