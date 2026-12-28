@@ -49,7 +49,14 @@ from scripts.build_site import (
     V2_SHELL_ENHANCER_JS,
     WEB_MATH_FIT_JS,
     WORKBENCH_CSS,
+    _chapter_vol_slug_map,
+    _collect_v3_extra_pages,
+    _render_html_open_tag,
     _render_legacy_redirect_html,
+    _render_pdf_download_link,
+    _render_retired_lab_redirects_section,
+    _resolve_page_depth,
+    _resolve_page_prefix,
     anchor_numbered_equations,
     assign_heading_ids,
     chapter_site_html,
@@ -57,6 +64,7 @@ from scripts.build_site import (
     enhance_details,
     enhance_tables,
     inject_audio_players,
+    inject_ssot_counts,
     link_equation_references,
     link_figure_references,
     load_audio_v2_manifest,
@@ -69,14 +77,22 @@ from scripts.build_site import (
     render_topbar,
     sync_audio_v2_assets,
     wrap_and_anchor_figures,
+    write_site_runtime_data_js,
 )
 from scripts.manifest_utils import (
+    active_architecture,
+    active_volume_keys,
+    all_appendix_entries,
     authored_chapters,
     authored_exercise_docs,
     authored_research,
     edition_cutoff_date,
     exercise_doc_path,
+    is_v3_active,
     load_manifest,
+    pdf_delivery_mode,
+    retired_lab_redirects,
+    v3_architecture,
 )
 from scripts.publication_inputs import publication_assets
 from scripts.shared_content_render import enhance_callouts, expand_ecosystem_slices
@@ -179,9 +195,34 @@ _SELF_PAGES_SITE_EN_RE = re.compile(
     r"^https://nanless\.github\.io/omni-language-model-tutorial/(site|site_en)/(.*)$",
     re.IGNORECASE,
 )
+# Negative lookahead strictly protects ../figures/papers/ from ever being rewritten to ../figures_en/papers/
+_FIGURES_TO_EN_RE = re.compile(r"((?:\.\./)+|^)figures/(?!papers/)")
+_FIGURES_EN_PAPERS_UNDO_RE = re.compile(r"((?:\.\./)+|^)figures_en/papers/")
+_LAB_HTML_REL_RE = re.compile(r"(?:^|/)assets/readme/lab/[^/?#]+\.html$", re.IGNORECASE)
 
 
-def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bool = False) -> str:
+def _rewrite_figures_to_en_preserving_papers(url_path: str, *, root: Path = ROOT) -> str:
+    """Rewrite self-drawn figures/ paths to figures_en/ when available, strictly preserving figures/papers/."""
+    # Guardrail: undo any accidental figures_en/papers/ back to shared figures/papers/
+    if _FIGURES_EN_PAPERS_UNDO_RE.search(url_path):
+        return _FIGURES_EN_PAPERS_UNDO_RE.sub(r"\1figures/papers/", url_path)
+    m = _FIGURES_TO_EN_RE.search(url_path)
+    if not m:
+        return url_path
+    suffix = url_path[m.end():]
+    if (Path(root) / "figures_en" / suffix).is_file():
+        return _FIGURES_TO_EN_RE.sub(r"\1figures_en/", url_path, count=1)
+    return url_path
+
+
+def rewrite_links_for_site_en(
+    html_body: str,
+    manifest: dict,
+    *,
+    in_research: bool = False,
+    page_rel_dir: str = "",
+    page_depth: int | None = None,
+) -> str:
     chapter_map = {ch["file"]: chapter_site_html(ch) for ch in manifest["chapters"] if ch.get("authored")}
     research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
     exercise_map = {
@@ -189,6 +230,33 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
         for ex in authored_exercise_docs(manifest)
         if exercise_doc_path(ex, english=True, root=ROOT).is_file()
     }
+    extra_pages_map: dict[str, str] = {}
+    v3 = v3_architecture(manifest)
+    for key in ("ecosystem_pages", "extension_pages"):
+        for item in (v3.get(key) or []):
+            if isinstance(item, str) and item.endswith(".md"):
+                norm_item = item.replace("\\", "/").lstrip("/")
+                extra_pages_map[norm_item] = norm_item[:-3] + ".html"
+                extra_pages_map[norm_item[:-3] + "_EN.md"] = norm_item[:-3] + ".html"
+
+    rel_dir_clean = str(page_rel_dir or "").replace("\\", "/").strip("/")
+    if not rel_dir_clean and in_research:
+        rel_dir_clean = "research"
+    resolved_depth = (
+        max(0, int(page_depth))
+        if page_depth is not None
+        else (len(rel_dir_clean.split("/")) if rel_dir_clean else (1 if in_research else 0))
+    )
+    site_root_prefix = "../" * resolved_depth
+    repo_root_prefix = "../" * (resolved_depth + 1)
+
+    def _finalize_rel_target(target_with_q: str, frag_part: str) -> str:
+        t_base, t_q = (target_with_q.split("?", 1) + [""])[:2]
+        t_base = _rewrite_figures_to_en_preserving_papers(t_base, root=ROOT)
+        rebuilt = f"{t_base}?{t_q}" if t_q else t_base
+        if _LAB_HTML_REL_RE.search(t_base):
+            rebuilt = _append_lang_en(rebuilt)
+        return f"{rebuilt}{frag_part}"
 
     def fix_href(match: re.Match) -> str:
         attr, quote_ch, href = match.group(1), match.group(2), match.group(3)
@@ -201,9 +269,9 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
                 path_q += "index.html"
             frag_part = f"#{frag}" if frag else ""
             if target_site == "site_en":
-                rel_prefix = "../" if in_research else ""
+                rel_prefix = site_root_prefix
             else:
-                rel_prefix = "../../site/" if in_research else "../site/"
+                rel_prefix = f"{repo_root_prefix}site/"
             return f"{attr}={quote_ch}{rel_prefix}{path_q}{frag_part}{quote_ch}"
         if href.startswith(("http://", "https://", "mailto:", "#")):
             return match.group(0)
@@ -212,7 +280,7 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
         norm_base = base[2:] if base.startswith("./") else base
         query_part = f"?{query}" if query else ""
         frag_part = f"#{frag}" if frag else ""
-        if not in_research:
+        if not in_research and not rel_dir_clean:
             if norm_base in chapter_map:
                 return f'{attr}={quote_ch}{chapter_map[norm_base]}{query_part}{frag_part}{quote_ch}'
             if norm_base.startswith(("chapters_en/", "chapters/", "../chapters_en/", "../chapters/")):
@@ -234,10 +302,13 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
                 fname = Path(norm_base).name
                 if fname in research_map:
                     return f'{attr}={quote_ch}research/{research_map[fname]}{query_part}{frag_part}{quote_ch}'
-            if norm_base.startswith(("../assets/readme/lab/lab0", "../assets/readme/lab/sim")) and norm_base.endswith(".html"):
-                target = _append_lang_en(base_with_q)
-                return f'{attr}={quote_ch}{target}{frag_part}{quote_ch}'
-        else:
+            stripped_rel = norm_base[3:] if norm_base.startswith("../") else norm_base
+            if stripped_rel in extra_pages_map and is_v3_active(manifest):
+                return f'{attr}={quote_ch}{extra_pages_map[stripped_rel]}{query_part}{frag_part}{quote_ch}'
+            if _LAB_HTML_REL_RE.search(norm_base) or "figures/" in norm_base or "figures_en/papers/" in norm_base:
+                final_target = _finalize_rel_target(base_with_q, frag_part)
+                return f"{attr}={quote_ch}{final_target}{quote_ch}"
+        elif in_research:
             if norm_base in research_map:
                 return f'{attr}={quote_ch}{research_map[norm_base]}{query_part}{frag_part}{quote_ch}'
             if norm_base.startswith(("../../../../chapters_en/", "../../../../chapters/")):
@@ -251,17 +322,37 @@ def rewrite_links_for_site_en(html_body: str, manifest: dict, *, in_research: bo
                 if fname in ("README.md", "README_EN.md") and exercise_map:
                     first_ex = next(iter(exercise_map.values()))
                     return f'{attr}={quote_ch}../{first_ex}{query_part}{frag_part}{quote_ch}'
-            if norm_base.startswith(("../../../../assets/readme/lab/lab0", "../../../../assets/readme/lab/sim")) and norm_base.endswith(".html"):
-                rel_lab = f"../../{base_with_q[len('../../../../'):]}"
-                return f'{attr}={quote_ch}{_append_lang_en(rel_lab)}{frag_part}{quote_ch}'
             if norm_base.startswith("../../../../"):
-                return f'{attr}={quote_ch}../../{base_with_q[len("../../../../"):]}{frag_part}{quote_ch}'
+                rel_mapped = f"../../{base_with_q[len('../../../../'):]}"
+                return f'{attr}={quote_ch}{_finalize_rel_target(rel_mapped, frag_part)}{quote_ch}'
             if norm_base.startswith("../../../"):
                 return f'{attr}={quote_ch}../../codes/{base_with_q[len("../../../"):]}{frag_part}{quote_ch}'
             if norm_base.startswith("../../"):
                 return f'{attr}={quote_ch}../../codes/chapters/{base_with_q[len("../../"):]}{frag_part}{quote_ch}'
             if norm_base.startswith("../"):
                 return f'{attr}={quote_ch}../../codes/chapters/ch00/{base_with_q[len("../"):]}{frag_part}{quote_ch}'
+        else:
+            # Subdirectory pages such as ecosystem/*.md (depth=1) or docs/extensions/*.md (depth=2)
+            repo_rel = os.path.normpath(f"{rel_dir_clean}/{norm_base}").replace("\\", "/")
+            if repo_rel.startswith(("chapters_en/", "chapters/")):
+                fname = Path(repo_rel).name
+                if fname in chapter_map:
+                    return f'{attr}={quote_ch}{site_root_prefix}{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if repo_rel.startswith(("exercises_en/", "exercises/")):
+                fname = Path(repo_rel).name
+                if fname in exercise_map:
+                    return f'{attr}={quote_ch}{site_root_prefix}{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if repo_rel in ("codes/chapters/ch00/research_en/README.md", "codes/chapters/ch00/research/README.md"):
+                return f'{attr}={quote_ch}{site_root_prefix}research/index.html{query_part}{frag_part}{quote_ch}'
+            if repo_rel.startswith(("codes/chapters/ch00/research_en/", "codes/chapters/ch00/research/")):
+                fname = Path(repo_rel).name
+                if fname in research_map:
+                    return f'{attr}={quote_ch}{site_root_prefix}research/{research_map[fname]}{query_part}{frag_part}{quote_ch}'
+            if repo_rel in extra_pages_map:
+                return f'{attr}={quote_ch}{site_root_prefix}{extra_pages_map[repo_rel]}{query_part}{frag_part}{quote_ch}'
+            if not repo_rel.startswith("../"):
+                rel_mapped = f"{repo_root_prefix}{repo_rel}{query_part}"
+                return f'{attr}={quote_ch}{_finalize_rel_target(rel_mapped, frag_part)}{quote_ch}'
         return match.group(0)
 
     return re.sub(r'(href|src|data-sim-src)=(["\'])([^"\']+)\2', fix_href, html_body)
@@ -273,8 +364,22 @@ def render_topbar_en(
     *,
     in_research: bool = False,
     counterpart_rel: str = "../site/index.html",
+    asset_prefix: str = "",
+    page_depth: int | None = None,
 ) -> str:
     """Render unified English 5-item top navigation bar via site_shell (zero CJK)."""
+    prefix = _resolve_page_prefix(
+        in_research=in_research,
+        asset_prefix=asset_prefix,
+        page_depth=page_depth,
+        current_html=current_html,
+    )
+    resolved_depth = _resolve_page_depth(
+        in_research=in_research,
+        asset_prefix=prefix,
+        page_depth=page_depth,
+        current_html=current_html,
+    )
     active_tab = (
         "home"
         if (not in_research and current_html == "index.html")
@@ -289,7 +394,7 @@ def render_topbar_en(
                     if current_html == "architectures.html"
                     else (
                         "ecosystem"
-                        if current_html == "ecosystem.html"
+                        if (current_html == "ecosystem.html" or current_html.startswith("ecosystem/"))
                         else ("glossary" if current_html == "glossary.html" else "")
                     )
                 )
@@ -300,7 +405,9 @@ def render_topbar_en(
         "render_topbar",
         active_tab=active_tab,
         lang="en",
-        rel_prefix="../" if in_research else "",
+        rel_prefix=prefix,
+        asset_prefix=prefix,
+        page_depth=resolved_depth,
         manifest=manifest,
         counterpart_href=counterpart_rel,
         current_html=current_html,
@@ -313,18 +420,27 @@ def render_topbar_en(
         in_research=in_research,
         counterpart_rel=counterpart_rel,
         english=True,
+        asset_prefix=prefix,
+        page_depth=resolved_depth,
     )
 
 
 def _count_interactive_tools(manifest: dict, *, root: Path = ROOT) -> int:
     seen_files: set[str] = set()
     seen_ids: set[str] = set()
+    retired_names = (
+        {Path(k).name for k in retired_lab_redirects(manifest).keys()}
+        if is_v3_active(manifest)
+        else set()
+    )
     for group_key in ("browser_labs", "micro_simulators"):
         for item in manifest.get(group_key, []):
             if not isinstance(item, dict) or not item.get("authored"):
                 continue
             rel = str(item.get("file") or "").lstrip("/")
             eid = str(item.get("id") or "").strip().lower()
+            if rel and Path(rel).name in retired_names:
+                continue
             if rel:
                 seen_files.add(rel)
             if eid:
@@ -332,6 +448,8 @@ def _count_interactive_tools(manifest: dict, *, root: Path = ROOT) -> int:
     lab_dir = root / "assets" / "readme" / "lab"
     if lab_dir.is_dir():
         for sim_path in sorted(lab_dir.glob("sim*.html")):
+            if sim_path.name in retired_names:
+                continue
             rel = f"assets/readme/lab/{sim_path.name}"
             m_id = re.match(r"^(sim\d+)", sim_path.stem, re.IGNORECASE)
             sid = m_id.group(1).lower() if m_id else sim_path.stem.lower()
@@ -354,30 +472,62 @@ def _count_architecture_exhibits(*, root: Path = ROOT) -> int:
 
 
 def render_sidebar_en(
-    manifest: dict, current_html: str, toc: list[tuple[int, str, str]], *, in_research: bool = False
+    manifest: dict,
+    current_html: str,
+    toc: list[tuple[int, str, str]],
+    *,
+    in_research: bool = False,
+    asset_prefix: str = "",
+    page_depth: int | None = None,
 ) -> str:
-    """Render 6-group collapsible English accordion sidebar with track filter & fixed bottom shortcuts."""
-    prefix = "../" if in_research else ""
+    """Render dynamic collapsible English accordion sidebar (6-group v2 in Step A; 9-volume Vol.0-Vol.8 in v3)."""
+    prefix = _resolve_page_prefix(
+        in_research=in_research,
+        asset_prefix=asset_prefix,
+        page_depth=page_depth,
+        current_html=current_html,
+    )
     cutoff = edition_cutoff_date(manifest)
+    v3_mode = is_v3_active(manifest)
     chapters_by_id = {ch["id"]: ch for ch in manifest.get("chapters", [])}
+    handbooks_by_id = {hb["id"]: hb for hb in manifest.get("research_handbooks", []) if hb.get("authored")}
     ex_docs_all = authored_exercise_docs(manifest)
     ex_docs_en = [ex for ex in ex_docs_all if exercise_doc_path(ex, english=True, root=ROOT).is_file()]
     ex_by_html = {ex["html"]: ex for ex in ex_docs_en}
     active_ex = ex_by_html.get(current_html) if not in_research else None
     active_ex_ch_id = str(active_ex.get("chapter_id") or "") if active_ex else ""
+    ch_to_vol = _chapter_vol_slug_map(manifest)
+
+    brand_sub = (
+        f"3.0 Bilingual Edition · Cutoff {escape(cutoff)}"
+        if v3_mode
+        else f"2.0 Bilingual Edition · Cutoff {escape(cutoff)}"
+    )
+    track_pills_html = (
+        [
+            '    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>',
+            '    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>',
+            '    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>',
+            '    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>',
+        ]
+        if v3_mode
+        else [
+            '    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>',
+            '    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>',
+            '    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>',
+            '    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>',
+        ]
+    )
 
     parts_html = [
         f'<a class="brand" href="{prefix}index.html">{escape(manifest["short_title_en"])}</a>',
-        f'<p class="brand-sub">2.0 Bilingual Edition · Cutoff {escape(cutoff)}</p>',
+        f'<p class="brand-sub">{brand_sub}</p>',
         '<details class="sidebar-drawer" open>',
         '<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>',
         '<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">',
         '<div class="sidebar-track-slot" data-sidebar-track-slot>',
         '  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">',
-        '    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>',
-        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>',
-        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>',
-        '    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>',
+        *track_pills_html,
         "  </div>",
         '  <div class="sidebar-progress" data-sidebar-progress>',
         '    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>',
@@ -386,37 +536,78 @@ def render_sidebar_en(
         "</div>",
     ]
 
-    for group_id, _label_zh, label_en, ch_ids in SIDEBAR_GROUPS:
-        group_chapters = [chapters_by_id[cid] for cid in ch_ids if cid in chapters_by_id]
-        if not group_chapters:
-            continue
-        is_group_open = False
-        for ch in group_chapters:
-            ch_html = chapter_site_html(ch)
-            if (not in_research and ch_html == current_html) or (
-                active_ex_ch_id and ch["id"] == active_ex_ch_id
-            ):
+    if v3_mode:
+        vol_keys = active_volume_keys(manifest)
+        pdf_vols = active_architecture(manifest).get("pdf_volumes") or {}
+        for vol_key in vol_keys:
+            vol_spec = pdf_vols.get(vol_key)
+            if not isinstance(vol_spec, dict):
+                continue
+            vol_slug = str(vol_spec.get("slug") or vol_key).strip().lower()
+            vol_code = str(vol_spec.get("volume_code") or vol_slug.upper()).strip()
+            vol_title_raw = _strip_cjk(str(vol_spec.get("title_en") or vol_code)).strip() or vol_code
+            vol_label = vol_title_raw if vol_code in vol_title_raw else f"{vol_code} · {vol_title_raw}"
+            vol_chapters = [chapters_by_id[cid] for cid in (vol_spec.get("chapters") or []) if cid in chapters_by_id]
+            vol_hbs = [handbooks_by_id[hid] for hid in (vol_spec.get("research_handbooks") or []) if hid in handbooks_by_id]
+            has_ex_books = bool(vol_spec.get("include_exercise_books")) and bool(ex_docs_en)
+            item_count = len(vol_chapters) + len(vol_hbs) + (len(ex_docs_en) if has_ex_books else 0)
+            if item_count == 0:
+                continue
+
+            is_group_open = False
+            for ch in vol_chapters:
+                if not in_research and chapter_site_html(ch) == current_html:
+                    is_group_open = True
+                    break
+            if not is_group_open and in_research:
+                for hb in vol_hbs:
+                    if hb["html"] == current_html:
+                        is_group_open = True
+                        break
+            if not is_group_open and has_ex_books and active_ex is not None:
                 is_group_open = True
-                break
-        open_attr = " open" if is_group_open else ""
-        parts_html.append(f'<details class="nav-group" data-group="{group_id}"{open_attr}>')
-        parts_html.append(
-            f'<summary class="nav-group-summary">'
-            f'<span class="nav-group-title">{escape(label_en)}</span>'
-            f'<span class="nav-group-count">{len(group_chapters)}</span>'
-            f"</summary>"
-        )
-        parts_html.append('<ul class="nav-list">')
-        for ch in group_chapters:
-            ch_html = chapter_site_html(ch)
-            tracks = CHAPTER_TRACK_TAGS.get(ch["id"], "research")
-            title = _strip_cjk(ch.get("title_en") or ch["title_zh"])
-            if ch.get("authored"):
-                active = (not in_research) and (ch_html == current_html)
+
+            open_attr = " open" if is_group_open else ""
+            parts_html.append(f'<details class="nav-group" data-group="{escape(vol_slug)}" data-vol="{escape(vol_slug)}"{open_attr}>')
+            parts_html.append(
+                f'<summary class="nav-group-summary">'
+                f'<span class="nav-group-title">{escape(vol_label)}</span>'
+                f'<span class="nav-group-count">{item_count}</span>'
+                f"</summary>"
+            )
+            parts_html.append('<ul class="nav-list">')
+            for ch in vol_chapters:
+                ch_html = chapter_site_html(ch)
+                tracks = CHAPTER_TRACK_TAGS.get(ch["id"], "research")
+                title = _strip_cjk(ch.get("title_en") or ch["title_zh"])
+                if ch.get("authored"):
+                    active = (not in_research) and (ch_html == current_html)
+                    cls = ' class="active"' if active else ""
+                    parts_html.append(
+                        f'<li data-ch-id="{escape(ch["id"])}" data-ch-html="{escape(ch_html)}" '
+                        f'data-vol="{escape(vol_slug)}" data-tracks="{escape(tracks)}">'
+                        f'<a href="{prefix}{escape(ch_html)}"{cls}>{escape(title)}</a>'
+                    )
+                    if active and toc:
+                        parts_html.append('<ul class="toc-sub">')
+                        for level, hid, label in toc:
+                            if level <= 3:
+                                parts_html.append(f'<li><a href="#{hid}">{escape(_strip_cjk(label))}</a></li>')
+                        parts_html.append("</ul>")
+                    parts_html.append("</li>")
+                else:
+                    parts_html.append(
+                        f'<li data-ch-id="{escape(ch["id"])}" data-vol="{escape(vol_slug)}" data-tracks="{escape(tracks)}">'
+                        f'<span class="nav-planned">{escape(title)} (Planned)</span></li>'
+                    )
+            for hb in vol_hbs:
+                hb_href = hb["html"] if in_research else f"{prefix}research/{hb['html']}"
+                hb_title = _strip_cjk(hb.get("title_en") or HB_TITLE_EN.get(hb["id"], hb["title_zh"]))
+                active = in_research and (hb["html"] == current_html)
                 cls = ' class="active"' if active else ""
                 parts_html.append(
-                    f'<li data-ch-id="{escape(ch["id"])}" data-ch-html="{escape(ch_html)}" data-tracks="{escape(tracks)}">'
-                    f'<a href="{prefix}{escape(ch_html)}"{cls}>{escape(title)}</a>'
+                    f'<li data-ch-id="{escape(hb["id"])}" data-vol="{escape(vol_slug)}">'
+                    f'<a href="{escape(hb_href)}"{cls}>{escape(hb_title)}</a>'
                 )
                 if active and toc:
                     parts_html.append('<ul class="toc-sub">')
@@ -425,12 +616,65 @@ def render_sidebar_en(
                             parts_html.append(f'<li><a href="#{hid}">{escape(_strip_cjk(label))}</a></li>')
                     parts_html.append("</ul>")
                 parts_html.append("</li>")
-            else:
-                parts_html.append(
-                    f'<li data-ch-id="{escape(ch["id"])}" data-tracks="{escape(tracks)}">'
-                    f'<span class="nav-planned">{escape(title)} (Planned)</span></li>'
-                )
-        parts_html.append("</ul></details>")
+            if has_ex_books:
+                for ex in ex_docs_en:
+                    active = (not in_research) and (ex["html"] == current_html)
+                    cls = ' class="active"' if active else ""
+                    short_lbl = _strip_cjk(re.sub(r"^Workbook\s*·\s*", "", ex.get("title_en") or ex["id"]))
+                    parts_html.append(
+                        f'<li data-ch-id="{escape(ex["id"])}" data-ch-html="{escape(ex["html"])}" data-vol="{escape(vol_slug)}">'
+                        f'<a href="{prefix}{escape(ex["html"])}"{cls}>{escape(short_lbl)}</a></li>'
+                    )
+            parts_html.append("</ul></details>")
+    else:
+        for group_id, _label_zh, label_en, ch_ids in SIDEBAR_GROUPS:
+            group_chapters = [chapters_by_id[cid] for cid in ch_ids if cid in chapters_by_id]
+            if not group_chapters:
+                continue
+            is_group_open = False
+            for ch in group_chapters:
+                ch_html = chapter_site_html(ch)
+                if (not in_research and ch_html == current_html) or (
+                    active_ex_ch_id and ch["id"] == active_ex_ch_id
+                ):
+                    is_group_open = True
+                    break
+            open_attr = " open" if is_group_open else ""
+            first_vol = ch_to_vol.get(str(group_chapters[0]["id"]), "vol1")
+            parts_html.append(
+                f'<details class="nav-group" data-group="{group_id}" data-vol="{escape(first_vol)}"{open_attr}>'
+            )
+            parts_html.append(
+                f'<summary class="nav-group-summary">'
+                f'<span class="nav-group-title">{escape(label_en)}</span>'
+                f'<span class="nav-group-count">{len(group_chapters)}</span>'
+                f"</summary>"
+            )
+            parts_html.append('<ul class="nav-list">')
+            for ch in group_chapters:
+                ch_html = chapter_site_html(ch)
+                tracks = CHAPTER_TRACK_TAGS.get(ch["id"], "research")
+                title = _strip_cjk(ch.get("title_en") or ch["title_zh"])
+                if ch.get("authored"):
+                    active = (not in_research) and (ch_html == current_html)
+                    cls = ' class="active"' if active else ""
+                    parts_html.append(
+                        f'<li data-ch-id="{escape(ch["id"])}" data-ch-html="{escape(ch_html)}" data-tracks="{escape(tracks)}">'
+                        f'<a href="{prefix}{escape(ch_html)}"{cls}>{escape(title)}</a>'
+                    )
+                    if active and toc:
+                        parts_html.append('<ul class="toc-sub">')
+                        for level, hid, label in toc:
+                            if level <= 3:
+                                parts_html.append(f'<li><a href="#{hid}">{escape(_strip_cjk(label))}</a></li>')
+                        parts_html.append("</ul>")
+                    parts_html.append("</li>")
+                else:
+                    parts_html.append(
+                        f'<li data-ch-id="{escape(ch["id"])}" data-tracks="{escape(tracks)}">'
+                        f'<span class="nav-planned">{escape(title)} (Planned)</span></li>'
+                    )
+            parts_html.append("</ul></details>")
 
     hb_count = len(authored_research(manifest))
     lab_count = _count_interactive_tools(manifest, root=ROOT)
@@ -477,7 +721,7 @@ def render_sidebar_en(
     )
     parts_html.append("</ul>")
 
-    if in_research:
+    if in_research and not v3_mode:
         parts_html.append('<details class="nav-group nav-group--compact" open>')
         parts_html.append('<summary class="nav-group-summary"><span class="nav-group-title">Source Handbooks</span></summary>')
         parts_html.append('<ul class="nav-list">')
@@ -489,7 +733,7 @@ def render_sidebar_en(
             parts_html.append(f'<li><a href="{escape(hb["html"])}"{cls}>{escape(title)}</a></li>')
         parts_html.append("</ul></details>")
 
-    if active_ex is not None and ex_docs_en:
+    if active_ex is not None and ex_docs_en and not v3_mode:
         parts_html.append('<details class="nav-group nav-group--compact" open>')
         parts_html.append(f'<summary class="nav-group-summary"><span class="nav-group-title">All {len(ex_docs_en)} Workbooks</span></summary>')
         parts_html.append('<ul class="nav-list">')
@@ -797,9 +1041,10 @@ def parse_glossary_bundle_en(
     *,
     root: Path = ROOT,
 ) -> dict[str, Any]:
-    """Parse docs/glossary.md (EN section) + chapters_en/21_appendix-symbols-math.md (strictly 0 CJK)."""
+    """Parse docs/glossary.md (EN section) + Appendix A dynamically via manifest_utils (strictly 0 CJK)."""
     cutoff = edition_cutoff_date(manifest)
     chapter_by_num = site_data_bundle._build_chapter_num_map(manifest)
+    appendix_map = site_data_bundle._appendix_letter_map(manifest)
     strip_md = site_data_bundle._strip_md
     split_row = site_data_bundle._split_md_table_row
     tex_plain = site_data_bundle._tex_to_readable_plain
@@ -893,7 +1138,7 @@ def parse_glossary_bundle_en(
         abbr = _strip_cjk(strip_md(str(sr.get("abbrev") or ""))) or zm.get("abbr") or site_data_bundle._extract_abbr(en_term, {})
         abbr = _strip_cjk(abbr)
         cat = classify_term(int(zm.get("group") or 0), ref_clean, en_term)
-        url = resolve_ref(ref_clean, chapter_by_num)
+        url = resolve_ref(ref_clean, chapter_by_num, appendix_map=appendix_map)
         initial = initial_bucket(abbr or en_term)
         plain_en = _strip_cjk(tex_plain(strip_md(str(sr.get("plain_en") or "")) or def_en))
         related_labs = [
@@ -922,13 +1167,24 @@ def parse_glossary_bundle_en(
             }
         )
 
-    # Parse English Appendix A (supports both 54-symbol 6-domain and 94-symbol 5-column layouts)
-    appendix_candidates = [
-        root / "chapters_en" / "21_appendix-symbols-math.md",
-        root / "chapters_en" / "21_appendix-symbols-glossary.md",
-    ]
-    appendix_path = next((p for p in appendix_candidates if p.is_file()), None)
+    # Parse English Appendix A dynamically via manifest_utils.all_appendix_entries()
+    appendix_path, appendix_html, appendix_sec_prefix = site_data_bundle._appendix_a_info(
+        manifest, root=root, english=True
+    )
+    if appendix_path is None:
+        for app_entry in all_appendix_entries(manifest):
+            fname = str(app_entry.get("file") or "")
+            cand = root / "chapters_en" / fname
+            if fname and cand.is_file():
+                appendix_path = cand
+                appendix_html = str(app_entry.get("html") or (Path(fname).stem + ".html"))
+                break
     appendix_text = appendix_path.read_text(encoding="utf-8") if appendix_path else ""
+    appendix_collisions_url = (
+        f"{appendix_html}#sec-{appendix_sec_prefix.lower()}-1-2"
+        if appendix_html
+        else "index.html"
+    )
 
     rules_n1_n9: list[dict[str, str]] = []
     collisions: list[dict[str, Any]] = []
@@ -937,19 +1193,23 @@ def parse_glossary_bundle_en(
     section_mode = ""
     current_domain = ""
     sym_idx = 0
+    _h3_rules_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.1\b")
+    _h3_collisions_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.2\b")
+    _h3_symbols_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.3\b")
+    _h2_end_re = re.compile(r"^##\s+(?:[A-Z]|\d+)\.[23]\b")
 
     for raw_line in appendix_text.splitlines():
         line = raw_line.strip()
-        if line.startswith("### 21.1.1"):
+        if _h3_rules_re.match(line):
             section_mode = "rules"
             continue
-        if line.startswith("### 21.1.2"):
+        if _h3_collisions_re.match(line):
             section_mode = "collisions"
             continue
-        if line.startswith("### 21.1.3"):
+        if _h3_symbols_re.match(line):
             section_mode = "symbols"
             continue
-        if line.startswith("## 21.2") or line.startswith("## 21.3"):
+        if _h2_end_re.match(line):
             section_mode = ""
             continue
         if section_mode == "symbols" and line.startswith("#### "):
@@ -1004,7 +1264,7 @@ def parse_glossary_bundle_en(
                     "chapters": chapters_clean,
                     "cat": "symbols",
                     "initial": initial_bucket(sym_plain),
-                    "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                    "url": appendix_collisions_url,
                 }
             )
         elif section_mode == "symbols":
@@ -1034,7 +1294,7 @@ def parse_glossary_bundle_en(
                     "cat": "symbols",
                     "category": "Symbols",
                     "initial": initial_bucket(sym_plain),
-                    "url": resolve_ref(ref_clean, chapter_by_num),
+                    "url": resolve_ref(ref_clean, chapter_by_num, appendix_map=appendix_map),
                 }
             )
 
@@ -1079,7 +1339,7 @@ def parse_glossary_bundle_en(
                 "unit_en": _strip_cjk(tex_plain(strip_md(str(s_item.get("unit_en") or "")))),
                 "forbidden_bare": bool(s_item.get("forbidden_bare", False)),
                 "primary_chapter": prim_ch,
-                "url": resolve_ref(prim_ch, chapter_by_num),
+                "url": resolve_ref(prim_ch, chapter_by_num, appendix_map=appendix_map),
                 "disambiguation_en": _strip_cjk(tex_plain(strip_md(str(s_item.get("disambiguation_en") or "")))),
             }
             symbols_ssot_items.append(capsule)
@@ -1097,7 +1357,7 @@ def parse_glossary_bundle_en(
             "title_en": _strip_cjk(str(lab_rec["title_en"])),
             "chapters": _strip_cjk(str(lab_rec.get("chapters", ""))),
             "file": rel_file,
-            "url_en": f"../{rel_file}?lang=en",
+            "url_en": _append_lang_en(f"../{rel_file}"),
         }
 
     tooltip_map: dict[str, dict[str, str]] = {}
@@ -2920,6 +3180,12 @@ def copy_shared_assets_en(
     peaks_dst = assets_dir / "audio_peaks.json"
     if peaks_src.is_file() and not peaks_dst.is_file():
         shutil.copy2(peaks_src, peaks_dst)
+    opus_peaks_src = root / "assets" / "audio" / "real_bench" / "audio_peaks_opus.json"
+    opus_peaks_dst = assets_dir / "audio_peaks_opus.json"
+    if opus_peaks_src.is_file() and not opus_peaks_dst.is_file():
+        shutil.copy2(opus_peaks_src, opus_peaks_dst)
+
+    write_site_runtime_data_js(assets_dir, manifest, english=True, root=root)
 
     (assets_dir / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
     (assets_dir / "workbench.css").write_text(
@@ -2992,14 +3258,23 @@ def _render_head_links_en(
     *,
     prefix: str,
     extra_stylesheets: tuple[str, ...] = (),
+    asset_prefix: str = "",
+    page_depth: int | None = None,
 ) -> str:
-    shell_links = _call_shell_compat("site_head_links", rel_prefix=prefix)
+    resolved_prefix = _resolve_page_prefix(asset_prefix=asset_prefix or prefix, page_depth=page_depth)
+    resolved_depth = _resolve_page_depth(asset_prefix=resolved_prefix, page_depth=page_depth)
+    shell_links = _call_shell_compat(
+        "site_head_links",
+        rel_prefix=resolved_prefix,
+        asset_prefix=resolved_prefix,
+        page_depth=resolved_depth,
+    )
     if isinstance(shell_links, str) and shell_links.strip():
         base_links = shell_links.strip()
     else:
-        base_links = f'<link rel="stylesheet" href="{prefix}assets/site.css">'
+        base_links = f'<link rel="stylesheet" href="{resolved_prefix}assets/site.css">'
     extras = [
-        f'<link rel="stylesheet" href="{prefix}{href}">'
+        f'<link rel="stylesheet" href="{resolved_prefix}{href}">'
         for href in extra_stylesheets
         if href
     ]
@@ -3010,10 +3285,17 @@ def _render_body_scripts_en(
     *,
     prefix: str,
     extra_scripts: tuple[str, ...] = (),
+    asset_prefix: str = "",
+    page_depth: int | None = None,
 ) -> str:
+    resolved_prefix = _resolve_page_prefix(asset_prefix=asset_prefix or prefix, page_depth=page_depth)
+    resolved_depth = _resolve_page_depth(asset_prefix=resolved_prefix, page_depth=page_depth)
+    runtime_tag = f'<script defer src="{resolved_prefix}assets/site_runtime_data.js"></script>'
     shell_scripts = _call_shell_compat(
         "site_body_scripts",
-        rel_prefix=prefix,
+        rel_prefix=resolved_prefix,
+        asset_prefix=resolved_prefix,
+        page_depth=resolved_depth,
         include_glossary_data=True,
         include_search=True,
         include_highlight=True,
@@ -3023,17 +3305,17 @@ def _render_body_scripts_en(
     else:
         base_scripts = "\n".join(
             [
-                f'<script defer src="{prefix}assets/site.js"></script>',
-                f'<script defer src="{prefix}assets/highlight.js"></script>',
-                f'<script defer src="{prefix}assets/glossary_data.js"></script>',
+                f'<script defer src="{resolved_prefix}assets/site.js"></script>',
+                f'<script defer src="{resolved_prefix}assets/highlight.js"></script>',
+                f'<script defer src="{resolved_prefix}assets/glossary_data.js"></script>',
             ]
         )
-    parts = [base_scripts]
+    parts = [runtime_tag, base_scripts]
     for src in extra_scripts:
         if src and src not in base_scripts:
-            parts.append(f'<script defer src="{prefix}{src}"></script>')
-    if f"{prefix}site_search.js" not in base_scripts:
-        parts.append(f'<script defer src="{prefix}site_search.js"></script>')
+            parts.append(f'<script defer src="{resolved_prefix}{src}"></script>')
+    if f"{resolved_prefix}site_search.js" not in base_scripts:
+        parts.append(f'<script defer src="{resolved_prefix}site_search.js"></script>')
     return "\n".join(parts)
 
 
@@ -3054,6 +3336,10 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
         base / "schema" / "glossary_ssot.json",
         base / "schema" / "symbols_ssot.json",
         base / "schema" / "architectures_ssot.json",
+        base / "schema" / "counts_ssot.json",
+        base / "dist" / "PDF_MANIFEST.json",
+        base / "figures" / "papers" / "MANIFEST.json",
+        base / "assets" / "audio" / "real_bench" / "MANIFEST_REAL.json",
         base / "reports" / "snapshots" / "2026-12.json",
         base / "codes" / "chapters" / "ch00" / "SOURCES.lock.json",
         base / "scripts" / "inline_layout.js",
@@ -3078,6 +3364,9 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
             paths.append(ex_p)
     for hb in authored_research(manifest):
         paths.append(base / "codes" / "chapters" / "ch00" / "research_en" / hb["file"])
+    if is_v3_active(manifest):
+        for ep in _collect_v3_extra_pages(manifest, english=True, root=base):
+            paths.append(ep["src_path"])
     audio_v2_manifest = base / "assets" / "audio" / "v2" / "MANIFEST_V2.json"
     if audio_v2_manifest.is_file():
         paths.append(audio_v2_manifest)
@@ -3109,10 +3398,26 @@ def render_page_en(
     extra_scripts: tuple[str, ...] = (),
     load_mathjax: bool = True,
     show_page_tools: bool | None = None,
+    manifest: dict | None = None,
+    asset_prefix: str = "",
+    page_depth: int | None = None,
+    current_html: str = "",
 ) -> str:
-    prefix = "../" if in_research else ""
+    resolved_manifest = manifest if manifest is not None else load_manifest()
+    prefix = _resolve_page_prefix(
+        in_research=in_research,
+        asset_prefix=asset_prefix,
+        page_depth=page_depth,
+        current_html=current_html,
+    )
+    resolved_depth = _resolve_page_depth(
+        in_research=in_research,
+        asset_prefix=prefix,
+        page_depth=page_depth,
+        current_html=current_html,
+    )
     mathjax_local = f"{prefix}../scripts/vendor/mathjax-3.2.2/tex-svg.js"
-    resolved_cutoff = cutoff_date or edition_cutoff_date()
+    resolved_cutoff = cutoff_date or edition_cutoff_date(resolved_manifest)
     body_class = ""
     course_html = ""
     stylesheets = ["assets/v2_overrides.css", *[s for s in extra_stylesheets if s != "assets/v2_overrides.css"]]
@@ -3131,9 +3436,12 @@ def render_page_en(
 
     if topbar_html is None:
         topbar_html = render_topbar_en(
-            load_manifest(),
+            resolved_manifest,
+            current_html,
             in_research=in_research,
             counterpart_rel=zh_counterpart_rel,
+            asset_prefix=prefix,
+            page_depth=resolved_depth,
         )
 
     page_tools_block = ""
@@ -3158,6 +3466,7 @@ def render_page_en(
         )
         content_block = f"    {content_open}\n      {body_html}\n    </div>\n"
     course_block = f"\n    {course_html}" if course_html.strip() else ""
+    pdf_link_html = _render_pdf_download_link(resolved_manifest, prefix=prefix, english=True)
     breadcrumb_block = (
         ""
         if course_home is not None
@@ -3166,7 +3475,7 @@ def render_page_en(
             f'      <span><a href="{prefix}index.html">Home</a> / {escape(breadcrumb_label)}</span>\n'
             f'      <span class="lang-pill">\n'
             f'        <a href="{escape(zh_counterpart_rel)}" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>\n'
-            f'        <a href="{prefix}../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>\n'
+            f'        {pdf_link_html}\n'
             f'      </span>\n'
             f'    </nav>\n'
         )
@@ -3189,11 +3498,27 @@ window.MathJax = {{
 </script>
 <script defer src="{mathjax_local}"></script>"""
 
-    head_links = _render_head_links_en(prefix=prefix, extra_stylesheets=tuple(stylesheets))
-    body_scripts = _render_body_scripts_en(prefix=prefix, extra_scripts=tuple(scripts))
+    head_links = _render_head_links_en(
+        prefix=prefix,
+        extra_stylesheets=tuple(stylesheets),
+        asset_prefix=prefix,
+        page_depth=resolved_depth,
+    )
+    body_scripts = _render_body_scripts_en(
+        prefix=prefix,
+        extra_scripts=tuple(scripts),
+        asset_prefix=prefix,
+        page_depth=resolved_depth,
+    )
+    html_open = _render_html_open_tag(
+        lang="en",
+        prefix=prefix,
+        page_depth=resolved_depth,
+        current_html=current_html,
+    )
 
     page = f"""<!doctype html>
-<html lang="en" data-lang="en">
+{html_open}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3206,7 +3531,7 @@ window.MathJax = {{
 <body{body_class}>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="layout">
-  <aside class="sidebar" aria-label="Book Navigation">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
     {sidebar_html}
   </aside>
   <div class="page-col">
@@ -3224,6 +3549,7 @@ window.MathJax = {{
 </body>
 </html>
 """
+    page = inject_ssot_counts(page, manifest=resolved_manifest)
     validate_url_schemes(page)
     return page
 
@@ -3301,8 +3627,19 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
         if isinstance(rec, dict)
     }
 
-    full_labs = [l for l in manifest.get("browser_labs", []) if l.get("authored")]
-    micro_sims = [s for s in manifest.get("micro_simulators", []) if s.get("authored")]
+    retired_names = (
+        {Path(k).name for k in retired_lab_redirects(manifest).keys()}
+        if is_v3_active(manifest)
+        else set()
+    )
+    full_labs = [
+        l for l in manifest.get("browser_labs", [])
+        if l.get("authored") and Path(str(l.get("file") or "")).name not in retired_names
+    ]
+    micro_sims = [
+        s for s in manifest.get("micro_simulators", [])
+        if s.get("authored") and Path(str(s.get("file") or "")).name not in retired_names
+    ]
     seen_sim_ids = {str(s.get("id") or "").lower() for s in micro_sims}
     seen_sim_files = {str(s.get("file") or "").lstrip("/") for s in micro_sims}
     for rec in ((bundles.get("labs") or {}).get("labs") or []):
@@ -3310,7 +3647,12 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
             continue
         rid = str(rec.get("id") or "").lower()
         rfile = str(rec.get("file") or "").lstrip("/")
-        if rid.startswith("sim") and rid not in seen_sim_ids and rfile not in seen_sim_files:
+        if (
+            rid.startswith("sim")
+            and Path(rfile).name not in retired_names
+            and rid not in seen_sim_ids
+            and rfile not in seen_sim_files
+        ):
             micro_sims.append(
                 {
                     "id": rid,
@@ -3334,6 +3676,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
         tags = f"full {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
         title = _strip_cjk(lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], f"Lab {idx}"))
         desc_en = _strip_cjk(meta.get("desc_en") or lab.get("description_en") or bundle_rec.get("summary_en") or "")
+        lab_href = _append_lang_en(f"../{lab['file']}")
         lab_cards_html.append(
             f'<article class="lab-hub-card" data-lab-card data-lab-kind="full" data-lab-tags="{escape(tags)}">'
             f'<div class="lab-hub-top"><span class="gl-badge">Full Browser Lab {idx}</span>'
@@ -3342,7 +3685,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
             f"<p>{escape(desc_en)}</p>"
             f'<div class="lab-hub-foot">'
             f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">Chapter: {escape(meta.get("ch_en", "Text"))}</a>'
-            f'<a class="lab-open-btn" href="../{escape(lab["file"])}?lang=en">Launch Lab →</a>'
+            f'<a class="lab-open-btn" href="{escape(lab_href, quote=True)}">Launch Lab →</a>'
             f"</div></article>"
         )
     for sim in micro_sims:
@@ -3365,6 +3708,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
         if not ch_href or ch_href == "index.html":
             ch_href = "00_overview.html"
         tags = f"sim {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
+        sim_href = _append_lang_en(f"../{sim['file']}")
         lab_cards_html.append(
             f'<article class="lab-hub-card" data-lab-card data-lab-kind="sim" data-lab-tags="{escape(tags)}">'
             f'<div class="lab-hub-top"><span class="gl-badge gl-badge--ok">Micro-Simulator {escape(badge)}</span>'
@@ -3373,7 +3717,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
             f"<p>{escape(desc_en)}</p>"
             f'<div class="lab-hub-foot">'
             f'<a href="{escape(ch_href)}">Chapter: {escape(ch_label)}</a>'
-            f'<a class="lab-open-btn" href="../{escape(sim["file"])}?lang=en">Open Simulator →</a>'
+            f'<a class="lab-open-btn" href="{escape(sim_href, quote=True)}">Open Simulator →</a>'
             f"</div></article>"
         )
 
@@ -3437,6 +3781,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
         )
 
     total_tools = len(full_labs) + len(micro_sims)
+    retired_redirects_html = _render_retired_lab_redirects_section(manifest, english=True)
     body_html = f"""<div id="labs-hub" data-lang="en">
   <section class="wb-hero" aria-labelledby="labs-page-title">
     <div class="wb-hero-top">
@@ -3480,6 +3825,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
     </div>
     <div id="labs-filter-status" class="wb-status" aria-live="polite">Showing {total_tools} / {total_tools} interactive tools</div>
     <div class="labs-grid">{"".join(lab_cards_html)}</div>
+    {retired_redirects_html}
   </section>
 
   <section id="labs-toys" aria-labelledby="labs-toys-h2">
@@ -3511,6 +3857,8 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
         extra_stylesheets=("assets/workbench.css",),
         load_mathjax=False,
         show_page_tools=False,
+        manifest=manifest,
+        current_html="labs.html",
     )
     if _CJK_RE.search(page):
         raise ValueError("Stray CJK character detected in rendered site_en/labs.html")
@@ -3568,6 +3916,8 @@ def render_architectures_page_en(manifest: dict, digest: str, bundles: dict[str,
         extra_scripts=("assets/architectures_data.js", "assets/architectures_app.js"),
         load_mathjax=False,
         show_page_tools=False,
+        manifest=manifest,
+        current_html="architectures.html",
     )
     if _CJK_RE.search(page):
         raise ValueError("Stray CJK character detected in rendered site_en/architectures.html")
@@ -3639,6 +3989,8 @@ def render_glossary_page_en(manifest: dict, digest: str, bundles: dict[str, dict
         extra_scripts=("assets/glossary_app.js",),
         load_mathjax=True,
         show_page_tools=False,
+        manifest=manifest,
+        current_html="glossary.html",
     )
     if _CJK_RE.search(page):
         raise ValueError("Stray CJK character detected in rendered site_en/glossary.html")
@@ -3869,13 +4221,15 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
         extra_stylesheets=("assets/workbench.css",),
         extra_scripts=("assets/ecosystem_data.js", "assets/ecosystem_app.js"),
         load_mathjax=False,
+        manifest=manifest,
+        current_html="ecosystem.html",
     )
     if _CJK_RE.search(page):
         raise ValueError("Stray CJK character detected in rendered site_en/ecosystem.html")
     return page
 
 
-def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
+def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3_pages: bool = False) -> int:
     manifest = load_manifest()
     redirect_spec = load_redirect_spec(manifest=manifest)
     chapters = authored_chapters(manifest)
@@ -3898,7 +4252,7 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
         bundles = copy_shared_assets_en(tmp_dir, manifest, root=ROOT, course_home=course_home)
         svg_n, png_n = sync_figures_en_assets(tmp_dir, root=ROOT, copy_png=copy_figures)
 
-        # 1. Standalone 2.0 Immersive English Landing Page (site_en/index.html)
+        # 1. Standalone Immersive English Landing Page (site_en/index.html)
         home_sidebar = render_sidebar_en(manifest, "index.html", [], in_research=False)
         home_html = render_page_en(
             title="Home",
@@ -3919,6 +4273,8 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             cutoff_date=cutoff,
             load_mathjax=False,
             show_page_tools=False,
+            manifest=manifest,
+            current_html="index.html",
         )
         home_redirect_js = render_in_page_fragment_redirect_script(
             "index.html", redirect_spec["in_page_fragment_redirects"]
@@ -3927,7 +4283,7 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
             home_html = home_html.replace("</body>", f"{home_redirect_js}\n</body>", 1)
         (tmp_dir / "index.html").write_text(home_html, encoding="utf-8")
 
-        # 2. All 26 Authored English Chapters (including standalone 00_overview.html)
+        # 2. All Authored English Chapters (including standalone 00_overview.html)
         for idx, ch in enumerate(chapters):
             ch_html_name = chapter_site_html(ch)
             md_path = SRC_EN / ch["file"]
@@ -3968,6 +4324,8 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
                     counterpart_rel=f"../site/{ch_html_name}",
                 ),
                 cutoff_date=cutoff,
+                manifest=manifest,
+                current_html=ch_html_name,
             )
             in_page_js = render_in_page_fragment_redirect_script(
                 ch_html_name, redirect_spec["in_page_fragment_redirects"]
@@ -4023,11 +4381,13 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
                     counterpart_rel=f"../site/{ex_html_name}",
                 ),
                 cutoff_date=cutoff,
+                manifest=manifest,
+                current_html=ex_html_name,
             )
             (tmp_dir / ex_html_name).write_text(page_html, encoding="utf-8")
             ex_built += 1
 
-        # 4. 8 Layer-2 English Research Handbooks
+        # 4. Layer-2 English Research Handbooks (depth=1 under site_en/research/)
         for hb in handbooks:
             md_path = RESEARCH_SRC_EN / hb["file"]
             raw_md = expand_ecosystem_slices(md_path.read_text(encoding="utf-8"), english=True)
@@ -4053,8 +4413,66 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False) -> int:
                     counterpart_rel=f'../../site/research/{hb["html"]}',
                 ),
                 cutoff_date=cutoff,
+                manifest=manifest,
+                current_html=f'research/{hb["html"]}',
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
+
+        # 4b. Optional v3 ecosystem/*.md & docs/extensions/*.md English pages (depth=1 / depth=2)
+        if is_v3_active(manifest) or include_v3_pages:
+            for ep in _collect_v3_extra_pages(manifest, english=True, root=ROOT):
+                out_rel_html = str(ep["out_rel_html"])
+                depth = int(ep["depth"])
+                rel_dir = str(ep["rel_dir"])
+                ep_prefix = "../" * depth
+                peer_href = f"{'../' * (depth + 1)}site/{out_rel_html}"
+                raw_md = expand_ecosystem_slices(ep["src_path"].read_text(encoding="utf-8"), english=True)
+                html_body = render_markdown(raw_md)
+                html_body = enhance_callouts(html_body)
+                html_body = rewrite_links_for_site_en(
+                    html_body,
+                    manifest,
+                    in_research=False,
+                    page_rel_dir=rel_dir,
+                    page_depth=depth,
+                )
+                html_body, toc = enhance_body_html(html_body, english=True)
+                sidebar = render_sidebar_en(
+                    manifest,
+                    out_rel_html,
+                    toc,
+                    in_research=False,
+                    asset_prefix=ep_prefix,
+                    page_depth=depth,
+                )
+                sec_lbl = "Ecosystem" if ep["section"] == "ecosystem" else "Extensions"
+                ep_title = _strip_cjk(str(ep["title"])) or Path(out_rel_html).stem
+                page_html = render_page_en(
+                    title=ep_title,
+                    body_html=html_body,
+                    sidebar_html=sidebar,
+                    breadcrumb_label=f"{sec_lbl} / {ep_title}",
+                    digest=digest,
+                    zh_counterpart_rel=peer_href,
+                    in_research=False,
+                    site_title=manifest["short_title_en"],
+                    topbar_html=render_topbar_en(
+                        manifest,
+                        out_rel_html,
+                        in_research=False,
+                        counterpart_rel=peer_href,
+                        asset_prefix=ep_prefix,
+                        page_depth=depth,
+                    ),
+                    cutoff_date=cutoff,
+                    manifest=manifest,
+                    asset_prefix=ep_prefix,
+                    page_depth=depth,
+                    current_html=out_rel_html,
+                )
+                out_file = tmp_dir / out_rel_html
+                out_file.parent.mkdir(parents=True, exist_ok=True)
+                out_file.write_text(page_html, encoding="utf-8")
 
         # 5. Dedicated strictly-English interactive hub & workbenches
         (tmp_dir / "labs.html").write_text(

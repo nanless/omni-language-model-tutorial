@@ -28,15 +28,25 @@ BLOB = REPOSITORY + "/blob/main/"
 PAGES = "https://nanless.github.io/omni-language-model-tutorial/"
 
 AUTOPLAY_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
+RELEASES_DOWNLOAD_RE = re.compile(
+    r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/download/[^\s\"'<>]+$"
+)
 AUDIO_PAGES_SRC_RE = re.compile(
     r'<audio\b([^>]*?)\s+src="'
     + re.escape(PAGES)
-    + r'((?:codes/chapters|assets/audio)/[^"]+\.wav)"([^>]*)></audio>'
+    + r'((?:codes/chapters|assets/audio)/[^"]+\.(?:wav|ogg))"([^>]*)></audio>',
+    re.I,
 )
-CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
-EXERCISE_HTML_RE = re.compile(r"ex\d{2}[a-z]?_[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?")
-RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html(?:#[A-Za-z0-9_-]+)?")
-STANDALONE_HTML_RE = re.compile(r"(?:glossary|ecosystem|labs|architectures)\.html(?:#[A-Za-z0-9_-]+)?")
+_ROUTE_SUFFIX = r"(?:\?[A-Za-z0-9_=&%.-]+)?(?:#[A-Za-z0-9_-]+)?"
+CHAPTER_HTML_RE = re.compile(r"\d{2}[a-z]?_[a-z0-9-]+\.html" + _ROUTE_SUFFIX)
+EXERCISE_HTML_RE = re.compile(r"ex\d{2}[a-z]?_[a-z0-9-]+\.html" + _ROUTE_SUFFIX)
+RESEARCH_HTML_RE = re.compile(r"research/[A-Za-z0-9_-]+\.html" + _ROUTE_SUFFIX)
+ECOSYSTEM_HTML_RE = re.compile(r"ecosystem/[A-Za-z0-9._-]+\.html" + _ROUTE_SUFFIX)
+EXTENSION_HTML_RE = re.compile(r"(?:docs/)?extensions/[A-Za-z0-9._-]+\.html" + _ROUTE_SUFFIX)
+ELECTIVE_HTML_RE = re.compile(r"elective_[A-Za-z0-9._-]+\.html" + _ROUTE_SUFFIX)
+STANDALONE_HTML_RE = re.compile(
+    r"(?:glossary|ecosystem|labs|architectures|capstones)\.html" + _ROUTE_SUFFIX
+)
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
 ALLOWED_LANG_SWITCHER_RE = re.compile(
     r'<a class="course-lang"[^>]*\blang="zh-CN"[^>]*>简体中文</a>'
@@ -107,6 +117,8 @@ def portable(template: str, css: str, script: str) -> str:
             path = PAGES + path[3:]
         elif path.startswith("../assets/readme/lab/") and path.split("?", 1)[0].endswith(".html"):
             path = PAGES + path[3:]
+        elif path.startswith("../docs/extensions/") and path.split("#", 1)[0].split("?", 1)[0].endswith(".html"):
+            path = PAGES + path[3:]
         elif path.startswith("../dist/"):
             path = PAGES + path[3:]
         elif path.startswith("../codes/chapters/") and path.endswith("MANIFEST.json"):
@@ -119,9 +131,19 @@ def portable(template: str, css: str, script: str) -> str:
             path = PAGES + "site_en/" + path
         elif RESEARCH_HTML_RE.fullmatch(path):
             path = PAGES + "site_en/" + path
+        elif ECOSYSTEM_HTML_RE.fullmatch(path):
+            path = PAGES + "site_en/" + path
+        elif EXTENSION_HTML_RE.fullmatch(path):
+            path = PAGES + "site_en/" + path
+        elif ELECTIVE_HTML_RE.fullmatch(path):
+            path = PAGES + "site_en/" + path
         elif CHAPTER_HTML_RE.fullmatch(path):
             path = PAGES + "site_en/" + path
-        elif path in (REPOSITORY, RELEASES) or path.startswith(PAGES):
+        elif (
+            path in (REPOSITORY, RELEASES)
+            or path.startswith(PAGES)
+            or RELEASES_DOWNLOAD_RE.fullmatch(path)
+        ):
             pass
         else:
             raise ValueError(f"Unmapped portable link in course_home_en/index.html: {path}")
@@ -144,10 +166,11 @@ def portable(template: str, css: str, script: str) -> str:
         before, rel, after = match.group(1), match.group(2), match.group(3)
         local_src = escape("../../" + rel, quote=True)
         remote_src = escape(PAGES + rel, quote=True)
+        mime = "audio/ogg" if rel.lower().endswith(".ogg") else "audio/wav"
         return (
             f"<audio{before}{after}>"
-            f'<source src="{local_src}" type="audio/wav">'
-            f'<source src="{remote_src}" type="audio/wav">'
+            f'<source src="{local_src}" type="{mime}">'
+            f'<source src="{remote_src}" type="{mime}">'
             f"</audio>"
         )
 

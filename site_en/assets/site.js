@@ -20,6 +20,7 @@
   var IS_EN = /^en/i.test(document.documentElement.lang || "");
   var THEME_KEY = "omni_tutorial_theme";
   var BEGINNER_KEY = "omni_tutorial_beginner";
+  var READING_MODE_KEY = "omni_reading_mode";
   var PROGRESS_KEY = "omni_progress_v1";
   var CANONICAL_CROSS_LANG_HASH_RE =
     /^#(?:sec-[A-Za-z0-9_-]+|eq-[A-Za-z0-9_-]+|fig-[A-Za-z0-9_-]+|e\d{2}[a-z]?-\d{2}|tab-[A-Za-z0-9_-]+|gl-[A-Za-z0-9_-]+|sym-[A-Za-z0-9_-]+|col-[A-Za-z0-9_-]+|course-[A-Za-z0-9_-]+|audio-assets|main-content)$/i;
@@ -27,7 +28,7 @@
 
   /* ---------------- 0. Guided Tracks & Chapter Catalog ---------------- */
 
-  var CHAPTER_TITLES = {
+  var DEFAULT_CHAPTER_TITLES = {
     "00_overview.html": { zh: "导读与课程大纲", en: "Overview & Syllabus" },
     "00a_quickstart.html": { zh: "入门前哨：15 分钟零 GPU 上手", en: "Quickstart: 15-Min Zero-GPU Onboarding" },
     "00_math-foundations.html": { zh: "第 0 章 · 信号与注意力按需基石", en: "Ch 0 · Signal & Attention Foundations" },
@@ -56,7 +57,7 @@
     "23_appendix-advanced-math.html": { zh: "附录 C · 关卡 3 进阶数学工具箱", en: "Appendix C · Advanced Math Proofs" }
   };
 
-  var TRACKS = {
+  var DEFAULT_TRACKS = {
     sprint: {
       id: "sprint",
       labelZh: "极速轨 · 周末速览（6 站）",
@@ -129,6 +130,83 @@
     }
   };
 
+  function getChapterTitlesMap() {
+    var dynamic = root.OMNI_CHAPTER_TITLES;
+    if (dynamic && typeof dynamic === "object" && Object.keys(dynamic).length > 0) {
+      return dynamic;
+    }
+    return DEFAULT_CHAPTER_TITLES;
+  }
+
+  function normalizeDynamicTracks(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var out = {};
+    var count = 0;
+    if (Array.isArray(raw)) {
+      for (var i = 0; i < raw.length; i++) {
+        var item = raw[i];
+        if (!item || !item.id || !Array.isArray(item.chapters)) continue;
+        var tid = String(item.id).toLowerCase().trim();
+        out[tid] = {
+          id: tid,
+          labelZh: item.labelZh || item.label_zh || tid,
+          shortZh: item.shortZh || item.short_zh || item.labelZh || item.label_zh || tid,
+          labelEn: item.labelEn || item.label_en || tid,
+          shortEn: item.shortEn || item.short_en || item.labelEn || item.label_en || tid,
+          chapters: item.chapters.slice(),
+          isFull: Boolean(item.isFull || item.is_full || tid === "research" || tid === "full_research")
+        };
+        count++;
+      }
+      return count > 0 ? out : null;
+    }
+    var keys = Object.keys(raw);
+    for (var k = 0; k < keys.length; k++) {
+      var rk = keys[k];
+      var tr = raw[rk];
+      if (!tr || typeof tr !== "object" || !Array.isArray(tr.chapters)) continue;
+      var normId = String(tr.id || rk).toLowerCase().trim();
+      out[normId] = {
+        id: normId,
+        labelZh: tr.labelZh || tr.label_zh || normId,
+        shortZh: tr.shortZh || tr.short_zh || tr.labelZh || tr.label_zh || normId,
+        labelEn: tr.labelEn || tr.label_en || normId,
+        shortEn: tr.shortEn || tr.short_en || tr.labelEn || tr.label_en || normId,
+        chapters: tr.chapters.slice(),
+        isFull: Boolean(tr.isFull || tr.is_full || normId === "research" || normId === "full_research")
+      };
+      count++;
+    }
+    return count > 0 ? out : null;
+  }
+
+  function getTracksMap() {
+    var dynamic = normalizeDynamicTracks(root.OMNI_SITE_TRACKS);
+    return dynamic || DEFAULT_TRACKS;
+  }
+
+  function getDefaultTrackId(tracksMap) {
+    var map = tracksMap || getTracksMap();
+    if (map.full_research) return "full_research";
+    if (map.research) return "research";
+    var keys = Object.keys(map);
+    return keys.length ? keys[0] : "research";
+  }
+
+  function isTrackFull(trackObj) {
+    if (!trackObj) return true;
+    return Boolean(trackObj.isFull || trackObj.id === "research" || trackObj.id === "full_research");
+  }
+
+  function isTrackableChapterKey(pageKey) {
+    if (!pageKey) return false;
+    var titles = getChapterTitlesMap();
+    if (titles[pageKey]) return true;
+    if (/^(?:research|ecosystem|extensions|docs\/extensions|exercises)\//i.test(pageKey)) return true;
+    if (/^(?:\d{2}[a-z]?_|elective_)/i.test(pageKey)) return true;
+    return false;
+  }
+
   /* ---------------- 1. Safe Escaping & Rich Formatting ---------------- */
 
   function escHtml(s) {
@@ -141,7 +219,7 @@
     if (typeof raw !== "string") return false;
     var u = raw.trim();
     if (!u || /[\x00-\x1f\x7f]/.test(u)) return false;
-    if (/^(?:https?:\/\/|#|\/|\.\.?\/|[A-Za-z0-9._-]+\/|[A-Za-z0-9._-]+\.(?:html|md|pdf|wav|png|svg))/i.test(u)) {
+    if (/^(?:https?:\/\/|#|\/|\.\.?\/|[A-Za-z0-9._-]+\/|[A-Za-z0-9._-]+\.(?:html|md|pdf|wav|ogg|png|svg|jpg|jpeg|webp))/i.test(u)) {
       return !/^(?:javascript|data|vbscript):/i.test(u);
     }
     return false;
@@ -204,6 +282,10 @@
   }
 
   function getSiteRootPrefix() {
+    var docEl = document.documentElement;
+    if (docEl && docEl.hasAttribute("data-asset-prefix")) {
+      return docEl.dataset.assetPrefix || "";
+    }
     var meta = getMeta("omni-site-root", "");
     if (meta) return meta;
     var scripts = document.getElementsByTagName("script");
@@ -221,10 +303,12 @@
     return getSiteRootPrefix() + "../";
   }
 
+  var SUBDIR_PAGE_KEY_RE = /(?:^|\/)((?:docs\/extensions|extensions|ecosystem|research|exercises)\/[^/]+\.html)$/i;
+
   function getCurrentPageKey() {
     var path = (window.location && window.location.pathname) ? window.location.pathname : "";
     path = path.replace(/\\/g, "/");
-    var m = path.match(/(?:^|\/)(research\/[^/]+\.html)$/i);
+    var m = path.match(SUBDIR_PAGE_KEY_RE);
     if (m) return m[1];
     var parts = path.split("/");
     var last = parts[parts.length - 1] || "index.html";
@@ -234,15 +318,19 @@
   function normalizeChapterHrefKey(rawHref) {
     if (!rawHref) return "";
     var clean = String(rawHref).split(/[?#]/)[0].replace(/\\/g, "/");
-    var rm = clean.match(/(?:^|\/)(research\/[^/]+\.html)$/i);
+    var rm = clean.match(SUBDIR_PAGE_KEY_RE);
     if (rm) return rm[1];
     var parts = clean.split("/");
     return parts[parts.length - 1] || "";
   }
 
   function getChapterTitle(pageKey) {
-    var rec = CHAPTER_TITLES[pageKey];
-    if (rec) return IS_EN ? rec.en : rec.zh;
+    var titles = getChapterTitlesMap();
+    var rec = titles[pageKey];
+    if (rec) {
+      if (typeof rec === "string") return rec;
+      return IS_EN ? (rec.en || rec.zh || pageKey) : (rec.zh || rec.en || pageKey);
+    }
     var link = document.querySelector('.sidebar .nav-list a[href$="' + pageKey + '"]');
     if (link) {
       var txtNode = link.querySelector(".nav-link-text") || link;
@@ -256,9 +344,10 @@
   var progressState = null;
 
   function defaultProgressState() {
+    var tracks = getTracksMap();
     return {
       version: 1,
-      activeTrack: "research",
+      activeTrack: getDefaultTrackId(tracks),
       readingDepth: "full",
       completedChapters: [],
       lastVisited: null,
@@ -268,13 +357,14 @@
 
   function loadProgressState() {
     if (progressState) return progressState;
+    var tracks = getTracksMap();
     var base = defaultProgressState();
     try {
       var raw = localStorage.getItem(PROGRESS_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
-          if (parsed.activeTrack && TRACKS[parsed.activeTrack]) {
+          if (parsed.activeTrack && tracks[parsed.activeTrack]) {
             base.activeTrack = parsed.activeTrack;
           }
           if (parsed.readingDepth === "beginner" || parsed.readingDepth === "delta" || parsed.readingDepth === "full") {
@@ -311,8 +401,9 @@
   }
 
   function getActiveTrackObj() {
+    var tracks = getTracksMap();
     var st = loadProgressState();
-    return TRACKS[st.activeTrack] || TRACKS.research;
+    return tracks[st.activeTrack] || tracks[getDefaultTrackId(tracks)];
   }
 
   function isChapterCompleted(pageKey) {
@@ -350,8 +441,9 @@
   }
 
   function setActiveTrack(trackId, silent) {
+    var tracks = getTracksMap();
     var id = String(trackId || "").toLowerCase().trim();
-    if (!TRACKS[id]) return false;
+    if (!tracks[id]) return false;
     var st = loadProgressState();
     st.activeTrack = id;
     saveProgressState();
@@ -359,7 +451,7 @@
     refreshCompletionBarUI();
     updateTrackAwarePager();
     if (!silent) {
-      var tr = TRACKS[id];
+      var tr = tracks[id];
       showToast(IS_EN
         ? ("Active track: " + tr.labelEn)
         : ("已切换学习轨道：" + tr.labelZh));
@@ -392,13 +484,14 @@
       if (!search || search.indexOf("track=") === -1) return;
       var params = new URLSearchParams(search);
       var t = (params.get("track") || "").toLowerCase().trim();
-      if (TRACKS[t]) {
+      var tracks = getTracksMap();
+      if (tracks[t]) {
         var st = loadProgressState();
         var changed = st.activeTrack !== t;
         st.activeTrack = t;
         saveProgressState();
         if (changed) {
-          var tr = TRACKS[t];
+          var tr = tracks[t];
           setTimeout(function () {
             showToast(IS_EN
               ? ("Activated " + tr.labelEn)
@@ -635,6 +728,60 @@
     applyReadingDepth(enabled ? "beginner" : "full", persist);
   }
 
+  function resolveInitialReadingMode() {
+    try {
+      var saved = localStorage.getItem(READING_MODE_KEY);
+      if (saved === "compact" || saved === "full") return saved;
+    } catch (_e) {}
+    var htmlMode = document.documentElement.dataset.readingMode;
+    if (htmlMode === "compact" || htmlMode === "full") return htmlMode;
+    try {
+      var rawProg = localStorage.getItem(PROGRESS_KEY);
+      if (rawProg) {
+        var parsed = JSON.parse(rawProg);
+        if (parsed && parsed.readingDepth === "full") return "full";
+      }
+    } catch (_e) {}
+    return "compact";
+  }
+
+  function applyReadingMode(mode, persist) {
+    var nextMode = mode === "full" ? "full" : "compact";
+    var isFull = nextMode === "full";
+    document.documentElement.dataset.readingMode = nextMode;
+    if (persist) {
+      try { localStorage.setItem(READING_MODE_KEY, nextMode); } catch (_e) {}
+    }
+
+    document.querySelectorAll("[data-toggle-reading-mode]").forEach(function (btn) {
+      btn.setAttribute("data-mode", nextMode);
+      btn.setAttribute("aria-pressed", String(isFull));
+      btn.setAttribute(
+        "aria-label",
+        IS_EN
+          ? (isFull
+              ? "Toggle reading mode: currently Full (all math deep-dives expanded); click for Compact"
+              : "Toggle reading mode: currently Compact (skippable math deep-dives collapsed); click for Full")
+          : (isFull
+              ? "切换阅读模式：当前为完整展开（已展开全部数学深潜与选修块），点击切至精简阅读"
+              : "切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开")
+      );
+    });
+
+    var skipDetails = document.querySelectorAll('details[data-skip-tier="math-skip"], details[data-skip-tier="elective"]');
+    var openedAny = false;
+    for (var i = 0; i < skipDetails.length; i++) {
+      var d = skipDetails[i];
+      if (d.open !== isFull) {
+        d.open = isFull;
+        if (isFull) openedAny = true;
+      }
+    }
+    if (openedAny) {
+      reflowMath();
+    }
+  }
+
   function togglePageProofs(btn) {
     var list = document.querySelectorAll("details.details-proof, details.tutorial-disclosure");
     if (!list.length) {
@@ -696,7 +843,7 @@
       sidebarUi.fillEl.style.width = pct + "%";
     }
 
-    var isFocusedTrack = track.id !== "research";
+    var isFocusedTrack = !isTrackFull(track);
     document.querySelectorAll(".sidebar .nav-list a[data-chapter-key]").forEach(function (a) {
       var key = a.dataset.chapterKey || "";
       var inTrack = Boolean(trackSet[key]);
@@ -711,7 +858,7 @@
         html += '<span class="nav-done-badge" title="' + escHtml(IS_EN ? "Mastered" : "已掌握") + '" aria-label="' + escHtml(IS_EN ? "Completed" : "已读") + '">✓</span>';
       }
       badges.innerHTML = html;
-      a.classList.toggle("nav-link-dim", isFocusedTrack && !inTrack && Boolean(CHAPTER_TITLES[key]));
+      a.classList.toggle("nav-link-dim", isFocusedTrack && !inTrack && isTrackableChapterKey(key));
     });
 
     for (var g = 0; g < sidebarUi.groups.length; g++) {
@@ -759,7 +906,12 @@
     }).join("");
     nav.insertBefore(mobileTabs, nav.firstChild);
 
-    // Top Track Selector & Live Progress Bar
+    // Top Track Selector & Live Progress Bar (dynamic tracks from OMNI_SITE_TRACKS with fallback)
+    var tracksMap = getTracksMap();
+    var trackOptionHtml = Object.keys(tracksMap).map(function (tid) {
+      var tr = tracksMap[tid];
+      return '<option value="' + escHtml(tr.id) + '">' + escHtml(IS_EN ? tr.labelEn : tr.labelZh) + "</option>";
+    }).join("");
     var widget = document.createElement("div");
     widget.className = "sidebar-track-widget";
     widget.innerHTML =
@@ -768,9 +920,7 @@
         '<span class="sidebar-track-count">0 / 0</span>' +
       "</div>" +
       '<select id="omni-sidebar-track-select" class="sidebar-track-select" aria-label="' + escHtml(IS_EN ? "Select guided study track" : "选择学习轨道") + '">' +
-        '<option value="sprint">' + escHtml(IS_EN ? TRACKS.sprint.labelEn : TRACKS.sprint.labelZh) + "</option>" +
-        '<option value="builder">' + escHtml(IS_EN ? TRACKS.builder.labelEn : TRACKS.builder.labelZh) + "</option>" +
-        '<option value="research">' + escHtml(IS_EN ? TRACKS.research.labelEn : TRACKS.research.labelZh) + "</option>" +
+        trackOptionHtml +
       "</select>" +
       '<div class="sidebar-progress-track" aria-hidden="true"><div class="sidebar-progress-fill"></div></div>' +
       '<div class="sidebar-track-legend">' +
@@ -786,10 +936,45 @@
       setActiveTrack(sidebarUi.selectEl.value, false);
     });
 
-    // Convert each .nav-part + ul.nav-list pair into a collapsible accordion group
+    // Support both semantic <details class="nav-group" data-vol="vol0..vol8"> and legacy .nav-part + ul.nav-list
+    var groups = [];
+    var nativeDetailsGroups = Array.prototype.slice.call(nav.querySelectorAll(":scope > details.nav-group"));
+    if (nativeDetailsGroups.length > 0) {
+      for (var dIdx = 0; dIdx < nativeDetailsGroups.length; dIdx++) {
+        var det = nativeDetailsGroups[dIdx];
+        var detLinks = det.querySelectorAll(".nav-list a");
+        var detKeys = [];
+        for (var dk = 0; dk < detLinks.length; dk++) {
+          var da = detLinks[dk];
+          var dKey = normalizeChapterHrefKey(da.getAttribute("href"));
+          if (dKey && isTrackableChapterKey(dKey)) {
+            da.dataset.chapterKey = dKey;
+            detKeys.push(dKey);
+          }
+          if (!da.querySelector(".nav-link-text")) {
+            var dRawLabel = (da.textContent || "").trim();
+            da.innerHTML =
+              '<span class="nav-link-text">' + escHtml(dRawLabel) + "</span>" +
+              '<span class="nav-link-badges"></span>';
+          }
+        }
+        groups.push({
+          el: det,
+          btn: det.querySelector(":scope > summary"),
+          ul: det.querySelector(".nav-list"),
+          metaEl: det.querySelector(".nav-part-meta"),
+          chapterKeys: detKeys,
+          linkCount: detLinks.length
+        });
+      }
+      sidebarUi.groups = groups;
+      refreshSidebarTrackUI();
+      return;
+    }
+
+    // Legacy path: convert each .nav-part + ul.nav-list pair into a collapsible accordion group
     var partHeaders = Array.prototype.slice.call(nav.querySelectorAll(":scope > .nav-part"));
     var activeGroupIdx = -1;
-    var groups = [];
 
     for (var i = 0; i < partHeaders.length; i++) {
       var header = partHeaders[i];
@@ -817,7 +1002,7 @@
         var a = links[k];
         if (a.classList.contains("active")) containsActive = true;
         var key = normalizeChapterHrefKey(a.getAttribute("href"));
-        if (key && CHAPTER_TITLES[key]) {
+        if (key && isTrackableChapterKey(key)) {
           a.dataset.chapterKey = key;
           chapterKeys.push(key);
         }
@@ -912,7 +1097,7 @@
 
   function initChapterCompletionBar() {
     var pageKey = getCurrentPageKey();
-    if (!CHAPTER_TITLES[pageKey] && pageKey.indexOf("research/") !== 0) return;
+    if (!isTrackableChapterKey(pageKey)) return;
     var pager = document.querySelector(".main .pager, nav.pager");
     var anchorTarget = pager || document.querySelector(".main .footer-meta");
     if (!anchorTarget || !anchorTarget.parentNode) return;
@@ -957,7 +1142,7 @@
     }
 
     var track = getActiveTrackObj();
-    if (track.id === "research") {
+    if (isTrackFull(track)) {
       pager.innerHTML = origPagerCache.rawHtml;
       return;
     }
@@ -1102,8 +1287,7 @@
       }
 
       // Auto-mark chapter mastered once reader genuinely scrolls past 80%
-      if (!autoCompleted && scrollTop > 160 && pct >= 80 &&
-          (CHAPTER_TITLES[pageKey] || pageKey.indexOf("research/") === 0)) {
+      if (!autoCompleted && scrollTop > 160 && pct >= 80 && isTrackableChapterKey(pageKey)) {
         autoCompleted = true;
         setChapterCompleted(pageKey, true, true);
         showToast(IS_EN
@@ -1194,6 +1378,8 @@
 
   function closeLightbox() {
     if (!lightboxState.backdrop || lightboxState.backdrop.hidden) return;
+    lightboxState.backdrop.removeAttribute("aria-modal");
+    lightboxState.backdrop.setAttribute("aria-hidden", "true");
     lightboxState.backdrop.hidden = true;
     document.documentElement.classList.remove("omni-search-open");
     if (lightboxState.mediaWrap) lightboxState.mediaWrap.innerHTML = "";
@@ -1208,7 +1394,7 @@
     var el = document.createElement("div");
     el.className = "omni-lightbox-backdrop";
     el.setAttribute("role", "dialog");
-    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-hidden", "true");
     el.setAttribute("aria-label", IS_EN ? "Image zoom viewer" : "图表全屏缩放灯箱");
     el.hidden = true;
     el.innerHTML =
@@ -1373,6 +1559,8 @@
     }
 
     applyLightboxTransform();
+    backdrop.removeAttribute("aria-hidden");
+    backdrop.setAttribute("aria-modal", "true");
     backdrop.hidden = false;
     document.documentElement.classList.add("omni-search-open");
     var closeBtn = backdrop.querySelector("[data-lb-close]");
@@ -1950,9 +2138,38 @@
   function normalizeAudioKey(src) {
     if (!src) return "";
     var clean = String(src).split(/[?#]/)[0].replace(/\\/g, "/");
-    var m = clean.match(/((?:codes|assets)\/.+\.wav)$/i);
+    var m = clean.match(/((?:codes|assets)\/.+\.(?:wav|ogg))$/i);
     if (m) return m[1];
     return clean.replace(/^(?:\.\.\/)+/, "").replace(/^\/+/, "");
+  }
+
+  var audioMessageBridgeBound = false;
+
+  function broadcastIframeAudioPause(exceptWindow, reason) {
+    var frames = document.querySelectorAll(".sim-embed-iframe");
+    for (var i = 0; i < frames.length; i++) {
+      var cw = frames[i].contentWindow;
+      if (!cw || cw === exceptWindow) continue;
+      try {
+        cw.postMessage({ type: "omni-audio-pause", reason: reason || "host-audio" }, "*");
+      } catch (_e) {}
+    }
+  }
+
+  function initAudioMessageBridge() {
+    if (audioMessageBridgeBound) return;
+    audioMessageBridgeBound = true;
+    window.addEventListener("message", function (e) {
+      if (!e || !e.data || typeof e.data !== "object") return;
+      if (e.data.type !== "omni-audio-claim") return;
+      pauseAllAudioExcept(null, false);
+      document.querySelectorAll("audio").forEach(function (a) {
+        if (!a.paused) {
+          try { a.pause(); } catch (_err) {}
+        }
+      });
+      broadcastIframeAudioPause(e.source || null, "other-frame");
+    });
   }
 
   function fmtSec(sec) {
@@ -2775,7 +2992,7 @@
       (function (i, audioEl) {
         audioEl.dataset.awpReady = "1";
         var info = createAudioRecord(audioEl);
-        var shortName = info.label.replace(/\.wav$/i, "");
+        var shortName = info.label.replace(/\.(?:wav|ogg)$/i, "");
         var tagChar = String.fromCharCode(65 + (i % 26));
         var tr = audioEl.closest("tr");
 
@@ -2929,6 +3146,7 @@
   }
 
   function initAudioPlayers() {
+    initAudioMessageBridge();
     var audios = Array.prototype.slice.call(document.querySelectorAll("audio"));
     if (!audios.length) return;
 
@@ -2937,6 +3155,7 @@
       document.addEventListener("play", function (e) {
         var target = e.target;
         if (!target || target.tagName !== "AUDIO") return;
+        broadcastIframeAudioPause(null, "host-audio");
         if (crossfadingAudio && crossfadingAudio.has(target)) return;
         document.querySelectorAll("audio").forEach(function (other) {
           if (other !== target && !other.paused && !(crossfadingAudio && crossfadingAudio.has(other))) {
@@ -3032,12 +3251,13 @@
     });
   }
 
-  /* ---------------- 9. Glossary & Symbol Hover Tooltip ---------------- */
+  /* ---------------- 9. Click-Triggered 2-Line Formula-Free Term Popover (No Hover) ---------------- */
 
   var glossaryIndex = Object.create(null);
   var glossaryCatLabels = Object.create(null);
-  var tooltipEl = null;
-  var tooltipHideTimer = null;
+  var popoverEl = null;
+  var activePopoverTrigger = null;
+  var popoverOpenScrollY = 0;
 
   function loadGlossaryIndex() {
     var raw = window.OMNI_GLOSSARY_DATA;
@@ -3070,7 +3290,7 @@
           id: tip.id || "",
           title: tip.title || k,
           cat: tip.cat || "",
-          plain: tip.def || tip.plain || "",
+          plain: tip.plain || tip.def || "",
           ref: tip.ref || "",
           url: tip.url || ""
         });
@@ -3111,28 +3331,68 @@
     return count > 0;
   }
 
-  function ensureTooltip() {
-    if (tooltipEl) return tooltipEl;
-    tooltipEl = document.createElement("div");
-    tooltipEl.className = "term-tooltip";
-    tooltipEl.setAttribute("role", "tooltip");
-    tooltipEl.addEventListener("mouseenter", function () { clearTimeout(tooltipHideTimer); });
-    tooltipEl.addEventListener("mouseleave", scheduleHideTooltip);
-    document.body.appendChild(tooltipEl);
-    return tooltipEl;
+  function stripFormulaForPopover(raw) {
+    var s = String(raw || "")
+      .replace(/\$\$[\s\S]*?\$\$/g, "")
+      .replace(/\$[^$\n]+?\$/g, "")
+      .replace(/\\\([\s\S]*?\\\)/g, "")
+      .replace(/\\\[[\s\S]*?\\\]/g, "")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!s) return "";
+    if (IS_EN) {
+      var firstEn = s.split(/(?<=[.!?])\s+/)[0] || s;
+      var words = firstEn.split(/\s+/);
+      if (words.length > 22) return words.slice(0, 22).join(" ") + "...";
+      return firstEn;
+    }
+    var firstZh = s.split(/[。！？]/)[0] || s;
+    if (firstZh.length > 36) return firstZh.slice(0, 36) + "…";
+    return firstZh;
   }
 
-  function scheduleHideTooltip() {
-    clearTimeout(tooltipHideTimer);
-    tooltipHideTimer = setTimeout(function () {
-      if (tooltipEl) tooltipEl.classList.remove("is-open");
-    }, 180);
+  function ensureTermPopover() {
+    if (popoverEl) return popoverEl;
+    popoverEl = document.createElement("div");
+    popoverEl.className = "term-popover";
+    popoverEl.setAttribute("role", "region");
+    popoverEl.setAttribute("aria-label", IS_EN ? "Term quick explanation" : "术语白话速释");
+    popoverEl.hidden = true;
+    document.body.appendChild(popoverEl);
+    return popoverEl;
   }
 
-  function showTermTooltip(triggerEl, entry) {
-    if (!entry) return;
-    clearTimeout(tooltipHideTimer);
-    var tip = ensureTooltip();
+  function hideTermPopover(restoreFocus) {
+    if (popoverEl) {
+      popoverEl.classList.remove("is-open");
+      popoverEl.hidden = true;
+    }
+    if (activePopoverTrigger) {
+      activePopoverTrigger.setAttribute("aria-expanded", "false");
+      var prev = activePopoverTrigger;
+      activePopoverTrigger = null;
+      if (restoreFocus && typeof prev.focus === "function") {
+        try { prev.focus(); } catch (_e) {}
+      }
+    }
+  }
+
+  function showTermPopover(triggerEl, entry) {
+    if (!entry || !triggerEl) return;
+    if (activePopoverTrigger === triggerEl && popoverEl && !popoverEl.hidden) {
+      hideTermPopover(false);
+      return;
+    }
+    if (activePopoverTrigger && activePopoverTrigger !== triggerEl) {
+      activePopoverTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    var pop = ensureTermPopover();
+    while (pop.firstChild) pop.removeChild(pop.firstChild);
+
     var title = entry.title
       || (IS_EN
         ? (entry.en || entry.term || entry.name || entry.symbol || "")
@@ -3143,8 +3403,11 @@
     var cat = (rawCat && glossaryCatLabels[String(rawCat).toLowerCase()])
       || rawCat
       || (IS_EN ? "Glossary" : "术语");
-    var body = entry.plain || entry.def || (IS_EN ? (entry.def_en || entry.def_zh) : (entry.def_zh || entry.def_en))
-      || entry.short || entry.summary || entry.definition || entry.desc || "";
+    var rawPlain = IS_EN
+      ? (entry.plain_en || entry.plain || entry.def_en || entry.def || entry.short || entry.summary || entry.definition || entry.desc || "")
+      : (entry.plain_zh || entry.plain || entry.def_zh || entry.def || entry.short || entry.summary || entry.definition || entry.desc || "");
+    var plainText = stripFormulaForPopover(rawPlain) || (IS_EN ? "See glossary entry for full context." : "详见术语词典完整说明。");
+
     var glossaryPage = getSiteRootPrefix() + "glossary.html";
     var anchor = entry.id || entry.anchor || "";
     var href;
@@ -3158,23 +3421,47 @@
       href = glossaryPage + (anchor ? "#" + encodeURIComponent(anchor) : "");
     }
 
-    tip.innerHTML =
-      '<div class="term-tooltip-head">' +
-        '<span class="term-tooltip-title">' + escHtml(title) + "</span>" +
-        '<span class="term-tooltip-cat">' + escHtml(cat) + "</span>" +
-      "</div>" +
-      '<div class="term-tooltip-body">' + fmtRich(body) + "</div>" +
-      '<div class="term-tooltip-foot"><a href="' + escHtml(href) + '">' +
-        escHtml(IS_EN ? "Open in Glossary →" : "跳转术语词典 →") + "</a></div>";
+    // Line 1: Plain-language single sentence (formula-free, pure DOM API)
+    var line1 = document.createElement("div");
+    line1.className = "term-popover-line1";
+    var titleStrong = document.createElement("strong");
+    titleStrong.className = "term-popover-title";
+    titleStrong.textContent = title;
+    line1.appendChild(titleStrong);
+    line1.appendChild(document.createTextNode((IS_EN ? ": " : "：") + plainText));
+    pop.appendChild(line1);
 
-    tip.classList.add("is-open");
+    // Line 2: Primary chapter/category + Glossary link
+    var line2 = document.createElement("div");
+    line2.className = "term-popover-line2";
+    var refSpan = document.createElement("span");
+    refSpan.className = "term-popover-ref";
+    var refText = entry.ref ? ((IS_EN ? "Ref: " : "主责：") + entry.ref) : cat;
+    refSpan.textContent = refText;
+    line2.appendChild(refSpan);
+
+    if (isSafeHref(href)) {
+      var link = document.createElement("a");
+      link.className = "term-popover-link";
+      link.href = href;
+      link.textContent = IS_EN ? "Glossary →" : "词典详情 →";
+      line2.appendChild(link);
+    }
+    pop.appendChild(line2);
+
+    pop.hidden = false;
+    pop.classList.add("is-open");
+    activePopoverTrigger = triggerEl;
+    activePopoverTrigger.setAttribute("aria-expanded", "true");
+    popoverOpenScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+
     var r = triggerEl.getBoundingClientRect();
-    var tw = tip.offsetWidth || 300;
-    var th = tip.offsetHeight || 110;
+    var tw = pop.offsetWidth || 320;
+    var th = pop.offsetHeight || 76;
     var left = Math.max(12, Math.min(window.innerWidth - tw - 12, r.left));
     var top = (r.bottom + 8 + th <= window.innerHeight) ? (r.bottom + 8) : Math.max(12, r.top - th - 8);
-    tip.style.left = left + "px";
-    tip.style.top = top + "px";
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
   }
 
   function initGlossaryTooltips() {
@@ -3189,15 +3476,24 @@
       el.dataset.termBound = "1";
       el.classList.add("term-trigger");
       if (!el.hasAttribute("data-term")) el.setAttribute("data-term", String(key).trim());
-      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
-      el.addEventListener("mouseenter", function () { showTermTooltip(el, entry); });
-      el.addEventListener("mouseleave", scheduleHideTooltip);
-      el.addEventListener("focus", function () { showTermTooltip(el, entry); });
-      el.addEventListener("blur", scheduleHideTooltip);
+      if (el.tagName !== "A" && el.tagName !== "BUTTON") {
+        if (!el.hasAttribute("role")) el.setAttribute("role", "button");
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+      }
+      el.setAttribute("aria-expanded", "false");
+
       el.addEventListener("click", function (e) {
         if (el.tagName !== "A") {
           e.preventDefault();
-          showTermTooltip(el, entry);
+          e.stopPropagation();
+          showTermPopover(el, entry);
+        }
+      });
+      el.addEventListener("keydown", function (e) {
+        if (el.tagName === "A") return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          showTermPopover(el, entry);
         }
       });
     };
@@ -3218,14 +3514,25 @@
       }
     });
 
+    document.addEventListener("click", function (e) {
+      if (!popoverEl || popoverEl.hidden) return;
+      if (popoverEl.contains(e.target)) return;
+      if (activePopoverTrigger && activePopoverTrigger.contains(e.target)) return;
+      hideTermPopover(false);
+    });
+
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && tooltipEl) tooltipEl.classList.remove("is-open");
+      if (e.key === "Escape" && popoverEl && !popoverEl.hidden) {
+        hideTermPopover(true);
+      }
     });
 
     window.addEventListener("scroll", function () {
-      if (tooltipEl && tooltipEl.classList.contains("is-open")) {
-        clearTimeout(tooltipHideTimer);
-        tooltipEl.classList.remove("is-open");
+      if (popoverEl && !popoverEl.hidden) {
+        var curY = window.scrollY || document.documentElement.scrollTop || 0;
+        if (Math.abs(curY - popoverOpenScrollY) > 120) {
+          hideTermPopover(false);
+        }
       }
     }, { passive: true });
   }
@@ -3364,6 +3671,17 @@
       });
     });
 
+    document.querySelectorAll("[data-toggle-reading-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var curMode = document.documentElement.dataset.readingMode === "full" ? "full" : "compact";
+        var nextMode = curMode === "full" ? "compact" : "full";
+        applyReadingMode(nextMode, true);
+        showToast(IS_EN
+          ? (nextMode === "full" ? "Full mode: expanded all deep math & elective blocks" : "Compact mode: collapsed skippable math blocks")
+          : (nextMode === "full" ? "已切至「完整展开」：展开全部数学深潜与选修块" : "已切至「精简阅读」：自动收起数学深潜与选修块"));
+      });
+    });
+
     document.querySelectorAll("[data-toggle-proofs]").forEach(function (btn) {
       btn.addEventListener("click", function () { togglePageProofs(btn); });
     });
@@ -3390,38 +3708,121 @@
       });
     });
 
-    // Mobile rail drawer
+    // Mobile rail drawer (<= 960px dynamic role="dialog" + aria-modal + focus trap & restore)
     var rail = document.querySelector(".sidebar, .rail");
     var backdrop = document.querySelector(".drawer-backdrop");
+    var lastRailTrigger = null;
+    var railCloseBtn = null;
     if (rail && !backdrop) {
       backdrop = document.createElement("div");
       backdrop.className = "drawer-backdrop";
       document.body.appendChild(backdrop);
     }
-    var closeRail = function () {
-      if (rail) rail.classList.remove("open");
+    if (rail) {
+      railCloseBtn = rail.querySelector(".sidebar-close-btn");
+      if (!railCloseBtn) {
+        railCloseBtn = document.createElement("button");
+        railCloseBtn.type = "button";
+        railCloseBtn.className = "sidebar-close-btn";
+        railCloseBtn.setAttribute("aria-label", IS_EN ? "Close navigation drawer" : "关闭目录抽屉");
+        railCloseBtn.textContent = IS_EN ? "✕ Close Menu" : "✕ 关闭目录";
+        rail.insertBefore(railCloseBtn, rail.firstChild);
+      }
+    }
+
+    var isMobileDrawerViewport = function () {
+      return window.innerWidth <= 960;
+    };
+
+    var getRailFocusables = function () {
+      if (!rail) return [];
+      var nodes = rail.querySelectorAll('a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])');
+      var out = [];
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].offsetParent !== null) out.push(nodes[i]);
+      }
+      return out;
+    };
+
+    var closeRail = function (restoreFocus) {
+      if (!rail) return;
+      var wasOpen = rail.classList.contains("open");
+      rail.classList.remove("open");
+      rail.removeAttribute("aria-modal");
+      if (rail.getAttribute("role") === "dialog") {
+        rail.removeAttribute("role");
+      }
       if (backdrop) backdrop.classList.remove("open");
+      document.documentElement.classList.remove("omni-drawer-open");
       document.querySelectorAll("[data-toggle-rail]").forEach(function (b) {
         b.setAttribute("aria-expanded", "false");
       });
+      if (wasOpen && restoreFocus !== false && lastRailTrigger && typeof lastRailTrigger.focus === "function") {
+        try { lastRailTrigger.focus(); } catch (_e) {}
+      }
+      lastRailTrigger = null;
     };
+
+    var openRail = function (triggerEl) {
+      if (!rail) return;
+      lastRailTrigger = triggerEl || document.activeElement || null;
+      rail.classList.add("open");
+      var dr = rail.querySelector(".sidebar-drawer");
+      if (dr) dr.open = true;
+      if (backdrop) backdrop.classList.add("open");
+      document.querySelectorAll("[data-toggle-rail]").forEach(function (b) {
+        b.setAttribute("aria-expanded", "true");
+      });
+      if (isMobileDrawerViewport()) {
+        rail.setAttribute("role", "dialog");
+        rail.setAttribute("aria-modal", "true");
+        if (!rail.getAttribute("aria-label")) {
+          rail.setAttribute("aria-label", IS_EN ? "Navigation drawer" : "全书九卷目录抽屉");
+        }
+        document.documentElement.classList.add("omni-drawer-open");
+        if (railCloseBtn && typeof railCloseBtn.focus === "function") {
+          try { railCloseBtn.focus(); } catch (_e) {}
+        }
+      }
+    };
+
+    if (railCloseBtn) {
+      railCloseBtn.addEventListener("click", function () { closeRail(true); });
+    }
     document.querySelectorAll("[data-toggle-rail]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (!rail) return;
-        var open = rail.classList.toggle("open");
-        if (open) {
-          var dr = rail.querySelector(".sidebar-drawer");
-          if (dr) dr.open = true;
+        if (rail.classList.contains("open")) {
+          closeRail(true);
+        } else {
+          openRail(btn);
         }
-        if (backdrop) backdrop.classList.toggle("open", open);
-        btn.setAttribute("aria-expanded", String(open));
       });
     });
-    if (backdrop) backdrop.addEventListener("click", closeRail);
+    if (backdrop) backdrop.addEventListener("click", function () { closeRail(true); });
+    window.addEventListener("resize", function () {
+      if (rail && !isMobileDrawerViewport()) {
+        if (rail.classList.contains("open") || rail.hasAttribute("aria-modal")) {
+          closeRail(false);
+        }
+      }
+    });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        closeRail();
+        if (rail && rail.classList.contains("open")) closeRail(true);
         document.querySelectorAll("details.topnav-dropdown[open]").forEach(function (m) { m.open = false; });
+      } else if (e.key === "Tab" && rail && rail.classList.contains("open") && rail.getAttribute("aria-modal") === "true") {
+        var focusables = getRailFocusables();
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
   }
@@ -3439,6 +3840,7 @@
     applyTheme(savedTheme, false);
     initSiteControls();
     applyReadingDepth(st.readingDepth, false);
+    applyReadingMode(resolveInitialReadingMode(), false);
 
     initAccordionSidebar();
     initChapterCompletionBar();
@@ -3453,6 +3855,7 @@
     bindAnchorNavigation();
     initReadingProgressAndScrollSpy();
     initImageLightbox();
+    initAudioMessageBridge();
     initAudioPlayers();
     initGlossaryTooltips();
     initSimEmbeds();
@@ -3467,10 +3870,12 @@
 
   var OmniProgress = {
     STORAGE_KEY: PROGRESS_KEY,
-    TRACKS: TRACKS,
+    TRACKS: getTracksMap(),
+    getTracks: getTracksMap,
     getState: loadProgressState,
     setTrack: setActiveTrack,
     setDepth: applyReadingDepth,
+    setReadingMode: applyReadingMode,
     markCompleted: setChapterCompleted,
     isCompleted: isChapterCompleted
   };
@@ -3484,6 +3889,7 @@
     applyTheme: applyTheme,
     applyBeginnerMode: applyBeginnerMode,
     applyReadingDepth: applyReadingDepth,
+    applyReadingMode: applyReadingMode,
     togglePageProofs: togglePageProofs,
     fitWideDisplayMath: fitWideDisplayMath,
     ensureArchiveOpenForTarget: ensureArchiveOpenForTarget,

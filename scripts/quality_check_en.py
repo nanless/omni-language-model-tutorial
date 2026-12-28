@@ -38,14 +38,17 @@ from scripts.manifest_utils import (
     authored_micro_simulators,
     authored_research,
     exercise_doc_path,
+    is_v3_active,
     load_manifest,
     quality_floors,
+    valid_figure_host_dirs,
 )
 from scripts.quality_check import (
     ALL_TAG_RE,
     ECOSYSTEM_VALID_TABS,
     EXERCISE_ANCHOR_RE,
     EXERCISE_ID_SPLIT_RE,
+    EXERCISE_PROMPT_ANCHOR_RE,
     HB_ANY_FIG_SVG_RE,
     HB_EN_SVG_RE,
     HB_ZH_SVG_RE,
@@ -55,23 +58,38 @@ from scripts.quality_check import (
     MD_ZH_FIG_RE,
     MD_ZH_SVG_RE,
     TAG_RE,
+    UNCONVERTED_HB_ZH_FIG_PATH_RE,
+    UNCONVERTED_ZH_FIG_PATH_RE,
+    VALID_PDF_CHECK_MODES,
     _count_site_audio_tags,
+    active_pdf_volume_keys,
     build_denylist_regexes,
     check_handbook_and_ecosystem_anchors,
     check_labs,
     check_markdown_hygiene,
+    collect_exercise_anchors,
     collect_handbook_anchors,
     extract_deep_link_anchors,
     extract_markdown_wav_links,
+    extract_paper_figure_refs,
+    is_registered_paper_svg,
+    load_paper_figures_registry,
     mask_fenced_code,
     normalize_bilingual_wav_rel,
+    pdf_volume_gates,
     pdf_volume_thresholds,
+    resolve_pdf_mode,
+    valid_ecosystem_tabs,
     validate_chapter_equation_tags,
     validate_chapter_exercise_anchors,
     validate_monotonic_equation_tags,
+    validate_paper_figure_refs,
     verify_pdf_alias_sha256,
     verify_pdf_contract,
+    verify_pdf_release_manifest,
     verify_site_contract,
+    volume_pdf_filename_for_check,
+    volume_slug_for_label,
 )
 
 EXPECTED_SITE_MIN_EQ_ANCHORS = quality_floors().get("min_equations") or 150
@@ -159,6 +177,10 @@ def check_chapters_en(
 
     deny_arxiv_re, retired_re = build_denylist_regexes(manifest)
     en_hb_anchors = collect_handbook_anchors(research_en_dir, manifest)
+    en_ex_anchors = collect_exercise_anchors(manifest, english=True, root=root)
+    eco_tabs = valid_ecosystem_tabs(manifest)
+    paper_registry = load_paper_figures_registry(root=root)
+    v3_active = is_v3_active(manifest)
     hb_files = set(en_hb_anchors.keys())
     dl_errors: list[str] = []
     dl_totals = {
@@ -168,6 +190,9 @@ def check_chapters_en(
         "eco_bare": 0,
         "eco_invalid": 0,
         "eco_valid": 0,
+        "ex_bare": 0,
+        "ex_invalid": 0,
+        "ex_valid": 0,
         "parity_mismatches": 0,
     }
 
@@ -177,6 +202,8 @@ def check_chapters_en(
         zh_path: Path,
         zh_body: str,
         display_path: str,
+        *,
+        require_exercise_fragment: bool = False,
     ) -> None:
         part = check_handbook_and_ecosystem_anchors(
             en_path,
@@ -184,7 +211,9 @@ def check_chapters_en(
             display_path,
             en_hb_anchors,
             dl_errors,
-            valid_ecosystem_tabs=ECOSYSTEM_VALID_TABS,
+            valid_ecosystem_tabs=eco_tabs,
+            ex_anchors=en_ex_anchors,
+            require_exercise_fragment=require_exercise_fragment,
         )
         for k, v in part.items():
             dl_totals[k] = dl_totals.get(k, 0) + v
@@ -199,6 +228,7 @@ def check_chapters_en(
 
     total_en_tags = 0
     seen_en_exercises: set[str] = set()
+    seen_en_prompt_exercises: set[str] = set()
     total_en_exercises = 0
     en_anchors_by_prefix: dict[str, list[int]] = {}
     referenced_en_figs: set[str] = set()
@@ -219,6 +249,12 @@ def check_chapters_en(
                     errors.append(f"Malformed exercise anchor {ex_id!r} in {display}")
                 continue
             en_anchors_by_prefix.setdefault(m.group(1), []).append(int(m.group(2)))
+
+    def _record_en_prompt_anchors(prompt_anchors: list[str], display: str) -> None:
+        for q_id in prompt_anchors:
+            if q_id in seen_en_prompt_exercises:
+                errors.append(f"Duplicate Layer-1 exercise prompt anchor {q_id!r} in {display}")
+            seen_en_prompt_exercises.add(q_id)
 
     for ch in chapters:
         path = root / "chapters_en" / ch["file"]
@@ -254,7 +290,7 @@ def check_chapters_en(
             )
         total_en_tags += len(en_num_tags)
 
-        # Exact ZH == EN <a id="eXX-YY"></a> exercise anchor parity + monotonic 1..N numbering
+        # Exact ZH == EN <a id="eXX-YY"></a> exercise anchor parity + Layer-1 q-eXX-YY prompt anchor parity
         zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)
         en_ex = EXERCISE_ANCHOR_RE.findall(text)
         if en_ex != zh_ex:
@@ -263,10 +299,22 @@ def check_chapters_en(
             )
         _record_en_exercise_anchors(en_ex, display)
 
-        if "../figures/" in body_no_bar:
-            errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
+        zh_prompt_ex = EXERCISE_PROMPT_ANCHOR_RE.findall(zh_text)
+        en_prompt_ex = EXERCISE_PROMPT_ANCHOR_RE.findall(text)
+        if (zh_prompt_ex or en_prompt_ex) and en_prompt_ex != zh_prompt_ex:
+            errors.append(
+                f"Layer-1 exercise prompt anchor q-eXX-YY mismatch vs ZH in {display}: "
+                f"EN={len(en_prompt_ex)} vs ZH={len(zh_prompt_ex)}"
+            )
+        _record_en_prompt_anchors(en_prompt_ex, display)
 
-        # Exact ZH == EN per-chapter figure, SVG (../figures_en/svg/*.svg allowlist), & inline audio WAV parity
+        # Allow shared ../figures/papers/ via negative lookahead while rejecting ../figures/<non-papers>
+        if UNCONVERTED_ZH_FIG_PATH_RE.search(body_no_bar):
+            errors.append(
+                f"Unconverted ../figures/ path (must use ../figures_en/, except shared ../figures/papers/) in {display}"
+            )
+
+        # Exact ZH == EN per-chapter figure, shared PF-* paper figure, SVG allowlist, & inline audio (.wav/.ogg) parity
         zh_figs = MD_ZH_FIG_RE.findall(zh_text)
         en_figs = MD_EN_FIG_RE.findall(body_no_bar)
         referenced_en_figs.update(en_figs)
@@ -276,10 +324,27 @@ def check_chapters_en(
             )
 
         en_masked = mask_fenced_code(body_no_bar)
+        zh_pfs = extract_paper_figure_refs(zh_text)
+        en_pfs = validate_paper_figure_refs(en_masked, display, paper_registry, errors, root=root)
+        if (zh_pfs or en_pfs) and en_pfs != zh_pfs:
+            errors.append(
+                f"Shared paper figure PF-* mismatch vs ZH in {display}: EN={en_pfs} vs ZH={zh_pfs}"
+            )
+
         for svg_ref in MD_ANY_FIG_SVG_RE.findall(en_masked):
-            if not MD_EN_SVG_RE.fullmatch(svg_ref):
+            if MD_EN_SVG_RE.fullmatch(svg_ref):
+                continue
+            ok_paper_svg, paper_svg_err = is_registered_paper_svg(
+                svg_ref, paper_registry, root=root
+            )
+            if ok_paper_svg:
+                continue
+            if paper_svg_err is not None:
+                errors.append(f"Invalid paper SVG in {display}: {paper_svg_err} ({svg_ref!r})")
+            else:
                 errors.append(
-                    f"Non-allowlisted EN SVG figure path (must use ../figures_en/svg/*.svg) in {display}: {svg_ref!r}"
+                    f"Non-allowlisted EN SVG figure path (must use ../figures_en/svg/*.svg or registered ../figures/papers/*.svg) "
+                    f"in {display}: {svg_ref!r}"
                 )
         zh_svgs = MD_ZH_SVG_RE.findall(mask_fenced_code(zh_text))
         en_svgs = MD_EN_SVG_RE.findall(en_masked)
@@ -294,11 +359,18 @@ def check_chapters_en(
         en_wavs_norm = [normalize_bilingual_wav_rel(w) for w in en_wavs]
         if en_wavs_norm != zh_wavs_norm:
             errors.append(
-                f"Embedded audio WAV link mismatch vs ZH in {display}: EN={len(en_wavs)} vs ZH={len(zh_wavs)}"
+                f"Embedded audio link (.wav/.ogg) mismatch vs ZH in {display}: EN={len(en_wavs)} vs ZH={len(zh_wavs)}"
             )
 
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
-        _audit_en_deep_links(path, body_no_bar, zh_path, zh_text, display)
+        _audit_en_deep_links(
+            path,
+            body_no_bar,
+            zh_path,
+            zh_text,
+            display,
+            require_exercise_fragment=bool(en_prompt_ex) or v3_active,
+        )
 
     for ex_doc in exercise_docs:
         path = exercise_doc_path(ex_doc, english=True, root=root)
@@ -325,11 +397,47 @@ def check_chapters_en(
                 f"Exercise anchor mismatch vs ZH in {display}: EN={len(en_ex)} vs ZH={len(zh_ex)}"
             )
         _record_en_exercise_anchors(en_ex, display)
-        if "../figures/" in body_no_bar:
-            errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
+        if UNCONVERTED_ZH_FIG_PATH_RE.search(body_no_bar):
+            errors.append(
+                f"Unconverted ../figures/ path (must use ../figures_en/, except shared ../figures/papers/) in {display}"
+            )
+        en_ex_masked = mask_fenced_code(body_no_bar)
+        zh_ex_pfs = extract_paper_figure_refs(zh_text)
+        en_ex_pfs = validate_paper_figure_refs(en_ex_masked, display, paper_registry, errors, root=root)
+        if (zh_ex_pfs or en_ex_pfs) and en_ex_pfs != zh_ex_pfs:
+            errors.append(
+                f"Shared paper figure PF-* mismatch vs ZH in {display}: EN={en_ex_pfs} vs ZH={zh_ex_pfs}"
+            )
         referenced_en_figs.update(MD_EN_FIG_RE.findall(body_no_bar))
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
         _audit_en_deep_links(path, body_no_bar, zh_path, zh_text, display)
+
+    # Scan additional valid EN figure host dirs (e.g. docs/extensions/*_EN.md, ecosystem/*_EN.md).
+    for host_rel in valid_figure_host_dirs(manifest):
+        if host_rel in {"chapters/", "exercises/"}:
+            continue
+        host_dir = root / host_rel.rstrip("/")
+        if not host_dir.is_dir():
+            continue
+        for extra_en in sorted(host_dir.glob("*_EN.md")):
+            extra_text = extra_en.read_text(encoding="utf-8")
+            extra_body = language_bars.strip_language_bar(extra_text)
+            extra_display = extra_en.relative_to(root).as_posix()
+            if UNCONVERTED_ZH_FIG_PATH_RE.search(extra_body):
+                errors.append(
+                    f"Unconverted ../figures/ path (must use ../figures_en/, except shared ../figures/papers/) in {extra_display}"
+                )
+            referenced_en_figs.update(MD_EN_FIG_RE.findall(extra_body))
+            zh_peer = extra_en.with_name(extra_en.name[: -len("_EN.md")] + ".md")
+            zh_peer_text = zh_peer.read_text(encoding="utf-8") if zh_peer.is_file() else ""
+            zh_extra_pfs = extract_paper_figure_refs(zh_peer_text)
+            en_extra_pfs = validate_paper_figure_refs(
+                mask_fenced_code(extra_body), extra_display, paper_registry, errors, root=root
+            )
+            if (zh_extra_pfs or en_extra_pfs) and en_extra_pfs != zh_extra_pfs:
+                errors.append(
+                    f"Shared paper figure PF-* mismatch vs ZH in {extra_display}: EN={en_extra_pfs} vs ZH={zh_extra_pfs}"
+                )
 
     if exercise_docs:
         for prefix, nums in sorted(en_anchors_by_prefix.items()):
@@ -373,25 +481,39 @@ def check_chapters_en(
                 f"Stray CJK characters ({len(hb_cjk)}) in {display}: {''.join(hb_cjk[:12])!r}"
             )
         hb_masked = mask_fenced_code(hb_body)
-        if "../../../../figures/" in hb_masked:
+        if UNCONVERTED_HB_ZH_FIG_PATH_RE.search(hb_masked):
             errors.append(
-                f"Unconverted ../../../../figures/ path (must use ../../../../figures_en/) in {display}"
+                f"Unconverted ../../../../figures/ path (must use ../../../../figures_en/, except shared figures/papers/) in {display}"
+            )
+        zh_hb_path = zh_research_dir / hb["file"]
+        zh_hb_text = zh_hb_path.read_text(encoding="utf-8") if zh_hb_path.is_file() else ""
+        zh_hb_pfs = extract_paper_figure_refs(zh_hb_text)
+        en_hb_pfs = validate_paper_figure_refs(hb_masked, display, paper_registry, errors, root=root)
+        if (zh_hb_pfs or en_hb_pfs) and en_hb_pfs != zh_hb_pfs:
+            errors.append(
+                f"Shared paper figure PF-* mismatch vs ZH in {display}: EN={en_hb_pfs} vs ZH={zh_hb_pfs}"
             )
         for svg_ref in HB_ANY_FIG_SVG_RE.findall(hb_masked):
             m_svg = HB_EN_SVG_RE.fullmatch(svg_ref)
-            if not m_svg:
+            if m_svg:
+                svg_file = root / "figures_en" / "svg" / m_svg.group(1)
+                if not svg_file.is_file():
+                    errors.append(
+                        f"Missing EN handbook SVG asset on disk for {display}: figures_en/svg/{m_svg.group(1)}"
+                    )
+                continue
+            ok_paper_svg, paper_svg_err = is_registered_paper_svg(
+                svg_ref, paper_registry, root=root
+            )
+            if ok_paper_svg:
+                continue
+            if paper_svg_err is not None:
+                errors.append(f"Invalid paper SVG in {display}: {paper_svg_err} ({svg_ref!r})")
+            else:
                 errors.append(
-                    f"Non-allowlisted EN handbook SVG path (must use ../../../../figures_en/svg/*.svg) "
+                    f"Non-allowlisted EN handbook SVG path (must use ../../../../figures_en/svg/*.svg or registered figures/papers/*.svg) "
                     f"in {display}: {svg_ref!r}"
                 )
-                continue
-            svg_file = root / "figures_en" / "svg" / m_svg.group(1)
-            if not svg_file.is_file():
-                errors.append(
-                    f"Missing EN handbook SVG asset on disk for {display}: figures_en/svg/{m_svg.group(1)}"
-                )
-        zh_hb_path = zh_research_dir / hb["file"]
-        zh_hb_text = zh_hb_path.read_text(encoding="utf-8") if zh_hb_path.is_file() else ""
         zh_hb_svgs = HB_ZH_SVG_RE.findall(mask_fenced_code(zh_hb_text))
         en_hb_svgs = HB_EN_SVG_RE.findall(hb_masked)
         if en_hb_svgs != zh_hb_svgs:
@@ -442,18 +564,27 @@ def check_pdf_en(
     *,
     pdf_path: Path | None = None,
     volume: str = build_pdf.DEFAULT_PDF_VOLUME,
+    pdf_mode: str = "auto",
+    allow_baseline_pdf_digest_drift: bool = False,
+    root: Path = ROOT,
 ) -> None:
     if pdf_path is not None:
-        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, volume)
+        gates = pdf_volume_gates(manifest, volume)
         verify_pdf_contract(
             pdf_path,
             manifest,
             errors,
             expected_lang="en-US",
             expected_font_size=15.5,
-            expected_min_pages=min_pages,
-            expected_min_formulas=min_formulas,
-            expected_min_lbody=min_lbody,
+            expected_min_pages=int(gates["min_pages"]),
+            expected_min_formulas=int(gates["min_formulas"]),
+            expected_min_lbody=int(gates.get("min_lbody", EXPECTED_PDF_MIN_LBODY)),
+            expected_max_pages=int(gates["max_pages"]) if "max_pages" in gates else None,
+            expected_max_bytes=int(gates["max_bytes"]) if "max_bytes" in gates else None,
+            expected_min_ctm=float(gates.get("min_ctm", 0.74)),
+            expected_min_bookmarks=int(gates["min_bookmarks"]) if "min_bookmarks" in gates else None,
+            allow_baseline_pdf_digest_drift=allow_baseline_pdf_digest_drift,
+            pdf_manifest_path=Path(root) / "dist" / "PDF_MANIFEST.json",
             html_builder=lambda d, v=volume: build_pdf_en.build_combined_html_en(d, manifest, volume=v),
             digest_fn=lambda v=volume: build_pdf_en.pdf_en_source_digest(manifest, volume=v),
             label=f"EN PDF ({volume})",
@@ -461,29 +592,42 @@ def check_pdf_en(
         )
         return
 
-    dist_dir = ROOT / "dist"
-    for vol in build_pdf.THREE_VOLUME_KEYS:
-        vol_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, vol, english=True)
-        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, vol)
-        vol_slug = build_pdf.VOLUME_THEME_SPECS[vol]["slug"]
+    resolved_mode = resolve_pdf_mode(manifest, pdf_mode)
+    if resolved_mode == "release-manifest":
+        verify_pdf_release_manifest(manifest, errors, english=True, root=root)
+        return
+
+    dist_dir = Path(root) / "dist"
+    active_vols = active_pdf_volume_keys(manifest)
+    for vol in active_vols:
+        vol_pdf = dist_dir / volume_pdf_filename_for_check(manifest, vol, english=True)
+        gates = pdf_volume_gates(manifest, vol)
+        vol_slug = volume_slug_for_label(manifest, vol)
         verify_pdf_contract(
             vol_pdf,
             manifest,
             errors,
             expected_lang="en-US",
             expected_font_size=15.5,
-            expected_min_pages=min_pages,
-            expected_min_formulas=min_formulas,
-            expected_min_lbody=min_lbody,
+            expected_min_pages=int(gates["min_pages"]),
+            expected_min_formulas=int(gates["min_formulas"]),
+            expected_min_lbody=int(gates.get("min_lbody", EXPECTED_PDF_MIN_LBODY)),
+            expected_max_pages=int(gates["max_pages"]) if "max_pages" in gates else None,
+            expected_max_bytes=int(gates["max_bytes"]) if "max_bytes" in gates else None,
+            expected_min_ctm=float(gates.get("min_ctm", 0.74)),
+            expected_min_bookmarks=int(gates["min_bookmarks"]) if "min_bookmarks" in gates else None,
+            allow_baseline_pdf_digest_drift=allow_baseline_pdf_digest_drift,
+            pdf_manifest_path=dist_dir / "PDF_MANIFEST.json",
             html_builder=lambda d, v=vol: build_pdf_en.build_combined_html_en(d, manifest, volume=v),
             digest_fn=lambda v=vol: build_pdf_en.pdf_en_source_digest(manifest, volume=v),
             label=f"EN PDF ({vol_slug})",
             volume=vol,
         )
 
-    alias_pdf = dist_dir / manifest["pdf_filename_en"]
-    vol1_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, "vol1_core", english=True)
-    verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="EN PDF")
+    if "vol1_core" in active_vols and manifest.get("pdf_filename_en"):
+        alias_pdf = dist_dir / manifest["pdf_filename_en"]
+        vol1_pdf = dist_dir / volume_pdf_filename_for_check(manifest, "vol1_core", english=True)
+        verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="EN PDF")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -501,6 +645,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Run only language bars and EN chapter/exercise/handbook checks (skip figures/labs/site/PDF).",
     )
+    parser.add_argument(
+        "--pdf-mode",
+        choices=VALID_PDF_CHECK_MODES,
+        default="auto",
+        help="PDF verification mode: auto (read manifest pdf_delivery_mode), local (inspect local dist/ PDFs), or release-manifest (validate dist/PDF_MANIFEST.json schema, SHA-256/bytes or Release URLs).",
+    )
+    parser.add_argument(
+        "--allow-baseline-pdf-digest-drift",
+        action="store_true",
+        default=False,
+        help="In local PDF mode, skip /SourceDigest & /HTMLInputSHA256 provenance comparison ONLY when dist/PDF_MANIFEST.json matches the local PDF bytes and SHA-256 exactly (still enforces pages, formulas, CTM, Kangxi radicals, and PDF/UA-1 tags).",
+    )
     args = parser.parse_args(argv)
 
     manifest = load_manifest()
@@ -513,11 +669,17 @@ def main(argv: list[str] | None = None) -> int:
         strict_deep_links=args.strict_deep_links,
         deep_link_stats=deep_link_stats,
     )
+    resolved_pdf_mode = resolve_pdf_mode(manifest, args.pdf_mode)
     if not args.chapters_only:
         check_figures_en(manifest, errors)
         check_labs(manifest, errors)
         check_site_en(manifest, errors)
-        check_pdf_en(manifest, errors)
+        check_pdf_en(
+            manifest,
+            errors,
+            pdf_mode=args.pdf_mode,
+            allow_baseline_pdf_digest_drift=args.allow_baseline_pdf_digest_drift,
+        )
 
     dl_mode = "STRICT" if args.strict_deep_links else "AUDIT"
     print(
@@ -525,6 +687,8 @@ def main(argv: list[str] | None = None) -> int:
         f"bare={deep_link_stats.get('hb_bare', 0)}, invalid={deep_link_stats.get('hb_invalid', 0)}) | "
         f"ecosystem(valid={deep_link_stats.get('eco_valid', 0)}, "
         f"bare={deep_link_stats.get('eco_bare', 0)}, invalid={deep_link_stats.get('eco_invalid', 0)}) | "
+        f"exercises(valid={deep_link_stats.get('ex_valid', 0)}, "
+        f"bare={deep_link_stats.get('ex_bare', 0)}, invalid={deep_link_stats.get('ex_invalid', 0)}) | "
         f"parity_mismatches={deep_link_stats.get('parity_mismatches', 0)}"
     )
 
@@ -543,13 +707,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     site_en_audio_total, _ = _count_site_audio_tags(ROOT / "site_en")
+    vol_count = len(active_pdf_volume_keys(manifest))
+    pdf_summary = (
+        f"dist/PDF_MANIFEST.json ({resolved_pdf_mode})"
+        if resolved_pdf_mode == "release-manifest"
+        else f"{vol_count}-volume EN PDFs ({resolved_pdf_mode})"
+    )
     print(
         f"ENGLISH QUALITY CHECK PASSED: {bar_docs} language-bar docs, "
         f"{len(authored_chapters(manifest))} EN chapters, {len(authored_research(manifest))} EN handbooks, "
         f"{len(authored_figures(manifest))} EN figures & {len(portable_figure_report_checks.QUANT_CONTRACTS)} reports, "
         f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
         f"{total_en_exercises} exercises, {total_en_tags} equation tags, {site_en_audio_total} site_en players, "
-        f"site_en/ & 3-volume EN PDFs (+ {manifest['pdf_filename_en']} alias) verified."
+        f"site_en/ & {pdf_summary} verified."
     )
     return 0
 

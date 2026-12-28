@@ -45,6 +45,8 @@ from scripts.build_markdown_helpers import (
     code_block_ranges,
 )
 from scripts.manifest_utils import (
+    active_architecture,
+    active_volume_keys,
     authored_chapters,
     authored_exercise_docs,
     authored_figures,
@@ -52,9 +54,14 @@ from scripts.manifest_utils import (
     authored_micro_simulators,
     authored_research,
     exercise_doc_path,
+    is_v3_active,
     load_manifest,
     manifest_figure_html_ids,
+    pdf_delivery_mode,
     quality_floors,
+    retired_lab_redirects,
+    valid_figure_host_dirs,
+    volume_pdf_gates,
 )
 from scripts.pdf_input_identity import verify_pdf_input_metadata
 
@@ -66,20 +73,110 @@ PDF_VOLUME_EXTRA_FLOORS: dict[str, dict[str, int]] = {
     "vol2_frontiers_handbooks": {"min_pages": 150, "min_formulas": 500, "min_lbody": 200},
     "vol3_workbook_reference": {"min_pages": 180, "min_formulas": 2000, "min_lbody": 250},
 }
+VALID_PDF_CHECK_MODES: tuple[str, ...] = ("auto", "local", "release-manifest")
+SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def resolve_pdf_mode(manifest: dict, pdf_mode: str = "auto") -> str:
+    """Resolve effective PDF check mode ('local' or 'release-manifest')."""
+    mode = (pdf_mode or "auto").strip()
+    if mode == "auto":
+        return pdf_delivery_mode(manifest)
+    if mode not in {"local", "release-manifest"}:
+        raise ValueError(
+            f"Invalid --pdf-mode {pdf_mode!r} (expected one of {VALID_PDF_CHECK_MODES})"
+        )
+    return mode
+
+
+def active_pdf_volume_keys(manifest: dict) -> list[str]:
+    """Return active PDF volume keys from manifest (falling back to legacy 3-volume tuple)."""
+    keys = active_volume_keys(manifest)
+    return keys if keys else list(build_pdf.THREE_VOLUME_KEYS)
+
+
+def _manifest_volume_spec(manifest: dict, volume: str) -> dict | None:
+    for arch_key in (
+        ("v3_architecture", "v2_architecture")
+        if is_v3_active(manifest)
+        else ("v2_architecture", "v3_architecture")
+    ):
+        arch = manifest.get(arch_key)
+        vols = arch.get("pdf_volumes") if isinstance(arch, dict) else None
+        if isinstance(vols, dict) and volume in vols and isinstance(vols[volume], dict):
+            return vols[volume]
+    return None
+
+
+def pdf_volume_gates(manifest: dict, volume: str) -> dict[str, int | float]:
+    """Return effective per-volume PDF quality gates via ``manifest_utils.volume_pdf_gates``.
+
+    Uses explicit ``pdf_gates`` declared in ``book_manifest.json`` (e.g. all v3 volumes)
+    when present; for legacy v2 volumes without an explicit ``pdf_gates`` block, preserves
+    legacy per-volume page/formula/LBody floors while inheriting ``max_bytes`` and
+    ``min_ctm`` from ``manifest_utils.volume_pdf_gates``.
+    """
+    vol_spec = _manifest_volume_spec(manifest, volume)
+    has_explicit_gates = bool(
+        isinstance(vol_spec, dict)
+        and isinstance(vol_spec.get("pdf_gates"), dict)
+        and vol_spec.get("pdf_gates")
+    )
+    try:
+        gates = dict(volume_pdf_gates(manifest, volume))
+    except KeyError:
+        floors = quality_floors(manifest)
+        gates = {
+            "min_pages": int(floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES),
+            "min_formulas": int(floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS),
+            "max_bytes": int(manifest.get("pdf_max_bytes") or 52428800),
+            "min_ctm": 0.74,
+        }
+    if not has_explicit_gates and volume in PDF_VOLUME_EXTRA_FLOORS:
+        cfg = PDF_VOLUME_EXTRA_FLOORS[volume]
+        gates["min_pages"] = cfg["min_pages"]
+        gates["min_formulas"] = cfg["min_formulas"]
+        gates["min_lbody"] = cfg["min_lbody"]
+    else:
+        gates.setdefault("min_lbody", EXPECTED_PDF_MIN_LBODY)
+    gates.setdefault("max_bytes", int(manifest.get("pdf_max_bytes") or 52428800))
+    gates.setdefault("min_ctm", 0.74)
+    return gates
 
 
 def pdf_volume_thresholds(manifest: dict, volume: str) -> tuple[int, int, int]:
     """Return (min_pages, min_formulas, min_lbody) for a concrete PDF hardcover volume."""
-    vol = build_pdf.normalize_pdf_volume(volume)
-    if vol in PDF_VOLUME_EXTRA_FLOORS:
-        cfg = PDF_VOLUME_EXTRA_FLOORS[vol]
-        return cfg["min_pages"], cfg["min_formulas"], cfg["min_lbody"]
-    floors = quality_floors(manifest)
+    gates = pdf_volume_gates(manifest, volume)
     return (
-        floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES,
-        floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS,
-        EXPECTED_PDF_MIN_LBODY,
+        int(gates["min_pages"]),
+        int(gates["min_formulas"]),
+        int(gates.get("min_lbody", EXPECTED_PDF_MIN_LBODY)),
     )
+
+
+def volume_pdf_filename_for_check(manifest: dict, volume: str, *, english: bool = False) -> str:
+    """Resolve the expected ``dist/<filename>`` for any active v2/v3 volume key."""
+    vol_spec = _manifest_volume_spec(manifest, volume)
+    if isinstance(vol_spec, dict):
+        explicit_file = vol_spec.get("file_en" if english else "file")
+        if isinstance(explicit_file, str) and explicit_file.strip():
+            return Path(explicit_file.strip()).name
+        slug = vol_spec.get("slug")
+        if isinstance(slug, str) and slug.strip():
+            stem = "omni-lm-tutorial-en" if english else "omni-lm-tutorial"
+            return f"{stem}-{slug.strip()}.pdf"
+    return build_pdf.volume_pdf_filename(manifest, volume, english=english)
+
+
+def volume_slug_for_label(manifest: dict, volume: str) -> str:
+    """Return a concise volume slug for diagnostic labels across v2 and v3 volumes."""
+    vol_spec = _manifest_volume_spec(manifest, volume)
+    if isinstance(vol_spec, dict) and isinstance(vol_spec.get("slug"), str) and vol_spec["slug"].strip():
+        return vol_spec["slug"].strip()
+    if volume in build_pdf.VOLUME_THEME_SPECS:
+        return build_pdf.VOLUME_THEME_SPECS[volume]["slug"]
+    return volume
 
 
 def verify_pdf_alias_sha256(
@@ -106,8 +203,19 @@ def verify_pdf_alias_sha256(
             f"!= {vol1_disp} ({vol1_sha[:12]})"
         )
 
-MD_ZH_FIG_RE = re.compile(r"\.\./figures/([A-Za-z0-9_.-]+\.png)")
+MD_ZH_FIG_RE = re.compile(r"\.\./figures/(?!papers/)([A-Za-z0-9_.-]+\.png)")
 MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
+UNCONVERTED_ZH_FIG_PATH_RE = re.compile(r"\.\./figures/(?!papers/)")
+UNCONVERTED_HB_ZH_FIG_PATH_RE = re.compile(r"\.\./\.\./\.\./\.\./figures/(?!papers/)")
+MD_PAPER_FIG_RE = re.compile(
+    r"(?:\.\./)+figures/papers/((?:PF|pf)-[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp|svg))",
+    re.I,
+)
+MD_PAPER_FIG_ANY_RE = re.compile(
+    r"(?:\.\./)+figures/papers/([A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp|svg))",
+    re.I,
+)
+PAPER_FIG_SVG_PATH_RE = re.compile(r"^(?:\.\./)+figures/papers/([A-Za-z0-9_.-]+\.svg)$", re.I)
 MD_ZH_SVG_RE = re.compile(r"\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_EN_SVG_RE = re.compile(r"\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_ANY_FIG_SVG_RE = re.compile(r"\.\./figures(?:_en)?/[^\s)\"']*\.svg")
@@ -115,7 +223,11 @@ HB_ZH_SVG_RE = re.compile(r"\.\./\.\./\.\./\.\./figures/svg/([A-Za-z0-9_.-]+\.sv
 HB_EN_SVG_RE = re.compile(r"\.\./\.\./\.\./\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
 HB_ANY_FIG_SVG_RE = re.compile(r"(?:\.\./)+figures(?:_en)?/[^\s)\"']*\.svg")
 MD_WAV_LINK_RE = re.compile(r"\]\(\s*([^)\s]+\.wav)\s*\)")
+MD_AUDIO_LINK_RE = re.compile(r"\]\(\s*([^)\s]+\.(?:wav|ogg))\s*\)", re.I)
 EXERCISE_ID_SPLIT_RE = re.compile(r"^e(\d{2}[a-z]?)-(\d{2})$")
+EXERCISE_PROMPT_ANCHOR_RE = re.compile(r'<a\s+id="(q-e\d{2}[a-z]?-\d{2})"[^>]*></a>')
+EXERCISE_FILE_RE = re.compile(r"^ex\d{2}[a-z]?_[^/]+\.md$")
+EX_ANCHOR_TAG_RE = re.compile(r'<a\s+(?:id|name)="((?:e\d{2}[a-z]?-\d{2}|cap-\d{2}[a-z]?|sec-[A-Za-z0-9_-]+|ws-[A-Za-z0-9_-]+))"')
 HB_ANCHOR_TAG_RE = re.compile(r'<a\s+(?:id|name)="((?:sec|ws)-[A-Za-z0-9_-]+)"')
 HB_HEADING_NUM_RE = re.compile(r"^#{1,6}\s+(\d+[a-z]?(?:\.\d+)*)\b", re.M)
 HB_NUMBERED_FILE_RE = re.compile(r"^0[1-7]_[^/]+\.md$")
@@ -127,7 +239,97 @@ ECOSYSTEM_VALID_TABS: frozenset[str] = frozenset({
     "tab-metrics",
     "tab-ops",
     "tab-repos",
+    "tab-datasets",
 })
+
+
+def valid_ecosystem_tabs(manifest: dict | None = None) -> frozenset[str]:
+    """Return allowed ``ecosystem.html#tab-*`` fragment targets."""
+    tabs = set(ECOSYSTEM_VALID_TABS)
+    if isinstance(manifest, dict):
+        for container in (manifest, active_architecture(manifest)):
+            extra = container.get("ecosystem_valid_tabs") if isinstance(container, dict) else None
+            if isinstance(extra, list):
+                for item in extra:
+                    if isinstance(item, str) and item.startswith("tab-"):
+                        tabs.add(item)
+    return frozenset(tabs)
+
+
+def load_paper_figures_registry(root: Path = ROOT) -> dict[str, dict]:
+    """Load registered primary-paper figure entries from ``figures/papers/MANIFEST.json``."""
+    manifest_path = Path(root) / "figures" / "papers" / "MANIFEST.json"
+    if not manifest_path.is_file():
+        return {}
+    try:
+        data = strict_json_loads(manifest_path.read_bytes())
+    except Exception:
+        return {}
+    figures = data.get("figures", []) if isinstance(data, dict) else []
+    registry: dict[str, dict] = {}
+    if isinstance(figures, list):
+        for entry in figures:
+            if not isinstance(entry, dict):
+                continue
+            raw_ref = str(entry.get("file") or entry.get("path") or "").strip()
+            if not raw_ref:
+                continue
+            fname = Path(raw_ref).name
+            if fname:
+                registry[fname] = entry
+    return registry
+
+
+def extract_paper_figure_refs(text: str) -> list[str]:
+    """Extract ordered ``PF-*`` paper-figure filenames referenced outside fenced code blocks."""
+    masked = mask_fenced_code(text)
+    return MD_PAPER_FIG_RE.findall(masked)
+
+
+def validate_paper_figure_refs(
+    masked_text: str,
+    display: str,
+    paper_registry: dict[str, dict],
+    errors: list[str],
+    *,
+    root: Path = ROOT,
+) -> list[str]:
+    """Verify every ``../figures/papers/...`` reference is registered and present on disk."""
+    all_refs = MD_PAPER_FIG_ANY_RE.findall(masked_text)
+    for fname in all_refs:
+        if fname not in paper_registry:
+            errors.append(
+                f"Unregistered paper figure reference in {display}: figures/papers/{fname}"
+            )
+            continue
+        fpath = Path(root) / "figures" / "papers" / fname
+        if not fpath.is_file():
+            errors.append(
+                f"Missing paper figure file on disk for {display}: figures/papers/{fname}"
+            )
+    return MD_PAPER_FIG_RE.findall(masked_text)
+
+
+def is_registered_paper_svg(
+    svg_ref: str,
+    paper_registry: dict[str, dict],
+    *,
+    root: Path = ROOT,
+) -> tuple[bool, str | None]:
+    """Check whether ``svg_ref`` points to a registered ``figures/papers/*.svg`` asset."""
+    m = PAPER_FIG_SVG_PATH_RE.fullmatch(svg_ref)
+    if not m:
+        return False, None
+    fname = m.group(1)
+    entry = paper_registry.get(fname)
+    if entry is None:
+        return False, f"unregistered paper SVG figures/papers/{fname}"
+    fmt = str(entry.get("format") or "svg").strip().lower()
+    if fmt != "svg":
+        return False, f"paper figure figures/papers/{fname} has non-svg format={fmt!r}"
+    if not (Path(root) / "figures" / "papers" / fname).is_file():
+        return False, f"missing paper SVG file figures/papers/{fname}"
+    return True, None
 
 # Legacy synthetic WAVs superseded by Audio Pack v2 (retained on disk for backward compatibility).
 LEGACY_V2_SUPERSEDED_SYNTH_WAVS: frozenset[str] = frozenset({
@@ -151,12 +353,13 @@ def normalize_bilingual_wav_rel(rel: str) -> str:
 
 
 def extract_markdown_wav_links(md_path: Path, md_text: str, root: Path = ROOT) -> list[str]:
+    """Extract local Markdown audio links (``.wav`` and ``.ogg``) outside fenced code blocks."""
     c_ranges = code_block_ranges(md_text)
     c_starts = [a for a, _ in c_ranges]
     c_ends = [b for _, b in c_ranges]
     root_res = root.resolve()
     rels: list[str] = []
-    for m in MD_WAV_LINK_RE.finditer(md_text):
+    for m in MD_AUDIO_LINK_RE.finditer(md_text):
         if _inside_sorted_ranges(c_starts, c_ends, m.start()):
             continue
         href = m.group(1).strip()
@@ -166,6 +369,11 @@ def extract_markdown_wav_links(md_path: Path, md_text: str, root: Path = ROOT) -
         resolved = (md_path.parent / parsed.path).resolve()
         rels.append(resolved.relative_to(root_res).as_posix() if resolved.is_relative_to(root_res) else href)
     return rels
+
+
+def extract_markdown_audio_links(md_path: Path, md_text: str, root: Path = ROOT) -> list[str]:
+    """Alias for ``extract_markdown_wav_links`` covering both ``.wav`` and ``.ogg`` assets."""
+    return extract_markdown_wav_links(md_path, md_text, root=root)
 
 
 def validate_chapter_exercise_anchors(
@@ -507,6 +715,47 @@ def extract_deep_link_anchors(
     return found
 
 
+def collect_exercise_anchors(
+    manifest: dict,
+    *,
+    english: bool = False,
+    root: Path = ROOT,
+) -> dict[str, set[str]]:
+    """Collect valid ``#eXX-YY``, ``#cap-XX``, ``#sec-*``, and ``#ws-*`` anchor IDs for standalone exercise books."""
+    anchors: dict[str, set[str]] = {}
+    for ex_doc in authored_exercise_docs(manifest):
+        ex_path = exercise_doc_path(ex_doc, english=english, root=root)
+        fname = ex_path.name
+        if not ex_path.is_file():
+            anchors[fname] = set()
+            continue
+        masked = mask_fenced_code(ex_path.read_text(encoding="utf-8"))
+        ids = set(EX_ANCHOR_TAG_RE.findall(masked))
+        for num in HB_HEADING_NUM_RE.findall(masked):
+            ids.add("sec-" + num.replace(".", "-"))
+        anchors[fname] = ids
+    return anchors
+
+
+def _is_exercise_target(path: Path, rel_path: str, ex_files: set[str]) -> str | None:
+    """Return exercise workbook basename if ``rel_path`` targets a same-language exercise book."""
+    if not rel_path:
+        return None
+    base = Path(rel_path).name
+    if base not in ex_files:
+        return None
+    parent_name = path.parent.name
+    norm_rel = rel_path.replace("\\", "/")
+    if parent_name in {"chapters", "exercises", "research"} and "exercises_en/" in norm_rel:
+        return None
+    if parent_name in {"chapters_en", "exercises_en", "research_en"} and "exercises/" in norm_rel:
+        return None
+    resolved_parent = (path.parent / rel_path).resolve().parent.name
+    if resolved_parent not in {"exercises", "exercises_en"}:
+        return None
+    return base
+
+
 def check_handbook_and_ecosystem_anchors(
     path: Path,
     text: str,
@@ -515,9 +764,12 @@ def check_handbook_and_ecosystem_anchors(
     errors: list[str],
     *,
     valid_ecosystem_tabs: frozenset[str] = ECOSYSTEM_VALID_TABS,
+    ex_anchors: dict[str, set[str]] | None = None,
+    require_exercise_fragment: bool = False,
 ) -> dict[str, int]:
-    """Validate that links to numbered HBs (`01..07_*.md`) carry valid `#sec-*`/`#ws-*` anchors
-    and links to `ecosystem.html` carry valid `#tab-*` anchors.
+    """Validate that links to numbered HBs (`01..07_*.md`) carry valid `#sec-*`/`#ws-*` anchors,
+    links to `ecosystem.html` carry valid `#tab-*` anchors, and links to standalone exercise
+    workbooks (`exercises{,_en}/exXX_*.md`) carry valid `#eXX-01`/`#eXX-YY`/`#cap-XX` anchors.
     """
     stats = {
         "hb_bare": 0,
@@ -526,8 +778,12 @@ def check_handbook_and_ecosystem_anchors(
         "eco_bare": 0,
         "eco_invalid": 0,
         "eco_valid": 0,
+        "ex_bare": 0,
+        "ex_invalid": 0,
+        "ex_valid": 0,
     }
     hb_files = set(hb_anchors.keys())
+    ex_files = set(ex_anchors.keys()) if ex_anchors else set()
     math_ranges = [(m.start(), m.end()) for m in _MATH_SPAN_RE.finditer(text)]
     ranges = _merge_ranges(code_block_ranges(text) + math_ranges)
     starts = [a for a, _ in ranges]
@@ -573,6 +829,24 @@ def check_handbook_and_ecosystem_anchors(
                 )
             else:
                 stats["eco_valid"] += 1
+            continue
+
+        if ex_anchors is not None:
+            ex_base = _is_exercise_target(path, rel_path, ex_files)
+            if ex_base is not None:
+                if not frag:
+                    stats["ex_bare"] += 1
+                    if require_exercise_fragment:
+                        errors.append(
+                            f"Bare exercise workbook link missing #eXX-01/#eXX-YY anchor in {display_path}: {target}"
+                        )
+                elif frag not in ex_anchors.get(ex_base, set()):
+                    stats["ex_invalid"] += 1
+                    errors.append(
+                        f"Invalid exercise anchor #{frag} for {ex_base} in {display_path}: {target}"
+                    )
+                else:
+                    stats["ex_valid"] += 1
 
     return stats
 
@@ -614,6 +888,7 @@ class SiteDomInspector(HTMLParser):
         self._skip_stack: list[str] = []
         self._in_toc_sub_depth = 0
         self._in_thead_depth = 0
+        self._ssot_stack: list[dict[str, object]] = []
         self.toc_sub_texts: list[str] = []
         self.main_content_ids = 0
         self.skip_links: list[str] = []
@@ -622,8 +897,11 @@ class SiteDomInspector(HTMLParser):
         self.autoplay_elements: list[str] = []
         self.external_asset_urls: list[tuple[str, str]] = []
         self.exercise_ids: set[str] = set()
+        self.prompt_exercise_ids: set[str] = set()
         self.figure_ids: set[str] = set()
+        self.paper_figure_ids: set[str] = set()
         self.equation_ids: set[str] = set()
+        self.ssot_count_elements: list[tuple[str, str | None, str]] = []
         self.table_wraps = 0
         self.tables = 0
         self.th_scope_col = 0
@@ -659,10 +937,29 @@ class SiteDomInspector(HTMLParser):
             self.main_content_ids += 1
         if re.fullmatch(r"e\d{2}[a-z]?-\d{2}", elem_id):
             self.exercise_ids.add(elem_id)
+        if re.fullmatch(r"q-e\d{2}[a-z]?-\d{2}", elem_id):
+            self.prompt_exercise_ids.add(elem_id)
         if t == "figure" and re.fullmatch(r"fig-\d+[a-z]?", elem_id):
             self.figure_ids.add(elem_id)
+        if t == "figure" and re.fullmatch(r"fig-pf-[A-Za-z0-9_-]+", elem_id, re.I):
+            self.paper_figure_ids.add(elem_id)
         if re.fullmatch(r"eq-\d+[a-z]?-\d+[a-z]?", elem_id):
             self.equation_ids.add(elem_id)
+
+        if "data-ssot-count" in attr_map and (attr_map.get("data-ssot-count") or "").strip():
+            self._ssot_stack.append(
+                {
+                    "tag": t,
+                    "depth": 1,
+                    "key": (attr_map.get("data-ssot-count") or "").strip(),
+                    "explicit": attr_map.get("data-ssot-value"),
+                    "chunks": [],
+                }
+            )
+        elif self._ssot_stack:
+            for item in self._ssot_stack:
+                if item["tag"] == t:
+                    item["depth"] = int(item["depth"]) + 1
 
         if t == "a" and "skip-link" in cls_tokens:
             self.skip_links.append(attr_map.get("href") or "")
@@ -697,12 +994,113 @@ class SiteDomInspector(HTMLParser):
             self._in_toc_sub_depth -= 1
         if t == "thead" and self._in_thead_depth > 0:
             self._in_thead_depth -= 1
+        if self._ssot_stack:
+            for idx in range(len(self._ssot_stack) - 1, -1, -1):
+                item = self._ssot_stack[idx]
+                if item["tag"] == t:
+                    item["depth"] = int(item["depth"]) - 1
+                    if int(item["depth"]) <= 0:
+                        finished = self._ssot_stack.pop(idx)
+                        chunks = finished["chunks"]
+                        text_val = "".join(chunks) if isinstance(chunks, list) else ""
+                        self.ssot_count_elements.append(
+                            (
+                                str(finished["key"]),
+                                None if finished["explicit"] is None else str(finished["explicit"]),
+                                text_val.strip(),
+                            )
+                        )
+                    break
 
     def handle_data(self, data: str) -> None:
         if self._skip_stack:
             return
         if self._in_toc_sub_depth > 0 and data.strip():
             self.toc_sub_texts.append(data)
+        if self._ssot_stack:
+            for item in self._ssot_stack:
+                chunks = item["chunks"]
+                if isinstance(chunks, list):
+                    chunks.append(data)
+
+
+def load_counts_ssot_flat(root: Path = ROOT) -> dict[str, int]:
+    """Flatten integer count keys from ``schema/counts_ssot.json`` for ``data-ssot-count`` checks."""
+    ssot_path = Path(root) / "schema" / "counts_ssot.json"
+    if not ssot_path.is_file():
+        return {}
+    try:
+        data = strict_json_loads(ssot_path.read_bytes())
+    except Exception:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    flat: dict[str, int] = {}
+    leaf_counts: dict[str, list[int]] = {}
+
+    def _walk(node: object, prefix: str) -> None:
+        if not isinstance(node, dict):
+            return
+        for k, v in node.items():
+            full = f"{prefix}.{k}" if prefix else str(k)
+            if isinstance(v, int) and not isinstance(v, bool):
+                flat[full] = v
+                leaf_counts.setdefault(str(k), []).append(v)
+            elif isinstance(v, dict):
+                _walk(v, full)
+
+    _walk(data, "")
+    for leaf, vals in leaf_counts.items():
+        if len(vals) == 1 and leaf not in flat:
+            flat[leaf] = vals[0]
+    return flat
+
+
+def verify_data_ssot_counts(
+    rel: str,
+    ssot_elements: list[tuple[str, str | None, str]],
+    counts_flat: dict[str, int],
+    errors: list[str],
+) -> None:
+    """Reconcile HTML ``data-ssot-count`` elements against ``schema/counts_ssot.json``."""
+    if not ssot_elements:
+        return
+    if not counts_flat:
+        errors.append(
+            f"{rel}: found data-ssot-count attributes but schema/counts_ssot.json is missing or empty"
+        )
+        return
+    for key, explicit_val, text_val in ssot_elements:
+        if key not in counts_flat:
+            errors.append(f"{rel}: unknown data-ssot-count key {key!r} not in schema/counts_ssot.json")
+            continue
+        expected = counts_flat[key]
+        raw_display = explicit_val.strip() if explicit_val is not None else text_val.strip()
+        m_num = re.search(r"\d[\d,]*", raw_display)
+        if not m_num:
+            errors.append(
+                f"{rel}: data-ssot-count={key!r} has non-numeric value {raw_display!r} (expected {expected})"
+            )
+            continue
+        actual = int(m_num.group(0).replace(",", ""))
+        if actual != expected:
+            errors.append(
+                f"{rel}: data-ssot-count={key!r} mismatch: HTML={actual} != schema/counts_ssot.json={expected}"
+            )
+
+
+def _site_extra_subdir_htmls(site_dir: Path) -> list[Path]:
+    """Collect HTML pages under dynamic v3 subdirectories (ecosystem/, extensions/, docs/extensions/, capstones/)."""
+    paths: list[Path] = []
+    for sub in (
+        site_dir / "ecosystem",
+        site_dir / "extensions",
+        site_dir / "docs" / "extensions",
+        site_dir / "capstones",
+    ):
+        if sub.is_dir():
+            paths.extend(sorted(sub.glob("*.html")))
+    return paths
 
 
 def _count_site_audio_tags(site_dir: Path) -> tuple[int, int]:
@@ -710,7 +1108,11 @@ def _count_site_audio_tags(site_dir: Path) -> tuple[int, int]:
     inline_samples = 0
     if not site_dir.is_dir():
         return 0, 0
-    html_paths = sorted(site_dir.glob("*.html")) + sorted((site_dir / "research").glob("*.html"))
+    html_paths = (
+        sorted(site_dir.glob("*.html"))
+        + sorted((site_dir / "research").glob("*.html"))
+        + _site_extra_subdir_htmls(site_dir)
+    )
     for hp in html_paths:
         ins = SiteDomInspector()
         ins.feed(hp.read_text(encoding="utf-8"))
@@ -796,12 +1198,51 @@ def verify_site_contract(
             referenced_wav_rels.update(hb_hits)
 
     if check_audio_wav_inventory:
-        ref_synth_wavs = {r for r in referenced_wav_rels if r.startswith("codes/chapters/")}
-        ref_real_voice_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/real_voice/")}
-        ref_v2_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/v2/")}
-        ref_unknown_wavs = sorted(referenced_wav_rels - ref_synth_wavs - ref_real_voice_wavs - ref_v2_wavs)
+        ref_synth_wavs = {r for r in referenced_wav_rels if r.startswith("codes/chapters/") and r.endswith(".wav")}
+        ref_real_voice_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/real_voice/") and r.endswith(".wav")}
+        ref_v2_wavs = {r for r in referenced_wav_rels if r.startswith("assets/audio/v2/") and r.endswith(".wav")}
+        ref_real_bench_ogg = {r for r in referenced_wav_rels if r.startswith("assets/audio/real_bench/") and r.endswith(".ogg")}
+        ref_unknown_wavs = sorted(
+            referenced_wav_rels - ref_synth_wavs - ref_real_voice_wavs - ref_v2_wavs - ref_real_bench_ogg
+        )
         if ref_unknown_wavs:
-            errors.append(f"Unrecognized audio WAV reference paths: {ref_unknown_wavs[:5]}")
+            errors.append(f"Unrecognized audio reference paths (expected .wav or assets/audio/real_bench/*.ogg): {ref_unknown_wavs[:5]}")
+        if ref_real_bench_ogg:
+            rb_manifest_path = root / "assets" / "audio" / "real_bench" / "MANIFEST_REAL.json"
+            if not rb_manifest_path.is_file():
+                errors.append(
+                    f"Missing assets/audio/real_bench/MANIFEST_REAL.json for .ogg clips: {sorted(ref_real_bench_ogg)[:5]}"
+                )
+            else:
+                rb_manifest = strict_json_loads(rb_manifest_path.read_bytes())
+                rb_clips = rb_manifest.get("clips", []) if isinstance(rb_manifest, dict) else []
+                rb_by_path: dict[str, dict] = {}
+                for clip in rb_clips:
+                    if isinstance(clip, dict) and clip.get("path"):
+                        rb_by_path[str(clip["path"])] = clip
+                unlisted_ogg = sorted(ref_real_bench_ogg - set(rb_by_path.keys()))
+                if unlisted_ogg:
+                    errors.append(
+                        f"Referenced real_bench .ogg clip not listed in MANIFEST_REAL.json: {unlisted_ogg[:5]}"
+                    )
+                for rel in sorted(ref_real_bench_ogg & set(rb_by_path.keys())):
+                    clip = rb_by_path[rel]
+                    fpath = root / rel
+                    if not fpath.is_file() or fpath.stat().st_size <= 0:
+                        errors.append(f"Missing/empty real_bench .ogg clip: {rel}")
+                        continue
+                    expected_bytes = clip.get("bytes")
+                    if expected_bytes is not None and fpath.stat().st_size != int(expected_bytes):
+                        errors.append(
+                            f"real_bench .ogg byte size mismatch for {rel}: {fpath.stat().st_size} != {expected_bytes}"
+                        )
+                    expected_sha = clip.get("sha256")
+                    if expected_sha:
+                        actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+                        if actual_sha != expected_sha:
+                            errors.append(
+                                f"real_bench .ogg SHA-256 mismatch for {rel}: {actual_sha} != {expected_sha}"
+                            )
         wav_files = sorted((root / "codes" / "chapters").glob("ch*/audio/*.wav"))
         if len(wav_files) < floors["min_audio_wavs"]:
             errors.append(
@@ -967,6 +1408,19 @@ def verify_site_contract(
         standalone_pages = {"index.html", "00_overview.html", "labs.html", "ecosystem.html", "glossary.html"}
         if (site_dir / "architectures.html").is_file():
             standalone_pages.add("architectures.html")
+        if (site_dir / "capstones.html").is_file() or is_v3_active(manifest):
+            if (site_dir / "capstones.html").is_file():
+                standalone_pages.add("capstones.html")
+        arch_cfg = active_architecture(manifest)
+        for key in ("extension_pages", "ecosystem_pages"):
+            raw_list = arch_cfg.get(key) if isinstance(arch_cfg, dict) else None
+            if isinstance(raw_list, list):
+                for entry in raw_list:
+                    if isinstance(entry, str) and entry.endswith(".html") and "/" not in entry:
+                        if (site_dir / entry).is_file():
+                            standalone_pages.add(entry)
+        for elective_html in sorted(site_dir.glob("elective_*.html")):
+            standalone_pages.add(elective_html.name)
         for sp in sorted(standalone_pages):
             if not (site_dir / sp).is_file():
                 errors.append(f"Missing standalone site page: {site_label}/{sp}")
@@ -991,13 +1445,17 @@ def verify_site_contract(
                 f"{site_label}/research/ HTML inventory differs from manifest ({len(expected_rs_names)}) "
                 f"(actual={len(actual_rs_names)}, missing={missing[:5]}, extra={extra[:5]})"
             )
+        extra_subdir_pages = _site_extra_subdir_htmls(site_dir)
     else:
         errors.append(f"Missing built site directory: {site_label}/")
         return
 
-    pages_to_inspect = list(expected_pages) + [
-        site_dir / sp for sp in sorted(standalone_pages - expected_ch_names) if (site_dir / sp).is_file()
-    ]
+    pages_to_inspect = (
+        list(expected_pages)
+        + [site_dir / sp for sp in sorted(standalone_pages - expected_ch_names) if (site_dir / sp).is_file()]
+        + extra_subdir_pages
+    )
+    counts_ssot_flat = load_counts_ssot_flat(root=root)
 
     total_audio_tags = 0
     inline_audio_sample_tags = 0
@@ -1043,6 +1501,7 @@ def verify_site_contract(
             errors.append(f"Autoplay attribute found on {inspector.autoplay_elements} in {rel}")
         if inspector.external_asset_urls:
             errors.append(f"External asset URLs in {rel}: {inspector.external_asset_urls[:3]}")
+        verify_data_ssot_counts(rel, inspector.ssot_count_elements, counts_ssot_flat, errors)
         if inspector.thead_th_without_scope:
             errors.append(
                 f"{inspector.thead_th_without_scope} <thead> <th> cell(s) missing scope='col' in {rel}"
@@ -1129,6 +1588,251 @@ def verify_site_contract(
     )
 
 
+def _count_outline_bookmarks(outline: object) -> int:
+    if not isinstance(outline, list):
+        return 0
+    total = 0
+    for item in outline:
+        if isinstance(item, list):
+            total += _count_outline_bookmarks(item)
+        else:
+            total += 1
+    return total
+
+
+def _verify_local_pdf_matches_release_manifest(
+    pdf_path: Path,
+    manifest_path: Path,
+) -> tuple[bool, str]:
+    """Check whether ``pdf_path`` matches a verified local entry (bytes + SHA-256) in ``PDF_MANIFEST.json``."""
+    if not manifest_path.is_file():
+        return False, f"missing {manifest_path}"
+    try:
+        data = strict_json_loads(manifest_path.read_bytes())
+    except Exception as exc:
+        return False, f"invalid JSON in {manifest_path}: {exc}"
+    if not isinstance(data, dict) or not isinstance(data.get("volumes"), list):
+        return False, f"{manifest_path} missing 'volumes' list"
+    match: dict | None = None
+    for entry in data["volumes"]:
+        if isinstance(entry, dict) and str(entry.get("file") or "") == pdf_path.name:
+            match = entry
+            break
+    if match is None:
+        return False, f"{pdf_path.name} not listed in {manifest_path.name}"
+    expected_bytes = match.get("bytes")
+    expected_sha = match.get("sha256")
+    if not isinstance(expected_bytes, int) or isinstance(expected_bytes, bool) or expected_bytes <= 0:
+        return False, f"invalid bytes for {pdf_path.name} in {manifest_path.name}"
+    if not isinstance(expected_sha, str) or not SHA256_HEX_RE.fullmatch(expected_sha):
+        return False, f"invalid sha256 for {pdf_path.name} in {manifest_path.name}"
+    actual_bytes = pdf_path.stat().st_size
+    if actual_bytes != expected_bytes:
+        return False, f"byte size mismatch ({actual_bytes} != {expected_bytes})"
+    actual_sha = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+    if actual_sha != expected_sha:
+        return False, f"SHA-256 mismatch ({actual_sha[:12]} != {expected_sha[:12]})"
+    return True, "ok"
+
+
+def verify_pdf_release_manifest(
+    manifest: dict,
+    errors: list[str],
+    *,
+    english: bool = False,
+    root: Path = ROOT,
+    manifest_path: Path | None = None,
+) -> int:
+    """Strictly validate ``dist/PDF_MANIFEST.json`` schema, volume coverage, bytes/SHA-256, and Release URLs."""
+    mpath = manifest_path or (Path(root) / "dist" / "PDF_MANIFEST.json")
+    disp = mpath.relative_to(root).as_posix() if mpath.is_relative_to(root) else str(mpath)
+    if not mpath.is_file():
+        errors.append(f"Missing PDF release manifest: {disp}")
+        return 0
+    try:
+        data = strict_json_loads(mpath.read_bytes())
+    except Exception as exc:
+        errors.append(f"Failed to parse {disp}: {exc}")
+        return 0
+    if not isinstance(data, dict):
+        errors.append(f"{disp}: top-level JSON must be an object")
+        return 0
+
+    schema_version = data.get("schema_version")
+    if not isinstance(schema_version, str) or not schema_version.strip():
+        errors.append(f"{disp}: missing or invalid 'schema_version'")
+
+    manifest_mode = data.get("mode")
+    if manifest_mode not in {"local", "release-manifest"}:
+        errors.append(
+            f"{disp}: invalid 'mode'={manifest_mode!r} (expected 'local' or 'release-manifest')"
+        )
+
+    volumes = data.get("volumes")
+    if not isinstance(volumes, list) or not volumes:
+        errors.append(f"{disp}: 'volumes' must be a non-empty JSON list")
+        return 0
+
+    declared_count = data.get("count")
+    if declared_count is not None:
+        if (
+            not isinstance(declared_count, int)
+            or isinstance(declared_count, bool)
+            or declared_count != len(volumes)
+        ):
+            errors.append(
+                f"{disp}: 'count'={declared_count!r} != len(volumes)={len(volumes)}"
+            )
+
+    target_lang = "en" if english else "zh"
+    active_vols = active_pdf_volume_keys(manifest)
+    seen_files: set[str] = set()
+    seen_ids: set[str] = set()
+    covered_target_vols: set[str] = set()
+    dist_dir = Path(root) / "dist"
+
+    for idx, entry in enumerate(volumes):
+        if not isinstance(entry, dict):
+            errors.append(f"{disp}: volumes[{idx}] must be a JSON object")
+            continue
+        eid = str(entry.get("id") or f"index-{idx}")
+        if entry.get("id") is not None:
+            if eid in seen_ids:
+                errors.append(f"{disp}: duplicate volume id {eid!r}")
+            seen_ids.add(eid)
+
+        fname = entry.get("file")
+        if (
+            not isinstance(fname, str)
+            or not fname.strip()
+            or "/" in fname
+            or "\\" in fname
+            or ".." in fname
+            or not fname.endswith(".pdf")
+        ):
+            errors.append(f"{disp}: volumes[{idx}] ({eid}) has invalid 'file'={fname!r}")
+            fname_str = ""
+        else:
+            fname_str = fname.strip()
+            if fname_str in seen_files:
+                errors.append(f"{disp}: duplicate PDF file entry {fname_str!r}")
+            seen_files.add(fname_str)
+
+        lang = entry.get("lang")
+        if lang not in {"zh", "en"}:
+            errors.append(f"{disp}: {eid} has invalid 'lang'={lang!r} (expected 'zh' or 'en')")
+
+        vol_key = entry.get("volume")
+        if not isinstance(vol_key, str) or not vol_key.strip():
+            errors.append(f"{disp}: {eid} missing required 'volume' key")
+            vol_key_str = ""
+        else:
+            vol_key_str = vol_key.strip()
+            role = str(entry.get("role") or "volume")
+            if lang == target_lang and role != "compat_default":
+                covered_target_vols.add(vol_key_str)
+
+        gates = pdf_volume_gates(manifest, vol_key_str) if vol_key_str else {
+            "min_pages": EXPECTED_PDF_MIN_PAGES,
+            "max_bytes": int(manifest.get("pdf_max_bytes") or 52428800),
+        }
+        min_pages = int(gates.get("min_pages", EXPECTED_PDF_MIN_PAGES))
+        max_pages = gates.get("max_pages")
+        max_bytes = int(gates.get("max_bytes", int(manifest.get("pdf_max_bytes") or 52428800)))
+
+        sha_val = entry.get("sha256")
+        sha_ok = isinstance(sha_val, str) and bool(SHA256_HEX_RE.fullmatch(sha_val))
+        if not sha_ok:
+            errors.append(f"{disp}: {eid} has invalid 64-hex 'sha256'={sha_val!r}")
+
+        bytes_val = entry.get("bytes")
+        bytes_ok = isinstance(bytes_val, int) and not isinstance(bytes_val, bool) and bytes_val > 0
+        if not bytes_ok:
+            errors.append(f"{disp}: {eid} has invalid positive integer 'bytes'={bytes_val!r}")
+        elif bytes_val >= max_bytes:
+            errors.append(
+                f"{disp}: {eid} exceeds volume max_bytes ({bytes_val} >= {max_bytes})"
+            )
+
+        pages_val = entry.get("pages")
+        if not isinstance(pages_val, int) or isinstance(pages_val, bool):
+            errors.append(f"{disp}: {eid} has invalid integer 'pages'={pages_val!r}")
+        else:
+            if pages_val < min_pages:
+                errors.append(
+                    f"{disp}: {eid} pages={pages_val} < min_pages={min_pages} (volume={vol_key_str!r})"
+                )
+            if isinstance(max_pages, int) and not isinstance(max_pages, bool) and pages_val > max_pages:
+                errors.append(
+                    f"{disp}: {eid} pages={pages_val} > max_pages={max_pages} (volume={vol_key_str!r})"
+                )
+
+        src_digest = entry.get("source_digest")
+        if not isinstance(src_digest, str) or len(src_digest.strip()) < 8:
+            errors.append(f"{disp}: {eid} missing or invalid 'source_digest'={src_digest!r}")
+
+        build_date = entry.get("build_date")
+        if not isinstance(build_date, str) or not ISO_DATE_RE.fullmatch(build_date.strip()):
+            errors.append(f"{disp}: {eid} missing or invalid ISO 'build_date'={build_date!r}")
+
+        local_pdf = dist_dir / fname_str if fname_str else None
+        if manifest_mode == "local":
+            if local_pdf is None or not local_pdf.is_file():
+                errors.append(f"{disp}: mode='local' missing PDF on disk: dist/{fname_str}")
+            else:
+                actual_bytes = local_pdf.stat().st_size
+                if bytes_ok and actual_bytes != bytes_val:
+                    errors.append(
+                        f"{disp}: local byte size mismatch for dist/{fname_str}: "
+                        f"disk={actual_bytes} != manifest={bytes_val}"
+                    )
+                if sha_ok:
+                    actual_sha = hashlib.sha256(local_pdf.read_bytes()).hexdigest()
+                    if actual_sha != sha_val:
+                        errors.append(
+                            f"{disp}: local SHA-256 mismatch for dist/{fname_str}: "
+                            f"disk={actual_sha[:12]} != manifest={sha_val[:12]}"
+                        )
+        elif manifest_mode == "release-manifest":
+            raw_url = (
+                entry.get("release_url")
+                or entry.get("download_url")
+                or entry.get("url")
+            )
+            parsed_url = urlsplit(str(raw_url).strip()) if isinstance(raw_url, str) else None
+            if (
+                parsed_url is None
+                or parsed_url.scheme != "https"
+                or not parsed_url.netloc
+                or not parsed_url.path
+                or parsed_url.path == "/"
+            ):
+                errors.append(
+                    f"{disp}: {eid} in mode='release-manifest' missing valid https:// Release URL: {raw_url!r}"
+                )
+            if local_pdf is not None and local_pdf.is_file():
+                actual_bytes = local_pdf.stat().st_size
+                if bytes_ok and actual_bytes != bytes_val:
+                    errors.append(
+                        f"{disp}: local cached PDF byte size mismatch for dist/{fname_str}: "
+                        f"disk={actual_bytes} != manifest={bytes_val}"
+                    )
+                if sha_ok:
+                    actual_sha = hashlib.sha256(local_pdf.read_bytes()).hexdigest()
+                    if actual_sha != sha_val:
+                        errors.append(
+                            f"{disp}: local cached PDF SHA-256 mismatch for dist/{fname_str}: "
+                            f"disk={actual_sha[:12]} != manifest={sha_val[:12]}"
+                        )
+
+    missing_vols = [v for v in active_vols if v not in covered_target_vols]
+    if missing_vols:
+        errors.append(
+            f"{disp}: missing active {target_lang.upper()} volume entries: {missing_vols}"
+        )
+    return len(volumes)
+
+
 def verify_pdf_contract(
     pdf_path: Path,
     manifest: dict,
@@ -1143,6 +1847,12 @@ def verify_pdf_contract(
     digest_fn: Callable[[], str],
     label: str,
     volume: str = build_pdf.DEFAULT_PDF_VOLUME,
+    expected_max_pages: int | None = None,
+    expected_max_bytes: int | None = None,
+    expected_min_ctm: float = 0.74,
+    expected_min_bookmarks: int | None = None,
+    allow_baseline_pdf_digest_drift: bool = False,
+    pdf_manifest_path: Path | None = None,
 ) -> None:
     """Enforce PDF/UA structural tags, CTM scale, links, bookmarks, and input provenance."""
     if not pdf_path.is_file():
@@ -1150,7 +1860,7 @@ def verify_pdf_contract(
         errors.append(f"Missing compiled {label}: {disp}")
         return
     size = pdf_path.stat().st_size
-    max_bytes = int(manifest["pdf_max_bytes"])
+    max_bytes = int(expected_max_bytes if expected_max_bytes is not None else manifest["pdf_max_bytes"])
     if size <= 0 or size >= max_bytes:
         errors.append(f"Invalid or oversized {label} ({size} bytes, limit {max_bytes}): {pdf_path.name}")
 
@@ -1162,8 +1872,14 @@ def verify_pdf_contract(
 
     if len(reader.pages) < expected_min_pages:
         errors.append(f"{label} page count too small: {len(reader.pages)} < {expected_min_pages}")
+    if expected_max_pages is not None and len(reader.pages) > expected_max_pages:
+        errors.append(f"{label} page count exceeds max_pages: {len(reader.pages)} > {expected_max_pages}")
     if not reader.outline:
         errors.append(f"{label} missing outline bookmarks")
+    elif expected_min_bookmarks is not None:
+        bm_count = _count_outline_bookmarks(reader.outline)
+        if bm_count < expected_min_bookmarks:
+            errors.append(f"{label} bookmark count too small: {bm_count} < {expected_min_bookmarks}")
     if reader.pages:
         try:
             page1_text = reader.pages[0].extract_text() or ""
@@ -1268,8 +1984,10 @@ def verify_pdf_contract(
             lang=expected_lang,
         )
         min_ctm = float(page_stats.get("min_ctm", 0.0))
-        if min_ctm < 0.74:
-            errors.append(f"{label} body shrunk by Chrome (min_CTM={min_ctm:.4f} < 0.74)")
+        if min_ctm < expected_min_ctm:
+            errors.append(
+                f"{label} body shrunk by Chrome (min_CTM={min_ctm:.4f} < {expected_min_ctm:.2f})"
+            )
     except (SystemExit, Exception) as exc:
         errors.append(f"{label} page/codepoint/TeX/CTM validation failed: {exc}")
 
@@ -1279,16 +1997,27 @@ def verify_pdf_contract(
         errors.append(f"{label} link/bookmark validation failed: {exc}")
 
     rendered_outline: list[dict] | None = None
-    try:
-        def _capturing_html_builder(build_date: str) -> tuple[str, list[dict]]:
-            nonlocal rendered_outline
-            html_out, outline_out = html_builder(build_date)
-            rendered_outline = outline_out
-            return html_out, outline_out
+    skip_digest_drift = False
+    if allow_baseline_pdf_digest_drift:
+        mpath = pdf_manifest_path or (ROOT / "dist" / "PDF_MANIFEST.json")
+        ok_manifest, reason = _verify_local_pdf_matches_release_manifest(pdf_path, mpath)
+        if ok_manifest:
+            skip_digest_drift = True
+        else:
+            errors.append(
+                f"{label} --allow-baseline-pdf-digest-drift rejected ({reason})"
+            )
+    if not skip_digest_drift:
+        try:
+            def _capturing_html_builder(build_date: str) -> tuple[str, list[dict]]:
+                nonlocal rendered_outline
+                html_out, outline_out = html_builder(build_date)
+                rendered_outline = outline_out
+                return html_out, outline_out
 
-        verify_pdf_input_metadata(reader, _capturing_html_builder, digest_fn)
-    except (SystemExit, Exception) as exc:
-        errors.append(f"{label} provenance metadata check failed: {exc}")
+            verify_pdf_input_metadata(reader, _capturing_html_builder, digest_fn)
+        except (SystemExit, Exception) as exc:
+            errors.append(f"{label} provenance metadata check failed: {exc}")
 
     try:
         build_pdf.validate_pdf_toc_page_numbers(reader, rendered_outline)
@@ -1376,6 +2105,10 @@ def check_chapters(
 
     deny_arxiv_re, retired_re = build_denylist_regexes(manifest)
     hb_anchors = collect_handbook_anchors(research_dir, manifest)
+    ex_anchors = collect_exercise_anchors(manifest, english=False, root=root)
+    eco_tabs = valid_ecosystem_tabs(manifest)
+    paper_registry = load_paper_figures_registry(root=root)
+    v3_active = is_v3_active(manifest)
     dl_errors: list[str] = []
     dl_totals = {
         "hb_bare": 0,
@@ -1384,6 +2117,9 @@ def check_chapters(
         "eco_bare": 0,
         "eco_invalid": 0,
         "eco_valid": 0,
+        "ex_bare": 0,
+        "ex_invalid": 0,
+        "ex_valid": 0,
     }
 
     def _merge_dl_stats(part: dict[str, int]) -> None:
@@ -1392,6 +2128,7 @@ def check_chapters(
 
     total_tags = 0
     seen_exercises: set[str] = set()
+    seen_prompt_exercises: set[str] = set()
     total_exercises = 0
     anchors_by_prefix: dict[str, list[int]] = {}
     referenced_fig_names: set[str] = set()
@@ -1413,6 +2150,12 @@ def check_chapters(
                 continue
             anchors_by_prefix.setdefault(m.group(1), []).append(int(m.group(2)))
 
+    def _record_prompt_anchors(prompt_anchors: list[str], display: str) -> None:
+        for q_id in prompt_anchors:
+            if q_id in seen_prompt_exercises:
+                errors.append(f"Duplicate Layer-1 exercise prompt anchor {q_id!r} in {display}")
+            seen_prompt_exercises.add(q_id)
+
     for ch in chapters:
         path = root / "chapters" / ch["file"]
         display = f"chapters/{ch['file']}"
@@ -1428,17 +2171,39 @@ def check_chapters(
         # Unique & monotonic <a id="eXX-YY"></a> exercise anchors (jointly across chapters/ + exercises/)
         ch_ex = EXERCISE_ANCHOR_RE.findall(text)
         _record_exercise_anchors(ch_ex, display)
+        ch_prompt_ex = EXERCISE_PROMPT_ANCHOR_RE.findall(text)
+        _record_prompt_anchors(ch_prompt_ex, display)
 
         referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
         masked_text = mask_fenced_code(text)
+        validate_paper_figure_refs(masked_text, display, paper_registry, errors, root=root)
         for svg_ref in MD_ANY_FIG_SVG_RE.findall(masked_text):
-            if not MD_ZH_SVG_RE.fullmatch(svg_ref):
+            if MD_ZH_SVG_RE.fullmatch(svg_ref):
+                continue
+            ok_paper_svg, paper_svg_err = is_registered_paper_svg(
+                svg_ref, paper_registry, root=root
+            )
+            if ok_paper_svg:
+                continue
+            if paper_svg_err is not None:
+                errors.append(f"Invalid paper SVG in {display}: {paper_svg_err} ({svg_ref!r})")
+            else:
                 errors.append(
-                    f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg) in {display}: {svg_ref!r}"
+                    f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg or registered ../figures/papers/*.svg) "
+                    f"in {display}: {svg_ref!r}"
                 )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
         _merge_dl_stats(
-            check_handbook_and_ecosystem_anchors(path, text, display, hb_anchors, dl_errors)
+            check_handbook_and_ecosystem_anchors(
+                path,
+                text,
+                display,
+                hb_anchors,
+                dl_errors,
+                valid_ecosystem_tabs=eco_tabs,
+                ex_anchors=ex_anchors,
+                require_exercise_fragment=bool(ch_prompt_ex) or v3_active,
+            )
         )
 
     for ex_doc in exercise_docs:
@@ -1454,15 +2219,52 @@ def check_chapters(
         _record_exercise_anchors(EXERCISE_ANCHOR_RE.findall(text), display)
         referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
         masked_text = mask_fenced_code(text)
+        validate_paper_figure_refs(masked_text, display, paper_registry, errors, root=root)
         for svg_ref in MD_ANY_FIG_SVG_RE.findall(masked_text):
-            if not MD_ZH_SVG_RE.fullmatch(svg_ref):
+            if MD_ZH_SVG_RE.fullmatch(svg_ref):
+                continue
+            ok_paper_svg, paper_svg_err = is_registered_paper_svg(
+                svg_ref, paper_registry, root=root
+            )
+            if ok_paper_svg:
+                continue
+            if paper_svg_err is not None:
+                errors.append(f"Invalid paper SVG in {display}: {paper_svg_err} ({svg_ref!r})")
+            else:
                 errors.append(
-                    f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg) in {display}: {svg_ref!r}"
+                    f"Non-allowlisted SVG figure path (must use ../figures/svg/*.svg or registered ../figures/papers/*.svg) "
+                    f"in {display}: {svg_ref!r}"
                 )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
         _merge_dl_stats(
-            check_handbook_and_ecosystem_anchors(path, text, display, hb_anchors, dl_errors)
+            check_handbook_and_ecosystem_anchors(
+                path,
+                text,
+                display,
+                hb_anchors,
+                dl_errors,
+                valid_ecosystem_tabs=eco_tabs,
+                ex_anchors=ex_anchors,
+                require_exercise_fragment=False,
+            )
         )
+
+    # Scan additional valid figure host dirs (e.g. docs/extensions/, ecosystem/) so relocated PNGs are never false orphans.
+    for host_rel in valid_figure_host_dirs(manifest):
+        if host_rel in {"chapters/", "exercises/"}:
+            continue
+        host_dir = root / host_rel.rstrip("/")
+        if not host_dir.is_dir():
+            continue
+        for extra_md in sorted(host_dir.glob("*.md")):
+            if extra_md.name.endswith("_EN.md"):
+                continue
+            extra_text = extra_md.read_text(encoding="utf-8")
+            referenced_fig_names.update(MD_ZH_FIG_RE.findall(extra_text))
+            extra_display = extra_md.relative_to(root).as_posix()
+            validate_paper_figure_refs(
+                mask_fenced_code(extra_text), extra_display, paper_registry, errors, root=root
+            )
 
     if exercise_docs:
         for prefix, nums in sorted(anchors_by_prefix.items()):
@@ -1500,22 +2302,40 @@ def check_chapters(
             continue
         text = path.read_text(encoding="utf-8")
         masked_hb = mask_fenced_code(text)
+        validate_paper_figure_refs(masked_hb, display, paper_registry, errors, root=root)
         for svg_ref in HB_ANY_FIG_SVG_RE.findall(masked_hb):
             m_svg = HB_ZH_SVG_RE.fullmatch(svg_ref)
-            if not m_svg:
-                errors.append(
-                    f"Non-allowlisted ZH handbook SVG path (must use ../../../../figures/svg/*.svg) "
-                    f"in {display}: {svg_ref!r}"
-                )
+            if m_svg:
+                svg_file = root / "figures" / "svg" / m_svg.group(1)
+                if not svg_file.is_file():
+                    errors.append(
+                        f"Missing ZH handbook SVG asset on disk for {display}: figures/svg/{m_svg.group(1)}"
+                    )
                 continue
-            svg_file = root / "figures" / "svg" / m_svg.group(1)
-            if not svg_file.is_file():
+            ok_paper_svg, paper_svg_err = is_registered_paper_svg(
+                svg_ref, paper_registry, root=root
+            )
+            if ok_paper_svg:
+                continue
+            if paper_svg_err is not None:
+                errors.append(f"Invalid paper SVG in {display}: {paper_svg_err} ({svg_ref!r})")
+            else:
                 errors.append(
-                    f"Missing ZH handbook SVG asset on disk for {display}: figures/svg/{m_svg.group(1)}"
+                    f"Non-allowlisted ZH handbook SVG path (must use ../../../../figures/svg/*.svg or registered figures/papers/*.svg) "
+                    f"in {display}: {svg_ref!r}"
                 )
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
         _merge_dl_stats(
-            check_handbook_and_ecosystem_anchors(path, text, display, hb_anchors, dl_errors)
+            check_handbook_and_ecosystem_anchors(
+                path,
+                text,
+                display,
+                hb_anchors,
+                dl_errors,
+                valid_ecosystem_tabs=eco_tabs,
+                ex_anchors=ex_anchors,
+                require_exercise_fragment=False,
+            )
         )
 
     if deep_link_stats is not None:
@@ -1540,6 +2360,7 @@ def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     floors = quality_floors(manifest)
     labs = authored_labs(manifest)
     sims = authored_micro_simulators(manifest)
+    retired_redirects = retired_lab_redirects(manifest)
     if len(labs) < floors["min_browser_labs"]:
         errors.append(
             f"Expected >= {floors['min_browser_labs']} authored browser labs in scripts/book_manifest.json, got {len(labs)}"
@@ -1550,7 +2371,17 @@ def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
         )
     lab_dir = root / "assets" / "readme" / "lab"
     expected_lab_names = {Path(lab["file"]).name for lab in labs}
-    actual_lab_names = {p.name for p in lab_dir.glob("lab*.html")}
+    expected_sim_names = {Path(sim["file"]).name for sim in sims}
+
+    # Separate retired 1-hop redirect shells from active browser tools (only when retired out of active lists).
+    active_retired_lab_names = {
+        name for name in retired_redirects if name.startswith("lab") and name not in expected_lab_names
+    }
+    active_retired_sim_names = {
+        name for name in retired_redirects if name.startswith("sim") and name not in expected_sim_names
+    }
+
+    actual_lab_names = {p.name for p in lab_dir.glob("lab*.html")} - active_retired_lab_names
     if actual_lab_names != expected_lab_names:
         missing = sorted(expected_lab_names - actual_lab_names)
         extra = sorted(actual_lab_names - expected_lab_names)
@@ -1558,8 +2389,7 @@ def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
             f"assets/readme/lab/lab*.html inventory differs from scripts/book_manifest.json "
             f"(actual={len(actual_lab_names)}, missing={missing[:5]}, extra={extra[:5]})"
         )
-    expected_sim_names = {Path(sim["file"]).name for sim in sims}
-    actual_sim_names = {p.name for p in lab_dir.glob("sim*.html")}
+    actual_sim_names = {p.name for p in lab_dir.glob("sim*.html")} - active_retired_sim_names
     if actual_sim_names != expected_sim_names:
         missing = sorted(expected_sim_names - actual_sim_names)
         extra = sorted(actual_sim_names - expected_sim_names)
@@ -1567,6 +2397,28 @@ def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
             f"assets/readme/lab/sim*.html inventory differs from scripts/book_manifest.json "
             f"(actual={len(actual_sim_names)}, missing={missing[:5]}, extra={extra[:5]})"
         )
+
+    for shell_name in sorted(active_retired_lab_names | active_retired_sim_names):
+        spec = retired_redirects.get(shell_name) or {}
+        shell_path = lab_dir / shell_name
+        if not shell_path.is_file():
+            errors.append(f"Missing retired lab redirect shell: assets/readme/lab/{shell_name}")
+            continue
+        target_rel = str(spec.get("default_target_path") or "").strip()
+        if target_rel and not (root / target_rel).is_file():
+            errors.append(
+                f"Retired lab redirect shell {shell_name} points to missing target: {target_rel}"
+            )
+        shell_text = shell_path.read_text(encoding="utf-8")
+        if AUTOPLAY_ATTR_RE.search(shell_text):
+            errors.append(
+                f"Retired lab redirect shell must not enable autoplay: assets/readme/lab/{shell_name}"
+            )
+        for cdn in FORBIDDEN_CDN_SUBSTRINGS:
+            if cdn in shell_text:
+                errors.append(
+                    f"Retired lab redirect shell contains forbidden CDN {cdn!r}: assets/readme/lab/{shell_name}"
+                )
 
     for tool_kind, entries in (("browser lab", labs), ("micro-simulator", sims)):
         for entry in entries:
@@ -1694,18 +2546,27 @@ def check_pdf(
     *,
     pdf_path: Path | None = None,
     volume: str = build_pdf.DEFAULT_PDF_VOLUME,
+    pdf_mode: str = "auto",
+    allow_baseline_pdf_digest_drift: bool = False,
+    root: Path = ROOT,
 ) -> None:
     if pdf_path is not None:
-        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, volume)
+        gates = pdf_volume_gates(manifest, volume)
         verify_pdf_contract(
             pdf_path,
             manifest,
             errors,
             expected_lang="zh-CN",
             expected_font_size=16.0,
-            expected_min_pages=min_pages,
-            expected_min_formulas=min_formulas,
-            expected_min_lbody=min_lbody,
+            expected_min_pages=int(gates["min_pages"]),
+            expected_min_formulas=int(gates["min_formulas"]),
+            expected_min_lbody=int(gates.get("min_lbody", EXPECTED_PDF_MIN_LBODY)),
+            expected_max_pages=int(gates["max_pages"]) if "max_pages" in gates else None,
+            expected_max_bytes=int(gates["max_bytes"]) if "max_bytes" in gates else None,
+            expected_min_ctm=float(gates.get("min_ctm", 0.74)),
+            expected_min_bookmarks=int(gates["min_bookmarks"]) if "min_bookmarks" in gates else None,
+            allow_baseline_pdf_digest_drift=allow_baseline_pdf_digest_drift,
+            pdf_manifest_path=Path(root) / "dist" / "PDF_MANIFEST.json",
             html_builder=lambda d, v=volume: build_pdf.build_combined_html(d, manifest, volume=v),
             digest_fn=lambda v=volume: build_pdf.pdf_source_digest(manifest, volume=v),
             label=f"ZH PDF ({volume})",
@@ -1713,29 +2574,42 @@ def check_pdf(
         )
         return
 
-    dist_dir = ROOT / "dist"
-    for vol in build_pdf.THREE_VOLUME_KEYS:
-        vol_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, vol, english=False)
-        min_pages, min_formulas, min_lbody = pdf_volume_thresholds(manifest, vol)
-        vol_slug = build_pdf.VOLUME_THEME_SPECS[vol]["slug"]
+    resolved_mode = resolve_pdf_mode(manifest, pdf_mode)
+    if resolved_mode == "release-manifest":
+        verify_pdf_release_manifest(manifest, errors, english=False, root=root)
+        return
+
+    dist_dir = Path(root) / "dist"
+    active_vols = active_pdf_volume_keys(manifest)
+    for vol in active_vols:
+        vol_pdf = dist_dir / volume_pdf_filename_for_check(manifest, vol, english=False)
+        gates = pdf_volume_gates(manifest, vol)
+        vol_slug = volume_slug_for_label(manifest, vol)
         verify_pdf_contract(
             vol_pdf,
             manifest,
             errors,
             expected_lang="zh-CN",
             expected_font_size=16.0,
-            expected_min_pages=min_pages,
-            expected_min_formulas=min_formulas,
-            expected_min_lbody=min_lbody,
+            expected_min_pages=int(gates["min_pages"]),
+            expected_min_formulas=int(gates["min_formulas"]),
+            expected_min_lbody=int(gates.get("min_lbody", EXPECTED_PDF_MIN_LBODY)),
+            expected_max_pages=int(gates["max_pages"]) if "max_pages" in gates else None,
+            expected_max_bytes=int(gates["max_bytes"]) if "max_bytes" in gates else None,
+            expected_min_ctm=float(gates.get("min_ctm", 0.74)),
+            expected_min_bookmarks=int(gates["min_bookmarks"]) if "min_bookmarks" in gates else None,
+            allow_baseline_pdf_digest_drift=allow_baseline_pdf_digest_drift,
+            pdf_manifest_path=dist_dir / "PDF_MANIFEST.json",
             html_builder=lambda d, v=vol: build_pdf.build_combined_html(d, manifest, volume=v),
             digest_fn=lambda v=vol: build_pdf.pdf_source_digest(manifest, volume=v),
             label=f"ZH PDF ({vol_slug})",
             volume=vol,
         )
 
-    alias_pdf = dist_dir / manifest["pdf_filename_zh"]
-    vol1_pdf = dist_dir / build_pdf.volume_pdf_filename(manifest, "vol1_core", english=False)
-    verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="ZH PDF")
+    if "vol1_core" in active_vols and manifest.get("pdf_filename_zh"):
+        alias_pdf = dist_dir / manifest["pdf_filename_zh"]
+        vol1_pdf = dist_dir / volume_pdf_filename_for_check(manifest, "vol1_core", english=False)
+        verify_pdf_alias_sha256(alias_pdf, vol1_pdf, errors, label="ZH PDF")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1755,6 +2629,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Run only chapter/exercise/handbook & code-pkg checks (skip figures/labs/lockfile/site/PDF).",
     )
+    parser.add_argument(
+        "--pdf-mode",
+        choices=VALID_PDF_CHECK_MODES,
+        default="auto",
+        help="PDF verification mode: auto (read manifest pdf_delivery_mode), local (inspect local dist/ PDFs), or release-manifest (validate dist/PDF_MANIFEST.json schema, SHA-256/bytes or Release URLs).",
+    )
+    parser.add_argument(
+        "--allow-baseline-pdf-digest-drift",
+        action="store_true",
+        default=False,
+        help="In local PDF mode, skip /SourceDigest & /HTMLInputSHA256 provenance comparison ONLY when dist/PDF_MANIFEST.json matches the local PDF bytes and SHA-256 exactly (still enforces pages, formulas, CTM, Kangxi radicals, and PDF/UA-1 tags).",
+    )
     args = parser.parse_args(argv)
 
     manifest = load_manifest()
@@ -1772,19 +2658,27 @@ def main(argv: list[str] | None = None) -> int:
         deep_link_stats=deep_link_stats,
     )
     lockfile_total = 0
+    resolved_pdf_mode = resolve_pdf_mode(manifest, args.pdf_mode)
     if not args.chapters_only:
         check_figures(manifest, errors)
         check_labs(manifest, errors)
         lockfile_total = check_lockfile(manifest, errors)
         check_site(manifest, errors)
-        check_pdf(manifest, errors)
+        check_pdf(
+            manifest,
+            errors,
+            pdf_mode=args.pdf_mode,
+            allow_baseline_pdf_digest_drift=args.allow_baseline_pdf_digest_drift,
+        )
 
     dl_mode = "STRICT" if args.strict_deep_links else "AUDIT"
     print(
         f"[deep-links:{dl_mode}] HB(valid={deep_link_stats.get('hb_valid', 0)}, "
         f"bare={deep_link_stats.get('hb_bare', 0)}, invalid={deep_link_stats.get('hb_invalid', 0)}) | "
         f"ecosystem(valid={deep_link_stats.get('eco_valid', 0)}, "
-        f"bare={deep_link_stats.get('eco_bare', 0)}, invalid={deep_link_stats.get('eco_invalid', 0)})"
+        f"bare={deep_link_stats.get('eco_bare', 0)}, invalid={deep_link_stats.get('eco_invalid', 0)}) | "
+        f"exercises(valid={deep_link_stats.get('ex_valid', 0)}, "
+        f"bare={deep_link_stats.get('ex_bare', 0)}, invalid={deep_link_stats.get('ex_invalid', 0)})"
     )
 
     if errors:
@@ -1803,6 +2697,12 @@ def main(argv: list[str] | None = None) -> int:
 
     wav_count = len(list((ROOT / "codes" / "chapters").glob("ch*/audio/*.wav")))
     site_audio_total, _ = _count_site_audio_tags(ROOT / "site")
+    vol_count = len(active_pdf_volume_keys(manifest))
+    pdf_summary = (
+        f"dist/PDF_MANIFEST.json ({resolved_pdf_mode})"
+        if resolved_pdf_mode == "release-manifest"
+        else f"{vol_count}-volume ZH PDFs ({resolved_pdf_mode})"
+    )
     print(
         f"QUALITY CHECK PASSED: {len(authored_chapters(manifest))} authored chapters, "
         f"{len(authored_research(manifest))} research handbooks, "
@@ -1810,7 +2710,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{len(authored_labs(manifest))} labs + {len(authored_micro_simulators(manifest))} sims, "
         f"{wav_count} WAVs ({site_audio_total} site players), "
         f"{total_exercises} exercises, {total_tags} equation tags, "
-        f"{lockfile_total} lockfile repos, site/ & 3-volume ZH PDFs (+ {manifest['pdf_filename_zh']} alias) verified."
+        f"{lockfile_total} lockfile repos, site/ & {pdf_summary} verified."
     )
     return 0
 

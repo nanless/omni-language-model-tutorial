@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import os
 from pathlib import Path
 import shutil
@@ -15,7 +16,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from scripts.manifest_utils import load_manifest, quality_floors, workflow_stage
+from scripts.manifest_utils import (
+    is_v3_active,
+    load_manifest,
+    pdf_delivery_mode,
+    quality_floors,
+    workflow_stage,
+)
 
 EXPECTED_EXPERIMENT_SCRIPTS = 19
 EXPECTED_APPENDIX_SCRIPTS = 3
@@ -62,6 +69,7 @@ PHASE_BC_RELEASE_ONLY_TESTS: frozenset[str] = frozenset({
 
 STYLE_LINT_ZH_TARGETS = [
     "chapters",
+    "exercises",
     "codes/chapters/ch00/research",
     "codes/chapters/ch00/COVERAGE.md",
     "codes/chapters/ch00/THIRD_PARTY.md",
@@ -69,9 +77,14 @@ STYLE_LINT_ZH_TARGETS = [
     "scripts/README.md",
     "codes/chapters/README.md",
     "codes/chapters/ch00/upstream/README.md",
+    "codes/kernels/README.md",
+    "codes/recipes/README.md",
+    "ecosystem/README.md",
+    "docs/extensions/README.md",
 ]
 STYLE_LINT_EN_TARGETS = [
     "chapters_en",
+    "exercises_en",
     "codes/chapters/ch00/research_en",
     "codes/chapters/ch00/COVERAGE_EN.md",
     "codes/chapters/ch00/THIRD_PARTY_EN.md",
@@ -79,7 +92,21 @@ STYLE_LINT_EN_TARGETS = [
     "scripts/README_EN.md",
     "codes/chapters/README_EN.md",
     "codes/chapters/ch00/upstream/README_EN.md",
+    "ecosystem/README_EN.md",
+    "docs/extensions/README_EN.md",
 ]
+STYLE_LINT_DYNAMIC_MIXED_DIRS: tuple[str, ...] = (
+    "ecosystem",
+    "docs/extensions",
+)
+
+
+@dataclass(frozen=True)
+class CIStep:
+    label: str
+    cmd: tuple[str, ...] = ()
+    kind: str = "command"  # "command" | "lockfile" | "skip"
+    skip_reason: str = ""
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -88,14 +115,35 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--profile",
-        choices=("auto", "zh-dev", "full-release"),
+        choices=("auto", "zh-dev", "ci-headless", "full-release"),
         default="auto",
         help=(
-            "CI execution profile: 'zh-dev' skips legacy Phase 2 conservation & Phase B EN 1:1 locks "
-            "and runs fact preservation, ZH style lint, and A+B evergreen unit tests; "
-            "'full-release' runs the complete bilingual publication CI; "
+            "CI execution profile: 'zh-dev' runs all 6 v3 fact guards, ZH style lint, core SSOT/code/audio "
+            "checks, and A+B evergreen unit tests while skipping untranslated EN & heavy local PDF locks; "
+            "'ci-headless' runs all 6 guards, full bilingual/media/SSOT/evidence gates, offline unit tests, "
+            "and quality_check{,_en}.py --pdf-mode release-manifest (for headless GitHub Actions CI); "
+            "'full-release' runs the complete local publication CI with manifest-driven PDF verification; "
             "'auto' chooses 'zh-dev' when workflow_stage=='zh_rewrite', else 'full-release'."
         ),
+    )
+    parser.add_argument(
+        "--pdf-mode",
+        choices=("auto", "local", "local-dir", "release-manifest"),
+        default=None,
+        help=(
+            "Optional --pdf-mode forwarded to quality_check.py / quality_check_en.py "
+            "(defaults to 'release-manifest' in 'ci-headless', or manifest pdf_delivery_mode in 'full-release')."
+        ),
+    )
+    parser.add_argument(
+        "--list-steps",
+        action="store_true",
+        help="Print the ordered execution plan for the resolved profile without running any step.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Alias for --list-steps: display the resolved profile step plan and exit 0.",
     )
     parser.add_argument(
         "--fail-on-soft-style",
@@ -178,21 +226,33 @@ def canonical_figure_layout_font_status() -> tuple[bool, str]:
 
 
 def resolve_ci_profile(cli_profile: str, manifest: dict | None = None) -> str:
-    if cli_profile in {"zh-dev", "full-release"}:
+    if cli_profile in {"zh-dev", "ci-headless", "full-release"}:
         return cli_profile
     stage = workflow_stage(manifest)
     return "zh-dev" if stage == "zh_rewrite" else "full-release"
 
 
-def should_run_legacy_phase2_conservation(manifest: dict | None = None, root: Path = ROOT) -> bool:
-    """Run legacy 1.x `verify_phase2_conservation.py` only when legacy markers exist and v2 refactor is inactive."""
+def legacy_phase2_conservation_skip_reason(
+    manifest: dict | None = None,
+    root: Path = ROOT,
+) -> str | None:
+    """Return skip reason when legacy 1.x `verify_phase2_conservation.py` should be skipped, else None."""
     data = manifest if manifest is not None else load_manifest(root)
+    if is_v3_active(data) or data.get("workflow_stage") == "zh_rewrite":
+        return "v3_architecture / zh_rewrite"
     if isinstance(data.get("v2_architecture"), dict) and data["v2_architecture"]:
-        return False
-    return (
+        return "v2_architecture active in scripts/book_manifest.json"
+    if not (
         (root / "reports" / "phase2_conservation_baseline_2996be9.json").is_file()
         and (root / "reports" / "phase2_conservation_batch5.json").is_file()
-    )
+    ):
+        return "legacy 1.x baseline snapshots absent"
+    return None
+
+
+def should_run_legacy_phase2_conservation(manifest: dict | None = None, root: Path = ROOT) -> bool:
+    """Run legacy 1.x `verify_phase2_conservation.py` only when legacy markers exist and v2/v3 refactor is inactive."""
+    return legacy_phase2_conservation_skip_reason(manifest, root) is None
 
 
 def discover_evergreen_test_modules(root: Path = ROOT) -> list[str]:
@@ -203,12 +263,57 @@ def discover_evergreen_test_modules(root: Path = ROOT) -> list[str]:
         if path.name in PHASE_BC_RELEASE_ONLY_TESTS:
             continue
         modules.append(f"tests.{path.stem}")
+    v3_guards = tests_dir / "test_v3_fact_guards.py"
+    if v3_guards.is_file() and "tests.test_v3_fact_guards" not in modules:
+        modules.append("tests.test_v3_fact_guards")
     return modules
+
+
+def collect_style_lint_targets(*, english: bool = False, root: Path = ROOT) -> list[str]:
+    """Collect style_lint targets including dynamic `ecosystem/*.md` and `docs/extensions/*.md` pages."""
+    base_targets = STYLE_LINT_EN_TARGETS if english else STYLE_LINT_ZH_TARGETS
+    targets: list[str] = []
+    seen: set[str] = set()
+
+    def _add(rel_path: str) -> None:
+        if rel_path not in seen:
+            seen.add(rel_path)
+            targets.append(rel_path)
+
+    for rel in base_targets:
+        if (root / rel).exists():
+            _add(rel)
+
+    if english:
+        for opt_en in ("codes/kernels/README_EN.md", "codes/recipes/README_EN.md"):
+            if (root / opt_en).is_file():
+                _add(opt_en)
+
+    for rel_dir in STYLE_LINT_DYNAMIC_MIXED_DIRS:
+        base_dir = root / rel_dir
+        if not base_dir.is_dir():
+            continue
+        pattern = "*_EN.md" if english else "*.md"
+        for md_path in sorted(base_dir.glob(pattern)):
+            if md_path.name.startswith("._"):
+                continue
+            if not english and md_path.name.endswith("_EN.md"):
+                continue
+            _add(md_path.relative_to(root).as_posix())
+
+    return targets
 
 
 def collect_prose_lint_en_targets(root: Path = ROOT) -> list[str]:
     """Expand EN Markdown files in Python (Windows-safe, no shell globbing required)."""
     targets: list[str] = []
+    seen: set[str] = set()
+
+    def _add(rel_path: str) -> None:
+        if rel_path not in seen:
+            seen.add(rel_path)
+            targets.append(rel_path)
+
     for rel_dir in ("chapters_en", "codes/chapters/ch00/research_en", "exercises_en"):
         base_dir = root / rel_dir
         if not base_dir.is_dir():
@@ -216,11 +321,49 @@ def collect_prose_lint_en_targets(root: Path = ROOT) -> list[str]:
         for md_path in sorted(base_dir.glob("*.md")):
             if md_path.name.startswith("._"):
                 continue
-            targets.append(md_path.relative_to(root).as_posix())
+            _add(md_path.relative_to(root).as_posix())
+    for rel_dir in STYLE_LINT_DYNAMIC_MIXED_DIRS:
+        base_dir = root / rel_dir
+        if not base_dir.is_dir():
+            continue
+        for md_path in sorted(base_dir.glob("*_EN.md")):
+            if md_path.name.startswith("._"):
+                continue
+            _add(md_path.relative_to(root).as_posix())
     readme_en = root / "README_EN.md"
     if readme_en.is_file():
-        targets.append("README_EN.md")
+        _add("README_EN.md")
     return targets
+
+
+def build_six_fact_guard_steps(py: str) -> list[CIStep]:
+    """Return the 6 Wave-0 v3 fact/integrity guards (N-01..N-06)."""
+    return [
+        CIStep(
+            label="Guard N-01: arXiv ID Allowlist & Denylist",
+            cmd=(py, "scripts/verify_arxiv_ids.py", "--check"),
+        ),
+        CIStep(
+            label="Guard N-02: Global Counts & Registry SSOT",
+            cmd=(py, "scripts/sync_counts_ssot.py", "--check"),
+        ),
+        CIStep(
+            label="Guard N-03: Arithmetic & Count-Closure Audit",
+            cmd=(py, "scripts/audit_arithmetic_consistency.py", "--strict"),
+        ),
+        CIStep(
+            label="Guard N-04: Paper Figures Compliance Audit",
+            cmd=(py, "scripts/audit_paper_figures.py", "--strict"),
+        ),
+        CIStep(
+            label="Guard N-05: Real-Bench Opus Audio Audit",
+            cmd=(py, "scripts/audit_audio_real_bench.py"),
+        ),
+        CIStep(
+            label="Guard N-06: PDF Manifest & Integrity Check",
+            cmd=(py, "scripts/download_pdfs.py", "--check-manifest"),
+        ),
+    ]
 
 
 def run_step(label: str, cmd: list[str]) -> None:
@@ -277,164 +420,240 @@ def run_lockfile_verify(py: str) -> None:
     print(f"<<< [{label}] OK ({dt:.2f}s)")
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    py = sys.executable
-    t_all = time.monotonic()
-
-    manifest = load_manifest()
-    active_profile = resolve_ci_profile(args.profile, manifest)
-    print(f"=== PORTABLE CI PROFILE: {active_profile} (workflow_stage={workflow_stage(manifest)}) ===")
-
-    style_extra_args = ["--fail-on-soft"] if args.fail_on_soft_style else []
-    if args.strict_chapters:
-        for item in args.strict_chapters:
-            style_extra_args.extend(["--strict-chapters", item])
-    style_label_suffix = " [Fail-on-Soft]" if args.fail_on_soft_style else ""
+def build_ci_plan(
+    *,
+    active_profile: str,
+    manifest: dict,
+    py: str,
+    style_extra_args: list[str],
+    style_label_suffix: str,
+    baseline_ref: str | None = None,
+    require_figure_layout_audit: bool = False,
+    pdf_mode: str | None = None,
+    root: Path = ROOT,
+) -> list[CIStep]:
+    """Build the ordered execution plan for `zh-dev`, `ci-headless`, or `full-release`."""
+    steps: list[CIStep] = []
 
     fact_audit_cmd = [py, "scripts/audit_fact_preservation.py", "--mode", "check"]
-    if args.baseline_ref:
-        fact_audit_cmd.extend(["--baseline-ref", args.baseline_ref])
+    if baseline_ref:
+        fact_audit_cmd.extend(["--baseline-ref", baseline_ref])
+
+    zh_style_targets = collect_style_lint_targets(english=False, root=root)
+    en_style_targets = collect_style_lint_targets(english=True, root=root)
 
     if active_profile == "zh-dev":
-        # Phase A Chinese-first dev profile:
-        # Skips legacy verify_phase2_conservation.py and Phase B bilingual 1:1 locks (preserving all files).
-        run_step("Fact Preservation & Cutoff Date Audit", fact_audit_cmd)
-        run_step(
-            f"Style Lint ZH (Hard Gates + G1/G2/G5/G7 Telemetry){style_label_suffix}",
-            [py, "scripts/style_lint.py", "--strict", *style_extra_args, *STYLE_LINT_ZH_TARGETS],
+        # Wave 1-9a Chinese-first development profile:
+        # Runs all 6 v3 fact guards, ZH style lint, core SSOT/code/audio checks, and evergreen tests.
+        steps.append(CIStep("Fact Preservation & Cutoff Date Audit", tuple(fact_audit_cmd)))
+        steps.extend(build_six_fact_guard_steps(py))
+        steps.append(
+            CIStep(
+                f"Style Lint ZH (Hard Gates + G1/G2/G5/G7 Telemetry){style_label_suffix}",
+                (py, "scripts/style_lint.py", "--strict", *style_extra_args, *zh_style_targets),
+            )
         )
-        run_lockfile_verify(py)
-
-        evergreen_modules = discover_evergreen_test_modules(ROOT)
+        steps.append(CIStep("Chapter Anchors", (py, "scripts/chapter_anchors.py", "--check")))
+        steps.append(CIStep("Bilingual Language Bars", (py, "scripts/language_bars.py", "--check")))
+        steps.append(CIStep("Bilingual Glossary Sync Check", (py, "scripts/sync_glossary.py", "--check")))
+        steps.append(CIStep("SSOT Artifacts Sync Check", (py, "scripts/sync_ssot_artifacts.py", "--check")))
+        steps.append(
+            CIStep(
+                "Upstream Lockfile Verify",
+                (py, "codes/chapters/ch00/upstream/fetch_upstreams.py", "--verify", "--report"),
+                kind="lockfile",
+            )
+        )
+        steps.append(CIStep("Source Evidence Ledger", (py, "scripts/review_evidence.py", "--check")))
+        steps.append(CIStep("Omni-Lab Doctor Audio Check", (py, "scripts/omni_lab.py", "doctor", "--audio")))
+        steps.append(
+            CIStep(
+                "verify_phase2_conservation.py",
+                kind="skip",
+                skip_reason="v3_architecture / zh_rewrite",
+            )
+        )
+        steps.append(
+            CIStep(
+                "prose_lint_en.py",
+                kind="skip",
+                skip_reason="zh-dev skips untranslated EN prose lint",
+            )
+        )
+        steps.append(
+            CIStep(
+                "quality_check.py / quality_check_en.py",
+                kind="skip",
+                skip_reason="zh-dev skips EN parity & heavy local PDF verification",
+            )
+        )
+        evergreen_modules = discover_evergreen_test_modules(root)
         if not evergreen_modules:
             raise SystemExit("CI step failed: no A+B evergreen unit test modules discovered")
-        run_step(
-            f"Evergreen Unit Tests (A+B: {len(evergreen_modules)} suites)",
-            [py, "-m", "unittest", "-v", *evergreen_modules],
+        steps.append(
+            CIStep(
+                f"Evergreen Unit Tests (A+B: {len(evergreen_modules)} suites)",
+                (py, "-m", "unittest", "-v", *evergreen_modules),
+            )
         )
-        print(f"\n=== ALL PORTABLE CI GATES PASSED [zh-dev] ({time.monotonic() - t_all:.2f}s) ===")
-        return 0
+        return steps
 
-    # Full-release bilingual CI profile
-    # 1. Structural, Fact-Preservation & Editorial Hygiene Gates
-    run_step("Fact Preservation & Cutoff Date Audit", fact_audit_cmd)
-    run_step("Chapter Anchors", [py, "scripts/chapter_anchors.py", "--check"])
-    run_step("Bilingual Language Bars", [py, "scripts/language_bars.py", "--check"])
-    run_step(
-        f"Style Lint ZH (Hard Gates + Soft Telemetry){style_label_suffix}",
-        [py, "scripts/style_lint.py", "--strict", *style_extra_args, *STYLE_LINT_ZH_TARGETS],
+    # Full bilingual pipeline (`ci-headless` and `full-release`)
+    # 1. Fact-Preservation, 6 New v3 Fact Guards, Structural & Editorial Hygiene Gates
+    steps.append(CIStep("Fact Preservation & Cutoff Date Audit", tuple(fact_audit_cmd)))
+    steps.extend(build_six_fact_guard_steps(py))
+    steps.append(CIStep("Chapter Anchors", (py, "scripts/chapter_anchors.py", "--check")))
+    steps.append(CIStep("Bilingual Language Bars", (py, "scripts/language_bars.py", "--check")))
+    steps.append(
+        CIStep(
+            f"Style Lint ZH (Hard Gates + Soft Telemetry){style_label_suffix}",
+            (py, "scripts/style_lint.py", "--strict", *style_extra_args, *zh_style_targets),
+        )
     )
-    run_step(
-        f"Style Lint EN (Hard Gates + Soft Telemetry){style_label_suffix}",
-        [py, "scripts/style_lint.py", "--strict", *style_extra_args, "--en", *STYLE_LINT_EN_TARGETS],
+    steps.append(
+        CIStep(
+            f"Style Lint EN (Hard Gates + Soft Telemetry){style_label_suffix}",
+            (py, "scripts/style_lint.py", "--strict", *style_extra_args, "--en", *en_style_targets),
+        )
     )
 
-    # 2. Course Home, README SVGs, Browser Labs, Upstream Lockfile & 169-Figure/99-Report Gates
-    run_step("Course Home Portable ZH", [py, "scripts/course_home/export_portable.py", "--check"])
-    run_step("Course Home Portable EN", [py, "scripts/course_home_en/export_portable.py", "--check"])
-    run_step("README SVGs Check", [py, "scripts/generate_readme_svgs.py", "--check"])
-    run_step("Teaching SVGs Check", [py, "scripts/svg_kit/build_all.py", "--check"])
-    run_step("English Chapter SVGs Check", [py, "scripts/make_svgs_en.py", "--check"])
-    run_step("Audio Waveform Peaks Check", [py, "scripts/build_audio_peaks.py", "--check"])
-    run_step("Site Data Bundle Check", [py, "scripts/site_data_bundle.py", "--check"])
-    run_step("Real-Voice Fade & SHA Check", [py, "scripts/apply_real_voice_fade.py", "--check"])
-    run_step("Bilingual Glossary Sync Check", [py, "scripts/sync_glossary.py", "--check"])
-    run_step("v2.0 SSOT Artifacts Sync Check", [py, "scripts/sync_ssot_artifacts.py", "--check"])
-    run_step("v2.0 Audio Pack v2 Acoustic & Provenance Audit", [py, "scripts/audit_audio_v2.py"])
-    prose_en_files = collect_prose_lint_en_targets(ROOT)
+    # 2. Course Home, SVGs, Audio/Peaks, SSOT, Prose Lint EN, Browser Labs, Lockfile & Evidence Gates
+    steps.append(CIStep("Course Home Portable ZH", (py, "scripts/course_home/export_portable.py", "--check")))
+    steps.append(CIStep("Course Home Portable EN", (py, "scripts/course_home_en/export_portable.py", "--check")))
+    steps.append(CIStep("README SVGs Check", (py, "scripts/generate_readme_svgs.py", "--check")))
+    steps.append(CIStep("Teaching SVGs Check", (py, "scripts/svg_kit/build_all.py", "--check")))
+    steps.append(CIStep("English Chapter SVGs Check", (py, "scripts/make_svgs_en.py", "--check")))
+    steps.append(CIStep("Audio Waveform Peaks Check", (py, "scripts/build_audio_peaks.py", "--check")))
+    steps.append(CIStep("Site Data Bundle Check", (py, "scripts/site_data_bundle.py", "--check")))
+    steps.append(CIStep("Real-Voice Fade & SHA Check", (py, "scripts/apply_real_voice_fade.py", "--check")))
+    steps.append(CIStep("Bilingual Glossary Sync Check", (py, "scripts/sync_glossary.py", "--check")))
+    steps.append(CIStep("SSOT Artifacts Sync Check", (py, "scripts/sync_ssot_artifacts.py", "--check")))
+    steps.append(CIStep("Audio Pack v2 Acoustic & Provenance Audit", (py, "scripts/audit_audio_v2.py")))
+    steps.append(CIStep("Omni-Lab Doctor Audio Check", (py, "scripts/omni_lab.py", "doctor", "--audio")))
+
+    prose_en_files = collect_prose_lint_en_targets(root)
     if not prose_en_files:
         raise SystemExit("CI step failed: no English Markdown targets discovered for prose_lint_en.py")
-    run_step(
-        f"v2.0 Native-English Prose Lint ({len(prose_en_files)} files)",
-        [py, "scripts/prose_lint_en.py", "--strict", "--files", *prose_en_files],
+    steps.append(
+        CIStep(
+            f"Native-English Prose Lint ({len(prose_en_files)} files)",
+            (py, "scripts/prose_lint_en.py", "--strict", "--files", *prose_en_files),
+        )
     )
 
     node_bin = shutil.which("node")
     if node_bin:
-        run_step("Browser Labs Check", [node_bin, "assets/readme/lab/export-labs.mjs", "--check"])
+        steps.append(CIStep("Browser Labs Check", (node_bin, "assets/readme/lab/export-labs.mjs", "--check")))
     elif os.environ.get("CI"):
         raise SystemExit("CI step failed: 'node' executable not found in PATH for Browser Labs Check")
     else:
-        print("\n>>> [Browser Labs Check] SKIPPED ('node' executable not found in PATH)")
+        steps.append(
+            CIStep(
+                "Browser Labs Check",
+                kind="skip",
+                skip_reason="'node' executable not found in PATH",
+            )
+        )
 
-    run_lockfile_verify(py)
-    run_step("Benchmark protocol and table checks", [py, "scripts/benchmark_evidence.py"])
-    run_step("Benchmark follow-up readings", [py, "scripts/review_benchmark_cells.py"])
-    run_step("Bilingual section and risk review", [py, "scripts/bilingual_triage.py"])
-    run_step("Figure evidence and source mapping", [py, "scripts/figure_evidence.py"])
-    run_step("Duplex replay records", [py, "scripts/replay_duplex.py", "--check", "reports/replay_duplex.json"])
-    run_step("PCM and recorded speech inventory", [py, "scripts/audit_audio_inventory.py"])
-    run_step("Source evidence ledger", [py, "scripts/review_evidence.py", "--check"])
-    run_step("Evidence line relocation check", [py, "scripts/relocate_evidence_lines.py", "--check"])
-    run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
-    run_step("Portable Figure & 99-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
+    steps.append(
+        CIStep(
+            "Upstream Lockfile Verify",
+            (py, "codes/chapters/ch00/upstream/fetch_upstreams.py", "--verify", "--report"),
+            kind="lockfile",
+        )
+    )
+    steps.append(CIStep("Benchmark protocol and table checks", (py, "scripts/benchmark_evidence.py")))
+    steps.append(CIStep("Benchmark follow-up readings", (py, "scripts/review_benchmark_cells.py")))
+    steps.append(CIStep("Bilingual section and risk review", (py, "scripts/bilingual_triage.py")))
+    steps.append(CIStep("Figure evidence and source mapping", (py, "scripts/figure_evidence.py")))
+    steps.append(CIStep("Duplex replay records", (py, "scripts/replay_duplex.py", "--check", "reports/replay_duplex.json")))
+    steps.append(CIStep("PCM and recorded speech inventory", (py, "scripts/audit_audio_inventory.py")))
+    steps.append(CIStep("Source evidence ledger", (py, "scripts/review_evidence.py", "--check")))
+    steps.append(CIStep("Evidence line relocation check", (py, "scripts/relocate_evidence_lines.py", "--check")))
+    steps.append(CIStep("Exercise references and bilingual trace", (py, "scripts/check_exercise_catalog.py", "--run")))
+    steps.append(CIStep("Portable Figure & 99-Report Checks", (py, "scripts/portable_figure_report_checks.py")))
+
     fonts_ok, fonts_detail = canonical_figure_layout_font_status()
     if fonts_ok:
-        print(f"\n    [Figure Layout Audit Fonts] {fonts_detail}")
-        run_step(
-            "Bilingual Figure Layout & Typography Audit",
-            [py, "scripts/audit_figure_layout.py", "--lang", "both", "--fail-on-error"],
+        steps.append(
+            CIStep(
+                f"Bilingual Figure Layout & Typography Audit ({fonts_detail})",
+                (py, "scripts/audit_figure_layout.py", "--lang", "both", "--fail-on-error"),
+            )
         )
-    elif args.require_figure_layout_audit:
+    elif require_figure_layout_audit:
         raise SystemExit(
             "CI step failed: Bilingual Figure Layout & Typography Audit required but "
             f"canonical authoring font stack unavailable ({fonts_detail})"
         )
     else:
-        print(
-            "\n>>> [Bilingual Figure Layout & Typography Audit] SKIPPED "
-            f"(non-canonical CI runner font stack: {fonts_detail}; "
-            "run on canonical authoring host or pass --require-figure-layout-audit to enforce)"
+        steps.append(
+            CIStep(
+                "Bilingual Figure Layout & Typography Audit",
+                kind="skip",
+                skip_reason=(
+                    f"non-canonical CI runner font stack: {fonts_detail}; "
+                    "run on canonical authoring host or pass --require-figure-layout-audit to enforce"
+                ),
+            )
         )
-    if should_run_legacy_phase2_conservation(manifest, ROOT):
-        run_step(
-            "Phase 2 Conservation vs 2996be9 (Migration + Approved Deltas)",
-            [
-                py,
-                "scripts/verify_phase2_conservation.py",
-                "--verify",
-                "--mode",
-                "migration",
-                "--baseline",
-                "reports/phase2_conservation_baseline_2996be9.json",
-                "--chapter-mapping",
-                "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
-                "--allow-approved-deltas",
-                "reports/phase2_batch5_approved_deltas.json",
-            ],
+
+    phase2_skip = legacy_phase2_conservation_skip_reason(manifest, root)
+    if phase2_skip is None:
+        steps.append(
+            CIStep(
+                "Phase 2 Conservation vs 2996be9 (Migration + Approved Deltas)",
+                (
+                    py,
+                    "scripts/verify_phase2_conservation.py",
+                    "--verify",
+                    "--mode",
+                    "migration",
+                    "--baseline",
+                    "reports/phase2_conservation_baseline_2996be9.json",
+                    "--chapter-mapping",
+                    "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
+                    "--allow-approved-deltas",
+                    "reports/phase2_batch5_approved_deltas.json",
+                ),
+            )
         )
-        run_step(
-            "Phase 2 Conservation vs Batch 5 Snapshot (Exact Baseline Lock)",
-            [
-                py,
-                "scripts/verify_phase2_conservation.py",
-                "--verify",
-                "--mode",
-                "baseline",
-                "--baseline",
-                "reports/phase2_conservation_batch5.json",
-            ],
+        steps.append(
+            CIStep(
+                "Phase 2 Conservation vs Batch 5 Snapshot (Exact Baseline Lock)",
+                (
+                    py,
+                    "scripts/verify_phase2_conservation.py",
+                    "--verify",
+                    "--mode",
+                    "baseline",
+                    "--baseline",
+                    "reports/phase2_conservation_batch5.json",
+                ),
+            )
         )
     else:
-        print(
-            "\n>>> [Phase 2 Conservation (Legacy 1.x 2996be9/Batch5)] SKIPPED "
-            "(v2_architecture active in scripts/book_manifest.json)"
+        steps.append(
+            CIStep(
+                "verify_phase2_conservation.py",
+                kind="skip",
+                skip_reason=phase2_skip,
+            )
         )
 
     # 3. Executable Zero-GPU Labs, Experiments & Audio Manifests
-    run_step("Quickstart Demo", [py, "-m", "codes.chapters.ch00.quickstart_demo"])
-    run_step("Ch 00 Exercises", [py, "-m", "codes.chapters.ch00.chapter00_exercises"])
+    steps.append(CIStep("Quickstart Demo", (py, "-m", "codes.chapters.ch00.quickstart_demo")))
+    steps.append(CIStep("Ch 00 Exercises", (py, "-m", "codes.chapters.ch00.chapter00_exercises")))
 
-    chapters_root = ROOT / "codes" / "chapters"
+    chapters_root = root / "codes" / "chapters"
     exp_scripts = sorted(chapters_root.glob("ch*/chapter*_experiments.py"))
     if len(exp_scripts) != EXPECTED_EXPERIMENT_SCRIPTS:
         raise SystemExit(
             f"Expected {EXPECTED_EXPERIMENT_SCRIPTS} chapter experiment scripts, found {len(exp_scripts)}"
         )
     for exp_script in exp_scripts:
-        mod = ".".join(exp_script.relative_to(ROOT).with_suffix("").parts)
-        run_step(f"Experiments {exp_script.parent.name}", [py, "-m", mod])
+        mod = ".".join(exp_script.relative_to(root).with_suffix("").parts)
+        steps.append(CIStep(f"Experiments {exp_script.parent.name}", (py, "-m", mod)))
 
     apx_scripts = sorted(chapters_root.glob("appendix_*/verify_*.py"))
     if len(apx_scripts) != EXPECTED_APPENDIX_SCRIPTS:
@@ -442,8 +661,8 @@ def main(argv: list[str] | None = None) -> int:
             f"Expected {EXPECTED_APPENDIX_SCRIPTS} appendix verifier scripts, found {len(apx_scripts)}"
         )
     for apx_script in apx_scripts:
-        mod = ".".join(apx_script.relative_to(ROOT).with_suffix("").parts)
-        run_step(f"Appendix {apx_script.parent.name}", [py, "-m", mod])
+        mod = ".".join(apx_script.relative_to(root).with_suffix("").parts)
+        steps.append(CIStep(f"Appendix {apx_script.parent.name}", (py, "-m", mod)))
 
     aud_scripts = sorted(chapters_root.glob("ch*/examples/generate_ch*_audio.py"))
     if len(aud_scripts) != EXPECTED_AUDIO_GENERATORS:
@@ -451,15 +670,94 @@ def main(argv: list[str] | None = None) -> int:
             f"Expected {EXPECTED_AUDIO_GENERATORS} audio manifest scripts, found {len(aud_scripts)}"
         )
     for aud_script in aud_scripts:
-        mod = ".".join(aud_script.relative_to(ROOT).with_suffix("").parts)
-        run_step(f"Audio Manifest {aud_script.parents[1].name}", [py, "-m", mod, "--check"])
+        mod = ".".join(aud_script.relative_to(root).with_suffix("").parts)
+        steps.append(CIStep(f"Audio Manifest {aud_script.parents[1].name}", (py, "-m", mod, "--check")))
 
     # 4. Unit Test Suite & Full Bilingual Publication Gates
-    run_step("Unit Tests", [py, "-m", "unittest", "discover", "-s", "tests", "-v"])
-    run_step("Publication Quality Gate (ZH)", [py, "scripts/quality_check.py"])
-    run_step("Publication Quality Gate (EN)", [py, "scripts/quality_check_en.py"])
+    steps.append(CIStep("Unit Tests", (py, "-m", "unittest", "discover", "-s", "tests", "-v")))
 
-    print(f"\n=== ALL PORTABLE CI GATES PASSED ({time.monotonic() - t_all:.2f}s) ===")
+    effective_pdf_mode = pdf_mode
+    if active_profile == "ci-headless" and effective_pdf_mode is None:
+        effective_pdf_mode = "release-manifest"
+
+    qc_zh_cmd = [py, "scripts/quality_check.py"]
+    qc_en_cmd = [py, "scripts/quality_check_en.py"]
+    if effective_pdf_mode is not None:
+        qc_zh_cmd.extend(["--pdf-mode", effective_pdf_mode])
+        qc_en_cmd.extend(["--pdf-mode", effective_pdf_mode])
+
+    qc_suffix = f" [pdf-mode={effective_pdf_mode}]" if effective_pdf_mode is not None else ""
+    steps.append(CIStep(f"Publication Quality Gate (ZH){qc_suffix}", tuple(qc_zh_cmd)))
+    steps.append(CIStep(f"Publication Quality Gate (EN){qc_suffix}", tuple(qc_en_cmd)))
+
+    return steps
+
+
+def print_plan(active_profile: str, manifest: dict, steps: list[CIStep]) -> None:
+    print(
+        f"=== PORTABLE CI PLAN: {active_profile} "
+        f"(workflow_stage={workflow_stage(manifest)}, "
+        f"pdf_delivery_mode={pdf_delivery_mode(manifest)}, "
+        f"v3_active={is_v3_active(manifest)}) ==="
+    )
+    runnable = 0
+    skipped = 0
+    for step in steps:
+        if step.kind == "skip":
+            skipped += 1
+            print(f"[SKIP] {step.label} ({step.skip_reason})")
+        else:
+            runnable += 1
+            print(f"[{runnable:02d}] {step.label}")
+            print(f"     {' '.join(step.cmd)}")
+    print(f"=== PLAN SUMMARY [{active_profile}]: runnable={runnable}, skipped={skipped} ===")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    py = sys.executable
+    t_all = time.monotonic()
+
+    manifest = load_manifest()
+    active_profile = resolve_ci_profile(args.profile, manifest)
+
+    style_extra_args = ["--fail-on-soft"] if args.fail_on_soft_style else []
+    if args.strict_chapters:
+        for item in args.strict_chapters:
+            style_extra_args.extend(["--strict-chapters", item])
+    style_label_suffix = " [Fail-on-Soft]" if args.fail_on_soft_style else ""
+
+    steps = build_ci_plan(
+        active_profile=active_profile,
+        manifest=manifest,
+        py=py,
+        style_extra_args=style_extra_args,
+        style_label_suffix=style_label_suffix,
+        baseline_ref=args.baseline_ref,
+        require_figure_layout_audit=args.require_figure_layout_audit,
+        pdf_mode=args.pdf_mode,
+        root=ROOT,
+    )
+
+    if args.list_steps or args.dry_run:
+        print_plan(active_profile, manifest, steps)
+        return 0
+
+    print(
+        f"=== PORTABLE CI PROFILE: {active_profile} "
+        f"(workflow_stage={workflow_stage(manifest)}, "
+        f"pdf_delivery_mode={pdf_delivery_mode(manifest)}, "
+        f"v3_active={is_v3_active(manifest)}) ==="
+    )
+    for step in steps:
+        if step.kind == "skip":
+            print(f"\n[SKIP] {step.label} ({step.skip_reason})")
+        elif step.kind == "lockfile":
+            run_lockfile_verify(py)
+        else:
+            run_step(step.label, list(step.cmd))
+
+    print(f"\n=== ALL PORTABLE CI GATES PASSED [{active_profile}] ({time.monotonic() - t_all:.2f}s) ===")
     return 0
 
 

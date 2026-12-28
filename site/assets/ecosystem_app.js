@@ -62,6 +62,10 @@
       "tab-calculator": "tab-pricing",
       "tab-sota": "tab-sota",
       "sota": "tab-sota",
+      "tab-datasets": "tab-datasets",
+      "datasets": "tab-datasets",
+      "benchmarks": "tab-datasets",
+      "corpora": "tab-datasets",
       "tab-license": "tab-license",
       "license": "tab-license",
       "tab-metrics": "tab-metrics",
@@ -75,6 +79,110 @@
       "tab-changelog": sixthId
     };
     return aliases[h] || "";
+  }
+
+  function resolveDynamicLinkHref(linkObj, chapterLinks, assetPrefix, repoPrefix, isEn) {
+    var raw = "";
+    if (linkObj && typeof linkObj === "object") {
+      if (chapterLinks && typeof chapterLinks === "object") {
+        if (linkObj.chapter_key && chapterLinks[linkObj.chapter_key]) {
+          raw = String(chapterLinks[linkObj.chapter_key]);
+        } else if (linkObj.href && chapterLinks[linkObj.href]) {
+          raw = String(chapterLinks[linkObj.href]);
+        }
+      }
+      if (!raw) raw = String(linkObj.href || "");
+    } else {
+      raw = String(linkObj || "");
+      if (chapterLinks && chapterLinks[raw]) raw = String(chapterLinks[raw]);
+    }
+    raw = raw.trim();
+    if (!raw) return "";
+    if (/^(?:https?:\/\/|#)/i.test(raw)) return raw;
+    if (raw.indexOf("assets/readme/lab/") !== -1) {
+      var labRel = raw.replace(/^(?:\.\.\/)+/, "").replace(/^\/+/, "");
+      var out = (repoPrefix || "../") + labRel;
+      if (isEn && out.indexOf("lang=") === -1) {
+        out += (out.indexOf("?") === -1 ? "?lang=en" : "&lang=en");
+      }
+      return out;
+    }
+    if (/^\.\.?\//.test(raw) || /^\//.test(raw)) return raw;
+    return (assetPrefix || "") + raw;
+  }
+
+  var GPU_SKU_PROFILES = {
+    default: {
+      id: "default",
+      label_zh: "默认参考（2×H100-80GB HA 口径）",
+      label_en: "Default Reference (Dual-H100 HA baseline)",
+      fixedPerNodeUsd: 0,
+      maxConcurrencyPerNode: 40,
+      marginalUsdPerMin: 0.006,
+      quantNote_zh: "按默认 MLOps + HA 固定基线核算",
+      quantNote_en: "Baseline MLOps + HA fixed-cost floor"
+    },
+    l4_24g: {
+      id: "l4_24g",
+      label_zh: "1×L4-24GB（轻量级联 / W4A16）",
+      label_en: "1x L4-24GB (Compact Cascade / W4A16)",
+      fixedPerNodeUsd: 620,
+      maxConcurrencyPerNode: 12,
+      marginalUsdPerMin: 0.0045,
+      quantNote_zh: "适合中小并发级联语音；不支持 30B+ 全模态",
+      quantNote_en: "Suited for compact cascades; excludes 30B+ omni models"
+    },
+    a800_80g: {
+      id: "a800_80g",
+      label_zh: "1×A800-80GB（sm_80 · BF16 / W4A16 Marlin）",
+      label_en: "1x A800-80GB (sm_80 · BF16 / W4A16 Marlin)",
+      fixedPerNodeUsd: 1650,
+      maxConcurrencyPerNode: 28,
+      marginalUsdPerMin: 0.0052,
+      quantNote_zh: "Ampere sm_80 用 BF16 或 W4A16/W8A16 Marlin（不强启原生 FP8）",
+      quantNote_en: "Ampere sm_80 uses BF16 or W4A16/W8A16 Marlin (no native FP8)"
+    },
+    h100_80g: {
+      id: "h100_80g",
+      label_zh: "2×H100-80GB HA（FP8 高吞吐全双工）",
+      label_en: "2x H100-80GB HA (FP8 High-Throughput Duplex)",
+      fixedPerNodeUsd: 3600,
+      maxConcurrencyPerNode: 64,
+      marginalUsdPerMin: 0.0042,
+      quantNote_zh: "双卡高可用冗余，支持原生全双工高并发",
+      quantNote_en: "Dual-GPU HA redundancy for native full-duplex traffic"
+    }
+  };
+
+  function filterDatasetsBenchmarks(items, filters) {
+    var list = Array.isArray(items) ? items : [];
+    var f = filters && typeof filters === "object" ? filters : {};
+    var q = norm(f.query || "");
+    var typeF = String(f.type || "ALL").toLowerCase();
+    var trackF = String(f.track || "ALL");
+    var licF = String(f.license || "ALL").toLowerCase();
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it || typeof it !== "object") continue;
+      var itType = norm(it.type || it.kind || (String(it.id || "").toUpperCase().indexOf("B") === 0 ? "benchmark" : "corpus"));
+      if (typeF !== "all" && itType !== typeF) continue;
+      var itTrack = String(it.track || it.domain || "");
+      if (trackF !== "ALL" && itTrack !== trackF) continue;
+      var itLight = norm(it.license_light || it.light || "");
+      if (licF !== "all" && itLight !== licF) continue;
+      if (q) {
+        var blob = norm([
+          it.id, it.name, it.name_zh, it.name_en,
+          it.desc_zh, it.desc_en, it.plain_zh, it.plain_en,
+          it.languages, it.scale, it.track, it.domain,
+          it.metrics, it.license, it.arxiv, it.chapter_ref
+        ].join(" "));
+        if (blob.indexOf(q) === -1) continue;
+      }
+      out.push(it);
+    }
+    return out;
   }
 
   /* ---------------- Scenario Selection Wizard Knowledge Base ---------------- */
@@ -98,9 +206,9 @@
       caveat_zh: "避坑：确认关闭旧版 gpt-realtime / whisper-1（2027 Q1 退市），并在真机外放环境验收 ERLE ≥ 20 dB 防自打断。",
       caveat_en: "Pitfall: Avoid retiring gpt-realtime / whisper-1 endpoints (Q1 2027 sunset) and verify ERLE >= 20 dB on real speakerphones.",
       links: [
-        { label_zh: "Ch 09 全双工对话", label_en: "Ch 09 Full-Duplex", href: "09_full-duplex-dialogue.html" },
-        { label_zh: "Ch 10 Voice Agent 工程", label_en: "Ch 10 Voice Agents", href: "10_voice-agent-engineering.html" },
-        { label_zh: "HB-07 端到端实战手册", label_en: "HB-07 Capstone Handbook", href: "research/07_capstone_voice_agent_and_omni_sft.html" },
+        { chapter_key: "ch_duplex", label_zh: "全双工对话与打断", label_en: "Full-Duplex Dialogue", href: "09_full-duplex-dialogue.html" },
+        { chapter_key: "ch_agent", label_zh: "Voice Agent 工程", label_en: "Voice Agents", href: "10_voice-agent-engineering.html" },
+        { chapter_key: "hb_capstone", label_zh: "HB-07 端到端实战手册", label_en: "HB-07 Capstone Handbook", href: "research/07_capstone_voice_agent_and_omni_sft.html" },
         { label_zh: "Lab 4 全双工打断台", label_en: "Lab 4 Full-Duplex Lab", href: "../assets/readme/lab/lab04_duplex_latency_bargein.html" }
       ]
     },
@@ -122,8 +230,8 @@
       caveat_zh: "避坑：切忌把声码器压到 INT4（会引入滋滋电流声），须采用“LLM INT4 + 声码器 FP16”异构量化；同时在 Tab 4 核验四层许可。",
       caveat_en: "Pitfall: Never quantize vocoders to INT4 (causes harsh buzzing); use heterogeneous LLM INT4 + Vocoder FP16 and audit 4-layer licenses in Tab 4.",
       links: [
-        { label_zh: "Ch 10 Voice Agent 工程", label_en: "Ch 10 Voice Agents", href: "10_voice-agent-engineering.html" },
-        { label_zh: "Ch 14 流式服务与量化", label_en: "Ch 14 Serving & Edge", href: "14_streaming-serving-edge.html" },
+        { chapter_key: "ch_agent", label_zh: "Voice Agent 工程", label_en: "Voice Agents", href: "10_voice-agent-engineering.html" },
+        { chapter_key: "ch_serving", label_zh: "流式服务与量化", label_en: "Serving & Edge", href: "14_streaming-serving-edge.html" },
         { label_zh: "Lab 6 量化显存预算台", label_en: "Lab 6 VRAM & Quant Lab", href: "../assets/readme/lab/lab06_quantization_vram_spatial.html" }
       ]
     },
@@ -145,7 +253,7 @@
       caveat_zh: "避坑：中英混说严禁只报英文 WER，必须锁定统一归一化器并报 MER；LLM-ASR 静音段须配外部 VAD 防幻觉复读。",
       caveat_en: "Pitfall: Report MER with one locked text normalizer for code-switching; pair LLM-ASR with external VAD to suppress silence hallucinations.",
       links: [
-        { label_zh: "Ch 04 语音识别与说话人", label_en: "Ch 04 ASR & Speaker", href: "04_asr-translation-speaker.html" },
+        { chapter_key: "ch_asr", label_zh: "语音识别与说话人", label_en: "ASR & Speaker", href: "04_asr-translation-speaker.html" },
         { label_zh: "Sim-04 CTC/RNN-T/TDT", label_en: "Sim-04 CTC/RNN-T/TDT", href: "../assets/readme/lab/sim04_ctc_rnnt_lattice.html" },
         { label_zh: "Sim-12 WER/MER 归一化", label_en: "Sim-12 WER/MER Diff", href: "../assets/readme/lab/sim12_wer_cer_mer_diff.html" }
       ]
@@ -168,8 +276,8 @@
       caveat_zh: "避坑：Parakeet-TDT 强项在英文与欧洲 25 语，中文/中英混说请改选 Qwen3-ASR 或 FireRedASR2。",
       caveat_en: "Pitfall: Parakeet-TDT excels at English and 25 European languages; switch to Qwen3-ASR or FireRedASR2 for Mandarin code-switching.",
       links: [
-        { label_zh: "Ch 04 语音识别与 TDT", label_en: "Ch 04 ASR & TDT", href: "04_asr-translation-speaker.html" },
-        { label_zh: "HB-02 ASR/TTS/Omni 手册", label_en: "HB-02 ASR/TTS/Omni", href: "research/02_asr_tts_and_omni_models.html" }
+        { chapter_key: "ch_asr", label_zh: "语音识别与 TDT", label_en: "ASR & TDT", href: "04_asr-translation-speaker.html" },
+        { chapter_key: "hb_asr_tts", label_zh: "HB-02 ASR/TTS/Omni 手册", label_en: "HB-02 ASR/TTS/Omni", href: "research/02_asr_tts_and_omni_models.html" }
       ]
     },
     {
@@ -190,7 +298,7 @@
       caveat_zh: "避坑：严防数据层与依赖层传染——Fish Speech S2 / IndexTTS2 / F5-TTS（Emilia CC-BY-NC）及 GPL phonemizer/espeak-ng 均在 Tab 4 标有红/黄灯提示！",
       caveat_en: "Pitfall: Audit data & dependency layers—Fish Speech S2, IndexTTS2, F5-TTS (Emilia NC), and GPL espeak-ng are flagged in Tab 4!",
       links: [
-        { label_zh: "Ch 05 语音生成与 OT-CFM", label_en: "Ch 05 TTS & OT-CFM", href: "05_tts-speech-generation.html" },
+        { chapter_key: "ch_tts", label_zh: "语音生成与 OT-CFM", label_en: "TTS & OT-CFM", href: "05_tts-speech-generation.html" },
         { label_zh: "Lab 3 流匹配与少步蒸馏", label_en: "Lab 3 Flow Matching Lab", href: "../assets/readme/lab/lab03_flow_matching_ode.html" }
       ]
     },
@@ -212,8 +320,8 @@
       caveat_zh: "避坑：多流音频若不做 Delay Pattern / 帧率压缩直接展平，10 分钟即可撑爆 KV Cache 显存（见 Lab 2 反例）。",
       caveat_en: "Pitfall: Flattening multi-stream audio without Delay Pattern or rate reduction overflows KV VRAM within 10 minutes (see Lab 2).",
       links: [
-        { label_zh: "Ch 06 多流全模态架构", label_en: "Ch 06 Omni Architectures", href: "06_multistream-omni-architectures.html" },
-        { label_zh: "Ch 07 音频理解与推理", label_en: "Ch 07 Audio Reasoning", href: "07_audio-understanding-reasoning.html" },
+        { chapter_key: "ch_omni", label_zh: "多流全模态架构", label_en: "Omni Architectures", href: "06_multistream-omni-architectures.html" },
+        { chapter_key: "ch_reasoning", label_zh: "音频理解与推理", label_en: "Audio Reasoning", href: "07_audio-understanding-reasoning.html" },
         { label_zh: "Lab 2 延迟模式与 TMRoPE", label_en: "Lab 2 Delay Pattern & TMRoPE", href: "../assets/readme/lab/lab02_delay_pattern_tmrope.html" }
       ]
     },
@@ -235,7 +343,7 @@
       caveat_zh: "避坑：FAD 分数随样本量存在小样本偏置，跨系统必须报无偏外推 FAD_∞，且音频版权/声纹需叠加 C2PA 2.5 水印。",
       caveat_en: "Pitfall: Report unbiased FAD_inf rather than raw small-sample FAD, and embed C2PA 2.5 provenance watermarks for commercial media.",
       links: [
-        { label_zh: "Ch 08 音乐、音效与视听生成", label_en: "Ch 08 Music, SFX & AV Gen", href: "08_music-sfx-av-generation.html" },
+        { chapter_key: "ch_music_av", label_zh: "音乐、音效与视听生成", label_en: "Music, SFX & AV Gen", href: "08_music-sfx-av-generation.html" },
         { label_zh: "Sim-13 水印与合规审计", label_en: "Sim-13 Watermark & Compliance", href: "../assets/readme/lab/sim13_watermark_privacy.html" },
         { label_zh: "Sim-16 音画同步感知器", label_en: "Sim-16 AV Lip-Sync Lab", href: "../assets/readme/lab/sim16_av_lipsync_estop.html" }
       ]
@@ -258,8 +366,8 @@
       caveat_zh: "避坑：端侧量化必须保护声码器与梅尔前端在 FP16/FP32，仅对语言模型主体做 W4A16/SmoothQuant 或 1.6-bit 三值量化。",
       caveat_en: "Pitfall: Keep acoustic front-ends and vocoders in FP16/FP32; restrict INT4/SmoothQuant or ternary quantization to LLM weights.",
       links: [
-        { label_zh: "Ch 14 流式部署与端侧量化", label_en: "Ch 14 Serving & Edge", href: "14_streaming-serving-edge.html" },
-        { label_zh: "HB-04 推理服务与端侧手册", label_en: "HB-04 Serving & Edge Handbook", href: "research/04_serving_edge_and_voice_agents.html" },
+        { chapter_key: "ch_serving", label_zh: "流式部署与端侧量化", label_en: "Serving & Edge", href: "14_streaming-serving-edge.html" },
+        { chapter_key: "hb_serving", label_zh: "HB-04 推理服务与端侧手册", label_en: "HB-04 Serving & Edge Handbook", href: "research/04_serving_edge_and_voice_agents.html" },
         { label_zh: "Lab 6 异构量化预算台", label_en: "Lab 6 Quantization & VRAM", href: "../assets/readme/lab/lab06_quantization_vram_spatial.html" }
       ]
     }
@@ -345,14 +453,34 @@
     var sh = selfHostedCfg || {};
     var fixedBase = Number(sh.mlops_fte_usd_per_month || 15000);
     var haAddon = Number(sh.dual_gpu_ha_fixed_usd_per_month || 3600);
+    var skuKey = (params.gpuSku && GPU_SKU_PROFILES[params.gpuSku]) ? params.gpuSku : "default";
+    var sku = GPU_SKU_PROFILES[skuKey];
+    var peakConcurrency = Number(params.peakConcurrency || 0);
+    var utilizationU = Math.max(10, Math.min(95, Number(params.utilizationU || 32)));
+    var nodesRequired = 1;
     var fixedMonth = fixedBase + (dualHa ? haAddon : 0);
     var marginal = Number(sh.marginal_compute_transport_usd_per_min || 0.006);
+    var effectiveCapMins = monthlyMins;
+
+    if (skuKey !== "default" || peakConcurrency > 0) {
+      var capPerNode = sku.maxConcurrencyPerNode || 40;
+      var effPeak = peakConcurrency > 0 ? peakConcurrency : Math.ceil(monthlyMins / (43200 * (utilizationU / 100)));
+      nodesRequired = Math.max(dualHa ? 2 : 1, Math.ceil(effPeak / capPerNode));
+      var nodeRental = skuKey === "default" ? (dualHa ? haAddon : haAddon * 0.5) : (nodesRequired * sku.fixedPerNodeUsd);
+      fixedMonth = fixedBase + nodeRental;
+      if (skuKey !== "default") marginal = sku.marginalUsdPerMin;
+      effectiveCapMins = Math.round(nodesRequired * capPerNode * (utilizationU / 100) * 43200);
+    }
     var selfHostPerMin = fixedMonth / monthlyMins + marginal;
 
     return {
       callMins: callMins,
       fixedMonth: fixedMonth,
       marginal: marginal,
+      skuKey: skuKey,
+      nodesRequired: nodesRequired,
+      utilizationU: utilizationU,
+      effectiveCapMins: effectiveCapMins,
       geminiLive1PerMin: geminiLive1PerMin,
       geminiLive1NoCache: geminiLive1NoCache,
       geminiDuplex1: geminiDuplex1,
@@ -495,12 +623,15 @@
       escHtml: escHtml,
       isSafeHref: isSafeHref,
       resolveTabAlias: resolveTabAlias,
+      resolveDynamicLinkHref: resolveDynamicLinkHref,
       recommendStacks: recommendStacks,
       computeThreeTrackCosts: computeThreeTrackCosts,
       classifySotaRow: classifySotaRow,
       formatCommercialRate: formatCommercialRate,
       filterRegulations: filterRegulations,
       filterExtendedCatalog: filterExtendedCatalog,
+      filterDatasetsBenchmarks: filterDatasetsBenchmarks,
+      GPU_SKU_PROFILES: GPU_SKU_PROFILES,
       WIZARD_RECIPES: WIZARD_RECIPES
     };
   }
@@ -525,9 +656,15 @@
 
   var LANG = detectLang();
   var IS_EN = LANG === "en";
+  var ASSET_PREFIX = (doc.documentElement && doc.documentElement.hasAttribute("data-asset-prefix"))
+    ? (doc.documentElement.dataset.assetPrefix || "")
+    : "";
+  var REPO_META = doc.querySelector('meta[name="omni-repo-root"]');
+  var REPO_PREFIX = (REPO_META && REPO_META.getAttribute("content")) || (ASSET_PREFIX + "../");
 
   var HAS_OPS_PANEL = Boolean(doc.querySelector('section[data-eco-panel="tab-ops"]'));
   var SIXTH_TAB_ID = HAS_OPS_PANEL ? "tab-ops" : "tab-repos";
+  var HAS_DATASETS_TAB = Array.isArray(data.datasets_benchmarks) && data.datasets_benchmarks.length > 0;
 
   var TABS_META = [
     { id: "tab-wizard", zh: "1. 🧭 场景选型向导", en: "1. 🧭 Scenario Wizard" },
@@ -537,6 +674,13 @@
     { id: "tab-metrics", zh: "5. 📏 评测指标体感尺", en: "5. 📏 Metric Rulers" },
     { id: SIXTH_TAB_ID, zh: "6. 🕒 停服倒计时·日志·268 开源仓", en: "6. 🕒 Sunsets, Changelog & 268 Repos" }
   ];
+  if (HAS_DATASETS_TAB) {
+    TABS_META.splice(3, 0, {
+      id: "tab-datasets",
+      zh: "3b. 🗂️ 语料与基准库 (" + data.datasets_benchmarks.length + ")",
+      en: "3b. 🗂️ Datasets & Benchmarks (" + data.datasets_benchmarks.length + ")"
+    });
+  }
 
   var I18N = {
     zh: {
@@ -588,6 +732,20 @@
       cache: "隐式缓存命中率（gemini-live-1）",
       standby: "静默/待机占比",
       monthly: "月总通话分钟数",
+      peakConcurrency: "峰值并发路数 C_peak",
+      utilizationU: "昼夜潮汐平均利用率 u",
+      gpuSkuLabel: "自建 GPU SKU 选型",
+      tcoCapSummary: function (nodes, capMins, u, note) {
+        return "需 " + nodes + " 节点 · 在 " + u + "% 潮汐利用率下月理论承载 ~" + Math.round(capMins / 10000) + " 万分钟 · " + note;
+      },
+      dsTitle: "全书语料与评测基准秒搜台",
+      dsSearchPh: "搜索编号、名称、语种、任务、指标或 arXiv（支持输入 B46 查看墓碑合并去向）…",
+      dsTypes: [["ALL", "全部类型"], ["corpus", "语料库 (D)"], ["benchmark", "评测基准 (B)"]],
+      dsAllTracks: "全部赛道",
+      dsLicenses: [["ALL", "全部许可"], ["green", "绿灯 · 商用友好"], ["yellow", "黄灯 · 需核查条款"], ["red", "红灯 · 仅限非商"]],
+      dsCols: ["编号", "类型", "名称与白话定位", "规模与语种", "赛道", "许可", "章节"],
+      dsStatus: function (shown, total) { return "命中 " + shown + " / " + total + " 项活跃语料与基准"; },
+      dsB46Tombstone: "提示：原编号 B46 已在 3.0 语料基准去重审计中标记为墓碑并合并入对应现役主基准，不再重复计入活跃总数。",
       videoToggle: "开启实时 1 FPS 视频 / 屏幕共享",
       haToggle: "自建计入双卡 HA 冗余（+$3,600/月）",
       beHeading: "自建双卡 HA 盈亏平衡线（月通话分钟数 M*）",
@@ -679,6 +837,20 @@
       cache: "Implicit cache hit rate (gemini-live-1)",
       standby: "Silence / standby share",
       monthly: "Monthly call minutes",
+      peakConcurrency: "Peak concurrency C_peak",
+      utilizationU: "Diurnal utilization u",
+      gpuSkuLabel: "Self-Hosted GPU SKU",
+      tcoCapSummary: function (nodes, capMins, u, note) {
+        return nodes + " node(s) · ~" + Math.round(capMins / 1000) + "k min/mo capacity at " + u + "% utilization · " + note;
+      },
+      dsTitle: "Datasets & Benchmarks Instant Search",
+      dsSearchPh: "Search ID, name, language, task, metric, or arXiv (try B46 for tombstone redirect)...",
+      dsTypes: [["ALL", "All Types"], ["corpus", "Corpora (D)"], ["benchmark", "Benchmarks (B)"]],
+      dsAllTracks: "All Tracks",
+      dsLicenses: [["ALL", "All Licenses"], ["green", "Green · Commercial"], ["yellow", "Yellow · Check Clause"], ["red", "Red · Non-Commercial"]],
+      dsCols: ["ID", "Type", "Name & Plain Summary", "Scale & Languages", "Track", "License", "Chapter"],
+      dsStatus: function (shown, total) { return "Matched " + shown + " / " + total + " active datasets & benchmarks"; },
+      dsB46Tombstone: "Notice: Legacy ID B46 is tombstoned and merged into its canonical active benchmark in the v3.0 catalog.",
       videoToggle: "Enable live 1 FPS video / screen share",
       haToggle: "Include dual-GPU HA floor (+$3,600/mo)",
       beHeading: "Self-Hosted Dual-GPU HA Breakeven (Monthly Minutes M*)",
@@ -797,8 +969,9 @@
       tabsBar.parentNode.insertBefore(wizSec, tabsBar.nextSibling);
     }
 
-    /* Ensure all 6 panels exist */
+    /* Ensure all required panels exist */
     var requiredPanels = ["tab-wizard", "tab-pricing", "tab-sota", "tab-license", "tab-metrics", SIXTH_TAB_ID];
+    if (HAS_DATASETS_TAB) requiredPanels.splice(3, 0, "tab-datasets");
     for (var p = 0; p < requiredPanels.length; p++) {
       var pid = requiredPanels[p];
       if (!doc.querySelector('[data-eco-panel="' + pid + '"]')) {
@@ -949,10 +1122,7 @@
         linksRow.className = "eco-recipe-links";
         for (var li = 0; li < r.links.length; li++) {
           var lk = r.links[li];
-          var href = lk.href;
-          if (IS_EN && href.indexOf("assets/readme/lab/") !== -1 && href.indexOf("?lang=en") === -1) {
-            href += "?lang=en";
-          }
+          var href = resolveDynamicLinkHref(lk, data.chapter_links, ASSET_PREFIX, REPO_PREFIX, IS_EN);
           if (isSafeHref(href)) {
             var a = doc.createElement("a");
             a.className = "eco-mini-btn";
@@ -1111,6 +1281,83 @@
     var inMonthly = doc.getElementById("calc-monthly");
     var inHa = doc.getElementById("calc-ha");
 
+    /* Smoothly append v3.0 concurrency (C_peak), utilization (u), and GPU SKU controls into existing .calc-grid */
+    var calcGrid = panel.querySelector(".calc-grid");
+    var inCpeak = doc.getElementById("calc-cpeak");
+    var inUtil = doc.getElementById("calc-util");
+    var inGpuSku = doc.getElementById("calc-gpu-sku");
+    var tcoCapNote = doc.getElementById("calc-tco-cap-note");
+    if (calcGrid && !inCpeak) {
+      var cpeakLbl = doc.createElement("label");
+      cpeakLbl.className = "calc-field";
+      var cpeakHead = doc.createElement("span");
+      cpeakHead.className = "calc-field-head";
+      var cpName = doc.createElement("span");
+      cpName.textContent = L.peakConcurrency;
+      var cpVal = doc.createElement("span");
+      cpVal.id = "val-cpeak";
+      cpeakHead.appendChild(cpName);
+      cpeakHead.appendChild(cpVal);
+      inCpeak = doc.createElement("input");
+      inCpeak.id = "calc-cpeak";
+      inCpeak.type = "range";
+      inCpeak.min = "0";
+      inCpeak.max = "500";
+      inCpeak.step = "5";
+      inCpeak.value = "0";
+      cpeakLbl.appendChild(cpeakHead);
+      cpeakLbl.appendChild(inCpeak);
+      calcGrid.appendChild(cpeakLbl);
+
+      var utilLbl = doc.createElement("label");
+      utilLbl.className = "calc-field";
+      var utilHead = doc.createElement("span");
+      utilHead.className = "calc-field-head";
+      var uName = doc.createElement("span");
+      uName.textContent = L.utilizationU;
+      var uVal = doc.createElement("span");
+      uVal.id = "val-util";
+      utilHead.appendChild(uName);
+      utilHead.appendChild(uVal);
+      inUtil = doc.createElement("input");
+      inUtil.id = "calc-util";
+      inUtil.type = "range";
+      inUtil.min = "15";
+      inUtil.max = "80";
+      inUtil.step = "1";
+      inUtil.value = "32";
+      utilLbl.appendChild(utilHead);
+      utilLbl.appendChild(inUtil);
+      calcGrid.appendChild(utilLbl);
+
+      var skuLbl = doc.createElement("label");
+      skuLbl.className = "calc-field";
+      var skuHead = doc.createElement("span");
+      skuHead.className = "calc-field-head";
+      var sName = doc.createElement("span");
+      sName.textContent = L.gpuSkuLabel;
+      skuHead.appendChild(sName);
+      inGpuSku = doc.createElement("select");
+      inGpuSku.id = "calc-gpu-sku";
+      inGpuSku.className = "wb-select";
+      ["default", "l4_24g", "a800_80g", "h100_80g"].forEach(function (sk) {
+        var o = doc.createElement("option");
+        o.value = sk;
+        o.textContent = IS_EN ? GPU_SKU_PROFILES[sk].label_en : GPU_SKU_PROFILES[sk].label_zh;
+        inGpuSku.appendChild(o);
+      });
+      skuLbl.appendChild(skuHead);
+      skuLbl.appendChild(inGpuSku);
+      calcGrid.appendChild(skuLbl);
+    }
+    if (calcBars && !tcoCapNote && calcBars.parentNode) {
+      tcoCapNote = doc.createElement("div");
+      tcoCapNote.id = "calc-tco-cap-note";
+      tcoCapNote.className = "eco-workload-bar";
+      tcoCapNote.hidden = true;
+      calcBars.parentNode.insertBefore(tcoCapNote, calcBars);
+    }
+
     function updateCalculator() {
       if (!calcBars || !data.pricing_tracks) return;
       var K = Number(inTurns ? inTurns.value : 10);
@@ -1120,9 +1367,23 @@
       var standbyPct = Number(inStandby ? inStandby.value : 15);
       var monthlyMins = Number(inMonthly ? inMonthly.value : 300000);
       var dualHa = Boolean(!inHa || inHa.checked);
+      var peakC = Number(inCpeak ? inCpeak.value : 0);
+      var utilU = Number(inUtil ? inUtil.value : 32);
+      var gpuSku = inGpuSku ? inGpuSku.value : "default";
 
       var calc = computeThreeTrackCosts(
-        { turnsK: K, turnSec: turnSec, cachePct: cachePct, videoOn: videoOn, standbyPct: standbyPct, monthlyMins: monthlyMins, dualHa: dualHa },
+        {
+          turnsK: K,
+          turnSec: turnSec,
+          cachePct: cachePct,
+          videoOn: videoOn,
+          standbyPct: standbyPct,
+          monthlyMins: monthlyMins,
+          dualHa: dualHa,
+          peakConcurrency: peakC,
+          utilizationU: utilU,
+          gpuSku: gpuSku
+        },
         data.pricing_tracks.self_hosted
       );
 
@@ -1131,18 +1392,37 @@
         "val-turnsec": turnSec + " s/turn (" + calc.callMins.toFixed(1) + " min total)",
         "val-cache": cachePct + "%",
         "val-standby": standbyPct + "%",
-        "val-monthly": Math.round(monthlyMins / 1000) + "k min/mo"
+        "val-monthly": Math.round(monthlyMins / 1000) + "k min/mo",
+        "val-cpeak": peakC > 0 ? (peakC + " streams") : "Auto (from volume)",
+        "val-util": utilU + "%"
       } : {
         "val-turns": K + " 轮",
         "val-turnsec": turnSec + " 秒/轮（总计 " + calc.callMins.toFixed(1) + " 分钟）",
         "val-cache": cachePct + "%",
         "val-standby": standbyPct + "%",
-        "val-monthly": Math.round(monthlyMins / 10000) + " 万分钟/月"
+        "val-monthly": Math.round(monthlyMins / 10000) + " 万分钟/月",
+        "val-cpeak": peakC > 0 ? (peakC + " 路峰值") : "按月量自动推算",
+        "val-util": utilU + "%"
       };
       Object.keys(lblMap).forEach(function (id) {
         var el = doc.getElementById(id);
         if (el) el.textContent = lblMap[id];
       });
+
+      if (tcoCapNote) {
+        if (gpuSku !== "default" || peakC > 0) {
+          var prof = GPU_SKU_PROFILES[calc.skuKey] || GPU_SKU_PROFILES.default;
+          tcoCapNote.textContent = L.tcoCapSummary(
+            calc.nodesRequired,
+            calc.effectiveCapMins,
+            calc.utilizationU,
+            IS_EN ? prof.quantNote_en : prof.quantNote_zh
+          );
+          tcoCapNote.hidden = false;
+        } else {
+          tcoCapNote.hidden = true;
+        }
+      }
 
       var rows = [
         {
@@ -1265,7 +1545,7 @@
       }
     }
 
-    [inTurns, inTurnSec, inCache, inVideo, inStandby, inMonthly, inHa].forEach(function (ctrl) {
+    [inTurns, inTurnSec, inCache, inVideo, inStandby, inMonthly, inHa, inCpeak, inUtil, inGpuSku].forEach(function (ctrl) {
       if (!ctrl) return;
       ctrl.addEventListener("input", updateCalculator);
       ctrl.addEventListener("change", updateCalculator);
@@ -2391,11 +2671,212 @@
     }
   }
 
-  /* ---------------- Initialize All 6 Tabs & Hash/Query Routing ---------------- */
+  /* ---------------- Optional Tab 3b: Datasets & Benchmarks Search (v3.0 SSOT) ---------------- */
+
+  function mountDatasetsTab() {
+    if (!HAS_DATASETS_TAB) return;
+    var panel = doc.getElementById("tab-datasets");
+    if (!panel) return;
+    clear(panel);
+
+    var dsList = data.datasets_benchmarks;
+    var h2 = doc.createElement("h2");
+    h2.className = "eco-subsec-title";
+    h2.textContent = L.dsTitle + " (" + dsList.length + ")";
+    panel.appendChild(h2);
+
+    var tb = doc.createElement("div");
+    tb.className = "wb-toolbar";
+
+    var dsSearch = doc.createElement("input");
+    dsSearch.id = "ds-q";
+    dsSearch.className = "wb-search";
+    dsSearch.type = "search";
+    dsSearch.autocomplete = "off";
+    dsSearch.placeholder = L.dsSearchPh;
+    tb.appendChild(dsSearch);
+
+    var dsType = doc.createElement("select");
+    dsType.id = "ds-type";
+    dsType.className = "wb-select";
+    L.dsTypes.forEach(function (pair) {
+      var o = doc.createElement("option");
+      o.value = pair[0];
+      o.textContent = pair[1];
+      dsType.appendChild(o);
+    });
+    tb.appendChild(dsType);
+
+    var dsTrack = doc.createElement("select");
+    dsTrack.id = "ds-track";
+    dsTrack.className = "wb-select";
+    var allTr = doc.createElement("option");
+    allTr.value = "ALL";
+    allTr.textContent = L.dsAllTracks;
+    dsTrack.appendChild(allTr);
+    var seenTracks = Object.create(null);
+    for (var ti = 0; ti < dsList.length; ti++) {
+      var trVal = String(dsList[ti].track || dsList[ti].domain || "").trim();
+      if (trVal && !seenTracks[trVal]) {
+        seenTracks[trVal] = true;
+        var optT = doc.createElement("option");
+        optT.value = trVal;
+        optT.textContent = trVal;
+        dsTrack.appendChild(optT);
+      }
+    }
+    tb.appendChild(dsTrack);
+
+    var dsLic = doc.createElement("select");
+    dsLic.id = "ds-lic";
+    dsLic.className = "wb-select";
+    L.dsLicenses.forEach(function (pair) {
+      var o = doc.createElement("option");
+      o.value = pair[0];
+      o.textContent = pair[1];
+      dsLic.appendChild(o);
+    });
+    tb.appendChild(dsLic);
+    panel.appendChild(tb);
+
+    var dsTombstone = doc.createElement("div");
+    dsTombstone.id = "ds-tombstone-alert";
+    dsTombstone.className = "eco-workload-bar";
+    dsTombstone.setAttribute("role", "status");
+    dsTombstone.hidden = true;
+    panel.appendChild(dsTombstone);
+
+    var dsStatus = doc.createElement("div");
+    dsStatus.id = "ds-status";
+    dsStatus.className = "wb-status";
+    dsStatus.setAttribute("aria-live", "polite");
+    panel.appendChild(dsStatus);
+
+    var wrap = doc.createElement("div");
+    wrap.className = "table-wrap";
+    wrap.setAttribute("tabindex", "0");
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", L.dsTitle);
+    var tbl = doc.createElement("table");
+    tbl.className = "eco-table";
+    var thead = doc.createElement("thead");
+    var trh = doc.createElement("tr");
+    L.dsCols.forEach(function (col) {
+      var th = doc.createElement("th");
+      th.scope = "col";
+      th.textContent = col;
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    var tbody = doc.createElement("tbody");
+    tbody.id = "ds-body";
+    tbl.appendChild(thead);
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    panel.appendChild(wrap);
+
+    function renderDatasets() {
+      clear(tbody);
+      var q = norm(dsSearch.value);
+      var hits = filterDatasetsBenchmarks(dsList, {
+        query: dsSearch.value,
+        type: dsType.value,
+        track: dsTrack.value,
+        license: dsLic.value
+      });
+      dsStatus.textContent = L.dsStatus(hits.length, dsList.length);
+
+      var b46Mention = q.indexOf("b46") !== -1;
+      var tombstones = data.datasets_tombstones && typeof data.datasets_tombstones === "object" ? data.datasets_tombstones : null;
+      if (b46Mention) {
+        var customMsg = tombstones && tombstones.B46
+          ? (IS_EN ? (tombstones.B46.note_en || tombstones.B46.note || L.dsB46Tombstone) : (tombstones.B46.note_zh || tombstones.B46.note || L.dsB46Tombstone))
+          : L.dsB46Tombstone;
+        dsTombstone.textContent = customMsg;
+        dsTombstone.hidden = false;
+      } else {
+        dsTombstone.hidden = true;
+      }
+
+      for (var i = 0; i < hits.length; i++) {
+        var it = hits[i];
+        var tr = doc.createElement("tr");
+
+        var tdId = doc.createElement("td");
+        var codeId = doc.createElement("code");
+        codeId.textContent = it.id || "—";
+        tdId.appendChild(codeId);
+        tr.appendChild(tdId);
+
+        var tdType = doc.createElement("td");
+        var itType = norm(it.type || it.kind || (String(it.id || "").toUpperCase().indexOf("B") === 0 ? "benchmark" : "corpus"));
+        tdType.textContent = itType === "benchmark" ? (IS_EN ? "Benchmark" : "基准") : (IS_EN ? "Corpus" : "语料");
+        tr.appendChild(tdType);
+
+        var tdName = doc.createElement("td");
+        var strong = doc.createElement("strong");
+        strong.textContent = IS_EN ? (it.name_en || it.name || it.name_zh || "") : (it.name_zh || it.name || it.name_en || "");
+        tdName.appendChild(strong);
+        var descTxt = IS_EN ? (it.plain_en || it.desc_en || it.summary_en || "") : (it.plain_zh || it.desc_zh || it.summary_zh || "");
+        if (descTxt) {
+          var dDiv = doc.createElement("div");
+          dDiv.className = "gl-en";
+          dDiv.textContent = descTxt;
+          tdName.appendChild(dDiv);
+        }
+        tr.appendChild(tdName);
+
+        var tdScale = doc.createElement("td");
+        tdScale.textContent = [it.scale || "", it.languages || ""].filter(Boolean).join(" · ") || "—";
+        tr.appendChild(tdScale);
+
+        var tdTr = doc.createElement("td");
+        tdTr.textContent = it.track || it.domain || "—";
+        tr.appendChild(tdTr);
+
+        var tdLic = doc.createElement("td");
+        var lLight = norm(it.license_light || it.light || "yellow");
+        var pill = doc.createElement("span");
+        pill.className = "eco-pill eco-pill--" + (lLight === "green" ? "green" : (lLight === "red" ? "red" : "yellow"));
+        pill.textContent = it.license || lLight;
+        tdLic.appendChild(pill);
+        tr.appendChild(tdLic);
+
+        var tdCh = doc.createElement("td");
+        var chHref = resolveDynamicLinkHref(
+          { chapter_key: it.chapter_key || "", href: it.chapter_href || "" },
+          data.chapter_links,
+          ASSET_PREFIX,
+          REPO_PREFIX,
+          IS_EN
+        );
+        if (chHref && isSafeHref(chHref)) {
+          var a = doc.createElement("a");
+          a.href = chHref;
+          a.textContent = it.chapter_ref || L.gotoChapter;
+          tdCh.appendChild(a);
+        } else {
+          tdCh.textContent = it.chapter_ref || "—";
+        }
+        tr.appendChild(tdCh);
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    dsSearch.addEventListener("input", renderDatasets);
+    dsType.addEventListener("change", renderDatasets);
+    dsTrack.addEventListener("change", renderDatasets);
+    dsLic.addEventListener("change", renderDatasets);
+    renderDatasets();
+  }
+
+  /* ---------------- Initialize All Tabs & Hash/Query Routing ---------------- */
 
   mountWizardTab();
   mountPricingTab();
   mountSotaTab();
+  mountDatasetsTab();
   mountLicenseTab();
   mountMetricsTab();
   mountReposAndLifecycleTab();

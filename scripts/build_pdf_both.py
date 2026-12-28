@@ -83,6 +83,7 @@ def cleanup_dist_temp_files(
         "printed-*.pdf",
         "validated-*.pdf",
         "combined*.html",
+        ".combined-*.html",
     ]
     if not keep_drafts:
         patterns.insert(0, "draft-*.pdf")
@@ -91,7 +92,13 @@ def cleanup_dist_temp_files(
     seen: set[Path] = set()
     for pattern in patterns:
         for candidate in sorted(target_dir.glob(pattern)):
-            if not re.fullmatch(r"(?:printed|validated)-(?:en-)?[0-9]+\.pdf|combined(?:_en)?\.html|draft-(?:zh|en)\.pdf", candidate.name):
+            if not re.fullmatch(
+                r"(?:printed|validated)-(?:en-)?[0-9]+\.pdf"
+                r"|combined(?:_en)?(?:_vol[0-8])?\.html"
+                r"|\.combined-(?:zh|en)-[A-Za-z0-9_.-]+-[0-9]+(?:-[A-Za-z0-9_.-]+)?\.html"
+                r"|draft-(?:zh|en)(?:-vol[0-8])?\.pdf",
+                candidate.name,
+            ):
                 continue
             if candidate in seen or not candidate.is_file():
                 continue
@@ -147,16 +154,22 @@ def _replace_pair(staged: Path, names: list[str], output: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from pypdf import PdfReader
     from scripts.build_pdf import (
         DEFAULT_PDF_VOLUME,
         THREE_VOLUME_KEYS,
         VOLUME_CHOICES,
+        _resolve_volume_min_pages,
+        active_or_default_volume_keys,
+        normalize_pdf_volume,
         pdf_source_digest,
+        update_pdf_manifest_entry,
         volume_pdf_filename,
         volume_sync_default_filename,
     )
     from scripts.build_pdf_en import pdf_en_source_digest
-    from scripts.manifest_utils import load_manifest
+    from scripts.manifest_utils import active_volume_keys, load_manifest
+    from scripts.pdf_input_identity import PDFInputIdentity
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-date", default=None)
@@ -164,8 +177,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--volume",
         choices=VOLUME_CHOICES,
-        default=DEFAULT_PDF_VOLUME,
-        help="Target hardcover volume (vol1_core|vol2_frontiers_handbooks|vol3_workbook_reference|all|legacy)",
+        default=None,
+        help="Target hardcover volume (all|vol0..vol8|v3 9-volume keys|legacy v2 keys|legacy)",
     )
     parser.add_argument(
         "--workers",
@@ -188,13 +201,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.skip_if_unchanged:
         base_passthrough.append("--skip-if-unchanged")
 
-    volumes = list(THREE_VOLUME_KEYS) if args.volume == "all" else [args.volume]
+    manifest = load_manifest()
+    active_keys = active_volume_keys(manifest) or active_or_default_volume_keys(manifest)
+    raw_vol = args.volume if args.volume is not None else active_keys[0]
+    volumes = list(active_keys) if raw_vol == "all" else [normalize_pdf_volume(raw_vol, manifest)]
     started = time.monotonic()
 
     DIST_DIR.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=DIST_DIR, prefix=".pair-") as temp:
+    with tempfile.TemporaryDirectory(dir=DIST_DIR, prefix=f".pair-{os.getpid()}-") as temp:
         staged = Path(temp)
-        manifest = load_manifest()
         stage_args: list[str] = []
         before_digests: list[tuple[str, str]] = []
         staged_names: list[str] = []
@@ -217,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
 
         jobs: list[tuple[str, list[str], str]] = []
         for vol in volumes:
-            vol_min_pages = args.min_pages if (len(volumes) == 1 or vol == "vol1_core") else min(args.min_pages, 20)
+            vol_min_pages = _resolve_volume_min_pages(manifest, vol, args.min_pages, len(volumes))
             vol_args = [*base_passthrough, "--volume", vol, *stage_args]
             if vol_min_pages != 1:
                 vol_args += ["--min-pages", str(vol_min_pages)]
@@ -244,6 +259,32 @@ def main(argv: list[str] | None = None) -> int:
                     raise RuntimeError("Publication inputs changed during bilingual build")
 
             publish_pair(staged, staged_names, DIST_DIR, verify=verify_inputs)
+            if (DIST_DIR / "PDF_MANIFEST.json").is_file():
+                with publication_lock(DIST_DIR):
+                    for vol in volumes:
+                        for is_en in (False, True):
+                            primary = DIST_DIR / volume_pdf_filename(manifest, vol, english=is_en)
+                            if not primary.is_file():
+                                continue
+                            synced_name = volume_sync_default_filename(manifest, vol, english=is_en)
+                            synced = (DIST_DIR / synced_name) if synced_name else None
+                            try:
+                                reader = PdfReader(str(primary))
+                                ident = PDFInputIdentity.from_metadata(reader.metadata or {})
+                                pages_cnt = len(reader.pages)
+                            except Exception:
+                                continue
+                            update_pdf_manifest_entry(
+                                DIST_DIR,
+                                manifest=manifest,
+                                volume=vol,
+                                english=is_en,
+                                pdf_path=primary,
+                                pages=pages_cnt,
+                                identity=ident,
+                                creator_tool="scripts/build_pdf_en.py" if is_en else "scripts/build_pdf.py",
+                                sync_default_path=synced,
+                            )
 
     total = time.monotonic() - started
     failed = [r[0] for r in results if r[1] != 0]

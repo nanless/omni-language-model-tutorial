@@ -45,6 +45,8 @@
     zh: {
       all: "全部",
       allLabs: "全部实验",
+      allVols: "全部分卷",
+      volFilterPrefix: "按分卷筛选：",
       labFilterPrefix: "按交互实验筛选：",
       plainBadge: "白话一句懂",
       formalLabel: "正式定义：",
@@ -80,6 +82,8 @@
     en: {
       all: "All",
       allLabs: "All Labs",
+      allVols: "All Volumes",
+      volFilterPrefix: "Filter by volume:",
       labFilterPrefix: "Filter by interactive lab:",
       plainBadge: "Plain-English Takeaway",
       formalLabel: "Formal definition: ",
@@ -150,22 +154,23 @@
     return map;
   })();
 
-  var FALLBACK_LAB_FILES = {
-    lab01: { badge: "Lab 1", file: "assets/readme/lab/lab01_mel_rvq_codec.html" },
-    lab02: { badge: "Lab 2", file: "assets/readme/lab/lab02_delay_pattern_tmrope.html" },
-    lab03: { badge: "Lab 3", file: "assets/readme/lab/lab03_flow_matching_ode.html" },
-    lab04: { badge: "Lab 4", file: "assets/readme/lab/lab04_duplex_latency_bargein.html" },
-    lab05: { badge: "Lab 5", file: "assets/readme/lab/lab05_grpo_diffro_alignment.html" },
-    lab06: { badge: "Lab 6", file: "assets/readme/lab/lab06_quantization_vram_spatial.html" },
-    sim01: { badge: "Sim-01", file: "assets/readme/lab/sim01_math_sampling_stft_rope.html" },
-    sim02: { badge: "Sim-02", file: "assets/readme/lab/sim02_frontend_mel_rf.html" },
-    sim04: { badge: "Sim-04", file: "assets/readme/lab/sim04_ctc_rnnt_lattice.html" },
-    sim09: { badge: "Sim-09", file: "assets/readme/lab/sim09_data_mix_replay.html" },
-    sim12: { badge: "Sim-12", file: "assets/readme/lab/sim12_wer_cer_mer_diff.html" },
-    sim13: { badge: "Sim-13", file: "assets/readme/lab/sim13_watermark_privacy.html" },
-    sim14: { badge: "Sim-14", file: "assets/readme/lab/sim14_masked_diffusion_lm.html" },
-    sim16: { badge: "Sim-16", file: "assets/readme/lab/sim16_av_lipsync_estop.html" }
-  };
+  function normalizeVolumeKey(rawVol) {
+    var s = normalizeText(rawVol).replace(/\s+/g, "");
+    if (!s || s === "all" || s === "全部") return "";
+    var m = s.match(/^(?:vol\.?|v|卷)?([0-8])(?:[_-].*)?$/);
+    return m ? ("vol" + m[1]) : "";
+  }
+
+  function formatVolumeBadge(volKey) {
+    var m = String(volKey || "").match(/^vol(\d+)$/i);
+    return m ? ("Vol." + m[1]) : "";
+  }
+
+  function ensureEnglishLabLang(url, lang) {
+    if (!url || lang !== "en") return url;
+    if (/[?&]lang=/.test(url)) return url;
+    return url + (url.indexOf("?") === -1 ? "?lang=en" : "&lang=en");
+  }
 
   /* ---------------- Smart Tokenizer, Stopwords, 2-gram & Ranking ---------------- */
 
@@ -308,16 +313,18 @@
     return Math.round(score * 10) / 10;
   }
 
-  function resolveLabMeta(labId, data, lang) {
+  function resolveLabMeta(labId, data, lang, repoPrefix) {
     var lid = String(labId || "").toLowerCase().trim();
     if (!lid) return null;
-    var lookup = data && data.labs_lookup ? data.labs_lookup : null;
-    var info = lookup && lookup[lid] ? lookup[lid] : FALLBACK_LAB_FILES[lid];
-    if (!info) return null;
+    var lookup = data && data.labs_lookup && typeof data.labs_lookup === "object" ? data.labs_lookup : null;
+    var info = lookup ? lookup[lid] : null;
+    if (!info || typeof info !== "object") return null;
+    var prefix = repoPrefix || "../";
     var relFile = String(info.file || "").replace(/^\/+/, "");
-    var href = lang === "en"
-      ? (info.url_en || (relFile ? "../" + relFile + "?lang=en" : ""))
-      : (info.url_zh || (relFile ? "../" + relFile : ""));
+    var rawHref = lang === "en"
+      ? (info.url_en || (relFile ? (prefix + relFile) : ""))
+      : (info.url_zh || (relFile ? (prefix + relFile) : ""));
+    var href = ensureEnglishLabLang(rawHref, lang);
     return {
       id: lid,
       badge: info.badge || lid.toUpperCase(),
@@ -361,6 +368,7 @@
         ref: t.ref || "",
         url: t.url || "",
         cat: t.cat || "frontend",
+        volume: normalizeVolumeKey(t.volume),
         initial: t.initial || "#",
         relatedLabs: labs,
         titleNorm: normalizeText(title),
@@ -394,6 +402,7 @@
         ref: col.chapters || "",
         url: col.url || "",
         cat: "symbols",
+        volume: normalizeVolumeKey(col.volume),
         initial: col.initial || "#",
         relatedLabs: [],
         titleNorm: normalizeText(colTitle),
@@ -441,6 +450,7 @@
         ref: sym.ref || "",
         url: sym.url || "",
         cat: "symbols",
+        volume: normalizeVolumeKey(sym.volume || (ssotMatch && ssotMatch.volume)),
         initial: sym.initial || "#",
         relatedLabs: [],
         titleNorm: normalizeText(symTitle),
@@ -461,6 +471,7 @@
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       if (state.cat && state.cat !== "all" && it.cat !== state.cat) continue;
+      if (state.vol && state.vol !== "ALL" && it.volume !== state.vol) continue;
       if (state.letter && state.letter !== "ALL" && it.initial !== state.letter) continue;
       if (state.lab && state.lab !== "ALL") {
         if (!Array.isArray(it.relatedLabs) || it.relatedLabs.indexOf(state.lab) === -1) continue;
@@ -484,6 +495,7 @@
       escHtml: escHtml,
       isSafeHref: isSafeHref,
       normalizeText: normalizeText,
+      normalizeVolumeKey: normalizeVolumeKey,
       tokenizeGlossaryQuery: tokenizeGlossaryQuery,
       cjkBigrams: cjkBigrams,
       buildGlossaryItems: buildGlossaryItems,
@@ -512,6 +524,11 @@
 
   var LANG = detectLang();
   var L = I18N[LANG] || I18N.zh;
+  var ASSET_PREFIX = (doc.documentElement && doc.documentElement.hasAttribute("data-asset-prefix"))
+    ? (doc.documentElement.dataset.assetPrefix || "")
+    : "";
+  var REPO_META = doc.querySelector('meta[name="omni-repo-root"]');
+  var REPO_PREFIX = (REPO_META && REPO_META.getAttribute("content")) || (ASSET_PREFIX + "../");
 
   function injectScopedStyles() {
     if (doc.getElementById("omni-glossary-v2-style")) return;
@@ -534,12 +551,23 @@
   injectScopedStyles();
 
   var searchInput = doc.getElementById("gl-search");
+  var volRow = doc.getElementById("gl-vols");
   var catRow = doc.getElementById("gl-cats");
   var letterRow = doc.getElementById("gl-letters");
   var labRow = doc.getElementById("gl-labs");
   var statusEl = doc.getElementById("gl-status");
   var gridEl = doc.getElementById("gl-grid");
   var rulesEl = doc.getElementById("gl-rules-body");
+
+  if (!volRow && catRow && catRow.parentNode) {
+    volRow = doc.createElement("div");
+    volRow.id = "gl-vols";
+    volRow.className = "wb-chips";
+    volRow.setAttribute("role", "group");
+    volRow.setAttribute("aria-label", L.volFilterPrefix);
+    volRow.hidden = true;
+    catRow.parentNode.insertBefore(volRow, catRow);
+  }
 
   if (!labRow && letterRow && letterRow.parentNode) {
     labRow = doc.createElement("div");
@@ -555,6 +583,7 @@
 
   var state = {
     cat: "all",
+    vol: "ALL",
     letter: "ALL",
     lab: "ALL",
     q: "",
@@ -664,18 +693,35 @@
 
   var ALL_ITEMS = buildGlossaryItems(data, LANG);
 
+  var AVAILABLE_VOLS = (function () {
+    var counts = Object.create(null);
+    for (var i = 0; i < ALL_ITEMS.length; i++) {
+      var vk = ALL_ITEMS[i].volume;
+      if (vk) counts[vk] = (counts[vk] || 0) + 1;
+    }
+    return Object.keys(counts)
+      .sort(function (a, b) {
+        return Number(a.slice(3)) - Number(b.slice(3));
+      })
+      .map(function (vk) {
+        return { id: vk, label: formatVolumeBadge(vk), count: counts[vk] };
+      });
+  })();
+
   var AVAILABLE_LABS = (function () {
     var counts = Object.create(null);
     for (var i = 0; i < ALL_ITEMS.length; i++) {
       var rl = ALL_ITEMS[i].relatedLabs || [];
       for (var j = 0; j < rl.length; j++) {
+        var meta = resolveLabMeta(rl[j], data, LANG, REPO_PREFIX);
+        if (!meta) continue;
         counts[rl[j]] = (counts[rl[j]] || 0) + 1;
       }
     }
     return Object.keys(counts)
       .sort()
       .map(function (id) {
-        var meta = resolveLabMeta(id, data, LANG);
+        var meta = resolveLabMeta(id, data, LANG, REPO_PREFIX);
         return {
           id: id,
           badge: meta ? meta.badge : id.toUpperCase(),
@@ -703,6 +749,46 @@
     scheduleMathTypeset([rulesEl], 16);
   }
 
+  function renderVolumeFilters() {
+    if (!volRow) return;
+    clear(volRow);
+    if (!AVAILABLE_VOLS.length) {
+      volRow.hidden = true;
+      return;
+    }
+    volRow.hidden = false;
+    var label = doc.createElement("span");
+    label.className = "gl-lab-filter-label";
+    label.textContent = L.volFilterPrefix;
+    volRow.appendChild(label);
+
+    var allBtn = doc.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "wb-chip" + (state.vol === "ALL" ? " is-active" : "");
+    allBtn.setAttribute("aria-pressed", state.vol === "ALL" ? "true" : "false");
+    allBtn.textContent = L.allVols;
+    allBtn.addEventListener("click", function () {
+      state.vol = "ALL";
+      render();
+    });
+    volRow.appendChild(allBtn);
+
+    for (var i = 0; i < AVAILABLE_VOLS.length; i++) {
+      (function (vItem) {
+        var btn = doc.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (state.vol === vItem.id ? " is-active" : "");
+        btn.setAttribute("aria-pressed", state.vol === vItem.id ? "true" : "false");
+        btn.textContent = vItem.label + " (" + vItem.count + ")";
+        btn.addEventListener("click", function () {
+          state.vol = vItem.id;
+          render();
+        });
+        volRow.appendChild(btn);
+      })(AVAILABLE_VOLS[i]);
+    }
+  }
+
   function renderCategoryButtons() {
     if (!catRow) return;
     clear(catRow);
@@ -711,7 +797,7 @@
       (function (catInfo) {
         var cnt = filterAndRankGlossary(
           ALL_ITEMS,
-          { cat: catInfo.id, letter: "ALL", lab: state.lab, q: state.q },
+          { cat: catInfo.id, vol: state.vol, letter: "ALL", lab: state.lab, q: state.q },
           LANG
         ).length;
         var btn = doc.createElement("button");
@@ -811,6 +897,7 @@
       resetBtn.textContent = L.resetFilters;
       resetBtn.addEventListener("click", function () {
         state.cat = "all";
+        state.vol = "ALL";
         state.letter = "ALL";
         state.lab = "ALL";
         state.q = "";
@@ -846,6 +933,12 @@
         b2.className = "gl-badge";
         b2.textContent = item.subBadge;
         badges.appendChild(b2);
+      }
+      if (item.volume) {
+        var bVol = doc.createElement("span");
+        bVol.className = "gl-badge";
+        bVol.textContent = formatVolumeBadge(item.volume);
+        badges.appendChild(bVol);
       }
       head.appendChild(badges);
 
@@ -889,7 +982,7 @@
         var labLinksRow = doc.createElement("div");
         labLinksRow.className = "gl-lab-row";
         for (var li = 0; li < item.relatedLabs.length; li++) {
-          var meta = resolveLabMeta(item.relatedLabs[li], data, LANG);
+          var meta = resolveLabMeta(item.relatedLabs[li], data, LANG, REPO_PREFIX);
           if (meta && isSafeHref(meta.url)) {
             var aLab = doc.createElement("a");
             aLab.className = "gl-lab-btn";
@@ -921,6 +1014,7 @@
   }
 
   function render(typesetDebounceMs) {
+    renderVolumeFilters();
     renderCategoryButtons();
     renderLetters();
     renderLabFilters();
@@ -932,6 +1026,7 @@
     var h = (root.location && root.location.hash ? root.location.hash : "").replace(/^#/, "");
     if (!h) return;
     state.cat = "all";
+    state.vol = "ALL";
     state.letter = "ALL";
     state.lab = "ALL";
     state.q = "";

@@ -3,69 +3,226 @@
 
   const PROGRESS_KEY = "omni_progress_v1";
   const TRACK_COMPAT_KEY = "omni_guided_track";
+  const RELEASES_FALLBACK_URL =
+    "https://github.com/nanless/omni-language-model-tutorial/releases/latest";
 
-  const TRACKS = {
-    weekend: {
-      id: "weekend",
-      label: "⚡ Weekend Overview (6 stops)",
-      entry: "00a_quickstart.html",
-      stops: [
-        "00a_quickstart.html",
-        "01_problem-definition.html",
-        "06_multistream-omni-architectures.html",
-        "09_full-duplex-dialogue.html",
-        "15_evaluation-benchmarks-selection.html",
-        "ecosystem.html",
+  /* ---------------- Dynamic SSOT Counts & Track Resolution ---------------- */
+
+  function readNestedValue(obj, dottedPath) {
+    if (!obj || typeof obj !== "object" || !dottedPath) return undefined;
+    if (Object.prototype.hasOwnProperty.call(obj, dottedPath)) {
+      return obj[dottedPath];
+    }
+    const parts = String(dottedPath).split(".");
+    let cur = obj;
+    for (let i = 0; i < parts.length; i += 1) {
+      if (!cur || typeof cur !== "object" || !Object.prototype.hasOwnProperty.call(cur, parts[i])) {
+        return undefined;
+      }
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  function resolveSsotCount(key) {
+    const ssot = window.OMNI_COUNTS_SSOT;
+    const pdfManifest = window.OMNI_PDF_MANIFEST;
+    if (key === "pdf_volumes_count" && pdfManifest && Array.isArray(pdfManifest.volumes)) {
+      const enVols = pdfManifest.volumes.filter(
+        (v) => v && v.lang === "en" && v.role !== "compat_default"
+      );
+      if (enVols.length > 0) return enVols.length;
+    }
+    if (!ssot || typeof ssot !== "object") return undefined;
+
+    const aliasMap = {
+      chapters_total: ["documents.chapters_en", "chapters_total", "chapters_en"],
+      exercise_books_total: ["documents.exercise_books_en", "exercise_books_total"],
+      research_handbooks_total: ["documents.research_handbooks_en", "research_handbooks_total"],
+      svg_pairs_total: ["figures.bilingual_svg_pairs", "svg_pairs_total"],
+      svg_arch_pairs_total: ["figures.bilingual_svg_arch_pairs", "svg_arch_pairs_total"],
+      active_labs_total: ["interactive_tools.active_browser_tools", "active_labs_total"],
+      micro_toys_total: ["code_and_workshops.micro_toys", "micro_toys_total"],
+      workshops_total: ["code_and_workshops.workshops", "workshops_total"],
+      datasets_benchmarks_active: [
+        "upstream_and_data.datasets_benchmarks_active_total",
+        "datasets_benchmarks_active",
       ],
-    },
-    agent: {
-      id: "agent",
-      label: "🛠️ Build a Voice Agent (12 stops)",
-      entry: "00a_quickstart.html",
-      stops: [
-        "00a_quickstart.html",
-        "01_problem-definition.html",
-        "02_acoustic-frontends-ssl.html",
-        "03_neural-codecs-tokenizers.html",
-        "04_asr-translation-speaker.html",
-        "05_tts-speech-generation.html",
-        "06_multistream-omni-architectures.html",
-        "09_full-duplex-dialogue.html",
-        "10_voice-agent-engineering.html",
-        "14_streaming-serving-edge.html",
-        "15_evaluation-benchmarks-selection.html",
-        "research/07_capstone_voice_agent_and_omni_sft.html",
-      ],
-    },
-    research: {
-      id: "research",
-      label: "🔬 Research Deep Dive (26 chapters)",
-      entry: "00_math-foundations.html",
-      stops: [
-        "00_math-foundations.html",
-        "01_problem-definition.html",
-        "02_acoustic-frontends-ssl.html",
-        "03_neural-codecs-tokenizers.html",
-        "04_asr-translation-speaker.html",
-        "05_tts-speech-generation.html",
-        "06_multistream-omni-architectures.html",
-        "07_audio-understanding-reasoning.html",
-        "08_music-sfx-av-generation.html",
-        "09_full-duplex-dialogue.html",
-        "10_voice-agent-engineering.html",
-        "11_data-engineering-and-multimodal-pretraining.html",
-        "12_multimodal-sft-and-preference.html",
-        "13_audio-reinforcement-learning.html",
-        "14_streaming-serving-edge.html",
-        "15_evaluation-benchmarks-selection.html",
-        "16_safety-watermarking-privacy.html",
-        "17_continuous-and-diffusion-audio-lm.html",
-        "18_spatial-array-enhancement-bridge.html",
-        "19_embodied-av-avatars-gui-agents.html",
-        "20_clinical-neuro-and-scientific-acoustics.html",
-      ],
-    },
+      upstream_locked_repos: ["upstream_and_data.upstream_locked_repos", "upstream_locked_repos"],
+      architecture_exhibits: ["architectures.exhibits_total", "architecture_exhibits_total", "architecture_exhibits"],
+      architecture_exhibits_total: ["architectures.exhibits_total", "architecture_exhibits_total", "architecture_exhibits"],
+    };
+
+    const candidates = aliasMap[key] ? [key, ...aliasMap[key]] : [key];
+    for (let i = 0; i < candidates.length; i += 1) {
+      const val = readNestedValue(ssot, candidates[i]);
+      if (typeof val === "number" && Number.isFinite(val)) return val;
+    }
+    return undefined;
+  }
+
+  function hydrateSsotCounts() {
+    if (!window.OMNI_COUNTS_SSOT && !window.OMNI_PDF_MANIFEST) return;
+    document.querySelectorAll("[data-ssot-count]").forEach((el) => {
+      const key = el.getAttribute("data-ssot-count");
+      if (!key) return;
+      const val = resolveSsotCount(key);
+      if (typeof val === "number" && Number.isFinite(val)) {
+        el.textContent = String(val);
+      }
+    });
+  }
+
+  function normalizeDynamicTracks(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const out = {};
+    let count = 0;
+    const entries = Array.isArray(raw)
+      ? raw.map((item) => [item && item.id, item])
+      : Object.keys(raw).map((k) => [k, raw[k]]);
+
+    for (let i = 0; i < entries.length; i += 1) {
+      const key = entries[i][0];
+      const item = entries[i][1];
+      if (!item || typeof item !== "object") continue;
+      const id = String(item.id || key || "").trim();
+      const rawStops = Array.isArray(item.stops)
+        ? item.stops
+        : Array.isArray(item.chapters)
+          ? item.chapters
+          : [];
+      if (!id || rawStops.length === 0) continue;
+      const stops = rawStops.map(String);
+      const entry =
+        typeof item.entry === "string" && item.entry.trim()
+          ? item.entry.trim()
+          : stops[0] || "00a_quickstart.html";
+      const label =
+        item.labelEn ||
+        item.label_en ||
+        item.label ||
+        item.shortEn ||
+        item.short_en ||
+        id;
+      out[id] = { id, label: String(label), entry, stops };
+      count += 1;
+    }
+    return count > 0 ? out : null;
+  }
+
+  function buildFallbackTracks(totalChapters) {
+    const researchCount =
+      typeof totalChapters === "number" && totalChapters > 0 ? totalChapters : 26;
+    return {
+      weekend: {
+        id: "weekend",
+        label: "⚡ Weekend Overview (6 stops)",
+        entry: "00a_quickstart.html",
+        stops: [
+          "00a_quickstart.html",
+          "01_problem-definition.html",
+          "06_multistream-omni-architectures.html",
+          "09_full-duplex-dialogue.html",
+          "15_evaluation-benchmarks-selection.html",
+          "ecosystem.html",
+        ],
+      },
+      agent: {
+        id: "agent",
+        label: "🛠️ Build a Voice Agent (12 stops)",
+        entry: "00a_quickstart.html",
+        stops: [
+          "00a_quickstart.html",
+          "01_problem-definition.html",
+          "02_acoustic-frontends-ssl.html",
+          "03_neural-codecs-tokenizers.html",
+          "04_asr-translation-speaker.html",
+          "05_tts-speech-generation.html",
+          "06_multistream-omni-architectures.html",
+          "09_full-duplex-dialogue.html",
+          "10_voice-agent-engineering.html",
+          "14_streaming-serving-edge.html",
+          "15_evaluation-benchmarks-selection.html",
+          "research/07_capstone_voice_agent_and_omni_sft.html",
+        ],
+      },
+      research: {
+        id: "research",
+        label: `🔬 Research Deep Dive (${researchCount} chapters)`,
+        entry: "00_math-foundations.html",
+        stops: [
+          "00_math-foundations.html",
+          "01_problem-definition.html",
+          "02_acoustic-frontends-ssl.html",
+          "03_neural-codecs-tokenizers.html",
+          "04_asr-translation-speaker.html",
+          "05_tts-speech-generation.html",
+          "06_multistream-omni-architectures.html",
+          "07_audio-understanding-reasoning.html",
+          "08_music-sfx-av-generation.html",
+          "09_full-duplex-dialogue.html",
+          "10_voice-agent-engineering.html",
+          "11_data-engineering-and-multimodal-pretraining.html",
+          "12_multimodal-sft-and-preference.html",
+          "13_audio-reinforcement-learning.html",
+          "14_streaming-serving-edge.html",
+          "15_evaluation-benchmarks-selection.html",
+          "16_safety-watermarking-privacy.html",
+          "17_continuous-and-diffusion-audio-lm.html",
+          "18_spatial-array-enhancement-bridge.html",
+          "19_embodied-av-avatars-gui-agents.html",
+          "20_clinical-neuro-and-scientific-acoustics.html",
+        ],
+      },
+    };
+  }
+
+  function resolveTotalChapters(tracksMap) {
+    const ssotCount = resolveSsotCount("documents.chapters_en");
+    if (typeof ssotCount === "number" && ssotCount > 0) return ssotCount;
+    if (window.OMNI_CHAPTER_TITLES && typeof window.OMNI_CHAPTER_TITLES === "object") {
+      const n = Object.keys(window.OMNI_CHAPTER_TITLES).length;
+      if (n > 0) return n;
+    }
+    if (tracksMap && typeof tracksMap === "object") {
+      let maxStops = 0;
+      Object.keys(tracksMap).forEach((k) => {
+        const len = tracksMap[k] && Array.isArray(tracksMap[k].stops) ? tracksMap[k].stops.length : 0;
+        if (len > maxStops) maxStops = len;
+      });
+      if (maxStops > 0) return maxStops;
+    }
+    const countNode = document.querySelector('[data-ssot-count="documents.chapters_en"]');
+    if (countNode) {
+      const parsed = parseInt((countNode.textContent || "").trim(), 10);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    return 26;
+  }
+
+  const HAS_DYNAMIC_TRACKS = Boolean(normalizeDynamicTracks(window.OMNI_SITE_TRACKS));
+  const TRACKS =
+    normalizeDynamicTracks(window.OMNI_SITE_TRACKS) ||
+    buildFallbackTracks(resolveTotalChapters(null));
+
+  const TRACK_ALIASES = {
+    sprint: "weekend",
+    builder: "agent",
+    full_research: "research",
+    weekend: "sprint",
+    agent: "builder",
+    research: "full_research",
   };
+
+  function findTrack(trackId) {
+    if (!trackId) return null;
+    if (TRACKS[trackId]) return TRACKS[trackId];
+    const alt = TRACK_ALIASES[trackId];
+    if (alt && TRACKS[alt]) return TRACKS[alt];
+    return null;
+  }
+
+  hydrateSsotCounts();
 
   function redirectMovedOverviewHash() {
     if (document.body.classList.contains("course-page")) {
@@ -88,6 +245,7 @@
           "course-tracks",
           "course-play",
           "course-roadmap",
+          "course-pdfs",
         ]);
         const keepPos = () => {
           const anchor = location.hash.slice(1);
@@ -218,25 +376,29 @@
       return;
     }
     const visited = extractVisitedList(prog);
-    const trackId = prog.track && TRACKS[prog.track] ? prog.track : "";
+    const track = findTrack(prog.track);
+    const trackId = track ? track.id : "";
     const lastPage = typeof prog.lastPage === "string" && prog.lastPage ? prog.lastPage : "";
     if (!trackId && !lastPage && visited.length === 0) {
       bar.hidden = true;
       return;
     }
 
-    const track = trackId ? TRACKS[trackId] : null;
-    const total = track ? track.stops.length : 26;
+    const totalChapters = resolveTotalChapters(TRACKS);
+    const total = track ? track.stops.length : totalChapters;
     const done = track
       ? track.stops.filter((s) => visited.includes(s)).length
-      : Math.min(26, visited.length);
+      : Math.min(totalChapters, visited.length);
     const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
 
     let nextHref = lastPage;
     if (!nextHref && track) {
       nextHref = track.stops.find((s) => !visited.includes(s)) || track.entry;
     }
-    if (!nextHref) nextHref = "00a_quickstart.html";
+    if (!nextHref) {
+      const firstTrack = TRACKS.weekend || TRACKS.zero_ramp || TRACKS[Object.keys(TRACKS)[0]];
+      nextHref = firstTrack ? firstTrack.entry : "00a_quickstart.html";
+    }
 
     const pillEl = document.getElementById("course-resume-track");
     const titleEl = document.getElementById("course-resume-title");
@@ -263,7 +425,9 @@
     bar.hidden = false;
 
     document.querySelectorAll("[data-track-card]").forEach((card) => {
-      card.classList.toggle("is-active-track", card.dataset.trackCard === trackId);
+      const cid = card.dataset.trackCard;
+      const active = cid === trackId || (cid && TRACK_ALIASES[cid] === trackId);
+      card.classList.toggle("is-active-track", Boolean(active));
     });
   }
 
@@ -280,8 +444,10 @@
   document.querySelectorAll("[data-start-track]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const tid = btn.dataset.startTrack;
-      const track = tid && TRACKS[tid] ? TRACKS[tid] : null;
-      const entry = btn.dataset.trackEntry || (track ? track.entry : "00a_quickstart.html");
+      const track = findTrack(tid);
+      const entry =
+        (HAS_DYNAMIC_TRACKS && track ? track.entry : btn.dataset.trackEntry) ||
+        (track ? track.entry : "00a_quickstart.html");
       if (track) {
         writeProgress({
           track: track.id,
@@ -292,6 +458,337 @@
       window.location.href = entry;
     });
   });
+
+  /* ---------------- Three-Tier PDF Download & Copy Command Hydration ---------------- */
+
+  function copyTextToClipboard(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return Promise.resolve(false);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(clean).then(
+        () => true,
+        () => fallbackCopyText(clean)
+      );
+    }
+    return Promise.resolve(fallbackCopyText(clean));
+  }
+
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      ta.style.pointerEvents = "none";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function flashButtonLabel(btn, successText, failText) {
+    if (!btn) return;
+    if (!btn.dataset.origLabel) {
+      btn.dataset.origLabel = btn.textContent || "";
+    }
+    const orig = btn.dataset.origLabel;
+    btn.textContent = successText;
+    if (btn._copyTimer) window.clearTimeout(btn._copyTimer);
+    btn._copyTimer = window.setTimeout(() => {
+      btn.textContent = orig;
+      btn._copyTimer = null;
+    }, 1800);
+    if (failText && successText === failText) {
+      btn.setAttribute("aria-label", failText);
+    }
+  }
+
+  function shortVolumeKey(entry) {
+    const raw = String((entry && (entry.volume || entry.id)) || "").trim();
+    const m = raw.match(/vol(\d+)/i);
+    if (m) return `vol${m[1]}`;
+    return raw || "vol1";
+  }
+
+  function formatMiB(bytes) {
+    if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes <= 0) return "";
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+  }
+
+  function resolvePdfHref(entry, mode) {
+    if (entry && typeof entry.url === "string" && /^https?:\/\//i.test(entry.url)) {
+      return { href: entry.url, external: true };
+    }
+    if (entry && typeof entry.download_url === "string" && /^https?:\/\//i.test(entry.download_url)) {
+      return { href: entry.download_url, external: true };
+    }
+    if (mode === "release-manifest") {
+      return { href: RELEASES_FALLBACK_URL, external: true };
+    }
+    if (entry && typeof entry.path === "string" && entry.path.trim()) {
+      const p = entry.path.trim().replace(/^\/+/, "");
+      return { href: `../${p}`, external: false };
+    }
+    if (entry && typeof entry.file === "string" && entry.file.trim()) {
+      return { href: `../dist/${entry.file.trim()}`, external: false };
+    }
+    return { href: RELEASES_FALLBACK_URL, external: true };
+  }
+
+  function partitionVolumesIntoTiers(volumes) {
+    const list = volumes.slice();
+    const hasVol0 = list.some((v) => shortVolumeKey(v) === "vol0");
+    if (hasVol0 || list.length > 3) {
+      const tier1 = [];
+      const tier2 = [];
+      const tier3 = [];
+      for (let i = 0; i < list.length; i += 1) {
+        const key = shortVolumeKey(list[i]);
+        const m = key.match(/^vol(\d+)$/);
+        const num = m ? parseInt(m[1], 10) : i;
+        if (num === 0) tier1.push(list[i]);
+        else if (num >= 1 && num <= 5) tier2.push(list[i]);
+        else tier3.push(list[i]);
+      }
+      return { tier1, tier2, tier3 };
+    }
+    return {
+      tier1: list.slice(0, 1),
+      tier2: list.slice(1, 2),
+      tier3: list.slice(2),
+    };
+  }
+
+  function createPdfCard(entry, lang, mode, selectedVols, onSelectionChange) {
+    const volKey = shortVolumeKey(entry);
+    const card = document.createElement("article");
+    card.className = "course-stage-card";
+
+    const head = document.createElement("div");
+    head.style.display = "flex";
+    head.style.flexWrap = "wrap";
+    head.style.justifyContent = "space-between";
+    head.style.alignItems = "center";
+    head.style.gap = "6px";
+
+    const badge = document.createElement("span");
+    badge.className = "course-stage-num";
+    badge.textContent = volKey.toUpperCase();
+    head.appendChild(badge);
+
+    const metaParts = [];
+    if (typeof entry.pages === "number" && Number.isFinite(entry.pages) && entry.pages > 0) {
+      metaParts.push(`${entry.pages} pages`);
+    }
+    const mib = formatMiB(entry.bytes);
+    if (mib) metaParts.push(mib);
+    if (typeof entry.source_digest === "string" && entry.source_digest.trim()) {
+      metaParts.push(`Digest ${entry.source_digest.trim().slice(0, 8)}`);
+    }
+    if (metaParts.length > 0) {
+      const meta = document.createElement("span");
+      meta.className = "course-hook-metric";
+      meta.textContent = metaParts.join(" · ");
+      head.appendChild(meta);
+    }
+    card.appendChild(head);
+
+    const h3 = document.createElement("h3");
+    const rawTitle = String(entry.title || entry.file || volKey);
+    const shortTitle = rawTitle.includes(" — ") ? rawTitle.split(" — ").slice(1).join(" — ") : rawTitle;
+    h3.textContent = shortTitle;
+    card.appendChild(h3);
+
+    const actions = document.createElement("div");
+    actions.className = "course-stage-links";
+
+    const target = resolvePdfHref(entry, mode);
+    const dlLink = document.createElement("a");
+    dlLink.setAttribute("href", target.href);
+    if (target.external) {
+      dlLink.setAttribute("target", "_blank");
+      dlLink.setAttribute("rel", "noopener noreferrer");
+    }
+    dlLink.textContent = target.external ? "Download on Releases ↗" : "Download PDF →";
+    actions.appendChild(dlLink);
+
+    const cmdBtn = document.createElement("button");
+    cmdBtn.type = "button";
+    cmdBtn.className = "course-resume-switch";
+    cmdBtn.style.padding = "2px 9px";
+    cmdBtn.style.fontSize = ".76rem";
+    cmdBtn.textContent = "Copy CLI cmd";
+    cmdBtn.addEventListener("click", () => {
+      const cmd = `python3 scripts/download_pdfs.py --vol ${volKey} --lang ${lang}`;
+      copyTextToClipboard(cmd).then((ok) => {
+        flashButtonLabel(cmdBtn, ok ? "Copied ✓" : "Copy manually", "Copy manually");
+      });
+    });
+    actions.appendChild(cmdBtn);
+
+    const pickLabel = document.createElement("label");
+    pickLabel.style.display = "inline-flex";
+    pickLabel.style.alignItems = "center";
+    pickLabel.style.gap = "4px";
+    pickLabel.style.fontSize = ".76rem";
+    pickLabel.style.color = "var(--quiet)";
+    pickLabel.style.cursor = "pointer";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = selectedVols.has(volKey);
+    checkbox.setAttribute("aria-label", `Add ${volKey} to batch download command`);
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) selectedVols.add(volKey);
+      else selectedVols.delete(volKey);
+      onSelectionChange();
+    });
+    pickLabel.appendChild(checkbox);
+    pickLabel.appendChild(document.createTextNode("Add to CLI"));
+    actions.appendChild(pickLabel);
+
+    card.appendChild(actions);
+    return card;
+  }
+
+  function initPdfDownloadZone() {
+    const cliCode = document.getElementById("pdf-cli-code");
+    const tiersRoot = document.getElementById("pdf-tiers-root");
+    const langBtns = [...document.querySelectorAll("[data-pdf-lang]")];
+    const allCmdBtn = document.querySelector("[data-pdf-cmd-all]");
+    const copyBtns = [...document.querySelectorAll("[data-copy-target]")];
+
+    if (!cliCode && !tiersRoot && langBtns.length === 0 && copyBtns.length === 0) {
+      return;
+    }
+
+    let activeLang = (tiersRoot && tiersRoot.dataset.lang) || "en";
+    const selectedVols = new Set();
+
+    function getDefaultVolForManifest() {
+      const manifest = window.OMNI_PDF_MANIFEST;
+      if (manifest && Array.isArray(manifest.volumes)) {
+        const vols = manifest.volumes.filter(
+          (v) => v && v.lang === activeLang && v.role !== "compat_default"
+        );
+        if (vols.length > 0) return shortVolumeKey(vols[0]);
+      }
+      return "vol1";
+    }
+
+    function updateCliCommand() {
+      if (!cliCode) return;
+      const volsList = selectedVols.size > 0 ? [...selectedVols] : [getDefaultVolForManifest()];
+      cliCode.textContent = `python3 scripts/download_pdfs.py --vol ${volsList.join(",")} --lang ${activeLang}`;
+    }
+
+    function renderPdfTiersFromManifest() {
+      if (!tiersRoot) return;
+      const manifest = window.OMNI_PDF_MANIFEST;
+      if (!manifest || !Array.isArray(manifest.volumes)) return;
+
+      const filtered = manifest.volumes.filter(
+        (v) => v && v.lang === activeLang && v.role !== "compat_default"
+      );
+      if (filtered.length === 0) return;
+
+      const mode = String(manifest.mode || "local");
+      const { tier1, tier2, tier3 } = partitionVolumesIntoTiers(filtered);
+      while (tiersRoot.firstChild) tiersRoot.removeChild(tiersRoot.firstChild);
+
+      if (tier1.length > 0) {
+        const g1 = document.createElement("div");
+        g1.className = "course-play-grid";
+        tier1.forEach((v) =>
+          g1.appendChild(createPdfCard(v, activeLang, mode, selectedVols, updateCliCommand))
+        );
+        tiersRoot.appendChild(g1);
+      }
+
+      if (tier2.length > 0) {
+        const g2 = document.createElement("div");
+        g2.className = "course-play-grid";
+        g2.style.marginTop = "12px";
+        tier2.forEach((v) =>
+          g2.appendChild(createPdfCard(v, activeLang, mode, selectedVols, updateCliCommand))
+        );
+        tiersRoot.appendChild(g2);
+      }
+
+      if (tier3.length > 0) {
+        const details = document.createElement("details");
+        details.style.marginTop = "12px";
+        details.style.background = "var(--card)";
+        details.style.border = "1px solid var(--line)";
+        details.style.borderRadius = "10px";
+        details.style.padding = "12px 16px";
+
+        const summary = document.createElement("summary");
+        summary.style.cursor = "pointer";
+        summary.style.fontWeight = "700";
+        summary.style.fontSize = ".9rem";
+        summary.style.color = "var(--ink)";
+        summary.textContent = `Show additional reference & workbook volumes (${tier3.length})`;
+        details.appendChild(summary);
+
+        const g3 = document.createElement("div");
+        g3.className = "course-play-grid";
+        g3.style.marginTop = "12px";
+        tier3.forEach((v) =>
+          g3.appendChild(createPdfCard(v, activeLang, mode, selectedVols, updateCliCommand))
+        );
+        details.appendChild(g3);
+        tiersRoot.appendChild(details);
+      }
+    }
+
+    for (const btn of copyBtns) {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-copy-target");
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        const text = targetEl ? targetEl.textContent : "";
+        copyTextToClipboard(text).then((ok) => {
+          flashButtonLabel(btn, ok ? "Copied ✓" : "Copy manually", "Copy manually");
+        });
+      });
+    }
+
+    if (allCmdBtn) {
+      allCmdBtn.addEventListener("click", () => {
+        const cmd = `python3 scripts/download_pdfs.py --all --lang ${activeLang}`;
+        if (cliCode) cliCode.textContent = cmd;
+        copyTextToClipboard(cmd).then((ok) => {
+          flashButtonLabel(allCmdBtn, ok ? "Copied full-set cmd ✓" : "Copy manually", "Copy manually");
+        });
+      });
+    }
+
+    for (const btn of langBtns) {
+      btn.addEventListener("click", () => {
+        const nextLang = btn.dataset.pdfLang;
+        if (nextLang !== "zh" && nextLang !== "en") return;
+        activeLang = nextLang;
+        selectedVols.clear();
+        for (const b of langBtns) {
+          const on = b.dataset.pdfLang === activeLang;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        }
+        if (tiersRoot) tiersRoot.dataset.lang = activeLang;
+        updateCliCommand();
+        renderPdfTiersFromManifest();
+      });
+    }
+
+    updateCliCommand();
+    renderPdfTiersFromManifest();
+  }
+
+  initPdfDownloadZone();
 
   if (!window.__omniAudioExclusiveBound) {
     window.__omniAudioExclusiveBound = true;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manifest-driven English A4 tagged PDF hardcover builder (3-volume + legacy).
+"""Manifest-driven English A4 tagged PDF hardcover builder (3-volume, 9-volume v3, and legacy).
 
 Uses offline MathJax 3.2.2 SVG + SRE 4.0.6 MathSpeak + Chrome --export-tagged-pdf
 + PDF/UA accessibility post-processing (/Formula, /ActualText, /LBody, /RoleMap, XMP)
@@ -8,12 +8,14 @@ Uses offline MathJax 3.2.2 SVG + SRE 4.0.6 MathSpeak + Chrome --export-tagged-pd
 Usage (from repository root):
     .venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-25
     .venv/bin/python scripts/build_pdf_en.py --volume all --build-date 2026-12-25
+    .venv/bin/python scripts/build_pdf_en.py --volume vol0 --build-date 2026-12-25
     .venv/bin/python scripts/build_pdf_en.py --html-only --build-date 2026-12-25
 """
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,18 +24,26 @@ if str(ROOT) not in sys.path:
 
 from scripts.build_pdf import (
     DEFAULT_PDF_VOLUME,
+    NINE_VOLUME_KEYS,
     OUT,
     THREE_VOLUME_KEYS,
     VOLUME_CHOICES,
+    _EN_FIGURE_PATH_RE,
     _build_single_volume,
     _resolve_build_date,
+    _resolve_volume_min_pages,
+    active_or_default_volume_keys,
     build_combined_html_for_edition,
     check_mathjax_assets,
+    normalize_pdf_volume,
     pdf_source_digest,
+    rewrite_en_figure_srcs,
+    update_pdf_manifest_entry,
 )
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import active_volume_keys, load_manifest, volume_pdf_gates
 
 SRC_EN = ROOT / "chapters_en"
+EN_FIGURE_REWRITE_RE = re.compile(r"(?<!papers/)\.\./figures/(?!papers/)")
 
 PDF_EN_EXTRA_CSS = """
 body {
@@ -50,13 +60,20 @@ mjx-container[jax="SVG"] svg text {
 """
 
 
+def rewrite_en_figure_path(raw: str) -> str:
+    """Rewrite authored ../figures/ paths to ../figures_en/ while never touching shared ../figures/papers/."""
+    return EN_FIGURE_REWRITE_RE.sub("../figures_en/", raw)
+
+
 def pdf_en_source_digest(
     manifest: dict | None = None,
     *,
     root: Path = ROOT,
     volume: str = DEFAULT_PDF_VOLUME,
 ) -> str:
-    return pdf_source_digest(manifest, root=root, volume=volume, english=True)
+    cfg = manifest if manifest is not None else load_manifest(root)
+    vol = normalize_pdf_volume(volume, cfg)
+    return pdf_source_digest(cfg, root=root, volume=vol, english=True)
 
 
 def build_combined_html_en(
@@ -66,14 +83,15 @@ def build_combined_html_en(
     volume: str = DEFAULT_PDF_VOLUME,
 ) -> tuple[str, list[dict]]:
     cfg = manifest or load_manifest()
-    digest = pdf_en_source_digest(cfg, volume=volume)
+    vol = normalize_pdf_volume(volume, cfg)
+    digest = pdf_en_source_digest(cfg, volume=vol)
     return build_combined_html_for_edition(
         build_date,
         cfg,
         english=True,
         digest=digest,
         extra_css=PDF_EN_EXTRA_CSS,
-        volume=volume,
+        volume=vol,
     )
 
 
@@ -85,8 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--volume",
         choices=VOLUME_CHOICES,
-        default=DEFAULT_PDF_VOLUME,
-        help="Target hardcover volume (vol1_core|vol2_frontiers_handbooks|vol3_workbook_reference|all|legacy)",
+        default=None,
+        help="Target hardcover volume (all|vol0..vol8|v3 9-volume keys|legacy v2 keys|legacy)",
     )
     parser.add_argument("--fast", action="store_true",
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-en.pdf")
@@ -100,9 +118,11 @@ def main(argv: list[str] | None = None) -> int:
     build_date = _resolve_build_date(args)
     OUT.mkdir(parents=True, exist_ok=True)
 
-    volumes = list(THREE_VOLUME_KEYS) if args.volume == "all" else [args.volume]
+    active_keys = active_volume_keys(manifest) or active_or_default_volume_keys(manifest)
+    raw_vol = args.volume if args.volume is not None else active_keys[0]
+    volumes = list(active_keys) if raw_vol == "all" else [normalize_pdf_volume(raw_vol, manifest)]
     for vol in volumes:
-        min_p = args.min_pages if (len(volumes) == 1 or vol == "vol1_core") else min(args.min_pages, 20)
+        min_p = _resolve_volume_min_pages(manifest, vol, args.min_pages, len(volumes))
         rc = _build_single_volume(
             args,
             manifest,

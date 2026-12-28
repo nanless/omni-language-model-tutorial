@@ -16,7 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.manifest_utils import active_volume_keys, pdf_delivery_mode
 from scripts.site_shell import GITHUB_REPO_URL
+
+BUNDLE_WARN_BYTES = 512 * 1024 * 1024  # 512 MiB soft warning threshold
+BUNDLE_MAX_BYTES = 900 * 1024 * 1024   # 900 MiB hard block threshold
+SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 
 PREFIX = "/omni-language-model-tutorial/"
 GUIDES = {
@@ -365,7 +370,114 @@ class Links(HTMLParser):
                 self.refs.append((self.getpos()[0], match[1].strip(" ' \"")))
 
 
-def check_bundle(directory: Path) -> int:
+def bundle_size_bytes(directory: Path) -> int:
+    """Return total byte size of all regular files inside a staged bundle."""
+    total = 0
+    for path in directory.rglob("*"):
+        if path.is_file() and not path.is_symlink():
+            total += path.stat().st_size
+    return total
+
+
+def check_bundle_size(
+    directory: Path,
+    *,
+    warn_bytes: int = BUNDLE_WARN_BYTES,
+    max_bytes: int = BUNDLE_MAX_BYTES,
+) -> int:
+    """Enforce bundle size thresholds: [WARN] > 512 MiB, hard fail > 900 MiB."""
+    total = bundle_size_bytes(directory)
+    total_mib = total / (1024 * 1024)
+    if total > max_bytes:
+        max_mib = max_bytes / (1024 * 1024)
+        raise ValueError(
+            f"Staged bundle {directory} exceeds maximum allowed size: "
+            f"{total_mib:.2f} MiB ({total} bytes) > {max_mib:.0f} MiB ({max_bytes} bytes)"
+        )
+    if total > warn_bytes:
+        warn_mib = warn_bytes / (1024 * 1024)
+        print(
+            f"[WARN] Staged bundle {directory} size is {total_mib:.2f} MiB "
+            f"({total} bytes), exceeding {warn_mib:.0f} MiB soft threshold",
+            file=sys.stderr,
+        )
+    return total
+
+
+def _validate_staged_pdf_manifest(
+    directory: Path,
+    errors: list[str],
+    *,
+    book_manifest: dict | None = None,
+) -> None:
+    """Validate staged dist/PDF_MANIFEST.json schema, volume coverage, and local PDF presence."""
+    pdf_manifest_path = directory / "dist" / "PDF_MANIFEST.json"
+    if not pdf_manifest_path.is_file():
+        errors.append("Missing required staged PDF manifest: dist/PDF_MANIFEST.json")
+        return
+    try:
+        data = json.loads(pdf_manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"Invalid JSON in staged dist/PDF_MANIFEST.json: {exc}")
+        return
+    if not isinstance(data, dict):
+        errors.append("Staged dist/PDF_MANIFEST.json root must be a JSON object")
+        return
+    mode_field = data.get("mode")
+    if mode_field is not None and mode_field not in {"local", "release-manifest"}:
+        errors.append(f"Invalid mode in staged dist/PDF_MANIFEST.json: {mode_field!r}")
+    raw_volumes = data.get("volumes")
+    if not isinstance(raw_volumes, list) or not raw_volumes:
+        errors.append("Staged dist/PDF_MANIFEST.json must contain a non-empty 'volumes' list")
+        return
+    declared_count = data.get("count")
+    if declared_count is not None and (
+        not isinstance(declared_count, int)
+        or isinstance(declared_count, bool)
+        or declared_count != len(raw_volumes)
+    ):
+        errors.append(
+            f"Staged dist/PDF_MANIFEST.json count mismatch "
+            f"(declared={declared_count!r}, actual={len(raw_volumes)})"
+        )
+
+    delivery_mode = pdf_delivery_mode(book_manifest) if book_manifest is not None else (
+        mode_field if mode_field in {"local", "release-manifest"} else "local"
+    )
+    covered_pairs: set[tuple[str, str]] = set()
+    for idx, entry in enumerate(raw_volumes):
+        if not isinstance(entry, dict):
+            errors.append(f"Staged dist/PDF_MANIFEST.json volumes[{idx}] must be a JSON object")
+            continue
+        fname = entry.get("file") or entry.get("filename")
+        if not isinstance(fname, str) or not fname.endswith(".pdf") or "/" in fname or "\\" in fname:
+            errors.append(f"Staged dist/PDF_MANIFEST.json volumes[{idx}] has invalid file: {fname!r}")
+            continue
+        sha = entry.get("sha256")
+        if not isinstance(sha, str) or not SHA256_HEX_RE.match(sha.lower()):
+            errors.append(f"Staged dist/PDF_MANIFEST.json volumes[{idx}] ({fname}) has invalid sha256: {sha!r}")
+        lang = entry.get("lang") or entry.get("language")
+        vol_key = entry.get("volume") or entry.get("vol")
+        if isinstance(lang, str) and isinstance(vol_key, str):
+            covered_pairs.add((lang, vol_key))
+        if delivery_mode == "local" and not (directory / "dist" / fname).is_file():
+            errors.append(f"Missing local staged PDF declared in PDF_MANIFEST.json: dist/{fname}")
+
+    if book_manifest is not None:
+        expected_vols = active_volume_keys(book_manifest)
+        missing_pairs = [
+            f"{lang}:{vkey}"
+            for lang in ("zh", "en")
+            for vkey in expected_vols
+            if (lang, vkey) not in covered_pairs
+        ]
+        if missing_pairs:
+            errors.append(
+                f"Staged dist/PDF_MANIFEST.json missing expected volume entries: {missing_pairs}"
+            )
+
+
+def check_bundle(directory: Path, *, check_size: bool = True) -> int:
     from scripts.quality_check import check_legacy_redirects
 
     errors: list[str] = []
@@ -378,8 +490,31 @@ def check_bundle(directory: Path) -> int:
                     errors.append(f"Missing required staged architecture asset: {site}/{req_asset}")
             if not (directory / "schema" / "architectures_ssot.json").is_file():
                 errors.append("Missing required staged SSOT file: schema/architectures_ssot.json")
+
+    manifest_path = directory / "scripts" / "book_manifest.json"
+    if manifest_path.is_file():
+        try:
+            book_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"Invalid staged scripts/book_manifest.json: {exc}")
+            book_manifest = None
+        for rel_dir in ("ecosystem", "docs/extensions"):
+            target_dir = directory / rel_dir
+            if not target_dir.is_dir() or not any(p.is_file() for p in target_dir.glob("*.md")):
+                errors.append(f"Missing required staged markdown directory or files: {rel_dir}/*.md")
+        _validate_staged_pdf_manifest(directory, errors, book_manifest=book_manifest)
+    else:
+        for rel_dir in ("ecosystem", "docs/extensions"):
+            target_dir = directory / rel_dir
+            if target_dir.is_dir() and not any(p.is_file() for p in target_dir.glob("*.md")):
+                errors.append(f"Staged directory has no markdown files: {rel_dir}/*.md")
+        if (directory / "dist" / "PDF_MANIFEST.json").is_file():
+            _validate_staged_pdf_manifest(directory, errors, book_manifest=None)
+
     if errors:
         raise ValueError("\n".join(errors))
+    if check_size:
+        check_bundle_size(directory)
     return check_links(directory)
 
 
@@ -633,13 +768,18 @@ def stage(directory: Path) -> None:
         "assets/audio/real_voice/downloaded/*.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
         "assets/readme/lab/*.html", "assets/readme/lab/*.css", "assets/readme/lab/*.js",
         "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",
-        "dist/omni-lm-tutorial*.pdf", "scripts/book_manifest.json", "scripts/omni_lab.py", "scripts/README*.md",
+        "dist/PDF_MANIFEST.json", "scripts/book_manifest.json", "scripts/omni_lab.py", "scripts/README*.md",
         # The publication gate needs a source checkout. Keep the reader's lint
         # command self-contained, including both helpers and the package marker.
         "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/shared_content_render.py", "scripts/manifest_utils.py",
         "scripts/site_search.py", "scripts/legacy_redirects.json", "scripts/legacy_redirects.py",
         "schema/symbols_ssot.json", "schema/glossary_ssot.json", "schema/architectures_ssot.json",
         "docs/maintainers/denylist-and-governance.md",
+        "figures/papers/MANIFEST.json",
+        "assets/audio/real_bench/MANIFEST_REAL.json",
+        "assets/audio/real_bench/audio_peaks_opus.json",
+        "ecosystem/*.md",
+        "docs/extensions/*.md",
         "exercises/*.md", "exercises_en/*.md",
         "codes/__init__.py", "reports/snapshots/2026-12.json",
         "codes/toys/README*.md", "codes/toys/__init__.py", "codes/toys/toy*.py",
@@ -656,6 +796,38 @@ def stage(directory: Path) -> None:
         if not sources:
             raise ValueError(f"Missing required publication input {pattern}")
         for source in sources:
+            dest = directory / source.relative_to(ROOT)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest)
+
+    # Dynamic conditional copies kept outside the static `patterns` tuple so AST
+    # guards remain deterministic across both `local` and `release-manifest` modes.
+    book_manifest = json.loads((directory / "scripts/book_manifest.json").read_text(encoding="utf-8"))
+    if pdf_delivery_mode(book_manifest) == "local":
+        local_pdfs = sorted(
+            p for p in ROOT.glob("dist/omni-lm-tutorial*.pdf")
+            if p.is_file() and not {"__pycache__", "_downloads"}.intersection(p.parts)
+        )
+        if not local_pdfs:
+            raise ValueError("Missing required local PDF assets matching dist/omni-lm-tutorial*.pdf")
+        for source in local_pdfs:
+            dest = directory / source.relative_to(ROOT)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, dest)
+
+    dynamic_asset_specs = (
+        ("figures/papers/**/*", True),
+        ("assets/audio/real_bench/*.ogg", False),
+        ("assets/annotations/specimens/**/*", False),
+        ("assets/configs/specimens/**/*", False),
+        ("assets/eval_recipes/**/*", False),
+    )
+    for rel_glob, require_nonempty in dynamic_asset_specs:
+        for source in sorted(ROOT.glob(rel_glob)):
+            if not source.is_file() or {"__pycache__", "_downloads"}.intersection(source.parts):
+                continue
+            if require_nonempty and source.stat().st_size <= 0:
+                continue
             dest = directory / source.relative_to(ROOT)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, dest)
@@ -756,6 +928,7 @@ def stage(directory: Path) -> None:
             if data != rendered:
                 f.write_text(rendered, encoding="utf-8")
     (directory / "index.html").write_text(ROOT_INDEX_HTML, encoding="utf-8")
+    check_bundle_size(directory)
 
 
 if __name__ == "__main__":
@@ -763,6 +936,15 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path, nargs="?", default=ROOT / "_pages")
     parser.add_argument("--check", action="store_true", help="Inspect an already staged bundle")
     args = parser.parse_args()
-    if not args.check:
-        stage(args.directory)
-    print(f"Verified {check_bundle(args.directory)} local links inside {args.directory}")
+    try:
+        if not args.check:
+            stage(args.directory)
+        link_count = check_bundle(args.directory, check_size=args.check)
+        total_bytes = bundle_size_bytes(args.directory)
+    except ValueError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+    print(
+        f"Verified {link_count} local links inside {args.directory} "
+        f"({total_bytes / (1024 * 1024):.2f} MiB / {total_bytes} bytes)"
+    )

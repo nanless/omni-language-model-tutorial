@@ -1134,6 +1134,19 @@ def compute_counts_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
     svg_arch_pairs = sum(1 for name in svg_pairs if name.startswith("svg_arch_"))
     svg_teaching_pairs = len(svg_pairs) - svg_arch_pairs
 
+    arch_ssot_path = root / "schema" / "architectures_ssot.json"
+    architecture_exhibits = 0
+    if arch_ssot_path.is_file():
+        arch_data = _load_json(arch_ssot_path)
+        raw_exhibits = arch_data.get("exhibits") or arch_data.get("items") or []
+        if isinstance(raw_exhibits, list):
+            exhibit_ids = {
+                str(item.get("id") or idx)
+                for idx, item in enumerate(raw_exhibits)
+                if isinstance(item, dict)
+            }
+            architecture_exhibits = len(exhibit_ids)
+
     # Audio, Browser Tools, Micro-Toys & Workshops
     audio_counts = _count_bundled_audio(root)
     tool_counts = _count_browser_tools(root)
@@ -1180,6 +1193,7 @@ def compute_counts_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
             "bilingual_svg_pairs": len(svg_pairs),
             "bilingual_svg_arch_pairs": svg_arch_pairs,
             "bilingual_svg_teaching_pairs": svg_teaching_pairs,
+            "architecture_exhibits": architecture_exhibits,
         },
         "audio": audio_counts,
         "interactive_tools": tool_counts,

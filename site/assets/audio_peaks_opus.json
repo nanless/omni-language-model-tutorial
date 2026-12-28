@@ -1,0 +1,9 @@
+{
+  "schema_version": "3.0",
+  "manifest_type": "audio_peaks_opus",
+  "description": "Precomputed waveform peak envelopes for Opus real-benchmark audio clips under assets/audio/real_bench/.",
+  "codec": "opus",
+  "num_bins": 160,
+  "count": 0,
+  "peaks": {}
+}

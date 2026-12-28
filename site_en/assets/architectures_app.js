@@ -63,26 +63,43 @@
     return [];
   }
 
+  function getAssetPrefix(doc) {
+    if (doc && doc.documentElement && doc.documentElement.hasAttribute("data-asset-prefix")) {
+      return doc.documentElement.dataset.assetPrefix || "";
+    }
+    return "";
+  }
+
+  function resolveAssetUrl(rawUrl, assetPrefix) {
+    var u = String(rawUrl || "").trim();
+    if (!u) return "";
+    if (/^(?:https?:\/\/|#|\/|\.\.?\/)/i.test(u)) return u;
+    return (assetPrefix || "") + u;
+  }
+
   function normalizeVolume(vol) {
     var s = normText(vol).replace(/\s+/g, "");
     if (!s || s === "all" || s === "全部") return "";
-    if (s === "vol.1" || s === "vol1" || s === "v1" || s === "1" || s === "卷1" || s === "上册") return "vol1";
-    if (s === "vol.2" || s === "vol2" || s === "v2" || s === "2" || s === "卷2" || s === "下册") return "vol2";
-    if (s === "vol.3" || s === "vol3" || s === "v3" || s === "3" || s === "卷3" || s === "附册") return "vol3";
+    if (s === "上册") return "vol1";
+    if (s === "下册") return "vol2";
+    if (s === "附册") return "vol3";
+    var m = s.match(/^(?:vol\.?|v|卷)?([0-8])(?:[_-].*)?$/);
+    if (m) return "vol" + m[1];
     return s;
   }
 
-  function formatVolumeLabel(volKey, lang) {
-    if (volKey === "vol1") return "Vol.1";
-    if (volKey === "vol2") return "Vol.2";
-    if (volKey === "vol3") return "Vol.3";
-    return lang === "en" ? "All" : "全部";
+  function formatVolumeLabel(volKey, lang, customMap) {
+    if (!volKey) return lang === "en" ? "All" : "全部";
+    if (customMap && customMap[volKey]) return customMap[volKey];
+    var m = String(volKey).match(/^vol(\d+)$/i);
+    if (m) return "Vol." + m[1];
+    return String(volKey);
   }
 
   function normalizeAnchorId(rawId) {
     var s = String(rawId || "").trim();
     if (!s) return "";
-    return /^arch(?:-|\d)/i.test(s) ? s : ("arch-" + s);
+    return /^(?:arch|pf)(?:-|\d)/i.test(s) ? s : ("arch-" + s);
   }
 
   function normalizeExhibit(raw, index) {
@@ -90,7 +107,9 @@
     var id = String(r.id || ("exhibit-" + (index + 1))).trim();
     var code = String(r.code || id.toUpperCase()).trim();
     var rawKind = normText(r.kind);
-    var kind = (rawKind === "svg" || rawKind === "arch" || /^arch/i.test(code)) ? "arch" : "fig";
+    var kind = rawKind === "paper"
+      ? "paper"
+      : ((rawKind === "svg" || rawKind === "arch" || /^arch/i.test(code)) ? "arch" : "fig");
     var slotsRaw = r.compare_slots && typeof r.compare_slots === "object" ? r.compare_slots : {};
     var compareSlots = {};
     for (var i = 0; i < COMPARE_SLOT_KEYS.length; i++) {
@@ -114,8 +133,121 @@
       compare_slots: compareSlots,
       chapter_href: String(r.chapter_href || "").trim(),
       hb_href: String(r.hb_href || "").trim(),
-      tags: toStringList(r.tags)
+      tags: toStringList(r.tags),
+      config_id: String(r.config_id || "").trim(),
+      license_badge: normText(r.license_badge || ""),
+      license_spdx: String(r.license_spdx || "").trim(),
+      attribution_text: String(r.attribution_text || "").trim(),
+      source_url: String(r.source_url || "").trim(),
+      aspect_ratio: Number(r.aspect_ratio) || 0,
+      tier: Number(r.tier) || 0
     };
+  }
+
+  function normalizePaperFigure(raw, index, lang, assetPrefix) {
+    var r = raw && typeof raw === "object" ? raw : {};
+    var pfId = String(r.pf_id || r.id || ("PF-" + (index + 1))).trim();
+    var id = pfId.toLowerCase();
+    var volKey = normalizeVolume(r.volume);
+    var title = lang === "en"
+      ? String(r.title_en || r.title || r.title_zh || pfId).trim()
+      : String(r.title_zh || r.title || r.title_en || pfId).trim();
+    var summary = lang === "en"
+      ? String(r.summary_en || r.summary || r.caption_en || "").trim()
+      : String(r.summary_zh || r.summary || r.caption_zh || "").trim();
+    var licBadge = normText(r.license_badge || "");
+    if (!licBadge) {
+      var spdxLow = normText(r.license_spdx || "");
+      if (spdxLow.indexOf("by-sa") !== -1) licBadge = "sa";
+      else if (spdxLow.indexOf("nc") !== -1) licBadge = "nc";
+      else licBadge = "open";
+    }
+    return {
+      id: id,
+      anchorId: normalizeAnchorId(id),
+      code: pfId.toUpperCase(),
+      kind: "paper",
+      asset: resolveAssetUrl(r.asset || "", assetPrefix),
+      category: String(r.category || "paper_figures").trim(),
+      volume: volKey,
+      volumeLabel: formatVolumeLabel(volKey, lang),
+      title: title,
+      summary: summary,
+      systems: toStringList(r.systems || r.models),
+      compare_slots: { input: "", rate: "", backbone: "", output: "", boundary: "" },
+      chapter_href: resolveAssetUrl(r.chapter_href || "", assetPrefix),
+      hb_href: resolveAssetUrl(r.hb_href || "", assetPrefix),
+      tags: toStringList(r.tags),
+      config_id: String(r.config_id || "").trim(),
+      license_badge: licBadge,
+      license_spdx: String(r.license_spdx || "").trim(),
+      attribution_text: String(r.attribution_text || r.attribution || "").trim(),
+      source_url: String(r.source_url || "").trim(),
+      aspect_ratio: Number(r.aspect_ratio) || 0,
+      tier: Number(r.tier) || 1
+    };
+  }
+
+  function normalizeConfigSpecimen(raw, index, lang) {
+    var r = raw && typeof raw === "object" ? raw : {};
+    var id = String(r.id || r.specimen_id || ("cfg-" + (index + 1))).trim();
+    var label = lang === "en"
+      ? String(r.name_en || r.name || r.model_id || id).trim()
+      : String(r.name_zh || r.name || r.model_id || id).trim();
+    var fields = (r.fields && typeof r.fields === "object")
+      ? r.fields
+      : ((r.summary_fields && typeof r.summary_fields === "object") ? r.summary_fields : {});
+    var rawObj = r.config && typeof r.config === "object" ? r.config : null;
+    if (!Object.keys(fields).length && rawObj) {
+      fields = {};
+      var keys = Object.keys(rawObj).slice(0, 24);
+      for (var k = 0; k < keys.length; k++) {
+        var kv = rawObj[keys[k]];
+        fields[keys[k]] = (kv !== null && typeof kv === "object") ? JSON.stringify(kv) : String(kv === null ? "null" : kv);
+      }
+    }
+    var pitfall = lang === "en"
+      ? String(r.pitfall_en || r.pitfalls_en || r.pitfall || "").trim()
+      : String(r.pitfall_zh || r.pitfalls_zh || r.pitfall || "").trim();
+    var rawText = typeof r.raw_text === "string"
+      ? r.raw_text
+      : (rawObj ? JSON.stringify(rawObj, null, 2) : JSON.stringify(fields, null, 2));
+    return {
+      id: id,
+      label: label,
+      model_id: String(r.model_id || label).trim(),
+      format: String(r.format || "json").trim(),
+      fields: fields,
+      pitfall: pitfall,
+      raw_text: rawText,
+      source_url: String(r.source_url || "").trim()
+    };
+  }
+
+  function buildConfigDiffRows(specA, specB) {
+    var fA = specA && specA.fields ? specA.fields : {};
+    var fB = specB && specB.fields ? specB.fields : {};
+    var keys = [];
+    var seen = Object.create(null);
+    Object.keys(fA).concat(Object.keys(fB)).forEach(function (k) {
+      if (!seen[k]) {
+        seen[k] = true;
+        keys.push(k);
+      }
+    });
+    var rows = [];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var vA = fA[k] === undefined ? "—" : (fA[k] === null ? "null" : String(fA[k]));
+      var vB = fB[k] === undefined ? "—" : (fB[k] === null ? "null" : String(fB[k]));
+      rows.push({
+        key: k,
+        valueA: vA,
+        valueB: vB,
+        differs: normText(vA) !== normText(vB)
+      });
+    }
+    return rows;
   }
 
   function normalizeCategories(rawCategories, exhibits) {
@@ -192,6 +324,26 @@
       compareEmptyVal: "—",
       kindArch: "架构 SVG",
       kindFig: "图谱",
+      kindPaper: "论文原图",
+      kindFilterAria: "按展品类型筛选",
+      kindAll: "全部展品",
+      kindOnlyArch: "自绘架构图",
+      kindOnlyPaper: "论文原图",
+      kindOnlyCfg: "含 Config Diff",
+      saBadge: "CC BY-SA 4.0 · 原件未改",
+      ncBadge: "🔒NC · 仅限非商参考",
+      ncNoticePrefix: "第三方独立许可图（CC BY-NC，不随 MIT/CC-BY-SA 再分发）：",
+      paperSourceLink: "查看一手论文源 ↗",
+      cfgOpenBtn: function (n) { return "HF Config 跨代 Diff (" + n + ")"; },
+      cfgCardBtn: "对比 config.json",
+      cfgDrawerTitle: "HF config.json 跨代参数 Diff 抽屉",
+      cfgLeftLabel: "左侧模型标本",
+      cfgRightLabel: "右侧模型标本",
+      cfgDiffOnly: "仅看差异项",
+      cfgShowAll: "显示全部字段",
+      cfgFieldCol: "配置字段",
+      cfgPitfallLabel: "已知工程坑点：",
+      cfgRawSummary: "展开原始 JSON / YAML 标本只读视图",
       imgFallback: "架构预览图暂不可用",
       lightboxAria: "原尺寸架构图无障碍灯箱",
       lbZoomOut: "缩小",
@@ -253,6 +405,26 @@
       compareEmptyVal: "—",
       kindArch: "ARCH SVG",
       kindFig: "FIGURE",
+      kindPaper: "PAPER FIG",
+      kindFilterAria: "Filter by exhibit type",
+      kindAll: "All Exhibits",
+      kindOnlyArch: "Curated Diagrams",
+      kindOnlyPaper: "Paper Figures",
+      kindOnlyCfg: "Has Config Diff",
+      saBadge: "CC BY-SA 4.0 · Unmodified",
+      ncBadge: "🔒NC · Non-Commercial",
+      ncNoticePrefix: "Independent third-party figure (CC BY-NC; excluded from MIT/CC-BY-SA redistribution): ",
+      paperSourceLink: "Primary paper source ↗",
+      cfgOpenBtn: function (n) { return "HF Config Diff (" + n + ")"; },
+      cfgCardBtn: "Compare config.json",
+      cfgDrawerTitle: "HF config.json Cross-Generation Diff",
+      cfgLeftLabel: "Left specimen",
+      cfgRightLabel: "Right specimen",
+      cfgDiffOnly: "Diffs only",
+      cfgShowAll: "Show all fields",
+      cfgFieldCol: "Config Field",
+      cfgPitfallLabel: "Engineering pitfall: ",
+      cfgRawSummary: "Expand raw JSON / YAML specimen view",
       imgFallback: "Architecture diagram preview unavailable",
       lightboxAria: "Full-size accessible architecture lightbox",
       lbZoomOut: "Zoom out",
@@ -548,9 +720,24 @@
       ".arch-lb-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;background:rgba(20,25,31,.92);border-top:1px solid rgba(255,255,255,.14);font-size:.78rem;color:#C7D0DA;}",
       ".arch-lb-slots{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;}",
       ".arch-lb-slot-item strong{color:#FFFFFF;}",
+      ".arch-kind-group{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:9px;background:var(--bg-muted,#F0ECE3);border:1px solid var(--line,#DBD5C7);}",
+      ".arch-paper-plate--sa,[data-theme='dark'] .arch-paper-plate--sa{background:#FFFFFF !important;filter:none !important;padding:12px;border:1.5px solid #D4A03E;border-radius:8px;}",
+      ".arch-paper-plate--sa img,[data-theme='dark'] .arch-paper-plate--sa img{background:transparent !important;filter:none !important;border:0 !important;}",
+      ".arch-lic-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:.72rem;font-weight:700;}",
+      ".arch-lic-badge--sa{background:#FCF5E2;color:#7A5207;border:1px solid #D4A03E;}",
+      ".arch-lic-badge--nc{background:#FCECE9;color:#9B2718;border:1px solid #E5A59A;}",
+      ".arch-paper-attr{margin:0;padding:6px 8px;border-radius:6px;font-size:.74rem;line-height:1.45;background:var(--bg-soft,#FAF8F2);border:1px solid var(--line,#DBD5C7);color:var(--ink-3,#4E5A67);overflow-wrap:anywhere;}",
+      ".arch-lb-license-strip--nc{padding:7px 16px;background:#3A1916;color:#FFDCD6;border-top:1px solid rgba(255,180,170,.35);font-size:.78rem;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}",
+      ".arch-lb-license-strip--nc a{color:#FFE58F;font-weight:700;text-decoration:underline;}",
+      ".arch-cfg-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}",
+      ".arch-cfg-select-wrap{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;min-width:0;font-size:.8rem;font-weight:650;}",
+      ".arch-cfg-select{width:100%;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong,#B8B09E);background:var(--bg-soft,#FAF8F2);color:var(--ink,#14191F);font:inherit;font-size:.84rem;}",
+      ".arch-cfg-pitfall{padding:8px 11px;border-radius:8px;background:var(--amber-soft,#FCF2E2);border:1px solid var(--amber-border,#ECCB99);color:var(--amber,#9E5207);font-size:.82rem;line-height:1.45;}",
+      ".arch-cfg-raw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px;}",
+      ".arch-cfg-pre{margin:0;padding:10px;border-radius:8px;background:var(--bg-soft,#FAF8F2);border:1px solid var(--line,#DBD5C7);font-family:var(--font-mono,monospace);font-size:.75rem;line-height:1.45;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;}",
 
       "@media (max-width: 780px){",
-      "  .arch-compare-visuals{grid-template-columns:1fr;}",
+      "  .arch-compare-visuals,.arch-cfg-raw-grid{grid-template-columns:1fr;}",
       "  .arch-dock-slot-title{max-width:140px;}",
       "  .arch-compare-dock{padding:9px 10px;bottom:10px;}",
       "}"
@@ -574,15 +761,39 @@
     var L = getI18n(lang);
 
     injectStyles(doc);
+    var assetPrefix = getAssetPrefix(doc);
 
     var rawExhibits = Array.isArray(data.exhibits) ? data.exhibits : [];
     var exhibits = [];
     var exhibitById = Object.create(null);
     for (var i = 0; i < rawExhibits.length; i++) {
       var ex = normalizeExhibit(rawExhibits[i], i);
+      ex.asset = resolveAssetUrl(ex.asset, assetPrefix);
+      ex.chapter_href = resolveAssetUrl(ex.chapter_href, assetPrefix);
+      ex.hb_href = resolveAssetUrl(ex.hb_href, assetPrefix);
       exhibits.push(ex);
       exhibitById[ex.id] = ex;
     }
+
+    var rawPapers = Array.isArray(data.paper_figures) ? data.paper_figures : [];
+    var hasPaperFigures = rawPapers.length > 0;
+    for (var pIdx = 0; pIdx < rawPapers.length; pIdx++) {
+      var pf = normalizePaperFigure(rawPapers[pIdx], pIdx, lang, assetPrefix);
+      if (!exhibitById[pf.id]) {
+        exhibits.push(pf);
+        exhibitById[pf.id] = pf;
+      }
+    }
+
+    var rawSpecs = Array.isArray(data.config_specimens) ? data.config_specimens : [];
+    var configSpecimens = [];
+    var configById = Object.create(null);
+    for (var cs = 0; cs < rawSpecs.length; cs++) {
+      var sp = normalizeConfigSpecimen(rawSpecs[cs], cs, lang);
+      configSpecimens.push(sp);
+      configById[sp.id] = sp;
+    }
+    var hasConfigSpecimens = configSpecimens.length > 0;
 
     var categories = normalizeCategories(data.categories, exhibits);
     var catLabelMap = Object.create(null);
@@ -592,24 +803,57 @@
       catCounts[categories[c].id] = 0;
     }
 
-    var volCounts = { all: exhibits.length, vol1: 0, vol2: 0, vol3: 0 };
+    var volCounts = Object.create(null);
+    volCounts.all = exhibits.length;
     for (var e = 0; e < exhibits.length; e++) {
       var item = exhibits[e];
       if (item.category) {
         catCounts[item.category] = (catCounts[item.category] || 0) + 1;
       }
-      if (item.volume && volCounts[item.volume] !== undefined) {
-        volCounts[item.volume] += 1;
+      if (item.volume) {
+        volCounts[item.volume] = (volCounts[item.volume] || 0) + 1;
       }
     }
+
+    var volumeLabelMap = Object.create(null);
+    var volOrder = [];
+    if (Array.isArray(data.volumes) && data.volumes.length > 0) {
+      for (var vi = 0; vi < data.volumes.length; vi++) {
+        var vEntry = data.volumes[vi];
+        var vk = normalizeVolume(typeof vEntry === "string" ? vEntry : (vEntry && (vEntry.key || vEntry.id || vEntry.volume)));
+        if (!vk || volOrder.indexOf(vk) !== -1) continue;
+        if (typeof vEntry === "object" && vEntry) {
+          var vLbl = lang === "en"
+            ? (vEntry.label_en || vEntry.short_en || vEntry.label || formatVolumeLabel(vk, lang))
+            : (vEntry.label_zh || vEntry.short_zh || vEntry.label || formatVolumeLabel(vk, lang));
+          volumeLabelMap[vk] = String(vLbl).trim();
+        }
+        if ((volCounts[vk] || 0) > 0) volOrder.push(vk);
+      }
+    }
+    Object.keys(volCounts).forEach(function (vk) {
+      if (vk === "all" || (volCounts[vk] || 0) <= 0) return;
+      if (volOrder.indexOf(vk) === -1) volOrder.push(vk);
+    });
+    volOrder.sort(function (a, b) {
+      var ma = String(a).match(/^vol(\d+)$/);
+      var mb = String(b).match(/^vol(\d+)$/);
+      if (ma && mb) return Number(ma[1]) - Number(mb[1]);
+      return String(a).localeCompare(String(b));
+    });
 
     var state = {
       query: "",
       category: "ALL",
       volume: "",
+      kindFilter: "ALL",
       compareIds: [],
       highlightId: "",
       drawerOpen: false,
+      cfgOpen: false,
+      cfgLeftId: configSpecimens[0] ? configSpecimens[0].id : "",
+      cfgRightId: configSpecimens[1] ? configSpecimens[1].id : (configSpecimens[0] ? configSpecimens[0].id : ""),
+      cfgDiffOnly: false,
       lightboxId: "",
       lbScale: 1,
       lbTx: 0,
@@ -619,12 +863,13 @@
       lbStartX: 0,
       lbStartY: 0,
       lastTrigger: null,
-      lastCompareTrigger: null
+      lastCompareTrigger: null,
+      lastCfgTrigger: null
     };
 
     function syncBodyScrollLock() {
       if (!doc || !doc.body || !doc.body.style) return;
-      var locked = Boolean(state.drawerOpen || (lbBackdrop && !lbBackdrop.hidden));
+      var locked = Boolean(state.drawerOpen || state.cfgOpen || (lbBackdrop && !lbBackdrop.hidden));
       doc.body.style.overflow = locked ? "hidden" : "";
     }
 
@@ -636,7 +881,7 @@
     shell.setAttribute("data-lang", lang);
     container.appendChild(shell);
 
-    /* -- 5.1 Top Toolbar: Search + Volume Switch + Reset -- */
+    /* -- 5.1 Top Toolbar: Search + Dynamic Vol.0-Vol.8 Switch + Optional Kind/Config + Reset -- */
     var toolbar = doc.createElement("div");
     toolbar.className = "arch-toolbar";
 
@@ -654,13 +899,10 @@
     volGroup.className = "arch-vol-group";
     volGroup.setAttribute("role", "group");
     volGroup.setAttribute("aria-label", L.volGroupAria);
-    var volDefs = [
-      { key: "", label: L.volAll, count: volCounts.all },
-      { key: "vol1", label: L.vol1, count: volCounts.vol1 },
-      { key: "vol2", label: L.vol2, count: volCounts.vol2 }
-    ];
-    if (volCounts.vol3 > 0) {
-      volDefs.push({ key: "vol3", label: L.vol3, count: volCounts.vol3 });
+    var volDefs = [{ key: "", label: L.volAll, count: volCounts.all }];
+    for (var vo = 0; vo < volOrder.length; vo++) {
+      var ok = volOrder[vo];
+      volDefs.push({ key: ok, label: formatVolumeLabel(ok, lang, volumeLabelMap), count: volCounts[ok] || 0 });
     }
     var volBtns = [];
     for (var v = 0; v < volDefs.length; v++) {
@@ -682,6 +924,49 @@
     }
     toolbar.appendChild(volGroup);
 
+    var kindBtns = [];
+    if (hasPaperFigures || hasConfigSpecimens) {
+      var kindGroup = doc.createElement("div");
+      kindGroup.className = "arch-kind-group";
+      kindGroup.setAttribute("role", "group");
+      kindGroup.setAttribute("aria-label", L.kindFilterAria);
+      var kindDefs = [
+        { key: "ALL", label: L.kindAll },
+        { key: "curated", label: L.kindOnlyArch }
+      ];
+      if (hasPaperFigures) kindDefs.push({ key: "paper", label: L.kindOnlyPaper });
+      if (hasConfigSpecimens) kindDefs.push({ key: "config", label: L.kindOnlyCfg });
+      for (var kd = 0; kd < kindDefs.length; kd++) {
+        (function (kdef) {
+          var kBtn = doc.createElement("button");
+          kBtn.type = "button";
+          kBtn.className = "arch-vol-btn" + (kdef.key === "ALL" ? " is-active" : "");
+          kBtn.setAttribute("data-kind", kdef.key);
+          kBtn.setAttribute("aria-pressed", kdef.key === "ALL" ? "true" : "false");
+          kBtn.textContent = kdef.label;
+          kBtn.addEventListener("click", function () {
+            state.kindFilter = kdef.key;
+            state.highlightId = "";
+            renderAll();
+          });
+          kindGroup.appendChild(kBtn);
+          kindBtns.push(kBtn);
+        })(kindDefs[kd]);
+      }
+      toolbar.appendChild(kindGroup);
+    }
+
+    if (hasConfigSpecimens) {
+      var cfgTopBtn = doc.createElement("button");
+      cfgTopBtn.type = "button";
+      cfgTopBtn.className = "arch-link-btn";
+      cfgTopBtn.textContent = L.cfgOpenBtn(configSpecimens.length);
+      cfgTopBtn.addEventListener("click", function () {
+        openConfigDrawer(state.cfgLeftId, state.cfgRightId, cfgTopBtn);
+      });
+      toolbar.appendChild(cfgTopBtn);
+    }
+
     var resetBtn = doc.createElement("button");
     resetBtn.type = "button";
     resetBtn.className = "arch-reset-btn";
@@ -691,6 +976,7 @@
       state.query = "";
       state.category = "ALL";
       state.volume = "";
+      state.kindFilter = "ALL";
       state.highlightId = "";
       searchInput.value = "";
       updateHashSafe("");
@@ -791,6 +1077,7 @@
     var drawerBackdrop = doc.createElement("div");
     drawerBackdrop.className = "arch-modal-backdrop";
     drawerBackdrop.setAttribute("role", "dialog");
+    drawerBackdrop.setAttribute("aria-hidden", "true");
     drawerBackdrop.setAttribute("aria-label", L.compareDrawerTitle);
     drawerBackdrop.hidden = true;
     drawerBackdrop.addEventListener("click", function (ev) {
@@ -798,10 +1085,220 @@
     });
     (doc.body || shell).appendChild(drawerBackdrop);
 
+    /* -- 5.7b HF Config Cross-Generation Diff Drawer Modal -- */
+    var cfgBackdrop = doc.createElement("div");
+    cfgBackdrop.className = "arch-modal-backdrop arch-cfg-backdrop";
+    cfgBackdrop.setAttribute("role", "dialog");
+    cfgBackdrop.setAttribute("aria-hidden", "true");
+    cfgBackdrop.setAttribute("aria-label", L.cfgDrawerTitle);
+    cfgBackdrop.hidden = true;
+    cfgBackdrop.addEventListener("click", function (ev) {
+      if (ev.target === cfgBackdrop) closeConfigDrawer();
+    });
+    (doc.body || shell).appendChild(cfgBackdrop);
+
+    function openConfigDrawer(leftId, rightId, triggerEl) {
+      if (!hasConfigSpecimens) return;
+      if (!state.cfgOpen) {
+        state.lastCfgTrigger = triggerEl || doc.activeElement || null;
+      }
+      if (leftId && configById[leftId]) state.cfgLeftId = leftId;
+      if (rightId && configById[rightId]) state.cfgRightId = rightId;
+      if (!state.cfgLeftId && configSpecimens[0]) state.cfgLeftId = configSpecimens[0].id;
+      if (!state.cfgRightId) {
+        state.cfgRightId = (configSpecimens[1] && configSpecimens[1].id !== state.cfgLeftId)
+          ? configSpecimens[1].id
+          : state.cfgLeftId;
+      }
+      state.cfgOpen = true;
+      renderConfigDrawer();
+      syncBodyScrollLock();
+    }
+
+    function closeConfigDrawer() {
+      var wasOpen = state.cfgOpen || !cfgBackdrop.hidden;
+      state.cfgOpen = false;
+      cfgBackdrop.hidden = true;
+      cfgBackdrop.removeAttribute("aria-modal");
+      cfgBackdrop.setAttribute("aria-hidden", "true");
+      syncBodyScrollLock();
+      if (wasOpen && state.lastCfgTrigger && typeof state.lastCfgTrigger.focus === "function") {
+        try { state.lastCfgTrigger.focus(); } catch (_e) {}
+      }
+      state.lastCfgTrigger = null;
+    }
+
+    function renderConfigDrawer() {
+      clearNode(cfgBackdrop);
+      if (!state.cfgOpen || !hasConfigSpecimens) {
+        cfgBackdrop.hidden = true;
+        cfgBackdrop.removeAttribute("aria-modal");
+        cfgBackdrop.setAttribute("aria-hidden", "true");
+        syncBodyScrollLock();
+        return;
+      }
+      var specA = configById[state.cfgLeftId] || configSpecimens[0];
+      var specB = configById[state.cfgRightId] || configSpecimens[1] || configSpecimens[0];
+
+      var drawer = doc.createElement("div");
+      drawer.className = "arch-drawer";
+
+      var head = doc.createElement("div");
+      head.className = "arch-drawer-head";
+      var h3 = doc.createElement("h3");
+      h3.className = "arch-drawer-title";
+      h3.textContent = L.cfgDrawerTitle;
+
+      var tools = doc.createElement("div");
+      tools.className = "arch-drawer-tools";
+      var diffToggleBtn = doc.createElement("button");
+      diffToggleBtn.type = "button";
+      diffToggleBtn.className = "arch-dock-clear";
+      diffToggleBtn.setAttribute("aria-pressed", state.cfgDiffOnly ? "true" : "false");
+      diffToggleBtn.textContent = state.cfgDiffOnly ? L.cfgShowAll : L.cfgDiffOnly;
+      diffToggleBtn.addEventListener("click", function () {
+        state.cfgDiffOnly = !state.cfgDiffOnly;
+        renderConfigDrawer();
+      });
+      tools.appendChild(diffToggleBtn);
+
+      if (configSpecimens.length >= 2) {
+        var swapCfgBtn = doc.createElement("button");
+        swapCfgBtn.type = "button";
+        swapCfgBtn.className = "arch-dock-clear";
+        swapCfgBtn.textContent = L.compareSwapBtn;
+        swapCfgBtn.addEventListener("click", function () {
+          var tmp = state.cfgLeftId;
+          state.cfgLeftId = state.cfgRightId;
+          state.cfgRightId = tmp;
+          renderConfigDrawer();
+        });
+        tools.appendChild(swapCfgBtn);
+      }
+
+      var closeCfgBtn = doc.createElement("button");
+      closeCfgBtn.type = "button";
+      closeCfgBtn.className = "arch-dock-clear";
+      closeCfgBtn.textContent = L.compareCloseBtn;
+      closeCfgBtn.addEventListener("click", closeConfigDrawer);
+      tools.appendChild(closeCfgBtn);
+
+      head.appendChild(h3);
+      head.appendChild(tools);
+      drawer.appendChild(head);
+
+      var body = doc.createElement("div");
+      body.className = "arch-drawer-body";
+
+      var ctrlRow = doc.createElement("div");
+      ctrlRow.className = "arch-cfg-controls";
+      function buildSpecSelect(labelText, currentId, onChange) {
+        var wrap = doc.createElement("label");
+        wrap.className = "arch-cfg-select-wrap";
+        var sp = doc.createElement("span");
+        sp.textContent = labelText;
+        var sel = doc.createElement("select");
+        sel.className = "arch-cfg-select";
+        for (var si = 0; si < configSpecimens.length; si++) {
+          var opt = doc.createElement("option");
+          opt.value = configSpecimens[si].id;
+          opt.textContent = configSpecimens[si].label;
+          if (configSpecimens[si].id === currentId) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.addEventListener("change", function () { onChange(sel.value); });
+        wrap.appendChild(sp);
+        wrap.appendChild(sel);
+        return wrap;
+      }
+      ctrlRow.appendChild(buildSpecSelect(L.cfgLeftLabel, specA.id, function (v) { state.cfgLeftId = v; renderConfigDrawer(); }));
+      ctrlRow.appendChild(buildSpecSelect(L.cfgRightLabel, specB.id, function (v) { state.cfgRightId = v; renderConfigDrawer(); }));
+      body.appendChild(ctrlRow);
+
+      if (specA.pitfall || specB.pitfall) {
+        var pitBox = doc.createElement("div");
+        pitBox.className = "arch-cfg-pitfall";
+        var pitParts = [];
+        if (specA.pitfall) pitParts.push(specA.label + ": " + specA.pitfall);
+        if (specB.pitfall && specB.id !== specA.id) pitParts.push(specB.label + ": " + specB.pitfall);
+        var pitStrong = doc.createElement("strong");
+        pitStrong.textContent = L.cfgPitfallLabel;
+        pitBox.appendChild(pitStrong);
+        pitBox.appendChild(doc.createTextNode(pitParts.join(" | ")));
+        body.appendChild(pitBox);
+      }
+
+      var tableWrap = doc.createElement("div");
+      tableWrap.className = "arch-compare-table-wrap";
+      var table = doc.createElement("table");
+      table.className = "arch-compare-table";
+      var thead = doc.createElement("thead");
+      var hTr = doc.createElement("tr");
+      [L.cfgFieldCol, specA.label, specB.label].forEach(function (colTxt) {
+        var th = doc.createElement("th");
+        th.scope = "col";
+        th.textContent = colTxt;
+        hTr.appendChild(th);
+      });
+      thead.appendChild(hTr);
+      table.appendChild(thead);
+
+      var tbody = doc.createElement("tbody");
+      var diffRows = buildConfigDiffRows(specA, specB);
+      for (var dr = 0; dr < diffRows.length; dr++) {
+        var row = diffRows[dr];
+        if (state.cfgDiffOnly && !row.differs) continue;
+        var tr = doc.createElement("tr");
+        if (row.differs) tr.className = "arch-compare-row-diff";
+        var th = doc.createElement("th");
+        th.scope = "row";
+        th.className = "arch-compare-slot-th";
+        th.textContent = row.key;
+        var tdA = doc.createElement("td");
+        tdA.textContent = row.valueA;
+        var tdB = doc.createElement("td");
+        tdB.textContent = row.valueB;
+        tr.appendChild(th);
+        tr.appendChild(tdA);
+        tr.appendChild(tdB);
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+      body.appendChild(tableWrap);
+
+      var rawDet = doc.createElement("details");
+      var rawSum = doc.createElement("summary");
+      rawSum.textContent = L.cfgRawSummary;
+      rawDet.appendChild(rawSum);
+      var rawGrid = doc.createElement("div");
+      rawGrid.className = "arch-cfg-raw-grid";
+      var preA = doc.createElement("pre");
+      preA.className = "arch-cfg-pre";
+      preA.textContent = specA.raw_text;
+      var preB = doc.createElement("pre");
+      preB.className = "arch-cfg-pre";
+      preB.textContent = specB.raw_text;
+      rawGrid.appendChild(preA);
+      rawGrid.appendChild(preB);
+      rawDet.appendChild(rawGrid);
+      body.appendChild(rawDet);
+
+      drawer.appendChild(body);
+      cfgBackdrop.appendChild(drawer);
+      cfgBackdrop.removeAttribute("aria-hidden");
+      cfgBackdrop.setAttribute("aria-modal", "true");
+      cfgBackdrop.hidden = false;
+      if (typeof closeCfgBtn.focus === "function") {
+        try { closeCfgBtn.focus(); } catch (_e) {}
+      }
+    }
+
     /* -- 5.8 Full-Size Accessible Lightbox -- */
     var lbBackdrop = doc.createElement("div");
     lbBackdrop.className = "arch-lb-backdrop";
     lbBackdrop.setAttribute("role", "dialog");
+    lbBackdrop.setAttribute("aria-hidden", "true");
     lbBackdrop.setAttribute("aria-label", L.lightboxAria);
     lbBackdrop.hidden = true;
 
@@ -867,8 +1364,13 @@
     lbFoot.appendChild(lbSlotsEl);
     lbFoot.appendChild(lbHintEl);
 
+    var lbLicenseStrip = doc.createElement("div");
+    lbLicenseStrip.className = "arch-lb-license-strip--nc";
+    lbLicenseStrip.hidden = true;
+
     lbBackdrop.appendChild(lbBar);
     lbBackdrop.appendChild(lbStage);
+    lbBackdrop.appendChild(lbLicenseStrip);
     lbBackdrop.appendChild(lbFoot);
     (doc.body || shell).appendChild(lbBackdrop);
 
@@ -898,9 +1400,11 @@
       state.lbTy = 0;
       state.lbActual = false;
       lbMediaWrap.classList.remove("is-actual");
+      lbMediaWrap.classList.toggle("arch-paper-plate--sa", ex.license_badge === "sa");
       applyLbTransform();
 
-      lbCaption.textContent = ex.code + " · " + ex.title;
+      lbCaption.textContent = ex.code + " · " + ex.title +
+        (ex.license_badge === "sa" ? (" · " + L.saBadge) : (ex.license_badge === "nc" ? (" · " + L.ncBadge) : ""));
       clearNode(lbMediaWrap);
       if (isSafeHref(ex.asset)) {
         var img = doc.createElement("img");
@@ -922,6 +1426,24 @@
         lbMediaWrap.appendChild(noImg);
       }
 
+      clearNode(lbLicenseStrip);
+      if (ex.license_badge === "nc" || (ex.kind === "paper" && ex.attribution_text)) {
+        var licTxt = doc.createElement("span");
+        licTxt.textContent = (ex.license_badge === "nc" ? L.ncNoticePrefix : "") + (ex.attribution_text || ex.license_spdx || "");
+        lbLicenseStrip.appendChild(licTxt);
+        if (ex.source_url && isSafeHref(ex.source_url)) {
+          var srcA = doc.createElement("a");
+          srcA.href = ex.source_url;
+          srcA.target = "_blank";
+          srcA.rel = "noopener noreferrer";
+          srcA.textContent = L.paperSourceLink;
+          lbLicenseStrip.appendChild(srcA);
+        }
+        lbLicenseStrip.hidden = false;
+      } else {
+        lbLicenseStrip.hidden = true;
+      }
+
       clearNode(lbSlotsEl);
       for (var s = 0; s < COMPARE_SLOT_KEYS.length; s++) {
         var sk = COMPARE_SLOT_KEYS[s];
@@ -936,6 +1458,7 @@
         lbSlotsEl.appendChild(span);
       }
 
+      lbBackdrop.removeAttribute("aria-hidden");
       lbBackdrop.setAttribute("aria-modal", "true");
       lbBackdrop.hidden = false;
       syncBodyScrollLock();
@@ -948,6 +1471,8 @@
       if (lbBackdrop.hidden) return;
       lbBackdrop.hidden = true;
       lbBackdrop.removeAttribute("aria-modal");
+      lbBackdrop.setAttribute("aria-hidden", "true");
+      lbMediaWrap.classList.remove("arch-paper-plate--sa");
       state.lightboxId = "";
       clearNode(lbMediaWrap);
       syncBodyScrollLock();
@@ -1046,6 +1571,7 @@
       state.drawerOpen = false;
       drawerBackdrop.hidden = true;
       drawerBackdrop.removeAttribute("aria-modal");
+      drawerBackdrop.setAttribute("aria-hidden", "true");
       syncBodyScrollLock();
       if (wasOpen && state.lastCompareTrigger && typeof state.lastCompareTrigger.focus === "function") {
         try { state.lastCompareTrigger.focus(); } catch (_e) {}
@@ -1145,7 +1671,7 @@
       if (ex.volume) {
         var volEl = doc.createElement("span");
         volEl.className = "arch-vol-badge";
-        volEl.textContent = formatVolumeLabel(ex.volume, lang);
+        volEl.textContent = formatVolumeLabel(ex.volume, lang, volumeLabelMap);
         head.appendChild(volEl);
       }
       if (ex.category && catLabelMap[ex.category]) {
@@ -1220,6 +1746,7 @@
       if (!state.drawerOpen || !state.compareIds.length) {
         drawerBackdrop.hidden = true;
         drawerBackdrop.removeAttribute("aria-modal");
+        drawerBackdrop.setAttribute("aria-hidden", "true");
         syncBodyScrollLock();
         return;
       }
@@ -1228,6 +1755,7 @@
       if (!exA) {
         drawerBackdrop.hidden = true;
         drawerBackdrop.removeAttribute("aria-modal");
+        drawerBackdrop.setAttribute("aria-hidden", "true");
         syncBodyScrollLock();
         return;
       }
@@ -1332,6 +1860,7 @@
 
       drawer.appendChild(body);
       drawerBackdrop.appendChild(drawer);
+      drawerBackdrop.removeAttribute("aria-hidden");
       drawerBackdrop.setAttribute("aria-modal", "true");
       drawerBackdrop.hidden = false;
       if (typeof closeBtn.focus === "function") {
@@ -1363,14 +1892,26 @@
       var codeBadge = doc.createElement("span");
       codeBadge.className = "arch-code-badge " + (ex.kind === "arch" ? "is-arch" : "is-fig");
       codeBadge.textContent = ex.code;
-      codeBadge.title = ex.kind === "arch" ? L.kindArch : L.kindFig;
+      codeBadge.title = ex.kind === "paper" ? L.kindPaper : (ex.kind === "arch" ? L.kindArch : L.kindFig);
       badges.appendChild(codeBadge);
 
       if (ex.volume) {
         var volBadge = doc.createElement("span");
         volBadge.className = "arch-vol-badge";
-        volBadge.textContent = formatVolumeLabel(ex.volume, lang);
+        volBadge.textContent = formatVolumeLabel(ex.volume, lang, volumeLabelMap);
         badges.appendChild(volBadge);
+      }
+
+      if (ex.license_badge === "sa") {
+        var saBadge = doc.createElement("span");
+        saBadge.className = "arch-lic-badge arch-lic-badge--sa";
+        saBadge.textContent = L.saBadge;
+        badges.appendChild(saBadge);
+      } else if (ex.license_badge === "nc") {
+        var ncBadge = doc.createElement("span");
+        ncBadge.className = "arch-lic-badge arch-lic-badge--nc";
+        ncBadge.textContent = L.ncBadge;
+        badges.appendChild(ncBadge);
       }
 
       if (ex.category && catLabelMap[ex.category]) {
@@ -1390,12 +1931,12 @@
       });
 
       head.appendChild(badges);
-      head.appendChild(cmpBtn);
+      if (ex.kind !== "paper") head.appendChild(cmpBtn);
       card.appendChild(head);
 
       var thumbBtn = doc.createElement("button");
       thumbBtn.type = "button";
-      thumbBtn.className = "arch-thumb-btn";
+      thumbBtn.className = "arch-thumb-btn" + (ex.license_badge === "sa" ? " arch-paper-plate--sa" : "");
       thumbBtn.setAttribute("aria-label", L.inspectHint + ": " + ex.code + " " + ex.title);
       if (isSafeHref(ex.asset)) {
         var img = doc.createElement("img");
@@ -1454,6 +1995,13 @@
         body.appendChild(sumP);
       }
 
+      if (ex.license_badge === "nc" || (ex.kind === "paper" && ex.attribution_text)) {
+        var attrP = doc.createElement("p");
+        attrP.className = "arch-paper-attr";
+        attrP.textContent = (ex.license_badge === "nc" ? L.ncNoticePrefix : "") + (ex.attribution_text || ex.license_spdx || "");
+        body.appendChild(attrP);
+      }
+
       if (ex.tags.length) {
         var tagsWrap = doc.createElement("div");
         tagsWrap.className = "arch-tags";
@@ -1482,6 +2030,16 @@
         hbLink.textContent = L.handbookBtn;
         actions.appendChild(hbLink);
       }
+      if (hasConfigSpecimens && ex.config_id && configById[ex.config_id]) {
+        var cfgCardBtn = doc.createElement("button");
+        cfgCardBtn.type = "button";
+        cfgCardBtn.className = "arch-link-btn is-secondary";
+        cfgCardBtn.textContent = L.cfgCardBtn;
+        cfgCardBtn.addEventListener("click", function () {
+          openConfigDrawer(ex.config_id, state.cfgRightId !== ex.config_id ? state.cfgRightId : "", cfgCardBtn);
+        });
+        actions.appendChild(cfgCardBtn);
+      }
       var inspectBtn = doc.createElement("button");
       inspectBtn.type = "button";
       inspectBtn.className = "arch-link-btn is-secondary";
@@ -1497,13 +2055,18 @@
     }
 
     function renderAll() {
-      var hasActiveFilter = Boolean(state.query || state.category !== "ALL" || state.volume);
+      var hasActiveFilter = Boolean(state.query || state.category !== "ALL" || state.volume || state.kindFilter !== "ALL");
       resetBtn.hidden = !hasActiveFilter;
 
       for (var v = 0; v < volBtns.length; v++) {
         var activeVol = volBtns[v].getAttribute("data-vol") === state.volume;
         volBtns[v].classList.toggle("is-active", activeVol);
         volBtns[v].setAttribute("aria-pressed", activeVol ? "true" : "false");
+      }
+      for (var kb = 0; kb < kindBtns.length; kb++) {
+        var activeKind = kindBtns[kb].getAttribute("data-kind") === state.kindFilter;
+        kindBtns[kb].classList.toggle("is-active", activeKind);
+        kindBtns[kb].setAttribute("aria-pressed", activeKind ? "true" : "false");
       }
       for (var c = 0; c < catBtns.length; c++) {
         var activeCat = catBtns[c].getAttribute("data-cat") === state.category;
@@ -1516,6 +2079,13 @@
         { query: state.query, category: state.category, volume: state.volume },
         categories
       );
+      if (state.kindFilter === "curated") {
+        matched = matched.filter(function (x) { return x.kind !== "paper"; });
+      } else if (state.kindFilter === "paper") {
+        matched = matched.filter(function (x) { return x.kind === "paper"; });
+      } else if (state.kindFilter === "config") {
+        matched = matched.filter(function (x) { return Boolean(x.config_id && configById[x.config_id]); });
+      }
       statsText.textContent = L.statsShowing(matched.length, exhibits.length);
 
       clearNode(gridEl);
@@ -1534,6 +2104,7 @@
           state.query = "";
           state.category = "ALL";
           state.volume = "";
+          state.kindFilter = "ALL";
           state.highlightId = "";
           searchInput.value = "";
           updateHashSafe("");
@@ -1618,6 +2189,9 @@
       if (!lbBackdrop.hidden) {
         ev.preventDefault();
         closeLightbox();
+      } else if (state.cfgOpen) {
+        ev.preventDefault();
+        closeConfigDrawer();
       } else if (state.drawerOpen) {
         ev.preventDefault();
         closeCompare();
@@ -1664,12 +2238,16 @@
       toggleCompare: toggleCompare,
       openCompare: openCompare,
       closeCompare: closeCompare,
+      openConfigDrawer: openConfigDrawer,
+      closeConfigDrawer: closeConfigDrawer,
       openLightbox: openLightbox,
       closeLightbox: closeLightbox,
       applyHash: applyHash,
       destroy: function () {
         state.drawerOpen = false;
+        state.cfgOpen = false;
         lbBackdrop.hidden = true;
+        cfgBackdrop.hidden = true;
         syncBodyScrollLock();
         doc.removeEventListener("keydown", onKeyDown);
         if (win && typeof win.removeEventListener === "function") {
@@ -1677,6 +2255,7 @@
         }
         if (dockEl.parentNode) dockEl.parentNode.removeChild(dockEl);
         if (drawerBackdrop.parentNode) drawerBackdrop.parentNode.removeChild(drawerBackdrop);
+        if (cfgBackdrop.parentNode) cfgBackdrop.parentNode.removeChild(cfgBackdrop);
         if (lbBackdrop.parentNode) lbBackdrop.parentNode.removeChild(lbBackdrop);
         clearNode(container);
       }
@@ -1693,6 +2272,9 @@
     normalizeAnchorId: normalizeAnchorId,
     normalizeVolume: normalizeVolume,
     normalizeExhibit: normalizeExhibit,
+    normalizePaperFigure: normalizePaperFigure,
+    normalizeConfigSpecimen: normalizeConfigSpecimen,
+    buildConfigDiffRows: buildConfigDiffRows,
     filterExhibits: filterExhibits,
     buildCompareTableData: buildCompareTableData,
     parseHashTarget: parseHashTarget,
