@@ -3,7 +3,7 @@
   "project_slug": "omni-language-model-tutorial",
   "phase": "bilingual_complete",
   "edition_cutoff_date": "2026-12-25",
-  "workflow_stage": "bilingual_release",
+  "workflow_stage": "zh_rewrite",
   "title_zh": "全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践",
   "short_title_zh": "全模态与语音语言模型教程",
   "title_en": "Omni & Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents",
