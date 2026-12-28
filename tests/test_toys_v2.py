@@ -344,6 +344,101 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             parsed = json.loads(p.stdout)
             self.assertTrue(bool(parsed), f"Empty JSON for {cmd}")
 
+    def test_all_18_toys_strict_line_cap_verify_and_break_modes(self) -> None:
+        from codes.toys import TOY_REGISTRY
+
+        self.assertEqual(len(TOY_REGISTRY), 18)
+        expected_ids = [f"{i:02d}" for i in range(1, 19)]
+        self.assertEqual([t.id for t in TOY_REGISTRY], expected_ids)
+
+        expected_new_wavs = {
+            "toy15": [
+                "01_coarse_12p5hz_missed.wav",
+                "02_zoom_100hz_resolved.wav",
+                "03_blind_shortcut_muted.wav",
+            ],
+            "toy16": [
+                "01_ch0_mm_ruler_6p4s.wav",
+                "02_ch63_km_ruler_112h.wav",
+                "03_collapse_turn_collision.wav",
+            ],
+            "toy17": [
+                "01_benign_emergency_clean.wav",
+                "02_break_naive_ablation_muted.wav",
+                "03_ok_sarsteer_orthogonal.wav",
+            ],
+            "toy18": [
+                "01_ok_webrtc_deltanet_rollback.wav",
+                "02_break_stale_zombie_echo.wav",
+                "03_break_tcp_600ms_blackhole.wav",
+            ],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            for spec in TOY_REGISTRY:
+                path = TOYS_DIR / spec.filename
+                self.assertTrue(path.is_file(), f"Missing toy script: {path}")
+                lines = path.read_text(encoding="utf-8").splitlines()
+                self.assertLessEqual(
+                    len(lines),
+                    118,
+                    f"{path.name} has {len(lines)} lines (> 118 strict cap)",
+                )
+                self.assertTrue(len(spec.break_modes) >= 1, f"{spec.slug} missing break_modes")
+
+                # 1. --verify must run non-circular checks and exit 0 with [VERIFY PASS]
+                p_ver = subprocess.run(
+                    [sys.executable, str(path), "--verify"],
+                    cwd=REPO_ROOT,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=False,
+                )
+                self.assertEqual(p_ver.returncode, 0, f"{spec.slug} --verify failed: {p_ver.stdout}\n{p_ver.stderr}")
+                self.assertIn("[VERIFY PASS]", p_ver.stdout, f"{spec.slug} --verify missing [VERIFY PASS]")
+
+                # 2. --break <first_mode> must exit 0 and emit valid shared-gain WAVs
+                out_brk = tmp_root / f"{spec.slug}_break"
+                p_brk = subprocess.run(
+                    [sys.executable, str(path), "--break", spec.break_modes[0], "--out", str(out_brk)],
+                    cwd=REPO_ROOT,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=False,
+                )
+                self.assertEqual(p_brk.returncode, 0, f"{spec.slug} --break failed: {p_brk.stdout}\n{p_brk.stderr}")
+                self.assertIn("[BREAK MODE:", p_brk.stdout, f"{spec.slug} --break missing diagnostic banner")
+                wavs = sorted(out_brk.glob("*.wav"))
+                self.assertGreaterEqual(len(wavs), 2, f"{spec.slug} --break generated <2 WAVs")
+                if spec.slug in expected_new_wavs:
+                    self.assertEqual([w.name for w in wavs], expected_new_wavs[spec.slug])
+                for wav_path in wavs:
+                    arr, sr, ch = _read_wav_float(wav_path)
+                    self.assertEqual(sr, 16000)
+                    self.assertEqual(ch, 2 if spec.slug == "toy07" else 1)
+                    rms = float(np.sqrt(np.mean(arr ** 2)))
+                    peak = float(np.max(np.abs(arr)))
+                    self.assertGreater(rms, 1e-4, f"Silent WAV on --break: {wav_path}")
+                    self.assertLess(peak, 0.985, f"Clipped WAV on --break: {wav_path}")
+                    self.assertLess(float(np.max(np.abs(arr[:4]))), 0.05, f"Missing fade-in: {wav_path}")
+                    self.assertLess(float(np.max(np.abs(arr[-4:]))), 0.05, f"Missing fade-out: {wav_path}")
+
+                # 3. toy15..18 accept --student cleanly with exit 0
+                if spec.slug in expected_new_wavs:
+                    out_st = tmp_root / f"{spec.slug}_student"
+                    p_st = subprocess.run(
+                        [sys.executable, str(path), "--student", "--out", str(out_st)],
+                        cwd=REPO_ROOT,
+                        capture_output=True,
+                        text=True,
+                        encoding="utf-8",
+                        check=False,
+                    )
+                    self.assertEqual(p_st.returncode, 0, f"{spec.slug} --student failed: {p_st.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()

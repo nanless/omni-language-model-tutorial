@@ -12,9 +12,9 @@ Usage:
     python3 scripts/omni_lab.py run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [extra_args...]
     python3 scripts/omni_lab.py audio <chXX|all> [--lang zh|en] [--list-only] [--check] [--json]
     python3 scripts/omni_lab.py doctor [--audio] [--json]
-    python3 scripts/omni_lab.py toy <list|all|01..NN> [--in WAV] [--out DIR] [--student] [--lang zh|en] [--json]
+    python3 scripts/omni_lab.py toy <list|all|01..NN> [--in WAV] [--out DIR] [--student] [--break [MODE]] [--verify] [--lang zh|en] [--json]
     python3 scripts/omni_lab.py check [<E??-??|chXX|all>] [--progress] [--lang zh|en] [--json]
-    python3 scripts/omni_lab.py workshop [list|smoke|run <name>|journey] [--json]
+    python3 scripts/omni_lab.py workshop [list|smoke|run <name>|journey [--run] [--station S01..S06] [--out DIR]] [--json]
 """
 from __future__ import annotations
 
@@ -1271,9 +1271,23 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if rep["ok"] else 1
 
 
+def _toy_forwarded_flags(args: argparse.Namespace) -> list[str]:
+    """Build optional passthrough flags (--break [MODE], --verify) for micro-toy scripts."""
+    flags: list[str] = []
+    break_mode = getattr(args, "break_mode", None)
+    if break_mode is not None:
+        flags.append("--break")
+        if break_mode != "__FLAG_ONLY__":
+            flags.append(str(break_mode))
+    if getattr(args, "verify", False):
+        flags.append("--verify")
+    return flags
+
+
 def _cmd_toy(args: argparse.Namespace) -> int:
     toys_dir = REPO_ROOT / "codes" / "toys"
     toys = [t for t in _discover_toys() if t.get("exists")]
+    extra_toy_flags = _toy_forwarded_flags(args)
 
     target = args.target.strip().lower()
     if target == "list":
@@ -1304,7 +1318,7 @@ def _cmd_toy(args: argparse.Namespace) -> int:
         for r in trows:
             print("  ".join([_pad(r[i], widths[i]) for i in range(4)] + [r[4]]))
         print(sep)
-        print("用法：python3 scripts/omni_lab.py toy 02 [--in your.wav] [--out /tmp/toy02] [--student]")
+        print("用法：python3 scripts/omni_lab.py toy 02 [--in your.wav] [--out /tmp/toy02] [--student] [--break [MODE]] [--verify]")
         return 0
 
     if target == "all":
@@ -1318,6 +1332,7 @@ def _cmd_toy(args: argparse.Namespace) -> int:
                 cmd.extend(["--in", args.in_wav])
             if args.student:
                 cmd.append("--student")
+            cmd.extend(extra_toy_flags)
             t0 = time.monotonic()
             proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=bool(args.json), text=True, check=False)
             dt = round(time.monotonic() - t0, 3)
@@ -1353,6 +1368,7 @@ def _cmd_toy(args: argparse.Namespace) -> int:
         cmd.extend(["--out", args.out])
     if args.student:
         cmd.append("--student")
+    cmd.extend(extra_toy_flags)
     proc = subprocess.run(cmd, cwd=REPO_ROOT, check=False)
     return int(proc.returncode)
 
@@ -1657,18 +1673,20 @@ def build_workshop_journey(items: list[dict[str, Any]] | None = None) -> dict[st
             except Exception as exc:
                 compile_ok, err = False, str(exc)
                 all_ok = False
+            m_sid = re.match(r"^(s\d{2})_", script.stem, re.IGNORECASE)
+            sid = m_sid.group(1).upper() if m_sid else f"S{idx:02d}"
             stations.append(
                 {
                     "station": idx,
                     "source": "omni_mini",
-                    "id": f"mini_{idx:02d}",
+                    "id": sid,
                     "name": script.stem,
                     "title": script.stem,
                     "entry": rel,
                     "smoke_test_count": 0,
                     "ok": compile_ok,
                     "error": err,
-                    "run_cmd": f".venv/bin/python {rel}",
+                    "run_cmd": f".venv/bin/python scripts/omni_lab.py workshop journey --run --station {sid}",
                     "smoke_cmd": None,
                 }
             )
@@ -1721,6 +1739,22 @@ def build_workshop_journey(items: list[dict[str, Any]] | None = None) -> dict[st
     }
 
 
+def run_omni_mini_journey(
+    *,
+    station_spec: str | None = None,
+    out_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Execute the stateful 6-station ``codes/omni_mini`` relay pipeline."""
+    from codes.omni_mini import run_journey
+
+    target_dir = (
+        Path(out_dir)
+        if out_dir is not None
+        else Path(tempfile.gettempdir()) / "omni_mini_journey"
+    )
+    return run_journey(target_dir, station_spec=station_spec)
+
+
 def _cmd_workshop(args: argparse.Namespace) -> int:
     ws_dir = REPO_ROOT / "workshops"
     items = discover_workshops()
@@ -1738,11 +1772,27 @@ def _cmd_workshop(args: argparse.Namespace) -> int:
         for idx, it in enumerate(items, start=1):
             smoke_lbl = f"{len(it['smoke_tests'])} smoke" if it.get("smoke_tests") else "no smoke"
             print(f"  {idx:>2}. {it['name']:<30} {it['entry'] or '(docs only)':<48} [{smoke_lbl}]")
-        print("用法：python3 scripts/omni_lab.py workshop smoke [01..NN] ｜ workshop run <01..NN|name> ｜ workshop journey")
+        print("用法：python3 scripts/omni_lab.py workshop smoke [01..NN] ｜ workshop run <01..NN|name> ｜ workshop journey [--run] [--station S01..S06]")
         return 0
 
     if action == "journey":
         journey = build_workshop_journey(items)
+        should_run = bool(getattr(args, "run_journey", False) or getattr(args, "station", None))
+        if should_run:
+            if not journey["omni_mini_ready"]:
+                journey["ok"] = False
+                journey["execution"] = {"ok": False, "passed": False, "error": "codes/omni_mini not found"}
+            else:
+                try:
+                    exec_res = run_omni_mini_journey(
+                        station_spec=getattr(args, "station", None),
+                        out_dir=getattr(args, "out_dir", None),
+                    )
+                except ValueError as exc:
+                    print(f"[omni-lab workshop journey] Error: {exc}", file=sys.stderr)
+                    return 2
+                journey["execution"] = exec_res
+                journey["ok"] = bool(journey["ok"] and exec_res["ok"] and exec_res["passed"])
         if args.json:
             print(json.dumps(journey, ensure_ascii=False, indent=2))
             return 0 if journey["ok"] else 1
@@ -1760,9 +1810,17 @@ def _cmd_workshop(args: argparse.Namespace) -> int:
             print(f"             运行: {st['run_cmd']}")
             if st.get("error"):
                 print(f"             错误: {st['error']}")
+        if "execution" in journey:
+            ex = journey["execution"]
+            print("-" * 92)
+            print(
+                f"Omni-Mini 实跑接力: {'[PASS]' if ex.get('passed') else '[FAIL]'} "
+                f"stations={ex.get('executed_stations')} out={ex.get('out_dir')}"
+            )
         print("-" * 92)
         route = " -> ".join(f"S{st['station']}({st['name']})" for st in journey["stations"])
         print(f"学习路线：{route}")
+        print("一键实跑 6 站接力：.venv/bin/python scripts/omni_lab.py workshop journey --run")
         print("一键全站冒烟验证：.venv/bin/python scripts/omni_lab.py workshop smoke")
         return 0 if journey["ok"] else 1
 
@@ -1884,6 +1942,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_toy.add_argument("--in", dest="in_wav", default=None, help="Optional user WAV recording to test.")
     p_toy.add_argument("--out", default=None, help="Output directory for shared-gain A/B WAV files.")
     p_toy.add_argument("--student", action="store_true", help="Hook chapter student TODO stub verification.")
+    p_toy.add_argument(
+        "--break",
+        dest="break_mode",
+        nargs="?",
+        const="__FLAG_ONLY__",
+        default=None,
+        help="Forward --break [MODE] to the target micro-toy script.",
+    )
+    p_toy.add_argument(
+        "--verify",
+        action="store_true",
+        default=False,
+        help="Forward --verify to the target micro-toy script.",
+    )
     p_toy.add_argument("--lang", choices=("zh", "en"), default="zh", help="Display language (default: zh).")
     p_toy.add_argument("--json", action="store_true", help="Output machine-readable JSON (for 'list' or 'all').")
     p_toy.set_defaults(func=_cmd_toy)
@@ -1904,6 +1976,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Workshop action (default: list).",
     )
     p_ws.add_argument("name", nargs="?", default=None, help="Optional workshop name/ID (for 'smoke' or 'run').")
+    p_ws.add_argument("--run", dest="run_journey", action="store_true", default=False, help="Run the 6-station codes/omni_mini journey end-to-end.")
+    p_ws.add_argument("--station", default=None, help="Station filter for 'journey' (e.g. S01, S01..S06, S01,S03).")
+    p_ws.add_argument("--out", dest="out_dir", default=None, help="Output directory for 'journey' stateful artifacts.")
     p_ws.add_argument("--json", action="store_true", help="Output machine-readable JSON report.")
     p_ws.set_defaults(func=_cmd_workshop, extra_args=[])
 

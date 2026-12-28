@@ -1,4 +1,4 @@
-"""Shared fixtures and audio asset resolution for all 4 runnable workshops.
+"""Shared fixtures and audio asset resolution for all 5 runnable workshops.
 
 Prioritizes ``assets/audio/v2/`` when present and populated with WAV files,
 and transparently falls back to ``assets/audio/real_voice/downloaded/``.
@@ -27,11 +27,12 @@ _WORKSHOP_ALIASES: dict[str, str] = {
     "ws02": "02_codec_eval_and_redlines",
     "ws03": "03_omni_sft_data_and_lora",
     "ws04": "04_streaming_edge_and_safety",
+    "ws05": "05_thinker_rl_and_safety",
 }
 
 
 def register_workshop_packages() -> None:
-    """Expose numeric-prefixed workshop ``src/`` folders as clean Python packages ``ws01``..``ws04``."""
+    """Expose numeric-prefixed workshop ``src/`` folders as clean Python packages ``ws01``..``ws05``."""
     for alias, folder in _WORKSHOP_ALIASES.items():
         src_dir = WORKSHOPS_ROOT / folder / "src"
         if not src_dir.is_dir():

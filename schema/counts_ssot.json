@@ -44,8 +44,8 @@
     "total_lab_html_files": 17
   },
   "code_and_workshops": {
-    "micro_toys": 14,
-    "workshops": 4
+    "micro_toys": 18,
+    "workshops": 5
   },
   "upstream_and_data": {
     "upstream_locked_repos": 278,
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "e633b6adfd0d235b219e9416620e40f442fb58302c8f533327e2815e02756408"
+  "counts_sha256": "aa5729d0b338b75e48fe805a30e107f6e8fc733adea65488eaafba08c5e4b3c8"
 }

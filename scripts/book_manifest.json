@@ -1514,6 +1514,42 @@
       "title_zh": "评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / SIM-r 染色反转",
       "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion",
       "authored": true
+    },
+    {
+      "id": "toy15",
+      "file": "codes/toys/toy15_audio_zoom_and_mgrd_rl.py",
+      "chapter": "ch07/ch13",
+      "exercise_id": "E13-06",
+      "title_zh": "Audio-Zoom 12.5Hz 漏瞬态 vs 100Hz 检出 + MGRD 反事实遮音门控",
+      "title_en": "Audio-Zoom 12.5Hz Miss vs 100Hz Resolve & MGRD Counterfactual Mute Gate",
+      "authored": true
+    },
+    {
+      "id": "toy16",
+      "file": "codes/toys/toy16_tmrope_ruler_scale.py",
+      "chapter": "ch06",
+      "exercise_id": "E06-10",
+      "title_zh": "3D TMRoPE 标尺尺度：6.40s 毫米尺 vs 112.52h 公里尺与轮次碰撞",
+      "title_en": "3D TMRoPE Ruler Scale: 6.40s mm-Ruler vs 112.52h km-Ruler & Turn Collision",
+      "authored": true
+    },
+    {
+      "id": "toy17",
+      "file": "codes/toys/toy17_audiosae_sarsteer_defense.py",
+      "chapter": "ch07/ch16",
+      "exercise_id": "E07-16",
+      "title_zh": "AudioSAE 残差保留干预 + SARSteer 正交安全转向防误伤良性应急语音",
+      "title_en": "AudioSAE Residual-Preserving Intervention & SARSteer Orthogonal Safety Defense",
+      "authored": true
+    },
+    {
+      "id": "toy18",
+      "file": "codes/toys/toy18_deltanet_rollback_and_transport.py",
+      "chapter": "ch06/ch09/ch14",
+      "exercise_id": "E06-16",
+      "title_zh": "DeltaNet 8 快照打断回滚 (96 MiB/路) + WebRTC vs TCP 600ms 黑洞",
+      "title_en": "DeltaNet 8-Snapshot Barge-in Rollback (96 MiB/stream) & WebRTC vs TCP 600ms Blackhole",
+      "authored": true
     }
   ],
   "figures": [

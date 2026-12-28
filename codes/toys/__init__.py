@@ -1,9 +1,10 @@
-"""14 Karpathy-style single-file (<=120 lines) audible-collapse micro-toys.
+"""18 Karpathy-style single-file (<=118 lines) audible-collapse micro-toys.
 
 Each toy runs standalone with only Python stdlib + NumPy, loads real bundled
 voice/scene WAV masters (with automatic standalone fallback), exports shared-gain
--18 dBFS A/B WAV clips with 15 ms edge fades, prints ASCII diagnostics, and
-optionally hooks existing chapter student TODO stubs via ``--student``.
+-18 dBFS A/B WAV clips with 15 ms edge fades, prints ASCII diagnostics, supports
+``--break [MODE]`` counterexample focus and ``--verify`` non-circular physics/math
+self-verification, and hooks chapter student TODO stubs via ``--student``.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ class ToySpec:
     title_en: str
     collapse_zh: str
     collapse_en: str
+    break_modes: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -43,6 +45,7 @@ class ToySpec:
             "title_en": self.title_en,
             "collapse_zh": self.collapse_zh,
             "collapse_en": self.collapse_en,
+            "break_modes": list(self.break_modes),
         }
 
 
@@ -60,6 +63,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Aliasing Ghost Tones & STFT 4ms vs 128ms Uncertainty Smear",
         collapse_zh="4x 无抗混叠镜像折返 + 128ms 长窗瞬态拖尾",
         collapse_en="4x un-filtered mirror foldback + 128ms window smear",
+        break_modes=("aliasing", "stft_128ms", "stft_4ms"),
     ),
     ToySpec(
         id="02",
@@ -74,6 +78,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="RVQ Q=1 Metallic Buzz vs Q=4 Clean & 160ms Hard-Cut Clicks",
         collapse_zh="单码本量化金属噪 + 160ms 块边界阶跃喀哒声",
         collapse_en="Single-codebook metallic distortion + 160ms block clicks",
+        break_modes=("rvq_q1", "hardcut_160ms"),
     ),
     ToySpec(
         id="03",
@@ -88,6 +93,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Coarse Semantic VQ Flattening Mandarin Four-Tone f0",
         collapse_zh="1 级粗量化彻底压平四声基频轮廓",
         collapse_en="1-level coarse quantization collapses Mandarin tones to monotone",
+        break_modes=("f0_flat",),
     ),
     ToySpec(
         id="04",
@@ -102,6 +108,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="CTC Greedy Collapse vs Forward DP Marginal & Silence Loop Hallucination",
         collapse_zh="高概率 blank 分裂致漏字 + 静音区循环鬼畜复读",
         collapse_en="Blank-split greedy omission + silence loop hallucination",
+        break_modes=("greedy_blank", "silence_loop"),
     ),
     ToySpec(
         id="05",
@@ -116,6 +123,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="OT-CFM CFG w=1 Muffled vs w=3 Sweet-Spot vs w=8 Overshoot Clipping (Ch 08 Dual-CFG Stub)",
         collapse_zh="w=1 对比度发糊、w=8 引导过冲导致刺耳饱和削波",
         collapse_en="w=1 muffled prior & w=8 CFG overshoot saturation distortion",
+        break_modes=("cfg_w1", "cfg_w8"),
     ),
     ToySpec(
         id="06",
@@ -130,6 +138,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Multi-Stream Delay Pattern Ghost Desync vs Causal Staircase",
         collapse_zh="4 条码本流未补偿错位达 240ms 产生撕裂重影",
         collapse_en="Uncompensated 4-stream delay offset causes 240ms ghosting",
+        break_modes=("desync", "non_causal"),
     ),
     ToySpec(
         id="07",
@@ -144,6 +153,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Stereo Full-Duplex: Eq. (9-5) Dynamic Backchannel HOLD vs Barge-in YIELD",
         collapse_zh="朴素 VAD 遇真实回馈词误停 vs 式 (9-5) 动态区分 HOLD/YIELD",
         collapse_en="Naive VAD false-stops on real backchannel vs Eq. (9-5) HOLD/YIELD",
+        break_modes=("naive_vad",),
     ),
     ToySpec(
         id="08",
@@ -158,6 +168,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="8-Gen Finite-Sample Recursive Model Collapse vs 50% Real-Data Anchor",
         collapse_zh="纯合成 8 代有限样本重采样方差暴跌 vs 50% 真人稳态锚定",
         collapse_en="8 generations of finite-sample synthetic self-feeding collapses spectral variance",
+        break_modes=("pure_synth",),
     ),
     ToySpec(
         id="09",
@@ -172,6 +183,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="GRPO WER-Only Reward Hacking vs Prosody+KL Guard (Real Contrast Audio)",
         collapse_zh="唯 WER 奖励压平有声包络 CV 与 f0 起伏，韵律+KL 护栏反转优势",
         collapse_en="WER-only GRPO rewards monotone robotic chanting; prosody+KL flips advantage",
+        break_modes=("wer_only",),
     ),
     ToySpec(
         id="10",
@@ -186,6 +198,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Vocoder Outlier-Channel Per-Tensor INT4 Sibilant Collapse vs Per-Channel/FP32 Tail",
         collapse_zh="低频离群通道撑大步长致 >2.8 kHz 擦音大面积归零失真",
         collapse_en="Low-band outlier channels inflate step size and zero out >2.8 kHz sibilants",
+        break_modes=("per_tensor_int4",),
     ),
     ToySpec(
         id="11",
@@ -200,6 +213,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Over-Suppression Hollow SE (Oracle Noise PSD Baseline) & 2ms Dual-Mic Comb Barrel",
         collapse_zh="过度谱减产生水下音乐噪声 + 2ms 延迟陷波金属腔",
         collapse_en="Over-subtraction musical noise + 2ms comb notches",
+        break_modes=("over_se", "comb_2ms"),
     ),
     ToySpec(
         id="12",
@@ -214,6 +228,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="4-Stage Neural Codec HF Watermark Washout vs Blind Latent Dirty-Paper Coding",
         collapse_zh="高频扩频 16-bit 过 4-stage 量化 BER 崩至 ~50%，低频脏纸零原音盲检存活",
         collapse_en="HF 16-bit spread WM collapses to ~50% BER after 4-stage wash; blind latent DP survives",
+        break_modes=("hf_wash",),
     ),
     ToySpec(
         id="13",
@@ -228,6 +243,7 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Paralinguistic Sarcasm vs Audio-Blind Text-Only Shortcut",
         collapse_zh="同文本纯字面均判夸奖，实时提取 f0/停顿/4-8kHz 气声直接反转判断",
         collapse_en="Identical text fools text-only scoring; live f0/pause/4-8kHz cues flip sarcasm verdict",
+        break_modes=("audio_blind",),
     ),
     ToySpec(
         id="14",
@@ -242,6 +258,67 @@ TOY_REGISTRY: tuple[ToySpec, ...] = (
         title_en="Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion",
         collapse_zh="单边洗文本造幽灵错率、静音插入拉爆 WER>100%、声码器共偏令 SIM-r 反转",
         collapse_en="One-sided normalization ghost WER, >100% silence insertions & SIM-r coloration inversion",
+        break_modes=("asym_norm", "silence_loop", "simr_inversion"),
+    ),
+    ToySpec(
+        id="15",
+        slug="toy15",
+        filename="toy15_audio_zoom_and_mgrd_rl.py",
+        module="codes.toys.toy15_audio_zoom_and_mgrd_rl",
+        chapter="ch07/ch13",
+        exercise_id="E13-06",
+        stub_file="",
+        todo_fn="",
+        title_zh="Audio-Zoom 12.5Hz 漏瞬态 vs 100Hz 检出 + MGRD 反事实遮音门控",
+        title_en="Audio-Zoom 12.5Hz Miss vs 100Hz Resolve & MGRD Counterfactual Mute Gate",
+        collapse_zh="12.5Hz 粗帧漏掉 14ms 高频瞬态，无 MGRD 门控放行遮音仍答对的文本捷径",
+        collapse_en="12.5Hz coarse frames miss 14ms transients; un-gated RL rewards muted-audio text shortcuts",
+        break_modes=("no_zoom", "no_mgrd_gate"),
+    ),
+    ToySpec(
+        id="16",
+        slug="toy16",
+        filename="toy16_tmrope_ruler_scale.py",
+        module="codes.toys.toy16_tmrope_ruler_scale",
+        chapter="ch06",
+        exercise_id="E06-10",
+        stub_file="",
+        todo_fn="",
+        title_zh="3D TMRoPE 标尺尺度：6.40s 毫米尺 vs 112.52h 公里尺与轮次碰撞",
+        title_en="3D TMRoPE Ruler Scale: 6.40s mm-Ruler vs 112.52h km-Ruler & Turn Collision",
+        collapse_zh="连续分块时间通道上限仅 6.40s 或错配 B=1e4 引发多轮相位碰撞",
+        collapse_en="Contiguous time block caps at 6.40s or wrong B=1e4 causes multi-turn phase collision",
+        break_modes=("turn_collision", "wrong_base"),
+    ),
+    ToySpec(
+        id="17",
+        slug="toy17",
+        filename="toy17_audiosae_sarsteer_defense.py",
+        module="codes.toys.toy17_audiosae_sarsteer_defense",
+        chapter="ch07/ch16",
+        exercise_id="E07-16",
+        stub_file="",
+        todo_fn="",
+        title_zh="AudioSAE 残差保留干预 + SARSteer 正交安全转向防误伤良性应急语音",
+        title_en="AudioSAE Residual-Preserving Intervention & SARSteer Orthogonal Safety Defense",
+        collapse_zh="朴素消融误杀良性应急语音，L1 收缩在 gamma=1.0 下残留 20% 幻觉",
+        collapse_en="Naive ablation mutes benign emergency speech; L1 shrinkage leaves 20% residual at gamma=1.0",
+        break_modes=("naive_ablation", "l1_shrink"),
+    ),
+    ToySpec(
+        id="18",
+        slug="toy18",
+        filename="toy18_deltanet_rollback_and_transport.py",
+        module="codes.toys.toy18_deltanet_rollback_and_transport",
+        chapter="ch06/ch09/ch14",
+        exercise_id="E06-16",
+        stub_file="",
+        todo_fn="",
+        title_zh="DeltaNet 8 快照打断回滚 (96 MiB/路) + WebRTC vs TCP 600ms 黑洞",
+        title_en="DeltaNet 8-Snapshot Barge-in Rollback (96 MiB/stream) & WebRTC vs TCP 600ms Blackhole",
+        collapse_zh="缺失状态快照引发打断僵尸回声，TCP 队头阻塞造成 600ms RTO 黑洞",
+        collapse_en="Missing state snapshots leak zombie echo after barge-in; TCP HoL causes 600ms RTO blackhole",
+        break_modes=("no_snapshot", "tcp_rto"),
     ),
 )
 
