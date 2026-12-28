@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import itertools
+import json
 import math
 from pathlib import Path
 import re
@@ -367,6 +368,15 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
     def test_stage_pages_patterns_all_match_existing_files(self) -> None:
         patterns = _extract_stage_patterns()
         self.assertGreaterEqual(len(patterns), 30)
+        for required_pattern in (
+            "dist/PDF_MANIFEST.json",
+            "ecosystem/*.md",
+            "docs/extensions/*.md",
+            "figures/papers/MANIFEST.json",
+            "assets/audio/real_bench/MANIFEST_REAL.json",
+            "assets/audio/real_bench/audio_peaks_opus.json",
+        ):
+            self.assertIn(required_pattern, patterns)
         unmatched: list[str] = []
         for pattern in patterns:
             matches = [
@@ -376,6 +386,46 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
             if not matches:
                 unmatched.append(pattern)
         self.assertEqual(unmatched, [], f"Stage patterns matching zero files: {unmatched}")
+
+    def test_stage_pages_pdf_manifest_validation_local_and_release_modes(self) -> None:
+        from scripts.manifest_utils import load_manifest
+
+        manifest = load_manifest()
+        live_errors: list[str] = []
+        stage_pages._validate_staged_pdf_manifest(ROOT, live_errors, book_manifest=manifest)
+        self.assertEqual(live_errors, [], f"Live dist/PDF_MANIFEST.json failed validation: {live_errors}")
+
+        with TemporaryDirectory() as tmp:
+            bundle = Path(tmp)
+            (bundle / "dist").mkdir(parents=True)
+            synth_manifest = {
+                "pdf_delivery_mode": "release-manifest",
+                "v2_architecture": {"pdf_volumes": {"vol1_core": {"chapters": ["ch00"]}}},
+            }
+            pdf_manifest = {
+                "schema_version": "3.0",
+                "mode": "release-manifest",
+                "count": 2,
+                "volumes": [
+                    {"file": "omni-lm-tutorial-vol1.pdf", "lang": "zh", "volume": "vol1_core", "sha256": "a" * 64},
+                    {"file": "omni-lm-tutorial-en-vol1.pdf", "lang": "en", "volume": "vol1_core", "sha256": "b" * 64},
+                ],
+            }
+            (bundle / "dist" / "PDF_MANIFEST.json").write_text(json.dumps(pdf_manifest), encoding="utf-8")
+
+            # release-manifest mode passes without local .pdf files on disk
+            errs_rel: list[str] = []
+            stage_pages._validate_staged_pdf_manifest(bundle, errs_rel, book_manifest=synth_manifest)
+            self.assertEqual(errs_rel, [])
+
+            # local mode rejects missing local .pdf files declared in PDF_MANIFEST.json
+            synth_local = dict(synth_manifest, pdf_delivery_mode="local")
+            errs_local: list[str] = []
+            stage_pages._validate_staged_pdf_manifest(bundle, errs_local, book_manifest=synth_local)
+            self.assertTrue(
+                any("Missing local staged PDF" in e for e in errs_local),
+                f"Expected missing local PDF error, got {errs_local}",
+            )
 
     def test_staged_lint_runs_in_isolation(self) -> None:
         with TemporaryDirectory() as tmp:
@@ -399,9 +449,15 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
             self.assertIn(b"lesson.md", result.stdout)
 
     def test_glossary_has_151_unique_numbered_terms_and_valid_az_index(self) -> None:
+        """Glossary entries must be contiguously numbered 001..N with N >= 151 and sorted A-Z index."""
         text = (ROOT / "docs/glossary.md").read_text(encoding="utf-8")
-        nums = re.findall(r"^\|\s*`(\d{3})`\s*\|", text, re.M)
-        self.assertEqual(nums, [f"{i:03d}" for i in range(1, 152)])
+        nums = re.findall(r"^\|\s*`(\d{3,})`\s*\|", text, re.M)
+        self.assertGreaterEqual(len(nums), 151, f"Expected >= 151 glossary terms, found {len(nums)}")
+        self.assertEqual(
+            nums,
+            [f"{i:03d}" for i in range(1, len(nums) + 1)],
+            "Glossary term numbers must be strictly contiguous 001..N without gaps or duplicates",
+        )
         self.assertTrue(
             bool(re.search(r"(?m)^##\s+English\s*$", text)),
             "Missing '## English' section heading in docs/glossary.md",

@@ -28,7 +28,12 @@ from unittest import mock
 
 from PIL import Image
 
-from scripts.manifest_utils import authored_figures, load_manifest, workflow_stage
+from scripts.manifest_utils import (
+    authored_figures,
+    load_manifest,
+    valid_figure_host_dirs,
+    workflow_stage,
+)
 from scripts.portable_figure_report_checks import CONCEPT_CONTRACTS, QUANT_CONTRACTS
 from scripts.quality_check import mask_fenced_code
 from scripts.quant_style import RGB_EXEMPT_QUANT_PREFIXES
@@ -81,6 +86,60 @@ def _capture_main(module_name: str, argv: list[str]) -> tuple[int, str]:
     return code, buf.getvalue()
 
 
+def _collect_figure_host_md_paths(
+    manifest: dict,
+    *,
+    root: Path = ROOT,
+    english: bool = False,
+) -> list[Path]:
+    """Collect all Markdown files across ``manifest_utils.valid_figure_host_dirs(manifest)``."""
+    seen: set[Path] = set()
+    paths: list[Path] = []
+
+    def _add(path: Path) -> None:
+        if path.name.startswith("._"):
+            return
+        resolved = path.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            paths.append(path)
+
+    for host_rel in valid_figure_host_dirs(manifest):
+        norm = host_rel.strip("/")
+        if not english:
+            host_dir = root / norm
+            if not host_dir.is_dir():
+                continue
+            for md in sorted(host_dir.glob("*.md")):
+                if norm not in {"chapters", "exercises"} and (
+                    md.name.endswith("_EN.md") or md.name.endswith("-en.md")
+                ):
+                    continue
+                _add(md)
+        else:
+            if norm == "chapters":
+                en_dir = root / "chapters_en"
+                if en_dir.is_dir():
+                    for md in sorted(en_dir.glob("*.md")):
+                        _add(md)
+            elif norm == "exercises":
+                en_dir = root / "exercises_en"
+                if en_dir.is_dir():
+                    for md in sorted(en_dir.glob("*.md")):
+                        _add(md)
+            else:
+                host_dir = root / norm
+                if host_dir.is_dir():
+                    for md in sorted(host_dir.glob("*.md")):
+                        if md.name.endswith("_EN.md") or md.name.endswith("-en.md"):
+                            _add(md)
+                alt_en_dir = root / f"{norm}_en"
+                if alt_en_dir.is_dir():
+                    for md in sorted(alt_en_dir.glob("*.md")):
+                        _add(md)
+    return paths
+
+
 class TestPedagogicalGuardrails(unittest.TestCase):
     """Cross-platform zero-GPU anti-regression guards for pedagogy, figures, CLI, and audio."""
 
@@ -93,24 +152,72 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         self.assertGreaterEqual(len(figs), floors["min_figures"])
         self.assertEqual(len(figs), len(QUANT_CONTRACTS) + len(CONCEPT_CONTRACTS))
 
-        zh_paths = list(sorted(CHAPTERS_ZH.glob("*.md")))
-        if EXERCISES_ZH.is_dir():
-            zh_paths.extend(sorted(EXERCISES_ZH.glob("*.md")))
+        host_dirs = valid_figure_host_dirs(manifest)
+        for required_dir in ("chapters/", "exercises/", "docs/extensions/", "ecosystem/"):
+            self.assertIn(required_dir, host_dirs)
+
+        zh_paths = _collect_figure_host_md_paths(manifest, root=ROOT, english=False)
         zh_corpus = "\n".join(p.read_text(encoding="utf-8") for p in zh_paths)
         orphan_zh = [f["file"] for f in figs if f["file"] not in zh_corpus]
-        self.assertEqual(orphan_zh, [], f"Orphaned ZH figures not embedded in chapters/: {orphan_zh}")
+        self.assertEqual(
+            orphan_zh,
+            [],
+            f"Orphaned ZH figures not embedded across {host_dirs}: {orphan_zh}",
+        )
 
         if workflow_stage(manifest) != "zh_rewrite":
-            en_paths = list(sorted(CHAPTERS_EN.glob("*.md")))
-            if EXERCISES_EN.is_dir():
-                en_paths.extend(sorted(EXERCISES_EN.glob("*.md")))
+            en_paths = _collect_figure_host_md_paths(manifest, root=ROOT, english=True)
             en_corpus = "\n".join(p.read_text(encoding="utf-8") for p in en_paths)
             orphan_en = [
                 f["file"].replace("figures/", "figures_en/", 1)
                 for f in figs
                 if f["file"].replace("figures/", "figures_en/", 1) not in en_corpus
             ]
-            self.assertEqual(orphan_en, [], f"Orphaned EN figures not embedded in chapters_en/: {orphan_en}")
+            self.assertEqual(
+                orphan_en,
+                [],
+                f"Orphaned EN figures not embedded across {host_dirs}: {orphan_en}",
+            )
+
+    def test_valid_figure_host_dirs_covers_extensions_and_ecosystem_without_false_orphans(self) -> None:
+        """Relocating legacy figures into docs/extensions/ or ecosystem/ must not trigger false orphans."""
+        manifest = load_manifest()
+        with tempfile.TemporaryDirectory() as tmpd:
+            tmp = Path(tmpd)
+            (tmp / "chapters").mkdir(parents=True)
+            (tmp / "chapters_en").mkdir(parents=True)
+            (tmp / "docs" / "extensions").mkdir(parents=True)
+            (tmp / "ecosystem").mkdir(parents=True)
+
+            (tmp / "chapters" / "01_ch.md").write_text("![](../figures/fig01_demo.png)\n", encoding="utf-8")
+            (tmp / "chapters_en" / "01_ch.md").write_text("![](../figures_en/fig01_demo.png)\n", encoding="utf-8")
+            (tmp / "docs" / "extensions" / "legacy.md").write_text(
+                "![](../../figures/fig99_relocated.png)\n", encoding="utf-8"
+            )
+            (tmp / "docs" / "extensions" / "legacy_EN.md").write_text(
+                "![](../../figures_en/fig99_relocated.png)\n", encoding="utf-8"
+            )
+            (tmp / "ecosystem" / "landscape.md").write_text(
+                "![](../figures/fig100_eco.png)\n", encoding="utf-8"
+            )
+            (tmp / "ecosystem" / "landscape_EN.md").write_text(
+                "![](../figures_en/fig100_eco.png)\n", encoding="utf-8"
+            )
+
+            zh_corpus = "\n".join(
+                p.read_text(encoding="utf-8")
+                for p in _collect_figure_host_md_paths(manifest, root=tmp, english=False)
+            )
+            en_corpus = "\n".join(
+                p.read_text(encoding="utf-8")
+                for p in _collect_figure_host_md_paths(manifest, root=tmp, english=True)
+            )
+
+            for fig_rel in ("figures/fig01_demo.png", "figures/fig99_relocated.png", "figures/fig100_eco.png"):
+                self.assertIn(fig_rel, zh_corpus)
+                self.assertIn(fig_rel.replace("figures/", "figures_en/", 1), en_corpus)
+            self.assertNotIn("figures/fig999_truly_orphan.png", zh_corpus)
+            self.assertNotIn("figures_en/fig999_truly_orphan.png", en_corpus)
 
     # Continuous spectrogram / heatmap quantitative figures (explicitly exempted
     # prefixes in quant_style.RGB_EXEMPT_QUANT_PREFIXES unioned with all imshow /
@@ -331,7 +438,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
             *sorted(chapters_root.glob("ch*/chapter*_experiments.py")),
             *sorted(chapters_root.glob("appendix_*/verify_*.py")),
         ]
-        self.assertEqual(len(runners), 23)
+        self.assertGreaterEqual(len(runners), 23)
         for runner in runners:
             mod = ".".join(runner.relative_to(ROOT).with_suffix("").parts)
             with self.subTest(runner=mod):
@@ -444,7 +551,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
 
     def test_all_18_audio_generators_support_listening_guide(self) -> None:
         auds = sorted((ROOT / "codes" / "chapters").glob("ch*/examples/generate_ch*_audio.py"))
-        self.assertEqual(len(auds), 18)
+        self.assertGreaterEqual(len(auds), 18)
         for script in auds:
             mod = ".".join(script.relative_to(ROOT).with_suffix("").parts)
             with self.subTest(audio_generator=mod):

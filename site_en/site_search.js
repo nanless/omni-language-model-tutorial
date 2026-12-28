@@ -1236,7 +1236,6 @@
     var dialog = doc.createElement("div");
     dialog.className = "omni-search-dialog";
     dialog.setAttribute("role", "dialog");
-    dialog.setAttribute("aria-modal", "true");
     dialog.setAttribute("aria-label", UI.dialog_label);
 
     var header = doc.createElement("div");
@@ -1627,6 +1626,7 @@
       dom.input.value = initialQuery;
     }
     dom.backdrop.hidden = false;
+    dom.dialog.setAttribute("aria-modal", "true");
     isOpen = true;
     doc.documentElement.classList.add("omni-search-open");
     render();
@@ -1650,6 +1650,7 @@
       return;
     }
     dom.backdrop.hidden = true;
+    dom.dialog.removeAttribute("aria-modal");
     isOpen = false;
     doc.documentElement.classList.remove("omni-search-open");
     if (lastTrigger && typeof lastTrigger.focus === "function") {

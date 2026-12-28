@@ -853,7 +853,11 @@ def _count_paper_figures(root: Path) -> tuple[list[str], dict[str, Any]]:
                 continue
             rel_file = str(item.get("file") or item.get("path") or "").strip()
             if rel_file:
-                fpath = (root / rel_file) if "/" in rel_file else (papers_dir / rel_file)
+                fpath = (
+                    (root / rel_file)
+                    if rel_file.startswith("figures/papers/")
+                    else (papers_dir / rel_file)
+                )
                 if not fpath.is_file():
                     errors.append(f"figures/papers/MANIFEST.json[{pid}]: missing file {rel_file!r}")
             if tier_val in {"1", "tier1", "tier-1", "tier_1"}:

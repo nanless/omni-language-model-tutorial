@@ -26,6 +26,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 
+from scripts import manifest_utils
 from scripts import site_data_bundle as sdb
 from scripts import site_search
 
@@ -66,12 +67,33 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
             self.assertIn(req_key, gl)
 
         # V2 SSOT enrichments
+        expected_min_labs = site_search.min_active_labs(manifest, root=ROOT)
         self.assertIn("symbols_ssot", gl)
         self.assertIn("labs_lookup", gl)
         self.assertGreaterEqual(gl["counts"]["terms"], 151)
         self.assertGreaterEqual(gl["counts"]["symbols_ssot"], 113)
         self.assertGreaterEqual(gl["counts"]["collisions"], 16)
-        self.assertGreaterEqual(len(gl["labs_lookup"]), 17)
+        self.assertGreaterEqual(len(gl["labs_lookup"]), expected_min_labs)
+        self.assertEqual(gl["counts"]["labs"], len(gl["labs_lookup"]))
+
+        for lid, lab_entry in gl["labs_lookup"].items():
+            self.assertEqual(lab_entry["id"], lid)
+            self.assertTrue(lab_entry.get("badge"))
+            self.assertTrue(lab_entry.get("title_zh"))
+            self.assertTrue(lab_entry.get("title_en"))
+            self.assertTrue(lab_entry.get("file"))
+            self.assertIn("hasV2Audio", lab_entry)
+            self.assertTrue(str(lab_entry.get("url_zh", "")).startswith("../"))
+            self.assertTrue(str(lab_entry.get("url_en", "")).endswith("?lang=en"))
+
+        # English glossary bundle also exposes zero-CJK labs_lookup
+        gl_en = sdb.parse_glossary_bundle_data_en(manifest, root=ROOT)
+        self.assertIn("labs_lookup", gl_en)
+        self.assertEqual(len(gl_en["labs_lookup"]), len(gl["labs_lookup"]))
+        self.assertIsNone(
+            CJK_RE.search(json.dumps(gl_en["labs_lookup"], ensure_ascii=False)),
+            "EN OMNI_GLOSSARY_DATA.labs_lookup must contain zero CJK characters",
+        )
 
         terms_with_labs = 0
         for term in gl["terms"]:
@@ -150,12 +172,85 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
             self.assertTrue(ruler.get("name_en"))
             self.assertTrue(ruler.get("redline_en"))
 
+        # datasets_benchmarks & chapter_links in OMNI_ECOSYSTEM_DATA
+        self.assertIn("datasets_benchmarks", eco)
+        ds_bm = eco["datasets_benchmarks"]
+        self.assertIsInstance(ds_bm, dict)
+        for k in ("schema_version", "cutoff_date", "counts", "items"):
+            self.assertIn(k, ds_bm, f"datasets_benchmarks missing key {k!r}")
+        self.assertIsInstance(ds_bm["items"], list)
+        self.assertEqual(eco["counts"]["datasets_benchmarks"], len(ds_bm["items"]))
+        self.assertEqual(
+            eco["counts"]["datasets_benchmarks_active"],
+            int(ds_bm["counts"]["active_total"]),
+        )
+        if (ROOT / "schema" / "datasets_benchmarks_ssot.json").is_file():
+            self.assertGreaterEqual(len(ds_bm["items"]), 170)
+            self.assertGreaterEqual(int(ds_bm["counts"]["active_total"]), 170)
+
+        self.assertIn("chapter_links", eco)
+        ch_links = eco["chapter_links"]
+        self.assertIsInstance(ch_links, dict)
+        self.assertIn("by_id", ch_links)
+        self.assertIn("by_topic", ch_links)
+        authored_count = len(manifest_utils.authored_chapters(manifest))
+        self.assertEqual(len(ch_links["by_id"]), authored_count)
+        for req_topic in ("evaluation", "duplex", "serving", "agent"):
+            self.assertIn(req_topic, ch_links["by_topic"], f"chapter_links.by_topic missing {req_topic!r}")
+            self.assertTrue(ch_links["by_topic"][req_topic].endswith(".html"))
+
+    def test_serialized_window_bundles_expose_ecosystem_and_glossary_fields(self) -> None:
+        manifest = _load_manifest()
+        expected_min_labs = site_search.min_active_labs(manifest, root=ROOT)
+        with TemporaryDirectory() as tmp:
+            assets_dir = Path(tmp) / "assets"
+            sdb.build_data_bundles(assets_dir, manifest=manifest, root=ROOT, include_architectures=False)
+            eco_js = assets_dir / "ecosystem_data.js"
+            gl_js = assets_dir / "glossary_data.js"
+            self.assertTrue(eco_js.is_file())
+            self.assertTrue(gl_js.is_file())
+            subprocess.run(["node", "--check", str(eco_js)], check=True)
+            subprocess.run(["node", "--check", str(gl_js)], check=True)
+
+            node_probe = r"""
+            const fs = require("fs");
+            const vm = require("vm");
+            const ctx = { window: {} };
+            vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8"), ctx);
+            vm.runInNewContext(fs.readFileSync(process.argv[2], "utf8"), ctx);
+            const eco = ctx.window.OMNI_ECOSYSTEM_DATA;
+            const gl = ctx.window.OMNI_GLOSSARY_DATA;
+            console.log(JSON.stringify({
+              hasDatasetsBenchmarks: Boolean(eco && eco.datasets_benchmarks && Array.isArray(eco.datasets_benchmarks.items)),
+              datasetsCount: eco && eco.datasets_benchmarks ? eco.datasets_benchmarks.items.length : 0,
+              hasChapterLinks: Boolean(eco && eco.chapter_links && eco.chapter_links.by_id && eco.chapter_links.by_topic),
+              chapterLinksCount: eco && eco.chapter_links ? Object.keys(eco.chapter_links.by_id).length : 0,
+              hasLabsLookup: Boolean(gl && gl.labs_lookup && typeof gl.labs_lookup === "object"),
+              labsLookupCount: gl && gl.labs_lookup ? Object.keys(gl.labs_lookup).length : 0
+            }));
+            """
+            proc = subprocess.run(
+                ["node", "-e", node_probe, str(eco_js), str(gl_js)],
+                check=True,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            res = json.loads(proc.stdout)
+            self.assertTrue(res["hasDatasetsBenchmarks"])
+            self.assertGreaterEqual(res["datasetsCount"], 170)
+            self.assertTrue(res["hasChapterLinks"])
+            self.assertGreaterEqual(res["chapterLinksCount"], 26)
+            self.assertTrue(res["hasLabsLookup"])
+            self.assertGreaterEqual(res["labsLookupCount"], expected_min_labs)
+
 
 class TestV2IntelligentSearchEngine(unittest.TestCase):
-    """Verify V2 search index, 96 beginner QA integration, and Node 5-query benchmark."""
+    """Verify V2 search index, beginner QA integration, and Node 5-query benchmark."""
 
     def test_chapter_text_limit_and_python_tokenizer(self) -> None:
-        self.assertEqual(site_search.CHAPTER_TEXT_LIMIT, 480)
+        self.assertEqual(site_search.CHAPTER_TEXT_LIMIT, 360)
+        self.assertEqual(site_search.MIN_LABS, site_search.min_active_labs(root=ROOT))
         self.assertEqual(site_search.tokenize_query("怎么做语音Agent"), ["语音", "agent"])
         self.assertEqual(site_search.tokenize_query("CTC 为什么要有 blank"), ["ctc", "blank"])
         self.assertEqual(site_search.tokenize_query("为什么有电流声"), ["电流声"])
@@ -164,11 +259,17 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
 
     def test_bilingual_search_build_verify_and_node_five_beginner_queries(self) -> None:
         manifest = _load_manifest()
+        stage = manifest_utils.workflow_stage(manifest)
+        expected_min_labs = site_search.min_active_labs(manifest, root=ROOT)
+        self.assertEqual(site_search.MIN_LABS, expected_min_labs)
+
         with TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
 
             # Verify both ZH and EN search assets on temp copies of built sites
             for site_name, is_en in (("site", False), ("site_en", True)):
+                if is_en and stage == "zh_rewrite":
+                    continue
                 src_site = ROOT / site_name
                 if not src_site.is_dir():
                     self.skipTest(f"{site_name}/ not built on disk")
@@ -176,11 +277,11 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
                 shutil.copytree(src_site, tmp_site)
                 payload = site_search.build_search_assets(tmp_site, manifest, english=is_en, root=ROOT)
 
-                self.assertEqual(payload["counts"]["qa"], 96)
+                self.assertGreaterEqual(payload["counts"]["qa"], 96)
                 self.assertGreaterEqual(
                     payload["counts"]["lab"],
-                    17,
-                    f"{site_name} search index expected >= 17 lab entries, got {payload['counts']['lab']}",
+                    expected_min_labs,
+                    f"{site_name} search index expected >= {expected_min_labs} lab entries, got {payload['counts']['lab']}",
                 )
                 arch_entries = [
                     e
@@ -265,12 +366,18 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
             results = json.loads(proc.stdout)
 
             # 5 mandatory beginner questions: hits >= 1 AND exact Top-1 QA direct answer
+            qa_ssot = json.loads((ROOT / "docs" / "beginner_qa.json").read_text(encoding="utf-8"))
+            qa_href_by_id = {
+                str(item["id"]): str(item["target_href_zh"])
+                for item in qa_ssot.get("items", [])
+                if isinstance(item, dict) and item.get("id")
+            }
             expected_top1 = {
-                "为什么语音模型听不出反讽": ("qa:qa-02", "07_audio-understanding-reasoning.html#sec-7-3-3"),
-                "CTC 为什么要有 blank": ("qa:qa-19", "04_asr-translation-speaker.html#sec-4-1-1"),
-                "为什么有电流声": ("qa:qa-54", "14_streaming-serving-edge.html#sec-14-3"),
-                "怎么做语音Agent": ("qa:qa-35", "10_voice-agent-engineering.html#sec-10-1-1"),
-                "blank": ("qa:qa-19", "04_asr-translation-speaker.html#sec-4-1-1"),
+                "为什么语音模型听不出反讽": ("qa:qa-02", qa_href_by_id["qa-02"]),
+                "CTC 为什么要有 blank": ("qa:qa-19", qa_href_by_id["qa-19"]),
+                "为什么有电流声": ("qa:qa-54", qa_href_by_id["qa-54"]),
+                "怎么做语音Agent": ("qa:qa-35", qa_href_by_id["qa-35"]),
+                "blank": ("qa:qa-19", qa_href_by_id["qa-19"]),
             }
             for q, (exp_id, exp_url) in expected_top1.items():
                 with self.subTest(query=q):

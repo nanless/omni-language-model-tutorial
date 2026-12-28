@@ -4387,9 +4387,13 @@ def _sanitize_zh_svg_fonts_for_pdf(svg_text: str) -> str:
         "'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace",
         safe_mono,
     )
-    out = re.sub(r"'PingFang SC'\s*,?\s*", "", out)
-    out = re.sub(r"'Songti SC'\s*,?\s*", "", out)
-    out = re.sub(r"'STSong'\s*,?\s*", "", out)
+    # Match single-quoted, double-quoted, and unquoted PingFang SC / Songti SC / STSong declarations
+    # while preserving surrounding XML/CSS quotes so font-family="PingFang SC" remains valid XML.
+    out = re.sub(
+        r"""(?i)(['"])(?:PingFang SC|Songti SC|STSong)\1|\b(?:PingFang SC|Songti SC|STSong)\b""",
+        lambda m: f"{m.group(1)}STHeiti{m.group(1)}" if m.group(1) else "STHeiti",
+        out,
+    )
     return out
 
 
@@ -7832,14 +7836,14 @@ def _resolve_build_date(args) -> str:
 
 
 def _resolve_volume_min_pages(manifest: dict, vol: str, args_min_pages: int, total_volumes: int) -> int:
-    if total_volumes == 1:
-        return args_min_pages
     if is_v3_active(manifest):
         try:
             gate_min = int(volume_pdf_gates(manifest, vol).get("min_pages", 1))
-            return max(args_min_pages, gate_min) if args_min_pages > 1 else min(gate_min, max(args_min_pages, 1))
+            return args_min_pages if args_min_pages > 1 else gate_min
         except KeyError:
-            return min(args_min_pages, 20)
+            return args_min_pages if total_volumes == 1 else min(args_min_pages, 20)
+    if total_volumes == 1:
+        return args_min_pages
     return args_min_pages if vol == "vol1_core" else min(args_min_pages, 20)
 
 

@@ -30,19 +30,16 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST_PATH = Path("dist/PDF_MANIFEST.json")
 DEFAULT_DIST_DIR = Path("dist")
+BOOK_MANIFEST_REL = Path("scripts/book_manifest.json")
 
 VALID_MODES = frozenset({"local", "release-manifest"})
 VALID_LANGS = frozenset({"zh", "en"})
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+VOL_SHORTHAND_RE = re.compile(r"^vol[.\-_]?(\d+)$", re.IGNORECASE)
+VOL_KEY_PREFIX_RE = re.compile(r"^(vol\d+)(?:_|$)", re.IGNORECASE)
 CHUNK_SIZE = 64 * 1024
 DEFAULT_TIMEOUT_S = 30.0
 USER_AGENT = "omni-language-model-tutorial-download-pdfs/1.0"
-
-VOLUME_SHORTHAND_MAP: dict[str, str] = {
-    "vol1": "vol1_core",
-    "vol2": "vol2_frontiers_handbooks",
-    "vol3": "vol3_workbook_reference",
-}
 
 
 def _is_strict_int(value: Any) -> bool:
@@ -98,6 +95,7 @@ def _normalize_entry(entry: dict[str, Any], idx: int) -> dict[str, Any]:
 
     entry_id = entry.get("id") or entry.get("key") or entry.get("volume_key")
     volume_key = entry.get("volume") or entry.get("vol") or entry_id
+    slug = entry.get("slug")
     lang = entry.get("lang") or entry.get("language")
     size_bytes = entry.get("bytes")
     if size_bytes is None:
@@ -105,7 +103,7 @@ def _normalize_entry(entry: dict[str, Any], idx: int) -> dict[str, Any]:
     if size_bytes is None:
         size_bytes = entry.get("size")
     sha = entry.get("sha256")
-    url = entry.get("url") or entry.get("download_url")
+    url = entry.get("release_url") or entry.get("download_url") or entry.get("url")
     role = entry.get("role") or ("compat_default" if isinstance(entry_id, str) and entry_id.endswith("-default") else "volume")
 
     return {
@@ -115,6 +113,7 @@ def _normalize_entry(entry: dict[str, Any], idx: int) -> dict[str, Any]:
         "path": rel_path,
         "lang": lang,
         "volume": volume_key,
+        "slug": slug,
         "role": role,
         "bytes": size_bytes,
         "sha256": sha,
@@ -252,13 +251,86 @@ def load_and_validate_manifest(
     return manifest, normalized, errors
 
 
+def _normalize_vol_shorthand(token: str) -> str | None:
+    """Normalize shorthand selectors like `vol0`, `Vol.1`, `vol-8` into `vol<N>`."""
+    m = VOL_SHORTHAND_RE.fullmatch(token.strip())
+    return f"vol{m.group(1)}" if m else None
+
+
+def _load_book_manifest_volume_aliases(root: Path | None) -> dict[str, list[str]]:
+    """Build dynamic shorthand -> volume_key aliases from `scripts/book_manifest.json`."""
+    aliases: dict[str, list[str]] = {}
+    if root is None:
+        return aliases
+    bm_path = root / BOOK_MANIFEST_REL
+    if not bm_path.is_file():
+        return aliases
+    try:
+        bm = json.loads(bm_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return aliases
+    if not isinstance(bm, dict):
+        return aliases
+
+    v3_arch = bm.get("v3_architecture")
+    v2_arch = bm.get("v2_architecture")
+    arch_order = (
+        (v3_arch, v2_arch)
+        if isinstance(v3_arch, dict) and v3_arch.get("active") is True
+        else (v2_arch, v3_arch)
+    )
+
+    for arch in arch_order:
+        if not isinstance(arch, dict):
+            continue
+        pdf_vols = arch.get("pdf_volumes")
+        if not isinstance(pdf_vols, dict):
+            continue
+        for vol_key, meta in pdf_vols.items():
+            vkey = str(vol_key).strip().lower()
+            if not vkey:
+                continue
+            cand_aliases: list[str] = []
+            if isinstance(meta, dict):
+                raw_slug = str(meta.get("slug") or "").strip().lower()
+                if raw_slug:
+                    cand_aliases.append(raw_slug)
+                raw_code = str(meta.get("volume_code") or "").strip().lower()
+                if raw_code:
+                    cand_aliases.append(raw_code)
+                    norm_code = _normalize_vol_shorthand(raw_code)
+                    if norm_code:
+                        cand_aliases.append(norm_code)
+            pref_m = VOL_KEY_PREFIX_RE.match(vkey)
+            if pref_m:
+                cand_aliases.append(pref_m.group(1).lower())
+            for alias in cand_aliases:
+                bucket = aliases.setdefault(alias, [])
+                if vkey not in bucket:
+                    bucket.append(vkey)
+    return aliases
+
+
+def _prefer_primary_volumes(matches: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    non_compat = [e for e in matches if e["role"] != "compat_default"]
+    return non_compat if non_compat else matches
+
+
 def select_entries(
     entries: list[dict[str, Any]],
     lang: str = "both",
     vols: list[str] | None = None,
     select_all: bool = False,
+    *,
+    root: Path | None = ROOT,
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Filter manifest entries by `--lang`, `--vol`, and `--all`."""
+    """Filter manifest entries by `--lang`, `--vol`, and `--all`.
+
+    Dynamically resolves volume shorthands (`vol0`..`vol8`, `Vol.0`..`Vol.8`,
+    full keys like `vol1_core` / `vol1_perception_asr`, slugs, and entry IDs)
+    from the current manifest `entries` first and `scripts/book_manifest.json`
+    second, without any hardcoded edition-specific volume map.
+    """
     errors: list[str] = []
     if lang == "both":
         lang_pool = list(entries)
@@ -275,12 +347,13 @@ def select_entries(
             if cleaned:
                 requested_tokens.append(cleaned)
 
+    bm_aliases = _load_book_manifest_volume_aliases(root)
     selected: list[dict[str, Any]] = []
     selected_ids: set[str] = set()
 
     for token in requested_tokens:
         low = token.lower()
-        canonical_vol = VOLUME_SHORTHAND_MAP.get(low, low)
+        norm_vol = _normalize_vol_shorthand(low)
 
         # 1) Exact match on id or filename
         matches = [
@@ -291,11 +364,43 @@ def select_entries(
         # 2) Match `default` alias to compat_default role
         if not matches and low == "default":
             matches = [e for e in lang_pool if e["role"] == "compat_default"]
-        # 3) Match on canonical volume key (prefer non-compat_default volume entries)
+        # 3) Exact match on entry `volume` or `slug`
         if not matches:
-            vol_matches = [e for e in lang_pool if str(e["volume"]).lower() == canonical_vol]
-            non_compat = [e for e in vol_matches if e["role"] != "compat_default"]
-            matches = non_compat if non_compat else vol_matches
+            exact_vol = [
+                e
+                for e in lang_pool
+                if str(e["volume"]).lower() == low
+                or (e.get("slug") is not None and str(e["slug"]).strip().lower() == low)
+            ]
+            matches = _prefer_primary_volumes(exact_vol)
+        # 4) Dynamic shorthand match directly against current `entries`
+        #    (e.g. `vol0` -> `vol0_*` or slug == `vol0`, `vol1` -> `vol1_core` in v2
+        #    or `vol1_perception_asr` in v3, `vol8` -> `vol8_*`).
+        if not matches and norm_vol is not None:
+            dyn_matches = [
+                e
+                for e in lang_pool
+                if str(e["volume"]).lower() == norm_vol
+                or str(e["volume"]).lower().startswith(f"{norm_vol}_")
+                or (e.get("slug") is not None and str(e["slug"]).strip().lower() == norm_vol)
+                or str(e["id"]).lower().endswith(f"-{norm_vol}")
+            ]
+            matches = _prefer_primary_volumes(dyn_matches)
+        # 5) Dynamic alias fallback from `scripts/book_manifest.json` (`v2_architecture` / `v3_architecture`)
+        if not matches:
+            mapped_keys: list[str] = []
+            for key_cand in (low, norm_vol):
+                if key_cand and key_cand in bm_aliases:
+                    for vkey in bm_aliases[key_cand]:
+                        if vkey not in mapped_keys:
+                            mapped_keys.append(vkey)
+            if mapped_keys:
+                bm_matches = [
+                    e
+                    for e in lang_pool
+                    if str(e["volume"]).lower() in mapped_keys
+                ]
+                matches = _prefer_primary_volumes(bm_matches)
 
         if not matches:
             avail = ", ".join(str(e["id"]) for e in lang_pool)
@@ -507,7 +612,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="KEY",
         help=(
             "Download/verify specific volume key (repeatable or comma-separated, e.g. "
-            "zh-vol1, en-vol2, vol1, vol1_core, default)."
+            "zh-vol1, en-vol2, vol0, vol1, vol8, vol1_core, default)."
         ),
     )
     parser.add_argument(
@@ -569,6 +674,7 @@ def main(argv: list[str] | None = None) -> int:
         lang=lang,
         vols=args.vol,
         select_all=args.all or (not args.vol),
+        root=root,
     )
     if select_errors:
         for err in select_errors:

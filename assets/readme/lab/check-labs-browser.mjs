@@ -185,7 +185,12 @@ async function replay(toolId, lang, expectedSwitcherCount) {
       }
       for (const node of document.querySelectorAll("label, button, th, caption, summary")) {
         if (!visible(node) || isLangSwitchControl(node) || isSim12AllowedNode(node)) continue;
-        const txt = (node.innerText || node.textContent || "").trim();
+        let txt = (node.innerText || node.textContent || "").trim();
+        if (toolId === "sim12" && node.querySelector && node.querySelector(".switch-ex")) {
+          const cloned = node.cloneNode(true);
+          for (const ex of cloned.querySelectorAll(".switch-ex")) ex.remove();
+          txt = (cloned.textContent || "").trim();
+        }
         require(!/\p{Script=Han}/u.test(txt), "CJK leak in <" + node.tagName.toLowerCase() + "> (" + (node.id || "") + ") " + name + ": " + txt.slice(0, 80));
       }
       for (const grp of switcher.querySelectorAll("optgroup")) {

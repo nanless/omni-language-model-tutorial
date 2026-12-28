@@ -1773,6 +1773,49 @@ def parse_ecosystem_bundle_en(
             }
         )
 
+    datasets_benchmarks_raw = site_data_bundle.parse_datasets_benchmarks_ssot(root=root, lang="en")
+    cleaned_ds_items: list[dict[str, Any]] = []
+    for ds_item in datasets_benchmarks_raw.get("items") or []:
+        if not isinstance(ds_item, dict):
+            continue
+        en_item = {
+            k: _strip_cjk_deep(v)
+            for k, v in ds_item.items()
+            if not str(k).endswith("_zh")
+        }
+        cleaned_ds_items.append(en_item)
+    datasets_benchmarks = _strip_cjk_deep(
+        {
+            **datasets_benchmarks_raw,
+            "items": cleaned_ds_items,
+        }
+    )
+
+    chapter_links = _strip_cjk_deep(site_data_bundle.build_chapter_links(manifest, lang="en"))
+    topic_html = chapter_links.get("by_topic") or {}
+    _ruler_topic_anchor_en: dict[str, tuple[str, str]] = {
+        "wer": ("evaluation", "#sec-15-3"),
+        "v2v": ("duplex", "#sec-9-1"),
+        "utmos": ("evaluation", "#sec-15-2"),
+        "sim": ("evaluation", "#sec-15-3"),
+        "rtf": ("serving", "#sec-14-1"),
+        "erle": ("agent", "#sec-10-3"),
+        "sync": ("embodied", "#sec-19-1"),
+    }
+    metric_rulers_bound_en: list[dict[str, Any]] = []
+    for ruler in _METRIC_RULERS_EN:
+        rc = dict(ruler)
+        rid = str(rc.get("id") or "")
+        if rid in _ruler_topic_anchor_en:
+            tkey, default_frag = _ruler_topic_anchor_en[rid]
+            target_html = topic_html.get(tkey)
+            if target_html:
+                orig_page = str(rc.get("chapter_url") or "").split("#", 1)[0]
+                rc["chapter_url"] = (
+                    f"{target_html}{default_frag}" if target_html == orig_page else target_html
+                )
+        metric_rulers_bound_en.append(rc)
+
     payload: dict[str, Any] = {
         "schema": site_data_bundle.SCHEMA_VERSION,
         "lang": "en",
@@ -1785,8 +1828,10 @@ def parse_ecosystem_bundle_en(
             "license_gotchas": len(license_gotchas),
             "regulations": len(regulations),
             "extended_catalog": len(extended_catalog),
+            "datasets_benchmarks": len(datasets_benchmarks["items"]),
+            "datasets_benchmarks_active": int((datasets_benchmarks.get("counts") or {}).get("active_total", 0)),
             "api_lifecycle": len(api_lifecycle),
-            "metric_rulers": len(_METRIC_RULERS_EN),
+            "metric_rulers": len(metric_rulers_bound_en),
             "interactive_labs": labs_count,
         },
         "repo_categories": sorted(
@@ -1799,9 +1844,11 @@ def parse_ecosystem_bundle_en(
         "license_gotchas": license_gotchas,
         "regulations": regulations,
         "extended_catalog": extended_catalog,
+        "datasets_benchmarks": datasets_benchmarks,
+        "chapter_links": chapter_links,
         "api_lifecycle": api_lifecycle,
         "pricing_tracks": pricing_tracks,
-        "metric_rulers": _METRIC_RULERS_EN,
+        "metric_rulers": metric_rulers_bound_en,
     }
     payload["bundle_sha256"] = site_data_bundle._canonical_sha256(
         {k: v for k, v in payload.items() if k != "bundle_sha256"}

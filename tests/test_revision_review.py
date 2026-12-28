@@ -1,5 +1,6 @@
 """Semantic mutation fixtures and cross-condition exercise checks."""
 
+from collections import Counter
 import math
 from unittest import TestCase
 from unittest.mock import patch
@@ -9,8 +10,28 @@ import numpy as np
 from codes.chapters.ch01 import chapter01_experiments as rate
 from codes.chapters.ch02 import chapter02_experiments as front
 from codes.chapters.ch03 import chapter03_experiments as codec
+from scripts.check_exercise_catalog import suites
+from scripts.manifest_utils import (
+    is_v3_active,
+    load_manifest,
+    quality_floors,
+    v3_architecture,
+    workflow_stage,
+)
 from scripts.review_bilingual import compare, review_pair
 from scripts.review_exercises import exercises, transfer_cases
+
+_MIN_BOOK_EXERCISES_BASE = 338
+
+
+def _min_book_exercises(manifest: dict | None = None) -> int:
+    data = load_manifest() if manifest is None else manifest
+    floor = int(quality_floors(data).get("min_exercises", _MIN_BOOK_EXERCISES_BASE))
+    if is_v3_active(data):
+        v3_floors = v3_architecture(data).get("quality_floors_v3")
+        if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_exercises"), int):
+            floor = max(floor, int(v3_floors["min_exercises"]))
+    return max(_MIN_BOOK_EXERCISES_BASE, floor)
 
 
 class ReviewSignals(TestCase):
@@ -48,22 +69,50 @@ class ReviewSignals(TestCase):
 
 class IndependentCases(TestCase):
     def test_main_inputs_and_companion_cases(self):
+        manifest = load_manifest()
+        stage = workflow_stage(manifest)
+        min_book = _min_book_exercises(manifest)
         cards = list(exercises())
-        self.assertEqual(len(cards), 342)
-        self.assertEqual(len({r["book"] for r in cards if r["book"]}), 338)
+        book_ids = {r["book"] for r in cards if r["book"]}
+        self.assertGreaterEqual(len(book_ids), min_book)
+        self.assertGreaterEqual(len(cards), len(book_ids))
         self.assertEqual({r["mode"] for r in cards}, {"paper", "run", "transfer", "proof"})
+        langs = ("zh",) if stage == "zh_rewrite" else ("zh", "en")
         for card in cards:
             if card["book"]:
-                for lang in ("zh", "en"):
+                for lang in langs:
+                    self.assertIsNotNone(card[lang], f"Missing {lang} prompt for {card['book']}")
                     self.assertIn(card["book"], card[lang]["prompt"].upper())
                 self.assertIsNone(card["extension_command"])
             else:
                 self.assertIsNone(card["primary_command"])
                 self.assertIn(card["cli"], card["extension_command"])
-        self.assertEqual(sum(c["shared_cli"] for c in cards), 8)
+        expected_shared = sum(
+            len(spec.textbook_ids)
+            for _, cli in suites()
+            for spec in cli.specs
+            if len(spec.textbook_ids) > 1
+        )
+        self.assertEqual(sum(c["shared_cli"] for c in cards), expected_shared)
+        shared_groups = Counter(c["cli"] for c in cards if c["shared_cli"])
+        for cli_id, count in shared_groups.items():
+            self.assertGreaterEqual(count, 2, f"shared_cli group {cli_id} has < 2 cards")
         for key, scenario, field, got, expected in transfer_cases():
             with self.subTest(key=key, scenario=scenario, field=field):
                 self.assertAlmostEqual(got, expected, places=9)
+
+    def test_bilingual_exercise_prompts_synced(self):
+        manifest = load_manifest()
+        if workflow_stage(manifest) == "zh_rewrite":
+            self.skipTest("workflow_stage == 'zh_rewrite': skipping full bilingual exercise sync check")
+        cards = list(exercises())
+        book_cards = [c for c in cards if c["book"]]
+        self.assertGreaterEqual(len(book_cards), _min_book_exercises(manifest))
+        for card in book_cards:
+            self.assertIsNotNone(card["zh"], f"Missing zh prompt for {card['book']}")
+            self.assertIsNotNone(card["en"], f"Missing en prompt for {card['book']}")
+            self.assertIn(card["book"], card["zh"]["prompt"].upper())
+            self.assertIn(card["book"], card["en"]["prompt"].upper())
 
     def test_sarcasm_input_and_constant_output(self):
         run = rate._run_e01_11

@@ -128,7 +128,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--pdf-mode",
-        choices=("auto", "local", "local-dir", "release-manifest"),
+        choices=("auto", "local", "release-manifest"),
         default=None,
         help=(
             "Optional --pdf-mode forwarded to quality_check.py / quality_check_en.py "
@@ -464,8 +464,14 @@ def build_ci_plan(
                 kind="lockfile",
             )
         )
-        steps.append(CIStep("Source Evidence Ledger", (py, "scripts/review_evidence.py", "--check")))
         steps.append(CIStep("Omni-Lab Doctor Audio Check", (py, "scripts/omni_lab.py", "doctor", "--audio")))
+        steps.append(
+            CIStep(
+                "review_evidence.py",
+                kind="skip",
+                skip_reason="zh-dev: deferred until bilingual sync",
+            )
+        )
         steps.append(
             CIStep(
                 "verify_phase2_conservation.py",

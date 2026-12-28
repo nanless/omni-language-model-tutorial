@@ -1859,11 +1859,13 @@ main.course .course-online-note {
   }
 
   function resolvePdfHref(entry, mode) {
-    if (entry && typeof entry.url === "string" && /^https?:\/\//i.test(entry.url)) {
-      return { href: entry.url, external: true };
-    }
-    if (entry && typeof entry.download_url === "string" && /^https?:\/\//i.test(entry.download_url)) {
-      return { href: entry.download_url, external: true };
+    const remoteUrl =
+      entry &&
+      [entry.release_url, entry.download_url, entry.url].find(
+        (u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())
+      );
+    if (remoteUrl) {
+      return { href: remoteUrl.trim(), external: true };
     }
     if (mode === "release-manifest") {
       return { href: RELEASES_FALLBACK_URL, external: true };

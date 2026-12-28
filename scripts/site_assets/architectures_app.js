@@ -150,14 +150,15 @@
     var id = pfId.toLowerCase();
     var volKey = normalizeVolume(r.volume);
     var title = lang === "en"
-      ? String(r.title_en || r.title || r.title_zh || pfId).trim()
-      : String(r.title_zh || r.title || r.title_en || pfId).trim();
+      ? String(r.title_en || r.title || r.paper_title || r.title_zh || pfId).trim()
+      : String(r.title_zh || r.title || r.paper_title || r.title_en || pfId).trim();
     var summary = lang === "en"
       ? String(r.summary_en || r.summary || r.caption_en || "").trim()
       : String(r.summary_zh || r.summary || r.caption_zh || "").trim();
+    var spdx = String(r.license_spdx || r.license || "").trim();
     var licBadge = normText(r.license_badge || "");
     if (!licBadge) {
-      var spdxLow = normText(r.license_spdx || "");
+      var spdxLow = normText(spdx);
       if (spdxLow.indexOf("by-sa") !== -1) licBadge = "sa";
       else if (spdxLow.indexOf("nc") !== -1) licBadge = "nc";
       else licBadge = "open";
@@ -180,7 +181,7 @@
       tags: toStringList(r.tags),
       config_id: String(r.config_id || "").trim(),
       license_badge: licBadge,
-      license_spdx: String(r.license_spdx || "").trim(),
+      license_spdx: spdx,
       attribution_text: String(r.attribution_text || r.attribution || "").trim(),
       source_url: String(r.source_url || "").trim(),
       aspect_ratio: Number(r.aspect_ratio) || 0,

@@ -644,7 +644,8 @@ def _split_md_row(line: str) -> list[str]:
     return [cell.strip() for cell in re.split(r"(?<!\\)\|", body)]
 
 
-def build_glossary_text(orig: str, *, root: Path = ROOT) -> str:
+def build_glossary_text(orig: str, *, root: Path = ROOT, stage: str | None = None) -> str:
+    active_stage = stage or _get_workflow_stage(root)
     app_a_file, app_a_sec, chapter_count = _appendix_a_spec(root)
     cutoff = _edition_cutoff(root)
     updated = orig
@@ -653,6 +654,9 @@ def build_glossary_text(orig: str, *, root: Path = ROOT) -> str:
         if not row_re.search(updated):
             raise ValueError(f"Could not locate ZH row `{row_id}` in docs/glossary.md")
         updated = row_re.sub(lambda _m, rep=replacement: rep, updated, count=1)
+
+    if active_stage == "zh_rewrite":
+        return updated
 
     en_match = re.search(r"(?m)^##\s+English\s*$", updated)
     if not en_match:
@@ -1294,10 +1298,10 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
     errors.extend(_validate_glossary_ssot_json(root, zh_entries, en_entries))
 
     app_a_file, app_a_sec, _ = _appendix_a_spec(root)
-    for label, text in [
-        (f"chapters/{app_a_file}", ch20_zh),
-        (f"chapters_en/{app_a_file}", ch20_en),
-    ]:
+    size_targets = [(f"chapters/{app_a_file}", ch20_zh)]
+    if stage != "zh_rewrite":
+        size_targets.append((f"chapters_en/{app_a_file}", ch20_en))
+    for label, text in size_targets:
         b = len(text.encode("utf-8"))
         if b > MAX_CH20_BYTES:
             errors.append(f"{label} exceeds 250 KB limit: {b} bytes")
@@ -1311,14 +1315,15 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
             sec_prefix=app_a_sec,
         )
     )
-    errors.extend(
-        _validate_appendix_a_en_sec21_3(
-            ch20_en,
-            en_entries,
-            glossary_group_counts,
-            sec_prefix=app_a_sec,
+    if stage != "zh_rewrite":
+        errors.extend(
+            _validate_appendix_a_en_sec21_3(
+                ch20_en,
+                en_entries,
+                glossary_group_counts,
+                sec_prefix=app_a_sec,
+            )
         )
-    )
 
     return errors
 
@@ -1332,6 +1337,8 @@ def main() -> int:
     args = parser.parse_args()
 
     root = args.root.resolve()
+    stage = _get_workflow_stage(root)
+    zh_only = stage == "zh_rewrite"
     app_a_file, app_a_sec, _ = _appendix_a_spec(root)
     zh_label = f"chapters/{app_a_file}"
     en_label = f"chapters_en/{app_a_file}"
@@ -1341,17 +1348,20 @@ def main() -> int:
 
     orig_glossary = glossary_path.read_text(encoding="utf-8")
     orig_ch20_zh = ch20_zh_path.read_text(encoding="utf-8")
-    orig_ch20_en = ch20_en_path.read_text(encoding="utf-8")
+    orig_ch20_en = (
+        ch20_en_path.read_text(encoding="utf-8")
+        if (not zh_only or ch20_en_path.is_file())
+        else ""
+    )
     zh_reps = _ch_app_a_zh_replacements(app_a_sec)
     en_reps = _ch_app_a_en_replacements(app_a_sec)
 
     if args.check:
-        stage = _get_workflow_stage(root)
         check_errors = validate_invariants(root, orig_glossary, orig_ch20_zh, orig_ch20_en)
         zh_entries: dict[str, dict[str, str]] = {}
         en_entries: dict[str, dict[str, str]] = {}
         try:
-            new_glossary = build_glossary_text(orig_glossary, root=root)
+            new_glossary = build_glossary_text(orig_glossary, root=root, stage=stage)
             zh_entries, en_entries, group_counts, _ = _validate_glossary_ssot(new_glossary, stage=stage)
             new_ch20_zh = patch_ch20_sec20_3(
                 orig_ch20_zh,
@@ -1361,14 +1371,17 @@ def main() -> int:
                 group_counts=group_counts,
                 allow_top25=True,
             )
-            new_ch20_en = patch_ch20_sec20_3(
-                orig_ch20_en,
-                en_reps,
-                en_label,
-                sec_prefix=app_a_sec,
-                group_counts=group_counts,
-                allow_top25=True,
-            )
+            if zh_only:
+                new_ch20_en = orig_ch20_en
+            else:
+                new_ch20_en = patch_ch20_sec20_3(
+                    orig_ch20_en,
+                    en_reps,
+                    en_label,
+                    sec_prefix=app_a_sec,
+                    group_counts=group_counts,
+                    allow_top25=True,
+                )
         except ValueError as exc:
             check_errors.append(str(exc))
             new_glossary, new_ch20_zh, new_ch20_en = orig_glossary, orig_ch20_zh, orig_ch20_en
@@ -1381,20 +1394,26 @@ def main() -> int:
             drifts.append("docs/glossary.md")
         if orig_ch20_zh != new_ch20_zh:
             drifts.append(zh_label)
-        if orig_ch20_en != new_ch20_en:
+        if not zh_only and orig_ch20_en != new_ch20_en:
             drifts.append(en_label)
         if drifts:
             print(f"[DRIFT] Out of sync with SSOT: {', '.join(drifts)}", file=sys.stderr)
             return 1
-        print(
-            f"[OK] Bilingual glossary SSOT verified: docs/glossary.md "
-            f"({len(zh_entries)} ZH, {len(en_entries)} EN, 0 CJK) "
-            f"+ Appendix A ZH §{app_a_sec}.3 Top-{EXPECTED_TOP25_COUNT} & EN §{app_a_sec}.3 aligned."
-        )
+        if zh_only:
+            print(
+                f"[OK] ZH glossary SSOT verified (workflow_stage=zh_rewrite): docs/glossary.md "
+                f"({len(zh_entries)} ZH) + Appendix A ZH §{app_a_sec}.3 + schema/glossary_ssot.json aligned "
+                f"(EN {en_label} sync deferred until bilingual_release)."
+            )
+        else:
+            print(
+                f"[OK] Bilingual glossary SSOT verified: docs/glossary.md "
+                f"({len(zh_entries)} ZH, {len(en_entries)} EN, 0 CJK) "
+                f"+ Appendix A ZH §{app_a_sec}.3 Top-{EXPECTED_TOP25_COUNT} & EN §{app_a_sec}.3 aligned."
+            )
         return 0
 
-    stage = _get_workflow_stage(root)
-    new_glossary = build_glossary_text(orig_glossary, root=root)
+    new_glossary = build_glossary_text(orig_glossary, root=root, stage=stage)
     _, _, group_counts, _ = _validate_glossary_ssot(new_glossary, stage=stage)
     new_ch20_zh = patch_ch20_sec20_3(
         orig_ch20_zh,
@@ -1404,14 +1423,17 @@ def main() -> int:
         group_counts=group_counts,
         allow_top25=True,
     )
-    new_ch20_en = patch_ch20_sec20_3(
-        orig_ch20_en,
-        en_reps,
-        en_label,
-        sec_prefix=app_a_sec,
-        group_counts=group_counts,
-        allow_top25=True,
-    )
+    if zh_only:
+        new_ch20_en = orig_ch20_en
+    else:
+        new_ch20_en = patch_ch20_sec20_3(
+            orig_ch20_en,
+            en_reps,
+            en_label,
+            sec_prefix=app_a_sec,
+            group_counts=group_counts,
+            allow_top25=True,
+        )
 
     errors = validate_invariants(root, new_glossary, new_ch20_zh, new_ch20_en)
     if errors:
@@ -1424,12 +1446,13 @@ def main() -> int:
         drifts.append("docs/glossary.md")
     if orig_ch20_zh != new_ch20_zh:
         drifts.append(zh_label)
-    if orig_ch20_en != new_ch20_en:
+    if not zh_only and orig_ch20_en != new_ch20_en:
         drifts.append(en_label)
 
     glossary_path.write_text(new_glossary, encoding="utf-8")
     ch20_zh_path.write_text(new_ch20_zh, encoding="utf-8")
-    ch20_en_path.write_text(new_ch20_en, encoding="utf-8")
+    if not zh_only:
+        ch20_en_path.write_text(new_ch20_en, encoding="utf-8")
     print(f"[WROTE] Updated {len(drifts)} file(s): {', '.join(drifts) if drifts else '(already in sync)'}")
     return 0
 

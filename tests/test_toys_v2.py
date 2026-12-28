@@ -1,4 +1,4 @@
-"""Phase 2 regression suite: light packaging, 14 <=120-line audible toys, and omni_lab.py 2.0."""
+"""Phase 2 regression suite: light packaging, <=120-line audible micro-toys, and omni_lab.py."""
 from __future__ import annotations
 
 import ast
@@ -15,8 +15,27 @@ import wave
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts import manifest_utils
+
 TOYS_DIR = REPO_ROOT / "codes" / "toys"
 OMNI_LAB = REPO_ROOT / "scripts" / "omni_lab.py"
+
+
+def _expected_toy_bounds() -> tuple[int, list[Path]]:
+    """Return (min_micro_toys, disk_toy_files) dynamically from book_manifest.json and codes/toys/."""
+    manifest = manifest_utils.load_manifest(REPO_ROOT)
+    floors = manifest_utils.quality_floors(manifest)
+    min_toys = int(floors.get("min_micro_toys", 14))
+    if manifest_utils.is_v3_active(manifest):
+        v3_floors = manifest_utils.v3_architecture(manifest).get("quality_floors_v3")
+        if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_micro_toys"), int):
+            min_toys = int(v3_floors["min_micro_toys"])
+    min_toys = max(14, min_toys)
+    disk_toys = sorted(TOYS_DIR.glob("toy*.py"))
+    return min_toys, disk_toys
 
 
 def _read_wav_float(path: Path) -> tuple[np.ndarray, int, int]:
@@ -38,7 +57,12 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
         cfg = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         proj = cfg["project"]
         self.assertEqual(proj["requires-python"], ">=3.10")
-        self.assertEqual(proj["dependencies"], ["numpy>=1.26"])
+        # Permanent zero-bloat core dependency guard: numpy>=1.26 only
+        deps = proj["dependencies"]
+        self.assertEqual(deps, ["numpy>=1.26"])
+        self.assertEqual(len(deps), 1, f"Core dependencies must stay strictly numpy-only, got {deps}")
+        dep_names = {d.split("==")[0].split(">=")[0].split("<=")[0].split("[")[0].strip().lower() for d in deps}
+        self.assertEqual(dep_names, {"numpy"})
 
         extras = proj.get("optional-dependencies", {})
         for group in ("publish", "dev", "workshops", "gpu-handbooks"):
@@ -61,22 +85,41 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
     def test_all_14_toys_line_limit_and_stdlib_numpy_only(self) -> None:
         from codes.toys import TOY_REGISTRY
 
-        self.assertEqual(len(TOY_REGISTRY), 14)
-        expected_ids = [f"{i:02d}" for i in range(1, 15)]
+        min_toys, disk_toys = _expected_toy_bounds()
+        self.assertGreaterEqual(min_toys, 14)
+        self.assertGreaterEqual(
+            len(disk_toys),
+            min_toys,
+            f"Expected >= {min_toys} micro-toys on disk under {TOYS_DIR}, found {len(disk_toys)}",
+        )
+        self.assertGreaterEqual(len(TOY_REGISTRY), 14)
+        expected_ids = [f"{i:02d}" for i in range(1, len(TOY_REGISTRY) + 1)]
         self.assertEqual([t.id for t in TOY_REGISTRY], expected_ids)
 
         allowed = set(sys.stdlib_module_names) | {"numpy"}
+        # Enforce permanent <=120-line hard cap and stdlib+numpy-only imports on every registry AND disk toy
+        checked_paths: list[Path] = []
+        seen_names: set[str] = set()
         for spec in TOY_REGISTRY:
             path = TOYS_DIR / spec.filename
-            self.assertTrue(path.is_file(), f"Missing toy script: {path}")
+            self.assertTrue(path.is_file(), f"Missing registered toy script: {path}")
+            checked_paths.append(path)
+            seen_names.add(path.name)
+        for path in disk_toys:
+            if path.name not in seen_names:
+                checked_paths.append(path)
+                seen_names.add(path.name)
+
+        self.assertGreaterEqual(len(checked_paths), min_toys)
+        for path in checked_paths:
             src = path.read_text(encoding="utf-8")
             lines = src.splitlines()
             self.assertLessEqual(
                 len(lines),
                 120,
-                f"{spec.filename} has {len(lines)} lines (> 120 line hard cap)",
+                f"{path.name} has {len(lines)} lines (> 120 line hard cap)",
             )
-            self.assertNotIn("cli_runner", src, f"{spec.filename} must not depend on cli_runner")
+            self.assertNotIn("cli_runner", src, f"{path.name} must not depend on cli_runner")
             tree = ast.parse(src)
             imports: set[str] = set()
             for node in ast.walk(tree):
@@ -85,9 +128,10 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
                 elif isinstance(node, ast.ImportFrom) and node.module:
                     imports.add(node.module.split(".")[0])
             disallowed = sorted(imports - allowed)
-            self.assertEqual(disallowed, [], f"{spec.filename} has disallowed imports: {disallowed}")
+            self.assertEqual(disallowed, [], f"{path.name} has disallowed imports: {disallowed}")
 
     def test_all_14_toys_run_generate_clean_shared_gain_wavs(self) -> None:
+        min_toys, disk_toys = _expected_toy_bounds()
         with tempfile.TemporaryDirectory() as tmp:
             proc = subprocess.run(
                 [sys.executable, str(OMNI_LAB), "toy", "all", "--out", tmp, "--json"],
@@ -99,7 +143,8 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
             payload = json.loads(proc.stdout)
-            self.assertEqual(payload["total"], 14)
+            self.assertEqual(payload["total"], len(disk_toys))
+            self.assertGreaterEqual(payload["total"], min_toys)
             self.assertEqual(payload["failed"], 0)
 
             for item in payload["results"]:
@@ -192,6 +237,8 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             self.assertEqual(len(list(out_iso.glob("*.wav"))), 3)
 
     def test_omni_lab_v2_doctor_check_workshop_and_legacy_subcommands(self) -> None:
+        min_toys, disk_toys = _expected_toy_bounds()
+
         # doctor
         p_doc = subprocess.run(
             [sys.executable, str(OMNI_LAB), "doctor", "--json"],
@@ -206,7 +253,9 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
         self.assertTrue(doc["ok"], doc)
         self.assertTrue(doc["python"]["ok"])
         self.assertTrue(doc["numpy"]["ok"])
-        self.assertEqual(doc["toys"]["count"], 14)
+        self.assertEqual(doc["toys"]["count"], len(disk_toys))
+        self.assertGreaterEqual(doc["toys"]["count"], min_toys)
+        self.assertEqual(doc["toys"]["min_required"], min_toys)
         self.assertTrue(doc["toys"]["ok"])
 
         # toy list
@@ -219,7 +268,9 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             check=False,
         )
         self.assertEqual(p_tlist.returncode, 0, p_tlist.stderr)
-        self.assertEqual(json.loads(p_tlist.stdout)["count"], 14)
+        tlist_count = json.loads(p_tlist.stdout)["count"]
+        self.assertEqual(tlist_count, len(disk_toys))
+        self.assertGreaterEqual(tlist_count, min_toys)
 
         # check --progress
         p_prog = subprocess.run(

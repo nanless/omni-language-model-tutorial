@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import unittest
 
-from scripts import build_pdf, verify_pdf_math_preflight as vpm
+from scripts import build_pdf, manifest_utils, verify_pdf_math_preflight as vpm
 
 
 class TestPdfMathPreflight(unittest.TestCase):
@@ -115,6 +115,7 @@ class TestPdfMathPreflight(unittest.TestCase):
 
     def test_batch6_print_css_chapter_tail_selectors_and_untouched_healthy_chapters(self) -> None:
         css = build_pdf.PDF_CSS
+        manifest = manifest_utils.load_manifest()
         # Baseline contracts preserved (v2.0 uses 0.87em compact bib sizing)
         self.assertRegex(
             css,
@@ -123,9 +124,35 @@ class TestPdfMathPreflight(unittest.TestCase):
         # Healthy borderline chapters stay untouched by direct bib overrides
         self.assertNotIn('html[lang="zh-CN"] section.chap[data-chapter-id="ch16"] .tutorial-bib-list', css)
         self.assertNotIn('html[lang="en"] section.chap[data-chapter-id="ch10"] .tutorial-bib-list', css)
-        # v2.0 three-volume cover themes & clean pagination contracts
-        for vol_cls in (".cover--vol1_core", ".cover--vol2_frontiers_handbooks", ".cover--vol3_workbook_reference"):
-            self.assertIn(vol_cls, css)
+
+        # Dynamically iterate active volume keys from book_manifest.json (3-vol v2.1 or 9-vol v3.0)
+        active_vols = manifest_utils.active_volume_keys(manifest)
+        self.assertGreater(len(active_vols), 0)
+        for vol_key in active_vols:
+            with self.subTest(active_volume=vol_key):
+                self.assertIn(f".cover--{vol_key} .cover-ribbon", css)
+                self.assertIn(f".cover--{vol_key} .cover-vol-title", css)
+
+        # Verify all 9 v3.0 low-saturation hardcover cover palettes (.cover--vol0 .. .cover--vol8)
+        v3_vols = list(manifest_utils.v3_architecture(manifest).get("pdf_volumes", {}).keys())
+        self.assertEqual(len(v3_vols), 9)
+        self.assertEqual(tuple(v3_vols), build_pdf.NINE_VOLUME_KEYS)
+        seen_accents: set[str] = set()
+        for idx, vol_key in enumerate(build_pdf.NINE_VOLUME_KEYS):
+            short_cls = f".cover--vol{idx}"
+            full_cls = f".cover--{vol_key}"
+            spec = build_pdf.VOLUME_THEME_SPECS[vol_key]
+            with self.subTest(v3_cover_palette=short_cls, volume_key=vol_key):
+                self.assertIn(f"{short_cls} .cover-ribbon", css)
+                self.assertIn(f"{short_cls} .cover-vol-title", css)
+                self.assertIn(f"{full_cls} .cover-ribbon", css)
+                self.assertIn(f"{full_cls} .cover-vol-title", css)
+                self.assertIn(spec["accent"], css)
+                self.assertIn(spec["accent_soft"], css)
+                self.assertIn(spec["accent_border"], css)
+                seen_accents.add(spec["accent"].upper())
+        # All 9 hardcover volumes carry distinct low-saturation accent hues
+        self.assertEqual(len(seen_accents), 9)
 
 
 if __name__ == "__main__":

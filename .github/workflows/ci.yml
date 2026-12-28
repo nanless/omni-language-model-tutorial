@@ -2,9 +2,9 @@ name: CI Quality & Unit Tests
 
 on:
   push:
-    branches: [main, v2-refactor]
+    branches: [main, v2-refactor, v3-integration]
   pull_request:
-    branches: [main, v2-refactor]
+    branches: [main, v2-refactor, v3-integration]
   workflow_dispatch:
 
 permissions:
@@ -40,5 +40,7 @@ jobs:
           cache: 'pip'
       - name: Install locked zero-GPU Python dependencies
         run: python -m pip install -r requirements.txt
-      - name: Run portable CI verification suite
-        run: python scripts/run_portable_ci.py
+      - name: Run portable CI verification suite (ci-headless)
+        run: python scripts/run_portable_ci.py --profile ci-headless
+      - name: Run zero-GPU workshop smoke tests
+        run: python scripts/omni_lab.py workshop smoke

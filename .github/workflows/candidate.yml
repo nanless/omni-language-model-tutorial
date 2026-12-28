@@ -2,6 +2,8 @@ name: Verify course candidate
 
 # Full print regeneration is opt-in and never deploys Pages. The ordinary CI
 # workflow verifies the committed artifacts without starting Chromium again.
+# Chinese and English editions compile in independent parallel macOS jobs so a
+# single-edition failure never destroys the peer edition's artifacts.
 on:
   workflow_dispatch:
 
@@ -13,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  compile:
+  compile-zh:
     runs-on: macos-15
     timeout-minutes: 180
     env:
@@ -34,7 +36,7 @@ jobs:
           node-version: '22'
       - name: Install pinned dependencies
         run: python -m pip install -r requirements.txt
-      - name: Check print-facing source parity and math preflight before printing
+      - name: Check print-facing source parity and math preflight before printing (ZH)
         run: |
           python scripts/audit_fact_preservation.py --mode check
           python scripts/chapter_anchors.py --check
@@ -43,45 +45,92 @@ jobs:
           python - <<'PY'
           from scripts.manifest_utils import load_manifest
           from scripts.quality_check import check_chapters
-          from scripts.quality_check_en import check_chapters_en
 
           errors = []
           manifest = load_manifest()
-          for check in (check_chapters, check_chapters_en):
-              print(check.__name__, check(manifest, errors))
+          print("check_chapters", check_chapters(manifest, errors))
           if errors:
               raise SystemExit("\n".join(errors))
           PY
           python -m unittest tests.test_pedagogical_guardrails.TestPedagogicalGuardrails.test_zero_forbidden_unidiomatic_zh_terms_in_chapters_and_handbooks
       - name: Smoke-test browser labs in headless Chrome
         run: node assets/readme/lab/check-labs-browser.mjs
-      - name: Rebuild site and portable introductions from sources
+      - name: Rebuild Chinese site and portable introduction from sources
         run: |
           python scripts/build_site.py
-          python scripts/build_site_en.py
           python scripts/course_home/export_portable.py
-          python scripts/course_home_en/export_portable.py
-      - name: Compile all three tagged hardcover volumes from the same revision
+      - name: Compile all active Chinese tagged hardcover volumes
         run: |
-          # Use the author's commit date in both editions, even across UTC midnight.
-          MIN_PAGES=$(python -c "from scripts.manifest_utils import quality_floors; print(quality_floors()['pdf_min_pages'])")
-          python scripts/build_pdf_both.py --volume all --build-date "$(git show -s --format=%as HEAD)" --min-pages "$MIN_PAGES"
-      - name: Preserve validated print pair for cross-host comparison
+          # Use the author's commit date across editions, even across UTC midnight.
+          # Per-volume page/formula/CTM/size thresholds are enforced internally via volume_pdf_gates.
+          python scripts/build_pdf.py --volume all --build-date "$(git show -s --format=%as HEAD)"
+      - name: Verify Chinese publication gate against compiled local PDFs
+        run: python scripts/quality_check.py --pdf-mode local
+      - name: Preserve validated Chinese print PDFs and manifest
         uses: actions/upload-artifact@v6
         with:
-          name: bilingual-print-${{ github.sha }}
-          path: dist/omni-lm-tutorial*.pdf
+          name: candidate-print-zh-${{ github.sha }}
+          path: |
+            dist/omni-lm-tutorial*.pdf
+            !dist/omni-lm-tutorial-en*.pdf
+            dist/PDF_MANIFEST.json
           if-no-files-found: error
           retention-days: 7
-      - name: Run unmodified publication gates
-        run: python scripts/run_portable_ci.py
-      - name: Verify the exact offline bundle without deploying
-        run: |
-          python scripts/stage_pages.py _pages
-          python scripts/release_record.py _pages release-record.json --create
-      - uses: actions/upload-artifact@v6
+
+  compile-en:
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Preserve source bytes during checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v6
         with:
-          name: checked-candidate-${{ github.sha }}
-          path: release-record.json
-          retention-days: 7
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check print-facing source parity and math preflight before printing (EN)
+        run: |
+          python scripts/audit_fact_preservation.py --mode check
+          python scripts/chapter_anchors.py --check
+          python scripts/language_bars.py --check
+          python scripts/verify_pdf_math_preflight.py --build-date "$(git show -s --format=%as HEAD)"
+          python - <<'PY'
+          from scripts.manifest_utils import load_manifest
+          from scripts.quality_check_en import check_chapters_en
+
+          errors = []
+          manifest = load_manifest()
+          print("check_chapters_en", check_chapters_en(manifest, errors))
+          if errors:
+              raise SystemExit("\n".join(errors))
+          PY
+      - name: Rebuild English site and portable introduction from sources
+        run: |
+          python scripts/build_site_en.py
+          python scripts/course_home_en/export_portable.py
+      - name: Compile all active English tagged hardcover volumes
+        run: |
+          # Use the author's commit date across editions, even across UTC midnight.
+          # Per-volume page/formula/CTM/size thresholds are enforced internally via volume_pdf_gates.
+          python scripts/build_pdf_en.py --volume all --build-date "$(git show -s --format=%as HEAD)"
+      - name: Verify English publication gate against compiled local PDFs
+        run: python scripts/quality_check_en.py --pdf-mode local
+      - name: Preserve validated English print PDFs and manifest
+        uses: actions/upload-artifact@v6
+        with:
+          name: candidate-print-en-${{ github.sha }}
+          path: |
+            dist/omni-lm-tutorial-en*.pdf
+            dist/PDF_MANIFEST.json
           if-no-files-found: error
+          retention-days: 7

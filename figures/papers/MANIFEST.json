@@ -5,15 +5,26 @@
   "license_policy": "Preserve original upstream license and attribution per item; never re-license third-party paper artwork.",
   "required_item_fields": [
     "id",
-    "path",
-    "arxiv_id",
-    "paper_title",
-    "figure_ref",
+    "file",
+    "tier",
+    "format",
+    "source_type",
     "license",
-    "source_url",
+    "attribution",
+    "url",
+    "chapter_id",
+    "width",
+    "height",
+    "sha256"
+  ],
+  "optional_item_fields": [
+    "paper_title",
+    "arxiv_id",
+    "figure_ref",
     "chapter_refs",
-    "sha256",
-    "bytes"
+    "bytes",
+    "unmodified",
+    "nc_isolated"
   ],
   "count": 0,
   "figures": []

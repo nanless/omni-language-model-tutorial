@@ -12,6 +12,7 @@ fixtures only (zero network sockets, zero Chrome/Node subprocesses):
 from __future__ import annotations
 
 import contextlib
+import copy
 from hashlib import sha256
 from html.parser import HTMLParser
 import io
@@ -37,7 +38,13 @@ from scripts import make_svgs_en as mse
 from scripts import serve_site
 from scripts import site_data_bundle as sdb
 from scripts import site_shell
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import (
+    authored_labs,
+    authored_micro_simulators,
+    is_v3_active,
+    load_manifest,
+    retired_lab_redirects,
+)
 
 
 def _make_bare_range_handler(
@@ -291,6 +298,157 @@ class TestServeSite(unittest.TestCase):
             self.assertEqual(resp_416[0][0], 416)
             self.assertEqual(resp_416[0][1]["Content-Range"], "bytes */10")
 
+    def test_send_head_ogg_range_206_and_416_in_memory(self) -> None:
+        """Verify .ogg/Opus static audio supports audio/ogg MIME + RFC 9110 206 & 416 ranges."""
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            # Minimal OggS capture-pattern test payload (32 bytes)
+            ogg_payload = b"OggS\x00\x02" + bytes(range(26))
+            ogg_file = root / "assets" / "audio" / "real_bench" / "clip.ogg"
+            ogg_file.parent.mkdir(parents=True)
+            ogg_file.write_bytes(ogg_payload)
+
+            # Full GET (200 OK) advertises audio/ogg and Accept-Ranges: bytes
+            h_200, resp_200, err_200 = _make_bare_range_handler(root, "/assets/audio/real_bench/clip.ogg")
+            fp_200 = h_200.send_head()
+            self.assertIsNotNone(fp_200)
+            try:
+                h_200._stream_file(fp_200)  # type: ignore[arg-type]
+            finally:
+                fp_200.close()  # type: ignore[union-attr]
+            self.assertEqual(err_200, [])
+            self.assertEqual(resp_200[0][0], 200)
+            self.assertEqual(resp_200[0][1]["Content-Type"], "audio/ogg")
+            self.assertEqual(resp_200[0][1]["Accept-Ranges"], "bytes")
+            self.assertEqual(resp_200[0][1]["Content-Length"], str(len(ogg_payload)))
+            self.assertEqual(h_200.wfile.getvalue(), ogg_payload)
+
+            # Closed byte-range request (206 Partial Content)
+            h_206, resp_206, err_206 = _make_bare_range_handler(
+                root, "/assets/audio/real_bench/clip.ogg", headers={"Range": "bytes=0-15"}
+            )
+            fp_206 = h_206.send_head()
+            self.assertIsNotNone(fp_206)
+            try:
+                h_206._stream_file(fp_206)  # type: ignore[arg-type]
+            finally:
+                fp_206.close()  # type: ignore[union-attr]
+            self.assertEqual(err_206, [])
+            self.assertEqual(resp_206[0][0], 206)
+            self.assertEqual(resp_206[0][1]["Content-Type"], "audio/ogg")
+            self.assertEqual(resp_206[0][1]["Accept-Ranges"], "bytes")
+            self.assertEqual(resp_206[0][1]["Content-Range"], "bytes 0-15/32")
+            self.assertEqual(resp_206[0][1]["Content-Length"], "16")
+            self.assertEqual(h_206.wfile.getvalue(), ogg_payload[:16])
+            self.assertTrue(h_206.wfile.getvalue().startswith(b"OggS"))
+
+            # Open-ended byte-range request (206 Partial Content)
+            h_open, resp_open, err_open = _make_bare_range_handler(
+                root, "/assets/audio/real_bench/clip.ogg", headers={"Range": "bytes=16-"}
+            )
+            fp_open = h_open.send_head()
+            self.assertIsNotNone(fp_open)
+            try:
+                h_open._stream_file(fp_open)  # type: ignore[arg-type]
+            finally:
+                fp_open.close()  # type: ignore[union-attr]
+            self.assertEqual(err_open, [])
+            self.assertEqual(resp_open[0][0], 206)
+            self.assertEqual(resp_open[0][1]["Content-Range"], "bytes 16-31/32")
+            self.assertEqual(resp_open[0][1]["Content-Length"], "16")
+            self.assertEqual(h_open.wfile.getvalue(), ogg_payload[16:])
+
+            # Unsatisfiable byte-range request (416 Range Not Satisfiable)
+            h_416, resp_416, err_416 = _make_bare_range_handler(
+                root, "/assets/audio/real_bench/clip.ogg", headers={"Range": "bytes=100-"}
+            )
+            self.assertIsNone(h_416.send_head())
+            self.assertEqual(err_416, [])
+            self.assertEqual(resp_416[0][0], 416)
+            self.assertEqual(resp_416[0][1]["Content-Range"], "bytes */32")
+            self.assertEqual(resp_416[0][1]["Accept-Ranges"], "bytes")
+
+    def test_preview_docs_extensions_and_ecosystem_reachable_in_memory(self) -> None:
+        """Verify docs/extensions/ and ecosystem/ preview routes serve both .md and on-demand .html."""
+        for required_asset in ("docs/extensions", "ecosystem", "assets/audio/real_bench"):
+            self.assertIn(required_asset, serve_site.PREVIEW_ASSET_PATHS)
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "docs" / "extensions").mkdir(parents=True)
+            (root / "ecosystem").mkdir(parents=True)
+            (root / "docs" / "extensions" / "ext_demo.md").write_text(
+                "# 扩展选读样例\n\n这是 `docs/extensions/` 预览测试。\n", encoding="utf-8"
+            )
+            (root / "docs" / "extensions" / "ext_demo_EN.md").write_text(
+                "# Extension Sample\n\nPreview check for `docs/extensions/`.\n", encoding="utf-8"
+            )
+            (root / "ecosystem" / "eco_demo.md").write_text(
+                "# 生态导览样例\n\n这是 `ecosystem/` 预览测试。\n", encoding="utf-8"
+            )
+            (root / "ecosystem" / "eco_demo_EN.md").write_text(
+                "# Ecosystem Sample\n\nPreview check for `ecosystem/`.\n", encoding="utf-8"
+            )
+
+            # Raw Markdown files return 200 text/markdown
+            for md_req in (
+                "/docs/extensions/ext_demo.md",
+                "/docs/extensions/ext_demo_EN.md",
+                "/ecosystem/eco_demo.md",
+                "/ecosystem/eco_demo_EN.md",
+            ):
+                with self.subTest(md_request=md_req):
+                    h_md, resp_md, err_md = _make_bare_range_handler(root, md_req)
+                    fp_md = h_md.send_head()
+                    self.assertIsNotNone(fp_md)
+                    try:
+                        h_md._stream_file(fp_md)  # type: ignore[arg-type]
+                    finally:
+                        fp_md.close()  # type: ignore[union-attr]
+                    self.assertEqual(err_md, [])
+                    self.assertEqual(resp_md[0][0], 200)
+                    self.assertEqual(resp_md[0][1]["Content-Type"], "text/markdown; charset=utf-8")
+
+            # Sibling .html requests render on demand with exact lang and relative asset prefix
+            html_cases = (
+                ("/docs/extensions/ext_demo.html", 'lang="zh-CN"', 'data-asset-prefix="../../"', "扩展选读样例"),
+                ("/docs/extensions/ext_demo_EN.html", 'lang="en"', 'data-asset-prefix="../../"', "Extension Sample"),
+                ("/ecosystem/eco_demo.html", 'lang="zh-CN"', 'data-asset-prefix="../"', "生态导览样例"),
+                ("/ecosystem/eco_demo_EN.html", 'lang="en"', 'data-asset-prefix="../"', "Ecosystem Sample"),
+            )
+            for html_req, expected_lang, expected_prefix, expected_title in html_cases:
+                with self.subTest(html_request=html_req):
+                    h_html, resp_html, err_html = _make_bare_range_handler(root, html_req)
+                    fp_html = h_html.send_head()
+                    self.assertIsNotNone(fp_html)
+                    try:
+                        h_html._stream_file(fp_html)  # type: ignore[arg-type]
+                    finally:
+                        fp_html.close()  # type: ignore[union-attr]
+                    self.assertEqual(err_html, [])
+                    self.assertEqual(resp_html[0][0], 200)
+                    self.assertEqual(resp_html[0][1]["Content-Type"], "text/html; charset=utf-8")
+                    body = h_html.wfile.getvalue().decode("utf-8")
+                    self.assertIn(expected_lang, body)
+                    self.assertIn(expected_prefix, body)
+                    self.assertIn(expected_title, body)
+
+        # Also verify real repository README endpoints under docs/extensions/ and ecosystem/
+        for repo_req, expected_ctype in (
+            ("/docs/extensions/README.md", "text/markdown; charset=utf-8"),
+            ("/docs/extensions/README.html", "text/html; charset=utf-8"),
+            ("/ecosystem/README.md", "text/markdown; charset=utf-8"),
+            ("/ecosystem/README.html", "text/html; charset=utf-8"),
+        ):
+            with self.subTest(repo_request=repo_req):
+                h_repo, resp_repo, err_repo = _make_bare_range_handler(ROOT, repo_req)
+                fp_repo = h_repo.send_head()
+                self.assertIsNotNone(fp_repo)
+                fp_repo.close()  # type: ignore[union-attr]
+                self.assertEqual(err_repo, [])
+                self.assertEqual(resp_repo[0][0], 200)
+                self.assertEqual(resp_repo[0][1]["Content-Type"], expected_ctype)
+
 
 class TestSiteDataBundle(unittest.TestCase):
     """Unit tests for scripts/site_data_bundle.py text cleaning, escaping, and bundle contracts."""
@@ -363,8 +521,62 @@ class TestSiteDataBundle(unittest.TestCase):
             self.assertGreaterEqual(eco["counts"]["sota_matrices"], 7)
             self.assertGreaterEqual(eco["counts"]["license_gotchas"], 25)
 
-            self.assertEqual(labs["count"], 17)
-            self.assertEqual(len(labs["labs"]), 17)
+            # Derive active labs dynamically from book_manifest.json (compatible with v2.1 17 labs
+            # and v3.0 14 active labs + 4 retired redirect shells).
+            retired_names = (
+                {Path(k).name for k in retired_lab_redirects(manifest).keys()}
+                if is_v3_active(manifest)
+                else set()
+            )
+            seen_files: set[str] = set()
+            seen_ids: set[str] = set()
+            expected_lab_files: list[str] = []
+            for entry in (*authored_labs(manifest), *authored_micro_simulators(manifest)):
+                rel = str(entry.get("file") or "").lstrip("/")
+                if not rel or rel in seen_files or Path(rel).name in retired_names:
+                    continue
+                eid = str(entry.get("id") or "").strip().lower()
+                if eid and eid in seen_ids:
+                    continue
+                seen_files.add(rel)
+                if eid:
+                    seen_ids.add(eid)
+                expected_lab_files.append(rel)
+            lab_dir = ROOT / "assets" / "readme" / "lab"
+            if lab_dir.is_dir():
+                for sim_path in sorted(lab_dir.glob("sim*.html")):
+                    if sim_path.name in retired_names:
+                        continue
+                    rel = f"assets/readme/lab/{sim_path.name}"
+                    if rel in seen_files:
+                        continue
+                    m_id = sdb._SIM_ID_RE.match(sim_path.stem)
+                    sim_id = m_id.group(1).lower() if m_id else sim_path.stem.lower()
+                    if sim_id in seen_ids:
+                        continue
+                    seen_files.add(rel)
+                    seen_ids.add(sim_id)
+                    expected_lab_files.append(rel)
+
+            expected_lab_count = len(expected_lab_files)
+            self.assertGreaterEqual(expected_lab_count, len(authored_labs(manifest)))
+            self.assertEqual(labs["count"], expected_lab_count)
+            self.assertEqual(len(labs["labs"]), expected_lab_count)
+            if is_v3_active(manifest):
+                bundled_names = {Path(item["file"]).name for item in labs["labs"]}
+                self.assertTrue(bundled_names.isdisjoint(retired_names))
+
+            # Verify bidirectional compatibility: simulating v3_architecture.active=True filters out
+            # all declared retired_lab_redirects shells cleanly.
+            v3_manifest = copy.deepcopy(manifest)
+            v3_arch = v3_manifest.setdefault("v3_architecture", {})
+            v3_arch["active"] = True
+            v3_retired = {Path(k).name for k in retired_lab_redirects(v3_manifest).keys()}
+            self.assertGreaterEqual(len(v3_retired), 4)
+            v3_records = sdb.extract_lab_records(v3_manifest, root=ROOT)
+            v3_names = {Path(item["file"]).name for item in v3_records}
+            self.assertTrue(v3_names.isdisjoint(v3_retired))
+            self.assertGreaterEqual(len(v3_records), len(authored_labs(v3_manifest)))
 
             self.assertGreaterEqual(arch["counts"]["exhibits"], 1)
             self.assertEqual(len(arch["exhibits"]), arch["counts"]["exhibits"])
@@ -654,6 +866,11 @@ class TestBuildAudioPeaks(unittest.TestCase):
                 bap.extract_wav_peaks(wav16, num_bins=0)
 
     def test_build_payload_cli_check_and_size_ceiling(self) -> None:
+        self.assertEqual(bap.MAX_OUTPUT_BYTES, 256 * 1024)
+        repo_peaks_json = ROOT / bap.DEFAULT_OUTPUT
+        if repo_peaks_json.is_file():
+            self.assertLess(repo_peaks_json.stat().st_size, bap.MAX_OUTPUT_BYTES)
+
         with TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             tone = struct.pack("<320h", *([10000] * 160 + [-5000] * 160))
@@ -694,6 +911,114 @@ class TestBuildAudioPeaks(unittest.TestCase):
                     rc_over = bap.main(["--root", str(root), "--output", str(out_json), "--bins", "32"])
             self.assertEqual(rc_over, 1)
             self.assertIn("limit", over_err.getvalue())
+
+    def test_opus_peaks_empty_and_nonempty_catalog_compatibility_and_256kib_limit(self) -> None:
+        """Verify 256 KiB budget and seamless merging of empty vs non-empty audio_peaks_opus.json."""
+        self.assertEqual(bap.MAX_OUTPUT_BYTES, 262144)
+
+        # Repo's real audio_peaks_opus.json (empty in v2.1 baseline, populated in v3.0) loads cleanly
+        repo_opus = bap.load_opus_peaks(root=ROOT)
+        self.assertIsInstance(repo_opus, dict)
+        for key, entry in repo_opus.items():
+            self.assertIsInstance(key, str)
+            self.assertEqual(len(entry["peaks"]), bap.DEFAULT_BINS)
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            tone = struct.pack("<320h", *([12000] * 160 + [-6000] * 160))
+            _write_wav(root / "assets" / "audio" / "base.wav", tone, nchannels=1, sampwidth=2, framerate=16000)
+            opus_path = root / bap.DEFAULT_OPUS_PEAKS
+            out_json = root / bap.DEFAULT_OUTPUT
+
+            # 1. Missing vs empty audio_peaks_opus.json produce bit-identical output
+            bytes_without_opus = bap.serialize_compact_json(bap.build_audio_peaks_payload(root=root, num_bins=16))
+            opus_path.parent.mkdir(parents=True, exist_ok=True)
+            opus_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "3.0",
+                        "manifest_type": "audio_peaks_opus",
+                        "codec": "opus",
+                        "num_bins": 16,
+                        "count": 0,
+                        "peaks": {},
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(bap.load_opus_peaks(root=root, num_bins=16), {})
+            bytes_with_empty_opus = bap.serialize_compact_json(bap.build_audio_peaks_payload(root=root, num_bins=16))
+            self.assertEqual(bytes_with_empty_opus, bytes_without_opus)
+
+            # 2. Non-empty audio_peaks_opus.json (dict + compact list forms) merges & passes --check
+            opus_bins_dict = [i * 6 for i in range(16)]
+            opus_bins_list = [100 - i * 5 for i in range(16)]
+            opus_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "3.0",
+                        "manifest_type": "audio_peaks_opus",
+                        "codec": "opus",
+                        "num_bins": 16,
+                        "count": 2,
+                        "peaks": {
+                            "assets/audio/real_bench/clip_dict.ogg": {
+                                "duration_sec": 3.25,
+                                "sample_rate": 48000,
+                                "channels": 1,
+                                "peaks": opus_bins_dict,
+                            },
+                            "assets/audio/real_bench/clip_list.ogg": opus_bins_list,
+                        },
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc_write = bap.main(["--root", str(root), "--output", str(out_json), "--bins", "16"])
+            self.assertEqual(rc_write, 0)
+            merged = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(merged["count"], 3)
+            self.assertEqual(
+                list(merged["files"].keys()),
+                [
+                    "assets/audio/base.wav",
+                    "assets/audio/real_bench/clip_dict.ogg",
+                    "assets/audio/real_bench/clip_list.ogg",
+                ],
+            )
+            self.assertEqual(merged["files"]["assets/audio/real_bench/clip_dict.ogg"]["peaks"], opus_bins_dict)
+            self.assertEqual(merged["files"]["assets/audio/real_bench/clip_dict.ogg"]["duration_sec"], 3.25)
+            self.assertEqual(merged["files"]["assets/audio/real_bench/clip_list.ogg"]["peaks"], opus_bins_list)
+            self.assertEqual(merged["files"]["assets/audio/real_bench/clip_list.ogg"]["sample_rate"], 48000)
+
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc_check = bap.main(["--root", str(root), "--output", str(out_json), "--bins", "16", "--check"])
+            self.assertEqual(rc_check, 0)
+
+            # 3. Negative checks: mismatched num_bins, out-of-range bin value, duplicate WAV key
+            opus_path.write_text(
+                json.dumps({"num_bins": 32, "peaks": {"assets/audio/real_bench/x.ogg": [0] * 16}}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                bap.load_opus_peaks(root=root, num_bins=16)
+
+            opus_path.write_text(
+                json.dumps({"num_bins": 16, "peaks": {"assets/audio/real_bench/x.ogg": [101] + [0] * 15}}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                bap.load_opus_peaks(root=root, num_bins=16)
+
+            opus_path.write_text(
+                json.dumps({"num_bins": 16, "peaks": {"assets/audio/base.wav": [0] * 16}}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                bap.build_audio_peaks_payload(root=root, num_bins=16)
 
 
 class TestApplyRealVoiceFade(unittest.TestCase):

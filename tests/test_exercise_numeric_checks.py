@@ -4,6 +4,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 import math
+from pathlib import Path
 import re
 import unittest
 from unittest.mock import patch
@@ -11,7 +12,20 @@ from unittest.mock import patch
 from codes.chapters.ch04 import chapter04_experiments as schedule
 from scripts import exercise_transfer_checks as variants, review_exercises
 from scripts.exercise_numeric_checks import CASES, matches, verify_result
+from scripts.manifest_utils import (
+    all_appendix_entries,
+    chapter_file_prefix,
+    is_v3_active,
+    load_manifest,
+    quality_floors,
+    v3_architecture,
+)
 from scripts.review_exercises import exercises, transfer_cases, verified_exercises
+
+_ROOT = Path(__file__).resolve().parents[1]
+_V3_REGISTRY_PATH = _ROOT / "schema" / "exercise_registry_v3.json"
+_MIN_BOOK_EXERCISES_BASE = 338
+_MIN_CLI_SPECS_BASE = 338
 
 # English prompt markers that explicitly classify a tier-4 exercise as paper/run/proof
 # even when a Phase A Chinese rewrite folds the exercise and drops its parenthetical mode tag.
@@ -22,21 +36,113 @@ EN_EXPLICIT_NON_TRANSFER_RE = re.compile(
 )
 
 
+def _min_book_exercises() -> int:
+    manifest = load_manifest(_ROOT)
+    floor = int(quality_floors(manifest).get("min_exercises", _MIN_BOOK_EXERCISES_BASE))
+    if is_v3_active(manifest):
+        v3_floors = v3_architecture(manifest).get("quality_floors_v3")
+        if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_exercises"), int):
+            floor = max(floor, int(v3_floors["min_exercises"]))
+    return max(_MIN_BOOK_EXERCISES_BASE, floor)
+
+
+def _load_v3_registry() -> dict:
+    if not _V3_REGISTRY_PATH.is_file():
+        return {}
+    try:
+        data = json.loads(_V3_REGISTRY_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _appendix_entries_by_id() -> dict[str, dict]:
+    return {str(entry["id"]): entry for entry in all_appendix_entries(load_manifest(_ROOT))}
+
+
+def _resolve_appendix_exercise_id(
+    appendix_id: str,
+    index: int,
+    *,
+    field_hint: str | None = None,
+    rows_by_id: dict[str, dict] | None = None,
+) -> str:
+    """Resolve an appendix exercise ID dynamically from `all_appendix_entries()`."""
+    entries = _appendix_entries_by_id()
+    entry = entries.get(appendix_id)
+    if entry is None:
+        raise KeyError(f"Appendix entry {appendix_id!r} not found in manifest_utils.all_appendix_entries()")
+    prefix = chapter_file_prefix(entry)
+    candidate = f"E{prefix}-{index:02d}"
+    if candidate in CASES and (rows_by_id is None or candidate in rows_by_id):
+        return candidate
+    if field_hint:
+        for key, case in CASES.items():
+            if field_hint not in case.fields:
+                continue
+            if rows_by_id is None or key in rows_by_id:
+                return key
+    return candidate
+
+
 class ExerciseChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rows = list(verified_exercises())
 
     def test_complete_registry_and_distinct_merged_fields(self):
-        self.assertEqual(len(self.rows), 342)
-        self.assertEqual(len({r["cli"] for r in self.rows}), 338)
+        min_book = _min_book_exercises()
+        book_rows = [r for r in self.rows if r["book"]]
+        cli_only_rows = [r for r in self.rows if r["source"] is None]
+        self.assertGreaterEqual(len(book_rows), min_book)
+        self.assertGreaterEqual(len(self.rows), len(book_rows))
+        self.assertGreaterEqual(len({r["cli"] for r in self.rows}), _MIN_CLI_SPECS_BASE)
         by_id = {r["id"]: r for r in self.rows}
         self.assertEqual(len(by_id), len(self.rows))
         self.assertEqual(set(by_id), set(CASES))
-        self.assertEqual({r["id"] for r in self.rows if r["source"] is None},
-                         {f"E11-{i:02}" for i in range(9, 13)})
-        self.assertEqual(by_id["E22-10"]["cli"], "E22-06")
-        self.assertEqual(by_id["E23-06"]["cli"], "23.6")
+
+        for row in self.rows:
+            self.assertEqual(row["source"] is None, row["book"] is None)
+        for row in cli_only_rows:
+            self.assertEqual(row["id"], row["cli"])
+
+        reg = _load_v3_registry()
+        archived = reg.get("archived_cli_extensions")
+        if isinstance(archived, list):
+            archived_ids = {
+                str(item["cli_spec_id"])
+                for item in archived
+                if isinstance(item, dict) and item.get("cli_spec_id")
+            }
+            reg_counts = reg.get("counts") if isinstance(reg.get("counts"), dict) else {}
+            reg_total = reg_counts.get("active_textbook_exercises", 0) + len(archived_ids)
+            if archived_ids and len(self.rows) == reg_total:
+                self.assertEqual({r["id"] for r in cli_only_rows}, archived_ids)
+
+        appendices = _appendix_entries_by_id()
+        self.assertTrue({"appendix_a", "appendix_b", "appendix_c"} <= set(appendices))
+
+        app_b_10 = _resolve_appendix_exercise_id(
+            "appendix_b", 10, field_hint="casc_p95_ms", rows_by_id=by_id
+        )
+        app_b_06 = _resolve_appendix_exercise_id(
+            "appendix_b", 6, field_hint="kv_15min_50hz_gib", rows_by_id=by_id
+        )
+        self.assertIn(app_b_10, by_id)
+        self.assertIn(app_b_06, by_id)
+        if by_id[app_b_10]["shared_cli"]:
+            self.assertEqual(by_id[app_b_10]["cli"], by_id[app_b_06]["cli"])
+
+        app_c_prefix = chapter_file_prefix(appendices["appendix_c"])
+        app_c_06 = _resolve_appendix_exercise_id(
+            "appendix_c", 6, field_hint="kkt_budget_err", rows_by_id=by_id
+        )
+        self.assertIn(app_c_06, by_id)
+        expected_app_c_clis = {app_c_06}
+        if app_c_prefix.isdigit():
+            expected_app_c_clis.add(f"{int(app_c_prefix)}.6")
+        self.assertIn(by_id[app_c_06]["cli"], expected_app_c_clis)
+
         seen = set()
         for row in self.rows:
             self.assertTrue(row["checks"])
@@ -48,6 +154,10 @@ class ExerciseChecks(unittest.TestCase):
         json.dumps(self.rows, ensure_ascii=False, allow_nan=False)
 
     def test_misplaced_fields_wrong_units_and_missing_data(self):
+        app_a_01 = _resolve_appendix_exercise_id("appendix_a", 1, field_hint="ref_probs")
+        app_b_02 = _resolve_appendix_exercise_id(
+            "appendix_b", 2, field_hint="webrtc_24k_fric_retained"
+        )
         for key, invalid in [
             ("E01-08", dict(true_rtf=12/25, fake_window_rtf=12/10, backlog_after_60s_s=12)),
             ("E03-11", dict(mimi_6cb_kbps=.825, mimi_16cb_kbps=2.2, qwen3_tts_12hz_bps=2.2)),
@@ -55,8 +165,8 @@ class ExerciseChecks(unittest.TestCase):
                             flatten_steps=4800, delay_steps=315)),
             ("E09-15", dict(voicechat_serial_dead_air_ms=1580)),
             ("E16-07", dict(clean_ber=False, clean_p_value=2**-16)),
-            ("E21-01", dict(ref_probs=[math.nan, .244728, .090031])),
-            ("E22-02", dict(echo_healthy_power=10**(-2.4), echo_bypass_power=10**(-.3))),
+            (app_a_01, dict(ref_probs=[math.nan, .244728, .090031])),
+            (app_b_02, dict(echo_healthy_power=10**(-2.4), echo_bypass_power=10**(-.3))),
         ]:
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
                 verify_result(key, invalid)
@@ -168,6 +278,9 @@ class ExerciseChecks(unittest.TestCase):
             residuals = [1200 * math.log2(.15 + .85 * hz / f) for f in tones]
             return math.sqrt(math.fsum(x*x for x in residuals) / 80)
 
-        observed = next(row for row in self.rows if row["id"] == "E22-03")["checks"][0]["observed"]
+        app_b_03 = _resolve_appendix_exercise_id(
+            "appendix_b", 3, field_hint="sem_1cb_f0_rmse_cents"
+        )
+        observed = next(row for row in self.rows if row["id"] == app_b_03)["checks"][0]["observed"]
         self.assertAlmostEqual(error(mean), observed, places=2)
         self.assertGreater(error(185) - observed, 1)

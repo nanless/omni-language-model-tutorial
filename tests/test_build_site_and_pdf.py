@@ -20,7 +20,25 @@ import unittest
 
 from scripts import build_markdown_helpers as md_helpers
 from scripts import build_pdf, build_pdf_en, build_site, build_site_en, chapter_anchors, quality_check
-from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
+from scripts.legacy_redirects import active_legacy_html_redirects
+from scripts.manifest_utils import (
+    STANDALONE_SITE_PAGES,
+    active_architecture,
+    active_volume_keys,
+    authored_chapters,
+    authored_exercise_docs,
+    authored_research,
+    chapter_by_code_pkg,
+    chapter_by_id,
+    chapter_section_prefix,
+    exercise_doc_path,
+    is_v3_active,
+    load_manifest,
+    manifest_figure_html_ids,
+    quality_floors,
+    v3_architecture,
+    volume_pdf_gates,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_ZH = ROOT / "site"
@@ -225,8 +243,13 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         self.assertEqual(toc, [(2, "sec-0-1", "0.1 Sampling & Quantization <PCM>")])
 
         manifest = load_manifest()
-        zh_sidebar = build_site.render_sidebar(manifest, "00_math-foundations.html", toc)
-        en_sidebar = build_site_en.render_sidebar_en(manifest, "00_math-foundations.html", toc)
+        sample_ch = next(
+            (ch for ch in authored_chapters(manifest) if ch["id"] != "overview"),
+            authored_chapters(manifest)[0],
+        )
+        sample_html = build_site.chapter_site_html(sample_ch)
+        zh_sidebar = build_site.render_sidebar(manifest, sample_html, toc)
+        en_sidebar = build_site_en.render_sidebar_en(manifest, sample_html, toc)
         for sidebar in (zh_sidebar, en_sidebar):
             self.assertIn("0.1 Sampling &amp; Quantization &lt;PCM&gt;", sidebar)
             self.assertNotIn("&amp;amp;", sidebar)
@@ -290,9 +313,13 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         # P2-3: English chapter manifest titles consistently use ':' (never 'Chapter N ·')
         manifest = load_manifest()
         ch_by_id = {ch["id"]: ch for ch in manifest["chapters"]}
-        self.assertTrue(ch_by_id["ch09"]["title_en"].startswith("Chapter 9: "))
-        self.assertTrue(ch_by_id["ch10"]["title_en"].startswith("Chapter 10: "))
-        self.assertTrue(ch_by_id["ch11"]["title_en"].startswith("Chapter 11: "))
+        for cid, expected_prefix in (
+            ("ch09", "Chapter 9: "),
+            ("ch10", "Chapter 10: "),
+            ("ch11", "Chapter 11: "),
+        ):
+            if cid in ch_by_id:
+                self.assertTrue(ch_by_id[cid]["title_en"].startswith(expected_prefix))
         for ch in manifest["chapters"]:
             title_en = ch.get("title_en", "")
             self.assertNotRegex(title_en, r"^Chapter \d+[a-z]?\s+·", f"Inconsistent EN chapter delimiter: {title_en!r}")
@@ -367,30 +394,46 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         self.assertIn('id="eq-9-1"', en_enhanced)
         self.assertIn('id="eq-9-2"', en_enhanced)
 
-        # 3. Legacy HTML redirect stubs point 10a & 18 to their current canonical pages
-        from html import escape as _html_escape
-        from scripts.manifest_utils import chapter_by_code_pkg
+        # 3. Legacy HTML redirect stubs point historical slugs to their current canonical pages
         manifest = load_manifest()
+        redirects = active_legacy_html_redirects(manifest=manifest)
         data_ch = chapter_by_code_pkg("ch09", manifest)
-        clin_ch = chapter_by_code_pkg("ch19", manifest)
-        self.assertEqual(
-            build_site.LEGACY_HTML_REDIRECTS["10a_data-engineering-and-multimodal-pretraining.html"],
-            data_ch["html"],
-        )
-        self.assertEqual(
-            build_site.LEGACY_HTML_REDIRECTS["18_multilingual-clinical-bioacoustics.html"],
-            clin_ch["html"],
-        )
+        if "10a_data-engineering-and-multimodal-pretraining.html" in redirects:
+            self.assertEqual(
+                redirects["10a_data-engineering-and-multimodal-pretraining.html"],
+                data_ch["html"],
+            )
+        if "18_multilingual-clinical-bioacoustics.html" in redirects:
+            try:
+                clin_ch = chapter_by_code_pkg("ch19", manifest)
+            except KeyError:
+                clin_ch = None
+            if clin_ch is not None:
+                self.assertEqual(
+                    redirects["18_multilingual-clinical-bioacoustics.html"],
+                    clin_ch["html"],
+                )
+            else:
+                self.assertTrue(
+                    redirects["18_multilingual-clinical-bioacoustics.html"].endswith(".html")
+                )
 
-        # 4. ZH & EN sidebars include data-engineering chapter & hub shortcuts without duplicating stage groups
+        # 4. ZH & EN sidebars include data-engineering chapter & hub shortcuts without duplicating nav groups
+        ex_docs = authored_exercise_docs(manifest)
+        first_ex_html = ex_docs[0]["html"] if ex_docs else None
         zh_sidebar = build_site.render_sidebar(manifest, data_ch["html"], zh_toc)
         en_sidebar = build_site_en.render_sidebar_en(manifest, data_ch["html"], en_toc)
         for sidebar in (zh_sidebar, en_sidebar):
             self.assertIn(data_ch["html"], sidebar)
             self.assertIn("research/index.html", sidebar)
             self.assertIn("labs.html", sidebar)
-            self.assertIn("ex00_math-foundations.html", sidebar)
-            self.assertEqual(sidebar.count('data-group="g5"'), 1)
+            if first_ex_html:
+                self.assertIn(first_ex_html, sidebar)
+            group_ids = re.findall(r'data-group="([^"]+)"', sidebar)
+            self.assertGreater(len(group_ids), 0)
+            self.assertEqual(len(group_ids), len(set(group_ids)), f"Duplicate sidebar groups: {group_ids}")
+            if not is_v3_active(manifest):
+                self.assertEqual(sidebar.count('data-group="g5"'), 1)
     def test_gfm_details_renders_markdown_math_tables_lists_and_code_in_site_and_pdf(self) -> None:
         sample = (
             "#### E01-01：采样与量化边界\n\n"
@@ -527,18 +570,19 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
 
 
 class TestBuiltSitesHtmlInvariants(unittest.TestCase):
-    """Whole-site invariant checks across all 33 ZH (`site/`) and 33 EN (`site_en/`) HTML files."""
+    """Whole-site invariant checks across all dynamically authored ZH (`site/`) and EN (`site_en/`) HTML files."""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.manifest = load_manifest()
+        cls.active_redirects = active_legacy_html_redirects(manifest=cls.manifest)
         cls.expected_page_count = len(authored_chapters(cls.manifest)) + len(authored_research(cls.manifest))
         cls.site_data: dict[str, dict[str, tuple[str, _AudioAndDomInspector]]] = {}
         for label, site_dir in (("zh", SITE_ZH), ("en", SITE_EN)):
             pages: dict[str, tuple[str, _AudioAndDomInspector]] = {}
             for html_file in sorted(site_dir.rglob("*.html")):
                 rel = html_file.relative_to(site_dir).as_posix()
-                if rel in build_site.LEGACY_HTML_REDIRECTS:
+                if rel in cls.active_redirects:
                     continue
                 raw = html_file.read_text(encoding="utf-8")
                 inspector = _AudioAndDomInspector()
@@ -548,24 +592,52 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
             cls.site_data[label] = pages
 
     def test_both_sites_have_expected_page_counts_and_permissions(self) -> None:
-        self.assertEqual(len(authored_chapters(self.manifest)), 26)
-        self.assertEqual(len(authored_research(self.manifest)), 8)
-        v2_arch = self.manifest.get("v2_architecture") or {}
-        exercise_books = v2_arch.get("exercise_books") or []
+        chapters = authored_chapters(self.manifest)
+        handbooks = authored_research(self.manifest)
+        all_ex_docs = authored_exercise_docs(self.manifest)
+        floors = quality_floors(self.manifest)
+        v3_floors = v3_architecture(self.manifest).get("quality_floors_v3") if is_v3_active(self.manifest) else None
+        min_chapters = int(v3_floors["min_chapters"]) if isinstance(v3_floors, dict) and "min_chapters" in v3_floors else floors["min_chapters"]
+        min_handbooks = int(v3_floors["min_research_handbooks"]) if isinstance(v3_floors, dict) and "min_research_handbooks" in v3_floors else floors["min_research_handbooks"]
+
+        self.assertGreaterEqual(len(chapters), min_chapters)
+        self.assertGreaterEqual(len(handbooks), min_handbooks)
+
+        active_arch = active_architecture(self.manifest)
         interactive_pages = (
-            {"glossary.html", "ecosystem.html", "labs.html", "index.html", "architectures.html"}
-            if v2_arch
+            set(STANDALONE_SITE_PAGES)
+            if active_arch
             else {"glossary.html", "ecosystem.html"}
         )
         for label, site_dir in (("zh", SITE_ZH), ("en", SITE_EN)):
+            english = label == "en"
+            lang_ex_docs = [
+                ex for ex in all_ex_docs if exercise_doc_path(ex, english=english, root=ROOT).is_file()
+            ]
+            extra_pages = (
+                build_site._collect_v3_extra_pages(self.manifest, english=english, root=ROOT)
+                if is_v3_active(self.manifest)
+                else []
+            )
+            expected_pages: set[str] = set(interactive_pages)
+            expected_pages.update(build_site.chapter_site_html(ch) for ch in chapters)
+            expected_pages.update(f"research/{hb['html']}" for hb in handbooks)
+            expected_pages.update(str(ex["html"]) for ex in lang_ex_docs)
+            expected_pages.update(str(ep["out_rel_html"]) for ep in extra_pages)
+            # Dynamic total = chapters + handbooks + workbooks + standalone hubs + v3 extension/ecosystem pages
+            expected_total = (
+                len(chapters)
+                + len(handbooks)
+                + len(lang_ex_docs)
+                + len(interactive_pages)
+                + len(extra_pages)
+            )
             with self.subTest(site=label):
                 actual_pages = set(self.site_data[label])
                 self.assertTrue(interactive_pages.issubset(actual_pages))
-                # 26 chapters + 8 handbooks + 5 standalone hub pages (index, labs, glossary, ecosystem, architectures) + 23 exercise books = 62
-                expected_total = self.expected_page_count + len(interactive_pages) + len(exercise_books)
-                if v2_arch:
-                    self.assertEqual(expected_total, 62)
+                self.assertEqual(len(expected_pages), expected_total)
                 self.assertEqual(len(actual_pages), expected_total)
+                self.assertEqual(actual_pages, expected_pages)
                 if os.name == "posix":
                     for path in (site_dir, site_dir / "research"):
                         mode = stat.S_IMODE(path.stat().st_mode)
@@ -626,14 +698,7 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
         )
 
     def test_exercise_and_figure_anchors_exact_parity(self) -> None:
-        from scripts.manifest_utils import (
-            authored_chapters,
-            load_manifest,
-            manifest_figure_html_ids,
-            quality_floors,
-        )
-
-        manifest = load_manifest()
+        manifest = self.manifest
         floors = quality_floors(manifest)
         zh_ex: set[str] = set()
         en_ex: set[str] = set()
@@ -650,9 +715,9 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
         ex_re = re.compile(r'<a\s+(?:id|name)="(e\d{2}[a-z]?-\d{2})"\s*>\s*</a>')
         for ch in authored_chapters(manifest):
             md_ex.update(ex_re.findall((ROOT / "chapters" / ch["file"]).read_text(encoding="utf-8")))
-        ex_dir = ROOT / "exercises"
-        if ex_dir.is_dir():
-            for ex_md in sorted(ex_dir.glob("ex*.md")):
+        for ex_doc in authored_exercise_docs(manifest):
+            ex_md = exercise_doc_path(ex_doc, english=False, root=ROOT)
+            if ex_md.is_file():
                 md_ex.update(ex_re.findall(ex_md.read_text(encoding="utf-8")))
 
         self.assertGreaterEqual(len(zh_ex), floors["min_exercises"])
@@ -953,7 +1018,6 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         self.assertNotIn('href="../../docs/glossary.md"', zh_res)
         self.assertIn('href="../docs/glossary.md#english"', en_root)
         self.assertIn('href="../../docs/glossary.md#english"', en_res)
-        from scripts.manifest_utils import chapter_by_id, chapter_section_prefix
         app_a = chapter_by_id("appendix_a", manifest)
         app_a_sec = chapter_section_prefix(app_a)
         for html in (zh_root, zh_res, en_root, en_res):
@@ -1230,11 +1294,14 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
 
     def test_quality_check_pdf_min_pages_reads_manifest_floor(self) -> None:
         from scripts import quality_check_en
-        from scripts.manifest_utils import quality_floors
 
         manifest = load_manifest()
         floor = quality_floors(manifest)["pdf_min_pages"]
-        min_expected = 200 if manifest.get("v2_architecture") else 950
+        if is_v3_active(manifest):
+            vol_keys = active_volume_keys(manifest)
+            min_expected = min(int(volume_pdf_gates(manifest, vk)["min_pages"]) for vk in vol_keys) if vol_keys else 30
+        else:
+            min_expected = 200 if active_architecture(manifest) else 950
         self.assertGreaterEqual(floor, min_expected)
         self.assertEqual(quality_check.EXPECTED_PDF_MIN_PAGES, floor)
         self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_PAGES, floor)

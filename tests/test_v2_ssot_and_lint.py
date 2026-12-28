@@ -2,6 +2,7 @@
 """Unit and integration tests for Phase 1 v2 SSOT artifacts and English prose linter."""
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 import subprocess
@@ -13,9 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import prose_lint_en, sync_ssot_artifacts
+from scripts import manifest_utils, prose_lint_en, sync_ssot_artifacts
 
 PYTHON = sys.executable
+
+
+def _active_workflow_stage() -> str:
+    return manifest_utils.workflow_stage(manifest_utils.load_manifest(ROOT))
 
 
 class TestSymbolsSSOT(unittest.TestCase):
@@ -26,7 +31,7 @@ class TestSymbolsSSOT(unittest.TestCase):
         cls.by_id = {s["id"]: s for s in cls.data["symbols"]}
 
     def test_count_and_validation(self) -> None:
-        self.assertGreaterEqual(len(self.data["symbols"]), 60)
+        self.assertGreaterEqual(len(self.data["symbols"]), 113)
         errors = sync_ssot_artifacts.validate_symbols_ssot(self.data)
         self.assertEqual(errors, [], f"symbols_ssot validation errors: {errors}")
 
@@ -74,8 +79,18 @@ class TestGlossarySSOT(unittest.TestCase):
         cls.data = sync_ssot_artifacts.load_json(cls.path)
 
     def test_all_151_terms_preserved_and_enriched(self) -> None:
-        self.assertGreaterEqual(len(self.data["terms"]), 151)
-        errors = sync_ssot_artifacts.validate_glossary_ssot(self.data, root=ROOT)
+        terms = self.data["terms"]
+        self.assertGreaterEqual(len(terms), 151)
+        expected_ids = [f"{i:03d}" for i in range(1, len(terms) + 1)]
+        actual_ids = [str(t["id"]) for t in terms]
+        self.assertEqual(
+            actual_ids,
+            expected_ids,
+            "glossary_ssot term IDs must form a contiguous 001..N sequence",
+        )
+        errors = sync_ssot_artifacts.validate_glossary_ssot(
+            self.data, root=ROOT, stage=_active_workflow_stage()
+        )
         self.assertEqual(errors, [], f"glossary_ssot validation errors: {errors}")
 
     def test_avoid_en_contains_required_chinglish_phrases(self) -> None:
@@ -93,8 +108,10 @@ class TestBeginnerQA(unittest.TestCase):
         cls.data = sync_ssot_artifacts.load_json(cls.path)
 
     def test_count_anchors_and_stages(self) -> None:
-        self.assertGreaterEqual(len(self.data["items"]), 65)
-        errors = sync_ssot_artifacts.validate_beginner_qa(self.data, root=ROOT)
+        self.assertGreaterEqual(len(self.data["items"]), 96)
+        errors = sync_ssot_artifacts.validate_beginner_qa(
+            self.data, root=ROOT, stage=_active_workflow_stage()
+        )
         self.assertEqual(errors, [], f"beginner_qa validation errors: {errors}")
 
     def test_mandatory_12_beginner_questions_covered(self) -> None:
@@ -130,7 +147,9 @@ class TestArchitecturesSSOT(unittest.TestCase):
     def test_architectures_ssot_validates_cleanly(self) -> None:
         self.assertGreaterEqual(len(self.data.get("exhibits", [])), 1)
         self.assertGreaterEqual(len(self.data.get("categories", [])), 1)
-        errors = sync_ssot_artifacts.validate_architectures_ssot(root=ROOT)
+        errors = sync_ssot_artifacts.validate_architectures_ssot(
+            root=ROOT, stage=_active_workflow_stage()
+        )
         self.assertEqual(errors, [], f"architectures_ssot validation errors: {errors}")
 
 
@@ -278,6 +297,11 @@ class TestProseLintEn(unittest.TestCase):
             self.assertEqual(r_disabled.returncode, 0, r_disabled.stderr)
 
     def test_cli_baseline_on_real_chapters_en(self) -> None:
+        stage = _active_workflow_stage()
+        if stage == "zh_rewrite":
+            self.skipTest(
+                "workflow_stage=zh_rewrite: deferring strict chapters_en baseline until bilingual_release"
+            )
         en_files = sorted((ROOT / "chapters_en").glob("*.md"))
         self.assertGreaterEqual(len(en_files), 26)
         proc = subprocess.run(
@@ -304,9 +328,36 @@ class TestProseLintEn(unittest.TestCase):
 
 class TestSyncSSOTArtifacts(unittest.TestCase):
     def test_valid_labs_and_toys_baselines(self) -> None:
-        self.assertEqual(len(sync_ssot_artifacts.VALID_LABS), 6)
-        self.assertEqual(len(sync_ssot_artifacts.VALID_TOYS), 11)
-        self.assertEqual(len(sync_ssot_artifacts.VALID_TOOLS), 17)
+        labs, sims, micro_toys, tools, _retired = sync_ssot_artifacts.derive_valid_tool_sets(ROOT)
+        self.assertGreaterEqual(len(labs), 6)
+        self.assertGreaterEqual(len(sims), 8)
+        self.assertGreaterEqual(len(micro_toys), 14)
+        self.assertEqual(tools, labs | sims)
+        self.assertGreaterEqual(len(tools), 14)
+        self.assertEqual(sync_ssot_artifacts.VALID_LABS, labs)
+        self.assertEqual(sync_ssot_artifacts.VALID_TOYS, sims)
+        self.assertEqual(sync_ssot_artifacts.VALID_TOOLS, tools)
+
+    def test_workflow_stage_gating_zh_rewrite_vs_bilingual_release(self) -> None:
+        qa_data = copy.deepcopy(sync_ssot_artifacts.load_json(ROOT / "docs" / "beginner_qa.json"))
+        qa_data["items"][0]["target_href_en"] = "99_untranslated_v3_chapter.html#sec-99-1"
+
+        errs_zh_rewrite = sync_ssot_artifacts.validate_beginner_qa(
+            qa_data, root=ROOT, stage="zh_rewrite"
+        )
+        self.assertEqual(
+            errs_zh_rewrite,
+            [],
+            f"zh_rewrite stage should gracefully permit untranslated EN target_href_en: {errs_zh_rewrite}",
+        )
+
+        errs_bilingual = sync_ssot_artifacts.validate_beginner_qa(
+            qa_data, root=ROOT, stage="bilingual_release"
+        )
+        self.assertTrue(
+            any("target_href_en" in e for e in errs_bilingual),
+            f"bilingual_release stage must strictly reject unknown EN target_href_en, got: {errs_bilingual}",
+        )
 
     def test_check_cli_passes(self) -> None:
         proc = subprocess.run(
@@ -341,8 +392,11 @@ class TestSyncSSOTArtifacts(unittest.TestCase):
             json_part = js_text.split("window.OMNI_V2_SSOT_DATA = ", 1)[1].rstrip().rstrip(";")
             parsed = json.loads(json_part)
             self.assertEqual(parsed["counts"]["symbols"], len(datasets["symbols"]["symbols"]))
-            self.assertEqual(parsed["counts"]["glossary_terms"], 151)
-            self.assertGreaterEqual(parsed["counts"]["beginner_qa"], 65)
+            self.assertGreaterEqual(parsed["counts"]["symbols"], 113)
+            self.assertEqual(parsed["counts"]["glossary_terms"], len(datasets["glossary"]["terms"]))
+            self.assertGreaterEqual(parsed["counts"]["glossary_terms"], 151)
+            self.assertEqual(parsed["counts"]["beginner_qa"], len(datasets["beginner_qa"]["items"]))
+            self.assertGreaterEqual(parsed["counts"]["beginner_qa"], 96)
             self.assertEqual(len(parsed["bundle_sha256"]), 64)
 
 

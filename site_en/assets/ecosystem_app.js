@@ -81,20 +81,104 @@
     return aliases[h] || "";
   }
 
+  var CHAPTER_LINK_ALIASES = {
+    ch_overview: "overview",
+    ch_quickstart: "quickstart",
+    ch_math: "math",
+    ch_problem: "problem",
+    ch_frontend: "frontend",
+    ch_codec: "codec",
+    ch_asr: "asr",
+    ch_tts: "tts",
+    ch_omni: "omni",
+    ch_reasoning: "understanding",
+    ch_understanding: "understanding",
+    ch_music_av: "audiogen",
+    ch_audiogen: "audiogen",
+    ch_duplex: "duplex",
+    ch_agent: "agent",
+    ch_data: "data",
+    ch_sft: "sft",
+    ch_rl: "rl",
+    ch_serving: "serving",
+    ch_evaluation: "evaluation",
+    ch_safety: "safety",
+    ch_diffusion: "diffusion",
+    ch_spatial: "spatial",
+    ch_embodied: "embodied",
+    ch_clinical: "clinical",
+    hb_index: "research/index.html",
+    hb_codecs: "research/01_codecs_and_tokenizers.html",
+    hb_asr_tts: "research/02_asr_tts_and_omni_models.html",
+    hb_training: "research/03_training_sft_and_rl_recipes.html",
+    hb_serving: "research/04_serving_edge_and_voice_agents.html",
+    hb_labs: "research/05_exercises_audio_and_labs.html",
+    hb_benchmarks: "research/06_benchmarks_errata_and_licenses.html",
+    hb_capstone: "research/07_capstone_voice_agent_and_omni_sft.html"
+  };
+
+  function extractHrefFromChapterEntry(entry) {
+    if (!entry) return "";
+    if (typeof entry === "string") return entry.trim();
+    if (typeof entry === "object") {
+      if (typeof entry.html === "string" && entry.html.trim()) return entry.html.trim();
+      if (typeof entry.href === "string" && entry.href.trim()) return entry.href.trim();
+    }
+    return "";
+  }
+
+  function lookupChapterLinkDirect(key, chapterLinks) {
+    if (!key || !chapterLinks || typeof chapterLinks !== "object") return "";
+    if (chapterLinks.by_topic && typeof chapterLinks.by_topic === "object") {
+      var fromTopic = extractHrefFromChapterEntry(chapterLinks.by_topic[key]);
+      if (fromTopic) return fromTopic;
+    }
+    if (chapterLinks.by_id && typeof chapterLinks.by_id === "object") {
+      var fromId = extractHrefFromChapterEntry(chapterLinks.by_id[key]);
+      if (fromId) return fromId;
+    }
+    if (key !== "by_topic" && key !== "by_id") {
+      var fromTop = extractHrefFromChapterEntry(chapterLinks[key]);
+      if (fromTop) return fromTop;
+    }
+    return "";
+  }
+
+  function lookupChapterLink(key, chapterLinks) {
+    var k = String(key || "").trim();
+    if (!k) return "";
+    var direct = lookupChapterLinkDirect(k, chapterLinks);
+    if (direct) return direct;
+    var alias = CHAPTER_LINK_ALIASES[k] || CHAPTER_LINK_ALIASES[k.toLowerCase()];
+    if (alias) {
+      var viaAlias = lookupChapterLinkDirect(alias, chapterLinks);
+      if (viaAlias) return viaAlias;
+      if (/\.html(?:[?#]|$)/i.test(alias) || alias.indexOf("/") !== -1) {
+        return alias;
+      }
+    }
+    return "";
+  }
+
+  function extractDatasetsItems(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (raw && typeof raw === "object" && Array.isArray(raw.items)) return raw.items;
+    return [];
+  }
+
   function resolveDynamicLinkHref(linkObj, chapterLinks, assetPrefix, repoPrefix, isEn) {
     var raw = "";
     if (linkObj && typeof linkObj === "object") {
-      if (chapterLinks && typeof chapterLinks === "object") {
-        if (linkObj.chapter_key && chapterLinks[linkObj.chapter_key]) {
-          raw = String(chapterLinks[linkObj.chapter_key]);
-        } else if (linkObj.href && chapterLinks[linkObj.href]) {
-          raw = String(chapterLinks[linkObj.href]);
-        }
+      if (linkObj.chapter_key) {
+        raw = lookupChapterLink(linkObj.chapter_key, chapterLinks);
+      }
+      if (!raw && linkObj.href) {
+        raw = lookupChapterLink(linkObj.href, chapterLinks);
       }
       if (!raw) raw = String(linkObj.href || "");
     } else {
-      raw = String(linkObj || "");
-      if (chapterLinks && chapterLinks[raw]) raw = String(chapterLinks[raw]);
+      var keyStr = String(linkObj || "").trim();
+      raw = lookupChapterLink(keyStr, chapterLinks) || keyStr;
     }
     raw = raw.trim();
     if (!raw) return "";
@@ -155,7 +239,7 @@
   };
 
   function filterDatasetsBenchmarks(items, filters) {
-    var list = Array.isArray(items) ? items : [];
+    var list = extractDatasetsItems(items);
     var f = filters && typeof filters === "object" ? filters : {};
     var q = norm(f.query || "");
     var typeF = String(f.type || "ALL").toLowerCase();
@@ -174,9 +258,12 @@
       if (q) {
         var blob = norm([
           it.id, it.name, it.name_zh, it.name_en,
+          it.finding_zh, it.finding_en,
           it.desc_zh, it.desc_en, it.plain_zh, it.plain_en,
+          it.summary_zh, it.summary_en,
+          it.tombstone_reason, it.status, it.catalog_origin,
           it.languages, it.scale, it.track, it.domain,
-          it.metrics, it.license, it.arxiv, it.chapter_ref
+          it.metrics, it.license, it.arxiv_id, it.arxiv, it.chapter_ref
         ].join(" "));
         if (blob.indexOf(q) === -1) continue;
       }
@@ -631,6 +718,8 @@
       filterRegulations: filterRegulations,
       filterExtendedCatalog: filterExtendedCatalog,
       filterDatasetsBenchmarks: filterDatasetsBenchmarks,
+      extractDatasetsItems: extractDatasetsItems,
+      CHAPTER_LINK_ALIASES: CHAPTER_LINK_ALIASES,
       GPU_SKU_PROFILES: GPU_SKU_PROFILES,
       WIZARD_RECIPES: WIZARD_RECIPES
     };
@@ -664,7 +753,8 @@
 
   var HAS_OPS_PANEL = Boolean(doc.querySelector('section[data-eco-panel="tab-ops"]'));
   var SIXTH_TAB_ID = HAS_OPS_PANEL ? "tab-ops" : "tab-repos";
-  var HAS_DATASETS_TAB = Array.isArray(data.datasets_benchmarks) && data.datasets_benchmarks.length > 0;
+  var DS_ITEMS = extractDatasetsItems(data.datasets_benchmarks);
+  var HAS_DATASETS_TAB = DS_ITEMS.length > 0;
 
   var TABS_META = [
     { id: "tab-wizard", zh: "1. 🧭 场景选型向导", en: "1. 🧭 Scenario Wizard" },
@@ -677,8 +767,8 @@
   if (HAS_DATASETS_TAB) {
     TABS_META.splice(3, 0, {
       id: "tab-datasets",
-      zh: "3b. 🗂️ 语料与基准库 (" + data.datasets_benchmarks.length + ")",
-      en: "3b. 🗂️ Datasets & Benchmarks (" + data.datasets_benchmarks.length + ")"
+      zh: "3b. 🗂️ 语料与基准库 (" + DS_ITEMS.length + ")",
+      en: "3b. 🗂️ Datasets & Benchmarks (" + DS_ITEMS.length + ")"
     });
   }
 
@@ -2679,7 +2769,10 @@
     if (!panel) return;
     clear(panel);
 
-    var dsList = data.datasets_benchmarks;
+    var dsList = DS_ITEMS;
+    var dsBundle = data.datasets_benchmarks && !Array.isArray(data.datasets_benchmarks) && typeof data.datasets_benchmarks === "object"
+      ? data.datasets_benchmarks
+      : null;
     var h2 = doc.createElement("h2");
     h2.className = "eco-subsec-title";
     h2.textContent = L.dsTitle + " (" + dsList.length + ")";
@@ -2786,13 +2879,58 @@
       });
       dsStatus.textContent = L.dsStatus(hits.length, dsList.length);
 
-      var b46Mention = q.indexOf("b46") !== -1;
-      var tombstones = data.datasets_tombstones && typeof data.datasets_tombstones === "object" ? data.datasets_tombstones : null;
-      if (b46Mention) {
-        var customMsg = tombstones && tombstones.B46
-          ? (IS_EN ? (tombstones.B46.note_en || tombstones.B46.note || L.dsB46Tombstone) : (tombstones.B46.note_zh || tombstones.B46.note || L.dsB46Tombstone))
-          : L.dsB46Tombstone;
-        dsTombstone.textContent = customMsg;
+      var dsById = Object.create(null);
+      for (var bi = 0; bi < dsList.length; bi++) {
+        if (dsList[bi] && dsList[bi].id) {
+          dsById[String(dsList[bi].id).toUpperCase()] = dsList[bi];
+        }
+      }
+      var tombstoneObj = data.datasets_tombstones && !Array.isArray(data.datasets_tombstones) && typeof data.datasets_tombstones === "object"
+        ? data.datasets_tombstones
+        : null;
+      var tombstoneIds = [];
+      var seenTomb = Object.create(null);
+      function pushTombId(rawId) {
+        var up = String(rawId || "").trim().toUpperCase();
+        if (up && !seenTomb[up]) {
+          seenTomb[up] = true;
+          tombstoneIds.push(up);
+        }
+      }
+      if (dsBundle && Array.isArray(dsBundle.tombstones)) {
+        for (var ti2 = 0; ti2 < dsBundle.tombstones.length; ti2++) pushTombId(dsBundle.tombstones[ti2]);
+      }
+      if (Array.isArray(data.datasets_tombstones)) {
+        for (var ti3 = 0; ti3 < data.datasets_tombstones.length; ti3++) pushTombId(data.datasets_tombstones[ti3]);
+      } else if (tombstoneObj) {
+        Object.keys(tombstoneObj).forEach(pushTombId);
+      }
+      pushTombId("B46");
+
+      var matchedTomb = "";
+      if (q) {
+        for (var tm = 0; tm < tombstoneIds.length; tm++) {
+          if (q.indexOf(tombstoneIds[tm].toLowerCase()) !== -1) {
+            matchedTomb = tombstoneIds[tm];
+            break;
+          }
+        }
+      }
+      if (matchedTomb) {
+        var tombEntry = tombstoneObj && tombstoneObj[matchedTomb];
+        var tombItem = dsById[matchedTomb];
+        var customMsg = "";
+        if (tombEntry && typeof tombEntry === "object") {
+          customMsg = IS_EN
+            ? (tombEntry.note_en || tombEntry.note || "")
+            : (tombEntry.note_zh || tombEntry.note || "");
+        } else if (typeof tombEntry === "string") {
+          customMsg = tombEntry;
+        }
+        if (!customMsg && tombItem && tombItem.tombstone_reason) {
+          customMsg = (IS_EN ? ("Tombstoned (" + matchedTomb + "): ") : ("墓碑条目（" + matchedTomb + "）：")) + String(tombItem.tombstone_reason);
+        }
+        dsTombstone.textContent = customMsg || L.dsB46Tombstone;
         dsTombstone.hidden = false;
       } else {
         dsTombstone.hidden = true;
@@ -2817,17 +2955,27 @@
         var strong = doc.createElement("strong");
         strong.textContent = IS_EN ? (it.name_en || it.name || it.name_zh || "") : (it.name_zh || it.name || it.name_en || "");
         tdName.appendChild(strong);
-        var descTxt = IS_EN ? (it.plain_en || it.desc_en || it.summary_en || "") : (it.plain_zh || it.desc_zh || it.summary_zh || "");
+        var descTxt = IS_EN
+          ? (it.finding_en || it.plain_en || it.desc_en || it.summary_en || "")
+          : (it.finding_zh || it.plain_zh || it.desc_zh || it.summary_zh || "");
         if (descTxt) {
           var dDiv = doc.createElement("div");
           dDiv.className = "gl-en";
           dDiv.textContent = descTxt;
           tdName.appendChild(dDiv);
         }
+        if (it.tombstone_reason) {
+          var tDiv = doc.createElement("div");
+          tDiv.className = "gl-en";
+          tDiv.textContent = (IS_EN ? "Tombstone: " : "墓碑原因：") + String(it.tombstone_reason);
+          tdName.appendChild(tDiv);
+        }
         tr.appendChild(tdName);
 
         var tdScale = doc.createElement("td");
-        tdScale.textContent = [it.scale || "", it.languages || ""].filter(Boolean).join(" · ") || "—";
+        var arxivVal = String(it.arxiv_id || it.arxiv || "").trim();
+        var scaleParts = [it.scale || "", it.languages || "", arxivVal ? ("arXiv:" + arxivVal) : ""].filter(Boolean);
+        tdScale.textContent = scaleParts.join(" · ") || "—";
         tr.appendChild(tdScale);
 
         var tdTr = doc.createElement("td");
@@ -2835,10 +2983,10 @@
         tr.appendChild(tdTr);
 
         var tdLic = doc.createElement("td");
-        var lLight = norm(it.license_light || it.light || "yellow");
+        var lLight = norm(it.license_light || it.light || (it.active === false ? "red" : "yellow"));
         var pill = doc.createElement("span");
         pill.className = "eco-pill eco-pill--" + (lLight === "green" ? "green" : (lLight === "red" ? "red" : "yellow"));
-        pill.textContent = it.license || lLight;
+        pill.textContent = it.license || (it.active === false && it.status ? it.status : lLight);
         tdLic.appendChild(pill);
         tr.appendChild(tdLic);
 

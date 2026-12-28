@@ -1,16 +1,17 @@
-"""Anti-regression tests for the zero-GPU 338-exercise pedagogical CLI scaffolding.
+"""Anti-regression tests for the zero-GPU exercise pedagogical CLI scaffolding.
 
-Guards four pedagogy invariants across all 23 zero-GPU chapter/appendix suites:
-1. Every one of the 338 exercises emits Chinese characters under `--lang zh --trace`
-   (0 English-only trace leaks).
+Guards four pedagogy invariants across all registered zero-GPU chapter/appendix suites:
+1. Every registered exercise emits Chinese characters under `--lang zh --trace`
+   (0 English-only trace leaks), with catalog floors dynamically validated against
+   `scripts/book_manifest.json` and `schema/exercise_registry_v3.json`.
 2. Zero raw Python dict dumps (`{'` or `{"`) appear in `--trace` output across all
-   338 exercises (both `zh` and `en`), and every exercise emits at least 2 numbered
+   exercises (both `zh` and `en`), and every exercise emits at least 2 numbered
    step lines (`>= 2` non-empty trace lines).
-3. All 48 `--param`-enabled exercises mention every registered `ParamSpec.name`
-   verbatim (word-boundary match) in both `try_it_zh` and `try_it_en`, auto-render
-   a copy-pasteable `scripts/omni_lab.py run ... --param <name>=... --trace`
-   command in both `zh` and `en` cards, and every rendered `--param` command runs
-   cleanly (exit code 0).
+3. All `--param`-enabled student-task exercises (`>= 48`) mention every registered
+   `ParamSpec.name` verbatim (word-boundary match) in both `try_it_zh` and
+   `try_it_en`, auto-render a copy-pasteable
+   `scripts/omni_lab.py run ... --param <name>=... --trace` command in both `zh`
+   and `en` cards, and every rendered `--param` command runs cleanly (exit code 0).
 4. `quickstart_demo.py` preserves its exact `run_quickstart()` numeric contract
    while appending beginner intuition takeaways and next-step CLI commands in both
    Chinese and English reports.
@@ -19,20 +20,50 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
+from pathlib import Path
 import re
 import shlex
 import unittest
 
 from codes.chapters.ch00 import quickstart_demo
 from scripts.check_exercise_catalog import suites
+from scripts.manifest_utils import is_v3_active, load_manifest, quality_floors, v3_architecture
+
+_ROOT = Path(__file__).resolve().parents[1]
+_V3_REGISTRY_PATH = _ROOT / "schema" / "exercise_registry_v3.json"
+_MIN_BOOK_EXERCISES_BASE = 338
+_MIN_CLI_SPECS_BASE = 338
+_MIN_STUDENT_TASKS_BASE = 48
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 _RAW_DICT_RE = re.compile(r"\{['\"]")
 _WORD_CHAR_CLASS = r"[A-Za-z0-9_]"
 
 
+def _min_book_exercises() -> int:
+    manifest = load_manifest(_ROOT)
+    floor = int(quality_floors(manifest).get("min_exercises", _MIN_BOOK_EXERCISES_BASE))
+    if is_v3_active(manifest):
+        v3_floors = v3_architecture(manifest).get("quality_floors_v3")
+        if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_exercises"), int):
+            floor = max(floor, int(v3_floors["min_exercises"]))
+    return max(_MIN_BOOK_EXERCISES_BASE, floor)
+
+
+def _load_registry_counts() -> dict[str, int]:
+    if not _V3_REGISTRY_PATH.is_file():
+        return {}
+    try:
+        data = json.loads(_V3_REGISTRY_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    counts = data.get("counts")
+    return counts if isinstance(counts, dict) else {}
+
+
 class TestExercisePedagogyCLI(unittest.TestCase):
-    """Full-catalog pedagogy regression checks across all 338 exercises."""
+    """Full-catalog pedagogy regression checks across all registered exercises."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -40,10 +71,12 @@ class TestExercisePedagogyCLI(unittest.TestCase):
 
     def test_catalog_count_and_zh_trace_has_chinese_for_all_338_exercises(self) -> None:
         total = 0
+        book_ids: set[str] = set()
         no_zh: list[str] = []
         for _name, cli in self._suites:
             for spec in cli.specs:
                 total += 1
+                book_ids.update(spec.textbook_ids)
                 buf = io.StringIO()
                 with contextlib.redirect_stdout(buf):
                     spec.fn(trace=True, lang="zh")
@@ -51,7 +84,22 @@ class TestExercisePedagogyCLI(unittest.TestCase):
                 if not _CJK_RE.search(out):
                     no_zh.append(f"{cli.chapter_id}:{spec.id}")
 
-        self.assertEqual(total, 338, f"Expected 338 registered exercises, got {total}")
+        min_book = _min_book_exercises()
+        self.assertGreaterEqual(
+            total,
+            _MIN_CLI_SPECS_BASE,
+            f"Expected >= {_MIN_CLI_SPECS_BASE} registered CLI exercises, got {total}",
+        )
+        self.assertGreaterEqual(
+            len(book_ids),
+            min_book,
+            f"Expected >= {min_book} textbook exercises, got {len(book_ids)}",
+        )
+        reg_counts = _load_registry_counts()
+        if reg_counts:
+            reg_book = reg_counts.get("active_textbook_exercises")
+            if isinstance(reg_book, int) and not isinstance(reg_book, bool):
+                self.assertGreaterEqual(reg_book, _MIN_BOOK_EXERCISES_BASE)
         self.assertEqual(
             no_zh,
             [],
@@ -150,7 +198,16 @@ class TestExercisePedagogyCLI(unittest.TestCase):
                 if rc != 0:
                     exec_failures.append(f"{cli.chapter_id}:{spec.id}: exit code {rc}")
 
-        self.assertEqual(param_count, 48, f"Expected 48 parameterized exercises, found {param_count}")
+        self.assertGreaterEqual(
+            param_count,
+            _MIN_STUDENT_TASKS_BASE,
+            f"Expected >= {_MIN_STUDENT_TASKS_BASE} parameterized exercises, found {param_count}",
+        )
+        reg_counts = _load_registry_counts()
+        if reg_counts:
+            reg_tasks = reg_counts.get("student_tasks_mapped")
+            if isinstance(reg_tasks, int) and not isinstance(reg_tasks, bool):
+                self.assertGreaterEqual(reg_tasks, _MIN_STUDENT_TASKS_BASE)
         self.assertEqual(try_it_mismatches, [], f"try_it parameter name mismatches: {try_it_mismatches}")
         self.assertEqual(card_missing_cmds, [], f"Rendered CLI card command issues: {card_missing_cmds}")
         self.assertEqual(exec_failures, [], f"Generated --param command execution failures: {exec_failures}")

@@ -8,7 +8,10 @@ on:
       - 'scripts/**'
       - 'reports/**'
       - 'docs/**'
+      - 'docs/extensions/**'
+      - 'ecosystem/**'
       - 'assets/audio/**'
+      - 'assets/audio/real_bench/**'
       - 'workshops/**'
       - 'codes/toys/**'
       - 'schema/**'
@@ -25,7 +28,9 @@ on:
       - 'site/**'
       - 'site_en/**'
       - 'figures/**'
+      - 'figures/papers/**'
       - 'figures_en/**'
+      - 'dist/PDF_MANIFEST.json'
       - 'dist/omni-lm-tutorial*.pdf'
       - 'assets/readme/**'
       - 'codes/chapters/**'
@@ -71,28 +76,101 @@ jobs:
           python scripts/stage_pages.py _pages
           python scripts/stage_pages.py _pages --check
           python - <<'PY'
+          import json
           from pathlib import Path
+          import re
+          from urllib.parse import urlsplit
+          from scripts.manifest_utils import (
+              active_volume_keys,
+              load_manifest,
+              pdf_delivery_mode,
+          )
+
           staged = Path("_pages")
-          expected_pdfs = sorted([
-              "omni-lm-tutorial.pdf",
-              "omni-lm-tutorial-vol1.pdf",
-              "omni-lm-tutorial-vol2.pdf",
-              "omni-lm-tutorial-vol3.pdf",
-              "omni-lm-tutorial-en.pdf",
-              "omni-lm-tutorial-en-vol1.pdf",
-              "omni-lm-tutorial-en-vol2.pdf",
-              "omni-lm-tutorial-en-vol3.pdf",
-          ])
-          pdfs = sorted(p.name for p in (staged / "dist").glob("omni-lm-tutorial*.pdf"))
-          missing_pdfs = sorted(set(expected_pdfs) - set(pdfs))
-          v2_audio = sorted((staged / "assets" / "audio" / "v2").rglob("*"))
-          if missing_pdfs:
+          book_manifest = load_manifest()
+          delivery_mode = pdf_delivery_mode(book_manifest)
+          active_vols = active_volume_keys(book_manifest)
+          sha256_re = re.compile(r"^[0-9a-f]{64}$")
+
+          pdf_manifest_path = staged / "dist" / "PDF_MANIFEST.json"
+          if not pdf_manifest_path.is_file():
+              raise SystemExit(f"Missing required staged PDF manifest: {pdf_manifest_path}")
+          try:
+              pdf_manifest = json.loads(pdf_manifest_path.read_text(encoding="utf-8"))
+          except (OSError, json.JSONDecodeError) as exc:
+              raise SystemExit(f"Invalid JSON in {pdf_manifest_path}: {exc}") from exc
+          if not isinstance(pdf_manifest, dict):
+              raise SystemExit(f"{pdf_manifest_path} root must be a JSON object")
+          volumes = pdf_manifest.get("volumes")
+          if not isinstance(volumes, list) or not volumes:
+              raise SystemExit(f"{pdf_manifest_path} must contain a non-empty 'volumes' list")
+          declared_count = pdf_manifest.get("count")
+          if declared_count is not None and (
+              not isinstance(declared_count, int)
+              or isinstance(declared_count, bool)
+              or declared_count != len(volumes)
+          ):
               raise SystemExit(
-                  f"Missing expected staged PDFs in _pages/dist: {missing_pdfs} (found={pdfs})"
+                  f"{pdf_manifest_path} count mismatch "
+                  f"(declared={declared_count!r}, actual={len(volumes)})"
               )
+
+          covered_pairs = set()
+          expected_local_files = set()
+          for idx, entry in enumerate(volumes):
+              if not isinstance(entry, dict):
+                  raise SystemExit(f"{pdf_manifest_path} volumes[{idx}] must be a JSON object")
+              fname = entry.get("file") or entry.get("filename")
+              if not isinstance(fname, str) or not fname.endswith(".pdf") or "/" in fname or "\\" in fname:
+                  raise SystemExit(f"{pdf_manifest_path} volumes[{idx}] has invalid file: {fname!r}")
+              sha = entry.get("sha256")
+              if not isinstance(sha, str) or not sha256_re.match(sha.lower()):
+                  raise SystemExit(f"{pdf_manifest_path} volumes[{idx}] ({fname}) has invalid sha256: {sha!r}")
+              lang = entry.get("lang") or entry.get("language")
+              vol_key = entry.get("volume") or entry.get("vol")
+              if isinstance(lang, str) and isinstance(vol_key, str):
+                  covered_pairs.add((lang, vol_key))
+              if delivery_mode == "local":
+                  expected_local_files.add(fname)
+              elif delivery_mode == "release-manifest":
+                  release_url = entry.get("release_url") or entry.get("url") or entry.get("download_url")
+                  parsed = urlsplit(release_url.strip()) if isinstance(release_url, str) else None
+                  if not parsed or parsed.scheme not in ("http", "https") or not parsed.netloc:
+                      raise SystemExit(
+                          f"{pdf_manifest_path} volumes[{idx}] ({fname}) missing valid release_url "
+                          f"in release-manifest mode: {release_url!r}"
+                      )
+
+          missing_pairs = [
+              f"{lang}:{vkey}"
+              for lang in ("zh", "en")
+              for vkey in active_vols
+              if (lang, vkey) not in covered_pairs
+          ]
+          if missing_pairs:
+              raise SystemExit(
+                  f"{pdf_manifest_path} missing active volume entries: {missing_pairs}"
+              )
+
+          if delivery_mode == "local":
+              staged_pdfs = sorted(p.name for p in (staged / "dist").glob("omni-lm-tutorial*.pdf"))
+              missing_pdfs = sorted(expected_local_files - set(staged_pdfs))
+              if missing_pdfs:
+                  raise SystemExit(
+                      f"Missing expected staged local PDFs in _pages/dist: {missing_pdfs} (found={staged_pdfs})"
+                  )
+              print(f"Verified local delivery mode: {len(staged_pdfs)} staged PDFs + PDF_MANIFEST.json")
+          elif delivery_mode == "release-manifest":
+              print(
+                  f"Verified release-manifest delivery mode: {len(volumes)} manifest entries "
+                  f"covering {len(active_vols)} active volumes (zh+en) with sha256 + release_url"
+              )
+          else:
+              raise SystemExit(f"Unsupported pdf_delivery_mode: {delivery_mode!r}")
+
+          v2_audio = sorted((staged / "assets" / "audio" / "v2").rglob("*"))
           if not any(p.is_file() for p in v2_audio):
               raise SystemExit("No assets/audio/v2/** files staged in _pages/assets/audio/v2")
-          print(f"Verified all {len(expected_pdfs)} staged PDFs: {pdfs}")
           print(f"Verified staged Audio Pack v2 files: {sum(1 for p in v2_audio if p.is_file())}")
           PY
       - name: Record the validated bundle before publishing

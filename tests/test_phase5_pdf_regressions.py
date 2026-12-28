@@ -14,6 +14,7 @@ Covers:
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import tempfile
 import unittest
@@ -36,7 +37,15 @@ from pypdf.generic import (
 ROOT = Path(__file__).resolve().parents[1]
 
 from scripts import build_pdf, build_pdf_en, compare_pdf_editions
-from scripts.manifest_utils import edition_cutoff_date, load_manifest
+from scripts.manifest_utils import (
+    active_volume_keys,
+    authored_chapters,
+    edition_cutoff_date,
+    is_v3_active,
+    load_manifest,
+    pdf_delivery_mode,
+    volume_pdf_gates,
+)
 from scripts.pdf_input_identity import html_input_identity
 from scripts.pdf_optimize import write_pdf_with_object_streams
 
@@ -1218,26 +1227,238 @@ class TestPdfNarrowTableNoWrap(unittest.TestCase):
 
 
 class TestCompiledReleasePdfContracts(unittest.TestCase):
-    """Live release PDF contract checks for ZH and EN compiled monographs (zero skips)."""
+    """Live release PDF contract checks adapting to `pdf_delivery_mode` (`local` vs `release-manifest`), zero skips."""
 
     ZH_PDF = ROOT / "dist" / "omni-lm-tutorial.pdf"
     EN_PDF = ROOT / "dist" / "omni-lm-tutorial-en.pdf"
+    PDF_MANIFEST_PATH = ROOT / "dist" / "PDF_MANIFEST.json"
+
+    _REQUIRED_VOLUME_ENTRY_FIELDS = frozenset({
+        "id",
+        "file",
+        "path",
+        "lang",
+        "volume",
+        "role",
+        "title",
+        "bytes",
+        "sha256",
+        "pages",
+        "source_digest",
+        "html_input_sha256",
+        "build_date",
+        "creator",
+    })
 
     def _require_release_pdfs(self) -> None:
         self.assertTrue(self.ZH_PDF.is_file(), f"Missing release PDF: {self.ZH_PDF}")
         self.assertTrue(self.EN_PDF.is_file(), f"Missing release PDF: {self.EN_PDF}")
 
-    def test_release_pdf_size_and_metadata_digests(self) -> None:
+    def _validate_pdf_manifest_contract(
+        self,
+        manifest_path: Path,
+        book_manifest: dict[str, Any],
+        *,
+        expected_mode: str | None = None,
+        root_dir: Path = ROOT,
+    ) -> dict[str, Any]:
+        """Validate dist/PDF_MANIFEST.json schema, volume coverage, digests, size/page gates, and cached files."""
+        self.assertTrue(manifest_path.is_file(), f"Missing PDF delivery manifest: {manifest_path}")
+        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertIsInstance(payload, dict)
+
+        for top_key in ("schema_version", "mode", "edition", "count", "volumes"):
+            self.assertIn(top_key, payload, f"PDF_MANIFEST.json missing top-level key {top_key!r}")
+        self.assertIsInstance(payload["schema_version"], str)
+        self.assertTrue(payload["schema_version"].strip())
+        mode = str(payload["mode"])
+        self.assertIn(mode, {"local", "release-manifest"})
+        if expected_mode is not None:
+            self.assertEqual(mode, expected_mode)
+        volumes = payload["volumes"]
+        self.assertIsInstance(volumes, list)
+        self.assertGreater(len(volumes), 0, "PDF_MANIFEST.json must list at least one volume")
+        self.assertEqual(payload["count"], len(volumes))
+
+        seen_ids: set[str] = set()
+        by_lang_vol: dict[tuple[str, str], dict[str, Any]] = {}
+        active_vols = active_volume_keys(book_manifest)
+
+        for entry in volumes:
+            self.assertIsInstance(entry, dict)
+            missing = self._REQUIRED_VOLUME_ENTRY_FIELDS - set(entry.keys())
+            self.assertEqual(missing, set(), f"PDF_MANIFEST entry {entry.get('id')!r} missing fields: {sorted(missing)}")
+
+            eid = str(entry["id"])
+            self.assertNotIn(eid, seen_ids, f"Duplicate entry id in PDF_MANIFEST.json: {eid!r}")
+            seen_ids.add(eid)
+
+            lang = str(entry["lang"])
+            self.assertIn(lang, {"zh", "en"})
+            role = str(entry["role"])
+            self.assertIn(role, {"volume", "compat_default"})
+            vol_key = str(entry["volume"])
+            self.assertEqual(Path(str(entry["path"])).name, str(entry["file"]))
+            self.assertTrue(str(entry["file"]).endswith(".pdf"))
+            self.assertRegex(str(entry["sha256"]), r"^[0-9a-f]{64}$")
+            self.assertRegex(str(entry["source_digest"]), r"^[0-9a-f]{12,}$")
+            self.assertRegex(str(entry["html_input_sha256"]), r"^[0-9a-f]{64}$")
+            self.assertRegex(str(entry["build_date"]), r"^\d{4}-\d{2}-\d{2}$")
+
+            try:
+                gates = volume_pdf_gates(book_manifest, vol_key)
+            except KeyError:
+                gates = {"max_bytes": MAX_RELEASE_PDF_BYTES, "min_pages": 1}
+
+            max_bytes = min(MAX_RELEASE_PDF_BYTES, int(gates.get("max_bytes", MAX_RELEASE_PDF_BYTES)))
+            size_val = entry["bytes"]
+            self.assertIsInstance(size_val, int)
+            self.assertGreater(size_val, 0)
+            self.assertLess(size_val, max_bytes, f"{entry['file']} exceeds max_bytes ({size_val} >= {max_bytes})")
+
+            pages_val = entry["pages"]
+            self.assertIsInstance(pages_val, int)
+            self.assertGreater(pages_val, 0)
+            if is_v3_active(book_manifest) and "min_pages" in gates:
+                self.assertGreaterEqual(
+                    pages_val,
+                    int(gates["min_pages"]),
+                    f"{entry['file']} below volume min_pages ({pages_val} < {gates['min_pages']})",
+                )
+
+            if role == "volume":
+                by_lang_vol[(lang, vol_key)] = entry
+
+            # Whenever a local PDF cache exists for this entry, verify exact size and SHA-256 parity
+            local_file = root_dir / str(entry["path"])
+            if local_file.is_file():
+                actual_bytes = local_file.read_bytes()
+                self.assertEqual(len(actual_bytes), size_val, f"Size mismatch for cached {local_file.name}")
+                self.assertEqual(
+                    hashlib.sha256(actual_bytes).hexdigest(),
+                    str(entry["sha256"]),
+                    f"SHA-256 mismatch for cached {local_file.name}",
+                )
+
+        if active_vols:
+            for vk in active_vols:
+                self.assertIn(("zh", vk), by_lang_vol, f"PDF_MANIFEST.json missing zh entry for volume {vk!r}")
+                self.assertIn(("en", vk), by_lang_vol, f"PDF_MANIFEST.json missing en entry for volume {vk!r}")
+        zh_vol_count = sum(1 for (lg, _vk) in by_lang_vol if lg == "zh")
+        en_vol_count = sum(1 for (lg, _vk) in by_lang_vol if lg == "en")
+        self.assertEqual(zh_vol_count, en_vol_count, "ZH and EN volume counts in PDF_MANIFEST.json must match")
+        return payload
+
+    def _discover_release_context(self) -> tuple[dict[str, Any], str, dict[str, Any] | None, list[dict[str, Any]]]:
+        """Return `(book_manifest, delivery_mode, pdf_manifest_payload, cached_entries)`."""
+        book_manifest = load_manifest()
+        mode = pdf_delivery_mode(book_manifest)
+        pdf_manifest: dict[str, Any] | None = None
+        if mode == "release-manifest":
+            pdf_manifest = self._validate_pdf_manifest_contract(
+                self.PDF_MANIFEST_PATH,
+                book_manifest,
+                expected_mode="release-manifest",
+            )
+            cached: list[dict[str, Any]] = []
+            seen_paths: set[Path] = set()
+            for entry in pdf_manifest["volumes"]:
+                p = ROOT / str(entry["path"])
+                if p.is_file() and p.resolve() not in seen_paths:
+                    seen_paths.add(p.resolve())
+                    cached.append({**entry, "local_path": p})
+            return book_manifest, mode, pdf_manifest, cached
+
+        # mode == "local"
         self._require_release_pdfs()
-        for pdf_path, digest_fn, html_fn in (
-            (self.ZH_PDF, build_pdf.pdf_source_digest, build_pdf.build_combined_html),
-            (self.EN_PDF, build_pdf_en.pdf_en_source_digest, build_pdf_en.build_combined_html_en),
-        ):
+        if self.PDF_MANIFEST_PATH.is_file():
+            pdf_manifest = self._validate_pdf_manifest_contract(
+                self.PDF_MANIFEST_PATH,
+                book_manifest,
+                expected_mode="local",
+            )
+        default_vol = (active_volume_keys(book_manifest) or [build_pdf.DEFAULT_PDF_VOLUME])[0]
+        local_entries = [
+            {"lang": "zh", "volume": default_vol, "role": "compat_default", "local_path": self.ZH_PDF},
+            {"lang": "en", "volume": default_vol, "role": "compat_default", "local_path": self.EN_PDF},
+        ]
+        return book_manifest, mode, pdf_manifest, local_entries
+
+    def _build_synthetic_regression_pdf(self, tmp_dir: Path, *, lang: str = "en") -> tuple[Path, Any]:
+        """Build a full postprocessed synthetic PDF for release-manifest cache-free regression checks."""
+        manifest = dict(load_manifest())
+        end_banner = "End of Monograph - Synthetic Release Regression"
+        if lang == "en":
+            manifest["monograph_end_banner_en"] = end_banner
+        else:
+            manifest["monograph_end_banner_zh"] = end_banner
+        raw_pdf = build_synthetic_tagged_raw_pdf(tmp_dir / f"raw_{lang}.pdf", end_banner=end_banner)
+        out_pdf = tmp_dir / f"release_{lang}.pdf"
+        raw_html = (
+            f'<!doctype html><html lang="{lang}"><head>'
+            '<meta name="tutorial-source-digest" content="abcdef012345">'
+            f'<meta name="tutorial-build-date" content="{edition_cutoff_date(manifest)}">'
+            "</head><body>"
+            f"${SAMPLE_MATH_TEXT}$"
+            "</body></html>"
+        )
+        html_text = build_pdf.label_pdf_math_sources(raw_html)
+        identity = html_input_identity(html_text.encode("utf-8"))
+        build_pdf.postprocess_and_validate_pdf(
+            raw_pdf,
+            out_pdf,
+            html_text=html_text,
+            outline=SYNTHETIC_OUTLINE,
+            identity=identity,
+            manifest=manifest,
+            lang=lang,
+            expected_font_size=15.5,
+            min_pages=10,
+        )
+        return out_pdf, identity
+
+    @staticmethod
+    def _flatten_pdf_outline_titles(outline_nodes: Any) -> list[str]:
+        raw_titles: list[str] = []
+
+        def _walk(nodes: Any) -> None:
+            for node in nodes:
+                if isinstance(node, list):
+                    _walk(node)
+                else:
+                    title = str(getattr(node, "title", "") or node.get("/Title", ""))
+                    if title:
+                        raw_titles.append(title)
+
+        _walk(outline_nodes)
+        return raw_titles
+
+    def test_release_pdf_size_and_metadata_digests(self) -> None:
+        book_manifest, mode, _pdf_manifest, cached = self._discover_release_context()
+        if mode == "release-manifest" and not cached:
+            with tempfile.TemporaryDirectory() as tmpd:
+                syn_pdf, ident = self._build_synthetic_regression_pdf(Path(tmpd), lang="en")
+                self.assertLess(syn_pdf.stat().st_size, MAX_RELEASE_PDF_BYTES)
+                reader = PdfReader(str(syn_pdf))
+                meta = reader.metadata or {}
+                self.assertRegex(str(meta.get("/BuildDate", "")), r"^\d{4}-\d{2}-\d{2}$")
+                self.assertEqual(str(meta.get("/SourceDigest", "")), ident.source_digest)
+                self.assertEqual(str(meta.get("/HTMLInputSHA256", "")), ident.html_sha256)
+            return
+
+        for entry in cached:
+            pdf_path: Path = entry["local_path"]
+            is_en = entry["lang"] == "en"
+            vol_key = str(entry["volume"])
             size = pdf_path.stat().st_size
+            try:
+                gate_max = min(MAX_RELEASE_PDF_BYTES, int(volume_pdf_gates(book_manifest, vol_key)["max_bytes"]))
+            except KeyError:
+                gate_max = MAX_RELEASE_PDF_BYTES
             self.assertLess(
                 size,
-                MAX_RELEASE_PDF_BYTES,
-                f"{pdf_path.name} exceeds 50 MiB limit ({size} bytes)",
+                gate_max,
+                f"{pdf_path.name} exceeds limit ({size} >= {gate_max} bytes)",
             )
             reader = PdfReader(str(pdf_path))
             meta = reader.metadata or {}
@@ -1247,67 +1468,138 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
             html_sha = str(meta.get("/HTMLInputSHA256", ""))
             self.assertRegex(src_digest, r"^[0-9a-f]{12,}$")
             self.assertRegex(html_sha, r"^[0-9a-f]{64}$")
-            # When the compiled PDF matches the current live source digest (freshly rebuilt 2.0 volume),
-            # also enforce exact HTMLInputSHA256 identity.
+
+            digest_fn = (
+                (lambda v=vol_key: build_pdf_en.pdf_en_source_digest(book_manifest, volume=v))
+                if is_en
+                else (lambda v=vol_key: build_pdf.pdf_source_digest(book_manifest, volume=v))
+            )
+            html_fn = (
+                (lambda bd, v=vol_key: build_pdf_en.build_combined_html_en(bd, volume=v))
+                if is_en
+                else (lambda bd, v=vol_key: build_pdf.build_combined_html(bd, volume=v))
+            )
+            # When the compiled PDF matches the current live source digest, also enforce exact HTMLInputSHA256.
             if src_digest == digest_fn():
                 expected_html, _outline = html_fn(build_date)
                 expected_sha = hashlib.sha256(expected_html.encode("utf-8")).hexdigest()
                 self.assertEqual(html_sha, expected_sha)
 
     def test_release_pdf_toc_page_numbers_and_575_outlines(self) -> None:
-        self._require_release_pdfs()
-        edition_totals: list[int] = []
-        for pdf_path, digest_fn, html_fn, exp_ch456 in (
-            (self.ZH_PDF, build_pdf.pdf_source_digest, build_pdf.build_combined_html, ("第 4 章 · 语音识别", "第 5 章 · 语音合成", "第 6 章 · 多流")),
-            (self.EN_PDF, build_pdf_en.pdf_en_source_digest, build_pdf_en.build_combined_html_en, ("Chapter 4: ASR", "Chapter 5: Text-to-Speech", "Chapter 6: Multi-Stream")),
-        ):
+        book_manifest, mode, _pdf_manifest, cached = self._discover_release_context()
+        if mode == "release-manifest" and not cached:
+            with tempfile.TemporaryDirectory() as tmpd:
+                syn_pdf, _ident = self._build_synthetic_regression_pdf(Path(tmpd), lang="en")
+                reader = PdfReader(str(syn_pdf))
+                p2_spans = _extract_positioned_spans(reader.pages[1])
+                right_nums = [t for (x, _y, t) in p2_spans if x >= 490.0 and t.isdigit()]
+                self.assertGreater(len(right_nums), 0)
+                verified = build_pdf.validate_pdf_toc_page_numbers(reader, SYNTHETIC_OUTLINE)
+                self.assertEqual(len(verified), len(SYNTHETIC_TOC_ENTRIES))
+                titles = self._flatten_pdf_outline_titles(reader.outline)
+                self.assertLess(titles.index("00 Overview"), titles.index("Ch. 0 Math Foundations"))
+                self.assertLess(titles.index("Ch. 0 Math Foundations"), titles.index("Ch. 1 Pretraining"))
+            return
+
+        if mode == "local" and not is_v3_active(book_manifest):
+            edition_totals: list[int] = []
+            for pdf_path, digest_fn, html_fn, exp_ch456 in (
+                (self.ZH_PDF, build_pdf.pdf_source_digest, build_pdf.build_combined_html, ("第 4 章 · 语音识别", "第 5 章 · 语音合成", "第 6 章 · 多流")),
+                (self.EN_PDF, build_pdf_en.pdf_en_source_digest, build_pdf_en.build_combined_html_en, ("Chapter 4: ASR", "Chapter 5: Text-to-Speech", "Chapter 6: Multi-Stream")),
+            ):
+                reader = PdfReader(str(pdf_path))
+                meta = reader.metadata or {}
+                build_date = str(meta.get("/BuildDate", edition_cutoff_date(book_manifest)))
+                _html, outline = html_fn(build_date)
+                p2_spans = _extract_positioned_spans(reader.pages[1])
+                right_nums = [t for (x, _y, t) in p2_spans if x >= 490.0 and t.isdigit()]
+                self.assertGreater(
+                    len(right_nums),
+                    0,
+                    f"Expected right-aligned numeric page numbers on page 2 of {pdf_path.name}",
+                )
+                flat_items = build_pdf._flatten_outline_items(outline)
+                expected_total = len(flat_items)
+                self.assertGreaterEqual(expected_total, MIN_EXPECTED_OUTLINE_TOTAL)
+                if str(meta.get("/SourceDigest", "")) == digest_fn():
+                    verified = build_pdf.validate_pdf_toc_page_numbers(reader, outline)
+                    expected_toc = (
+                        sum(1 for lvl, *_ in flat_items if lvl <= 2)
+                        if meta.get("/Volume")
+                        else expected_total
+                    )
+                    self.assertEqual(len(verified), expected_toc)
+                edition_totals.append(expected_total)
+
+                raw_titles = self._flatten_pdf_outline_titles(reader.outline)
+                joined_idx = []
+                for marker in exp_ch456:
+                    matches = [i for i, t in enumerate(raw_titles) if marker in t]
+                    self.assertEqual(len(matches), 1, f"Expected 1 PDF bookmark matching {marker!r} in {pdf_path.name}, got {matches}")
+                    joined_idx.append(matches[0])
+                self.assertLess(joined_idx[0], joined_idx[1], f"Ch04 bookmark must precede Ch05 in {pdf_path.name}")
+                self.assertLess(joined_idx[1], joined_idx[2], f"Ch05 bookmark must precede Ch06 in {pdf_path.name}")
+            self.assertEqual(edition_totals[0], edition_totals[1], "ZH and EN PDF outline totals must match 1-to-1")
+            return
+
+        # Dynamic per-volume verification when v3 is active or cached volume PDFs exist in release-manifest mode
+        per_vol_totals: dict[str, dict[str, int]] = {}
+        for entry in cached:
+            pdf_path = entry["local_path"]
+            lang = str(entry["lang"])
+            is_en = lang == "en"
+            vol_key = str(entry["volume"])
             reader = PdfReader(str(pdf_path))
             meta = reader.metadata or {}
-            build_date = str(meta.get("/BuildDate", edition_cutoff_date()))
-            _html, outline = html_fn(build_date)
-            p2_spans = _extract_positioned_spans(reader.pages[1])
-            right_nums = [t for (x, _y, t) in p2_spans if x >= 490.0 and t.isdigit()]
-            self.assertGreater(
-                len(right_nums),
-                0,
-                f"Expected right-aligned numeric page numbers on page 2 of {pdf_path.name}",
-            )
+            build_date = str(meta.get("/BuildDate", edition_cutoff_date(book_manifest)))
+            if is_en:
+                _html, outline = build_pdf_en.build_combined_html_en(build_date, volume=vol_key)
+                live_digest = build_pdf_en.pdf_en_source_digest(book_manifest, volume=vol_key)
+            else:
+                _html, outline = build_pdf.build_combined_html(build_date, volume=vol_key)
+                live_digest = build_pdf.pdf_source_digest(book_manifest, volume=vol_key)
             flat_items = build_pdf._flatten_outline_items(outline)
-            expected_total = len(flat_items)
-            self.assertGreaterEqual(expected_total, MIN_EXPECTED_OUTLINE_TOTAL)
-            if str(meta.get("/SourceDigest", "")) == digest_fn():
+            raw_titles = self._flatten_pdf_outline_titles(reader.outline)
+            try:
+                gates = volume_pdf_gates(book_manifest, vol_key)
+            except KeyError:
+                gates = {}
+            min_bm = int(gates.get("min_bookmarks", 1))
+            self.assertGreaterEqual(len(raw_titles), min_bm, f"{pdf_path.name} outline below min_bookmarks ({min_bm})")
+            if str(meta.get("/SourceDigest", "")) == live_digest:
                 verified = build_pdf.validate_pdf_toc_page_numbers(reader, outline)
                 expected_toc = (
                     sum(1 for lvl, *_ in flat_items if lvl <= 2)
                     if meta.get("/Volume")
-                    else expected_total
+                    else len(flat_items)
                 )
                 self.assertEqual(len(verified), expected_toc)
-            edition_totals.append(expected_total)
-
-            # Verify PDF outline / bookmark order for Batch 2 reordered Chapters 04 -> 05 -> 06
-            raw_titles = []
-            def _walk_pdf_outline(nodes: Any) -> None:
-                for node in nodes:
-                    if isinstance(node, list):
-                        _walk_pdf_outline(node)
-                    else:
-                        title = str(getattr(node, "title", "") or node.get("/Title", ""))
-                        if title:
-                            raw_titles.append(title)
-            _walk_pdf_outline(reader.outline)
-            joined_idx = []
-            for marker in exp_ch456:
-                matches = [i for i, t in enumerate(raw_titles) if marker in t]
-                self.assertEqual(len(matches), 1, f"Expected 1 PDF bookmark matching {marker!r} in {pdf_path.name}, got {matches}")
-                joined_idx.append(matches[0])
-            self.assertLess(joined_idx[0], joined_idx[1], f"Ch04 bookmark must precede Ch05 in {pdf_path.name}")
-            self.assertLess(joined_idx[1], joined_idx[2], f"Ch05 bookmark must precede Ch06 in {pdf_path.name}")
-        self.assertEqual(edition_totals[0], edition_totals[1], "ZH and EN PDF outline totals must match 1-to-1")
+            per_vol_totals.setdefault(vol_key, {})[lang] = len(flat_items)
+        for vol_key, lang_map in per_vol_totals.items():
+            if "zh" in lang_map and "en" in lang_map:
+                self.assertEqual(lang_map["zh"], lang_map["en"], f"ZH/EN outline totals mismatch for {vol_key}")
 
     def test_release_pdf_zero_narrow_table_orphan_wraps(self) -> None:
-        self._require_release_pdfs()
-        for pdf_path, is_en in ((self.ZH_PDF, False), (self.EN_PDF, True)):
+        _book_manifest, mode, _pdf_manifest, cached = self._discover_release_context()
+        if mode == "release-manifest" and not cached:
+            # Verify in-memory tagged Unicode PDF regression (zero false positives + positive mutation bite)
+            zh_clean = TestPdfNarrowTableNoWrap._build_tagged_unicode_fixture_pdf(
+                [("/TD", [(60.0, 760.0, "第 13 章", None)]), ("/P", [(60.0, 720.0, "参见图 37(a) 结论", None)])]
+            )
+            en_clean = TestPdfNarrowTableNoWrap._build_tagged_unicode_fixture_pdf(
+                [("/TD", [(60.0, 760.0, "Ch. 13", None)]), ("/P", [(60.0, 720.0, "See Figure 97 details", None)])]
+            )
+            self.assertEqual(build_pdf.find_pdf_orphan_reference_wraps(zh_clean, english=False), [])
+            self.assertEqual(build_pdf.find_pdf_orphan_reference_wraps(en_clean, english=True), [])
+            en_bad = TestPdfNarrowTableNoWrap._build_tagged_unicode_fixture_pdf(
+                [("/TD", [(60.0, 760.0, "Ch.", None), (60.0, 746.0, "13", None)])]
+            )
+            self.assertEqual(build_pdf.find_pdf_orphan_reference_wraps(en_bad, english=True), [(1, "Ch.", "13")])
+            return
+
+        for entry in cached:
+            pdf_path: Path = entry["local_path"]
+            is_en = entry["lang"] == "en"
             reader = PdfReader(str(pdf_path))
             wraps = build_pdf.find_pdf_orphan_reference_wraps(reader, english=is_en)
             self.assertEqual(
@@ -1317,53 +1609,73 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
             )
 
     def test_release_pdf_phase2_to_4_prose_spot_checks(self) -> None:
-        self._require_release_pdfs()
-        zh_reader = PdfReader(str(self.ZH_PDF))
-        en_reader = PdfReader(str(self.EN_PDF))
-        for label, rdr in (("ZH", zh_reader), ("EN", en_reader)):
-            sparse_hits: list[int] = []
-            formula_idx = None
-            for pno, page in enumerate(rdr.pages, 1):
-                ptxt = page.extract_text() or ""
-                img_cnt = len(page.images)
-                assess = ptxt
-                if img_cnt == 0 and (not ptxt.strip() or build_pdf.pdf_page_is_sparse(ptxt, 0, pno)):
-                    if formula_idx is None:
-                        formula_idx = build_pdf.pdf_formula_index(rdr)
-                    f_speech = build_pdf.pdf_formula_page_text(rdr, pno - 1, formula_idx.get(pno - 1, []))
-                    if not ptxt.strip() or len(re.sub(r"\s+", "", f_speech)) >= 320:
-                        assess = ptxt + "\n" + f_speech
-                if build_pdf.pdf_page_is_sparse(assess, img_cnt, pno):
-                    sparse_hits.append(pno)
-            self.assertEqual(
-                sparse_hits,
-                [],
-                f"{label} release PDF contains sparse orphan pages (<120 chars, 0 images): {sparse_hits}",
+        book_manifest, mode, _pdf_manifest, cached = self._discover_release_context()
+        if mode == "release-manifest" and not cached:
+            # In cache-free release-manifest mode, validate sparse-page gate against an in-memory PDF fixture
+            clean_reader = TestPdfNarrowTableNoWrap._build_tagged_unicode_fixture_pdf(
+                [("/P", [(56.0, 740.0, "Non-sparse regression page " * 10, None)])]
             )
-        zh_text = "\n".join((p.extract_text() or "") for p in zh_reader.pages)
-        en_text = "\n".join((p.extract_text() or "") for p in en_reader.pages)
+            sparse_reader = TestPdfNarrowTableNoWrap._build_tagged_unicode_fixture_pdf(
+                [("/P", [(56.0, 740.0, "orphan line", None)])]
+            )
+            self.assertFalse(build_pdf.pdf_page_is_sparse(clean_reader.pages[0].extract_text() or "", 0, 10))
+            self.assertTrue(build_pdf.pdf_page_is_sparse(sparse_reader.pages[0].extract_text() or "", 0, 10))
+        else:
+            texts_by_lang: dict[str, list[str]] = {"zh": [], "en": []}
+            for entry in cached:
+                pdf_path: Path = entry["local_path"]
+                label = str(entry["lang"]).upper()
+                rdr = PdfReader(str(pdf_path))
+                sparse_hits: list[int] = []
+                page_texts: list[str] = []
+                formula_idx = None
+                for pno, page in enumerate(rdr.pages, 1):
+                    ptxt = page.extract_text() or ""
+                    page_texts.append(ptxt)
+                    # Only inspect embedded images / formula nodes when text alone looks sparse (page_no > 5 & 0 < visible < 120)
+                    if not build_pdf.pdf_page_is_sparse(ptxt, 0, pno):
+                        continue
+                    img_cnt = len(page.images)
+                    assess = ptxt
+                    if img_cnt == 0:
+                        if formula_idx is None:
+                            formula_idx = build_pdf.pdf_formula_index(rdr)
+                        f_speech = build_pdf.pdf_formula_page_text(rdr, pno - 1, formula_idx.get(pno - 1, []))
+                        if not ptxt.strip() or len(re.sub(r"\s+", "", f_speech)) >= 320:
+                            assess = ptxt + "\n" + f_speech
+                    if build_pdf.pdf_page_is_sparse(assess, img_cnt, pno):
+                        sparse_hits.append(pno)
+                self.assertEqual(
+                    sparse_hits,
+                    [],
+                    f"{label} release PDF ({pdf_path.name}) contains sparse orphan pages (<120 chars, 0 images): {sparse_hits}",
+                )
+                texts_by_lang[str(entry["lang"])].append("\n".join(page_texts))
 
-        for label, text in (("ZH", zh_text), ("EN", en_text)):
-            self.assertTrue(
-                ("6-22" in text) or ("6-28" in text) or ("6-3" in text),
-                f"Missing Ch06 equation anchor in {label} PDF",
-            )
-            self.assertTrue(
-                ("4-2" in text) or ("4-15" in text),
-                f"Missing Ch04 ASR equation anchor in {label} PDF",
-            )
-            self.assertIn("5-24", text, f"Missing Ch05 TTS equation (5-24) in {label} PDF")
-            self.assertIn("DuplexPO", text, f"Missing Ch10 DuplexPO micro-bridge in {label} PDF")
-            self.assertTrue(
-                ("importance sampling" in text.lower())
-                or ("重要性采样" in text)
-                or ("非对称 KL" in text)
-                or ("asymmetric kl" in text.lower()),
-                f"Missing 00_math core mathematical foundation prose in {label} PDF",
-            )
-            # Phase 4 / 2.0 unified CLI entrypoints present in Vol. 1 (or full monograph)
-            for cli_entry in ("first_omni_lab", "omni_lab.py"):
-                self.assertIn(cli_entry, text, f"Missing CLI entrypoint {cli_entry!r} in {label} PDF")
+            if not is_v3_active(book_manifest):
+                for label, chunks in (("ZH", texts_by_lang["zh"]), ("EN", texts_by_lang["en"])):
+                    if not chunks:
+                        continue
+                    text = "\n".join(chunks)
+                    self.assertTrue(
+                        ("6-22" in text) or ("6-28" in text) or ("6-3" in text),
+                        f"Missing Ch06 equation anchor in {label} PDF",
+                    )
+                    self.assertTrue(
+                        ("4-2" in text) or ("4-15" in text),
+                        f"Missing Ch04 ASR equation anchor in {label} PDF",
+                    )
+                    self.assertIn("5-24", text, f"Missing Ch05 TTS equation (5-24) in {label} PDF")
+                    self.assertIn("DuplexPO", text, f"Missing Ch10 DuplexPO micro-bridge in {label} PDF")
+                    self.assertTrue(
+                        ("importance sampling" in text.lower())
+                        or ("重要性采样" in text)
+                        or ("非对称 KL" in text)
+                        or ("asymmetric kl" in text.lower()),
+                        f"Missing 00_math core mathematical foundation prose in {label} PDF",
+                    )
+                    for cli_entry in ("first_omni_lab", "omni_lab.py"):
+                        self.assertIn(cli_entry, text, f"Missing CLI entrypoint {cli_entry!r} in {label} PDF")
 
         # Phase 4 '--mode student' & '--check-student' workbench guide lives in Handbook HB-05
         # (linked from the PDF cover/chapters and compiled into site{,_en}/research/05_exercises_audio_and_labs.html)
@@ -1379,6 +1691,99 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
                 ("--check-student" in hb05_html) or ("omni_lab.py check" in hb05_html),
                 f"Missing student verification CLI ('--check-student' / 'omni_lab.py check') in {label} compiled HB-05",
             )
+
+    def test_release_manifest_mode_contract_and_synthetic_fallback(self) -> None:
+        """Verify both live dist/PDF_MANIFEST.json and simulated cache-free `release-manifest` mode (including negative bites)."""
+        book_manifest = load_manifest()
+        if self.PDF_MANIFEST_PATH.is_file():
+            self._validate_pdf_manifest_contract(
+                self.PDF_MANIFEST_PATH,
+                book_manifest,
+                expected_mode=pdf_delivery_mode(book_manifest),
+            )
+
+        # Simulate a cache-free release-manifest repository state (zero local PDFs)
+        with tempfile.TemporaryDirectory() as tmpd:
+            tmp_root = Path(tmpd)
+            dist_dir = tmp_root / "dist"
+            dist_dir.mkdir()
+            sim_manifest = dict(book_manifest)
+            sim_manifest["pdf_delivery_mode"] = "release-manifest"
+            vol_keys = active_volume_keys(sim_manifest) or [build_pdf.DEFAULT_PDF_VOLUME]
+
+            entries = []
+            for vk in vol_keys:
+                gates = volume_pdf_gates(sim_manifest, vk)
+                min_pages = max(10, int(gates.get("min_pages", 10)))
+                for lang in ("zh", "en"):
+                    fname = f"omni-lm-tutorial{'-en' if lang == 'en' else ''}-{vk}.pdf"
+                    entries.append(
+                        {
+                            "id": f"{lang}-{vk}",
+                            "file": fname,
+                            "path": f"dist/{fname}",
+                            "lang": lang,
+                            "volume": vk,
+                            "role": "volume",
+                            "title": f"Simulated {lang.upper()} {vk}",
+                            "bytes": 1024 * 512,
+                            "sha256": "a" * 64,
+                            "pages": min_pages + 5,
+                            "source_digest": "0123456789ab",
+                            "html_input_sha256": "b" * 64,
+                            "build_date": edition_cutoff_date(sim_manifest),
+                            "creator": f"scripts/build_pdf{'_en' if lang == 'en' else ''}.py",
+                        }
+                    )
+            sim_pdf_manifest_path = dist_dir / "PDF_MANIFEST.json"
+            sim_payload = {
+                "schema_version": "3.0",
+                "mode": "release-manifest",
+                "edition": "3.0-simulated",
+                "count": len(entries),
+                "volumes": entries,
+            }
+            sim_pdf_manifest_path.write_text(json.dumps(sim_payload), encoding="utf-8")
+
+            # Positive check: valid cache-free manifest passes cleanly
+            validated = self._validate_pdf_manifest_contract(
+                sim_pdf_manifest_path,
+                sim_manifest,
+                expected_mode="release-manifest",
+                root_dir=tmp_root,
+            )
+            self.assertEqual(validated["count"], len(vol_keys) * 2)
+
+            # Negative check 1: bad sha256 must fail
+            bad_sha = json.loads(json.dumps(sim_payload))
+            bad_sha["volumes"][0]["sha256"] = "not-a-sha256"
+            sim_pdf_manifest_path.write_text(json.dumps(bad_sha), encoding="utf-8")
+            with self.assertRaises(AssertionError):
+                self._validate_pdf_manifest_contract(
+                    sim_pdf_manifest_path,
+                    sim_manifest,
+                    expected_mode="release-manifest",
+                    root_dir=tmp_root,
+                )
+
+            # Negative check 2: missing EN counterpart volume must fail
+            asym = json.loads(json.dumps(sim_payload))
+            asym["volumes"] = [v for v in asym["volumes"] if v["lang"] == "zh"]
+            asym["count"] = len(asym["volumes"])
+            sim_pdf_manifest_path.write_text(json.dumps(asym), encoding="utf-8")
+            with self.assertRaises(AssertionError):
+                self._validate_pdf_manifest_contract(
+                    sim_pdf_manifest_path,
+                    sim_manifest,
+                    expected_mode="release-manifest",
+                    root_dir=tmp_root,
+                )
+
+            # Synthetic PDF regression path executes cleanly
+            syn_pdf, ident = self._build_synthetic_regression_pdf(tmp_root, lang="en")
+            syn_reader = PdfReader(str(syn_pdf))
+            self.assertEqual(str((syn_reader.metadata or {}).get("/HTMLInputSHA256", "")), ident.html_sha256)
+            self.assertEqual(len(build_pdf.validate_pdf_toc_page_numbers(syn_reader, SYNTHETIC_OUTLINE)), len(SYNTHETIC_TOC_ENTRIES))
 
 
 if __name__ == "__main__":

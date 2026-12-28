@@ -84,8 +84,30 @@ EMPTY_CELL_RE = re.compile(r"^(?:—|--|-|N/?A|n/?a|待定|TBD)?$")
 KNOWN_PARTITION_SETS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("tier1", "tier2"), ("total",)),
     (("tier_1", "tier_2"), ("total",)),
+    (("paper_figures_tier1", "paper_figures_tier2"), ("paper_figures_total",)),
+    (("bilingual_svg_arch_pairs", "bilingual_svg_teaching_pairs"), ("bilingual_svg_pairs",)),
     (("new_v2_clips", "reused_real_masters"), ("total",)),
+    (
+        (
+            "chapter_comparison_wavs",
+            "librivox_real_voice_wavs",
+            "downloaded_master_wavs",
+            "audio_pack_v2_wavs",
+        ),
+        ("bundled_wav_total",),
+    ),
     (("datasets", "benchmarks"), ("active", "total")),
+    (("datasets_active", "benchmarks_active"), ("datasets_benchmarks_active_total",)),
+    (
+        ("datasets_benchmarks_active_total", "datasets_benchmarks_tombstones"),
+        ("datasets_benchmarks_total_slots",),
+    ),
+    (("corpora_active", "benchmarks_active"), ("active_total",)),
+    (("corpora_total", "benchmarks_total"), ("total_slots",)),
+    (("active_total", "tombstone_count"), ("total_slots",)),
+    (("active_labs", "active_micro_simulators"), ("active_browser_tools",)),
+    (("active_browser_tools", "redirect_shells"), ("total_lab_html_files",)),
+    (("active_cli_specs", "archived_cli_extensions"), ("registered_cli_specs_total",)),
     (("labs", "micro_simulators"), ("active", "total")),
     (("browser_labs", "micro_simulators"), ("active", "total")),
     (("print", "web"), ("active", "total")),
@@ -618,22 +640,86 @@ def _check_dict_count_closure(
                                 f"counted active kind=='benchmark' ({kinds['benchmark']})"
                             )
 
-    # 4. Also check `datasets` + `benchmarks` list style in datasets_benchmarks_ssot.json
+    # 4. Also check `datasets` / `corpora` + `benchmarks` list style in datasets_benchmarks_ssot.json
+    def _is_entry_tombstone(it: Any) -> bool:
+        if not isinstance(it, dict):
+            return False
+        status = str(it.get("status", "")).strip().lower()
+        return status in {"tombstone", "retracted_tombstone", "retired", "removed"} or it.get("tombstone") is True
+
+    def _is_entry_active(it: Any) -> bool:
+        if not isinstance(it, dict):
+            return True
+        if isinstance(it.get("active"), bool):
+            return bool(it["active"])
+        return not _is_entry_tombstone(it)
+
+    if isinstance(obj.get("corpora"), list) and isinstance(obj.get("benchmarks"), list):
+        corp_list = obj["corpora"]
+        bm_list = obj["benchmarks"]
+        all_entries = [*corp_list, *bm_list]
+        entry_ids = [
+            str(it.get("id")).strip()
+            for it in all_entries
+            if isinstance(it, dict) and isinstance(it.get("id"), str) and it.get("id").strip()
+        ]
+        if entry_ids:
+            checks_run[0] += 1
+            dups = [k for k, c in Counter(entry_ids).items() if c > 1]
+            if dups:
+                errors.append(f"[ssot] {path_label}: duplicate IDs across corpora/benchmarks: {dups}")
+
+        corp_total = len(corp_list)
+        corp_active = sum(1 for it in corp_list if _is_entry_active(it))
+        bm_total = len(bm_list)
+        bm_active = sum(1 for it in bm_list if _is_entry_active(it))
+        tomb_in_items = sum(1 for it in all_entries if _is_entry_tombstone(it))
+        tomb_raw = obj.get("tombstones", [])
+        if isinstance(tomb_raw, list):
+            tomb_list_cnt = len(tomb_raw)
+            checks_run[0] += 1
+            if tomb_list_cnt != tomb_in_items:
+                errors.append(
+                    f"[ssot] {path_label}.tombstones: len(tombstones)={tomb_list_cnt} != "
+                    f"retracted/tombstone entries in corpora+benchmarks ({tomb_in_items})"
+                )
+        elif _is_int(tomb_raw):
+            tomb_list_cnt = tomb_raw
+        else:
+            tomb_list_cnt = tomb_in_items
+
+        active_total = corp_active + bm_active
+        total_slots = corp_total + bm_total
+
+        for sub_key in ("counts", "summary"):
+            holder = obj.get(sub_key)
+            if not isinstance(holder, dict):
+                continue
+            expected_fields = (
+                ("corpora_total", corp_total),
+                ("corpora_active", corp_active),
+                ("benchmarks_total", bm_total),
+                ("benchmarks_active", bm_active),
+                ("tombstone_count", tomb_in_items),
+                ("active_total", active_total),
+                ("total_slots", total_slots),
+            )
+            for field_name, expected_val in expected_fields:
+                if _is_int(holder.get(field_name)):
+                    checks_run[0] += 1
+                    if holder[field_name] != expected_val:
+                        errors.append(
+                            f"[ssot] {path_label}.{sub_key}.{field_name}={holder[field_name]} != "
+                            f"recomputed {expected_val}"
+                        )
+
     if isinstance(obj.get("datasets"), list) and isinstance(obj.get("benchmarks"), list):
         ds_list = obj["datasets"]
         bm_list = obj["benchmarks"]
         tomb_raw = obj.get("tombstones", [])
         tomb_cnt = len(tomb_raw) if isinstance(tomb_raw, list) else (tomb_raw if _is_int(tomb_raw) else 0)
-        ds_active = sum(
-            1
-            for it in ds_list
-            if not (isinstance(it, dict) and (str(it.get("status", "")).lower() == "tombstone" or it.get("tombstone") is True))
-        )
-        bm_active = sum(
-            1
-            for it in bm_list
-            if not (isinstance(it, dict) and (str(it.get("status", "")).lower() == "tombstone" or it.get("tombstone") is True))
-        )
+        ds_active = sum(1 for it in ds_list if _is_entry_active(it))
+        bm_active = sum(1 for it in bm_list if _is_entry_active(it))
         for sub_key in ("counts", "summary"):
             holder = obj.get(sub_key)
             if not isinstance(holder, dict):
@@ -664,6 +750,30 @@ def _check_dict_count_closure(
                     errors.append(
                         f"[ssot] {path_label}.{sub_key}.total={holder['total']} not in {sorted(expected)}"
                     )
+
+    # 4b. Check reports_guard closure: reports_file_count == expected_exact_count == len(files)
+    if _is_int(obj.get("reports_file_count")) and _is_int(obj.get("expected_exact_count")):
+        checks_run[0] += 1
+        if obj["reports_file_count"] != obj["expected_exact_count"]:
+            errors.append(
+                f"[ssot] {path_label}: reports_file_count({obj['reports_file_count']}) != "
+                f"expected_exact_count({obj['expected_exact_count']})"
+            )
+    if _is_int(obj.get("reports_file_count")) and isinstance(obj.get("files"), list):
+        files_list = obj["files"]
+        checks_run[0] += 1
+        if obj["reports_file_count"] != len(files_list):
+            errors.append(
+                f"[ssot] {path_label}: reports_file_count({obj['reports_file_count']}) != "
+                f"len(files)({len(files_list)})"
+            )
+        if _is_int(obj.get("expected_exact_count")):
+            checks_run[0] += 1
+            if obj["expected_exact_count"] != len(files_list):
+                errors.append(
+                    f"[ssot] {path_label}: expected_exact_count({obj['expected_exact_count']}) != "
+                    f"len(files)({len(files_list)})"
+                )
 
     # 5. Recurse into nested dicts
     for key, val in obj.items():

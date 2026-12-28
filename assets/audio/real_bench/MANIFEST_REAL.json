@@ -16,6 +16,7 @@
     "sample_rate",
     "channels",
     "duration_s",
+    "export_gain",
     "license",
     "source_url",
     "sha256",

@@ -20,9 +20,58 @@ from codes.chapters.ch00.quickstart_demo import run_quickstart
 from codes.chapters.ch02 import chapter02_experiments as front
 from codes.chapters.ch02.core.stft_mel import dct_ii_matrix
 from codes.chapters.ch03 import chapter03_experiments as codec
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_figures,
+    chapter_by_id,
+    load_manifest,
+    quality_floors,
+    valid_figure_host_dirs,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOKS = (ROOT / "chapters", ROOT / "chapters_en")
+
+
+def _collect_figure_host_markdown_files(manifest: dict, *, english: bool) -> list[Path]:
+    """Collect Markdown files across all manifest_utils.valid_figure_host_dirs(manifest)."""
+    files: list[Path] = []
+    seen: set[Path] = set()
+
+    def _add(p: Path) -> None:
+        resolved = p.resolve()
+        if resolved not in seen and p.is_file():
+            seen.add(resolved)
+            files.append(p)
+
+    for rel_dir in valid_figure_host_dirs(manifest):
+        norm = rel_dir.strip("/")
+        if norm == "chapters":
+            d = ROOT / ("chapters_en" if english else "chapters")
+            if d.is_dir():
+                for md in sorted(d.glob("*.md")):
+                    _add(md)
+        elif norm == "exercises":
+            d = ROOT / ("exercises_en" if english else "exercises")
+            if d.is_dir():
+                for md in sorted(d.glob("ex*.md")):
+                    _add(md)
+        else:
+            d = ROOT / norm
+            if not d.is_dir():
+                continue
+            if english:
+                for md in sorted(d.glob("*.md")):
+                    if md.name.endswith("_EN.md"):
+                        _add(md)
+                    else:
+                        en_peer = md.with_name(f"{md.stem}_EN.md")
+                        _add(en_peer if en_peer.is_file() else md)
+            else:
+                for md in sorted(d.glob("*.md")):
+                    if not md.name.endswith("_EN.md"):
+                        _add(md)
+    return files
 
 
 def check_audio_rows(text):
@@ -58,15 +107,35 @@ class OpeningChapters(unittest.TestCase):
                 self.assertEqual((audio.getframerate(), audio.getnframes()), (16000, 40960))
 
     def test_maps_follow_actual_embeds_and_audio(self):
-        # Verify all 18 chapter audio manifests exist on disk and total bilingual embedded figures == 169 across chapters+exercises
+        # Verify chapter audio manifests exist on disk and all authored bilingual figures
+        # are embedded across manifest_utils.valid_figure_host_dirs(manifest).
+        manifest = load_manifest()
+        floors = quality_floors(manifest)
+        host_dirs = valid_figure_host_dirs(manifest)
+        for required_host in ("chapters/", "exercises/", "docs/extensions/", "ecosystem/"):
+            self.assertIn(required_host, host_dirs)
+        self.assertGreaterEqual(len(authored_chapters(manifest)), floors["min_chapters"])
+
         manifests = sorted((ROOT / "codes/chapters").glob("ch*/audio/MANIFEST.json"))
-        self.assertEqual(len(manifests), 18)
-        for book, ex_dir in ((ROOT / "chapters", ROOT / "exercises"), (ROOT / "chapters_en", ROOT / "exercises_en")):
-            all_images = []
-            for md in sorted(book.glob("*.md")) + (sorted(ex_dir.glob("ex*.md")) if ex_dir.is_dir() else []):
-                all_images.extend(re.findall(r"!\[.*?\]\(\.\./figures(?:_en)?/fig(\d+b?)_", md.read_text(encoding="utf-8")))
-            self.assertEqual(len(set(all_images)), 169, book.name)
-            self.assertNotIn("E00-16", (book / "00a_quickstart.md").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(manifests), 18)
+
+        expected_fig_ids: set[str] = set()
+        for fig in authored_figures(manifest):
+            m = re.match(r"^fig(\d+[a-z]?)_", Path(str(fig["file"])).name)
+            self.assertIsNotNone(m, f"Unexpected figure filename in manifest: {fig!r}")
+            expected_fig_ids.add(m.group(1).lstrip("0") or "0")
+        self.assertGreaterEqual(len(expected_fig_ids), floors["min_figures"])
+
+        quickstart_file = chapter_by_id("quickstart", manifest)["file"]
+        fig_embed_re = re.compile(r"!\[.*?\]\((?:\.\./)+figures(?:_en)?/fig(\d+[a-z]?)_")
+        for lang, book, english in (("chapters", ROOT / "chapters", False), ("chapters_en", ROOT / "chapters_en", True)):
+            found_figs: set[str] = set()
+            for md in _collect_figure_host_markdown_files(manifest, english=english):
+                for raw_id in fig_embed_re.findall(md.read_text(encoding="utf-8")):
+                    found_figs.add(raw_id.lstrip("0") or "0")
+            self.assertGreaterEqual(len(found_figs), floors["min_figures"], lang)
+            self.assertEqual(found_figs, expected_fig_ids, lang)
+            self.assertNotIn("E00-16", (book / quickstart_file).read_text(encoding="utf-8"))
         proc = subprocess.run([sys.executable, "-m", "codes.chapters.ch00.chapter00_exercises", "--list"],
                               cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertEqual(re.findall(r"^E00-\d+", proc.stdout, re.M), [f"E00-{i:02}" for i in range(1, 9)])
@@ -79,7 +148,8 @@ class OpeningChapters(unittest.TestCase):
             self.assertEqual(result["first_group_samples"], span)
             self.assertEqual(result["first_group_ms"], span / 16)
         self.assertEqual(run_quickstart()["frames_25hz_shape"], (63, 40))
-        code = re.search(r"```python\n(.*?)```", (BOOKS[0] / "00a_quickstart.md").read_text(encoding="utf-8"), re.S)[1]
+        quickstart_file = chapter_by_id("quickstart", load_manifest())["file"]
+        code = re.search(r"```python\n(.*?)```", (BOOKS[0] / quickstart_file).read_text(encoding="utf-8"), re.S)[1]
         self.assertIn("run_first_omni_lab", code)
         good = subprocess.run([sys.executable, "-c", code.replace("pool=2", "pool=8")],
                               cwd=ROOT, capture_output=True, text=True, check=True)

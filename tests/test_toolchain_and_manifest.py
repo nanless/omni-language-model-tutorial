@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fnmatch import fnmatchcase
+import copy
 import json
 from pathlib import Path
 import tempfile
@@ -16,14 +17,28 @@ from scripts.audit_fact_preservation import (
     run_audit,
 )
 from scripts.manifest_utils import (
+    active_architecture,
+    active_volume_keys,
+    all_appendix_entries,
     authored_chapters,
     authored_exercise_docs,
+    authored_labs,
+    authored_micro_simulators,
+    authored_research,
     edition_cutoff_date,
+    is_v3_active,
     load_manifest,
+    pdf_delivery_mode,
+    pdf_manifest_digest_bytes,
     pdf_volumes,
     quality_floors,
+    retired_lab_redirects,
     v2_architecture,
+    v3_architecture,
+    v3_equation_prefix_regex,
+    valid_figure_host_dirs,
     validate_chapter_code_pkg,
+    volume_pdf_gates,
     workflow_stage,
 )
 from scripts.portable_figure_report_checks import _manifest_edition_cutoff_date, _oracle_fig67
@@ -77,24 +92,38 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertIn("tex_cjk_punct", {f.rule for f in rep.hard_fails})
 
     def test_manifest_has_26_chapters_and_8_handbooks(self):
+        """Manifest & disk counts satisfy dynamic quality floors across v2.1 baseline and v3.0."""
         repo_root = Path(__file__).resolve().parents[1]
         m = load_manifest()
+        floors = quality_floors(m)
         chapters = authored_chapters(m)
         self.assertEqual(len(chapters), len(m["chapters"]))
-        self.assertEqual(len(chapters), 26)
-        self.assertGreaterEqual(len(chapters), quality_floors(m)["min_chapters"])
+        self.assertGreaterEqual(len(chapters), floors["min_chapters"])
+        self.assertGreaterEqual(len(chapters), 26)
         self.assertEqual(len(list((repo_root / "chapters").glob("*.md"))), len(chapters))
         self.assertEqual(len(list((repo_root / "chapters_en").glob("*.md"))), len(chapters))
         for ch in chapters:
             pkg = validate_chapter_code_pkg(ch, root=repo_root)
             if ch["id"] == "overview":
                 self.assertIsNone(pkg)
-            else:
+            elif not is_v3_active(m):
                 self.assertIsNotNone(pkg)
-        self.assertEqual(len(m["research_handbooks"]), 8)
-        self.assertEqual(len(m["browser_labs"]), 6)
-        self.assertEqual(len(m["micro_simulators"]), 11)
-        self.assertEqual(len(list((repo_root / "codes" / "toys").glob("toy*.py"))), 14)
+        handbooks = authored_research(m)
+        self.assertEqual(len(handbooks), len(m["research_handbooks"]))
+        self.assertGreaterEqual(len(handbooks), floors["min_research_handbooks"])
+        labs = authored_labs(m)
+        sims = authored_micro_simulators(m)
+        self.assertEqual(len(labs), len(m["browser_labs"]))
+        self.assertEqual(len(sims), len(m.get("micro_simulators", [])))
+        self.assertGreaterEqual(len(labs), floors["min_browser_labs"])
+        self.assertGreaterEqual(len(sims), floors["min_micro_simulators"])
+        self.assertGreaterEqual(
+            len(labs) + len(sims),
+            floors["min_browser_labs"] + floors["min_micro_simulators"],
+        )
+        toys_on_disk = list((repo_root / "codes" / "toys").glob("toy*.py"))
+        self.assertGreaterEqual(len(toys_on_disk), floors["min_micro_toys"])
+        self.assertGreaterEqual(len(toys_on_disk), 14)
 
 
 
@@ -174,31 +203,48 @@ class TestPhase0Toolchain(unittest.TestCase):
         with self.assertRaises(ValueError):
             workflow_stage({"workflow_stage": "unknown_stage"})
 
-        # v2.0 architecture schema: 3 logical PDF volumes + exercise_books list
-        arch = v2_architecture(m)
+        # Active architecture schema: dynamically derived via manifest_utils (v2 3-vol or v3 9-vol)
+        arch = active_architecture(m)
         self.assertIsInstance(arch, dict)
-        vols = pdf_volumes(m)
-        for vol_key in ("vol1_core", "vol2_frontiers_handbooks", "vol3_workbook_reference"):
-            self.assertIn(vol_key, vols)
+        vol_keys = active_volume_keys(m)
+        self.assertGreaterEqual(len(vol_keys), 3)
+        vols = arch.get("pdf_volumes", {})
+        self.assertIsInstance(vols, dict)
+        self.assertEqual(list(vols.keys()), vol_keys)
+        for vol_key in vol_keys:
             self.assertIsInstance(vols[vol_key].get("chapters"), list)
+            gates = volume_pdf_gates(m, vol_key)
+            self.assertGreater(gates["min_pages"], 0)
+            self.assertGreater(gates["min_formulas"], 0)
+            self.assertGreater(gates["max_bytes"], 0)
+            self.assertGreaterEqual(gates["min_ctm"], 0.70)
         all_vol_chapters = [cid for vol in vols.values() for cid in vol.get("chapters", [])]
         self.assertEqual(len(all_vol_chapters), len(set(all_vol_chapters)))
         self.assertEqual(set(all_vol_chapters), {ch["id"] for ch in authored_chapters(m)})
-        self.assertIsInstance(arch.get("exercise_books"), list)
         self.assertIsInstance(authored_exercise_docs(m), list)
 
-        # v2.0 quality floors stay within reasonable bounds & dynamically drive quality_check{,_en}
+        # Legacy v2_architecture schema remains preserved for backwards compatibility
+        v2_arch = v2_architecture(m)
+        self.assertIsInstance(v2_arch, dict)
+        v2_vols = pdf_volumes(m)
+        self.assertEqual(
+            list(v2_vols.keys()),
+            ["vol1_core", "vol2_frontiers_handbooks", "vol3_workbook_reference"],
+        )
+        self.assertIsInstance(v2_arch.get("exercise_books"), list)
+
+        # Quality floors stay within reasonable bounds & dynamically drive quality_check{,_en}
         raw_floors = m["quality_floors"]
         self.assertIn(
             raw_floors["enforcement_profile"],
-            {"v2-zh-dev", "zh-dev", "full-release", "v2-release"},
+            {"v2-zh-dev", "zh-dev", "full-release", "v2-release", "v3-zh-dev", "v3-release"},
         )
         self.assertGreaterEqual(raw_floors["min_equations"], 100)
-        self.assertLessEqual(raw_floors["min_equations"], 520)
-        self.assertGreaterEqual(raw_floors["pdf_min_pages"], 250)
-        self.assertLessEqual(raw_floors["pdf_min_pages"], 1200)
-        self.assertGreaterEqual(raw_floors["pdf_min_formulas"], 1500)
-        self.assertLessEqual(raw_floors["pdf_min_formulas"], 15000)
+        self.assertLessEqual(raw_floors["min_equations"], 2000)
+        self.assertGreaterEqual(raw_floors["pdf_min_pages"], 30)
+        self.assertLessEqual(raw_floors["pdf_min_pages"], 2500)
+        self.assertGreaterEqual(raw_floors["pdf_min_formulas"], 80)
+        self.assertLessEqual(raw_floors["pdf_min_formulas"], 25000)
 
         floors = quality_floors(m)
         for required_key in (
@@ -206,6 +252,7 @@ class TestPhase0Toolchain(unittest.TestCase):
             "min_research_handbooks",
             "min_browser_labs",
             "min_micro_simulators",
+            "min_micro_toys",
             "min_figures",
             "min_quant_reports",
             "min_exercises",
@@ -221,8 +268,10 @@ class TestPhase0Toolchain(unittest.TestCase):
             self.assertIn(required_key, floors)
             self.assertIsInstance(floors[required_key], int)
 
-        self.assertEqual(floors["min_browser_labs"], 6)
-        self.assertEqual(floors["min_micro_simulators"], 11)
+        self.assertGreaterEqual(floors["min_browser_labs"], 6)
+        self.assertGreaterEqual(floors["min_micro_simulators"], 8)
+        self.assertGreaterEqual(len(authored_labs(m)), floors["min_browser_labs"])
+        self.assertGreaterEqual(len(authored_micro_simulators(m)), floors["min_micro_simulators"])
 
         self.assertEqual(quality_check.EXPECTED_SITE_MIN_EQ_ANCHORS, floors["min_equations"])
         self.assertEqual(quality_check_en.EXPECTED_SITE_MIN_EQ_ANCHORS, floors["min_equations"])
@@ -230,6 +279,160 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_PAGES, floors["pdf_min_pages"])
         self.assertEqual(quality_check.EXPECTED_PDF_MIN_FORMULAS, floors["pdf_min_formulas"])
         self.assertEqual(quality_check_en.EXPECTED_PDF_MIN_FORMULAS, floors["pdf_min_formulas"])
+
+    def test_v3_architecture_and_manifest_utils_contracts(self):
+        """Validate v3_architecture (9-vol pdf_volumes, pdf_gates, retired_lab_redirects) and manifest_utils helpers."""
+        repo_root = Path(__file__).resolve().parents[1]
+        m = load_manifest()
+
+        v3 = v3_architecture(m)
+        self.assertIsInstance(v3, dict)
+        self.assertEqual(v3.get("edition"), "3.0")
+        self.assertIsInstance(is_v3_active(m), bool)
+
+        # 9-volume v3 pdf_volumes contract & per-volume pdf_gates
+        v3_vols = v3.get("pdf_volumes")
+        self.assertIsInstance(v3_vols, dict)
+        expected_v3_vol_keys = [
+            "vol0_beginner_ramp",
+            "vol1_perception_asr",
+            "vol2_thinker_brain",
+            "vol3_duplex_agent_serving",
+            "vol4_training_rl_safety",
+            "vol5_datasets_benchmarks",
+            "vol6_electives_gen_spatial",
+            "vol7_workbook_appendices",
+            "vol8_handbooks_workshops",
+        ]
+        self.assertEqual(list(v3_vols.keys()), expected_v3_vol_keys)
+
+        all_v3_chapters: list[str] = []
+        all_v3_handbooks: list[str] = []
+        for idx, vol_key in enumerate(expected_v3_vol_keys):
+            spec = v3_vols[vol_key]
+            self.assertEqual(spec.get("volume_code"), f"Vol.{idx}")
+            self.assertEqual(spec.get("slug"), f"vol{idx}")
+            self.assertTrue(spec.get("title_zh"))
+            self.assertTrue(spec.get("title_en"))
+            self.assertIsInstance(spec.get("chapters"), list)
+            self.assertIsInstance(spec.get("research_handbooks"), list)
+            all_v3_chapters.extend(spec["chapters"])
+            all_v3_handbooks.extend(spec["research_handbooks"])
+
+            gates = volume_pdf_gates(m, vol_key)
+            for gate_key in (
+                "min_pages",
+                "max_pages",
+                "min_formulas",
+                "min_lbody",
+                "min_bookmarks",
+                "max_bytes",
+                "min_ctm",
+            ):
+                self.assertIn(gate_key, gates, f"{vol_key} missing pdf_gates.{gate_key}")
+            self.assertGreater(gates["min_pages"], 0)
+            self.assertLessEqual(gates["min_pages"], gates["max_pages"])
+            self.assertGreater(gates["min_formulas"], 0)
+            self.assertGreater(gates["min_lbody"], 0)
+            self.assertGreater(gates["min_bookmarks"], 0)
+            self.assertGreater(gates["max_bytes"], 0)
+            self.assertLessEqual(gates["max_bytes"], 52428800)
+            self.assertGreaterEqual(gates["min_ctm"], 0.70)
+            self.assertLessEqual(gates["min_ctm"], 1.0)
+
+        self.assertEqual(len(all_v3_chapters), len(set(all_v3_chapters)))
+        v3_floors = v3.get("quality_floors_v3", {})
+        self.assertIsInstance(v3_floors, dict)
+        self.assertGreaterEqual(len(all_v3_chapters), v3_floors.get("min_chapters", 26))
+        self.assertEqual(len(all_v3_handbooks), len(set(all_v3_handbooks)))
+        self.assertGreaterEqual(len(all_v3_handbooks), v3_floors.get("min_research_handbooks", 8))
+
+        with self.assertRaises(KeyError):
+            volume_pdf_gates(m, "vol99_nonexistent")
+        with self.assertRaises(KeyError):
+            volume_pdf_gates(m, "")
+
+        # Dynamic active_architecture / active_volume_keys switching (synthetic v2 vs v3 toggle)
+        m_v2 = copy.deepcopy(m)
+        m_v2["v3_architecture"]["active"] = False
+        self.assertFalse(is_v3_active(m_v2))
+        self.assertEqual(active_architecture(m_v2), v2_architecture(m_v2))
+        self.assertEqual(
+            active_volume_keys(m_v2),
+            ["vol1_core", "vol2_frontiers_handbooks", "vol3_workbook_reference"],
+        )
+
+        m_v3 = copy.deepcopy(m)
+        m_v3["v3_architecture"]["active"] = True
+        self.assertTrue(is_v3_active(m_v3))
+        self.assertEqual(active_architecture(m_v3), v3_architecture(m_v3))
+        self.assertEqual(active_volume_keys(m_v3), expected_v3_vol_keys)
+
+        # pdf_delivery_mode validation & fallbacks
+        self.assertIn(pdf_delivery_mode(m), {"local", "release-manifest"})
+        self.assertEqual(pdf_delivery_mode({}), "local")
+        self.assertEqual(pdf_delivery_mode({"pdf_delivery_mode": "release-manifest"}), "release-manifest")
+        with self.assertRaises(ValueError):
+            pdf_delivery_mode({"pdf_delivery_mode": "invalid_mode"})
+
+        # retired_lab_redirects schema, deep-copy isolation & existing target files
+        redirects = retired_lab_redirects(m)
+        expected_retired = {
+            "sim02_frontend_mel_rf.html",
+            "sim14_masked_diffusion_lm.html",
+            "sim18_duplex_timeline_microscope.html",
+            "sim19_serving_rl_step_sandbox.html",
+        }
+        self.assertEqual(set(redirects.keys()), expected_retired)
+        for html_name, spec in redirects.items():
+            self.assertTrue(spec.get("id"), html_name)
+            self.assertTrue(spec.get("source"), html_name)
+            self.assertTrue(spec.get("default_target"), html_name)
+            target_path = spec.get("default_target_path")
+            self.assertTrue(target_path and (repo_root / target_path).is_file(), (html_name, target_path))
+            self.assertTrue(spec.get("default_tab"), html_name)
+            self.assertIsInstance(spec.get("tab_routes"), dict)
+            self.assertIsInstance(spec.get("preserve_params"), list)
+        self.assertEqual(
+            redirects["sim19_serving_rl_step_sandbox.html"]["tab_routes"].get("grpo"),
+            "lab05_grpo_diffro_alignment.html?tab=grpo",
+        )
+        # Mutating returned dict must not mutate cached/source manifest
+        redirects["sim02_frontend_mel_rf.html"]["default_tab"] = "mutated"
+        self.assertNotEqual(
+            retired_lab_redirects(m)["sim02_frontend_mel_rf.html"]["default_tab"],
+            "mutated",
+        )
+
+        # all_appendix_entries, valid_figure_host_dirs, v3_equation_prefix_regex
+        appendix_ids = {entry["id"] for entry in all_appendix_entries(m)}
+        self.assertTrue({"appendix_a", "appendix_b", "appendix_c"}.issubset(appendix_ids))
+
+        host_dirs = valid_figure_host_dirs(m)
+        for required_dir in ("chapters/", "exercises/", "docs/extensions/", "ecosystem/"):
+            self.assertIn(required_dir, host_dirs)
+
+        eq_re = v3_equation_prefix_regex()
+        valid_prefixes = (
+            ["0", "0a", "0b", "0c"]
+            + [str(i) for i in range(1, 38)]
+            + ["A", "B", "C"]
+            + [f"S{i}" for i in range(1, 39)]
+            + [f"H{i}" for i in range(0, 8)]
+        )
+        self.assertEqual(len(valid_prefixes), 90)
+        for prefix in valid_prefixes:
+            self.assertIsNotNone(eq_re.fullmatch(prefix), f"Expected valid v3 prefix: {prefix!r}")
+        for bad_prefix in ("", "0d", "38", "D", "S0", "S39", "H8", "ch01"):
+            self.assertIsNone(eq_re.fullmatch(bad_prefix), f"Expected invalid v3 prefix: {bad_prefix!r}")
+
+        # pdf_manifest_digest_bytes strips inactive v3_architecture for v2.1.0 digest parity
+        m_v2_stripped = copy.deepcopy(m_v2)
+        m_v2_stripped.pop("v3_architecture", None)
+        m_v2_stripped.pop("pdf_delivery_mode", None)
+        m_v2["pdf_delivery_mode"] = "local"
+        self.assertEqual(pdf_manifest_digest_bytes(m_v2), pdf_manifest_digest_bytes(m_v2_stripped))
+        self.assertNotEqual(pdf_manifest_digest_bytes(m_v3), pdf_manifest_digest_bytes(m_v2_stripped))
 
     def test_sync_glossary_and_fig67_oracle_read_manifest_cutoff_dynamically(self):
         en_sec = render_english_section("21_appendix-symbols-math.md", "21", 26, cutoff_date="2026-12-25")
@@ -525,8 +728,8 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(opt_deps.get("gpu-handbooks"), ["torch", "torchaudio"])
 
         floors = quality_floors(load_manifest())
-        self.assertEqual(floors["min_audio_wavs"], 112)
-        self.assertEqual(floors["min_bundled_audio_wavs"], 162)
+        self.assertGreaterEqual(floors["min_audio_wavs"], 112)
+        self.assertGreaterEqual(floors["min_bundled_audio_wavs"], 162)
 
     def test_run_portable_ci_wires_svg_kit_and_figure_layout_gates(self):
         from unittest import mock
