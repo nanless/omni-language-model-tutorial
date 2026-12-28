@@ -10,19 +10,19 @@
  *     [--screenshots-dir /tmp/omni-screenshots] \
  *     [--json-out /tmp/omni-cdp-report.json]
  *
- * 覆盖核心断言（对应总规划第 7.2 节）：
- *   1. HTTP 206 Partial Content（bytes=0-1023 / 1024- / -512 字节级 SHA-256 核对 + 越界 416 + 路径穿越 403）
+ * 覆盖核心断言（对应总规划第 7.2 节 & R14-06 §4）：
+ *   1. HTTP 206 Partial Content（.wav + 非空 .ogg：bytes=0-1023 / 1024- / -512 字节级 SHA-256 核对 + 越界 416 + 路径穿越 403）
  *   2. Runtime.exceptionThrown / console.error / Log.entryAdded / Network.loadingFailed / HTTP >=400 / 外部 CDN 全零
- *   3. 1440x900 与 1280x800 双桌面视口零横向溢出（scrollWidth <= innerWidth + 2）及可选关键页截图
+ *   3. 1440x900、1280x800、390x844 三视口根页面及宽表零横向溢出（scrollWidth <= innerWidth + 2）及可选关键页截图
  *   4. 可见内联 <svg> getBBox() 越界与文本两两重叠扫描 + 外链 SVG <img> 完整性检查
  *   5. 可见正文裸露 Markdown（`**...**` / `` `...` ``）与尖括号吞字（HTMLUnknownElement）检测
- *   6. 非表单 <button> 必含 type="button"、<details> 锚点自动展开、搜索弹窗（/ 或 Cmd/Ctrl+K）弹出与关闭
+ *   6. 非表单 <button> 必含 type="button"、隐藏元素零残留 [aria-modal="true"]、<details> 锚点自动展开、搜索弹窗弹出与关闭
  *   7. 输出 JSON + 终端中文汇总报告，全绿 exit 0，任一硬断言失败 exit 1
  */
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
@@ -33,7 +33,11 @@ import { setTimeout as delay } from "node:timers/promises";
 const DEFAULT_VIEWPORTS = [
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
+  { width: 390, height: 844 },
 ];
+
+const REPO_ROOT_URL = new URL("../", import.meta.url);
+const REAL_BENCH_MANIFEST_REL = "assets/audio/real_bench/MANIFEST_REAL.json";
 
 const FALLBACK_WAV_CANDIDATES = [
   "/codes/chapters/ch00/audio/ch00_alias_clean_16k.wav",
@@ -53,8 +57,8 @@ function printHelp() {
   --wav <path-or-url>         用于 HTTP 206 验收的 .wav 路径或 URL（默认自动探测页面音频或仓库常见 WAV）
   --skip-http206              跳过 HTTP 206 / 416 / 403 服务端检查（默认强制执行）
   --strict-favicon            将浏览器隐式请求的 /favicon.ico 404 也视为硬失败（默认归入 warnings）
-  --screenshots-dir <dir>     保存各页面在双桌面视口下的 PNG 截图目录
-  --viewports <wxh,wxh>       自定义视口列表（默认 1440x900,1280x800）
+  --screenshots-dir <dir>     保存各页面在各视口下的 PNG 截图目录
+  --viewports <wxh,wxh>       自定义视口列表（默认 1440x900,1280x800,390x844）
   --json-out <file>           将完整 JSON 报告写入指定文件
   --json-only                 仅在标准输出打印 JSON 报告
   --timeout-ms <ms>           单步 CDP/页面加载超时毫秒数（默认 30000）
@@ -266,9 +270,174 @@ function rawHttpRequest(originUrl, rawPath, timeoutMs) {
 }
 
 /**
- * 断言 1：HTTP 206 Partial Content、416 越界与 403 路径穿越验证。
+ * 从页面发现的 .ogg 与 assets/audio/real_bench/MANIFEST_REAL.json 收集候选 .ogg 并验证 HTTP 206。
+ * 若为空骨架态（无非空 .ogg），优雅跳过并返回 passed: true。
  */
-async function verifyHttp206AndSecurity(entryUrl, explicitWav, discoveredWavUrls, timeoutMs) {
+async function verifyOggHttp206(entryUrl, discoveredOggUrls, timeoutMs) {
+  const base = new URL(entryUrl);
+  const candidates = [];
+  for (const u of discoveredOggUrls || []) {
+    if (u && !candidates.includes(u)) candidates.push(u);
+  }
+
+  const collectFromManifestObj = obj => {
+    const clips = Array.isArray(obj?.clips) ? obj.clips : [];
+    for (const clip of clips) {
+      const rel = String(clip?.path || clip?.file || "").trim();
+      if (!rel || !/\.ogg(?:[?#]|$)/i.test(rel)) continue;
+      const normalized = rel.startsWith("/") ? rel : "/" + rel.replace(/^\.?\//, "");
+      const url = new URL(normalized, base.origin).href;
+      if (!candidates.includes(url)) candidates.push(url);
+    }
+  };
+
+  // 优先读取本地仓库 MANIFEST_REAL.json，再回退到服务端同路径
+  try {
+    const localManifestPath = new URL(REAL_BENCH_MANIFEST_REL, REPO_ROOT_URL);
+    if (existsSync(localManifestPath)) {
+      collectFromManifestObj(JSON.parse(readFileSync(localManifestPath, "utf8")));
+    }
+  } catch {
+    // ignore malformed local manifest and try remote
+  }
+  if (candidates.length === 0) {
+    try {
+      const remoteUrl = new URL("/" + REAL_BENCH_MANIFEST_REL, base.origin).href;
+      const resp = await fetch(remoteUrl, { signal: AbortSignal.timeout(timeoutMs) });
+      if (resp.ok) {
+        collectFromManifestObj(await resp.json());
+      }
+    } catch {
+      // ignore if manifest not served
+    }
+  }
+
+  if (candidates.length === 0) {
+    return {
+      status: "skipped_empty_manifest",
+      passed: true,
+      oggUrl: "",
+      totalBytes: 0,
+      checks: {},
+      failures: [],
+    };
+  }
+
+  const result = {
+    status: "checked",
+    passed: false,
+    oggUrl: "",
+    totalBytes: 0,
+    checks: {},
+    failures: [],
+  };
+
+  let fullResp = null;
+  let fullBuf = null;
+  for (const cand of candidates) {
+    try {
+      const resp = await fetch(cand, { signal: AbortSignal.timeout(timeoutMs) });
+      if (resp.status === 200) {
+        const arr = new Uint8Array(await resp.arrayBuffer());
+        if (arr.length > 0) {
+          fullResp = resp;
+          fullBuf = Buffer.from(arr);
+          result.oggUrl = cand;
+          break;
+        }
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+
+  if (!fullResp || !fullBuf) {
+    result.failures.push(`未能从服务获取可用非空 .ogg 文件（已尝试: ${candidates.slice(0, 5).join(", ")}）`);
+    return result;
+  }
+
+  const total = fullBuf.length;
+  result.totalBytes = total;
+  result.checks.fullGet = {
+    status: fullResp.status,
+    contentType: fullResp.headers.get("content-type") || "",
+    acceptRanges: fullResp.headers.get("accept-ranges") || "",
+    bytes: total,
+    sha256: sha256Hex(fullBuf),
+    ok: fullResp.status === 200 && total > 0,
+  };
+
+  async function checkRange(name, rangeHeader, expectedStart, expectedEnd) {
+    const resp = await fetch(result.oggUrl, {
+      headers: { Range: rangeHeader },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const body = Buffer.from(new Uint8Array(await resp.arrayBuffer()));
+    const expectedSlice = fullBuf.subarray(expectedStart, expectedEnd + 1);
+    const expectedContentRange = `bytes ${expectedStart}-${expectedEnd}/${total}`;
+    const actualContentRange = (resp.headers.get("content-range") || "").trim();
+    const expectedHash = sha256Hex(expectedSlice);
+    const actualHash = sha256Hex(body);
+    const ok =
+      resp.status === 206 &&
+      actualContentRange === expectedContentRange &&
+      body.length === expectedSlice.length &&
+      actualHash === expectedHash;
+
+    result.checks[name] = {
+      range: rangeHeader,
+      status: resp.status,
+      contentRange: actualContentRange,
+      expectedContentRange,
+      bytes: body.length,
+      expectedBytes: expectedSlice.length,
+      sha256Match: actualHash === expectedHash,
+      ok,
+    };
+    if (!ok) {
+      result.failures.push(
+        `OGG Range(${rangeHeader}) 失败: status=${resp.status} (期望 206), content-range="${actualContentRange}" (期望 "${expectedContentRange}"), bytes=${body.length}/${expectedSlice.length}, sha256Match=${actualHash === expectedHash}`,
+      );
+    }
+  }
+
+  const headEnd = Math.min(1023, total - 1);
+  await checkRange("head0", `bytes=0-${headEnd}`, 0, headEnd);
+  if (total > 1024) {
+    await checkRange("tailFrom1024", "bytes=1024-", 1024, total - 1);
+  }
+  if (total >= 512) {
+    await checkRange("suffix512", "bytes=-512", total - 512, total - 1);
+  }
+
+  // 越界 Range -> 416
+  {
+    const oobRange = `bytes=${total + 1000}-${total + 2000}`;
+    const resp = await fetch(result.oggUrl, {
+      headers: { Range: oobRange },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    await resp.arrayBuffer();
+    const ok = resp.status === 416;
+    result.checks.outOfBounds416 = {
+      range: oobRange,
+      status: resp.status,
+      contentRange: resp.headers.get("content-range") || "",
+      ok,
+    };
+    if (!ok) {
+      result.failures.push(`OGG 越界 Range(${oobRange}) 返回 ${resp.status}，期望 416`);
+    }
+  }
+
+  result.passed = result.failures.length === 0;
+  return result;
+}
+
+/**
+ * 断言 1：HTTP 206 Partial Content（.wav + 非空 .ogg）、416 越界与 403 路径穿越验证。
+ */
+async function verifyHttp206AndSecurity(entryUrl, explicitWav, discoveredWavUrls, discoveredOggUrls, timeoutMs) {
   const base = new URL(entryUrl);
   const result = {
     passed: false,
@@ -401,6 +570,11 @@ async function verifyHttp206AndSecurity(entryUrl, explicitWav, discoveredWavUrls
       result.checks.pathTraversal403.push({ path: rawPath, error: String(err), ok: false });
       result.failures.push(`路径穿越请求 ${rawPath} 异常: ${err.message}`);
     }
+  }
+
+  result.ogg206 = await verifyOggHttp206(entryUrl, discoveredOggUrls, timeoutMs);
+  if (!result.ogg206.passed) {
+    result.failures.push(...result.ogg206.failures);
   }
 
   result.passed = result.failures.length === 0;
@@ -645,16 +819,21 @@ function inspectDomInPage() {
     return s;
   };
 
-  // 1. 收集页面引用的音频链接（辅助 HTTP 206 自动发现）
+  // 1. 收集页面引用的音频链接（辅助 HTTP 206 自动发现 .wav 与 .ogg）
   const audioSrcs = [];
+  const oggSrcs = [];
   for (const el of document.querySelectorAll("audio[src], audio source[src]")) {
     const raw = el.getAttribute("src");
-    if (raw && /\.wav(?:[?#]|$)/i.test(raw)) {
-      try {
-        audioSrcs.push(new URL(raw, location.href).href);
-      } catch {
-        // ignore
+    if (!raw) continue;
+    try {
+      const absUrl = new URL(raw, location.href).href;
+      if (/\.wav(?:[?#]|$)/i.test(raw)) {
+        audioSrcs.push(absUrl);
+      } else if (/\.ogg(?:[?#]|$)/i.test(raw)) {
+        oggSrcs.push(absUrl);
       }
+    } catch {
+      // ignore
     }
   }
 
@@ -856,18 +1035,63 @@ function inspectDomInPage() {
     }
   }
 
+  // 5. 无障碍断言：扫描页面所有隐藏元素（hidden、display:none、visibility:hidden 或 aria-hidden="true"）内不得残留 [aria-modal="true"]
+  const ariaModalAudit = {
+    totalAriaModalFound: 0,
+    hiddenAriaModalViolations: [],
+  };
+  for (const modalEl of document.querySelectorAll('[aria-modal="true"]')) {
+    ariaModalAudit.totalAriaModalFound += 1;
+    let cur = modalEl;
+    let hiddenReason = "";
+    let hiddenAnchor = "";
+    while (cur && cur.nodeType === 1) {
+      const st = getComputedStyle(cur);
+      if (cur.hidden || cur.hasAttribute("hidden")) {
+        hiddenReason = "hidden";
+        hiddenAnchor = describeEl(cur);
+        break;
+      }
+      if (st.display === "none") {
+        hiddenReason = "display:none";
+        hiddenAnchor = describeEl(cur);
+        break;
+      }
+      if (st.visibility === "hidden") {
+        hiddenReason = "visibility:hidden";
+        hiddenAnchor = describeEl(cur);
+        break;
+      }
+      if (cur.getAttribute("aria-hidden") === "true") {
+        hiddenReason = 'aria-hidden="true"';
+        hiddenAnchor = describeEl(cur);
+        break;
+      }
+      cur = cur.parentElement;
+    }
+    if (hiddenReason) {
+      ariaModalAudit.hiddenAriaModalViolations.push({
+        selector: describeEl(modalEl),
+        reason: hiddenReason,
+        hiddenContainer: hiddenAnchor,
+      });
+    }
+  }
+
   return {
     title: document.title,
     audioSrcs: [...new Set(audioSrcs)],
+    oggSrcs: [...new Set(oggSrcs)],
     svgReport,
     textQuality,
     buttonAudit,
+    ariaModalAudit,
     hasSearchButton: Boolean(document.querySelector("[data-open-omni-search], .topnav-search-btn, #searchBtn")),
   };
 }
 
 /**
- * 在浏览器内测试当前视口溢出情况。
+ * 在浏览器内测试当前视口根页面与宽表横向溢出情况。
  */
 function inspectViewportOverflow() {
   const docEl = document.documentElement;
@@ -875,6 +1099,7 @@ function inspectViewportOverflow() {
   const innerWidth = window.innerWidth;
   const overflowPx = scrollWidth - innerWidth;
   const offenders = [];
+  const tableOverflowOffenders = [];
 
   if (overflowPx > 2) {
     for (const el of document.querySelectorAll("body *")) {
@@ -894,13 +1119,55 @@ function inspectViewportOverflow() {
     }
   }
 
+  // 宽表溢出专项检测：可见 <table> 若未置于可横向滚动裁剪容器内且超出视口右边界，则报溢出
+  for (const tbl of document.querySelectorAll("table")) {
+    const st = getComputedStyle(tbl);
+    if (st.display === "none" || st.visibility === "hidden") continue;
+    const tr = tbl.getBoundingClientRect();
+    if (tr.width <= 0 || tr.height <= 0) continue;
+
+    // 检查是否存在合法水平滚动祖先容器（overflow-x: auto|scroll|hidden|clip）
+    let scroller = null;
+    let cur = tbl.parentElement;
+    while (cur && cur !== document.body && cur !== docEl) {
+      const cst = getComputedStyle(cur);
+      if (cst.overflowX === "auto" || cst.overflowX === "scroll" || cst.overflowX === "hidden" || cst.overflowX === "clip") {
+        scroller = cur;
+        break;
+      }
+      cur = cur.parentElement;
+    }
+
+    if (scroller) {
+      const sr = scroller.getBoundingClientRect();
+      if (sr.right > innerWidth + 2) {
+        tableOverflowOffenders.push({
+          table: tbl.id ? `table#${tbl.id}` : "table",
+          container: scroller.className ? `${scroller.tagName.toLowerCase()}.${String(scroller.className).trim().split(/\s+/)[0]}` : scroller.tagName.toLowerCase(),
+          containerRight: Number(sr.right.toFixed(1)),
+          innerWidth,
+        });
+      }
+    } else if (tr.right > innerWidth + 2) {
+      tableOverflowOffenders.push({
+        table: tbl.id ? `table#${tbl.id}` : "table",
+        container: "(unwrapped)",
+        tableRight: Number(tr.right.toFixed(1)),
+        tableScrollWidth: tbl.scrollWidth,
+        innerWidth,
+      });
+    }
+    if (tableOverflowOffenders.length >= 8) break;
+  }
+
   return {
     innerWidth,
     innerHeight: window.innerHeight,
     scrollWidth,
     overflowPx,
-    ok: scrollWidth <= innerWidth + 2,
+    ok: scrollWidth <= innerWidth + 2 && tableOverflowOffenders.length === 0,
     offenders,
+    tableOverflowOffenders,
   };
 }
 
@@ -1071,7 +1338,30 @@ async function testSearchModalViaCdp(sendPage) {
     }
   }
 
-  const ok = Boolean(res.opened && res.hasInput && closedByEsc);
+  let residualHiddenAriaModal = 0;
+  if (closedByEsc) {
+    const postCheck = await sendPage("Runtime.evaluate", {
+      expression: `(() => {
+        let count = 0;
+        for (const el of document.querySelectorAll('[aria-modal="true"]')) {
+          let cur = el;
+          while (cur && cur.nodeType === 1) {
+            const st = getComputedStyle(cur);
+            if (cur.hidden || cur.hasAttribute('hidden') || st.display === 'none' || st.visibility === 'hidden' || cur.getAttribute('aria-hidden') === 'true') {
+              count++;
+              break;
+            }
+            cur = cur.parentElement;
+          }
+        }
+        return count;
+      })()`,
+      returnByValue: true,
+    });
+    residualHiddenAriaModal = Number(postCheck.result?.value || 0);
+  }
+
+  const ok = Boolean(res.opened && res.hasInput && closedByEsc && residualHiddenAriaModal === 0);
   return {
     status: ok ? "passed" : "failed",
     ok,
@@ -1079,6 +1369,7 @@ async function testSearchModalViaCdp(sendPage) {
     trigger: res.trigger,
     hasInput: Boolean(res.hasInput),
     closedByEsc,
+    residualHiddenAriaModal,
   };
 }
 
@@ -1233,7 +1524,7 @@ async function inspectSinglePage(cdp, pageUrl, pageIndex, opts, allowedOrigin) {
     }
     await waitPageSettled(sendPage, pageUrl, opts.timeoutMs);
 
-    // 1. 双视口溢出检查 + 截图
+    // 1. 多视口（含桌面与移动端 390x844）溢出检查 + 截图
     const viewportResults = [];
     const screenshots = [];
     for (const vp of opts.viewports) {
@@ -1241,7 +1532,7 @@ async function inspectSinglePage(cdp, pageUrl, pageIndex, opts, allowedOrigin) {
         width: vp.width,
         height: vp.height,
         deviceScaleFactor: 1,
-        mobile: false,
+        mobile: vp.width <= 480,
       });
       await sendPage("Runtime.evaluate", {
         expression: `new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 80))))`,
@@ -1307,7 +1598,14 @@ async function inspectSinglePage(cdp, pageUrl, pageIndex, opts, allowedOrigin) {
     if (httpErrors.length > 0) failures.push(`http>=400=${httpErrors.length}`);
     if (externalRequests.length > 0) failures.push(`externalCDN=${externalRequests.length}`);
     for (const vr of viewportResults) {
-      if (!vr.ok) failures.push(`视口 ${vr.viewport} 横向溢出 ${vr.overflowPx}px`);
+      if (!vr.ok) {
+        const parts = [];
+        if (vr.overflowPx > 2) parts.push(`根页面横向溢出 ${vr.overflowPx}px`);
+        if (vr.tableOverflowOffenders && vr.tableOverflowOffenders.length > 0) {
+          parts.push(`宽表溢出=${vr.tableOverflowOffenders.length}`);
+        }
+        failures.push(`视口 ${vr.viewport} ${parts.join(" + ") || "横向溢出"}`);
+      }
     }
     if (dom.svgReport.outOfBounds.length > 0) {
       failures.push(`内联 SVG 文本越界=${dom.svgReport.outOfBounds.length}`);
@@ -1326,6 +1624,9 @@ async function inspectSinglePage(cdp, pageUrl, pageIndex, opts, allowedOrigin) {
     }
     if (dom.buttonAudit.missingOrInvalidType.length > 0) {
       failures.push(`非表单 button 缺少 type="button"=${dom.buttonAudit.missingOrInvalidType.length}`);
+    }
+    if (dom.ariaModalAudit && dom.ariaModalAudit.hiddenAriaModalViolations.length > 0) {
+      failures.push(`隐藏元素残留 aria-modal="true"=${dom.ariaModalAudit.hiddenAriaModalViolations.length}`);
     }
     if (!detailsAnchor.ok) {
       failures.push(`<details> 锚点自动展开失败 (${detailsAnchor.status})`);
@@ -1352,9 +1653,11 @@ async function inspectSinglePage(cdp, pageUrl, pageIndex, opts, allowedOrigin) {
       svg: dom.svgReport,
       textQuality: dom.textQuality,
       buttons: dom.buttonAudit,
+      ariaModal: dom.ariaModalAudit,
       detailsAnchor,
       searchModal,
       discoveredWavUrls: dom.audioSrcs,
+      discoveredOggUrls: dom.oggSrcs || [],
     };
   } finally {
     unsubscribe();
@@ -1374,7 +1677,12 @@ function printHumanSummary(report) {
 
   if (report.http206) {
     const tag = report.http206.passed ? "PASS" : "FAIL";
-    console.log(`HTTP 206/安全: [${tag}] wav=${report.http206.wavUrl || "(未找到)"} (${report.http206.totalBytes} B)`);
+    const oggInfo = report.http206.ogg206
+      ? (report.http206.ogg206.status === "skipped_empty_manifest"
+          ? "ogg=SKIPPED(empty)"
+          : `ogg=${report.http206.ogg206.passed ? "PASS" : "FAIL"}(${report.http206.ogg206.totalBytes} B)`)
+      : "";
+    console.log(`HTTP 206/安全: [${tag}] wav=${report.http206.wavUrl || "(未找到)"} (${report.http206.totalBytes} B)${oggInfo ? " | " + oggInfo : ""}`);
     if (!report.http206.passed) {
       for (const f of report.http206.failures) console.log(`  - ${f}`);
     }
@@ -1387,10 +1695,11 @@ function printHumanSummary(report) {
     const vpSummary = p.viewports
       .map(v => `${v.viewport}:${v.ok ? "OK" : `OVERFLOW(${v.overflowPx}px)`}`)
       .join(", ");
+    const hiddenModalViolations = p.ariaModal?.hiddenAriaModalViolations?.length ?? 0;
     console.log(
       `页面 [${tag}] ${p.url}\n` +
       `  视口: ${vpSummary} | inlineSVG=${p.svg.inlineChecked} imgSVG=${p.svg.externalImgChecked} | ` +
-      `buttons=${p.buttons.totalChecked} | details=${p.detailsAnchor.status} | search=${p.searchModal.status}`,
+      `buttons=${p.buttons.totalChecked} | hiddenAriaModal=${hiddenModalViolations} | details=${p.detailsAnchor.status} | search=${p.searchModal.status}`,
     );
     if (p.screenshots.length > 0) {
       console.log(`  截图: ${p.screenshots.join(", ")}`);
@@ -1428,11 +1737,15 @@ async function main() {
 
     const pageReports = [];
     const discoveredWavUrls = [];
+    const discoveredOggUrls = [];
     for (let i = 0; i < pageUrls.length; i++) {
       const rep = await inspectSinglePage(cdp, pageUrls[i], i, opts, allowedOrigin);
       pageReports.push(rep);
       for (const wav of rep.discoveredWavUrls) {
         if (!discoveredWavUrls.includes(wav)) discoveredWavUrls.push(wav);
+      }
+      for (const ogg of rep.discoveredOggUrls || []) {
+        if (!discoveredOggUrls.includes(ogg)) discoveredOggUrls.push(ogg);
       }
     }
 
@@ -1442,6 +1755,7 @@ async function main() {
         opts.url,
         opts.wav,
         discoveredWavUrls,
+        discoveredOggUrls,
         opts.timeoutMs,
       );
     }
@@ -1455,7 +1769,7 @@ async function main() {
       viewports: opts.viewports.map(v => `${v.width}x${v.height}`),
       passed: allPagesPassed && http206Passed,
       http206: http206Report,
-      pages: pageReports.map(({ discoveredWavUrls: _drop, ...rest }) => rest),
+      pages: pageReports.map(({ discoveredWavUrls: _dropW, discoveredOggUrls: _dropO, ...rest }) => rest),
     };
 
     if (opts.jsonOut) {

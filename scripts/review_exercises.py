@@ -27,7 +27,8 @@ from scripts.manifest_utils import (
     workflow_stage,
 )
 
-ANCHOR = re.compile(r'<a id="(e\d+-\d+)"></a>')
+# Canonical Layer-3 solution anchor (isolated from Layer-1 chapter-end prompt `id="q-eXX-YY"`).
+ANCHOR = re.compile(r'<a\s+id="(e\d+[a-z]?-\d+)"></a>')
 LABELS = {"paper": "纸笔复算", "run": "可执行复现", "transfer": "参数迁移", "proof": "条件证明"}
 
 
@@ -37,7 +38,12 @@ def prompts(directory, *, manifest=None, root=ROOT):
     is_en = directory.name == "chapters_en"
     stage = workflow_stage(m)
 
-    paths: list[Path] = [directory / item["file"] for item in authored_chapters(m)]
+    paths: list[Path] = []
+    for item in authored_chapters(m):
+        ch_path = directory / item["file"]
+        if is_en and stage == "zh_rewrite" and not ch_path.is_file():
+            continue
+        paths.append(ch_path)
     for ex_doc in authored_exercise_docs(m):
         ex_path = exercise_doc_path(ex_doc, english=is_en, root=root)
         if is_en and stage == "zh_rewrite" and not ex_path.is_file():
@@ -49,7 +55,7 @@ def prompts(directory, *, manifest=None, root=ROOT):
         text = path.read_text(encoding="utf-8")
         for match in ANCHOR.finditer(text):
             start = match.end()
-            end = re.search(r"(?m)^<details|^<a id=|^#{1,3} ", text[start:])
+            end = re.search(r"(?m)^<details|^<a\s+id=|^#{1,3} ", text[start:])
             block = text[start:start + end.start()] if end else text[start:]
             key = match[1].upper()
             if key in result or not block.strip():
@@ -82,13 +88,21 @@ def mode_for(prompt, tier):
 
 
 def exercises():
-    zh, en = (prompts(ROOT / directory) for directory in ("chapters", "chapters_en"))
+    manifest = load_manifest()
+    stage = workflow_stage(manifest)
+    zh = prompts(ROOT / "chapters", manifest=manifest)
+    en = prompts(ROOT / "chapters_en", manifest=manifest)
     for module, cli in suites():
         for spec in cli.specs:
             command = f".venv/bin/python -m {module} --exercise {spec.id} --trace"
             for key in spec.textbook_ids or (None,):
                 left = zh.pop(key) if key else None
-                right = en.pop(key) if key else None
+                if not key:
+                    right = None
+                elif stage == "zh_rewrite":
+                    right = en.pop(key, None)
+                else:
+                    right = en.pop(key)
                 mode, basis = mode_for(left["prompt"] if left else None, spec.tier)
                 yield {
                     "book": key, "cli": spec.id, "mode": mode, "label": LABELS[mode],
@@ -98,8 +112,9 @@ def exercises():
                     "extension_command": command if not key else None,
                     "try_zh": spec.try_it_zh, "try_en": spec.try_it_en,
                 }
-    if zh or en:
-        raise ValueError(f"Unmapped prompts: {sorted(set(zh) | set(en))}")
+    unmapped = set(zh) if stage == "zh_rewrite" else (set(zh) | set(en))
+    if unmapped:
+        raise ValueError(f"Unmapped prompts: {sorted(unmapped)}")
 
 
 def verified_exercises(selected=None):
@@ -128,7 +143,11 @@ def verified_exercises(selected=None):
                 yield {
                     "id": key, "book": card["book"], "cli": card["cli"],
                     "mode": card["mode"], "shared_cli": card["shared_cli"],
-                    "source": {lang: card[lang]["source"] for lang in ("zh", "en")} if card["book"] else None,
+                    "source": (
+                        {lang: card[lang]["source"] for lang in ("zh", "en") if card[lang] is not None}
+                        if card["book"]
+                        else None
+                    ),
                     "command": card["primary_command"] or card["extension_command"],
                     **verify_result(key, result),
                 }

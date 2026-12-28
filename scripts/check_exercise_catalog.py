@@ -23,16 +23,30 @@ from scripts.manifest_utils import (
 from scripts.build_markdown_helpers import INLINE_CODE_RE
 from codes.chapters.ch00.cli_runner import to_jsonable
 
-_SINGLE_EQ_TAG_RE = re.compile(r"^(\d+[a-z]?-\d+[a-z]?)$")
+_SINGLE_EQ_TAG_RE = re.compile(r"^(?:(?:\d+[a-z]?|[ABC]|S\d+|H\d+)-\d+[a-z]?)$")
+# Layer-3 solution anchor (canonical exercise ID; never matches Layer-1 prompt `id="q-eXX-YY"`).
+_SOLUTION_ANCHOR_RE = re.compile(r'<a\s+id="(e\d+[a-z]?-\d+)"')
+# Layer-1 chapter-end prompt anchor isolated from Layer-3 solution IDs.
+_PROMPT_ANCHOR_RE = re.compile(r'<a\s+id="q-(e\d+[a-z]?-\d+)"')
 
 
 def suites():
     root = ROOT / "codes/chapters"
     paths = sorted(root.glob("ch*/chapter*.py")) + sorted(root.glob("appendix_*/verify_*.py"))
+    kernels_root = ROOT / "codes/kernels"
+    if kernels_root.is_dir():
+        paths.extend(sorted(kernels_root.glob("**/chapter*.py")))
+        paths.extend(sorted(kernels_root.glob("**/*_exercises.py")))
     for path in paths:
         module_name = ".".join(path.relative_to(ROOT).with_suffix("").parts)
         module = import_module(module_name)
-        cli = module.CLI if hasattr(module, "CLI") else (getattr(module, "build_cli", None) or module._build_cli)()
+        builder = getattr(module, "build_cli", None) or getattr(module, "_build_cli", None)
+        if hasattr(module, "CLI"):
+            cli = module.CLI
+        elif builder is not None:
+            cli = builder()
+        else:
+            continue
         yield module_name, cli
 
 
@@ -53,20 +67,59 @@ def book_records(directory, *, manifest=None, english=None, root=ROOT):
     is_en = (directory.name == "chapters_en") if english is None else bool(english)
     stage = workflow_stage(m)
 
-    paths: list[Path] = [directory / chapter["file"] for chapter in authored_chapters(m)]
+    chapter_paths: list[Path] = []
+    for chapter in authored_chapters(m):
+        ch_path = directory / chapter["file"]
+        if is_en and stage == "zh_rewrite" and not ch_path.is_file():
+            continue
+        chapter_paths.append(ch_path)
+
+    exercise_paths: list[Path] = []
     for ex_doc in authored_exercise_docs(m):
         ex_path = exercise_doc_path(ex_doc, english=is_en, root=root)
         if is_en and stage == "zh_rewrite" and not ex_path.is_file():
             continue
-        paths.append(ex_path)
+        exercise_paths.append(ex_path)
 
     ids, equations = [], set()
-    for path in paths:
+    prompt_ids: list[str] = []
+    chapter_solution_ids: set[str] = set()
+    exercise_solution_ids: set[str] = set()
+
+    for is_exercise_file, path in [
+        *((False, p) for p in chapter_paths),
+        *((True, p) for p in exercise_paths),
+    ]:
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"(?ms)^~~~.*?^~~~|^\x60\x60\x60.*?^\x60\x60\x60", "", text)
-        ids.extend(x.upper() for x in re.findall(r'<a id="(e\d+-\d+)">', text))
+        found_sol = [x.upper() for x in _SOLUTION_ANCHOR_RE.findall(text)]
+        ids.extend(found_sol)
+        if is_exercise_file:
+            exercise_solution_ids.update(found_sol)
+        else:
+            chapter_solution_ids.update(found_sol)
+            prompt_ids.extend(x.upper() for x in _PROMPT_ANCHOR_RE.findall(text))
         text = INLINE_CODE_RE.sub("", text)
         equations.update(_extract_tags_from_text(text))
+
+    # Enforce Layer-1 (`q-eXX-YY`) vs Layer-3 (`eXX-YY`) isolation contract when prompts are present.
+    overlap = sorted(chapter_solution_ids & exercise_solution_ids)
+    if overlap:
+        raise ValueError(
+            "Layer-1/Layer-3 anchor collision: chapter files must use id='q-eXX-YY' instead of "
+            f"reusing Layer-3 solution anchor id='eXX-YY': {overlap}"
+        )
+    if prompt_ids:
+        prompt_counts = Counter(prompt_ids)
+        dup_prompts = sorted(k for k, v in prompt_counts.items() if v > 1)
+        if dup_prompts:
+            raise ValueError(f"Duplicate Layer-1 prompt anchors (q-eXX-YY): {dup_prompts}")
+        id_set = set(ids)
+        dangling = sorted(k for k in prompt_counts if k not in id_set)
+        if dangling and not (is_en and stage == "zh_rewrite"):
+            raise ValueError(
+                f"Layer-1 prompt anchors q-eXX-YY missing corresponding Layer-3 eXX-YY solutions: {dangling}"
+            )
     return Counter(ids), equations
 
 
@@ -86,13 +139,14 @@ def expand_reference(ref):
 
 def check(execute=False, *, strict_equations=False):
     manifest = load_manifest()
+    stage = workflow_stage(manifest)
     zh, tags = book_records(ROOT / "chapters", manifest=manifest, english=False)
     en, en_tags = book_records(ROOT / "chapters_en", manifest=manifest, english=True)
-    stage = workflow_stage(manifest)
-    if zh != en:
-        raise ValueError("Bilingual exercise inventory differs")
-    if tags != en_tags and stage != "zh_rewrite":
-        raise ValueError("Bilingual exercise or equation inventory differs")
+    if stage != "zh_rewrite":
+        if zh != en:
+            raise ValueError("Bilingual exercise inventory differs")
+        if tags != en_tags:
+            raise ValueError("Bilingual exercise or equation inventory differs")
     mapped, cli_keys, failures, equation_warnings = Counter(), set(), [], []
     for module, cli in suites():
         for spec in cli.specs:
@@ -142,6 +196,7 @@ def check(execute=False, *, strict_equations=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Run catalog inventory validation (default mode).")
     parser.add_argument("--run", action="store_true", help="Execute both languages and check whole-suite JSON.")
     parser.add_argument(
         "--strict-equations",

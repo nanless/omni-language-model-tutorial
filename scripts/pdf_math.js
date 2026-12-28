@@ -53,7 +53,55 @@ const englishLabels = {
   "每秒槽位数": "slots per second", "细锯齿": "fine harmonics",
   "编码": "encode", "解码": "decode", "词义": "lexical meaning",
   "语料小时": "corpus hours", "轴转置": "axis transpose", "适配器": "adapter",
-  "门控": "gating", "隐式格点": "implicit grid"
+  "门控": "gating", "隐式格点": "implicit grid",
+  "稀疏专家": "sparse MoE", "残余回声": "residual echo", "附和": "backchannel",
+  "插话": "barge in", "帧移": "frame shift", "音素": "phoneme",
+  "共振峰": "formant", "混响": "reverberation", "伪造": "spoof",
+  "水印": "watermark", "方言": "dialect", "熵": "entropy",
+  "先验": "prior", "后验": "posterior", "去噪": "denoising",
+  "掩码": "mask", "置信度": "confidence", "对齐": "alignment",
+  "增益": "gain", "基频": "fundamental frequency", "语速": "speaking rate",
+  "情绪": "emotion", "停顿": "pause", "抢话": "interruption",
+  "静默": "silence", "信噪比": "signal to noise ratio", "吞吐": "throughput",
+  "并发": "concurrency", "路由": "routing", "策略": "policy",
+  "参考": "reference", "旧策略": "old policy", "新策略": "new policy",
+  "参考策略": "reference policy", "回声": "echo", "打断": "barge in",
+  "轮次": "turn", "话轮": "turn", "帧长": "frame length",
+  "窗长": "window length", "步长": "step size", "频带": "frequency band",
+  "梅尔": "mel", "梅尔谱": "mel spectrogram", "声谱": "spectrogram",
+  "语谱": "spectrogram", "能量": "energy", "功率": "power",
+  "相位": "phase", "幅度": "magnitude", "幅值": "amplitude",
+  "时延": "latency", "首字延迟": "time to first token", "首包延迟": "time to first audio",
+  "吞吐量": "throughput", "词错率": "word error rate", "字错率": "character error rate",
+  "等错率": "equal error rate", "阈值": "threshold", "惩罚": "penalty",
+  "正则": "regularization", "损失": "loss", "梯度": "gradient",
+  "权重": "weight", "偏置": "bias", "缩放": "scaling",
+  "归一化": "normalization", "注意力": "attention", "投影": "projection",
+  "融合": "fusion", "多模态": "multimodal", "视觉": "vision",
+  "图像": "image", "语义": "semantic", "声学": "acoustic",
+  "副语言": "paralinguistic", "韵律": "prosody", "音高": "pitch",
+  "音色": "timbre", "口音": "accent", "人声": "vocal",
+  "背景": "background", "音乐": "music", "音效": "sound effect",
+  "空间": "spatial", "方位": "azimuth", "距离": "distance",
+  "阵列": "array", "波束": "beam", "降噪": "noise suppression",
+  "分离": "separation", "增强": "enhancement", "重建": "reconstruction",
+  "合成": "synthesis", "克隆": "cloning", "伪造检测": "spoofing detection",
+  "隐私": "privacy", "匿名化": "anonymization", "护栏": "guardrail",
+  "拒绝": "refusal", "合规": "compliance", "安全": "safety",
+  "对抗": "adversarial", "扰动": "perturbation", "专家": "expert",
+  "稀疏": "sparse", "激活": "activation", "剪枝": "pruning",
+  "蒸馏": "distillation", "微调": "fine tuning", "预训练": "pretraining",
+  "后训练": "post training", "偏好": "preference", "基线": "baseline",
+  "温度": "temperature", "剪裁": "clipping", "交叉熵": "cross entropy",
+  "散度": "divergence", "互信息": "mutual information", "似然": "likelihood",
+  "期望": "expectation", "标准差": "standard deviation", "中位数": "median",
+  "分位数": "quantile", "余弦": "cosine", "边界": "boundary",
+  "约束": "constraint", "条件": "condition", "联合": "joint",
+  "边缘": "marginal", "最优": "optimal", "近似": "approximate",
+  "精确": "exact", "理论": "theoretical", "实测": "measured",
+  "最大": "maximum", "最小": "minimum", "上限": "upper bound",
+  "下限": "lower bound", "批次": "batch", "批大小": "batch size",
+  "检测": "detection", "分类": "classification"
 };
 
 function englishFormulaSpeech(rawSpeech, identity) {
@@ -69,9 +117,19 @@ function englishFormulaSpeech(rawSpeech, identity) {
 
 (function () {
   "use strict";
+  function resolveMathJaxBase() {
+    const meta = typeof document !== "undefined"
+      ? document.querySelector('meta[name="omni-repo-root"]')
+      : null;
+    const raw = meta ? (meta.getAttribute("content") || "").trim() : "";
+    if (!raw) return "../scripts/vendor/mathjax-3.2.2/";
+    if (/^\/+$/.test(raw)) return "/scripts/vendor/mathjax-3.2.2/";
+    return raw.replace(/\/+$/, "") + "/scripts/vendor/mathjax-3.2.2/";
+  }
   async function verifyAssetBytes(hashes) {
+    const mathjaxBase = resolveMathJaxBase();
     for (const [name, expected] of Object.entries(hashes)) {
-      const url = new URL("../scripts/vendor/mathjax-3.2.2/" + name, location.href);
+      const url = new URL(mathjaxBase + name, location.href);
       const bytes = await new Promise((resolve, reject) => {
         const request = new XMLHttpRequest();
         request.open("GET", url.href); request.responseType = "arraybuffer";
@@ -610,12 +668,38 @@ function englishFormulaSpeech(rawSpeech, identity) {
       svg.style.height = (rect.height * ratio).toFixed(2) + "px";
     }
     await repeatTableHeaderMath(staged);
+    // 4. Lightweight read-only overflow observation scan (does not mutate layout).
+    const bodyRect = document.body.getBoundingClientRect();
+    const overflowLimit = bodyRect.right + 1.5;
+    const overflowElements = [];
+    const overflowSel = 'table, pre, img, svg, mjx-container[display="true"], .vol-glossary-card-page';
+    for (const el of document.querySelectorAll(overflowSel)) {
+      const tag = el.tagName.toLowerCase();
+      if (tag === "svg" && el.parentElement && el.parentElement.closest('svg, mjx-container[display="true"]')) {
+        continue;
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      if (rect.right > overflowLimit) {
+        overflowElements.push({
+          tag,
+          id: el.id || "",
+          className: typeof el.className === "string" ? el.className : (el.getAttribute("class") || ""),
+          right: +rect.right.toFixed(2),
+          bodyRight: +bodyRect.right.toFixed(2),
+          overflowPx: +(rect.right - bodyRect.right).toFixed(2),
+          width: +rect.width.toFixed(2),
+        });
+      }
+    }
+    window.__pdfOverflowElements = overflowElements;
+    document.documentElement.dataset.pdfOverflowCount = String(overflowElements.length);
     window.__pdfMathReady = seen.size;
     document.documentElement.dataset.pdfMathReady = String(seen.size);
     return seen.size;
   }
   window.MathJax = {
-    loader: {paths: {sre: "../scripts/vendor/mathjax-3.2.2/sre/mathmaps"},
+    loader: {paths: {sre: resolveMathJaxBase() + "sre/mathmaps"},
       load: ["a11y/sre", "[tex]/boldsymbol"]},
     tex: {inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]],
       packages: {"[+]": ["boldsymbol"], "[-]": ["noundefined"]}},

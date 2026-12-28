@@ -29,7 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import build_pdf, build_pdf_en, verify_phase2_conservation as vpc
-from scripts.manifest_utils import edition_cutoff_date
+from scripts.manifest_utils import active_volume_keys, edition_cutoff_date, load_manifest
 
 _TEX_TEXT_MODE_CMDS = frozenset({
     "text", "textrm", "textbf", "textit", "texttt", "textup", "textsf", "textnormal",
@@ -411,7 +411,14 @@ def run_readonly_edition_preflight(
 ) -> dict[str, object]:
     """Build combined HTML in memory (zero disk writes) across all volumes and verify TeX + Han labels + MathJax 3.2.2 Node."""
     build_pdf.check_mathjax_assets()
-    target_vols = tuple(volumes) if volumes is not None else build_pdf.THREE_VOLUME_KEYS
+    if volumes is not None:
+        target_vols = tuple(volumes)
+    else:
+        manifest = load_manifest(ROOT)
+        active_vols = active_volume_keys(manifest)
+        if not active_vols:
+            raise RuntimeError("No active pdf_volumes found in scripts/book_manifest.json")
+        target_vols = tuple(active_vols)
     per_volume: dict[str, dict[str, object]] = {}
     total_spans = 0
     total_unique = 0

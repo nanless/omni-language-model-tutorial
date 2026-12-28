@@ -4,8 +4,9 @@
 Scans every `.wav` under `codes/` and `assets/` (including all 23 v2 audio assets under
 `assets/audio/v2/hero/*.wav` and `assets/audio/v2/scenes/*.wav`, covering 162 WAVs total)
 using `wave` + `struct` (zero third-party dependencies), computes 160 normalized peak
-integers in `[0..100]`, and writes a compact JSON catalog at `assets/audio/audio_peaks.json`
-(< 180 KiB) for Web Canvas waveform scrubbing.
+integers in `[0..100]`, optionally merges precomputed Opus peaks from
+`assets/audio/real_bench/audio_peaks_opus.json` when non-empty, and writes a compact JSON
+catalog at `assets/audio/audio_peaks.json` (< 256 KiB) for Web Canvas waveform scrubbing.
 
 Strictly isolated from PDF generation.
 
@@ -24,8 +25,9 @@ import wave
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = Path("assets/audio/audio_peaks.json")
+DEFAULT_OPUS_PEAKS = Path("assets/audio/real_bench/audio_peaks_opus.json")
 DEFAULT_BINS = 160
-MAX_OUTPUT_BYTES = 180 * 1024  # 180 KiB hard ceiling
+MAX_OUTPUT_BYTES = 256 * 1024  # 256 KiB hard ceiling (262144 bytes)
 SCAN_DIRS = ("codes", "assets")
 V2_AUDIO_SUBDIRS = ("assets/audio/v2/hero", "assets/audio/v2/scenes")
 
@@ -169,13 +171,95 @@ def discover_wav_files(root: Path) -> list[Path]:
     return wavs
 
 
-def build_audio_peaks_payload(root: Path = DEFAULT_ROOT, num_bins: int = DEFAULT_BINS) -> dict[str, object]:
+def load_opus_peaks(
+    root: Path = DEFAULT_ROOT,
+    opus_peaks_path: Path = DEFAULT_OPUS_PEAKS,
+    num_bins: int = DEFAULT_BINS,
+) -> dict[str, dict[str, object]]:
+    """Load precomputed Opus peak envelopes from `assets/audio/real_bench/audio_peaks_opus.json`.
+
+    Returns an empty dict when the catalog is absent or its `peaks` mapping is empty so
+    the generated `assets/audio/audio_peaks.json` stays bit-identical to the WAV baseline.
+    """
+    resolved = opus_peaks_path if opus_peaks_path.is_absolute() else (root / opus_peaks_path)
+    if not resolved.is_file():
+        return {}
+    data = json.loads(resolved.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Opus peaks catalog must be a JSON object: {resolved}")
+    raw_peaks = data.get("peaks")
+    if raw_peaks is None:
+        return {}
+    if not isinstance(raw_peaks, dict):
+        raise ValueError(f"Opus peaks catalog `peaks` must be a JSON object: {resolved}")
+    if not raw_peaks:
+        return {}
+
+    declared_bins = data.get("num_bins")
+    if declared_bins is not None and (
+        not isinstance(declared_bins, int) or isinstance(declared_bins, bool) or declared_bins != num_bins
+    ):
+        raise ValueError(
+            f"Opus peaks catalog num_bins={declared_bins!r} does not match expected num_bins={num_bins}"
+        )
+
+    merged: dict[str, dict[str, object]] = {}
+    for rel_key, entry in sorted(raw_peaks.items()):
+        if not isinstance(rel_key, str) or not rel_key.strip():
+            raise ValueError(f"Invalid Opus peaks key in {resolved}: {rel_key!r}")
+        if isinstance(entry, dict):
+            bins = entry.get("peaks")
+            duration_sec = entry.get("duration_sec", 0.0)
+            sample_rate = entry.get("sample_rate", 48000)
+            channels = entry.get("channels", 1)
+        elif isinstance(entry, list):
+            bins = entry
+            duration_sec = 0.0
+            sample_rate = 48000
+            channels = 1
+        else:
+            raise ValueError(f"Opus peaks entry for {rel_key!r} must be a dict or list")
+
+        if not isinstance(bins, list) or len(bins) != num_bins:
+            raise ValueError(
+                f"Opus peaks for {rel_key!r} must have {num_bins} bins "
+                f"(got {len(bins) if isinstance(bins, list) else type(bins).__name__})"
+            )
+        norm_bins: list[int] = []
+        for idx, val in enumerate(bins):
+            if not isinstance(val, int) or isinstance(val, bool) or not (0 <= val <= 100):
+                raise ValueError(f"Opus peak bin {idx} for {rel_key!r} must be int in [0..100], got {val!r}")
+            norm_bins.append(val)
+
+        merged[rel_key] = {
+            "duration_sec": round(float(duration_sec), 4),
+            "sample_rate": int(sample_rate),
+            "channels": int(channels),
+            "peaks": norm_bins,
+        }
+    return merged
+
+
+def build_audio_peaks_payload(
+    root: Path = DEFAULT_ROOT,
+    num_bins: int = DEFAULT_BINS,
+    opus_peaks_path: Path = DEFAULT_OPUS_PEAKS,
+) -> dict[str, object]:
     """Build the full audio peaks JSON dictionary for the repository."""
     wavs = discover_wav_files(root)
     files_map: dict[str, dict[str, object]] = {}
     for wav_path in wavs:
         rel_key = wav_path.relative_to(root).as_posix()
         files_map[rel_key] = extract_wav_peaks(wav_path, num_bins=num_bins)
+
+    opus_map = load_opus_peaks(root=root, opus_peaks_path=opus_peaks_path, num_bins=num_bins)
+    if opus_map:
+        for rel_key, entry in opus_map.items():
+            if rel_key in files_map:
+                raise ValueError(f"Duplicate audio peaks key between WAV and Opus catalogs: {rel_key}")
+            files_map[rel_key] = entry
+        files_map = dict(sorted(files_map.items()))
+
     return {
         "version": 1,
         "num_bins": int(num_bins),
@@ -205,6 +289,12 @@ def main(argv: list[str] | None = None) -> int:
         help=f"Output JSON path relative to root or absolute (default: {DEFAULT_OUTPUT})",
     )
     parser.add_argument(
+        "--opus-peaks",
+        type=Path,
+        default=DEFAULT_OPUS_PEAKS,
+        help=f"Optional Opus peaks catalog relative to root or absolute (default: {DEFAULT_OPUS_PEAKS})",
+    )
+    parser.add_argument(
         "--bins",
         type=int,
         default=DEFAULT_BINS,
@@ -213,13 +303,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify existing JSON matches fresh extraction and stays < 180 KiB without modifying disk.",
+        help="Verify existing JSON matches fresh extraction and stays < 256 KiB without modifying disk.",
     )
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
     out_path = args.output if args.output.is_absolute() else (root / args.output)
-    payload = build_audio_peaks_payload(root=root, num_bins=args.bins)
+    payload = build_audio_peaks_payload(
+        root=root,
+        num_bins=args.bins,
+        opus_peaks_path=args.opus_peaks,
+    )
     encoded = serialize_compact_json(payload)
     size_bytes = len(encoded)
 
@@ -243,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(
             f"OK: {out_path.relative_to(root).as_posix()} verified "
-            f"({payload['count']} WAVs, {args.bins} bins, {size_bytes} bytes / {size_bytes / 1024:.2f} KiB)"
+            f"({payload['count']} clips, {args.bins} bins, {size_bytes} bytes / {size_bytes / 1024:.2f} KiB)"
         )
         return 0
 
@@ -251,8 +345,8 @@ def main(argv: list[str] | None = None) -> int:
     out_path.write_bytes(encoded)
     rel_out = out_path.relative_to(root).as_posix() if out_path.is_relative_to(root) else str(out_path)
     print(
-        f"Wrote {rel_out}: {payload['count']} WAVs, {args.bins} bins/file, "
-        f"{size_bytes} bytes ({size_bytes / 1024:.2f} KiB < 180 KiB)"
+        f"Wrote {rel_out}: {payload['count']} clips, {args.bins} bins/file, "
+        f"{size_bytes} bytes ({size_bytes / 1024:.2f} KiB < 256 KiB)"
     )
     return 0
 

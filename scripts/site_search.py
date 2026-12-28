@@ -49,7 +49,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 
 SCHEMA_VERSION = 2
-CHAPTER_TEXT_LIMIT = 480
+CHAPTER_TEXT_LIMIT = 360
 HANDBOOK_TEXT_LIMIT = 300
 EXERCISE_TEXT_LIMIT = 240
 INDEX_FILENAME = "search_index.js"
@@ -66,9 +66,55 @@ MIN_CHAPTERS = 26
 MIN_HANDBOOKS = 8
 MIN_GLOSSARY_TERMS = 151
 MIN_EXERCISES = 338
-MIN_LABS = 17
 MIN_ARCHITECTURES = 59
 MIN_QA_ITEMS = 96
+
+
+def min_active_labs(
+    manifest: dict[str, Any] | None = None,
+    *,
+    root: Path = ROOT,
+) -> int:
+    """Compute the minimum active interactive lab/micro-simulator count from ``book_manifest.json``.
+
+    Compatible with both v2 (17 active tools) and v3 (14 active tools after 4 retired redirects).
+    """
+    from scripts.manifest_utils import (
+        authored_labs,
+        authored_micro_simulators,
+        is_v3_active,
+        load_manifest,
+        retired_lab_redirects,
+    )
+
+    try:
+        data = manifest if manifest is not None else load_manifest(root=root)
+    except Exception:
+        return 14
+
+    retired_names = (
+        {Path(k).name for k in retired_lab_redirects(data).keys()}
+        if is_v3_active(data)
+        else set()
+    )
+    active = [
+        item
+        for item in (*authored_labs(data), *authored_micro_simulators(data))
+        if isinstance(item, dict)
+        and item.get("file")
+        and Path(str(item["file"])).name not in retired_names
+    ]
+    if active:
+        return len(active)
+    v3_floors = (data.get("v3_architecture") or {}).get("quality_floors_v3")
+    if is_v3_active(data) and isinstance(v3_floors, dict):
+        bl = int(v3_floors.get("min_browser_labs", 6))
+        ms = int(v3_floors.get("min_micro_simulators", 8))
+        return bl + ms
+    return 14
+
+
+MIN_LABS = min_active_labs()
 
 # Forbidden URL schemes/substrings in offline bundles.
 FORBIDDEN_URL_SCHEMES = (
@@ -3682,9 +3728,23 @@ def build_search_index_payload(
         gl_bundle = site_data_bundle.parse_glossary_bundle_data(manifest, root=root)
 
     if gl_bundle is not None:
+        from scripts.manifest_utils import all_appendix_entries
+
+        app_entries = all_appendix_entries(manifest)
+        app_a_entry = next(
+            (e for e in app_entries if str(e.get("id") or "").lower() == "appendix_a"),
+            app_entries[0] if app_entries else None,
+        )
+        app_a_html = str(app_a_entry.get("html") or "") if isinstance(app_a_entry, dict) else ""
+        app_a_sec = ""
+        if app_a_html:
+            m_app_num = re.match(r"^(\d+)_", app_a_html)
+            app_a_sec = str(int(m_app_num.group(1))) if m_app_num else "a"
+
         for sym in gl_bundle.get("symbols", []):
-            sym_url = f"glossary.html#{sym['id']}" if has_glossary_page else "21_appendix-symbols-math.html#sec-21-1-3"
-            if not has_glossary_page and "21_appendix-symbols-math.html" not in ids_by_file:
+            sym_fallback = f"{app_a_html}#sec-{app_a_sec}-1-3" if app_a_html else "index.html"
+            sym_url = f"glossary.html#{sym['id']}" if has_glossary_page else sym_fallback
+            if not has_glossary_page and (not app_a_html or app_a_html not in ids_by_file):
                 sym_url = "index.html"
             sym_label = _clean_field(sym.get("symbol_tex") or sym.get("symbol") or "") or _clean_field(sym.get("symbol") or "")
             sym_meaning_clean = _clean_field(sym.get("meaning") or "")
@@ -3713,8 +3773,9 @@ def build_search_index_payload(
             )
             counts["glossary"] += 1
         for col in gl_bundle.get("collisions", []):
-            col_url = f"glossary.html#{col['id']}" if has_glossary_page else "21_appendix-symbols-math.html#sec-21-1-2"
-            if not has_glossary_page and "21_appendix-symbols-math.html" not in ids_by_file:
+            col_fallback = f"{app_a_html}#sec-{app_a_sec}-1-2" if app_a_html else "index.html"
+            col_url = f"glossary.html#{col['id']}" if has_glossary_page else col_fallback
+            if not has_glossary_page and (not app_a_html or app_a_html not in ids_by_file):
                 col_url = "index.html"
             col_sym = _clean_field(col.get("symbol_tex") or col.get("symbol") or "")
             col_conflict = _clean_field(col.get("conflict") or "")
@@ -4020,6 +4081,8 @@ def build_search_index_payload(
         hub_title = _clean_field(
             labs_parsed.page_title or ("Labs Hub · Browser Tools, Micro-Toys & Audio Pack v2" if english else "实验中心 · 浏览器实验室、微玩具与听诊室")
         )
+        active_lab_count = len(lab_records) if lab_records else min_active_labs(manifest, root=root)
+        active_toy_count = len([t for t in (manifest.get("micro_toys") or []) if isinstance(t, dict) and t.get("authored", True)]) or 14
         entries.append(
             {
                 "id": "lab:hub:index",
@@ -4035,9 +4098,9 @@ def build_search_index_payload(
                 ),
                 "text": _truncate_text(
                     _clean_field(
-                        "All 17 zero-install interactive browser labs, 14 audible-collapse micro-toys, and the Audio Pack v2 Listening Room."
+                        f"All {active_lab_count} zero-install interactive browser labs, {active_toy_count} audible-collapse micro-toys, and the Audio Pack v2 Listening Room."
                         if english
-                        else "汇总全书 17 枚零安装交互浏览器实验室、14 套 Karpathy 式可听崩塌微玩具与 Audio Pack v2 实听诊室。"
+                        else f"汇总全书 {active_lab_count} 枚零安装交互浏览器实验室、{active_toy_count} 套 Karpathy 式可听崩塌微玩具与 Audio Pack v2 实听诊室。"
                     ),
                     320,
                 ),
@@ -4313,8 +4376,9 @@ def verify_search_assets(
         errs.append(
             f"[site_search] handbook_section count {counts.get('handbook_section', 0)} < {MIN_HANDBOOKS}"
         )
-    if counts.get("lab", 0) < MIN_LABS:
-        errs.append(f"[site_search] lab count {counts.get('lab', 0)} < {MIN_LABS}")
+    expected_min_labs = min_active_labs(manifest, root=root)
+    if counts.get("lab", 0) < expected_min_labs:
+        errs.append(f"[site_search] lab count {counts.get('lab', 0)} < {expected_min_labs}")
     arch_ssot_path = root / "schema" / "architectures_ssot.json"
     if arch_ssot_path.is_file():
         try:

@@ -2,8 +2,9 @@
 """Zero-dependency local HTTP static file server with RFC 9110 §14.2 206 Partial Content support.
 
 Designed for previewing the offline `omni-language-model-tutorial` course site (`site/` and `site_en/`)
-with full audio seek/range scrubbing across all 139 WAV clips and cross-directory asset access
-(`figures/`, `codes/`, `assets/`, `scripts/vendor/mathjax-3.2.2/`, `dist/`).
+with full audio seek/range scrubbing across WAV and OGG/Opus clips and cross-directory asset access
+(`figures/`, `figures/papers/`, `codes/`, `assets/`, `assets/audio/real_bench/`,
+`docs/extensions/`, `ecosystem/`, `scripts/vendor/mathjax-3.2.2/`, `dist/PDF_MANIFEST.json`).
 
 Usage:
     python3 scripts/serve_site.py
@@ -37,6 +38,24 @@ if str(_DEFAULT_ROOT) not in sys.path:
 
 _GUIDE_RENDER_CACHE: dict[tuple[str, int], bytes] = {}
 _GUIDE_RENDER_LOCK = threading.Lock()
+
+# Documented repository-relative directories and manifest paths supported for local preview.
+PREVIEW_ASSET_PATHS: tuple[str, ...] = (
+    "site",
+    "site_en",
+    "figures",
+    "figures/papers",
+    "figures_en",
+    "codes",
+    "assets",
+    "assets/audio/real_bench",
+    "docs",
+    "docs/extensions",
+    "ecosystem",
+    "schema",
+    "scripts/vendor/mathjax-3.2.2",
+    "dist/PDF_MANIFEST.json",
+)
 
 EXPLICIT_MIME_TYPES: dict[str, str] = {
     ".html": "text/html; charset=utf-8",
@@ -271,23 +290,61 @@ class SiteRangeRequestHandler(SimpleHTTPRequestHandler):
         return location
 
     def _try_render_guide_in_memory(self, resolved_path: str) -> tuple[bytes, float] | None:
-        """Render /docs/<stem>.html on demand from docs/<stem>.md to match staged GitHub Pages."""
+        """Render /docs/<stem>.html, /docs/extensions/<stem>.html, or /ecosystem/<stem>.html on demand."""
         target = Path(resolved_path)
         try:
             rel = target.relative_to(self._serve_root)
         except ValueError:
             return None
-        if len(rel.parts) != 2 or rel.parts[0] != "docs" or not rel.parts[1].endswith(".html"):
+        if not rel.parts or not rel.parts[-1].endswith(".html"):
             return None
-        stem = rel.parts[1][:-5]
-        try:
-            from scripts import stage_pages
-        except Exception:
+
+        if len(rel.parts) == 2 and rel.parts[0] == "docs":
+            stem = rel.parts[1][:-5]
+            try:
+                from scripts import stage_pages
+            except Exception:
+                return None
+            if stem not in stage_pages.GUIDES:
+                return None
+            md_path = (self._serve_root / "docs" / f"{stem}.md").resolve()
+            if not md_path.is_relative_to(self._serve_root) or not md_path.is_file():
+                return None
+            st = md_path.stat()
+            cache_key = (str(md_path), st.st_mtime_ns)
+            with _GUIDE_RENDER_LOCK:
+                cached = _GUIDE_RENDER_CACHE.get(cache_key)
+            if cached is not None:
+                return cached, st.st_mtime
+            html = stage_pages.render_guide_html(
+                stem,
+                base_dir=self._serve_root,
+                strict_evidence_search=False,
+            )
+            payload = html.encode("utf-8")
+            with _GUIDE_RENDER_LOCK:
+                for old_key in [k for k in _GUIDE_RENDER_CACHE if k[0] == str(md_path)]:
+                    _GUIDE_RENDER_CACHE.pop(old_key, None)
+                _GUIDE_RENDER_CACHE[cache_key] = payload
+            return payload, st.st_mtime
+
+        if (
+            (len(rel.parts) == 3 and rel.parts[0] == "docs" and rel.parts[1] == "extensions")
+            or (len(rel.parts) == 2 and rel.parts[0] == "ecosystem")
+        ):
+            return self._try_render_markdown_subpage_in_memory(rel)
+        return None
+
+    def _try_render_markdown_subpage_in_memory(self, rel: Path) -> tuple[bytes, float] | None:
+        """Render docs/extensions/<stem>.html or ecosystem/<stem>.html from its sibling .md file."""
+        stem = rel.parts[-1][:-5]
+        md_rel = rel.with_name(f"{stem}.md")
+        md_path = (self._serve_root / md_rel).resolve()
+        if not md_path.is_relative_to(self._serve_root):
             return None
-        if stem not in stage_pages.GUIDES:
+        if any(part.startswith(".") for part in md_path.relative_to(self._serve_root).parts):
             return None
-        md_path = (self._serve_root / "docs" / f"{stem}.md").resolve()
-        if not md_path.is_relative_to(self._serve_root) or not md_path.is_file():
+        if not md_path.is_file():
             return None
         st = md_path.stat()
         cache_key = (str(md_path), st.st_mtime_ns)
@@ -295,10 +352,41 @@ class SiteRangeRequestHandler(SimpleHTTPRequestHandler):
             cached = _GUIDE_RENDER_CACHE.get(cache_key)
         if cached is not None:
             return cached, st.st_mtime
-        html = stage_pages.render_guide_html(
-            stem,
-            base_dir=self._serve_root,
-            strict_evidence_search=False,
+
+        try:
+            from html import escape as html_escape
+            from scripts import stage_pages
+            from scripts.build_site import SITE_CSS, enhance_tables, render_markdown
+        except Exception:
+            return None
+
+        raw_md = md_path.read_text(encoding="utf-8")
+        is_en = stem.endswith("_EN") or stem.endswith("-en")
+        language = "en" if is_en else "zh-CN"
+        depth = len(rel.parts) - 1
+        rel_prefix = "../" * depth
+        title = stem
+        for ln in raw_md.splitlines():
+            stripped = ln.strip()
+            if stripped.startswith("# "):
+                title = stripped[2:].strip()
+                break
+        body = enhance_tables(render_markdown(raw_md), english=is_en)
+        topbar = stage_pages.GUIDE_TOPBAR_HTML_EN if is_en else stage_pages.GUIDE_TOPBAR_HTML
+        if rel_prefix != "../":
+            topbar = topbar.replace('href="../', f'href="{rel_prefix}')
+        html = (
+            f'<!doctype html><html lang="{language}" data-asset-prefix="{rel_prefix}"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{html_escape(title)}</title>'
+            + stage_pages.THEME_INIT_SCRIPT
+            + '<style>' + SITE_CSS + stage_pages.GUIDE_CHROME_CSS + '</style>'
+            '<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]}}</script>'
+            f'<script defer src="{rel_prefix}scripts/vendor/mathjax-3.2.2/tex-svg.js"></script></head><body>'
+            + topbar
+            + '<main class="main">' + body + '</main>'
+            + stage_pages.GUIDE_THEME_TOGGLE_SCRIPT
+            + '</body></html>'
         )
         payload = html.encode("utf-8")
         with _GUIDE_RENDER_LOCK:

@@ -542,28 +542,68 @@ def lint_file(
     )
 
 
-def _expand_files(raw_paths: list[str] | None) -> list[Path]:
+def _is_english_suffixed_md(path: Path) -> bool:
+    stem_u = path.stem.upper()
+    return stem_u.endswith("_EN") or path.name.lower().endswith(".en.md")
+
+
+def _expand_files(raw_paths: list[str] | None, *, all_en: bool = False) -> list[Path]:
     if not raw_paths:
-        en_dir = ROOT / "chapters_en"
-        return sorted(en_dir.glob("*.md")) if en_dir.is_dir() else []
+        if all_en:
+            raw_paths = [
+                "chapters_en",
+                "exercises_en",
+                "codes/chapters/ch00/research_en",
+                "ecosystem/*_EN.md",
+                "docs/extensions/*_EN.md",
+            ]
+        else:
+            en_dir = ROOT / "chapters_en"
+            return [p for p in sorted(en_dir.glob("*.md")) if not p.name.startswith("._")] if en_dir.is_dir() else []
+
     files: list[Path] = []
     seen: set[Path] = set()
+
+    def _add_file(candidate: Path) -> None:
+        if candidate.name.startswith("._"):
+            return
+        rp = candidate.resolve()
+        if rp not in seen:
+            seen.add(rp)
+            files.append(candidate)
+
     for item in raw_paths:
+        if any(ch in item for ch in ("*", "?", "[")):
+            matches = sorted(Path.cwd().glob(item))
+            if not matches:
+                matches = sorted(ROOT.glob(item))
+            for m in matches:
+                if m.is_file():
+                    _add_file(m)
+            continue
+
         p = Path(item)
         if not p.is_absolute():
             cand = Path.cwd() / p
-            p = cand if cand.exists() else ROOT / p
+            if cand.exists():
+                p = cand
+            elif (ROOT / p).exists():
+                p = ROOT / p
+            elif item.rstrip("/") == "research_en" and (ROOT / "codes/chapters/ch00/research_en").is_dir():
+                p = ROOT / "codes/chapters/ch00/research_en"
+            else:
+                p = ROOT / p
+
         if p.is_dir():
-            for child in sorted(p.glob("*.md")):
-                rp = child.resolve()
-                if rp not in seen:
-                    seen.add(rp)
-                    files.append(child)
+            children = [c for c in sorted(p.glob("*.md")) if not c.name.startswith("._")]
+            if not p.name.endswith("_en"):
+                en_children = [c for c in children if _is_english_suffixed_md(c)]
+                if en_children and len(en_children) < len(children):
+                    children = en_children
+            for child in children:
+                _add_file(child)
         else:
-            rp = p.resolve()
-            if rp not in seen:
-                seen.add(rp)
-                files.append(p)
+            _add_file(p)
     return files
 
 
@@ -592,7 +632,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--files",
         nargs="+",
-        help="Markdown files or directories to lint (default: chapters_en/*.md).",
+        help=(
+            "Markdown files, directories, or glob patterns to lint "
+            "(supports chapters_en/, exercises_en/, research_en/, ecosystem/*_EN.md, docs/extensions/*_EN.md; "
+            "default: chapters_en/*.md)."
+        ),
+    )
+    parser.add_argument(
+        "--all-en",
+        action="store_true",
+        help="Lint all English tutorial docs (chapters_en, exercises_en, research_en, ecosystem/*_EN.md, docs/extensions/*_EN.md).",
     )
     parser.add_argument(
         "--strict",
@@ -641,7 +690,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    targets = _expand_files(args.files)
+    targets = _expand_files(args.files, all_en=args.all_en)
     if not targets:
         print("prose_lint_en: no target Markdown files found.", file=sys.stderr)
         return 2

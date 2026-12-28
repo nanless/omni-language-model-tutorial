@@ -26,7 +26,14 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import authored_chapters, chapter_file_prefix, load_manifest
+from scripts.manifest_utils import (
+    authored_chapters,
+    authored_exercise_docs,
+    chapter_file_prefix,
+    is_v3_active,
+    load_manifest,
+    v3_equation_prefix_regex,
+)
 
 try:
     from scripts.build_markdown_helpers import code_block_ranges, math_punctuation_issues
@@ -200,6 +207,58 @@ EN_ABBR_RE = re.compile(
     r"Ch\.|App\.|Tab\.|No\.|Dr\.|Mr\.|Prof\.|vs\.)",
     re.IGNORECASE,
 )
+
+BUILTIN_RETIRED_ACRONYMS: tuple[str, ...] = ("ASB",)
+
+FORBIDDEN_ZH_ML_TERMS: tuple[str, ...] = (
+    "词元",
+    "分词器",
+    "屋顶线",
+    "预填充",
+    "奖励黑客",
+    "批大小",
+    "反义采样",
+    "曝光偏差",
+)
+FORBIDDEN_ZH_ML_TERMS_RE = re.compile("|".join(re.escape(t) for t in FORBIDDEN_ZH_ML_TERMS))
+_QUOTED_FORBIDDEN_ZH_RE = re.compile(
+    r"""(?:["'“‘「『])(?:"""
+    + "|".join(re.escape(t) for t in FORBIDDEN_ZH_ML_TERMS)
+    + r""")(?:["'”’」』])"""
+)
+
+PDF_EXACT_PAGE_ZH_RE = re.compile(
+    r"(?:本册|本卷|全书|中文(?:三|九)?卷|英文(?:三|九)?卷|精装|PDF|纸质版|印刷版|单册|三卷|九卷)"
+    r"[^。\n；;|]{0,20}?(?:共|合计|总计|约|达|为|含)?\s*\d[\d,]*\s*页"
+    r"|\d[\d,]*\s*页[^。\n；;|]{0,12}?(?:PDF|印刷版|精装|全书|本册|本卷)"
+)
+PDF_EXACT_PAGE_EN_RE = re.compile(
+    r"\b(?:PDF|this\s+volume|the\s+volume|full\s+book|printed\s+(?:edition|book|volume)|three-volume|nine-volume)\b"
+    r"[^.\n;|]{0,24}?\b(?:total(?:ing|s)?\s+|of\s+|has\s+|contains?\s+|spans?\s+|is\s+)?\d[\d,]*\s+pages?\b"
+    r"|\b\d[\d,]*-page\s+(?:PDF|printed\s+volume|full\s+book|edition)\b",
+    re.IGNORECASE,
+)
+
+TABLE_SEP_LINE_RE = re.compile(r"^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?$")
+INLINE_MATH_SPAN_RE = re.compile(
+    r"(?<!\\)\$\$[^$\n]+?(?<!\\)\$\$|(?<!\\)\$(?!\$)(?:\\.|[^\\\n$])+\$"
+)
+TEX_TAG_RE = re.compile(r"\\tag\{([^}]+)\}")
+HEADING_BACKTICK_TEX_RE = re.compile(r"`[^`]*\\[A-Za-z]+[^`]*`")
+HEADING_BARE_AMP_RE = re.compile(r"(?<!\\)&(?![A-Za-z0-9#]+;)")
+HEADING_HARD_YEAR_RE = re.compile(r"(?<!\d)(?:202[5-9]|203\d)(?!\d)")
+ORDERED_LIST_ITEM_RE = re.compile(r"^\d+\.\s+")
+BAD_NESTED_BULLET_RE = re.compile(r"^ {1,3}[-*+]\s+")
+UNORDERED_BULLET_RE = re.compile(r"^\s*[-*+]\s+(.+)$")
+BOLD_LABEL_BULLET_RE = re.compile(r"^\*\*[^*]{1,40}\*\*[：:]")
+MD_LINK_PRESENCE_RE = re.compile(r"\[[^\]]+\]\([^)]+\)")
+FRAGMENT_SHORT_PARA_ZH_MAX = 60
+FRAGMENT_SHORT_PARA_EN_MAX = 15
+FRAGMENT_SHORT_PARA_MIN_RUN = 4
+FRAGMENT_BULLET_ZH_MAX = 28
+FRAGMENT_BULLET_EN_MAX = 8
+FRAGMENT_BULLET_MIN_RUN = 5
+FRAGMENT_BOLD_BULLET_MIN_RUN = 8
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 REF_HEADING_RE = re.compile(
@@ -555,12 +614,369 @@ def _check_global_notation_rules(body: str, display_path: str, report: FileRepor
 
 def _build_denylist_regexes(manifest: dict) -> tuple[re.Pattern, re.Pattern]:
     raw_ids = manifest.get("denylisted_arxiv_ids") or manifest.get("denylisted_arxiv") or []
-    ids = "|".join(re.escape(item) for item in raw_ids)
-    acronyms = "|".join(re.escape(item) for item in manifest.get("retired_acronyms", []))
+    ids = "|".join(re.escape(str(item).strip()) for item in raw_ids if str(item).strip())
+    raw_acronyms = manifest.get("retired_acronyms")
+    merged_acronyms: list[str] = []
+    if isinstance(raw_acronyms, list):
+        merged_acronyms.extend(str(item).strip() for item in raw_acronyms if str(item).strip())
+    if raw_acronyms != []:
+        merged_acronyms.extend(BUILTIN_RETIRED_ACRONYMS)
+    unique_acronyms = sorted(set(merged_acronyms), key=lambda s: (-len(s), s))
+    acronyms = "|".join(re.escape(item) for item in unique_acronyms)
     return (
-        re.compile(rf"\b(?:{ids})\b") if ids else re.compile(r"(?!)"),
-        re.compile(rf"\b(?:{acronyms})\b") if acronyms else re.compile(r"(?!)"),
+        re.compile(rf"(?<![0-9.])(?:{ids})(?![0-9])") if ids else re.compile(r"(?!)"),
+        re.compile(rf"(?<![A-Za-z0-9_])(?:{acronyms})(?![A-Za-z0-9_])") if acronyms else re.compile(r"(?!)"),
     )
+
+
+def _is_pdf_compiled_doc(display_path: str) -> bool:
+    p = Path(display_path)
+    name_u = p.name.upper()
+    if name_u.startswith(("README", "AGENTS", "CLAUDE", "CHANGELOG", "THIRD_PARTY", "COVERAGE")):
+        return False
+    parts = set(p.parts)
+    if "ecosystem" in parts or "docs" in parts:
+        return False
+    return True
+
+
+def _is_exercise_doc(display_path: str) -> bool:
+    p = Path(display_path)
+    parts = set(p.parts)
+    if "exercises" in parts or "exercises_en" in parts:
+        return True
+    return bool(re.match(r"^ex\d+[a-z]?_", p.name))
+
+
+def _is_layer1_chapter_doc(display_path: str) -> bool:
+    p = Path(display_path)
+    name_u = p.name.upper()
+    if name_u.startswith(("README", "AGENTS", "CLAUDE", "CHANGELOG", "THIRD_PARTY", "COVERAGE")):
+        return False
+    parts = set(p.parts)
+    if any(seg in parts for seg in ("research", "research_en", "ecosystem", "docs", "exercises", "exercises_en")):
+        return False
+    if re.match(r"^ex\d+[a-z]?_", p.name):
+        return False
+    return True
+
+
+def _is_legacy_v2_baseline_file(display_path: str, manifest: dict) -> bool:
+    """Return True if display_path refers to an existing v2.1.0 baseline document."""
+    p = Path(display_path)
+    norm = p.as_posix()
+    name = p.name
+    parts = set(p.parts)
+    if name.upper().startswith(("README", "COVERAGE", "THIRD_PARTY", "AGENTS", "CLAUDE", "CHANGELOG")):
+        return True
+    if "research" in parts or "research_en" in parts:
+        hb_names = {str(h.get("file", "")) for h in manifest.get("research_handbooks", []) if isinstance(h, dict)}
+        if name in hb_names or name == "README.md":
+            return True
+    if "chapters" in parts or "chapters_en" in parts:
+        ch_names = {str(c.get("file", "")) for c in manifest.get("chapters", []) if isinstance(c, dict)}
+        if name in ch_names:
+            return True
+    if "exercises" in parts or "exercises_en" in parts:
+        ex_names = {str(e.get("file", "")) for e in authored_exercise_docs(manifest)}
+        if name in ex_names:
+            return True
+    return norm in {
+        "README.md",
+        "README_EN.md",
+        "scripts/README.md",
+        "scripts/README_EN.md",
+        "codes/chapters/README.md",
+        "codes/chapters/README_EN.md",
+    }
+
+
+def _check_forbidden_zh_terms(
+    no_fences: str,
+    display_path: str,
+    report: FileReport,
+    *,
+    english: bool,
+) -> None:
+    if english:
+        return
+    scan = _mask_inline_code_preserve_offsets(no_fences)
+    scan = _replace_markdown_links(scan, preserve_offsets=True)
+    scan = _QUOTED_FORBIDDEN_ZH_RE.sub(lambda m: _mask_spaces_preserve_newlines(m.group(0)), scan)
+    for m in FORBIDDEN_ZH_ML_TERMS_RE.finditer(scan):
+        line_no = _line_number_at(no_fences, m.start())
+        report.hard_fails.append(
+            Finding(
+                display_path,
+                line_no,
+                "forbidden_zh_term",
+                f"Forbidden unidiomatic Chinese ML calque {m.group(0)!r}",
+            )
+        )
+
+
+def _check_hardcoded_pdf_page_counts(body: str, display_path: str, report: FileReport) -> None:
+    if not _is_pdf_compiled_doc(display_path):
+        return
+    scan = _mask_inline_code_preserve_offsets(body)
+    for line_no, line in enumerate(scan.splitlines(), 1):
+        for pat in (PDF_EXACT_PAGE_ZH_RE, PDF_EXACT_PAGE_EN_RE):
+            m = pat.search(line)
+            if m:
+                report.hard_fails.append(
+                    Finding(
+                        display_path,
+                        line_no,
+                        "hardcoded_pdf_page_count",
+                        f"Hardcoded PDF page count in compiled prose: {_compact_snippet(m.group(0))}",
+                    )
+                )
+                break
+
+
+def _mask_code_and_math_on_line(line: str) -> str:
+    masked = INLINE_CODE_SPAN_RE.sub(lambda m: " " * len(m.group(0)), line)
+    masked = INLINE_MATH_SPAN_RE.sub(lambda m: " " * len(m.group(0)), masked)
+    return masked
+
+
+def _check_table_bare_pipes(no_fences: str, display_path: str, report: FileReport) -> None:
+    lines = no_fences.splitlines()
+    i = 0
+    n = len(lines)
+    while i + 1 < n:
+        s0 = lines[i].strip()
+        s1 = lines[i + 1].strip()
+        if s0.startswith("|") and TABLE_SEP_LINE_RE.match(s1):
+            exp_pipes = len(re.findall(r"(?<!\\)\|", s1))
+            # Check header row
+            hdr_pipes = len(re.findall(r"(?<!\\)\|", _mask_code_and_math_on_line(s0)))
+            if hdr_pipes > exp_pipes:
+                report.hard_fails.append(
+                    Finding(
+                        display_path,
+                        i + 1,
+                        "table_bare_pipe",
+                        f"Unescaped bare '|' in table header (expected {exp_pipes} pipes, got {hdr_pipes}): "
+                        f"{_compact_snippet(s0, 60)}",
+                    )
+                )
+            j = i + 2
+            while j < n and lines[j].strip().startswith("|"):
+                row = lines[j].strip()
+                got_pipes = len(re.findall(r"(?<!\\)\|", _mask_code_and_math_on_line(row)))
+                if got_pipes > exp_pipes:
+                    report.hard_fails.append(
+                        Finding(
+                            display_path,
+                            j + 1,
+                            "table_bare_pipe",
+                            f"Unescaped bare '|' in table cell (expected {exp_pipes} pipes, got {got_pipes}): "
+                            f"{_compact_snippet(row, 60)}",
+                        )
+                    )
+                j += 1
+            i = j
+        else:
+            i += 1
+
+
+def _check_fragment_outline_wall(
+    body: str,
+    display_path: str,
+    report: FileReport,
+    *,
+    english: bool,
+) -> None:
+    # 1. Consecutive short standalone prose pseudo-paragraphs (>= 4 paragraphs < 60 ZH chars / < 15 EN words)
+    short_para_run: list[tuple[int, str]] = []
+    for block_start, block in _iter_blocks(body):
+        if _is_prose_paragraph(block):
+            visible = re.sub(r"\s+", " ", _strip_link_targets(block)).strip()
+            is_short = (
+                len(EN_WORD.findall(visible)) < FRAGMENT_SHORT_PARA_EN_MAX
+                if english
+                else len(visible) < FRAGMENT_SHORT_PARA_ZH_MAX
+            )
+            if is_short:
+                short_para_run.append((_line_number_at(body, block_start), visible))
+                continue
+        if len(short_para_run) >= FRAGMENT_SHORT_PARA_MIN_RUN:
+            report.hard_fails.append(
+                Finding(
+                    display_path,
+                    short_para_run[0][0],
+                    "fragment_outline_wall",
+                    f"{len(short_para_run)} consecutive ultra-short pseudo-paragraphs: "
+                    f"{_compact_snippet(short_para_run[0][1], 56)}",
+                )
+            )
+        short_para_run = []
+    if len(short_para_run) >= FRAGMENT_SHORT_PARA_MIN_RUN:
+        report.hard_fails.append(
+            Finding(
+                display_path,
+                short_para_run[0][0],
+                "fragment_outline_wall",
+                f"{len(short_para_run)} consecutive ultra-short pseudo-paragraphs: "
+                f"{_compact_snippet(short_para_run[0][1], 56)}",
+            )
+        )
+
+    # 2. Consecutive verbless/fragment short bullet walls or dense bold-label bullet walls
+    frag_bullet_run: list[tuple[int, str]] = []
+    bold_bullet_run: list[tuple[int, str]] = []
+
+    def _flush_bullet_runs() -> None:
+        nonlocal frag_bullet_run, bold_bullet_run
+        if len(frag_bullet_run) >= FRAGMENT_BULLET_MIN_RUN:
+            report.hard_fails.append(
+                Finding(
+                    display_path,
+                    frag_bullet_run[0][0],
+                    "fragment_outline_wall",
+                    f"{len(frag_bullet_run)} consecutive fragmented short bullets: "
+                    f"{_compact_snippet(frag_bullet_run[0][1], 56)}",
+                )
+            )
+        elif len(bold_bullet_run) >= FRAGMENT_BOLD_BULLET_MIN_RUN:
+            report.hard_fails.append(
+                Finding(
+                    display_path,
+                    bold_bullet_run[0][0],
+                    "fragment_outline_wall",
+                    f"{len(bold_bullet_run)} consecutive short bold-label bullets: "
+                    f"{_compact_snippet(bold_bullet_run[0][1], 56)}",
+                )
+            )
+        frag_bullet_run = []
+        bold_bullet_run = []
+
+    for idx, line in enumerate(body.splitlines(), 1):
+        m = UNORDERED_BULLET_RE.match(line)
+        if m:
+            raw_item = m.group(1).strip()
+            # Exempt link-index navigation items
+            if MD_LINK_PRESENCE_RE.search(raw_item):
+                _flush_bullet_runs()
+                continue
+            item = re.sub(r"\s+", " ", _strip_link_targets(raw_item)).strip()
+            if english:
+                wc = len(EN_WORD.findall(item))
+                is_frag = wc <= FRAGMENT_BULLET_EN_MAX and not re.search(r"[.!?]$", item)
+                is_short_bold = bool(BOLD_LABEL_BULLET_RE.match(item)) and wc <= 15
+            else:
+                is_frag = len(item) <= FRAGMENT_BULLET_ZH_MAX and not re.search(r"[。！？；]$", item)
+                is_short_bold = bool(BOLD_LABEL_BULLET_RE.match(item)) and len(item) <= 50
+            if is_frag:
+                frag_bullet_run.append((idx, item))
+            else:
+                if len(frag_bullet_run) >= FRAGMENT_BULLET_MIN_RUN:
+                    _flush_bullet_runs()
+                else:
+                    frag_bullet_run = []
+            if is_short_bold:
+                bold_bullet_run.append((idx, item))
+            else:
+                if len(bold_bullet_run) >= FRAGMENT_BOLD_BULLET_MIN_RUN:
+                    _flush_bullet_runs()
+                else:
+                    bold_bullet_run = []
+        elif line.strip():
+            _flush_bullet_runs()
+    _flush_bullet_runs()
+
+
+def _check_exercise_tag_namespace(
+    no_fences: str,
+    display_path: str,
+    report: FileReport,
+    *,
+    v3_checks: bool,
+) -> None:
+    if not v3_checks or not _is_exercise_doc(display_path):
+        return
+    prefix_re = v3_equation_prefix_regex()
+    for line_no, math_inner in _iter_math_spans(no_fences):
+        for m in TEX_TAG_RE.finditer(math_inner):
+            tag_val = m.group(1).strip()
+            prefix = tag_val.split("-", 1)[0] if "-" in tag_val else ""
+            valid = (
+                prefix.startswith("S")
+                and bool(prefix_re.fullmatch(prefix))
+                and bool(re.fullmatch(r"S(?:[1-9]|[12]\d|3[0-8])-\d+[a-z]?", tag_val))
+            )
+            if not valid:
+                report.hard_fails.append(
+                    Finding(
+                        display_path,
+                        line_no,
+                        "exercise_tag_namespace",
+                        f"Standalone exercise book equation must use \\tag{{S<c>-<k>}} namespace, got \\tag{{{tag_val}}}",
+                    )
+                )
+
+
+def _check_antipattern_18(
+    no_fences: str,
+    display_path: str,
+    report: FileReport,
+    *,
+    manifest: dict,
+    v3_checks: bool,
+    strict_pedagogy: bool,
+) -> None:
+    lines = no_fences.splitlines()
+    enforce_v3_headings = v3_checks or strict_pedagogy or not _is_legacy_v2_baseline_file(display_path, manifest)
+    is_layer1 = _is_layer1_chapter_doc(display_path)
+    for idx, line in enumerate(lines, 1):
+        hm = HEADING_RE.match(line)
+        if hm:
+            title = hm.group(2)
+            # 18a: Backtick-wrapped TeX macros inside headings (always hard-fail)
+            if HEADING_BACKTICK_TEX_RE.search(title):
+                report.hard_fails.append(
+                    Finding(
+                        display_path,
+                        idx,
+                        "heading_backtick_tex",
+                        f"Backtick-wrapped TeX command in heading: {_compact_snippet(title, 60)}",
+                    )
+                )
+            if enforce_v3_headings:
+                masked_title = _mask_code_and_math_on_line(title)
+                # 18b: Bare '&' in headings (use 和/与/and instead)
+                if HEADING_BARE_AMP_RE.search(masked_title):
+                    report.hard_fails.append(
+                        Finding(
+                            display_path,
+                            idx,
+                            "heading_bare_ampersand",
+                            f"Bare '&' in Markdown heading: {_compact_snippet(title, 60)}",
+                        )
+                    )
+                # 18c: Hard calendar year (e.g. 2026) in Layer-1 chapter headings
+                if is_layer1:
+                    ym = HEADING_HARD_YEAR_RE.search(masked_title)
+                    if ym:
+                        report.hard_fails.append(
+                            Finding(
+                                display_path,
+                                idx,
+                                "heading_hard_year",
+                                f"Hardcoded calendar year {ym.group(0)!r} in Layer-1 heading: {_compact_snippet(title, 60)}",
+                            )
+                        )
+        # 18d: 1-3 space nested unordered bullet under ordered list (Python-Markdown requires 4 spaces)
+        if enforce_v3_headings and idx >= 2 and ORDERED_LIST_ITEM_RE.match(lines[idx - 2]) and BAD_NESTED_BULLET_RE.match(line):
+            report.hard_fails.append(
+                Finding(
+                    display_path,
+                    idx,
+                    "ordered_list_indent_2sp",
+                    f"Nested bullet under ordered list must use 4-space indent: {_compact_snippet(line, 60)}",
+                )
+            )
 
 
 def mask_fenced_code(text: str) -> str:
@@ -893,11 +1309,13 @@ def lint_text(
     manifest: dict | None = None,
     thresholds: LintThresholds | None = None,
     strict_pedagogy: bool = False,
+    v3_checks: bool | None = None,
     g1_min_coverage_pct: float = G1_DEFAULT_MIN_COVERAGE_PCT,
     g2_max_no_figure_han: int = G2_DEFAULT_MAX_NO_FIGURE_HAN,
 ) -> FileReport:
     cfg = manifest if manifest is not None else load_manifest()
     th = thresholds if thresholds is not None else LintThresholds.from_manifest(cfg)
+    v3_on = is_v3_active(cfg) if v3_checks is None else bool(v3_checks)
     raw_bytes = len(text.encode("utf-8"))
     report = FileReport(path=display_path, size_bytes=raw_bytes)
 
@@ -943,6 +1361,19 @@ def lint_text(
             )
 
     _check_global_notation_rules(body, display_path, report)
+    _check_forbidden_zh_terms(no_fences, display_path, report, english=english)
+    _check_hardcoded_pdf_page_counts(body, display_path, report)
+    _check_table_bare_pipes(no_fences, display_path, report)
+    _check_fragment_outline_wall(body, display_path, report, english=english)
+    _check_exercise_tag_namespace(no_fences, display_path, report, v3_checks=v3_on)
+    _check_antipattern_18(
+        no_fences,
+        display_path,
+        report,
+        manifest=cfg,
+        v3_checks=v3_on,
+        strict_pedagogy=strict_pedagogy,
+    )
 
     # Three-tier paragraph, citation-wall & parenthetical checks
     for block_start, block in _iter_blocks(body):
@@ -1110,16 +1541,40 @@ def lint_text(
 def resolve_input_files(raw_paths: list[str], use_en: bool = False) -> list[Path]:
     if not raw_paths:
         target_dir = ROOT / ("chapters_en" if use_en else "chapters")
-        return sorted(target_dir.glob("*.md"))
+        files = [p for p in sorted(target_dir.glob("*.md")) if not p.name.startswith("._")]
+        for extra_rel in ("ecosystem", "docs/extensions"):
+            extra_dir = ROOT / extra_rel
+            if not extra_dir.is_dir():
+                continue
+            for p in sorted(extra_dir.glob("*.md")):
+                if p.name.startswith("._"):
+                    continue
+                if _is_english_target(p, False) == use_en:
+                    files.append(p)
+        return files
     files: list[Path] = []
+    seen: set[Path] = set()
     for raw in raw_paths:
         p = Path(raw)
         if not p.is_absolute():
-            p = (Path.cwd() / p).resolve()
+            cand = Path.cwd() / p
+            p = cand.resolve() if cand.exists() else (ROOT / p).resolve()
         if p.is_dir():
-            files.extend(sorted(p.glob("*.md")))
+            children = [c for c in sorted(p.glob("*.md")) if not c.name.startswith("._")]
+            if use_en and not p.name.endswith("_en"):
+                en_children = [c for c in children if _is_english_target(c, False)]
+                if en_children:
+                    children = en_children
+            for c in children:
+                rp = c.resolve()
+                if rp not in seen:
+                    seen.add(rp)
+                    files.append(c)
         elif p.is_file():
-            files.append(p)
+            rp = p.resolve()
+            if rp not in seen:
+                seen.add(rp)
+                files.append(p)
         else:
             raise FileNotFoundError(f"Input path not found: {raw}")
     return files
@@ -1336,6 +1791,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Minimum G1 adjacent formula symbol explanation coverage percentage (default: 80.0).",
     )
     parser.add_argument(
+        "--v3-checks",
+        action="store_true",
+        help=(
+            "Force-enable v3 strict rules (exercise \\tag{S<c>-<k>} namespace isolation and "
+            "anti-pattern #18 heading/indent checks across all files) even before v3_architecture.active is true."
+        ),
+    )
+    parser.add_argument(
         "--g2-max-no-figure-han",
         type=int,
         default=G2_DEFAULT_MAX_NO_FIGURE_HAN,
@@ -1367,6 +1830,7 @@ def main(argv: list[str] | None = None) -> int:
             manifest=manifest,
             thresholds=thresholds,
             strict_pedagogy=_matches_strict_chapter(path, format_rel(path), strict_tokens),
+            v3_checks=True if args.v3_checks else None,
             g1_min_coverage_pct=args.g1_min_coverage,
             g2_max_no_figure_han=args.g2_max_no_figure_han,
         )

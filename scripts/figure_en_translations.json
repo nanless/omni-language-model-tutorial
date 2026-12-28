@@ -266,7 +266,7 @@
     "(b) -5 dB 下 URGENT 裂谷四维对照（机理仿真）": "(b) URGENT Metric Gap at -5 dB (Mechanistic Sim.)",
     "(b) 25 Hz 多级 RVQ 码率–保真权衡": "(b) 25 Hz Multi-Level RVQ Rate–Fidelity Trade-off",
     "(b) 25 Hz 多级 RVQ 码率–保真权衡（机理示意）": "(b) 25 Hz Multi-Stage RVQ\nRate-Fidelity Trade-off (Illustrative)",
-    "(b) 268 个锁定开源音频仓库许可分层审计分布": "(b) License Tier Audit of 268 Locked Open-Source Audio Repos",
+    "(b) 278 个锁定开源音频仓库许可分层审计分布": "(b) License Tier Audit of 278 Locked Open-Source Audio Repos",
     "(b) 30 分钟长对话下的显存构成分解": "(b) VRAM Breakdown Over a 30-Minute Conversation",
     "(b) 40 通道 HTK 梅尔组（隔 3 抽 1 示意）": "(b) 40-Ch HTK Mel Filterbank (Every 3rd)",
     "(b) 4000 / 3500 双水位滑动 KV + RoPE 左移": "(b) 4000 / 3500 Dual-Watermark KV + RoPE Shift",
@@ -3624,7 +3624,7 @@
     "银行 → yín háng": "read (past) → [R EH1 D]",
     "银行行长": "read / lead",
     "锁 HTK/Slaney · assert center=False": "Lock HTK/Slaney · assert center=False",
-    "锁定开源仓库数量（总计 268 仓交叉核验）": "Locked Open-Source Repos (268 Verified Total)",
+    "锁定开源仓库数量（总计 278 仓交叉核验）": "Locked Open-Source Repos (278 Verified Total)",
     "锁定爆破音 /p/ 瞬态起音（竖虚线）\n基频谐波混叠，音高难分辨": "Locks onto /p/ plosive onset (vert. dashed)\nHarmonics blur; pitch is hard to resolve",
     "锁死梅尔标度 · Split-RVQ\n因果卷积缓存 + 互补 OLA": "Lock Mel scale · Split-RVQ\nCausal conv cache + Hann OLA",
     "错位 537 格": "Offset by 537",
@@ -3819,7 +3819,7 @@
     "默认 10 步 Euler": "Default 10-Step Euler",
     "默认 600 ms VAD：\n误截断 75.0%!": "Default 600 ms VAD:\n75.0% early cutoffs!",
     "默认 VAD 误切": "Default VAD cutoff",
-    "默认拉取: 201 / 显式授权: 67": "Default Pull: 201 / Opt-In: 67"
+    "默认拉取: 210 / 显式授权: 68": "Default Pull: 210 / Opt-In: 68"
   },
   "figure_overrides": {
     "fig117_concept_moshi_minicpm_tdm.png": {

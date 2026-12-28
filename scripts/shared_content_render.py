@@ -212,7 +212,96 @@ _BLOCKQUOTE_OPEN_RE = re.compile(r"<blockquote(?:\s[^>]*)?>", re.I)
 _LEADING_P_OPEN_RE = re.compile(r"^([ \t\r\n]*<p(?:\s[^>]*)?>)", re.I)
 _ECOSYSTEM_SLICE_RE = re.compile(r"<!--\s*ECOSYSTEM_SLICE:\s*(.*?)\s*-->", re.S)
 _PDF_OPEN_COMPACT_RE = re.compile(r'\bdata-pdf-mode=(["\'])open-compact\1', re.I)
+_DATA_SKIP_TIER_RE = re.compile(r'\bdata-skip-tier=(["\'])([^"\']+)\1', re.I)
 _DEFAULT_SNAPSHOT_PATH = Path(__file__).resolve().parent.parent / "reports" / "snapshots" / "2026-12.json"
+_DEFAULT_MANIFEST_PATH = Path(__file__).resolve().parent / "book_manifest.json"
+
+# ---------------------------------------------------------------------------
+# Four silent "skip-on-demand" text badges (R14-06 §1.1.2, zero-emoji)
+# ---------------------------------------------------------------------------
+
+SKIP_BADGE_SPECS: tuple[tuple[str, str, str, re.Pattern[str]], ...] = (
+    (
+        "core",
+        "core",
+        "必读主干",
+        re.compile(r"\[(必读主干|Core)\](?!\s*[\(\[:])"),
+    ),
+    (
+        "practice",
+        "practice",
+        "工程实战",
+        re.compile(r"\[(工程实战|Practice)\](?!\s*[\(\[:])"),
+    ),
+    (
+        "math",
+        "math-skip",
+        "数学深潜·可跳过",
+        re.compile(r"\[(数学深潜\s*·\s*可跳过|Deep\s+Math\s*·\s*Skippable)\](?!\s*[\(\[:])"),
+    ),
+    (
+        "elective",
+        "elective",
+        "选修扩展",
+        re.compile(r"\[(选修扩展|Elective)\](?!\s*[\(\[:])"),
+    ),
+)
+
+_SKIP_BADGE_COMBINED_RE = re.compile(
+    r"\[(?:"
+    r"(?P<core>必读主干|Core)"
+    r"|(?P<practice>工程实战|Practice)"
+    r"|(?P<math>数学深潜\s*·\s*可跳过|Deep\s+Math\s*·\s*Skippable)"
+    r"|(?P<elective>选修扩展|Elective)"
+    r")\](?!\s*[\(\[:])"
+)
+_SKIP_BADGE_CLASS_TIER: dict[str, tuple[str, str]] = {
+    "core": ("core", "core"),
+    "practice": ("practice", "practice"),
+    "math": ("math", "math-skip"),
+    "elective": ("elective", "elective"),
+}
+
+
+def enhance_skip_badges(html_body: str) -> str:
+    """Render the 4 standard reading-tier markers as silent ``.skip-badge`` spans.
+
+    Matches ``[必读主干]``/``[Core]``, ``[工程实战]``/``[Practice]``,
+    ``[数学深潜·可跳过]``/``[Deep Math · Skippable]``, and ``[选修扩展]``/``[Elective]``.
+    Strictly skips code blocks (``<pre>``, ``<code>``, fenced/inline backticks),
+    ``<script>``, ``<style>``, ``<a>``, HTML tags/comments, math spans, and Markdown
+    links ``[text](url)`` / reference links ``[text][ref]`` / link defs ``[text]: url``.
+    Idempotent and safe for both Web and PDF builds.
+    """
+    if "[" not in html_body:
+        return html_body
+    if not _SKIP_BADGE_COMBINED_RE.search(html_body):
+        return html_body
+
+    code_ranges = _tag_block_ranges(html_body, frozenset({"pre", "code", "script", "style", "a"}))
+    md_code_ranges = _inline_and_block_code_ranges(html_body)
+    tag_spans = [(m.start(), m.end()) for m in HTML_TAG_RE.finditer(html_body)]
+    base_protected = _merge_ranges(code_ranges + md_code_ranges + tag_spans)
+    masked = _mask_ranges(html_body, base_protected)
+    math_spans = _math_ranges(masked)
+    blocked = _merge_ranges(base_protected + math_spans)
+    b_starts = [a for a, _ in blocked]
+    b_ends = [b for _, b in blocked]
+
+    def _repl(match: re.Match[str]) -> str:
+        if _overlaps_sorted_ranges(b_starts, b_ends, match.start(), match.end()):
+            return match.group(0)
+        for group_name, (css_mod, tier) in _SKIP_BADGE_CLASS_TIER.items():
+            label = match.group(group_name)
+            if label is not None:
+                norm_label = re.sub(r"\s*·\s*", " · " if group_name == "math" and "Deep" in label else "·", label)
+                return (
+                    f'<span class="skip-badge skip-badge--{css_mod}" '
+                    f'data-skip-tier="{tier}">{norm_label}</span>'
+                )
+        return match.group(0)
+
+    return _SKIP_BADGE_COMBINED_RE.sub(_repl, html_body)
 
 
 def _inline_and_block_code_ranges(md_text: str) -> list[tuple[int, int]]:
@@ -276,7 +365,7 @@ def render_markdown(text: str) -> str:
     shared math-shielded pipeline, and re-embeds them cleanly without ``<p>`` wrappers.
     """
     if "<details" not in text.lower():
-        return _base_render_markdown(text)
+        return enhance_skip_badges(_base_render_markdown(text))
 
     protected = _inline_and_block_code_ranges(text)
     p_starts = [a for a, _ in protected]
@@ -306,7 +395,7 @@ def render_markdown(text: str) -> str:
             stack.append((match.start(), match.end(), raw))
 
     if not spans:
-        return _base_render_markdown(text)
+        return enhance_skip_badges(_base_render_markdown(text))
 
     prefix = "@@DETAILBLOCK"
     while prefix in text:
@@ -370,7 +459,7 @@ def render_markdown(text: str) -> str:
         outer_html,
     )
     outer_html = token_bare_re.sub(lambda m: rendered_blocks[int(m.group(1))], outer_html)
-    return outer_html
+    return enhance_skip_badges(outer_html)
 
 
 def _classify_details_semantic(summary_text: str) -> tuple[str | None, str]:
@@ -419,10 +508,18 @@ def _update_tag_classes(open_tag: str, tag_name: str, add_classes: list[str]) ->
     return f"<{tag_name}{inner}>"
 
 
-def _update_details_open_tag(open_tag: str, add_classes: list[str], *, force_open: bool) -> str:
+def _update_details_open_tag(
+    open_tag: str,
+    add_classes: list[str],
+    *,
+    force_open: bool,
+    skip_tier: str | None = None,
+) -> str:
     """Merge ``add_classes`` into a ``<details ...>`` opening tag and optionally force ``open``."""
     updated = _update_tag_classes(open_tag, "details", add_classes)
     inner = updated[len("<details"):-1]
+    if skip_tier and not _DATA_SKIP_TIER_RE.search(inner):
+        inner = f'{inner} data-skip-tier="{skip_tier}"'
     if force_open and not _OPEN_ATTR_RE.search(_QUOTED_ATTR_VAL_RE.sub("", inner)):
         inner = f"{inner} open"
     return f"<details{inner}>"
@@ -555,7 +652,22 @@ def enhance_details(
         if force_open and _PDF_OPEN_COMPACT_RE.search(raw):
             add_classes.append("pdf-open-compact")
 
-        updated = _update_details_open_tag(raw, add_classes, force_open=force_open)
+        tier_m = _DATA_SKIP_TIER_RE.search(summary_inner)
+        inferred_tier = tier_m.group(2) if tier_m else None
+        if inferred_tier not in ("math-skip", "elective"):
+            if re.search(r"数学深潜\s*·\s*可跳过|Deep\s+Math\s*·\s*Skippable", summary_text, re.I):
+                inferred_tier = "math-skip"
+            elif re.search(r"选修扩展|\bElective\b", summary_text, re.I):
+                inferred_tier = "elective"
+            else:
+                inferred_tier = None
+
+        updated = _update_details_open_tag(
+            raw,
+            add_classes,
+            force_open=force_open,
+            skip_tier=inferred_tier,
+        )
         if updated != raw:
             edits.append((match.start(), match.end(), updated))
 
@@ -582,7 +694,7 @@ def enhance_details(
 # Single-source static Markdown expansion for `<!-- ECOSYSTEM_SLICE: ... -->`
 # ---------------------------------------------------------------------------
 
-_CHAPTER_TO_SLICE: dict[str, tuple[str, str]] = {
+_LEGACY_CHAPTER_SLICE_FALLBACK: dict[str, tuple[str, str]] = {
     "ch01": ("section", "commercial_pricing"),
     "ch03": ("matrix", "matrix_3_neural_codec_reconstruction"),
     "ch04": ("matrix", "matrix_1_open_asr_leaderboard"),
@@ -596,6 +708,10 @@ _CHAPTER_TO_SLICE: dict[str, tuple[str, str]] = {
     "ch17": ("matrix", "matrix_3_neural_codec_reconstruction"),
 }
 
+_SECTION_SLICE_NAMES: frozenset[str] = frozenset(
+    {"api_lifecycle", "license_gotchas", "commercial_pricing"}
+)
+
 _MATRIX_ALIASES: dict[str, str] = {
     "asr": "matrix_1_open_asr_leaderboard",
     "tts": "matrix_2_seed_tts_and_emergent_tts",
@@ -605,6 +721,139 @@ _MATRIX_ALIASES: dict[str, str] = {
     "omni": "matrix_6_omni_modal_and_long_audio",
     "audiogen": "matrix_7_audiogen_v2a_music_sep",
 }
+
+_TOPIC_KEYWORDS_TO_SLICE: tuple[tuple[tuple[str, ...], tuple[str, str]], ...] = (
+    (("pricing", "tco", "commercial", "problem-definition"), ("section", "commercial_pricing")),
+    (("sunset", "api-lifecycle", "voice-agent", "streaming-serving"), ("section", "api_lifecycle")),
+    (("license", "evaluation-benchmarks", "benchmarks", "safety", "watermark", "privacy"), ("section", "license_gotchas")),
+    (("full-duplex", "duplex-dialogue", "webrtc-svad"), ("matrix", "matrix_5_full_duplex_and_voice_agent")),
+    (("multistream-omni", "omni-architectures", "omni-backbone", "long-audio"), ("matrix", "matrix_6_omni_modal_and_long_audio")),
+    (("audio-understanding", "paralinguistic", "acoustic-reasoning", "interpretability"), ("matrix", "matrix_4_audio_understanding_and_reasoning")),
+    (("music-sfx", "av-generation", "audiogen", "foley", "spatial-audio", "separation"), ("matrix", "matrix_7_audiogen_v2a_music_sep")),
+    (("neural-audio-codecs", "codec", "continuous-latents", "diffusion-lm", "tokeniz"), ("matrix", "matrix_3_neural_codec_reconstruction")),
+    (("tts", "speech-generation", "voice-cloning", "vocoder"), ("matrix", "matrix_2_seed_tts_and_emergent_tts")),
+    (("asr", "ctc-rnnt", "multispeaker", "diariz", "speech-recognition"), ("matrix", "matrix_1_open_asr_leaderboard")),
+)
+
+_MANIFEST_SLICE_CACHE: dict[tuple[Path, int], dict[str, tuple[str, str]]] = {}
+
+
+def _parse_manifest_slice_spec(spec: object) -> tuple[str, str] | None:
+    """Normalize an explicit ``ecosystem_slice`` declaration from ``book_manifest.json``."""
+    if isinstance(spec, dict):
+        kind = str(spec.get("kind") or "").strip().lower()
+        target = str(spec.get("target") or spec.get("slice") or "").strip()
+        if not target:
+            return None
+        if not kind:
+            kind = "section" if target in _SECTION_SLICE_NAMES else "matrix"
+        if kind == "matrix":
+            target = _MATRIX_ALIASES.get(target.lower(), target)
+        return kind, target
+    if isinstance(spec, (list, tuple)) and len(spec) == 2:
+        kind = str(spec[0]).strip().lower()
+        target = str(spec[1]).strip()
+        if kind in ("matrix", "section") and target:
+            if kind == "matrix":
+                target = _MATRIX_ALIASES.get(target.lower(), target)
+            return kind, target
+        return None
+    if isinstance(spec, str):
+        raw = spec.strip()
+        if not raw:
+            return None
+        if ":" in raw:
+            kind, _, target = raw.partition(":")
+            kind = kind.strip().lower()
+            target = target.strip()
+            if kind in ("matrix", "section") and target:
+                if kind == "matrix":
+                    target = _MATRIX_ALIASES.get(target.lower(), target)
+                return kind, target
+        low = raw.lower()
+        if low in _SECTION_SLICE_NAMES:
+            return "section", low
+        return "matrix", _MATRIX_ALIASES.get(low, raw)
+    return None
+
+
+def _infer_chapter_slice_from_entry(entry: dict) -> tuple[str, str] | None:
+    """Resolve a chapter's ecosystem slice from explicit manifest config or slug/title keywords."""
+    explicit = _parse_manifest_slice_spec(entry.get("ecosystem_slice"))
+    if explicit is not None:
+        return explicit
+    haystack = " ".join(
+        str(entry.get(k) or "")
+        for k in ("file", "html", "id", "title_en", "title_zh")
+    ).lower()
+    for keywords, mapping in _TOPIC_KEYWORDS_TO_SLICE:
+        if any(kw in haystack for kw in keywords):
+            return mapping
+    return None
+
+
+def resolve_chapter_slice_map(
+    manifest: dict | None = None,
+    *,
+    manifest_path: Path | None = None,
+) -> dict[str, tuple[str, str]]:
+    """Build dynamic chapter-token -> ``(kind, target)`` map from ``book_manifest.json``.
+
+    Reads explicit ``ecosystem_slice`` fields first, then infers from chapter slugs/titles,
+    and retains the legacy 11-chapter fallback for zero regression.
+    """
+    if manifest is None:
+        m_path = manifest_path or _DEFAULT_MANIFEST_PATH
+        if m_path.is_file():
+            mtime_ns = m_path.stat().st_mtime_ns
+            cache_key = (m_path, mtime_ns)
+            cached = _MANIFEST_SLICE_CACHE.get(cache_key)
+            if cached is not None:
+                return cached
+            try:
+                manifest = json.loads(m_path.read_text(encoding="utf-8"))
+            except Exception:
+                return dict(_LEGACY_CHAPTER_SLICE_FALLBACK)
+            resolved = resolve_chapter_slice_map(manifest)
+            _MANIFEST_SLICE_CACHE.clear()
+            _MANIFEST_SLICE_CACHE[cache_key] = resolved
+            return resolved
+        return dict(_LEGACY_CHAPTER_SLICE_FALLBACK)
+
+    resolved_map: dict[str, tuple[str, str]] = {}
+    for ch in manifest.get("chapters") or []:
+        if not isinstance(ch, dict):
+            continue
+        cid = str(ch.get("id") or "").strip().lower()
+        inferred = _infer_chapter_slice_from_entry(ch)
+        if inferred is None:
+            continue
+        if cid:
+            resolved_map[cid] = inferred
+        fname = str(ch.get("file") or "").strip()
+        if fname:
+            stem = Path(fname).stem.lower()
+            resolved_map[stem] = inferred
+            if "_" in stem:
+                resolved_map.setdefault(stem.split("_", 1)[1], inferred)
+
+    # Also honor optional explicit ecosystem_slice entries in v3_architecture.ecosystem_pages
+    v3_arch = manifest.get("v3_architecture")
+    if isinstance(v3_arch, dict):
+        for page in v3_arch.get("ecosystem_pages") or []:
+            if isinstance(page, dict):
+                spec = _parse_manifest_slice_spec(page.get("ecosystem_slice"))
+                if spec is None:
+                    continue
+                for key_name in ("id", "slug", "file"):
+                    val = str(page.get(key_name) or "").strip()
+                    if val:
+                        resolved_map[Path(val).stem.lower()] = spec
+
+    # Zero-regression fallback for the historical 11 chapter tokens if not overridden
+    for legacy_key, legacy_val in _LEGACY_CHAPTER_SLICE_FALLBACK.items():
+        resolved_map.setdefault(legacy_key, legacy_val)
+    return resolved_map
 
 
 def _md_cell(val: object) -> str:
@@ -763,13 +1012,18 @@ def _render_ecosystem_slice_table(
     return "\n".join(lines) + footer
 
 
-def _parse_slice_directive(raw_spec: str) -> tuple[str, str, int, str | None, bool]:
+def _parse_slice_directive(
+    raw_spec: str,
+    *,
+    chapter_slice_map: dict[str, tuple[str, str]] | None = None,
+) -> tuple[str, str, int, str | None, bool]:
     tokens = raw_spec.strip().split()
     kind = "matrix"
     target = ""
     max_rows = 6
     subtable: str | None = None
     english = False
+    slice_map = chapter_slice_map if chapter_slice_map is not None else resolve_chapter_slice_map()
 
     for tok in tokens:
         if "=" in tok:
@@ -788,9 +1042,9 @@ def _parse_slice_directive(raw_spec: str) -> tuple[str, str, int, str | None, bo
                 english = v.lower().startswith("en")
         else:
             tl = tok.strip().lower()
-            if tl in _CHAPTER_TO_SLICE:
-                kind, target = _CHAPTER_TO_SLICE[tl]
-            elif tl in ("api_lifecycle", "license_gotchas", "commercial_pricing"):
+            if tl in slice_map:
+                kind, target = slice_map[tl]
+            elif tl in _SECTION_SLICE_NAMES:
                 kind, target = "section", tl
             elif not target:
                 kind, target = "matrix", tok.strip()
@@ -802,6 +1056,7 @@ def expand_ecosystem_slices(
     snapshot_path: str | Path | None = None,
     *,
     english: bool | None = None,
+    manifest: dict | None = None,
 ) -> str:
     """Expand `<!-- ECOSYSTEM_SLICE: ... -->` directives into single-source Markdown tables.
 
@@ -814,6 +1069,7 @@ def expand_ecosystem_slices(
     if not snap_file.is_file():
         return md_text
     snapshot = json.loads(snap_file.read_text(encoding="utf-8"))
+    chapter_slice_map = resolve_chapter_slice_map(manifest)
 
     protected = _inline_and_block_code_ranges(md_text)
     p_starts = [a for a, _ in protected]
@@ -822,7 +1078,10 @@ def expand_ecosystem_slices(
     def _replace(match: re.Match) -> str:
         if _inside_sorted_ranges(p_starts, p_ends, match.start()):
             return match.group(0)
-        kind, target, max_rows, subtable, parsed_en = _parse_slice_directive(match.group(1))
+        kind, target, max_rows, subtable, parsed_en = _parse_slice_directive(
+            match.group(1),
+            chapter_slice_map=chapter_slice_map,
+        )
         if not target:
             return match.group(0)
         rendered = _render_ecosystem_slice_table(

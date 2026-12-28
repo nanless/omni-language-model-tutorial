@@ -16,6 +16,11 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.manifest_utils import (
+    load_manifest,
+    valid_figure_host_dirs,
+    workflow_stage,
+)
 from scripts.portable_figure_report_checks import FIGURE_CONTRACTS, _REPORT_ORACLES
 
 INDEX = ROOT / "docs/figure-evidence.md"
@@ -33,9 +38,71 @@ def _is_v2_manifest() -> bool:
     if not manifest_path.is_file():
         return False
     try:
-        return bool(json.loads(manifest_path.read_text(encoding="utf-8")).get("v2_architecture"))
+        data = load_manifest(ROOT)
+        return bool(data.get("v2_architecture") or data.get("v3_architecture"))
     except Exception:
         return False
+
+
+def _current_workflow_stage() -> str:
+    manifest_path = ROOT / "scripts/book_manifest.json"
+    if not manifest_path.is_file():
+        return "bilingual_release"
+    return workflow_stage(load_manifest(ROOT))
+
+
+def _normalize_bilingual_basename(rel_path: str) -> str:
+    name = Path(rel_path).name
+    if name.endswith("_EN.md"):
+        return name[:-6] + ".md"
+    return name
+
+
+def _host_markdown_files(folder: str) -> list[Path]:
+    """Expand valid figure host directories from manifest_utils for ZH ('chapters') or EN ('chapters_en')."""
+    if folder not in ("chapters", "chapters_en"):
+        base = ROOT / folder
+        return sorted(base.glob("*.md")) if base.is_dir() else []
+
+    is_en = folder == "chapters_en"
+    manifest_path = ROOT / "scripts/book_manifest.json"
+    host_dirs = (
+        valid_figure_host_dirs(load_manifest(ROOT))
+        if manifest_path.is_file()
+        else ("chapters/", "exercises/", "docs/extensions/", "ecosystem/")
+    )
+    paths: list[Path] = []
+    seen: set[Path] = set()
+    for raw_dir in host_dirs:
+        rel_dir = raw_dir.strip("/")
+        if rel_dir in ("chapters", "exercises"):
+            target_dir = ROOT / (f"{rel_dir}_en" if is_en else rel_dir)
+            if not target_dir.is_dir():
+                continue
+            for p in sorted(target_dir.glob("*.md")):
+                if p not in seen:
+                    seen.add(p)
+                    paths.append(p)
+        else:
+            target_dir = ROOT / rel_dir
+            if target_dir.is_dir():
+                for p in sorted(target_dir.glob("*.md")):
+                    if is_en and not p.name.endswith("_EN.md"):
+                        continue
+                    if not is_en and p.name.endswith("_EN.md"):
+                        continue
+                    if p not in seen:
+                        seen.add(p)
+                        paths.append(p)
+            if is_en:
+                en_sibling = ROOT / f"{rel_dir}_en"
+                if en_sibling.is_dir():
+                    for p in sorted(en_sibling.glob("*.md")):
+                        if p not in seen:
+                            seen.add(p)
+                            paths.append(p)
+    paths.sort(key=lambda p: p.relative_to(ROOT).as_posix())
+    return paths
 
 
 def read_notes():
@@ -54,19 +121,41 @@ def read_notes():
     if set(notes) != expected:
         raise ValueError(f"Missing or unknown figure notes: {expected ^ set(notes)}")
     v2 = _is_v2_manifest()
+    stage = _current_workflow_stage()
+    zh_caps = captions("chapters")
+    en_caps = captions("chapters_en")
     for contract in FIGURE_CONTRACTS:
         name, key = contract.filename, str(contract.number)
-        entries = [captions(folder)[name]["chapter"] for folder in ("chapters", "chapters_en")]
-        entries.extend((f"figures/{name}", f"figures_en/{name}"))
+        zh_chapter = zh_caps[name]["chapter"]
+        en_cap = en_caps.get(name)
+        if stage == "zh_rewrite":
+            en_chapter = en_cap["chapter"] if en_cap is not None else None
+        else:
+            if en_cap is None:
+                raise ValueError(f"Missing English figure caption: {name}")
+            en_chapter = en_cap["chapter"]
+        tail = [f"figures/{name}", f"figures_en/{name}"]
         fn = sources(contract.source_script)[name]
-        entries.append(f"{contract.source_script}#L{fn.lineno}")
+        tail.append(f"{contract.source_script}#L{fn.lineno}")
         if contract.report_path:
-            entries.append(contract.report_path)
+            tail.append(contract.report_path)
+        entries = [zh_chapter, en_chapter, *tail]
         actual = links[key]
+        if stage == "zh_rewrite":
+            if len(actual) != len(entries) or actual[2:] != tail:
+                raise ValueError(f"Stale index links for {name}, expected {entries}")
+            if actual[0] != zh_chapter:
+                if not v2 or not (ROOT / actual[0]).is_file():
+                    raise ValueError(f"Stale index links for {name}, expected {entries}")
+                actual_stem = Path(actual[0]).name.removeprefix("ex")
+                expected_stem = Path(zh_chapter).name.removeprefix("ex")
+                if actual_stem != expected_stem:
+                    raise ValueError(f"Stale index links for {name}, expected {entries}")
+            continue
         if actual != entries:
             if not v2 or len(actual) != len(entries):
                 raise ValueError(f"Stale index links for {name}, expected {entries}")
-            # Under v2_architecture, enforce exact figures, script#Llineno, and report path,
+            # Under v2/v3 architecture, enforce exact figures, script#Llineno, and report path,
             # while allowing chapter<->exercise relocation within the same chapter.
             if actual[2:] != entries[2:]:
                 raise ValueError(f"Stale index links for {name}, expected {entries}")
@@ -74,8 +163,8 @@ def read_notes():
                 if actual[idx_pos] != entries[idx_pos]:
                     if not (ROOT / actual[idx_pos]).is_file():
                         raise ValueError(f"Stale index links for {name}, expected {entries}")
-                    actual_stem = Path(actual[idx_pos]).name.removeprefix("ex")
-                    expected_stem = Path(entries[idx_pos]).name.removeprefix("ex")
+                    actual_stem = _normalize_bilingual_basename(actual[idx_pos]).removeprefix("ex")
+                    expected_stem = _normalize_bilingual_basename(entries[idx_pos]).removeprefix("ex")
                     if actual_stem != expected_stem:
                         raise ValueError(f"Stale index links for {name}, expected {entries}")
     check_grayscale_index()
@@ -139,19 +228,13 @@ def sources(path):
 @lru_cache
 def captions(folder):
     found = {}
-    image = re.compile(r"!\[(.*?)\]\(\.\./figures(?:_en)?/(fig\w+\.png)\)")
-    scan_folders = [folder]
-    if _is_v2_manifest():
-        extra = {"chapters": "exercises", "chapters_en": "exercises_en"}.get(folder)
-        if extra and (ROOT / extra).is_dir():
-            scan_folders.append(extra)
-    for cur_folder in scan_folders:
-        for path in sorted((ROOT / cur_folder).glob("*.md")):
-            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                for text, filename in image.findall(line):
-                    if filename in found or not text.strip():
-                        raise ValueError(f"Missing or ambiguous caption: {folder}/{filename}")
-                    found[filename] = {"chapter": path.relative_to(ROOT).as_posix(), "line": lineno, "title": text}
+    image = re.compile(r"!\[(.*?)\]\((?:\.\./)+figures(?:_en)?/(fig\w+\.png)\)")
+    for path in _host_markdown_files(folder):
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for text, filename in image.findall(line):
+                if filename in found or not text.strip():
+                    raise ValueError(f"Missing or ambiguous caption: {folder}/{filename}")
+                found[filename] = {"chapter": path.relative_to(ROOT).as_posix(), "line": lineno, "title": text}
     return found
 
 
@@ -246,16 +329,29 @@ def record(c, note):
     name = c.filename
     fn = sources(c.source_script)[name]
     row = provenance(fn)
+    stage = _current_workflow_stage()
     continuous = any(re.match(r".*\.(?:imshow|contourf|pcolormesh)\(", r["call"]) for r in row["series"])
     mode = "RGB" if c.kind == "quant" and (continuous or name.startswith(rgb_prefixes())) else "P"
     row.update(number=c.number, filename=name, kind=c.kind, source=c.source_script,
                function=fn.name, source_lines=[fn.lineno, fn.end_lineno], reading=note)
-    for lang, folder in (("zh", "chapters"), ("en", "chapters_en")):
-        cap = captions(folder)[name]
-        image = ROOT / ("figures" if lang == "zh" else "figures_en") / name
-        row[lang] = {**cap, **png(image, mode, row["min_literal_font_pt"])}
-    if row["zh"]["chapter"].split("/")[-1] != row["en"]["chapter"].split("/")[-1]:
-        raise ValueError(f"Bilingual chapter mismatch: {name}")
+    zh_cap = captions("chapters")[name]
+    row["zh"] = {**zh_cap, **png(ROOT / "figures" / name, mode, row["min_literal_font_pt"])}
+    en_caps = captions("chapters_en")
+    en_png_meta = png(ROOT / "figures_en" / name, mode, row["min_literal_font_pt"])
+    if stage == "zh_rewrite":
+        en_cap = en_caps.get(name) or {
+            "chapter": None,
+            "line": None,
+            "title": None,
+            "deferred_in_zh_rewrite": True,
+        }
+        row["en"] = {**en_cap, **en_png_meta}
+    else:
+        if name not in en_caps:
+            raise ValueError(f"Missing English figure caption: {name}")
+        row["en"] = {**en_caps[name], **en_png_meta}
+        if _normalize_bilingual_basename(row["zh"]["chapter"]) != _normalize_bilingual_basename(row["en"]["chapter"]):
+            raise ValueError(f"Bilingual chapter mismatch: {name}")
     if c.report_path:
         report = json.loads((ROOT / c.report_path).read_text(encoding="utf-8"))
         if report["figure"] != name or report["source_script"] != c.source_script or not row["series"]:
@@ -263,6 +359,97 @@ def record(c, note):
         row.update(report=c.report_path, seed=report["seed"], metrics=report["metrics"],
                    inputs=sorted(report["generator_inputs"]), has_numeric_oracle=c.number in _REPORT_ORACLES)
     return row
+
+
+def _format_zh_host_label(rel_path: str) -> str:
+    p = Path(rel_path)
+    stem = p.stem
+    if rel_path.startswith("chapters/"):
+        m = re.match(r"^(\d+[a-z]?)_", stem)
+        if m:
+            raw = m.group(1)
+            return raw if raw.startswith("00") else str(int(raw)) if raw.isdigit() else raw.lstrip("0")
+    if rel_path.startswith("exercises/"):
+        m = re.match(r"^(ex\d+[a-z]?)_", stem)
+        if m:
+            return m.group(1)
+    if rel_path.startswith("docs/extensions/"):
+        return f"ext/{stem}"
+    if rel_path.startswith("ecosystem/"):
+        return f"eco/{stem}"
+    return stem
+
+
+def build_index_sync():
+    """Recompute the docs/figure-evidence.md reference index across all valid host dirs."""
+    stage = _current_workflow_stage()
+    host_dirs = list(valid_figure_host_dirs(load_manifest(ROOT))) if (ROOT / "scripts/book_manifest.json").is_file() else []
+    zh_caps = captions("chapters")
+    en_caps = captions("chapters_en")
+    by_key = {str(c.number): c for c in FIGURE_CONTRACTS}
+
+    original_text = INDEX.read_text(encoding="utf-8")
+    original_lines = original_text.splitlines()
+    new_lines: list[str] = []
+    index_rows: list[dict[str, object]] = []
+    drifted: list[str] = []
+
+    row_re = re.compile(
+        r"^\| (?P<key>\d+[a-z]?) \| \[(?P<zh_label>[^\]]+)\]\(\.\./(?P<old_zh>[^)]+)\) · \[英\]\(\.\./(?P<old_en>[^)]+)\) \| (?P<imgs>[^|]+) \| (?P<src>[^|]+) \| (?P<note>[^|]+) \|$"
+    )
+    for line in original_lines:
+        m = row_re.match(line)
+        if not m or m.group("key") not in by_key:
+            new_lines.append(line)
+            continue
+        key = m.group("key")
+        c = by_key[key]
+        name = c.filename
+        zh_cap = zh_caps.get(name)
+        if zh_cap is None:
+            raise ValueError(f"Missing Chinese figure caption while syncing index: {name}")
+        en_cap = en_caps.get(name)
+        zh_path = zh_cap["chapter"]
+        if en_cap is not None:
+            en_path = en_cap["chapter"]
+        elif stage == "zh_rewrite":
+            en_path = m.group("old_en")
+        else:
+            raise ValueError(f"Missing English figure caption while syncing index: {name}")
+
+        zh_label = m.group("zh_label") if zh_path == m.group("old_zh") else f"{_format_zh_host_label(zh_path)} 中"
+        fn = sources(c.source_script)[name]
+        src_col = f"[函数](../{c.source_script}#L{fn.lineno})"
+        if c.report_path:
+            src_col += f" · [报告](../{c.report_path})"
+        imgs_col = f"[中](../figures/{name}) · [英](../figures_en/{name})"
+        rebuilt = f"| {key} | [{zh_label}](../{zh_path}) · [英](../{en_path}) | {imgs_col} | {src_col} | {m.group('note')} |"
+        if rebuilt != line:
+            drifted.append(key)
+        new_lines.append(rebuilt)
+        index_rows.append({
+            "number": c.number,
+            "filename": name,
+            "kind": c.kind,
+            "zh_host": zh_path,
+            "zh_line": zh_cap["line"],
+            "en_host": en_cap["chapter"] if en_cap is not None else None,
+            "en_line": en_cap["line"] if en_cap is not None else None,
+            "source": f"{c.source_script}#L{fn.lineno}",
+            "report": c.report_path,
+        })
+
+    trailing_nl = "\n" if original_text.endswith("\n") else ""
+    synced_text = "\n".join(new_lines) + trailing_nl
+    return {
+        "workflow_stage": stage,
+        "valid_host_dirs": host_dirs,
+        "total_figures": len(index_rows),
+        "drifted": drifted,
+        "synced_text": synced_text,
+        "changed": synced_text != original_text,
+        "figures": index_rows,
+    }
 
 
 def review_line_styles(row):
@@ -276,7 +463,38 @@ def main():
     parser.add_argument("--check", action="store_true", help="Validate all bilingual figure pairs, reports, and entry SVGs")
     parser.add_argument("--figure", help="Number, e.g. 0, 80b, 81, 143")
     parser.add_argument("--json", action="store_true", help="Print static series, axis and arrow evidence")
+    parser.add_argument("--sync-index", action="store_true",
+                        help="Output or verify/sync docs/figure-evidence.md across all valid figure host directories")
     args = parser.parse_args()
+    if args.sync_index:
+        sync = build_index_sync()
+        if args.json:
+            payload = {k: v for k, v in sync.items() if k != "synced_text"}
+            print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+            return
+        if args.check:
+            if sync["changed"]:
+                raise ValueError(
+                    f"docs/figure-evidence.md index out of sync for figures: {sync['drifted'][:10]} "
+                    f"({len(sync['drifted'])} total)"
+                )
+            print(
+                f"OK: docs/figure-evidence.md in sync ({sync['total_figures']} figures, "
+                f"stage={sync['workflow_stage']}, host_dirs={sync['valid_host_dirs']})"
+            )
+            return
+        if sync["changed"]:
+            INDEX.write_text(sync["synced_text"], encoding="utf-8")
+            print(
+                f"Synced docs/figure-evidence.md ({len(sync['drifted'])} updated / "
+                f"{sync['total_figures']} total, stage={sync['workflow_stage']})"
+            )
+        else:
+            print(
+                f"OK: docs/figure-evidence.md already in sync ({sync['total_figures']} figures, "
+                f"stage={sync['workflow_stage']})"
+            )
+        return
     notes = read_notes()
     charts = [c for c in FIGURE_CONTRACTS if args.figure is None or str(c.number) == args.figure]
     if not charts:

@@ -1,12 +1,13 @@
-// Optional browser integration check across all 17 interactive tools (6 labs + 11 micro-simulators).
+// Optional browser integration check across all manifest-active interactive tools
+// (Step A: 17 tools = 6 labs + 11 sims; v3 active: 14 active tools + 4 1-hop redirect shells).
 // Requires Node 22+ and Chrome/Chromium. No npm installs.
 // Uses an anonymous CDP pipe and a fresh profile. No connection to running browsers.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 const winChromeCandidates = process.platform === "win32"
@@ -27,15 +28,41 @@ const chrome = process.env.CHROME_BIN || [
 ].find(existsSync);
 assert(chrome && existsSync(chrome), "Set CHROME_BIN to the Chrome executable.");
 const here = new URL(".", import.meta.url);
-const labs = readdirSync(here).filter(file => /^lab0[1-6]_.*\.html$/.test(file)).sort();
-const sims = readdirSync(here).filter(file => /^sim\d{2}_.*\.html$/.test(file)).sort();
-assert.equal(labs.length, 6, `Expected 6 labs, found ${labs.length}`);
-assert.equal(sims.length, 11, `Expected 11 micro-simulators, found ${sims.length}`);
-const allTools = [
-  ...labs.map((file, idx) => ({ kind: "lab", id: `lab0${idx + 1}`, index: idx + 1, file })),
-  ...sims.map(file => ({ kind: "sim", id: file.slice(0, 5), index: 0, file })),
-];
-assert.equal(allTools.length, 17);
+const manifest = JSON.parse(readFileSync(new URL("../../../scripts/book_manifest.json", import.meta.url), "utf8"));
+const isV3Active = manifest?.v3_architecture?.active === true;
+const retiredMap =
+  manifest?.v3_architecture?.retired_lab_redirects && typeof manifest.v3_architecture.retired_lab_redirects === "object"
+    ? manifest.v3_architecture.retired_lab_redirects
+    : {};
+const retiredFileSet = isV3Active ? new Set(Object.keys(retiredMap)) : new Set();
+
+const labs = (Array.isArray(manifest.browser_labs) ? manifest.browser_labs : [])
+  .filter(entry => entry && entry.authored !== false)
+  .map((entry, idx) => ({ kind: "lab", id: String(entry.id), index: idx + 1, file: basename(String(entry.file || "")) }))
+  .filter(item => item.file && !retiredFileSet.has(item.file));
+const sims = (Array.isArray(manifest.micro_simulators) ? manifest.micro_simulators : [])
+  .filter(entry => entry && entry.authored !== false)
+  .map(entry => ({ kind: "sim", id: String(entry.id), index: 0, file: basename(String(entry.file || "")) }))
+  .filter(item => item.file && !retiredFileSet.has(item.file));
+
+assert.ok(labs.length >= 6, `Expected >=6 active labs from book_manifest.json, found ${labs.length}`);
+assert.ok(sims.length >= 8, `Expected >=8 active micro-simulators from book_manifest.json, found ${sims.length}`);
+const allTools = [...labs, ...sims];
+for (const tool of allTools) {
+  assert.ok(existsSync(new URL(tool.file, here)), `Missing active tool HTML on disk: ${tool.file}`);
+}
+
+const redirectTools = isV3Active
+  ? Object.entries(retiredMap).map(([file, spec]) => ({
+      id: String(spec.id || file.slice(0, 5)),
+      file,
+      defaultTarget: String(spec.default_target || ""),
+      defaultTargetFile: basename(String(spec.default_target_path || String(spec.default_target || "").split("?")[0])),
+      defaultTab: String(spec.default_tab || ""),
+      tabRoutes: spec.tab_routes && typeof spec.tab_routes === "object" ? spec.tab_routes : {},
+      preserveParams: Array.isArray(spec.preserve_params) ? spec.preserve_params : ["lang", "embed", "theme"],
+    }))
+  : [];
 
 const profile = mkdtempSync(join(tmpdir(), "omni-lab-check-"));
 const ownGroup = process.platform !== "win32";
@@ -85,7 +112,7 @@ function send(method, params = {}, sessionId) {
 }
 
 // Runs within the checked file. Assertions read the rendered DOM, never the model functions.
-async function replay(toolId, lang) {
+async function replay(toolId, lang, expectedSwitcherCount) {
   const names = [], other = lang === "en" ? "zh-CN" : "en";
   const require = (ok, message) => { if (!ok) throw new Error(message); };
   function el(selector) {
@@ -107,12 +134,17 @@ async function replay(toolId, lang) {
     for (const event of ["input", "change"]) input.dispatchEvent(new Event(event, { bubbles: true }));
     require(Math.abs(+input.value - value) < 1e-6, key + " rejected " + value);
   }
+  const isLangSwitchControl = node => Boolean(node && (node.id === "langBtn" || node.id === "embedLangBtn" || node.closest?.("#langBtn, #embedLangBtn")));
+  const isSim12AllowedNode = node => {
+    if (toolId !== "sim12" || !node) return false;
+    return Boolean(node.closest?.("#refInput, #hypInput, #refNormPreview, #hypNormPreview, #diffFlow, #rawDiffFlow, #dpMatrixWrap, .switch-ex, #diagBox"));
+  };
   function bodyTextForCjkCheck() {
     if (toolId === "sim12") {
       // Sim-12 intentionally displays CJK-English code-switching sample utterances even in EN UI mode.
       const clone = document.body.cloneNode(true);
       for (const sel of [
-        "script", "style", "#langBtn", "#refInput", "#hypInput", "#refNormPreview", "#hypNormPreview",
+        "script", "style", "#langBtn", "#embedLangBtn", "#refInput", "#hypInput", "#refNormPreview", "#hypNormPreview",
         "#diffFlow", "#rawDiffFlow", "#dpMatrixWrap", ".switch-ex", "#diagBox"
       ]) {
         for (const node of clone.querySelectorAll(sel)) node.remove();
@@ -138,15 +170,23 @@ async function replay(toolId, lang) {
     require(links.length >= 2 && el("a.back-pill").dataset.sitePage === "index.html", "Missing navigation");
     for (const a of links) require(a.getAttribute("href") === root + a.dataset.sitePage, "Bad link " + a.href);
     const overviewLink = el("#labOverviewLink");
-    require(overviewLink.dataset.sitePage === "index.html#course-labs", "Missing #course-labs overview link");
+    require(overviewLink.dataset.sitePage === "labs.html", "Missing labs.html overview link");
     const switcher = el("#labToolSwitcher");
-    require(switcher.querySelectorAll("option").length === 17, "Expected 17 options in #labToolSwitcher");
+    require(switcher.querySelectorAll("option").length === expectedSwitcherCount, "Expected " + expectedSwitcherCount + " options in #labToolSwitcher");
     const body = document.body.innerText;
     if (locale === "en") {
       require(!/\p{Script=Han}/u.test(document.title), "CJK leak in document.title " + name + ": " + document.title);
-      for (const node of document.querySelectorAll("[aria-label]")) {
-        const aria = node.getAttribute("aria-label") || "";
-        require(!/\p{Script=Han}/u.test(aria), "CJK leak in aria-label (" + (node.id || node.tagName) + ") " + name + ": " + aria);
+      for (const node of document.querySelectorAll("[aria-label], [title], [placeholder], [alt]")) {
+        if (isLangSwitchControl(node) || isSim12AllowedNode(node)) continue;
+        for (const attr of ["aria-label", "title", "placeholder", "alt"]) {
+          const val = node.getAttribute(attr) || "";
+          require(!/\p{Script=Han}/u.test(val), "CJK leak in " + attr + " (" + (node.id || node.tagName) + ") " + name + ": " + val);
+        }
+      }
+      for (const node of document.querySelectorAll("label, button, th, caption, summary")) {
+        if (!visible(node) || isLangSwitchControl(node) || isSim12AllowedNode(node)) continue;
+        const txt = (node.innerText || node.textContent || "").trim();
+        require(!/\p{Script=Han}/u.test(txt), "CJK leak in <" + node.tagName.toLowerCase() + "> (" + (node.id || "") + ") " + name + ": " + txt.slice(0, 80));
       }
       for (const grp of switcher.querySelectorAll("optgroup")) {
         require(!/\p{Script=Han}/u.test(grp.getAttribute("label") || ""), "CJK leak in switcher optgroup " + name);
@@ -161,8 +201,9 @@ async function replay(toolId, lang) {
     for (const player of document.querySelectorAll("audio")) {
       const rawSrc = player.getAttribute("src") || "";
       const isV2Static = rawSrc.startsWith("../../audio/v2/") && player.getAttribute("preload") === "none";
+      const isRealBenchStatic = rawSrc.startsWith("../../audio/real_bench/") && /\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
       const isBlob = player.src.startsWith("blob:");
-      require(player.paused && !player.autoplay && (isBlob || isV2Static), "Audio " + (player.id || rawSrc));
+      require(player.paused && !player.autoplay && (isBlob || isV2Static || isRealBenchStatic), "Audio " + (player.id || rawSrc));
     }
     if (!opts.skipPlotCheck) {
       const plots = [...document.querySelectorAll("canvas")].filter(visible);
@@ -375,7 +416,7 @@ async function replay(toolId, lang) {
     click("#ceLeadBtn"); tab("sync"); state("ce-lead");
     click("#ceChunkBtn"); tab("estop"); state("ce-chunk", { outStopDist: /50\.92/ });
     click("#resetBtn"); state("reset");
-  } else if (toolId === "sim17" || toolId === "sim18" || toolId === "sim19") {
+  } else if (/^sim\d{2}$/.test(toolId)) {
     const sampleCanvasHash = () => {
       const canvases = [...document.querySelectorAll("canvas")].filter(visible);
       const probe = document.createElement("canvas");
@@ -512,8 +553,9 @@ function verifyEmbedFocus(toolId, focusTab) {
   for (const player of document.querySelectorAll("audio")) {
     const rawSrc = player.getAttribute("src") || "";
     const isV2Static = rawSrc.startsWith("../../audio/v2/") && player.getAttribute("preload") === "none";
+    const isRealBenchStatic = rawSrc.startsWith("../../audio/real_bench/") && /\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
     const isBlob = player.src.startsWith("blob:");
-    require(player.paused && !player.autoplay && (isBlob || isV2Static), toolId + " embed audio " + (player.id || rawSrc));
+    require(player.paused && !player.autoplay && (isBlob || isV2Static || isRealBenchStatic), toolId + " embed audio " + (player.id || rawSrc));
   }
   if (focusTab) {
     const btn = document.getElementById(focusTab.tabId);
@@ -562,8 +604,9 @@ try {
         loaded = res.result.value;
       }
       assert(loaded, "Loading " + url);
+      errors.length = 0;
       const result = await page("Runtime.evaluate", {
-        expression: "(" + replay.toString() + ")(" + JSON.stringify(tool.id) + ", " + JSON.stringify(lang) + ")",
+        expression: "(" + replay.toString() + ")(" + JSON.stringify(tool.id) + ", " + JSON.stringify(lang) + ", " + JSON.stringify(allTools.length) + ")",
         awaitPromise: true, returnByValue: true, userGesture: true
       });
       if (errors.length > 0) {
@@ -622,8 +665,73 @@ try {
       console.log(width, "embed", tool.file, result.result.value);
     }
   }
+  // Retired lab 1-hop redirect shell verification (active in v3_architecture)
+  for (const shell of redirectTools) {
+    const cases = [
+      { label: "default", qs: "?lang=en&embed=1", expectedFile: shell.defaultTargetFile, expectedTab: shell.defaultTab },
+      ...Object.entries(shell.tabRoutes).slice(0, 1).map(([tabKey, routeTarget]) => {
+        const [routeFile, routeQuery = ""] = String(routeTarget).split("?");
+        const routeParams = new URLSearchParams(routeQuery);
+        return {
+          label: `tab=${tabKey}`,
+          qs: `?tab=${encodeURIComponent(tabKey)}&lang=en`,
+          expectedFile: basename(routeFile),
+          expectedTab: routeParams.get("tab") || tabKey,
+        };
+      }),
+    ];
+    await page("Emulation.setDeviceMetricsOverride", { width: 1366, height: 850, mobile: false, deviceScaleFactor: 1 });
+    for (const c of cases) {
+      runs++;
+      errors.length = 0;
+      const startUrl = new URL(shell.file + c.qs, here).href;
+      const nav = await page("Page.navigate", { url: startUrl });
+      assert(!nav.errorText, nav.errorText);
+      let finalHref = "";
+      for (let retry = 0; retry < 120; retry++) {
+        await delay(40);
+        const res = await page("Runtime.evaluate", {
+          expression: "({ ready: document.readyState, href: location.href, file: location.pathname.split('/').pop() })",
+          returnByValue: true,
+        });
+        const v = res.result?.value;
+        if (v && v.ready === "complete" && v.file === c.expectedFile) {
+          finalHref = v.href;
+          break;
+        }
+      }
+      if (!finalHref) {
+        const msg = `redirect ${shell.file}${c.qs} did not reach ${c.expectedFile} in 1 hop`;
+        failures.push(msg);
+        console.error(msg);
+        continue;
+      }
+      const parsed = new URL(finalHref);
+      if (c.expectedTab && parsed.searchParams.get("tab") !== c.expectedTab) {
+        const msg = `redirect ${shell.file}${c.qs} landed on ${finalHref} (expected tab=${c.expectedTab})`;
+        failures.push(msg);
+        console.error(msg);
+        continue;
+      }
+      if (parsed.searchParams.get("lang") !== "en") {
+        const msg = `redirect ${shell.file}${c.qs} lost lang=en on ${finalHref}`;
+        failures.push(msg);
+        console.error(msg);
+        continue;
+      }
+      if (errors.length > 0) {
+        const errMsg = ["redirect", shell.file, c.label, "RUNTIME/NET:", JSON.stringify(errors)].join(" ");
+        failures.push(errMsg);
+        console.error(errMsg);
+        errors.length = 0;
+        continue;
+      }
+      count++;
+      console.log("redirect", shell.file, c.label, "->", basename(parsed.pathname) + parsed.search);
+    }
+  }
   assert.deepEqual(failures, []);
-  console.log(`PASS: ${runs} muted offline runs (${allTools.length} tools × (2 widths × 2 langs + 2 embed widths)), ${count} states`);
+  console.log(`PASS: ${runs} muted offline runs (${allTools.length} active tools + ${redirectTools.length} retired redirects, v3=${isV3Active}), ${count} states`);
 } finally {
   if (proc.exitCode === null && !proc.signalCode) {
     // Let Chrome drain its renderer processes before releasing the temporary profile.

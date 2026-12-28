@@ -34,7 +34,15 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import DEFAULT_EDITION_CUTOFF_DATE, edition_cutoff_date
+from scripts.manifest_utils import (
+    DEFAULT_EDITION_CUTOFF_DATE,
+    active_architecture,
+    active_volume_keys,
+    all_appendix_entries,
+    edition_cutoff_date,
+    is_v3_active,
+    retired_lab_redirects,
+)
 
 DEFAULT_CUTOFF_DATE = DEFAULT_EDITION_CUTOFF_DATE
 SCHEMA_VERSION = 2
@@ -45,9 +53,10 @@ _MD_BOLD_RE = re.compile(r"\*\*((?:(?!\*\*).)+?)\*\*")
 _MD_ITALIC_RE = re.compile(r"(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)")
 _MD_CODE_RE = re.compile(r"`([^`]*)`")
 _SIM_ID_RE = re.compile(r"^(sim\d+)", re.IGNORECASE)
+_CHAPTER_FILE_PREFIX_RE = re.compile(r"^(00[a-c]|[0-9]{2})_", re.IGNORECASE)
 _GLOSSARY_NUM_RE = re.compile(r"^#?(\d{1,4})$")
 _GLOSSARY_REF_RE = re.compile(
-    r"(?:Ch\s*(\d+)|App(?:\s*([A-C]))?(?:\s*(\d+))?)\s*§\s*(\d+(?:\.\d+)*)",
+    r"(?:Ch\s*(0?[0-9][a-c]|\d{1,2})|App(?:\s*([A-C]))?(?:\s*(\d{1,2}))?)\s*§\s*((?:0?[a-c]|[A-C]|\d{1,2})(?:\.\d+)*)",
     re.IGNORECASE,
 )
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
@@ -296,53 +305,190 @@ def resolve_cutoff_date(manifest: dict[str, Any] | None = None, *, root: Path = 
     return edition_cutoff_date(manifest)
 
 
-def _build_chapter_num_map(manifest: dict[str, Any]) -> dict[int, str]:
-    mapping: dict[int, str] = {}
+def _appendix_letter_map(manifest: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Map appendix letters ``A``/``B``/``C`` dynamically from ``manifest_utils.all_appendix_entries``."""
+    entries = all_appendix_entries(manifest)
+    by_letter: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        cid = str(entry.get("id") or "").strip().lower()
+        m = re.match(r"^appendix_([a-z])$", cid)
+        if m:
+            by_letter[m.group(1).upper()] = entry
+    # Fill any missing A/B/C slots in manifest order
+    for idx, letter in enumerate(("A", "B", "C")):
+        if letter not in by_letter and idx < len(entries):
+            by_letter[letter] = entries[idx]
+    return by_letter
+
+
+def _appendix_a_info(
+    manifest: dict[str, Any],
+    *,
+    root: Path = ROOT,
+    english: bool = False,
+) -> tuple[Path | None, str, str]:
+    """Return ``(md_path, html_name, section_prefix)`` for Appendix A dynamically."""
+    folder = "chapters_en" if english else "chapters"
+    app_map = _appendix_letter_map(manifest)
+    entry = app_map.get("A")
+    md_path: Path | None = None
+    html_name = ""
+    sec_prefix = ""
+
+    if isinstance(entry, dict):
+        fname = str(entry.get("file") or "").strip()
+        html_name = str(entry.get("html") or (Path(fname).stem + ".html" if fname else "")).strip()
+        if fname:
+            cand = root / folder / fname
+            if cand.is_file():
+                md_path = cand
+            m_num = _CHAPTER_FILE_PREFIX_RE.match(fname)
+            if m_num:
+                raw_p = m_num.group(1).lstrip("0")
+                sec_prefix = raw_p if raw_p else "0"
+
+    if md_path is None:
+        ch_dir = root / folder
+        if ch_dir.is_dir():
+            for cand in sorted(ch_dir.glob("*_appendix-symbols-*.md")):
+                md_path = cand
+                if not html_name:
+                    html_name = cand.stem + ".html"
+                if not sec_prefix:
+                    m_num = _CHAPTER_FILE_PREFIX_RE.match(cand.name)
+                    if m_num:
+                        raw_p = m_num.group(1).lstrip("0")
+                        sec_prefix = raw_p if raw_p else "0"
+                break
+
+    if not html_name and md_path is not None:
+        html_name = md_path.stem + ".html"
+    if not sec_prefix:
+        sec_prefix = "A"
+    return md_path, html_name, sec_prefix
+
+
+def _build_chapter_num_map(manifest: dict[str, Any]) -> dict[int | str, str]:
+    """Build dynamic chapter lookup covering ``00a/00b/00c``, ``00..38+``, and ``App A/B/C``."""
+    mapping: dict[int | str, str] = {}
     for ch in manifest.get("chapters", []):
         if not ch.get("authored"):
             continue
         html_file = str(ch["html"])
-        num = ch.get("topic_no")
-        if not isinstance(num, int):
-            m = re.match(r"^(\d+)_", html_file)
-            num = int(m.group(1)) if m else None
-        if isinstance(num, int) and num >= 0:
-            mapping[num] = html_file
+        raw_prefix = ""
+        m = _CHAPTER_FILE_PREFIX_RE.match(html_file)
+        if m:
+            raw_prefix = m.group(1).lower()
+            if raw_prefix.isdigit():
+                mapping[int(raw_prefix)] = html_file
+                mapping[str(int(raw_prefix))] = html_file
+                mapping[raw_prefix] = html_file
+            else:
+                # e.g. 00a / 00b / 00c -> register both "00a" and "0a"
+                mapping[raw_prefix] = html_file
+                short_p = raw_prefix.lstrip("0")
+                mapping[f"0{short_p}"] = html_file
+        topic_no = ch.get("topic_no")
+        if isinstance(topic_no, int) and topic_no >= 0:
+            mapping.setdefault(topic_no, html_file)
+            mapping.setdefault(str(topic_no), html_file)
+        elif isinstance(topic_no, str) and topic_no.strip():
+            tn = topic_no.strip().lower()
+            mapping.setdefault(tn, html_file)
+
+    for letter, app_entry in _appendix_letter_map(manifest).items():
+        app_html = str(app_entry.get("html") or "").strip()
+        if app_html:
+            mapping[letter] = app_html
+            mapping[letter.lower()] = app_html
     return mapping
 
 
-def _resolve_ref_url(ref: str, chapter_by_num: dict[int, str]) -> str:
-    """Resolve a chapter/section reference like 'Ch 3 §3.2' or 'App A §21.1'."""
+def _chapter_to_volume_slug_map(manifest: dict[str, Any]) -> dict[str, str]:
+    """Map authored chapter IDs & HTML filenames to active volume slugs (e.g. ``vol0``..``vol8``)."""
+    arch = active_architecture(manifest)
+    pdf_vols = arch.get("pdf_volumes") if isinstance(arch, dict) else None
+    if not isinstance(pdf_vols, dict):
+        return {}
+    by_id = {str(ch.get("id") or ""): str(ch.get("html") or "") for ch in manifest.get("chapters") or [] if isinstance(ch, dict)}
+    ch_to_vol: dict[str, str] = {}
+    for vol_key, vol_spec in pdf_vols.items():
+        if not isinstance(vol_spec, dict):
+            continue
+        slug = str(vol_spec.get("slug") or "").strip().lower()
+        if not slug:
+            m_slug = re.match(r"^(vol\d+)", str(vol_key).lower())
+            slug = m_slug.group(1) if m_slug else str(vol_key).lower()
+        for cid in vol_spec.get("chapters") or []:
+            cid_s = str(cid).strip()
+            if cid_s:
+                ch_to_vol[cid_s] = slug
+                html_name = by_id.get(cid_s)
+                if html_name:
+                    ch_to_vol[html_name] = slug
+    return ch_to_vol
+
+
+def _resolve_ref_url(
+    ref: str,
+    chapter_by_num: dict[int | str, str],
+    *,
+    appendix_map: dict[str, dict[str, Any]] | None = None,
+) -> str:
+    """Resolve a chapter/section reference like 'Ch 3 §3.2', 'Ch 00b §0b.1', or 'App A §21.1'."""
     if not ref:
         return "index.html"
+
+    def _lookup_ch(token: str | int) -> str | None:
+        if isinstance(token, int):
+            return chapter_by_num.get(token) or chapter_by_num.get(str(token))
+        tok = str(token).strip()
+        if not tok:
+            return None
+        if tok.isdigit():
+            return chapter_by_num.get(int(tok)) or chapter_by_num.get(tok)
+        low = tok.lower()
+        if low in chapter_by_num:
+            return chapter_by_num[low]
+        if tok.upper() in chapter_by_num:
+            return chapter_by_num[tok.upper()]
+        if re.fullmatch(r"0[a-c]", low):
+            return chapter_by_num.get(f"0{low}")
+        return None
+
+    def _lookup_appendix(letter: str) -> str | None:
+        up = letter.upper()
+        if appendix_map and up in appendix_map:
+            h = str(appendix_map[up].get("html") or "").strip()
+            if h:
+                return h
+        return chapter_by_num.get(up)
+
     app_m = re.search(r"App\s*([A-C])\b", ref, re.IGNORECASE)
     m = _GLOSSARY_REF_RE.search(ref)
     if not m:
         if app_m:
-            ch_num = {"A": 21, "B": 22, "C": 23}[app_m.group(1).upper()]
-            return chapter_by_num.get(ch_num, "21_appendix-symbols-math.html")
-        ch_only = re.search(r"Ch\s*(\d+)", ref, re.IGNORECASE)
+            return _lookup_appendix(app_m.group(1)) or "index.html"
+        ch_only = re.search(r"Ch\s*(0?[0-9][a-c]|\d{1,2})\b", ref, re.IGNORECASE)
         if ch_only:
-            return chapter_by_num.get(int(ch_only.group(1)), "index.html")
+            return _lookup_ch(ch_only.group(1)) or "index.html"
         return "index.html"
+
     raw_ch = m.group(1) or m.group(3)
     sec_dotted = m.group(4)
+    ch_html: str | None = None
     if raw_ch:
-        ch_num = int(raw_ch)
+        ch_html = _lookup_ch(raw_ch)
     elif m.group(2):
-        ch_num = {"A": 21, "B": 22, "C": 23}[m.group(2).upper()]
+        ch_html = _lookup_appendix(m.group(2))
     elif app_m:
-        ch_num = {"A": 21, "B": 22, "C": 23}[app_m.group(1).upper()]
+        ch_html = _lookup_appendix(app_m.group(1))
     else:
         lead = sec_dotted.split(".", 1)[0]
-        ch_num = int(lead) if lead.isdigit() else 0
-    ch_html = chapter_by_num.get(ch_num)
+        ch_html = _lookup_ch(lead)
     if not ch_html:
         return "index.html"
-    # Fix historical App A / Ch 20 §21.3 typo safely
-    if ch_num == 20 and sec_dotted.startswith("21."):
-        sec_dotted = "20." + sec_dotted[3:]
-    return f"{ch_html}#sec-{sec_dotted.replace('.', '-')}"
+    return f"{ch_html}#sec-{sec_dotted.lower().replace('.', '-')}"
 
 
 # ---------------------------------------------------------------------------
@@ -419,6 +565,8 @@ def parse_glossary_bundle_data(
     """Parse docs/glossary.md + Appendix A symbols/collisions into glossary_data.js."""
     cutoff_date = resolve_cutoff_date(manifest, root=root)
     chapter_by_num = _build_chapter_num_map(manifest)
+    appendix_map = _appendix_letter_map(manifest)
+    ch_to_vol = _chapter_to_volume_slug_map(manifest)
 
     glossary_path = root / "docs" / "glossary.md"
     glossary_text = glossary_path.read_text(encoding="utf-8") if glossary_path.is_file() else ""
@@ -510,11 +658,10 @@ def parse_glossary_bundle_data(
         zh_term = zr.get("zh") or _strip_md(str(sr.get("term_zh") or "")) or er.get("en") or ""
         en_term = er.get("en") or zr.get("en") or _strip_md(str(sr.get("term_en") or "")) or ""
         ref = zr.get("ref") or er.get("ref") or _strip_md(str(sr.get("canonical_chapter") or "")) or ""
-        # Normalize historical App A §21.3 typo in Ch 20 entries
-        ref_clean = re.sub(r"\bCh\s*20\s*§\s*21\.3\b", "Ch 20 §20.3", ref)
+        ref_clean = ref
         abbr = _strip_md(str(sr.get("abbrev") or "")) or az_zh_to_abbr.get(zh_term) or _extract_abbr(en_term, az_zh_to_abbr)
         cat = _classify_glossary_term(int(zr.get("group") or 0), ref_clean, en_term)
-        url = _resolve_ref_url(ref_clean, chapter_by_num)
+        url = _resolve_ref_url(ref_clean, chapter_by_num, appendix_map=appendix_map)
         initial = _initial_bucket(abbr or en_term or zh_term)
         def_zh = zr.get("def_zh") or _strip_md(str(sr.get("definition_zh") or "")) or er.get("def_en") or ""
         def_en = er.get("def_en") or _strip_md(str(sr.get("definition_en") or "")) or zr.get("def_zh") or ""
@@ -525,6 +672,11 @@ def parse_glossary_bundle_data(
             for lid in (sr.get("related_labs") or [])
             if str(lid).strip()
         ]
+        url_page = url.split("#", 1)[0]
+        raw_vol = _strip_md(str(sr.get("volume") or "")).lower()
+        term_vol = raw_vol or ch_to_vol.get(url_page, "")
+        raw_top18 = sr.get("top18_rank")
+        top18_rank = int(raw_top18) if isinstance(raw_top18, int) and not isinstance(raw_top18, bool) else None
         terms.append(
             {
                 "id": f"gl-{num}",
@@ -533,6 +685,8 @@ def parse_glossary_bundle_data(
                 "en": en_term,
                 "abbr": abbr,
                 "cat": cat,
+                "volume": term_vol,
+                "top18_rank": top18_rank,
                 "group_title": zr.get("group_title", ""),
                 "group_zh": _strip_md(str(sr.get("group_zh") or zr.get("group_title") or "")),
                 "group_en": _strip_md(str(sr.get("group_en") or "")),
@@ -549,13 +703,14 @@ def parse_glossary_bundle_data(
             }
         )
 
-    # Parse Appendix A (support both 21_appendix-symbols-math.md and 21_appendix-symbols-glossary.md)
-    appendix_candidates = [
-        root / "chapters" / "21_appendix-symbols-math.md",
-        root / "chapters" / "21_appendix-symbols-glossary.md",
-    ]
-    appendix_path = next((p for p in appendix_candidates if p.is_file()), None)
+    # Parse Appendix A dynamically from manifest_utils.all_appendix_entries()
+    appendix_path, appendix_html, appendix_sec_prefix = _appendix_a_info(manifest, root=root, english=False)
     appendix_text = appendix_path.read_text(encoding="utf-8") if appendix_path else ""
+    appendix_collisions_url = (
+        f"{appendix_html}#sec-{appendix_sec_prefix.lower()}-1-2"
+        if appendix_html
+        else "index.html"
+    )
 
     rules_n1_n9: list[dict[str, str]] = []
     collisions: list[dict[str, str]] = []
@@ -564,19 +719,23 @@ def parse_glossary_bundle_data(
     section_mode = ""
     current_domain = ""
     sym_idx = 0
+    _h3_rules_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.1\b")
+    _h3_collisions_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.2\b")
+    _h3_symbols_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.3\b")
+    _h2_end_re = re.compile(r"^##\s+(?:[A-Z]|\d+)\.[23]\b")
 
     for raw_line in appendix_text.splitlines():
         line = raw_line.strip()
-        if line.startswith("### 21.1.1"):
+        if _h3_rules_re.match(line):
             section_mode = "rules"
             continue
-        if line.startswith("### 21.1.2"):
+        if _h3_collisions_re.match(line):
             section_mode = "collisions"
             continue
-        if line.startswith("### 21.1.3"):
+        if _h3_symbols_re.match(line):
             section_mode = "symbols"
             continue
-        if line.startswith("## 21.2") or line.startswith("## 21.3"):
+        if _h2_end_re.match(line):
             section_mode = ""
             continue
         if section_mode == "symbols" and line.startswith("#### "):
@@ -613,7 +772,7 @@ def parse_glossary_bundle_data(
                         "chapters": "全书 · P3 旧别名收口",
                         "cat": "symbols",
                         "initial": _initial_bucket(lhs_plain),
-                        "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                        "url": appendix_collisions_url,
                     }
                 )
             continue
@@ -651,7 +810,7 @@ def parse_glossary_bundle_data(
                     "chapters": _strip_md(cells[3]),
                     "cat": "symbols",
                     "initial": _initial_bucket(sym_plain),
-                    "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                    "url": appendix_collisions_url,
                 }
             )
         elif section_mode == "symbols":
@@ -675,7 +834,7 @@ def parse_glossary_bundle_data(
                     "domain": current_domain,
                     "cat": "symbols",
                     "initial": _initial_bucket(sym_plain),
-                    "url": _resolve_ref_url(ref, chapter_by_num),
+                    "url": _resolve_ref_url(ref, chapter_by_num, appendix_map=appendix_map),
                 }
             )
 
@@ -709,7 +868,7 @@ def parse_glossary_bundle_data(
                 "unit_en": _tex_to_readable_plain(_strip_md(str(s_item.get("unit_en") or ""))),
                 "forbidden_bare": bool(s_item.get("forbidden_bare", False)),
                 "primary_chapter": prim_ch,
-                "url": _resolve_ref_url(prim_ch, chapter_by_num),
+                "url": _resolve_ref_url(prim_ch, chapter_by_num, appendix_map=appendix_map),
                 "disambiguation_zh": _tex_to_readable_plain(_strip_md(str(s_item.get("disambiguation_zh") or ""))),
                 "disambiguation_en": _tex_to_readable_plain(_strip_md(str(s_item.get("disambiguation_en") or ""))),
             }
@@ -718,17 +877,19 @@ def parse_glossary_bundle_data(
                 symbol_capsules[sid] = capsule
 
     # Build lightweight labs lookup so glossary cards can link directly to interactive labs/sims
-    labs_lookup: dict[str, dict[str, str]] = {}
+    labs_lookup: dict[str, dict[str, Any]] = {}
     for lab_rec in extract_lab_records(manifest, root=root):
         lid = str(lab_rec["id"]).lower()
         rel_file = str(lab_rec["file"]).lstrip("/")
         labs_lookup[lid] = {
             "id": lid,
             "badge": lab_rec["badge"],
+            "title": lab_rec["title_zh"],
             "title_zh": lab_rec["title_zh"],
             "title_en": lab_rec["title_en"],
             "chapters": lab_rec.get("chapters", ""),
             "file": rel_file,
+            "hasV2Audio": bool(lab_rec.get("hasV2Audio", False)),
             "url_zh": f"../{rel_file}",
             "url_en": f"../{rel_file}?lang=en",
         }
@@ -798,24 +959,34 @@ def parse_glossary_bundle_data(
     return payload
 
 
-def _parse_en_legacy_alias_collisions(root: Path = ROOT) -> list[dict[str, str]]:
-    """Extract the 8 P3 legacy-alias retirement rows from English Appendix A (0 CJK)."""
-    appendix_candidates = [
-        root / "chapters_en" / "21_appendix-symbols-math.md",
-        root / "chapters_en" / "21_appendix-symbols-glossary.md",
-    ]
-    appendix_path = next((p for p in appendix_candidates if p.is_file()), None)
+def _parse_en_legacy_alias_collisions(
+    *,
+    manifest: dict[str, Any] | None = None,
+    root: Path = ROOT,
+) -> list[dict[str, str]]:
+    """Extract the P3 legacy-alias retirement rows from English Appendix A dynamically (0 CJK)."""
+    if manifest is None:
+        m_path = root / "scripts" / "book_manifest.json"
+        manifest = json.loads(m_path.read_text(encoding="utf-8")) if m_path.is_file() else {}
+    appendix_path, appendix_html, appendix_sec_prefix = _appendix_a_info(manifest, root=root, english=True)
     if appendix_path is None:
         return []
+    appendix_collisions_url = (
+        f"{appendix_html}#sec-{appendix_sec_prefix.lower()}-1-2"
+        if appendix_html
+        else "index.html"
+    )
     appendix_text = appendix_path.read_text(encoding="utf-8")
     in_collisions = False
     out: list[dict[str, str]] = []
+    _h3_collisions_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.2\b")
+    _h3_end_re = re.compile(r"^(?:###\s+(?:[A-Z]|\d+)\.1\.3|##\s+(?:[A-Z]|\d+)\.2)\b")
     for raw_line in appendix_text.splitlines():
         line = raw_line.strip()
-        if line.startswith("### 21.1.2"):
+        if _h3_collisions_re.match(line):
             in_collisions = True
             continue
-        if line.startswith("### 21.1.3") or line.startswith("## 21.2"):
+        if _h3_end_re.match(line):
             break
         if not in_collisions or "\\to" not in line:
             continue
@@ -844,7 +1015,7 @@ def _parse_en_legacy_alias_collisions(root: Path = ROOT) -> list[dict[str, str]]
                     "chapters": "Full book · P3 Legacy Alias Retirement",
                     "cat": "symbols",
                     "initial": _initial_bucket(lhs_plain),
-                    "url": "21_appendix-symbols-math.html#sec-21-1-2",
+                    "url": appendix_collisions_url,
                 }
             )
     return out
@@ -858,15 +1029,17 @@ def enrich_english_glossary_payload(
 ) -> dict[str, Any]:
     """Ensure English glossary_data.js has full parity with ZH (0 CJK):
 
-    - Merges schema/glossary_ssot.json (plain_en, related_labs, group_en, ssot_anchor)
-    - Appends the 8 P3 legacy-alias collision entries so EN collisions == ZH collisions (18)
-    - Attaches strictly-English symbols_ssot (113 capsules) and labs_lookup (14 labs)
+    - Merges schema/glossary_ssot.json (plain_en, related_labs, group_en, volume, top18_rank, ssot_anchor)
+    - Appends the P3 legacy-alias collision entries dynamically from Appendix A
+    - Attaches strictly-English symbols_ssot and active labs_lookup (with hasV2Audio)
     - Recomputes counts and bundle_sha256 deterministically
     """
     if manifest is None:
         m_path = root / "scripts" / "book_manifest.json"
         manifest = json.loads(m_path.read_text(encoding="utf-8")) if m_path.is_file() else {}
     chapter_by_num = _build_chapter_num_map(manifest)
+    appendix_map = _appendix_letter_map(manifest)
+    ch_to_vol = _chapter_to_volume_slug_map(manifest)
 
     out = dict(payload)
     out["lang"] = "en"
@@ -895,17 +1068,24 @@ def enrich_english_glossary_payload(
             for lid in (sr.get("related_labs") or t.get("related_labs") or [])
             if str(lid).strip()
         ]
+        url_page = str(t.get("url") or "").split("#", 1)[0]
+        raw_vol = _strip_cjk(_strip_md(str(sr.get("volume") or t.get("volume") or ""))).lower()
+        term_vol = raw_vol or ch_to_vol.get(url_page, "")
+        raw_top18 = sr.get("top18_rank") if "top18_rank" in sr else t.get("top18_rank")
+        top18_rank = int(raw_top18) if isinstance(raw_top18, int) and not isinstance(raw_top18, bool) else None
         t["plain_en"] = plain_en
+        t["volume"] = term_vol
+        t["top18_rank"] = top18_rank
         t["related_labs"] = related_labs
         t["group_en"] = _strip_cjk(_strip_md(str(sr.get("group_en") or t.get("group_en") or "")))
         t["ssot_anchor"] = _strip_cjk(_strip_md(str(sr.get("anchor") or t.get("ssot_anchor") or f"term-{num}")))
         terms.append(t)
 
-    # 2. Ensure all 18 collision entries (10 core + 8 P3 legacy alias retirements)
+    # 2. Ensure all collision entries (core + P3 legacy alias retirements)
     collisions = [dict(c) for c in (payload.get("collisions") or [])]
     existing_symbols = {str(c.get("symbol") or "").strip() for c in collisions}
     tooltip_map = {k: dict(v) for k, v in (payload.get("tooltip_map") or {}).items()}
-    for alias_col in _parse_en_legacy_alias_collisions(root=root):
+    for alias_col in _parse_en_legacy_alias_collisions(manifest=manifest, root=root):
         if alias_col["symbol"] in existing_symbols:
             continue
         col_rec = {"id": f"col-{len(collisions) + 1:02d}", **alias_col}
@@ -982,7 +1162,7 @@ def enrich_english_glossary_payload(
                 "unit_en": _strip_cjk(_tex_to_readable_plain(_strip_md(str(s_item.get("unit_en") or "")))),
                 "forbidden_bare": bool(s_item.get("forbidden_bare", False)),
                 "primary_chapter": prim_ch,
-                "url": _resolve_ref_url(prim_ch, chapter_by_num),
+                "url": _resolve_ref_url(prim_ch, chapter_by_num, appendix_map=appendix_map),
                 "disambiguation_en": _strip_cjk(
                     _tex_to_readable_plain(_strip_md(str(s_item.get("disambiguation_en") or "")))
                 ),
@@ -992,16 +1172,19 @@ def enrich_english_glossary_payload(
                 symbol_capsules[sid] = capsule
 
     # 4. Strictly-English labs_lookup (0 CJK)
-    labs_lookup: dict[str, dict[str, str]] = {}
+    labs_lookup: dict[str, dict[str, Any]] = {}
     for lab_rec in extract_lab_records(manifest, root=root):
         lid = str(lab_rec["id"]).lower()
         rel_file = str(lab_rec["file"]).lstrip("/")
+        title_en_clean = _strip_cjk(lab_rec["title_en"])
         labs_lookup[lid] = {
             "id": lid,
             "badge": _strip_cjk(lab_rec["badge"]),
-            "title_en": _strip_cjk(lab_rec["title_en"]),
+            "title": title_en_clean,
+            "title_en": title_en_clean,
             "chapters": _strip_cjk(lab_rec.get("chapters", "")),
             "file": rel_file,
+            "hasV2Audio": bool(lab_rec.get("hasV2Audio", False)),
             "url_en": f"../{rel_file}?lang=en",
         }
 
@@ -1753,12 +1936,217 @@ def parse_hb06_extended_catalog(*, root: Path = ROOT) -> list[dict[str, Any]]:
     return records
 
 
+_CHAPTER_TOPIC_MATCHERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("overview", ("overview",)),
+    ("quickstart", ("quickstart",)),
+    ("math", ("math-foundations", "dsp-foundations")),
+    ("problem", ("problem-definition",)),
+    ("frontend", ("acoustic-frontends", "frontends-ssl")),
+    ("codec", ("neural-audio-codecs", "codec")),
+    ("asr", ("asr-ctc", "asr", "speech-recognition")),
+    ("tts", ("tts-speech-generation", "tts", "voice-cloning")),
+    ("omni", ("multistream-omni", "omni-backbone", "omni-architectures")),
+    ("understanding", ("audio-understanding", "paralinguistic", "acoustic-reasoning")),
+    ("audiogen", ("music-sfx", "av-generation", "audiogen")),
+    ("duplex", ("full-duplex", "duplex-dialogue", "webrtc-svad")),
+    ("agent", ("voice-agent",)),
+    ("data", ("multimodal-data", "pretraining")),
+    ("sft", ("multimodal-sft", "fine-tuning", "sft")),
+    ("rl", ("reinforcement-learning", "audio-rl", "grpo")),
+    ("serving", ("streaming-serving", "quant-rollback", "serving")),
+    ("evaluation", ("evaluation-benchmarks", "benchmarks-selection", "case-studies")),
+    ("safety", ("safety-watermarking", "watermark", "safety-privacy")),
+    ("diffusion", ("continuous-latents", "diffusion-lm")),
+    ("spatial", ("spatial-audio", "array")),
+    ("embodied", ("embodied-av", "avatars", "gui-agents")),
+    ("clinical", ("clinical-neuro",)),
+    ("appendix_a", ("appendix-symbols",)),
+    ("appendix_b", ("appendix-guide",)),
+    ("appendix_c", ("appendix-advanced",)),
+)
+
+
+def build_chapter_links(
+    manifest: dict[str, Any],
+    *,
+    lang: str = "zh",
+) -> dict[str, Any]:
+    """Build dynamic chapter links map (``by_id`` & ``by_topic``) from ``book_manifest.json``."""
+    is_en = str(lang or "zh").lower().startswith("en")
+    by_id: dict[str, dict[str, Any]] = {}
+    by_topic: dict[str, str] = {}
+
+    for ch in manifest.get("chapters") or []:
+        if not isinstance(ch, dict) or not ch.get("authored"):
+            continue
+        cid = str(ch.get("id") or "").strip()
+        ch_html = str(ch.get("html") or "").strip()
+        if not cid or not ch_html:
+            continue
+        title_zh = _strip_md(str(ch.get("title_zh") or ch.get("title") or cid))
+        title_en = _strip_cjk(_strip_md(str(ch.get("title_en") or ch.get("title") or cid))) or cid
+        rec: dict[str, Any] = {
+            "id": cid,
+            "html": ch_html,
+            "topic_no": ch.get("topic_no"),
+            "title": title_en if is_en else title_zh,
+        }
+        if not is_en:
+            rec["title_zh"] = title_zh
+        rec["title_en"] = title_en
+        by_id[cid] = rec
+
+        haystack = f"{cid} {ch_html} {title_en}".lower()
+        for topic_key, needles in _CHAPTER_TOPIC_MATCHERS:
+            if topic_key not in by_topic and any(n in haystack for n in needles):
+                by_topic[topic_key] = ch_html
+
+    return {"by_id": by_id, "by_topic": by_topic}
+
+
+def parse_datasets_benchmarks_ssot(
+    *,
+    root: Path = ROOT,
+    lang: str = "zh",
+) -> dict[str, Any]:
+    """Load and clean ``schema/datasets_benchmarks_ssot.json`` for the ecosystem search workbench."""
+    is_en = str(lang or "zh").lower().startswith("en")
+    ssot_path = root / "schema" / "datasets_benchmarks_ssot.json"
+    if not ssot_path.is_file():
+        return {
+            "schema_version": "3.0",
+            "cutoff_date": DEFAULT_CUTOFF_DATE,
+            "target_active_v3": 269,
+            "tombstones": [],
+            "counts": {
+                "corpora_total": 0,
+                "corpora_active": 0,
+                "benchmarks_total": 0,
+                "benchmarks_active": 0,
+                "tombstone_count": 0,
+                "active_total": 0,
+                "total_slots": 0,
+                "book_featured": 0,
+                "site_only": 0,
+            },
+            "items": [],
+        }
+
+    raw = json.loads(ssot_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"Invalid datasets_benchmarks_ssot.json root: {type(raw).__name__}")
+
+    items: list[dict[str, Any]] = []
+    corpora_total = 0
+    corpora_active = 0
+    benchmarks_total = 0
+    benchmarks_active = 0
+    book_featured_count = 0
+
+    for group_key, default_kind in (("corpora", "corpus"), ("benchmarks", "benchmark")):
+        for entry in raw.get(group_key) or []:
+            if not isinstance(entry, dict):
+                continue
+            eid = _strip_md(str(entry.get("id") or ""))
+            if not eid:
+                continue
+            kind = _strip_md(str(entry.get("kind") or default_kind))
+            is_active = bool(entry.get("active", True))
+            is_featured = bool(entry.get("book_featured", False))
+            if kind == "corpus":
+                corpora_total += 1
+                if is_active:
+                    corpora_active += 1
+            else:
+                benchmarks_total += 1
+                if is_active:
+                    benchmarks_active += 1
+            if is_active and is_featured:
+                book_featured_count += 1
+
+            src_url = str(entry.get("source_url") or "").strip()
+            if not _is_safe_url(src_url):
+                src_url = ""
+            arxiv_id = _strip_md(str(entry.get("arxiv_id") or "")) if entry.get("arxiv_id") else ""
+            name_clean = _strip_md(str(entry.get("name") or eid))
+            finding_zh = _strip_md(str(entry.get("finding_zh") or ""))
+            finding_en = _strip_cjk(_strip_md(str(entry.get("finding_en") or entry.get("locator") or "")))
+            tombstone_reason = _strip_md(str(entry.get("tombstone_reason") or "")) if entry.get("tombstone_reason") else ""
+            track_clean = _strip_md(str(entry.get("track") or ""))
+            lic_clean = _strip_md(str(entry.get("license") or ""))
+            lic_light = _strip_md(str(entry.get("license_light") or ""))
+            ch_href = str(entry.get("chapter_href") or "").strip()
+            if not _is_safe_url(ch_href):
+                ch_href = ""
+
+            rec: dict[str, Any] = {
+                "id": _strip_cjk(eid) if is_en else eid,
+                "kind": _strip_cjk(kind) if is_en else kind,
+                "name": _strip_cjk(name_clean) if is_en else name_clean,
+                "status": _strip_cjk(_strip_md(str(entry.get("status") or "active"))) if is_en else _strip_md(str(entry.get("status") or "active")),
+                "active": is_active,
+                "book_featured": is_featured,
+                "source_url": src_url,
+                "arxiv_id": _strip_cjk(arxiv_id) if is_en else arxiv_id,
+                "catalog_origin": _strip_cjk(_strip_md(str(entry.get("catalog_origin") or ""))) if is_en else _strip_md(str(entry.get("catalog_origin") or "")),
+            }
+            if is_en:
+                rec["finding_en"] = finding_en or _strip_cjk(finding_zh)
+                if tombstone_reason:
+                    rec["tombstone_reason"] = _strip_cjk(tombstone_reason)
+                if track_clean:
+                    rec["track"] = _strip_cjk(track_clean)
+                if lic_clean:
+                    rec["license"] = _strip_cjk(lic_clean)
+            else:
+                rec["finding_zh"] = finding_zh
+                if entry.get("finding_en"):
+                    rec["finding_en"] = finding_en
+                if tombstone_reason:
+                    rec["tombstone_reason"] = tombstone_reason
+                if track_clean:
+                    rec["track"] = track_clean
+                if lic_clean:
+                    rec["license"] = lic_clean
+            if lic_light:
+                rec["license_light"] = _strip_cjk(lic_light) if is_en else lic_light
+            if ch_href:
+                rec["chapter_href"] = ch_href
+            items.append(rec)
+
+    tombstones = [
+        _strip_cjk(_strip_md(str(t))) if is_en else _strip_md(str(t))
+        for t in (raw.get("tombstones") or [])
+        if str(t).strip()
+    ]
+    active_total = corpora_active + benchmarks_active
+    raw_counts = raw.get("counts") if isinstance(raw.get("counts"), dict) else {}
+    return {
+        "schema_version": _strip_md(str(raw.get("schema_version") or "3.0")),
+        "cutoff_date": _strip_md(str(raw.get("cutoff_date") or DEFAULT_CUTOFF_DATE)),
+        "target_active_v3": int(raw.get("target_active_v3") or 269),
+        "tombstones": tombstones,
+        "counts": {
+            "corpora_total": corpora_total,
+            "corpora_active": corpora_active,
+            "benchmarks_total": benchmarks_total,
+            "benchmarks_active": benchmarks_active,
+            "tombstone_count": int(raw_counts.get("tombstone_count", len(tombstones))),
+            "active_total": active_total,
+            "total_slots": len(items),
+            "book_featured": book_featured_count,
+            "site_only": max(0, active_total - book_featured_count),
+        },
+        "items": items,
+    }
+
+
 def parse_ecosystem_bundle_data(
     manifest: dict[str, Any],
     *,
     root: Path = ROOT,
 ) -> dict[str, Any]:
-    """Build ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json + HB-06."""
+    """Build ecosystem_data.js from SOURCES.lock.json + reports/snapshots/2026-12.json + HB-06 + datasets_benchmarks_ssot."""
     cutoff_date = resolve_cutoff_date(manifest, root=root)
 
     sources_path = root / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
@@ -1950,6 +2338,33 @@ def parse_ecosystem_bundle_data(
     changelog_errata = parse_errata_changelog(root=root)
     regulations = parse_hb06_regulations(root=root)
     extended_catalog = parse_hb06_extended_catalog(root=root)
+    datasets_benchmarks = parse_datasets_benchmarks_ssot(root=root, lang="zh")
+    chapter_links = build_chapter_links(manifest, lang="zh")
+
+    # Dynamically rebind metric ruler chapter links via manifest chapter_links
+    topic_html = chapter_links["by_topic"]
+    _ruler_topic_anchor: dict[str, tuple[str, str]] = {
+        "wer": ("evaluation", "#sec-15-3"),
+        "v2v": ("duplex", "#sec-9-1"),
+        "utmos": ("evaluation", "#sec-15-2"),
+        "sim": ("evaluation", "#sec-15-3"),
+        "rtf": ("serving", "#sec-14-1"),
+        "erle": ("agent", "#sec-10-3"),
+        "sync": ("embodied", "#sec-19-1"),
+    }
+    metric_rulers_bound: list[dict[str, Any]] = []
+    for ruler in _METRIC_RULERS:
+        rc = dict(ruler)
+        rid = str(rc.get("id") or "")
+        if rid in _ruler_topic_anchor:
+            tkey, default_frag = _ruler_topic_anchor[rid]
+            target_html = topic_html.get(tkey)
+            if target_html:
+                orig_page = str(rc.get("chapter_url") or "").split("#", 1)[0]
+                rc["chapter_url"] = (
+                    f"{target_html}{default_frag}" if target_html == orig_page else target_html
+                )
+        metric_rulers_bound.append(rc)
 
     payload: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
@@ -1962,8 +2377,10 @@ def parse_ecosystem_bundle_data(
             "license_gotchas": len(license_gotchas),
             "regulations": len(regulations),
             "extended_catalog": len(extended_catalog),
+            "datasets_benchmarks": len(datasets_benchmarks["items"]),
+            "datasets_benchmarks_active": int(datasets_benchmarks["counts"]["active_total"]),
             "api_lifecycle": len(api_lifecycle),
-            "metric_rulers": len(_METRIC_RULERS),
+            "metric_rulers": len(metric_rulers_bound),
             "pricing_tables": 6,
             "streaming_stt": len(commercial_pricing["streaming_stt_usd_per_min"]),
             "streaming_tts": len(commercial_pricing["streaming_tts_rates"]),
@@ -1983,11 +2400,13 @@ def parse_ecosystem_bundle_data(
         "license_gotchas": license_gotchas,
         "regulations": regulations,
         "extended_catalog": extended_catalog,
+        "datasets_benchmarks": datasets_benchmarks,
+        "chapter_links": chapter_links,
         "api_lifecycle": api_lifecycle,
         "pricing_tracks": pricing_tracks,
         "commercial_pricing": commercial_pricing,
         "changelog_errata": changelog_errata,
-        "metric_rulers": _METRIC_RULERS,
+        "metric_rulers": metric_rulers_bound,
     }
     payload["bundle_sha256"] = _canonical_sha256(
         {k: v for k, v in payload.items() if k != "bundle_sha256"}
@@ -2203,15 +2622,24 @@ def extract_lab_records(
     *,
     root: Path = ROOT,
 ) -> list[dict[str, Any]]:
-    """Extract rich metadata & real searchable text for all browser labs & micro-sims."""
+    """Extract rich metadata & real searchable text for all active browser labs & micro-sims."""
     records: list[dict[str, Any]] = []
     labs_raw: list[dict[str, Any]] = []
     seen_files: set[str] = set()
     seen_ids: set[str] = set()
+    retired_names: set[str] = (
+        {Path(k).name for k in retired_lab_redirects(manifest).keys()}
+        if is_v3_active(manifest)
+        else set()
+    )
 
     def _enqueue(entry: dict[str, Any]) -> None:
+        if entry.get("authored") is False:
+            return
         rel = str(entry.get("file") or "").lstrip("/")
         if not rel or rel in seen_files:
+            return
+        if Path(rel).name in retired_names:
             return
         eid = str(entry.get("id") or "").strip().lower()
         if eid and eid in seen_ids:
@@ -2235,6 +2663,8 @@ def extract_lab_records(
     lab_dir = root / "assets" / "readme" / "lab"
     if lab_dir.is_dir():
         for sim_path in sorted(lab_dir.glob("sim*.html")):
+            if sim_path.name in retired_names:
+                continue
             rel_file = f"assets/readme/lab/{sim_path.name}"
             if rel_file in seen_files:
                 continue
@@ -2266,16 +2696,25 @@ def extract_lab_records(
         extracted_title = ""
         extracted_text = ""
         extracted_headings: list[str] = []
+        raw_html = ""
         if abs_path.is_file():
             try:
+                raw_html = abs_path.read_text(encoding="utf-8", errors="replace")
                 parser = _LabHtmlTextExtractor()
-                parser.feed(abs_path.read_text(encoding="utf-8", errors="replace"))
+                parser.feed(raw_html)
                 parser.close()
                 extracted_title = _norm_ws("".join(parser.title_parts))
                 extracted_headings = parser.headings[:8]
                 extracted_text = _norm_ws(" ".join(parser.paragraphs[:10] or parser.all_text[:18]))
             except Exception:
                 extracted_text = ""
+
+        if "hasV2Audio" in lab:
+            has_v2_audio = bool(lab.get("hasV2Audio"))
+        elif "has_v2_audio" in lab:
+            has_v2_audio = bool(lab.get("has_v2_audio"))
+        else:
+            has_v2_audio = "v2-audio-strip" in raw_html
 
         fb = _LAB_ENRICHED_FALLBACK.get(lab_id.lower(), {})
         badge = str(lab.get("badge") or fb.get("badge") or f"Lab {idx}").strip()
@@ -2321,6 +2760,7 @@ def extract_lab_records(
                 "headings": extracted_headings,
                 "keywords_zh": kw_zh,
                 "keywords_en": kw_en,
+                "hasV2Audio": has_v2_audio,
                 "authored": bool(lab.get("authored", True)),
             }
         )
@@ -2474,10 +2914,132 @@ def _assert_zero_cjk_text(text: str, context: str) -> None:
         raise ValueError(f"Stray CJK character detected in {context}: {snippet!r}")
 
 
+def _normalize_volume_slug(raw_vol: Any) -> str:
+    """Normalize volume indicators such as ``'Vol.1'``, ``'vol0_beginner_ramp'``, or ``1`` -> ``'vol1'``."""
+    if isinstance(raw_vol, int) and not isinstance(raw_vol, bool):
+        return f"vol{raw_vol}"
+    s = str(raw_vol or "").strip().lower()
+    m = re.match(r"^vol\.?\s*(\d+)", s)
+    if m:
+        return f"vol{m.group(1)}"
+    return s
+
+
+def _build_architectures_volumes(
+    manifest: dict[str, Any],
+    vol_counts: dict[str, int],
+    *,
+    lang: str = "zh",
+) -> list[dict[str, Any]]:
+    """Build dynamic volume filter list from ``manifest_utils.active_volume_keys()``."""
+    is_en = lang == "en"
+    arch = active_architecture(manifest)
+    pdf_vols = arch.get("pdf_volumes") if isinstance(arch, dict) else {}
+    if not isinstance(pdf_vols, dict):
+        pdf_vols = {}
+
+    norm_counts: dict[str, int] = {}
+    for raw_k, cnt in vol_counts.items():
+        nk = _normalize_volume_slug(raw_k)
+        if nk:
+            norm_counts[nk] = norm_counts.get(nk, 0) + int(cnt)
+
+    volumes: list[dict[str, Any]] = []
+    for vol_key in active_volume_keys(manifest):
+        spec = pdf_vols.get(vol_key) if isinstance(pdf_vols.get(vol_key), dict) else {}
+        slug = _normalize_volume_slug(spec.get("slug") or vol_key)
+        code = str(spec.get("volume_code") or "").strip()
+        if not code:
+            m_num = re.match(r"^vol(\d+)$", slug)
+            code = f"Vol.{m_num.group(1)}" if m_num else slug.upper()
+        title_raw = spec.get("title_en" if is_en else "title_zh") or spec.get("title_en") or code
+        label = _strip_md(str(title_raw))
+        if is_en:
+            label = _strip_cjk(label) or code
+        volumes.append(
+            {
+                "key": _strip_cjk(vol_key) if is_en else vol_key,
+                "slug": slug,
+                "code": _strip_cjk(code) if is_en else code,
+                "label": label,
+                "count": norm_counts.get(slug, 0),
+            }
+        )
+    return volumes
+
+
+def _load_paper_figures_manifest(*, root: Path = ROOT, lang: str = "zh") -> list[dict[str, Any]]:
+    """Load curated primary-paper figures from ``figures/papers/MANIFEST.json`` (``[]`` if empty)."""
+    manifest_path = root / "figures" / "papers" / "MANIFEST.json"
+    if not manifest_path.is_file():
+        return []
+    raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        return []
+    items_raw = raw.get("figures") if isinstance(raw.get("figures"), list) else raw.get("items")
+    if not isinstance(items_raw, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in items_raw:
+        if not isinstance(item, dict):
+            continue
+        localized = _localize_arch_value(item, lang=lang)
+        if not isinstance(localized, dict):
+            continue
+        asset_raw = str(localized.get("asset") or localized.get("path") or "").strip()
+        if asset_raw and _is_safe_url(asset_raw):
+            clean_p = asset_raw.lstrip("./")
+            if clean_p.startswith("figures/"):
+                localized["asset"] = f"../{clean_p}"
+            elif clean_p.startswith("../figures/"):
+                localized["asset"] = clean_p
+            else:
+                localized["asset"] = clean_p
+        if lang == "en":
+            localized = json.loads(_strip_cjk(json.dumps(localized, ensure_ascii=False))) if _CJK_STRIP_RE.search(json.dumps(localized, ensure_ascii=False)) else localized
+        out.append(localized)
+    return out
+
+
+def _load_config_specimens_manifest(*, root: Path = ROOT, lang: str = "zh") -> list[dict[str, Any]]:
+    """Load upstream config specimens from ``assets/configs/specimens/CONFIGS_MANIFEST.json`` (``[]`` if empty)."""
+    manifest_path = root / "assets" / "configs" / "specimens" / "CONFIGS_MANIFEST.json"
+    if not manifest_path.is_file():
+        return []
+    raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        return []
+    items_raw = raw.get("configs")
+    if not isinstance(items_raw, list):
+        items_raw = raw.get("specimens") if isinstance(raw.get("specimens"), list) else raw.get("items")
+    if not isinstance(items_raw, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in items_raw:
+        if not isinstance(item, dict):
+            continue
+        localized = _localize_arch_value(item, lang=lang)
+        if not isinstance(localized, dict):
+            continue
+        if lang == "en":
+            def _clean_en(v: Any) -> Any:
+                if isinstance(v, str):
+                    return _strip_cjk(v)
+                if isinstance(v, list):
+                    return [_clean_en(x) for x in v]
+                if isinstance(v, dict):
+                    return {k: _clean_en(val) for k, val in v.items()}
+                return v
+            localized = _clean_en(localized)
+        out.append(localized)
+    return out
+
+
 def parse_architectures_bundle_data(
     *,
     root: Path = ROOT,
     lang: str = "zh",
+    manifest: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compile schema/architectures_ssot.json into a lightweight frontend architectures bundle.
 
@@ -2488,12 +3050,16 @@ def parse_architectures_bundle_data(
     if norm_lang not in ("zh", "en"):
         raise ValueError(f"Unsupported lang for architectures bundle: {lang!r}")
 
+    if manifest is None:
+        m_path = root / "scripts" / "book_manifest.json"
+        manifest = json.loads(m_path.read_text(encoding="utf-8")) if m_path.is_file() else {}
+
     ssot_path = root / "schema" / "architectures_ssot.json"
     raw = json.loads(ssot_path.read_text(encoding="utf-8")) if ssot_path.is_file() else {}
     if not isinstance(raw, dict):
         raise ValueError(f"Invalid architectures_ssot.json root type: {type(raw).__name__}")
 
-    cutoff_date = str(raw.get("cutoff_date") or resolve_cutoff_date(None, root=root)).strip()
+    cutoff_date = str(raw.get("cutoff_date") or resolve_cutoff_date(manifest, root=root)).strip()
     schema_version = str(raw.get("schema_version") or "1.0.0").strip()
 
     exhibits: list[dict[str, Any]] = []
@@ -2610,6 +3176,10 @@ def parse_architectures_bundle_data(
                 cat_entry["description"] = desc
             categories.append(cat_entry)
 
+    volumes = _build_architectures_volumes(manifest, vol_counts, lang=norm_lang)
+    paper_figures = _load_paper_figures_manifest(root=root, lang=norm_lang)
+    config_specimens = _load_config_specimens_manifest(root=root, lang=norm_lang)
+
     payload: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
         "schema_version": schema_version,
@@ -2618,12 +3188,18 @@ def parse_architectures_bundle_data(
         "counts": {
             "exhibits": len(exhibits),
             "categories": len(categories),
+            "volumes": len(volumes),
+            "paper_figures": len(paper_figures),
+            "config_specimens": len(config_specimens),
             "by_category": cat_counts,
             "by_volume": vol_counts,
             "by_kind": kind_counts,
         },
+        "volumes": volumes,
         "categories": categories,
         "exhibits": exhibits,
+        "paper_figures": paper_figures,
+        "config_specimens": config_specimens,
     }
     payload["bundle_sha256"] = _canonical_sha256(
         {k: v for k, v in payload.items() if k != "bundle_sha256"}
@@ -2795,10 +3371,20 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         errors.append("ecosystem changelog_errata is empty")
     if eco["cutoff_date"] != edition_cutoff_date(manifest):
         errors.append(f"unexpected cutoff_date: {eco['cutoff_date']}")
-    min_expected_labs = max(
-        6,
-        len(manifest.get("browser_labs") or []) + len(manifest.get("micro_simulators") or []),
+    retired_names = (
+        {Path(k).name for k in retired_lab_redirects(manifest).keys()}
+        if is_v3_active(manifest)
+        else set()
     )
+    active_declared_labs = [
+        item
+        for item in (*(manifest.get("browser_labs") or []), *(manifest.get("micro_simulators") or []))
+        if isinstance(item, dict)
+        and item.get("authored", True)
+        and item.get("file")
+        and Path(str(item["file"])).name not in retired_names
+    ]
+    min_expected_labs = max(6, len(active_declared_labs))
     if labs["count"] < min_expected_labs:
         errors.append(f"labs count {labs['count']} < {min_expected_labs}")
     for item in labs["labs"]:

@@ -24,6 +24,7 @@
 
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { types } from "node:util";
 import vm from "node:vm";
 
@@ -36,6 +37,13 @@ if (process.argv.includes("--help")) {
 }
 
 const fileUrl = name => new URL(name, import.meta.url);
+const MANIFEST_URL = new URL("../../../scripts/book_manifest.json", import.meta.url);
+const BOOK_MANIFEST = JSON.parse(readFileSync(MANIFEST_URL, "utf8"));
+const IS_V3_ACTIVE = BOOK_MANIFEST?.v3_architecture?.active === true;
+const RETIRED_LAB_REDIRECTS_MAP =
+  BOOK_MANIFEST?.v3_architecture?.retired_lab_redirects && typeof BOOK_MANIFEST.v3_architecture.retired_lab_redirects === "object"
+    ? BOOK_MANIFEST.v3_architecture.retired_lab_redirects
+    : {};
 
 // Matches CJK Unified Ideographs, Extension A, Compatibility Ideographs, CJK punctuation, fullwidth punctuation
 const CJK_RE = /[\u3000-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
@@ -63,7 +71,60 @@ const SIMS = [
   { id: "sim19", file: "sim19_serving_rl_step_sandbox.html", sitePages: ["index.html", "13_audio-reinforcement-learning.html", "14_streaming-serving-edge.html"] },
 ];
 
-const EXPECTED_TOOL_COUNT = LABS.length + SIMS.length;
+const EXTRA_SIM_METADATA = {
+  sim21: { id: "sim21", sitePages: ["index.html"] },
+};
+
+function resolveManifestTools() {
+  const labMetaById = new Map(LABS.map(item => [item.id, item]));
+  const simMetaById = new Map(SIMS.map(item => [item.id, item]));
+  const retiredFiles = IS_V3_ACTIVE ? new Set(Object.keys(RETIRED_LAB_REDIRECTS_MAP)) : new Set();
+
+  const manifestLabs = Array.isArray(BOOK_MANIFEST.browser_labs)
+    ? BOOK_MANIFEST.browser_labs.filter(item => item && item.authored !== false)
+    : [];
+  const manifestSims = Array.isArray(BOOK_MANIFEST.micro_simulators)
+    ? BOOK_MANIFEST.micro_simulators.filter(item => item && item.authored !== false)
+    : [];
+
+  const activeLabs = [];
+  for (const entry of manifestLabs) {
+    const file = basename(String(entry.file || ""));
+    if (!file || retiredFiles.has(file)) continue;
+    const meta = labMetaById.get(entry.id) || { id: entry.id, file, sitePages: ["index.html"] };
+    activeLabs.push({ ...meta, id: entry.id, file });
+  }
+
+  const activeSims = [];
+  for (const entry of manifestSims) {
+    const file = basename(String(entry.file || ""));
+    if (!file || retiredFiles.has(file)) continue;
+    const meta = simMetaById.get(entry.id) || EXTRA_SIM_METADATA[entry.id] || { id: entry.id, file, sitePages: ["index.html"] };
+    activeSims.push({ ...meta, id: entry.id, file });
+  }
+
+  const retiredRedirects = IS_V3_ACTIVE
+    ? Object.entries(RETIRED_LAB_REDIRECTS_MAP).map(([file, spec]) => ({
+        file,
+        id: String(spec.id || file.slice(0, 5)),
+        defaultTarget: String(spec.default_target || ""),
+        defaultTargetPath: String(spec.default_target_path || ""),
+        defaultTab: String(spec.default_tab || ""),
+        tabRoutes: spec.tab_routes && typeof spec.tab_routes === "object" ? spec.tab_routes : {},
+        preserveParams: Array.isArray(spec.preserve_params) ? spec.preserve_params : ["lang", "embed", "theme"],
+      }))
+    : [];
+
+  return { activeLabs, activeSims, retiredRedirects };
+}
+
+const {
+  activeLabs: ACTIVE_LABS,
+  activeSims: ACTIVE_SIMS,
+  retiredRedirects: RETIRED_REDIRECTS,
+} = resolveManifestTools();
+
+const EXPECTED_TOOL_COUNT = ACTIVE_LABS.length + ACTIVE_SIMS.length;
 
 const LAB_CORE_JS = readFileSync(fileUrl("lab_core.js"), "utf8");
 
@@ -803,22 +864,47 @@ function checkStaticPolicy(lab, html) {
   assert.ok(!extLinkRe.test(html), `${lab.id}: external <link href> CDN link forbidden`);
   assert.ok(!cssImportRe.test(html), `${lab.id}: external CSS @import forbidden`);
 
-  // 2. Zero autoplay on <audio>/<video> & verify static Audio Pack v2 WAV paths exist on disk
+  const isAllowedOfflineAudioSrc = rawSrc => (
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/v2\/[^?#]+\.wav(?:[?#]|$)/i.test(rawSrc) ||
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/real_bench\/[^?#]+\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) ||
+    /\.(?:wav|ogg|opus)(?:[?#]|$)/i.test(rawSrc)
+  );
+
+  // 2. Zero autoplay on <audio>/<video> & verify static Audio Pack v2 WAV and real_bench/*.ogg paths exist on disk
   const mediaTags = html.match(/<(?:audio|video)\b[^>]*>/gi) || [];
   let v2WavCount = 0;
+  let realBenchOggCount = 0;
   for (const tag of mediaTags) {
     assert.ok(!/\bautoplay\b/i.test(tag), `${lab.id}: forbidden autoplay attribute in ${tag}`);
     const attrs = parseAttributes(tag.replace(/^<(?:audio|video)\b/i, "").replace(/\/?>$/, ""));
     if (attrs.src) {
       assert.ok(!/^(?:https?:|\/\/)/i.test(attrs.src), `${lab.id}: external audio src forbidden: ${attrs.src}`);
+      assert.ok(isAllowedOfflineAudioSrc(attrs.src), `${lab.id}: unsupported offline audio src format: ${attrs.src}`);
       assert.equal(attrs.preload, "none", `${lab.id}: static <audio src="${attrs.src}"> must set preload="none"`);
       assert.ok("controls" in attrs, `${lab.id}: static <audio src="${attrs.src}"> must include controls`);
-      assert.ok(existsSync(fileUrl(attrs.src)), `${lab.id}: missing static WAV file ${attrs.src}`);
-      if (attrs.src.startsWith("../../audio/v2/")) v2WavCount++;
+      const cleanPath = attrs.src.split(/[?#]/)[0];
+      assert.ok(existsSync(fileUrl(cleanPath)), `${lab.id}: missing static audio file ${attrs.src}`);
+      if (cleanPath.startsWith("../../audio/v2/")) v2WavCount++;
+      if (cleanPath.startsWith("../../audio/real_bench/") && /\.ogg$/i.test(cleanPath)) realBenchOggCount++;
+    }
+  }
+  const sourceTags = html.match(/<source\b[^>]*>/gi) || [];
+  for (const tag of sourceTags) {
+    const attrs = parseAttributes(tag.replace(/^<source\b/i, "").replace(/\/?>$/, ""));
+    if (attrs.src) {
+      assert.ok(!/^(?:https?:|\/\/)/i.test(attrs.src), `${lab.id}: external <source src> forbidden: ${attrs.src}`);
+      assert.ok(isAllowedOfflineAudioSrc(attrs.src), `${lab.id}: unsupported offline <source src> format: ${attrs.src}`);
+      const cleanPath = attrs.src.split(/[?#]/)[0];
+      assert.ok(existsSync(fileUrl(cleanPath)), `${lab.id}: missing static audio source ${attrs.src}`);
+      if (cleanPath.startsWith("../../audio/v2/")) v2WavCount++;
+      if (cleanPath.startsWith("../../audio/real_bench/") && /\.ogg$/i.test(cleanPath)) realBenchOggCount++;
     }
   }
   if (lab.hasV2Audio) {
     assert.ok(v2WavCount >= 3, `${lab.id}: expected >=3 Audio Pack v2 WAV references, found ${v2WavCount}`);
+  }
+  if (lab.hasRealBenchAudio) {
+    assert.ok(realBenchOggCount >= 1, `${lab.id}: expected >=1 assets/audio/real_bench/*.ogg reference, found ${realBenchOggCount}`);
   }
   assert.ok(!/class="[^"]*\bguide-card\b[^"]*\bhide-in-embed\b[^"]*"/i.test(html), `${lab.id}: .guide-card must NOT have .hide-in-embed`);
 
@@ -926,7 +1012,7 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
   assert.equal(switcher.querySelectorAll("option[data-tool-id]").length, EXPECTED_TOOL_COUNT, `${lab.id}: expected ${EXPECTED_TOOL_COUNT} switcher options`);
   const overviewLink = dom.byId.get("labOverviewLink");
   assert.ok(overviewLink, `${lab.id}: #labOverviewLink not auto-mounted`);
-  assert.equal(overviewLink.getAttribute("href"), "../../../site_en/index.html#course-labs", `${lab.id}: EN overview href mismatch`);
+  assert.equal(overviewLink.getAttribute("href"), "../../../site_en/labs.html", `${lab.id}: EN overview href mismatch`);
 
   // Zero autoplay during init!
   assert.equal(dom.audioPlayCalls.length, 0, `${lab.id}: audio.play() called during init`);
@@ -1552,22 +1638,47 @@ function checkSimStaticPolicy(sim, html) {
   assert.ok(!extLinkRe.test(html), `${sim.id}: external <link href> CDN link forbidden`);
   assert.ok(!cssImportRe.test(html), `${sim.id}: external CSS @import forbidden`);
 
-  // 2. Zero autoplay on <audio>/<video> & verify static Audio Pack v2 WAV paths exist on disk
+  const isAllowedOfflineAudioSrc = rawSrc => (
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/v2\/[^?#]+\.wav(?:[?#]|$)/i.test(rawSrc) ||
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/real_bench\/[^?#]+\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) ||
+    /\.(?:wav|ogg|opus)(?:[?#]|$)/i.test(rawSrc)
+  );
+
+  // 2. Zero autoplay on <audio>/<video> & verify static Audio Pack v2 WAV and real_bench/*.ogg paths exist on disk
   const mediaTags = html.match(/<(?:audio|video)\b[^>]*>/gi) || [];
   let v2WavCount = 0;
+  let realBenchOggCount = 0;
   for (const tag of mediaTags) {
     assert.ok(!/\bautoplay\b/i.test(tag), `${sim.id}: forbidden autoplay attribute in ${tag}`);
     const attrs = parseAttributes(tag.replace(/^<(?:audio|video)\b/i, "").replace(/\/?>$/, ""));
     if (attrs.src) {
       assert.ok(!/^(?:https?:|\/\/)/i.test(attrs.src), `${sim.id}: external audio src forbidden: ${attrs.src}`);
+      assert.ok(isAllowedOfflineAudioSrc(attrs.src), `${sim.id}: unsupported offline audio src format: ${attrs.src}`);
       assert.equal(attrs.preload, "none", `${sim.id}: static <audio src="${attrs.src}"> must set preload="none"`);
       assert.ok("controls" in attrs, `${sim.id}: static <audio src="${attrs.src}"> must include controls`);
-      assert.ok(existsSync(fileUrl(attrs.src)), `${sim.id}: missing static WAV file ${attrs.src}`);
-      if (attrs.src.startsWith("../../audio/v2/")) v2WavCount++;
+      const cleanPath = attrs.src.split(/[?#]/)[0];
+      assert.ok(existsSync(fileUrl(cleanPath)), `${sim.id}: missing static audio file ${attrs.src}`);
+      if (cleanPath.startsWith("../../audio/v2/")) v2WavCount++;
+      if (cleanPath.startsWith("../../audio/real_bench/") && /\.ogg$/i.test(cleanPath)) realBenchOggCount++;
+    }
+  }
+  const sourceTags = html.match(/<source\b[^>]*>/gi) || [];
+  for (const tag of sourceTags) {
+    const attrs = parseAttributes(tag.replace(/^<source\b/i, "").replace(/\/?>$/, ""));
+    if (attrs.src) {
+      assert.ok(!/^(?:https?:|\/\/)/i.test(attrs.src), `${sim.id}: external <source src> forbidden: ${attrs.src}`);
+      assert.ok(isAllowedOfflineAudioSrc(attrs.src), `${sim.id}: unsupported offline <source src> format: ${attrs.src}`);
+      const cleanPath = attrs.src.split(/[?#]/)[0];
+      assert.ok(existsSync(fileUrl(cleanPath)), `${sim.id}: missing static audio source ${attrs.src}`);
+      if (cleanPath.startsWith("../../audio/v2/")) v2WavCount++;
+      if (cleanPath.startsWith("../../audio/real_bench/") && /\.ogg$/i.test(cleanPath)) realBenchOggCount++;
     }
   }
   if (sim.hasV2Audio) {
     assert.ok(v2WavCount >= 3, `${sim.id}: expected >=3 Audio Pack v2 WAV references, found ${v2WavCount}`);
+  }
+  if (sim.hasRealBenchAudio) {
+    assert.ok(realBenchOggCount >= 1, `${sim.id}: expected >=1 assets/audio/real_bench/*.ogg reference, found ${realBenchOggCount}`);
   }
   if (sim.hasAudio) {
     assert.ok(/class="[^"]*\bvol-warn\b[^"]*"/.test(html), `${sim.id}: missing visible .vol-warn volume-safety notice`);
@@ -1672,7 +1783,7 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   assert.equal(switcherOpts.length, EXPECTED_TOOL_COUNT, `${sim.id}: expected ${EXPECTED_TOOL_COUNT} options in #labToolSwitcher, got ${switcherOpts.length}`);
   const overviewLink = dom.byId.get("labOverviewLink");
   assert.ok(overviewLink, `${sim.id}: #labOverviewLink not auto-mounted`);
-  assert.equal(overviewLink.getAttribute("href"), "../../../site_en/index.html#course-labs", `${sim.id}: EN overview href mismatch`);
+  assert.equal(overviewLink.getAttribute("href"), "../../../site_en/labs.html", `${sim.id}: EN overview href mismatch`);
 
   // Verify all site links switched to ../../../site_en/
   const siteLinks = dom.documentObj.querySelectorAll("a[data-site-page]");
@@ -1733,12 +1844,107 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   assert.equal(enUsIssues.length, 0, `${sim.id}: stray CJK detected in ?lang=en-US mode:\n  - ${enUsIssues.join("\n  - ")}`);
 }
 
+function verifyRetiredRedirectShell(shell) {
+  assert.ok(existsSync(fileUrl(shell.file)), `${shell.id}: missing retired redirect shell ${shell.file}`);
+  const html = readFileSync(fileUrl(shell.file), "utf8");
+  const extScriptRe = /<script[^>]*\bsrc\s*=\s*["']?(?:https?:|\/\/)/i;
+  const extLinkRe = /<link[^>]*\bhref\s*=\s*["']?(?:https?:|\/\/)/i;
+  assert.ok(!extScriptRe.test(html), `${shell.id}: external <script src> forbidden in redirect shell`);
+  assert.ok(!extLinkRe.test(html), `${shell.id}: external <link href> forbidden in redirect shell`);
+  assert.ok(!/\bautoplay\b/i.test(html), `${shell.id}: autoplay forbidden in redirect shell`);
+  const targetFile = basename(shell.defaultTargetPath || shell.defaultTarget.split("?")[0]);
+  assert.ok(targetFile && existsSync(fileUrl(targetFile)), `${shell.id}: redirect target file missing: ${targetFile}`);
+  assert.ok(
+    html.includes(shell.defaultTarget) || html.includes(targetFile),
+    `${shell.id}: redirect shell does not reference manifest target ${shell.defaultTarget}`
+  );
+  for (const script of extractInlineScripts(html)) {
+    if (!script.attrs.src && script.code.trim()) {
+      new vm.Script(script.code, { filename: `${shell.file}#redirect` });
+    }
+  }
+}
+
+function verifyLabCoreAudioMutexContract() {
+  const postedToParent = [];
+  const winListeners = Object.create(null);
+  const docListeners = Object.create(null);
+  let audioPausedCount = 0;
+  let webAudioStoppedCount = 0;
+  const fakeAudioA = { tagName: "AUDIO", paused: false, pause() { this.paused = true; audioPausedCount++; } };
+  const fakeAudioB = { tagName: "AUDIO", paused: false, pause() { this.paused = true; audioPausedCount++; } };
+  const sandbox = {
+    window: null,
+    parent: {
+      postMessage(msg, targetOrigin) {
+        postedToParent.push({ msg, targetOrigin });
+      },
+    },
+    location: { search: "?lang=en&embed=1", pathname: "/assets/readme/lab/lab01_mel_rvq_codec.html" },
+    URLSearchParams,
+    document: {
+      readyState: "complete",
+      documentElement: { lang: "en", dataset: {}, classList: { add() {} }, getAttribute() { return ""; }, setAttribute() {} },
+      body: { scrollHeight: 400 },
+      querySelector() { return null; },
+      querySelectorAll(sel) { return sel === "audio" ? [fakeAudioA, fakeAudioB] : []; },
+      getElementById() { return null; },
+      addEventListener(type, fn) {
+        if (!docListeners[type]) docListeners[type] = [];
+        docListeners[type].push(fn);
+      },
+    },
+    addEventListener(type, fn) {
+      if (!winListeners[type]) winListeners[type] = [];
+      winListeners[type].push(fn);
+    },
+    setTimeout,
+    clearTimeout,
+    Math,
+    Number,
+    String,
+    Boolean,
+    Array,
+    Object,
+    Uint8Array,
+    DataView,
+  };
+  sandbox.window = sandbox;
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(LAB_CORE_JS, ctx, { filename: "lab_core.js" });
+  const core = ctx.LabCore;
+  assert.equal(typeof core.registerWebAudioStopper, "function", "LabCore.registerWebAudioStopper must be exported");
+  assert.equal(typeof core.claimAudio, "function", "LabCore.claimAudio must be exported");
+  assert.equal(typeof core.pauseAllAudio, "function", "LabCore.pauseAllAudio must be exported");
+
+  core.initThemeAndEmbed({ labId: "lab01" });
+  core.registerWebAudioStopper(() => { webAudioStoppedCount++; });
+
+  // Simulate <audio> play event -> must pause sibling <audio> and post omni-audio-claim to parent
+  assert.ok(Array.isArray(docListeners.play) && docListeners.play.length >= 1, "lab_core.js must bind document play listener");
+  for (const fn of docListeners.play) fn({ target: fakeAudioA });
+  assert.equal(fakeAudioB.paused, true, "Playing one <audio> must pause sibling <audio>");
+  assert.ok(
+    postedToParent.some(p => p.msg && p.msg.type === "omni-audio-claim" && p.msg.sourceId === "lab01" && typeof p.msg.token === "string" && p.msg.token.length > 0),
+    "Playing <audio> must send omni-audio-claim postMessage to window.parent"
+  );
+
+  // Simulate parent sending omni-audio-pause -> must pause all <audio> and run WebAudio stoppers
+  fakeAudioA.paused = false;
+  assert.ok(Array.isArray(winListeners.message) && winListeners.message.length >= 1, "lab_core.js must bind window message listener");
+  for (const fn of winListeners.message) fn({ data: { type: "omni-audio-pause", reason: "other-frame" } });
+  assert.equal(fakeAudioA.paused, true, "omni-audio-pause must pause all playing <audio> elements");
+  assert.equal(webAudioStoppedCount, 1, "omni-audio-pause must invoke registered WebAudio stoppers");
+  assert.ok(audioPausedCount >= 2, "Expected sibling and parent-paused audio pauses");
+}
+
 let failures = 0;
 assert.ok(existsSync(fileUrl("lab_core.css")), "Missing lab_core.css");
 assert.ok(existsSync(fileUrl("lab_core.js")), "Missing lab_core.js");
 new vm.Script(LAB_CORE_JS, { filename: "lab_core.js" });
+verifyLabCoreAudioMutexContract();
 
-for (const lab of LABS) {
+for (const lab of ACTIVE_LABS) {
   try {
     const html = readFileSync(fileUrl(lab.file), "utf8");
     const { scripts, modelScript } = checkStaticPolicy(lab, html);
@@ -1752,7 +1958,7 @@ for (const lab of LABS) {
   }
 }
 
-for (const sim of SIMS) {
+for (const sim of ACTIVE_SIMS) {
   try {
     const html = readFileSync(fileUrl(sim.file), "utf8");
     const { inlineScripts } = checkSimStaticPolicy(sim, html);
@@ -1765,10 +1971,21 @@ for (const sim of SIMS) {
   }
 }
 
-const totalTools = LABS.length + SIMS.length;
+for (const shell of RETIRED_REDIRECTS) {
+  try {
+    verifyRetiredRedirectShell(shell);
+    console.log(`[PASS] ${shell.id} (${shell.file}): 1-hop redirect shell -> ${shell.defaultTarget}`);
+  } catch (err) {
+    failures++;
+    console.error(`[FAIL] ${shell.id} (${shell.file}): ${err.message}`);
+    if (VERBOSE && err.stack) console.error(err.stack);
+  }
+}
+
+const totalTools = ACTIVE_LABS.length + ACTIVE_SIMS.length;
 if (failures > 0) {
-  console.error(`\nLab verification FAILED (${failures}/${totalTools} tools failed).`);
+  console.error(`\nLab verification FAILED (${failures}/${totalTools + RETIRED_REDIRECTS.length} items failed).`);
   process.exit(1);
 }
 
-console.log(`\nAll ${LABS.length} interactive browser labs passed (+ ${SIMS.length} micro-simulators; ${totalTools} tools total, ${CHECK_MODE ? "--check" : "run"} mode): 0 CDN links, 0 autoplay, ${EXPECTED_TOOL_COUNT}-tool switcher verified, 0 EN CJK leaks, all DSP/math & shared-gain WAV invariants verified.`);
+console.log(`\nAll ${ACTIVE_LABS.length} interactive browser labs passed (+ ${ACTIVE_SIMS.length} micro-simulators; ${totalTools} active tools + ${RETIRED_REDIRECTS.length} retired redirects, v3=${IS_V3_ACTIVE}, ${CHECK_MODE ? "--check" : "run"} mode): 0 CDN links, 0 autoplay, ${EXPECTED_TOOL_COUNT}-tool switcher & postMessage audio mutex verified, 0 EN CJK leaks, all DSP/math & shared-gain WAV invariants verified.`);

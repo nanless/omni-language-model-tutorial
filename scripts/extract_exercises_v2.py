@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Extract end-of-chapter & appendix exercise sections into standalone exercises/exXX_*.md books (v2.0)."""
+"""Historical one-shot extractor for end-of-chapter & appendix exercise sections into exercises/exXX_*.md.
+
+NOTE (v3.0 maintenance): This script is a historical non-idempotent migration tool from v2.0.
+Do not re-run it on an already-split repository. Regex patterns are updated to support
+`00a/00b/00c` and `01..38` (plus appendix chapter numbers) without silently dropping links.
+"""
 from __future__ import annotations
 
 import json
@@ -12,13 +17,19 @@ EXERCISES_DIR = ROOT / "exercises"
 MANIFEST_PATH = ROOT / "scripts" / "book_manifest.json"
 REDIRECTS_PATH = ROOT / "scripts" / "legacy_redirects.json"
 
-EX_ID_RE = re.compile(r'<a\s+id="(e\d{2}-\d{2})"')
-LOCAL_CH_LINK_RE = re.compile(r'\]\(((?:00a_|0\d_|1\d_|2\d_)[a-z0-9_-]+\.md(?:#[^)]*)?)\)')
+# Matches Layer-3 exercise anchors (e00-01, e00a-01..e00c-99, e01-01..e38-99, appendices);
+# deliberately excludes Layer-1 prompt anchors (`id="q-eXX-YY"`).
+EX_ID_RE = re.compile(r'<a\s+id="(e\d{2}[a-z]?-\d{2})"')
+# Matches relative chapter links for 00a/00b/00c and two-digit chapters 00..99 (incl. 01..38 & 39..41).
+LOCAL_CH_LINK_RE = re.compile(r'\]\(((?:00[a-z]_|[0-9]{2}[a-z]?_)[a-z0-9_-]+\.md(?:#[^)]*)?)\)')
 
 
-def _ex_sort_key(eid: str) -> tuple[int, int]:
+def _ex_sort_key(eid: str) -> tuple[int, str, int]:
     ch_s, num_s = eid.lstrip("eE").split("-", 1)
-    return int(ch_s), int(num_s)
+    m = re.fullmatch(r"(\d+)([a-zA-Z]?)", ch_s)
+    if not m:
+        raise ValueError(f"Invalid exercise ID: {eid!r}")
+    return int(m.group(1)), m.group(2).lower(), int(num_s)
 
 TOY_MAP = {
     "ch00": ("toy01", "混叠怪音与 STFT 测不准拖尾"),
@@ -175,9 +186,11 @@ def main() -> int:
         f"| {i+1} | [{b['title_zh']}]({b['file']}) | `{b['exercise_range'][0]} ～ {b['exercise_range'][1]}` | {b['exercise_count']} |"
         for i, b in enumerate(exercise_books)
     ]
+    app_c_entry = next((c for c in manifest["chapters"] if c.get("id") == "appendix_c"), None)
+    app_c_file = app_c_entry["file"] if app_c_entry else "23_appendix-advanced-math.md"
     (EXERCISES_DIR / "README.md").write_text(
-        "# 独立配套习题册（《卷三》题库与解析）\n\n"
-        f"本目录收纳第 0～20 章与附录 A/B 的全部 **{total_extracted} 道**零 GPU 分阶练习（另 6 道高阶证明验算题保留在 [附录 C](../chapters/23_appendix-advanced-math.md)，全书合计 **338 道**）。\n\n"
+        "# 独立配套习题册（题库与解析）\n\n"
+        f"本目录收纳全部已拆分章节与附录的 **{total_extracted} 道**零 GPU 分阶练习（其余高阶证明验算题保留在 [附录 C](../chapters/{app_c_file})）。\n\n"
         "| 序号 | 配套习题册 | 题号区间 | 题数 |\n|---:|---|---|---:|\n"
         + "\n".join(rows)
         + "\n",

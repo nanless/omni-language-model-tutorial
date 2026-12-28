@@ -40,20 +40,26 @@ _GITHUB_ICON_SVG = (
     '8c0-4.42-3.58-8-8-8z"/></svg>'
 )
 
-# Pre-paint anti-FOUC theme & reading-depth bootstrap (tiny inline snippet)
+# Pre-paint anti-FOUC theme & reading-mode bootstrap (tiny inline snippet)
 _THEME_PREPAINT_JS = (
     "(function(){try{"
+    "var r=document.documentElement;"
     "var t=localStorage.getItem('omni_tutorial_theme');"
-    "if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;"
+    "if(t==='dark'||t==='light')r.dataset.theme=t;"
     "var d='';"
+    "var m=localStorage.getItem('omni_reading_mode')||'';"
     "var raw=localStorage.getItem('omni_progress_v1');"
-    "if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}"
+    "if(raw){var p=JSON.parse(raw);"
+    "if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;"
+    "if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}"
     "if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';"
     "if(d==='beginner'||d==='delta'||d==='full'){"
-    "document.documentElement.dataset.readingDepth=d;"
-    "if(d==='beginner')document.documentElement.classList.add('beginner-mode');"
+    "r.dataset.readingDepth=d;"
+    "if(d==='beginner')r.classList.add('beginner-mode');"
     "}"
-    "}catch(e){}})();"
+    "if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';"
+    "r.dataset.readingMode=m;"
+    "}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();"
 )
 
 
@@ -66,6 +72,59 @@ def _norm_prefix(rel_prefix: str) -> str:
     if p.startswith("./"):
         p = p[2:]
     return p if (not p or p.endswith("/")) else f"{p}/"
+
+
+def resolve_asset_prefix(
+    rel_prefix: str = "",
+    *,
+    asset_prefix: str = "",
+    page_depth: int | None = None,
+    current_html: str = "",
+) -> str:
+    """Resolve relative asset prefix (``""`` / ``"../"`` / ``"../../"``) deterministically."""
+    if asset_prefix:
+        return _norm_prefix(asset_prefix)
+    if page_depth is not None:
+        depth = max(0, int(page_depth))
+        return "../" * depth
+    norm_rel = _norm_prefix(rel_prefix)
+    if norm_rel:
+        return norm_rel
+    norm_cur = str(current_html or "").replace("\\", "/").strip()
+    while norm_cur.startswith("./"):
+        norm_cur = norm_cur[2:]
+    norm_cur = norm_cur.lstrip("/")
+    if "/" in norm_cur:
+        depth = norm_cur.count("/")
+        return "../" * depth
+    return ""
+
+
+def render_html_open(
+    lang: str = "zh",
+    *,
+    rel_prefix: str = "",
+    asset_prefix: str = "",
+    page_depth: int | None = None,
+    current_html: str = "",
+    extra_attrs: dict[str, str] | None = None,
+) -> str:
+    """Render ``<html lang="..." data-asset-prefix="...">`` for depth 0/1/2+ pages."""
+    english = str(lang).lower().startswith("en")
+    lang_attr = "en" if english else "zh-CN"
+    resolved = resolve_asset_prefix(
+        rel_prefix,
+        asset_prefix=asset_prefix,
+        page_depth=page_depth,
+        current_html=current_html,
+    )
+    attrs = [f'lang="{lang_attr}"', f'data-asset-prefix="{escape(resolved, quote=True)}"']
+    if extra_attrs:
+        for k, v in extra_attrs.items():
+            if k in ("lang", "data-asset-prefix"):
+                continue
+            attrs.append(f'{escape(str(k), quote=True)}="{escape(str(v), quote=True)}"')
+    return f"<html {' '.join(attrs)}>"
 
 
 def copy_site_assets(site_dir: str | Path, rel_prefix: str = "") -> list[Path]:
@@ -102,29 +161,40 @@ def render_topbar(
     manifest: dict | None = None,
     counterpart_href: str | None = None,
     current_html: str = "",
+    asset_prefix: str = "",
+    page_depth: int | None = None,
 ) -> str:
-    """Render the streamlined v2.0 5-entry top navigation bar.
+    """Render the streamlined 5-entry top navigation bar with global reading-mode switch.
 
     Primary left navigation strictly contains 5 direct entries:
         ZH: `首页` (index.html) | `课程大纲` (00_overview.html) | `实验室` (labs.html) |
             `生态选型` (ecosystem.html) | `术语问答` (glossary.html)
         EN: `Home` | `Syllabus` | `Labs` | `Ecosystem` | `Glossary`
     Right controls:
-        `搜索/提问 /` | `EN`/`ZH` | `暗黑`/`Dark` | `GitHub`
+        `精简阅读 / 完整展开` (`Compact / Full`) | `搜索/提问 /` | `EN`/`ZH` | `暗黑`/`Dark` | `GitHub`
     """
     _ = manifest
     english = str(lang).lower().startswith("en")
-    prefix = _norm_prefix(rel_prefix)
+    prefix = resolve_asset_prefix(
+        rel_prefix,
+        asset_prefix=asset_prefix,
+        page_depth=page_depth,
+        current_html=current_html,
+    )
     repo_prefix = f"{prefix}../"
     active = str(active_tab or "").strip().lower()
-    cur_page = str(current_html or "").strip().lower()
+    norm_cur_raw = str(current_html or "").replace("\\", "/").strip()
+    while norm_cur_raw.startswith("./"):
+        norm_cur_raw = norm_cur_raw[2:]
+    norm_cur_raw = norm_cur_raw.lstrip("/")
+    cur_page = norm_cur_raw.lower()
 
     if counterpart_href is None:
         other_site = "site" if english else "site_en"
         if cur_page == "architectures.html" or (not cur_page and active == "architectures"):
             target_name = "architectures.html"
         else:
-            target_name = current_html or "index.html"
+            target_name = norm_cur_raw or "index.html"
         counterpart_href = f"{repo_prefix}{other_site}/{target_name}"
 
     if english:
@@ -135,6 +205,10 @@ def render_topbar(
         labs_lbl = "Labs"
         eco_lbl = "Ecosystem"
         gloss_lbl = "Glossary"
+        compact_lbl = "Compact"
+        full_lbl = "Full"
+        depth_aria = "Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full"
+        depth_title = "Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"
         search_lbl = "Search / Q&A"
         search_aria = "Open offline full-text search and Q&A (shortcut / or Ctrl+K)"
         lang_lbl = "ZH"
@@ -151,6 +225,10 @@ def render_topbar(
         labs_lbl = "实验室"
         eco_lbl = "生态选型"
         gloss_lbl = "术语问答"
+        compact_lbl = "精简阅读"
+        full_lbl = "完整展开"
+        depth_aria = "切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开"
+        depth_title = "精简阅读：自动收起 [数学深潜·可跳过] 块；完整展开：展示全量推导"
         search_lbl = "搜索/提问"
         search_aria = "打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）"
         lang_lbl = "EN"
@@ -169,7 +247,7 @@ def render_topbar(
             active = "overview"
         elif cur_page == "labs.html":
             active = "labs"
-        elif cur_page == "ecosystem.html":
+        elif cur_page == "ecosystem.html" or cur_page.startswith("ecosystem/"):
             active = "ecosystem"
         elif cur_page == "glossary.html":
             active = "glossary"
@@ -198,6 +276,12 @@ def render_topbar(
         "</div>"
         "</div>"
         '<div class="topnav-actions">'
+        '<button type="button" class="topnav-depth-switch" data-toggle-reading-mode '
+        'data-mode="compact" aria-pressed="false" '
+        f'aria-label="{escape(depth_aria)}" title="{escape(depth_title)}">'
+        f'<span class="depth-opt is-compact">{escape(compact_lbl)}</span>'
+        '<span class="depth-sep" aria-hidden="true">/</span>'
+        f'<span class="depth-opt is-full">{escape(full_lbl)}</span></button>'
         '<button type="button" class="topnav-search-btn" data-open-omni-search '
         f'aria-label="{escape(search_aria)}" aria-haspopup="dialog">'
         f'{_SEARCH_ICON_SVG}<span>{escape(search_lbl)}</span> <kbd>/</kbd></button>'
@@ -219,16 +303,25 @@ def site_head_links(
     rel_prefix: str = "",
     *,
     repo_root_rel: str | None = None,
+    asset_prefix: str = "",
+    page_depth: int | None = None,
 ) -> str:
     """Return `<meta>`, anti-FOUC pre-paint script, and shared `<link rel="stylesheet">` tags."""
-    prefix = _norm_prefix(rel_prefix)
+    prefix = resolve_asset_prefix(rel_prefix, asset_prefix=asset_prefix, page_depth=page_depth)
     repo_rel = _norm_prefix(repo_root_rel) if repo_root_rel is not None else f"{prefix}../"
     css_href = f"{prefix}assets/site.css"
+    escaped_prefix_js = prefix.replace("\\", "\\\\").replace("'", "\\'")
+    prepaint_with_prefix = (
+        f"(function(){{var r=document.documentElement;"
+        f"if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='{escaped_prefix_js}';}})();"
+        f"{_THEME_PREPAINT_JS}"
+    )
     return "\n".join(
         [
             f'<meta name="omni-site-root" content="{escape(prefix, quote=True)}">',
+            f'<meta name="omni-asset-prefix" content="{escape(prefix, quote=True)}">',
             f'<meta name="omni-repo-root" content="{escape(repo_rel, quote=True)}">',
-            f"<script>{_THEME_PREPAINT_JS}</script>",
+            f"<script>{prepaint_with_prefix}</script>",
             f'<link rel="stylesheet" href="{escape(css_href, quote=True)}">',
         ]
     )
@@ -240,9 +333,11 @@ def site_body_scripts(
     include_glossary_data: bool = True,
     include_search: bool = True,
     include_highlight: bool = True,
+    asset_prefix: str = "",
+    page_depth: int | None = None,
 ) -> str:
     """Return deferred `<script>` tags for highlight, glossary tooltips, site runtime, and search."""
-    prefix = _norm_prefix(rel_prefix)
+    prefix = resolve_asset_prefix(rel_prefix, asset_prefix=asset_prefix, page_depth=page_depth)
     tags: list[str] = []
     if include_highlight:
         tags.append(f'<script defer src="{escape(prefix + "assets/highlight.js", quote=True)}"></script>')

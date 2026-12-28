@@ -28,23 +28,139 @@ import sys
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-VALID_LABS = {"lab01", "lab02", "lab03", "lab04", "lab05", "lab06"}
-VALID_TOYS = {
-    "sim01",
-    "sim02",
-    "sim04",
-    "sim09",
-    "sim12",
-    "sim13",
-    "sim14",
-    "sim16",
-    "sim17",
-    "sim18",
-    "sim19",
-}
-VALID_MICRO_TOYS = {f"toy{i:02d}" for i in range(1, 15)}
-VALID_TOOLS = VALID_LABS | VALID_TOYS
+from scripts.manifest_utils import (
+    active_volume_keys,
+    authored_labs,
+    authored_micro_simulators,
+    authored_micro_toys,
+    load_manifest,
+    retired_lab_redirects,
+    v3_architecture,
+    workflow_stage,
+)
+
+DEFAULT_VALID_LABS = frozenset({"lab01", "lab02", "lab03", "lab04", "lab05", "lab06"})
+DEFAULT_VALID_TOYS = frozenset(
+    {
+        "sim01",
+        "sim02",
+        "sim04",
+        "sim09",
+        "sim12",
+        "sim13",
+        "sim14",
+        "sim16",
+        "sim17",
+        "sim18",
+        "sim19",
+    }
+)
+DEFAULT_VALID_MICRO_TOYS = frozenset(f"toy{i:02d}" for i in range(1, 15))
+DEFAULT_VALID_ARCHITECTURE_VOLUMES = frozenset({"Vol.1", "Vol.2", "Vol.3"})
+
+_VOL_KEY_NUM_RE = re.compile(r"^vol(\d+)(?:_|$)", re.I)
+_VOL_LABEL_RE = re.compile(r"^Vol\.(\d+)$")
+_TOY_FILE_RE = re.compile(r"^(toy\d{2,})(?:_|\.py$)")
+
+
+def _load_manifest_safe(root: Path = ROOT) -> dict[str, Any] | None:
+    manifest_file = Path(root) / "scripts" / "book_manifest.json"
+    if not manifest_file.is_file():
+        return None
+    return load_manifest(root)
+
+
+def _get_workflow_stage(root: Path = ROOT, manifest: dict[str, Any] | None = None) -> str:
+    data = manifest if manifest is not None else _load_manifest_safe(root)
+    if data is None:
+        return "bilingual_release"
+    return workflow_stage(data)
+
+
+def _volume_key_to_label(key: str) -> str | None:
+    if _VOL_LABEL_RE.fullmatch(key):
+        return key
+    m = _VOL_KEY_NUM_RE.match(key)
+    if m:
+        return f"Vol.{int(m.group(1))}"
+    return None
+
+
+def valid_architecture_volumes(
+    manifest: dict[str, Any] | None = None,
+    *,
+    root: Path = ROOT,
+) -> frozenset[str]:
+    """Derive valid Vol.N labels dynamically from book_manifest.json / active_volume_keys()."""
+    data = manifest if manifest is not None else _load_manifest_safe(root)
+    if data is None:
+        return DEFAULT_VALID_ARCHITECTURE_VOLUMES
+
+    labels: set[str] = set()
+    for key in active_volume_keys(data):
+        lbl = _volume_key_to_label(str(key))
+        if lbl:
+            labels.add(lbl)
+
+    # During zh_rewrite transition, also accept v3_architecture volume keys (Vol.0..Vol.8).
+    if _get_workflow_stage(root, data) == "zh_rewrite":
+        v3_vols = v3_architecture(data).get("pdf_volumes")
+        if isinstance(v3_vols, dict):
+            for key in v3_vols.keys():
+                lbl = _volume_key_to_label(str(key))
+                if lbl:
+                    labels.add(lbl)
+
+    return frozenset(labels) if labels else DEFAULT_VALID_ARCHITECTURE_VOLUMES
+
+
+def derive_valid_tool_sets(
+    root: Path = ROOT,
+    manifest: dict[str, Any] | None = None,
+) -> tuple[set[str], set[str], set[str], set[str], set[str]]:
+    """Derive (labs, sims, micro_toys, tools, retired_sims) dynamically from manifest + codes/toys/."""
+    data = manifest if manifest is not None else _load_manifest_safe(root)
+    if data is None:
+        labs = set(DEFAULT_VALID_LABS)
+        sims = set(DEFAULT_VALID_TOYS)
+        micro_toys = set(DEFAULT_VALID_MICRO_TOYS)
+        return labs, sims, micro_toys, labs | sims, set()
+
+    labs = {
+        str(item["id"])
+        for item in authored_labs(data)
+        if isinstance(item, dict) and item.get("id")
+    } or set(DEFAULT_VALID_LABS)
+    sims = {
+        str(item["id"])
+        for item in authored_micro_simulators(data)
+        if isinstance(item, dict) and item.get("id")
+    }
+    retired_sims = {
+        str(spec["id"])
+        for spec in retired_lab_redirects(data).values()
+        if isinstance(spec, dict) and spec.get("id")
+    }
+    micro_toys = {
+        str(item["id"])
+        for item in authored_micro_toys(data)
+        if isinstance(item, dict) and item.get("id")
+    }
+    toys_dir = Path(root) / "codes" / "toys"
+    if toys_dir.is_dir():
+        for py_file in sorted(toys_dir.glob("toy*.py")):
+            m = _TOY_FILE_RE.match(py_file.name)
+            if m:
+                micro_toys.add(m.group(1))
+    if not micro_toys:
+        micro_toys = set(DEFAULT_VALID_MICRO_TOYS)
+    return labs, sims, micro_toys, labs | sims, retired_sims
+
+
+VALID_LABS, VALID_TOYS, VALID_MICRO_TOYS, VALID_TOOLS, RETIRED_SIM_IDS = derive_valid_tool_sets(ROOT)
 
 SYMBOL_REQUIRED_FIELDS = (
     "id",
@@ -128,7 +244,7 @@ ARCHITECTURE_COMPARE_SLOT_FIELDS = (
 )
 
 VALID_ARCHITECTURE_KINDS = frozenset({"png", "svg"})
-VALID_ARCHITECTURE_VOLUMES = frozenset({"Vol.1", "Vol.2"})
+VALID_ARCHITECTURE_VOLUMES = valid_architecture_volumes(root=ROOT)
 CJK_CHAR_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
 
 RED_TEAM_REQUIRED_SYMBOL_IDS = (
@@ -297,6 +413,13 @@ def validate_symbols_ssot(symbols_data: dict[str, Any]) -> list[str]:
                     errors.append(f"symbols_ssot[{sym.get('id', idx)}]: forbidden_bare must be bool")
             elif not isinstance(sym[key], str) or not sym[key].strip():
                 errors.append(f"symbols_ssot[{sym.get('id', idx)}]: {key!r} must be a non-empty string")
+        if "v3_primary_chapter" in sym and sym["v3_primary_chapter"] is not None:
+            if not isinstance(sym["v3_primary_chapter"], str) or not sym["v3_primary_chapter"].strip():
+                errors.append(
+                    f"symbols_ssot[{sym.get('id', idx)}]: 'v3_primary_chapter' must be a non-empty string"
+                )
+        if "red_team_required" in sym and not isinstance(sym["red_team_required"], bool):
+            errors.append(f"symbols_ssot[{sym.get('id', idx)}]: 'red_team_required' must be bool")
         sid = sym.get("id")
         if isinstance(sid, str):
             if sid in seen_ids:
@@ -316,12 +439,21 @@ def validate_symbols_ssot(symbols_data: dict[str, Any]) -> list[str]:
     return errors
 
 
-def validate_glossary_ssot(glossary_data: dict[str, Any], *, root: Path = ROOT) -> list[str]:
+def validate_glossary_ssot(
+    glossary_data: dict[str, Any],
+    *,
+    root: Path = ROOT,
+    stage: str | None = None,
+) -> list[str]:
     errors: list[str] = []
     terms = glossary_data.get("terms")
     if not isinstance(terms, list) or len(terms) < 151:
         errors.append(f"glossary_ssot: expected >= 151 terms, got {len(terms) if isinstance(terms, list) else type(terms)}")
         return errors
+
+    active_stage = stage or _get_workflow_stage(root)
+    _labs, _sims, valid_micro_toys, valid_tools, retired_sims = derive_valid_tool_sets(root)
+    allowed_related = valid_tools | valid_micro_toys | retired_sims
 
     avoid_global = glossary_data.get("avoid_en_global", [])
     for phrase in REQUIRED_AVOID_EN_GLOBAL:
@@ -342,8 +474,15 @@ def validate_glossary_ssot(glossary_data: dict[str, Any], *, root: Path = ROOT) 
                     errors.append(f"glossary_ssot[{term.get('id', idx)}]: {key!r} must be a list")
             elif not isinstance(term[key], str) or not term[key].strip():
                 errors.append(f"glossary_ssot[{term.get('id', idx)}]: {key!r} must be non-empty string")
+        if "volume" in term and term["volume"] is not None:
+            if not isinstance(term["volume"], str) or not term["volume"].strip():
+                errors.append(f"glossary_ssot[{term.get('id', idx)}]: 'volume' must be a non-empty string")
+        if "top18_rank" in term and term["top18_rank"] is not None:
+            rank = term["top18_rank"]
+            if not isinstance(rank, int) or isinstance(rank, bool) or rank < 1 or rank > 18:
+                errors.append(f"glossary_ssot[{term.get('id', idx)}]: 'top18_rank' must be int in 1..18")
         for lab in term.get("related_labs", []):
-            if lab not in VALID_TOOLS and lab not in VALID_MICRO_TOYS:
+            if lab not in allowed_related:
                 errors.append(f"glossary_ssot[{term.get('id', idx)}]: unknown lab/sim id {lab!r}")
         tid = term.get("id")
         if isinstance(tid, str):
@@ -366,6 +505,8 @@ def validate_glossary_ssot(glossary_data: dict[str, Any], *, root: Path = ROOT) 
         for tid, (en_term, en_def) in en_map.items():
             if tid not in by_id:
                 continue
+            if active_stage == "zh_rewrite" and not by_id[tid].get("term_en"):
+                continue
             if by_id[tid]["term_en"] != en_term:
                 errors.append(f"glossary_ssot[{tid}]: term_en mismatch with docs/glossary.md")
             if by_id[tid]["definition_en"] != en_def:
@@ -374,12 +515,21 @@ def validate_glossary_ssot(glossary_data: dict[str, Any], *, root: Path = ROOT) 
     return errors
 
 
-def validate_beginner_qa(qa_data: dict[str, Any], *, root: Path = ROOT) -> list[str]:
+def validate_beginner_qa(
+    qa_data: dict[str, Any],
+    *,
+    root: Path = ROOT,
+    stage: str | None = None,
+) -> list[str]:
     errors: list[str] = []
     items = qa_data.get("items")
     if not isinstance(items, list) or len(items) < 65:
         errors.append(f"beginner_qa: expected >= 65 items, got {len(items) if isinstance(items, list) else type(items)}")
         return errors
+
+    active_stage = stage or _get_workflow_stage(root)
+    valid_labs, valid_sims, valid_micro_toys, _valid_tools, retired_sims = derive_valid_tool_sets(root)
+    allowed_toys = valid_sims | valid_micro_toys | retired_sims
 
     zh_anchors = _load_chapter_anchors(root / "chapters")
     en_anchors = _load_chapter_anchors(root / "chapters_en")
@@ -398,9 +548,9 @@ def validate_beginner_qa(qa_data: dict[str, Any], *, root: Path = ROOT) -> list[
             if iid in seen_ids:
                 errors.append(f"beginner_qa: duplicate id {iid!r}")
             seen_ids.add(iid)
-        stage = item.get("stage")
-        if isinstance(stage, int):
-            stages_seen.add(stage)
+        stage_num = item.get("stage")
+        if isinstance(stage_num, int):
+            stages_seen.add(stage_num)
         for text_k in ("q_zh", "q_en", "answer_1line_zh", "answer_1line_en", "target_href_zh", "target_href_en"):
             val = item.get(text_k)
             if not isinstance(val, str) or not val.strip():
@@ -411,10 +561,10 @@ def validate_beginner_qa(qa_data: dict[str, Any], *, root: Path = ROOT) -> list[
                 errors.append(f"beginner_qa[{iid}]: {list_k!r} must be a non-empty list")
 
         lab = item.get("related_lab")
-        if lab is not None and lab != "" and lab not in VALID_LABS:
+        if lab is not None and lab != "" and lab not in valid_labs:
             errors.append(f"beginner_qa[{iid}]: invalid related_lab {lab!r}")
         toy = item.get("related_toy")
-        if toy is not None and toy != "" and toy not in VALID_TOYS and toy not in VALID_MICRO_TOYS:
+        if toy is not None and toy != "" and toy not in allowed_toys:
             errors.append(f"beginner_qa[{iid}]: invalid related_toy {toy!r}")
 
         for href_k, anchor_map in (("target_href_zh", zh_anchors), ("target_href_en", en_anchors)):
@@ -425,8 +575,12 @@ def validate_beginner_qa(qa_data: dict[str, Any], *, root: Path = ROOT) -> list[
             page, anchor = href.split("#", 1)
             if anchor_map:
                 if page not in anchor_map:
+                    if href_k == "target_href_en" and active_stage == "zh_rewrite":
+                        continue
                     errors.append(f"beginner_qa[{iid}]: {href_k} unknown page {page!r}")
                 elif anchor not in anchor_map[page]:
+                    if href_k == "target_href_en" and active_stage == "zh_rewrite":
+                        continue
                     errors.append(f"beginner_qa[{iid}]: {href_k} unknown anchor #{anchor} in {page}")
 
     for s in range(0, 7):
@@ -440,7 +594,11 @@ def _has_cjk(text: str) -> bool:
     return bool(CJK_CHAR_RE.search(text))
 
 
-def validate_architectures_ssot(root: Path = ROOT) -> list[str]:
+def validate_architectures_ssot(
+    root: Path = ROOT,
+    *,
+    stage: str | None = None,
+) -> list[str]:
     """Validate schema/architectures_ssot.json structure, assets, categories, and EN CJK cleanliness."""
     arch_path = root / "schema" / "architectures_ssot.json"
     if not arch_path.is_file():
@@ -453,6 +611,9 @@ def validate_architectures_ssot(root: Path = ROOT) -> list[str]:
 
     if not isinstance(arch_data, dict):
         return ["architectures_ssot: top-level value must be a JSON object"]
+
+    active_stage = stage or _get_workflow_stage(root)
+    allowed_volumes = valid_architecture_volumes(root=root)
 
     errors: list[str] = []
     for top_k in ("schema_version", "cutoff_date"):
@@ -523,8 +684,11 @@ def validate_architectures_ssot(root: Path = ROOT) -> list[str]:
             errors.append(f"architectures_ssot[{label}]: invalid kind {kind!r} (expected one of {sorted(VALID_ARCHITECTURE_KINDS)})")
 
         volume = ex.get("volume")
-        if volume not in VALID_ARCHITECTURE_VOLUMES:
-            errors.append(f"architectures_ssot[{label}]: invalid volume {volume!r} (expected one of {sorted(VALID_ARCHITECTURE_VOLUMES)})")
+        if volume not in allowed_volumes:
+            errors.append(
+                f"architectures_ssot[{label}]: invalid volume {volume!r} "
+                f"(expected one of {sorted(allowed_volumes)})"
+            )
 
         category = ex.get("category")
         if not isinstance(category, str) or category not in category_ids:
@@ -554,6 +718,8 @@ def validate_architectures_ssot(root: Path = ROOT) -> list[str]:
             if isinstance(rel_asset, str) and rel_asset.strip():
                 asset_file = root / rel_asset
                 if not asset_file.is_file():
+                    if asset_k == "asset_en" and active_stage == "zh_rewrite":
+                        continue
                     errors.append(f"architectures_ssot[{label}]: {asset_k} file does not exist: {rel_asset}")
 
         for list_k in ("systems", "tags_zh", "tags_en"):
@@ -594,6 +760,8 @@ def validate_architectures_ssot(root: Path = ROOT) -> list[str]:
             if isinstance(href, str) and "#" in href and anchor_map:
                 page, anchor = href.split("#", 1)
                 if page in anchor_map and anchor not in anchor_map[page]:
+                    if href_k == "chapter_href_en" and active_stage == "zh_rewrite":
+                        continue
                     errors.append(f"architectures_ssot[{label}]: {href_k} unknown anchor #{anchor} in {page}")
 
     return errors
@@ -615,11 +783,12 @@ def validate_all_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
     symbols_data = load_json(symbols_path)
     glossary_data = load_json(glossary_path)
     qa_data = load_json(qa_path)
+    active_stage = _get_workflow_stage(root)
 
     errors.extend(validate_symbols_ssot(symbols_data))
-    errors.extend(validate_glossary_ssot(glossary_data, root=root))
-    errors.extend(validate_beginner_qa(qa_data, root=root))
-    arch_errors = validate_architectures_ssot(root=root)
+    errors.extend(validate_glossary_ssot(glossary_data, root=root, stage=active_stage))
+    errors.extend(validate_beginner_qa(qa_data, root=root, stage=active_stage))
+    arch_errors = validate_architectures_ssot(root=root, stage=active_stage)
     errors.extend(arch_errors)
 
     arch_data: dict[str, Any] = {}
@@ -650,7 +819,7 @@ def build_site_payload(datasets: dict[str, Any]) -> dict[str, Any]:
     qa_data = datasets["beginner_qa"]
 
     core = {
-        "schema_version": "2.0.0",
+        "schema_version": symbols_data.get("schema_version", "2.0.0"),
         "cutoff_date": symbols_data.get("cutoff_date", "2026-12-25"),
         "counts": {
             "symbols": len(symbols_data["symbols"]),

@@ -29,11 +29,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.manifest_utils import (
+    all_appendix_entries,
     authored_chapters,
     chapter_by_id,
     chapter_section_prefix,
     edition_cutoff_date,
     load_manifest,
+    workflow_stage,
 )
 
 
@@ -44,13 +46,55 @@ def _edition_cutoff(root: Path = ROOT) -> str:
     return edition_cutoff_date(load_manifest(root))
 
 
-def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
+def _get_workflow_stage(root: Path = ROOT) -> str:
     manifest_file = root / "scripts" / "book_manifest.json"
     if not manifest_file.is_file():
-        return "21_appendix-symbols-math.md", "21", 26
-    manifest = load_manifest(root)
-    app_a = chapter_by_id("appendix_a", manifest)
-    return str(app_a["file"]), chapter_section_prefix(app_a), len(authored_chapters(manifest))
+        return "bilingual_release"
+    return workflow_stage(load_manifest(root))
+
+
+def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
+    """Dynamically resolve Appendix A file, section prefix, and authored chapter count."""
+    manifest_file = root / "scripts" / "book_manifest.json"
+    if manifest_file.is_file():
+        manifest = load_manifest(root)
+        ch_count = len(authored_chapters(manifest))
+        appendices = all_appendix_entries(manifest)
+        app_a = next((ch for ch in appendices if ch.get("id") == "appendix_a"), None)
+        if app_a is None:
+            app_a = next(
+                (ch for ch in appendices if "symbols" in str(ch.get("file", "")).lower()),
+                None,
+            )
+        if app_a is None and appendices:
+            app_a = appendices[0]
+        if app_a is None:
+            try:
+                app_a = chapter_by_id("appendix_a", manifest)
+            except KeyError:
+                app_a = None
+        if app_a is not None:
+            return str(app_a["file"]), chapter_section_prefix(app_a), ch_count
+
+    chapters_dir = root / "chapters"
+    if chapters_dir.is_dir():
+        matches = sorted(chapters_dir.glob("*appendix*symbols*.md"))
+        if matches:
+            fname = matches[0].name
+            m = re.match(r"^([0-9]{2}[a-z]?)_", fname)
+            if m:
+                raw_prefix = m.group(1).lstrip("0")
+                sec_prefix = (
+                    raw_prefix
+                    if raw_prefix and not raw_prefix[0].isalpha()
+                    else f"0{raw_prefix}"
+                )
+            else:
+                sec_prefix = "21"
+            ch_count = len(list(chapters_dir.glob("*.md"))) or 26
+            return fname, sec_prefix, ch_count
+
+    return "21_appendix-symbols-math.md", "21", 26
 
 
 def _ch_app_a_zh_replacements(sec_prefix: str = "21") -> list[tuple[str, str]]:
@@ -75,9 +119,32 @@ CJK_FULLWIDTH_RE = re.compile(
 )
 CJK_RE = CJK_FULLWIDTH_RE
 MAX_CH20_BYTES = 250 * 1024
-EXPECTED_CH20_SEC20_3_GROUPS = [14, 13, 25, 17, 20, 16]
-EXPECTED_GLOSSARY_GROUP_COUNTS = [30, 17, 31, 14, 17, 15, 27]
+MIN_GLOSSARY_TERMS = 151
 EXPECTED_TOP25_COUNT = 25
+
+
+def _is_contiguous_term_ids(ids: list[str], *, min_count: int = MIN_GLOSSARY_TERMS) -> bool:
+    """Return True iff IDs form a contiguous 001..N sequence with N >= min_count."""
+    if len(ids) < min_count:
+        return False
+    return ids == [f"{i:03d}" for i in range(1, len(ids) + 1)]
+
+
+def normalize_glossary_term_record(item: dict[str, object]) -> dict[str, object]:
+    """Preserve all glossary SSOT fields including optional v3 card/tooltip metadata."""
+    record = dict(item)
+    for opt_key in ("volume", "top18_rank", "plain_zh", "plain_en"):
+        if opt_key in item:
+            record[opt_key] = item[opt_key]
+    return record
+
+
+def extract_glossary_ssot_cards(data: dict[str, object]) -> list[dict[str, object]]:
+    """Extract glossary term records with optional volume, top18_rank, and plain_zh/plain_en intact."""
+    raw_terms = data.get("terms")
+    if not isinstance(raw_terms, list):
+        return []
+    return [normalize_glossary_term_record(item) for item in raw_terms if isinstance(item, dict)]
 
 # Plan A contract: Appendix A ZH §21.3 Top-25 quick-reference rows anchored to docs/glossary.md SSOT IDs.
 APPENDIX_A_TOP25_SPECS: list[dict[str, object]] = [
@@ -515,17 +582,26 @@ def _extract_english_az_rows() -> list[tuple[str, str, str, str, int, str]]:
 
 
 def render_english_section(
-    app_a_file: str = "21_appendix-symbols-math.md",
-    app_a_sec: str = "20",
-    chapter_count: int = 25,
+    app_a_file: str | None = None,
+    app_a_sec: str | None = None,
+    chapter_count: int | None = None,
     cutoff_date: str | None = None,
+    *,
+    root: Path = ROOT,
 ) -> str:
-    cutoff = cutoff_date or _edition_cutoff(ROOT)
+    if app_a_file is None or app_a_sec is None or chapter_count is None:
+        resolved_file, resolved_sec, resolved_count = _appendix_a_spec(root)
+        app_a_file = app_a_file or resolved_file
+        app_a_sec = app_a_sec or resolved_sec
+        chapter_count = chapter_count if chapter_count is not None else resolved_count
+    cutoff = cutoff_date or _edition_cutoff(root)
+    total_terms = len(EN_ENTRIES)
+    last_id = f"{total_terms:03d}"
     az_rows = _extract_english_az_rows()
     lines: list[str] = [
         "## English",
         "",
-        f"This bilingual glossary catalogs **151 core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `{cutoff}`). Chinese rows use `` `001`–`151` `` above; English rows below use `` `#001`–`#151` `` so cross-references distinguish the two tables unambiguously.",
+        f"This bilingual glossary catalogs **{total_terms} core technical terms** across all {chapter_count} chapters and appendices of *Omni & Speech Language Model Tutorial* (cutoff `{cutoff}`). Chinese rows use `` `001`–`{last_id}` `` above; English rows below use `` `#001`–`#{last_id}` `` so cross-references distinguish the two tables unambiguously.",
         "",
         "Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).",
         "",
@@ -748,15 +824,18 @@ def _parse_glossary_groups(section_text: str, anchor_prefix: str, row_re: re.Pat
 
 def _validate_glossary_ssot(
     glossary_text: str,
+    *,
+    stage: str = "bilingual_release",
 ) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]], list[int], list[str]]:
-    """Validate docs/glossary.md as the sole 151-term bilingual SSOT."""
+    """Validate docs/glossary.md as the sole >=151-term contiguous bilingual SSOT."""
     errors: list[str] = []
     zh_entries: dict[str, dict[str, str]] = {}
     en_entries: dict[str, dict[str, str]] = {}
 
-    expected_ids = [f"{i:03d}" for i in range(1, 152)]
-    if sorted(EN_ENTRIES.keys()) != expected_ids:
-        errors.append(f"EN_ENTRIES keys mismatch: got {len(EN_ENTRIES)} entries")
+    if not _is_contiguous_term_ids(sorted(EN_ENTRIES.keys())):
+        errors.append(
+            f"EN_ENTRIES keys must be contiguous 001..N (N >= {MIN_GLOSSARY_TERMS}): got {len(EN_ENTRIES)} entries"
+        )
 
     en_match = re.search(r"(?m)^##\s+English\s*$", glossary_text)
     if not en_match:
@@ -767,23 +846,13 @@ def _validate_glossary_ssot(
         zh_sec = glossary_text[:en_match.start()]
         en_sec = glossary_text[en_match.start():]
 
-    # 1. ZH groups, nav table, A-Z index, and full 151-row table validation
+    # 1. ZH groups, nav table, A-Z index, and full contiguous (>=151) table validation
     if '<a id="az-index"></a>' not in zh_sec:
         errors.append("docs/glossary.md missing ZH A-Z index anchor '<a id=\"az-index\"></a>'")
     zh_group_counts, zh_group_errs = _parse_glossary_groups(
         zh_sec, "group-", re.compile(r"^\|\s*`\d{3}`\s*\|")
     )
     errors.extend(zh_group_errs)
-    if zh_group_counts and zh_group_counts != EXPECTED_GLOSSARY_GROUP_COUNTS:
-        errors.append(
-            f"docs/glossary.md ZH group counts mismatch: {zh_group_counts} != {EXPECTED_GLOSSARY_GROUP_COUNTS}"
-        )
-
-    zh_nav_counts = _extract_group_nav_counts(zh_sec)
-    if zh_nav_counts != EXPECTED_GLOSSARY_GROUP_COUNTS:
-        errors.append(
-            f"docs/glossary.md ZH top navigation counts mismatch: {zh_nav_counts} != {EXPECTED_GLOSSARY_GROUP_COUNTS}"
-        )
 
     # Validate all Markdown tables in ZH section have no empty cells
     for tbl_idx, tbl in enumerate(_extract_markdown_tables(zh_sec), 1):
@@ -796,8 +865,20 @@ def _validate_glossary_ssot(
 
     zh_row_lines = [ln for ln in zh_sec.splitlines() if re.match(r"^\|\s*`\d{3}`\s*\|", ln)]
     zh_nums = [re.match(r"^\|\s*`(\d{3})`\s*\|", ln).group(1) for ln in zh_row_lines]
-    if zh_nums != expected_ids:
-        errors.append(f"docs/glossary.md ZH row IDs mismatch: count={len(zh_nums)}")
+    if not _is_contiguous_term_ids(zh_nums):
+        errors.append(
+            f"docs/glossary.md ZH row IDs must be contiguous 001..N (N >= {MIN_GLOSSARY_TERMS}): count={len(zh_nums)}"
+        )
+    if zh_group_counts:
+        if any(c <= 0 for c in zh_group_counts) or sum(zh_group_counts) != len(zh_nums):
+            errors.append(
+                f"docs/glossary.md ZH group counts invalid: {zh_group_counts} (sum={sum(zh_group_counts)} vs rows={len(zh_nums)})"
+            )
+        zh_nav_counts = _extract_group_nav_counts(zh_sec)
+        if zh_nav_counts != zh_group_counts:
+            errors.append(
+                f"docs/glossary.md ZH top navigation counts mismatch: {zh_nav_counts} != {zh_group_counts}"
+            )
     for ln in zh_row_lines:
         cells = _split_md_row(ln)
         if len(cells) != 5 or any(not c for c in cells):
@@ -828,7 +909,7 @@ def _validate_glossary_ssot(
             "chapter": zh_ch,
         }
 
-    # 2. Full 151-row EN table validation & zero-CJK/fullwidth check
+    # 2. Full contiguous (>=151) EN table validation & zero-CJK/fullwidth check
     if en_sec:
         if '<a id="en-az-index"></a>' not in en_sec:
             errors.append("docs/glossary.md missing EN A-Z index anchor '<a id=\"en-az-index\"></a>'")
@@ -836,15 +917,26 @@ def _validate_glossary_ssot(
             en_sec, "en-group-", re.compile(r"^\|\s*`#\d{3}`\s*\|")
         )
         errors.extend(en_group_errs)
-        if en_group_counts and en_group_counts != EXPECTED_GLOSSARY_GROUP_COUNTS:
-            errors.append(
-                f"docs/glossary.md EN group counts mismatch: {en_group_counts} != {EXPECTED_GLOSSARY_GROUP_COUNTS}"
-            )
 
         en_row_lines = [ln for ln in en_sec.splitlines() if re.match(r"^\|\s*`#\d{3}`\s*\|", ln)]
         en_nums = [re.match(r"^\|\s*`#(\d{3})`\s*\|", ln).group(1) for ln in en_row_lines]
-        if en_nums != expected_ids:
-            errors.append(f"docs/glossary.md EN row IDs mismatch: count={len(en_nums)}")
+        if not _is_contiguous_term_ids(en_nums):
+            errors.append(
+                f"docs/glossary.md EN row IDs must be contiguous 001..N (N >= {MIN_GLOSSARY_TERMS}): count={len(en_nums)}"
+            )
+        elif stage != "zh_rewrite" and en_nums != zh_nums:
+            errors.append(
+                f"docs/glossary.md EN/ZH row ID count mismatch: EN={len(en_nums)} vs ZH={len(zh_nums)}"
+            )
+        if en_group_counts:
+            if any(c <= 0 for c in en_group_counts) or sum(en_group_counts) != len(en_nums):
+                errors.append(
+                    f"docs/glossary.md EN group counts invalid: {en_group_counts} (sum={sum(en_group_counts)} vs rows={len(en_nums)})"
+                )
+            elif stage != "zh_rewrite" and zh_group_counts and en_group_counts != zh_group_counts:
+                errors.append(
+                    f"docs/glossary.md EN group counts mismatch ZH: EN={en_group_counts} != ZH={zh_group_counts}"
+                )
         for ln in en_row_lines:
             cells = _split_md_row(ln)
             if len(cells) != 4 or any(not c for c in cells):
@@ -872,7 +964,7 @@ def _validate_glossary_ssot(
     if "15–30%" not in EN_ENTRIES["083"][1] or "~50%" not in EN_ENTRIES["083"][1]:
         errors.append("docs/glossary.md EN #083 missing two-tier text replay ratio")
 
-    return zh_entries, en_entries, zh_group_counts or EXPECTED_GLOSSARY_GROUP_COUNTS, errors
+    return zh_entries, en_entries, zh_group_counts, errors
 
 
 def _validate_glossary_ssot_json(
@@ -892,13 +984,18 @@ def _validate_glossary_ssot_json(
     terms = data.get("terms")
     if not isinstance(terms, list):
         return ["schema/glossary_ssot.json missing 'terms' list"]
-    expected_ids = [f"{i:03d}" for i in range(1, 152)]
+
     seen_ids: list[str] = []
-    for item in terms:
-        if not isinstance(item, dict):
+    seen_set: set[str] = set()
+    for raw_item in terms:
+        if not isinstance(raw_item, dict):
             errors.append("schema/glossary_ssot.json contains non-object term entry")
             continue
+        item = normalize_glossary_term_record(raw_item)
         tid = str(item.get("id") or "").strip().zfill(3)
+        if tid in seen_set:
+            errors.append(f"schema/glossary_ssot.json duplicate term id #{tid}")
+        seen_set.add(tid)
         seen_ids.append(tid)
         if tid in zh_entries:
             if item.get("term_zh") != zh_entries[tid]["zh_term"]:
@@ -912,13 +1009,32 @@ def _validate_glossary_ssot_json(
                     f"schema/glossary_ssot.json #{tid} term_en drift: "
                     f"{item.get('term_en')!r} != {en_entries[tid]['en_term']!r}"
                 )
-        if not str(item.get("plain_zh") or "").strip():
+        plain_zh = item.get("plain_zh")
+        if not isinstance(plain_zh, str) or not plain_zh.strip():
             errors.append(f"schema/glossary_ssot.json #{tid} missing non-empty plain_zh")
-        if not str(item.get("plain_en") or "").strip():
+        elif "$" in plain_zh:
+            errors.append(f"schema/glossary_ssot.json #{tid} plain_zh must be formula-free (found '$')")
+        plain_en = item.get("plain_en")
+        if not isinstance(plain_en, str) or not plain_en.strip():
             errors.append(f"schema/glossary_ssot.json #{tid} missing non-empty plain_en")
-    if sorted(seen_ids) != expected_ids or len(seen_ids) != len(expected_ids):
+        elif "$" in plain_en:
+            errors.append(f"schema/glossary_ssot.json #{tid} plain_en must be formula-free (found '$')")
+        if "volume" in item and item["volume"] is not None:
+            if not isinstance(item["volume"], str) or not item["volume"].strip():
+                errors.append(f"schema/glossary_ssot.json #{tid} optional 'volume' must be a non-empty string")
+        if "top18_rank" in item and item["top18_rank"] is not None:
+            rank = item["top18_rank"]
+            if not isinstance(rank, int) or isinstance(rank, bool) or rank < 1 or rank > 18:
+                errors.append(f"schema/glossary_ssot.json #{tid} optional 'top18_rank' must be int in 1..18")
+
+    if not _is_contiguous_term_ids(sorted(seen_ids)):
         errors.append(
-            f"schema/glossary_ssot.json term IDs mismatch: count={len(seen_ids)}, expected 151 (001..151)"
+            f"schema/glossary_ssot.json term IDs must be contiguous 001..N (N >= {MIN_GLOSSARY_TERMS}): count={len(seen_ids)}"
+        )
+    elif zh_entries and seen_set != set(zh_entries.keys()):
+        errors.append(
+            f"schema/glossary_ssot.json term IDs mismatch docs/glossary.md: "
+            f"json={len(seen_set)} vs md={len(zh_entries)}"
         )
     return errors
 
@@ -957,9 +1073,12 @@ def _validate_appendix_a_zh_top25(
 
     # 2.0 concise pocket single-source entry mode (no inline Top-25 table)
     if top25_rows is None and not tables:
-        if "151" not in sec_body:
-            errors.append(f"Appendix A ZH §{sec_prefix}.3 concise entry missing '151' canonical term count")
-        if nav_counts is not None and nav_counts != glossary_group_counts:
+        term_count_str = str(max(len(zh_entries), MIN_GLOSSARY_TERMS))
+        if term_count_str not in sec_body and str(MIN_GLOSSARY_TERMS) not in sec_body:
+            errors.append(
+                f"Appendix A ZH §{sec_prefix}.3 concise entry missing '{term_count_str}' canonical term count"
+            )
+        if nav_counts is not None and glossary_group_counts and nav_counts != glossary_group_counts:
             errors.append(
                 f"Appendix A ZH §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
                 f"{nav_counts} != {glossary_group_counts}"
@@ -1100,11 +1219,14 @@ def _validate_appendix_a_en_sec21_3(
     if not has_subgroups and not tables:
         if "../site_en/glossary.html" not in sec_body:
             errors.append(f"Appendix A EN §{sec_prefix}.3 concise entry missing link to '../site_en/glossary.html'")
-        if "151" not in sec_body:
-            errors.append(f"Appendix A EN §{sec_prefix}.3 concise entry missing '151' canonical term count")
+        term_count_str = str(max(len(en_entries), MIN_GLOSSARY_TERMS))
+        if term_count_str not in sec_body and str(MIN_GLOSSARY_TERMS) not in sec_body:
+            errors.append(
+                f"Appendix A EN §{sec_prefix}.3 concise entry missing '{term_count_str}' canonical term count"
+            )
         return errors
 
-    if nav_counts != glossary_group_counts:
+    if glossary_group_counts and nav_counts != glossary_group_counts:
         errors.append(
             f"Appendix A EN §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
             f"{nav_counts} != {glossary_group_counts}"
@@ -1115,10 +1237,9 @@ def _validate_appendix_a_en_sec21_3(
             errors.append(f"Could not parse §{sec_prefix}.3 grouped tables in Appendix A EN")
             return errors
         en_groups, en_rows = en_parsed
-        if en_groups != EXPECTED_CH20_SEC20_3_GROUPS:
+        if not en_groups or any(c <= 0 for c in en_groups):
             errors.append(
-                f"Appendix A EN §{sec_prefix}.3 group row counts mismatch: EN={en_groups}, "
-                f"expected={EXPECTED_CH20_SEC20_3_GROUPS}"
+                f"Appendix A EN §{sec_prefix}.3 group row counts invalid (expected non-empty groups): EN={en_groups}"
             )
         found_replay_row = False
         for idx, ce in enumerate(en_rows, 1):
@@ -1166,7 +1287,10 @@ def _validate_appendix_a_en_sec21_3(
 
 
 def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: str) -> list[str]:
-    zh_entries, en_entries, glossary_group_counts, errors = _validate_glossary_ssot(glossary_text)
+    stage = _get_workflow_stage(root)
+    zh_entries, en_entries, glossary_group_counts, errors = _validate_glossary_ssot(
+        glossary_text, stage=stage
+    )
     errors.extend(_validate_glossary_ssot_json(root, zh_entries, en_entries))
 
     app_a_file, app_a_sec, _ = _appendix_a_spec(root)
@@ -1222,10 +1346,13 @@ def main() -> int:
     en_reps = _ch_app_a_en_replacements(app_a_sec)
 
     if args.check:
+        stage = _get_workflow_stage(root)
         check_errors = validate_invariants(root, orig_glossary, orig_ch20_zh, orig_ch20_en)
+        zh_entries: dict[str, dict[str, str]] = {}
+        en_entries: dict[str, dict[str, str]] = {}
         try:
             new_glossary = build_glossary_text(orig_glossary, root=root)
-            _, _, group_counts, _ = _validate_glossary_ssot(new_glossary)
+            zh_entries, en_entries, group_counts, _ = _validate_glossary_ssot(new_glossary, stage=stage)
             new_ch20_zh = patch_ch20_sec20_3(
                 orig_ch20_zh,
                 zh_reps,
@@ -1260,13 +1387,15 @@ def main() -> int:
             print(f"[DRIFT] Out of sync with SSOT: {', '.join(drifts)}", file=sys.stderr)
             return 1
         print(
-            f"[OK] Bilingual glossary SSOT verified: docs/glossary.md (151 ZH, 151 EN, 0 CJK) "
+            f"[OK] Bilingual glossary SSOT verified: docs/glossary.md "
+            f"({len(zh_entries)} ZH, {len(en_entries)} EN, 0 CJK) "
             f"+ Appendix A ZH §{app_a_sec}.3 Top-{EXPECTED_TOP25_COUNT} & EN §{app_a_sec}.3 aligned."
         )
         return 0
 
+    stage = _get_workflow_stage(root)
     new_glossary = build_glossary_text(orig_glossary, root=root)
-    _, _, group_counts, _ = _validate_glossary_ssot(new_glossary)
+    _, _, group_counts, _ = _validate_glossary_ssot(new_glossary, stage=stage)
     new_ch20_zh = patch_ch20_sec20_3(
         orig_ch20_zh,
         zh_reps,

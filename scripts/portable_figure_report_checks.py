@@ -754,6 +754,19 @@ def _check_no_cjk_in_strings(value: Any, label: str) -> None:
             _check_no_cjk_in_strings(item, f"{label}[{idx}]")
 
 
+def _check_ordinary_subtree(subtree_dir: Path, subtree_label: str) -> None:
+    """Recursively enforce that every entry in a whitelisted figure subdir is a singly linked ordinary file."""
+    for sub_entry in subtree_dir.iterdir():
+        sub_info = sub_entry.lstat()
+        if stat.S_ISDIR(sub_info.st_mode):
+            _check_ordinary_subtree(sub_entry, f"{subtree_label}{sub_entry.name}/")
+            continue
+        if not stat.S_ISREG(sub_info.st_mode) or sub_info.st_nlink != 1:
+            raise ValueError(
+                f"{subtree_label}: entry must be a singly linked ordinary file: {sub_entry.name}"
+            )
+
+
 def _check_ordinary_png_directory(
     directory: Path,
     expected_filenames: set[str],
@@ -773,6 +786,9 @@ def _check_ordinary_png_directory(
                     raise ValueError(
                         f"{label}svg/: entry must be a singly linked ordinary file: {svg_entry.name}"
                     )
+            continue
+        if entry.name == "papers" and label == "figures/" and stat.S_ISDIR(info.st_mode):
+            _check_ordinary_subtree(entry, f"{label}papers/")
             continue
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise ValueError(

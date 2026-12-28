@@ -4,6 +4,7 @@
    - Numeric clamping & finite guards (clamp, safeFinite, formatNum)
    - Dark mode sync (?theme=dark, [data-theme="dark"], parent postMessage)
    - ?embed=1 compact iframe mode + ResizeObserver parent height sync
+   - Cross-iframe bidirectional postMessage audio mutex (omni-audio-claim/pause)
    - Tier A / Tier B badge helper, reset wiring, and shared PCM16 WAV encoder
    ========================================================================== */
 (function (root) {
@@ -12,6 +13,9 @@
   var THEME_STORAGE_KEY = "omni_tutorial_theme";
   var GITHUB_REPO_URL = "https://github.com/nanless/omni-language-model-tutorial";
   var themeListeners = [];
+  var webAudioStoppers = [];
+  var audioMutexBound = false;
+  var audioClaimSeq = 0;
   var heightTimer = null;
   var activeLabId = "";
   var langObserverStarted = false;
@@ -313,7 +317,102 @@
     return { embed: embed, theme: getTheme() };
   }
 
-  /* ---------------- 4. Shared UI Helpers & 17-Tool Switcher ---------------- */
+  /* ---------------- 3b. Cross-Iframe Bidirectional Audio Mutex ---------------- */
+
+  function getActiveTools() {
+    var src = Array.isArray(root.OMNI_LAB_TOOLS) && root.OMNI_LAB_TOOLS.length > 0
+      ? root.OMNI_LAB_TOOLS
+      : LAB_TOOLS;
+    var out = [];
+    for (var i = 0; i < src.length; i++) {
+      var item = src[i];
+      if (item && !item.retired) out.push(item);
+    }
+    return out;
+  }
+
+  function registerWebAudioStopper(fn) {
+    if (typeof fn !== "function") {
+      return function () {};
+    }
+    if (webAudioStoppers.indexOf(fn) === -1) {
+      webAudioStoppers.push(fn);
+    }
+    return function unregisterWebAudioStopper() {
+      var idx = webAudioStoppers.indexOf(fn);
+      if (idx !== -1) webAudioStoppers.splice(idx, 1);
+    };
+  }
+
+  function pauseLocalAudioElements(exceptAudio) {
+    if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return;
+    var players = document.querySelectorAll("audio");
+    for (var i = 0; i < players.length; i++) {
+      var player = players[i];
+      if (!player || player === exceptAudio) continue;
+      if (!player.paused && typeof player.pause === "function") {
+        try { player.pause(); } catch (_e) {}
+      }
+    }
+  }
+
+  function pauseAllAudio(opts) {
+    var info = opts && typeof opts === "object" ? opts : {};
+    pauseLocalAudioElements(info.exceptAudio || null);
+    var stoppers = webAudioStoppers.slice();
+    for (var i = 0; i < stoppers.length; i++) {
+      try { stoppers[i](info); } catch (_e) {}
+    }
+  }
+
+  function claimAudio(opts) {
+    var info = opts && typeof opts === "object" ? opts : {};
+    var sourceId = String(info.sourceId || activeLabId || currentToolFile() || "lab");
+    var token = String(info.token || (sourceId + "-" + (++audioClaimSeq)));
+    if (info.exceptAudio) {
+      pauseLocalAudioElements(info.exceptAudio);
+    }
+    if (root.parent && root.parent !== root && typeof root.parent.postMessage === "function") {
+      try {
+        root.parent.postMessage({
+          type: "omni-audio-claim",
+          sourceId: sourceId,
+          token: token
+        }, "*");
+      } catch (_e) {}
+    }
+    return token;
+  }
+
+  function bindAudioMutex() {
+    if (audioMutexBound) return;
+    audioMutexBound = true;
+
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("play", function (ev) {
+        var target = ev && ev.target;
+        if (!target || String(target.tagName || "").toUpperCase() !== "AUDIO") return;
+        claimAudio({ exceptAudio: target });
+      }, true);
+    }
+
+    if (typeof root.addEventListener === "function") {
+      root.addEventListener("message", function (ev) {
+        if (!ev || !ev.data || typeof ev.data !== "object") return;
+        if (ev.data.type === "omni-audio-pause") {
+          pauseAllAudio({
+            reason: String(ev.data.reason || "parent-pause"),
+            sourceId: ev.data.sourceId || "",
+            token: ev.data.token || ""
+          });
+        }
+      });
+    }
+  }
+
+  bindAudioMutex();
+
+  /* ---------------- 4. Shared UI Helpers & Tool Switcher ---------------- */
 
   function currentEffectiveLang(explicitLang) {
     var exp = normalizeLangTag(explicitLang);
@@ -329,8 +428,12 @@
   function currentToolFile() {
     var pathname = (root.location && root.location.pathname) ? String(root.location.pathname) : "";
     var base = pathname.split("/").pop() || "";
-    for (var i = 0; i < LAB_TOOLS.length; i++) {
-      if (LAB_TOOLS[i].file === base) return base;
+    var tools = getActiveTools();
+    for (var i = 0; i < tools.length; i++) {
+      if (tools[i].file === base) return base;
+    }
+    for (var j = 0; j < LAB_TOOLS.length; j++) {
+      if (LAB_TOOLS[j].file === base) return base;
     }
     return "";
   }
@@ -400,15 +503,31 @@
     }
   }
 
+  function simRangeLabel(tools) {
+    var maxNum = 19;
+    for (var i = 0; i < tools.length; i++) {
+      var m = /^sim(\d+)$/i.exec(String(tools[i].id || ""));
+      if (m) {
+        var n = Number(m[1]);
+        if (Number.isFinite(n) && n > maxNum) maxNum = n;
+      }
+    }
+    return "Sim-01–" + String(maxNum);
+  }
+
   function syncSwitcherLang(lang) {
     if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
     var effLang = currentEffectiveLang(lang);
     var isEn = effLang === "en";
+    var tools = getActiveTools();
+    var toolCount = tools.length;
+    var simRange = simRangeLabel(tools);
     var overview = document.getElementById("labOverviewLink");
     if (overview) {
-      overview.textContent = isEn ? "All 17 Labs" : "实验室总览";
-      overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "index.html#course-labs");
-      overview.setAttribute("aria-label", isEn ? "Back to all 17 interactive labs overview" : "返回 17 套交互实验室总览");
+      overview.textContent = isEn ? ("All " + toolCount + " Labs") : "实验室总览";
+      overview.setAttribute("data-site-page", "labs.html");
+      overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "labs.html");
+      overview.setAttribute("aria-label", isEn ? ("Back to all " + toolCount + " interactive labs overview") : ("返回 " + toolCount + " 套交互实验室总览"));
     }
     var github = document.getElementById("labGithubLink");
     if (github) {
@@ -416,19 +535,19 @@
     }
     var sel = document.getElementById("labToolSwitcher");
     if (sel) {
-      sel.setAttribute("aria-label", isEn ? "Switch across all 17 interactive labs and micro-simulators" : "切换 17 套交互实验室与微模拟器");
+      sel.setAttribute("aria-label", isEn ? ("Switch across all " + toolCount + " interactive labs and micro-simulators") : ("切换 " + toolCount + " 套交互实验室与微模拟器"));
       var grpLab = document.getElementById("labSwitcherOptLab");
       if (grpLab) grpLab.setAttribute("label", isEn ? "Core Labs (Lab 1–6)" : "Lab 1–6 核心实验室");
       var grpSim = document.getElementById("labSwitcherOptSim");
-      if (grpSim) grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–19)" : "Sim-01–19 专题微模拟器");
+      if (grpSim) grpSim.setAttribute("label", isEn ? ("Micro-Simulators (" + simRange + ")") : (simRange + " 专题微模拟器"));
       if (typeof document.querySelectorAll === "function") {
         var opts = document.querySelectorAll("#labToolSwitcher option[data-tool-id]");
         for (var i = 0; i < opts.length; i++) {
           var opt = opts[i];
           var tid = opt.getAttribute ? opt.getAttribute("data-tool-id") : (opt.dataset && opt.dataset.toolId);
-          for (var j = 0; j < LAB_TOOLS.length; j++) {
-            if (LAB_TOOLS[j].id === tid) {
-              opt.textContent = isEn ? LAB_TOOLS[j].en : LAB_TOOLS[j].zh;
+          for (var j = 0; j < tools.length; j++) {
+            if (tools[j].id === tid) {
+              opt.textContent = isEn ? tools[j].en : tools[j].zh;
               break;
             }
           }
@@ -476,6 +595,9 @@
     var effLang = currentEffectiveLang(lang);
     var isEn = effLang === "en";
     var curFile = currentToolFile();
+    var tools = getActiveTools();
+    var toolCount = tools.length;
+    var simRange = simRangeLabel(tools);
 
     var wrap = document.createElement("div");
     wrap.id = "labSwitcherGroup";
@@ -484,16 +606,16 @@
     var overview = document.createElement("a");
     overview.id = "labOverviewLink";
     overview.className = "lab-overview-link";
-    overview.setAttribute("data-site-page", "index.html#course-labs");
-    overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "index.html#course-labs");
-    overview.setAttribute("aria-label", isEn ? "Back to all 17 interactive labs overview" : "返回 17 套交互实验室总览");
-    overview.textContent = isEn ? "All 17 Labs" : "实验室总览";
+    overview.setAttribute("data-site-page", "labs.html");
+    overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "labs.html");
+    overview.setAttribute("aria-label", isEn ? ("Back to all " + toolCount + " interactive labs overview") : ("返回 " + toolCount + " 套交互实验室总览"));
+    overview.textContent = isEn ? ("All " + toolCount + " Labs") : "实验室总览";
     wrap.appendChild(overview);
 
     var sel = document.createElement("select");
     sel.id = "labToolSwitcher";
     sel.className = "lab-switcher-select";
-    sel.setAttribute("aria-label", isEn ? "Switch across all 17 interactive labs and micro-simulators" : "切换 17 套交互实验室与微模拟器");
+    sel.setAttribute("aria-label", isEn ? ("Switch across all " + toolCount + " interactive labs and micro-simulators") : ("切换 " + toolCount + " 套交互实验室与微模拟器"));
 
     var grpLab = document.createElement("optgroup");
     grpLab.id = "labSwitcherOptLab";
@@ -501,10 +623,10 @@
 
     var grpSim = document.createElement("optgroup");
     grpSim.id = "labSwitcherOptSim";
-    grpSim.setAttribute("label", isEn ? "Micro-Simulators (Sim-01–19)" : "Sim-01–19 专题微模拟器");
+    grpSim.setAttribute("label", isEn ? ("Micro-Simulators (" + simRange + ")") : (simRange + " 专题微模拟器"));
 
-    for (var i = 0; i < LAB_TOOLS.length; i++) {
-      var item = LAB_TOOLS[i];
+    for (var i = 0; i < tools.length; i++) {
+      var item = tools[i];
       var opt = document.createElement("option");
       opt.value = item.file;
       opt.setAttribute("value", item.file);
@@ -639,6 +761,7 @@
 
   root.LabCore = {
     LAB_TOOLS: LAB_TOOLS,
+    getActiveTools: getActiveTools,
     GITHUB_REPO_URL: GITHUB_REPO_URL,
     escHtml: escHtml,
     fmtRich: fmtRich,
@@ -655,6 +778,9 @@
     initThemeAndEmbed: initThemeAndEmbed,
     postHeight: postHeight,
     schedulePostHeight: schedulePostHeight,
+    registerWebAudioStopper: registerWebAudioStopper,
+    claimAudio: claimAudio,
+    pauseAllAudio: pauseAllAudio,
     buildToolUrl: buildToolUrl,
     mountLabSwitcher: mountLabSwitcher,
     syncSwitcherLang: syncSwitcherLang,

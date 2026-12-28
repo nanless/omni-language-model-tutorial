@@ -198,7 +198,7 @@
       "chapter": "ch05",
       "seed": null,
       "report": "codes/chapters/ch05/reports/figure26_ch05_open_asr_frontier.json",
-      "report_sha256": "611640082bd9cc81fea1c74856865241643363679cb8ef69f1de732cc8d3ac6b"
+      "report_sha256": "03b47399116b7174581874b5af2e875f35ef5391e9703f6b6ed0c46055ea88b1"
     },
     {
       "figure": "fig28_ch05_post_asr_stabilizer.png",
