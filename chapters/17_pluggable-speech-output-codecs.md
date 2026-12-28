@@ -560,7 +560,7 @@ $$
 
 ## 17.5 本章自检与核心习题
 
-> **独立题解隔离说明**：以下仅呈现 Layer 1 核心题干与核验入口，完整解析、参考实现与非循环数值断言归口独立习题卷（`exercises/17_pluggable-speech-output-codecs.md`，按《卷七》独立习题册同步发布；亦可运行 `.venv/bin/python scripts/omni_lab.py` 对应命令核验内核），以保住独立思考空间。
+> **独立题解隔离说明**：以下仅呈现 Layer 1 核心题干与核验入口，完整解析、参考实现与非循环数值断言归口独立习题卷（`exercises/ex17_pluggable-speech-output-codecs.md`，按《卷七》独立习题册同步发布；亦可运行 `.venv/bin/python scripts/omni_lab.py` 对应命令核验内核），以保住独立思考空间。
 
 <div id="q-e17-01"></div>
 

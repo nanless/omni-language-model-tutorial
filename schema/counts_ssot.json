@@ -5,7 +5,7 @@
   "documents": {
     "chapters_zh": 67,
     "chapters_en": 64,
-    "exercise_books_zh": 23,
+    "exercise_books_zh": 60,
     "exercise_books_en": 23,
     "capstone_books_zh": 1,
     "capstone_books_en": 0,
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "88d5578c21a44b56cf97f0e76dc138d55d9781ab8b22f47fad850b175d335bd3"
+  "counts_sha256": "6023ff3845ac7cec606a9b5d59cc865ab0ea7bf0dd882a4b67d30224c57a9485"
 }

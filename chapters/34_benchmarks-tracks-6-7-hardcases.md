@@ -96,13 +96,13 @@ $$
 1. **从棚录到野外对抗的三代演进 —— `ASVspoof 2019 (B110)` → `ASVspoof 2021 (B111)` → `ASVspoof 5 (B71)`**：`ASVspoof 2019`（`arXiv:1911.01601`）完成了洁净棚录逻辑接入与物理重放的基础奠基，但已严重饱和；`ASVspoof 2021`（`arXiv:2109.00537`）引入真实电话信道与超 `60` 万条有损编解码重压数据（DF 轨），首次暴露有损压缩会让棚录检测器 EER 暴涨 `5～10×`；**`ASVspoof 5`**（`B71`，`arXiv:2601.03944`，`53` 支参赛队，许可 `[非商红灯]`，商用训练须严格隔离）则把重心推向大规模众包野外录音、对抗样本与编解码混合欺骗，并将**独立最小检测代价（`minDCF`，Track 1）与声纹联合最小串联代价（`min a-DCF`，Track 2）确立为主排名指标**（`[T1]` 核心骨架），明确不再以单一 `EER` 作为主榜标准：
 
 $$
-\beta_{\mathrm{dcf}} = \frac{C_{\mathrm{fa}}}{C_{\mathrm{miss}}} \cdot \frac{\pi_{\mathrm{spf}}}{1 - \pi_{\mathrm{spf}}}, \qquad \mathrm{minDCF} = \min_{\tau}\!\left(P_{\mathrm{miss}}(\tau) + \beta_{\mathrm{dcf}}\, P_{\mathrm{fa}}(\tau)\right)
+\beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}}, \qquad \mathrm{minDCF} = \min_{\tau}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\tau) + P_{\mathrm{fa}}(\tau)}{\min(\beta_{\mathrm{dcf}}, 1)}
 \tag{34-3}
 $$
 
-其中 $C_{\mathrm{miss}}$ 为误拒真人代价，$C_{\mathrm{fa}}$ 为误放伪造语音代价，$\pi_{\mathrm{spf}} \in (0, 1)$ 为线上欺骗先验概率，$\beta_{\mathrm{dcf}}$ 为非对称业务代价权重比，$P_{\mathrm{miss}}(\tau)$ 与 $P_{\mathrm{fa}}(\tau)$ 分别为阈值 $\tau$ 下的漏拒真人率与误放假声率。
+其中 $C_{\mathrm{miss}}$ 为误拒真人代价，$C_{\mathrm{fa}}$ 为误放伪造语音代价，$\pi_{\mathrm{spf}} \in (0, 1)$ 为线上欺骗先验概率，$\beta_{\mathrm{dcf}}$ 为先验与罚金折算后的等效错判权重比，分母 $\min(\beta_{\mathrm{dcf}}, 1)$ 将全拒或全放两类摆烂基线归一化为 `1.0`，$P_{\mathrm{miss}}(\tau)$ 与 $P_{\mathrm{fa}}(\tau)$ 分别为阈值 $\tau$ 下的漏拒真人率与误放假声率。
 
-口算验证 `ASVspoof 5` 典型设定：取 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$，在对应高风险业务先验使 $\beta_{\mathrm{dcf}} = 1.90$ 时，若某阈值下 $P_{\mathrm{miss}} = 0.04$、$P_{\mathrm{fa}} = 0.05$，则归一化代价 $\mathrm{DCF} = 0.04 + 1.90 \times 0.05 = 0.135$；一旦检测器只在对称 `EER` 点选阈值而忽视高达 `1.90` 的误放乘数，线上真实业务损失将被严重低估。
+口算验证 `ASVspoof 5` 规范设定（与第 28 章式 `(28-5)` 及 `G37` 内核完全同口径）：取 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$、低欺骗先验 $\pi_{\mathrm{spf}} = 0.05$，立刻算得 $\beta_{\mathrm{dcf}} = (1 \times 0.95) / (10 \times 0.05) = \mathbf{1.90}$、分母 $\min(1.90, 1) = 1$；尽管单次误放骗子罚金是误拒真人的 `10` 倍，但 `95%` 流量是合法真人（先验比 `19:1` 压倒代价比），使等效权重 `1.90` 落在 $P_{\mathrm{miss}}$ 上。若某阈值下 $P_{\mathrm{miss}} = 0.04$、$P_{\mathrm{fa}} = 0.05$，则归一化代价 $\mathrm{DCF} = 1.90 \times 0.04 + 0.05 = \mathbf{0.126}$；一旦检测器只在对称 `EER` 点选阈值而不按先验与罚金联合加权，线上整体期望业务损失将被明显扭曲。
 
 2. **毫秒级局部篡改定位 —— `PartialSpoof`（`B72`，`arXiv:2104.02518` / `arXiv:2204.05177`，许可 `[条件黄灯]`）**：专门拦截“真声夹假词”的局部拼接伪造——例如一段 `3.42 s` 录音里仅篡改了 `740 ms` 的金额数字，整段池化模型因 `78%` 真帧稀释直接放行。评测 `PartialSpoof` 必须标明时间分辨率粒度（整句级 vs 帧级/段级 `20 ms～160 ms`），不可把整句 EER 与段级 EER 混写。
 
@@ -443,7 +443,7 @@ $$
 | 评测或选型机制 | 一句话可证伪失效边界 | 工程修正与替代手段 |
 |---|---|---|
 | **仅凭单轮直读 TTS 验收语音安全** | `VoiceJailbreak` 实证同一危险意图从单轮直读 `3.3%` 攻破率飙至多轮叙事 `77.8%`；高噪听不清还会造出 `0%` 伪安全 | 强制叠加多轮叙事、`SSJ` 跨模态拼读与组合声景测试，按式 `(34-1)` 联报 $\mathrm{ASR}_{\mathrm{atk}}$ 与良性误拒率 |
-| **用对称 EER 设高风险防伪阈值** | 低先验欺骗率叠加高误放罚金（$\beta_{\mathrm{dcf}} = 1.90$）时，对称 EER 点会严重低估欺诈放行损失 | 切换至 `ASVspoof 5` 的 `minDCF / min a-DCF`（式 `(34-3)`），局部拼接场景采用 `PartialSpoof` 帧级固定阈值定位 |
+| **用对称 EER 设高风险防伪阈值** | 低先验欺骗率叠加非对称罚金（$\beta_{\mathrm{dcf}} = 1.90$）时，对称 EER 点偏离先验与代价联合最优点，会严重扭曲线上期望损失 | 切换至 `ASVspoof 5` 的 `minDCF / min a-DCF`（式 `(34-3)`），局部拼接场景采用 `PartialSpoof` 帧级固定阈值定位 |
 | **用 `SIM-r` 或单一 `UTMOS` 评估高分段克隆** | `SIM-r` 借编解码器同源染色人为虚高 `+0.05～+0.07`；`MOS > 4.1` 时 `UTMOS` 常将带气声真人排在合成音后 | 锁死 `SIM-o`（式 `(34-4)`）与 `TTSDS2` 分布距离，最终签收必须配同面板双盲抽听与 `95%` 置信区间 |
 | **拿小样本普通 `FAD` 或重叠 Elo 宣称领先** | `40～50` 条小样本下普通 `FAD` 可虚高 `> 200%`；Elo 置信区间重叠 `15` 分内在统计上无显著差异 | 按式 `(34-5)` 用 $\mathrm{FAD}_\infty$ 线性外推减偏，严格检验 Bradley-Terry Elo `95%` CI 是否分离 |
 | **手写臆造难例实跑输出或混用硬件架构算并发** | 未在验证硬件实跑即填分数违背独立性底线；把 `H100 FP8` 并发套用到 `A800 sm_80` 会直接引发线上排队雪崩 | 死守 `Plan B2` 零造假契约与 `eval_bench.py` 审计门禁；按式 `(34-7)` 在目标卡实测 `RTF_hop` 与 `BF16/Marlin` 显存 |
@@ -465,7 +465,7 @@ $$
 
 <div id="q-e34-03"></div>
 
-3. **`E34-03`（`ASVspoof 5` 非对称 `minDCF` 算账）**：按式 `(34-3)`，在 $\beta_{\mathrm{dcf}} = 1.90$ 下比较候选阈值 A（$P_{\mathrm{miss}} = 0.05, P_{\mathrm{fa}} = 0.05$，对应对称 EER）与候选阈值 B（$P_{\mathrm{miss}} = 0.08, P_{\mathrm{fa}} = 0.02$）的归一化检测代价，解释金融风控为何宁愿略微提高真人复核率也要死压误放假声率。
+3. **`E34-03`（`ASVspoof 5` 非对称 `minDCF` 算账）**：按式 `(34-3)`，在 `ASVspoof 5` 规范参数（$C_{\mathrm{miss}} = 1, C_{\mathrm{fa}} = 10, \pi_{\mathrm{spf}} = 0.05 \Rightarrow \beta_{\mathrm{dcf}} = 1.90$）下，比较候选阈值 A（$P_{\mathrm{miss}} = 0.05, P_{\mathrm{fa}} = 0.05$，对应对称 EER）与候选阈值 B（$P_{\mathrm{miss}} = 0.08, P_{\mathrm{fa}} = 0.02$）的归一化检测代价，并解释为何在低欺骗先验下有效权重 `1.90` 落在 $P_{\mathrm{miss}}$ 上、使阈值 A 优于过度收紧的阈值 B。
 
 <div id="q-e34-04"></div>
 
