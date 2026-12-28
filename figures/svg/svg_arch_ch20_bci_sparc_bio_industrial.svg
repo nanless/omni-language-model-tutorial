@@ -142,7 +142,7 @@
   <rect x="588" y="273.2" width="162.33" height="5.5" fill="#FAF8F3"/>
   <line x1="588" y1="278.7" x2="750.33" y2="278.7" stroke="#CFC8BA" stroke-width="0.9"/>
   <text x="669.17" y="267.2" font-size="10.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="669.17" dy="0">宽带传感 + 高频带通</tspan></text>
-  <text x="596" y="290.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="596" dy="0">&gt;=32 kHz 防折叠伪影</tspan><tspan x="596" dy="14.7">轴承 2–6.5 kHz 载波</tspan></text>
+  <text x="596" y="290.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="596" dy="0">≥32 kHz 防折叠伪影</tspan><tspan x="596" dy="14.7">轴承 2–6.5 kHz 载波</tspan></text>
   <rect x="599.14" y="322.1" width="140.05" height="18.6" fill="#FAF8F3" rx="4.2" stroke="#A89F91" stroke-width="1.05"/>
   <text x="669.17" y="331.4" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">破 16k/80-Mel 牢笼</text>
   <rect x="767.33" y="254.7" width="164.33" height="92.2" fill="#FFFFFF" rx="6.5" stroke="#2A7B88" stroke-width="1.35"/>
@@ -180,5 +180,5 @@
   <text x="623.27" y="382.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">控制/AEC/KV 钉住</text>
   <rect x="18" y="404.9" width="1104" height="45.2" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
   <rect x="18" y="404.9" width="4.5" height="45.2" fill="#1F6F4A" rx="2"/>
-  <text x="32" y="420.05" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">共性红线：临床声学须做录音设备去混杂审计且严守非诊断红线；SPARC 仅限人类发声器官；BCI 需密码词解锁守住内心言语隐私；生物/工业声学须 &gt;= 32 kHz 防奈奎斯特折叠与</tspan><tspan x="32" dy="14.9">双中心适配破安静轴膨胀。</tspan></text>
+  <text x="32" y="420.05" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">共性红线：临床声学须做录音设备去混杂审计且严守非诊断红线；SPARC 仅限人类发声器官；BCI 需密码词解锁守住内心言语隐私；生物/工业声学须 ≥ 32 kHz 防奈奎斯特折叠与双</tspan><tspan x="32" dy="14.9">中心适配破安静轴膨胀。</tspan></text>
 </svg>

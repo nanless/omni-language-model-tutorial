@@ -45,12 +45,21 @@ Treating spoken conversation as turn-based text chat is why voice assistants sou
 Skip memorizing state tables for a moment. Put on headphones, zero the stopwatch, and walk through one continuous **5-second** flight-rebooking phone call—caller in your left ear, voice assistant in your right. Watch how a naive two-state machine (`LISTEN / SPEAK`) crashes twice in five seconds, forcing us to build two extra rooms called **`WAIT`** and **`DUAL`**:
 
 ```text
-Clock  0.0s           0.9s    1.3s    1.6s  1.8s               2.8s  3.1s        3.8s   4.0s      5.0s
-Left   "Move tomorrow's flight to..." [400ms] "10 AM."          "Mm-hmm."         "Wait, make it Wed!"
-(User)                        ^ Incomplete!   ^ Falling TRP     ^ Soft cue        ^ Urgent barge-in
-                              |               |                 |                 |
-2-State:                  [1.2s Barge-in!]   (Missed beat)  [2.9s False halt!]   (Stalled queue)
-5-State: IDLE -> LISTEN ---> [WAIT buffer] -> LISTEN -> SPEAK -> [DUAL watch] -> SPEAK -> [DUAL] -> LISTEN (170ms yield)
+[Phase A: 0.0-1.8 s · mid-clause hesitation]
+Clock    0.0s                                0.9s            1.3s        1.6s    1.8s
+Left     "Move tomorrow's flight to..."      [400ms]          "10 AM."
+(User)                                       ^ Incomplete!               ^ Falling TRP
+                                             |                           |
+2-State:                                     [1.2s Barge-in!]            (Missed beat)
+5-State: IDLE -> LISTEN ---> [WAIT buffer] -> LISTEN -> SPEAK
+
+[Phase B: 2.8-5.0 s · soft cue, then urgent barge-in]
+Clock    2.8s     3.1s                 3.8s  4.0s                          5.0s
+Left     "Mm-hmm."                     "Wait, make it Wed!"
+(User)            ^ Soft cue                 ^ Urgent barge-in
+                  |                          |
+2-State: [2.9s False halt!]                  (Stalled queue)
+5-State: SPEAK ---> [DUAL watch] -> SPEAK -> [DUAL] -> LISTEN (170ms yield)
 ```
 
 - **Crash 1 (`0.9–1.3 s`, mid-clause hesitation forces `WAIT`)**: The caller says *"Move tomorrow's flight to..."*, pauses `400 ms`, and finishes *"10 AM."* A two-state timer hits `300 ms` and grabs the floor mid-phrase. Adding a **`WAIT` silence buffer** holds fire while syntax stays open, glides back to `LISTEN` on resumption, and enters `SPEAK` cleanly at `1.8 s` (`200 ms` gap).

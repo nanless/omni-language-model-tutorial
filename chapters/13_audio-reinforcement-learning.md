@@ -556,10 +556,13 @@ $$
 
 ```text
 Step t（DeepSpeed ZeRO-3 参数分片，Talker 权重跨 GPU 0 / GPU 1 切分）:
-  GPU 0（本批含语音回复）: Thinker前向 ─▶ 进入 Talker ─▶ 发起 AllGather(Talker_W) ─▶ 死等 GPU 1 集合通信...
-  GPU 1（本批纯文本回复）: Thinker前向 ─▶ 跳过 Talker ─▶ 直奔 Loss.backward()    ─▶ 发起 ReduceScatter(Thinker)
+  GPU 0（本批含语音回复）:
+      Thinker前向 ─▶ 进入 Talker ─▶ 发起 AllGather(Talker_W) ─▶ 死等 GPU 1 集合通信...
+  GPU 1（本批纯文本回复）:
+      Thinker前向 ─▶ 跳过 Talker ─▶ 直奔 Loss.backward()    ─▶ 发起 ReduceScatter(Thinker)
   结果: 两卡 NCCL 集合通信原语错位互锁，直至 NCCL Watchdog 超时崩溃！
-  解药: 联训 Talker 改用 DeepSpeed ZeRO-2（每卡保留完整权重免动态 AllGather）；仅训 Thinker 显式设 ENABLE_AUDIO_OUTPUT=0。
+  解药: 联训 Talker 改用 DeepSpeed ZeRO-2（每卡保留完整权重免动态 AllGather）；
+        仅训 Thinker 显式设 ENABLE_AUDIO_OUTPUT=0。
 ```
 
 - **差异化学习率底线（$\eta < 2/H$）**：把局部损失想成曲率为 $H$ 的碗，步长超过 $2/H$ 时小球会在碗壁来回振铃飞出碗外发散（`E13-08` 中统一大步长会让高曲率 LLM 发散爆炸，按投影器/编码器/LLM 分层设 `0.08 / 0.015 / 0.004` 加梯度裁剪即可平滑收敛）。

@@ -343,14 +343,19 @@ A multinational enterprise must deploy an on-premises live captioning and biling
 <details><summary>100-Point System Design Rubric & Reference Architecture</summary>
 
 ```text
-[16 kHz Meeting Stream] -> [Neural VAD Silence Gate] -+-> [Streaming Sortformer / DiariZen Arrival-Order Diarization] -+
-                                                      +-> [Streaming TDT / 12.5 Hz LLM-ASR + TCPGen Hotword Trie]      |
-                                                                       |                                               v
-                                                                       v                                    [Timestamp Alignment]
-                                                           [Post-ASR Text: LCP(W=4,m=2) + Stutter Filter + DF-ITN] -> [Stable Captions]
-                                                                       |
-                                                                       v
-                                                           [AlignAtt / EMMA Adaptive Simul-ST (LAAL <= 1.8 s)] ----> [Live Translation]
+[16 kHz Meeting Stream] -> [Neural VAD Silence Gate] -+-> [Streaming Sortformer / DiariZen
+                                                      |    Arrival-Order Diarization]
+                                                      |             |
+                                                      |             v
+                                                      |    [Timestamp Alignment (speaker IDs)]
+                                                      |             | (merged with ASR word times)
+                                                      +-> [Streaming TDT / 12.5 Hz LLM-ASR
+                                                           + TCPGen Hotword Trie]
+                                                                    |        v
+        [Post-ASR Text: LCP(W=4,m=2) + Stutter Filter + DF-ITN] -> [Stable Captions]
+                                                                    |
+                                                                    v
+        [AlignAtt / EMMA Adaptive Simul-ST (LAAL <= 1.8 s)] ------> [Live Translation]
 ```
 
 | Grading Dimension | Points | Full-Credit Criteria |

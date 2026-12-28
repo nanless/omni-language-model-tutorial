@@ -19,33 +19,47 @@ This diagnostic targets the book's generated PDFs. Matching records cannot estab
 
 ## Current Edition 2.0 three-volume PDF baseline (6 volumes + 2 compatible main files)
 
-All six PDF/UA volumes use the `2026-12-25` edition cutoff and build date (measured on the `2026-12-27` final release build). Two default compatible main files ([`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) and [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)) are emitted alongside the series and are byte-identical to their respective Volume I files. All six volumes pass PDF/UA-1 with `min_CTM=0.7500`, zero Kangxi radical corruption, and zero orphan wraps.
+All six PDF/UA volumes use the `2026-12-25` edition cutoff and build date (measured on the `2026-12-28` final release build). Two default compatible main files ([`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) and [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf)) are emitted alongside the series and are byte-identical to their respective Volume I files. All six volumes pass PDF/UA-1 with `min_CTM=0.7500`, zero Kangxi radical corruption, and zero orphan wraps.
 
-- **Chinese three-volume total**: **1,012 pages** · `47.39 MiB` (`48,532.5 KiB`) · `764` bookmarks · `8,952` `/Formula` and `/ActualText` nodes · `min_CTM=0.7500` across all volumes
-- **English three-volume total**: **1,067 pages** · `40.90 MiB` (`41,880.5 KiB`) · `764` bookmarks · `8,897` `/Formula` and `/ActualText` nodes · `min_CTM=0.7500` across all volumes
+- **Chinese three-volume total**: **1,002 pages** · `48.61 MiB` (`49,776.6 KiB`) · `764` bookmarks · `8,952` `/Formula` and `/ActualText` nodes · `min_CTM=0.7500` across all volumes
+- **English three-volume total**: **1,056 pages** · `41.23 MiB` (`42,223.9 KiB`) · `764` bookmarks · `8,897` `/Formula` and `/ActualText` nodes · `min_CTM=0.7500` across all volumes
 
 | Language & Volume | Output Path | Pages | Size (KiB / B) | Bookmarks (L1/L2/L3) | `/Formula` · `/LBody` | Internal / External Links | `/SourceDigest` | SHA-256 (verified baseline) |
 |---|---|---:|---:|---:|---:|---:|---|---|
-| Chinese Vol. I (byte-identical to `dist/omni-lm-tutorial.pdf`) | [`dist/omni-lm-tutorial-vol1.pdf`](../dist/omni-lm-tutorial-vol1.pdf) | **450** | `26.82 MiB` (`27,468.0 KiB` / `28,127,224 B`) | `430` (19/115/296) | `4,128` · `682` | `888` / `1,333` | `5b52a85da167` | `87dd7231bfa44d70275500ed620e705aaebb29d0fcafefa1a2098712352cda0a` |
-| Chinese Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **253** | `11.21 MiB` (`11,482.6 KiB` / `11,758,213 B`) | `239` (12/74/153) | `1,034` · `407` | `341` / `816` | `2f5654eac5ce` | `d659b17deeb0d35adb8866950917aa813079985dfc02da508cd069cfef5ff251` |
-| Chinese Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **309** | `9.36 MiB` (`9,581.9 KiB` / `9,811,897 B`) | `95` (26/25/44) | `3,790` · `650` | `386` / `438` | `651e5f5c5478` | `5e788d75ea08c2b4189b52a43040058eaa17dbe73c08d1405f44354e76b1d836` |
-| English Vol. I (byte-identical to `dist/omni-lm-tutorial-en.pdf`) | [`dist/omni-lm-tutorial-en-vol1.pdf`](../dist/omni-lm-tutorial-en-vol1.pdf) | **481** | `23.46 MiB` (`24,025.1 KiB` / `24,601,668 B`) | `430` (19/115/296) | `4,094` · `750` | `872` / `1,341` | `1407c5e003de` | `7eab63466435dd8a047c6ec88a177889d4c8cc7fffdc98bf6665d52421605066` |
-| English Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **267** | `9.08 MiB` (`9,300.6 KiB` / `9,523,805 B`) | `239` (12/74/153) | `1,005` · `400` | `369` / `827` | `97f5396b1207` | `0894d3a81913c0e94fdfd1f8ee2d3f1d99db574b4ea8c8895e4fdd10c9863644` |
-| English Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **319** | `8.35 MiB` (`8,554.8 KiB` / `8,760,154 B`) | `95` (26/25/44) | `3,798` · `652` | `345` / `463` | `26641fe6b70d` | `26c4865d0c677f12f91dad2cd328fbf9c83263990ebf7c84dcb35f15ec4806fc` |
+| Chinese Vol. I (byte-identical to `dist/omni-lm-tutorial.pdf`) | [`dist/omni-lm-tutorial-vol1.pdf`](../dist/omni-lm-tutorial-vol1.pdf) | **449** | `27.00 MiB` (`27,648.8 KiB` / `28,312,414 B`) | `430` (19/115/296) | `4,128` · `682` | `885` / `1,333` | `10bfdd734f23` | `541447f0a4c2bb7a58ad49b9b330d95e6cf1302e3aa38fcda6ccd263708efe5e` |
+| Chinese Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-vol2.pdf`](../dist/omni-lm-tutorial-vol2.pdf) | **244** | `12.12 MiB` (`12,406.2 KiB` / `12,703,941 B`) | `239` (12/74/153) | `1,034` · `407` | `341` / `816` | `8b7f79d83ff9` | `c71daa364db257ca8570660a70d488dc818a8cb79816381a62e1a1e448853365` |
+| Chinese Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-vol3.pdf`](../dist/omni-lm-tutorial-vol3.pdf) | **309** | `9.49 MiB` (`9,721.5 KiB` / `9,954,858 B`) | `95` (26/25/44) | `3,790` · `650` | `386` / `438` | `7063220f5594` | `db0b0ab2c1a1109ba184cb0418167107919fcf8ded656d9e9f53f6b7fe6e2d55` |
+| English Vol. I (byte-identical to `dist/omni-lm-tutorial-en.pdf`) | [`dist/omni-lm-tutorial-en-vol1.pdf`](../dist/omni-lm-tutorial-en-vol1.pdf) | **481** | `23.56 MiB` (`24,129.6 KiB` / `24,708,708 B`) | `430` (19/115/296) | `4,094` · `750` | `872` / `1,350` | `baca34a18ce7` | `6eeb61a3c3fd216e0f66dac14b795dbde68cb69ae43f22fce9449f3e365e924f` |
+| English Vol. II (Frontiers & Handbooks) | [`dist/omni-lm-tutorial-en-vol2.pdf`](../dist/omni-lm-tutorial-en-vol2.pdf) | **256** | `9.25 MiB` (`9,474.3 KiB` / `9,701,701 B`) | `239` (12/74/153) | `1,005` · `400` | `369` / `827` | `bd517d4d10ef` | `595a1e7aa9ceb38188136ef1c21e1fd2f610bcdf623ead7557afabc39700067b` |
+| English Vol. III (Workbook & Reference) | [`dist/omni-lm-tutorial-en-vol3.pdf`](../dist/omni-lm-tutorial-en-vol3.pdf) | **319** | `8.42 MiB` (`8,620.0 KiB` / `8,826,872 B`) | `95` (26/25/44) | `3,798` · `652` | `345` / `463` | `6fdf506b8afa` | `1834bd4aafa4979e4745787f3ba85367ab50434df290d7f137b2116044ed40fd` |
 
-> **Digest & tag note**: `/ActualText` counts match `/Formula` 1:1 in every volume, and `min_CTM=0.7500` holds across all six volumes. `/SourceDigest` identifies the build inputs, and SHA-256 verifies downloaded bytes. After any final rebuild following manuscript edits, record the exact digests measured on the release commit.
+> **Digest & tag note**: `/ActualText` counts match `/Formula` 1:1 in every volume, and `min_CTM=0.7500` holds across all six volumes. `/SourceDigest` identifies the build inputs, and SHA-256 verifies downloaded bytes. The values above were measured on the real `2026-12-28` build; both default compatible main files are byte-identical to the Volume I file of their language. After any final rebuild following manuscript edits, record the exact digests measured on the release commit.
 
 ## Edition 2.0 physical page inspection log
 
-The physical page numbers below refer to the current verified Edition 2.0 three-volume build (edition date `2026-12-25`, verified `2026-12-27`), counting each volume cover as page `1`. On every release rebuild, log the commit, build date, all six file hashes, page counts, sizes, operating system, browser, fonts, and screen-reader versions; inspect at 100% and 200%. Raster visual inspection verifies static page layout only; live screen-reader testing, accessible reflow, and physical printing remain marked unverified until actually performed.
+The physical page numbers below refer to the current verified Edition 2.0 three-volume build (edition date `2026-12-25`, verified `2026-12-28`), counting each volume cover as page `1`. On every release rebuild, log the commit, build date, all six file hashes, page counts, sizes, operating system, browser, fonts, and screen-reader versions; inspect at 100% and 200%. Raster visual inspection verifies static page layout only; live screen-reader testing, accessible reflow, and physical printing remain marked unverified until actually performed.
 
-| Volume & Sampled Physical Pages | Checked Content & Layout Criteria | Visual Raster Check | Screen Reader / Print |
+The table lists only the pages that were actually rendered to PNG and viewed for this build; pages that were not viewed are not listed.
+
+| Volume & Sampled Physical Page | Checked Content | Visual Raster Check | Screen Reader / Print |
 |---|---|---|---|
-| Chinese Vol. I `p.272–273` | Ch. 9 native architecture SVG `Fig. 9-ARCH-3` and Eqs. `(9-11)`–`(9-14)` verified for clean margins, crisp glyphs, and zero overlap or clipping | Passed | Unverified |
-| Chinese Vol. II `p.104–105` | `HB-00` 47-figure master architecture table and `HB-01` reading guide card verified for balanced column widths and zero horizontal overflow | Passed | Unverified |
-| Chinese Vol. III `p.145–146` | `E07` three-color stepped solution cards verified for clear hierarchy, intact inline math, and zero scaling collapse | Passed | Unverified |
-| English Vol. I `p.292` | Ch. 9 native English architecture SVG `Figure 9-ARCH-3` verified for legible labels, clean caption spacing, and zero collisions | Passed | Unverified |
-| English Vol. II `p.111` | `HB-00` and `HB-01` handbook transition and guide card layout verified for crisp typography, table bounds, and clean link markers | Passed | Unverified |
-| English Vol. III `p.15` | Appendix A `Stages 1→2` narrow-column short reference verified for zero orphan line wraps and clean symbol table alignment | Passed | Unverified |
+| Chinese Vol. I `p.21` | Quickstart closing page (web prev/next bar stripped; clean full-page close) | Passed | Unverified |
+| Chinese Vol. I `p.22` | Ch. 0 opening page (zero sparse orphan page; pacing & 4-parts callouts intact) | Passed | Unverified |
+| Chinese Vol. I `p.219` | Ch. 7 §7.4.1 TSR / ATT stacked comparison block | Passed | Unverified |
+| English Vol. I `p.238` | Ch. 7 §7.4.1 stacked comparison block (English edition) | Passed | Unverified |
+| English Vol. I `p.321` | Ch. 10 three-element transaction closed-loop figure | Passed | Unverified |
+| English Vol. II `p.20` | Ch. 17 figures 133 / 73 and the `47.8% -> …` line | Passed | Unverified |
 
-Every sampled page above was visually inspected on rendered rasters with zero line collisions, zero global scaling anomalies (`min_CTM=0.7500` across all six volumes), zero broken SVGs, zero clipped tables, zero orphan wraps, and zero corrupted CJK/Kangxi radical glyphs (`U+2E80–U+2FDF`). For failures, record the page, visible or spoken symptom, reproduction steps, and retest. In a disposable copy, remove one figure description or swap two formula descriptions to confirm that the difference is detectable even when appearance is unchanged. File comparisons alone cannot certify screen-reader usability.
+These six pages were rendered to PNG and inspected by eye; no overlapping lines, broken SVGs, orphan wraps, or corrupted CJK/Kangxi radical glyphs (`U+2E80–U+2FDF`) were seen. `min_CTM=0.7500` across all six volumes comes from the build gate, not from these six pages. All other pages rely on the build gates and automatic audits and were not inspected one by one. For failures, record the page, visible or spoken symptom, reproduction steps, and retest. In a disposable copy, remove one figure description or swap two formula descriptions to confirm that the difference is detectable even when appearance is unchanged. File comparisons alone cannot certify screen-reader usability.
+
+## Overwide `<pre>` blocks and the wrap audit
+
+When a `<pre>` block (code, aligned ASCII diagrams, rule lines) is wider than the A4 text column, the build first shrinks its font size automatically, down to a floor of `9 px`. Lines that still do not fit at the floor wrap with `pre-wrap`. A wrap can split a rule line in two, so `scripts/pdf_wrap_audit.py` scans the compiled PDFs read-only for a stray fragment made only of rule characters directly under a full-width rule, and lists each suspicious page. The current six volumes show `0` hits. The script detects only this one kind of break and does not cover other layout problems.
+
+```bash
+.venv/bin/python scripts/pdf_wrap_audit.py
+```
+
+## Known open item
+
+- **Ch. 7 §7.4.2**: on a few lines containing inline math, the right end sits close to the edge of the text column in the rendered image. This has not been confirmed with a reliable method as either a real overflow or a visual impression of the raster, so it is recorded neither as "zero clipping" nor as a defect. It should be decided later with a method that reads the actual right boundary of the text.

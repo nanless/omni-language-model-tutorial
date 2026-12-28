@@ -89,7 +89,7 @@
   <rect x="592.41" y="217.9" width="153.95" height="5" fill="#FDF3E2"/>
   <line x1="592.41" y1="222.9" x2="746.36" y2="222.9" stroke="#E5BE84" stroke-width="0.85"/>
   <text x="669.38" y="211.4" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="669.38" dy="0">Mag &amp; Phase Head</tspan></text>
-  <text x="598.91" y="233.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="598.91" dy="0">Direct exp(m) &amp; (cos,</tspan><tspan x="598.91" dy="14.07">sin)</tspan></text>
+  <text x="598.91" y="233.65" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="598.91" dy="0">Direct exp(m) &amp;</tspan><tspan x="598.91" dy="14.07">(cos, sin)</tspan></text>
   <rect x="775.36" y="198.9" width="150.64" height="80.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
   <rect x="776.36" y="199.9" width="148.64" height="23" fill="#E7F4EE" rx="5"/>
   <rect x="776.36" y="217.9" width="148.64" height="5" fill="#E7F4EE"/>

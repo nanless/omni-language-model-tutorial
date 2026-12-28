@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -407,10 +407,14 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 </ol>
 <h3 id="sec-2-3">2.3 <code>Qwen3-Omni</code> Thinker–Talker 三处契约与 <code>CosyVoice 3</code> 声学前端</h3>
 <p>在 <a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a> 中，完整 Instruct 套件由 <strong>30.5B Thinker</strong>（3.3B 激活 MoE）与 <strong>Talker（3B-A0.3B）+ AuT（~0.6B）+ ViT + 5L MTP + Code2Wav</strong> 组成（总计约 <strong>35.3B 参数</strong>）。其推理调用链存在一处极易出错的三级耦合：</p>
-<pre><code class="language-text">1. process_mm_info(conv, use_audio_in_video=True)  ─► 决定是否从视频容器抽离同步音轨
-2. processor(..., use_audio_in_video=True)         ─► 按抽离后的音频长度展开 &lt;|AUDIO|&gt; 占位符
-3. model.generate(..., use_audio_in_video=True)    ─► 控制内部 3D TMRoPE 音视频时间轴交错对齐
-   └─ 返回 (text_ids, audio_wav) ─► 须切片 text_ids[:, inputs[&quot;input_ids&quot;].shape[1]:] 去掉提示词
+<pre><code class="language-text">1. process_mm_info(conv, use_audio_in_video=True)
+     ─► 决定是否从视频容器抽离同步音轨
+2. processor(..., use_audio_in_video=True)
+     ─► 按抽离后的音频长度展开 &lt;|AUDIO|&gt; 占位符
+3. model.generate(..., use_audio_in_video=True)
+     ─► 控制内部 3D TMRoPE 音视频时间轴交错对齐
+   └─ 返回 (text_ids, audio_wav)
+        ─► 须切片 text_ids[:, inputs[&quot;input_ids&quot;].shape[1]:] 去掉提示词
 </code></pre>
 <p>加载无 Talker 的 <code>Qwen3-Omni-30B-A3B-Thinking</code> 权重，或调用 <code>generate(..., return_audio=False)</code> 时，返回的 <code>audio_wav</code> 为 <code>None</code>，落盘前必须先判空；若仅对 <code>Instruct</code> 权重执行纯文本推理，可在加载后调用 <code>model.disable_talker()</code> 卸载发声支路，节省约 <code>10 GiB</code> 显存。</p>
 <p>在 <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>CosyVoice 3</code>）中，文本侧先用 <code>&lt;|endofprompt|&gt;</code> 将系统风格提示与参考音转写切开，再允许在目标文本中直接插入行内拼音标签（如 <code>[háng][zhǎng]</code>）绕过常规多音字预测，随后由 LLM 生成 25 Hz 8D FSQ 语义 token，交由块感知因果 OT-CFM + HiFTNet 渲染为 24 kHz 波形。</p>
@@ -777,7 +781,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

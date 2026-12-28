@@ -53,7 +53,7 @@
   <rect x="29" y="340.5" width="243.5" height="46" fill="#FFFFFF" rx="5.5" stroke="#1F6F4A" stroke-width="1.15"/>
   <rect x="29" y="340.5" width="4" height="46" fill="#1F6F4A" rx="2"/>
   <text x="39" y="351.6" font-size="10.2" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">TTS + Dual-Channel Audit</tspan></text>
-  <text x="39" y="364" font-size="9.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">ERLE &gt;= 20 dB; 300-400 ms gray zone</tspan></text>
+  <text x="39" y="364" font-size="9.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">ERLE ≥ 20 dB; 300-400 ms gray zone</tspan></text>
   <line x1="150.75" y1="329.5" x2="150.75" y2="339" stroke="#2E3A47" stroke-width="1.45" marker-end="url(#arrow-arch-data)"/>
   <rect x="97.19" y="393.5" width="107.13" height="18" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
   <text x="150.75" y="402.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Ch9-10 / HB-04</text>

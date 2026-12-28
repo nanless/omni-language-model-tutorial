@@ -361,9 +361,13 @@ $$
 串联方案（如早期语义蒸馏先驱 **SpeechTokenizer**）把语义蒸馏压在第 0 层 `CB0`，再把残差 $\mathbf{z}_t - \mathbf{q}_0$ 交给声学层 `CB1..7`，声学重建梯度会顺着减号倒灌进 `CB0` 把语义码字染脏。**Mimi**（Kyutai，`arXiv:2410.00037`）改用严格因果 `12.5 Hz`（步幅 `1,920`、每帧 `80 ms`）并行 **Split-RVQ**：把共享潜特征 $\mathbf{z}_t \in \mathbb{R}^{512}$ 分两路投影，语义 1-VQ（$q=1$）与声学独立 RVQ（$q=2,\dots,Q$）互不吃对方残差，查表投回后直接相加送入因果解码器：
 
 ```text
-串联 RVQ（残差打架）:   z_t ──→ CB0(语义) ──→ 残差 r1 = z_t - q0 ──→ CB1..7(声学)   [声学梯度沿减号倒灌 CB0]
-并行 Split-RVQ（Mimi）: z_t ──┬─→ W_in^sem ─→ CB0(语义) ──────────→ W_out^sem ─┐
-                              └─→ W_in^ac  ─→ CB1..7(独立声学RVQ) ─→ W_out^ac  ─┴─→ (+) ─→ 因果解码器
+串联 RVQ（残差打架）:
+  z_t ──→ CB0(语义) ──→ 残差 r1 = z_t - q0 ──→ CB1..7(声学)
+  [声学梯度沿减号倒灌 CB0]
+
+并行 Split-RVQ（Mimi）:
+  z_t ──┬─→ W_in^sem ─→ CB0(语义) ──────────→ W_out^sem ─┐
+        └─→ W_in^ac  ─→ CB1..7(独立声学RVQ) ─→ W_out^ac  ─┴─→ (+) ─→ 因果解码器
 ```
 
 <details data-pdf-mode="open-compact"><summary>推导证明：Mimi 10 层因果 SEANet 步幅链与纯卷积感受野递推（式 3-18）</summary>

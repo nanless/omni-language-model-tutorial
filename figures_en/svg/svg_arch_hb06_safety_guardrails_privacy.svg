@@ -51,7 +51,7 @@
   <rect x="258.8" y="138.5" width="184.8" height="34.2" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1"/>
   <text x="351.2" y="149.52" font-size="9.5" fill="#164E58" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="351.2" dy="0">SoundGuard: acoustic / HF</tspan><tspan x="351.2" dy="12.16">attacks</tspan></text>
   <rect x="258.8" y="178.7" width="184.8" height="34.2" fill="#FFF6F5" rx="4.5" stroke="#B42318" stroke-width="1"/>
-  <text x="351.2" y="189.72" font-size="9.5" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="351.2" dy="0">ContentGuard: semantic harm (0%</tspan><tspan x="351.2" dy="12.16">miss)</tspan></text>
+  <text x="351.2" y="189.72" font-size="9.5" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="351.2" dy="0">ContentGuard: semantic harm</tspan><tspan x="351.2" dy="12.16">(0% miss)</tspan></text>
   <line x1="233.8" y1="174.2" x2="248.8" y2="174.2" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="469.6" y="106.5" width="200.8" height="135.4" fill="#FFFFFF" rx="6.5" stroke="#5B4B9E" stroke-width="1.35"/>
   <rect x="470.6" y="107.5" width="198.8" height="24" fill="#F0EEF9" rx="5.5"/>

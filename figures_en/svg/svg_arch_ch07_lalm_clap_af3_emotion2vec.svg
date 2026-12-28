@@ -96,7 +96,7 @@
   <rect x="589.5" y="152" width="239.25" height="5" fill="#E6F4F5"/>
   <line x1="589.5" y1="157" x2="828.75" y2="157" stroke="#8BC5CB" stroke-width="0.85"/>
   <text x="709.12" y="145.5" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="709.12" dy="0">Unified AF-Whisper</tspan></text>
-  <text x="596.5" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="596.5" dy="0">Unified speech+SFX+music, keeps &gt;=</tspan><tspan x="596.5" dy="14.07">12.5 Hz</tspan></text>
+  <text x="596.5" y="167.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="596.5" dy="0">Unified speech+SFX+music, keeps</tspan><tspan x="596.5" dy="14.07">≥ 12.5 Hz</tspan></text>
   <rect x="588.5" y="222" width="241.25" height="67" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
   <rect x="589.5" y="223" width="239.25" height="23" fill="#F0EEF9" rx="5"/>
   <rect x="589.5" y="241" width="239.25" height="5" fill="#F0EEF9"/>
@@ -154,5 +154,5 @@
   <text x="442.06" y="480.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
   <rect x="20" y="504.5" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
   <rect x="20" y="504.5" width="4.5" height="32" fill="#1F6F4A" rx="2"/>
-  <text x="34" y="520.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Perception boundary: CLAP aligns clips only; counting and timing need &gt;= 12.5 Hz (AF-Whisper), while emotion/irony requires frame+utterance cues to avoid text bias.</tspan></text>
+  <text x="34" y="520.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Perception boundary: CLAP aligns clips only; counting and timing need ≥ 12.5 Hz (AF-Whisper), while emotion/irony requires frame+utterance cues to avoid text bias.</tspan></text>
 </svg>

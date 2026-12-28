@@ -40,7 +40,7 @@
   <rect x="213" y="105.5" width="138.1" height="5" fill="#FAF8F3"/>
   <line x1="213" y1="110.5" x2="351.1" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
   <text x="282.05" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="282.05" dy="0">VAD Silence Gate</tspan></text>
-  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">vad.is_speech(chunk</tspan><tspan x="219.5" dy="14.07">_pcm)</tspan></text>
+  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="219.5" dy="0">vad.is_speech</tspan><tspan x="219.5" dy="14.07">(chunk_pcm)</tspan></text>
   <rect x="418.54" y="86.5" width="144.75" height="80.4" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
   <rect x="419.54" y="87.5" width="142.75" height="23" fill="#E6F4F5" rx="5"/>
   <rect x="419.54" y="105.5" width="142.75" height="5" fill="#E6F4F5"/>
@@ -85,7 +85,7 @@
   <rect x="363.99" y="231.3" width="144.42" height="5" fill="#E6F4F5"/>
   <line x1="363.99" y1="236.3" x2="508.42" y2="236.3" stroke="#8BC5CB" stroke-width="0.85"/>
   <text x="436.2" y="211.06" font-size="11" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="436.2" dy="0">SAN-M /</tspan><tspan x="436.2" dy="14.08">SenseVoice</tspan></text>
-  <text x="370.49" y="247.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="370.49" dy="0">Outputs (B, 500,</tspan><tspan x="370.49" dy="14.07">1024)</tspan></text>
+  <text x="370.49" y="247.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="370.49" dy="0">Outputs</tspan><tspan x="370.49" dy="14.07">(B, 500, 1024)</tspan></text>
   <rect x="537.42" y="198.9" width="211.72" height="80.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
   <rect x="538.42" y="199.9" width="209.72" height="23" fill="#F0EEF9" rx="5"/>
   <rect x="538.42" y="217.9" width="209.72" height="5" fill="#F0EEF9"/>
@@ -194,5 +194,5 @@
   <text x="794.74" y="528.7" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
   <rect x="20" y="552.7" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
   <rect x="20" y="552.7" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
-  <text x="34" y="568.7" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Source checklist: verify VAD + LCP stall bounds for ASR, sync all 3 use_audio_in_video flags in Qwen3-Omni, and keep &lt;|endofprompt|&gt; + CFG &lt;= 2.5 in CosyVoice 3.</tspan></text>
+  <text x="34" y="568.7" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Source checklist: verify VAD + LCP stall bounds for ASR, sync all 3 use_audio_in_video flags in Qwen3-Omni, and keep &lt;|endofprompt|&gt; + CFG ≤ 2.5 in CosyVoice 3.</tspan></text>
 </svg>

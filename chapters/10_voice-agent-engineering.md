@@ -106,8 +106,9 @@ $$
 ```python
 def accept_event(event, task):
     if task.status == "cancelled":
-        return False                                   # 任务已取消，主路旁路一律封杀
-    return event.is_fork or (event.run_gen == task.gen)  # 只读旁路放行；主路必须代际严格匹配
+        return False  # 任务已取消，主路旁路一律封杀
+    # 只读旁路放行；主路必须代际严格匹配
+    return event.is_fork or (event.run_gen == task.gen)
 ```
 
 记任务 $j$ 的生命周期状态为 $\sigma_j$、当前主代际为 $g_j$，回调事件 $e$ 的执行代际为 $r$、只读旁路标志为 $b_{\mathrm{fork}} \in \{0, 1\}$，则上述代际围栏准入判别式写成形式化逻辑式为（`E10-11`，与图 119 红框一致）：
@@ -294,11 +295,15 @@ $$
 +  "turn_id": 15,
    "messages": [
      {"role": "user", "content": "帮我把航班改到周三上午"},
--    {"role": "assistant", "content": "您的航班已改签周三上午十点，六位确认码八三九二零一。", "truncated": false}
+-    {"role": "assistant",
+-     "content": "您的航班已改签周三上午十点，六位确认码八三九二零一。", "truncated": false}
 +    {"role": "assistant", "content": "您的航班已改签周三", "truncated": true, "played_ms": 2420},
 +    {"role": "user", "content": "不对，改周四下午！"}
    ],
-+  "late_mcp_callback": {"tool": "issue_boarding_pass", "call_turn_id": 14, "idempotency_key": "bk-14", "action": "DROP_STALE_GEN (14 != 15)"}
++  "late_mcp_callback": {
++    "tool": "issue_boarding_pass", "call_turn_id": 14, "idempotency_key": "bk-14",
++    "action": "DROP_STALE_GEN (14 != 15)"
++  }
  }
 ```
 
@@ -318,10 +323,13 @@ $$
 [1. EOT / 打断落锤] ──▶ 冻结播放 & 暂停后台压缩协程 (Lock & Flush)
         │
         ▼
-[2. played_ms 实播回滚] ──▶ 裁除未播幻影 + 递增工具代际 ──▶ 推进不可逆 Commit Barrier (提交栅栏)
+[2. played_ms 实播回滚] ──▶ 裁除未播幻影 + 递增工具代际
+                            ──▶ 推进不可逆 Commit Barrier (提交栅栏)
         │
         ▼  (仅对 Commit Barrier 之前的已确认历史开放!)
-[3. 压缩 / 摘要 & KV 驱逐] ──▶ 历史高码率音频转写降维 ──▶ 结构化事实摘要 ──▶ 驱逐旧段 KV (保留钉住前缀)
+[3. 压缩 / 摘要 & KV 驱逐] ──▶ 历史高码率音频转写降维
+                              ──▶ 结构化事实摘要
+                              ──▶ 驱逐旧段 KV (保留钉住前缀)
 ```
 
 这条三元事务闭环由三条不可违反的工程不变量组成：

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -180,7 +180,7 @@ window.MathJax = {
 </ul>
 <p><strong>Opening Vignette: Two Cold Showers Right After Pretraining</strong></p>
 <ul>
-<li><strong>Same grade-school math problem</strong>: Typed as text, the model solves it at <strong><code>74.8%</code></strong> accuracy. Spoken aloud to the exact same brain, accuracy plunges to <strong><code>6.1%</code></strong> (the VERA "voice tax").</li>
+<li><strong>Same competition-math task family</strong>: Typed as text, the model solves it at <strong><code>74.8%</code></strong> accuracy. Spoken aloud to the exact same brain, accuracy plunges to <strong><code>6.1%</code></strong> (the VERA "voice tax").</li>
 <li><strong>Same formatting prompt</strong>: You ask aloud for today's weather in under 15 words as a JSON object. The assistant rambles for 80 words and drops the closing brace completely.</li>
 <li><strong>The culprit is not hearing—it is post-training erosion</strong>: Teaching auditory compliance without washing away native text intelligence is the central mission of this chapter.</li>
 </ul>
@@ -407,9 +407,15 @@ $$</p>
   {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Rain chance is below ten percent, so leave the umbrella at home.&quot;}
 ]}
 </code></pre>
-<pre><code class="language-text">Token span  : [system prompt]    [user turn 1 &lt;|audio|&gt;]  [assistant turn 1]   [user turn 2 &lt;|audio|&gt;]  [assistant turn 2]
-labels mask : [-100, ..., -100]  [-100, ..., -100]        [tok_1, ..., &lt;eos&gt;]  [-100, ..., -100]        [tok_k, ..., &lt;eos&gt;]
-Loss status : Ignored (w = 0)    Ignored (no user noise)  Cross-entropy (w=1)  Ignored (no user noise)  Cross-entropy (w=1)
+<pre><code class="language-text"># System prompt and turn 1 (system prompt and user input masked; only the assistant reply counts)
+token : [system prompt]    [user turn 1 &lt;|audio|&gt;]   [assistant turn 1]
+label : [-100, ..., -100]  [-100, ..., -100]         [tok_1, ..., &lt;eos&gt;]
+loss  : Ignored (w = 0)    Ignored (no user noise)   Cross-entropy (w=1)
+
+# Turn 2 continuation (again only the assistant reply carries cross-entropy)
+token : [user turn 2 &lt;|audio|&gt;]   [assistant turn 2]
+label : [-100, ..., -100]         [tok_k, ..., &lt;eos&gt;]
+loss  : Ignored (no user noise)   Cross-entropy (w=1)
 </code></pre>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
 <summary>Verification Reference: SFT Ingestion Quality Gate Metrics (for E12-04 and E12-05)</summary>
@@ -720,7 +726,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_data-engineering-and-multimodal-pretraining.html">← Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

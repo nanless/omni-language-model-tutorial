@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 10: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -352,8 +352,9 @@ $$</p>
 <p>Here $\mathrm{control}_t$ arbitrates speaking turns and $N_t$ is the variable number of text tokens emitted in second $t$. The purple backbrain runs <code>2–15 s</code> external APIs asynchronously. The heart of the design sits in the red <strong><code>TaskLedger</code></strong>, where the forebrain uses three primitives: <code>task_start</code> creates a task at <code>gen = 1</code>, <code>task_send</code> either redirects the main goal (<code>main</code>, <strong>atomically incrementing <code>gen += 1</code></strong>) or spawns a read-only side lookup (<code>fork</code>, leaving <code>gen</code> intact), and <code>task_resolve</code> cancels or approves. When any async callback returns, admission takes just <strong>4 readable lines of code</strong>:</p>
 <pre><code class="language-python">def accept_event(event, task):
     if task.status == &quot;cancelled&quot;:
-        return False                                   # Task cancelled: block both main and forked callbacks
-    return event.is_fork or (event.run_gen == task.gen)  # Allow read-only forks; main callbacks must match generation
+        return False  # Task cancelled: block both main and forked callbacks
+    # Allow read-only forks; main callbacks must match generation
+    return event.is_fork or (event.run_gen == task.gen)
 </code></pre>
 <p>Let $\sigma_j$ be task $j$'s lifecycle status, $g_j$ its active main generation, $r$ the callback's run generation, and $b_{\mathrm{fork}} \in \{0, 1\}$ its read-only fork flag. The generation-fence admission rule writes formally as (<code>E10-11</code>, matching <a class="fig-ref" href="#fig-119">Figure 119</a>):</p>
 <p id="eq-10-2" class="equation-anchor">$$
@@ -543,7 +544,10 @@ $$</p>
 +    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Wed 10AM&quot;, &quot;truncated&quot;: true, &quot;played_ms&quot;: 2420},
 +    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;No, move it to Thursday afternoon!&quot;}
    ],
-+  &quot;late_mcp_callback&quot;: {&quot;tool&quot;: &quot;issue_boarding_pass&quot;, &quot;call_turn_id&quot;: 14, &quot;idempotency_key&quot;: &quot;bk-14&quot;, &quot;action&quot;: &quot;DROP_STALE_GEN (14 != 15)&quot;}
++  &quot;late_mcp_callback&quot;: {
++    &quot;tool&quot;: &quot;issue_boarding_pass&quot;, &quot;call_turn_id&quot;: 14, &quot;idempotency_key&quot;: &quot;bk-14&quot;,
++    &quot;action&quot;: &quot;DROP_STALE_GEN (14 != 15)&quot;
++  }
  }
 </code></pre>
 <blockquote>
@@ -557,10 +561,13 @@ $$</p>
 <pre><code class="language-text">[1. EOT / Barge-In Fires] ──▶ Halt Playback &amp; Pause Compaction Coroutine (Lock &amp; Flush)
         │
         ▼
-[2. played_ms Rollback]   ──▶ Trim Phantom Words + Bump Tool Generation ──▶ Advance Irreversible Commit Barrier
+[2. played_ms Rollback]   ──▶ Trim Phantom Words + Bump Tool Generation
+                              ──▶ Advance Irreversible Commit Barrier
         │
         ▼  (Open ONLY to confirmed history strictly behind the Commit Barrier!)
-[3. Compact &amp; Evict KV]   ──▶ Downcast Old Audio to Text Transcript ──▶ Extract Structured Facts ──▶ Evict Old KV (Keep Pinned Prefix)
+[3. Compact &amp; Evict KV]   ──▶ Downcast Old Audio to Text Transcript
+                              ──▶ Extract Structured Facts
+                              ──▶ Evict Old KV (Keep Pinned Prefix)
 </code></pre>
 <p>Three non-negotiable engineering invariants govern this loop:</p>
 <ol>
@@ -868,7 +875,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="09_full-duplex-dialogue.html">← Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

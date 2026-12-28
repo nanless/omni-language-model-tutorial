@@ -1134,7 +1134,7 @@ def toc_label(title: str) -> str:
 
 A_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=)(["\'])([^"\']+)\2', re.S | re.I)
 PER_CHAPTER_NAV_BQ_RE = re.compile(
-    r"<blockquote>\s*<p>(?:(?!</p>).)*(?:前篇：.*?后篇：|Previous:.*?Next:).*?</p>\s*</blockquote>",
+    r"<blockquote>\s*<p>(?:(?!</p>).)*(?:前篇：.*?(?:后篇|下一篇)：|Previous:.*?Next:).*?</p>\s*</blockquote>",
     re.S,
 )
 PAGE_INFO_BQ_RE = re.compile(r"<blockquote>\s*<p>📄.*?</p>\s*</blockquote>", re.S)
@@ -2775,6 +2775,97 @@ def _protect_table_time_units(html_body: str) -> str:
     return _TABLE_CELL_RE.sub(_wrap_cell, html_body)
 
 
+# A4 text column is 174 mm; a <pre> loses ~24 px to padding/border. Menlo advances
+# 0.602 em, and CJK fallback glyphs advance ~1 em (~1.66 Latin columns).
+_FIT_PRE_BLOCK_RE = re.compile(r"(<pre)((?:\s[^>]*)?)(>)(.*?)(</pre>)", re.DOTALL)
+_PRE_TEXT_COLUMN_PX = 600.0   # measured page column minus a safety margin for glyph-width variance
+_PRE_MONO_ADVANCE_EM = 0.602
+_PRE_CJK_COLUMNS = 1.66
+_PRE_FIT_MAX_PX = 11.3  # the compact <details> pre size; never enlarge beyond it
+_PRE_FIT_MIN_PX = 9.0   # readability floor (~6.75 pt)
+_PRE_FIT_TRIGGER_COLS = 80  # start shrinking early; a line this wide can already wrap at 11.3 px
+
+
+def _pre_display_columns(inner_html: str) -> float:
+    """Widest line of a <pre> body, in Latin-column units (tags stripped, entities decoded)."""
+    text = unescape(re.sub(r"<[^>]+>", "", inner_html))
+    widest = 0.0
+    for line in text.splitlines():
+        cols = sum(
+            _PRE_CJK_COLUMNS if unicodedata.east_asian_width(ch) in ("W", "F") else 1.0
+            for ch in line.expandtabs(4)
+        )
+        widest = max(widest, cols)
+    return widest
+
+
+def fit_pdf_pre_blocks(html_body: str) -> str:
+    """Shrink over-wide <pre> blocks so aligned ASCII diagrams stay on one line each.
+
+    Blocks that still exceed the column at the readability floor keep the normal
+    pre-wrap fallback; those are rewritten at the source instead.
+    """
+    if not html_body or "<pre" not in html_body:
+        return html_body
+
+    def _fit(m: re.Match[str]) -> str:
+        head, attrs, close, inner, tail = m.groups()
+        cols = _pre_display_columns(inner)
+        if cols <= _PRE_FIT_TRIGGER_COLS:
+            return m.group(0)
+        px = _PRE_TEXT_COLUMN_PX / (_PRE_MONO_ADVANCE_EM * cols)
+        px = round(max(_PRE_FIT_MIN_PX, min(_PRE_FIT_MAX_PX, px)), 2)
+        style = f"font-size: {px}px; line-height: 1.4;"
+        style_m = re.search(r'\sstyle="([^"]*)"', attrs)
+        if style_m:
+            merged = style_m.group(1).rstrip("; ") + "; " + style
+            attrs = attrs[: style_m.start()] + f' style="{merged}"' + attrs[style_m.end():]
+        else:
+            attrs = attrs + f' style="{style}"'
+        return f"{head}{attrs}{close}{inner}{tail}"
+
+    return _FIT_PRE_BLOCK_RE.sub(_fit, html_body)
+
+
+def protect_code_arrows(html_body: str) -> str:
+    """Keep ASCII arrows (->, -->, =>) in inline code from breaking between '-' and '>'.
+
+    Only text nodes inside inline <code> are rewritten, so code that already holds
+    nested tags (for example a no-break span from an earlier stage) is still covered.
+    """
+    if not html_body or "&gt;" not in html_body:
+        return html_body
+    arrow_re = re.compile(r"(?:-{1,2}|=)&gt;")
+    inline_code_re = re.compile(r"(<code\b[^>]*>)(.*?)(</code>)", re.DOTALL)
+
+    def _wrap_text(text: str) -> str:
+        return arrow_re.sub(lambda a: f'<span class="tutorial-nowrap-ref">{a.group(0)}</span>', text)
+
+    def _wrap_code(m: re.Match[str]) -> str:
+        head, inner, tail = m.groups()
+        if not arrow_re.search(inner):
+            return m.group(0)
+        # Split into tags and text; wrap arrows in text nodes outside an existing nowrap span.
+        parts = re.split(r"(<[^>]+>)", inner)
+        depth = 0
+        out: list[str] = []
+        for part in parts:
+            if part.startswith("<"):
+                if re.match(r'<span\b[^>]*tutorial-nowrap-ref', part):
+                    depth += 1
+                elif part.startswith("</span") and depth:
+                    depth -= 1
+                out.append(part)
+            else:
+                out.append(part if depth else _wrap_text(part))
+        return head + "".join(out) + tail
+
+    pieces = re.split(r"(<pre\b[^>]*>.*?</pre>)", html_body, flags=re.DOTALL | re.IGNORECASE)
+    for idx in range(0, len(pieces), 2):  # even indexes are outside any <pre>
+        pieces[idx] = inline_code_re.sub(_wrap_code, pieces[idx])
+    return "".join(pieces)
+
+
 def protect_pdf_short_references(html_body: str, *, english: bool = False) -> str:
     """Wrap compact short chapter/section/gate/appendix/code tokens in tutorial-nowrap-ref."""
     if not html_body:
@@ -2964,6 +3055,8 @@ def build_combined_html_for_edition(
         if english:
             body_html = body_html.replace('src="../figures/', 'src="../figures_en/')
         body_html = protect_pdf_short_references(body_html, english=english)
+        body_html = fit_pdf_pre_blocks(body_html)
+        body_html = protect_code_arrows(body_html)
         if pos == len(docs) - 1:
             body_html = append_book_end(body_html, end_banner)
 

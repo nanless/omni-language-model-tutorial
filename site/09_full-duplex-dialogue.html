@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 9 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -249,12 +249,21 @@ window.MathJax = {
 <hr />
 <h2 id="sec-9-1">9.1 一通 5 秒改签电话：从两态撞车到五态全双工</h2>
 <p>别急着背状态机定义。先戴上耳机，把秒表归零，一镜到底走完一通只有 <strong>5 秒钟</strong> 的真实航班改签电话——左耳是旅客，右耳是语音助手。你会亲眼看到一套传统的“听/说两态机”（<code>LISTEN / SPEAK</code>）怎样在短短 5 秒内连续撞车两次，又是怎样一步步被逼出 <strong><code>WAIT</code></strong> 与 <strong><code>DUAL</code></strong> 两个核心房间的：</p>
-<pre><code class="language-text">秒表   0.0s          0.9s    1.3s    1.6s  1.8s              2.8s  3.1s       3.8s   4.0s      5.0s
-左耳   &quot;把明天去上海的航班改到……&quot; [停顿400ms] &quot;上午十点。&quot;          &quot;嗯嗯。&quot;          &quot;等等，改周三！&quot;
-(旅客)                       ^ 句法未闭合!    ^ 句尾落调(TRP)      ^ 轻声附和        ^ 高能急促插话
-                             |               |                    |                 |
-两态机:                  [1.2s 抢话撞车!]    (错过节奏)      [2.9s 误停冷场!]    (卡死滞留)
-五态机:  IDLE -&gt; LISTEN ---&gt; [WAIT 缓冲室] -&gt; LISTEN -&gt; SPEAK ---&gt; [DUAL 观察室] -&gt; SPEAK -&gt; [DUAL] -&gt; LISTEN(170ms退让)
+<pre><code class="language-text">【阶段 A：0.0–1.8 s · 句中犹豫】
+秒表     0.0s                                0.9s            1.3s        1.6s    1.8s
+左耳     &quot;把明天去上海的航班改到……&quot;          [停顿400ms]      &quot;上午十点。&quot;
+(旅客)                                       ^ 句法未闭合!               ^ 句尾落调(TRP)
+                                             |                           |
+两态机:                                      [1.2s 抢话撞车!]            (错过节奏)
+五态机:  IDLE -&gt; LISTEN ---&gt; [WAIT 缓冲室] -&gt; LISTEN -&gt; SPEAK
+
+【阶段 B：2.8–5.0 s · 轻声附和，随后强插话】
+秒表     2.8s     3.1s                 3.8s  4.0s                          5.0s
+左耳     &quot;嗯嗯。&quot;                      &quot;等等，改周三！&quot;
+(旅客)            ^ 轻声附和                 ^ 高能急促插话
+                  |                          |
+两态机:  [2.9s 误停冷场!]                    (卡死滞留)
+五态机:  SPEAK ---&gt; [DUAL 观察室] -&gt; SPEAK -&gt; [DUAL] -&gt; LISTEN(170ms退让)
 </code></pre>
 <ul>
 <li><strong>第 1 次撞车（<code>0.9–1.3 s</code> · 句中犹豫逼出 <code>WAIT</code>）</strong>：旅客说到“改到……”停顿 <code>400 ms</code> 再接“上午十点”。两态机满 <code>300 ms</code> 即抢话撞车；增设 <strong><code>WAIT</code> 静默缓冲室</strong>后，只要语义未闭合就按兵不动，续说立刻回 <code>LISTEN</code>，待 <code>1.6 s</code> 句尾落调才在 <code>1.8 s</code>（<code>200 ms</code> 间隙）切入 <code>SPEAK</code>。</li>
@@ -933,7 +942,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

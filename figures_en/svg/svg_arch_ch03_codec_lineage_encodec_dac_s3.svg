@@ -54,8 +54,8 @@
   <text x="847.76" y="99" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="847.76" dy="0">High-Fidelity Decode</tspan></text>
   <text x="777.02" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="777.02" dy="0">(B,Q,T) int32 cb-first;</tspan><tspan x="777.02" dy="14.07">DAC 4k PESQ 2.72 / 44k</tspan></text>
   <line x1="401.62" y1="127" x2="516.62" y2="127" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="406.13" y="112.22" width="105.97" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="459.12" y="121.11" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="459.12" dy="0">(B,50-86,512)</tspan><tspan x="459.12" dy="11.78">fp32</tspan></text>
+  <rect x="404.15" y="118.75" width="109.93" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
+  <text x="459.12" y="127" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">(B,T,512) fp32</text>
   <line x1="676.1" y1="127" x2="767.52" y2="127" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
   <rect x="681.6" y="119" width="80.42" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
   <text x="721.81" y="127" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Hard for LM</text>

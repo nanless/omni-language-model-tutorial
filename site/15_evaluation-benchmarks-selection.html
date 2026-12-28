@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 15 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -188,7 +188,7 @@ window.MathJax = {
 <p>在前十四章里，我们把模型训出来、对齐好，又一路从 H100 优化到了手机端侧。但在语音与全模态工程中，<strong>失真的评测比没有评测更危险</strong>。本章先用 <strong>5 场真实评审事故</strong>串起全部打假主线，再系统给出评测防污染、客观内核、三维统一帕累托坐标系、四层许可审计与硬约束选型树：</p>
 <ol>
 <li><strong>事故一 · 归一化洗出 <code>0%</code> 假满分（<a href="#sec-15-3-2">§15.3.2</a>）</strong>：银行转账录音原文是 <code>"不要，转五百"</code>，模型断成 <code>"不要转，五百"</code>——语义彻底反转，Whisper 归一化器却把标点一抹，评测脚本高高兴兴打出 <strong><code>0.00%</code> 假满分</strong>；反过来若漏洗参考句，同一份转写又会凭空炸出 <strong><code>+68 pp</code></strong> 幽灵错率。</li>
-<li><strong>事故二 · <code>SIM-r</code> 染色反超真冠军（<a href="#sec-15-3-3">§15.3.3</a>）</strong>：一款有损编解码器把原声洗掉大半，却因为把参考音也重编码了一遍，双方共享厚重的“电子味”染色，在 <code>SIM-r</code> 上硬生生反超高保真冠军 <strong><code>+0.06</code></strong>。</li>
+<li><strong>事故二 · <code>SIM-r</code> 染色反超真冠军（<a href="#sec-15-3-3">§15.3.3</a>）</strong>：一款有损编解码器把原声洗掉大半，却因为把参考音也重编码了一遍，双方共享厚重的“电子味”染色，在 <code>SIM-r</code> 上硬生生反超高保真冠军 <strong><code>+0.07</code></strong>。</li>
 <li><strong>事故三 · MIT 壳子藏 NC 语料（<a href="#sec-15-5">§15.5</a>）</strong>：开源仓库根目录挂着闪亮的 MIT 许可证，临上线前法务一查：训练语料混进了原版 <code>Emilia</code> 非商分片，推理依赖里还嵌着非商的 <code>InsightFace</code> 或 <code>MuQ-MuLan</code>，整条语音栈惨遭一票否决。</li>
 <li><strong>事故四 · 小样本 FAD 虚高毙掉好模型（<a href="#sec-15-7-3">§15.7.3</a>）</strong>：两组同分布音频只抽 <code>40</code> 条算朴素 Fréchet 音频距离，随机抽样抖动税把距离顶高超 <strong><code>200%</code></strong>，让团队误杀表现优秀的候选版本。</li>
 <li><strong>事故五 · 盲测样本不够靠蒙（<a href="#sec-15-7-1">§15.7.1</a>）</strong>：600 场盲测里领先十几 Elo 分就急着发战报宣布登顶，一算 95% 置信区间宽近 90 分——连抛硬币的随机涨落都没跑赢。</li>
@@ -626,18 +626,26 @@ $$</p>
 <li><strong>Y 轴 · 语义智力与复杂工具执行（Semantic &amp; Task Intelligence）</strong>：跨模态问答、长链推理零“语音税”、多轮记忆与工具精确填参率 $\mathrm{pass}^k$；</li>
 <li><strong>Z 轴 · 交互与流式实时延迟（Interactive Latency）</strong>：帧移归一化 $\mathrm{RTF}_{\mathrm{hop}}$、首包 <code>TTFA</code>、打断止语延迟及 L0–L2 全双工自然度。</li>
 </ul>
-<pre><code class="language-text">          Y 轴：语义智力与零语音税 (高)
-          ^
-          |   [A] 级联管线（顶配文本智力，但丢韵律、慢首包 700-1500ms）
-          |   [B] 编码器+适配器（高语义 + 原生听感理解，唯独不会开口）
-          |
-          |              ★ [E] Thinker-Talker 双脑（三维均衡主力：零语音税 + 210-250ms + L1/L2-TDM）
-          |
-          +------------------------------------------------&gt; X 轴：听感与副语言保真 (高)
-         /         [C] 单流交错 AR（折中简单，低码率单码本略损音质）   [F] 连续潜块 / 扩散流
-        /                                                           （顶配听感与局部编辑，多步拉高延迟）
-       v           [D] 多流/时间-深度分层 AR（极速 160-250ms 全双工 L2，刚性时钟略损深思）
-    Z 轴：实时交互敏捷度 (快)
+<pre><code class="language-text">  Y 轴：语义智力与零语音税 (高)
+  ^
+  |   [A] 级联管线
+  |   [B] 编码器+适配器
+  |
+  |              ★ [E] Thinker-Talker 双脑
+  |
+  +------------------------------------------------&gt; X 轴：听感与副语言保真 (高)
+ /         [C] 单流交错 AR        [F] 连续潜块 / 扩散流
+/
+v        [D] 多流/时间-深度分层 AR
+Z 轴：实时交互敏捷度 (快)
+
+位置说明：
+  [A] 顶配文本智力，但丢韵律、慢首包 700-1500ms
+  [B] 高语义 + 原生听感理解，唯独不会开口
+  [E] 三维均衡主力：零语音税 + 210-250ms + L1/L2-TDM
+  [C] 折中简单，低码率单码本略损音质
+  [F] 顶配听感与局部编辑，多步拉高延迟
+  [D] 极速 160-250ms 全双工 L2，刚性时钟略损深思
 </code></pre>
 <p>把六大范式 A–F 落进同一三维帕累托前沿，每一种范式的非支配位置与唯一短板一目了然：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（范式（第 1 章锚定） / 代表系统）"><table>
@@ -818,7 +826,7 @@ $$</p>
 <td><strong>A. 低延迟商业客服</strong>（<code>E15-12</code> S1）</td>
 <td>商用合规、TTFA $\le 400\ \mathrm{ms}$、单分成本 $\le 0.08\ \mathrm{USD}$、任务 $\ge 70\%$</td>
 <td>淘汰高价 API、PSTN 级联、NC <code>Freeze-Omni</code></td>
-<td><strong><code>gemini-live-1</code></strong> / <strong><code>gpt-live-1.2</code></strong> / <strong>自建 FP8 <code>vLLM-Omni</code></strong></td>
+<td><strong><code>gemini-live-1</code></strong> / <strong><code>gpt-live-1.1</code></strong> / <strong>自建 FP8 <code>vLLM-Omni</code></strong></td>
 <td>FDB v3 + $\tau^3$-Voice + JSON 校验 + 双序裁判</td>
 </tr>
 <tr>
@@ -1061,7 +1069,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="14_streaming-serving-edge.html">← 第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="16_safety-watermarking-privacy.html">第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

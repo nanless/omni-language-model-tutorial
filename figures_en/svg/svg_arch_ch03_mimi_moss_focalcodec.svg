@@ -62,7 +62,7 @@
   <rect x="464.94" y="220.3" width="165.64" height="6" fill="#FDF3E2"/>
   <line x1="464.94" y1="226.3" x2="630.58" y2="226.3" stroke="#E5BE84" stroke-width="0.95"/>
   <text x="547.76" y="214.3" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="547.76" dy="0">CB2..8 Acoustic RVQ</tspan></text>
-  <text x="472.94" y="238.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="472.94" dy="0">W_in_ac-&gt;7-lvl RVQ(no</tspan><tspan x="472.94" dy="14.28">CB1); 77b/fr</tspan></text>
+  <text x="472.94" y="238.55" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="472.94" dy="0">W_in_ac-&gt;7-lvl RVQ</tspan><tspan x="472.94" dy="14.28">(no CB1); 77b/fr</tspan></text>
   <rect x="732.83" y="98.5" width="160.02" height="68.8" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45" stroke-dasharray="5,3"/>
   <rect x="733.83" y="99.5" width="158.02" height="24" fill="#E7F4EE" rx="6"/>
   <rect x="733.83" y="117.5" width="158.02" height="6" fill="#E7F4EE"/>

@@ -354,14 +354,17 @@ SOT 序列为 `"hello please start <sc> sure okay <sc> thanks <eos>"`；`cpWER` 
 <details><summary>100 分系统设计自评量表（Rubric）与参考要点</summary>
 
 ```text
-[16 kHz 会议流] ─▶ [神经 VAD 静音门控] ─┬─▶ [Streaming Sortformer / DiariZen 到达序日志] ───────────┐
-                                        └─▶ [流式 TDT / 12.5 Hz LLM-ASR + TCPGen 热词树]               │
-                                                        │                                             ▼
-                                                        ▼                                     [时间戳融合对齐]
-                                            [后 ASR 文本层: LCP(W=4,m=2) + 叠字清洗 + DF-ITN] ──▶ [源语稳定字幕]
+[16 kHz 会议流] ─▶ [神经 VAD 静音门控] ─┬─▶ [Streaming Sortformer / DiariZen 到达序日志]
+                                        │                          │
+                                        │                          ▼
+                                        │           [时间戳融合对齐 (说话人标签)]
+                                        │                          │ (与 ASR 词级时间戳合流)
+                                        └─▶ [流式 TDT / 12.5 Hz LLM-ASR + TCPGen 热词树]
+                                                        │          ▼
+                         [后 ASR 文本层: LCP(W=4,m=2) + 叠字清洗 + DF-ITN] ──▶ [源语稳定字幕]
                                                         │
                                                         ▼
-                                            [AlignAtt / EMMA 自适应读写同传 (LAAL<=1.8s)] ──────▶ [中英德同传流]
+                         [AlignAtt / EMMA 自适应读写同传 (LAAL<=1.8s)] ──▶ [中英德同传流]
 ```
 
 | 评分维度 | 分值 | 满分判定标准 |

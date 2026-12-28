@@ -32,24 +32,36 @@
 > **失效红线**：四营验证全部采用 fail-closed 契约——任何一营用写死假字典代替实测 WAV JSON、省略 `ws03` Talker 分片回拼就启 `--omni`，或把离线仿真直接等同于真机回放/真人会话通过，都会在毕业量表与 CI 门禁中被直接拦截。
 
 ```text
-  [真实 WAV 资产] assets/audio/v2/ (优先) ──▶ 回退 assets/audio/real_voice/downloaded/ (18 段 16kHz PCM16)
+  [真实 WAV 资产] assets/audio/v2/ (优先)
+         │          └──▶ 回退 assets/audio/real_voice/downloaded/ (18 段 16kHz PCM16)
          │
-         ├──▶ 营 1 (01_voice_agent_duplex) ── 亚 400 ms 全双工 Voice Agent + 异步 MCP
-         │      Input ─▶ BargeInFenceProcessor (上游打断 / event_id 去重 / GenerationFence)
+         ├──▶ 营 1 (01_voice_agent_duplex)
+         │      亚 400 ms 全双工 Voice Agent + 异步 MCP
+         │      Input ─▶ BargeInFenceProcessor
+         │                 (上游打断 / event_id 去重 / GenerationFence)
          │                   └─▶ LLM + Loopback MCP (0.35 s / 3.0 s 垫话心跳)
-         │                         └─▶ AssistantTurnAssembler (下游流式组装 / 词级时间戳 / item_id)
-         │                               └─▶ TTS ─▶ 双声道单时钟取证 (ERLE>=20dB + 300~400ms 灰区落盘)
+         │                         └─▶ AssistantTurnAssembler
+         │                               (下游流式组装 / 词级时间戳 / item_id)
+         │                               └─▶ TTS ─▶ 双声道单时钟取证
+         │                                     (ERLE>=20dB + 300~400ms 灰区落盘)
          │
-         ├──▶ 营 2 (02_codec_eval_and_redlines) ── 编解码听诊、双语 MER 与四红线 CI
-         │      真实 WAV ─▶ 四声 f0 cents / 4~8kHz 擦音 / SI-SDR + 双边锁定 MER/CER/WER 逐词 diff
-         │                   └─▶ 实测 JSON 落盘 ─▶ Four Red Lines + Gate 5 SBOM 自动拦截
+         ├──▶ 营 2 (02_codec_eval_and_redlines)
+         │      编解码听诊、双语 MER 与四红线 CI
+         │      真实 WAV ─▶ 四声 f0 cents / 4~8kHz 擦音 / SI-SDR
+         │                  + 双边锁定 MER/CER/WER 逐词 diff
+         │                   └─▶ 实测 JSON 落盘
+         │                         ─▶ Four Red Lines + Gate 5 SBOM 自动拦截
          │
-         ├──▶ 营 3 (03_omni_sft_data_and_lora) ── 双语清洗、防遗忘 SFT 与 Talker 回拼
+         ├──▶ 营 3 (03_omni_sft_data_and_lora)
+         │      双语清洗、防遗忘 SFT 与 Talker 回拼
          │      真实 WAV 目录 ─▶ PCM16 削波 / SNR / 16x8 MinHash / 四层许可
-         │                   └─▶ 0% vs 50% 文本回放对照 ─▶ v0-*/checkpoint-N 解析 & Talker+Token2Wav 回拼
+         │                   └─▶ 0% vs 50% 文本回放对照
+         │                         ─▶ v0-*/checkpoint-N 解析 & Talker+Token2Wav 回拼
          │
-         └──▶ 营 4 (04_streaming_edge_and_safety) ── 流式压测、端侧回退、水印与急停安全
-                帧移 RTF_hop / KV-FP8 显存账本 + 扩频/潜空间水印 RVQ 洗白 + PartialSpoof/McAdams + AV/急停净空
+         └──▶ 营 4 (04_streaming_edge_and_safety)
+                流式压测、端侧回退、水印与急停安全
+                帧移 RTF_hop / KV-FP8 显存账本 + 扩频/潜空间水印 RVQ 洗白
+                + PartialSpoof/McAdams + AV/急停净空
 ```
 
 <a name="sec-1-2"></a>

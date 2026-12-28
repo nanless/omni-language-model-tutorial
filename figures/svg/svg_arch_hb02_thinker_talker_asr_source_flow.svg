@@ -40,7 +40,7 @@
   <rect x="213" y="105.5" width="138.1" height="5" fill="#FAF8F3"/>
   <line x1="213" y1="110.5" x2="351.1" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
   <text x="282.05" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="282.05" dy="0">VAD 静音门控</tspan></text>
-  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">vad.is_speech(chun</tspan><tspan x="219.5" dy="14.07">k_pcm)</tspan></text>
+  <text x="219.5" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="219.5" dy="0">vad.is_speech</tspan><tspan x="219.5" dy="14.07">(chunk_pcm)</tspan></text>
   <rect x="418.54" y="86.5" width="144.75" height="67" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.35"/>
   <rect x="419.54" y="87.5" width="142.75" height="23" fill="#E6F4F5" rx="5"/>
   <rect x="419.54" y="105.5" width="142.75" height="5" fill="#E6F4F5"/>
@@ -58,14 +58,14 @@
   <rect x="770.5" y="105.5" width="154.5" height="5" fill="#E7F4EE"/>
   <line x1="770.5" y1="110.5" x2="925" y2="110.5" stroke="#92CCB1" stroke-width="0.85"/>
   <text x="847.75" y="99" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="847.75" dy="0">ForcedAligner 输出</tspan></text>
-  <text x="777" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="777" dy="0">已提交字幕 + 词级时</tspan><tspan x="777" dy="14.07">间戳</tspan></text>
+  <text x="777" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="777" dy="0">已提交字幕 + 词级</tspan><tspan x="777" dy="14.07">时间戳</tspan></text>
   <line x1="353.1" y1="120" x2="416.54" y2="120" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
   <rect x="360.92" y="112" width="47.79" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
   <text x="384.82" y="120" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">跳静音</text>
   <line x1="564.29" y1="120" x2="589.29" y2="120" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="742.5" y1="120" x2="767.5" y2="120" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="954" y1="82.5" x2="954" y2="157.5" stroke="#DBD5C7" stroke-width="1"/>
-  <text x="964" y="105.51" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">Encoder-LLM 缺 blank</tspan><tspan x="964" dy="14.49">锚点；须前置 VAD 防静</tspan><tspan x="964" dy="14.49">音幻觉并用 LCP 抑闪烁</tspan></text>
+  <text x="964" y="98.27" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">Encoder-LLM 缺 blank</tspan><tspan x="964" dy="14.49">锚点；须前置 VAD 防</tspan><tspan x="964" dy="14.49">静音幻觉并用 LCP 抑</tspan><tspan x="964" dy="14.49">闪烁</tspan></text>
   <rect x="20" y="173.5" width="1100" height="97" fill="#FFFFFF" rx="7.5" stroke="#B8B09E" stroke-width="1.2"/>
   <rect x="21" y="174.5" width="178" height="95" fill="#F8F7FC" rx="6.5"/>
   <rect x="20" y="173.5" width="5" height="97" fill="#5B4B9E" rx="2.5"/>

@@ -2015,6 +2015,11 @@
     "svg_ch04_ctc_rnnt_grid.svg": {
       "帧t": "t"
     },
+    "svg_ch04_ctc_trellis_rules.svg": {
+      "留": "+0",
+      "进1": "+1",
+      "跳2": "+2"
+    },
     "svg_ch06_gated_deltanet.svg": {
       "槽1:北京": "Slot 1: Beijing",
       "槽1:上海✓": "Slot 1: Shanghai✓",

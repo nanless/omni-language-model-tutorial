@@ -105,8 +105,9 @@ Here $\mathrm{control}_t$ arbitrates speaking turns and $N_t$ is the variable nu
 ```python
 def accept_event(event, task):
     if task.status == "cancelled":
-        return False                                   # Task cancelled: block both main and forked callbacks
-    return event.is_fork or (event.run_gen == task.gen)  # Allow read-only forks; main callbacks must match generation
+        return False  # Task cancelled: block both main and forked callbacks
+    # Allow read-only forks; main callbacks must match generation
+    return event.is_fork or (event.run_gen == task.gen)
 ```
 
 Let $\sigma_j$ be task $j$'s lifecycle status, $g_j$ its active main generation, $r$ the callback's run generation, and $b_{\mathrm{fork}} \in \{0, 1\}$ its read-only fork flag. The generation-fence admission rule writes formally as (`E10-11`, matching Figure 119):
@@ -305,7 +306,10 @@ Here $C_{\mathrm{synth}}$ is synthesized characters and $C_{\mathrm{heard}}$ is 
 +    {"role": "assistant", "content": "Wed 10AM", "truncated": true, "played_ms": 2420},
 +    {"role": "user", "content": "No, move it to Thursday afternoon!"}
    ],
-+  "late_mcp_callback": {"tool": "issue_boarding_pass", "call_turn_id": 14, "idempotency_key": "bk-14", "action": "DROP_STALE_GEN (14 != 15)"}
++  "late_mcp_callback": {
++    "tool": "issue_boarding_pass", "call_turn_id": 14, "idempotency_key": "bk-14",
++    "action": "DROP_STALE_GEN (14 != 15)"
++  }
  }
 ```
 
@@ -325,10 +329,13 @@ Production Voice Agents therefore weld all three subsystems into one **strictly 
 [1. EOT / Barge-In Fires] ──▶ Halt Playback & Pause Compaction Coroutine (Lock & Flush)
         │
         ▼
-[2. played_ms Rollback]   ──▶ Trim Phantom Words + Bump Tool Generation ──▶ Advance Irreversible Commit Barrier
+[2. played_ms Rollback]   ──▶ Trim Phantom Words + Bump Tool Generation
+                              ──▶ Advance Irreversible Commit Barrier
         │
         ▼  (Open ONLY to confirmed history strictly behind the Commit Barrier!)
-[3. Compact & Evict KV]   ──▶ Downcast Old Audio to Text Transcript ──▶ Extract Structured Facts ──▶ Evict Old KV (Keep Pinned Prefix)
+[3. Compact & Evict KV]   ──▶ Downcast Old Audio to Text Transcript
+                              ──▶ Extract Structured Facts
+                              ──▶ Evict Old KV (Keep Pinned Prefix)
 ```
 
 Three non-negotiable engineering invariants govern this loop:

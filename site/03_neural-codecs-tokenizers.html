@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -540,9 +540,13 @@ $$</p>
 <p>纯声学编解码器直接送入语言模型容易吞字：同一个词换个音色或混响，声学编号就会大变，消耗语言模型大量容量。现代 Tokenizer 的关键是把<strong>“说了什么（语义）”</strong>和<strong>“怎么说的（音色与声学细节）”</strong>拆解清楚。</p>
 <h3 id="sec-3-3-1">3.3.1 Mimi 并行 Split-RVQ 与 WavLM 余弦蒸馏</h3>
 <p>串联方案（如早期语义蒸馏先驱 <strong>SpeechTokenizer</strong>）把语义蒸馏压在第 0 层 <code>CB0</code>，再把残差 $\mathbf{z}_t - \mathbf{q}_0$ 交给声学层 <code>CB1..7</code>，声学重建梯度会顺着减号倒灌进 <code>CB0</code> 把语义码字染脏。<strong>Mimi</strong>（Kyutai，<code>arXiv:2410.00037</code>）改用严格因果 <code>12.5 Hz</code>（步幅 <code>1,920</code>、每帧 <code>80 ms</code>）并行 <strong>Split-RVQ</strong>：把共享潜特征 $\mathbf{z}_t \in \mathbb{R}^{512}$ 分两路投影，语义 1-VQ（$q=1$）与声学独立 RVQ（$q=2,\dots,Q$）互不吃对方残差，查表投回后直接相加送入因果解码器：</p>
-<pre><code class="language-text">串联 RVQ（残差打架）:   z_t ──→ CB0(语义) ──→ 残差 r1 = z_t - q0 ──→ CB1..7(声学)   [声学梯度沿减号倒灌 CB0]
-并行 Split-RVQ（Mimi）: z_t ──┬─→ W_in^sem ─→ CB0(语义) ──────────→ W_out^sem ─┐
-                              └─→ W_in^ac  ─→ CB1..7(独立声学RVQ) ─→ W_out^ac  ─┴─→ (+) ─→ 因果解码器
+<pre><code class="language-text">串联 RVQ（残差打架）:
+  z_t ──→ CB0(语义) ──→ 残差 r1 = z_t - q0 ──→ CB1..7(声学)
+  [声学梯度沿减号倒灌 CB0]
+
+并行 Split-RVQ（Mimi）:
+  z_t ──┬─→ W_in^sem ─→ CB0(语义) ──────────→ W_out^sem ─┐
+        └─→ W_in^ac  ─→ CB1..7(独立声学RVQ) ─→ W_out^ac  ─┴─→ (+) ─→ 因果解码器
 </code></pre>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：Mimi 10 层因果 SEANet 步幅链与纯卷积感受野递推（式 3-18）</summary>
@@ -1088,7 +1092,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_asr-translation-speaker.html">第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

@@ -14,7 +14,7 @@
 Over the previous fourteen chapters, we built, aligned, and optimized omni speech models from H100 clusters down to smartphones. In speech engineering, however, **a distorted benchmark is more dangerous than no benchmark at all**. This chapter opens with **five real review-room post-mortems**, then builds a complete defense covering anti-contamination splits, objective metric kernels, a unified 3D Pareto coordinate system, four-layer license auditing, and hard-constraint selection:
 
 1. **Incident 1 · Normalizer fabricates a `0%` perfect score ([§15.3.2](#sec-15-3-2))**: A banking caller says *"No, wire five hundred"*, and the model transcribes *"No wire, five hundred"*—the exact opposite instruction. Whisper's normalizer strips commas and awards **`0.00%` WER**; conversely, normalizing only the hypothesis explodes the score by **`+68 pp`**.
-2. **Incident 2 · `SIM-r` coloration beats the true winner ([§15.3.3](#sec-15-3-3))**: A lossy codec strips away half the speaker's real voice yet re-encodes the reference too. Shared electronic coloration lets the worse model beat a high-fidelity rival by **`+0.06`** on `SIM-r`.
+2. **Incident 2 · `SIM-r` coloration beats the true winner ([§15.3.3](#sec-15-3-3))**: A lossy codec strips away half the speaker's real voice yet re-encodes the reference too. Shared electronic coloration lets the worse model beat a high-fidelity rival by **`+0.07`** on `SIM-r`.
 3. **Incident 3 · An MIT shell hides NC training data ([§15.5](#sec-15-5))**: A repository displays an MIT badge at the root, yet legal review uncovers non-commercial `Emilia` shards in pretraining or NC dependencies like `InsightFace` and `MuQ-MuLan`, blocking launch overnight.
 4. **Incident 4 · Small-sample FAD kills a strong candidate ([§15.7.3](#sec-15-7-3))**: Computing naive Fréchet Audio Distance on just `40` clips inflates the score by over **`200%`** from finite-sample variance alone, rejecting a superior checkpoint.
 5. **Incident 5 · Celebrating coin-flip noise in blind arenas ([§15.7.1](#sec-15-7-1))**: A team claims first place after leading by a dozen Elo points across 600 pairwise votes—ignoring a ~90-point 95% confidence interval wider than random coin-flip jitter.
@@ -283,18 +283,26 @@ Architecture reviews often fail because teams rank every omni model on one singl
 - **Z-Axis · Interactive Streaming Latency**: Hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$, first-audio `TTFA`, barge-in stop latency, and natural L0–L2 full-duplex flow.
 
 ```text
-          Y-Axis: Semantic Intelligence & Zero Speech Tax (High)
-          ^
-          |   [A] Cascade Pipeline (Top text IQ, loses prosody, slow 700-1500ms TTFA)
-          |   [B] Encoder + Adapter (High semantic + native hearing, cannot speak)
-          |
-          |              * [E] Thinker-Talker (3D balanced workhorse: zero tax + 210-250ms + L1/L2-TDM)
-          |
-          +------------------------------------------------> X-Axis: Perceptual Fidelity (High)
-         /         [C] Single-Stream AR (Simple native voice, single-codebook ceiling)   [F] Continuous Latent / Diffusion
-        /                                                                               (Top audio & editing, multi-step latency)
-       v           [D] Multi-Stream / Time-Depth AR (Ultra-fast 160-250ms L2 duplex, rigid clock limits deep thought)
-    Z-Axis: Real-Time Interactive Agility (Fast)
+  Y-Axis: Semantic Intelligence & Zero Speech Tax (High)
+  ^
+  |   [A] Cascade Pipeline
+  |   [B] Encoder + Adapter
+  |
+  |              * [E] Thinker-Talker
+  |
+  +------------------------------------------------> X-Axis: Perceptual Fidelity (High)
+ /         [C] Single-Stream AR        [F] Continuous Latent / Diffusion
+/
+v        [D] Multi-Stream / Time-Depth AR
+Z-Axis: Real-Time Interactive Agility (Fast)
+
+Position notes:
+  [A] Top text IQ, loses prosody, slow 700-1500ms TTFA
+  [B] High semantic + native hearing, cannot speak
+  [E] 3D balanced workhorse: zero tax + 210-250ms + L1/L2-TDM
+  [C] Simple native voice, single-codebook ceiling
+  [F] Top audio & editing, multi-step latency
+  [D] Ultra-fast 160-250ms L2 duplex, rigid clock limits deep thought
 ```
 
 Placing all six paradigms inside this 3D Pareto frontier clarifies each architecture's non-dominated niche and primary trade-off:
@@ -387,7 +395,7 @@ Live cloud API rates and self-hosted H100 break-even math (including MLOps overh
 
 | Production Scenario | Non-Negotiable Hard Constraints | Gate Rejections / Dominated | Pareto Winners $\mathcal{P}^*$ | Mandatory Sign-Off Checks |
 |---|---|---|---|---|
-| **A. Low-latency voice support** (`E15-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, $\le 0.08\ \mathrm{USD/min}$, task $\ge 70\%$ | Rejects pricy APIs, PSTN cascade, NC `Freeze-Omni` | **`gemini-live-1`** / **`gpt-live-1.2`** / **FP8 `vLLM-Omni`** | FDB v3 + $\tau^3$-Voice + JSON schema + swapped judge |
+| **A. Low-latency voice support** (`E15-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, $\le 0.08\ \mathrm{USD/min}$, task $\ge 70\%$ | Rejects pricy APIs, PSTN cascade, NC `Freeze-Omni` | **`gemini-live-1`** / **`gpt-live-1.1`** / **FP8 `vLLM-Omni`** | FDB v3 + $\tau^3$-Voice + JSON schema + swapped judge |
 | **B. Offline phone edge** (`E15-12` S2) | Commercial, offline, active RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$ | Rejects cloud, NC `Qwen2.5-3B` & `MiniCPM-o 4.5` (see note) | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | Thermal throttle soak + `T-Mimi` FP32 tail check |
 | **C. Commercial multilingual TTS** (`E15-13` S3) | Zero `Emilia` NC, EN $\le 2.2\%$, ZH $\le 1.3\%$ | Rejects NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2` | **`Qwen3-TTS-12Hz-1.7B`** (`101 ms`) / **`CosyVoice 3`** | Same-panel CMOS + `SIM-o` + codec-proof watermark |
 | **D. Enterprise meeting ASR** (`E15-13` S4) | On-prem, compliant, 8-set WER $\le 7.5\%$ | Excludes cloud/NC; `Qwen3-ASR` pending; `Whisper` dominated | **`Canary-Qwen-2.5B`** / **`Parakeet-TDT v2`** (+ MIT `pyannote`) | Matched RTFx + `cpWER / tcpWER` + code-switched `MER` |

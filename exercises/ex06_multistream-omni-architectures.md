@@ -565,10 +565,16 @@ ARIA 仅在 $(N_{\mathrm{sp}}+1)/N_{\mathrm{txt}}\le R_{\mathrm{global}}$ 时才
 ```text
 [云端 1×A800-80GB (sm_80) 双脑架构]
   麦克风(16kHz) ─▶ [AuT 12.5Hz (BF16)] ──┐
-  摄像头(2 fps) ─▶ [ViT 视觉前端 (BF16)] ─┼─▶ [80 ms 交错 3D TMRoPE] ─▶ [Thinker (W4A16/W8A16 Marlin)]
-                                                                               │ (detach 梯度隔离 + 离散词/底层旁路)
-                                                                               ▼
-  [扬声器已播时钟截断位回写 ◀─────────────────────────────────] [Talker (BF16) + 5L MTP + Code2Wav (234 ms)]
+  摄像头(2 fps) ─▶ [ViT 视觉前端 (BF16)] ─┼─▶ [80 ms 交错 3D TMRoPE]
+                                                       │
+                                                       ▼
+                                      [Thinker (W4A16/W8A16 Marlin)]
+                                                       │ (detach 梯度隔离 + 离散词/底层旁路)
+                                                       ▼
+                       [Talker (BF16) + 5L MTP + Code2Wav (234 ms)]
+                                                       │
+                                                       ▼
+                       [扬声器已播时钟截断位回写]
 
 [端侧 16 GiB 离线方案]
   MiniCPM-o 4.5 (Apache-2.0, 9B, 4-bit 权重 ~6.5 GiB + 双脑 KV ~4-5 GiB <= 12 GiB 运行态)

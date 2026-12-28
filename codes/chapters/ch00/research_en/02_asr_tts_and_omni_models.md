@@ -195,10 +195,14 @@ Four locally source-verified streaming ASR codebases (contrasted with adaptive w
 In [`QwenLM/Qwen3-Omni`](https://github.com/QwenLM/Qwen3-Omni), the full Instruct bundle pairs a **30.5B Thinker** (3.3B active MoE) with **Talker (3B-A0.3B) + AuT (~0.6B) + ViT + 5L MTP + Code2Wav** (totaling **~35.3B parameters**). Its inference chain carries one notoriously fragile three-point flag coupling:
 
 ```text
-1. process_mm_info(conv, use_audio_in_video=True)  ─► Controls whether audio tracks are extracted from video containers
-2. processor(..., use_audio_in_video=True)         ─► Expands <|AUDIO|> placeholders to match extracted audio duration
-3. model.generate(..., use_audio_in_video=True)    ─► Aligns internal 3D TMRoPE interleaved AV timestamps
-   └─ Returns (text_ids, audio_wav) ─► Slice text_ids[:, inputs["input_ids"].shape[1]:] to drop prompt tokens
+1. process_mm_info(conv, use_audio_in_video=True)
+     ─► Controls whether audio tracks are extracted from video containers
+2. processor(..., use_audio_in_video=True)
+     ─► Expands <|AUDIO|> placeholders to match extracted audio duration
+3. model.generate(..., use_audio_in_video=True)
+     ─► Aligns internal 3D TMRoPE interleaved AV timestamps
+   └─ Returns (text_ids, audio_wav)
+        ─► Slice text_ids[:, inputs["input_ids"].shape[1]:] to drop prompt tokens
 ```
 
 Loading `Qwen3-Omni-30B-A3B-Thinking` (which ships without a Talker) or passing `return_audio=False` yields `audio_wav=None`, so always guard waveform export before reshaping. When running text-only inference on the `Instruct` checkpoint, call `model.disable_talker()` right after loading to reclaim ~10 GiB of VRAM.

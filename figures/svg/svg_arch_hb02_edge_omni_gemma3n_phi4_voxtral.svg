@@ -73,13 +73,13 @@
   <rect x="404.33" y="227" width="331.33" height="5" fill="#F0EEF9"/>
   <line x1="404.33" y1="232" x2="735.67" y2="232" stroke="#B9B0DE" stroke-width="0.85"/>
   <text x="570" y="220.5" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="570" dy="0">冻结语言主干 + 独立 LoRA 路由器</tspan></text>
-  <text x="411.33" y="242.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="411.33" dy="0">主干权重完全冻结，视觉/音频各挂独立 LoRA；按模</tspan><tspan x="411.33" dy="14.07">态分流杜绝训练梯度冲突</tspan></text>
+  <text x="411.33" y="242.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="411.33" dy="0">主干权重完全冻结，视觉/音频各挂独立 LoRA；按</tspan><tspan x="411.33" dy="14.07">模态分流杜绝训练梯度冲突</tspan></text>
   <rect x="403.33" y="297" width="333.33" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
   <rect x="404.33" y="298" width="331.33" height="23" fill="#E7F4EE" rx="5"/>
   <rect x="404.33" y="316" width="331.33" height="5" fill="#E7F4EE"/>
   <line x1="404.33" y1="321" x2="735.67" y2="321" stroke="#92CCB1" stroke-width="0.85"/>
   <text x="570" y="309.5" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="570" dy="0">高保真文本指令输出（纯理解）</tspan></text>
-  <text x="411.33" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="411.33" dy="0">完整保留原文本推理能力且增量扩模态成本低；不含原</tspan><tspan x="411.33" dy="14.07">生发声头，需外接轻量 TTS</tspan></text>
+  <text x="411.33" y="331.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="411.33" dy="0">完整保留原文本推理能力且增量扩模态成本低；不含</tspan><tspan x="411.33" dy="14.07">原生发声头，需外接轻量 TTS</tspan></text>
   <line x1="570" y1="187" x2="570" y2="206" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <line x1="570" y1="276" x2="570" y2="295" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="509.17" y="430.5" width="121.67" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>

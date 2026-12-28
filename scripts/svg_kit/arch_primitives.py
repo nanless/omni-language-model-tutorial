@@ -99,13 +99,25 @@ class T:
 BilingualText = Union[T, str]
 
 
+# ASCII comparators are rendered as the single glyphs U+2265 / U+2264 (never split from the
+# following number). ``<PAD>=0.5``-style angle-bracket tokens are protected from the rewrite.
+_COMPARATOR_RE = re.compile(r"(<[A-Za-z_|]+>=)|>=|<=")
+
+
+def normalize_comparators(text: str) -> str:
+    """Rewrite ASCII ``>=`` / ``<=`` as ``\u2265`` / ``\u2264`` (U+2265 / U+2264)."""
+    if ">=" not in text and "<=" not in text:
+        return text
+    return _COMPARATOR_RE.sub(lambda m: m.group(1) or ("\u2265" if m.group(0) == ">=" else "\u2264"), text)
+
+
 def pick_text(val: BilingualText | None, lang: str = "zh") -> str:
     """Resolve a bilingual literal T(zh, en) or pass through a plain string."""
     if val is None:
         return ""
     if isinstance(val, T):
-        return val.pick(lang)
-    return str(val)
+        return normalize_comparators(val.pick(lang))
+    return normalize_comparators(str(val))
 
 
 def pick_both(val: BilingualText | None) -> tuple[str, str]:
@@ -113,8 +125,8 @@ def pick_both(val: BilingualText | None) -> tuple[str, str]:
     if val is None:
         return ("", "")
     if isinstance(val, T):
-        return (val.zh, val.en)
-    s = str(val)
+        return (normalize_comparators(val.zh), normalize_comparators(val.en))
+    s = normalize_comparators(str(val))
     return (s, s)
 
 
@@ -233,8 +245,31 @@ _NO_BREAK_START_ARCH = set("，。、；：！？）】》」』%.,;:!?)")
 _OPEN_BRACKETS_ARCH = set("（([【《「『")
 _TRAILING_PUNCT_ARCH_RE = re.compile(r"[，。、；：！？）】》」』.,;:!?)\s]+$")
 _HAN_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+# Protected (never line-broken) spans, tried in this order at each position:
+#   1. short parenthetical / tuple groups, e.g. "（禁 ZeRO-3）", "(B,50-86, 512)", "(80ms)";
+#   2. [Han word | identifier] + number + unit, with optional leading bracket / comparator / sign;
+#   3. comparator or sign glued to its number (">= 12.5", "-286");
+#   4. standalone two-character Chinese technical words.
+_HAN_WORDS_PROTECTED: tuple[str, ...] = (
+    "前瞻", "拼接", "补零", "环队", "无锁", "声学", "码本", "实时", "因果", "采样",
+    "视频", "静音", "时间", "生成", "语音", "注意", "阶段", "全局", "严格", "模态",
+    "原生", "显式", "兼顾", "缓冲", "热词",
+)
+_UNITS_RE = (
+    r"kHz|Hz|ms|kbps|bps|GiB|MiB|fps|FPS|tok/s|min|b/fr|bit/帧|层|%|dB|"
+    r"tokens?(?![A-Za-z0-9_])|tok(?![A-Za-z0-9_/])|(?:B|M)(?![A-Za-z0-9_])"
+)
+_CMP_RE = r"(?:(?<![\w])(?:>=|<=|[≤≥≈~±])|(?<![\w\-=])[<>])\s?"
+_SIGN_RE = r"(?<![\w=:/,])[\-−]"
+_OPEN_RE = r"[(\[（]"
+_NUM_UNIT_CORE = (
+    rf"(?:{_OPEN_RE})?(?:{_CMP_RE})?(?:{_SIGN_RE})?\d+(?:[.,\-–]\d+)?\s*(?:{_UNITS_RE})[)）]?"
+)
 _NUM_UNIT_TOKEN_RE = re.compile(
-    r"[(\[~<≤≥]{0,2}\d+(?:[.,\-–]\d+)?\s*(?:kHz|Hz|ms|kbps|bps|GiB|MiB|fps|FPS|tok/s|min|b/fr|bit/帧|层|%|(?:B|M)(?![A-Za-z0-9_]))\)?"
+    r"[（(][^（）()\n]{1,14}[）)]"
+    rf"|(?:(?:{'|'.join(_HAN_WORDS_PROTECTED)})[ ]?|[A-Za-z]+\d[ ])?{_NUM_UNIT_CORE}"
+    rf"|(?:{_CMP_RE}(?:{_SIGN_RE})?|{_SIGN_RE})\d+(?:[.,]\d+)?"
+    rf"|{'|'.join(_HAN_WORDS_PROTECTED)}"
 )
 
 
@@ -637,6 +672,7 @@ class ArchSvgCanvas(SvgCanvas):
         baseline: str = "central",
         math_sub_sup: bool = False,
     ) -> float:
+        text = normalize_comparators(text)
         eff_size = self._safe_font_size(size)
         family = font_family_for(self.lang, mono=mono, serif=serif)
         if math_sub_sup:
@@ -690,6 +726,7 @@ class ArchSvgCanvas(SvgCanvas):
     ) -> float:
         if not lines:
             return 0.0
+        lines = [normalize_comparators(ln) for ln in lines]
         eff_size = self._safe_font_size(size)
         step = eff_size * line_height
         total_h = eff_size + (len(lines) - 1) * step
@@ -1136,6 +1173,7 @@ def draw_bus_arrow(
     u_offset: float = 26.0,
     label_pos: float = 0.5,
     label_offset: tuple[float, float] = (0.0, 0.0),
+    label_dy: float = 0.0,
     pill_pos: float = 0.5,
     pill_offset: tuple[float, float] = (0.0, 0.0),
     bidirectional: bool = False,
@@ -1242,6 +1280,7 @@ def draw_bus_arrow(
             cx, cy = _find_clear_center(lx, ly, lw, lh, is_h, canvas.width, canvas.height, local_obs, prefer_dir=prefer)
         else:
             cx, cy = (lx, ly)
+        cy += label_dy
         bx, by = cx - lw / 2.0, cy - lh / 2.0
         # Crisp opaque pill background so line never cuts through label characters
         canvas.rect(
@@ -1463,6 +1502,7 @@ class ArchEdge:
     src_port_frac: float | None = None
     dst_port_frac: float | None = None
     label_pos: float = 0.5
+    label_dy: float = 0.0  # vertical nudge (px, negative = up) of the edge label away from neighbouring pills
     pill_pos: float = 0.5
     bidirectional: bool = False
 
@@ -1949,6 +1989,7 @@ class ArchBlockDiagram:
                 via_y=via_y,
                 u_offset=u_off,
                 label_pos=edge.label_pos,
+                label_dy=edge.label_dy,
                 pill_pos=edge.pill_pos,
                 bidirectional=edge.bidirectional,
                 obstacles=drawn_label_obs,

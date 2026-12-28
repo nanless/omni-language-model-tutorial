@@ -577,7 +577,7 @@ def build_arch_03_codec_lineage_encodec_dac_s3(lang: str = "zh") -> tuple[str, S
                         src="c1_enc",
                         dst="c1_rvq",
                         kind="data",
-                        tensor_pill="(B,50-86,512) fp32",
+                        tensor_pill="(B,T,512) fp32",
                     ),
                     CompareLink(
                         src="c1_rvq",

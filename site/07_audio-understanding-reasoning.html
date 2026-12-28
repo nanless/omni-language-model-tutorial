@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -457,15 +457,22 @@ $$</p>
 <p>第一波声学推理探索（<code>Audio-CoT</code>、<code>Audio-Reasoner</code>、<code>R1-AQA</code> <code>2503.11197</code>、<code>Omni-R1</code>）揭示了一个纯文本罕见的反常：<strong>放任音频大模型写下更长的 <code>&lt;think&gt;</code> 思维链，准确率往往不升反降</strong>。<strong>Step-Audio-R1</strong>（<code>2511.15848</code>）称之为<strong>倒置扩展（Inverted Scaling）</strong>，病灶在于<strong>文本替代思考（TSR，Textual Surrogate Reasoning）</strong>，对应解方为<strong>声学锚定思考（ATT，Acoustic-Driven Thinking）</strong>。</p>
 <p>紧接你刚在 §7.3.3 试听过的 <a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav"><code>sarcasm_zh_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio>（“行啊，那你可真棒！”——<code>3.14 s</code> 前导轻叹 + <code>139 Hz</code> 低平降调 + <code>360 ms</code> 冷漠停顿），并排对比两条 <code>&lt;think&gt;</code> 轨迹，亲眼看清长链怎样把声音真相一步步洗掉：</p>
 <pre><code class="language-text">输入音频：sarcasm_zh_ironic.wav（3.14 s，f0中位 139 Hz，IQR 30 Hz，前导轻叹 + 360 ms 停顿）
-============================================================================================
-【左：TSR 跑偏 &lt;think&gt;（越想越偏）】          | 【右：ATT 声学锚定 &lt;think&gt;（死盯原声）】
-1. 转写台词：“行啊，那你可真棒！”             | 1. [0.0-3.1s] 听清台词：“行啊，那你可真棒！”
-2. “行啊”表示认可，“真棒”是强烈褒义词。        | 2. [0.0-0.5s] 检出前导轻叹气声，语速极慢（3.14 s，
-3. 句末带感叹号，中文语境下多用于热情赞扬。    |    比正常真诚赞扬拉长 2.58 倍）。
-4. (第 150 步：音频注意力已跌破 13%！)         | 3. [0.6-3.1s] 基频压低至 139 Hz 且曲线死平（IQR
-5. 顺着自己刚写的“认可/褒义/热情”继续自我强化… |    仅 30 Hz），句中夹带 360 ms 冷漠停顿。
-6. (第 500 步：音频注意力仅剩 1%！)            | 4. (全程保持单步音频注意力 &gt;= 45% 锚定原声)
-7. 结论：说话人真诚表扬、情绪开心。  [× 误判]  | 5. 声学与字面严重冲突 -&gt; 判定为反讽！ [✓ 正确]
+======================================================================
+【轨道 1 · TSR 跑偏 &lt;think&gt;（越想越偏）】
+1. 转写台词：“行啊，那你可真棒！”
+2. “行啊”表示认可，“真棒”是强烈褒义词。
+3. 句末带感叹号，中文语境下多用于热情赞扬。
+4. (第 150 步：音频注意力已跌破 13%！)
+5. 顺着自己刚写的“认可/褒义/热情”继续自我强化…
+6. (第 500 步：音频注意力仅剩 1%！)
+7. 结论：说话人真诚表扬、情绪开心。                                         [× 误判]
+
+【轨道 2 · ATT 声学锚定 &lt;think&gt;（死盯原声）】
+1. [0.0-3.1s] 听清台词：“行啊，那你可真棒！”
+2. [0.0-0.5s] 检出前导轻叹气声，语速极慢（3.14 s，比正常真诚赞扬拉长 2.58 倍）。
+3. [0.6-3.1s] 基频压低至 139 Hz 且曲线死平（IQR 仅 30 Hz），句中夹带 360 ms 冷漠停顿。
+4. (全程保持单步音频注意力 &gt;= 45% 锚定原声)
+5. 声学与字面严重冲突 -&gt; 判定为反讽！                                         [✓ 正确]
 </code></pre>
 <h3 id="sec-7-4-2">7.4.2 长思维链音频注意力稀释主方程与倒置拐点</h3>
 <p>把原始音频前缀想成桌上 $T_a$ 张声谱证据卡；模型每写 1 个 <code>&lt;think&gt;</code> 文本 token，就在桌上新叠一张与语言主干高度亲和的文字笔记卡，且笔记越堆越会产生同源<strong>自回声（$\lambda_{\mathrm{echo}} s$）</strong>。第 $s$ 步中，$T_a$ 个音频键（基准打分 <code>0</code>）与 $s$ 个文本键（跨模态亲和优势 $\Delta_{\mathrm{mod}} + \lambda_{\mathrm{echo}} s$）竞争 Softmax 总和，单步音频注意力 $A_{\mathrm{aud}}(s)$ 与全链均值 $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$ 严格写为（全章统一标定 $T_a=200,\ \Delta_{\mathrm{mod}}=1.6,\ \lambda_{\mathrm{echo}}=0.004$，<code>E07-10</code>）：</p>
@@ -780,7 +787,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_multistream-omni-architectures.html">← 第 6 章 · 多流自回归与统一全模态主干架构</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

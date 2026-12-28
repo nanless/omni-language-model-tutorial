@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -518,9 +518,13 @@ $$</p>
 <p>Feeding pure acoustic codec tokens into an LLM leads to dropped words: changing speaker timbre or room reverb scrambles acoustic IDs for the exact same word, burning model capacity. Modern tokenizers explicitly separate <strong>what was said (semantics)</strong> from <strong>how it sounded (timbre and acoustics)</strong>.</p>
 <h3 id="sec-3-3-1">3.3.1 Mimi Parallel Split-RVQ &amp; WavLM Cosine Distillation</h3>
 <p>Serial RVQ (such as the early semantic-distillation pioneer <strong>SpeechTokenizer</strong>) distills semantics into <code>CB0</code> and hands residual $\mathbf{z}_t - \mathbf{q}_0$ to acoustic levels <code>CB1..7</code>. Through that subtraction sign, acoustic reconstruction gradients leak backward into <code>CB0</code> and pollute semantic codes. To break this conflict, <strong>Mimi</strong> (Kyutai, <code>arXiv:2410.00037</code>) introduces strictly causal <code>12.5 Hz</code> (stride <code>1,920</code>, <code>80 ms</code> frames) <strong>parallel Split-RVQ</strong>. Shared latent $\mathbf{z}_t \in \mathbb{R}^{512}$ branches into a 1-VQ semantic head ($q=1$) and an independent acoustic RVQ ($q=2,\dots,Q$) that never subtracts the semantic codeword, then sums both decoded projections before the causal decoder:</p>
-<pre><code class="language-text">Serial RVQ (gradient clash):     z_t ──&gt; CB0 (sem) ──&gt; residual r1 = z_t - q0 ──&gt; CB1..7 (ac)   [acoustic grad leaks into CB0]
-Parallel Split-RVQ (Mimi):       z_t ──┬─&gt; W_in^sem ─&gt; CB0 (sem) ──────────────&gt; W_out^sem ─┐
-                                       └─&gt; W_in^ac  ─&gt; CB1..7 (indep. ac RVQ) ─&gt; W_out^ac  ─┴─&gt; (+) ─&gt; Causal Decoder
+<pre><code class="language-text">Serial RVQ (gradient clash):
+  z_t ──&gt; CB0 (sem) ──&gt; residual r1 = z_t - q0 ──&gt; CB1..7 (ac)
+  [acoustic gradient leaks into CB0 through the subtraction sign]
+
+Parallel Split-RVQ (Mimi):
+  z_t ──┬─&gt; W_in^sem ─&gt; CB0 (sem) ──────────────&gt; W_out^sem ─┐
+        └─&gt; W_in^ac  ─&gt; CB1..7 (indep. ac RVQ) ─&gt; W_out^ac  ─┴─&gt; (+) ─&gt; Causal Decoder
 </code></pre>
 <details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
 <summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Derivation: Mimi 10-Layer Causal SEANet Stride Chain & Pure Conv RF (Eq. 3-18)</summary>
@@ -1097,7 +1101,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

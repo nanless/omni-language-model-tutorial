@@ -130,7 +130,7 @@
   <rect x="580.62" y="348.3" width="136.78" height="5" fill="#F0EEF9"/>
   <line x1="580.62" y1="353.3" x2="717.4" y2="353.3" stroke="#B9B0DE" stroke-width="0.85"/>
   <text x="649.01" y="341.8" font-size="11" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="649.01" dy="0">双轨流匹配 DiT</tspan></text>
-  <text x="587.12" y="364.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="587.12" dy="0">16 步 Midpoint (32</tspan><tspan x="587.12" dy="14.07">NFE)</tspan><tspan x="587.12" dy="14.07">Best-of-8 = 256</tspan><tspan x="587.12" dy="14.07">NFE</tspan></text>
+  <text x="587.12" y="364.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="587.12" dy="0">16 步 Midpoint</tspan><tspan x="587.12" dy="14.07">(32 NFE)</tspan><tspan x="587.12" dy="14.07">Best-of-8 = 256</tspan><tspan x="587.12" dy="14.07">NFE</tspan></text>
   <rect x="802.09" y="329.3" width="123.91" height="108.4" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
   <rect x="803.09" y="330.3" width="121.91" height="36.4" fill="#E7F4EE" rx="5"/>
   <rect x="803.09" y="361.7" width="121.91" height="5" fill="#E7F4EE"/>

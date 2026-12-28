@@ -150,5 +150,5 @@
   <text x="531.41" y="465.4" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">控制/AEC/KV 钉住</text>
   <rect x="18" y="487.4" width="1104" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
   <rect x="18" y="487.4" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
-  <text x="32" y="502.55" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">选型坐标：长音频高保真低延迟优先连续潜空间（σ-VAE 稳走廊 / LSD 1 步 / VoxCPM2 48 kHz 超分）；原位换词编辑与多模态并行解蔽选掩码离散扩散（BD3-LM 块宽 8–16 帧兼</tspan><tspan x="32" dy="14.9">顾流式 TTFA）。</tspan></text>
+  <text x="32" y="502.55" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="32" dy="0">选型坐标：长音频高保真低延迟优先连续潜空间（σ-VAE 稳走廊 / LSD 1 步 / VoxCPM2 48 kHz 超分）；原位换词编辑与多模态并行解蔽选掩码离散扩散（BD3-LM 块宽 8–16 帧</tspan><tspan x="32" dy="14.9">兼顾流式 TTFA）。</tspan></text>
 </svg>

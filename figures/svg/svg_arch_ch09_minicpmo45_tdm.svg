@@ -43,7 +43,7 @@
   <rect x="28" y="330.8" width="156.28" height="6" fill="#E6F4F5"/>
   <line x1="28" y1="336.8" x2="184.28" y2="336.8" stroke="#8BC5CB" stroke-width="0.95"/>
   <text x="106.14" y="310.2" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="106.14" dy="0">16 kHz 麦 -&gt;</tspan><tspan x="106.14" dy="14.59">Whisper-med</tspan></text>
-  <text x="36" y="349.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="36" dy="0">流式编码 +</tspan><tspan x="36" dy="14.28">AvgPool1d(5)</tspan></text>
+  <text x="36" y="349.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="36" dy="0">流式编码 + AvgPool1d</tspan><tspan x="36" dy="14.28">(5)</tspan></text>
   <rect x="67.04" y="381.1" width="78.2" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
   <text x="106.14" y="389.6" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">10 tok / s</text>
   <rect x="255.76" y="148.5" width="186.05" height="254.1" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
@@ -63,7 +63,7 @@
   <line x1="510.81" y1="188.1" x2="655.98" y2="188.1" stroke="#B9B0DE" stroke-width="0.95"/>
   <text x="583.39" y="161.5" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="583.39" dy="0">首步门控</tspan><tspan x="583.39" dy="14.59">listen_prob_scale</tspan></text>
   <text x="518.81" y="200.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="518.81" dy="0">&lt;|listen|&gt;: 静音等</tspan><tspan x="518.81" dy="14.28">下秒</tspan></text>
-  <text x="518.81" y="228.13" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="518.81" dy="0">&lt;|speak|&gt;: 吐 &lt;=20 字</tspan><tspan x="518.81" dy="14.28">隐态</tspan></text>
+  <text x="518.81" y="228.13" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="518.81" dy="0">&lt;|speak|&gt;: 吐 ≤20 字</tspan><tspan x="518.81" dy="14.28">隐态</tspan></text>
   <rect x="509.81" y="297.2" width="147.17" height="105.4" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.45" stroke-dasharray="5,3"/>
   <rect x="510.81" y="298.2" width="145.17" height="38.6" fill="#FCECEB" rx="6"/>
   <rect x="510.81" y="330.8" width="145.17" height="6" fill="#FCECEB"/>

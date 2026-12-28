@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -811,11 +811,13 @@ $$</p>
 <li><strong>ZeRO-3 audio-head red line</strong>: In <code>ms-swift</code>, running <strong>DeepSpeed ZeRO-3</strong> on omni models with decoupled Talker heads triggers cross-rank AllGather deadlocks or gradient mismatches whenever Talker branches are conditionally skipped (full <code>ARCH-38</code> topology and source trace in <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>). Set <code>ENABLE_AUDIO_OUTPUT=0</code> explicitly for Thinker-only ZeRO-3 runs; default to <strong>DeepSpeed ZeRO-2</strong> or Megatron <code>EP</code> + sequence parallelism for joint Talker tuning:</li>
 </ul>
 <pre><code class="language-text">Step t (DeepSpeed ZeRO-3 parameter sharding: Talker weights split across GPU 0 / GPU 1):
-  GPU 0 (batch has speech reply): Thinker fwd -&gt; enters Talker -&gt; calls AllGather(Talker_W) -&gt; blocks waiting on GPU 1...
-  GPU 1 (batch is text-only)    : Thinker fwd -&gt; skips Talker  -&gt; enters Loss.backward()    -&gt; calls ReduceScatter(Thinker)
+  GPU 0 (batch has speech reply):
+      Thinker fwd -&gt; enters Talker -&gt; calls AllGather(Talker_W) -&gt; blocks waiting on GPU 1...
+  GPU 1 (batch is text-only):
+      Thinker fwd -&gt; skips Talker  -&gt; enters Loss.backward()    -&gt; calls ReduceScatter(Thinker)
   Outcome : Mismatched NCCL collective ops deadlock both ranks until NCCL Watchdog times out!
-  Remedy  : Use DeepSpeed ZeRO-2 for joint Talker tuning (full weights per rank, no dynamic AllGather);
-            for Thinker-only runs, explicitly set ENABLE_AUDIO_OUTPUT=0.
+  Remedy  : Use DeepSpeed ZeRO-2 for joint Talker tuning (full weights per rank, no dynamic
+            AllGather); for Thinker-only runs, explicitly set ENABLE_AUDIO_OUTPUT=0.
 </code></pre>
 <ul>
 <li><strong>Differential learning-rate stability ($\eta \lt  2/H$)</strong>: Picture a local loss basin as a bowl of curvature $H$. Stepping past $2/H$ launches the ball back and forth up opposite walls until divergence (<code>E13-08</code> explodes a stiff LLM under uniform large LR, while tiered projector/encoder/LLM rates <code>0.08 / 0.015 / 0.004</code> plus clipping converge smoothly).</li>
@@ -893,7 +895,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_multimodal-sft-and-preference.html">← Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

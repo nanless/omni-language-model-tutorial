@@ -155,5 +155,5 @@
   <text x="969.88" y="424.1" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
   <rect x="20" y="448.1" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
   <rect x="20" y="448.1" width="4.5" height="32" fill="#2A7B88" rx="2"/>
-  <text x="34" y="464.1" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Handoff boundary: S1-S7 cleaning lives in svg_ch11_data_funnel; this pipeline governs I/O throughput and curriculum (keep T_mix &lt;= 3.0 to avoid &gt;4-epoch overfit).</tspan></text>
+  <text x="34" y="464.1" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Handoff boundary: S1-S7 cleaning lives in svg_ch11_data_funnel; this pipeline governs I/O throughput and curriculum (keep T_mix ≤ 3.0 to avoid &gt;4-epoch overfit).</tspan></text>
 </svg>

@@ -349,9 +349,13 @@ Feeding pure acoustic codec tokens into an LLM leads to dropped words: changing 
 Serial RVQ (such as the early semantic-distillation pioneer **SpeechTokenizer**) distills semantics into `CB0` and hands residual $\mathbf{z}_t - \mathbf{q}_0$ to acoustic levels `CB1..7`. Through that subtraction sign, acoustic reconstruction gradients leak backward into `CB0` and pollute semantic codes. To break this conflict, **Mimi** (Kyutai, `arXiv:2410.00037`) introduces strictly causal `12.5 Hz` (stride `1,920`, `80 ms` frames) **parallel Split-RVQ**. Shared latent $\mathbf{z}_t \in \mathbb{R}^{512}$ branches into a 1-VQ semantic head ($q=1$) and an independent acoustic RVQ ($q=2,\dots,Q$) that never subtracts the semantic codeword, then sums both decoded projections before the causal decoder:
 
 ```text
-Serial RVQ (gradient clash):     z_t ──> CB0 (sem) ──> residual r1 = z_t - q0 ──> CB1..7 (ac)   [acoustic grad leaks into CB0]
-Parallel Split-RVQ (Mimi):       z_t ──┬─> W_in^sem ─> CB0 (sem) ──────────────> W_out^sem ─┐
-                                       └─> W_in^ac  ─> CB1..7 (indep. ac RVQ) ─> W_out^ac  ─┴─> (+) ─> Causal Decoder
+Serial RVQ (gradient clash):
+  z_t ──> CB0 (sem) ──> residual r1 = z_t - q0 ──> CB1..7 (ac)
+  [acoustic gradient leaks into CB0 through the subtraction sign]
+
+Parallel Split-RVQ (Mimi):
+  z_t ──┬─> W_in^sem ─> CB0 (sem) ──────────────> W_out^sem ─┐
+        └─> W_in^ac  ─> CB1..7 (indep. ac RVQ) ─> W_out^ac  ─┴─> (+) ─> Causal Decoder
 ```
 
 <details data-pdf-mode="open-compact"><summary>Derivation: Mimi 10-Layer Causal SEANet Stride Chain & Pure Conv RF (Eq. 3-18)</summary>

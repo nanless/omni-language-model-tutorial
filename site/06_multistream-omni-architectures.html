@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 6 章 · 多流自回归与统一全模态主干架构 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -398,7 +398,7 @@ P_{\mathrm{delay}}(\mathbf{C})
      \in \mathbb{R}^{d_{\mathrm{llm}}}
 \end{aligned} \tag{6-7}
 $$</p>
-<p>式中 $\mathbf{E}_q(\cdot)$ 为第 $q$ 层嵌入查表，$\mathbf{x}_s^{\mathrm{in}}$ 为第 $s$ 步逐元相加后的主干输入向量。<strong>15 秒纯整数心算</strong>：取 <code>8 s</code> 音频、<code>12.5 Hz</code>（单帧 <code>80 ms</code>，共 <code>100</code> 帧）、$Q=8$ 层码本（<code>E06-01</code>）。展平要走 <code>100 × 8 = 800</code> 步；线性延迟只要 <code>100 + 7 = 107</code> 步，序列缩为约 <code>1/8</code>、注意力直降为约 <code>1/55</code>（精确 <code>1.8%</code>），但首帧必须苦等 <code>(1 + 7) × 80 = 640 ms</code>，直接击穿 <code>300 ms</code> 实时通话底线。</p>
+<p>式中 $\mathbf{E}_q(\cdot)$ 为第 $q$ 层嵌入查表，$\mathbf{x}_s^{\mathrm{in}}$ 为第 $s$ 步逐元相加后的主干输入向量。<strong>15 秒纯整数心算</strong>：取 <code>8 s</code> 音频、<code>12.5 Hz</code>（单帧 <code>80 ms</code>，共 <code>100</code> 帧）、$Q=8$ 层码本（<code>E06-01</code>）。展平要走 <code>100 × 8 = 800</code> 步；线性延迟只要 <code>100 + 7 = 107</code> 步，序列缩为约 <code>1/8</code>、注意力直降为约 <code>1/56</code>（精确 <code>1.8%</code>），但首帧必须苦等 <code>(1 + 7) × 80 = 640 ms</code>，直接击穿 <code>300 ms</code> 实时通话底线。</p>
 <h4 id="sec-2">2. RQ-Transformer（时空深度分层）</h4>
 <p>为把 <code>640 ms</code> 首帧压回实时线，<strong>Moshi</strong>（<code>arXiv:2410.00037</code>，全双工状态机见第 9 章）在 7B 时间主干上每拍把 17 路嵌入（上帧内心独白文本 $W_{t-1}$ + 8 层系统码 + 8 层用户码）相加送入时间主干得隐态 $\mathbf{h}_t$，再由 6 层轻量深度子网（$d_{\mathrm{dep}}=1024$，帧内用完即清零、跨帧 KV 为零）在同拍内串完系统端 <code>CB1→CB8</code>；仅对声学残差层施加固定声学延迟 $\Delta_{\mathrm{ac}} \in \{1, 2\}$ 帧（波浪号 $\tilde{c}_{t,q}=c_{t-\Delta_{\mathrm{ac}},q}$ 对 $q \ge 2$）：</p>
 <p id="eq-6-8" class="equation-anchor">$$
@@ -1154,7 +1154,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="05_tts-speech-generation.html">← 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

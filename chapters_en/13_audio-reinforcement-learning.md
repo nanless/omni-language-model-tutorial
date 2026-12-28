@@ -573,11 +573,13 @@ Figure 13-SVG-2(a) contrasts deterministic ODE rails, `FlowTTS-GRPO` Gaussian ex
 
 ```text
 Step t (DeepSpeed ZeRO-3 parameter sharding: Talker weights split across GPU 0 / GPU 1):
-  GPU 0 (batch has speech reply): Thinker fwd -> enters Talker -> calls AllGather(Talker_W) -> blocks waiting on GPU 1...
-  GPU 1 (batch is text-only)    : Thinker fwd -> skips Talker  -> enters Loss.backward()    -> calls ReduceScatter(Thinker)
+  GPU 0 (batch has speech reply):
+      Thinker fwd -> enters Talker -> calls AllGather(Talker_W) -> blocks waiting on GPU 1...
+  GPU 1 (batch is text-only):
+      Thinker fwd -> skips Talker  -> enters Loss.backward()    -> calls ReduceScatter(Thinker)
   Outcome : Mismatched NCCL collective ops deadlock both ranks until NCCL Watchdog times out!
-  Remedy  : Use DeepSpeed ZeRO-2 for joint Talker tuning (full weights per rank, no dynamic AllGather);
-            for Thinker-only runs, explicitly set ENABLE_AUDIO_OUTPUT=0.
+  Remedy  : Use DeepSpeed ZeRO-2 for joint Talker tuning (full weights per rank, no dynamic
+            AllGather); for Thinker-only runs, explicitly set ENABLE_AUDIO_OUTPUT=0.
 ```
 
 - **Differential learning-rate stability ($\eta < 2/H$)**: Picture a local loss basin as a bowl of curvature $H$. Stepping past $2/H$ launches the ball back and forth up opposite walls until divergence (`E13-08` explodes a stiff LLM under uniform large LR, while tiered projector/encoder/LLM rates `0.08 / 0.015 / 0.004` plus clipping converge smoothly).

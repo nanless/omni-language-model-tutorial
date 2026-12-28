@@ -447,7 +447,7 @@ $$
 
 Here $D_i$ is the raw volume of domain $i$ ($D_{\max} = \max_j D_j$), $T_{\mathrm{mix}} > 0$ is the mixing temperature (`1` gives raw proportions; production uses `1.5–3.0`), and $\kappa_i$ is the relative oversampling factor.
 
-On the five-domain mix `[50%, 25%, 15%, 8%, 2%]` (`E11-07` / `E11-10`), $T_{\mathrm{mix}} = 2.0$ lifts the rare dialect from `2.0%` to **`7.0%`** (`3.5×` boost). At $T_{\mathrm{mix}} = 3.0$, it reaches **`10.2%`** (`5.1×`, ~`3.8` epochs—still under the **4-epoch overfitting line**). Pushing to $T_{\mathrm{mix}} = 5.0$ drives oversampling to `6.8×` and `5.1` epochs, tipping the model into verbatim memorization.
+On the five-domain mix `[50%, 25%, 15%, 8%, 2%]` (`E11-07`, CLI extension `E11-10`), $T_{\mathrm{mix}} = 2.0$ lifts the rare dialect from `2.0%` to **`7.0%`** (`3.5×` boost). At $T_{\mathrm{mix}} = 3.0$, it reaches **`10.2%`** (`5.1×`, ~`3.8` epochs—still under the **4-epoch overfitting line**). Pushing to $T_{\mathrm{mix}} = 5.0$ drives oversampling to `6.8×` and `5.1` epochs, tipping the model into verbatim memorization.
 
 ![Figure 55: Temperature-scaled multi-domain mixing shares, rare-dialect oversampling multipliers, and text-replay anti-forgetting Pareto knee](../figures_en/fig55_ch11_multistage_curriculum_mix.png)
 
@@ -511,7 +511,7 @@ Here $\mathrm{Acc}_{\mathrm{txt}}$ and $\mathrm{Acc}_{\mathrm{aud}}$ are post-CP
 >
 > 1. **What this chapter delivered**: A commercially clean, deduplicated, pad-free pretraining pipeline balanced with `50%` pure-text replay.
 > 2. **What carries forward**: A Stages 1–3 pretrained omni foundation model that hears reliably, avoids cross-clip bleed, and retains its core language basin.
-> 3. **What Chapter 12 unlocks**: Why does an omni model score `75%` on a typed math question yet plunge to `6%` when the same question is spoken aloud? Next, we use multi-stream SFT masks, five anti-forgetting defenses, and length-normalized SimPO to turn that base into a compliant voice assistant.
+> 3. **What Chapter 12 unlocks**: Why does an omni model score `75%` on a typed math question yet plunge to `6%` when the same competition-math task family is spoken aloud? Next, we use multi-stream SFT masks, five anti-forgetting defenses, and length-normalized SimPO to turn that base into a compliant voice assistant.
 
 ## Primary References and Further Reading
 

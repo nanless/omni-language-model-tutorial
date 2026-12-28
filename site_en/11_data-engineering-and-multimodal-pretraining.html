@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -699,7 +699,7 @@ p_i(T_{\mathrm{mix}}) = \frac{D_i^{1/T_{\mathrm{mix}}}}{\sum_{j=1}^{M} D_j^{1/T_
 \tag{11-11}
 $$</p>
 <p>Here $D_i$ is the raw volume of domain $i$ ($D_{\max} = \max_j D_j$), $T_{\mathrm{mix}} > 0$ is the mixing temperature (<code>1</code> gives raw proportions; production uses <code>1.5–3.0</code>), and $\kappa_i$ is the relative oversampling factor.</p>
-<p>On the five-domain mix <code>[50%, 25%, 15%, 8%, 2%]</code> (<code>E11-07</code> / <code>E11-10</code>), $T_{\mathrm{mix}} = 2.0$ lifts the rare dialect from <code>2.0%</code> to <strong><code>7.0%</code></strong> (<code>3.5×</code> boost). At $T_{\mathrm{mix}} = 3.0$, it reaches <strong><code>10.2%</code></strong> (<code>5.1×</code>, ~<code>3.8</code> epochs—still under the <strong>4-epoch overfitting line</strong>). Pushing to $T_{\mathrm{mix}} = 5.0$ drives oversampling to <code>6.8×</code> and <code>5.1</code> epochs, tipping the model into verbatim memorization.</p>
+<p>On the five-domain mix <code>[50%, 25%, 15%, 8%, 2%]</code> (<code>E11-07</code>, CLI extension <code>E11-10</code>), $T_{\mathrm{mix}} = 2.0$ lifts the rare dialect from <code>2.0%</code> to <strong><code>7.0%</code></strong> (<code>3.5×</code> boost). At $T_{\mathrm{mix}} = 3.0$, it reaches <strong><code>10.2%</code></strong> (<code>5.1×</code>, ~<code>3.8</code> epochs—still under the <strong>4-epoch overfitting line</strong>). Pushing to $T_{\mathrm{mix}} = 5.0$ drives oversampling to <code>6.8×</code> and <code>5.1</code> epochs, tipping the model into verbatim memorization.</p>
 <figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures_en/fig55_ch11_multistage_curriculum_mix.png" title="Open full-size figure"><img loading="lazy" alt="Figure 55: Temperature-scaled multi-domain mixing shares, rare-dialect oversampling multipliers, and text-replay anti-forgetting Pareto knee" src="../figures_en/fig55_ch11_multistage_curriculum_mix.png" /></a><figcaption>Figure 55: Temperature-scaled multi-domain mixing shares, rare-dialect oversampling multipliers, and text-replay anti-forgetting Pareto knee</figcaption></figure>
 <p><a class="fig-ref" href="#fig-55">Figure 55</a>(a) tracks all five domains across $T_{\mathrm{mix}}$, with the dashed red curve tracing the rare-dialect boost from <code>1.0×</code> through <code>3.5×</code> (<code>T_mix = 2</code>), <code>5.1×</code> (<code>T_mix = 3</code>), and <code>6.8×</code> (<code>T_mix = 5</code>). Panel <code>(b)</code> plots the replay trade-off: the dark-green bimodal harmonic mean arches across <strong><code>0.45–0.60</code></strong> and peaks at <strong><code>70.9%</code> (<code>rho_txt = 0.55</code>)</strong>, while the purple dotted ceiling marks the frozen-backbone (<code>MoLoRA 78.0%</code>) zero-drift reference.</p>
 <p><strong>3. Bimodal harmonic mean and the text-replay Pareto knee</strong>: Evaluating replay fraction $\rho_{\mathrm{txt}} \in [0, 1]$ with an arithmetic mean hides single-modality collapse (<code>100%</code> text + <code>0%</code> audio still scores <code>50%</code>). Use the <strong>harmonic mean</strong>, which penalizes whichever modality lags:</p>
@@ -787,7 +787,7 @@ $$</p>
 <ol>
 <li><strong>What this chapter delivered</strong>: A commercially clean, deduplicated, pad-free pretraining pipeline balanced with <code>50%</code> pure-text replay.</li>
 <li><strong>What carries forward</strong>: A Stages 1–3 pretrained omni foundation model that hears reliably, avoids cross-clip bleed, and retains its core language basin.</li>
-<li><strong>What Chapter 12 unlocks</strong>: Why does an omni model score <code>75%</code> on a typed math question yet plunge to <code>6%</code> when the same question is spoken aloud? Next, we use multi-stream SFT masks, five anti-forgetting defenses, and length-normalized SimPO to turn that base into a compliant voice assistant.</li>
+<li><strong>What Chapter 12 unlocks</strong>: Why does an omni model score <code>75%</code> on a typed math question yet plunge to <code>6%</code> when the same competition-math task family is spoken aloud? Next, we use multi-stream SFT masks, five anti-forgetting defenses, and length-normalized SimPO to turn that base into a compliant voice assistant.</li>
 </ol>
 </blockquote>
 <h2 id="h2-primary-references-and-further-readi">Primary References and Further Reading</h2>
@@ -801,7 +801,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_voice-agent-engineering.html">← Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

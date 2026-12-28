@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 604.9" width="1140" height="604.9" role="img" aria-label="Production Voice Agent: WebRTC Media, Orchestration, MCP/Memory &amp; 3-Way Rollback">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 607.9" width="1140" height="607.9" role="img" aria-label="Production Voice Agent: WebRTC Media, Orchestration, MCP/Memory &amp; 3-Way Rollback">
   <title>Production Voice Agent: WebRTC Media, Orchestration, MCP/Memory &amp; 3-Way Rollback</title>
   <desc>20 ms WebRTC audio into four orchestrators, async idempotent MCP + prefetch memory, and red interrupt bus driving played_ms 3-way rollback</desc>
   <defs>
@@ -22,131 +22,131 @@
     <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
     <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="1138.5" height="603.4" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="1138.5" height="606.4" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
   <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
   <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Production Voice Agent: WebRTC Media, Orchestration, MCP/Memory &amp; 3-Way Rollback</tspan></text>
   <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">20 ms WebRTC audio into four orchestrators, async idempotent MCP + prefetch memory, and red interrupt bus driving played_ms 3-way rollback</tspan></text>
   <line x1="20" y1="62.5" x2="1120" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
-  <rect x="20" y="124.5" width="516.84" height="324.4" fill="#F2FAFB" rx="9" stroke="#2A7B88" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="20" y="124.5" width="516.84" height="327.4" fill="#F2FAFB" rx="9" stroke="#2A7B88" stroke-width="1.25" stroke-dasharray="6,3.5"/>
   <rect x="345.35" y="129.5" width="183.49" height="17.5" fill="#D4ECEE" rx="4"/>
   <text x="352.35" y="138.3" font-size="10.2" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Edge Media &amp; Orchestration</text>
-  <rect x="626.42" y="124.5" width="493.58" height="324.4" fill="#F8F7FC" rx="9" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="6,3.5"/>
+  <rect x="626.42" y="124.5" width="493.58" height="327.4" fill="#F8F7FC" rx="9" stroke="#5B4B9E" stroke-width="1.25" stroke-dasharray="6,3.5"/>
   <rect x="634.42" y="129.5" width="244.82" height="17.5" fill="#E2DDF4" rx="4"/>
   <text x="641.42" y="138.3" font-size="10.2" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Streaming LLM, Memory &amp; Async MCP</text>
-  <rect x="30" y="145.5" width="168.79" height="297.4" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.45"/>
-  <rect x="31" y="146.5" width="166.79" height="24" fill="#FAF8F3" rx="6"/>
-  <rect x="31" y="164.5" width="166.79" height="6" fill="#FAF8F3"/>
-  <line x1="31" y1="170.5" x2="197.79" y2="170.5" stroke="#CFC8BA" stroke-width="0.95"/>
-  <text x="114.39" y="158.5" font-size="11.4" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="114.39" dy="0">Client WebRTC Stack</tspan></text>
-  <text x="39" y="182.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">UDP 20 ms Opus + PLC</tspan></text>
-  <text x="39" y="196.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">AEC3 prevents</tspan><tspan x="39" dy="14.28">self-barge-in</tspan></text>
-  <text x="39" y="224.03" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Reports live played_ms</tspan></text>
-  <text x="39" y="237.53" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Guard AEC ref &amp; 3.4 kHz</tspan><tspan x="39" dy="14.28">HFP</tspan></text>
-  <rect x="73.54" y="421.4" width="81.72" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
-  <text x="114.39" y="429.9" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">UDP · 20 ms</text>
-  <rect x="316.79" y="145.5" width="210.05" height="136.7" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
-  <rect x="317.79" y="146.5" width="208.05" height="24" fill="#E6F4F5" rx="6"/>
-  <rect x="317.79" y="164.5" width="208.05" height="6" fill="#E6F4F5"/>
-  <line x1="317.79" y1="170.5" x2="525.84" y2="170.5" stroke="#8BC5CB" stroke-width="0.95"/>
-  <text x="421.81" y="158.5" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="421.81" dy="0">Orchestrators (4-Way)</tspan></text>
-  <text x="325.79" y="182.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">LiveKit (SFU+SIP) | Pipecat</tspan><tspan x="325.79" dy="14.28">dual</tspan></text>
-  <text x="325.79" y="210.53" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">TEN Graph (10 ms) | Unmute</tspan><tspan x="325.79" dy="14.28">shell</tspan></text>
-  <rect x="375.71" y="260.7" width="92.21" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
-  <text x="421.81" y="269.2" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SFU / Frames</text>
-  <rect x="636.42" y="145.5" width="183.79" height="136.7" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
-  <rect x="637.42" y="146.5" width="181.79" height="38.6" fill="#F0EEF9" rx="6"/>
-  <rect x="637.42" y="179.1" width="181.79" height="6" fill="#F0EEF9"/>
-  <line x1="637.42" y1="185.1" x2="819.21" y2="185.1" stroke="#B9B0DE" stroke-width="0.95"/>
-  <text x="728.32" y="158.5" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.32" dy="0">Streaming LLM +</tspan><tspan x="728.32" dy="14.59">Chunking</tspan></text>
-  <text x="645.42" y="197.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">EagerEOT saves 144 ms</tspan><tspan x="645.42" dy="14.28">(read)</tspan></text>
-  <text x="645.42" y="225.13" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">First 4 words -&gt; TTS (-</tspan><tspan x="645.42" dy="14.28">286 ms)</tspan></text>
-  <rect x="674.98" y="260.7" width="106.67" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
-  <text x="728.32" y="269.2" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">47% Var. Share</text>
-  <rect x="922.46" y="145.5" width="187.54" height="136.7" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
-  <rect x="923.46" y="146.5" width="185.54" height="38.6" fill="#FDF3E2" rx="6"/>
-  <rect x="923.46" y="179.1" width="185.54" height="6" fill="#FDF3E2"/>
-  <line x1="923.46" y1="185.1" x2="1109" y2="185.1" stroke="#E5BE84" stroke-width="0.95"/>
-  <text x="1016.23" y="158.5" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1016.23" dy="0">Streaming TTS / Audio</tspan><tspan x="1016.23" dy="14.59">Head</tspan></text>
-  <text x="931.46" y="197.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">6x real-time (RTF 0.15) +</tspan><tspan x="931.46" dy="14.28">stamps</tspan></text>
-  <text x="931.46" y="225.13" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">Flushes unplayed audio on</tspan><tspan x="931.46" dy="14.28">stop</tspan></text>
-  <rect x="977.35" y="260.7" width="77.75" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
-  <text x="1016.23" y="269.2" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">RTF ~ 0.15</text>
-  <rect x="316.79" y="306.2" width="210.05" height="136.7" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.45"/>
-  <rect x="317.79" y="307.2" width="208.05" height="24" fill="#FCECEB" rx="6"/>
-  <rect x="317.79" y="325.2" width="208.05" height="6" fill="#FCECEB"/>
-  <line x1="317.79" y1="331.2" x2="525.84" y2="331.2" stroke="#E9A9A4" stroke-width="0.95"/>
-  <text x="421.81" y="319.2" font-size="11.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="421.81" dy="0">3-Way Rollback Transaction</tspan></text>
-  <text x="325.79" y="343.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">1. Flush TTS &amp; playback queue</tspan></text>
-  <text x="325.79" y="356.95" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">2. Truncate LLM via played_ms</tspan></text>
-  <text x="325.79" y="370.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">3. Cancel tools &amp; bump turn_id</tspan></text>
-  <rect x="372.09" y="421.4" width="99.44" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
-  <text x="421.81" y="429.9" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 Phantom Ctx</text>
-  <rect x="636.42" y="306.2" width="183.79" height="136.7" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45"/>
-  <rect x="637.42" y="307.2" width="181.79" height="38.6" fill="#E7F4EE" rx="6"/>
-  <rect x="637.42" y="339.8" width="181.79" height="6" fill="#E7F4EE"/>
-  <line x1="637.42" y1="345.8" x2="819.21" y2="345.8" stroke="#92CCB1" stroke-width="0.95"/>
-  <text x="728.32" y="319.2" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.32" dy="0">Memory (Mem0 /</tspan><tspan x="728.32" dy="14.59">VoiceRAG)</tspan></text>
-  <text x="645.42" y="358.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">Ring warmup + edge KV</tspan><tspan x="645.42" dy="14.28">(&lt;5 ms)</tspan></text>
-  <text x="645.42" y="385.83" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">Partial-STT prefetch -&gt;</tspan><tspan x="645.42" dy="14.28">24 ms</tspan></text>
-  <rect x="674.63" y="421.4" width="107.37" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
-  <text x="728.32" y="429.9" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">85% Hit · 24 ms</text>
-  <rect x="922.46" y="306.2" width="187.54" height="136.7" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
-  <rect x="923.46" y="307.2" width="185.54" height="24" fill="#F0EEF9" rx="6"/>
-  <rect x="923.46" y="325.2" width="185.54" height="6" fill="#F0EEF9"/>
-  <line x1="923.46" y1="331.2" x2="1109" y2="331.2" stroke="#B9B0DE" stroke-width="0.95"/>
-  <text x="1016.23" y="319.2" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1016.23" dy="0">Async Idempotent MCP</tspan></text>
-  <text x="931.46" y="343.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">turn_id / TaskLedger gen</tspan><tspan x="931.46" dy="14.28">fence</tspan></text>
-  <text x="931.46" y="371.23" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">0.35 s filler;</tspan><tspan x="931.46" dy="14.28">INTERRUPT/IDLE</tspan></text>
-  <rect x="964.88" y="421.4" width="102.7" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
-  <text x="1016.23" y="429.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">turn_id Fence</text>
-  <path d="M 199.79 244.63 L 251.29 244.63 Q 257.29 244.63 257.29 238.63 L 257.29 219.85 Q 257.29 213.85 263.29 213.85 L 314.79 213.85" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
-  <rect x="227.22" y="221.24" width="60.13" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
-  <text x="257.29" y="229.24" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">20 ms Up</text>
-  <path d="M 527.84 213.85 L 575.13 213.85 Q 581.13 213.85 581.13 207.85 L 581.13 197.07 Q 581.13 191.07 587.13 191.07 L 634.42 191.07" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
-  <rect x="540.34" y="194.46" width="81.58" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
-  <text x="581.13" y="202.46" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frames/ASR</text>
-  <line x1="821.21" y1="213.85" x2="920.46" y2="213.85" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
-  <rect x="827.71" y="205.85" width="86.25" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
-  <text x="870.83" y="213.85" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4-word chunk</text>
-  <path d="M 1016.23 144 L 1016.23 114.5 Q 1016.23 108.5 1010.23 108.5 L 120.39 108.5 Q 114.39 108.5 114.39 114.5 L 114.39 144" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="30" y="148.5" width="168.79" height="297.4" fill="#FFFFFF" rx="7" stroke="#A89F91" stroke-width="1.45"/>
+  <rect x="31" y="149.5" width="166.79" height="24" fill="#FAF8F3" rx="6"/>
+  <rect x="31" y="167.5" width="166.79" height="6" fill="#FAF8F3"/>
+  <line x1="31" y1="173.5" x2="197.79" y2="173.5" stroke="#CFC8BA" stroke-width="0.95"/>
+  <text x="114.39" y="161.5" font-size="11.4" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="114.39" dy="0">Client WebRTC Stack</tspan></text>
+  <text x="39" y="185.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">UDP 20 ms Opus + PLC</tspan></text>
+  <text x="39" y="199.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">AEC3 prevents</tspan><tspan x="39" dy="14.28">self-barge-in</tspan></text>
+  <text x="39" y="227.03" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Reports live played_ms</tspan></text>
+  <text x="39" y="240.53" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="39" dy="0">Guard AEC ref &amp; 3.4 kHz</tspan><tspan x="39" dy="14.28">HFP</tspan></text>
+  <rect x="73.54" y="424.4" width="81.72" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="114.39" y="432.9" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">UDP · 20 ms</text>
+  <rect x="316.79" y="148.5" width="210.05" height="136.7" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.45"/>
+  <rect x="317.79" y="149.5" width="208.05" height="24" fill="#E6F4F5" rx="6"/>
+  <rect x="317.79" y="167.5" width="208.05" height="6" fill="#E6F4F5"/>
+  <line x1="317.79" y1="173.5" x2="525.84" y2="173.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="421.81" y="161.5" font-size="11.4" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="421.81" dy="0">Orchestrators (4-Way)</tspan></text>
+  <text x="325.79" y="185.75" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">LiveKit (SFU+SIP) | Pipecat</tspan><tspan x="325.79" dy="14.28">dual</tspan></text>
+  <text x="325.79" y="213.53" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">TEN Graph (10 ms) | Unmute</tspan><tspan x="325.79" dy="14.28">shell</tspan></text>
+  <rect x="375.71" y="263.7" width="92.21" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="421.81" y="272.2" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SFU / Frames</text>
+  <rect x="636.42" y="148.5" width="183.79" height="136.7" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
+  <rect x="637.42" y="149.5" width="181.79" height="38.6" fill="#F0EEF9" rx="6"/>
+  <rect x="637.42" y="182.1" width="181.79" height="6" fill="#F0EEF9"/>
+  <line x1="637.42" y1="188.1" x2="819.21" y2="188.1" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="728.32" y="161.5" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.32" dy="0">Streaming LLM +</tspan><tspan x="728.32" dy="14.59">Chunking</tspan></text>
+  <text x="645.42" y="200.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">EagerEOT saves 144 ms</tspan><tspan x="645.42" dy="14.28">(read)</tspan></text>
+  <text x="645.42" y="228.13" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">First 4 words -&gt; TTS</tspan><tspan x="645.42" dy="14.28">(-286 ms)</tspan></text>
+  <rect x="674.98" y="263.7" width="106.67" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="728.32" y="272.2" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">47% Var. Share</text>
+  <rect x="922.46" y="148.5" width="187.54" height="136.7" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.45"/>
+  <rect x="923.46" y="149.5" width="185.54" height="38.6" fill="#FDF3E2" rx="6"/>
+  <rect x="923.46" y="182.1" width="185.54" height="6" fill="#FDF3E2"/>
+  <line x1="923.46" y1="188.1" x2="1109" y2="188.1" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="1016.23" y="161.5" font-size="11.4" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1016.23" dy="0">Streaming TTS / Audio</tspan><tspan x="1016.23" dy="14.59">Head</tspan></text>
+  <text x="931.46" y="200.35" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">6x real-time (RTF 0.15) +</tspan><tspan x="931.46" dy="14.28">stamps</tspan></text>
+  <text x="931.46" y="228.13" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">Flushes unplayed audio on</tspan><tspan x="931.46" dy="14.28">stop</tspan></text>
+  <rect x="977.35" y="263.7" width="77.75" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="1016.23" y="272.2" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">RTF ~ 0.15</text>
+  <rect x="316.79" y="309.2" width="210.05" height="136.7" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.45"/>
+  <rect x="317.79" y="310.2" width="208.05" height="24" fill="#FCECEB" rx="6"/>
+  <rect x="317.79" y="328.2" width="208.05" height="6" fill="#FCECEB"/>
+  <line x1="317.79" y1="334.2" x2="525.84" y2="334.2" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="421.81" y="322.2" font-size="11.4" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="421.81" dy="0">3-Way Rollback Transaction</tspan></text>
+  <text x="325.79" y="346.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">1. Flush TTS &amp; playback queue</tspan></text>
+  <text x="325.79" y="359.95" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">2. Truncate LLM via played_ms</tspan></text>
+  <text x="325.79" y="373.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="325.79" dy="0">3. Cancel tools &amp; bump turn_id</tspan></text>
+  <rect x="372.09" y="424.4" width="99.44" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="421.81" y="432.9" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 Phantom Ctx</text>
+  <rect x="636.42" y="309.2" width="183.79" height="136.7" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.45"/>
+  <rect x="637.42" y="310.2" width="181.79" height="38.6" fill="#E7F4EE" rx="6"/>
+  <rect x="637.42" y="342.8" width="181.79" height="6" fill="#E7F4EE"/>
+  <line x1="637.42" y1="348.8" x2="819.21" y2="348.8" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="728.32" y="322.2" font-size="11.4" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="728.32" dy="0">Memory (Mem0 /</tspan><tspan x="728.32" dy="14.59">VoiceRAG)</tspan></text>
+  <text x="645.42" y="361.05" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">Ring warmup + edge KV</tspan><tspan x="645.42" dy="14.28">(&lt;5 ms)</tspan></text>
+  <text x="645.42" y="388.83" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="645.42" dy="0">Partial-STT prefetch -&gt;</tspan><tspan x="645.42" dy="14.28">24 ms</tspan></text>
+  <rect x="674.63" y="424.4" width="107.37" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="728.32" y="432.9" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">85% Hit · 24 ms</text>
+  <rect x="922.46" y="309.2" width="187.54" height="136.7" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.45"/>
+  <rect x="923.46" y="310.2" width="185.54" height="24" fill="#F0EEF9" rx="6"/>
+  <rect x="923.46" y="328.2" width="185.54" height="6" fill="#F0EEF9"/>
+  <line x1="923.46" y1="334.2" x2="1109" y2="334.2" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="1016.23" y="322.2" font-size="11.4" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="1016.23" dy="0">Async Idempotent MCP</tspan></text>
+  <text x="931.46" y="346.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">turn_id / TaskLedger gen</tspan><tspan x="931.46" dy="14.28">fence</tspan></text>
+  <text x="931.46" y="374.23" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="931.46" dy="0">0.35 s filler;</tspan><tspan x="931.46" dy="14.28">INTERRUPT/IDLE</tspan></text>
+  <rect x="964.88" y="424.4" width="102.7" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="1016.23" y="432.9" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">turn_id Fence</text>
+  <path d="M 199.79 247.63 L 251.29 247.63 Q 257.29 247.63 257.29 241.63 L 257.29 222.85 Q 257.29 216.85 263.29 216.85 L 314.79 216.85" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="227.22" y="224.24" width="60.13" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="257.29" y="232.24" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">20 ms Up</text>
+  <path d="M 527.84 216.85 L 575.13 216.85 Q 581.13 216.85 581.13 210.85 L 581.13 200.07 Q 581.13 194.07 587.13 194.07 L 634.42 194.07" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
+  <rect x="540.34" y="197.46" width="81.58" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="581.13" y="205.46" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Frames/ASR</text>
+  <line x1="821.21" y1="216.85" x2="920.46" y2="216.85" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="827.71" y="208.85" width="86.25" height="16" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="870.83" y="216.85" font-size="9.5" fill="#222B35" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4-word chunk</text>
+  <path d="M 1016.23 147 L 1016.23 114.5 Q 1016.23 108.5 1010.23 108.5 L 120.39 108.5 Q 114.39 108.5 114.39 114.5 L 114.39 147" fill="none" stroke="#2E3A47" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-data)"/>
   <rect x="373.59" y="100.25" width="383.44" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
   <text x="565.31" y="108.5" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Downlink WebRTC audio + word timestamps + played_ms ack</text>
-  <line x1="728.32" y1="304.7" x2="697.68" y2="283.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <rect x="682.12" y="286.2" width="61.76" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="713" y="294.2" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Prefetch</text>
-  <path d="M 758.95 283.7 L 758.95 289.79 Q 758.95 294.2 763.36 294.2 L 1011.82 294.2 Q 1016.23 294.2 1016.23 298.61 L 1016.23 304.7" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5" marker-start="url(#arrow-arch-control)"/>
-  <rect x="844" y="286.2" width="87.18" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
-  <text x="887.59" y="294.2" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">turn_id fence</text>
-  <path d="M 199.79 343.77 L 251.29 343.77 Q 257.29 343.77 257.29 349.77 L 257.29 368.55 Q 257.29 374.55 263.29 374.55 L 314.79 374.55" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
-  <rect x="212.65" y="351.16" width="89.28" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
-  <text x="257.29" y="359.16" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Barge-in + ms</text>
-  <line x1="421.81" y1="304.7" x2="421.81" y2="283.7" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <rect x="374.73" y="286.2" width="94.17" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
-  <text x="421.81" y="294.2" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Flush TTS/Buf</text>
-  <path d="M 527.84 374.55 L 575.13 374.55 Q 581.13 374.55 581.13 368.55 L 581.13 242.63 Q 581.13 236.63 587.13 236.63 L 634.42 236.63" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
-  <rect x="550.25" y="297.59" width="61.76" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
-  <text x="581.13" y="305.59" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Truncate</text>
-  <path d="M 421.81 444.4 L 421.81 458.9 Q 421.81 464.9 427.81 464.9 L 1010.23 464.9 Q 1016.23 464.9 1016.23 458.9 L 1016.23 444.4" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
-  <rect x="450.71" y="456.65" width="536.63" height="16.5" fill="#FCECEB" rx="8.25" stroke="#B42318" stroke-width="1"/>
-  <text x="719.02" y="464.9" font-size="9.5" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Red interrupt bus: cancel in-flight MCP &amp; bump turn_id to drop stale callbacks</text>
-  <rect x="20" y="510.9" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
-  <rect x="32" y="519.4" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
-  <text x="48" y="524.9" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
-  <rect x="146.15" y="519.4" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
-  <text x="162.15" y="524.9" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
-  <rect x="290.12" y="519.4" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
-  <text x="306.12" y="524.9" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
-  <rect x="421.11" y="519.4" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
-  <text x="437.11" y="524.9" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
-  <rect x="545.6" y="519.4" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
-  <text x="561.6" y="524.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
-  <line x1="654.69" y1="524.9" x2="675.69" y2="524.9" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
-  <text x="680.69" y="524.9" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
-  <line x1="768.74" y1="524.9" x2="789.74" y2="524.9" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
-  <text x="794.74" y="524.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
-  <line x1="943.88" y1="524.9" x2="964.88" y2="524.9" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
-  <text x="969.88" y="524.9" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
-  <rect x="20" y="548.9" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2"/>
-  <rect x="20" y="548.9" width="4.5" height="32" fill="#B42318" rx="2"/>
-  <text x="34" y="564.9" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Safety rule: speculative EOT and read-only forks must never trigger irreversible writes; lock played_ms Commit Barrier before summarizing or evicting KV.</tspan></text>
+  <line x1="728.32" y1="307.7" x2="697.68" y2="286.7" stroke="#1F6F4A" stroke-width="1.65" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <rect x="682.12" y="289.2" width="61.76" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="713" y="297.2" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Prefetch</text>
+  <path d="M 758.95 286.7 L 758.95 292.79 Q 758.95 297.2 763.36 297.2 L 1011.82 297.2 Q 1016.23 297.2 1016.23 301.61 L 1016.23 307.7" fill="none" stroke="#1F6F4A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-control)" stroke-dasharray="6,3.5" marker-start="url(#arrow-arch-control)"/>
+  <rect x="844" y="289.2" width="87.18" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
+  <text x="887.59" y="297.2" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">turn_id fence</text>
+  <path d="M 199.79 346.77 L 251.29 346.77 Q 257.29 346.77 257.29 352.77 L 257.29 371.55 Q 257.29 377.55 263.29 377.55 L 314.79 377.55" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="212.65" y="354.16" width="89.28" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="257.29" y="362.16" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Barge-in + ms</text>
+  <line x1="421.81" y1="307.7" x2="421.81" y2="286.7" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="374.73" y="289.2" width="94.17" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="421.81" y="297.2" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Flush TTS/Buf</text>
+  <path d="M 527.84 377.55 L 575.13 377.55 Q 581.13 377.55 581.13 371.55 L 581.13 245.63 Q 581.13 239.63 587.13 239.63 L 634.42 239.63" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="550.25" y="300.59" width="61.76" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
+  <text x="581.13" y="308.59" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Truncate</text>
+  <path d="M 421.81 447.4 L 421.81 461.9 Q 421.81 467.9 427.81 467.9 L 1010.23 467.9 Q 1016.23 467.9 1016.23 461.9 L 1016.23 447.4" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-arch-interrupt)" stroke-dasharray="5,3"/>
+  <rect x="450.71" y="459.65" width="536.63" height="16.5" fill="#FCECEB" rx="8.25" stroke="#B42318" stroke-width="1"/>
+  <text x="719.02" y="467.9" font-size="9.5" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Red interrupt bus: cancel in-flight MCP &amp; bump turn_id to drop stale callbacks</text>
+  <rect x="20" y="513.9" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="522.4" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="527.9" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="522.4" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="527.9" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="522.4" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="527.9" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="522.4" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="527.9" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="522.4" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="527.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="527.9" x2="675.69" y2="527.9" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="527.9" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="527.9" x2="789.74" y2="527.9" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="527.9" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="943.88" y1="527.9" x2="964.88" y2="527.9" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="969.88" y="527.9" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="551.9" width="1100" height="32" fill="#FFFFFF" rx="6" stroke="#E9A9A4" stroke-width="1.2"/>
+  <rect x="20" y="551.9" width="4.5" height="32" fill="#B42318" rx="2"/>
+  <text x="34" y="567.9" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Safety rule: speculative EOT and read-only forks must never trigger irreversible writes; lock played_ms Commit Barrier before summarizing or evicting KV.</tspan></text>
 </svg>

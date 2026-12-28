@@ -126,7 +126,7 @@ def build_ch01_v2v_waterfall() -> tuple[str, SvgCanvas]:
                 (150, 250, "流ASR", "100", "teal"),
                 (250, 390, "首词LLM", "140", "indigo"),
                 (390, 490, "流TTS", "100", "red"),
-                (490, 550, "网", "60", "slate"),
+                (490, 550, "网络", "60", "slate"),
             ],
             "note": "叠加投机预生成可进一步压至 370–410 ms",
         },
@@ -246,7 +246,7 @@ def build_ch01_v2v_waterfall() -> tuple[str, SvgCanvas]:
                     c.text(cx, bar_y + bar_h * 0.72, f"{ms_str}ms", size=9.0, fill=PALETTE["ink_2"], anchor="middle", mono=True)
                 else:
                     c.text(cx, bar_y + bar_h * 0.34, lbl, size=8.8, fill=stok["dark"], weight=700, anchor="middle")
-                    c.text(cx, bar_y + bar_h * 0.72, ms_str, size=8.8, fill=PALETTE["ink_2"], anchor="middle", mono=True)
+                    c.text(cx, bar_y + bar_h * 0.72, f"{ms_str}ms", size=8.8, fill=PALETTE["ink_2"], anchor="middle", mono=True)
             else:
                 c.text(cx, bar_y + bar_h / 2.0, lbl, size=10.0, fill=stok["dark"], weight=700, anchor="middle")
 
@@ -1547,7 +1547,7 @@ def build_ch09_duplex_paradigms() -> tuple[str, SvgCanvas]:
     seg(3, 1, 0, 400, "音画宏片", "slate", dash=True)
     seg(3, 1, 400, 640, "快路径 U", "amber")
     seg(3, 1, 640, 1000, "", "slate", dash=True)
-    for vm in (80, 180, 280, 740, 860):
+    for vm in (60, 125, 290, 740, 860):
         c.rect(xt(vm) - 5, r3_y + 36, 10, 9, fill=SEMANTIC["indigo"]["soft"], stroke=SEMANTIC["indigo"]["fg"], stroke_width=0.9, rx=1.5)
     c.circle(xt(440), r3_y + 15.5, 4.5, fill=SEMANTIC["red"]["fg"], stroke="#FFFFFF", stroke_width=1.1)
     c.circle(xt(640), r3_y + 15.5, 4.5, fill=SEMANTIC["indigo"]["fg"], stroke="#FFFFFF", stroke_width=1.1)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -173,14 +173,14 @@ window.MathJax = {
 <p><strong>预计阅读耗时</strong>：首遍主干 <strong>30 分钟</strong>（顺读五大反遗忘防线、多流 SFT 掩码与纯整数 DPO/SimPO/KTO 心算）；二遍深潜 <strong>45 分钟</strong>（展开折叠推导并演练 <code>Sim-09</code> 与工作坊 <code>03_omni_sft_data_and_lora</code>）。</p>
 <p><strong>LLM 工程师快速差分通道</strong>：如果你已做过纯文本指令微调、LoRA 与 DPO/KTO 对齐，本章只需抓住 <strong>4 处音频独有增量</strong>：</p>
 <ul>
-<li><strong>增量 1（§12.1）</strong>：音频 SFT 会触发严重的“语音税”与文本智商回退（VERA 实测同一道数学题打字 <code>74.8%</code>、念出来仅 <code>6.1%</code>），选型必须在 <strong>MoLoRA 零掉分、自生成 KL 蒸馏、约 <code>50%</code> 文本回放</strong> 与 <strong>Thinker–Talker 解耦</strong> 之间按需取舍；</li>
+<li><strong>增量 1（§12.1）</strong>：音频 SFT 会触发严重的“语音税”与文本智商回退（VERA 实测同一类竞赛数学任务打字 <code>74.8%</code>、念出来仅 <code>6.1%</code>），选型必须在 <strong>MoLoRA 零掉分、自生成 KL 蒸馏、约 <code>50%</code> 文本回放</strong> 与 <strong>Thinker–Talker 解耦</strong> 之间按需取舍；</li>
 <li><strong>增量 2（§12.2）</strong>：多流 SFT 必须给用户话筒置 <code>0</code>、给助手 <code>&lt;PAD&gt;</code> 静音折半 <code>0.5</code>，并把第 1 层语义码本提权至 <strong><code>10 : 1</code></strong>（否则 7 层高熵声学残差会吞没 <code>88%</code> 音频梯度）；</li>
 <li><strong>增量 3（§12.3.1–§12.3.2）</strong>：音频天然存在长短悬殊的语速差异，未归一化总对数似然的 <strong>DPO 会把自然换气的好长句反向翻号打成负分</strong>，长短跨度大时必须切换 <strong>SimPO</strong> 按长度均分校正；</li>
 <li><strong>增量 4（§12.3.3）</strong>：线上客服与 TTS 最多的是孤立破音点踩日志而非成对胜负音频，<strong>KTO</strong> 直接把前景理论损失厌恶（负例 <code>1.33×</code> 重罚）用于非配对修复。</li>
 </ul>
 <p><strong>开篇小剧场：走出预训练后的两盆冷水</strong></p>
 <ul>
-<li><strong>同一道小学奥数题</strong>：打字输入时模型以 <strong><code>74.8%</code></strong> 的准确率稳稳答对；换成语音念出来，同一颗大脑的准确率却暴跌至 <strong><code>6.1%</code></strong>（VERA 实测“语音税”）。</li>
+<li><strong>同一类竞赛数学任务</strong>：打字输入时模型以 <strong><code>74.8%</code></strong> 的准确率稳稳答对；换成语音念出来，同一颗大脑的准确率却暴跌至 <strong><code>6.1%</code></strong>（VERA 实测“语音税”）。</li>
 <li><strong>同一条格式指令</strong>：你开口说“用 15 个字以内、按 JSON 槽位回复今天天气”，它却滔滔不绝唠叨 80 个字，还把右花括号忘得一干二净。</li>
 <li><strong>病根不在听不见，而在后训练没守住底盘</strong>：如何既把听觉与口语交互练出来，又不把原文本智力冲垮，正是本章的核心命题。</li>
 </ul>
@@ -724,7 +724,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_data-engineering-and-multimodal-pretraining.html">← 第 11 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="13_audio-reinforcement-learning.html">第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

@@ -3047,7 +3047,7 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
         "Mimi (8-cb, Moshi default)": (12, -10),
         "Mimi (6-cb)": (12, -12),
         "FireRedTTS-2 Tokenizer": (-26, -28),
-        "X-Codec2 (FSQ 65536)": (-12, -30),
+        "X-Codec2 (FSQ 65536)": (-20, -32),
         "DualCodec 12.5Hz (6-cb)": (-74, 12),
         "BigCodec (159M)": (-30, 26),
         "EnCodec-6k (Baseline)": (-32, 20),

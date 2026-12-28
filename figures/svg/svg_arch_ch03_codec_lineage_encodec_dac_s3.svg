@@ -40,7 +40,7 @@
   <rect x="245.13" y="105.5" width="154.48" height="5" fill="#FAF8F3"/>
   <line x1="245.13" y1="110.5" x2="399.62" y2="110.5" stroke="#CFC8BA" stroke-width="0.85"/>
   <text x="322.38" y="99" font-size="11" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="322.38" dy="0">SEANet 卷积 + Snake</tspan></text>
-  <text x="251.63" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="251.63" dy="0">EnCodec 24k/75Hz 因</tspan><tspan x="251.63" dy="14.07">果；DAC 50/86Hz</tspan><tspan x="251.63" dy="14.07">Snake+L2球面</tspan></text>
+  <text x="251.63" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="251.63" dy="0">EnCodec 24k/75Hz</tspan><tspan x="251.63" dy="14.07">因果；DAC 50/86Hz</tspan><tspan x="251.63" dy="14.07">Snake+L2球面</tspan></text>
   <rect x="518.62" y="86.5" width="156.48" height="94.4" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.35"/>
   <rect x="519.62" y="87.5" width="154.48" height="36.4" fill="#F0EEF9" rx="5"/>
   <rect x="519.62" y="118.9" width="154.48" height="5" fill="#F0EEF9"/>
@@ -55,7 +55,7 @@
   <text x="777.02" y="121.25" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="777.02" dy="0">(B,Q,T) int32 码本优先；</tspan><tspan x="777.02" dy="14.07">DAC 4k PESQ 2.72 /</tspan><tspan x="777.02" dy="14.07">44k基线</tspan></text>
   <line x1="401.62" y1="133.7" x2="516.62" y2="133.7" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="418.66" y="118.92" width="80.91" height="29.56" fill="#FFFFFF" rx="5.5" stroke="#9E9689" stroke-width="1"/>
-  <text x="459.12" y="127.81" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="459.12" dy="0">(B,50-86,</tspan><tspan x="459.12" dy="11.78">512) fp32</tspan></text>
+  <text x="459.12" y="127.81" font-size="9.5" fill="#1C242C" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan x="459.12" dy="0">(B,T,512)</tspan><tspan x="459.12" dy="11.78">fp32</tspan></text>
   <line x1="676.1" y1="133.7" x2="767.52" y2="133.7" stroke="#B42318" stroke-width="1.75" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
   <rect x="685.32" y="125.7" width="72.98" height="16" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="0.9"/>
   <text x="721.81" y="133.7" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">多流难建模</text>
@@ -119,7 +119,7 @@
   <rect x="773.1" y="344.3" width="151.9" height="36.4" fill="#E7F4EE" rx="5"/>
   <rect x="773.1" y="375.7" width="151.9" height="5" fill="#E7F4EE"/>
   <line x1="773.1" y1="380.7" x2="925" y2="380.7" stroke="#92CCB1" stroke-width="0.85"/>
-  <text x="849.05" y="355.46" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="849.05" dy="0">主干轻语义 + 并行声</tspan><tspan x="849.05" dy="14.08">学头</tspan></text>
+  <text x="849.05" y="355.46" font-size="11" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="849.05" dy="0">主干轻语义 + 并行</tspan><tspan x="849.05" dy="14.08">声学头</tspan></text>
   <text x="779.6" y="391.45" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="779.6" dy="0">主 LM 仅测 7.6% 语义</tspan><tspan x="779.6" dy="14.07">比特；并行头直出 36D</tspan><tspan x="779.6" dy="14.07">零死码</tspan></text>
   <line x1="399.04" y1="390.5" x2="509.94" y2="390.5" stroke="#2E3A47" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
   <rect x="403.54" y="382.25" width="101.91" height="16.5" fill="#FFFFFF" rx="8.25" stroke="#9E9689" stroke-width="1"/>
@@ -128,7 +128,7 @@
   <rect x="672.35" y="382.5" width="92.25" height="16" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="0.9"/>
   <text x="718.47" y="390.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">语义/声学分担</text>
   <line x1="954" y1="339.3" x2="954" y2="441.7" stroke="#DBD5C7" stroke-width="1"/>
-  <text x="964" y="376.01" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">LLM 权衡：12.5 Hz 因果</tspan><tspan x="964" dy="14.49">低延迟，把语言推理与声</tspan><tspan x="964" dy="14.49">学保真清晰拆给两套头。</tspan></text>
+  <text x="964" y="376.01" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="964" dy="0">LLM 权衡：12.5 Hz 因果</tspan><tspan x="964" dy="14.49">低延迟，把语言推理与</tspan><tspan x="964" dy="14.49">声学保真清晰拆给两套头。</tspan></text>
   <rect x="20" y="461.7" width="1100" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
   <rect x="32" y="470.2" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
   <text x="48" y="475.7" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>

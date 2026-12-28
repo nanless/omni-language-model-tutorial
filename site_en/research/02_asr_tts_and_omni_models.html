@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -398,10 +398,14 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 </ol>
 <h3 id="sec-2-3">2.3 <code>Qwen3-Omni</code> Thinker–Talker Three-Point Contract &amp; <code>CosyVoice 3</code> Front-End</h3>
 <p>In <a href="https://github.com/QwenLM/Qwen3-Omni"><code>QwenLM/Qwen3-Omni</code></a>, the full Instruct bundle pairs a <strong>30.5B Thinker</strong> (3.3B active MoE) with <strong>Talker (3B-A0.3B) + AuT (~0.6B) + ViT + 5L MTP + Code2Wav</strong> (totaling <strong>~35.3B parameters</strong>). Its inference chain carries one notoriously fragile three-point flag coupling:</p>
-<pre><code class="language-text">1. process_mm_info(conv, use_audio_in_video=True)  ─► Controls whether audio tracks are extracted from video containers
-2. processor(..., use_audio_in_video=True)         ─► Expands &lt;|AUDIO|&gt; placeholders to match extracted audio duration
-3. model.generate(..., use_audio_in_video=True)    ─► Aligns internal 3D TMRoPE interleaved AV timestamps
-   └─ Returns (text_ids, audio_wav) ─► Slice text_ids[:, inputs[&quot;input_ids&quot;].shape[1]:] to drop prompt tokens
+<pre><code class="language-text">1. process_mm_info(conv, use_audio_in_video=True)
+     ─► Controls whether audio tracks are extracted from video containers
+2. processor(..., use_audio_in_video=True)
+     ─► Expands &lt;|AUDIO|&gt; placeholders to match extracted audio duration
+3. model.generate(..., use_audio_in_video=True)
+     ─► Aligns internal 3D TMRoPE interleaved AV timestamps
+   └─ Returns (text_ids, audio_wav)
+        ─► Slice text_ids[:, inputs[&quot;input_ids&quot;].shape[1]:] to drop prompt tokens
 </code></pre>
 <p>Loading <code>Qwen3-Omni-30B-A3B-Thinking</code> (which ships without a Talker) or passing <code>return_audio=False</code> yields <code>audio_wav=None</code>, so always guard waveform export before reshaping. When running text-only inference on the <code>Instruct</code> checkpoint, call <code>model.disable_talker()</code> right after loading to reclaim ~10 GiB of VRAM.</p>
 <p>In <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>CosyVoice 3</code>), <code>&lt;|endofprompt|&gt;</code> separates the system style instruction from the reference audio transcript, while inline pinyin annotations (such as <code>[háng][zhǎng]</code>) override ambiguous polyphones before the LLM generates 25 Hz 8D FSQ semantic tokens rendered by chunk-aware causal OT-CFM + HiFTNet at 24 kHz.</p>
@@ -768,7 +772,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

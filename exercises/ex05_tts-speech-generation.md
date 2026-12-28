@@ -335,12 +335,12 @@ Euler RMSE 为 `0.135961 / 0.070153 / 0.035787`（阶 `0.971`）；中点法为 
 ```text
 [上游 LLM 流 40 tok/s] ─┬─▶ [屏幕展示流: 保留 Markdown / JSON]
                         └─▶ [语音播报流: forbidden_tokens(-inf) + WFST/PolyNorm + g2pW 候选掩码]
-                                            │ (攒 2~3 词, 50~75 ms 即触发)
-                                            ▼
-[3s 授权声纹库 + 声纹黑名单比对] ──▶ [双向流式 TTS: Qwen3-TTS-12Hz (Code2Wav) 或 CosyVoice 3 0.5B (分块 CFM)]
-                                            │ (步级熵 + RAS 监控, 因果波形输出)
-                                            ▼
-                                     [流式不可感知溯源水印 + 交叉淡化 OLA] ──▶ [WebRTC / PCM 播放]
+                                          │ (攒 2~3 词, 50~75 ms 即触发)
+                                          ▼
+[3s 授权声纹库 + 黑名单比对] ──(声纹条件)──▶ [双向流式 TTS: Qwen3-TTS-12Hz 或 CosyVoice 3 0.5B]
+                                          │ (步级熵 + RAS 监控, 因果波形输出)
+                                          ▼
+                        [流式不可感知溯源水印 + 交叉淡化 OLA] ──▶ [WebRTC / PCM 播放]
 ```
 
 | 评分维度 | 分值 | 满分判定标准 |

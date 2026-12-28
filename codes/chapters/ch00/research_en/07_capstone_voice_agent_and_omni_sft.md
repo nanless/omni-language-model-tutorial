@@ -32,24 +32,36 @@ Trace the shared audio bus across all four workshops. `workshops/conftest.py` re
 > **Failure boundary**: Every workshop enforces fail-closed verification. Replacing measured WAV JSON with hardcoded dummy dictionaries, launching `--omni` without `ws03` Talker shard stitching, or presenting offline simulations as verified hardware playback or human trials is rejected immediately by the rubric and CI gates.
 
 ```text
-  [Real WAV Assets] assets/audio/v2/ (primary) ──▶ fallback assets/audio/real_voice/downloaded/ (18 x 16kHz PCM16)
+  [Real WAV Assets] assets/audio/v2/ (primary)
+         │          └──▶ fallback assets/audio/real_voice/downloaded/ (18 x 16kHz PCM16)
          │
-         ├──▶ Workshop 1 (01_voice_agent_duplex) ── Sub-400 ms Full-Duplex Voice Agent + Async MCP
-         │      Input ─▶ BargeInFenceProcessor (upstream barge-in / event_id dedup / GenerationFence)
+         ├──▶ Workshop 1 (01_voice_agent_duplex)
+         │      Sub-400 ms Full-Duplex Voice Agent + Async MCP
+         │      Input ─▶ BargeInFenceProcessor
+         │                 (upstream barge-in / event_id dedup / GenerationFence)
          │                   └─▶ LLM + Loopback MCP (0.35 s / 3.0 s filler heartbeat)
-         │                         └─▶ AssistantTurnAssembler (downstream streaming assembly / word timings / item_id)
-         │                               └─▶ TTS ─▶ Single-clock stereo forensics (ERLE>=20dB + 300-400ms grey zone)
+         │                         └─▶ AssistantTurnAssembler
+         │                               (downstream streaming assembly / word timings / item_id)
+         │                               └─▶ TTS ─▶ Single-clock stereo forensics
+         │                                     (ERLE>=20dB + 300-400ms grey zone)
          │
-         ├──▶ Workshop 2 (02_codec_eval_and_redlines) ── Codec Probes, Bilingual MER & Four-Red-Lines CI
-         │      Real WAV ─▶ 4-tone f0 cents / 4-8kHz fricatives / SI-SDR + pinned MER/CER/WER word diff
-         │                   └─▶ Measured JSON ─▶ Four Red Lines + Gate 5 SBOM automated fail-closed audit
+         ├──▶ Workshop 2 (02_codec_eval_and_redlines)
+         │      Codec Probes, Bilingual MER & Four-Red-Lines CI
+         │      Real WAV ─▶ 4-tone f0 cents / 4-8kHz fricatives / SI-SDR
+         │                  + pinned MER/CER/WER word diff
+         │                   └─▶ Measured JSON
+         │                         ─▶ Four Red Lines + Gate 5 SBOM automated fail-closed audit
          │
-         ├──▶ Workshop 3 (03_omni_sft_data_and_lora) ── Bilingual Curation, Anti-Forgetting SFT & Talker Stitching
+         ├──▶ Workshop 3 (03_omni_sft_data_and_lora)
+         │      Bilingual Curation, Anti-Forgetting SFT & Talker Stitching
          │      Real WAV dir ─▶ PCM16 clipping / SNR / 16x8 MinHash / 4-layer license ledger
-         │                   └─▶ 0% vs 50% text replay backprop ─▶ v0-*/checkpoint-N resolver & Talker+Token2Wav stitch
+         │                   └─▶ 0% vs 50% text replay backprop
+         │                         ─▶ v0-*/checkpoint-N resolver & Talker+Token2Wav stitch
          │
-         └──▶ Workshop 4 (04_streaming_edge_and_safety) ── Streaming Capacity, Edge Fallback, Watermarks & E-Stop
-                Hop RTF_hop / KV-FP8 VRAM ledger + spread/latent watermark RVQ wash + PartialSpoof/McAdams + AV/E-stop
+         └──▶ Workshop 4 (04_streaming_edge_and_safety)
+                Streaming Capacity, Edge Fallback, Watermarks & E-Stop
+                Hop RTF_hop / KV-FP8 VRAM ledger + spread/latent watermark RVQ wash
+                + PartialSpoof/McAdams + AV/E-stop
 ```
 
 <a name="sec-1-2"></a>

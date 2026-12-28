@@ -554,10 +554,16 @@ An ed-tech and smart-hardware team must ship two live audiovisual interaction pr
 ```text
 [Cloud 1x A800-80GB (sm_80) Dual-Brain Stack]
   Mic (16 kHz)  -> [AuT 12.5 Hz (BF16)] --+
-  Cam (2 fps)   -> [ViT Frontend (BF16)] -+-> [80 ms Interleaved 3D TMRoPE] -> [Thinker (W4A16/W8A16 Marlin)]
-                                                                                     | (detach() + text/feature bypass)
-                                                                                     v
-  [Playback-Clock Cutoff Write-Back <-----------------------------------------] [Talker (BF16) + 5L MTP + Code2Wav (234 ms)]
+  Cam (2 fps)   -> [ViT Frontend (BF16)] -+-> [80 ms Interleaved 3D TMRoPE]
+                                                       |
+                                                       v
+                                      [Thinker (W4A16/W8A16 Marlin)]
+                                                       | (detach() + text/feature bypass)
+                                                       v
+                       [Talker (BF16) + 5L MTP + Code2Wav (234 ms)]
+                                                       |
+                                                       v
+                       [Playback-Clock Cutoff Write-Back]
 
 [Offline Edge 16 GiB Stack]
   MiniCPM-o 4.5 (Apache-2.0, 9B: 4-bit weights ~6.5 GiB + dual-brain KV ~4-5 GiB <= 12 GiB runtime)

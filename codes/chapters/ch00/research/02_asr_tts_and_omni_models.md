@@ -203,10 +203,14 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 在 [`QwenLM/Qwen3-Omni`](https://github.com/QwenLM/Qwen3-Omni) 中，完整 Instruct 套件由 **30.5B Thinker**（3.3B 激活 MoE）与 **Talker（3B-A0.3B）+ AuT（~0.6B）+ ViT + 5L MTP + Code2Wav** 组成（总计约 **35.3B 参数**）。其推理调用链存在一处极易出错的三级耦合：
 
 ```text
-1. process_mm_info(conv, use_audio_in_video=True)  ─► 决定是否从视频容器抽离同步音轨
-2. processor(..., use_audio_in_video=True)         ─► 按抽离后的音频长度展开 <|AUDIO|> 占位符
-3. model.generate(..., use_audio_in_video=True)    ─► 控制内部 3D TMRoPE 音视频时间轴交错对齐
-   └─ 返回 (text_ids, audio_wav) ─► 须切片 text_ids[:, inputs["input_ids"].shape[1]:] 去掉提示词
+1. process_mm_info(conv, use_audio_in_video=True)
+     ─► 决定是否从视频容器抽离同步音轨
+2. processor(..., use_audio_in_video=True)
+     ─► 按抽离后的音频长度展开 <|AUDIO|> 占位符
+3. model.generate(..., use_audio_in_video=True)
+     ─► 控制内部 3D TMRoPE 音视频时间轴交错对齐
+   └─ 返回 (text_ids, audio_wav)
+        ─► 须切片 text_ids[:, inputs["input_ids"].shape[1]:] 去掉提示词
 ```
 
 加载无 Talker 的 `Qwen3-Omni-30B-A3B-Thinking` 权重，或调用 `generate(..., return_audio=False)` 时，返回的 `audio_wav` 为 `None`，落盘前必须先判空；若仅对 `Instruct` 权重执行纯文本推理，可在加载后调用 `model.disable_talker()` 卸载发声支路，节省约 `10 GiB` 显存。

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 11 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -700,7 +700,7 @@ p_i(T_{\mathrm{mix}}) = \frac{D_i^{1/T_{\mathrm{mix}}}}{\sum_{j=1}^{M} D_j^{1/T_
 \tag{11-11}
 $$</p>
 <p>其中 $D_i$ 为第 $i$ 域原始规模（$D_{\max} = \max_j D_j$），$T_{\mathrm{mix}} > 0$ 为混合温度（<code>1</code> 为自然占比，工业常规 <code>1.5～3.0</code>），$\kappa_i$ 为相对自然占比的过采样倍率。</p>
-<p>将五域 <code>[50%, 25%, 15%, 8%, 2%]</code> 代入<a class="eq-ref" href="#eq-11-11">式 (11-11)</a>（<code>E11-07</code> / <code>E11-10</code>）：$T_{\mathrm{mix}} = 2.0$ 时稀缺方言占比从 <code>2.0%</code> 抬至 <strong><code>7.0%</code></strong>（过采样 <code>3.5×</code>）；$T_{\mathrm{mix}} = 3.0$ 时升至 <strong><code>10.2%</code></strong>（<code>5.1×</code>，遍历约 <code>3.8</code> 轮，守在 <strong>4 轮过拟合红线</strong>内）；一旦推至 $T_{\mathrm{mix}} = 5.0$，过采样飙至 <code>6.8×</code>、遍历破 <strong>5.1 轮</strong>，模型便转向死记小语料原句。</p>
+<p>将五域 <code>[50%, 25%, 15%, 8%, 2%]</code> 代入<a class="eq-ref" href="#eq-11-11">式 (11-11)</a>（<code>E11-07</code>，CLI 扩展 <code>E11-10</code>）：$T_{\mathrm{mix}} = 2.0$ 时稀缺方言占比从 <code>2.0%</code> 抬至 <strong><code>7.0%</code></strong>（过采样 <code>3.5×</code>）；$T_{\mathrm{mix}} = 3.0$ 时升至 <strong><code>10.2%</code></strong>（<code>5.1×</code>，遍历约 <code>3.8</code> 轮，守在 <strong>4 轮过拟合红线</strong>内）；一旦推至 $T_{\mathrm{mix}} = 5.0$，过采样飙至 <code>6.8×</code>、遍历破 <strong>5.1 轮</strong>，模型便转向死记小语料原句。</p>
 <figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures/fig55_ch11_multistage_curriculum_mix.png" title="点击查看原尺寸图"><img loading="lazy" alt="图55 温度缩放多域语料混合比例、稀缺方言过采样倍率与文本回放防语音税帕累托膝点曲线" src="../figures/fig55_ch11_multistage_curriculum_mix.png" /></a><figcaption>图55 温度缩放多域语料混合比例、稀缺方言过采样倍率与文本回放防语音税帕累托膝点曲线</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-55">图 55</a> 两栏联动：① 左栏 <code>(a)</code> 展示五域随 $T_{\mathrm{mix}}$ 的重加权，顶带红虚线标出稀缺方言倍率从 <code>1.0×</code> 依次抬至 <code>3.5×</code>（<code>T=2</code>）、<code>5.1×</code>（<code>T=3</code>）与 <code>6.8×</code>（<code>T=5</code>）；② 右栏 <code>(b)</code> 对应双模态回放曲线，深绿调和均值在 <strong><code>0.45–0.60</code></strong> 绿色阴影带隆起拱顶并在 <strong><code>ρ_txt = 0.55</code></strong> 达峰 <strong><code>70.9%</code></strong>，顶部紫点线对应冻结主干（<code>MoLoRA 78.0%</code>）的零漂移基线。</p>
 <p><strong>（3）双模态调和均值与纯文本回放帕累托膝点</strong>：评判回放比例 $\rho_{\mathrm{txt}} \in [0, 1]$ 不能用算术平均（否则“文本满分、音频归零”也能拿 50 分），必须用严惩短板的<strong>调和均值</strong>：</p>
@@ -788,7 +788,7 @@ $$</p>
 <ol>
 <li><strong>本章已交付</strong>：一条商用洁净、去重防污染、无填充打包且配好 <code>50%</code> 纯文本回放的预训练底座流水线。</li>
 <li><strong>带去下一章的资产</strong>：刚走出阶段 1～3 预训练的音频大模型已经“听得见、不断片”，也保住了原生语言底盘。</li>
-<li><strong>第 12 章要解的悬念</strong>：为什么同一道小学奥数题，打字答对 <code>75%</code>、换语音念出来却暴跌到 <code>6%</code>？下一章我们用多流 SFT 掩码、五大反遗忘防线与 SimPO 均值偏好优化，把这颗底座真正调教成听话好用的语音助手。</li>
+<li><strong>第 12 章要解的悬念</strong>：为什么同一类竞赛数学任务，打字答对 <code>75%</code>、换语音念出来却暴跌到 <code>6%</code>？下一章我们用多流 SFT 掩码、五大反遗忘防线与 SimPO 均值偏好优化，把这颗底座真正调教成听话好用的语音助手。</li>
 </ol>
 </blockquote>
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
@@ -802,7 +802,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_voice-agent-engineering.html">← 第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="12_multimodal-sft-and-preference.html">第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

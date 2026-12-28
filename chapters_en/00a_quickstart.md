@@ -217,7 +217,7 @@ Now append each of the four flags below to `.venv/bin/python -m codes.chapters.c
 
 ## 3. Workbench Verification & Choosing Your Starting Gate
 
-To scrub every bundled WAV file smoothly and run all 14 embedded browser simulators locally, launch the HTTP `206` preview server from the repository root and visit `http://127.0.0.1:8877/site_en/index.html`:
+To scrub every bundled WAV file smoothly and run all 17 interactive browser tools (6 integrated labs + 11 chapter micro-simulators) locally, launch the HTTP `206` preview server from the repository root and visit `http://127.0.0.1:8877/site_en/index.html`:
 
 ```bash
 .venv/bin/python scripts/serve_site.py

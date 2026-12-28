@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -304,11 +304,14 @@ P(\ell, t-1)\, P(k \mid \mathbf{h}_t), & \text{if } k \ne \ell_{\mathrm{end}}
 $$</p>
 <p>Here $\ell_{\mathrm{end}}$ is the last character of prefix $\ell$ and $\ell \oplus k$ appends $k$ (the empty prefix skips line 2 and always takes the $k \ne \ell_{\mathrm{end}}$ branch). On our <code>[6, 4]</code> integer table, at $t=1$ empty <code>""</code> holds blank-tail <code>6</code> and <code>"a"</code> holds non-blank-tail <code>4</code>. At $t=2$, <code>"a"</code> collects blank-tail $4 \times 6 = 24$ (path <code>a,_</code>) plus non-blank-tail $6 \times 4 + 4 \times 4 = 40$ (<code>_,a</code> and <code>a,a</code>), totaling <strong><code>64 / 100</code></strong>—already far ahead of empty <code>""</code> at <code>36 / 100</code>. Wide-beam prefix search matches exact forward DP on <code>E04-02</code>.</p>
 <p><strong>Beam Width $B=2$ 3-Step Prefix Pruning Tree (Homophone Race)</strong>: With dense homophones, prefix beam search retains only the top-$B$ total-probability prefixes at each frame and prunes all others immediately. Consider spoken <code>"to buy"</code> with per-frame core posteriors at $t=1$ (<code>two:0.45, to:0.40, too:0.15</code>), $t=2$ (<code>_:0.80, two:0.10, to:0.10</code>), and $t=3$ (<code>buy:0.70, by:0.20, _:0.10</code>). A lightweight language model leaves <code>"to buy"</code> and <code>"two buy"</code> unpenalized while multiplying rare <code>"too by"</code> by <code>0.1</code>:</p>
-<pre><code class="language-text">t=1 expand:  &quot;two&quot;(0.45)  |  &quot;to&quot;(0.40)  |  &quot;too&quot;(0.15)  --&gt; B=2 prune: keep &quot;two&quot;(0.45), &quot;to&quot;(0.40); drop &quot;too&quot;
-                  |              |
-t=2 absorb:  &quot;two&quot;: P_b=0.36 + P_nb=0.045 = 0.405  |  &quot;to&quot;: P_b=0.32 + P_nb=0.040 = 0.360  (blank &amp; hold merge)
-                  |              |
-t=3 append:  &quot;two buy&quot;(0.2835) | &quot;to buy&quot;(0.2520) | &quot;two by&quot;(0.0810)  --&gt; B=2 final: keep &quot;two buy&quot;/&quot;to buy&quot;
+<pre><code class="language-text">t=1 expand: &quot;two&quot;(0.45) | &quot;to&quot;(0.40) | &quot;too&quot;(0.15)
+            --&gt; B=2 prune: keep &quot;two&quot;(0.45), &quot;to&quot;(0.40); drop &quot;too&quot;
+                 |             |
+t=2 absorb: &quot;two&quot;: P_b=0.36 + P_nb=0.045 = 0.405
+            &quot;to&quot; : P_b=0.32 + P_nb=0.040 = 0.360   (blank &amp; hold merge into the same prefix)
+                 |             |
+t=3 append: &quot;two buy&quot;(0.2835) | &quot;to buy&quot;(0.2520) | &quot;two by&quot;(0.0810)
+            --&gt; B=2 final: keep &quot;two buy&quot;/&quot;to buy&quot;
 </code></pre>
 <p>This 3-step tree highlights two engineering principles. First, at $t=2$, paths <code>"two,_"</code> and <code>"two,two"</code> merge into one prefix <code>"two"</code>, stopping equivalent alignments from crowding out the beam. Second, low-probability <code>"too"</code> is pruned at $t=1$ so <code>"too by"</code> is never expanded at $t=3$. However, if noisy acoustics knock the true first word outside top-$B$ at $t=1$, no downstream LM can rescue it later—which is why production homophone-rich ASR sets $B \in [8, 16]$.</p>
 <h3 id="sec-4-1-2">4.1.2 From 1D CTC to the 2D $(t, u)$ RNN-T Lattice</h3>
@@ -660,10 +663,12 @@ $$</p>
 <h2 id="sec-4-3">4.3 <code>[★★ Advanced]</code> Speech Translation &amp; Simultaneous Interpretation</h2>
 <h3 id="sec-4-3-1">4.3.1 Cascade Bottlenecks vs. End-to-End Multi-Stream Simultaneous Translation</h3>
 <p>Translating speech live into text (S2TT) or speech (S2ST) through a classic <code>ASR → MT → TTS</code> cascade chains <code>3–5 s</code> of delay and erases original voice timbre. Modern simultaneous interpretation converges on two end-to-end paradigms: <strong>non-autoregressive discrete units</strong> (Meta <code>SeamlessStreaming</code>) and <strong>multi-stream delayed autoregression</strong> (Kyutai <code>Hibiki</code>, stepping source audio, target text, and 2-frame-staggered target speech in one <code>80 ms</code> backbone):</p>
-<pre><code class="language-text">3-Stage Cascade:   [=== Wait for ASR (1.5s) ===]──&gt;[MT (0.8s)]──&gt;[TTS start (0.9s)]   Total lag 3-5 s
-Multi-Stream E2E:  Source audio   [a1][a2][a3][a4]... (80 ms/step)
-                   Target text        [t1][t2][t3]... (translate while listening)
-                   Target speech          [y1][y2]... (2-frame offset = 160 ms, preserves voice timbre)
+<pre><code class="language-text">3-Stage Cascade:
+  [=== Wait for ASR (1.5s) ===]──&gt;[MT (0.8s)]──&gt;[TTS start (0.9s)]   Total lag 3-5 s
+Multi-Stream E2E:
+  Source audio   [a1][a2][a3][a4]... (80 ms/step)
+  Target text       [t1][t2][t3]... (translate while listening)
+  Target speech         [y1][y2]... (2-frame offset = 160 ms, preserves voice timbre)
 </code></pre>
 <h3 id="sec-4-3-2">4.3.2 Wait-$k$ Policy &amp; Length-Adaptive Average Lagging (LAAL)</h3>
 <p>The classic fixed policy <strong>Wait-$k$</strong> (<code>arXiv:1810.08398</code>) listens to $k$ source chunks, then alternates emitting 1 target word per new chunk—struggling on SOV-to-SVO pairs (Japanese/German to English/Chinese) where the verb waits at sentence end. Measuring lag subtracts an ideal constant-rate interpreter $(t-1)/\gamma^*$ from actual emission time $d(t)$ and stops the clock at $t_{\mathrm{cut}}(|\mathbf{X}|)$ when source reading finishes (preventing end-of-sentence dumps from hiding delay). Classic <code>AL</code> can be gamed into absurd negative lags by over- or under-generating; <strong>LAAL</strong> (<code>arXiv:2206.05807</code>) seals that loophole by setting slope $\gamma^*$ from the longer of hypothesis and reference:</p>
@@ -676,13 +681,13 @@ P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middl
 \end{aligned} \tag{4-11}
 $$</p>
 <p>Here $|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ are source duration, hypothesis length, and reference length (<code>E04-12</code>, <code>E04-13</code>). Both classic <code>AL</code> slope definitions leak: hypothesis-based $\mathrm{AL}_{\mathrm{hyp}}$ drops below <code>0 s</code> on short hypotheses, whereas reference-based $\mathrm{AL}_{\mathrm{ref}}$ reports <strong><code>-4.25 s</code></strong> when over-generating <code>20</code> words at <code>0.5 s</code> each on a <code>10 s</code> source (<code>10</code>-word reference). <code>LAAL</code> seals both sides via $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$, setting $\gamma^* = 20/10 = 2$ words/s and exposing the real <strong><code>+0.50 s</code></strong> positive lag.</p>
-<p><strong>German SOV → English SVO 6-Step Walkthrough: Wait-2 Wrong-Verb Guess vs. AlignAtt / EMMA Dynamic Wait</strong>. Split a German verb-final clause into 6 chunks: <code>"Ich | gestern | im Café | einen Kaffee | getrunken | habe"</code> (literal order: <code>I | yesterday | in-the cafe | a coffee | drunk | have</code>). The main verb <code>getrunken</code> arrives only at chunk 5, whereas natural English SVO places the verb right after the subject: <em>"Yesterday at the cafe, I </em><em>drank</em><em> a coffee."</em> Trace how both policies diverge step by step:</p>
+<p><strong>German SOV → English SVO 6-Step Walkthrough: Wait-1 Wrong-Verb Guess vs. AlignAtt / EMMA Dynamic Wait</strong>. Split a German verb-final clause into 6 chunks: <code>"Ich | gestern | im Café | einen Kaffee | getrunken | habe"</code> (literal order: <code>I | yesterday | in-the cafe | a coffee | drunk | have</code>). The main verb <code>getrunken</code> arrives only at chunk 5, whereas natural English SVO places the verb right after the subject: <em>"Yesterday at the cafe, I </em><em>drank</em><em> a coffee."</em> Trace how both policies diverge step by step:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Step / Incoming German Chunk (SOV))"><table>
 <thead>
 <tr>
 <th scope="col">Step</th>
 <th scope="col">Incoming German Chunk (SOV)</th>
-<th scope="col">Fixed Wait-2 Action &amp; Emitted English</th>
+<th scope="col">Fixed Wait-1 Action &amp; Emitted English</th>
 <th scope="col">AlignAtt / EMMA Adaptive Action &amp; Emitted English</th>
 <th scope="col">Engineering Consequence</th>
 </tr>
@@ -691,30 +696,30 @@ $$</p>
 <tr>
 <td>1</td>
 <td><code>Ich</code></td>
-<td><code>READ</code> (buffers until $k=2$ chunks arrive)</td>
+<td><code>WRITE</code> → <code>I</code> ($k=1$: emits one word per chunk read)</td>
 <td><code>READ</code> (attention stays pinned on trailing edge)</td>
-<td>Both wait; matched lag</td>
+<td>Wait-1 emits at once; adaptive policy waits one more step</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>gestern</code></td>
-<td><code>WRITE</code> → <code>Yesterday</code> (reads 2, emits 1)</td>
+<td><code>WRITE</code> → <code>I yesterday</code></td>
 <td><code>WRITE</code> → <code>Yesterday,</code> (time frame stable)</td>
-<td>Adaptive policy moves cleanly</td>
+<td>Both on track</td>
 </tr>
 <tr>
 <td>3</td>
 <td><code>im Café</code></td>
-<td><code>WRITE</code> → <code>Yesterday at the cafe, I</code></td>
+<td><code>WRITE</code> → <code>I yesterday at the cafe</code></td>
 <td><code>WRITE</code> → <code>Yesterday at the cafe, I</code> (locative locked)</td>
-<td>Both reach the subject slot</td>
+<td>Both on track</td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>einen Kaffee</code></td>
-<td><code>WRITE</code> → <code>…**ordered**</code> (<strong>wrong-verb guess!</strong>)</td>
+<td><code>WRITE</code> → <code>…**ordered**</code> (only 4 chunks seen; <strong>wrong-verb guess!</strong>)</td>
 <td><strong><code>READ</code> (hold 1 chunk)</strong> (object arrived, verb attention still stuck at tail)</td>
-<td><strong>Wait-2 commits a wrong verb permanently</strong></td>
+<td><strong>Wait-1 is forced to guess the verb from this step on and commits it permanently</strong></td>
 </tr>
 <tr>
 <td>5</td>
@@ -835,13 +840,20 @@ $$</p>
 <li><strong>Active Speaker Detection (ASD) locks identity without enrollment</strong>: A lightweight face detector plus lip-region encoder aligns visual motion with incoming audio to determine whose lips move in sync with the active waveform—locking onto the on-camera target with zero prior voiceprint.</li>
 <li><strong>Post-lock occlusion hold prevents dropouts when looking down</strong>: In real classrooms and meetings, speakers glance down at notes, turn sideways, or rest a hand near their chin. Hard frame-by-frame lip gating chops speech into choppy Morse code. Production AV-TSE instead runs a <strong>four-state streaming state machine</strong> paired with an <strong>online acoustic prototype</strong>:</li>
 </ul>
-<pre><code class="language-text">               Lip + Audio Sync (High ASD)              Face Occluded / Look-Down / Side Profile
- [1] Unlocked ──────────────────────────────&gt; [2] Visual Lock ──────────────────────────&gt; [3] Occlusion Hold
- (mute output)   update online voiceprint       |  ^        seamlessly extract via          |
-      ^          prototype e_online             |  └─── face returns &amp; lips re-sync ────────┘
-      |          confirmed lips closed          v                                           |
-      └─────────── [4] Silence Release &lt;─────── timeout with no lip sync &amp; timbre mismatch ─┘
-                   (smoothly ramp gain to 0, killing bystander over-extraction)
+<pre><code class="language-text"> [1] Unlocked ────(a)────&gt; [2] Visual Lock ────(b)────&gt; [3] Occlusion Hold
+ (mute output)               │  ▲                           │         │
+      ▲                      │  └────────────(c)────────────┘         │
+      │                      │(d)                                     │(e)
+      │                      ▼                                        │
+      └────(f)────── [4] Silence Release &lt; ───────────────────────────┘
+                      (ramp gain smoothly to 0, killing bystander over-extraction)
+
+(a) lips and audio in sync (high ASD): update online voiceprint prototype e_online
+(b) face occluded / look-down / side profile: seamlessly extract via e_online
+(c) face returns and lips re-sync
+(d) confirmed lips closed (two-stage mouth-closed gate)
+(e) timeout with no lip sync and timbre mismatch
+(f) gain at zero: back to Unlocked
 </code></pre>
 <p>Once in <code>[2] Visual Lock</code>, the engine extracts target speech while updating an online speaker prototype $\mathbf{e}_{\mathrm{online}}$ from high-confidence frames. If the face vanishes or turns away, state <code>[3] Occlusion Hold</code> seamlessly hands extraction to $\mathbf{e}_{\mathrm{online}}$ so sentences finish unbroken. Once the target clearly closes their mouth—or occlusion times out with an acoustic mismatch—state <code>[4] Silence Release</code> ramps gain smoothly to zero so bystanders never leak into ASR.</p>
 <p><strong>Gate 3: Non-target speaker rejection &amp; target-silence gating against waveform hallucination.</strong> In a cocktail party, one failure is far more dangerous than a missed word: <strong>when the target stays silent and only bystanders or a TV are talking, a separator trained solely on two-talker overlaps often morphs the bystander's voice into the target's timbre (over-extraction / waveform hallucination)</strong>. Feeding fabricated target speech into downstream ASR or a voice agent executes someone else's command! Production deployment locks down three defenses:</p>
@@ -958,7 +970,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

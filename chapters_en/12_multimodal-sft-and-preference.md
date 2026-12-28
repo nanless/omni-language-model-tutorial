@@ -13,7 +13,7 @@
 
 > **Opening Vignette: Two Cold Showers Right After Pretraining**
 >
-> - **Same grade-school math problem**: Typed as text, the model solves it at **`74.8%`** accuracy. Spoken aloud to the exact same brain, accuracy plunges to **`6.1%`** (the VERA "voice tax").
+> - **Same competition-math task family**: Typed as text, the model solves it at **`74.8%`** accuracy. Spoken aloud to the exact same brain, accuracy plunges to **`6.1%`** (the VERA "voice tax").
 > - **Same formatting prompt**: You ask aloud for today's weather in under 15 words as a JSON object. The assistant rambles for 80 words and drops the closing brace completely.
 > - **The culprit is not hearing—it is post-training erosion**: Teaching auditory compliance without washing away native text intelligence is the central mission of this chapter.
 
@@ -191,9 +191,15 @@ Below is a production multi-turn speech SFT JSONL record formatted for `ms-swift
 ```
 
 ```text
-Token span  : [system prompt]    [user turn 1 <|audio|>]  [assistant turn 1]   [user turn 2 <|audio|>]  [assistant turn 2]
-labels mask : [-100, ..., -100]  [-100, ..., -100]        [tok_1, ..., <eos>]  [-100, ..., -100]        [tok_k, ..., <eos>]
-Loss status : Ignored (w = 0)    Ignored (no user noise)  Cross-entropy (w=1)  Ignored (no user noise)  Cross-entropy (w=1)
+# System prompt and turn 1 (system prompt and user input masked; only the assistant reply counts)
+token : [system prompt]    [user turn 1 <|audio|>]   [assistant turn 1]
+label : [-100, ..., -100]  [-100, ..., -100]         [tok_1, ..., <eos>]
+loss  : Ignored (w = 0)    Ignored (no user noise)   Cross-entropy (w=1)
+
+# Turn 2 continuation (again only the assistant reply carries cross-entropy)
+token : [user turn 2 <|audio|>]   [assistant turn 2]
+label : [-100, ..., -100]         [tok_k, ..., <eos>]
+loss  : Ignored (no user noise)   Cross-entropy (w=1)
 ```
 
 <details data-pdf-mode="open-compact"><summary>Verification Reference: SFT Ingestion Quality Gate Metrics (for E12-04 and E12-05)</summary>

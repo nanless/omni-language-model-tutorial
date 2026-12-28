@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -255,12 +255,21 @@ window.MathJax = {
 <hr />
 <h2 id="sec-9-1">9.1 One 5-Second Flight-Rebooking Call: From Two-State Collisions to Five-State Full Duplex</h2>
 <p>Skip memorizing state tables for a moment. Put on headphones, zero the stopwatch, and walk through one continuous <strong>5-second</strong> flight-rebooking phone call—caller in your left ear, voice assistant in your right. Watch how a naive two-state machine (<code>LISTEN / SPEAK</code>) crashes twice in five seconds, forcing us to build two extra rooms called <strong><code>WAIT</code></strong> and <strong><code>DUAL</code></strong>:</p>
-<pre><code class="language-text">Clock  0.0s           0.9s    1.3s    1.6s  1.8s               2.8s  3.1s        3.8s   4.0s      5.0s
-Left   &quot;Move tomorrow's flight to...&quot; [400ms] &quot;10 AM.&quot;          &quot;Mm-hmm.&quot;         &quot;Wait, make it Wed!&quot;
-(User)                        ^ Incomplete!   ^ Falling TRP     ^ Soft cue        ^ Urgent barge-in
-                              |               |                 |                 |
-2-State:                  [1.2s Barge-in!]   (Missed beat)  [2.9s False halt!]   (Stalled queue)
-5-State: IDLE -&gt; LISTEN ---&gt; [WAIT buffer] -&gt; LISTEN -&gt; SPEAK -&gt; [DUAL watch] -&gt; SPEAK -&gt; [DUAL] -&gt; LISTEN (170ms yield)
+<pre><code class="language-text">[Phase A: 0.0-1.8 s · mid-clause hesitation]
+Clock    0.0s                                0.9s            1.3s        1.6s    1.8s
+Left     &quot;Move tomorrow's flight to...&quot;      [400ms]          &quot;10 AM.&quot;
+(User)                                       ^ Incomplete!               ^ Falling TRP
+                                             |                           |
+2-State:                                     [1.2s Barge-in!]            (Missed beat)
+5-State: IDLE -&gt; LISTEN ---&gt; [WAIT buffer] -&gt; LISTEN -&gt; SPEAK
+
+[Phase B: 2.8-5.0 s · soft cue, then urgent barge-in]
+Clock    2.8s     3.1s                 3.8s  4.0s                          5.0s
+Left     &quot;Mm-hmm.&quot;                     &quot;Wait, make it Wed!&quot;
+(User)            ^ Soft cue                 ^ Urgent barge-in
+                  |                          |
+2-State: [2.9s False halt!]                  (Stalled queue)
+5-State: SPEAK ---&gt; [DUAL watch] -&gt; SPEAK -&gt; [DUAL] -&gt; LISTEN (170ms yield)
 </code></pre>
 <ul>
 <li><strong>Crash 1 (<code>0.9–1.3 s</code>, mid-clause hesitation forces <code>WAIT</code>)</strong>: The caller says <em>"Move tomorrow's flight to..."</em>, pauses <code>400 ms</code>, and finishes <em>"10 AM."</em> A two-state timer hits <code>300 ms</code> and grabs the floor mid-phrase. Adding a <strong><code>WAIT</code> silence buffer</strong> holds fire while syntax stays open, glides back to <code>LISTEN</code> on resumption, and enters <code>SPEAK</code> cleanly at <code>1.8 s</code> (<code>200 ms</code> gap).</li>
@@ -975,7 +984,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

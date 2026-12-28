@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>习题册 · 第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -405,14 +405,17 @@ window.MathJax = {
 </ol>
 <details class="tutorial-disclosure">
 <summary>100 分系统设计自评量表（Rubric）与参考要点</summary>
-<pre><code class="language-text">[16 kHz 会议流] ─▶ [神经 VAD 静音门控] ─┬─▶ [Streaming Sortformer / DiariZen 到达序日志] ───────────┐
-                                        └─▶ [流式 TDT / 12.5 Hz LLM-ASR + TCPGen 热词树]               │
-                                                        │                                             ▼
-                                                        ▼                                     [时间戳融合对齐]
-                                            [后 ASR 文本层: LCP(W=4,m=2) + 叠字清洗 + DF-ITN] ──▶ [源语稳定字幕]
+<pre><code class="language-text">[16 kHz 会议流] ─▶ [神经 VAD 静音门控] ─┬─▶ [Streaming Sortformer / DiariZen 到达序日志]
+                                        │                          │
+                                        │                          ▼
+                                        │           [时间戳融合对齐 (说话人标签)]
+                                        │                          │ (与 ASR 词级时间戳合流)
+                                        └─▶ [流式 TDT / 12.5 Hz LLM-ASR + TCPGen 热词树]
+                                                        │          ▼
+                         [后 ASR 文本层: LCP(W=4,m=2) + 叠字清洗 + DF-ITN] ──▶ [源语稳定字幕]
                                                         │
                                                         ▼
-                                            [AlignAtt / EMMA 自适应读写同传 (LAAL&lt;=1.8s)] ──────▶ [中英德同传流]
+                         [AlignAtt / EMMA 自适应读写同传 (LAAL&lt;=1.8s)] ──▶ [中英德同传流]
 </code></pre>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（评分维度 / 分值）"><table>
 <thead>
@@ -466,7 +469,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex03_neural-codecs-tokenizers.html">← 习题册 · 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="ex05_tts-speech-generation.html">习题册 · 第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

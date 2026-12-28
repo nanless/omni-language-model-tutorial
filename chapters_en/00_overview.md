@@ -4,6 +4,8 @@
 
 > **Reading Pace**: 15 min close reading · 3 min listening · 2 min track selection (Information cutoff: 2026-12-25)
 >
+> **Equation numbering**: Equation numbers are stable anchors and are not required to be consecutive; a few chapters skip numbers so that cross-chapter references stay valid.
+>
 > **Skip-to-Audio-Delta (for LLM Engineers)**: Already comfortable with Transformers, GQA, and KV caching? Skim Section 1 for the `6,000×` rate gap and three latency tiers, then jump straight into [Chapter 1](01_problem-definition.md) and [Chapters 2–3](02_acoustic-frontends-ssl.md) to pick up acoustic front-ends, neural codecs, and full-duplex timing. If audio signal processing is new to you, start with the four-week roadmap below via the Quickstart.
 
 Whisper *"rebook my morning flight"* to your phone, and a modern voice assistant has to do far more than transcribe words. It needs to hear the urgency in your voice, separate you from a boarding announcement in the background, and stop speaking the instant you cut in to change your mind. Built as an open-source course paced like Stanford CS224S, this tutorial starts from raw one-dimensional air-pressure samples and moves in physical causal order through speech, general audio, and omni-modal language models—from mathematical foundations to real-time systems engineering.

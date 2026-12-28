@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 4 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -308,11 +308,14 @@ $$</p>
 <p><strong>符号速译</strong>：$\ell_{\mathrm{end}}$ 为前缀末字，$\ell \oplus k$ 为末尾拼字（空串跳过第 2 行、第 3 行恒走 $k \ne \ell_{\mathrm{end}}$ 分支）。沿着上面 3 帧 <code>[6, 4]</code> 十分制手算前 2 帧即可看清双轨汇总：$t=1$ 时空串 <code>""</code> 空白尾 <code>6</code>、<code>"a"</code> 非空白尾 <code>4</code>；到 $t=2$ 时，<code>"a"</code> 的空白尾收进 $4\times 6 = 24$（路径 <code>a,_</code>），非空白尾收进 $6\times 4 + 4\times 4 = 40$（路径 <code>_,a</code> 与 <code>a,a</code>），两轨合计 <strong><code>64 / 100</code></strong>，已远超空串的 <code>36 / 100</code>。大束宽前缀搜索与精确前向 DP 在 <code>E04-02</code> 上完全吻合。</p>
 </blockquote>
 <p><strong>束宽 $B=2$ 中文 3 步前缀剪枝树（同音字竞跑）</strong>：面对中文海量同音字，前缀束搜索每步仅保留总分前 $B$ 个前缀（其余当场剪枝）。设音频对应“他买”，每帧仅列出核心候选发射概率——$t=1$（<code>他:0.45, 她:0.40, 塌:0.15</code>），$t=2$（<code>_:0.80, 他:0.10, 她:0.10</code>），$t=3$（<code>买:0.70, 埋:0.20, _:0.10</code>），外接轻量语言模型奖分（<code>"他买"/"她买"</code> 无罚、生僻组合 <code>"塌埋"</code> 乘 <code>0.1</code>），追踪 $B=2$ 的 3 步剪枝：</p>
-<pre><code class="language-text">t=1 展开:  &quot;他&quot;(0.45)  |  &quot;她&quot;(0.40)  |  &quot;塌&quot;(0.15)  ──▶ B=2 剪枝: 留 &quot;他&quot;(0.45), &quot;她&quot;(0.40); 剪掉 &quot;塌&quot;
-               │              │
-t=2 吸收:  &quot;他&quot;: P_b=0.36 + P_nb=0.045 = 0.405  |  &quot;她&quot;: P_b=0.32 + P_nb=0.040 = 0.360  (空白与拖音同前缀合并)
-               │              │
-t=3 拼字:  &quot;他买&quot;(0.2835) | &quot;她买&quot;(0.2520) | &quot;他埋&quot;(0.0810)  ──▶ B=2 终选: &quot;他买&quot;/&quot;她买&quot; 留存, &quot;塌埋&quot;早已剪除
+<pre><code class="language-text">t=1 展开: &quot;他&quot;(0.45) | &quot;她&quot;(0.40) | &quot;塌&quot;(0.15)
+          ──▶ B=2 剪枝: 留 &quot;他&quot;(0.45), &quot;她&quot;(0.40); 剪掉 &quot;塌&quot;
+              │            │
+t=2 吸收: &quot;他&quot;: P_b=0.36 + P_nb=0.045 = 0.405
+          &quot;她&quot;: P_b=0.32 + P_nb=0.040 = 0.360   (空白与拖音同前缀合并)
+              │            │
+t=3 拼字: &quot;他买&quot;(0.2835) | &quot;她买&quot;(0.2520) | &quot;他埋&quot;(0.0810)
+          ──▶ B=2 终选: &quot;他买&quot;/&quot;她买&quot; 留存, &quot;塌埋&quot;早已剪除
 </code></pre>
 <p>这棵 3 步树点明两条工程要点：其一，$t=2$ 上 <code>"他,_"</code> 与 <code>"他,他"</code> 合并进同一前缀 <code>"他"</code>，避免了同义路径挤占有限束宽；其二，低概率生僻前缀 <code>"塌"</code> 在 $t=1$ 即被剪枝，第 3 步连 <code>"塌埋"</code> 都无需展开，但若首字声学含糊导致真值在 $t=1$ 意外掉出前 $B$ 名，后续语言模型再强也救不回来，因此真实中文场景常取 $B \in [8, 16]$。</p>
 <h3 id="sec-4-1-2">4.1.2 从一维 CTC 到二维 $(t, u)$ RNN-T 格点推导</h3>
@@ -680,10 +683,12 @@ $$</p>
 <h2 id="sec-4-3">4.3 <code>[★★ 进阶选读]</code> 语音翻译与同声传译</h2>
 <h3 id="sec-4-3-1">4.3.1 级联瓶颈与端到端多流同传</h3>
 <p>把源语音边听边译成目标文本（S2TT）或目标语音（S2ST），传统 <code>ASR → MT → TTS</code> 三级级联会串联 <code>3～5 s</code> 延迟并丢失原音色；现代端到端同传收敛为两条路线——<strong>离散单元非自回归路线</strong>（Meta <code>SeamlessStreaming</code>）与<strong>多流延迟自回归路线</strong>（Kyutai <code>Hibiki</code> 在单主干内以 <code>80 ms</code> 步长并行推进源音频、目标文本与错开 2 帧的目标语音流）：</p>
-<pre><code class="language-text">三级级联 : [=== 等整句 ASR (1.5s) ===]──▶[MT (0.8s)]──▶[TTS 起播 (0.9s)]   总滞后 3~5 s
-多流同传 : 源音频流  [a1][a2][a3][a4]... (80 ms/步)
-          目标文本      [t1][t2][t3]... (边听边译)
-          目标语音          [y1][y2]... (错位 2 帧 = 160 ms，直出保声纹译音)
+<pre><code class="language-text">三级级联 :
+  [=== 等整句 ASR (1.5s) ===]──▶[MT (0.8s)]──▶[TTS 起播 (0.9s)]   总滞后 3~5 s
+多流同传 :
+  源音频流  [a1][a2][a3][a4]... (80 ms/步)
+  目标文本     [t1][t2][t3]... (边听边译)
+  目标语音         [y1][y2]... (错位 2 帧 = 160 ms，直出保声纹译音)
 </code></pre>
 <h3 id="sec-4-3-2">4.3.2 Wait-$k$ 策略与长度自适应平均滞后（LAAL）</h3>
 <p>经典固定策略 <strong>Wait-$k$</strong>（<code>arXiv:1810.08398</code>）先静听 $k$ 块源语，随后每吐 1 词再听 1 块，但在日/德（SOV 动词在句尾）译中/英（SVO）时易陷动词盲区。度量同传到底慢了几秒时，把真实吐词时刻 $d(t)$ 与理想匀速译员时刻 $(t-1)/\gamma^*$ 相减并在首次读满源句处 $t_{\mathrm{cut}}(|\mathbf{X}|)$ 停表（防句末倾倒刷分）；旧 <code>AL</code> 易被过生成/欠生成刷出荒谬负延迟，<strong>LAAL</strong>（<code>arXiv:2206.05807</code>）改取译文与参考长度之大者定斜率 $\gamma^*$ 封堵作弊：</p>
@@ -698,13 +703,13 @@ $$</p>
 <blockquote>
 <p><strong>符号速译与 15 秒心算（<code>E04-12</code>、<code>E04-13</code>）</strong>：$|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ 为源时长、译文长与参考长。旧 <code>AL</code> 的两种斜率写法各有漏洞：按译文长定斜率的 $\mathrm{AL}_{\mathrm{hyp}}$ 在短译文下会跌破 <code>0 s</code>，而按参考长定斜率的 $\mathrm{AL}_{\mathrm{ref}}$ 在 <code>10 s</code> 源句（参考 <code>10</code> 词）过生成 <code>20</code> 词（每 <code>0.5 s</code> 吐 1 词）时会误报 <strong><code>-4.25 s</code></strong>；<code>LAAL</code> 取 $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$ 双向封堵，在该例中取 $\gamma^* = 20/10 = 2$ 词/秒，如实给出 <strong><code>+0.50 s</code></strong> 正滞后。</p>
 </blockquote>
-<p><strong>德语 SOV → 中文 SVO 6 步走查：Wait-2 猜错动词 vs. AlignAtt / EMMA 动态等待</strong>。把德语完成时短句切成 6 块：<code>"Ich | gestern | im Café | einen Kaffee | getrunken | habe"</code>（字面语序：<code>我 | 昨天 | 在咖啡馆 | 一杯咖啡 | 喝过 | 助动词</code>，实义动词迟至第 5 块才出现；地道中文 SVO 须在第 4 词落笔动词：“我昨天在咖啡馆<strong>喝了</strong>一杯咖啡”）。逐块追踪两种策略的动作分歧：</p>
+<p><strong>德语 SOV → 中文 SVO 6 步走查：Wait-1 猜错动词 vs. AlignAtt / EMMA 动态等待</strong>。把德语完成时短句切成 6 块：<code>"Ich | gestern | im Café | einen Kaffee | getrunken | habe"</code>（字面语序：<code>我 | 昨天 | 在咖啡馆 | 一杯咖啡 | 喝过 | 助动词</code>，实义动词迟至第 5 块才出现；地道中文 SVO 须在第 4 词落笔动词：“我昨天在咖啡馆<strong>喝了</strong>一杯咖啡”）。逐块追踪两种策略的动作分歧：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（步序 / 新到德语块（SOV））"><table>
 <thead>
 <tr>
 <th scope="col">步序</th>
 <th scope="col">新到德语块（SOV）</th>
-<th scope="col">固定 Wait-2 动作与已输出中文</th>
+<th scope="col">固定 Wait-1 动作与已输出中文</th>
 <th scope="col">AlignAtt / EMMA 动态策略动作与已输出中文</th>
 <th scope="col">工程后果对照</th>
 </tr>
@@ -713,30 +718,30 @@ $$</p>
 <tr>
 <td>1</td>
 <td><code>Ich</code></td>
-<td><code>READ</code>（攒够 $k=2$ 前静听）</td>
+<td><code>WRITE</code> → <code>我</code>（$k=1$，读 1 块即吐 1 词）</td>
 <td><code>READ</code>（注意力贴尾，未达发射阈值）</td>
-<td>均等待，延迟持平</td>
+<td>Wait-1 立刻出词，动态策略多等一步</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>gestern</code></td>
-<td><code>WRITE</code> → <code>我</code>（读 2 块吐第 1 词）</td>
+<td><code>WRITE</code> → <code>我昨天</code></td>
 <td><code>WRITE</code> → <code>我昨天</code>（主语+时间峰值已稳）</td>
-<td>动态策略提前出词降滞后</td>
+<td>两者持平</td>
 </tr>
 <tr>
 <td>3</td>
 <td><code>im Café</code></td>
-<td><code>WRITE</code> → <code>我昨天</code></td>
+<td><code>WRITE</code> → <code>我昨天在咖啡馆</code></td>
 <td><code>WRITE</code> → <code>我昨天在咖啡馆</code>（状语稳定）</td>
-<td>动态策略顺畅跟进</td>
+<td>两者持平</td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>einen Kaffee</code></td>
-<td><code>WRITE</code> → <code>我昨天在咖啡馆**买了**</code>（<strong>猜错动词！</strong>）</td>
+<td><code>WRITE</code> → <code>我昨天在咖啡馆**买了**</code>（只见 4 块，<strong>猜错动词！</strong>）</td>
 <td><strong><code>READ</code>（继续等待）</strong>（宾语虽到，动词位置注意力仍钉在末尾）</td>
-<td><strong>Wait-2 被迫盲猜动词永久写死</strong></td>
+<td><strong>Wait-1 从此步起被迫盲猜动词，永久写死</strong></td>
 </tr>
 <tr>
 <td>5</td>
@@ -865,13 +870,20 @@ $$</p>
 <li><strong>主动说话人检测（ASD）先定身份</strong>：视觉支路（轻量人脸检测 + 唇部关键帧特征）与实时音频对齐，先判定画面里“谁的嘴唇正在与当前声波同步开合”，零注册即可锁定屏幕前的目标说话人。</li>
 <li><strong>锁定后遮挡保持（Occlusion Hold）防一低头就断音</strong>：真实课堂与会议里，目标说话人频繁低头记笔记、转身、手捂嘴或短暂出画。如果纯靠逐帧唇动硬门控，一低头声音就会被误砍成断续电报音。工业 AV-TSE 因此维护一套<strong>四态流式状态机</strong>与<strong>在线音色原型</strong>：</li>
 </ul>
-<pre><code class="language-text">                唇动+声音同步 (ASD 高置信)               人脸遮挡/低头/侧脸
- [① 未锁定] ───────────────────────────────▶ [② 视觉锁定] ─────────────────▶ [③ 遮挡声学保持]
-  (输出静音)     持续更新在线声纹原型 e_online       │  ▲     无缝切回 e_online 续提  │
-      ▲                                          │  └───── 人脸重现且唇动同步 ─────┘
-      │            确认闭嘴 (双级闭嘴门控)         ▼                                │
-      └────────────── [④ 静默释放] ◀──────── 超时无唇动且声学失配 ◀─────────────────┘
-                       (增益平滑压零，彻底掐断旁人过提取幻觉)
+<pre><code class="language-text"> [① 未锁定] ────(a)────▶ [② 视觉锁定]  ────(b)────▶ [③ 遮挡声学保持]
+ (输出静音)                 │  ▲                        │         │
+     ▲                      │  └──────────(c)───────────┘         │
+     │                      │(d)                                  │(e)
+     │                      ▼                                     │
+     └────(f)────── [④ 静默释放] ◀ ───────────────────────────────┘
+                      (增益平滑压零，彻底掐断旁人过提取幻觉)
+
+(a) 唇动与声音同步 (ASD 高置信)：持续更新在线声纹原型 e_online
+(b) 人脸遮挡 / 低头 / 侧脸：无缝切回 e_online 续提
+(c) 人脸重现且唇动同步
+(d) 确认闭嘴 (双级闭嘴门控)
+(e) 超时无唇动且声学失配
+(f) 增益归零，回到未锁定
 </code></pre>
 <ul>
 <li><strong>状态流转要点</strong>：进入 <code>② 视觉锁定</code> 后，系统边输出目标语音、边用高纯度活跃帧滚动更新在线声纹原型 $\mathbf{e}_{\mathrm{online}}$；一旦人脸消失或被手挡住，立刻无缝切入 <code>③ 遮挡声学保持</code> 改靠 $\mathbf{e}_{\mathrm{online}}$ 续提，保证完整句子不断音；一旦检测到目标明显闭嘴或遮挡超时且声学失配，立刻转入 <code>④ 静默释放</code> 平滑压零输出，绝不把旁人错放进后端 ASR。</li>
@@ -992,7 +1004,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_tts-speech-generation.html">第 5 章 · 语音合成、零样本克隆、流匹配与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

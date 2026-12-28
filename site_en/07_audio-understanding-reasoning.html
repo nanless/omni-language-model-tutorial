@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -475,17 +475,22 @@ $$</p>
 <p>Early acoustic reasoning (<code>Audio-CoT</code>, <code>Audio-Reasoner</code>, <code>R1-AQA</code> <code>2503.11197</code>, <code>Omni-R1</code>) uncovered an anomaly rarely seen in text LLMs: <strong>letting an audio model write longer <code>&lt;think&gt;</code> chains often lowers accuracy</strong>. <strong>Step-Audio-R1</strong> (<code>2511.15848</code>) calls this <strong>Inverted Scaling</strong>, diagnosed as <strong>Textual Surrogate Reasoning (TSR)</strong> and cured via <strong>Acoustic-Driven Thinking (ATT)</strong>.</p>
 <p>Returning to <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav"><code>sarcasm_en_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">Use the WAV link above to download.</audio> (<em>"Oh great, you really nailed it!"</em>—<code>3.40 s</code> drawl, <code>109 Hz</code> flat pitch, leading sigh, and <code>380 ms</code> pause), compare two <code>&lt;think&gt;</code> traces side by side to watch long text erase acoustic truth:</p>
 <pre><code class="language-text">Input audio: sarcasm_en_ironic.wav (3.40 s, median f0 109 Hz, IQR 18 Hz, sigh + 380 ms pause)
-=============================================================================================
-[LEFT: TSR Drift &lt;think&gt; (Longer = Worse)]     | [RIGHT: ATT Grounded &lt;think&gt; (Audio-Locked)]
-1. Transcript: &quot;Oh great, you really nailed it!&quot;| 1. [0.0-3.4s] Words: &quot;Oh great, you really nailed it!&quot;
-2. &quot;Great&quot; and &quot;nailed it&quot; express strong      | 2. [0.0-0.6s] Audible leading sigh; duration 3.40 s
-   praise and clear satisfaction.              |    (2.74x slower than brisk sincere praise).
-3. The exclamation mark signals enthusiasm.    | 3. [0.7-3.4s] Pitch drops to 109 Hz with flat IQR
-4. (Step 150: audio attention drops &lt; 13%!)    |    (18 Hz) and a cold 380 ms mid-utterance pause.
-5. Self-reinforces its own written words       | 4. (Step audio attention stays &gt;= 45% throughout)
-   &quot;praise / satisfaction / enthusiasm&quot;...     | 5. Severe acoustic-lexical conflict -&gt; Deadpan
-6. (Step 500: audio attention falls to 1%!)    |    sarcasm!                            [PASS]
-7. Verdict: Sincere enthusiastic praise [FAIL] |
+======================================================================
+[Track 1 · TSR Drift &lt;think&gt; (Longer = Worse)]
+1. Transcript: &quot;Oh great, you really nailed it!&quot;
+2. &quot;Great&quot; and &quot;nailed it&quot; express strong praise and clear satisfaction.
+3. The exclamation mark signals enthusiasm.
+4. (Step 150: audio attention drops &lt; 13%!)
+5. Self-reinforces its own written words &quot;praise / satisfaction / enthusiasm&quot;...
+6. (Step 500: audio attention falls to 1%!)
+7. Verdict: Sincere enthusiastic praise                                          [FAIL]
+
+[Track 2 · ATT Grounded &lt;think&gt; (Audio-Locked)]
+1. [0.0-3.4s] Words: &quot;Oh great, you really nailed it!&quot;
+2. [0.0-0.6s] Audible leading sigh; duration 3.40 s (2.74x slower than brisk sincere praise).
+3. [0.7-3.4s] Pitch drops to 109 Hz with flat IQR (18 Hz) and a cold 380 ms mid-utterance pause.
+4. (Step audio attention stays &gt;= 45% throughout)
+5. Severe acoustic-lexical conflict -&gt; Deadpan sarcasm!                          [PASS]
 </code></pre>
 <h3 id="sec-7-4-2">7.4.2 Attention-Dilution Master Equation &amp; the Inverted-Scaling Peak</h3>
 <p>Think of the audio prefix as $T_a$ spectrogram evidence cards on a desk. Every <code>&lt;think&gt;</code> text token stacks one more same-modality note card onto the desk—and accumulating self-written notes creates a <strong>self-echo boost ($\lambda_{\mathrm{echo}} s$)</strong>. At step $s$, $T_a$ audio keys (baseline logit <code>0</code>) compete against $s$ text keys (modality affinity $\Delta_{\mathrm{mod}} + \lambda_{\mathrm{echo}} s$) inside Softmax, giving step attention $A_{\mathrm{aud}}(s)$ and chain mean $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$ (calibrated across this chapter at $T_a=200,\; \Delta_{\mathrm{mod}}=1.6,\; \lambda_{\mathrm{echo}}=0.004$, <code>E07-10</code>):</p>
@@ -811,7 +816,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_multistream-omni-architectures.html">← Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

@@ -101,7 +101,7 @@
   <rect x="812.48" y="180" width="128.57" height="36.4" fill="#FDF3E2" rx="5"/>
   <rect x="812.48" y="211.4" width="128.57" height="5" fill="#FDF3E2"/>
   <line x1="812.48" y1="216.4" x2="941.05" y2="216.4" stroke="#E5BE84" stroke-width="0.85"/>
-  <text x="876.77" y="191.16" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="876.77" dy="0">目标语 Mimi 码</tspan><tspan x="876.77" dy="14.08">本流</tspan></text>
+  <text x="876.77" y="191.16" font-size="11" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="876.77" dy="0">目标语 Mimi</tspan><tspan x="876.77" dy="14.08">码本流</tspan></text>
   <text x="818.98" y="227.15" font-size="10.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="818.98" dy="0">同步 12.5 Hz 8 码本</tspan></text>
   <rect x="964.05" y="179" width="141.95" height="67" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.35"/>
   <rect x="965.05" y="180" width="139.95" height="23" fill="#E7F4EE" rx="5"/>

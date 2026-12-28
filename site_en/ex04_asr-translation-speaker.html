@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Workbook · Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -399,14 +399,19 @@ window.MathJax = {
 </ol>
 <details class="tutorial-disclosure">
 <summary>100-Point System Design Rubric & Reference Architecture</summary>
-<pre><code class="language-text">[16 kHz Meeting Stream] -&gt; [Neural VAD Silence Gate] -+-&gt; [Streaming Sortformer / DiariZen Arrival-Order Diarization] -+
-                                                      +-&gt; [Streaming TDT / 12.5 Hz LLM-ASR + TCPGen Hotword Trie]      |
-                                                                       |                                               v
-                                                                       v                                    [Timestamp Alignment]
-                                                           [Post-ASR Text: LCP(W=4,m=2) + Stutter Filter + DF-ITN] -&gt; [Stable Captions]
-                                                                       |
-                                                                       v
-                                                           [AlignAtt / EMMA Adaptive Simul-ST (LAAL &lt;= 1.8 s)] ----&gt; [Live Translation]
+<pre><code class="language-text">[16 kHz Meeting Stream] -&gt; [Neural VAD Silence Gate] -+-&gt; [Streaming Sortformer / DiariZen
+                                                      |    Arrival-Order Diarization]
+                                                      |             |
+                                                      |             v
+                                                      |    [Timestamp Alignment (speaker IDs)]
+                                                      |             | (merged with ASR word times)
+                                                      +-&gt; [Streaming TDT / 12.5 Hz LLM-ASR
+                                                           + TCPGen Hotword Trie]
+                                                                    |        v
+        [Post-ASR Text: LCP(W=4,m=2) + Stutter Filter + DF-ITN] -&gt; [Stable Captions]
+                                                                    |
+                                                                    v
+        [AlignAtt / EMMA Adaptive Simul-ST (LAAL &lt;= 1.8 s)] ------&gt; [Live Translation]
 </code></pre>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Grading Dimension / Points)"><table>
 <thead>
@@ -460,7 +465,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex03_neural-codecs-tokenizers.html">← Workbook · Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="ex05_tts-speech-generation.html">Workbook · Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

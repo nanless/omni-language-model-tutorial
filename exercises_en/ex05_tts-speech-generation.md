@@ -323,13 +323,14 @@ A customer-support and interactive podcast platform must deploy a zero-shot stre
 
 ```text
 [Upstream LLM 40 tok/s] -+-> [Display Stream: keep Markdown / JSON / tables intact]
-                         +-> [Speech Stream: forbidden_tokens(-inf) + WFST/PolyNorm + g2pW candidate mask]
-                                          | (buffer 2-3 tokens = 50-75 ms to start)
-                                          v
-[3s Authorized Voice Registry + Blocklist] -> [Bidirectional TTS: Qwen3-TTS-12Hz (Code2Wav) or CosyVoice 3 0.5B (Chunked CFM)]
-                                          | (step entropy + RAS guard, causal waveform emission)
-                                          v
-                                   [Streaming Imperceptible Watermark + OLA Cross-Fade] -> [WebRTC / PCM Output]
+                         +-> [Speech Stream: forbidden_tokens(-inf) + WFST/PolyNorm
+                                             + g2pW candidate mask]
+                                        | (buffer 2-3 tokens = 50-75 ms to start)
+                                        v
+[3s Voice Registry + Blocklist] -(spk)-> [Bidirectional TTS: Qwen3-TTS-12Hz / CosyVoice 3 0.5B]
+                                        | (step entropy + RAS guard, causal waveform)
+                                        v
+               [Streaming Imperceptible Watermark + OLA Cross-Fade] -> [WebRTC / PCM Output]
 ```
 
 | Grading Dimension | Points | Full-Credit Criteria |

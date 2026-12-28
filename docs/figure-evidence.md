@@ -6,7 +6,7 @@
 
 ## 怎样复查
 
-当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图；`figure_en_translations.json` 含 `3,820` 条 `exact` 词条）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `54` 项领域真值预言机）、**2,930 项实时 SHA-256 校验**、**6 张入口 SVG**（3 组中英文）以及 **92 对双语 SVG**（`45` 对教学示意图 + `47` 对原生双语架构图 `svg_arch_*.svg`，位于 `figures/svg/` 与 `figures_en/svg/`；`svg_en_translations.json` 含 `1,994` 条 `exact`、`6` 张 `svg_overrides` 与 `7` 张 `style_overrides`）。在仓库根目录运行以下命令：前四条核验编号 PNG、数值报告、入口 SVG 与版面排版，后两条分别负责 92 对双语 SVG 全量渲染校验与英文双语 SVG 幂等/无头浏览器边界校验。
+当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图；`figure_en_translations.json` 含 `3,820` 条 `exact` 词条）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `54` 项领域真值预言机）、**2,930 项实时 SHA-256 校验**、**6 张入口 SVG**（3 组中英文）以及 **92 对双语 SVG**（`45` 对教学示意图 + `47` 对原生双语架构图 `svg_arch_*.svg`，位于 `figures/svg/` 与 `figures_en/svg/`；`svg_en_translations.json` 含 `1,994` 条 `exact`、`7` 张 `svg_overrides` 与 `7` 张 `style_overrides`）。在仓库根目录运行以下命令：前四条核验编号 PNG、数值报告、入口 SVG 与版面排版，后两条分别负责 92 对双语 SVG 全量渲染校验与英文双语 SVG 幂等/无头浏览器边界校验。
 
 除逐图 JSON 报告外，[`reports/quant_part1_data.json`](../reports/quant_part1_data.json)（`44` 张）与 [`reports/quant_part2_data.json`](../reports/quant_part2_data.json)（`55` 张）按组归档全部 `99` 张定量图的聚合数值汇总与源码摘要。
 
@@ -43,7 +43,7 @@
 
 全书另配 **92 对双语 SVG**（**45 对**教学示意图 + **47 对**原生双语架构图 `svg_arch_*.svg`，中文位于 `figures/svg/`，英文位于 `figures_en/svg/`），由 [`scripts/svg_kit/`](../scripts/svg_kit/) 下 **14 个渲染脚本**（6 个教学脚本：`render_mvp_svgs.py`、`render_pedagogy_svgs.py`、`render_wave{2,3,4,5}_svgs.py`；以及 8 个原生双语架构图脚本：`render_arch_01..08_*.py`，统一经 [`scripts/svg_kit/build_all.py`](../scripts/svg_kit/build_all.py) 与共享布局原语 [`scripts/svg_kit/layouts.py`](../scripts/svg_kit/layouts.py)、[`scripts/svg_kit/arch_primitives.py`](../scripts/svg_kit/arch_primitives.py) 及无头核查 [`scripts/svg_kit/chrome_audit.py`](../scripts/svg_kit/chrome_audit.py) 调度）生成，无外部字体或网络依赖，均带 `role="img"`、`<title>` 与 `<desc>` 无障碍标记；同时在静态站 [`architectures.html`](../site/architectures.html)（单源 [`schema/architectures_ssot.json`](../schema/architectures_ssot.json)，59 件展品 / 12 大赛道）提供统一浏览与筛选入口。
 
-45 对教学示意图的英文版由 [`scripts/make_svgs_en.py`](../scripts/make_svgs_en.py) 基于词表 [`scripts/svg_en_translations.json`](../scripts/svg_en_translations.json)（`1,994` 条 `exact`、`6` 张 `svg_overrides` 与 `7` 张 `style_overrides`）确定性翻译并自动重排多行文本，47 对 `svg_arch_*.svg` 由 `render_arch_01..08_*.py` 原生双语产出并一同纳入校验；全量强制校验 1:1 文件名对齐、XML 格式完整与零残留中文/全角标点；运行 `--check` 做逐字节幂等比对，运行 `--chrome-audit` 启动无头 Chrome 通过真实 `getBBox()` 复查容器溢出与文本重叠。
+45 对教学示意图的英文版由 [`scripts/make_svgs_en.py`](../scripts/make_svgs_en.py) 基于词表 [`scripts/svg_en_translations.json`](../scripts/svg_en_translations.json)（`1,994` 条 `exact`、`7` 张 `svg_overrides` 与 `7` 张 `style_overrides`）确定性翻译并自动重排多行文本，47 对 `svg_arch_*.svg` 由 `render_arch_01..08_*.py` 原生双语产出并一同纳入校验；全量强制校验 1:1 文件名对齐、XML 格式完整与零残留中文/全角标点；运行 `--check` 做逐字节幂等比对，运行 `--chrome-audit` 启动无头 Chrome 通过真实 `getBBox()` 复查容器溢出与文本重叠。
 
 ## 定量图
 
@@ -228,7 +228,7 @@
 
 ## English
 
-This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language; `figure_en_translations.json`: `3,820` exact keys), **99 JSON reports** (`729` numeric paths, `54` domain oracles), **2,930 live SHA-256 checks**, **6 entry SVGs**, and **92 bilingual SVG pairs** (`45` pedagogical teaching SVGs + `47` native bilingual architecture SVGs `svg_arch_*.svg` under `figures/svg/` and `figures_en/svg/`; `svg_en_translations.json`: `1,994` exact keys / `6` `svg_overrides` / `7` `style_overrides`) to chapters, source functions, and reading boundaries.
+This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language; `figure_en_translations.json`: `3,820` exact keys), **99 JSON reports** (`729` numeric paths, `54` domain oracles), **2,930 live SHA-256 checks**, **6 entry SVGs**, and **92 bilingual SVG pairs** (`45` pedagogical teaching SVGs + `47` native bilingual architecture SVGs `svg_arch_*.svg` under `figures/svg/` and `figures_en/svg/`; `svg_en_translations.json`: `1,994` exact keys / `7` `svg_overrides` / `7` `style_overrides`) to chapters, source functions, and reading boundaries.
 
 Alongside the 99 per-figure JSON reports, [`reports/quant_part1_data.json`](../reports/quant_part1_data.json) (`44` figures) and [`reports/quant_part2_data.json`](../reports/quant_part2_data.json) (`55` figures) store the grouped quantitative data summaries.
 

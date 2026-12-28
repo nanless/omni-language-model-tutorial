@@ -285,17 +285,22 @@ Returning to [`sarcasm_en_ironic.wav`](../assets/audio/v2/scenes/sarcasm_en_iron
 
 ```text
 Input audio: sarcasm_en_ironic.wav (3.40 s, median f0 109 Hz, IQR 18 Hz, sigh + 380 ms pause)
-=============================================================================================
-[LEFT: TSR Drift <think> (Longer = Worse)]     | [RIGHT: ATT Grounded <think> (Audio-Locked)]
-1. Transcript: "Oh great, you really nailed it!"| 1. [0.0-3.4s] Words: "Oh great, you really nailed it!"
-2. "Great" and "nailed it" express strong      | 2. [0.0-0.6s] Audible leading sigh; duration 3.40 s
-   praise and clear satisfaction.              |    (2.74x slower than brisk sincere praise).
-3. The exclamation mark signals enthusiasm.    | 3. [0.7-3.4s] Pitch drops to 109 Hz with flat IQR
-4. (Step 150: audio attention drops < 13%!)    |    (18 Hz) and a cold 380 ms mid-utterance pause.
-5. Self-reinforces its own written words       | 4. (Step audio attention stays >= 45% throughout)
-   "praise / satisfaction / enthusiasm"...     | 5. Severe acoustic-lexical conflict -> Deadpan
-6. (Step 500: audio attention falls to 1%!)    |    sarcasm!                            [PASS]
-7. Verdict: Sincere enthusiastic praise [FAIL] |
+======================================================================
+[Track 1 · TSR Drift <think> (Longer = Worse)]
+1. Transcript: "Oh great, you really nailed it!"
+2. "Great" and "nailed it" express strong praise and clear satisfaction.
+3. The exclamation mark signals enthusiasm.
+4. (Step 150: audio attention drops < 13%!)
+5. Self-reinforces its own written words "praise / satisfaction / enthusiasm"...
+6. (Step 500: audio attention falls to 1%!)
+7. Verdict: Sincere enthusiastic praise                                          [FAIL]
+
+[Track 2 · ATT Grounded <think> (Audio-Locked)]
+1. [0.0-3.4s] Words: "Oh great, you really nailed it!"
+2. [0.0-0.6s] Audible leading sigh; duration 3.40 s (2.74x slower than brisk sincere praise).
+3. [0.7-3.4s] Pitch drops to 109 Hz with flat IQR (18 Hz) and a cold 380 ms mid-utterance pause.
+4. (Step audio attention stays >= 45% throughout)
+5. Severe acoustic-lexical conflict -> Deadpan sarcasm!                          [PASS]
 ```
 
 <a name="sec-7-4-2"></a>

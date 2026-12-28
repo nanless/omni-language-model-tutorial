@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="a81b374b0b6d">
+<meta name="tutorial-source-digest" content="a72d4e18aced">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 13 章 · 在线音频强化学习、流匹配策略优化与全双工对齐 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -802,10 +802,13 @@ $$</p>
 <li><strong>ZeRO-3 音频输出头红线</strong>：在 <code>ms-swift</code> 训练带解耦 Talker 音频头的全模态模型时，<strong>DeepSpeed ZeRO-3</strong> 遇条件跳过 Talker 极易触发跨卡 AllGather 死锁或梯度错位（完整 <code>ARCH-38</code> 拓扑与逐行源码解剖见 <a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2</a>）。只训 Thinker 须显式设 <code>ENABLE_AUDIO_OUTPUT=0</code>；联合微调 Talker 优先 <strong>DeepSpeed ZeRO-2</strong> 或 Megatron <code>EP</code> + 序列并行：</li>
 </ul>
 <pre><code class="language-text">Step t（DeepSpeed ZeRO-3 参数分片，Talker 权重跨 GPU 0 / GPU 1 切分）:
-  GPU 0（本批含语音回复）: Thinker前向 ─▶ 进入 Talker ─▶ 发起 AllGather(Talker_W) ─▶ 死等 GPU 1 集合通信...
-  GPU 1（本批纯文本回复）: Thinker前向 ─▶ 跳过 Talker ─▶ 直奔 Loss.backward()    ─▶ 发起 ReduceScatter(Thinker)
+  GPU 0（本批含语音回复）:
+      Thinker前向 ─▶ 进入 Talker ─▶ 发起 AllGather(Talker_W) ─▶ 死等 GPU 1 集合通信...
+  GPU 1（本批纯文本回复）:
+      Thinker前向 ─▶ 跳过 Talker ─▶ 直奔 Loss.backward()    ─▶ 发起 ReduceScatter(Thinker)
   结果: 两卡 NCCL 集合通信原语错位互锁，直至 NCCL Watchdog 超时崩溃！
-  解药: 联训 Talker 改用 DeepSpeed ZeRO-2（每卡保留完整权重免动态 AllGather）；仅训 Thinker 显式设 ENABLE_AUDIO_OUTPUT=0。
+  解药: 联训 Talker 改用 DeepSpeed ZeRO-2（每卡保留完整权重免动态 AllGather）；
+        仅训 Thinker 显式设 ENABLE_AUDIO_OUTPUT=0。
 </code></pre>
 <ul>
 <li><strong>差异化学习率底线（$\eta \lt  2/H$）</strong>：把局部损失想成曲率为 $H$ 的碗，步长超过 $2/H$ 时小球会在碗壁来回振铃飞出碗外发散（<code>E13-08</code> 中统一大步长会让高曲率 LLM 发散爆炸，按投影器/编码器/LLM 分层设 <code>0.08 / 0.015 / 0.004</code> 加梯度裁剪即可平滑收敛）。</li>
@@ -883,7 +886,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_multimodal-sft-and-preference.html">← 第 12 章 · 多模态指令微调、反遗忘防线与离线偏好优化</a><a href="14_streaming-serving-edge.html">第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a81b374b0b6d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>a72d4e18aced</code></div>
     </footer>
   </main>
   </div>

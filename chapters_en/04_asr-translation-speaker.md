@@ -93,11 +93,14 @@ Here $\ell_{\mathrm{end}}$ is the last character of prefix $\ell$ and $\ell \opl
 **Beam Width $B=2$ 3-Step Prefix Pruning Tree (Homophone Race)**: With dense homophones, prefix beam search retains only the top-$B$ total-probability prefixes at each frame and prunes all others immediately. Consider spoken `"to buy"` with per-frame core posteriors at $t=1$ (`two:0.45, to:0.40, too:0.15`), $t=2$ (`_:0.80, two:0.10, to:0.10`), and $t=3$ (`buy:0.70, by:0.20, _:0.10`). A lightweight language model leaves `"to buy"` and `"two buy"` unpenalized while multiplying rare `"too by"` by `0.1`:
 
 ```text
-t=1 expand:  "two"(0.45)  |  "to"(0.40)  |  "too"(0.15)  --> B=2 prune: keep "two"(0.45), "to"(0.40); drop "too"
-                  |              |
-t=2 absorb:  "two": P_b=0.36 + P_nb=0.045 = 0.405  |  "to": P_b=0.32 + P_nb=0.040 = 0.360  (blank & hold merge)
-                  |              |
-t=3 append:  "two buy"(0.2835) | "to buy"(0.2520) | "two by"(0.0810)  --> B=2 final: keep "two buy"/"to buy"
+t=1 expand: "two"(0.45) | "to"(0.40) | "too"(0.15)
+            --> B=2 prune: keep "two"(0.45), "to"(0.40); drop "too"
+                 |             |
+t=2 absorb: "two": P_b=0.36 + P_nb=0.045 = 0.405
+            "to" : P_b=0.32 + P_nb=0.040 = 0.360   (blank & hold merge into the same prefix)
+                 |             |
+t=3 append: "two buy"(0.2835) | "to buy"(0.2520) | "two by"(0.0810)
+            --> B=2 final: keep "two buy"/"to buy"
 ```
 
 This 3-step tree highlights two engineering principles. First, at $t=2$, paths `"two,_"` and `"two,two"` merge into one prefix `"two"`, stopping equivalent alignments from crowding out the beam. Second, low-probability `"too"` is pruned at $t=1$ so `"too by"` is never expanded at $t=3$. However, if noisy acoustics knock the true first word outside top-$B$ at $t=1$, no downstream LM can rescue it later—which is why production homophone-rich ASR sets $B \in [8, 16]$.
@@ -366,10 +369,12 @@ Here $r_w$ is speaking rate (words/s), $w_l$ counts tokens in language $l$, $u_{
 Translating speech live into text (S2TT) or speech (S2ST) through a classic `ASR → MT → TTS` cascade chains `3–5 s` of delay and erases original voice timbre. Modern simultaneous interpretation converges on two end-to-end paradigms: **non-autoregressive discrete units** (Meta `SeamlessStreaming`) and **multi-stream delayed autoregression** (Kyutai `Hibiki`, stepping source audio, target text, and 2-frame-staggered target speech in one `80 ms` backbone):
 
 ```text
-3-Stage Cascade:   [=== Wait for ASR (1.5s) ===]──>[MT (0.8s)]──>[TTS start (0.9s)]   Total lag 3-5 s
-Multi-Stream E2E:  Source audio   [a1][a2][a3][a4]... (80 ms/step)
-                   Target text        [t1][t2][t3]... (translate while listening)
-                   Target speech          [y1][y2]... (2-frame offset = 160 ms, preserves voice timbre)
+3-Stage Cascade:
+  [=== Wait for ASR (1.5s) ===]──>[MT (0.8s)]──>[TTS start (0.9s)]   Total lag 3-5 s
+Multi-Stream E2E:
+  Source audio   [a1][a2][a3][a4]... (80 ms/step)
+  Target text       [t1][t2][t3]... (translate while listening)
+  Target speech         [y1][y2]... (2-frame offset = 160 ms, preserves voice timbre)
 ```
 
 <a name="sec-4-3-2"></a>
@@ -389,14 +394,14 @@ $$
 
 Here $|\mathbf{X}|, |\mathbf{y}|, |\mathbf{y}^*|$ are source duration, hypothesis length, and reference length (`E04-12`, `E04-13`). Both classic `AL` slope definitions leak: hypothesis-based $\mathrm{AL}_{\mathrm{hyp}}$ drops below `0 s` on short hypotheses, whereas reference-based $\mathrm{AL}_{\mathrm{ref}}$ reports **`-4.25 s`** when over-generating `20` words at `0.5 s` each on a `10 s` source (`10`-word reference). `LAAL` seals both sides via $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|)/|\mathbf{X}|$, setting $\gamma^* = 20/10 = 2$ words/s and exposing the real **`+0.50 s`** positive lag.
 
-**German SOV → English SVO 6-Step Walkthrough: Wait-2 Wrong-Verb Guess vs. AlignAtt / EMMA Dynamic Wait**. Split a German verb-final clause into 6 chunks: `"Ich | gestern | im Café | einen Kaffee | getrunken | habe"` (literal order: `I | yesterday | in-the cafe | a coffee | drunk | have`). The main verb `getrunken` arrives only at chunk 5, whereas natural English SVO places the verb right after the subject: *"Yesterday at the cafe, I **drank** a coffee."* Trace how both policies diverge step by step:
+**German SOV → English SVO 6-Step Walkthrough: Wait-1 Wrong-Verb Guess vs. AlignAtt / EMMA Dynamic Wait**. Split a German verb-final clause into 6 chunks: `"Ich | gestern | im Café | einen Kaffee | getrunken | habe"` (literal order: `I | yesterday | in-the cafe | a coffee | drunk | have`). The main verb `getrunken` arrives only at chunk 5, whereas natural English SVO places the verb right after the subject: *"Yesterday at the cafe, I **drank** a coffee."* Trace how both policies diverge step by step:
 
-| Step | Incoming German Chunk (SOV) | Fixed Wait-2 Action & Emitted English | AlignAtt / EMMA Adaptive Action & Emitted English | Engineering Consequence |
+| Step | Incoming German Chunk (SOV) | Fixed Wait-1 Action & Emitted English | AlignAtt / EMMA Adaptive Action & Emitted English | Engineering Consequence |
 |---|---|---|---|---|
-| 1 | `Ich` | `READ` (buffers until $k=2$ chunks arrive) | `READ` (attention stays pinned on trailing edge) | Both wait; matched lag |
-| 2 | `gestern` | `WRITE` → `Yesterday` (reads 2, emits 1) | `WRITE` → `Yesterday,` (time frame stable) | Adaptive policy moves cleanly |
-| 3 | `im Café` | `WRITE` → `Yesterday at the cafe, I` | `WRITE` → `Yesterday at the cafe, I` (locative locked) | Both reach the subject slot |
-| 4 | `einen Kaffee` | `WRITE` → `…**ordered**` (**wrong-verb guess!**) | **`READ` (hold 1 chunk)** (object arrived, verb attention still stuck at tail) | **Wait-2 commits a wrong verb permanently** |
+| 1 | `Ich` | `WRITE` → `I` ($k=1$: emits one word per chunk read) | `READ` (attention stays pinned on trailing edge) | Wait-1 emits at once; adaptive policy waits one more step |
+| 2 | `gestern` | `WRITE` → `I yesterday` | `WRITE` → `Yesterday,` (time frame stable) | Both on track |
+| 3 | `im Café` | `WRITE` → `I yesterday at the cafe` | `WRITE` → `Yesterday at the cafe, I` (locative locked) | Both on track |
+| 4 | `einen Kaffee` | `WRITE` → `…**ordered**` (only 4 chunks seen; **wrong-verb guess!**) | **`READ` (hold 1 chunk)** (object arrived, verb attention still stuck at tail) | **Wait-1 is forced to guess the verb from this step on and commits it permanently** |
 | 5 | `getrunken` | `WRITE` → `…a coffee` (cannot retract `"ordered"`) | `WRITE` → `…**drank a coffee**` (flushes true verb + object at once) | **AlignAtt/EMMA clears the verb blind spot** |
 | 6 | `habe` | `WRITE` → period (mistranslation locked in) | `WRITE` → period (zero semantic error) | Waiting 1 extra chunk preserves full meaning |
 
@@ -531,13 +536,20 @@ Diarization and SOT transcribe *everyone* in a meeting. Smart earbuds, classroom
 - **Post-lock occlusion hold prevents dropouts when looking down**: In real classrooms and meetings, speakers glance down at notes, turn sideways, or rest a hand near their chin. Hard frame-by-frame lip gating chops speech into choppy Morse code. Production AV-TSE instead runs a **four-state streaming state machine** paired with an **online acoustic prototype**:
 
 ```text
-               Lip + Audio Sync (High ASD)              Face Occluded / Look-Down / Side Profile
- [1] Unlocked ──────────────────────────────> [2] Visual Lock ──────────────────────────> [3] Occlusion Hold
- (mute output)   update online voiceprint       |  ^        seamlessly extract via          |
-      ^          prototype e_online             |  └─── face returns & lips re-sync ────────┘
-      |          confirmed lips closed          v                                           |
-      └─────────── [4] Silence Release <─────── timeout with no lip sync & timbre mismatch ─┘
-                   (smoothly ramp gain to 0, killing bystander over-extraction)
+ [1] Unlocked ────(a)────> [2] Visual Lock ────(b)────> [3] Occlusion Hold
+ (mute output)               │  ▲                           │         │
+      ▲                      │  └────────────(c)────────────┘         │
+      │                      │(d)                                     │(e)
+      │                      ▼                                        │
+      └────(f)────── [4] Silence Release < ───────────────────────────┘
+                      (ramp gain smoothly to 0, killing bystander over-extraction)
+
+(a) lips and audio in sync (high ASD): update online voiceprint prototype e_online
+(b) face occluded / look-down / side profile: seamlessly extract via e_online
+(c) face returns and lips re-sync
+(d) confirmed lips closed (two-stage mouth-closed gate)
+(e) timeout with no lip sync and timbre mismatch
+(f) gain at zero: back to Unlocked
 ```
 
 Once in `[2] Visual Lock`, the engine extracts target speech while updating an online speaker prototype $\mathbf{e}_{\mathrm{online}}$ from high-confidence frames. If the face vanishes or turns away, state `[3] Occlusion Hold` seamlessly hands extraction to $\mathbf{e}_{\mathrm{online}}$ so sentences finish unbroken. Once the target clearly closes their mouth—or occlusion times out with an acoustic mismatch—state `[4] Silence Release` ramps gain smoothly to zero so bystanders never leak into ASR.

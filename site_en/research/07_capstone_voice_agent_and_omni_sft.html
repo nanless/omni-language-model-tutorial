@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -181,24 +181,36 @@ window.MathJax = {
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Every workshop enforces fail-closed verification. Replacing measured WAV JSON with hardcoded dummy dictionaries, launching <code>--omni</code> without <code>ws03</code> Talker shard stitching, or presenting offline simulations as verified hardware playback or human trials is rejected immediately by the rubric and CI gates.</p>
 </blockquote>
-<pre><code class="language-text">  [Real WAV Assets] assets/audio/v2/ (primary) ──▶ fallback assets/audio/real_voice/downloaded/ (18 x 16kHz PCM16)
+<pre><code class="language-text">  [Real WAV Assets] assets/audio/v2/ (primary)
+         │          └──▶ fallback assets/audio/real_voice/downloaded/ (18 x 16kHz PCM16)
          │
-         ├──▶ Workshop 1 (01_voice_agent_duplex) ── Sub-400 ms Full-Duplex Voice Agent + Async MCP
-         │      Input ─▶ BargeInFenceProcessor (upstream barge-in / event_id dedup / GenerationFence)
+         ├──▶ Workshop 1 (01_voice_agent_duplex)
+         │      Sub-400 ms Full-Duplex Voice Agent + Async MCP
+         │      Input ─▶ BargeInFenceProcessor
+         │                 (upstream barge-in / event_id dedup / GenerationFence)
          │                   └─▶ LLM + Loopback MCP (0.35 s / 3.0 s filler heartbeat)
-         │                         └─▶ AssistantTurnAssembler (downstream streaming assembly / word timings / item_id)
-         │                               └─▶ TTS ─▶ Single-clock stereo forensics (ERLE&gt;=20dB + 300-400ms grey zone)
+         │                         └─▶ AssistantTurnAssembler
+         │                               (downstream streaming assembly / word timings / item_id)
+         │                               └─▶ TTS ─▶ Single-clock stereo forensics
+         │                                     (ERLE&gt;=20dB + 300-400ms grey zone)
          │
-         ├──▶ Workshop 2 (02_codec_eval_and_redlines) ── Codec Probes, Bilingual MER &amp; Four-Red-Lines CI
-         │      Real WAV ─▶ 4-tone f0 cents / 4-8kHz fricatives / SI-SDR + pinned MER/CER/WER word diff
-         │                   └─▶ Measured JSON ─▶ Four Red Lines + Gate 5 SBOM automated fail-closed audit
+         ├──▶ Workshop 2 (02_codec_eval_and_redlines)
+         │      Codec Probes, Bilingual MER &amp; Four-Red-Lines CI
+         │      Real WAV ─▶ 4-tone f0 cents / 4-8kHz fricatives / SI-SDR
+         │                  + pinned MER/CER/WER word diff
+         │                   └─▶ Measured JSON
+         │                         ─▶ Four Red Lines + Gate 5 SBOM automated fail-closed audit
          │
-         ├──▶ Workshop 3 (03_omni_sft_data_and_lora) ── Bilingual Curation, Anti-Forgetting SFT &amp; Talker Stitching
+         ├──▶ Workshop 3 (03_omni_sft_data_and_lora)
+         │      Bilingual Curation, Anti-Forgetting SFT &amp; Talker Stitching
          │      Real WAV dir ─▶ PCM16 clipping / SNR / 16x8 MinHash / 4-layer license ledger
-         │                   └─▶ 0% vs 50% text replay backprop ─▶ v0-*/checkpoint-N resolver &amp; Talker+Token2Wav stitch
+         │                   └─▶ 0% vs 50% text replay backprop
+         │                         ─▶ v0-*/checkpoint-N resolver &amp; Talker+Token2Wav stitch
          │
-         └──▶ Workshop 4 (04_streaming_edge_and_safety) ── Streaming Capacity, Edge Fallback, Watermarks &amp; E-Stop
-                Hop RTF_hop / KV-FP8 VRAM ledger + spread/latent watermark RVQ wash + PartialSpoof/McAdams + AV/E-stop
+         └──▶ Workshop 4 (04_streaming_edge_and_safety)
+                Streaming Capacity, Edge Fallback, Watermarks &amp; E-Stop
+                Hop RTF_hop / KV-FP8 VRAM ledger + spread/latent watermark RVQ wash
+                + PartialSpoof/McAdams + AV/E-stop
 </code></pre>
 <h3 id="sec-1-2">1.2 Workshop Directory, Chapter Links &amp; Hardware Tiers</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Workshop / Code Directory)"><table>
@@ -627,7 +639,7 @@ CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_stitched \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>

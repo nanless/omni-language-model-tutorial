@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b76bdacc59b5">
+<meta name="tutorial-source-digest" content="9e536c5a8d7a">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -194,7 +194,7 @@ window.MathJax = {
 <p>Over the previous fourteen chapters, we built, aligned, and optimized omni speech models from H100 clusters down to smartphones. In speech engineering, however, <strong>a distorted benchmark is more dangerous than no benchmark at all</strong>. This chapter opens with <strong>five real review-room post-mortems</strong>, then builds a complete defense covering anti-contamination splits, objective metric kernels, a unified 3D Pareto coordinate system, four-layer license auditing, and hard-constraint selection:</p>
 <ol>
 <li><strong>Incident 1 · Normalizer fabricates a <code>0%</code> perfect score (<a href="#sec-15-3-2">§15.3.2</a>)</strong>: A banking caller says <em>"No, wire five hundred"</em>, and the model transcribes <em>"No wire, five hundred"</em>—the exact opposite instruction. Whisper's normalizer strips commas and awards <strong><code>0.00%</code> WER</strong>; conversely, normalizing only the hypothesis explodes the score by <strong><code>+68 pp</code></strong>.</li>
-<li><strong>Incident 2 · <code>SIM-r</code> coloration beats the true winner (<a href="#sec-15-3-3">§15.3.3</a>)</strong>: A lossy codec strips away half the speaker's real voice yet re-encodes the reference too. Shared electronic coloration lets the worse model beat a high-fidelity rival by <strong><code>+0.06</code></strong> on <code>SIM-r</code>.</li>
+<li><strong>Incident 2 · <code>SIM-r</code> coloration beats the true winner (<a href="#sec-15-3-3">§15.3.3</a>)</strong>: A lossy codec strips away half the speaker's real voice yet re-encodes the reference too. Shared electronic coloration lets the worse model beat a high-fidelity rival by <strong><code>+0.07</code></strong> on <code>SIM-r</code>.</li>
 <li><strong>Incident 3 · An MIT shell hides NC training data (<a href="#sec-15-5">§15.5</a>)</strong>: A repository displays an MIT badge at the root, yet legal review uncovers non-commercial <code>Emilia</code> shards in pretraining or NC dependencies like <code>InsightFace</code> and <code>MuQ-MuLan</code>, blocking launch overnight.</li>
 <li><strong>Incident 4 · Small-sample FAD kills a strong candidate (<a href="#sec-15-7-3">§15.7.3</a>)</strong>: Computing naive Fréchet Audio Distance on just <code>40</code> clips inflates the score by over <strong><code>200%</code></strong> from finite-sample variance alone, rejecting a superior checkpoint.</li>
 <li><strong>Incident 5 · Celebrating coin-flip noise in blind arenas (<a href="#sec-15-7-1">§15.7.1</a>)</strong>: A team claims first place after leading by a dozen Elo points across 600 pairwise votes—ignoring a ~90-point 95% confidence interval wider than random coin-flip jitter.</li>
@@ -632,18 +632,26 @@ $$</p>
 <li><strong>Y-Axis · Semantic &amp; Tool-Use Intelligence</strong>: Cross-modal reasoning, zero "speech tax" on long-chain logic, multi-turn memory, and strict tool reliability $\mathrm{pass}^k$.</li>
 <li><strong>Z-Axis · Interactive Streaming Latency</strong>: Hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$, first-audio <code>TTFA</code>, barge-in stop latency, and natural L0–L2 full-duplex flow.</li>
 </ul>
-<pre><code class="language-text">          Y-Axis: Semantic Intelligence &amp; Zero Speech Tax (High)
-          ^
-          |   [A] Cascade Pipeline (Top text IQ, loses prosody, slow 700-1500ms TTFA)
-          |   [B] Encoder + Adapter (High semantic + native hearing, cannot speak)
-          |
-          |              * [E] Thinker-Talker (3D balanced workhorse: zero tax + 210-250ms + L1/L2-TDM)
-          |
-          +------------------------------------------------&gt; X-Axis: Perceptual Fidelity (High)
-         /         [C] Single-Stream AR (Simple native voice, single-codebook ceiling)   [F] Continuous Latent / Diffusion
-        /                                                                               (Top audio &amp; editing, multi-step latency)
-       v           [D] Multi-Stream / Time-Depth AR (Ultra-fast 160-250ms L2 duplex, rigid clock limits deep thought)
-    Z-Axis: Real-Time Interactive Agility (Fast)
+<pre><code class="language-text">  Y-Axis: Semantic Intelligence &amp; Zero Speech Tax (High)
+  ^
+  |   [A] Cascade Pipeline
+  |   [B] Encoder + Adapter
+  |
+  |              * [E] Thinker-Talker
+  |
+  +------------------------------------------------&gt; X-Axis: Perceptual Fidelity (High)
+ /         [C] Single-Stream AR        [F] Continuous Latent / Diffusion
+/
+v        [D] Multi-Stream / Time-Depth AR
+Z-Axis: Real-Time Interactive Agility (Fast)
+
+Position notes:
+  [A] Top text IQ, loses prosody, slow 700-1500ms TTFA
+  [B] High semantic + native hearing, cannot speak
+  [E] 3D balanced workhorse: zero tax + 210-250ms + L1/L2-TDM
+  [C] Simple native voice, single-codebook ceiling
+  [F] Top audio &amp; editing, multi-step latency
+  [D] Ultra-fast 160-250ms L2 duplex, rigid clock limits deep thought
 </code></pre>
 <p>Placing all six paradigms inside this 3D Pareto frontier clarifies each architecture's non-dominated niche and primary trade-off:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Paradigm (Ch. 1 Anchor) / Flagship Systems)"><table>
@@ -863,7 +871,7 @@ $$</p>
 <td><strong>A. Low-latency voice support</strong> (<code>E15-12</code> S1)</td>
 <td>Commercial, TTFA $\le 400\ \mathrm{ms}$, $\le 0.08\ \mathrm{USD/min}$, task $\ge 70\%$</td>
 <td>Rejects pricy APIs, PSTN cascade, NC <code>Freeze-Omni</code></td>
-<td><strong><code>gemini-live-1</code></strong> / <strong><code>gpt-live-1.2</code></strong> / <strong>FP8 <code>vLLM-Omni</code></strong></td>
+<td><strong><code>gemini-live-1</code></strong> / <strong><code>gpt-live-1.1</code></strong> / <strong>FP8 <code>vLLM-Omni</code></strong></td>
 <td>FDB v3 + $\tau^3$-Voice + JSON schema + swapped judge</td>
 </tr>
 <tr>
@@ -1106,7 +1114,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_streaming-serving-edge.html">← Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>b76bdacc59b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>9e536c5a8d7a</code></div>
     </footer>
   </main>
   </div>
