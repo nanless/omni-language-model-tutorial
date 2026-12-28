@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 670" width="1040" height="670" role="img" aria-label="6-Stage Queue epoch_id Atomic Flush &amp; 28.0 s Airline Rebooking Matrix">
+  <title>6-Stage Queue epoch_id Atomic Flush &amp; 28.0 s Airline Rebooking Matrix</title>
+  <desc>Guide: &lt; 5 ms epoch_id++ queue flush + SAGA compensation (left) and 28.0 s airline rebooking comparison + TEN L08 notice (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="668.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">6-Stage Queue epoch_id Atomic Flush &amp; 28.0 s Airline Rebooking Matrix</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: &lt; 5 ms epoch_id++ queue flush + SAGA compensation (left) and 28.0 s airline rebooking comparison + TEN L08 notice (right)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="466" height="486" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="464" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="21" y1="103.5" x2="485" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. 6-Stage Queue epoch_id Atomic Flush (&lt; 5 ms)</text>
+  <rect x="371.33" y="81" width="106.67" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="424.67" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">epoch++ &amp; SAGA</text>
+  <rect x="30" y="114.5" width="248" height="46" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.2"/>
+  <text x="38" y="129.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Q1: Mic PCM Queue</text>
+  <text x="38" y="147.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">epoch=8 (new)</text>
+  <line x1="154" y1="161.5" x2="154" y2="171" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="30" y="172.5" width="248" height="46" fill="#E6F4F5" rx="5" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="38" y="187.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Q2: AEC Ref Ring Buffer</text>
+  <text x="38" y="205.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">epoch=8 (pass)</text>
+  <line x1="154" y1="219.5" x2="154" y2="229" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="30" y="230.5" width="248" height="46" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="38" y="245.5" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Q3: ASR / sVAD Queue</text>
+  <text x="38" y="263.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">epoch=7 -&gt; DROP</text>
+  <line x1="154" y1="277.5" x2="154" y2="287" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="30" y="288.5" width="248" height="46" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="38" y="303.5" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Q4: Thinker Gen Queue</text>
+  <text x="38" y="321.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">epoch=7 -&gt; DROP</text>
+  <line x1="154" y1="335.5" x2="154" y2="345" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="30" y="346.5" width="248" height="46" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="38" y="361.5" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Q5: Talker Synth Queue</text>
+  <text x="38" y="379.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">epoch=7 -&gt; DROP</text>
+  <line x1="154" y1="393.5" x2="154" y2="403" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="30" y="404.5" width="248" height="46" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="38" y="419.5" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Q6: DAC Player Ring</text>
+  <text x="38" y="437.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">epoch=7 -&gt; FLUSH</text>
+  <rect x="300" y="128.5" width="176" height="152" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.3"/>
+  <text x="388" y="146.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Barge-in Triggered</text>
+  <rect x="310" y="158.5" width="156" height="26" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="388" y="171.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">atomic: epoch_id 7 -&gt; 8</text>
+  <text x="309" y="197.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="309" dy="0">Every stage checks</tspan><tspan x="309" dy="12.35">pkt.epoch &lt; cur_epoch in O</tspan><tspan x="309" dy="12.35">(1) lock-free; flushes all</tspan><tspan x="309" dy="12.35">stale packets across Q3-Q6</tspan><tspan x="309" dy="12.35">in &lt; 5 ms.</tspan></text>
+  <line x1="300" y1="220.5" x2="289" y2="220.5" stroke="#B42318" stroke-width="1.6" stroke-dasharray="4,2"/>
+  <line x1="289" y1="253.5" x2="289" y2="427.5" stroke="#B42318" stroke-width="1.6" stroke-dasharray="4,2"/>
+  <line x1="289" y1="253.5" x2="280" y2="253.5" stroke="#B42318" stroke-width="1.5" marker-end="url(#arrow-arch-interrupt)"/>
+  <line x1="289" y1="311.5" x2="280" y2="311.5" stroke="#B42318" stroke-width="1.5" marker-end="url(#arrow-arch-interrupt)"/>
+  <line x1="289" y1="369.5" x2="280" y2="369.5" stroke="#B42318" stroke-width="1.5" marker-end="url(#arrow-arch-interrupt)"/>
+  <line x1="289" y1="427.5" x2="280" y2="427.5" stroke="#B42318" stroke-width="1.5" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="300" y="302.5" width="176" height="152" fill="#F3FAF6" rx="6" stroke="#1F6F4A" stroke-width="1.25"/>
+  <text x="388" y="320.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sync SAGA Compensation</text>
+  <rect x="310" y="332.5" width="156" height="26" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="388" y="345.5" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Cancel / Compensate Tx</text>
+  <text x="309" y="371.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="309" dy="0">Fires cancel/compensate</tspan><tspan x="309" dy="12.35">events to tool workers</tspan><tspan x="309" dy="12.35">alongside audio flush (e.g.,</tspan><tspan x="309" dy="12.35">releasing seat holds) to</tspan><tspan x="309" dy="12.35">prevent phantom orders.</tspan></text>
+  <line x1="388" y1="281.5" x2="388" y2="300.5" stroke="#1F6F4A" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arrow-arch-control)"/>
+  <rect x="30" y="460.5" width="446" height="68" fill="#FAF8F3" rx="5" stroke="#DBD5C7" stroke-width="0.95"/>
+  <text x="38" y="473.3" font-size="9.6" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Why epoch_id tags instead of queue.clear()? In-flight frames already popped</tspan><tspan x="38" dy="12.67">by workers bypass clear(); stamping every packet with epoch_id makes</tspan><tspan x="38" dy="12.67">consumer-side drops atomic.</tspan></text>
+  <rect x="500" y="74.5" width="520" height="486" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="501" y="75.5" width="518" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="501" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="510" y="89.5" font-size="10.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. 28.0 s Airline Rebooking: 4 Architectures &amp; Compliance</text>
+  <rect x="927.02" y="81" width="84.98" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="969.51" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">28.0 s Case</text>
+  <rect x="510" y="114.5" width="126" height="28" fill="#F0EEF9" rx="3.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="573" y="128.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Architecture</text>
+  <rect x="638" y="114.5" width="76" height="28" fill="#F0EEF9" rx="3.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="676" y="128.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">TTFA</text>
+  <rect x="716" y="114.5" width="92" height="28" fill="#F0EEF9" rx="3.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="762" y="128.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Tool Use</text>
+  <rect x="810" y="114.5" width="102" height="28" fill="#F0EEF9" rx="3.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="861" y="128.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Barge-in</text>
+  <rect x="914" y="114.5" width="94" height="28" fill="#F0EEF9" rx="3.5" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="961" y="128.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Order Risk</text>
+  <rect x="510" y="148.5" width="126" height="60" fill="#FAF8F3" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="573" y="172.51" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="573" dy="0">1. Cascade</tspan><tspan x="573" dy="11.97">ASR+LLM+TTS</tspan></text>
+  <rect x="638" y="148.5" width="76" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="676" y="178.5" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="676" dy="0">460/680 ms</tspan></text>
+  <rect x="716" y="148.5" width="92" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="762" y="172.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="762" dy="0">Sync /</tspan><tspan x="762" dy="11.97">Semi-async</tspan></text>
+  <rect x="810" y="148.5" width="102" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="861" y="178.5" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="861" dy="0">Stop 190-290 ms</tspan></text>
+  <rect x="914" y="148.5" width="94" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="961" y="172.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="961" dy="0">Lowest</tspan><tspan x="961" dy="11.97">(Full Audit)</tspan></text>
+  <rect x="510" y="214.5" width="126" height="60" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="573" y="238.51" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="573" dy="0">2. Half-Duplex Native</tspan><tspan x="573" dy="11.97">Thinker+Stream TTS</tspan></text>
+  <rect x="638" y="214.5" width="76" height="60" fill="#F3FAF6" rx="4" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="676" y="244.5" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="676" dy="0">310/490 ms</tspan></text>
+  <rect x="716" y="214.5" width="92" height="60" fill="#F3FAF6" rx="4" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="762" y="238.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="762" dy="0">Async MCP</tspan><tspan x="762" dy="11.97">+xgrammar</tspan></text>
+  <rect x="810" y="214.5" width="102" height="60" fill="#F3FAF6" rx="4" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="861" y="244.5" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="861" dy="0">&lt;15 ms Rollback</tspan></text>
+  <rect x="914" y="214.5" width="94" height="60" fill="#F3FAF6" rx="4" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="961" y="238.51" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="961" dy="0">Lowest</tspan><tspan x="961" dy="11.97">(Best Overall)</tspan></text>
+  <rect x="510" y="280.5" width="126" height="60" fill="#FDF3E2" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="573" y="304.51" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="573" dy="0">3. End-to-End</tspan><tspan x="573" dy="11.97">Full-Duplex</tspan></text>
+  <rect x="638" y="280.5" width="76" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="676" y="310.5" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="676" dy="0">170-240 ms</tspan></text>
+  <rect x="716" y="280.5" width="92" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="762" y="304.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="762" dy="0">Weak Tool</tspan><tspan x="762" dy="11.97">(Drift on BI)</tspan></text>
+  <rect x="810" y="280.5" width="102" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="861" y="310.5" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="861" dy="0">Native &lt;200 ms</tspan></text>
+  <rect x="914" y="280.5" width="94" height="60" fill="#FFFFFF" rx="4" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="961" y="304.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="961" dy="0">Med-High</tspan><tspan x="961" dy="11.97">(No Tx Lock)</tspan></text>
+  <rect x="510" y="346.5" width="126" height="60" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="573" y="370.51" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="573" dy="0">4. Dual-Brain</tspan><tspan x="573" dy="11.97">Two-Track</tspan></text>
+  <rect x="638" y="346.5" width="76" height="60" fill="#F2FAFB" rx="4" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="676" y="376.5" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="676" dy="0">240/380 ms</tspan></text>
+  <rect x="716" y="346.5" width="92" height="60" fill="#F2FAFB" rx="4" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="762" y="370.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="762" dy="0">Async Brain+</tspan><tspan x="762" dy="11.97">Fast Filler</tspan></text>
+  <rect x="810" y="346.5" width="102" height="60" fill="#F2FAFB" rx="4" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="861" y="370.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="861" dy="0">Stop 200-280 ms</tspan><tspan x="861" dy="11.97">(&lt;5 ms ctrl)</tspan></text>
+  <rect x="914" y="346.5" width="94" height="60" fill="#F2FAFB" rx="4" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="961" y="370.51" font-size="9.5" fill="#333E4A" font-weight="500" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="961" dy="0">Low</tspan><tspan x="961" dy="11.97">(SAGA Guard)</tspan></text>
+  <rect x="510" y="416.5" width="500" height="128" fill="#FFF6F5" rx="6" stroke="#B42318" stroke-width="1.3"/>
+  <text x="520" y="432.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Compliance Notice: TEN Framework License</text>
+  <rect x="913.75" y="424" width="88.25" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="957.88" y="432.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Non-OSI L08</text>
+  <text x="520" y="451.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="520" dy="0">28.0 s rebooking trace: 5.0-10.5 s query uses fast filler; 16.0-28.0 s user change triggers</tspan><tspan x="520" dy="12.16">&lt; 5 ms ctrl flush &amp; SAGA rollback.</tspan><tspan x="520" dy="12.16">Compliance: TEN Framework / TEN-VAD add Non-OSI L08 clauses; review legally.</tspan><tspan x="520" dy="12.16">Orchestration: LiveKit (Apache-2.0)/Pipecat (BSD-2-Clause); VAD: Silero (MIT)</tspan><tspan x="520" dy="12.16">/FireRedVAD (Apache-2.0).</tspan></text>
+  <rect x="20" y="572.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="581" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="586.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="175.97" y="581" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="191.97" y="586.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="306.96" y="581" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="322.96" y="586.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="431.45" y="581" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="447.45" y="586.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="540.55" y1="586.5" x2="561.55" y2="586.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="566.55" y="586.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="654.59" y1="586.5" x2="675.59" y2="586.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="680.59" y="586.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="829.73" y1="586.5" x2="850.73" y2="586.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="855.73" y="586.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="610.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#92CCB1" stroke-width="1.2"/>
+  <rect x="20" y="610.5" width="4.5" height="45.2" fill="#1F6F4A" rx="2"/>
+  <text x="34" y="625.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Production floor: Missing epoch_id leaves stale playback ghosts; missing SAGA causes phantom bookings on barge-in; check L08 Non-OSI terms before</tspan><tspan x="34" dy="14.9">commercial use.</tspan></text>
+</svg>

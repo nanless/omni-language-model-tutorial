@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 707" width="1040" height="707" role="img" aria-label="Moshi Dual-Stream 3-Beat Grid Stepping &amp; 3 Full-Duplex Paradigms">
+  <title>Moshi Dual-Stream 3-Beat Grid Stepping &amp; 3 Full-Duplex Paradigms</title>
+  <desc>Guide: Moshi 80 ms/beat parallel grid &amp; Depth Transformer (top) vs Parallel, TDM, and Codec-Free Continuous paradigms (bottom)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="705.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Moshi Dual-Stream 3-Beat Grid Stepping &amp; 3 Full-Duplex Paradigms</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Moshi 80 ms/beat parallel grid &amp; Depth Transformer (top) vs Parallel, TDM, and Codec-Free Continuous paradigms (bottom)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1000" height="294" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="998" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="21" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. Moshi Dual-Stream 3-Beat Grid (12.5 Hz · 80 ms/beat) &amp; Depth Transformer</text>
+  <rect x="875.72" y="81" width="136.28" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="943.86" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Helium 7B · No GRPO</text>
+  <rect x="30" y="112.5" width="562" height="240" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="0.95"/>
+  <rect x="194" y="120.5" width="126.67" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="0.9"/>
+  <text x="257.33" y="131.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Beat t = 1 (80 ms)</text>
+  <rect x="326.67" y="120.5" width="126.67" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="0.9"/>
+  <text x="390" y="131.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Beat t = 2 (160 ms)</text>
+  <rect x="459.33" y="120.5" width="126.67" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="0.9"/>
+  <text x="522.67" y="131.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Beat t = 3 (240 ms)</text>
+  <rect x="38" y="149.5" width="148" height="44" fill="#E6F4F5" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="112" y="165.8" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="112" dy="0">User Audio</tspan><tspan x="112" dy="11.4">Mimi 8-RVQ</tspan></text>
+  <rect x="194" y="149.5" width="126.67" height="44" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="257.33" y="163.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>U</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">[q=1..8]</tspan></text>
+  <text x="257.33" y="180.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">User frame 1</text>
+  <rect x="326.67" y="149.5" width="126.67" height="44" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="390" y="163.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>U</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">[q=1..8]</tspan></text>
+  <text x="390" y="180.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Live listening</text>
+  <rect x="459.33" y="149.5" width="126.67" height="44" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="522.67" y="163.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>U</tspan><tspan dy="2.38" font-size="75%">3</tspan><tspan dy="-2.38">[q=1..8]</tspan></text>
+  <text x="522.67" y="180.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Live barge-in</text>
+  <rect x="38" y="199.5" width="148" height="44" fill="#F0EEF9" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="112" y="215.8" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="112" dy="0">Inner Monologue</tspan><tspan x="112" dy="11.4">System Text</tspan></text>
+  <rect x="194" y="199.5" width="126.67" height="44" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="257.33" y="213.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>T</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">: &lt;PAD&gt;/tok</tspan></text>
+  <text x="257.33" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Text anchor 1</text>
+  <rect x="326.67" y="199.5" width="126.67" height="44" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="390" y="213.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>T</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">: Text tok</tspan></text>
+  <text x="390" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Semantic word 2</text>
+  <rect x="459.33" y="199.5" width="126.67" height="44" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="522.67" y="213.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>T</tspan><tspan dy="2.38" font-size="75%">3</tspan><tspan dy="-2.38">: Text tok</tspan></text>
+  <text x="522.67" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Plan beat 3</text>
+  <rect x="38" y="249.5" width="148" height="44" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="112" y="265.8" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="112" dy="0">Sys Semantic</tspan><tspan x="112" dy="11.4">q=1 (Delay 0)</tspan></text>
+  <rect x="194" y="249.5" width="126.67" height="44" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="257.33" y="263.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">[q=1]</tspan></text>
+  <text x="257.33" y="280.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>0-delay w/ T</tspan><tspan dy="2.38" font-size="75%">1</tspan></text>
+  <rect x="326.67" y="249.5" width="126.67" height="44" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="390" y="263.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">[q=1]</tspan></text>
+  <text x="390" y="280.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>0-delay w/ T</tspan><tspan dy="2.38" font-size="75%">2</tspan></text>
+  <rect x="459.33" y="249.5" width="126.67" height="44" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="522.67" y="263.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">3</tspan><tspan dy="-2.38">[q=1]</tspan></text>
+  <text x="522.67" y="280.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>0-delay w/ T</tspan><tspan dy="2.38" font-size="75%">3</tspan></text>
+  <rect x="38" y="299.5" width="148" height="44" fill="#FDF3E2" rx="4.5" stroke="#B87314" stroke-width="1.05"/>
+  <text x="112" y="315.8" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="112" dy="0">Sys Acoustic</tspan><tspan x="112" dy="11.4">q=2..8 (+1 Beat)</tspan></text>
+  <rect x="194" y="299.5" width="126.67" height="44" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1.05" stroke-dasharray="3,2"/>
+  <text x="257.33" y="313.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[Delay = 1]</text>
+  <text x="257.33" y="330.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">+1 beat offset</text>
+  <rect x="326.67" y="299.5" width="126.67" height="44" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1.05"/>
+  <text x="390" y="313.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">[q=2..8]</tspan></text>
+  <text x="390" y="330.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Acoustic S</tspan><tspan dy="2.38" font-size="75%">1</tspan></text>
+  <rect x="459.33" y="299.5" width="126.67" height="44" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1.05"/>
+  <text x="522.67" y="313.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">[q=2..8]</tspan></text>
+  <text x="522.67" y="330.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Acoustic S</tspan><tspan dy="2.38" font-size="75%">2</tspan></text>
+  <rect x="606" y="112.5" width="404" height="240" fill="#FAF8F3" rx="5.5" stroke="#B9B0DE" stroke-width="1"/>
+  <rect x="616" y="124.5" width="384" height="78" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="624" y="139.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Temporal Transformer (Backbone)</text>
+  <text x="624" y="159.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Helium 7B: 2.1T text + 7M h audio, no GRPO</text>
+  <text x="624" y="179.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Fuses User+Sys history per beat -&gt; hidden h</tspan><tspan dy="2.38" font-size="75%">t</tspan></text>
+  <line x1="808" y1="203.5" x2="808" y2="225.5" stroke="#5B4B9E" stroke-width="1.7" marker-end="url(#arrow-arch-backbone)"/>
+  <text x="816" y="214.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>h</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> (12.5 Hz)</tspan></text>
+  <rect x="616" y="227.5" width="384" height="112" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="624" y="243.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Depth Transformer (Intra-Beat Unfold)</text>
+  <rect x="624" y="257.5" width="54.67" height="26" fill="#F0EEF9" rx="3.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="651.33" y="270.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Text</text>
+  <line x1="679.67" y1="270.5" x2="685.67" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="686.67" y="257.5" width="54.67" height="26" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="714" y="270.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q1</text>
+  <line x1="742.33" y1="270.5" x2="748.33" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="749.33" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="776.67" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q2</text>
+  <line x1="805" y1="270.5" x2="811" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="812" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="839.33" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q3</text>
+  <line x1="867.67" y1="270.5" x2="873.67" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="874.67" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="902" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">...</text>
+  <line x1="930.33" y1="270.5" x2="936.33" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="937.33" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="964.67" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q8</text>
+  <text x="624" y="294.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="624" dy="0">Lightweight Depth unfolds Text + 8 RVQ inside one 80 ms beat,</tspan><tspan x="624" dy="12.16">avoiding 8x Temporal sequence bloat.</tspan></text>
+  <rect x="20" y="382.5" width="325.33" height="228" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="383.5" width="323.33" height="27" fill="#F0EEF9" rx="6"/>
+  <line x1="21" y1="410.5" x2="344.33" y2="410.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="397" font-size="10.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm 1: Parallel Dual-Stream</text>
+  <rect x="237.9" y="388.5" width="99.44" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="287.61" y="397" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Moshi / dGSLM</text>
+  <rect x="30" y="417.5" width="305.33" height="24" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="182.67" y="429.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Models: Moshi · PersonaPlex · dGSLM</text>
+  <text x="30" y="454.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Mechanism: User &amp; system streams step in lockstep</tspan><tspan x="30" dy="13.13">each beat.</tspan><tspan x="30" dy="13.13">Pros: Phone-grade barge-in (~160-200 ms) &amp; natural</tspan><tspan x="30" dy="13.13">overlap.</tspan><tspan x="30" dy="13.13">Cost: Needs massive dual-track data; locked to fixed</tspan><tspan x="30" dy="13.13">frame rate.</tspan></text>
+  <rect x="357.33" y="382.5" width="325.33" height="228" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="358.33" y="383.5" width="323.33" height="27" fill="#E6F4F5" rx="6"/>
+  <line x1="358.33" y1="410.5" x2="681.67" y2="410.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="367.33" y="397" font-size="10.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm 2: Time-Div. Multiplexing</text>
+  <rect x="579.19" y="388.5" width="95.47" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="626.93" y="397" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">10Hz+1Hz TDM</text>
+  <rect x="367.33" y="417.5" width="305.33" height="24" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="520" y="429.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Models: MiniCPM-o 4.5 · OmniFlatten · SyncLLM</text>
+  <text x="367.33" y="454.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="367.33" dy="0">Mechanism: Interleaves micro-chunks on one sequence</tspan><tspan x="367.33" dy="13.13">(MiniCPM-o 4.5 10 Hz audio + 1 Hz vision TDM).</tspan><tspan x="367.33" dy="13.13">Pros: Reuses standard LLM infra &amp; native A/V</tspan><tspan x="367.33" dy="13.13">multimodality.</tspan><tspan x="367.33" dy="13.13">Cost: Micro-chunk boundary lag &amp; careful interleaving.</tspan></text>
+  <rect x="694.67" y="382.5" width="325.33" height="228" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="695.67" y="383.5" width="323.33" height="27" fill="#E7F4EE" rx="6"/>
+  <line x1="695.67" y1="410.5" x2="1019" y2="410.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="704.67" y="397" font-size="10.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Paradigm 3: Codec-Free Continuous</text>
+  <rect x="913.26" y="388.5" width="98.74" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="962.63" y="397" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SALMONN-omni</text>
+  <rect x="704.67" y="417.5" width="305.33" height="24" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="857.33" y="429.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Models: SALMONN-omni</text>
+  <text x="704.67" y="454.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="704.67" dy="0">Mechanism: Drops discrete codecs; continuous</tspan><tspan x="704.67" dy="13.13">acoustic features feed backbone &amp; continuous output</tspan><tspan x="704.67" dy="13.13">stream.</tspan><tspan x="704.67" dy="13.13">Pros: Zero VQ distortion; keeps subtle prosody &amp;</tspan><tspan x="704.67" dy="13.13">acoustics.</tspan><tspan x="704.67" dy="13.13">Cost: Higher complexity for KV cache &amp; exact</tspan><tspan x="704.67" dy="13.13">rollback.</tspan></text>
+  <rect x="20" y="622.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="631" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="636.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="631" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="636.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="631" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="636.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="631" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="636.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="631" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="636.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="636.5" x2="675.69" y2="636.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="636.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <rect x="20" y="660.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="660.5" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="676.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Trade-off: Parallel dual-stream excels at phone-grade overlap; TDM unifies A/V on one LLM; codec-free continuous streams avoid VQ distortion.</tspan></text>
+</svg>

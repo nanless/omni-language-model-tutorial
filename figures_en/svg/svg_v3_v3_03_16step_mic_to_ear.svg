@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 707" width="1040" height="707" role="img" aria-label="Mic-to-Ear: 16-Step Millisecond Full-Duplex Pipeline (4 x 4 Serpentine Flow)">
+  <title>Mic-to-Ear: 16-Step Millisecond Full-Duplex Pipeline (4 x 4 Serpentine Flow)</title>
+  <desc>Guide: Tracing an audio frame across 4 physical domains—edge capture, WebRTC uplink, cloud duplex brain, and speaker loop</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="705.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Mic-to-Ear: 16-Step Millisecond Full-Duplex Pipeline (4 x 4 Serpentine Flow)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Tracing an audio frame across 4 physical domains—edge capture, WebRTC uplink, cloud duplex brain, and speaker loop</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="96" height="104" fill="#FAF8F3" rx="6" stroke="#A89F91" stroke-width="1.25"/>
+  <text x="68" y="107.78" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="68" dy="0">Row 1</tspan><tspan x="68" dy="12.48">Edge Mic</tspan><tspan x="68" dy="12.48">&amp; Front</tspan><tspan x="68" dy="12.48">32 ms</tspan></text>
+  <rect x="128" y="74.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.25"/>
+  <rect x="129" y="75.5" width="206" height="26" fill="#FAF8F3" rx="5"/>
+  <line x1="129" y1="101.5" x2="335" y2="101.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="136" y="88.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">01 Edge Mic ADC</text>
+  <rect x="285.12" y="80" width="44.88" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="307.56" y="88.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">10 ms</text>
+  <text x="136" y="113.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="136" dy="0">48/16 kHz PCM capture &amp; OS audio</tspan><tspan x="136" dy="12.35">buffer</tspan></text>
+  <rect x="356" y="74.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.25"/>
+  <rect x="357" y="75.5" width="206" height="26" fill="#FAF8F3" rx="5"/>
+  <line x1="357" y1="101.5" x2="563" y2="101.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="364" y="88.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">02 WebRTC AEC3</text>
+  <rect x="513.12" y="80" width="44.88" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="535.56" y="88.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">10 ms</text>
+  <text x="364" y="113.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="364" dy="0">PBFDAF echo cancel + DTD freeze</tspan></text>
+  <rect x="584" y="74.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.25"/>
+  <rect x="585" y="75.5" width="206" height="26" fill="#FAF8F3" rx="5"/>
+  <line x1="585" y1="101.5" x2="791" y2="101.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="592" y="88.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">03 Causal Neural NS</text>
+  <rect x="741.12" y="80" width="44.88" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="763.56" y="88.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">10 ms</text>
+  <text x="592" y="113.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="592" dy="0">Frame-wise stationary &amp; transient</tspan><tspan x="592" dy="12.35">NS</tspan></text>
+  <rect x="812" y="74.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#A89F91" stroke-width="1.25"/>
+  <rect x="813" y="75.5" width="206" height="26" fill="#FAF8F3" rx="5"/>
+  <line x1="813" y1="101.5" x2="1019" y2="101.5" stroke="#CFC8BA" stroke-width="0.85"/>
+  <text x="820" y="88.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">04 Auto Gain AGC2</text>
+  <rect x="976.35" y="80" width="37.65" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="995.18" y="88.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2 ms</text>
+  <text x="820" y="113.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="820" dy="0">Loudness norm &amp; digital limiter</tspan></text>
+  <line x1="337.5" y1="126.5" x2="354" y2="126.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="565.5" y1="126.5" x2="582" y2="126.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="793.5" y1="126.5" x2="810" y2="126.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="916" y1="180" x2="916" y2="200.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="202.5" width="96" height="104" fill="#E6F4F5" rx="6" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="68" y="235.78" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="68" dy="0">Row 2</tspan><tspan x="68" dy="12.48">Uplink</tspan><tspan x="68" dy="12.48">&amp; WebRTC</tspan><tspan x="68" dy="12.48">54 ms</tspan></text>
+  <rect x="128" y="202.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.25"/>
+  <rect x="129" y="203.5" width="206" height="26" fill="#E6F4F5" rx="5"/>
+  <line x1="129" y1="229.5" x2="335" y2="229.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="136" y="216.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">08 ICE / SFU Relay</text>
+  <rect x="285.12" y="208" width="44.88" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="307.56" y="216.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25 ms</text>
+  <text x="136" y="241.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="136" dy="0">UDP ICE traversal &amp; edge SFU</tspan><tspan x="136" dy="12.35">relay</tspan></text>
+  <rect x="356" y="202.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.25"/>
+  <rect x="357" y="203.5" width="206" height="26" fill="#E6F4F5" rx="5"/>
+  <line x1="357" y1="229.5" x2="563" y2="229.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="364" y="216.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">07 20 ms RTP Pace</text>
+  <rect x="520.35" y="208" width="37.65" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="539.18" y="216.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">5 ms</text>
+  <text x="364" y="241.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="364" dy="0">SRTP encryption &amp; smooth packet</tspan><tspan x="364" dy="12.35">pacing</tspan></text>
+  <rect x="584" y="202.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.25"/>
+  <rect x="585" y="203.5" width="206" height="26" fill="#E6F4F5" rx="5"/>
+  <line x1="585" y1="229.5" x2="791" y2="229.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="592" y="216.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">06 Opus Low-Delay</text>
+  <rect x="741.12" y="208" width="44.88" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="763.56" y="216.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">20 ms</text>
+  <text x="592" y="241.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="592" dy="0">20 ms frame + 2.5 ms lookahead</tspan><tspan x="592" dy="12.35">FEC</tspan></text>
+  <rect x="812" y="202.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#2A7B88" stroke-width="1.25"/>
+  <rect x="813" y="203.5" width="206" height="26" fill="#E6F4F5" rx="5"/>
+  <line x1="813" y1="229.5" x2="1019" y2="229.5" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="820" y="216.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">05 NetEQ Poly-FIR</text>
+  <rect x="976.35" y="208" width="37.65" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="995.18" y="216.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4 ms</text>
+  <text x="820" y="241.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="820" dy="0">Clock-drift comp &amp; polyphase</tspan><tspan x="820" dy="12.35">resample</tspan></text>
+  <line x1="354.5" y1="254.5" x2="338" y2="254.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="582.5" y1="254.5" x2="566" y2="254.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="810.5" y1="254.5" x2="794" y2="254.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="232" y1="308" x2="232" y2="328.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="330.5" width="96" height="104" fill="#F0EEF9" rx="6" stroke="#5B4B9E" stroke-width="1.25"/>
+  <text x="68" y="363.78" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="68" dy="0">Row 3</tspan><tspan x="68" dy="12.48">Cloud</tspan><tspan x="68" dy="12.48">Duplex</tspan><tspan x="68" dy="12.48">195 ms</tspan></text>
+  <rect x="128" y="330.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.25"/>
+  <rect x="129" y="331.5" width="206" height="26" fill="#F0EEF9" rx="5"/>
+  <line x1="129" y1="357.5" x2="335" y2="357.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="136" y="344.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">09 Server JitterBuf</text>
+  <rect x="285.12" y="336" width="44.88" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="307.56" y="344.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">15 ms</text>
+  <text x="136" y="369.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="136" dy="0">Opus decode, reorder &amp; clock sync</tspan></text>
+  <rect x="356" y="330.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#5B4B9E" stroke-width="1.25"/>
+  <rect x="357" y="331.5" width="206" height="26" fill="#F0EEF9" rx="5"/>
+  <line x1="357" y1="357.5" x2="563" y2="357.5" stroke="#B9B0DE" stroke-width="0.85"/>
+  <text x="364" y="344.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">10 sVAD + VAP</text>
+  <rect x="513.12" y="336" width="44.88" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="535.56" y="344.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">20 ms</text>
+  <text x="364" y="369.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="364" dy="0">Hysteresis VAD + 256-state VAP</tspan><tspan x="364" dy="12.35">turn</tspan></text>
+  <rect x="584" y="330.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.25"/>
+  <rect x="585" y="331.5" width="206" height="26" fill="#FDF3E2" rx="5"/>
+  <line x1="585" y1="357.5" x2="791" y2="357.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="592" y="344.5" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">11 Thinker Stream</text>
+  <rect x="741.12" y="336" width="44.88" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="763.56" y="344.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">75 ms</text>
+  <text x="592" y="369.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="592" dy="0">Chunked Prefill + 1st semantic</tspan><tspan x="592" dy="12.35">block</tspan></text>
+  <rect x="812" y="330.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#B87314" stroke-width="1.25"/>
+  <rect x="813" y="331.5" width="206" height="26" fill="#FDF3E2" rx="5"/>
+  <line x1="813" y1="357.5" x2="1019" y2="357.5" stroke="#E5BE84" stroke-width="0.85"/>
+  <text x="820" y="344.5" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">12 Talker + Vocoder</text>
+  <rect x="969.12" y="336" width="44.88" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="991.56" y="344.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">85 ms</text>
+  <text x="820" y="369.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="820" dy="0">Acoustic decode + causal PCM</tspan><tspan x="820" dy="12.35">chunk</tspan></text>
+  <line x1="337.5" y1="382.5" x2="354" y2="382.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="565.5" y1="382.5" x2="582" y2="382.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="793.5" y1="382.5" x2="810" y2="382.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="916" y1="436" x2="916" y2="456.5" stroke="#333E4A" stroke-width="1.8" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="458.5" width="96" height="104" fill="#E7F4EE" rx="6" stroke="#1F6F4A" stroke-width="1.25"/>
+  <text x="68" y="491.78" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="68" dy="0">Row 4</tspan><tspan x="68" dy="12.48">Downlink</tspan><tspan x="68" dy="12.48">&amp; Loop</tspan><tspan x="68" dy="12.48">62 ms</tspan></text>
+  <rect x="128" y="458.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#B42318" stroke-width="1.25"/>
+  <rect x="129" y="459.5" width="206" height="26" fill="#FCECEB" rx="5"/>
+  <line x1="129" y1="485.5" x2="335" y2="485.5" stroke="#E9A9A4" stroke-width="0.85"/>
+  <text x="136" y="472.5" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">16 Speaker Loop</text>
+  <rect x="292.35" y="464" width="37.65" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="311.18" y="472.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">5 ms</text>
+  <text x="136" y="497.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="136" dy="0">Acoustic room leak; ref -&gt; Step 02</tspan></text>
+  <rect x="356" y="458.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.25"/>
+  <rect x="357" y="459.5" width="206" height="26" fill="#E7F4EE" rx="5"/>
+  <line x1="357" y1="485.5" x2="563" y2="485.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="364" y="472.5" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">15 DAC Playback</text>
+  <rect x="513.12" y="464" width="44.88" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="535.56" y="472.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">12 ms</text>
+  <text x="364" y="497.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="364" dy="0">Hann OLA into hardware DAC ring</tspan></text>
+  <rect x="584" y="458.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.25"/>
+  <rect x="585" y="459.5" width="206" height="26" fill="#E7F4EE" rx="5"/>
+  <line x1="585" y1="485.5" x2="791" y2="485.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="592" y="472.5" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">14 Edge NetEQ PLC</text>
+  <rect x="741.12" y="464" width="44.88" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="763.56" y="472.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">20 ms</text>
+  <text x="592" y="497.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="592" dy="0">Adaptive time-scale &amp; packet-loss</tspan><tspan x="592" dy="12.35">hide</tspan></text>
+  <rect x="812" y="458.5" width="208" height="104" fill="#FFFFFF" rx="6" stroke="#1F6F4A" stroke-width="1.25"/>
+  <rect x="813" y="459.5" width="206" height="26" fill="#E7F4EE" rx="5"/>
+  <line x1="813" y1="485.5" x2="1019" y2="485.5" stroke="#92CCB1" stroke-width="0.85"/>
+  <text x="820" y="472.5" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">13 Downlink RTP</text>
+  <rect x="969.12" y="464" width="44.88" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="991.56" y="472.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">25 ms</text>
+  <text x="820" y="497.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="820" dy="0">Low-jitter SFU Opus downlink</tspan><tspan x="820" dy="12.35">push</tspan></text>
+  <line x1="354.5" y1="510.5" x2="338" y2="510.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="582.5" y1="510.5" x2="566" y2="510.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <line x1="810.5" y1="510.5" x2="794" y2="510.5" stroke="#333E4A" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <rect x="20" y="576.5" width="1000" height="34" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="520" y="593.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Acoustic Loop &amp; HW Ref: Step 16 speaker leaks into Step 01 mic; Step 15 DAC tap feeds Step 02 AEC3 hardware reference directly (ERLE &gt; 25 dB)</text>
+  <rect x="20" y="622.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="631" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="636.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="631" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="636.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="631" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="636.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="631" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="636.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="631" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="636.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="636.5" x2="675.69" y2="636.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="636.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="636.5" x2="789.74" y2="636.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="636.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="660.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="660.5" width="4.5" height="32" fill="#2A7B88" rx="2"/>
+  <text x="34" y="676.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Budget: Capture 32 ms + Uplink 54 ms + Cloud Brain 195 ms + Downlink 62 ms = 343 ms; Step 16 speaker echo loops back to Step 02 AEC3 reference.</tspan></text>
+</svg>

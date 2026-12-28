@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 707" width="1040" height="707" role="img" aria-label="Moshi 双流 3 拍方格纸步进与全双工三大架构范式横比">
+  <title>Moshi 双流 3 拍方格纸步进与全双工三大架构范式横比</title>
+  <desc>导览：上方拆解 Moshi 80 ms/拍双流方格纸与 Depth Transformer 展开，下方横比并行双流、时分复用 TDM 与无编解码连续双流</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="705.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif"><tspan x="34" dy="0">Moshi 双流 3 拍方格纸步进与全双工三大架构范式横比</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">导览：上方拆解 Moshi 80 ms/拍双流方格纸与 Depth Transformer 展开，下方横比并行双流、时分复用 TDM 与无编解码连续双流</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1000" height="294" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="998" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="21" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">A. Moshi 双流 3 拍方格纸步进（12.5 Hz · 80 ms/拍）与 Depth Transformer 展开</text>
+  <rect x="868.35" y="81" width="143.65" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="940.17" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Helium 7B · No GRPO</text>
+  <rect x="30" y="112.5" width="562" height="240" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="0.95"/>
+  <rect x="194" y="120.5" width="126.67" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="0.9"/>
+  <text x="257.33" y="131.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Beat t = 1 (80 ms)</text>
+  <rect x="326.67" y="120.5" width="126.67" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="0.9"/>
+  <text x="390" y="131.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Beat t = 2 (160 ms)</text>
+  <rect x="459.33" y="120.5" width="126.67" height="22" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="0.9"/>
+  <text x="522.67" y="131.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Beat t = 3 (240 ms)</text>
+  <rect x="38" y="149.5" width="148" height="44" fill="#E6F4F5" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="112" y="165.8" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="112" dy="0">用户声学流</tspan><tspan x="112" dy="11.4">User 8-RVQ</tspan></text>
+  <rect x="194" y="149.5" width="126.67" height="44" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="257.33" y="163.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>U</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">[q=1..8]</tspan></text>
+  <text x="257.33" y="180.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">用户听觉输入</text>
+  <rect x="326.67" y="149.5" width="126.67" height="44" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="390" y="163.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>U</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">[q=1..8]</tspan></text>
+  <text x="390" y="180.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">并发持续监听</text>
+  <rect x="459.33" y="149.5" width="126.67" height="44" fill="#F2FAFB" rx="4.5" stroke="#2A7B88" stroke-width="1.05"/>
+  <text x="522.67" y="163.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>U</tspan><tspan dy="2.38" font-size="75%">3</tspan><tspan dy="-2.38">[q=1..8]</tspan></text>
+  <text x="522.67" y="180.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">可随时插话</text>
+  <rect x="38" y="199.5" width="148" height="44" fill="#F0EEF9" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="112" y="215.8" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="112" dy="0">系统内心独白</tspan><tspan x="112" dy="11.4">Inner Text</tspan></text>
+  <rect x="194" y="199.5" width="126.67" height="44" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="257.33" y="213.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>T</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">: &lt;PAD&gt;/词</tspan></text>
+  <text x="257.33" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">先想文本锚点</text>
+  <rect x="326.67" y="199.5" width="126.67" height="44" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="390" y="213.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>T</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">: 语义词</tspan></text>
+  <text x="390" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">对齐发声语义</text>
+  <rect x="459.33" y="199.5" width="126.67" height="44" fill="#F8F7FC" rx="4.5" stroke="#5B4B9E" stroke-width="1.05"/>
+  <text x="522.67" y="213.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>T</tspan><tspan dy="2.38" font-size="75%">3</tspan><tspan dy="-2.38">: 语义词</tspan></text>
+  <text x="522.67" y="230.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同步规划下拍</text>
+  <rect x="38" y="249.5" width="148" height="44" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="112" y="265.8" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="112" dy="0">系统语义码本</tspan><tspan x="112" dy="11.4">q=1 (零延迟)</tspan></text>
+  <rect x="194" y="249.5" width="126.67" height="44" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="257.33" y="263.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">[q=1]</tspan></text>
+  <text x="257.33" y="280.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同拍零延迟产出</text>
+  <rect x="326.67" y="249.5" width="126.67" height="44" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="390" y="263.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">[q=1]</tspan></text>
+  <text x="390" y="280.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同拍零延迟产出</text>
+  <rect x="459.33" y="249.5" width="126.67" height="44" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1.05"/>
+  <text x="522.67" y="263.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">3</tspan><tspan dy="-2.38">[q=1]</tspan></text>
+  <text x="522.67" y="280.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">同拍零延迟产出</text>
+  <rect x="38" y="299.5" width="148" height="44" fill="#FDF3E2" rx="4.5" stroke="#B87314" stroke-width="1.05"/>
+  <text x="112" y="315.8" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="112" dy="0">系统声学码本</tspan><tspan x="112" dy="11.4">q=2..8 (+1 拍)</tspan></text>
+  <rect x="194" y="299.5" width="126.67" height="44" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1.05" stroke-dasharray="3,2"/>
+  <text x="257.33" y="313.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[Delay = 1]</text>
+  <text x="257.33" y="330.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">声学延迟 +1 拍</text>
+  <rect x="326.67" y="299.5" width="126.67" height="44" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1.05"/>
+  <text x="390" y="313.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38">[q=2..8]</tspan></text>
+  <text x="390" y="330.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>补齐 S</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38"> 声学</tspan></text>
+  <rect x="459.33" y="299.5" width="126.67" height="44" fill="#FFF9F0" rx="4.5" stroke="#B87314" stroke-width="1.05"/>
+  <text x="522.67" y="313.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>S</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38">[q=2..8]</tspan></text>
+  <text x="522.67" y="330.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>补齐 S</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38"> 声学</tspan></text>
+  <rect x="606" y="112.5" width="404" height="240" fill="#FAF8F3" rx="5.5" stroke="#B9B0DE" stroke-width="1"/>
+  <rect x="616" y="124.5" width="384" height="78" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="624" y="139.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">1. Temporal Transformer（时间主干）</text>
+  <text x="624" y="159.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">Helium 7B: 2.1T 文本 + 7M h 语音，无 GRPO</text>
+  <text x="624" y="179.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan>每拍融合 User+Sys 历史，输出主干隐向量 h</tspan><tspan dy="2.38" font-size="75%">t</tspan></text>
+  <line x1="808" y1="203.5" x2="808" y2="225.5" stroke="#5B4B9E" stroke-width="1.7" marker-end="url(#arrow-arch-backbone)"/>
+  <text x="816" y="214.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>h</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> (12.5 Hz)</tspan></text>
+  <rect x="616" y="227.5" width="384" height="112" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="624" y="243.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">2. Depth Transformer（单拍深度展开）</text>
+  <rect x="624" y="257.5" width="54.67" height="26" fill="#F0EEF9" rx="3.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="651.33" y="270.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Text</text>
+  <line x1="679.67" y1="270.5" x2="685.67" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="686.67" y="257.5" width="54.67" height="26" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="714" y="270.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q1</text>
+  <line x1="742.33" y1="270.5" x2="748.33" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="749.33" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="776.67" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q2</text>
+  <line x1="805" y1="270.5" x2="811" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="812" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="839.33" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q3</text>
+  <line x1="867.67" y1="270.5" x2="873.67" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="874.67" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="902" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">...</text>
+  <line x1="930.33" y1="270.5" x2="936.33" y2="270.5" stroke="#333E4A" stroke-width="1.2"/>
+  <rect x="937.33" y="257.5" width="54.67" height="26" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="964.67" y="270.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">q8</text>
+  <text x="624" y="294.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="624" dy="0">轻量化 Depth 模块在单拍 80 ms 内展开 Text + 8 码本，避免把</tspan><tspan x="624" dy="12.16">Temporal 序列拉长 8x，保证实时推理。</tspan></text>
+  <rect x="20" y="382.5" width="325.33" height="228" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="383.5" width="323.33" height="27" fill="#F0EEF9" rx="6"/>
+  <line x1="21" y1="410.5" x2="344.33" y2="410.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="397" font-size="10.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">范式 1：并行双流</text>
+  <rect x="232.71" y="388.5" width="104.63" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="285.02" y="397" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Moshi / dGSLM</text>
+  <rect x="30" y="417.5" width="305.33" height="24" fill="#F8F7FC" rx="4" stroke="#B9B0DE" stroke-width="0.9"/>
+  <text x="182.67" y="429.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">代表：Moshi · PersonaPlex · dGSLM</text>
+  <text x="30" y="454.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="30" dy="0">机理：时间轴上用户与系统通道严格并排同步步进，每拍</tspan><tspan x="30" dy="13.13">同时输入用户流与预测系统流。</tspan><tspan x="30" dy="13.13">优势：电话级极速抢话（~160-200 ms）与自然叠音。</tspan><tspan x="30" dy="13.13">代价：需海量双轨对话训练，主干绑定固定帧率。</tspan></text>
+  <rect x="357.33" y="382.5" width="325.33" height="228" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="358.33" y="383.5" width="323.33" height="27" fill="#E6F4F5" rx="6"/>
+  <line x1="358.33" y1="410.5" x2="681.67" y2="410.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="367.33" y="397" font-size="10.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">范式 2：时分复用 (TDM)</text>
+  <rect x="574.24" y="388.5" width="100.43" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="624.45" y="397" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">10Hz+1Hz TDM</text>
+  <rect x="367.33" y="417.5" width="305.33" height="24" fill="#F2FAFB" rx="4" stroke="#8BC5CB" stroke-width="0.9"/>
+  <text x="520" y="429.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">代表：MiniCPM-o 4.5 · OmniFlatten · SyncLLM</text>
+  <text x="367.33" y="454.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="367.33" dy="0">机理：把听与说切分为微块交错排入单序列（如</tspan><tspan x="367.33" dy="13.13">MiniCPM-o 4.5 10 Hz 音频 + 1 Hz 视觉 TDM）。</tspan><tspan x="367.33" dy="13.13">优势：单主干直复标准自回归 LLM 基础设施与视听多</tspan><tspan x="367.33" dy="13.13">模态。</tspan><tspan x="367.33" dy="13.13">代价：块边界引入半拍级微延迟，需精细交错调度。</tspan></text>
+  <rect x="694.67" y="382.5" width="325.33" height="228" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="695.67" y="383.5" width="323.33" height="27" fill="#E7F4EE" rx="6"/>
+  <line x1="695.67" y1="410.5" x2="1019" y2="410.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="704.67" y="397" font-size="10.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">范式 3：无编解码连续双流</text>
+  <rect x="908.12" y="388.5" width="103.88" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="960.06" y="397" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">SALMONN-omni</text>
+  <rect x="704.67" y="417.5" width="305.33" height="24" fill="#F3FAF6" rx="4" stroke="#92CCB1" stroke-width="0.9"/>
+  <text x="857.33" y="429.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">代表：SALMONN-omni</text>
+  <text x="704.67" y="454.4" font-size="9.8" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="704.67" dy="0">机理：取消离散语音码本，连续声学编码特征直入主干，</tspan><tspan x="704.67" dy="13.13">输出连续隐状态直驱流式发声。</tspan><tspan x="704.67" dy="13.13">优势：零离散量化失真，完整保留微弱情绪与环境声。</tspan><tspan x="704.67" dy="13.13">代价：连续态跨轮检索与精确打断回滚实现复杂度更高。</tspan></text>
+  <rect x="20" y="622.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="631" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="636.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输入/传感</text>
+  <rect x="123.86" y="631" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="139.86" y="636.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">前端/编码</text>
+  <rect x="215.72" y="631" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="231.72" y="636.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">主干/推理</text>
+  <rect x="307.58" y="631" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="323.58" y="636.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">解码/声码</text>
+  <rect x="399.44" y="631" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="415.44" y="636.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">输出/评测</text>
+  <line x1="491.29" y1="636.5" x2="512.29" y2="636.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="517.29" y="636.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif">数据主干流</text>
+  <rect x="20" y="660.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="660.5" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="676.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif"><tspan x="34" dy="0">架构权衡：并行双流实现电话级极速叠音，TDM 以单主干兼容多模态视听，无编解码连续流规避离散码本失真；选型取决于数据与延迟约束。</tspan></text>
+</svg>

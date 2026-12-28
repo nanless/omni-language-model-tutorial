@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 669" width="1040" height="669" role="img" aria-label="Five Native Full-Duplex Frontiers &amp; MoshiVis Zero-Latency Vision Injection">
+  <title>Five Native Full-Duplex Frontiers &amp; MoshiVis Zero-Latency Vision Injection</title>
+  <desc>Guide: Six-tile mechanism matrix spanning latent alignment, self-listening, speculative draft, adaptive yield, realtime omni &amp; MoshiVis</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="667.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Five Native Full-Duplex Frontiers &amp; MoshiVis Zero-Latency Vision Injection</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Six-tile mechanism matrix spanning latent alignment, self-listening, speculative draft, adaptive yield, realtime omni &amp; MoshiVis</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="325.33" height="242" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="323.33" height="27" fill="#E6F4F5" rx="6"/>
+  <line x1="21" y1="102.5" x2="344.33" y2="102.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89" font-size="10.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. DuplexSLA</text>
+  <rect x="223.44" y="80.5" width="113.89" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="280.39" y="89" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4.3x Tool Speed</text>
+  <text x="30" y="117.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Sync Latent Align · 3-Ch 160 ms Block</text>
+  <rect x="30" y="129.5" width="305.33" height="42" fill="#FAF8F3" rx="4.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="38" y="136.5" width="85.78" height="28" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="80.89" y="150.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Text</text>
+  <line x1="124.78" y1="150.5" x2="138.28" y2="150.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="139.78" y="136.5" width="85.78" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="182.67" y="150.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Speech</text>
+  <line x1="226.56" y1="150.5" x2="240.06" y2="150.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="241.56" y="136.5" width="85.78" height="28" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="284.44" y="150.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Action</text>
+  <text x="30" y="184.35" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Aligns text, speech units, and action tokens in every</tspan><tspan x="30" dy="12.9">160 ms block so tool calls run alongside spoken filler:</tspan><tspan x="30" dy="12.9">4.3x faster tool tasks &amp; 98.3% feedback recovery.</tspan></text>
+  <rect x="357.33" y="74.5" width="325.33" height="242" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="358.33" y="75.5" width="323.33" height="27" fill="#E7F4EE" rx="6"/>
+  <line x1="358.33" y1="102.5" x2="681.67" y2="102.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="367.33" y="89" font-size="10.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Self-Listening</text>
+  <rect x="575.23" y="80.5" width="99.44" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="624.95" y="89" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">7.8% -&gt; 73.0%</text>
+  <text x="367.33" y="117.5" font-size="9.6" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Self-Listening Residual · Anti-Drift</text>
+  <rect x="367.33" y="129.5" width="305.33" height="42" fill="#FAF8F3" rx="4.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="375.33" y="136.5" width="85.78" height="28" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="418.22" y="150.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">DAC Out</text>
+  <line x1="462.11" y1="150.5" x2="475.61" y2="150.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="477.11" y="136.5" width="85.78" height="28" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="520" y="150.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Self-In</text>
+  <line x1="563.89" y1="150.5" x2="577.39" y2="150.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="578.89" y="136.5" width="85.78" height="28" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="621.78" y="150.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">History</text>
+  <text x="367.33" y="184.35" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="367.33" dy="0">Feeds actual played speaker audio back into the</tspan><tspan x="367.33" dy="12.9">model's hearing stream so it knows exact spoken</tspan><tspan x="367.33" dy="12.9">progress: AnchorSpeech resume jumps 7.8% -&gt; 73.0%.</tspan></text>
+  <rect x="694.67" y="74.5" width="325.33" height="242" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="695.67" y="75.5" width="323.33" height="27" fill="#F0EEF9" rx="6"/>
+  <line x1="695.67" y1="102.5" x2="1019" y2="102.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="704.67" y="89" font-size="10.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Speculative Listening</text>
+  <rect x="942.17" y="80.5" width="69.83" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="977.09" y="89" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2.6-2.8x</text>
+  <text x="704.67" y="117.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Speculative Lookahead · Early Draft</text>
+  <rect x="704.67" y="129.5" width="305.33" height="42" fill="#FAF8F3" rx="4.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="712.67" y="136.5" width="85.78" height="28" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="755.56" y="150.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Silence</text>
+  <line x1="799.44" y1="150.5" x2="812.94" y2="150.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="814.44" y="136.5" width="85.78" height="28" fill="#F0EEF9" rx="3.5" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="857.33" y="150.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Draft</text>
+  <line x1="901.22" y1="150.5" x2="914.72" y2="150.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="916.22" y="136.5" width="85.78" height="28" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="959.11" y="150.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Verify</text>
+  <text x="704.67" y="184.35" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="704.67" dy="0">Drafts candidate responses speculatively during quiet</tspan><tspan x="704.67" dy="12.9">micro-chunks and anticipates barge-in: 95.3% silence</tspan><tspan x="704.67" dy="12.9">blocks need zero rewrite; 2.6-2.8x speaking speedup.</tspan></text>
+  <rect x="20" y="330.5" width="325.33" height="242" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="21" y="331.5" width="323.33" height="27" fill="#FDF3E2" rx="6"/>
+  <line x1="21" y1="358.5" x2="344.33" y2="358.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="30" y="345" font-size="10.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. AdaptDuplex</text>
+  <rect x="212.95" y="336.5" width="124.39" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="275.14" y="345" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Yield 0.30-&gt;0.78</text>
+  <text x="30" y="373.5" font-size="9.6" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Adaptive Duplex · Inference Logit Bias</text>
+  <rect x="30" y="385.5" width="305.33" height="42" fill="#FAF8F3" rx="4.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="38" y="392.5" width="85.78" height="28" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="80.89" y="406.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Logits</text>
+  <line x1="124.78" y1="406.5" x2="138.28" y2="406.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="139.78" y="392.5" width="85.78" height="28" fill="#FDF3E2" rx="3.5" stroke="#B87314" stroke-width="1"/>
+  <text x="182.67" y="406.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>+ b</tspan><tspan dy="2.38" font-size="75%">ctrl</tspan></text>
+  <line x1="226.56" y1="406.5" x2="240.06" y2="406.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="241.56" y="392.5" width="85.78" height="28" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="284.44" y="406.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Softmax</text>
+  <text x="30" y="440.35" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="30" dy="0">Injects tunable logit bias onto yield/hold control</tspan><tspan x="30" dy="12.9">tokens before Softmax without retraining, smoothly</tspan><tspan x="30" dy="12.9">tuning yield rate online from 0.30 to 0.78.</tspan></text>
+  <rect x="357.33" y="330.5" width="325.33" height="242" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="358.33" y="331.5" width="323.33" height="27" fill="#FCECEB" rx="6"/>
+  <line x1="358.33" y1="358.5" x2="681.67" y2="358.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="367.33" y="345" font-size="10.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5. StepAudio 3 Realtime</text>
+  <rect x="571.96" y="336.5" width="102.7" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="623.32" y="345" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Native Duplex</text>
+  <text x="367.33" y="373.5" font-size="9.6" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Native Full-Duplex Multimodal</text>
+  <rect x="367.33" y="385.5" width="305.33" height="42" fill="#FAF8F3" rx="4.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="375.33" y="392.5" width="85.78" height="28" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="418.22" y="406.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Listen</text>
+  <line x1="462.11" y1="406.5" x2="475.61" y2="406.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="477.11" y="392.5" width="85.78" height="28" fill="#FCECEB" rx="3.5" stroke="#B42318" stroke-width="1"/>
+  <text x="520" y="406.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Think</text>
+  <line x1="563.89" y1="406.5" x2="577.39" y2="406.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="578.89" y="392.5" width="85.78" height="28" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="621.78" y="406.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Speak</text>
+  <text x="367.33" y="440.35" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="367.33" dy="0">Unified native full-duplex acoustic-language model</tspan><tspan x="367.33" dy="12.9">integrating low-latency barge-in, expressive</tspan><tspan x="367.33" dy="12.9">paralinguistic delivery, and live multimodal tool use in</tspan><tspan x="367.33" dy="12.9">one loop.</tspan></text>
+  <rect x="694.67" y="330.5" width="325.33" height="242" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="695.67" y="331.5" width="323.33" height="27" fill="#E6F4F5" rx="6"/>
+  <line x1="695.67" y1="358.5" x2="1019" y2="358.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="704.67" y="345" font-size="10.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">6. MoshiVis</text>
+  <rect x="927.02" y="336.5" width="84.98" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="969.51" y="345" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80 ms Clock</text>
+  <text x="704.67" y="373.5" font-size="9.6" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Zero-Lag Gated Visual Cross-Attn</text>
+  <rect x="704.67" y="385.5" width="305.33" height="42" fill="#FAF8F3" rx="4.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <rect x="712.67" y="392.5" width="85.78" height="28" fill="#FAF8F3" rx="3.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="755.56" y="406.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">PaliGemma</text>
+  <line x1="799.44" y1="406.5" x2="812.94" y2="406.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="814.44" y="392.5" width="85.78" height="28" fill="#E6F4F5" rx="3.5" stroke="#2A7B88" stroke-width="1"/>
+  <text x="857.33" y="406.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Gate xAttn</text>
+  <line x1="901.22" y1="406.5" x2="914.72" y2="406.5" stroke="#333E4A" stroke-width="1.35" marker-end="url(#arrow-arch-data)"/>
+  <rect x="916.22" y="392.5" width="85.78" height="28" fill="#E7F4EE" rx="3.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="959.11" y="406.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Moshi</text>
+  <text x="704.67" y="440.35" font-size="9.7" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="704.67" dy="0">Injects PaliGemma visual features into Moshi via</tspan><tspan x="704.67" dy="12.9">lightweight gated cross-attention without stretching</tspan><tspan x="704.67" dy="12.9">sequence length or breaking the native 80 ms duplex</tspan><tspan x="704.67" dy="12.9">clock.</tspan></text>
+  <rect x="20" y="584.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="593" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="598.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="593" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="598.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="593" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="598.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="593" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="598.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="593" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="598.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="598.5" x2="675.69" y2="598.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="598.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <rect x="20" y="622.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="622.5" width="4.5" height="32" fill="#2A7B88" rx="2"/>
+  <text x="34" y="638.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Trend: Capabilities once bolted on via fragile external rules—echo tracking, yield thresholds, async filler &amp; vision—are moving natively into the duplex graph.</tspan></text>
+</svg>
