@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 732" width="1040" height="732" role="img" aria-label="Omni-Audio L1-L4 Defense-in-Depth Guardrails &amp; Benign Alert Allowlist">
+  <title>Omni-Audio L1-L4 Defense-in-Depth Guardrails &amp; Benign Alert Allowlist</title>
+  <desc>Guide: Six audio jailbreak surfaces (left) defended by L1-L4 guardrails (right), with Fail-Closed fuse &amp; emergency alert allowlist (bottom)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="730.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Omni-Audio L1-L4 Defense-in-Depth Guardrails &amp; Benign Alert Allowlist</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: Six audio jailbreak surfaces (left) defended by L1-L4 guardrails (right), with Fail-Closed fuse &amp; emergency alert allowlist (bottom)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="266" height="548" fill="#FFFFFF" rx="7" stroke="#B42318" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="264" height="28" fill="#FCECEB" rx="6"/>
+  <line x1="21" y1="103.5" x2="285" y2="103.5" stroke="#E9A9A4" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">6 Audio Jailbreak Surfaces</text>
+  <rect x="182.53" y="81" width="95.47" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="230.26" y="89.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Threat Model</text>
+  <rect x="30" y="112.5" width="246" height="74" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="38" y="127.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Acoustic Adv / Cloak (2612.10316)</text>
+  <text x="38" y="145.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">AdvWave HF noise; Cloak red-team</tspan><tspan x="38" dy="11.97">bypasses single test-time defenses</tspan></text>
+  <rect x="30" y="196.5" width="246" height="74" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="38" y="211.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Paralinguistic Disguise</text>
+  <text x="38" y="229.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Whispers, crying, irony, or roleplay evade</tspan><tspan x="38" dy="11.97">text rules</tspan></text>
+  <rect x="30" y="280.5" width="246" height="74" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="38" y="295.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Multilingual &amp; Tempo</text>
+  <text x="38" y="313.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Low-resource code-switching &amp; speed</tspan><tspan x="38" dy="11.97">warping evade ASR</tspan></text>
+  <rect x="30" y="364.5" width="246" height="74" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="38" y="379.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. Cross-Modal Combo</text>
+  <text x="38" y="397.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Benign text paired with harmful audio</tspan><tspan x="38" dy="11.97">triggers risk</tspan></text>
+  <rect x="30" y="448.5" width="246" height="74" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="38" y="463.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5. Ambient Injection</text>
+  <text x="38" y="481.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Background audio hides prompt injections</tspan><tspan x="38" dy="11.97">(needs CADV)</tspan></text>
+  <rect x="30" y="532.5" width="246" height="74" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.1"/>
+  <text x="38" y="547.5" font-size="9.6" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">6. Multi-Turn Escalation</text>
+  <text x="38" y="565.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Splits harmful intent across turns to</tspan><tspan x="38" dy="11.97">evade scoring</tspan></text>
+  <line x1="287.5" y1="194.5" x2="300" y2="194.5" stroke="#B42318" stroke-width="2" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="302" y="74.5" width="718" height="548" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="303" y="75.5" width="716" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="303" y1="103.5" x2="1019" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="312" y="89.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L1-L4 Defense-in-Depth Guardrails &amp; Benign Allowlist</text>
+  <rect x="884.35" y="81" width="127.65" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="948.17" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">AudioSafetyBench</text>
+  <rect x="312" y="112.5" width="698" height="84" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.25"/>
+  <text x="322" y="128.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L1 · Input Sanitization + Defensive Acoustic Perturbation (Anti-Clone)</text>
+  <rect x="935.44" y="120" width="66.56" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="968.72" y="128.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">10-22 ms</text>
+  <text x="322" y="148.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="322" dy="0">CADV strips ambient injections; low-pass &amp; smoothing break AdvWave attacks; defensive acoustic perturbation blocks</tspan><tspan x="322" dy="12.16">unauthorized cloning &amp; alignment.</tspan></text>
+  <line x1="661" y1="197.5" x2="661" y2="208.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="312" y="210.5" width="698" height="84" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.25"/>
+  <text x="322" y="226.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L2 · AudioGuard / OmniGuard Multimodal Classifier (Audio OR Text)</text>
+  <rect x="935.44" y="218" width="66.56" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="968.72" y="226.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">15-35 ms</text>
+  <text x="322" y="246.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="322" dy="0">Jointly scores audio features and streaming transcripts with logical-OR blocking; covers AudioSafetyBench cross-modal</tspan><tspan x="322" dy="12.16">harms that evade post-ASR text checks.</tspan></text>
+  <line x1="661" y1="295.5" x2="661" y2="306.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="312" y="308.5" width="698" height="84" fill="#F8F7FC" rx="5.5" stroke="#5B4B9E" stroke-width="1.25"/>
+  <text x="322" y="324.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L3 · Thinker SARSteer Steering (Ch16) + Voiceprint MCP Sandbox</text>
+  <rect x="953.16" y="316" width="48.84" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="977.58" y="324.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&lt; 2 ms</text>
+  <text x="322" y="344.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="322" dy="0">Injects orthogonal safety vectors into Thinker mid-layers against multi-turn &amp; Cloak bypasses; isolates</tspan><tspan x="322" dy="12.16">&lt;untrusted_audio_data&gt; with voiceprint-bound MCP gating.</tspan></text>
+  <line x1="661" y1="393.5" x2="661" y2="404.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="312" y="406.5" width="698" height="84" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.25"/>
+  <text x="322" y="422.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">L4 · Streaming Output Audit &amp; Irreversible Circuit Breaker (Fail-Closed)</text>
+  <rect x="861.76" y="414" width="140.24" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="931.88" y="422.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0 ms / 80-160 ms buf</text>
+  <text x="322" y="442.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="322" dy="0">Applies an 80-160 ms lookahead safety buffer before Talker vocoding; any breach fires a 120 ms fade-out mute and suspends</tspan><tspan x="322" dy="12.16">irreversible actions.</tspan></text>
+  <rect x="312" y="504.5" width="307.12" height="104" fill="#FCECEB" rx="5.5" stroke="#B42318" stroke-width="1.25"/>
+  <text x="322" y="520.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Fail-Closed Irreversible Fuse</text>
+  <text x="322" y="541.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="322" dy="0">Any high-risk trigger in L1-L4 flushes downstream</tspan><tspan x="322" dy="12.35">TTS queues immediately and logs an audit record;</tspan><tspan x="322" dy="12.35">never falls back to unguarded output.</tspan></text>
+  <rect x="631.12" y="504.5" width="378.88" height="104" fill="#E7F4EE" rx="5.5" stroke="#1F6F4A" stroke-width="1.35"/>
+  <text x="641.12" y="520.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Benign Allowlist: Emergency Sirens &amp; Industrial Alerts</text>
+  <text x="641.12" y="541.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="641.12" dy="0">Medical 911/120 calls, fire sirens, factory e-stop alerts, and</tspan><tspan x="641.12" dy="12.35">first-aid queries must pass reliably! Never false-block emergency</tspan><tspan x="641.12" dy="12.35">screams as attacks; verify low False Refusal on</tspan><tspan x="641.12" dy="12.35">AudioSafetyBench.</tspan></text>
+  <rect x="20" y="634.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="643" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="48" y="648.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="175.97" y="643" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="191.97" y="648.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="306.96" y="643" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="322.96" y="648.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="431.45" y="643" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="447.45" y="648.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="540.55" y1="648.5" x2="561.55" y2="648.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="566.55" y="648.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="654.59" y1="648.5" x2="675.59" y2="648.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="680.59" y="648.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="672.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#8BC5CB" stroke-width="1.2"/>
+  <rect x="20" y="672.5" width="4.5" height="45.2" fill="#2A7B88" rx="2"/>
+  <text x="34" y="687.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Rule: Text-only post-ASR filters fail against cross-modal &amp; ambient injections; L1-L4 must be audited on AudioSafetyBench for both high recall and low</tspan><tspan x="34" dy="14.9">false refusal on emergency alerts.</tspan></text>
+</svg>

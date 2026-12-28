@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 790" width="1040" height="790" role="img" aria-label="RLVR 6-Optimizer Evolution &amp; 3-Distribution Off-Policy Drift (G35 IS Ratio)">
+  <title>RLVR 6-Optimizer Evolution &amp; 3-Distribution Off-Policy Drift (G35 IS Ratio)</title>
+  <desc>Guide: From Critic-based PPO to 6 critic-free RLVR optimizers (top) &amp; 3-distribution off-policy drift with G35 IS ratio bands (bottom)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="788.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">RLVR 6-Optimizer Evolution &amp; 3-Distribution Off-Policy Drift (G35 IS Ratio)</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: From Critic-based PPO to 6 critic-free RLVR optimizers (top) &amp; 3-distribution off-policy drift with G35 IS ratio bands (bottom)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="1000" height="324" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="998" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="21" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. Six Critic-Free RLVR Optimizers (From Critic-Based PPO to GRPO -&gt; SAPO)</text>
+  <rect x="919.79" y="81" width="92.21" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="965.9" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">GRPO -&gt; SAPO</text>
+  <rect x="30" y="112.5" width="317.33" height="130" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="38" y="127.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. GRPO (Group Advantage)</text>
+  <rect x="267.54" y="119" width="73.79" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="304.44" y="127.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">No Critic</text>
+  <rect x="37" y="140.5" width="303.33" height="22" fill="#FAF8F3" rx="3.5" stroke="#8BC5CB" stroke-width="0.8"/>
+  <text x="188.67" y="151.5" font-size="9.5" fill="#164E58" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>A</tspan><tspan dy="2.38" font-size="75%">j</tspan><tspan dy="-2.38">=(r</tspan><tspan dy="2.38" font-size="75%">j</tspan><tspan dy="-2.38">-mu</tspan><tspan dy="2.38" font-size="75%">G</tspan><tspan dy="-2.38">)/(sigma</tspan><tspan dy="2.38" font-size="75%">G</tspan><tspan dy="-2.38">+eps)</tspan></text>
+  <text x="38" y="173.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Drops Critic via G-sample z-score; still suffers length</tspan><tspan x="38" dy="12.16">dilution, zero-std ties &amp; symmetric-clip collapse.</tspan></text>
+  <line x1="348.83" y1="177.5" x2="359.33" y2="177.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="361.33" y="112.5" width="317.33" height="130" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="369.33" y="127.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. DAPO (Clip-Higher)</text>
+  <rect x="577.19" y="119" width="95.47" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="624.93" y="127.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[0.80, 1.28]</text>
+  <rect x="368.33" y="140.5" width="303.33" height="22" fill="#FAF8F3" rx="3.5" stroke="#E5BE84" stroke-width="0.8"/>
+  <text x="520" y="151.5" font-size="9.5" fill="#7A4A08" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>clip(rho, 0.80, 1.28), drop sigma</tspan><tspan dy="2.38" font-size="75%">R</tspan><tspan dy="-2.38">=0</tspan></text>
+  <text x="369.33" y="173.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="369.33" dy="0">Raises upper clip to 1.28 to preserve entropy; drops</tspan><tspan x="369.33" dy="12.16">zero-variance groups with global token mean.</tspan></text>
+  <line x1="680.17" y1="177.5" x2="690.67" y2="177.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="692.67" y="112.5" width="317.33" height="130" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="700.67" y="127.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Dr.GRPO (Debiased)</text>
+  <rect x="912.49" y="119" width="91.51" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="958.24" y="127.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Anti-Dilute</text>
+  <rect x="699.67" y="140.5" width="303.33" height="22" fill="#FAF8F3" rx="3.5" stroke="#92CCB1" stroke-width="0.8"/>
+  <text x="851.33" y="151.5" font-size="9.5" fill="#134A31" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>A</tspan><tspan dy="2.38" font-size="75%">j</tspan><tspan dy="-2.38"> = r</tspan><tspan dy="2.38" font-size="75%">j</tspan><tspan dy="-2.38"> - mu</tspan><tspan dy="2.38" font-size="75%">G</tspan><tspan dy="-2.38">,  norm 1/L</tspan><tspan dy="2.38" font-size="75%">max</tspan></text>
+  <text x="700.67" y="173.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="700.67" dy="0">Drops sigma</tspan><tspan dy="2.38" font-size="75%">G</tspan><tspan dy="-2.38"> &amp; per-sample 1/L</tspan><tspan dy="2.38" font-size="75%">j</tspan><tspan dy="-2.38"> norm to equalize</tspan><tspan x="700.67" dy="12.16">per-token penalties and curb verbosity bias.</tspan></text>
+  <rect x="30" y="256.5" width="317.33" height="130" fill="#F8F7FC" rx="5.5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="38" y="271.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. GSPO (Seq Geo-Mean)</text>
+  <rect x="274.77" y="263" width="66.56" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="308.05" y="271.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MoE Safe</text>
+  <rect x="37" y="284.5" width="303.33" height="22" fill="#FAF8F3" rx="3.5" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="188.67" y="295.5" font-size="9.5" fill="#35286B" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>s</tspan><tspan dy="2.38" font-size="75%">j</tspan><tspan dy="-2.38"> = (Prod</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> rho</tspan><tspan dy="2.38" font-size="75%">j,t</tspan><tspan dy="-2.38">)</tspan><tspan dy="-3.23" font-size="75%">1/|y|</tspan><tspan dy="3.23">, e~4e-4</tspan></text>
+  <text x="38" y="317.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="38" dy="0">Uses sequence geometric mean &amp; tight clip to smooth</tspan><tspan x="38" dy="12.16">sparse MoE routing spikes across tokens.</tspan></text>
+  <line x1="348.83" y1="321.5" x2="359.33" y2="321.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="361.33" y="256.5" width="317.33" height="130" fill="#FCFBF8" rx="5.5" stroke="#A89F91" stroke-width="1.2"/>
+  <text x="369.33" y="271.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5. CISPO [Adv]</text>
+  <rect x="577.19" y="263" width="95.47" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="624.93" y="271.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">No Dead-Zone</text>
+  <rect x="368.33" y="284.5" width="303.33" height="22" fill="#FAF8F3" rx="3.5" stroke="#CFC8BA" stroke-width="0.8"/>
+  <text x="520" y="295.5" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>sg(clip(rho, 1-e</tspan><tspan dy="2.38" font-size="75%">l</tspan><tspan dy="-2.38">, 1+e</tspan><tspan dy="2.38" font-size="75%">h</tspan><tspan dy="-2.38">))*A*log pi</tspan></text>
+  <text x="369.33" y="317.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="369.33" dy="0">Clips detached IS weight while keeping log pi gradients;</tspan><tspan x="369.33" dy="12.16">extreme exploration tokens stay active.</tspan></text>
+  <line x1="680.17" y1="321.5" x2="690.67" y2="321.5" stroke="#333E4A" stroke-width="1.5" marker-end="url(#arrow-arch-data)"/>
+  <rect x="692.67" y="256.5" width="317.33" height="130" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="700.67" y="271.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">6. SAPO [Adv]</text>
+  <rect x="919.02" y="263" width="84.98" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="961.51" y="271.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>tau</tspan><tspan dy="-3.23" font-size="75%">+</tspan><tspan dy="3.23"> &lt; tau</tspan><tspan dy="-3.23" font-size="75%">-</tspan></text>
+  <rect x="699.67" y="284.5" width="303.33" height="22" fill="#FAF8F3" rx="3.5" stroke="#E9A9A4" stroke-width="0.8"/>
+  <text x="851.33" y="295.5" font-size="9.5" fill="#821810" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>f'(rho) = 4s(1-s),  tau</tspan><tspan dy="-3.23" font-size="75%">+</tspan><tspan dy="3.23"> &lt; tau</tspan><tspan dy="-3.23" font-size="75%">-</tspan></text>
+  <text x="700.67" y="317.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="700.67" dy="0">Objective f(rho)=(4/tau)s vs derivative gate f'(rho)</tspan><tspan x="700.67" dy="12.16">=4s(1-s) decays smoothly; tau</tspan><tspan dy="-3.23" font-size="75%">+</tspan><tspan dy="3.23">&lt;tau</tspan><tspan dy="-3.23" font-size="75%">-</tspan><tspan dy="3.23"> curbs neg spill.</tspan></text>
+  <rect x="20" y="412.5" width="1000" height="248" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="413.5" width="998" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="21" y1="441.5" x2="1019" y2="441.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="427.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. Three-Distribution Off-Policy Drift Loop &amp; G35 Importance-Ratio Stability</text>
+  <rect x="905.33" y="419" width="106.67" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="958.67" y="427.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">G35 IS Monitor</text>
+  <rect x="30" y="450.5" width="606" height="198" fill="#FAF8F3" rx="5.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <rect x="44" y="464.5" width="176" height="98" fill="#FDF3E2" rx="5.5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="132" y="479.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Rollout Engine</text>
+  <text x="132" y="497.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>pi</tspan><tspan dy="2.38" font-size="75%">rollout</tspan><tspan dy="-2.38"> (vLLM/SGLang)</tspan></text>
+  <text x="132" y="519.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="132" dy="0">Fast G-sample rollout;</tspan><tspan x="132" dy="12.16">kernel/quant numeric drift</tspan></text>
+  <rect x="245" y="464.5" width="176" height="98" fill="#F0EEF9" rx="5.5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="333" y="479.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. Training Actor</text>
+  <text x="333" y="497.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>pi</tspan><tspan dy="2.38" font-size="75%">theta</tspan><tspan dy="-2.38"> (FSDP2 / LoRA)</tspan></text>
+  <text x="333" y="519.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="333" dy="0">Exact log pi</tspan><tspan dy="2.38" font-size="75%">theta</tspan><tspan dy="-2.38"> recompute;</tspan><tspan x="333" dy="12.16">applies policy grad step</tspan></text>
+  <rect x="446" y="464.5" width="176" height="98" fill="#E7F4EE" rx="5.5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="534" y="479.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Frozen Reference</text>
+  <text x="534" y="497.5" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>pi</tspan><tspan dy="2.38" font-size="75%">ref</tspan><tspan dy="-2.38"> (Anchor KL)</tspan></text>
+  <text x="534" y="519.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="534" dy="0">Provides KL k</tspan><tspan dy="2.38" font-size="75%">3</tspan><tspan dy="-2.38"> anchor;</tspan><tspan x="534" dy="12.16">guards language &amp; prosody</tspan></text>
+  <line x1="221.5" y1="513.5" x2="243" y2="513.5" stroke="#333E4A" stroke-width="1.6" marker-end="url(#arrow-arch-data)"/>
+  <line x1="444.5" y1="513.5" x2="423" y2="513.5" stroke="#1F6F4A" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-arch-control)"/>
+  <rect x="44" y="576.5" width="578" height="58" fill="#FFF6F5" rx="5" stroke="#B42318" stroke-width="1.1" stroke-dasharray="4,2"/>
+  <text x="333" y="592.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Off-Policy Drift Loop: Sync lag + vLLM/FSDP kernel mismatch =&gt; pi</tspan><tspan dy="2.38" font-size="75%">rollout</tspan><tspan dy="-2.38"> != pi</tspan><tspan dy="2.38" font-size="75%">old</tspan><tspan dy="-2.38"> != pi</tspan><tspan dy="2.38" font-size="75%">theta</tspan></text>
+  <text x="52" y="609.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="52" dy="0">Mitigation: Shorten weight-sync interval, log true rollout behavior logp</tspan><tspan dy="2.38" font-size="75%">rollout</tspan><tspan dy="-2.38"> in the IS ratio, and</tspan><tspan x="52" dy="11.97">apply Truncated IS (TIS) on high-drift steps.</tspan></text>
+  <rect x="650" y="450.5" width="360" height="198" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="830" y="466.5" font-size="10" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">G35 IS Ratio Stability Bands</text>
+  <rect x="660" y="478.5" width="340" height="24" fill="#FAF8F3" rx="4" stroke="#8BC5CB" stroke-width="0.85"/>
+  <text x="830" y="490.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>rho</tspan><tspan dy="2.38" font-size="75%">t</tspan><tspan dy="-2.38"> = exp(log pi</tspan><tspan dy="2.38" font-size="75%">theta</tspan><tspan dy="-2.38"> - log pi</tspan><tspan dy="2.38" font-size="75%">rollout</tspan><tspan dy="-2.38">)</tspan></text>
+  <rect x="660" y="510.5" width="340" height="38" fill="#E7F4EE" rx="4.5" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="668" y="522.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[0.80, 1.20]</text>
+  <text x="668" y="537.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Healthy: Low-variance updates inside trust region</text>
+  <rect x="660" y="554.5" width="340" height="38" fill="#FDF3E2" rx="4.5" stroke="#B87314" stroke-width="1"/>
+  <text x="668" y="566.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">[1.20, 2.00]</text>
+  <text x="668" y="581.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Mild drift: Trigger Clip-Higher or TIS cap</text>
+  <rect x="660" y="598.5" width="340" height="38" fill="#FCECEB" rx="4.5" stroke="#B42318" stroke-width="1"/>
+  <text x="668" y="610.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">&gt; 3.0 / &lt; 0.3</text>
+  <text x="668" y="625.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Explosion: Force weight sync or switch to GSPO</text>
+  <rect x="20" y="672.5" width="1000" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="681" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="686.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="681" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="686.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="681" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="686.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="681" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="686.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="681" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="686.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="686.5" x2="675.69" y2="686.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="686.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="686.5" x2="789.74" y2="686.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="686.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="706.5" x2="53" y2="706.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="706.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="730.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="730.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="745.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Rule: Use Dr.GRPO + DAPO filtering for dense audio QA, switch to GSPO + CISPO/SAPO for sparse MoE, and monitor rollout-vs-train ratios to curb</tspan><tspan x="34" dy="14.9">off-policy drift.</tspan></text>
+</svg>

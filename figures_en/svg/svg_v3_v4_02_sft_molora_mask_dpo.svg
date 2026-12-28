@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 752" width="1040" height="752" role="img" aria-label="SFT Label Mask (labels=-100), G34 MoLoRA Routing, Offline Preference &amp; A800 VRAM">
+  <title>SFT Label Mask (labels=-100), G34 MoLoRA Routing, Offline Preference &amp; A800 VRAM</title>
+  <desc>Guide: labels=-100 loss-only masking &amp; G34 MoLoRA (left), DPO/ORPO/SimPO/KTO &amp; 1xA800-80GB VRAM stack (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="750.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">SFT Label Mask (labels=-100), G34 MoLoRA Routing, Offline Preference &amp; A800 VRAM</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: labels=-100 loss-only masking &amp; G34 MoLoRA (left), DPO/ORPO/SimPO/KTO &amp; 1xA800-80GB VRAM stack (right)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="492" height="568" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="490" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="21" y1="103.5" x2="511" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. labels=-100 Masking &amp; G34 MoLoRA Isolation</text>
+  <rect x="394.07" y="81" width="109.93" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="449.03" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Loss-Only Mask</text>
+  <rect x="30" y="112.5" width="472" height="266" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="31" y="113.5" width="470" height="25" fill="#E6F4F5" rx="6"/>
+  <line x1="31" y1="138.5" x2="501" y2="138.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="40" y="126" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A1. labels=-100 Masks Loss Only, Never Attention</text>
+  <rect x="358.42" y="117.5" width="135.58" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="426.21" y="126" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Fwd=Full / Bwd=Ans</text>
+  <text x="141.5" y="154.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Forward Causal Attention</text>
+  <text x="78" y="181" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Sys</text>
+  <rect x="84" y="169.5" width="21.2" height="21.2" fill="#CBE6EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="107" y="169.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="130" y="169.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="153" y="169.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="176" y="169.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <text x="78" y="204" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Aud1</text>
+  <rect x="84" y="192.5" width="21.2" height="21.2" fill="#CBE6EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="107" y="192.5" width="21.2" height="21.2" fill="#CBE6EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="130" y="192.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="153" y="192.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="176" y="192.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <text x="78" y="227" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Aud2</text>
+  <rect x="84" y="215.5" width="21.2" height="21.2" fill="#CBE6EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="107" y="215.5" width="21.2" height="21.2" fill="#CBE6EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="130" y="215.5" width="21.2" height="21.2" fill="#CBE6EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="153" y="215.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="176" y="215.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <text x="78" y="250" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Ans1</text>
+  <rect x="84" y="238.5" width="21.2" height="21.2" fill="#BCE6CF" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="107" y="238.5" width="21.2" height="21.2" fill="#78C99E" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="130" y="238.5" width="21.2" height="21.2" fill="#78C99E" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="153" y="238.5" width="21.2" height="21.2" fill="#BCE6CF" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="176" y="238.5" width="21.2" height="21.2" fill="#F4F1EA" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <text x="78" y="273" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Ans2</text>
+  <rect x="84" y="261.5" width="21.2" height="21.2" fill="#BCE6CF" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="107" y="261.5" width="21.2" height="21.2" fill="#78C99E" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="130" y="261.5" width="21.2" height="21.2" fill="#78C99E" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="153" y="261.5" width="21.2" height="21.2" fill="#BCE6CF" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <rect x="176" y="261.5" width="21.2" height="21.2" fill="#BCE6CF" rx="2.5" stroke="#CFC8BA" stroke-width="0.65"/>
+  <text x="94.5" y="295.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t0</text>
+  <text x="117.5" y="295.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t1</text>
+  <text x="140.5" y="295.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t2</text>
+  <text x="163.5" y="295.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t3</text>
+  <text x="186.5" y="295.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">t4</text>
+  <text x="355.5" y="154.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Mask vs Loss Vector</text>
+  <rect x="219" y="169.5" width="273" height="20" fill="#FAF8F3" rx="3" stroke="#DBD5C7" stroke-width="0.8"/>
+  <text x="246" y="179.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Token</text>
+  <text x="304" y="179.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Attn</text>
+  <text x="413.5" y="179.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Labels / Loss</text>
+  <rect x="219" y="191.5" width="273" height="19" fill="#FCFBF8" rx="2.5" stroke="#CFC8BA" stroke-width="0.75"/>
+  <text x="246" y="201" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Sys</text>
+  <text x="304" y="201" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="413.5" y="201" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-100 (0 Loss)</text>
+  <rect x="219" y="212.5" width="273" height="19" fill="#FCFBF8" rx="2.5" stroke="#CFC8BA" stroke-width="0.75"/>
+  <text x="246" y="222" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Aud1</text>
+  <text x="304" y="222" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="413.5" y="222" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-100 (0 Loss)</text>
+  <rect x="219" y="233.5" width="273" height="19" fill="#FCFBF8" rx="2.5" stroke="#CFC8BA" stroke-width="0.75"/>
+  <text x="246" y="243" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Aud2</text>
+  <text x="304" y="243" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="413.5" y="243" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">-100 (0 Loss)</text>
+  <rect x="219" y="254.5" width="273" height="19" fill="#F3FAF6" rx="2.5" stroke="#92CCB1" stroke-width="0.75"/>
+  <text x="246" y="264" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Ans1</text>
+  <text x="304" y="264" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="413.5" y="264" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>y</tspan><tspan dy="2.38" font-size="75%">1</tspan><tspan dy="-2.38"> (CE Grad)</tspan></text>
+  <rect x="219" y="275.5" width="273" height="19" fill="#F3FAF6" rx="2.5" stroke="#92CCB1" stroke-width="0.75"/>
+  <text x="246" y="285" font-size="9.5" fill="#14191F" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Ans2</text>
+  <text x="304" y="285" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1</text>
+  <text x="413.5" y="285" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>y</tspan><tspan dy="2.38" font-size="75%">2</tspan><tspan dy="-2.38"> (CE Grad)</tspan></text>
+  <text x="40" y="317.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Dark-green cells: Ans1/Ans2 attend fully to Aud1/Aud2; labels=-100 only zeroes</tspan><tspan x="40" dy="12.35">prefix CE loss so gradients update solely on assistant tokens.</tspan></text>
+  <rect x="30" y="390.5" width="472" height="242" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="31" y="391.5" width="470" height="25" fill="#E7F4EE" rx="6"/>
+  <line x1="31" y1="416.5" x2="501" y2="416.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="40" y="404" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A2. G34 MoLoRA Modality-Isolated Routing (0% Text Drift)</text>
+  <rect x="412.98" y="395.5" width="81.02" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="453.49" y="404" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Frozen W_0</text>
+  <rect x="40" y="465.5" width="88" height="54" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="84" y="483.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input Token</text>
+  <text x="84" y="503.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">x (txt / aud)</text>
+  <rect x="152" y="427.5" width="186" height="40" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="245" y="440.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Frozen Backbone W</tspan><tspan dy="2.38" font-size="75%">0</tspan><tspan dy="-2.38"> (Locked)</tspan></text>
+  <text x="245" y="456.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">BF16 Frozen (grad = 0)</text>
+  <rect x="152" y="475.5" width="186" height="34" fill="#F3FAF6" rx="4.5" stroke="#1F6F4A" stroke-width="1.05" stroke-dasharray="4,2"/>
+  <text x="245" y="492.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Text: Bypass Audio (0% Drift)</text>
+  <rect x="152" y="517.5" width="186" height="38" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="245" y="529.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Audio: Dedicated LoRA</tspan><tspan dy="2.38" font-size="75%">aud</tspan></text>
+  <text x="245" y="545.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>Delta h = (alpha/r) * B</tspan><tspan dy="2.38" font-size="75%">a</tspan><tspan dy="-2.38"> A</tspan><tspan dy="2.38" font-size="75%">a</tspan><tspan dy="-2.38"> x</tspan></text>
+  <circle cx="368" cy="492.5" r="13" fill="#FFFFFF" stroke="#1F6F4A" stroke-width="1.4"/>
+  <text x="368" y="492.5" font-size="13" fill="#1F6F4A" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">+</text>
+  <rect x="394" y="465.5" width="98" height="54" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="443" y="483.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output h</text>
+  <text x="443" y="503.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>W</tspan><tspan dy="2.38" font-size="75%">0</tspan><tspan dy="-2.38">x + d</tspan><tspan dy="2.38" font-size="75%">m</tspan></text>
+  <line x1="129" y1="492.5" x2="139" y2="492.5" stroke="#333E4A" stroke-width="1.4"/>
+  <line x1="139" y1="447.5" x2="139" y2="536.5" stroke="#333E4A" stroke-width="1.4"/>
+  <line x1="139" y1="447.5" x2="150" y2="447.5" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <line x1="139" y1="492.5" x2="150" y2="492.5" stroke="#1F6F4A" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arrow-arch-control)"/>
+  <line x1="139" y1="536.5" x2="150" y2="536.5" stroke="#B87314" stroke-width="1.4" marker-end="url(#arrow-arch-decode)"/>
+  <line x1="339" y1="447.5" x2="348" y2="447.5" stroke="#333E4A" stroke-width="1.4"/>
+  <line x1="339" y1="492.5" x2="354" y2="492.5" stroke="#1F6F4A" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arrow-arch-control)"/>
+  <line x1="339" y1="536.5" x2="348" y2="536.5" stroke="#B87314" stroke-width="1.4"/>
+  <line x1="348" y1="447.5" x2="348" y2="536.5" stroke="#333E4A" stroke-width="1.4"/>
+  <line x1="348" y1="492.5" x2="354" y2="492.5" stroke="#333E4A" stroke-width="1.4" marker-end="url(#arrow-arch-data)"/>
+  <line x1="382" y1="492.5" x2="392" y2="492.5" stroke="#1F6F4A" stroke-width="1.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="40" y="570.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Anti-forgetting: MoLoRA plus ~50% text replay prevents the speech tax on</tspan><tspan x="40" dy="12.35">reasoning while guaranteeing exact 0% drift on pure-text requests.</tspan></text>
+  <rect x="526" y="74.5" width="494" height="568" fill="#FFFFFF" rx="7" stroke="#B87314" stroke-width="1.3"/>
+  <rect x="527" y="75.5" width="492" height="28" fill="#FDF3E2" rx="6"/>
+  <line x1="527" y1="103.5" x2="1019" y2="103.5" stroke="#E5BE84" stroke-width="0.95"/>
+  <text x="536" y="89.5" font-size="10.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. 4 Offline Preference Methods &amp; 1xA800-80GB VRAM</text>
+  <rect x="909.3" y="81" width="102.7" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="960.65" y="89.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">27.1-33.7 GiB</text>
+  <rect x="536" y="112.5" width="232" height="122" fill="#FCFBF8" rx="5.5" stroke="#A89F91" stroke-width="1.15"/>
+  <text x="544" y="127.5" font-size="10" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. DPO</text>
+  <rect x="684.25" y="119" width="77.75" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="723.12" y="127.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Pair + Ref</text>
+  <rect x="543" y="140.5" width="218" height="22" fill="#FAF8F3" rx="3.5" stroke="#CFC8BA" stroke-width="0.8"/>
+  <text x="652" y="151.5" font-size="9.5" fill="#5C5346" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>log(pi/ref)</tspan><tspan dy="2.38" font-size="75%">w</tspan><tspan dy="-2.38"> - log(pi/ref)</tspan><tspan dy="2.38" font-size="75%">l</tspan></text>
+  <text x="544" y="173.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="544" dy="0">Requires frozen Ref; unnormalized</tspan><tspan x="544" dy="12.16">sum-logp penalizes longer natural</tspan><tspan x="544" dy="12.16">utterances.</tspan></text>
+  <rect x="778" y="112.5" width="232" height="122" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.15"/>
+  <text x="786" y="127.5" font-size="10" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. ORPO</text>
+  <rect x="894.07" y="119" width="109.93" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="949.03" y="127.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">No-Ref 1-Stage</text>
+  <rect x="785" y="140.5" width="218" height="22" fill="#FAF8F3" rx="3.5" stroke="#8BC5CB" stroke-width="0.8"/>
+  <text x="894" y="151.5" font-size="9.5" fill="#164E58" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>L</tspan><tspan dy="2.38" font-size="75%">SFT</tspan><tspan dy="-2.38"> + lambda * L</tspan><tspan dy="2.38" font-size="75%">OR</tspan><tspan dy="-2.38">(y</tspan><tspan dy="2.38" font-size="75%">w</tspan><tspan dy="-2.38">, y</tspan><tspan dy="2.38" font-size="75%">l</tspan><tspan dy="-2.38">)</tspan></text>
+  <text x="786" y="173.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="786" dy="0">Merges SFT and odds-ratio loss in one</tspan><tspan x="786" dy="12.16">stage with zero Ref model memory</tspan><tspan x="786" dy="12.16">overhead.</tspan></text>
+  <rect x="536" y="244.5" width="232" height="122" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.15"/>
+  <text x="544" y="259.5" font-size="10" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. SimPO</text>
+  <rect x="666.53" y="251" width="95.47" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="714.26" y="259.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Best Var-Len</text>
+  <rect x="543" y="272.5" width="218" height="22" fill="#FAF8F3" rx="3.5" stroke="#92CCB1" stroke-width="0.8"/>
+  <text x="652" y="283.5" font-size="9.5" fill="#134A31" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>β(log π</tspan><tspan dy="2.38" font-size="75%">w</tspan><tspan dy="-2.38">/|y</tspan><tspan dy="2.38" font-size="75%">w</tspan><tspan dy="-2.38">| - log π</tspan><tspan dy="2.38" font-size="75%">l</tspan><tspan dy="-2.38">/|y</tspan><tspan dy="2.38" font-size="75%">l</tspan><tspan dy="-2.38">|) - γ</tspan></text>
+  <text x="544" y="305.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="544" dy="0">Length-averaged reward with margin</tspan><tspan x="544" dy="12.16">gamma eliminates duration bias; top</tspan><tspan x="544" dy="12.16">pick for speech.</tspan></text>
+  <rect x="778" y="244.5" width="232" height="122" fill="#F8F7FC" rx="5.5" stroke="#5B4B9E" stroke-width="1.15"/>
+  <text x="786" y="259.5" font-size="10" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. KTO</text>
+  <rect x="901.3" y="251" width="102.7" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="952.65" y="259.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Unpaired +/-1</text>
+  <rect x="785" y="272.5" width="218" height="22" fill="#FAF8F3" rx="3.5" stroke="#B9B0DE" stroke-width="0.8"/>
+  <text x="894" y="283.5" font-size="9.5" fill="#35286B" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>lambda</tspan><tspan dy="2.38" font-size="75%">U</tspan><tspan dy="-2.38"> ~ 1.33x (Loss Aversion)</tspan></text>
+  <text x="786" y="305.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="786" dy="0">Trains directly on unpaired</tspan><tspan x="786" dy="12.16">thumbs-up/down logs using 1.33x</tspan><tspan x="786" dy="12.16">loss-aversion weight.</tspan></text>
+  <rect x="536" y="378.5" width="474" height="252" fill="#FFFFFF" rx="7" stroke="#1F6F4A" stroke-width="1.3"/>
+  <rect x="537" y="379.5" width="472" height="25" fill="#E7F4EE" rx="6"/>
+  <line x1="537" y1="404.5" x2="1009" y2="404.5" stroke="#92CCB1" stroke-width="0.95"/>
+  <text x="546" y="392" font-size="10.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Single 1xA800-80GB SFT VRAM Stack (27.1-33.7 GiB)</text>
+  <rect x="894.63" y="383.5" width="107.37" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="948.32" y="392" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">≤ 42% of 80 GiB</text>
+  <line x1="550" y1="424.5" x2="550" y2="455.5" stroke="#4E5A67" stroke-width="0.8"/>
+  <text x="550" y="418.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">0G</text>
+  <line x1="661.5" y1="424.5" x2="661.5" y2="455.5" stroke="#4E5A67" stroke-width="0.8"/>
+  <text x="661.5" y="418.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">20G</text>
+  <line x1="773" y1="424.5" x2="773" y2="455.5" stroke="#4E5A67" stroke-width="0.8"/>
+  <text x="773" y="418.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">40G</text>
+  <line x1="884.5" y1="424.5" x2="884.5" y2="455.5" stroke="#4E5A67" stroke-width="0.8"/>
+  <text x="884.5" y="418.5" font-size="9.5" fill="#4E5A67" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">60G</text>
+  <line x1="996" y1="424.5" x2="996" y2="455.5" stroke="#B42318" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <text x="996" y="418.5" font-size="9.5" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">80G</text>
+  <rect x="550" y="427.5" width="446" height="24" fill="#F3F0E9" rx="4" stroke="#DBD5C7" stroke-width="0.95"/>
+  <rect x="550" y="428.5" width="85.3" height="22" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1"/>
+  <rect x="635.3" y="428.5" width="6.69" height="22" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1"/>
+  <rect x="641.99" y="428.5" width="24.53" height="22" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1"/>
+  <rect x="666.52" y="428.5" width="51.85" height="22" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1"/>
+  <rect x="718.37" y="428.5" width="19.51" height="22" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1"/>
+  <text x="747.88" y="439.5" font-size="9.5" fill="#1F6F4A" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Measured 27.1-33.7 GiB (≥ 46 GiB free)</text>
+  <rect x="550" y="465.5" width="12" height="12" fill="#F0EEF9" rx="2" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="568" y="471.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">1. Base + LoRA Weights (BF16)</text>
+  <text x="996" y="471.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">15.3 GiB</text>
+  <rect x="550" y="488.5" width="12" height="12" fill="#E6F4F5" rx="2" stroke="#2A7B88" stroke-width="1"/>
+  <text x="568" y="494.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">2. LoRA Optimizer / Grads (FP32)</text>
+  <text x="996" y="494.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">1.2 GiB</text>
+  <rect x="550" y="511.5" width="12" height="12" fill="#FDF3E2" rx="2" stroke="#B87314" stroke-width="1"/>
+  <text x="568" y="517.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">3. Checkpointed Activations</text>
+  <text x="996" y="517.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">2.46-4.4 GiB</text>
+  <rect x="550" y="534.5" width="12" height="12" fill="#E7F4EE" rx="2" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="568" y="540.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">4. FP32 Logits Peak (Liger &lt;1G)</text>
+  <text x="996" y="540.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">4.6-9.3 GiB</text>
+  <rect x="550" y="557.5" width="12" height="12" fill="#FAF8F3" rx="2" stroke="#A89F91" stroke-width="1"/>
+  <text x="568" y="563.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">5. CUDA Context &amp; Alloc Margin</text>
+  <text x="996" y="563.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">3.5 GiB</text>
+  <line x1="550" y1="581.5" x2="996" y2="581.5" stroke="#DBD5C7" stroke-width="0.9"/>
+  <text x="550" y="594.5" font-size="9.5" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Total (BF16 on A800 sm_80; no native FP8)</text>
+  <text x="996" y="594.5" font-size="9.8" fill="#1F6F4A" font-weight="700" text-anchor="end" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">27.1-33.7 GiB</text>
+  <rect x="20" y="654.5" width="1000" height="28" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="663" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="668.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="663" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="668.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="663" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="668.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="663" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="668.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="663" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="668.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="668.5" x2="675.69" y2="668.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="668.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="668.5" x2="789.74" y2="668.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="668.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <rect x="20" y="692.5" width="1000" height="45.2" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="692.5" width="4.5" height="45.2" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="707.65" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Rule: labels=-100 silences loss on audio prefixes while preserving full forward attention; pick MoLoRA for 0% text drift, SimPO for variable-length pairs,</tspan><tspan x="34" dy="14.9">KTO for single feedback.</tspan></text>
+</svg>

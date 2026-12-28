@@ -100,6 +100,7 @@ NATIVE_BILINGUAL_MODULES: list[tuple[str, str]] = [
     ("render_v3_vol1", "SPECS"),
     ("render_v3_vol2", "SPECS"),
     ("render_v3_vol3", "SPECS"),
+    ("render_v3_vol4", "SPECS"),
 ]
 
 

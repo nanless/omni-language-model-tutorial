@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 731" width="1040" height="731" role="img" aria-label="G36 MGRD Audio-Masking Gate &amp; Thinker-Led Four Audio RL Arenas">
+  <title>G36 MGRD Audio-Masking Gate &amp; Thinker-Led Four Audio RL Arenas</title>
+  <desc>Guide: MGRD counterfactual audio-masking gate against Case-05A shortcuts (left) &amp; Thinker ≥ 92% RL arenas vs Talker ≤ 8% (right)</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#333E4A"/></marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#66707C"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#0F6A73"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B45309"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9A"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#475569"/></marker>
+    <marker id="arrow-arch-data" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2E3A47"/></marker>
+    <marker id="arrow-arch-control" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-interrupt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-input" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#A89F91"/></marker>
+    <marker id="arrow-arch-encode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#2A7B88"/></marker>
+    <marker id="arrow-arch-backbone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#5B4B9E"/></marker>
+    <marker id="arrow-arch-decode" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B87314"/></marker>
+    <marker id="arrow-arch-output" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+    <marker id="arrow-arch-accent_red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#B42318"/></marker>
+    <marker id="arrow-arch-accent_green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#1F6F4A"/></marker>
+  </defs>
+  <rect x="0.75" y="0.75" width="1038.5" height="729.5" rx="8" fill="#F6F4EE" stroke="#DBD5C7" stroke-width="1.2"/>
+  <rect x="20" y="16" width="5" height="39.5" fill="#2A7B88" rx="2.5"/>
+  <text x="34" y="24.9" font-size="15.8" fill="#14191F" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">G36 MGRD Audio-Masking Gate &amp; Thinker-Led Four Audio RL Arenas</tspan></text>
+  <text x="34" y="45.5" font-size="11" fill="#4E5A67" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Guide: MGRD counterfactual audio-masking gate against Case-05A shortcuts (left) &amp; Thinker ≥ 92% RL arenas vs Talker ≤ 8% (right)</tspan></text>
+  <line x1="20" y1="62.5" x2="1020" y2="62.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="20" y="74.5" width="456" height="540" fill="#FFFFFF" rx="7" stroke="#2A7B88" stroke-width="1.3"/>
+  <rect x="21" y="75.5" width="454" height="28" fill="#E6F4F5" rx="6"/>
+  <line x1="21" y1="103.5" x2="475" y2="103.5" stroke="#8BC5CB" stroke-width="0.95"/>
+  <text x="30" y="89.5" font-size="10.5" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">A. G36 MGRD Audio-Masking Dual Gate</text>
+  <rect x="365.3" y="81" width="102.7" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="416.65" y="89.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Anti Case-05A</text>
+  <rect x="30" y="114.5" width="212" height="62" fill="#E7F4EE" rx="5.5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="136" y="130.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Branch 1 · Full Audio</text>
+  <text x="136" y="149.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>X</tspan><tspan dy="2.38" font-size="75%">aud</tspan><tspan dy="-2.38"> + Question -&gt; y</tspan><tspan dy="2.38" font-size="75%">full</tspan></text>
+  <text x="136" y="165.5" font-size="9.5" fill="#134A31" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Verify: C</tspan><tspan dy="2.38" font-size="75%">full</tspan><tspan dy="-2.38"> in {0, 1}</tspan></text>
+  <rect x="254" y="114.5" width="212" height="62" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="360" y="130.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Branch 2 · Masked Audio</text>
+  <text x="360" y="149.5" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>Mask(X</tspan><tspan dy="2.38" font-size="75%">aud</tspan><tspan dy="-2.38">) + Q -&gt; y</tspan><tspan dy="2.38" font-size="75%">mask</tspan></text>
+  <text x="360" y="165.5" font-size="9.5" fill="#B42318" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan>Verify: C</tspan><tspan dy="2.38" font-size="75%">mask</tspan><tspan dy="-2.38"> in {0, 1}</tspan></text>
+  <line x1="136" y1="177.5" x2="136" y2="192.5" stroke="#1F6F4A" stroke-width="1.5" marker-end="url(#arrow-arch-control)"/>
+  <line x1="360" y1="177.5" x2="360" y2="192.5" stroke="#B42318" stroke-width="1.5" marker-end="url(#arrow-arch-interrupt)"/>
+  <rect x="30" y="194.5" width="436" height="266" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="31" y="195.5" width="434" height="25" fill="#F0EEF9" rx="6"/>
+  <line x1="31" y1="220.5" x2="465" y2="220.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="40" y="208" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">MGRD Counterfactual Reward Gate (Audio-Grounded Only)</text>
+  <rect x="315.19" y="199.5" width="142.81" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="386.6" y="208" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>R = C</tspan><tspan dy="2.38" font-size="75%">full</tspan><tspan dy="-2.38">*(1-C</tspan><tspan dy="2.38" font-size="75%">mask</tspan><tspan dy="-2.38">)</tspan></text>
+  <rect x="40" y="229.5" width="203" height="106" fill="#E7F4EE" rx="5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="48" y="244.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Full Right + Mask Wrong</text>
+  <rect x="180.93" y="256" width="56.07" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="208.97" y="264.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R = 1.0</text>
+  <text x="48" y="282.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="48" dy="0">True audio grounding! Only path</tspan><tspan x="48" dy="11.97">earning reward 1.0 (proven</tspan><tspan x="48" dy="11.97">acoustic reliance).</tspan></text>
+  <rect x="253" y="229.5" width="203" height="106" fill="#FCECEB" rx="5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="261" y="244.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Full Right + Mask Right</text>
+  <rect x="393.93" y="256" width="56.07" height="17" fill="#FCECEB" rx="4" stroke="#B42318" stroke-width="1"/>
+  <text x="421.97" y="264.5" font-size="9.5" fill="#821810" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R = 0.0</text>
+  <text x="261" y="282.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="261" dy="0">Text shortcut zeroed! Guessed</tspan><tspan x="261" dy="11.97">without listening; blocked to kill</tspan><tspan x="261" dy="11.97">Case-05A.</tspan></text>
+  <rect x="40" y="345.5" width="203" height="106" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.2"/>
+  <text x="48" y="360.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Full Wrong + Mask Wrong</text>
+  <rect x="180.93" y="372" width="56.07" height="17" fill="#FAF8F3" rx="4" stroke="#A89F91" stroke-width="1"/>
+  <text x="208.97" y="380.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R = 0.0</text>
+  <text x="48" y="398.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="48" dy="0">Insufficient capability: neither</tspan><tspan x="48" dy="11.97">path succeeds; zero positive</tspan><tspan x="48" dy="11.97">reward.</tspan></text>
+  <rect x="253" y="345.5" width="203" height="106" fill="#FDF3E2" rx="5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="261" y="360.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Full Wrong + Mask Right</text>
+  <rect x="393.93" y="372" width="56.07" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="421.97" y="380.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">R ≤ 0.0</text>
+  <text x="261" y="398.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="261" dy="0">Acoustic distraction: audio misled</tspan><tspan x="261" dy="11.97">text prior; flagged as hard</tspan><tspan x="261" dy="11.97">negative.</tspan></text>
+  <rect x="30" y="472.5" width="436" height="128" fill="#FFF6F5" rx="5.5" stroke="#B42318" stroke-width="1.2"/>
+  <text x="40" y="488.5" font-size="9.8" fill="#B42318" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Why Block Case-05A Auditory Blindness?</text>
+  <text x="40" y="508.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="40" dy="0">Outcome-only RL teaches models to ignore audio and guess from text priors</tspan><tspan x="40" dy="12.54">on biased QA. MGRD's masked counterfactual awards 1.0 only when audio is</tspan><tspan x="40" dy="12.54">strictly necessary, grounding long-chain audio CoT in acoustic evidence.</tspan></text>
+  <rect x="490" y="74.5" width="530" height="540" fill="#FFFFFF" rx="7" stroke="#5B4B9E" stroke-width="1.3"/>
+  <rect x="491" y="75.5" width="528" height="28" fill="#F0EEF9" rx="6"/>
+  <line x1="491" y1="103.5" x2="1019" y2="103.5" stroke="#B9B0DE" stroke-width="0.95"/>
+  <text x="500" y="89.5" font-size="10.5" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">B. Thinker-Led 4 RL Arenas (≥ 92%) &amp; Talker Boundary</text>
+  <rect x="912.56" y="81" width="99.44" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="962.28" y="89.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Thinker ≥ 92%</text>
+  <rect x="500" y="114.5" width="408" height="34" fill="#F0EEF9" rx="5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="704" y="131.5" font-size="9.6" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Thinker Cognition &amp; Interaction RL: ≥ 92% of Audio RL</text>
+  <rect x="914" y="114.5" width="96" height="34" fill="#FAF8F3" rx="5" stroke="#A89F91" stroke-width="1.1"/>
+  <text x="962" y="131.5" font-size="9.5" fill="#5C5346" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Talker ≤ 8%</text>
+  <rect x="500" y="162.5" width="249" height="166" fill="#F2FAFB" rx="5.5" stroke="#2A7B88" stroke-width="1.2"/>
+  <text x="508" y="178.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Arena 1 · Perception &amp; ASR</text>
+  <rect x="672.47" y="192" width="70.53" height="17" fill="#E6F4F5" rx="4" stroke="#2A7B88" stroke-width="1"/>
+  <text x="707.74" y="200.5" font-size="9.5" fill="#164E58" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">WER / DER</text>
+  <text x="508" y="219.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="508" dy="0">Deterministic rewards from WER/CER,</tspan><tspan x="508" dy="12.35">diarization DER, temporal tIoU, and event</tspan><tspan x="508" dy="12.35">F1; suppresses accent errors, noise</tspan><tspan x="508" dy="12.35">hallucinations, and entity drift.</tspan></text>
+  <rect x="761" y="162.5" width="249" height="166" fill="#F8F7FC" rx="5.5" stroke="#5B4B9E" stroke-width="1.2"/>
+  <text x="769" y="178.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Arena 2 · Long-Chain CoT</text>
+  <rect x="926.25" y="192" width="77.75" height="17" fill="#F0EEF9" rx="4" stroke="#5B4B9E" stroke-width="1"/>
+  <text x="965.12" y="200.5" font-size="9.5" fill="#35286B" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">MGRD + CoT</text>
+  <text x="769" y="219.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="769" dy="0">Combines MGRD audio grounding with</tspan><tspan x="769" dy="12.35">structured CoT verification (Audio</tspan><tspan x="769" dy="12.35">Flamingo 3 / Step-Audio-R1) for multi-hop</tspan><tspan x="769" dy="12.35">acoustic and ironic reasoning.</tspan></text>
+  <rect x="500" y="340.5" width="249" height="166" fill="#FFF9F0" rx="5.5" stroke="#B87314" stroke-width="1.2"/>
+  <text x="508" y="356.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Arena 3 · ASSET / SONATINE Tools</text>
+  <rect x="654.75" y="370" width="88.25" height="17" fill="#FDF3E2" rx="4" stroke="#B87314" stroke-width="1"/>
+  <text x="698.88" y="378.5" font-size="9.5" fill="#7A4A08" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace">Tool-Use RL</text>
+  <text x="508" y="397.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="508" dy="0">Trains Thinker to invoke audio tools</tspan><tspan x="508" dy="12.35">(slicing, spectrogram lookup, retrieval,</tspan><tspan x="508" dy="12.35">APIs) driven by multi-step execution</tspan><tspan x="508" dy="12.35">validity and end-task rewards.</tspan></text>
+  <rect x="761" y="340.5" width="249" height="166" fill="#F3FAF6" rx="5.5" stroke="#1F6F4A" stroke-width="1.2"/>
+  <text x="769" y="356.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Arena 4 · DuplexPO Full-Duplex</text>
+  <rect x="930.21" y="370" width="73.79" height="17" fill="#E7F4EE" rx="4" stroke="#1F6F4A" stroke-width="1"/>
+  <text x="967.11" y="378.5" font-size="9.5" fill="#134A31" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace"><tspan>Window W</tspan><tspan dy="2.38" font-size="75%">i</tspan></text>
+  <text x="769" y="397.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="769" dy="0">Unlocks FCDR policy gradients solely</tspan><tspan x="769" dy="12.35">inside turn-taking &amp; barge-in windows W</tspan><tspan dy="2.38" font-size="75%">i</tspan><tspan dy="-2.38">,</tspan><tspan x="769" dy="12.35">locking IQ outside via KL; reaches 98.7%</tspan><tspan x="769" dy="12.35">-100% yield without QA drop.</tspan></text>
+  <rect x="500" y="520.5" width="510" height="84" fill="#FCFBF8" rx="5.5" stroke="#A89F91" stroke-width="1.15" stroke-dasharray="5,3"/>
+  <text x="510" y="536.5" font-size="9.6" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Talker Minor Boundary (≤ 8%): DiffRO Token-Direct / Flow-Matching Prosody</text>
+  <text x="510" y="555.25" font-size="9.5" fill="#333E4A" font-weight="400" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="510" dy="0">Invoked strictly for vocal naturalness, prosody, or intelligibility: DiffRO (Gumbel-ST</tspan><tspan x="510" dy="12.16">skipping vocoder) for discrete tokens or FlowTTS-GRPO/DiffusionNFT for flow</tspan><tspan x="510" dy="12.16">matching; cognition stays in Thinker.</tspan></text>
+  <rect x="20" y="626.5" width="1000" height="48" fill="#FAF8F3" rx="5.5" stroke="#DBD5C7" stroke-width="1"/>
+  <rect x="32" y="635" width="11" height="11" fill="#FAF8F3" rx="2.5" stroke="#A89F91" stroke-width="1.3"/>
+  <text x="48" y="640.5" font-size="9.8" fill="#5C5346" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Input / Sensor</text>
+  <rect x="146.15" y="635" width="11" height="11" fill="#E6F4F5" rx="2.5" stroke="#2A7B88" stroke-width="1.3"/>
+  <text x="162.15" y="640.5" font-size="9.8" fill="#164E58" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Front-end / Encode</text>
+  <rect x="290.12" y="635" width="11" height="11" fill="#F0EEF9" rx="2.5" stroke="#5B4B9E" stroke-width="1.3"/>
+  <text x="306.12" y="640.5" font-size="9.8" fill="#35286B" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Backbone / State</text>
+  <rect x="421.11" y="635" width="11" height="11" fill="#FDF3E2" rx="2.5" stroke="#B87314" stroke-width="1.3"/>
+  <text x="437.11" y="640.5" font-size="9.8" fill="#7A4A08" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Decode / Vocode</text>
+  <rect x="545.6" y="635" width="11" height="11" fill="#E7F4EE" rx="2.5" stroke="#1F6F4A" stroke-width="1.3"/>
+  <text x="561.6" y="640.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Output / Eval</text>
+  <line x1="654.69" y1="640.5" x2="675.69" y2="640.5" stroke="#2E3A47" stroke-width="1.7" marker-end="url(#arrow-arch-data)"/>
+  <text x="680.69" y="640.5" font-size="9.8" fill="#222B35" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Data Stream</text>
+  <line x1="768.74" y1="640.5" x2="789.74" y2="640.5" stroke="#1F6F4A" stroke-width="1.7" stroke-dasharray="6,3.5" marker-end="url(#arrow-arch-control)"/>
+  <text x="794.74" y="640.5" font-size="9.8" fill="#134A31" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Control / AEC / KV Pin</text>
+  <line x1="32" y1="660.5" x2="53" y2="660.5" stroke="#B42318" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrow-arch-interrupt)"/>
+  <text x="58" y="660.5" font-size="9.8" fill="#821810" font-weight="700" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif">Interrupt</text>
+  <rect x="20" y="684.5" width="1000" height="32" fill="#FFFFFF" rx="6" stroke="#B9B0DE" stroke-width="1.2"/>
+  <rect x="20" y="684.5" width="4.5" height="32" fill="#5B4B9E" rx="2"/>
+  <text x="34" y="700.5" font-size="10.8" fill="#333E4A" font-weight="600" text-anchor="start" dominant-baseline="central" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif"><tspan x="34" dy="0">Takeaway: Audio RL overwhelmingly targets Thinker (≥ 92% across ASR, CoT, tools &amp; duplex timing), leaving ≤ 8% on Talker via DiffRO / prosody tuning.</tspan></text>
+</svg>

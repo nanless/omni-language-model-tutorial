@@ -72,7 +72,7 @@ const SIMS = [
 ];
 
 const EXTRA_SIM_METADATA = {
-  sim21: { id: "sim21", sitePages: ["index.html"] },
+  sim21: { id: "sim21", focusTabCheck: { query: "labels", tabId: "tab-labels", panelId: "panel-labels" }, sitePages: ["index.html"] },
 };
 
 function resolveManifestTools() {

@@ -1,0 +1,2792 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6A73'/%3E%3Cpath d='M7 18h3v5H7zm5-6h3v11h-3zm5-4h3v15h-3zm5 7h3v8h-3z' fill='%23FAF8F2'/%3E%3C/svg%3E">
+<title>Sim 21 · Varlen Packing、labels=-100 掩码、Chat Template 与音频张量账本</title>
+<link rel="stylesheet" href="lab_core.css">
+<style>
+  .guide-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.45rem; margin-bottom:.52rem; }
+  .guide-step .gnum { display:inline-block; background:var(--lab-teal); color:var(--lab-on-accent); border-radius:999px; font-size:.72rem; font-weight:750; padding:.04rem .42rem; margin-right:.32rem; }
+  .badge { display:inline-block; padding:.16rem .56rem; border-radius:999px; font-size:.77rem; font-family:var(--lab-font-mono); background:var(--lab-stone); border:1px solid var(--lab-line-strong); color:var(--lab-ink); }
+
+  .ce-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; gap:.5rem; margin:0 0 .92rem; }
+  button.ce-btn { text-align:left; background:var(--lab-red-soft); border:1px solid var(--lab-red-border); border-left:3.5px solid var(--lab-red); color:var(--lab-red); padding:.44rem .64rem; font-size:.8rem; line-height:1.35; }
+  button.ce-btn:hover:not(:disabled) { border-color:var(--lab-red); color:var(--lab-red); filter:brightness(0.97); }
+  button.ce-btn[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:var(--lab-on-accent); }
+
+  .tab-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin:0 0 .92rem; }
+  .tab-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.54rem .72rem; background:var(--lab-card); border:1.5px solid var(--lab-line-strong); border-radius:.46rem; color:var(--lab-ink); min-height:58px; }
+  .tab-btn:hover { border-color:var(--lab-teal); color:var(--lab-teal); background:var(--lab-teal-soft); }
+  .tab-btn[aria-selected="true"] { background:var(--lab-teal); border-color:var(--lab-teal); color:var(--lab-on-accent); box-shadow:var(--lab-shadow-sm); }
+  .tab-btn .t-k { font-size:.7rem; font-weight:750; opacity:.84; letter-spacing:.03em; text-transform:uppercase; font-family:var(--lab-font-mono); }
+  .tab-btn .t-name { font-size:.85rem; font-weight:710; line-height:1.26; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  .analogy { background:var(--lab-amber-soft); border:1px solid var(--lab-amber-border); border-left:3.5px solid var(--lab-amber); border-radius:.38rem; padding:.52rem .78rem; font-size:.86rem; color:var(--lab-ink-2); margin:.25rem 0 .76rem; line-height:1.52; }
+  .kpi-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.52rem; margin:.28rem 0 .64rem; }
+  .kpi-grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin:.28rem 0 .64rem; }
+  .kpi-card.good { background:var(--lab-green-soft); border-color:var(--lab-green-border); }
+  .kpi-card.danger { background:var(--lab-red-soft); border-color:var(--lab-red-border); }
+  .kpi-card.warn { background:var(--lab-amber-soft); border-color:var(--lab-amber-border); }
+  .kpi-card.info { background:var(--lab-indigo-soft); border-color:var(--lab-indigo-border); }
+  .kpi-card.good .kpi-val { color:var(--lab-green); }
+  .kpi-card.danger .kpi-val { color:var(--lab-red); }
+  .kpi-card.warn .kpi-val { color:var(--lab-amber); }
+  .kpi-card.info .kpi-val { color:var(--lab-indigo); }
+  .kpi-gloss { font-size:.72rem; color:var(--lab-muted); line-height:1.35; margin:.18rem 0 0; padding-top:.18rem; border-top:1px dashed var(--lab-line); }
+
+  .mode-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; margin:.35rem 0 .6rem; }
+  .mode-btn { display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; text-align:left; padding:.48rem .64rem; background:var(--lab-soft); border:1.5px solid var(--lab-line-strong); border-radius:var(--lab-radius-sm); color:var(--lab-ink); }
+  .mode-btn .m-k { font-family:var(--lab-font-mono); font-size:.7rem; font-weight:750; opacity:.82; }
+  .mode-btn .m-n { font-size:.82rem; font-weight:710; line-height:1.25; }
+  .mode-btn.mode-bad[aria-pressed="true"] { background:var(--lab-red); border-color:var(--lab-red); color:var(--lab-on-accent); }
+  .mode-btn.mode-good[aria-pressed="true"] { background:var(--lab-green); border-color:var(--lab-green); color:var(--lab-on-accent); }
+
+  .token-strip { display:flex; flex-wrap:wrap; gap:.34rem; margin:.45rem 0 .65rem; }
+  .tok-chip { min-height:32px; padding:.2rem .46rem; border-radius:.34rem; font-family:var(--lab-font-mono); font-size:.75rem; font-weight:660; border:1.5px solid var(--lab-line-strong); background:var(--lab-soft); color:var(--lab-ink); display:inline-flex; flex-direction:column; align-items:flex-start; line-height:1.2; }
+  .tok-chip .tok-idx { font-size:.64rem; opacity:.74; }
+  .tok-chip.seg-sys { border-color:var(--lab-line-strong); background:var(--lab-stone); }
+  .tok-chip.seg-aud { border-color:var(--lab-teal-border); background:var(--lab-teal-soft); color:var(--lab-teal); }
+  .tok-chip.seg-usr { border-color:var(--lab-indigo-border); background:var(--lab-indigo-soft); color:var(--lab-indigo); }
+  .tok-chip.seg-thk { border-color:var(--lab-amber-border); background:var(--lab-amber-soft); color:var(--lab-amber); }
+  .tok-chip.seg-tool { border-color:var(--lab-line-strong); background:var(--lab-stone); color:var(--lab-ink-2); }
+  .tok-chip.seg-ans { border-color:var(--lab-green-border); background:var(--lab-green-soft); color:var(--lab-green); }
+  .tok-chip[aria-pressed="true"] { outline:2.5px solid var(--lab-ink); outline-offset:1px; transform:translateY(-1px); box-shadow:var(--lab-shadow-sm); }
+  .tok-chip.is-muted-attn { border-style:dashed; border-color:var(--lab-red); color:var(--lab-red); background:var(--lab-red-soft); }
+
+  .seg-checks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.38rem; margin:.4rem 0 .55rem; }
+  .seg-checks label.toggle { margin:0; padding:.34rem .52rem; min-height:34px; font-size:.78rem; }
+
+  .sel-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin:.35rem 0 .55rem; }
+  .sel-field { display:flex; flex-direction:column; gap:.22rem; font-size:.82rem; font-weight:650; color:var(--lab-ink-2); }
+  .sel-field select { min-height:36px; padding:.28rem .52rem; border-radius:var(--lab-radius-sm); border:1px solid var(--lab-line-strong); background:var(--lab-card); color:var(--lab-ink); font:inherit; font-size:.83rem; }
+
+  .pill-group { display:flex; flex-wrap:wrap; gap:.36rem; margin:.32rem 0 .56rem; }
+  .pill-group button { min-height:32px; padding:.22rem .58rem; font-family:var(--lab-font-mono); font-size:.79rem; }
+
+  .status-banner { padding:.56rem .82rem; border-radius:.4rem; font-size:.85rem; font-weight:650; margin:.46rem 0 .62rem; border:1px solid var(--lab-green-border); border-left:4px solid var(--lab-green); background:var(--lab-green-soft); color:var(--lab-ink); line-height:1.48; }
+  .status-banner.warn { border-color:var(--lab-amber-border); border-left-color:var(--lab-amber); background:var(--lab-amber-soft); }
+  .status-banner.danger { border-color:var(--lab-red-border); border-left-color:var(--lab-red); background:var(--lab-red-soft); color:var(--lab-red); }
+
+  .viz-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem; margin-bottom:.38rem; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:920 / 460; border-radius:var(--lab-radius-sm); }
+  canvas#packingCanvas { aspect-ratio:920 / 470; }
+  canvas#labelsCanvas { aspect-ratio:920 / 460; }
+  canvas#templateCanvas { aspect-ratio:920 / 450; }
+  canvas#formatsCanvas { aspect-ratio:920 / 440; }
+
+  .table-wrap { width:100%; overflow-x:auto; margin-top:.55rem; }
+  .diff-bad { color:var(--lab-red); font-weight:700; }
+  .diff-ok { color:var(--lab-green); font-weight:700; }
+  .diff-warn { color:var(--lab-amber); font-weight:700; }
+
+  details { margin-top:.75rem; background:var(--lab-soft); border:1px solid var(--lab-line); border-radius:.42rem; padding:.56rem .86rem; font-size:.86rem; }
+  summary { cursor:pointer; font-weight:660; color:var(--lab-teal); }
+  code { font-family:var(--lab-font-mono); font-size:.83em; background:var(--lab-stone); padding:.06rem .26rem; border-radius:.22rem; color:var(--lab-ink); }
+
+  @media (max-width:920px) {
+    .ce-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .tab-bar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .kpi-grid-4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:680px) {
+    .ce-strip, .tab-bar, .kpi-grid-3, .kpi-grid-4, .mode-pair, .sel-row, .seg-checks { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
+    <div class="top-nav-group">
+      <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
+      <a href="../../../site/23_data-pipelines-omni-pretraining.html" data-site-page="23_data-pipelines-omni-pretraining.html" data-i18n="backData">返回 Ch23 数据与预训练 →</a>
+      <a href="../../../site/24_multimodal-sft-offline-preference.html" data-site-page="24_multimodal-sft-offline-preference.html" data-i18n="backSft">返回 Ch24 多模态 SFT →</a>
+    </div>
+    <div class="top-nav-group">
+      <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
+      <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
+    </div>
+  </nav>
+
+  <header>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Tier A 精确张量与掩码微仿真器 Sim-21</p>
+    <h1 data-i18n="title">Sim 21 · Varlen Packing、labels=-100 掩码、Chat Template 与音频张量账本</h1>
+    <div class="lab-tier-row">
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实张量算术核 · 锚定 HF config.json 一手标本]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">覆盖 cu_seqlens 块对角掩码 · labels=-100 · masked_scatter (151675 vs 151646) · PCM/Opus/KV 账本</span>
+    </div>
+    <p class="sub" data-i18n="intro">把全模态训练与部署最容易踩的 4 类“静默张量事故”拆到同屏可见：Tab 1 对比 Varlen Packing 4D 块对角 Mask 与 TMRoPE 复位；Tab 2 并排拆解 Forward Attention 矩阵与 Backward labels=-100 梯度向量，彻底厘清“只掩 Loss 不挡注意力”；Tab 3 对比 Qwen3-Omni (151675) 与 Qwen2.5-Omni (151646) 的 Chat Template 与 masked_scatter 注入；Tab 4 精确核算采样率、位深、Opus 压缩、帧率与单路 BF16 KV 账本。</p>
+  </header>
+
+  <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
+    <div class="guide-head">
+      <p id="guide-h" class="guide-title" data-i18n="guideTitle">3 步引导探索（查跨样本串台 → 点 Token 验证 -100 不挡注意力 → 触发模板错配与 KV 账本对比）</p>
+      <span id="statusBadge" class="badge">Packing: 0 leak · Labels: 100% Audio Attn · Scatter: 6/6 · KV: 46.9 MiB</span>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">1</span><span data-i18n="g1h">隔离 Varlen Packing 串台与 TMRoPE 漂移</span></p>
+        <p class="guide-step-p" data-i18n="g1p">在 Tab 1 调节 3 条样本长度并切换反例 A，直视关闭 cu_seqlens 块对角后瞬间涌出的红格跨样本偷看对，以及样本 2/3 位置编码漂移。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">2</span><span data-i18n="g2h">击碎“labels=-100 挡住注意力”误解</span></p>
+        <p class="guide-step-p" data-i18n="g2p">在 Tab 2 点击任意 Assistant 回复 Token，对比左图 100% 可见的音频注意力与右图精确置零的 -100 Loss 掩码；再一键开启反例 B 看误置 Attention Mask=0 如何让模型彻底变聋。</p>
+      </div>
+      <div class="guide-step">
+        <p class="guide-step-h"><span class="gnum">3</span><span data-i18n="g3h">排查模板静默丢音与帧率 KV 显存墙</span></p>
+        <p class="guide-step-p" data-i18n="g3p">在 Tab 3 触发 Qwen3-Omni 误套旧模板 &lt;|AUDIO|&gt; 看 masked_scatter 命中归零；在 Tab 4 拨动采样率/位深/帧率实时核算 PCM、Opus、Token 与 BF16 KV。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-strip" role="group" aria-label="四大静默事故快捷反例" data-aria-zh="四大静默事故快捷反例" data-aria-en="Quick silent-bug counterexamples" id="ceGroup">
+    <button type="button" id="cePackingBtn" class="ce-btn" aria-pressed="false" data-i18n="cePacking">反例 A：未隔离 Mask + 未复位 TMRoPE（样本 2 偷看样本 1）</button>
+    <button type="button" id="ceDeafBtn" class="ce-btn" aria-pressed="false" data-i18n="ceDeaf">反例 B：误把音频 Attention Mask 置 0（模型彻底变聋）</button>
+    <button type="button" id="ceTemplateBtn" class="ce-btn" aria-pressed="false" data-i18n="ceTemplate">反例 C：Qwen3 新权重用旧模板 &lt;|AUDIO|&gt;（音频静默丢弃）</button>
+    <button type="button" id="ceFormatsBtn" class="ce-btn" aria-pressed="false" data-i18n="ceFormats">反例 D：48 kHz FP32 + 100 Hz 灌 10 分钟（PCM 与 KV 爆表）</button>
+    <button type="button" id="resetBtn" class="btn-reset" data-i18n="btnReset">恢复默认</button>
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="Sim-21 四大核心模块切换" data-aria-zh="Sim-21 四大核心模块切换" data-aria-en="Sim-21 four core module tabs" id="sim21Tablist">
+    <button type="button" role="tab" id="tab-packing" class="tab-btn" data-tab="packing" aria-selected="true" aria-controls="panel-packing" tabindex="0">
+      <span class="t-k" data-i18n="t1k">TAB 1 · VARLEN PACKING</span>
+      <span class="t-name" data-i18n="t1n">4D 块对角 Mask &amp; TMRoPE</span>
+    </button>
+    <button type="button" role="tab" id="tab-labels" class="tab-btn" data-tab="labels" aria-selected="false" aria-controls="panel-labels" tabindex="-1">
+      <span class="t-k" data-i18n="t2k">TAB 2 · LABELS = -100</span>
+      <span class="t-name" data-i18n="t2n">只掩 Loss 不挡注意力</span>
+    </button>
+    <button type="button" role="tab" id="tab-template" class="tab-btn" data-tab="template" aria-selected="false" aria-controls="panel-template" tabindex="-1">
+      <span class="t-k" data-i18n="t3k">TAB 3 · CHAT TEMPLATE</span>
+      <span class="t-name" data-i18n="t3n">audio_token_id &amp; masked_scatter</span>
+    </button>
+    <button type="button" role="tab" id="tab-formats" class="tab-btn" data-tab="formats" aria-selected="false" aria-controls="panel-formats" tabindex="-1">
+      <span class="t-k" data-i18n="t4k">TAB 4 · AUDIO LEDGER</span>
+      <span class="t-name" data-i18n="t4n">封装 / 采样率 / 帧率 KV 账本</span>
+    </button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: VARLEN PACKING, 4D BLOCK-DIAGONAL MASK & TMROPE RESET           -->
+  <!-- ====================================================================== -->
+  <section id="panel-packing" class="tab-panel active" role="tabpanel" aria-labelledby="tab-packing">
+    <h2 data-i18n="m1Head">Tab 1 / Varlen Packing、4D 块对角 Mask (cu_seqlens) 与 TMRoPE 边界复位</h2>
+    <div class="analogy" data-i18n="m1Note">把多条变长“音频 + 文本”样本紧密拼成 1 条长序列可以彻底消灭右填充 Padding 浪费，但前提是同时守住两条红线：① 用 4D 块对角 Mask（或 FlashAttention varlen `cu_seqlens`）严格封死跨样本注意力；② 在每条样本起点把 3D TMRoPE `position_ids` 归零复位到 `(0,0,0)`。漏掉任何一条都会产生静默串台或位置编码漂移。</div>
+
+    <div class="mode-pair" role="group" aria-label="Packing 正反例对比切换" data-aria-zh="Packing 正反例对比切换" data-aria-en="Packing safe vs leaky mode selector" id="packModeGroup">
+      <button type="button" id="btnPackGood" class="mode-btn mode-good" data-packmode="good" aria-pressed="true">
+        <span class="m-k">CASE B · SAFE VARLEN</span>
+        <span class="m-n" data-i18n="packGoodLbl">正例 B：4D 块对角 Mask (cu_seqlens) + 边界 TMRoPE 复位</span>
+      </button>
+      <button type="button" id="btnPackBad" class="mode-btn mode-bad" data-packmode="bad" aria-pressed="false">
+        <span class="m-k">CASE A · SILENT LEAK</span>
+        <span class="m-n" data-i18n="packBadLbl">反例 A：未隔离 Mask + 未复位 TMRoPE（跨样本偷看 + 位置漂移）</span>
+      </button>
+    </div>
+
+    <div class="preset-bar" role="group" aria-label="样本长度快捷预设" data-aria-zh="样本长度快捷预设" data-aria-en="Sample length presets" id="packPresets">
+      <button type="button" class="preset-btn" data-ppreset="three_var" aria-pressed="true" data-i18n="ppThree">3 条变长音文打包 (L=5, 7, 3)</button>
+      <button type="button" class="preset-btn" data-ppreset="hand_calc" aria-pressed="false" data-i18n="ppHand">2 条口算真值 (L=4, 6 → 24 泄露对)</button>
+      <button type="button" class="preset-btn" data-ppreset="skewed" aria-pressed="false" data-i18n="ppSkewed">极度偏长短搭配 (L=2, 11, 2 → 高 Padding 节省)</button>
+    </div>
+
+    <div class="grid-two">
+      <div>
+        <h3 data-i18n="hPackSliders">调节 3 条打包样本长度（每条含音频帧 A + 文本词 T）</h3>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="len1Range" data-i18n="lblLen1">样本 1 总长度 L₁（音频 + 文本）</label>
+            <output id="len1Val">5 tok</output>
+          </div>
+          <input id="len1Range" type="range" min="2" max="10" step="1" value="5">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="len2Range" data-i18n="lblLen2">样本 2 总长度 L₂（音频 + 文本）</label>
+            <output id="len2Val">7 tok</output>
+          </div>
+          <input id="len2Range" type="range" min="2" max="11" step="1" value="7">
+        </div>
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="len3Range" data-i18n="lblLen3">样本 3 总长度 L₃（设为 0 可切回 2 样本对照）</label>
+            <output id="len3Val">3 tok</output>
+          </div>
+          <input id="len3Range" type="range" min="0" max="8" step="1" value="3">
+        </div>
+
+        <label class="toggle">
+          <input id="chkCuSeqlens" type="checkbox" checked>
+          <span data-i18n="lblChkCu">启用 4D 块对角 Mask / cu_seqlens 样本边界隔离（关闭即出现跨样本偷看）</span>
+        </label>
+        <label class="toggle">
+          <input id="chkTmropeReset" type="checkbox" checked>
+          <span data-i18n="lblChkTmrope">启用样本边界 3D TMRoPE 位置归零复位 (0,0,0)（关闭即触发位置漂移）</span>
+        </label>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardPadSave">
+            <p class="kpi-label" data-i18n="kPadSave">Padding 浪费率下降</p>
+            <p class="kpi-val" id="outPadSave">—</p>
+            <p class="kpi-sub" id="subPadSave">—</p>
+            <p class="kpi-gloss" data-i18n="gPadSave">对比等长右填充 Batch (B×max L) 与 Varlen Packing (ΣL)。</p>
+          </div>
+          <div class="kpi-card good" id="cardLeakPairs">
+            <p class="kpi-label" data-i18n="kLeakPairs">跨样本泄露注意力对</p>
+            <p class="kpi-val" id="outLeakPairs">—</p>
+            <p class="kpi-sub" id="subLeakPairs">—</p>
+            <p class="kpi-gloss" data-i18n="gLeakPairs">安全打包必须严格等于 0 对。</p>
+          </div>
+          <div class="kpi-card good" id="cardPosDrift">
+            <p class="kpi-label" data-i18n="kPosDrift">样本 2/3 TMRoPE 漂移</p>
+            <p class="kpi-val" id="outPosDrift">—</p>
+            <p class="kpi-sub" id="subPosDrift">—</p>
+            <p class="kpi-gloss" data-i18n="gPosDrift">样本起点 position_id 须精确归零为 0。</p>
+          </div>
+        </div>
+
+        <div id="packBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="ratio-strip">
+          <span data-i18n="cuSeqLbl">当前 FlashAttention Varlen 元数据：</span>
+          <span class="ratio-badge" id="outCuSeqlens">cu_seqlens = [0, 5, 12, 15] · max_seqlen = 7</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capPacking">(1a 左) N×N Attention Mask 矩阵格（绿/蓝/紫=同一样本合法因果，红=跨样本泄露偷看）；(1b 右) 每格 3D TMRoPE position_id 与 Padding 压缩对比</p>
+        <span class="badge" id="badgePacking">N=15 · Valid=51 · Leak=0</span>
+      </div>
+      <canvas id="packingCanvas" width="920" height="470" role="img" aria-label="Varlen Packing 4D 块对角注意力掩码矩阵与 TMRoPE 位置编码复位可视化" data-aria-zh="Varlen Packing 4D 块对角注意力掩码矩阵与 TMRoPE 位置编码复位可视化" data-aria-en="Varlen Packing 4D block-diagonal attention mask matrix and TMRoPE position reset visualization"></canvas>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: LABELS = -100 MASKS LOSS ONLY, NEVER ATTENTION                  -->
+  <!-- ====================================================================== -->
+  <section id="panel-labels" class="tab-panel" role="tabpanel" aria-labelledby="tab-labels" hidden style="display:none">
+    <h2 data-i18n="m2Head">Tab 2 / labels = -100 只掩 Loss 不阻断注意力（点击任意 Token 实测双视图）</h2>
+    <div class="analogy" data-i18n="m2Note">初学者最常把训练标签 `labels = -100`（PyTorch `CrossEntropyLoss(ignore_index=-100)`）和 `attention_mask = 0` 混为一谈。真相恰恰相反：`labels = -100` 只在**反向传播计算 Loss** 时把系统提示、音频输入与工具返回位置的梯度乘零；在**前向自注意力**里，Assistant 的每一个回复 Token 依然 100% Attend 到全部音频 Token！</div>
+
+    <div class="preset-bar" role="group" aria-label="labels=-100 快捷实验开关" data-aria-zh="labels=-100 快捷实验开关" data-aria-en="labels=-100 quick experiment switches" id="labelModeGroup">
+      <button type="button" id="btnLblCorrect" class="preset-btn" data-lmode="correct" aria-pressed="true" data-i18n="lmCorrect">标准 SFT：音频 100% 可见 + 输入段 labels=-100</button>
+      <button type="button" id="btnLblDeaf" class="ce-btn" data-lmode="deaf" aria-pressed="false" data-i18n="lmDeaf">反例 B：误把音频 Attention Mask 置 0 → 模型彻底变聋</button>
+      <button type="button" id="btnLblLeakLoss" class="ce-btn" data-lmode="leak_loss" aria-pressed="false" data-i18n="lmLeak">反例 B2：漏设 -100 → 输入/工具返回全进 Loss 稀释梯度</button>
+    </div>
+
+    <h3 data-i18n="hTokenStrip">点击下方多模态对话序列中的任意 Token（高亮该 Token 在前向注意力与反向 Loss 掩码中的角色）</h3>
+    <div class="token-strip" role="group" aria-label="多模态序列 Token 选择条" data-aria-zh="多模态序列 Token 选择条" data-aria-en="Multimodal sequence token selector" id="tokenStrip"></div>
+
+    <div class="grid-two">
+      <div>
+        <h3 data-i18n="hSegSwitches">自定义各语义段是否计入反向 Loss（勾选 = 计算 Loss，不勾 = 设为 -100）</h3>
+        <div class="seg-checks">
+          <label class="toggle"><input id="chkLossSys" type="checkbox"><span data-i18n="segSys">System 提示</span></label>
+          <label class="toggle"><input id="chkLossAud" type="checkbox"><span data-i18n="segAud">Audio Pad 音频</span></label>
+          <label class="toggle"><input id="chkLossUsr" type="checkbox"><span data-i18n="segUsr">User 文本</span></label>
+          <label class="toggle"><input id="chkLossThk" type="checkbox" checked><span data-i18n="segThk">&lt;think&gt; 思维链</span></label>
+          <label class="toggle"><input id="chkLossTr" type="checkbox"><span data-i18n="segTr">tool_resp 返回</span></label>
+          <label class="toggle"><input id="chkLossAns" type="checkbox" checked><span data-i18n="segAns">Assistant 回复</span></label>
+        </div>
+        <label class="toggle">
+          <input id="chkBlockAudioAttn" type="checkbox">
+          <span data-i18n="lblBlockAudio">反例 B 开关：错误地将音频 Token 的 Forward `attention_mask` 置为 0（阻断音频注意力）</span>
+        </label>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card good" id="cardAudioVis">
+            <p class="kpi-label" data-i18n="kAudioVis">Assistant 对音频可见率</p>
+            <p class="kpi-val" id="outAudioVis">—</p>
+            <p class="kpi-sub" id="subAudioVis">—</p>
+            <p class="kpi-gloss" data-i18n="gAudioVis">前向 Forward Attention 必须保持 100% 可见。</p>
+          </div>
+          <div class="kpi-card info" id="cardLossActive">
+            <p class="kpi-label" data-i18n="kLossActive">有效反向梯度 Token 比</p>
+            <p class="kpi-val" id="outLossActive">—</p>
+            <p class="kpi-sub" id="subLossActive">—</p>
+            <p class="kpi-gloss" data-i18n="gLossActive">仅 Assistant 生成段（含思维链/工具调用）应为 1.0。</p>
+          </div>
+          <div class="kpi-card good" id="cardSelTok">
+            <p class="kpi-label" data-i18n="kSelTok">当前选中 Token 状态</p>
+            <p class="kpi-val" id="outSelTok">—</p>
+            <p class="kpi-sub" id="subSelTok">—</p>
+            <p class="kpi-gloss" data-i18n="gSelTok">点击序列条任一芯片可逐格检查。</p>
+          </div>
+        </div>
+        <div id="labelsBanner" class="status-banner" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capLabels">并排双视图：(2a 左) Forward Attention 因果可见矩阵（高亮选中 Token 视野）；(2b 右) Backward Cross-Entropy Loss Mask 向量（-100 置零 vs 1.0 反传）</p>
+        <span class="badge" id="badgeLabels">Token #12 (ANS) · Sees 4/4 Audio · Loss=1.0</span>
+      </div>
+      <canvas id="labelsCanvas" width="920" height="460" role="img" aria-label="前向注意力矩阵与反向 labels=-100 梯度掩码向量并排对比图" data-aria-zh="前向注意力矩阵与反向 labels=-100 梯度掩码向量并排对比图" data-aria-en="Side-by-side Forward Attention matrix and Backward labels=-100 loss mask vector"></canvas>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: CHAT TEMPLATE PLACEHOLDERS, audio_token_id & masked_scatter     -->
+  <!-- ====================================================================== -->
+  <section id="panel-template" class="tab-panel" role="tabpanel" aria-labelledby="tab-template" hidden style="display:none">
+    <h2 data-i18n="m3Head">Tab 3 / Chat Template 占位、audio_token_id 与 masked_scatter 特征注入</h2>
+    <div class="analogy" data-i18n="m3Note">原生全模态模型通过 `inputs_embeds.masked_scatter(input_ids == audio_token_id, audio_features)` 把连续音频编码精准覆盖进文本占位槽。**真实生产事故**：`#01 Qwen3-Omni` 使用 `audio_token_id = 151675`（`&lt;|audio_pad|&gt;`），而 `#02 Qwen2.5-Omni` 使用 `audio_token_index = 151646`（`&lt;|AUDIO|&gt;`）。若新权重误套旧模板，布尔掩码全为 `False`，`masked_scatter` 不报错却将全部音频静默丢弃！</div>
+
+    <div class="preset-bar" role="group" aria-label="真实 config.json 对比预设" data-aria-zh="真实 config.json 对比预设" data-aria-en="Real config.json comparison presets" id="tplPresets">
+      <button type="button" class="preset-btn" data-tpreset="qwen3_vs_25" aria-pressed="true" data-i18n="tpQwen">标本对比：#01 Qwen3-Omni vs #02 Qwen2.5-Omni</button>
+      <button type="button" class="preset-btn" data-tpreset="qwen3_vs_asr" aria-pressed="false" data-i18n="tpAsr">ID 差 1 陷阱：#01 Qwen3-Omni (151675) vs #16 Qwen3-ASR (151676)</button>
+      <button type="button" class="preset-btn" data-tpreset="af3_vs_fun" aria-pressed="false" data-i18n="tpCache">use_cache 陷阱：#10 Audio Flamingo 3 vs #17 Fun-Audio-Chat</button>
+      <button type="button" id="btnTplMismatch" class="ce-btn" aria-pressed="false" data-i18n="tpMismatch">反例 C：新权重误用旧模板 &lt;|AUDIO|&gt; → 占位归零静默丢音</button>
+    </div>
+
+    <div class="grid-two">
+      <div>
+        <div class="sel-row">
+          <label class="sel-field">
+            <span data-i18n="lblModelA">左侧主检权重标本（Model A）</span>
+            <select id="modelASelect"></select>
+          </label>
+          <label class="sel-field">
+            <span data-i18n="lblModelB">右侧对照权重标本（Model B）</span>
+            <select id="modelBSelect"></select>
+          </label>
+        </div>
+
+        <label class="toggle">
+          <input id="chkTemplateMismatch" type="checkbox">
+          <span data-i18n="lblChkMismatch">触发反例 C：强制给 Model A 喂入旧模板 `&lt;|AUDIO|&gt;`（ID 151646）观察 `masked_scatter` 静默归零</span>
+        </label>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="audioFramesRange" data-i18n="lblAudioFrames">输入音频编码帧数 N_aud（示例短句 0.32–0.80 s）</label>
+            <output id="audioFramesVal">6 frames</output>
+          </div>
+          <input id="audioFramesRange" type="range" min="3" max="10" step="1" value="6">
+        </div>
+
+        <div id="tplBanner" class="status-banner" role="status" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card info" id="cardExpectId">
+            <p class="kpi-label" data-i18n="kExpectId">权重期望占位 ID</p>
+            <p class="kpi-val" id="outExpectId">—</p>
+            <p class="kpi-sub" id="subExpectId">—</p>
+            <p class="kpi-gloss" data-i18n="gExpectId">取自真实 HF config.json 标本。</p>
+          </div>
+          <div class="kpi-card good" id="cardScatterHit">
+            <p class="kpi-label" data-i18n="kScatterHit">masked_scatter 替换命中</p>
+            <p class="kpi-val" id="outScatterHit">—</p>
+            <p class="kpi-sub" id="subScatterHit">—</p>
+            <p class="kpi-gloss" data-i18n="gScatterHit">命中 0 帧时不报错但音频特征全丢。</p>
+          </div>
+          <div class="kpi-card info" id="cardTok10s">
+            <p class="kpi-label" data-i18n="kTok10s">每 10 s 音频占位 Token</p>
+            <p class="kpi-val" id="outTok10s">—</p>
+            <p class="kpi-sub" id="subTok10s">—</p>
+            <p class="kpi-gloss" data-i18n="gTok10s">决定音频上下文开销与 TTFT 斜率。</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="lab-table" id="tplDiffTable" aria-label="两个真实模型 config.json 关键字段结构化对比表" data-aria-zh="两个真实模型 config.json 关键字段结构化对比表" data-aria-en="Structured field comparison of two real model config.json specimens">
+            <thead>
+              <tr>
+                <th data-i18n="thField">config.json 字段</th>
+                <th id="thModelA">Model A</th>
+                <th id="thModelB">Model B</th>
+              </tr>
+            </thead>
+            <tbody id="tplDiffTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capTemplate">(3a 上) input_ids → audio_mask 布尔命中 → masked_scatter 连续声学嵌入注入流水线；(3b 下) 6 个真实模型每 10 秒音频占用 Token 数横向对比</p>
+        <span class="badge" id="badgeTemplate">Qwen3-Omni · ID 151675 · Scatter 6/6 OK</span>
+      </div>
+      <canvas id="templateCanvas" width="920" height="450" role="img" aria-label="Chat Template input_ids 占位掩码与 masked_scatter 音频嵌入替换流程图" data-aria-zh="Chat Template input_ids 占位掩码与 masked_scatter 音频嵌入替换流程图" data-aria-en="Chat Template input_ids mask and masked_scatter audio embedding replacement diagram"></canvas>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 4: AUDIO CONTAINER / SAMPLE RATE / BIT DEPTH / FRAME RATE LEDGER   -->
+  <!-- ====================================================================== -->
+  <section id="panel-formats" class="tab-panel" role="tabpanel" aria-labelledby="tab-formats" hidden style="display:none">
+    <h2 data-i18n="m4Head">Tab 4 / 音频封装、采样率、位深与前端帧率张量账本对比器</h2>
+    <div class="analogy" data-i18n="m4Note">在真实数据管道与在线 Serving 中，同一段音频在不同封装和帧率下的体积与显存开销相差超过 **100 倍**：原始 `48 kHz float32` PCM 体积是 `16 kHz Opus 24 kbps` 的 **64 倍**，而 `100 Hz` 粗暴输入 Thinker 消耗的单路 BF16 KV Cache 则是 `6.25 Hz` 压缩前端的 **16 倍**。下方账本全部按精确字节公式实时推算。</div>
+
+    <div class="preset-bar" role="group" aria-label="音频封装与帧率工程预设" data-aria-zh="音频封装与帧率工程预设" data-aria-en="Audio format and frame-rate presets" id="fmtPresets">
+      <button type="button" class="preset-btn" data-fpreset="qwen_std" aria-pressed="true" data-i18n="fpQwenStd">推荐生产档：16 kHz int16 / Opus 24k / 12.5 Hz AuT (30 s)</button>
+      <button type="button" class="preset-btn" data-fpreset="ultra_low" aria-pressed="false" data-i18n="fpUltra">极省显存档：16 kHz int16 / Opus 12k / 6.25 Hz (60 s)</button>
+      <button type="button" class="preset-btn" data-fpreset="studio_blowup" aria-pressed="false" data-i18n="fpBlowup">反例 D：48 kHz float32 / 100 Hz 灌 10 分钟（PCM &amp; KV 爆表）</button>
+    </div>
+
+    <div class="grid-two">
+      <div>
+        <h3 data-i18n="hFmtRate">1. 采样率 f_s (Hz)</h3>
+        <div class="pill-group" role="group" aria-label="采样率选择" data-aria-zh="采样率选择" data-aria-en="Sample rate selector" id="srGroup">
+          <button type="button" data-sr="8000" aria-pressed="false">8 kHz</button>
+          <button type="button" data-sr="16000" aria-pressed="true">16 kHz</button>
+          <button type="button" data-sr="24000" aria-pressed="false">24 kHz</button>
+          <button type="button" data-sr="48000" aria-pressed="false">48 kHz</button>
+        </div>
+
+        <h3 data-i18n="hFmtDepth">2. 原始位深 &amp; Opus 传输码率</h3>
+        <div class="pill-group" role="group" aria-label="位深选择" data-aria-zh="位深选择" data-aria-en="Bit depth selector" id="depthGroup">
+          <button type="button" data-depth="int16" aria-pressed="true">int16 (2 B)</button>
+          <button type="button" data-depth="int24" aria-pressed="false">int24 (3 B)</button>
+          <button type="button" data-depth="float32" aria-pressed="false">float32 (4 B)</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="Opus 码率选择" data-aria-zh="Opus 码率选择" data-aria-en="Opus bitrate selector" id="opusGroup">
+          <button type="button" data-opus="12" aria-pressed="false">Opus 12 kbps</button>
+          <button type="button" data-opus="24" aria-pressed="true">Opus 24 kbps</button>
+          <button type="button" data-opus="32" aria-pressed="false">Opus 32 kbps</button>
+          <button type="button" data-opus="64" aria-pressed="false">Opus 64 kbps</button>
+        </div>
+
+        <h3 data-i18n="hFmtFr">3. 音频前端输出帧率 f_r (Hz)</h3>
+        <div class="pill-group" role="group" aria-label="前端帧率选择" data-aria-zh="前端帧率选择" data-aria-en="Frontend frame rate selector" id="frGroup">
+          <button type="button" data-fr="100" aria-pressed="false">100 Hz</button>
+          <button type="button" data-fr="50" aria-pressed="false">50 Hz</button>
+          <button type="button" data-fr="25" aria-pressed="false">25 Hz</button>
+          <button type="button" data-fr="12.5" aria-pressed="true">12.5 Hz</button>
+          <button type="button" data-fr="6.25" aria-pressed="false">6.25 Hz</button>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="durRange" data-i18n="lblDur">4. 单段音频时长 D（秒）</label>
+            <output id="durVal">30 s</output>
+          </div>
+          <input id="durRange" type="range" min="1" max="600" step="1" value="30">
+          <p class="slider-hint" data-i18n="hintDur">拖动 1 s 至 600 s（10 分钟长对话），实时查看存储字节与单路 KV Cache 线性增长。</p>
+        </div>
+
+        <div class="sel-field">
+          <label for="kvArchSelect" data-i18n="lblKvArch">5. Thinker KV 架构口径（计算单路 BF16 KV 字节）</label>
+          <select id="kvArchSelect">
+            <option value="gqa8b" selected>8B GQA (32L × 8 KV × 128d = 128 KiB/tok)</option>
+            <option value="qwen3_30b">Qwen3-Omni 30B-A3B (48L × 4 KV × 128d = 96 KiB/tok)</option>
+            <option value="mha7b">Classic 7B MHA (32L × 32 KV × 128d = 512 KiB/tok)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-grid-4">
+          <div class="kpi-card warn" id="cardPcm">
+            <p class="kpi-label" data-i18n="kPcm">PCM 原始体积</p>
+            <p class="kpi-val" id="outPcm">—</p>
+            <p class="kpi-sub" id="subPcm">—</p>
+          </div>
+          <div class="kpi-card good" id="cardOpus">
+            <p class="kpi-label" data-i18n="kOpus">Opus 压缩体积</p>
+            <p class="kpi-val" id="outOpus">—</p>
+            <p class="kpi-sub" id="subOpus">—</p>
+          </div>
+          <div class="kpi-card info" id="cardTokens">
+            <p class="kpi-label" data-i18n="kTokens">Thinker 音频 Token</p>
+            <p class="kpi-val" id="outTokens">—</p>
+            <p class="kpi-sub" id="subTokens">—</p>
+          </div>
+          <div class="kpi-card info" id="cardKv">
+            <p class="kpi-label" data-i18n="kKv">单路 BF16 KV 估算</p>
+            <p class="kpi-val" id="outKv">—</p>
+            <p class="kpi-sub" id="subKv">—</p>
+          </div>
+        </div>
+
+        <div id="fmtBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table class="lab-table" id="fmtTable" aria-label="5 档前端帧率下的音频 Token 数与单路 BF16/FP8 KV 账本对比表" data-aria-zh="5 档前端帧率下的音频 Token 数与单路 BF16/FP8 KV 账本对比表" data-aria-en="Audio token counts and single-stream BF16/FP8 KV ledger across 5 frontend frame rates">
+            <thead>
+              <tr>
+                <th data-i18n="thFr">前端帧率</th>
+                <th data-i18n="thStride">步长 (ms)</th>
+                <th data-i18n="thTok">Token 数</th>
+                <th data-i18n="thKvBf16">单路 BF16 KV</th>
+                <th data-i18n="thKvFp8">单路 FP8 KV</th>
+              </tr>
+            </thead>
+            <tbody id="fmtTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="viz-wrap">
+      <div class="viz-head">
+        <p class="viz-cap" data-i18n="capFormats">(4a 左) 原始 PCM vs FLAC (~55%) vs Opus 压缩字节体积对比；(4b 右) 5 档帧率 (100→6.25 Hz) 的 Thinker Token 数与单路 BF16 KV 对比</p>
+        <span class="badge" id="badgeFormats">16 kHz int16 · 30 s · 12.5 Hz → 375 tok / 46.9 MiB KV</span>
+      </div>
+      <canvas id="formatsCanvas" width="920" height="440" role="img" aria-label="音频 PCM 与 Opus 字节体积对比及五档帧率 Token 与单路 BF16 KV 柱状对比图" data-aria-zh="音频 PCM 与 Opus 字节体积对比及五档帧率 Token 与单路 BF16 KV 柱状对比图" data-aria-en="Bar comparison of PCM vs Opus byte sizes and 5 frontend frame rates with BF16 KV cache estimates"></canvas>
+    </div>
+  </section>
+
+  <details>
+    <summary data-i18n="mathSum">展开查看 Sim-21 精确张量公式与真实标本核验口径</summary>
+    <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
+  </details>
+</main>
+
+<script src="lab_core.js"></script>
+<script id="lab-model">
+const Sim21 = (function () {
+  "use strict";
+
+  function clampInt(v, lo, hi, fb) {
+    const n = Math.round(Number(v));
+    if (!Number.isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  /* ==================== TAB 1: VARLEN PACKING ==================== */
+  function evaluatePacking(lengthsInput, useCuSeqlens, resetTmrope) {
+    const rawLens = [
+      clampInt(lengthsInput[0], 2, 10, 5),
+      clampInt(lengthsInput[1], 2, 11, 7),
+      clampInt(lengthsInput[2], 0, 8, 3)
+    ];
+    const activeLens = rawLens.filter(x => x > 0);
+    const B = activeLens.length;
+    const cuSeqlens = [0];
+    let totalN = 0;
+    let maxLen = 0;
+    for (let b = 0; b < B; b++) {
+      totalN += activeLens[b];
+      cuSeqlens.push(totalN);
+      if (activeLens[b] > maxLen) maxLen = activeLens[b];
+    }
+
+    const paddedTotal = B * maxLen;
+    const padSlots = paddedTotal - totalN;
+    const padWasteBeforePct = paddedTotal > 0 ? (padSlots / paddedTotal) * 100.0 : 0.0;
+    const padWasteAfterPct = 0.0;
+    const padReductionPct = padSlots > 0 ? 100.0 : 0.0;
+    const effectiveGainX = totalN > 0 ? paddedTotal / totalN : 1.0;
+
+    // Build per-token metadata (sampleId, modality A/T, truePos, actualPos)
+    const tokens = [];
+    for (let b = 0; b < B; b++) {
+      const L = activeLens[b];
+      const audioCount = Math.max(1, Math.floor(L * 0.55));
+      const offset = cuSeqlens[b];
+      for (let localIdx = 0; localIdx < L; localIdx++) {
+        const globalIdx = offset + localIdx;
+        const isAudio = localIdx < audioCount;
+        const posId = resetTmrope ? localIdx : globalIdx;
+        tokens.push({
+          globalIdx: globalIdx,
+          sampleIdx: b,
+          localIdx: localIdx,
+          modality: isAudio ? "A" : "T",
+          truePos: localIdx,
+          posId: posId,
+          drifted: posId !== localIdx
+        });
+      }
+    }
+
+    // Build N x N attention mask cell states: 0=future/masked, 1=valid same-sample, 2=cross-sample leak
+    const matrix = [];
+    let validPairs = 0;
+    let leakPairs = 0;
+    for (let q = 0; q < totalN; q++) {
+      const row = new Uint8Array(totalN);
+      for (let k = 0; k < totalN; k++) {
+        if (k > q) {
+          row[k] = 0;
+        } else if (tokens[q].sampleIdx === tokens[k].sampleIdx) {
+          row[k] = 1;
+          validPairs++;
+        } else if (!useCuSeqlens) {
+          row[k] = 2;
+          leakPairs++;
+        } else {
+          row[k] = 0;
+        }
+      }
+      matrix.push(row);
+    }
+
+    const totalCausalPairs = (totalN * (totalN + 1)) / 2;
+    const sample2Drift = B >= 2 ? (resetTmrope ? 0 : activeLens[0]) : 0;
+    const maxDrift = B >= 2 ? (resetTmrope ? 0 : cuSeqlens[B - 1]) : 0;
+
+    return {
+      rawLens: rawLens,
+      activeLens: activeLens,
+      numSamples: B,
+      totalN: totalN,
+      maxLen: maxLen,
+      cuSeqlens: cuSeqlens,
+      paddedTotal: paddedTotal,
+      padSlots: padSlots,
+      padWasteBeforePct: padWasteBeforePct,
+      padWasteAfterPct: padWasteAfterPct,
+      padReductionPct: padReductionPct,
+      effectiveGainX: effectiveGainX,
+      useCuSeqlens: Boolean(useCuSeqlens),
+      resetTmrope: Boolean(resetTmrope),
+      tokens: tokens,
+      matrix: matrix,
+      totalCausalPairs: totalCausalPairs,
+      validPairs: validPairs,
+      leakPairs: leakPairs,
+      sample2Drift: sample2Drift,
+      maxDrift: maxDrift
+    };
+  }
+
+  /* ==================== TAB 2: LABELS = -100 ==================== */
+  const DIALOG_TOKENS = [
+    { idx: 0, seg: "sys", shortCode: "SYS0", textZh: "<|im_start|>sys", textEn: "<|im_start|>sys" },
+    { idx: 1, seg: "sys", shortCode: "SYS1", textZh: "You are omni...", textEn: "You are omni..." },
+    { idx: 2, seg: "aud", shortCode: "AUD0", textZh: "<|audio_start|>", textEn: "<|audio_start|>" },
+    { idx: 3, seg: "aud", shortCode: "AUD1", textZh: "<|audio_pad|>#1", textEn: "<|audio_pad|>#1" },
+    { idx: 4, seg: "aud", shortCode: "AUD2", textZh: "<|audio_pad|>#2", textEn: "<|audio_pad|>#2" },
+    { idx: 5, seg: "aud", shortCode: "AUD3", textZh: "<|audio_end|>", textEn: "<|audio_end|>" },
+    { idx: 6, seg: "usr", shortCode: "USR0", textZh: "Check tone?", textEn: "Check tone?" },
+    { idx: 7, seg: "usr", shortCode: "USR1", textZh: "<|im_end|>", textEn: "<|im_end|>" },
+    { idx: 8, seg: "thk", shortCode: "THK0", textZh: "<think>", textEn: "<think>" },
+    { idx: 9, seg: "thk", shortCode: "THK1", textZh: "F0=139Hz drop", textEn: "F0=139Hz drop" },
+    { idx: 10, seg: "tool", shortCode: "TC0", textZh: "tool_call(f0)", textEn: "tool_call(f0)" },
+    { idx: 11, seg: "tr", shortCode: "TR0", textZh: "tool_resp:139", textEn: "tool_resp:139" },
+    { idx: 12, seg: "ans", shortCode: "ANS0", textZh: "Ironic tone.", textEn: "Ironic tone." },
+    { idx: 13, seg: "ans", shortCode: "ANS1", textZh: "<|im_end|>", textEn: "<|im_end|>" }
+  ];
+
+  function evaluateLabelsMask(opts) {
+    const N = DIALOG_TOKENS.length;
+    const selectedIdx = clampInt(opts.selectedIdx, 0, N - 1, 12);
+    const blockAudioAttn = Boolean(opts.blockAudioAttn);
+    const lossFlags = {
+      sys: Boolean(opts.lossSys),
+      aud: Boolean(opts.lossAud),
+      usr: Boolean(opts.lossUsr),
+      thk: opts.lossThk !== undefined ? Boolean(opts.lossThk) : true,
+      tool: opts.lossThk !== undefined ? Boolean(opts.lossThk) : true,
+      tr: Boolean(opts.lossTr),
+      ans: opts.lossAns !== undefined ? Boolean(opts.lossAns) : true
+    };
+
+    // Forward attention matrix:
+    // 0 = future masked, 1 = normal text attention, 2 = valid audio attention, 3 = audio attention WRONGLY blocked
+    const attnMatrix = [];
+    for (let q = 0; q < N; q++) {
+      const row = new Uint8Array(N);
+      for (let k = 0; k < N; k++) {
+        if (k > q) {
+          row[k] = 0;
+        } else if (DIALOG_TOKENS[k].seg === "aud") {
+          row[k] = blockAudioAttn ? 3 : 2;
+        } else {
+          row[k] = 1;
+        }
+      }
+      attnMatrix.push(row);
+    }
+
+    // Backward loss mask per token: labelVal = token_id (>0) or -100
+    const lossVec = [];
+    let activeLossCount = 0;
+    let leakedInputLossCount = 0;
+    for (let i = 0; i < N; i++) {
+      const tok = DIALOG_TOKENS[i];
+      const active = Boolean(lossFlags[tok.seg]);
+      const isInputSeg = tok.seg === "sys" || tok.seg === "aud" || tok.seg === "usr" || tok.seg === "tr";
+      if (active) {
+        activeLossCount++;
+        if (isInputSeg) leakedInputLossCount++;
+      }
+      lossVec.push({
+        idx: i,
+        tok: tok,
+        active: active,
+        weight: active ? 1.0 : 0.0,
+        labelDisplay: active ? `id_${100 + i}` : "-100",
+        isLeak: active && isInputSeg
+      });
+    }
+
+    // Check Assistant tokens (idx 8..13, excluding tool_resp idx 11) visibility of audio tokens (idx 2..5)
+    const audioIndices = [2, 3, 4, 5];
+    const selRow = attnMatrix[selectedIdx];
+    let selAudioVisible = 0;
+    let selAudioBlocked = 0;
+    let selTotalVisible = 0;
+    for (let k = 0; k <= selectedIdx; k++) {
+      if (selRow[k] === 1 || selRow[k] === 2) selTotalVisible++;
+      if (DIALOG_TOKENS[k].seg === "aud") {
+        if (selRow[k] === 2) selAudioVisible++;
+        if (selRow[k] === 3) selAudioBlocked++;
+      }
+    }
+
+    const assistantAudioVisPct = blockAudioAttn ? 0.0 : 100.0;
+    const validSupervisionSharePct = activeLossCount > 0
+      ? ((activeLossCount - leakedInputLossCount) / activeLossCount) * 100.0
+      : 0.0;
+
+    return {
+      tokens: DIALOG_TOKENS,
+      selectedIdx: selectedIdx,
+      selectedToken: DIALOG_TOKENS[selectedIdx],
+      selectedLoss: lossVec[selectedIdx],
+      blockAudioAttn: blockAudioAttn,
+      attnMatrix: attnMatrix,
+      lossVec: lossVec,
+      audioCount: audioIndices.length,
+      selAudioVisible: selAudioVisible,
+      selAudioBlocked: selAudioBlocked,
+      selTotalVisible: selTotalVisible,
+      assistantAudioVisPct: assistantAudioVisPct,
+      activeLossCount: activeLossCount,
+      leakedInputLossCount: leakedInputLossCount,
+      validSupervisionSharePct: validSupervisionSharePct
+    };
+  }
+
+  /* ==================== TAB 3: CHAT TEMPLATE & MASKED_SCATTER ==================== */
+  // Grounded directly in assets/configs/specimens/*.json
+  const MODEL_SPECIMENS = {
+    qwen3_omni: {
+      id: "qwen3_omni",
+      code: "#01",
+      name: "Qwen3-Omni-30B-A3B",
+      file: "01_qwen3_omni_config.json",
+      modelType: "qwen3_omni_moe",
+      idKey: "audio_token_id",
+      audioTokenId: 151675,
+      placeholder: "<|audio_pad|>",
+      startToken: "<|audio_start|> (151669)",
+      endToken: "<|audio_end|> (151670)",
+      mropeSection: "[24, 20, 20] (interleaved)",
+      vocabSize: 152064,
+      useCache: true,
+      frameRateHz: 12.5,
+      trapZh: "无默认推理坑；但严禁混用 Qwen2.5 旧模板 <|AUDIO|>",
+      trapEn: "Clean default config; never mix legacy Qwen2.5 <|AUDIO|> template"
+    },
+    qwen2_5_omni: {
+      id: "qwen2_5_omni",
+      code: "#02",
+      name: "Qwen2.5-Omni-7B",
+      file: "02_qwen2_5_omni_config.json",
+      modelType: "qwen2_5_omni",
+      idKey: "audio_token_index",
+      audioTokenId: 151646,
+      placeholder: "<|AUDIO|>",
+      startToken: "<|audio_bos|> (151647)",
+      endToken: "<|audio_eos|> (151648)",
+      mropeSection: "[16, 24, 24]",
+      vocabSize: 152064,
+      useCache: true,
+      frameRateHz: 25.0,
+      trapZh: "字段名 audio_token_index 与占位 <|AUDIO|> 均与 Qwen3 不同",
+      trapEn: "Uses audio_token_index (151646) and <|AUDIO|>—incompatible with Qwen3"
+    },
+    qwen3_asr: {
+      id: "qwen3_asr",
+      code: "#16",
+      name: "Qwen3-ASR-1.7B",
+      file: "16_qwen3_asr_1_7b_config.json",
+      modelType: "qwen3_asr",
+      idKey: "audio_token_id",
+      audioTokenId: 151676,
+      placeholder: "<|audio_pad|>",
+      startToken: "<|audio_start|> (151669)",
+      endToken: "<|audio_end|> (151670)",
+      mropeSection: "[24, 20, 20] (interleaved)",
+      vocabSize: 151936,
+      useCache: true,
+      frameRateHz: 12.5,
+      trapZh: "audio_token_id=151676，比 Qwen3-Omni (151675) 偏移 +1！",
+      trapEn: "audio_token_id=151676, shifted by +1 from Qwen3-Omni (151675)!"
+    },
+    audio_flamingo_3: {
+      id: "audio_flamingo_3",
+      code: "#10",
+      name: "Audio Flamingo 3",
+      file: "10_audio_flamingo_3_config.json",
+      modelType: "audioflamingo3",
+      idKey: "audio_token_id",
+      audioTokenId: 151669,
+      placeholder: "<sound>",
+      startToken: "N/A",
+      endToken: "N/A",
+      mropeSection: "1D RoPE (Qwen2)",
+      vocabSize: 151672,
+      useCache: false,
+      frameRateHz: 25.0,
+      trapZh: "TRAP: text_config.use_cache=false，上线推理须显式开启！",
+      trapEn: "TRAP: text_config.use_cache=false; must override to true for serving!"
+    },
+    funaudiochat: {
+      id: "funaudiochat",
+      code: "#17",
+      name: "Fun-Audio-Chat-8B",
+      file: "17_fun_audio_chat_8b_config.json",
+      modelType: "funaudiochat",
+      idKey: "audio_token_index",
+      audioTokenId: 151669,
+      placeholder: "<|AUDIO|>",
+      startToken: "group=5 (25->5 Hz)",
+      endToken: "ignore_index=-100",
+      mropeSection: "1D RoPE (Qwen3)",
+      vocabSize: 151936,
+      useCache: false,
+      frameRateHz: 5.0,
+      trapZh: "TRAP: use_cache=false；但 5 Hz 分组极省 Thinker Token",
+      trapEn: "TRAP: use_cache=false; 5 Hz grouping drastically trims Thinker tokens"
+    },
+    kimi_audio: {
+      id: "kimi_audio",
+      code: "#14",
+      name: "Kimi-Audio-7B",
+      file: "14_kimi_audio_7b_config.json",
+      modelType: "null (custom)",
+      idKey: "kimia_token_offset",
+      audioTokenId: 152064,
+      kimiaMediaBegin: 151661,
+      kimiaMediaEnd: 151663,
+      kimiaTokenOffset: 152064,
+      injectMode: "sum_whisper_vq",
+      placeholder: "Whisper+VQ 152064+",
+      startToken: "kimia_media_begin (151661)",
+      endToken: "kimia_media_end (151663)",
+      mropeSection: "1D RoPE",
+      vocabSize: 168448,
+      useCache: true,
+      frameRateHz: 12.5,
+      trapZh: "采用连续 Whisper + 离散 VQ 同帧相加（kimia_media_begin=151661 / kimia_media_end=151663 / kimia_token_offset=152064），非单纯 <|audio_pad|> 占位替换；顶层缺 model_type，须开 trust_remote_code=True",
+      trapEn: "Uses continuous Whisper + discrete VQ same-frame addition (kimia_media_begin=151661 / kimia_media_end=151663 / kimia_token_offset=152064) rather than plain <|audio_pad|> placeholder replacement; missing top-level model_type requires trust_remote_code=True"
+    }
+  };
+
+  const SPECIMEN_ORDER = [
+    "qwen3_omni",
+    "qwen2_5_omni",
+    "qwen3_asr",
+    "audio_flamingo_3",
+    "funaudiochat",
+    "kimi_audio"
+  ];
+
+  function evaluateTemplateScatter(modelAId, modelBId, audioFrames, mismatchBug) {
+    const modelA = MODEL_SPECIMENS[modelAId] || MODEL_SPECIMENS.qwen3_omni;
+    const modelB = MODEL_SPECIMENS[modelBId] || MODEL_SPECIMENS.qwen2_5_omni;
+    const nAud = clampInt(audioFrames, 3, 10, 6);
+    const mismatch = Boolean(mismatchBug);
+    const isSumWhisperVq = modelA.injectMode === "sum_whisper_vq";
+    const bosId = modelA.kimiaMediaBegin || (modelA.id === "qwen2_5_omni" ? 151647 : 151669);
+    const eosId = modelA.kimiaMediaEnd || (modelA.id === "qwen2_5_omni" ? 151648 : 151670);
+    const bosLbl = isSumWhisperVq ? "MEDIA_BEG" : "AUD_BOS";
+    const eosLbl = isSumWhisperVq ? "MEDIA_END" : "AUD_EOS";
+
+    // Construct token sequence: [BOS/user] + [start] + N_aud placeholders + [end] + [Ask?]
+    const slots = [];
+    slots.push({ kind: "text", label: "<|im_start|>", tokenId: 151644, mask: false, replaced: false });
+    slots.push({ kind: "bound", label: bosLbl, tokenId: bosId, mask: false, replaced: false });
+
+    const legacyId = modelA.audioTokenId === 151646 ? 151675 : 151646;
+    const legacyLabel = modelA.audioTokenId === 151646 ? "<|audio_pad|>" : "<|AUDIO|>";
+
+    let hitCount = 0;
+    for (let i = 0; i < nAud; i++) {
+      const actualId = mismatch
+        ? legacyId
+        : (isSumWhisperVq ? modelA.kimiaTokenOffset + i : modelA.audioTokenId);
+      const actualLbl = mismatch
+        ? legacyLabel
+        : (isSumWhisperVq ? `VQ+${i}` : modelA.placeholder);
+      const matched = isSumWhisperVq
+        ? actualId >= modelA.kimiaTokenOffset
+        : actualId === modelA.audioTokenId;
+      if (matched) hitCount++;
+      slots.push({
+        kind: "audio_slot",
+        audFrameIdx: i,
+        label: actualLbl,
+        tokenId: actualId,
+        mask: matched,
+        replaced: matched
+      });
+    }
+    slots.push({ kind: "bound", label: eosLbl, tokenId: eosId, mask: false, replaced: false });
+    slots.push({ kind: "text", label: "Transcribe", tokenId: 78521, mask: false, replaced: false });
+
+    return {
+      modelA: modelA,
+      modelB: modelB,
+      audioFrames: nAud,
+      mismatch: mismatch,
+      slots: slots,
+      hitCount: hitCount,
+      droppedCount: nAud - hitCount,
+      hitRatePct: (hitCount / nAud) * 100.0,
+      tokensPer10sA: Math.round(modelA.frameRateHz * 10),
+      tokensPer10sB: Math.round(modelB.frameRateHz * 10)
+    };
+  }
+
+  /* ==================== TAB 4: AUDIO FORMATS & KV LEDGER ==================== */
+  const KV_PROFILES = {
+    gqa8b: { id: "gqa8b", label: "8B GQA (32L×8KV×128d)", layers: 32, nKv: 8, headDim: 128 },
+    qwen3_30b: { id: "qwen3_30b", label: "Qwen3-Omni 30B-A3B (48L×4KV×128d)", layers: 48, nKv: 4, headDim: 128 },
+    mha7b: { id: "mha7b", label: "Classic 7B MHA (32L×32KV×128d)", layers: 32, nKv: 32, headDim: 128 }
+  };
+
+  const DEPTH_BYTES = { int16: 2, int24: 3, float32: 4 };
+  const FRAME_RATES = [100, 50, 25, 12.5, 6.25];
+
+  function evaluateFormatsLedger(opts) {
+    const sr = [8000, 16000, 24000, 48000].includes(Number(opts.sampleRateHz)) ? Number(opts.sampleRateHz) : 16000;
+    const durationSec = clampInt(opts.durationSec, 1, 600, 30);
+    const bitDepth = DEPTH_BYTES[opts.bitDepth] ? opts.bitDepth : "int16";
+    const bps = DEPTH_BYTES[bitDepth];
+    const opusKbps = [12, 24, 32, 64].includes(Number(opts.opusKbps)) ? Number(opts.opusKbps) : 24;
+    const frameRateHz = FRAME_RATES.includes(Number(opts.frameRateHz)) ? Number(opts.frameRateHz) : 12.5;
+    const kvProf = KV_PROFILES[opts.kvProfile] || KV_PROFILES.gqa8b;
+
+    const totalSamples = sr * durationSec;
+    const pcmRawBytes = totalSamples * bps;
+    const wavBytes = pcmRawBytes + 44;
+    const flacEstBytes = Math.round(pcmRawBytes * 0.55); // Typical speech lossless FLAC ~55% of PCM
+    const opusPayloadBytes = Math.round((opusKbps * 1000 / 8) * durationSec);
+    const opusOggBytes = Math.round(opusPayloadBytes * 1.02) + 64;
+    const compressionRatio = pcmRawBytes / Math.max(1, opusOggBytes);
+
+    // KV bytes per token in BF16 = 2 (K&V) * L * n_kv * head_dim * 2 bytes
+    const kvBytesPerTokenBf16 = 2 * kvProf.layers * kvProf.nKv * kvProf.headDim * 2;
+    const kvBytesPerTokenFp8 = kvBytesPerTokenBf16 / 2;
+
+    const thinkerTokens = Math.ceil(durationSec * frameRateHz);
+    const kvBf16Bytes = thinkerTokens * kvBytesPerTokenBf16;
+    const kvFp8Bytes = thinkerTokens * kvBytesPerTokenFp8;
+
+    const rateComparison = FRAME_RATES.map(fr => {
+      const toks = Math.ceil(durationSec * fr);
+      const bf16B = toks * kvBytesPerTokenBf16;
+      const fp8B = toks * kvBytesPerTokenFp8;
+      return {
+        frameRateHz: fr,
+        strideMs: 1000.0 / fr,
+        tokens: toks,
+        kvBf16Bytes: bf16B,
+        kvFp8Bytes: fp8B,
+        isSelected: Math.abs(fr - frameRateHz) < 1e-9
+      };
+    });
+
+    return {
+      sampleRateHz: sr,
+      durationSec: durationSec,
+      bitDepth: bitDepth,
+      bytesPerSample: bps,
+      opusKbps: opusKbps,
+      frameRateHz: frameRateHz,
+      kvProfile: kvProf,
+      totalSamples: totalSamples,
+      pcmRawBytes: pcmRawBytes,
+      wavBytes: wavBytes,
+      flacEstBytes: flacEstBytes,
+      opusPayloadBytes: opusPayloadBytes,
+      opusOggBytes: opusOggBytes,
+      compressionRatio: compressionRatio,
+      kvBytesPerTokenBf16: kvBytesPerTokenBf16,
+      thinkerTokens: thinkerTokens,
+      kvBf16Bytes: kvBf16Bytes,
+      kvFp8Bytes: kvFp8Bytes,
+      rateComparison: rateComparison
+    };
+  }
+
+  function formatBytes(bytes) {
+    const b = Number(bytes) || 0;
+    if (b >= 1024 * 1024 * 1024) return (b / (1024 * 1024 * 1024)).toFixed(2) + " GiB";
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + " MiB";
+    if (b >= 1024) return (b / 1024).toFixed(1) + " KiB";
+    return Math.round(b) + " B";
+  }
+
+  return {
+    DIALOG_TOKENS: DIALOG_TOKENS,
+    MODEL_SPECIMENS: MODEL_SPECIMENS,
+    SPECIMEN_ORDER: SPECIMEN_ORDER,
+    KV_PROFILES: KV_PROFILES,
+    FRAME_RATES: FRAME_RATES,
+    evaluatePacking: evaluatePacking,
+    evaluateLabelsMask: evaluateLabelsMask,
+    evaluateTemplateScatter: evaluateTemplateScatter,
+    evaluateFormatsLedger: evaluateFormatsLedger,
+    formatBytes: formatBytes
+  };
+})();
+if (typeof window !== "undefined") window.Sim21 = Sim21;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const Core = (typeof window !== "undefined" && window.LabCore) ? window.LabCore : {
+    detectLang: (def) => {
+      try {
+        const q = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+        if (q === "en" || q.startsWith("en-") || q.startsWith("en_")) return "en";
+        if (q === "zh" || q.startsWith("zh-") || q.startsWith("zh_")) return "zh";
+      } catch (_) {}
+      return String(def || "").trim().toLowerCase().startsWith("en") ? "en" : "zh";
+    },
+    getRequestedTab: (tabs, aliases, fb) => fb || tabs[0],
+    getTheme: () => "light",
+    applyTheme: t => t,
+    onThemeChange: () => {},
+    getCanvasPalette: () => ({
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF",
+      teal: "#0F6A73", tealSoft: "#93C2C7", red: "#B42318", redSoft: "#E6A8A2",
+      amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A",
+      pillBg: "#FAF8F2", pillBorder: "#D5CEC0", pillText: "#5A3D28"
+    }),
+    initThemeAndEmbed: () => ({ embed: false, theme: "light" }),
+    schedulePostHeight: () => {},
+    syncSiteLinks: lang => {
+      const base = lang === "en" ? "../../../site_en/" : "../../../site/";
+      document.querySelectorAll("a[data-site-page]").forEach(a => {
+        if (a.dataset.sitePage) a.setAttribute("href", base + a.dataset.sitePage);
+      });
+      document.querySelectorAll("[data-aria-en], [data-aria-zh]").forEach(el => {
+        const v = lang === "en" ? el.getAttribute("data-aria-en") : el.getAttribute("data-aria-zh");
+        if (v) el.setAttribute("aria-label", v);
+      });
+    }
+  };
+
+  Core.initThemeAndEmbed({ labId: "sim21" });
+
+  const TAB_IDS = ["packing", "labels", "template", "formats"];
+  const TAB_ALIASES = {
+    cu_seqlens: "packing", varlen: "packing", tmrope: "packing", block: "packing",
+    mask: "labels", sft: "labels", loss: "labels", cot: "labels",
+    config: "template", hf: "template", chat: "template", diff: "template", scatter: "template",
+    anno: "formats", specimen: "formats", "21": "formats", wav: "formats", codec: "formats", tensor: "formats"
+  };
+
+  const state = {
+    lang: Core.detectLang("zh"),
+    activeTab: "packing",
+    ceMode: "",
+    // Tab 1
+    packLens: [5, 7, 3],
+    useCuSeqlens: true,
+    resetTmrope: true,
+    packPreset: "three_var",
+    // Tab 2
+    selectedTokenIdx: 12,
+    lossSys: false,
+    lossAud: false,
+    lossUsr: false,
+    lossThk: true,
+    lossTr: false,
+    lossAns: true,
+    blockAudioAttn: false,
+    labelMode: "correct",
+    // Tab 3
+    modelA: "qwen3_omni",
+    modelB: "qwen2_5_omni",
+    audioFrames: 6,
+    templateMismatch: false,
+    tplPreset: "qwen3_vs_25",
+    // Tab 4
+    sampleRateHz: 16000,
+    durationSec: 30,
+    bitDepth: "int16",
+    opusKbps: 24,
+    frameRateHz: 12.5,
+    kvProfile: "gqa8b",
+    fmtPreset: "qwen_std"
+  };
+
+  const I18N = {
+    zh: {
+      pageTitle: "Sim 21 · Varlen Packing、labels=-100 掩码、Chat Template 与音频张量账本",
+      backHome: "← 中文课程站",
+      backData: "返回 Ch23 数据与预训练 →",
+      backSft: "返回 Ch24 多模态 SFT →",
+      themeDark: "暗黑模式",
+      themeLight: "暖纸浅色",
+      kicker: "全模态与语音语言模型 · Tier A 精确张量与掩码微仿真器 Sim-21",
+      title: "Sim 21 · Varlen Packing、labels=-100 掩码、Chat Template 与音频张量账本",
+      tierBadge: "[Tier A · 真实张量算术核 · 锚定 HF config.json 一手标本]",
+      tierMeta: "覆盖 cu_seqlens 块对角掩码 · labels=-100 · masked_scatter (151675 vs 151646) · PCM/Opus/KV 账本",
+      intro: "把全模态训练与部署最容易踩的 4 类“静默张量事故”拆到同屏可见：Tab 1 对比 Varlen Packing 4D 块对角 Mask 与 TMRoPE 复位；Tab 2 并排拆解 Forward Attention 矩阵与 Backward labels=-100 梯度向量，彻底厘清“只掩 Loss 不挡注意力”；Tab 3 对比 Qwen3-Omni (151675) 与 Qwen2.5-Omni (151646) 的 Chat Template 与 masked_scatter 注入；Tab 4 精确核算采样率、位深、Opus 压缩、帧率与单路 BF16 KV 账本。",
+      guideTitle: "3 步引导探索（查跨样本串台 → 点 Token 验证 -100 不挡注意力 → 触发模板错配与 KV 账本对比）",
+      g1h: "隔离 Varlen Packing 串台与 TMRoPE 漂移",
+      g1p: "在 Tab 1 调节 3 条样本长度并切换反例 A，直视关闭 cu_seqlens 块对角后瞬间涌出的红格跨样本偷看对，以及样本 2/3 位置编码漂移。",
+      g2h: "击碎“labels=-100 挡住注意力”误解",
+      g2p: "在 Tab 2 点击任意 Assistant 回复 Token，对比左图 100% 可见的音频注意力与右图精确置零的 -100 Loss 掩码；再一键开启反例 B 看误置 Attention Mask=0 如何让模型彻底变聋。",
+      g3h: "排查模板静默丢音与帧率 KV 显存墙",
+      g3p: "在 Tab 3 触发 Qwen3-Omni 误套旧模板 <|AUDIO|> 看 masked_scatter 命中归零；在 Tab 4 拨动采样率/位深/帧率实时核算 PCM、Opus、Token 与 BF16 KV。",
+      cePacking: "反例 A：未隔离 Mask + 未复位 TMRoPE（样本 2 偷看样本 1）",
+      ceDeaf: "反例 B：误把音频 Attention Mask 置 0（模型彻底变聋）",
+      ceTemplate: "反例 C：Qwen3 新权重用旧模板 <|AUDIO|>（音频静默丢弃）",
+      ceFormats: "反例 D：48 kHz FP32 + 100 Hz 灌 10 分钟（PCM 与 KV 爆表）",
+      btnReset: "恢复默认",
+      t1k: "TAB 1 · VARLEN PACKING",
+      t1n: "4D 块对角 Mask & TMRoPE",
+      t2k: "TAB 2 · LABELS = -100",
+      t2n: "只掩 Loss 不挡注意力",
+      t3k: "TAB 3 · CHAT TEMPLATE",
+      t3n: "audio_token_id & masked_scatter",
+      t4k: "TAB 4 · AUDIO LEDGER",
+      t4n: "封装 / 采样率 / 帧率 KV 账本",
+      m1Head: "Tab 1 / Varlen Packing、4D 块对角 Mask (cu_seqlens) 与 TMRoPE 边界复位",
+      m1Note: "把多条变长“音频 + 文本”样本紧密拼成 1 条长序列可以彻底消灭右填充 Padding 浪费，但前提是同时守住两条红线：① 用 4D 块对角 Mask（或 FlashAttention varlen cu_seqlens）严格封死跨样本注意力；② 在每条样本起点把 3D TMRoPE position_ids 归零复位到 (0,0,0)。漏掉任何一条都会产生静默串台或位置编码漂移。",
+      packGoodLbl: "正例 B：4D 块对角 Mask (cu_seqlens) + 边界 TMRoPE 复位",
+      packBadLbl: "反例 A：未隔离 Mask + 未复位 TMRoPE（跨样本偷看 + 位置漂移）",
+      ppThree: "3 条变长音文打包 (L=5, 7, 3)",
+      ppHand: "2 条口算真值 (L=4, 6 → 24 泄露对)",
+      ppSkewed: "极度偏长短搭配 (L=2, 11, 2 → 高 Padding 节省)",
+      hPackSliders: "调节 3 条打包样本长度（每条含音频帧 A + 文本词 T）",
+      lblLen1: "样本 1 总长度 L₁（音频 + 文本）",
+      lblLen2: "样本 2 总长度 L₂（音频 + 文本）",
+      lblLen3: "样本 3 总长度 L₃（设为 0 可切回 2 样本对照）",
+      lblChkCu: "启用 4D 块对角 Mask / cu_seqlens 样本边界隔离（关闭即出现跨样本偷看）",
+      lblChkTmrope: "启用样本边界 3D TMRoPE 位置归零复位 (0,0,0)（关闭即触发位置漂移）",
+      kPadSave: "Padding 浪费率下降",
+      gPadSave: "对比等长右填充 Batch (B×max L) 与 Varlen Packing (ΣL)。",
+      kLeakPairs: "跨样本泄露注意力对",
+      gLeakPairs: "安全打包必须严格等于 0 对。",
+      kPosDrift: "样本 2/3 TMRoPE 漂移",
+      gPosDrift: "样本起点 position_id 须精确归零为 0。",
+      cuSeqLbl: "当前 FlashAttention Varlen 元数据：",
+      capPacking: "(1a 左) N×N Attention Mask 矩阵格（绿/蓝/紫=同一样本合法因果，红=跨样本泄露偷看）；(1b 右) 每格 3D TMRoPE position_id 与 Padding 压缩对比",
+      m2Head: "Tab 2 / labels = -100 只掩 Loss 不阻断注意力（点击任意 Token 实测双视图）",
+      m2Note: "初学者最常把训练标签 labels = -100（PyTorch CrossEntropyLoss ignore_index=-100）和 attention_mask = 0 混为一谈。真相恰恰相反：labels = -100 只在反向传播计算 Loss 时把系统提示、音频输入与工具返回位置的梯度乘零；在前向自注意力里，Assistant 的每一个回复 Token 依然 100% Attend 到全部音频 Token！",
+      lmCorrect: "标准 SFT：音频 100% 可见 + 输入段 labels=-100",
+      lmDeaf: "反例 B：误把音频 Attention Mask 置 0 → 模型彻底变聋",
+      lmLeak: "反例 B2：漏设 -100 → 输入/工具返回全进 Loss 稀释梯度",
+      hTokenStrip: "点击下方多模态对话序列中的任意 Token（高亮该 Token 在前向注意力与反向 Loss 掩码中的角色）",
+      hSegSwitches: "自定义各语义段是否计入反向 Loss（勾选 = 计算 Loss，不勾 = 设为 -100）",
+      segSys: "System 提示",
+      segAud: "Audio Pad 音频",
+      segUsr: "User 文本",
+      segThk: "<think> 思维链",
+      segTr: "tool_resp 返回",
+      segAns: "Assistant 回复",
+      lblBlockAudio: "反例 B 开关：错误地将音频 Token 的 Forward attention_mask 置为 0（阻断音频注意力）",
+      kAudioVis: "Assistant 对音频可见率",
+      gAudioVis: "前向 Forward Attention 必须保持 100% 可见。",
+      kLossActive: "有效反向梯度 Token 比",
+      gLossActive: "仅 Assistant 生成段（含思维链/工具调用）应为 1.0。",
+      kSelTok: "当前选中 Token 状态",
+      gSelTok: "点击序列条任一芯片可逐格检查。",
+      capLabels: "并排双视图：(2a 左) Forward Attention 因果可见矩阵（高亮选中 Token 视野）；(2b 右) Backward Cross-Entropy Loss Mask 向量（-100 置零 vs 1.0 反传）",
+      m3Head: "Tab 3 / Chat Template 占位、audio_token_id 与 masked_scatter 特征注入",
+      m3Note: "原生全模态模型通过 inputs_embeds.masked_scatter(input_ids == audio_token_id, audio_features) 把连续音频编码精准覆盖进文本占位槽。真实生产事故：#01 Qwen3-Omni 使用 audio_token_id = 151675 (<|audio_pad|>)，而 #02 Qwen2.5-Omni 使用 audio_token_index = 151646 (<|AUDIO|>)。若新权重误套旧模板，布尔掩码全为 False，masked_scatter 不报错却将全部音频静默丢弃！",
+      tpQwen: "标本对比：#01 Qwen3-Omni vs #02 Qwen2.5-Omni",
+      tpAsr: "ID 差 1 陷阱：#01 Qwen3-Omni (151675) vs #16 Qwen3-ASR (151676)",
+      tpCache: "use_cache 陷阱：#10 Audio Flamingo 3 vs #17 Fun-Audio-Chat",
+      tpMismatch: "反例 C：新权重误用旧模板 <|AUDIO|> → 占位归零静默丢音",
+      lblModelA: "左侧主检权重标本（Model A）",
+      lblModelB: "右侧对照权重标本（Model B）",
+      lblChkMismatch: "触发反例 C：强制给 Model A 喂入旧模板 <|AUDIO|>（ID 151646）观察 masked_scatter 静默归零",
+      lblAudioFrames: "输入音频编码帧数 N_aud（示例短句 0.32–0.80 s）",
+      kExpectId: "权重期望占位 ID",
+      gExpectId: "取自真实 HF config.json 标本。",
+      kScatterHit: "masked_scatter 替换命中",
+      gScatterHit: "命中 0 帧时不报错但音频特征全丢。",
+      kTok10s: "每 10 s 音频占位 Token",
+      gTok10s: "决定音频上下文开销与 TTFT 斜率。",
+      thField: "config.json 字段",
+      capTemplate: "(3a 上) input_ids → audio_mask 布尔命中 → masked_scatter 连续声学嵌入注入流水线；(3b 下) 6 个真实模型每 10 秒音频占用 Token 数横向对比",
+      m4Head: "Tab 4 / 音频封装、采样率、位深与前端帧率张量账本对比器",
+      m4Note: "在真实数据管道与在线 Serving 中，同一段音频在不同封装和帧率下的体积与显存开销相差超过 100 倍：原始 48 kHz float32 PCM 体积是 16 kHz Opus 24 kbps 的 64 倍，而 100 Hz 粗暴输入 Thinker 消耗的单路 BF16 KV Cache 则是 6.25 Hz 压缩前端的 16 倍。下方账本全部按精确字节公式实时推算。",
+      fpQwenStd: "推荐生产档：16 kHz int16 / Opus 24k / 12.5 Hz AuT (30 s)",
+      fpUltra: "极省显存档：16 kHz int16 / Opus 12k / 6.25 Hz (60 s)",
+      fpBlowup: "反例 D：48 kHz float32 / 100 Hz 灌 10 分钟（PCM & KV 爆表）",
+      hFmtRate: "1. 采样率 f_s (Hz)",
+      hFmtDepth: "2. 原始位深 & Opus 传输码率",
+      hFmtFr: "3. 音频前端输出帧率 f_r (Hz)",
+      lblDur: "4. 单段音频时长 D（秒）",
+      hintDur: "拖动 1 s 至 600 s（10 分钟长对话），实时查看存储字节与单路 KV Cache 线性增长。",
+      lblKvArch: "5. Thinker KV 架构口径（计算单路 BF16 KV 字节）",
+      kPcm: "PCM 原始体积",
+      kOpus: "Opus 压缩体积",
+      kTokens: "Thinker 音频 Token",
+      kKv: "单路 BF16 KV 估算",
+      thFr: "前端帧率",
+      thStride: "步长 (ms)",
+      thTok: "Token 数",
+      thKvBf16: "单路 BF16 KV",
+      thKvFp8: "单路 FP8 KV",
+      capFormats: "(4a 左) 原始 PCM vs FLAC (~55%) vs Opus 压缩字节体积对比；(4b 右) 5 档帧率 (100→6.25 Hz) 的 Thinker Token 数与单路 BF16 KV 对比",
+      mathSum: "展开查看 Sim-21 精确张量公式与真实标本核验口径"
+    },
+    en: {
+      pageTitle: "Sim 21 · Varlen Packing, labels=-100 Mask, Chat Template & Audio Tensor Ledger",
+      backHome: "← English Site",
+      backData: "Ch23 Data & Pretraining →",
+      backSft: "Ch24 Multimodal SFT →",
+      themeDark: "Dark Mode",
+      themeLight: "Warm Paper",
+      kicker: "Omni & Speech Language Models · Tier A Exact Tensor & Mask Micro-Simulator Sim-21",
+      title: "Sim 21 · Varlen Packing, labels=-100 Mask, Chat Template & Audio Tensor Ledger",
+      tierBadge: "[Tier A · Exact Tensor Arithmetic Kernel · Grounded in Real HF config.json Specimens]",
+      tierMeta: "Covers cu_seqlens Block-Diagonal Mask · labels=-100 · masked_scatter (151675 vs 151646) · PCM/Opus/KV Ledger",
+      intro: "Exposes the four most common silent tensor failures in omni training and serving on one screen: Tab 1 contrasts Varlen Packing 4D block-diagonal masks and TMRoPE reset; Tab 2 pairs Forward Attention against Backward labels=-100 loss masks to prove loss masking never blocks attention; Tab 3 inspects Qwen3-Omni (151675) vs Qwen2.5-Omni (151646) Chat Templates and masked_scatter injection; Tab 4 computes exact PCM, Opus, token, and single-stream BF16 KV cache budgets.",
+      guideTitle: "3-Step Guided Tour (Check Cross-Sample Leaks -> Click Tokens for -100 Proof -> Trigger Template Drop & KV Wall)",
+      g1h: "Isolate Varlen Packing Leaks & TMRoPE Drift",
+      g1p: "Adjust the 3 packed sample lengths in Tab 1 and toggle Case A to see red cross-sample attention leaks and shifted TMRoPE positions appear immediately.",
+      g2h: "Debunk the 'labels=-100 Blocks Attention' Myth",
+      g2p: "Click any Assistant reply token in Tab 2 to verify 100% forward audio visibility alongside zeroed -100 input loss; then trigger Case B to see how zeroing attention_mask deafens the model.",
+      g3h: "Catch Silent Audio Drops & Frame-Rate KV Walls",
+      g3p: "Trigger Qwen3-Omni with legacy <|AUDIO|> in Tab 3 to watch masked_scatter drop to 0/N; sweep sample rate, bit depth, and frame rate in Tab 4 to compare PCM, Opus, tokens, and BF16 KV.",
+      cePacking: "Case A: Unmasked Packing + No TMRoPE Reset (Sample 2 Peeks Sample 1)",
+      ceDeaf: "Case B: Zero Audio Attention Mask (Model Goes Completely Deaf)",
+      ceTemplate: "Case C: Qwen3 Weights + Legacy <|AUDIO|> (Silent Audio Drop)",
+      ceFormats: "Case D: 48 kHz FP32 + 100 Hz for 10 min (PCM & KV Explosion)",
+      btnReset: "Reset Defaults",
+      t1k: "TAB 1 · VARLEN PACKING",
+      t1n: "4D Block Mask & TMRoPE",
+      t2k: "TAB 2 · LABELS = -100",
+      t2n: "Masks Loss, Not Attention",
+      t3k: "TAB 3 · CHAT TEMPLATE",
+      t3n: "audio_token_id & masked_scatter",
+      t4k: "TAB 4 · AUDIO LEDGER",
+      t4n: "Format / Rate / KV Ledger",
+      m1Head: "Tab 1 / Varlen Packing, 4D Block-Diagonal Mask (cu_seqlens) & TMRoPE Reset",
+      m1Note: "Packing variable-length audio+text samples into a single sequence eliminates right-padding waste, but requires two strict invariants: (1) a 4D block-diagonal mask (or FlashAttention varlen cu_seqlens) blocking cross-sample attention, and (2) resetting 3D TMRoPE position_ids to (0,0,0) at every sample boundary.",
+      packGoodLbl: "Case B: 4D Block-Diagonal Mask (cu_seqlens) + Boundary TMRoPE Reset",
+      packBadLbl: "Case A: Unisolated Mask + No TMRoPE Reset (Cross-Sample Leak + Drift)",
+      ppThree: "3 Variable Samples (L=5, 7, 3)",
+      ppHand: "2-Sample Hand Check (L=4, 6 -> 24 Leak Pairs)",
+      ppSkewed: "Skewed Lengths (L=2, 11, 2 -> High Padding Savings)",
+      hPackSliders: "Adjust 3 Packed Sample Lengths (Each Has Audio Frames A + Text Tokens T)",
+      lblLen1: "Sample 1 Length L1 (Audio + Text)",
+      lblLen2: "Sample 2 Length L2 (Audio + Text)",
+      lblLen3: "Sample 3 Length L3 (Set 0 for 2-Sample Comparison)",
+      lblChkCu: "Enable 4D Block-Diagonal Mask / cu_seqlens Boundary Isolation (Uncheck to Leak)",
+      lblChkTmrope: "Enable Boundary 3D TMRoPE Reset to (0,0,0) (Uncheck to Drift)",
+      kPadSave: "Padding Waste Drop",
+      gPadSave: "Compares padded batch (B * max L) vs packed sequence (sum L).",
+      kLeakPairs: "Cross-Sample Leak Pairs",
+      gLeakPairs: "Must equal exactly 0 pairs for safe packing.",
+      kPosDrift: "Sample 2/3 TMRoPE Drift",
+      gPosDrift: "Every sample boundary must reset position_id to 0.",
+      cuSeqLbl: "FlashAttention Varlen Metadata:",
+      capPacking: "(1a Left) N x N Attention Mask grid (teal/indigo/green = legal causal, red = cross-sample leak); (1b Right) Per-slot 3D TMRoPE position_id & padding compression",
+      m2Head: "Tab 2 / labels = -100 Masks Loss Only, Never Forward Attention (Click Any Token)",
+      m2Note: "Beginners often confuse labels = -100 (PyTorch CrossEntropyLoss ignore_index=-100) with attention_mask = 0. In reality, labels = -100 only zeroes backward loss gradients on system, audio input, and tool-response positions; in Forward Attention, every Assistant token still attends 100% to all audio tokens!",
+      lmCorrect: "Standard SFT: 100% Audio Visible + Input labels=-100",
+      lmDeaf: "Case B: Zero Audio Attention Mask -> Model Goes Completely Deaf",
+      lmLeak: "Case B2: Missing -100 -> Input/Tool Tokens Dilute Loss Gradients",
+      hTokenStrip: "Click any token in the multimodal dialog sequence to inspect its Forward Attention and Backward Loss Mask",
+      hSegSwitches: "Toggle which segments contribute to Backward Loss (Checked = Active Loss, Unchecked = -100)",
+      segSys: "System Prompt",
+      segAud: "Audio Pad",
+      segUsr: "User Text",
+      segThk: "<think> CoT",
+      segTr: "tool_resp Output",
+      segAns: "Assistant Reply",
+      lblBlockAudio: "Case B Toggle: Erroneously set Forward attention_mask = 0 on audio tokens (Deafens Model)",
+      kAudioVis: "Assistant Audio Visibility",
+      gAudioVis: "Forward Attention must keep 100% audio visibility.",
+      kLossActive: "Active Loss Token Ratio",
+      gLossActive: "Only Assistant generation tokens should carry weight 1.0.",
+      kSelTok: "Selected Token State",
+      gSelTok: "Click any chip above to inspect token-by-token.",
+      capLabels: "Side-by-Side Views: (2a Left) Forward Causal Attention Matrix (selected token highlighted); (2b Right) Backward Cross-Entropy Loss Mask Vector (-100 vs 1.0)",
+      m3Head: "Tab 3 / Chat Template Placeholders, audio_token_id & masked_scatter Injection",
+      m3Note: "Native omni models inject continuous audio encodings via inputs_embeds.masked_scatter(input_ids == audio_token_id, audio_features). Real bug: #01 Qwen3-Omni uses audio_token_id = 151675 (<|audio_pad|>), whereas #02 Qwen2.5-Omni uses audio_token_index = 151646 (<|AUDIO|>). Feeding a legacy template to new weights leaves the boolean mask all-False—silently discarding all audio without raising an error!",
+      tpQwen: "Specimens: #01 Qwen3-Omni vs #02 Qwen2.5-Omni",
+      tpAsr: "+1 ID Trap: #01 Qwen3-Omni (151675) vs #16 Qwen3-ASR (151676)",
+      tpCache: "use_cache Trap: #10 Audio Flamingo 3 vs #17 Fun-Audio-Chat",
+      tpMismatch: "Case C: New Weights + Legacy <|AUDIO|> -> 0 Hits & Silent Audio Drop",
+      lblModelA: "Primary Model Specimen (Model A)",
+      lblModelB: "Comparison Specimen (Model B)",
+      lblChkMismatch: "Trigger Case C: Force legacy <|AUDIO|> (ID 151646) into Model A to watch masked_scatter drop to 0",
+      lblAudioFrames: "Encoded Audio Frames N_aud (0.32–0.80 s sample)",
+      kExpectId: "Expected Placeholder ID",
+      gExpectId: "Loaded from real HF config.json specimen.",
+      kScatterHit: "masked_scatter Replacements",
+      gScatterHit: "Zero hits throws no error yet drops 100% of audio.",
+      kTok10s: "Tokens per 10 s Audio",
+      gTok10s: "Governs context length and TTFT scaling.",
+      thField: "config.json Field",
+      capTemplate: "(3a Top) input_ids -> boolean audio_mask -> masked_scatter continuous embedding pipeline; (3b Bottom) Tokens per 10 s audio across 6 real models",
+      m4Head: "Tab 4 / Audio Container, Sample Rate, Bit Depth & Frame-Rate Tensor Ledger",
+      m4Note: "In real data pipelines and online serving, storage and VRAM vary by over 100x for the exact same audio: raw 48 kHz float32 PCM is 64x larger than 16 kHz Opus 24 kbps, and feeding 100 Hz frames into a Thinker consumes 16x more single-stream BF16 KV cache than a 6.25 Hz encoder. Every figure below is computed from exact byte equations.",
+      fpQwenStd: "Production Sweet Spot: 16 kHz int16 / Opus 24k / 12.5 Hz AuT (30 s)",
+      fpUltra: "Ultra-Compact: 16 kHz int16 / Opus 12k / 6.25 Hz (60 s)",
+      fpBlowup: "Case D: 48 kHz float32 / 100 Hz for 10 min (PCM & KV Blowup)",
+      hFmtRate: "1. Sample Rate f_s (Hz)",
+      hFmtDepth: "2. Raw Bit Depth & Opus Bitrate",
+      hFmtFr: "3. Audio Frontend Frame Rate f_r (Hz)",
+      lblDur: "4. Audio Clip Duration D (seconds)",
+      hintDur: "Sweep 1 s to 600 s (10-minute session) to observe exact byte and KV cache scaling.",
+      lblKvArch: "5. Thinker KV Architecture Profile (Single-Stream BF16 KV)",
+      kPcm: "Raw PCM Size",
+      kOpus: "Opus Compressed Size",
+      kTokens: "Thinker Audio Tokens",
+      kKv: "Single-Stream BF16 KV",
+      thFr: "Frame Rate",
+      thStride: "Stride (ms)",
+      thTok: "Tokens",
+      thKvBf16: "1-Stream BF16 KV",
+      thKvFp8: "1-Stream FP8 KV",
+      capFormats: "(4a Left) Raw PCM vs FLAC (~55%) vs Opus compressed bytes; (4b Right) Thinker tokens and single-stream BF16 KV across 5 frame rates (100 -> 6.25 Hz)",
+      mathSum: "Expand Sim-21 Exact Tensor Equations & Real Specimen Verification Notes"
+    }
+  };
+
+  function setupHiDpiCanvas(canvas, cssW, cssH) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+    if (canvas.width !== targetW) canvas.width = targetW;
+    if (canvas.height !== targetH) canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function setActiveTab(tabId, moveFocus) {
+    const next = TAB_IDS.includes(tabId) ? tabId : "packing";
+    state.activeTab = next;
+    TAB_IDS.forEach(id => {
+      const btn = document.getElementById("tab-" + id);
+      const panel = document.getElementById("panel-" + id);
+      const on = id === next;
+      if (btn) {
+        btn.setAttribute("aria-selected", String(on));
+        btn.setAttribute("tabindex", on ? "0" : "-1");
+        if (on && moveFocus) btn.focus();
+      }
+      if (panel) {
+        panel.hidden = !on;
+        panel.style.display = on ? "block" : "none";
+        panel.classList.toggle("active", on);
+      }
+    });
+    Core.schedulePostHeight();
+  }
+
+  function setRichParagraphs(container, paragraphs) {
+    if (!container) return;
+    container.replaceChildren();
+    paragraphs.forEach(parts => {
+      const p = document.createElement("p");
+      parts.forEach(part => {
+        if (typeof part === "string") {
+          p.appendChild(document.createTextNode(part));
+        } else if (part.b) {
+          const strong = document.createElement("strong");
+          strong.textContent = part.b;
+          p.appendChild(strong);
+        } else if (part.code) {
+          const code = document.createElement("code");
+          code.textContent = part.code;
+          p.appendChild(code);
+        }
+      });
+      container.appendChild(p);
+    });
+  }
+
+  /* ==================== CANVAS 1: VARLEN PACKING ==================== */
+  function drawPackingCanvas(res) {
+    const canvas = document.getElementById("packingCanvas");
+    if (!canvas) return;
+    const W = 920, H = 470;
+    const ctx = setupHiDpiCanvas(canvas, W, H);
+    const p = Core.getCanvasPalette();
+    const isDark = Core.getTheme() === "dark";
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Left panel: N x N Attention Mask matrix
+    const mx = 46, my = 46, mSize = 356;
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? `(1a) ${res.totalN}×${res.totalN} Attention Mask 矩阵格（行=Query, 列=Key）` : `(1a) ${res.totalN}x${res.totalN} Attention Mask Grid (Row=Query, Col=Key)`,
+      mx, 24
+    );
+
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(mx, my, mSize, mSize);
+
+    const N = res.totalN;
+    const cell = mSize / N;
+    const sampleColors = isDark
+      ? ["#2DD4BF", "#A78BFA", "#4ADE80"]
+      : ["#0F6A73", "#5B4B9A", "#1F6F4A"];
+    const leakColor = isDark ? "#F87171" : "#B42318";
+    const maskedColor = isDark ? "#1C232E" : "#F1ECE2";
+
+    for (let q = 0; q < N; q++) {
+      for (let k = 0; k < N; k++) {
+        const val = res.matrix[q][k];
+        const cx = mx + k * cell;
+        const cy = my + q * cell;
+        if (val === 1) {
+          ctx.fillStyle = sampleColors[res.tokens[q].sampleIdx % 3];
+          ctx.globalAlpha = res.tokens[k].modality === "A" ? 0.92 : 0.62;
+          ctx.fillRect(cx + 1, cy + 1, cell - 2, cell - 2);
+          ctx.globalAlpha = 1.0;
+        } else if (val === 2) {
+          ctx.fillStyle = leakColor;
+          ctx.fillRect(cx + 1, cy + 1, cell - 2, cell - 2);
+          if (cell >= 15) {
+            ctx.fillStyle = p.onAccent;
+            ctx.font = "bold 9px ui-monospace, monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("!", cx + cell / 2, cy + cell / 2 + 3);
+          }
+        } else {
+          ctx.fillStyle = maskedColor;
+          ctx.fillRect(cx + 1, cy + 1, cell - 2, cell - 2);
+        }
+      }
+    }
+
+    // Draw bold block-diagonal boundary outlines
+    ctx.strokeStyle = p.ink;
+    ctx.lineWidth = 2.0;
+    for (let b = 0; b < res.numSamples; b++) {
+      const start = res.cuSeqlens[b];
+      const len = res.activeLens[b];
+      ctx.strokeRect(mx + start * cell, my + start * cell, len * cell, len * cell);
+    }
+
+    // Axis token ticks (S1A, S1T...)
+    ctx.font = N <= 16 ? "9px ui-monospace, monospace" : "8px ui-monospace, monospace";
+    for (let i = 0; i < N; i++) {
+      const tok = res.tokens[i];
+      const lbl = `S${tok.sampleIdx + 1}${tok.modality}`;
+      ctx.fillStyle = sampleColors[tok.sampleIdx % 3];
+      ctx.textAlign = "center";
+      ctx.fillText(lbl, mx + (i + 0.5) * cell, my - 5);
+      ctx.textAlign = "right";
+      ctx.fillText(lbl, mx - 4, my + (i + 0.5) * cell + 3);
+    }
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(mx, my, mSize, mSize);
+
+    // Legend below matrix
+    const legY = my + mSize + 24;
+    const legs = [
+      { c: sampleColors[0], t: zh ? "S1 合法块" : "S1 Legal" },
+      { c: sampleColors[1], t: zh ? "S2 合法块" : "S2 Legal" },
+      { c: sampleColors[2], t: zh ? "S3 合法块" : "S3 Legal" },
+      { c: leakColor, t: zh ? "跨样本泄露 (!)" : "Cross Leak (!)" }
+    ];
+    let lx = mx;
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    legs.forEach(item => {
+      ctx.fillStyle = item.c;
+      ctx.fillRect(lx, legY - 9, 10, 10);
+      ctx.fillStyle = p.ink;
+      ctx.fillText(item.t, lx + 14, legY);
+      lx += 92;
+    });
+
+    // Right top panel: 3D TMRoPE position_ids strip
+    const rx = 434, ry = 46, rw = 464, rh = 192;
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? "(1b) 3D TMRoPE position_ids 边界复位 vs 漂移曲线" : "(1b) 3D TMRoPE position_ids Boundary Reset vs Drift",
+      rx, 24
+    );
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, ry, rw, rh);
+
+    const maxPosPlot = Math.max(res.totalN, 12);
+    const padL = 36, padR = 16, padT = 24, padB = 34;
+    const px = rx + padL, py = ry + padT, pw = rw - padL - padR, ph = rh - padT - padB;
+    const xOf = idx => px + ((idx + 0.5) / N) * pw;
+    const yOf = val => py + ph - (val / maxPosPlot) * ph;
+
+    // Horizontal grid
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const v = Math.round((maxPosPlot * g) / 4);
+      const gy = yOf(v);
+      ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
+      ctx.fillStyle = p.muted;
+      ctx.font = "9px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(String(v), px - 5, gy + 3);
+    }
+
+    // Sample boundary vertical dividers
+    for (let b = 1; b < res.numSamples; b++) {
+      const bx = px + (res.cuSeqlens[b] / N) * pw;
+      ctx.strokeStyle = p.amber;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(bx, py); ctx.lineTo(bx, py + ph); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // True reset curve (dashed green)
+    ctx.strokeStyle = p.green;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    res.tokens.forEach((tok, idx) => {
+      const x = xOf(idx), y = yOf(tok.truePos);
+      if (idx === 0 || tok.localIdx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Actual position bars / dots
+    const barW = Math.max(8, (pw / N) * 0.52);
+    res.tokens.forEach((tok, idx) => {
+      const cx = xOf(idx);
+      const yTop = yOf(tok.posId);
+      const yBot = yOf(0);
+      ctx.fillStyle = tok.drifted ? leakColor : sampleColors[tok.sampleIdx % 3];
+      ctx.fillRect(cx - barW / 2, yTop, barW, Math.max(2, yBot - yTop));
+      ctx.fillStyle = tok.drifted ? leakColor : p.ink;
+      ctx.font = "bold 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(String(tok.posId), cx, Math.max(py + 9, yTop - 3));
+      ctx.fillStyle = p.muted;
+      ctx.font = "8.5px ui-monospace, monospace";
+      ctx.fillText(String(idx), cx, py + ph + 13);
+    });
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "9.5px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(zh ? "打包序列全局下标 (Packed Slot Index)" : "Packed Sequence Global Index", px + pw / 2, ry + rh - 6);
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(rx, ry, rw, rh);
+
+    // Right bottom panel: Padded Batching vs Varlen Packing slot comparison
+    const by = 276, bh = 166;
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? `(1c) 右填充 Batch (${res.paddedTotal} 槽) vs Varlen Packing (${res.totalN} 槽) 利用率` : `(1c) Padded Batch (${res.paddedTotal} slots) vs Varlen Packing (${res.totalN} slots)`,
+      rx, by - 8
+    );
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, by, rw, bh);
+
+    const bPadX = rx + 18, bW = rw - 36;
+    const slotW = bW / Math.max(res.paddedTotal, 1);
+
+    // Row 1: Padded Batch rows stacked horizontally
+    ctx.fillStyle = p.muted;
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? `传统右填充：有效 ${res.totalN} + 浪费 PAD ${res.padSlots} (${res.padWasteBeforePct.toFixed(1)}% 浪费)` : `Padded Batch: ${res.totalN} real + ${res.padSlots} PAD (${res.padWasteBeforePct.toFixed(1)}% wasted)`,
+      bPadX, by + 20
+    );
+
+    let cursor = bPadX;
+    for (let b = 0; b < res.numSamples; b++) {
+      const L = res.activeLens[b];
+      const pad = res.maxLen - L;
+      ctx.fillStyle = sampleColors[b % 3];
+      ctx.fillRect(cursor, by + 28, L * slotW - 1, 28);
+      if (L * slotW > 28) {
+        ctx.fillStyle = p.onAccent;
+        ctx.font = "bold 10px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`S${b + 1}(${L})`, cursor + (L * slotW) / 2, by + 46);
+      }
+      cursor += L * slotW;
+      if (pad > 0) {
+        ctx.fillStyle = isDark ? "#3B2828" : "#F7D9D7";
+        ctx.fillRect(cursor, by + 28, pad * slotW - 1, 28);
+        ctx.strokeStyle = leakColor;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cursor, by + 28, pad * slotW - 1, 28);
+        if (pad * slotW > 30) {
+          ctx.fillStyle = leakColor;
+          ctx.font = "bold 9px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("PAD", cursor + (pad * slotW) / 2, by + 45);
+        }
+        cursor += pad * slotW;
+      }
+    }
+
+    // Row 2: Varlen Packed single sequence
+    ctx.fillStyle = p.ink;
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? `Varlen Packing：连续 ${res.totalN} 槽，0.0% Padding（吞吐等效提升 ${res.effectiveGainX.toFixed(2)}×）` : `Varlen Packing: ${res.totalN} dense slots, 0.0% PAD (${res.effectiveGainX.toFixed(2)}x effective density)`,
+      bPadX, by + 84
+    );
+
+    cursor = bPadX;
+    for (let b = 0; b < res.numSamples; b++) {
+      const L = res.activeLens[b];
+      ctx.fillStyle = sampleColors[b % 3];
+      ctx.fillRect(cursor, by + 92, L * slotW - 1, 28);
+      if (L * slotW > 28) {
+        ctx.fillStyle = p.onAccent;
+        ctx.font = "bold 10px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`S${b + 1}(${L})`, cursor + (L * slotW) / 2, by + 110);
+      }
+      cursor += L * slotW;
+    }
+
+    // Saved region callout
+    if (res.padSlots > 0) {
+      const savedW = res.padSlots * slotW;
+      ctx.fillStyle = isDark ? "rgba(75,196,138,0.16)" : "#E8F5EE";
+      ctx.fillRect(cursor + 2, by + 92, Math.max(10, savedW - 2), 28);
+      ctx.strokeStyle = p.green;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(cursor + 2, by + 92, Math.max(10, savedW - 2), 28);
+      ctx.setLineDash([]);
+      ctx.fillStyle = p.green;
+      ctx.font = "bold 9.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        zh ? `省下 ${res.padSlots} 槽` : `Saved ${res.padSlots}`,
+        cursor + Math.max(24, savedW / 2), by + 110
+      );
+    }
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "9.5px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      `cu_seqlens = [${res.cuSeqlens.join(", ")}]   valid = ${res.validPairs}   leak = ${res.leakPairs}`,
+      bPadX, by + 148
+    );
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(rx, by, rw, bh);
+  }
+
+  /* ==================== CANVAS 2: LABELS = -100 ==================== */
+  function drawLabelsCanvas(res) {
+    const canvas = document.getElementById("labelsCanvas");
+    if (!canvas) return;
+    const W = 920, H = 460;
+    const ctx = setupHiDpiCanvas(canvas, W, H);
+    const p = Core.getCanvasPalette();
+    const isDark = Core.getTheme() === "dark";
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const N = res.tokens.length;
+    const mx = 56, my = 50, mSize = 350;
+    const cell = mSize / N;
+
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? "(2a 左) Forward Attention 可见矩阵（橙框=当前选中 Token 视野）" : "(2a Left) Forward Attention Visibility Matrix (Highlight = Selected Token)",
+      mx, 24
+    );
+
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(mx, my, mSize, mSize);
+
+    const cAud = isDark ? "#2DD4BF" : "#0F6A73";
+    const cTxt = isDark ? "#7C8BA1" : "#64748B";
+    const cBlk = isDark ? "#F87171" : "#B42318";
+    const cFut = isDark ? "#1C232E" : "#F1ECE2";
+
+    for (let q = 0; q < N; q++) {
+      for (let k = 0; k < N; k++) {
+        const val = res.attnMatrix[q][k];
+        const cx = mx + k * cell;
+        const cy = my + q * cell;
+        if (val === 2) {
+          ctx.fillStyle = cAud;
+          ctx.globalAlpha = q === res.selectedIdx ? 1.0 : 0.78;
+          ctx.fillRect(cx + 1, cy + 1, cell - 2, cell - 2);
+          ctx.globalAlpha = 1.0;
+        } else if (val === 3) {
+          ctx.fillStyle = cBlk;
+          ctx.globalAlpha = q === res.selectedIdx ? 1.0 : 0.72;
+          ctx.fillRect(cx + 1, cy + 1, cell - 2, cell - 2);
+          ctx.globalAlpha = 1.0;
+          ctx.fillStyle = p.onAccent;
+          ctx.font = "bold 10px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("x", cx + cell / 2, cy + cell / 2 + 3.5);
+        } else if (val === 1) {
+          ctx.fillStyle = cTxt;
+          ctx.globalAlpha = q === res.selectedIdx ? 0.92 : 0.45;
+          ctx.fillRect(cx + 1, cy + 1, cell - 2, cell - 2);
+          ctx.globalAlpha = 1.0;
+        } else {
+          ctx.fillStyle = cFut;
+          ctx.fillRect(cx + 1, cy + 1, cell - 2, cell - 2);
+        }
+      }
+    }
+
+    // Highlight selected row
+    ctx.strokeStyle = p.amber;
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(mx, my + res.selectedIdx * cell, mSize, cell);
+
+    // Axis short codes
+    ctx.font = "8.5px ui-monospace, monospace";
+    for (let i = 0; i < N; i++) {
+      const tok = res.tokens[i];
+      ctx.fillStyle = tok.seg === "aud" ? cAud : (i === res.selectedIdx ? p.amber : p.muted);
+      ctx.textAlign = "right";
+      ctx.fillText(tok.shortCode, mx - 5, my + (i + 0.5) * cell + 3);
+      ctx.save();
+      ctx.translate(mx + (i + 0.5) * cell, my - 5);
+      ctx.rotate(-Math.PI / 5);
+      ctx.textAlign = "left";
+      ctx.fillText(tok.shortCode, 0, 0);
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(mx, my, mSize, mSize);
+
+    // Matrix legend
+    const legY = my + mSize + 28;
+    const legA = [
+      { c: cAud, t: zh ? "合法 Attend 音频" : "Valid Audio Attn" },
+      { c: cTxt, t: zh ? "合法 Attend 文本" : "Valid Text Attn" },
+      { c: cBlk, t: zh ? "被误阻断 (变聋)" : "Blocked (Deaf!)" }
+    ];
+    let lx = mx;
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    legA.forEach(item => {
+      ctx.fillStyle = item.c;
+      ctx.fillRect(lx, legY - 9, 10, 10);
+      ctx.fillStyle = p.ink;
+      ctx.fillText(item.t, lx + 14, legY);
+      lx += 116;
+    });
+
+    // Right panel: Backward Loss Mask Vector (14 rows aligned with left matrix!)
+    const rx = 448, rw = 450;
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? "(2b 右) Backward Loss Mask 向量（labels=-100 置零 vs 1.0 反传）" : "(2b Right) Backward Loss Mask Vector (labels=-100 Zero vs 1.0 Grad)",
+      rx, 24
+    );
+
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, my, rw, mSize);
+
+    const barStartX = rx + 130;
+    const barMaxW = 195;
+
+    for (let i = 0; i < N; i++) {
+      const lv = res.lossVec[i];
+      const ryRow = my + i * cell;
+
+      if (i === res.selectedIdx) {
+        ctx.fillStyle = isDark ? "rgba(240,166,74,0.16)" : "#FEF5E7";
+        ctx.fillRect(rx + 1, ryRow, rw - 2, cell);
+      }
+
+      // Row token label
+      ctx.fillStyle = lv.tok.seg === "aud" ? cAud : p.ink;
+      ctx.font = i === res.selectedIdx ? "bold 9.5px ui-monospace, monospace" : "9.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`${lv.tok.shortCode} ${lv.tok.textEn.slice(0, 11)}`, rx + 8, ryRow + cell * 0.68);
+
+      // Loss bar track
+      ctx.fillStyle = isDark ? "#232C38" : "#EFEAE0";
+      ctx.fillRect(barStartX, ryRow + 4, barMaxW, cell - 8);
+
+      if (lv.active) {
+        ctx.fillStyle = lv.isLeak ? cBlk : p.green;
+        ctx.fillRect(barStartX, ryRow + 4, barMaxW, cell - 8);
+        ctx.fillStyle = p.onAccent;
+        ctx.font = "bold 9.5px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          lv.isLeak ? (zh ? "1.0 ⚠ 输入泄露" : "1.0 ⚠ INPUT LEAK") : (zh ? "1.0 反向更新梯度" : "1.0 Active Grad"),
+          barStartX + barMaxW / 2, ryRow + cell * 0.68
+        );
+      } else {
+        ctx.fillStyle = p.muted;
+        ctx.font = "9px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("0.0 (labels = -100)", barStartX + barMaxW / 2, ryRow + cell * 0.68);
+      }
+
+      // Right status tag
+      ctx.fillStyle = lv.isLeak ? cBlk : (lv.active ? p.green : p.muted);
+      ctx.font = "bold 9.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(lv.active ? lv.labelDisplay : "IGNORE (-100)", barStartX + barMaxW + 10, ryRow + cell * 0.68);
+    }
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(rx, my, rw, mSize);
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh
+        ? `选中 ${res.selectedToken.shortCode}: Forward 看见 ${res.selAudioVisible}/${res.audioCount} 音频格 · Backward Loss=${res.selectedLoss.active ? "1.0" : "0.0 (-100)"}`
+        : `Selected ${res.selectedToken.shortCode}: Forward sees ${res.selAudioVisible}/${res.audioCount} audio · Backward Loss=${res.selectedLoss.active ? "1.0" : "0.0 (-100)"}`,
+      rx, legY
+    );
+  }
+
+  /* ==================== CANVAS 3: CHAT TEMPLATE & MASKED_SCATTER ==================== */
+  function drawTemplateCanvas(res) {
+    const canvas = document.getElementById("templateCanvas");
+    if (!canvas) return;
+    const W = 920, H = 450;
+    const ctx = setupHiDpiCanvas(canvas, W, H);
+    const p = Core.getCanvasPalette();
+    const isDark = Core.getTheme() === "dark";
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top panel: 3-row pipeline (input_ids -> audio_mask -> masked_scatter result)
+    const tx = 28, ty = 34, tw = 864, th = 200;
+    const isSumWhisperVq = res.modelA.injectMode === "sum_whisper_vq";
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      isSumWhisperVq
+        ? (zh
+            ? `(3a) ${res.modelA.name} 连续 Whisper + 离散 VQ 同帧相加（media_begin=${res.modelA.kimiaMediaBegin} / media_end=${res.modelA.kimiaMediaEnd} / offset=${res.modelA.kimiaTokenOffset}）`
+            : `(3a) ${res.modelA.name} Whisper + VQ Frame Sum (begin=${res.modelA.kimiaMediaBegin} / end=${res.modelA.kimiaMediaEnd} / offset=${res.modelA.kimiaTokenOffset})`)
+        : (zh
+            ? `(3a) ${res.modelA.name} 占位替换流水线（期望 ${res.modelA.idKey} = ${res.modelA.audioTokenId}）`
+            : `(3a) ${res.modelA.name} Scatter Pipeline (Expects ${res.modelA.idKey} = ${res.modelA.audioTokenId})`),
+      tx, 20
+    );
+
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(tx, ty, tw, th);
+
+    const rowLabelW = 128;
+    const slotAreaX = tx + rowLabelW;
+    const slotAreaW = tw - rowLabelW - 16;
+    const nSlots = res.slots.length;
+    const slotW = slotAreaW / nSlots;
+
+    const rowYs = [ty + 18, ty + 78, ty + 136];
+    const rowH = 44;
+    const rowNames = isSumWhisperVq
+      ? ["1. input_ids", "2. vq_mask", "3. E_vq+E_whisp"]
+      : ["1. input_ids", "2. audio_mask", "3. inputs_embeds"];
+
+    rowNames.forEach((rn, rIdx) => {
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 10.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(rn, tx + 10, rowYs[rIdx] + 26);
+    });
+
+    res.slots.forEach((sl, idx) => {
+      const x = slotAreaX + idx * slotW + 2;
+      const w = slotW - 4;
+
+      // Row 1: input_ids
+      let bg1 = isDark ? "#232C38" : "#EFEAE0";
+      let fg1 = p.ink;
+      if (sl.kind === "audio_slot") {
+        bg1 = sl.mask ? (isDark ? "rgba(69,184,196,0.22)" : "#E6F3F4") : (isDark ? "rgba(242,118,107,0.22)" : "#FDECEB");
+        fg1 = sl.mask ? p.teal : p.red;
+      }
+      ctx.fillStyle = bg1;
+      ctx.fillRect(x, rowYs[0], w, rowH);
+      ctx.strokeStyle = sl.kind === "audio_slot" ? (sl.mask ? p.teal : p.red) : p.line || p.grid;
+      ctx.lineWidth = sl.kind === "audio_slot" ? 1.5 : 1;
+      ctx.strokeRect(x, rowYs[0], w, rowH);
+      ctx.fillStyle = fg1;
+      ctx.font = "bold 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(sl.label.slice(0, 10), x + w / 2, rowYs[0] + 17);
+      ctx.fillText(String(sl.tokenId), x + w / 2, rowYs[0] + 33);
+
+      // Row 2: boolean mask == audio_token_id
+      const bg2 = sl.mask ? p.green : (sl.kind === "audio_slot" ? p.red : (isDark ? "#1C232E" : "#F5F2EB"));
+      ctx.fillStyle = bg2;
+      ctx.fillRect(x, rowYs[1], w, rowH);
+      ctx.strokeStyle = p.grid;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, rowYs[1], w, rowH);
+      ctx.fillStyle = (sl.mask || sl.kind === "audio_slot") ? p.onAccent : p.muted;
+      ctx.font = "bold 9.5px ui-monospace, monospace";
+      ctx.fillText(sl.mask ? "True" : "False", x + w / 2, rowYs[1] + 25);
+
+      // Row 3: masked_scatter result
+      let bg3 = isDark ? "#232C38" : "#EFEAE0";
+      let fg3 = p.ink;
+      let txt3 = "E_txt";
+      if (sl.kind === "audio_slot") {
+        if (sl.replaced) {
+          bg3 = p.teal;
+          fg3 = p.onAccent;
+          txt3 = isSumWhisperVq ? `Wh+VQ[${sl.audFrameIdx}]` : `E_aud[${sl.audFrameIdx}]`;
+        } else {
+          bg3 = isDark ? "rgba(242,118,107,0.28)" : "#FDECEB";
+          fg3 = p.red;
+          txt3 = zh ? "丢弃!" : "DROP!";
+        }
+      }
+      ctx.fillStyle = bg3;
+      ctx.fillRect(x, rowYs[2], w, rowH);
+      ctx.strokeStyle = sl.kind === "audio_slot" && !sl.replaced ? p.red : p.grid;
+      ctx.lineWidth = sl.kind === "audio_slot" && !sl.replaced ? 1.8 : 1;
+      ctx.strokeRect(x, rowYs[2], w, rowH);
+      ctx.fillStyle = fg3;
+      ctx.font = "bold 9.5px ui-monospace, monospace";
+      ctx.fillText(txt3, x + w / 2, rowYs[2] + 25);
+    });
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(tx, ty, tw, th);
+
+    // Bottom panel: 6 real models tokens per 10 s audio
+    const by = 266, bh = 162;
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? "(3b) 6 个真实 HF 标本每 10 秒音频占位 Token 数对照（高亮 Model A / Model B）" : "(3b) Audio Tokens per 10 s Across 6 Real HF Specimens (Model A / B Highlighted)",
+      tx, by - 8
+    );
+
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(tx, by, tw, bh);
+
+    const bL = tx + 165, bR = tx + tw - 90;
+    const bMaxW = bR - bL;
+    const maxTok = 260;
+    const rowStep = (bh - 16) / Sim21.SPECIMEN_ORDER.length;
+
+    Sim21.SPECIMEN_ORDER.forEach((sid, idx) => {
+      const sp = Sim21.MODEL_SPECIMENS[sid];
+      const tok10s = Math.round(sp.frameRateHz * 10);
+      const y = by + 10 + idx * rowStep;
+      const isA = sid === res.modelA.id;
+      const isB = sid === res.modelB.id;
+
+      ctx.fillStyle = isA ? p.teal : (isB ? p.indigo : p.ink);
+      ctx.font = (isA || isB) ? "bold 10px system-ui, sans-serif" : "10px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`${sp.code} ${sp.name}`, bL - 10, y + 14);
+
+      const barW = Math.max(8, (tok10s / maxTok) * bMaxW);
+      ctx.fillStyle = isA ? p.teal : (isB ? p.indigo : (isDark ? "#475569" : "#94A3B8"));
+      ctx.fillRect(bL, y + 3, barW, 15);
+
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 9.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      const tag = isA ? " [A]" : (isB ? " [B]" : "");
+      ctx.fillText(`${tok10s} tok (${sp.frameRateHz} Hz)${tag}`, bL + barW + 8, y + 14);
+    });
+
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(tx, by, tw, bh);
+  }
+
+  /* ==================== CANVAS 4: FORMATS & KV LEDGER ==================== */
+  function drawFormatsCanvas(res) {
+    const canvas = document.getElementById("formatsCanvas");
+    if (!canvas) return;
+    const W = 920, H = 440;
+    const ctx = setupHiDpiCanvas(canvas, W, H);
+    const p = Core.getCanvasPalette();
+    const isDark = Core.getTheme() === "dark";
+    const zh = state.lang === "zh";
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Left panel: PCM vs FLAC vs Opus storage size bar comparison
+    const lx = 34, ly = 44, lw = 410, lh = 356;
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? `(4a) ${res.durationSec} s 音频封装字节对比 (${res.sampleRateHz / 1000} kHz ${res.bitDepth})` : `(4a) ${res.durationSec} s Audio Byte Size (${res.sampleRateHz / 1000} kHz ${res.bitDepth})`,
+      lx, 24
+    );
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(lx, ly, lw, lh);
+
+    const bars = [
+      { label: zh ? `WAV/PCM\n(${res.bitDepth})` : `WAV/PCM\n(${res.bitDepth})`, bytes: res.wavBytes, color: p.red },
+      { label: zh ? "FLAC 无损\n(~55%)" : "FLAC Lossless\n(~55%)", bytes: res.flacEstBytes, color: p.amber },
+      { label: `Ogg/Opus\n(${res.opusKbps} kbps)`, bytes: res.opusOggBytes, color: p.green }
+    ];
+    const maxBytes = Math.max(res.wavBytes, 1024);
+    const plotX = lx + 40, plotY = ly + 36, plotW = lw - 64, plotH = lh - 96;
+
+    // Grid
+    ctx.strokeStyle = p.grid;
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const gy = plotY + plotH - (g / 4) * plotH;
+      ctx.beginPath(); ctx.moveTo(plotX, gy); ctx.lineTo(plotX + plotW, gy); ctx.stroke();
+    }
+
+    const colW = plotW / bars.length;
+    const bW = Math.min(72, colW * 0.54);
+    bars.forEach((b, idx) => {
+      const cx = plotX + colW * (idx + 0.5);
+      const h = Math.max(4, (b.bytes / maxBytes) * plotH);
+      const yTop = plotY + plotH - h;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(cx - bW / 2, yTop, bW, h);
+
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 10.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(Sim21.formatBytes(b.bytes), cx, yTop - 7);
+
+      const lines = b.label.split("\n");
+      ctx.fillStyle = p.ink;
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.fillText(lines[0], cx, plotY + plotH + 18);
+      ctx.fillStyle = p.muted;
+      ctx.font = "9.5px ui-monospace, monospace";
+      ctx.fillText(lines[1] || "", cx, plotY + plotH + 33);
+    });
+
+    ctx.fillStyle = p.green;
+    ctx.font = "bold 10.5px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      zh ? `Opus 相对 PCM 压缩倍率: ${res.compressionRatio.toFixed(1)}×` : `Opus Compression vs PCM: ${res.compressionRatio.toFixed(1)}x`,
+      lx + lw / 2, ly + lh - 12
+    );
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(lx, ly, lw, lh);
+
+    // Right panel: 5 frame rates -> Thinker Tokens & single-stream BF16 KV
+    const rx = 474, ry = 44, rw = 416, rh = 356;
+    ctx.fillStyle = p.ink;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      zh ? `(4b) 5 档帧率 Token 数与单路 BF16 KV (${res.kvProfile.id})` : `(4b) 5 Frame Rates: Tokens & 1-Stream BF16 KV (${res.kvProfile.id})`,
+      rx, 24
+    );
+    ctx.fillStyle = p.plotBg;
+    ctx.fillRect(rx, ry, rw, rh);
+
+    const maxKv = Math.max(...res.rateComparison.map(r => r.kvBf16Bytes), 1);
+    const rL = rx + 66, rW = rw - 178;
+    const rowGap = (rh - 56) / res.rateComparison.length;
+
+    res.rateComparison.forEach((rc, idx) => {
+      const y = ry + 26 + idx * rowGap;
+      const barW = Math.max(8, (rc.kvBf16Bytes / maxKv) * rW);
+
+      ctx.fillStyle = rc.isSelected ? p.teal : p.ink;
+      ctx.font = rc.isSelected ? "bold 10.5px ui-monospace, monospace" : "10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`${rc.frameRateHz} Hz`, rL - 8, y + 18);
+
+      ctx.fillStyle = rc.isSelected
+        ? p.teal
+        : (rc.frameRateHz >= 50 ? (isDark ? "#F2766B" : "#C94A3F") : (isDark ? "#526072" : "#94A3B8"));
+      ctx.fillRect(rL, y + 4, barW, 22);
+
+      if (rc.isSelected) {
+        ctx.strokeStyle = p.ink;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(rL, y + 4, barW, 22);
+      }
+
+      ctx.fillStyle = rc.isSelected ? p.teal : p.ink;
+      ctx.font = rc.isSelected ? "bold 10px ui-monospace, monospace" : "9.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`${rc.tokens} tok | ${Sim21.formatBytes(rc.kvBf16Bytes)}`, rL + barW + 8, y + 19);
+    });
+
+    ctx.fillStyle = p.muted;
+    ctx.font = "9.5px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      zh
+        ? `当前选中 ${res.frameRateHz} Hz · 单 Token BF16 KV = ${(res.kvBytesPerTokenBf16 / 1024).toFixed(0)} KiB`
+        : `Active ${res.frameRateHz} Hz · Per-Token BF16 KV = ${(res.kvBytesPerTokenBf16 / 1024).toFixed(0)} KiB`,
+      rx + rw / 2, ry + rh - 12
+    );
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(rx, ry, rw, rh);
+  }
+
+  /* ==================== RENDER TABLES & TOKEN STRIP ==================== */
+  function renderTokenStrip(lblRes) {
+    const strip = document.getElementById("tokenStrip");
+    if (!strip) return;
+    strip.replaceChildren();
+    const zh = state.lang === "zh";
+    lblRes.tokens.forEach((tok, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const segCls = tok.seg === "tool" || tok.seg === "tr" ? "seg-tool" : "seg-" + tok.seg;
+      const mutedCls = (tok.seg === "aud" && lblRes.blockAudioAttn) ? " is-muted-attn" : "";
+      btn.className = `tok-chip ${segCls}${mutedCls}`;
+      btn.setAttribute("aria-pressed", String(idx === lblRes.selectedIdx));
+      btn.setAttribute("data-tok-idx", String(idx));
+
+      const s1 = document.createElement("span");
+      s1.className = "tok-idx";
+      s1.textContent = `#${idx} · ${tok.shortCode}`;
+      const s2 = document.createElement("span");
+      s2.textContent = zh ? tok.textZh : tok.textEn;
+      btn.appendChild(s1);
+      btn.appendChild(s2);
+
+      btn.addEventListener("click", () => {
+        state.selectedTokenIdx = idx;
+        update();
+      });
+      strip.appendChild(btn);
+    });
+  }
+
+  function populateModelSelects() {
+    const selA = document.getElementById("modelASelect");
+    const selB = document.getElementById("modelBSelect");
+    if (!selA || !selB || selA.options.length > 0) return;
+    Sim21.SPECIMEN_ORDER.forEach(sid => {
+      const sp = Sim21.MODEL_SPECIMENS[sid];
+      const optA = document.createElement("option");
+      optA.value = sid;
+      optA.textContent = `${sp.code} ${sp.name} (${sp.placeholder})`;
+      selA.appendChild(optA);
+
+      const optB = document.createElement("option");
+      optB.value = sid;
+      optB.textContent = `${sp.code} ${sp.name} (${sp.placeholder})`;
+      selB.appendChild(optB);
+    });
+    selA.value = state.modelA;
+    selB.value = state.modelB;
+  }
+
+  function renderTplDiffTable(tplRes) {
+    const tbody = document.getElementById("tplDiffTbody");
+    if (!tbody) return;
+    const zh = state.lang === "zh";
+    document.getElementById("thModelA").textContent = `${tplRes.modelA.code} ${tplRes.modelA.name}`;
+    document.getElementById("thModelB").textContent = `${tplRes.modelB.code} ${tplRes.modelB.name}`;
+    tbody.replaceChildren();
+
+    const fmtIdKey = sp => sp.injectMode === "sum_whisper_vq"
+      ? `kimia_media_begin: ${sp.kimiaMediaBegin} / kimia_media_end: ${sp.kimiaMediaEnd} / kimia_token_offset: ${sp.kimiaTokenOffset}`
+      : `${sp.idKey}: ${sp.audioTokenId}`;
+    const fmtPlaceholder = sp => sp.injectMode === "sum_whisper_vq"
+      ? (zh ? "连续 Whisper + 离散 VQ 同帧相加（非 <|audio_pad|> 替换）" : "Continuous Whisper + discrete VQ sum (not <|audio_pad|>)")
+      : sp.placeholder;
+
+    const rows = [
+      [zh ? "标本文件" : "Specimen File", tplRes.modelA.file, tplRes.modelB.file, false],
+      ["model_type", tplRes.modelA.modelType, tplRes.modelB.modelType, tplRes.modelA.modelType !== tplRes.modelB.modelType],
+      [zh ? "音频键名 & ID" : "Audio Key & ID", fmtIdKey(tplRes.modelA), fmtIdKey(tplRes.modelB), tplRes.modelA.audioTokenId !== tplRes.modelB.audioTokenId || tplRes.modelA.idKey !== tplRes.modelB.idKey],
+      [zh ? "Chat Template / 注入方式" : "Template / Injection", fmtPlaceholder(tplRes.modelA), fmtPlaceholder(tplRes.modelB), tplRes.modelA.placeholder !== tplRes.modelB.placeholder],
+      ["mrope_section", tplRes.modelA.mropeSection, tplRes.modelB.mropeSection, tplRes.modelA.mropeSection !== tplRes.modelB.mropeSection],
+      ["use_cache", String(tplRes.modelA.useCache), String(tplRes.modelB.useCache), !tplRes.modelA.useCache || !tplRes.modelB.useCache],
+      [zh ? "词表 & 帧率" : "Vocab & Rate", `${tplRes.modelA.vocabSize} / ${tplRes.modelA.frameRateHz} Hz`, `${tplRes.modelB.vocabSize} / ${tplRes.modelB.frameRateHz} Hz`, tplRes.modelA.frameRateHz !== tplRes.modelB.frameRateHz],
+      [zh ? "实操排坑提示" : "Production Pitfall", zh ? tplRes.modelA.trapZh : tplRes.modelA.trapEn, zh ? tplRes.modelB.trapZh : tplRes.modelB.trapEn, false]
+    ];
+
+    rows.forEach(([k, va, vb, highlight]) => {
+      const tr = document.createElement("tr");
+      const tdK = document.createElement("td");
+      tdK.textContent = k;
+      const tdA = document.createElement("td");
+      tdA.textContent = va;
+      const tdB = document.createElement("td");
+      tdB.textContent = vb;
+      if (highlight) {
+        tdA.className = va === "false" ? "diff-bad" : "diff-warn";
+        tdB.className = vb === "false" ? "diff-bad" : "diff-warn";
+      }
+      tr.appendChild(tdK);
+      tr.appendChild(tdA);
+      tr.appendChild(tdB);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderFmtTable(fmtRes) {
+    const tbody = document.getElementById("fmtTbody");
+    if (!tbody) return;
+    tbody.replaceChildren();
+    fmtRes.rateComparison.forEach(rc => {
+      const tr = document.createElement("tr");
+      if (rc.isSelected) tr.className = "is-selected";
+      const cells = [
+        `${rc.frameRateHz} Hz`,
+        `${rc.strideMs.toFixed(0)} ms`,
+        String(rc.tokens),
+        Sim21.formatBytes(rc.kvBf16Bytes),
+        Sim21.formatBytes(rc.kvFp8Bytes)
+      ];
+      cells.forEach(txt => {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ==================== MAIN UPDATE ==================== */
+  function update() {
+    const zh = state.lang === "zh";
+
+    const packRes = Sim21.evaluatePacking(state.packLens, state.useCuSeqlens, state.resetTmrope);
+    const lblRes = Sim21.evaluateLabelsMask({
+      selectedIdx: state.selectedTokenIdx,
+      lossSys: state.lossSys,
+      lossAud: state.lossAud,
+      lossUsr: state.lossUsr,
+      lossThk: state.lossThk,
+      lossTr: state.lossTr,
+      lossAns: state.lossAns,
+      blockAudioAttn: state.blockAudioAttn
+    });
+    const tplRes = Sim21.evaluateTemplateScatter(state.modelA, state.modelB, state.audioFrames, state.templateMismatch);
+    const fmtRes = Sim21.evaluateFormatsLedger({
+      sampleRateHz: state.sampleRateHz,
+      durationSec: state.durationSec,
+      bitDepth: state.bitDepth,
+      opusKbps: state.opusKbps,
+      frameRateHz: state.frameRateHz,
+      kvProfile: state.kvProfile
+    });
+
+    // ---- Tab 1 UI ----
+    document.getElementById("len1Range").value = String(packRes.rawLens[0]);
+    document.getElementById("len2Range").value = String(packRes.rawLens[1]);
+    document.getElementById("len3Range").value = String(packRes.rawLens[2]);
+    document.getElementById("len1Val").textContent = `${packRes.rawLens[0]} tok`;
+    document.getElementById("len2Val").textContent = `${packRes.rawLens[1]} tok`;
+    document.getElementById("len3Val").textContent = packRes.rawLens[2] === 0 ? (zh ? "0 (关闭)" : "0 (Off)") : `${packRes.rawLens[2]} tok`;
+    document.getElementById("chkCuSeqlens").checked = state.useCuSeqlens;
+    document.getElementById("chkTmropeReset").checked = state.resetTmrope;
+
+    const packSafe = state.useCuSeqlens && state.resetTmrope;
+    document.getElementById("btnPackGood").setAttribute("aria-pressed", String(packSafe));
+    document.getElementById("btnPackBad").setAttribute("aria-pressed", String(!state.useCuSeqlens && !state.resetTmrope));
+    document.querySelectorAll("button[data-ppreset]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ppreset === state.packPreset)));
+
+    document.getElementById("outPadSave").textContent = `${packRes.padWasteBeforePct.toFixed(1)}% -> 0%`;
+    document.getElementById("subPadSave").textContent = zh
+      ? `相对下降 ${packRes.padReductionPct.toFixed(0)}% · 省 ${packRes.padSlots} 槽`
+      : `-${packRes.padReductionPct.toFixed(0)}% relative · ${packRes.padSlots} slots saved`;
+    document.getElementById("cardPadSave").className = "kpi-card good";
+
+    document.getElementById("outLeakPairs").textContent = `${packRes.leakPairs}`;
+    document.getElementById("subLeakPairs").textContent = zh
+      ? `总因果 ${packRes.totalCausalPairs} = 合法 ${packRes.validPairs} + 泄露 ${packRes.leakPairs}`
+      : `Causal ${packRes.totalCausalPairs} = ${packRes.validPairs} legal + ${packRes.leakPairs} leak`;
+    document.getElementById("cardLeakPairs").className = packRes.leakPairs === 0 ? "kpi-card good" : "kpi-card danger";
+
+    document.getElementById("outPosDrift").textContent = packRes.maxDrift === 0 ? "0" : `+${packRes.sample2Drift} / +${packRes.maxDrift}`;
+    document.getElementById("subPosDrift").textContent = packRes.maxDrift === 0
+      ? (zh ? "所有样本边界精确归零 (0,0,0)" : "All boundaries reset to (0,0,0)")
+      : (zh ? "样本 2/3 时间戳发生漂移!" : "Sample 2/3 timestamps drifted!");
+    document.getElementById("cardPosDrift").className = packRes.maxDrift === 0 ? "kpi-card good" : "kpi-card danger";
+
+    document.getElementById("outCuSeqlens").textContent = `cu_seqlens = [${packRes.cuSeqlens.join(", ")}] · max_seqlen = ${packRes.maxLen}`;
+    document.getElementById("badgePacking").textContent = `N=${packRes.totalN} · Valid=${packRes.validPairs} · Leak=${packRes.leakPairs}`;
+
+    const packBanner = document.getElementById("packBanner");
+    packBanner.className = packSafe ? "status-banner" : "status-banner danger";
+    packBanner.textContent = packSafe
+      ? (zh
+          ? `✓ 安全 Varlen Packing：Padding 浪费率从 ${packRes.padWasteBeforePct.toFixed(1)}% 降至 0.0%（密度提升 ${packRes.effectiveGainX.toFixed(2)}×），跨样本泄露精确为 0 对，所有样本起点 TMRoPE 归零。`
+          : `✓ SAFE VARLEN PACKING: Padding waste drops from ${packRes.padWasteBeforePct.toFixed(1)}% to 0.0% (${packRes.effectiveGainX.toFixed(2)}x density), 0 cross-sample leaks, and every sample resets TMRoPE to (0,0,0).`)
+      : (zh
+          ? `⚠ 静默打包事故！${!state.useCuSeqlens ? `未隔离 Mask 导致 ${packRes.leakPairs} 个跨样本注意力泄露对（样本 2 偷看样本 1 尾部）` : "Mask 已隔离"}；${!state.resetTmrope ? `未复位 TMRoPE 导致样本 2 起点错从 +${packRes.sample2Drift} 开始（最大漂移 +${packRes.maxDrift}）！` : "TMRoPE 已复位。"}`
+          : `⚠ SILENT PACKING BUG! ${!state.useCuSeqlens ? `Unisolated mask exposes ${packRes.leakPairs} cross-sample leak pairs (Sample 2 peeks Sample 1 tail)` : "Mask isolated"}; ${!state.resetTmrope ? `Unreset TMRoPE shifts Sample 2 start to +${packRes.sample2Drift} (max drift +${packRes.maxDrift})!` : "TMRoPE reset OK."}`);
+
+    // ---- Tab 2 UI ----
+    document.getElementById("chkLossSys").checked = state.lossSys;
+    document.getElementById("chkLossAud").checked = state.lossAud;
+    document.getElementById("chkLossUsr").checked = state.lossUsr;
+    document.getElementById("chkLossThk").checked = state.lossThk;
+    document.getElementById("chkLossTr").checked = state.lossTr;
+    document.getElementById("chkLossAns").checked = state.lossAns;
+    document.getElementById("chkBlockAudioAttn").checked = state.blockAudioAttn;
+
+    document.getElementById("btnLblCorrect").setAttribute("aria-pressed", String(!state.blockAudioAttn && lblRes.leakedInputLossCount === 0 && state.lossAns));
+    document.getElementById("btnLblDeaf").setAttribute("aria-pressed", String(state.blockAudioAttn));
+    document.getElementById("btnLblLeakLoss").setAttribute("aria-pressed", String(!state.blockAudioAttn && lblRes.leakedInputLossCount > 0));
+
+    document.getElementById("outAudioVis").textContent = `${lblRes.assistantAudioVisPct.toFixed(0)}%`;
+    document.getElementById("subAudioVis").textContent = lblRes.blockAudioAttn
+      ? (zh ? "0/4 音频槽可见 · 模型已变聋!" : "0/4 audio visible · Model deaf!")
+      : (zh ? "4/4 音频槽 100% Attend 可见" : "4/4 audio slots 100% attended");
+    document.getElementById("cardAudioVis").className = lblRes.blockAudioAttn ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outLossActive").textContent = `${lblRes.activeLossCount} / ${lblRes.tokens.length}`;
+    document.getElementById("subLossActive").textContent = lblRes.leakedInputLossCount > 0
+      ? (zh ? `含 ${lblRes.leakedInputLossCount} 个误计输入槽!` : `Includes ${lblRes.leakedInputLossCount} leaked input slots!`)
+      : (zh ? `纯回复监督占比 ${lblRes.validSupervisionSharePct.toFixed(0)}%` : `Clean reply grad share ${lblRes.validSupervisionSharePct.toFixed(0)}%`);
+    document.getElementById("cardLossActive").className = lblRes.leakedInputLossCount > 0 ? "kpi-card danger" : "kpi-card info";
+
+    document.getElementById("outSelTok").textContent = `#${lblRes.selectedIdx} ${lblRes.selectedToken.shortCode}`;
+    document.getElementById("subSelTok").textContent = lblRes.selectedLoss.active
+      ? (zh ? `Loss=1.0 · 看 ${lblRes.selAudioVisible}/4 音频` : `Loss=1.0 · Sees ${lblRes.selAudioVisible}/4 audio`)
+      : (zh ? `Loss=-100 · 看 ${lblRes.selAudioVisible}/4 音频` : `Loss=-100 · Sees ${lblRes.selAudioVisible}/4 audio`);
+    document.getElementById("cardSelTok").className = lblRes.blockAudioAttn ? "kpi-card danger" : "kpi-card good";
+
+    const lblBanner = document.getElementById("labelsBanner");
+    if (lblRes.blockAudioAttn) {
+      lblBanner.className = "status-banner danger";
+      lblBanner.textContent = zh
+        ? `⚠ 反例 B 已触发！音频 Forward attention_mask 被错置为 0，回复 Token #${lblRes.selectedIdx} 对 4 个音频槽的注意力全被红叉阻断，模型彻底变聋并退化为纯文本瞎猜！`
+        : `⚠ CASE B TRIGGERED! Audio Forward attention_mask is zeroed; token #${lblRes.selectedIdx} is blocked from all 4 audio slots, making the model completely deaf!`;
+    } else if (lblRes.leakedInputLossCount > 0) {
+      lblBanner.className = "status-banner warn";
+      lblBanner.textContent = zh
+        ? `△ 梯度稀释警告：当前有 ${lblRes.leakedInputLossCount} 个 System/Audio/User/Tool 返回位置未设为 labels=-100，反向梯度被输入段稀释至仅剩 ${lblRes.validSupervisionSharePct.toFixed(0)}% 有效回复监督。`
+        : `△ GRADIENT DILUTION: ${lblRes.leakedInputLossCount} input/tool slots are missing labels=-100, diluting clean assistant supervision to ${lblRes.validSupervisionSharePct.toFixed(0)}%.`;
+    } else {
+      lblBanner.className = "status-banner";
+      lblBanner.textContent = zh
+        ? `✓ 黄金 SFT 掩码：选中 ${lblRes.selectedToken.shortCode} 在前向依然 100% 看见 ${lblRes.selAudioVisible}/4 音频槽；反向仅对 ${lblRes.activeLossCount} 个 Assistant 生成 Token 计算 Loss，其余全部精确置为 labels=-100。`
+        : `✓ GOLDEN SFT MASK: Selected ${lblRes.selectedToken.shortCode} retains 100% forward access to ${lblRes.selAudioVisible}/4 audio slots, while backward loss updates only the ${lblRes.activeLossCount} Assistant generation tokens (all others -100).`;
+    }
+    document.getElementById("badgeLabels").textContent = `Token #${lblRes.selectedIdx} (${lblRes.selectedToken.shortCode}) · Sees ${lblRes.selAudioVisible}/4 Audio · Loss=${lblRes.selectedLoss.active ? "1.0" : "-100"}`;
+
+    // ---- Tab 3 UI ----
+    document.getElementById("modelASelect").value = state.modelA;
+    document.getElementById("modelBSelect").value = state.modelB;
+    document.getElementById("chkTemplateMismatch").checked = state.templateMismatch;
+    document.getElementById("audioFramesRange").value = String(tplRes.audioFrames);
+    document.getElementById("audioFramesVal").textContent = zh ? `${tplRes.audioFrames} 帧` : `${tplRes.audioFrames} frames`;
+    document.getElementById("btnTplMismatch").setAttribute("aria-pressed", String(state.templateMismatch));
+    document.querySelectorAll("button[data-tpreset]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tpreset === state.tplPreset)));
+
+    const isSumWhisperVq = tplRes.modelA.injectMode === "sum_whisper_vq";
+    document.getElementById("outExpectId").textContent = isSumWhisperVq
+      ? `${tplRes.modelA.kimiaTokenOffset}+`
+      : String(tplRes.modelA.audioTokenId);
+    document.getElementById("subExpectId").textContent = isSumWhisperVq
+      ? `begin ${tplRes.modelA.kimiaMediaBegin} / end ${tplRes.modelA.kimiaMediaEnd} · offset ${tplRes.modelA.kimiaTokenOffset}`
+      : `${tplRes.modelA.idKey} · ${tplRes.modelA.placeholder}`;
+
+    document.getElementById("outScatterHit").textContent = `${tplRes.hitCount} / ${tplRes.audioFrames}`;
+    document.getElementById("subScatterHit").textContent = tplRes.mismatch
+      ? (zh ? "0% 命中 · 音频静默丢弃!" : "0% hit · Audio silently dropped!")
+      : (isSumWhisperVq
+          ? (zh ? "100% 连续 Whisper + 离散 VQ 同帧相加" : "100% continuous Whisper + discrete VQ sum")
+          : (zh ? "100% 精准替换连续嵌入" : "100% embeddings scattered"));
+    document.getElementById("cardScatterHit").className = tplRes.mismatch ? "kpi-card danger" : "kpi-card good";
+
+    document.getElementById("outTok10s").textContent = `${tplRes.tokensPer10sA} tok`;
+    document.getElementById("subTok10s").textContent = `vs B: ${tplRes.tokensPer10sB} tok (${tplRes.modelB.frameRateHz} Hz)`;
+
+    const tplBanner = document.getElementById("tplBanner");
+    tplBanner.className = tplRes.mismatch ? "status-banner danger" : ((!tplRes.modelA.useCache || isSumWhisperVq) ? "status-banner warn" : "status-banner");
+    tplBanner.textContent = tplRes.mismatch
+      ? (isSumWhisperVq
+          ? (zh
+              ? `⚠ 反例 C：${tplRes.modelA.name} 使用 kimia_media_begin=${tplRes.modelA.kimiaMediaBegin} / kimia_media_end=${tplRes.modelA.kimiaMediaEnd} 与 kimia_token_offset=${tplRes.modelA.kimiaTokenOffset} 起的离散 VQ Token（与连续 Whisper 同帧相加），若错误喂入旧模板 <|AUDIO|> (151646)，全部 ${tplRes.audioFrames} 帧音频无法对齐融合并静默失效！`
+              : `⚠ CASE C: ${tplRes.modelA.name} expects kimia_media_begin=${tplRes.modelA.kimiaMediaBegin} / kimia_media_end=${tplRes.modelA.kimiaMediaEnd} and discrete VQ IDs from kimia_token_offset=${tplRes.modelA.kimiaTokenOffset} (summed with continuous Whisper frames); feeding legacy <|AUDIO|> (151646) silently drops alignment on all ${tplRes.audioFrames} frames!`)
+          : (zh
+              ? `⚠ 反例 C：${tplRes.modelA.name} 权重期待 ID ${tplRes.modelA.audioTokenId} (${tplRes.modelA.placeholder})，但旧模板送入了错误 ID，导致 audio_mask 全为 False，masked_scatter 替换 0/${tplRes.audioFrames} 帧、全部音频特征被静默丢弃且不抛异常！`
+              : `⚠ CASE C: ${tplRes.modelA.name} expects ID ${tplRes.modelA.audioTokenId} (${tplRes.modelA.placeholder}), yet the mismatched template supplies the wrong ID—audio_mask is all-False and masked_scatter silently drops all ${tplRes.audioFrames} audio frames without raising an error!`))
+      : (isSumWhisperVq
+          ? (zh
+              ? `✓ 双路融合对齐：${tplRes.modelA.name} 通过 kimia_media_begin=${tplRes.modelA.kimiaMediaBegin} / kimia_media_end=${tplRes.modelA.kimiaMediaEnd} 界定音频区间，并对 kimia_token_offset=${tplRes.modelA.kimiaTokenOffset} 起的 ${tplRes.hitCount}/${tplRes.audioFrames} 帧执行“连续 Whisper + 离散 VQ 同帧相加”，而非单纯 <|audio_pad|> 占位替换（另注：config.json 顶层缺失 model_type，须开 trust_remote_code=True）。`
+              : `✓ DUAL-PATH FUSION ALIGNED: ${tplRes.modelA.name} brackets audio with kimia_media_begin=${tplRes.modelA.kimiaMediaBegin} / kimia_media_end=${tplRes.modelA.kimiaMediaEnd} and applies continuous Whisper + discrete VQ same-frame addition across ${tplRes.hitCount}/${tplRes.audioFrames} frames starting at kimia_token_offset=${tplRes.modelA.kimiaTokenOffset}, rather than plain <|audio_pad|> placeholder replacement (note: top-level model_type is absent, requiring trust_remote_code=True).`)
+          : (zh
+              ? `✓ 模板对齐正常：${tplRes.modelA.name} 精准命中全部 ${tplRes.hitCount}/${tplRes.audioFrames} 个 ${tplRes.modelA.placeholder} (${tplRes.modelA.audioTokenId}) 槽位并注入连续音频编码。${!tplRes.modelA.useCache ? "（另注：该标本 config.json 默认 use_cache=false，线上推理须显式覆盖开启！）" : ""}`
+              : `✓ TEMPLATE ALIGNED: ${tplRes.modelA.name} matches all ${tplRes.hitCount}/${tplRes.audioFrames} ${tplRes.modelA.placeholder} (${tplRes.modelA.audioTokenId}) slots and injects continuous audio embeddings.${!tplRes.modelA.useCache ? " (Note: specimen sets use_cache=false by default—override to true for serving!)" : ""}`));
+    document.getElementById("badgeTemplate").textContent = isSumWhisperVq
+      ? `${tplRes.modelA.name} · offset ${tplRes.modelA.kimiaTokenOffset} (${tplRes.modelA.kimiaMediaBegin}..${tplRes.modelA.kimiaMediaEnd}) · Fuse ${tplRes.hitCount}/${tplRes.audioFrames}`
+      : `${tplRes.modelA.name} · ID ${tplRes.modelA.audioTokenId} · Scatter ${tplRes.hitCount}/${tplRes.audioFrames}`;
+
+    // ---- Tab 4 UI ----
+    document.querySelectorAll("#srGroup button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.sr) === fmtRes.sampleRateHz)));
+    document.querySelectorAll("#depthGroup button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.depth === fmtRes.bitDepth)));
+    document.querySelectorAll("#opusGroup button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.opus) === fmtRes.opusKbps)));
+    document.querySelectorAll("#frGroup button").forEach(b => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.fr) - fmtRes.frameRateHz) < 1e-9)));
+    document.getElementById("durRange").value = String(fmtRes.durationSec);
+    document.getElementById("durVal").textContent = `${fmtRes.durationSec} s`;
+    document.getElementById("kvArchSelect").value = state.kvProfile;
+    document.querySelectorAll("button[data-fpreset]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fpreset === state.fmtPreset)));
+
+    document.getElementById("outPcm").textContent = Sim21.formatBytes(fmtRes.pcmRawBytes);
+    document.getElementById("subPcm").textContent = `${fmtRes.pcmRawBytes.toLocaleString("en-US")} B (+44B WAV)`;
+    document.getElementById("cardPcm").className = fmtRes.pcmRawBytes > 20 * 1024 * 1024 ? "kpi-card danger" : "kpi-card warn";
+
+    document.getElementById("outOpus").textContent = Sim21.formatBytes(fmtRes.opusOggBytes);
+    document.getElementById("subOpus").textContent = zh
+      ? `压缩 ${fmtRes.compressionRatio.toFixed(1)}× (${fmtRes.opusKbps} kbps)`
+      : `${fmtRes.compressionRatio.toFixed(1)}x smaller (${fmtRes.opusKbps} kbps)`;
+
+    document.getElementById("outTokens").textContent = `${fmtRes.thinkerTokens.toLocaleString("en-US")}`;
+    document.getElementById("subTokens").textContent = `${fmtRes.frameRateHz} Hz × ${fmtRes.durationSec} s`;
+    document.getElementById("cardTokens").className = fmtRes.thinkerTokens > 16000 ? "kpi-card danger" : "kpi-card info";
+
+    document.getElementById("outKv").textContent = Sim21.formatBytes(fmtRes.kvBf16Bytes);
+    document.getElementById("subKv").textContent = `FP8: ${Sim21.formatBytes(fmtRes.kvFp8Bytes)}`;
+    const kvBlowup = fmtRes.kvBf16Bytes > 512 * 1024 * 1024;
+    document.getElementById("cardKv").className = kvBlowup ? "kpi-card danger" : "kpi-card info";
+
+    const fmtBanner = document.getElementById("fmtBanner");
+    fmtBanner.className = kvBlowup ? "status-banner danger" : "status-banner";
+    fmtBanner.textContent = kvBlowup
+      ? (zh
+          ? `⚠ 显存与带宽双重爆表！${fmtRes.sampleRateHz / 1000} kHz ${fmtRes.bitDepth} 原始 PCM 占 ${Sim21.formatBytes(fmtRes.pcmRawBytes)}，${fmtRes.frameRateHz} Hz 灌入 ${fmtRes.thinkerTokens.toLocaleString("en-US")} Token 导致单路 BF16 KV 高达 ${Sim21.formatBytes(fmtRes.kvBf16Bytes)}！切至 16 kHz Opus + 12.5 Hz / 6.25 Hz 可降 8–16 倍。`
+          : `⚠ STORAGE & KV BLOWUP! Raw ${fmtRes.sampleRateHz / 1000} kHz ${fmtRes.bitDepth} PCM takes ${Sim21.formatBytes(fmtRes.pcmRawBytes)}, and ${fmtRes.frameRateHz} Hz feeds ${fmtRes.thinkerTokens.toLocaleString("en-US")} tokens consuming ${Sim21.formatBytes(fmtRes.kvBf16Bytes)} single-stream BF16 KV! Switch to 16 kHz Opus + 12.5/6.25 Hz to cut 8–16x.`)
+      : (zh
+          ? `✓ 工程账本清晰：${fmtRes.durationSec} s 音频以 Opus ${fmtRes.opusKbps} kbps 传输仅需 ${Sim21.formatBytes(fmtRes.opusOggBytes)}（比 PCM 省 ${fmtRes.compressionRatio.toFixed(1)}×）；经 ${fmtRes.frameRateHz} Hz 前端产出 ${fmtRes.thinkerTokens} Token，单路 BF16 KV 仅占 ${Sim21.formatBytes(fmtRes.kvBf16Bytes)}（FP8 减半至 ${Sim21.formatBytes(fmtRes.kvFp8Bytes)}）。`
+          : `✓ BALANCED LEDGER: ${fmtRes.durationSec} s audio over Opus ${fmtRes.opusKbps} kbps needs only ${Sim21.formatBytes(fmtRes.opusOggBytes)} (${fmtRes.compressionRatio.toFixed(1)}x smaller than PCM); ${fmtRes.frameRateHz} Hz produces ${fmtRes.thinkerTokens} tokens using ${Sim21.formatBytes(fmtRes.kvBf16Bytes)} BF16 KV (${Sim21.formatBytes(fmtRes.kvFp8Bytes)} in FP8).`);
+
+    document.getElementById("badgeFormats").textContent = `${fmtRes.sampleRateHz / 1000} kHz ${fmtRes.bitDepth} · ${fmtRes.durationSec} s · ${fmtRes.frameRateHz} Hz -> ${fmtRes.thinkerTokens} tok / ${Sim21.formatBytes(fmtRes.kvBf16Bytes)} KV`;
+
+    // Global header status badge & CE highlights
+    document.getElementById("statusBadge").textContent = `Packing: ${packRes.leakPairs} leak · Labels: ${lblRes.assistantAudioVisPct.toFixed(0)}% Audio · Scatter: ${tplRes.hitCount}/${tplRes.audioFrames} · KV: ${Sim21.formatBytes(fmtRes.kvBf16Bytes)}`;
+    document.getElementById("cePackingBtn").setAttribute("aria-pressed", String(state.ceMode === "packing"));
+    document.getElementById("ceDeafBtn").setAttribute("aria-pressed", String(state.ceMode === "deaf"));
+    document.getElementById("ceTemplateBtn").setAttribute("aria-pressed", String(state.ceMode === "template"));
+    document.getElementById("ceFormatsBtn").setAttribute("aria-pressed", String(state.ceMode === "formats"));
+
+    // Math details
+    setRichParagraphs(document.getElementById("mathBody"), zh ? [
+      [{ b: "• Tab 1 · Varlen Packing 精确算术：" }, "总长 ", { code: "N = Σ L_b" }, "，传统右填充 ", { code: "N_pad = B · max(L_b)" }, "，合法块对角因果对 ", { code: "Σ L_b(L_b+1)/2" }, "，未隔离跨样本泄露对 ", { code: "N(N+1)/2 - Σ L_b(L_b+1)/2" }, "（2 样本 L=4,6 时精确为 55 - 31 = 24 对）。"],
+      [{ b: "• Tab 2 · labels=-100 与 Forward Attention 正交性：" }, "前向注意力由因果掩码 ", { code: "M_attn[q,k] ∈ {0, -∞}" }, " 决定，与标签向量 ", { code: "y_t ∈ {0..V-1, -100}" }, " 完全解耦；交叉熵 ", { code: "L = (1/Σ 1[y_t≠-100]) Σ_{y_t≠-100} -log p_θ(y_t | x_{≤t})" }, " 仅屏蔽反向梯度。"],
+      [{ b: "• Tab 3 · masked_scatter 与真实标本：" }, "主标本直接核对 ", { code: "assets/configs/specimens/01_qwen3_omni_config.json" }, "（", { code: "audio_token_id=151675" }, "）、", { code: "02_qwen2_5_omni_config.json" }, "（", { code: "audio_token_index=151646" }, "）及 ", { code: "14_kimi_audio_7b_config.json" }, "（", { code: "kimia_media_begin=151661" }, " / ", { code: "kimia_media_end=151663" }, " / ", { code: "kimia_token_offset=152064" }, "，连续 Whisper + 离散 VQ 同帧相加）与 #10/#16/#17。"],
+      [{ b: "• Tab 4 · 存储与 KV 字节公式：" }, { code: "Bytes_PCM = f_s · D · b_sample" }, "；", { code: "Bytes_Opus ≈ (kbps · 1000 / 8) · D" }, "；", { code: "T_aud = ceil(D · f_r)" }, "；单路 BF16 KV ", { code: "KV_BF16 = 2 · L · n_kv · d_h · T_aud · 2 Bytes" }, "。"]
+    ] : [
+      [{ b: "• Tab 1 · Exact Varlen Packing Arithmetic: " }, "Packed length ", { code: "N = sum(L_b)" }, ", padded batch ", { code: "N_pad = B * max(L_b)" }, ", legal causal pairs ", { code: "sum(L_b*(L_b+1)/2)" }, ", cross-sample leak pairs ", { code: "N*(N+1)/2 - sum(L_b*(L_b+1)/2)" }, " (exact 55 - 31 = 24 pairs for L=4,6)."],
+      [{ b: "• Tab 2 · Orthogonality of labels=-100 and Forward Attention: " }, "Forward visibility is governed solely by ", { code: "M_attn[q,k]" }, ", completely independent of ", { code: "labels = -100" }, "; CrossEntropyLoss masks backward gradients only."],
+      [{ b: "• Tab 3 · Real HF Specimens: " }, "Grounded directly in ", { code: "01_qwen3_omni_config.json" }, " (", { code: "audio_token_id=151675" }, "), ", { code: "02_qwen2_5_omni_config.json" }, " (", { code: "audio_token_index=151646" }, "), ", { code: "14_kimi_audio_7b_config.json" }, " (", { code: "kimia_media_begin=151661" }, " / ", { code: "kimia_media_end=151663" }, " / ", { code: "kimia_token_offset=152064" }, ", continuous Whisper + discrete VQ same-frame addition), and specimens #10/#16/#17."],
+      [{ b: "• Tab 4 · Exact Byte & KV Equations: " }, { code: "Bytes_PCM = f_s * D * b_sample" }, "; ", { code: "Bytes_Opus ~ (kbps * 1000 / 8) * D" }, "; ", { code: "T_aud = ceil(D * f_r)" }, "; single-stream BF16 KV ", { code: "KV_BF16 = 2 * L * n_kv * d_h * T_aud * 2 Bytes" }, "."]
+    ]);
+
+    renderTokenStrip(lblRes);
+    renderTplDiffTable(tplRes);
+    renderFmtTable(fmtRes);
+    drawPackingCanvas(packRes);
+    drawLabelsCanvas(lblRes);
+    drawTemplateCanvas(tplRes);
+    drawFormatsCanvas(fmtRes);
+    Core.schedulePostHeight();
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  TAB_IDS.forEach((id, idx) => {
+    const btn = document.getElementById("tab-" + id);
+    btn.addEventListener("click", () => { setActiveTab(id, false); update(); });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") setActiveTab(TAB_IDS[(idx + 1) % TAB_IDS.length], true);
+      else if (e.key === "ArrowLeft") setActiveTab(TAB_IDS[(idx - 1 + TAB_IDS.length) % TAB_IDS.length], true);
+      else if (e.key === "Home") setActiveTab(TAB_IDS[0], true);
+      else if (e.key === "End") setActiveTab(TAB_IDS[TAB_IDS.length - 1], true);
+    });
+  });
+
+  // Tab 1 controls
+  document.getElementById("btnPackGood").addEventListener("click", () => {
+    state.useCuSeqlens = true;
+    state.resetTmrope = true;
+    state.ceMode = "";
+    update();
+  });
+  document.getElementById("btnPackBad").addEventListener("click", () => {
+    state.useCuSeqlens = false;
+    state.resetTmrope = false;
+    state.ceMode = "packing";
+    update();
+  });
+  document.querySelectorAll("button[data-ppreset]").forEach(b => b.addEventListener("click", () => {
+    const p = b.dataset.ppreset;
+    state.packPreset = p;
+    if (p === "three_var") state.packLens = [5, 7, 3];
+    else if (p === "hand_calc") state.packLens = [4, 6, 0];
+    else if (p === "skewed") state.packLens = [2, 11, 2];
+    update();
+  }));
+  [["len1Range", 0], ["len2Range", 1], ["len3Range", 2]].forEach(([elId, idx]) => {
+    document.getElementById(elId).addEventListener("input", e => {
+      state.packLens[idx] = Number(e.target.value);
+      state.packPreset = "";
+      update();
+    });
+  });
+  document.getElementById("chkCuSeqlens").addEventListener("change", e => {
+    state.useCuSeqlens = e.target.checked;
+    state.ceMode = (!state.useCuSeqlens && !state.resetTmrope) ? "packing" : "";
+    update();
+  });
+  document.getElementById("chkTmropeReset").addEventListener("change", e => {
+    state.resetTmrope = e.target.checked;
+    state.ceMode = (!state.useCuSeqlens && !state.resetTmrope) ? "packing" : "";
+    update();
+  });
+
+  // Tab 2 controls
+  document.getElementById("btnLblCorrect").addEventListener("click", () => {
+    state.lossSys = false; state.lossAud = false; state.lossUsr = false;
+    state.lossThk = true; state.lossTr = false; state.lossAns = true;
+    state.blockAudioAttn = false;
+    state.ceMode = "";
+    update();
+  });
+  document.getElementById("btnLblDeaf").addEventListener("click", () => {
+    state.blockAudioAttn = true;
+    state.selectedTokenIdx = 12;
+    state.ceMode = "deaf";
+    update();
+  });
+  document.getElementById("btnLblLeakLoss").addEventListener("click", () => {
+    state.blockAudioAttn = false;
+    state.lossSys = true; state.lossAud = true; state.lossUsr = true;
+    state.lossThk = true; state.lossTr = true; state.lossAns = true;
+    state.ceMode = "";
+    update();
+  });
+  [
+    ["chkLossSys", "lossSys"],
+    ["chkLossAud", "lossAud"],
+    ["chkLossUsr", "lossUsr"],
+    ["chkLossThk", "lossThk"],
+    ["chkLossTr", "lossTr"],
+    ["chkLossAns", "lossAns"],
+    ["chkBlockAudioAttn", "blockAudioAttn"]
+  ].forEach(([elId, key]) => {
+    document.getElementById(elId).addEventListener("change", e => {
+      state[key] = e.target.checked;
+      state.ceMode = state.blockAudioAttn ? "deaf" : "";
+      update();
+    });
+  });
+
+  // Tab 3 controls
+  populateModelSelects();
+  document.getElementById("modelASelect").addEventListener("change", e => {
+    state.modelA = e.target.value;
+    state.tplPreset = "";
+    update();
+  });
+  document.getElementById("modelBSelect").addEventListener("change", e => {
+    state.modelB = e.target.value;
+    state.tplPreset = "";
+    update();
+  });
+  document.getElementById("chkTemplateMismatch").addEventListener("change", e => {
+    state.templateMismatch = e.target.checked;
+    state.ceMode = state.templateMismatch ? "template" : "";
+    update();
+  });
+  document.getElementById("audioFramesRange").addEventListener("input", e => {
+    state.audioFrames = Number(e.target.value);
+    update();
+  });
+  document.querySelectorAll("button[data-tpreset]").forEach(b => b.addEventListener("click", () => {
+    const p = b.dataset.tpreset;
+    state.tplPreset = p;
+    state.templateMismatch = false;
+    state.ceMode = "";
+    if (p === "qwen3_vs_25") { state.modelA = "qwen3_omni"; state.modelB = "qwen2_5_omni"; }
+    else if (p === "qwen3_vs_asr") { state.modelA = "qwen3_omni"; state.modelB = "qwen3_asr"; }
+    else if (p === "af3_vs_fun") { state.modelA = "audio_flamingo_3"; state.modelB = "funaudiochat"; }
+    update();
+  }));
+  document.getElementById("btnTplMismatch").addEventListener("click", () => {
+    state.modelA = "qwen3_omni";
+    state.modelB = "qwen2_5_omni";
+    state.templateMismatch = true;
+    state.ceMode = "template";
+    update();
+  });
+
+  // Tab 4 controls
+  document.querySelectorAll("#srGroup button").forEach(b => b.addEventListener("click", () => {
+    state.sampleRateHz = Number(b.dataset.sr); state.fmtPreset = ""; state.ceMode = ""; update();
+  }));
+  document.querySelectorAll("#depthGroup button").forEach(b => b.addEventListener("click", () => {
+    state.bitDepth = b.dataset.depth; state.fmtPreset = ""; state.ceMode = ""; update();
+  }));
+  document.querySelectorAll("#opusGroup button").forEach(b => b.addEventListener("click", () => {
+    state.opusKbps = Number(b.dataset.opus); state.fmtPreset = ""; state.ceMode = ""; update();
+  }));
+  document.querySelectorAll("#frGroup button").forEach(b => b.addEventListener("click", () => {
+    state.frameRateHz = Number(b.dataset.fr); state.fmtPreset = ""; state.ceMode = ""; update();
+  }));
+  document.getElementById("durRange").addEventListener("input", e => {
+    state.durationSec = Number(e.target.value); state.fmtPreset = ""; state.ceMode = ""; update();
+  });
+  document.getElementById("kvArchSelect").addEventListener("change", e => {
+    state.kvProfile = e.target.value; state.fmtPreset = ""; update();
+  });
+  document.querySelectorAll("button[data-fpreset]").forEach(b => b.addEventListener("click", () => {
+    const p = b.dataset.fpreset;
+    state.fmtPreset = p;
+    state.ceMode = "";
+    if (p === "qwen_std") {
+      state.sampleRateHz = 16000; state.bitDepth = "int16"; state.opusKbps = 24; state.frameRateHz = 12.5; state.durationSec = 30; state.kvProfile = "gqa8b";
+    } else if (p === "ultra_low") {
+      state.sampleRateHz = 16000; state.bitDepth = "int16"; state.opusKbps = 12; state.frameRateHz = 6.25; state.durationSec = 60; state.kvProfile = "qwen3_30b";
+    } else if (p === "studio_blowup") {
+      state.sampleRateHz = 48000; state.bitDepth = "float32"; state.opusKbps = 24; state.frameRateHz = 100; state.durationSec = 600; state.kvProfile = "gqa8b"; state.ceMode = "formats";
+    }
+    update();
+  }));
+
+  // Global Counterexample Strip & Reset
+  document.getElementById("cePackingBtn").addEventListener("click", () => {
+    state.ceMode = "packing";
+    state.packLens = [5, 7, 3];
+    state.useCuSeqlens = false;
+    state.resetTmrope = false;
+    setActiveTab("packing", false);
+    update();
+  });
+  document.getElementById("ceDeafBtn").addEventListener("click", () => {
+    state.ceMode = "deaf";
+    state.blockAudioAttn = true;
+    state.selectedTokenIdx = 12;
+    setActiveTab("labels", false);
+    update();
+  });
+  document.getElementById("ceTemplateBtn").addEventListener("click", () => {
+    state.ceMode = "template";
+    state.modelA = "qwen3_omni";
+    state.modelB = "qwen2_5_omni";
+    state.templateMismatch = true;
+    setActiveTab("template", false);
+    update();
+  });
+  document.getElementById("ceFormatsBtn").addEventListener("click", () => {
+    state.ceMode = "formats";
+    state.fmtPreset = "studio_blowup";
+    state.sampleRateHz = 48000;
+    state.bitDepth = "float32";
+    state.opusKbps = 24;
+    state.frameRateHz = 100;
+    state.durationSec = 600;
+    state.kvProfile = "gqa8b";
+    setActiveTab("formats", false);
+    update();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state.ceMode = "";
+    state.packLens = [5, 7, 3]; state.useCuSeqlens = true; state.resetTmrope = true; state.packPreset = "three_var";
+    state.selectedTokenIdx = 12; state.lossSys = false; state.lossAud = false; state.lossUsr = false; state.lossThk = true; state.lossTr = false; state.lossAns = true; state.blockAudioAttn = false;
+    state.modelA = "qwen3_omni"; state.modelB = "qwen2_5_omni"; state.audioFrames = 6; state.templateMismatch = false; state.tplPreset = "qwen3_vs_25";
+    state.sampleRateHz = 16000; state.durationSec = 30; state.bitDepth = "int16"; state.opusKbps = 24; state.frameRateHz = 12.5; state.kvProfile = "gqa8b"; state.fmtPreset = "qwen_std";
+    update();
+  });
+
+  function applyLang() {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    document.title = dict.pageTitle;
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      const isDark = Core.getTheme() === "dark";
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.textContent = isDark ? dict.themeLight : dict.themeDark;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    langBtn.lang = isEn ? "zh-CN" : "en";
+    langBtn.textContent = isEn ? "简体中文" : "English";
+    langBtn.setAttribute("aria-label", isEn ? "Switch to Simplified Chinese" : "Switch to English");
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      if (el.id === "themeBtn") return;
+      if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
+    });
+    Core.syncSiteLinks(state.lang);
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    Core.applyTheme(Core.getTheme() === "dark" ? "light" : "dark", true);
+    applyLang();
+    update();
+  });
+  Core.onThemeChange(() => { applyLang(); update(); });
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      window.history.replaceState(window.history.state, "", url);
+    } catch (_) {}
+    applyLang();
+    update();
+  });
+
+  const initialTab = typeof Core.getRequestedTab === "function"
+    ? Core.getRequestedTab(TAB_IDS, TAB_ALIASES, "packing")
+    : "packing";
+  setActiveTab(initialTab, false);
+  applyLang();
+  update();
+})();
+</script>
+</body>
+</html>

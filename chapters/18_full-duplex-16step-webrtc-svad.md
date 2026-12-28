@@ -505,7 +505,7 @@ $$
 
 ## 18.6 本章自检与核心习题
 
-> **独立题解隔离说明**：以下仅列出 Layer 1 核心题干与代码核验入口，完整推导与参考解归口独立习题卷（`exercises/18_full-duplex-16step-webrtc-svad.md`，按卷三习题卷同步发布）。
+> **独立题解隔离说明**：以下仅列出 Layer 1 核心题干与代码核验入口，完整推导与参考解归口独立习题卷（`exercises/18_full-duplex-16step-webrtc-svad.md`，按《卷七》独立习题册同步发布）。
 
 <div id="q-e18-01"></div>
 

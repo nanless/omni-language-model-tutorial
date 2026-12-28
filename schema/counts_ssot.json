@@ -3,8 +3,8 @@
   "cutoff_date": "2026-12-25",
   "generated_by": "scripts/sync_counts_ssot.py",
   "documents": {
-    "chapters_zh": 49,
-    "chapters_en": 43,
+    "chapters_zh": 55,
+    "chapters_en": 49,
     "exercise_books_zh": 23,
     "exercise_books_en": 23,
     "capstone_books_zh": 0,
@@ -18,11 +18,11 @@
     "paper_figures_tier1": 54,
     "paper_figures_tier2": 33,
     "paper_figures_total": 87,
-    "svg_zh": 126,
-    "svg_en": 126,
-    "bilingual_svg_pairs": 126,
+    "svg_zh": 133,
+    "svg_en": 133,
+    "bilingual_svg_pairs": 133,
     "bilingual_svg_arch_pairs": 47,
-    "bilingual_svg_teaching_pairs": 79,
+    "bilingual_svg_teaching_pairs": 86,
     "architecture_exhibits": 59
   },
   "audio": {
@@ -34,14 +34,14 @@
     "bundled_opus_total": 120
   },
   "interactive_tools": {
-    "active_browser_tools": 17,
+    "active_browser_tools": 18,
     "active_labs": 6,
-    "active_micro_simulators": 11,
+    "active_micro_simulators": 12,
     "has_v2_audio_tools": 7,
     "has_audio_tools": 9,
     "html_v2_audio_ref_tools": 9,
     "redirect_shells": 0,
-    "total_lab_html_files": 17
+    "total_lab_html_files": 18
   },
   "code_and_workshops": {
     "micro_toys": 18,
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "b7dafcd6212c0710ad011c2a76263044a7c853eadaab79b1e3242b1c9107d10b"
+  "counts_sha256": "2aae945faef950a1f443245e432823585bf26bf045a4293bbcfe19fada4b8c35"
 }
