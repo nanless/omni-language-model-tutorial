@@ -58,6 +58,15 @@ _GATE3_SEC_RE = re.compile(r"^(\d{2})\.([1-6])$")
 _TOY_FILE_RE = re.compile(r"^toy(\d{2})_([a-z0-9_]+)\.py$", re.IGNORECASE)
 
 _BROWSER_LAB_CHAPTERS: dict[str, str] = {
+    "lab01": "Ch 00a / Ch 17",
+    "lab02": "Ch 12",
+    "lab03": "Ch 17 / Ch 35",
+    "lab04": "Ch 00a / Ch 18 / Ch 19",
+    "lab05": "Ch 25 / Ch 26",
+    "lab06": "Ch 22 / Ch 37",
+}
+
+_BROWSER_LAB_CHAPTERS_V2: dict[str, str] = {
     "lab01": "Ch 00a / Ch 03",
     "lab02": "Ch 06",
     "lab03": "Ch 05",
@@ -272,6 +281,8 @@ def build_labs_catalog(
 ) -> dict[str, Any]:
     """Build normalized catalog of active browser interactive tools plus retired_lab_redirects."""
     data = manifest if manifest is not None else _load_manifest()
+    v3_on = is_v3_active(data)
+    fallback_lab_chapters = _BROWSER_LAB_CHAPTERS if v3_on else _BROWSER_LAB_CHAPTERS_V2
     base = f"http://{host}:{port}"
     tools: list[dict[str, Any]] = []
 
@@ -285,7 +296,7 @@ def build_labs_catalog(
                 "id": lid,
                 "kind": "lab",
                 "badge": f"Lab {idx}",
-                "chapters": str(lab.get("chapters") or _BROWSER_LAB_CHAPTERS.get(lid, "-")),
+                "chapters": str(lab.get("chapters") or fallback_lab_chapters.get(lid, "-")),
                 "file": rel_file,
                 "title_zh": str(lab["title_zh"]),
                 "title_en": str(lab["title_en"]),
@@ -1403,12 +1414,59 @@ def _cmd_toy(args: argparse.Namespace) -> int:
     return int(proc.returncode)
 
 
+def _v3_student_task_records(
+    registry: dict[str, Any] | None,
+    *,
+    include_archived: bool = False,
+) -> list[dict[str, Any]]:
+    """Return authoritative student-task routing records from schema/exercise_registry_v3.json."""
+    if not isinstance(registry, dict):
+        return []
+    out: list[dict[str, Any]] = []
+    buckets: list[tuple[str, bool]] = [("active_exercises", False)]
+    if include_archived:
+        buckets.append(("archived_cli_extensions", True))
+    for bucket_name, is_archived in buckets:
+        for rec in registry.get(bucket_name, []):
+            if not isinstance(rec, dict):
+                continue
+            st_id = rec.get("student_task_id")
+            pkg = rec.get("physical_pkg")
+            mod = rec.get("runner_module")
+            if not st_id or not pkg or not mod:
+                continue
+            book_id = str(rec.get("book_id") or st_id).upper()
+            out.append(
+                {
+                    "book_id": book_id,
+                    "chapter_id": str(rec.get("chapter_id") or ""),
+                    "physical_pkg": str(pkg),
+                    "runner_module": str(mod),
+                    "student_task_id": str(st_id).upper(),
+                    "cli_spec_id": str(rec.get("cli_spec_id") or st_id).upper(),
+                    "archived": is_archived,
+                }
+            )
+    return out
+
+
 def _student_tasks_for_chapter(entry: dict[str, Any]) -> list[str]:
     """Return current-edition student exercise IDs belonging to a manifest chapter entry."""
-    pkg = entry.get("code_pkg")
     cid = str(entry.get("id") or "")
+    if cid in ("overview", "quickstart") or cid.startswith("appendix_"):
+        return []
+    if is_v3_active(_load_manifest()):
+        registry = _load_exercise_registry()
+        if isinstance(registry, dict):
+            tasks = [
+                rec["book_id"]
+                for rec in _v3_student_task_records(registry, include_archived=False)
+                if rec["chapter_id"] == cid
+            ]
+            return sorted(tasks)
+    pkg = entry.get("code_pkg")
     num_prefix = str(entry.get("file_prefix") or _chapter_file_num_prefix(entry) or "")
-    if not pkg or not str(pkg).startswith("ch") or cid in ("overview", "quickstart") or not num_prefix:
+    if not pkg or not str(pkg).startswith("ch") or not num_prefix:
         return []
     try:
         mod = importlib.import_module(f"codes.chapters.{pkg}.student")
@@ -1419,15 +1477,173 @@ def _student_tasks_for_chapter(entry: dict[str, Any]) -> list[str]:
     return sorted(k for k in raw_tasks.keys() if str(k).upper().startswith(prefix))
 
 
+def _resolve_v3_student_task_token(
+    token: str,
+    registry: dict[str, Any],
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Resolve a single token to a v3 student-task record or a chapter_id if non-student.
+
+    Returns ``(task_record, chapter_id_hint)``:
+      - If ``token`` matches an active v3 exercise by ``book_id``:
+        - returns ``(record, chapter_id)`` when it has a ``student_task_id``,
+        - returns ``(None, chapter_id)`` when it is a valid non-student active exercise.
+      - Otherwise falls back to matching active or archived ``student_task_id`` / ``cli_spec_id``
+        (allowing legacy historical task IDs such as ``E00-08`` or ``E20-10``).
+    """
+    upper = token.strip().upper()
+    if not upper:
+        return None, None
+
+    # 1. Exact active v3 book_id match takes strict precedence (prevents legacy ID collisions).
+    for rec in registry.get("active_exercises", []):
+        if not isinstance(rec, dict):
+            continue
+        bid = str(rec.get("book_id") or "").upper()
+        if bid == upper:
+            cid = str(rec.get("chapter_id") or "")
+            st_id = rec.get("student_task_id")
+            if st_id and rec.get("physical_pkg") and rec.get("runner_module"):
+                return (
+                    {
+                        "book_id": bid,
+                        "chapter_id": cid,
+                        "physical_pkg": str(rec["physical_pkg"]),
+                        "runner_module": str(rec["runner_module"]),
+                        "student_task_id": str(st_id).upper(),
+                        "cli_spec_id": str(rec.get("cli_spec_id") or st_id).upper(),
+                        "archived": False,
+                    },
+                    cid,
+                )
+            return None, cid
+
+    # 2. Match active/archived student_task_id or cli_spec_id / legacy_cli_spec_id.
+    for bucket_name, is_archived in (("active_exercises", False), ("archived_cli_extensions", True)):
+        for rec in registry.get(bucket_name, []):
+            if not isinstance(rec, dict):
+                continue
+            cand_ids = {
+                str(rec.get(k) or "").upper()
+                for k in ("student_task_id", "cli_spec_id", "legacy_cli_spec_id")
+                if rec.get(k)
+            }
+            if upper not in cand_ids:
+                continue
+            cid = str(rec.get("chapter_id") or "")
+            st_id = rec.get("student_task_id")
+            if st_id and rec.get("physical_pkg") and rec.get("runner_module"):
+                return (
+                    {
+                        "book_id": str(rec.get("book_id") or st_id).upper(),
+                        "chapter_id": cid,
+                        "physical_pkg": str(rec["physical_pkg"]),
+                        "runner_module": str(rec["runner_module"]),
+                        "student_task_id": str(st_id).upper(),
+                        "cli_spec_id": str(rec.get("cli_spec_id") or st_id).upper(),
+                        "archived": is_archived,
+                    },
+                    cid,
+                )
+            return None, cid
+
+    return None, None
+
+
+def _run_v3_student_checks(
+    task_specs: list[dict[str, Any]],
+    *,
+    lang: str,
+    as_json: bool,
+    header_label: str,
+) -> int:
+    """Execute one or more v3 student tasks across one or more physical packages."""
+    grouped: list[tuple[str, str, list[dict[str, Any]]]] = []
+    group_index: dict[tuple[str, str], int] = {}
+    for spec in task_specs:
+        key = (spec["physical_pkg"], spec["runner_module"])
+        if key not in group_index:
+            group_index[key] = len(grouped)
+            grouped.append((spec["physical_pkg"], spec["runner_module"], []))
+        grouped[group_index[key]][2].append(spec)
+
+    if as_json:
+        merged: dict[str, Any] = {}
+        worst_rc = 0
+        for pkg, mod, specs in grouped:
+            st_ids = [s["student_task_id"] for s in specs]
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    mod,
+                    "--exercise",
+                    ",".join(st_ids),
+                    "--check-student",
+                    "--json",
+                    "--lang",
+                    lang,
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            raw = proc.stdout.strip()
+            parsed = json.loads(raw) if raw.startswith("{") else {}
+            if proc.returncode != 0:
+                worst_rc = max(worst_rc, 1 if parsed else int(proc.returncode))
+            for spec in specs:
+                st_id = spec["student_task_id"]
+                info = dict(parsed.get(st_id, {}))
+                if not info:
+                    info = {"status": "INCOMPLETE"}
+                display_id = spec["book_id"]
+                info["exercise_id"] = display_id
+                info["chapter_id"] = spec["chapter_id"]
+                info["physical_pkg"] = pkg
+                info["student_task_id"] = st_id
+                if spec.get("archived"):
+                    info["archived"] = True
+                if str(info.get("status", "")).upper() != "PASS":
+                    worst_rc = max(worst_rc, 1)
+                merged[display_id] = info
+        print(json.dumps(merged, ensure_ascii=False, indent=2))
+        return worst_rc
+
+    print(f"[omni-lab check] {header_label}", file=sys.stderr)
+    worst_rc = 0
+    for pkg, mod, specs in grouped:
+        mapping_desc = ", ".join(
+            f"{s['book_id']}({pkg}/{s['student_task_id']})" for s in specs
+        )
+        print(f"[omni-lab route] {mapping_desc}", file=sys.stderr)
+        st_ids = [s["student_task_id"] for s in specs]
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                mod,
+                "--exercise",
+                ",".join(st_ids),
+                "--check-student",
+                "--lang",
+                lang,
+            ],
+            cwd=REPO_ROOT,
+            check=False,
+        )
+        if proc.returncode != 0:
+            worst_rc = max(worst_rc, int(proc.returncode))
+    return worst_rc
+
+
 def collect_student_progress(lang: str = "zh") -> dict[str, Any]:
     """Run all unique chapter student checks in parallel and map results to current chapters."""
-    catalog = build_chapter_catalog()
-    pkg_to_runner: dict[str, str] = {}
-    for row in catalog:
-        pkg = row.get("code_pkg")
-        mod = row.get("runner_module")
-        if pkg and str(pkg).startswith("ch") and mod and row["id"] != "quickstart" and pkg not in pkg_to_runner:
-            pkg_to_runner[str(pkg)] = str(mod)
+    manifest = _load_manifest()
+    registry = _load_exercise_registry()
+    catalog = build_chapter_catalog(manifest, registry=registry)
+    v3_on = is_v3_active(manifest) and isinstance(registry, dict)
 
     def _run_pkg(item: tuple[str, str]) -> tuple[str, dict[str, Any]]:
         pkg, mod = item
@@ -1443,13 +1659,112 @@ def collect_student_progress(lang: str = "zh") -> dict[str, Any]:
         data = json.loads(raw) if raw.startswith("{") else {}
         return pkg, data
 
-    pkg_results: dict[str, dict[str, Any]] = {}
+    if v3_on:
+        active_records = _v3_student_task_records(registry, include_archived=False)
+        archived_records = [
+            r for r in _v3_student_task_records(registry, include_archived=True) if r["archived"]
+        ]
+        pkg_to_runner: dict[str, str] = {}
+        for rec in [*active_records, *archived_records]:
+            pkg_to_runner.setdefault(rec["physical_pkg"], rec["runner_module"])
+
+        pkg_results: dict[str, dict[str, Any]] = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            for pkg, data in pool.map(_run_pkg, sorted(pkg_to_runner.items())):
+                pkg_results[pkg] = data
+
+        by_chapter: dict[str, list[dict[str, Any]]] = {}
+        for rec in active_records:
+            by_chapter.setdefault(rec["chapter_id"], []).append(rec)
+
+        chapters_out: list[dict[str, Any]] = []
+        all_tasks: list[dict[str, Any]] = []
+        for row in catalog:
+            cid = str(row["id"])
+            specs = sorted(by_chapter.get(cid, []), key=lambda s: s["book_id"])
+            if not specs:
+                continue
+            ch_tasks: list[dict[str, Any]] = []
+            for spec in specs:
+                pkg = spec["physical_pkg"]
+                st_id = spec["student_task_id"]
+                info = dict(pkg_results.get(pkg, {}).get(st_id, {}))
+                status = str(info.get("status", "INCOMPLETE")).upper()
+                task_row = {
+                    "exercise_id": spec["book_id"],
+                    "chapter_id": cid,
+                    "physical_pkg": pkg,
+                    "student_task_id": st_id,
+                    "status": status,
+                    "stub_file": str(info.get("stub_file", "")),
+                    "todo_fn": str(info.get("todo_fn", "")),
+                    "equations": info.get("equations", []),
+                }
+                ch_tasks.append(task_row)
+                all_tasks.append(task_row)
+            ch_pass = sum(1 for t in ch_tasks if t["status"] == "PASS")
+            chapters_out.append(
+                {
+                    "chapter_id": cid,
+                    "title_zh": row["title_zh"],
+                    "title_en": row["title_en"],
+                    "passed": ch_pass,
+                    "total": len(ch_tasks),
+                    "tasks": ch_tasks,
+                }
+            )
+
+        archived_out: list[dict[str, Any]] = []
+        for spec in sorted(archived_records, key=lambda s: s["student_task_id"]):
+            pkg = spec["physical_pkg"]
+            st_id = spec["student_task_id"]
+            info = dict(pkg_results.get(pkg, {}).get(st_id, {}))
+            status = str(info.get("status", "INCOMPLETE")).upper()
+            archived_out.append(
+                {
+                    "exercise_id": spec["book_id"],
+                    "chapter_id": spec["chapter_id"],
+                    "physical_pkg": pkg,
+                    "student_task_id": st_id,
+                    "status": status,
+                    "stub_file": str(info.get("stub_file", "")),
+                    "todo_fn": str(info.get("todo_fn", "")),
+                    "equations": info.get("equations", []),
+                    "archived": True,
+                }
+            )
+
+        total = len(all_tasks)
+        passed = sum(1 for t in all_tasks if t["status"] == "PASS")
+        incomplete = sum(1 for t in all_tasks if t["status"] == "INCOMPLETE")
+        failed = total - passed - incomplete
+        pct = round(100.0 * passed / total, 1) if total else 0.0
+        return {
+            "total": total,
+            "passed": passed,
+            "incomplete": incomplete,
+            "failed": failed,
+            "percent": pct,
+            "chapters": chapters_out,
+            "tasks": all_tasks,
+            "archived_total": len(archived_out),
+            "archived_tasks": archived_out,
+        }
+
+    pkg_to_runner = {}
+    for row in catalog:
+        pkg = row.get("code_pkg")
+        mod = row.get("runner_module")
+        if pkg and str(pkg).startswith("ch") and mod and row["id"] != "quickstart" and pkg not in pkg_to_runner:
+            pkg_to_runner[str(pkg)] = str(mod)
+
+    pkg_results = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for pkg, data in pool.map(_run_pkg, sorted(pkg_to_runner.items())):
             pkg_results[pkg] = data
 
-    chapters_out: list[dict[str, Any]] = []
-    all_tasks: list[dict[str, Any]] = []
+    chapters_out = []
+    all_tasks = []
     for row in catalog:
         cid = str(row["id"])
         pkg = row.get("code_pkg")
@@ -1466,7 +1781,7 @@ def collect_student_progress(lang: str = "zh") -> dict[str, Any]:
         matched = {k: v for k, v in pkg_results[str(pkg)].items() if str(k).upper().startswith(prefix)}
         if not matched:
             continue
-        ch_tasks: list[dict[str, Any]] = []
+        ch_tasks = []
         for ex_id in sorted(matched.keys()):
             info = dict(matched[ex_id])
             status = str(info.get("status", "INCOMPLETE")).upper()
@@ -1508,6 +1823,60 @@ def collect_student_progress(lang: str = "zh") -> dict[str, Any]:
     }
 
 
+def _emit_not_student_task_error(
+    *,
+    cid: str,
+    requested: list[str],
+    missing: list[str],
+    available: list[str],
+    lang: str,
+    as_json: bool,
+) -> int:
+    sample_id = missing[0]
+    if as_json:
+        payload = {
+            "ok": False,
+            "chapter_id": cid,
+            "requested": requested,
+            "not_student_tasks": missing,
+            "available_student_tasks": available,
+            "run_hint": f"python3 scripts/omni_lab.py run {sample_id}",
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 2
+    if lang == "en":
+        if available:
+            avail_txt = ", ".join(available)
+            print(
+                f"[omni-lab check] {cid}: {', '.join(missing)} is not a student TODO stub. "
+                f"Available student tasks in {cid}: {avail_txt}. "
+                f"Run the reference exercise with: python3 scripts/omni_lab.py run {sample_id}",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                f"[omni-lab check] {cid} currently has no student TODO stubs. "
+                f"Run the reference exercise with: python3 scripts/omni_lab.py run {sample_id}",
+                file=sys.stderr,
+            )
+    else:
+        if available:
+            avail_txt = ", ".join(available)
+            print(
+                f"[omni-lab check] {cid} 中以下题号不是学生填空题：{', '.join(missing)}。"
+                f"{cid} 可用学生填空题：{avail_txt}。"
+                f"如需运行参考解，请执行：python3 scripts/omni_lab.py run {sample_id}",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                f"[omni-lab check] 现行章节 {cid} 暂无学生填空 TODO 任务。"
+                f"如需运行参考解，请执行：python3 scripts/omni_lab.py run {sample_id}",
+                file=sys.stderr,
+            )
+    return 2
+
+
 def _cmd_check(args: argparse.Namespace) -> int:
     target = (args.target or "").strip()
     if args.progress or not target or target.lower() == "all":
@@ -1517,20 +1886,57 @@ def _cmd_check(args: argparse.Namespace) -> int:
             return 0
         filled = int(round((rep["percent"] / 100.0) * 28))
         bar = "█" * filled + "░" * (28 - filled)
-        print("=" * 88)
+        marks_list = [
+            " ".join(
+                f"{t['exercise_id']}:{'✓' if t['status']=='PASS' else '○' if t['status']=='INCOMPLETE' else '✗'}"
+                for t in ch["tasks"]
+            )
+            for ch in rep["chapters"]
+        ]
+        marks_width = max((len(m) for m in marks_list), default=36)
+        print("=" * 96)
         print(f"Omni-Lab 学生微实验进度看板  [{bar}]  {rep['passed']}/{rep['total']} ({rep['percent']:.1f}%)")
-        print("=" * 88)
-        for ch in rep["chapters"]:
+        print("=" * 96)
+        for ch, marks in zip(rep["chapters"], marks_list):
             title = ch["title_en"] if args.lang == "en" else ch["title_zh"]
-            marks = " ".join(f"{t['exercise_id']}:{'✓' if t['status']=='PASS' else '○' if t['status']=='INCOMPLETE' else '✗'}" for t in ch["tasks"])
-            print(f"  {ch['chapter_id']:<5} ({ch['passed']}/{ch['total']})  {marks:<36}  {title}")
-        print("-" * 88)
+            print(f"  {ch['chapter_id']:<5} ({ch['passed']}/{ch['total']})  {marks:<{marks_width}}  {title}")
+        print("-" * 96)
+        archived_tasks = rep.get("archived_tasks") or []
+        if archived_tasks:
+            arc_ids = ", ".join(t["exercise_id"] for t in archived_tasks)
+            if args.lang == "en":
+                print(f"Archived legacy student stubs ({len(archived_tasks)}): {arc_ids} (check individually on demand)")
+            else:
+                print(f"另含 {len(archived_tasks)} 道归档历史扩展填空题：{arc_ids}（不计入主线 {rep['total']} 项，可按需单独验收）")
         print("单题验收示例：python3 scripts/omni_lab.py check E06-02   （已自动屏蔽底层历史包号错位）")
         return 0
 
-    catalog = build_chapter_catalog()
+    manifest = _load_manifest()
+    registry = _load_exercise_registry()
+    catalog = build_chapter_catalog(manifest, registry=registry)
+    v3_on = is_v3_active(manifest) and isinstance(registry, dict)
+
     ch_entry = _resolve_chapter_entry(target, catalog)
     if ch_entry is not None:
+        if v3_on:
+            cid = str(ch_entry["id"])
+            specs = sorted(
+                [
+                    rec
+                    for rec in _v3_student_task_records(registry, include_archived=False)
+                    if rec["chapter_id"] == cid
+                ],
+                key=lambda s: s["book_id"],
+            )
+            if not specs:
+                if args.json:
+                    print(json.dumps({}, ensure_ascii=False, indent=2))
+                else:
+                    print(f"[omni-lab] 现行章节 {cid} 暂无学生填空 TODO 任务。")
+                return 0
+            label = f"{cid} ({', '.join(s['book_id'] for s in specs)})"
+            return _run_v3_student_checks(specs, lang=args.lang, as_json=bool(args.json), header_label=label)
+
         ex_ids = _student_tasks_for_chapter(ch_entry)
         if not ex_ids:
             print(f"[omni-lab] 现行章节 {ch_entry['id']} 暂无学生填空 TODO 任务。")
@@ -1551,6 +1957,44 @@ def _cmd_check(args: argparse.Namespace) -> int:
             print(f"[omni-lab check] {ch_entry['id']} ({', '.join(ex_ids)})", file=sys.stderr)
         return int(subprocess.run(cmd, cwd=REPO_ROOT, check=False).returncode)
 
+    if v3_on:
+        requested = [p.strip().upper() for p in target.split(",") if p.strip()]
+        if not requested:
+            print(f"[omni-lab] Error: Empty check target {target!r}.", file=sys.stderr)
+            return 2
+        resolved_specs: list[dict[str, Any]] = []
+        missing: list[str] = []
+        hint_cid: str | None = None
+        for tok in requested:
+            spec, cid = _resolve_v3_student_task_token(tok, registry)
+            if cid and hint_cid is None:
+                hint_cid = cid
+            if spec is not None:
+                resolved_specs.append(spec)
+            else:
+                missing.append(tok)
+        if missing:
+            if hint_cid is None:
+                # Try chapter prefix resolution so completely unknown targets still return ValueError-style message
+                try:
+                    entry, _, _ = resolve_run_target(target, [], catalog)
+                    hint_cid = str(entry["id"])
+                except ValueError as exc:
+                    print(f"[omni-lab] Error: {exc}", file=sys.stderr)
+                    return 2
+            ch_row = _resolve_chapter_entry(hint_cid, catalog)
+            available = _student_tasks_for_chapter(ch_row) if ch_row is not None else []
+            return _emit_not_student_task_error(
+                cid=hint_cid,
+                requested=requested,
+                missing=missing,
+                available=available,
+                lang=args.lang,
+                as_json=bool(args.json),
+            )
+        label = ", ".join(f"{s['book_id']} -> {s['chapter_id']}" for s in resolved_specs)
+        return _run_v3_student_checks(resolved_specs, lang=args.lang, as_json=bool(args.json), header_label=label)
+
     try:
         entry, module, forwarded = resolve_run_target(target, [], catalog)
     except ValueError as exc:
@@ -1561,50 +2005,14 @@ def _cmd_check(args: argparse.Namespace) -> int:
     available = _student_tasks_for_chapter(entry)
     missing = [ex for ex in requested if ex not in available]
     if missing:
-        cid = str(entry["id"])
-        sample_id = missing[0]
-        if args.json:
-            payload = {
-                "ok": False,
-                "chapter_id": cid,
-                "requested": requested,
-                "not_student_tasks": missing,
-                "available_student_tasks": available,
-                "run_hint": f"python3 scripts/omni_lab.py run {sample_id}",
-            }
-            print(json.dumps(payload, ensure_ascii=False, indent=2))
-            return 2
-        if args.lang == "en":
-            if available:
-                avail_txt = ", ".join(available)
-                print(
-                    f"[omni-lab check] {cid}: {', '.join(missing)} is not a student TODO stub. "
-                    f"Available student tasks in {cid}: {avail_txt}. "
-                    f"Run the reference exercise with: python3 scripts/omni_lab.py run {sample_id}",
-                    file=sys.stderr,
-                )
-            else:
-                print(
-                    f"[omni-lab check] {cid} currently has no student TODO stubs. "
-                    f"Run the reference exercise with: python3 scripts/omni_lab.py run {sample_id}",
-                    file=sys.stderr,
-                )
-        else:
-            if available:
-                avail_txt = ", ".join(available)
-                print(
-                    f"[omni-lab check] {cid} 中以下题号不是学生填空题：{', '.join(missing)}。"
-                    f"{cid} 可用学生填空题：{avail_txt}。"
-                    f"如需运行参考解，请执行：python3 scripts/omni_lab.py run {sample_id}",
-                    file=sys.stderr,
-                )
-            else:
-                print(
-                    f"[omni-lab check] 现行章节 {cid} 暂无学生填空 TODO 任务。"
-                    f"如需运行参考解，请执行：python3 scripts/omni_lab.py run {sample_id}",
-                    file=sys.stderr,
-                )
-        return 2
+        return _emit_not_student_task_error(
+            cid=str(entry["id"]),
+            requested=requested,
+            missing=missing,
+            available=available,
+            lang=args.lang,
+            as_json=bool(args.json),
+        )
 
     cmd = [sys.executable, "-m", module, *forwarded, "--check-student", "--lang", args.lang]
     if args.json:

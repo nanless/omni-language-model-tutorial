@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -257,7 +257,7 @@ window.MathJax = {
 <blockquote>
 <p>This standalone companion workbook (Volume VII) collects all <strong>10</strong> registered zero-GPU exercises (<code>E01-01</code>–<code>E01-10</code>) for <a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>. It covers system-class boundaries, the modality rate ladder, discrete bitrate compression, quadratic attention scaling, GQA KV-cache budgets, six architectural paradigms, hop-normalized RTF traps, causal lookahead latency, and end-to-end V2V latency waterfalls. All numbered equations use the dedicated solution namespace <code>S1-k</code> so they never collide with chapter equation numbers.</p>
 <ul>
-<li><strong>Back to main chapter</strong>: <a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a> | <strong>Vol. 7 Index</strong>: <a href="README.md">Standalone Solutions Index</a></li>
+<li><strong>Back to main chapter</strong>: <a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a> | <strong>Vol. 7 Index</strong>: <a href="ex01_problem-definition.html">Standalone Solutions Index</a></li>
 <li><strong>Run chapter verifier</strong>: <code>.venv/bin/python scripts/omni_lab.py run ch01 --list</code> (step-by-step trace: <code>.venv/bin/python scripts/omni_lab.py run E01-08 --trace</code>)</li>
 <li><strong>Check student stubs</strong>: <code>.venv/bin/python scripts/omni_lab.py check ch01</code> (covers <code>E01-02</code> and <code>E01-04</code>)</li>
 </ul>
@@ -540,12 +540,12 @@ $$</p>
 <li><strong>Type / Difficulty</strong>: Memory budget derivation (<code>T2</code> Derivation)</li>
 <li><strong>Replay command</strong>: <code>.venv/bin/python scripts/omni_lab.py run E01-06 --trace</code></li>
 </ul>
-<p><strong>Problem</strong>: Consider a grouped-query attention backbone with $L_{\mathrm{lyr}} = 32$ layers, $H_{\mathrm{kv}} = 8$ KV heads, head dimension $d_h = 128$, concurrency $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{B}$). Using binary units (<code>KiB / MiB / GiB</code>, base <code>1,024</code>), compute three items: (1) per-token KV footprint; (2) 10-minute VRAM at <code>4 tok/s</code>, <code>12.5 Hz</code>, <code>50 Hz</code>, and <code>600 tok/s</code>, plus 1 hour at <code>12.5 Hz</code>; and (3) maximum continuous audio minutes fitting inside a pure <code>24 GiB</code> KV budget at <code>12.5 Hz</code> versus <code>600 tok/s</code>.</p>
+<p><strong>Problem</strong>: Consider a grouped-query attention backbone with $L_{\mathrm{lyr}} = 32$ layers, $n_{\mathrm{kv}} = 8$ KV heads, head dimension $d_k = 128$, concurrency $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{B}$). Using binary units (<code>KiB / MiB / GiB</code>, base <code>1,024</code>), compute three items: (1) per-token KV footprint; (2) 10-minute VRAM at <code>4 tok/s</code>, <code>12.5 Hz</code>, <code>50 Hz</code>, and <code>600 tok/s</code>, plus 1 hour at <code>12.5 Hz</code>; and (3) maximum continuous audio minutes fitting inside a pure <code>24 GiB</code> KV budget at <code>12.5 Hz</code> versus <code>600 tok/s</code>.</p>
 <p id="eq-S1-4" class="equation-anchor">$$
-M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]
+\mathrm{VRAM}_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B n_{\mathrm{kv}} N d_k b_{\mathrm{elem}} \quad [\mathrm{bytes}]
 \tag{S1-4}
 $$</p>
-<p>Here, $L_{\mathrm{lyr}}$ is the Transformer layer count, $B$ is concurrency, $H_{\mathrm{kv}}$ is the number of GQA key-value heads, $N$ is the cached token count, $d_h$ is the head dimension, $b_{\mathrm{elem}}$ is bytes per element, and the factor <code>2</code> stores both keys and values.</p>
+<p>Here, $L_{\mathrm{lyr}}$ is the Transformer layer count, $B$ is concurrency, $n_{\mathrm{kv}}$ is the number of GQA key-value heads, $N$ is the cached token count, $d_k$ is the head dimension, $b_{\mathrm{elem}}$ is bytes per element, and the factor <code>2</code> stores both keys and values.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Show reference solution and numerical check</summary>
 <ol>
@@ -597,24 +597,24 @@ $$</p>
 <li><strong>Type / Difficulty</strong>: Real-time diagnostics and queue recurrence (<code>T3</code> Lab)</li>
 <li><strong>Replay command</strong>: <code>.venv/bin/python scripts/omni_lab.py run E01-08 --trace</code></li>
 </ul>
-<p><strong>Problem</strong>: A streaming acoustic front end uses analysis window $T_{\mathrm{win}} = 25\ \mathrm{ms}$, frame hop $T_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured per-step compute $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Calculate three results: (1) true hop-normalized $\mathrm{RTF}_{\mathrm{true}}$ and $\mathrm{RTFx}$; (2) erroneous window-divided $\mathrm{RTF}_{\mathrm{fake}}$ and its understatement factor; and (3) queue backlog after <code>60 s</code> of continuous streaming. Finally, trace the first 6 queueing waits if per-frame compute alternates between <code>15 ms</code> and <code>4 ms</code> at <code>10 ms</code> arrival spacing.</p>
+<p><strong>Problem</strong>: A streaming acoustic front end uses analysis window $D_{\mathrm{win}} = 25\ \mathrm{ms}$, frame hop $D_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured per-step compute $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Calculate three results: (1) true hop-normalized $\mathrm{RTF}_{\mathrm{true}}$ and $\mathrm{RTFx}$; (2) erroneous window-divided $\mathrm{RTF}_{\mathrm{fake}}$ and its understatement factor; and (3) queue backlog after <code>60 s</code> of continuous streaming. Finally, trace the first 6 queueing waits if per-frame compute alternates between <code>15 ms</code> and <code>4 ms</code> at <code>10 ms</code> arrival spacing.</p>
 <p id="eq-S1-5" class="equation-anchor">$$
-\mathrm{RTF}_{\mathrm{true}} = \frac{T_{\mathrm{proc}}}{T_{\mathrm{hop}}}, \qquad
+\mathrm{RTF}_{\mathrm{true}} = \frac{T_{\mathrm{proc}}}{D_{\mathrm{hop}}}, \qquad
 \mathrm{RTFx} = \frac{1}{\mathrm{RTF}_{\mathrm{true}}}, \qquad
 \Delta_{\mathrm{q}}(D) = D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right)
 \tag{S1-5}
 $$</p>
-<p>Here, $T_{\mathrm{proc}}$ is measured per-step compute time, $T_{\mathrm{hop}}$ is the newly emitted hop interval per step, $T_{\mathrm{win}}$ is the overlapping analysis window, $D$ is total streaming duration, and $\Delta_{\mathrm{q}}(D)$ is cumulative queue lag.</p>
+<p>Here, $T_{\mathrm{proc}}$ is measured per-step compute time, $D_{\mathrm{hop}}$ is the newly emitted hop interval per step, $D_{\mathrm{win}}$ is the overlapping analysis window, $D$ is total streaming duration, and $\Delta_{\mathrm{q}}(D)$ is cumulative queue lag.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Show reference solution and numerical check</summary>
 <ol>
 <li><strong>True hop-normalized metric</strong>: <a class="eq-ref" href="#eq-S1-5">Eq. (S1-5)</a> gives $\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1.0$ and $\mathrm{RTFx} = 10 / 12 \approx \mathbf{0.8333\times}$, meaning the front end <strong>cannot run in real time</strong>.</li>
-<li><strong>Window-length trap</strong>: Dividing by the analysis window produces a misleading $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = \mathbf{0.48} \lt  1.0$, systematically understating true load by $T_{\mathrm{win}} / T_{\mathrm{hop}} = 25 / 10 = \mathbf{2.5\times}$.</li>
+<li><strong>Window-length trap</strong>: Dividing by the analysis window produces a misleading $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = \mathbf{0.48} \lt  1.0$, systematically understating true load by $D_{\mathrm{win}} / D_{\mathrm{hop}} = 25 / 10 = \mathbf{2.5\times}$.</li>
 <li><strong>60-second backlog and alternating queue</strong>: Continuous streaming over <code>60 s</code> builds $\Delta_{\mathrm{q}}(60) = 60 \times (1.20 - 1) = \mathbf{12.0\ \mathrm{s}}$ of lag. For alternating <code>15 / 4 ms</code> step times, iterating $Q_{i+1} = \max(0, Q_i + T_{\mathrm{proc},i} - 10)$ yields <strong><code>[0.0, 5.0, 0.0, 5.0, 0.0, 5.0] ms</code></strong>. Because average step compute is <code>9.5 ms &lt;= 10 ms</code> (mean load <code>0.95 &lt;= 1</code>), the queue oscillates within a bounded window instead of diverging.</li>
 </ol>
 </details>
 <blockquote>
-<p><strong>Common pitfall</strong>: Regardless of how widely analysis windows overlap, a new frame arrives every <code>10 ms</code>, so real-time feasibility always divides by $T_{\mathrm{hop}}$. Occasional frames above one hop stay bounded as long as amortized load stays at or below <code>1.0</code>.</p>
+<p><strong>Common pitfall</strong>: Regardless of how widely analysis windows overlap, a new frame arrives every <code>10 ms</code>, so real-time feasibility always divides by $D_{\mathrm{hop}}$. Occasional frames above one hop stay bounded as long as amortized load stays at or below <code>1.0</code>.</p>
 </blockquote>
 <hr />
 <p><a id="e01-09"></a></p>
@@ -623,13 +623,13 @@ $$</p>
 <li><strong>Type / Difficulty</strong>: Causal latency accounting (<code>T3</code> Lab)</li>
 <li><strong>Replay command</strong>: <code>.venv/bin/python scripts/omni_lab.py run E01-09 --trace</code></li>
 </ul>
-<p><strong>Problem</strong>: A <code>12.5 Hz</code> streaming system runs at frame hop $T_{\mathrm{hop}} = 80\ \mathrm{ms}$, per-step compute $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and network plus jitter buffer $L_{\mathrm{net}} = 60\ \mathrm{ms}$. Compare algorithmic latency, total cold-start TTFA, and pure lookahead overhead between strict causality ($N_{\mathrm{look}} = 0$) and 3-frame right lookahead ($N_{\mathrm{look}} = 3$).</p>
+<p><strong>Problem</strong>: A <code>12.5 Hz</code> streaming system runs at frame hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, per-step compute $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and network plus jitter buffer $L_{\mathrm{net}} = 60\ \mathrm{ms}$. Compare algorithmic latency, total cold-start TTFA, and pure lookahead overhead between strict causality ($N_{\mathrm{look}} = 0$) and 3-frame right lookahead ($N_{\mathrm{look}} = 3$).</p>
 <p id="eq-S1-6" class="equation-anchor">$$
-L_{\mathrm{alg}} = (1 + N_{\mathrm{look}})\, T_{\mathrm{hop}}, \qquad
+L_{\mathrm{alg}} = (1 + N_{\mathrm{look}})\, D_{\mathrm{hop}}, \qquad
 L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}
 \tag{S1-6}
 $$</p>
-<p>Here, $N_{\mathrm{look}}$ is the number of future lookahead frames, $T_{\mathrm{hop}}$ is the frame hop, $L_{\mathrm{alg}}$ is algorithmic buffering latency, $T_{\mathrm{proc}}$ is single-step inference time, $L_{\mathrm{net}}$ is network and jitter buffering, and $L_{\mathrm{TTFA}}$ is end-to-end time-to-first-audio.</p>
+<p>Here, $N_{\mathrm{look}}$ is the number of future lookahead frames, $D_{\mathrm{hop}}$ is the frame hop, $L_{\mathrm{alg}}$ is algorithmic buffering latency, $T_{\mathrm{proc}}$ is single-step inference time, $L_{\mathrm{net}}$ is network and jitter buffering, and $L_{\mathrm{TTFA}}$ is end-to-end time-to-first-audio.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Show reference solution and numerical check</summary>
 <ol>
@@ -676,14 +676,14 @@ $$</p>
 <li><strong>Rate and memory walls anchor the <code>12.5 Hz</code> balance point</strong>: Compressing frame rate by <code>8×</code> cuts quadratic attention compute by <code>64×</code> and KV-cache VRAM by <code>8×</code> (Eqs. <code>S1-2</code>, <code>S1-4</code>), making <code>12.5 Hz</code> (<code>80 ms</code>/step) the mainstream real-time operating point.</li>
 <li><strong>Real-time feasibility tracks hop size, not window length</strong>: Hop-normalized $\mathrm{RTF}_{\mathrm{true}}$ governs queue stability (Eq. <code>S1-5</code>), while strict causality and removing serial VAD waits pull end-to-end V2V latency from <code>1,150 ms</code> down to <code>320 ms</code> (Eqs. <code>S1-6</code>, <code>S1-7</code>).</li>
 <li><strong>Paralinguistic sarcasm and Voice Tax companion routing</strong>: The data-processing inequality sarcasm channel (<code>81.13%</code> text-only loss) and VERA Voice Tax workload-selection solutions live in <a href="ex11_paralinguistics-emotion-asa.html#e11-01">Chapter 11 Companion Workbook (<code>ex11_paralinguistics-emotion-asa.md</code> · <code>E11-01</code> / <code>E11-02</code>)</a>.
-- <strong>Next chapter and index</strong>: Continue to <a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a> and <a href="ex02_audio-io-physics-classical-features.html">Companion Solutions <code>ex02</code></a>, or return to the <a href="README.md">Vol. 7 Standalone Solutions Index</a> and <a href="capstones.html">16 System-Design Capstones</a>.</li>
+- <strong>Next chapter and index</strong>: Continue to <a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a> and <a href="ex02_audio-io-physics-classical-features.html">Companion Solutions <code>ex02</code></a>, or return to the <a href="ex01_problem-definition.html">Vol. 7 Standalone Solutions Index</a> and <a href="capstones.html">16 System-Design Capstones</a>.</li>
 </ol>
 </blockquote>
     </div>
     <nav class="pager" aria-label="Workbook Pagination"><a href="01_problem-definition.html">← Back to Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

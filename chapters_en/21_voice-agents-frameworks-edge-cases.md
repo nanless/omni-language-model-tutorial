@@ -17,7 +17,7 @@ The fundamental gulf between a voice agent and a text chatbot is that **time can
 >
 > - **Distinguishing the Four "First-X" Latencies**: `TTFT` marks when the LLM emits its first text token; `TTFB` marks the first TTS byte (excluding any pre-flushed 44-byte WAV header); `TTFA` marks the first playable server PCM audio frame; `V2V` (or `TTFP`) measures end-to-end physical time from user silence to ear-audible first audio, including network RTT and playback buffering.
 > - **Concurrency and Tail-Latency Reporting**: Always pair `P50 / P95 / P99` latency with concurrency $C$. Never sum per-hop medians to claim an end-to-end SLA, and never substitute server log timestamps for edge stereo-clocked physical recordings.
-> - **Licensing and Pricing Boundaries**: Open-source frameworks require a four-layer license check across code, weights, data, and non-compete riders. Commercial API rates and GPU rentals decay quarterly; this chapter derives permanent algebraic cost laws, while live pricing resides in Layer-4 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md).
+> - **Licensing and Pricing Boundaries**: Open-source frameworks require a four-layer license check across code, weights, data, and non-compete riders. Commercial API rates and GPU rentals decay quarterly; this chapter derives permanent algebraic cost laws, while live pricing resides in Layer-4 [`ecosystem/pricing-and-tco_EN.md`](../ecosystem/pricing-and-tco_EN.md).
 
 ### Core Chapter Notation Quick Reference
 
@@ -415,7 +415,7 @@ To hear **Edge 06** and Figure 21-SVG-3 directly, the table below mounts the **`
 
 ## 21.4 Six Cloud Voice-Gateway Primitives and a Permanent Algebraic TCO Model
 
-Commercial voice API schemas, active model IDs, and per-minute price sheets shift every quarter. Respecting four-layer half-life isolation so core chapters stay durable, this section **avoids hard-coding transient vendor pricing or short-lived API model strings**. Instead, it distills the **six durable protocol primitives** shared by all cloud bidirectional voice gateways and establishes a **permanent algebraic TCO model** into which you can plug any quarter's live rates. Concrete JSON payloads for OpenAI Realtime GA and Gemini Live live in Layer-2 [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-1-4), while live pricing, GPU rentals, and `10 / 100 / 1,000`-stream spreadsheets live in Layer-4 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md) and [`ecosystem/sunset-calendar.md`](../ecosystem/sunset-calendar.md).
+Commercial voice API schemas, active model IDs, and per-minute price sheets shift every quarter. Respecting four-layer half-life isolation so core chapters stay durable, this section **avoids hard-coding transient vendor pricing or short-lived API model strings**. Instead, it distills the **six durable protocol primitives** shared by all cloud bidirectional voice gateways and establishes a **permanent algebraic TCO model** into which you can plug any quarter's live rates. Concrete JSON payloads for OpenAI Realtime GA and Gemini Live live in Layer-2 [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-1-4), while live pricing, GPU rentals, and `10 / 100 / 1,000`-stream spreadsheets live in Layer-4 [`ecosystem/pricing-and-tco_EN.md`](../ecosystem/pricing-and-tco_EN.md) and [`ecosystem/sunset-calendar_EN.md`](../ecosystem/sunset-calendar_EN.md).
 
 <a name="sec-21-4-1"></a>
 
@@ -471,7 +471,7 @@ Equation `(21-13)` exposes four timeless economic laws:
 
 ![Figure 21-9: Dimensionless billing curve shapes across dialogue turns — uncached O(K²) climb vs high-hit cached near-linear slope vs flat per-second billing](../figures_en/fig52_ch10_quadratic_billing_curves.png)
 
-*Figure 21-9 visualizes how three billing models diverge across turns: cache-busted audio climbs quadratically, high-hit prefix caching with sliding caps flattens the slope, and per-second billing stays turn-invariant. Plug current API rates and GPU rentals into Layer-4 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md) or Lab 4 below to compute live `10 / 100 / 1,000`-stream budgets.*
+*Figure 21-9 visualizes how three billing models diverge across turns: cache-busted audio climbs quadratically, high-hit prefix caching with sliding caps flattens the slope, and per-second billing stays turn-invariant. Plug current API rates and GPU rentals into Layer-4 [`ecosystem/pricing-and-tco_EN.md`](../ecosystem/pricing-and-tco_EN.md) or Lab 4 below to compute live `10 / 100 / 1,000`-stream budgets.*
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;lang=en" data-sim-title="Lab 4 Interactive Micro-Simulator: Voice Agent Three-Track TCO Calculator and Dual-GPU HA Breakeven">
   <div class="sim-embed-bar">
@@ -552,7 +552,7 @@ To ground architectural trade-offs in concrete engineering numbers rather than s
 | **Background Summary Before `played_ms`** | Unheard confirmation codes baked into summaries poison memory irreversibly | Enforce EOT lock → `played_ms` Commit Barrier → post-barrier compaction and eviction |
 | **Deploying `TEN` Without `L08` Review** | Non-OSI non-compete and distribution riders expose commercial RTC/edge products to legal risk | Obtain legal clearance upfront or switch to `LiveKit (Apache-2.0)` / `Pipecat (BSD-2-Clause)` |
 | **Dynamic Timestamps in System Prefix** | Prefix-hash mismatch flips $\xi = 1$, inflating 10-turn audio billing `3.5×` | Pin static system prefix + `Session Affinity` routing + sliding-window cap (Eq. `21-15`) |
-| **Self-Hosting Below Breakeven $M^*$** | Diurnal $U_{\mathrm{eff}} \approx 35\%$ and dual-GPU HA floor make low-volume self-hosting pricier than APIs | Start on hosted APIs; migrate to heterogeneous self-hosted pools past $M^*$ (see [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md)) |
+| **Self-Hosting Below Breakeven $M^*$** | Diurnal $U_{\mathrm{eff}} \approx 35\%$ and dual-GPU HA floor make low-volume self-hosting pricier than APIs | Start on hosted APIs; migrate to heterogeneous self-hosted pools past $M^*$ (see [`ecosystem/pricing-and-tco_EN.md`](../ecosystem/pricing-and-tco_EN.md)) |
 
 <a name="sec-21-7-2"></a>
 

@@ -115,7 +115,7 @@ $$
 
 **题型与难度**：矩阵旋转与填空核验 · ★★★☆（Tier 3，填空 `E06-10`）｜**CLI**：`python3 scripts/omni_lab.py run E06-10 --trace` ｜ **填空验收**：`python3 scripts/omni_lab.py check E06-10`
 
-**题干**：对 $d_h = 128$ 单头向量施加 `[16, 24, 24]` 三维旋转，验证 `(37, 37, 37)` 与 1D RoPE(37) 退化误差、旋转保模误差，以及 `(10, 2, 3)` 与 `(25, 5, 1)` 同平移 `(+15, +4, +7)` 后的内积误差。
+**题干**：对 $d_k = 128$ 单头向量施加 `[16, 24, 24]` 三维旋转，验证 `(37, 37, 37)` 与 1D RoPE(37) 退化误差、旋转保模误差，以及 `(10, 2, 3)` 与 `(25, 5, 1)` 同平移 `(+15, +4, +7)` 后的内积误差。
 
 $$
 \bigl(\mathbf{R}(\mathbf{p}_1 + \boldsymbol{\delta})\mathbf{q}\bigr)^\top \bigl(\mathbf{R}(\mathbf{p}_2 + \boldsymbol{\delta})\mathbf{k}\bigr) = \mathbf{q}^\top \mathbf{R}(\mathbf{p}_2 - \mathbf{p}_1)\mathbf{k} \tag{S12-4}
@@ -126,7 +126,7 @@ $$
 <details>
 <summary>展开详解与数值验算</summary>
 
-`16 + 24 + 24 = 64` 对频率对应 1D RoPE，`(37, 37, 37)` 退化误差与范数误差均严格 **`0.0`**；三维同步平移内积误差 **`7.11e-15`**，仅依赖相对位移 `(15, 3, -2)`。
+`16 + 24 + 24 = 64` 对频率对应 1D RoPE，`(37, 37, 37)` 退化误差与范数误差均严格 **`0.0`**；三维同步平移内积误差达到机器精度级（$< 10^{-12}$），仅依赖相对位移 `(15, 3, -2)`。
 
 </details>
 
@@ -165,13 +165,13 @@ $$
 
 **题型与难度**：显存容量核算 · ★★★☆（Tier 3）｜**CLI**：`python3 scripts/omni_lab.py run E06-12 --trace`
 
-**题干**：单并发 BF16 部署 Thinker（48L, $H_{\mathrm{kv}} = 4, d_h = 128$, `16 tok/s`）、Talker（24L, $H_{\mathrm{kv}} = 4, d_h = 128$, `8 tok/s`）与 AuT（32L, $H_{\mathrm{kv}} = 16, d_h = 80$, 固定 `100` 帧滑窗）。求 `1 / 10 / 60 min` 总 KV 及 `60 min` 占比。
+**题干**：单并发 BF16 部署 Thinker（48L, $n_{\mathrm{kv}} = 4, d_k = 128$, `16 tok/s`）、Talker（24L, $n_{\mathrm{kv}} = 4, d_k = 128$, `8 tok/s`）与 AuT（32L, $n_{\mathrm{kv}} = 16, d_k = 80$, 固定 `100` 帧滑窗）。求 `1 / 10 / 60 min` 总 KV 及 `60 min` 占比。
 
 $$
-B_{\mathrm{tok}} = 2 L H_{\mathrm{kv}} d_h b, \qquad M_{\mathrm{KV}}(T) = \bigl(B_{\mathrm{tok}}^{\mathrm{th}} r_{\mathrm{th}} + B_{\mathrm{tok}}^{\mathrm{tk}} r_{\mathrm{tk}}\bigr) T + M_{\mathrm{enc}}^{\mathrm{win}} \tag{S12-6}
+B_{\mathrm{tok}} = 2 L n_{\mathrm{kv}} d_k b, \qquad \mathrm{VRAM}_{\mathrm{KV}}(T) = \bigl(B_{\mathrm{tok}}^{\mathrm{th}} r_{\mathrm{th}} + B_{\mathrm{tok}}^{\mathrm{tk}} r_{\mathrm{tk}}\bigr) T + M_{\mathrm{enc}}^{\mathrm{win}} \tag{S12-6}
 $$
 
-式中，$B_{\mathrm{tok}}$ 为单 token KV 字节数，$L, H_{\mathrm{kv}}, d_h$ 为层数、键值头与头维，$b = 2\ \mathrm{B}$ 为 BF16 字节数，$r_{\mathrm{th}}, r_{\mathrm{tk}}$ 为两路吞吐速率，$T$ 为时长，$M_{\mathrm{enc}}^{\mathrm{win}}$ 为流式编码器恒定滑窗缓存。
+式中，$B_{\mathrm{tok}}$ 为单 token KV 字节数，$L, n_{\mathrm{kv}}, d_k$ 为层数、键值头与头维，$b = 2\ \mathrm{B}$ 为 BF16 字节数，$r_{\mathrm{th}}, r_{\mathrm{tk}}$ 为两路吞吐速率，$T$ 为时长，$M_{\mathrm{enc}}^{\mathrm{win}}$ 为流式编码器恒定滑窗缓存。
 
 <details>
 <summary>展开详解与数值验算</summary>
@@ -215,7 +215,7 @@ $$
 
 **题型与难度**：推导与填空核验 · ★★★★（Tier 4，填空 `E06-16`）｜**CLI**：`python3 scripts/omni_lab.py run E06-16 --trace` ｜ **填空验收**：`python3 scripts/omni_lab.py check E06-16`
 
-**题干**：验证 $\alpha_t = 0.9, \beta_t = 0.7$ 两式等价性；单位键 $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$、$\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ 覆写 $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$ 下对比加性与 DeltaNet 误差；算 48L（$H_{\mathrm{kv}} = 4, d_h = 128$, BF16）在 `256k` 下 `3:1` 混合（12L GQA + 36L FP32 态）的省显存率。
+**题干**：验证 $\alpha_t = 0.9, \beta_t = 0.7$ 两式等价性；单位键 $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$、$\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ 覆写 $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$ 下对比加性与 DeltaNet 误差；算 48L（$n_{\mathrm{kv}} = 4, d_k = 128$, BF16）在 `256k` 下 `3:1` 混合（12L GQA + 36L FP32 态）的省显存率。
 
 $$
 \mathbf{S}_t = \alpha_t \mathbf{S}_{t-1}(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top = \alpha_t \mathbf{S}_{t-1} + \beta_t\bigl(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}\mathbf{k}_t\bigr)\mathbf{k}_t^\top \tag{S12-8}
@@ -226,7 +226,7 @@ $$
 <details>
 <summary>展开详解与数值验算</summary>
 
-等价误差 `2.22e-16`；加性回读误差 **`3.774917`**，DeltaNet 误差 `1.11e-16`。全 48L GQA 占 **`24.0000 GiB`**，`3:1` 混合占 **`6.0352 GiB`**，节省 **`74.85%`**。
+等价误差为机器精度级（$< 10^{-12}$）；加性回读误差 **`3.774917`**，DeltaNet 误差为机器精度级（$< 10^{-12}$）。全 48L GQA 占 **`24.0000 GiB`**，`3:1` 混合占 **`6.0352 GiB`**，节省 **`74.85%`**。
 
 </details>
 
@@ -265,10 +265,10 @@ $$
 
 **题型与难度**：旋转周期分析 · ★★★☆（Tier 3）｜**CLI**：`python3 scripts/omni_lab.py run V3-E12-10 --trace`
 
-**题干**：在 $\theta_{\mathrm{base}} = 10^6, d_h = 128$ 下，对比连续分块 `[16, 24, 24]` 按 Qwen2.5-Omni **`25 Hz`（`0.04 s/tick`）** 计得的最大时间波长，与交错 `[24, 20, 20]` 按 **`12.5 Hz`（`0.08 s/tick`）** 及 **`13 Hz`** 计得的最大时间波长，并求上轮最大坐标 `(12, 8, 5)` 后的下轮单射起点。
+**题干**：在 $\theta_{\mathrm{base}} = 10^6, d_k = 128$ 下，对比连续分块 `[16, 24, 24]` 按 Qwen2.5-Omni **`25 Hz`（`0.04 s/tick`）** 计得的最大时间波长，与交错 `[24, 20, 20]` 按 **`12.5 Hz`（`0.08 s/tick`）** 及 **`13 Hz`** 计得的最大时间波长，并求上轮最大坐标 `(12, 8, 5)` 后的下轮单射起点。
 
 $$
-\lambda_i = 2\pi \theta_{\mathrm{base}}^{2i/d_h}, \qquad T_{\max} = \frac{\lambda_{i_{\max}}}{f_r}, \qquad p_0^{(\mathrm{next})} = 1 + \max_{(t,h,w)}\max(t, h, w) \tag{S12-10}
+\lambda_i = 2\pi \theta_{\mathrm{base}}^{2i/d_k}, \qquad T_{\max} = \frac{\lambda_{i_{\max}}}{f_r}, \qquad p_0^{(\mathrm{next})} = 1 + \max_{(t,h,w)}\max(t, h, w) \tag{S12-10}
 $$
 
 式中，$\lambda_i$ 为第 $i$ 组旋转对的步长周期，$i_{\max}$ 为时间轴最高通道下标，$T_{\max}$ 为最大无折返时间波长，$f_r$ 为时间轴刻度频率，$p_0^{(\mathrm{next})}$ 为下轮三轴统一起点。
@@ -301,7 +301,7 @@ $$
 <details>
 <summary>展开详解与数值验算</summary>
 
-旧读出 $\mathbf{S}_0 \mathbf{k} = 6.0$，残差 $4.0$，故 $\mathbf{S}_1 = [10, 0] + 4.0[0.6, 0.8] =$ **`[12.4, 3.2]`**，验读 **`10.0`**。WY 块并行最大输出误差 **`1.33e-15`**、状态误差 **`2.22e-16`**，与串行严格等价。
+旧读出 $\mathbf{S}_0 \mathbf{k} = 6.0$，残差 $4.0$，故 $\mathbf{S}_1 = [10, 0] + 4.0[0.6, 0.8] =$ **`[12.4, 3.2]`**，验读 **`10.0`**。WY 块并行最大输出误差与状态误差均达到机器精度级（$< 10^{-12}$），与串行严格等价。
 
 </details>
 

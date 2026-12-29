@@ -8,7 +8,7 @@
 
 ## Exercise Index and CLI Reproducibility Map
 
-> **CLI Compatibility Mapping Note**: In the table below, the `E05-*` and `E17-*` identifiers bound to `E35-01`–`E35-10` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the frozen physical baseline suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while each hand derivation matches `q-e35-01`–`q-e35-10` one-to-one. Exercises `E35-11` and `E35-12` execute the new `V3-E35-11` and `V3-E35-12` kernels directly.
+> **CLI Compatibility Mapping Note**: In the table below, the `E05-*` and `E17-*` identifiers bound to `E35-01`–`E35-10` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the reference regression suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while each hand derivation matches `q-e35-01`–`q-e35-10` one-to-one. Exercises `E35-11` and `E35-12` execute the new `V3-E35-11` and `V3-E35-12` kernels directly.
 
 | Exercise | Tier / Type | CLI ID | Chapter Anchor and Verification Core |
 |---|---|---|---|
@@ -27,7 +27,7 @@
 
 ---
 
-> **CLI Compatibility Note (`E35-01`–`E35-10`)**: The CLI compatibility readings for the 10 exercises below come from the frozen physical baseline suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while each worked derivation aligns one-to-one with `q-e35-01`–`q-e35-10` in the main text.
+> **CLI Compatibility Note (`E35-01`–`E35-10`)**: The CLI compatibility readings for the 10 exercises below come from the reference regression suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while each worked derivation aligns one-to-one with `q-e35-01`–`q-e35-10` in the main text.
 
 <a id="e35-01"></a>
 
@@ -45,7 +45,7 @@ Here, $L_{\mathrm{txt}}^{(p)}$ and $L_{\mathrm{txt}}^{(y)}$ denote reference and
 1. **`50 Hz` concatenation**: $12 + 28 + 11 \times 50 = \mathbf{590}$ steps (the reference prompt occupies `312` steps, or `52.88%`).
 2. **`12.5 Hz` concatenation**: $40 + 11 \times 12.5 = \mathbf{177.5}$ steps (`178` rounded), yielding quadratic-attention savings of $1 - (177.5/590)^2 = \mathbf{90.95\%}$.
 3. **`24`-step global speaker prefix**: Dropping both reference text and reference audio while pairing with `12.5 Hz` target audio gives $24 + 28 + 62.5 = \mathbf{114.5}$ steps, saving **`96.23%`** (keeping `50 Hz` target audio yields `302` steps, saving `73.80%`).
-4. **CLI compatibility reading (`E05-01`, frozen baseline suite)**: For $V=16$, healthy step entropy is `1.3512 nats`, skip-word spike entropy is `2.7339 nats` (step `[4]`), and loop entropy drops to `0.2763 nats` (steps `[8..11]`); hard masking drives repeated-token probability from `0.7305` to `0.0`.
+4. **CLI compatibility reading (`E05-01`, reference regression suite)**: For $V=16$, healthy step entropy is `1.3512 nats`, skip-word spike entropy is `2.7339 nats` (step `[4]`), and loop entropy drops to `0.2763 nats` (steps `[8..11]`); hard masking drives repeated-token probability from `0.7305` to `0.0`.
 
 </details>
 
@@ -68,7 +68,7 @@ Here, $p_{\max}$ denotes the peak token probability, $V$ is the vocabulary size,
 
 1. **Shannon entropy**: $H_t = -0.92\ln 0.92 - 0.08\ln(0.08/31) = \mathbf{0.5535\ \mathrm{nats}}$. Since $\ln 32 = 3.4657\ \mathrm{nats}$, normalized entropy is $\tilde{H}_t = \mathbf{0.1597}$ (`15.97%`), inside the low-entropy repetition-warning band.
 2. **RAS soft penalty**: Penalizing token `1` yields $\tilde{z}_{t,1} = 6.2 - 1.5 \times 3 = \mathbf{1.7}$. The logit gap is $4.4 - 1.7 = 2.7$; dividing by $T_{\mathrm{temp}} = 0.8$ gives exponent `3.375`, so $\tilde{p}_{t,2}/\tilde{p}_{t,1} = e^{3.375} = \mathbf{29.224}$.
-3. **CLI compatibility reading (`E05-04`, frozen baseline suite)**: Pedagogical TTFA values for `Qwen3-TTS-12Hz`, `FireRedTTS-2`, and `CosyVoice 2` are `97.0 / 140.0 / 150.0 ms`, reaching `10.93×` faster startup than offline NAR (`1,060.0 ms`).
+3. **CLI compatibility reading (`E05-04`, reference regression suite)**: Pedagogical TTFA values for `Qwen3-TTS-12Hz`, `FireRedTTS-2`, and `CosyVoice 2` are `97.0 / 140.0 / 150.0 ms`, reaching `10.93×` faster startup than offline NAR (`1,060.0 ms`).
 
 </details>
 
@@ -91,7 +91,7 @@ Here, $N_{\mathrm{txt}}^{\mathrm{wait}}$ denotes buffered startup tokens, $R_{\m
 
 1. **TTFA comparison**: First-chunk LM time is $(3+1) \times 12 = 48\ \mathrm{ms}$, and decoding plus crossfade adds `45 ms`. Waiting `3` tokens takes `100 ms`, giving $\mathrm{TTFA}_{\mathrm{bi}} = \mathbf{193.0\ \mathrm{ms}}$; waiting `12` tokens for punctuation takes `400 ms`, giving $\mathrm{TTFA}_{\mathrm{punc}} = \mathbf{493.0\ \mathrm{ms}}$. Bidirectional streaming saves **`300.0 ms`** directly.
 2. **Steady-state real-time factor**: Each `3`-frame chunk yields `150 ms` of new playable audio while consuming $3 \times 12 + 35 = 71\ \mathrm{ms}$ of compute, so $\mathrm{RTF}_{\mathrm{steady}} = 71/150 = \mathbf{0.4733} < 1$.
-3. **CLI compatibility reading (`E05-05`, frozen baseline suite)**: Masked OT-CFM frame-2 interpolation is `[0.80001, 0.09997]`, loss is `0.024993`, prompt-frame perturbation delta is `0.0`, and finite-difference gradient error is `3.24e-12`.
+3. **CLI compatibility reading (`E05-05`, reference regression suite)**: Masked OT-CFM frame-2 interpolation is `[0.80001, 0.09997]`, loss is `0.024993`, prompt-frame perturbation delta is `0.0`, and finite-difference gradient error is `3.24e-12`.
 
 </details>
 
@@ -114,7 +114,7 @@ Here, $m_{\mathrm{post}}$ denotes the posterior endpoint expectation given inter
 
 1. **Zero velocity at the origin**: At $x=0$, $\tanh(0)=0$ implies $m_{\mathrm{post}}(0,\tau)=0$ and hence $u_\tau(0) \equiv \mathbf{0}$; equal and opposite pulls from the two modes cancel exactly along the watershed.
 2. **Numerical evaluation**: At $\tau=0.4$ and $x=0.5$, $\sigma_\tau^2 = 0.36$ and the argument is $0.4 \times 6 \times 0.5 / 0.36 = 10/3$. Thus $m_{\mathrm{post}} = 6\tanh(10/3) = \mathbf{5.9847}$ and $u_{0.4}(0.5) = (5.9847 - 0.5)/0.6 = \mathbf{9.1412}$. Because $\tanh$ exhibits sharp curvature in the early bifurcation zone, clustering early integration steps suppresses truncation error.
-3. **CLI compatibility reading (`E05-07`, frozen baseline suite)**: An 8-step Sway schedule ($s=-1.0$) shrinks the first step from `0.125` to `0.01921`, doubles early-node share from `28.57%` to `57.14%`, and lowers integration error from `0.36503` to `0.33934` (a `7.04%` drop).
+3. **CLI compatibility reading (`E05-07`, reference regression suite)**: An 8-step Sway schedule ($s=-1.0$) shrinks the first step from `0.125` to `0.01921`, doubles early-node share from `28.57%` to `57.14%`, and lowers integration error from `0.36503` to `0.33934` (a `7.04%` drop).
 
 </details>
 
@@ -137,7 +137,7 @@ Here, $h$ denotes the step size, $f(\tau)=3\tau^2$ denotes the right-hand veloci
 
 1. **`2` Euler steps ($h=0.5$)**: $x_1 = 0 + 0.5 \times 0 = 0$ and $x_2 = 0 + 0.5 \times 0.75 = \mathbf{0.375}$, giving an absolute error of **`0.625`**.
 2. **`1` Heun step ($h=1.0$)**: $k_1 = f(0) = 0$ and $k_2 = f(1) = 3$, giving $x_1^{\mathrm{Heun}} = \frac{1}{2}(0+3) = \mathbf{1.500}$ and an absolute error of **`0.500 < 0.625`**. Heun attains $O(h^2)$ accuracy, integrates $x'=2\tau$ with exact zero error, and outperforms Euler across every NFE budget in `G39`.
-3. **CLI compatibility reading (`E05-08`, frozen baseline suite)**: The CFG sweep reaches minimum error `0.0179` at $w_{\mathrm{cfg}}=2$ and rebounds to `0.4990` at $w_{\mathrm{cfg}}=8$ (`47.06%` clipping); the multi-condition benchmark outputs `[2.7, -2.2]`.
+3. **CLI compatibility reading (`E05-08`, reference regression suite)**: The CFG sweep reaches minimum error `0.0179` at $w_{\mathrm{cfg}}=2$ and rebounds to `0.4990` at $w_{\mathrm{cfg}}=8$ (`47.06%` clipping); the multi-condition benchmark outputs `[2.7, -2.2]`.
 
 </details>
 
@@ -165,7 +165,7 @@ Here, $u \in [0,1]$ denotes the uniform grid parameter, $s$ is the skew coeffici
 | `2.0` | `[0.000, 0.598, 0.914, 1.015, 1.000]` | `[0.598, 0.316, 0.101, -0.015]` | Terminal reversal |
 
 1. **Reversal interval**: Because $s=2.0 > 1.7519$, the map overshoots to `1.0154` at $u=0.75$ and produces a negative step **`-0.0154`** over $u \in [0.75, 1.00]$.
-2. **CLI compatibility reading (`E05-09`, frozen baseline suite)**: An 8-round cosine unmasking schedule yields mask counts `[100, 98, 92, 83, 71, 56, 38, 20, 0]`, revealing only `8` tokens in the first two rounds versus `38` in the final two.
+2. **CLI compatibility reading (`E05-09`, reference regression suite)**: An 8-round cosine unmasking schedule yields mask counts `[100, 98, 92, 83, 71, 56, 38, 20, 0]`, revealing only `8` tokens in the first two rounds versus `38` in the final two.
 
 </details>
 
@@ -188,7 +188,7 @@ Here, $w_{\mathrm{txt}}$ and $w_{\mathrm{spk}}$ denote independent text and spea
 
 1. **Correct synthesis**: The text shift is $[2.0, 1.0]^\top$ and the speaker shift is $[1.0, 2.5]^\top$, yielding $\tilde{\mathbf{v}}_{\mathrm{dual}} = [-0.5, 0.5]^\top + 2[2, 1]^\top + 1.5[1, 2.5]^\top = \mathbf{[5.00, 6.25]^\top}$.
 2. **Double-counting proof**: Subtracting $\mathbf{v}(\varnothing,\varnothing)$ in the second term adds an extra $w_{\mathrm{spk}}(\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)-\mathbf{v}(\varnothing,\varnothing)) = [3.00, 1.50]^\top$, effectively inflating text weight to $w_{\mathrm{txt}}+w_{\mathrm{spk}}=3.5$ and driving the erroneous velocity to `[8.00, 7.75]`.
-3. **CLI compatibility reading (`E17-03`, frozen baseline suite)**: Without $\sigma$-VAE, closed-loop gain `1.04` causes terminal RMS to diverge to `12.6183`; optimal noise injection drops gain to `0.8353` and stabilizes RMS at `0.0944`.
+3. **CLI compatibility reading (`E17-03`, reference regression suite)**: Without $\sigma$-VAE, closed-loop gain `1.04` causes terminal RMS to diverge to `12.6183`; optimal noise injection drops gain to `0.8353` and stabilizes RMS at `0.0944`.
 
 </details>
 
@@ -211,7 +211,7 @@ Here, $S$ and $K$ denote stride and kernel width, $f_s$ is the sample rate, $f_{
 
 1. **Overlap multiplicity**: For $K=7$ ($3 \nmid 7$), $m[6..11] = \mathbf{[3, 2, 2, 3, 2, 2]}$, injecting a checkerboard hum at $f_{\mathrm{art}} = 24{,}000/3 = \mathbf{8{,}000\ \mathrm{Hz}}$ under `24 kHz` sampling. For $K=6$ ($3 \mid 6$), $m[6..11]$ stays constant at **`[2, 2, 2, 2, 2, 2]`**, removing the artifact.
 2. **Tail buffer**: $L_{\mathrm{tail}} = 2{,}048 - 512 = \mathbf{1{,}536}$ samples, which equals **`64.0 ms`** at `24 kHz`.
-3. **CLI compatibility reading (`E17-04`, frozen baseline suite)**: `VibeVoice` uses total stride `3,200×` and frame rate `7.5 Hz`, giving **`116.51 min`** of `64k`-context endurance (`40,500` frames for `90 min`).
+3. **CLI compatibility reading (`E17-04`, reference regression suite)**: `VibeVoice` uses total stride `3,200×` and frame rate `7.5 Hz`, giving **`116.51 min`** of `64k`-context endurance (`40,500` frames for `90 min`).
 
 </details>
 
@@ -234,7 +234,7 @@ Here, $\sigma_{\tau_{\mathrm{rev}}}$ denotes the diffusion scale, $a > 0$ is the
 
 1. **Few-step distillation contrast**: `IntMeanFlow` replaces explicit Jacobian-vector products (JVPs) with interval-averaged velocities and trains from scratch without a teacher. `Kyutai LSD` applies one-step Lagrangian self-distillation via internal flow consistency, likewise avoiding external teachers and JVP memory overhead for real-time CPU synthesis.
 2. **Singular limit and terminal truncation**: Although the drift factor converges finitely to $a^2/2$ as $\tau_{\mathrm{rev}} \to 0^+$, the opposite endpoint $\tau_{\mathrm{rev}} \to 1^-$ still diverges as $1/(1-\tau_{\mathrm{rev}})$, and injecting stochastic noise on the last step overlays hiss onto unvoiced fricatives. Near-terminal steps therefore switch to deterministic ODE truncation.
-3. **CLI compatibility reading (`E17-07`, frozen baseline suite)**: `VoxCPM2` uses asymmetric encoder/decoder strides `640 / 1,920` (`3.0×`), extends bandwidth by `+16.0 kHz` (`16 → 48 kHz`), and runs at a `6.25 Hz` LM patch rate.
+3. **CLI compatibility reading (`E17-07`, reference regression suite)**: `VoxCPM2` uses asymmetric encoder/decoder strides `640 / 1,920` (`3.0×`), extends bandwidth by `+16.0 kHz` (`16 → 48 kHz`), and runs at a `6.25 Hz` LM patch rate.
 
 </details>
 
@@ -257,7 +257,7 @@ Here, $\sigma_z = \sqrt{\sigma_z^2}$ denotes the latent standard deviation, $a$ 
 
 1. **Stability lower bound**: From $\sigma_z = \sqrt{0.64} = 0.8$, we get $\sigma_{\min} = 0.8\sqrt{0.09} = \mathbf{0.2400}$.
 2. **Corridor feasibility**: At $R_{\min}=1{,}200\ \mathrm{bps}$, $2R_{\min}/(Df_r)=5$, giving $\sigma_{\max} = 0.8/\sqrt{31} = \mathbf{0.1437} < \sigma_{\min}$, so the **corridor is closed**. At $R_{\min}=600\ \mathrm{bps}$, the exponent is `2.5`, yielding $\sigma_{\max} = 0.8/\sqrt{2^{2.5}-1} = \mathbf{0.3707} > \sigma_{\min}$, so the **corridor opens** over `(0.2400, 0.3707]`.
-3. **CLI compatibility reading (`E17-08`, frozen baseline suite)**: At $\tau_{\mathrm{rev}}=0.25$, linear scheduling gives weight `4.0`, whereas cosine scheduling yields mask rate `0.0761` and weight `7.8969`; empirical mask rate `0.4037` closely matches the theoretical `0.40`.
+3. **CLI compatibility reading (`E17-08`, reference regression suite)**: At $\tau_{\mathrm{rev}}=0.25$, linear scheduling gives weight `4.0`, whereas cosine scheduling yields mask rate `0.0761` and weight `7.8969`; empirical mask rate `0.4037` closely matches the theoretical `0.40`.
 
 </details>
 

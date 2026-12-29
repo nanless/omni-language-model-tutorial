@@ -197,7 +197,7 @@ $$
 <details><summary>展开详解与数值验算</summary>
 
 1. **精确解**：$\alpha_{\mathrm{proj}} = 8/4 = \mathbf{2.0}$，$\mathbf{s}_{\mathrm{target}}=[4,0]^\top$，$\mathbf{e}_{\mathrm{noise}}=[0,2]^\top$，正交内积 **`0.0`**，$\mathrm{SI\text{-}SDR}=10\log_{10}4 = \mathbf{6.020600\ dB}$。
-2. **缩放不变**：$10\hat{\mathbf{s}}$ 使分子分母同乘 $100$ 约去，实测误差仅 **`8.0647e-13 dB`**（`invariance_verified = True`）。
+2. **缩放不变**：$10\hat{\mathbf{s}}$ 使分子分母同乘 $100$ 约去，实测浮点漂移处于机器精度级（$< 10^{-12}\ \mathrm{dB}$，`invariance_verified = True`）。
 
 </details>
 

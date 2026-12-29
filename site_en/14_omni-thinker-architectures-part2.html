@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -250,9 +250,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -297,9 +297,9 @@ window.MathJax = {
 <h2 id="sec-14-1">14.1 Landscape of Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</h2>
 <p>From first principles of deployment engineering, every architecture in Part 2 negotiates three quantifiable hard constraints: <strong>resident on-device memory</strong>, <strong>multimodal text degradation (the Modality Tax)</strong>, and <strong>end-to-end causal sliding-window latency</strong>. Two compact equations capture both the text tax and the edge memory ceiling:</p>
 <p id="eq-14-1" class="equation-anchor">$$
-\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + M_{\mathrm{kv}}(f_r, W_{\mathrm{win}}) \tag{14-1}
+\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r, W_{\mathrm{win}}) \tag{14-1}
 $$</p>
-<p>Here, $\Delta_{\mathrm{tax}}$ measures the score shift of the multimodal checkpoint $\theta_{\mathrm{omni}}$ relative to its original text base $\theta_{\mathrm{base}}$ on the same text benchmark—larger negative values indicate worse forgetting, while physically frozen backbones guarantee $\Delta_{\mathrm{tax}} = 0$. The edge footprint $M_{\mathrm{edge}}$ sums resident core LLM weights $M_{\mathrm{core}}$, audio/vision encoder weights $M_{\mathrm{enc}}$, and rolling KV memory $M_{\mathrm{kv}}$ governed by frame rate $f_r$ and window length $W_{\mathrm{win}}$.</p>
+<p>Here, $\Delta_{\mathrm{tax}}$ measures the score shift of the multimodal checkpoint $\theta_{\mathrm{omni}}$ relative to its original text base $\theta_{\mathrm{base}}$ on the same text benchmark—larger negative values indicate worse forgetting, while physically frozen backbones guarantee $\Delta_{\mathrm{tax}} = 0$. The edge footprint $M_{\mathrm{edge}}$ sums resident core LLM weights $M_{\mathrm{core}}$, audio/vision encoder weights $M_{\mathrm{enc}}$, and rolling KV memory $\mathrm{VRAM}_{\mathrm{KV}}$ governed by frame rate $f_r$ and window length $W_{\mathrm{win}}$.</p>
 <figure id="fig-svg_v3_v2_08_thinker_15_landscape" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v2_08_thinker_15_landscape.svg" title="Open full-size figure"><img alt="Figure 14-1 Four-quadrant architectural landscape of the 15 omni-modal understanding backbones by deployment footprint and representation paradigm" src="../figures_en/svg/svg_v3_v2_08_thinker_15_landscape.svg" /></a><figcaption>Figure 14-1 Four-quadrant architectural landscape of the 15 omni-modal understanding backbones by deployment footprint and representation paradigm</figcaption></figure>
 <p><em>Figure 14-1 unifies the flagship Thinker families across Chapters 13 and 14: the horizontal axis spans from <code>&lt;4 GiB</code> mobile devices to multi-GPU 100B+ sparse MoE clusters, while the vertical axis separates continuous-projection / isolated-LoRA designs from discrete and single-stream interleaved paradigms across all 15 flagship Thinkers (including <code>ZONOS3-Small</code>).</em></p>
 <p>Organized around <a class="eq-ref" href="#eq-14-1">Equation (14-1)</a>, the next seven sections follow a tight problem-driven arc. In §14.2, <code>MiniCPM-o 4.5</code> runs single-GPU full-duplex audio-video via <code>10 Hz</code> compression and <code>1 Hz</code> time-division multiplexing. In §14.3, <code>Phi-4-Multimodal</code> locks in zero text degradation using a frozen backbone and isolated <code>MoLoRA</code>. Moving to mobile footprints, §14.4 breaks the <code>2–3 GiB</code> smartphone wall with <code>Gemma 3n/4</code> and <code>LFM2.5 → LFM3-Audio-2B</code>. Turning to interleaved designs, §14.5 and §14.6 trace single-stream and half-duplex lessons across <code>Baichuan-Omni-1.5</code>, <code>MOSS-Speech</code>, <code>GLM-4-Voice</code>, <code>LLaMA-Omni 1/2</code>, and <code>VITA-1.5</code>. Finally, §14.7 pairs <code>DeSTA2.5-Audio</code>, <code>Ultravox</code>, and the offline/realtime <code>Voxtral</code> duo before §14.8 delivers the 15-model master comparison.</p>
@@ -438,7 +438,7 @@ $$</p>
 <li><strong><code>PLE</code> (Per-Layer Embeddings offloaded to CPU RAM)</strong>: Huge multilingual vocabularies (<code>&gt;256K</code> entries) often swallow over half of a small model's total bytes. <code>Gemma 3n</code> factors per-layer token lookup tables into sparse <code>PLE</code> parameters <strong>parked in abundant host CPU RAM</strong>, streaming only the tiny indexed vectors for active tokens onto the GPU or NPU. Resident accelerator memory shrinks to:</li>
 </ol>
 <p id="eq-14-4" class="equation-anchor">$$
-M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + M_{\mathrm{kv}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
+M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
 $$</p>
 <p>Here, $M_{\mathrm{dev}}$ is fast GPU/NPU memory actually occupied on device, $M_{\mathrm{core}}^{\mathrm{quant}}$ is quantized non-embedding core weights (<code>~2B / 4B</code> active in <code>E2B / E4B</code>), $M_{\mathrm{usm}}$ is the compact USM audio encoder, and $M_{\mathrm{ple}}$ is the massive per-layer embedding store offloaded to host RAM.</p>
 <p>Respect two selection boundaries during deployment. First, <strong>variant filtering is critical</strong>: inside the <strong><code>Gemma 4</code> repository, only <code>E2B</code>, <code>E4B</code>, and <code>12B Unified</code> include native audio encoders</strong>—never deploy text-only or vision-only variants for speech tasks. Second, <strong>licensing shifts across generations</strong>: <code>Gemma 3n</code> uses the <code>Gemma Terms of Use</code> behind manual Hugging Face gating (hence excluded from our anonymous specimen pack), whereas <code>Gemma 4</code> moves to permissive <strong>Apache-2.0</strong>.</p>
@@ -623,9 +623,9 @@ $$</p>
 <p>Here, $N_{\mathrm{vox}}^{\mathrm{40m}}$ is total audio tokens for <code>40 min</code> of audio at <code>12.5 Hz</code>, and $D_{\mathrm{delay}}$ is the default acoustic lookahead delay in <code>Voxtral-Mini-4B-Realtime</code> using $\tau_{\mathrm{delay}} = 6$ (<code>default_num_delay_tokens</code> in specimen <code>#18</code>) at $f_r = 12.5\ \mathrm{Hz}$ (<code>80 ms/tok</code>). Because <code>30,000</code> tokens sit comfortably inside a <code>32K</code> slice of its <code>128K</code> window, <code>Voxtral Mini 3B</code> and <code>Small 24B</code> bypass separate ASR pipelines to ingest <code>40</code>-minute meetings directly and emit structured JSON function calls.</p>
 <p>Even more valuable for streaming systems is <code>Voxtral-Mini-4B-Realtime</code>'s <strong>constant-memory rolling KV ceiling</strong>. The encoder caps causal history at <code>sliding_window = 750</code> frames (<code>15 s</code> at <code>50 Hz</code>), while the <code>26</code>-layer LM (<code>8</code> KV heads, <code>head_dim = 128</code>) caps KV cache at <code>sliding_window = 8192</code> (<code>~10.9 min</code> at <code>12.5 Hz</code>). Multiplying in BF16 (<code>2 B</code>) pins down the exact per-stream LM KV ceiling:</p>
 <p id="eq-14-8" class="equation-anchor">$$
-M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
+\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
 $$</p>
-<p>In <a class="eq-ref" href="#eq-14-8">Equation (14-8)</a>, $M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}}$ denotes the exact BF16 LM KV ceiling across a full <code>8,192</code>-step window (<code>2</code> for K/V, <code>26</code> layers, <code>8</code> KV heads, <code>128</code> head dim = <code>104 KiB/tok</code>). Even across an uninterrupted 8-hour broadcast, per-stream LM KV stays strictly flat at <code>832 MiB</code>, while runtime conditioning dials $\tau_{\mathrm{delay}}$ seamlessly across <code>240 ms</code>, <code>480 ms</code>, or <code>960 ms</code> to trade latency for accuracy. Both models share one clear boundary: they specialize in understanding, transcription, and tool calling with <strong>no built-in Talker</strong>, requiring an external streaming TTS for spoken replies.</p>
+<p>In <a class="eq-ref" href="#eq-14-8">Equation (14-8)</a>, $\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}}$ denotes the exact BF16 LM KV ceiling across a full <code>8,192</code>-step window (<code>2</code> for K/V, <code>26</code> layers, <code>8</code> KV heads, <code>128</code> head dim = <code>104 KiB/tok</code>). Even across an uninterrupted 8-hour broadcast, per-stream LM KV stays strictly flat at <code>832 MiB</code>, while runtime conditioning dials $\tau_{\mathrm{delay}}$ seamlessly across <code>240 ms</code>, <code>480 ms</code>, or <code>960 ms</code> to trade latency for accuracy. Both models share one clear boundary: they specialize in understanding, transcription, and tool calling with <strong>no built-in Talker</strong>, requiring an external streaming TTS for spoken replies.</p>
 <p>The table below positions all three pure-understanding open toolkits from §14.7 side by side:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Dimension / DeSTA2.5-Audio)"><table>
 <thead>
@@ -1010,7 +1010,7 @@ Scenario 6 · Long-Audio Understanding (&gt; 10 min Meetings, Lectures, Podcasts
 <hr />
 <h2 id="sec-14-9">14.9 Chapter Review Questions and Practice Exercises</h2>
 <blockquote>
-<p>These exercises cover edge TDM token budgets, isolated-LoRA scaling ratios, offline vs. realtime Voxtral config auditing, modality-tax attribution, and six-scenario architecture selection. Full step-by-step solutions live in Vol.6 workbook <code>ex14</code>.</p>
+<p>These exercises cover edge TDM token budgets, isolated-LoRA scaling ratios, offline vs. realtime Voxtral config auditing, modality-tax attribution, and six-scenario architecture selection. Full step-by-step solutions live in Vol.7 workbook <code>ex14</code>.</p>
 </blockquote>
 <ul>
 <li><a id="q-e14-01"></a><strong><code>E14-01</code> (<code>MiniCPM-o 4.5</code> TDM budget and lookahead audit)</strong>: Inspect <a href="../assets/configs/specimens/05_minicpm_o_4_5_config.json"><code>05_minicpm_o_4_5_config.json</code></a> using <code>audio_pool_step</code>, <code>query_num</code>, <code>max_position_embeddings</code>, and <code>s3_stream_prelook_size</code>. Calculate: (1) the compressed audio frame rate and total tokens per <code>1 Hz</code> slice; (2) the maximum continuous audio-video duration fitting inside the native context window; (3) why its synthesis stack cannot be labeled "zero-lookahead strictly causal streaming."</li>
@@ -1033,7 +1033,7 @@ Scenario 6 · Long-Audio Understanding (&gt; 10 min Meetings, Lectures, Podcasts
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_omni-thinker-architectures-part1.html">← Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

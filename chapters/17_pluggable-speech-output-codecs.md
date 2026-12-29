@@ -341,10 +341,14 @@ $$
 
 为了不把编解码器发展史写成一堆互不关联的型号简历，我们用一条贯穿始终的技术主线——**“如何同时破解低码率清晰度、码本熵坍塌与语义-声学耦合冲突”**——把 2021～2026 年的代表系统收束为四代演进，并直接打开仓库中的两份真实模型配置标本（`#08` Kyutai Mimi 与 `#19` Qwen3-TTS-12Hz）逐项核对工程参数：
 
-1. **第一代奠基 · 因果 RVQ 与抗坍塌（`SoundStream` `2107.03312` / `EnCodec` `2210.13438` → `DAC` `2306.06546`）**：`SoundStream` 与 `EnCodec` 用因果 SEANet 卷积配多层 RVQ 和量化器随机丢弃建立了流式神经音频压缩的基线；随后 **`DAC`**（Descript Audio Codec）针对 EnCodec 在高维码本中普遍出现的死码坍塌，引入**低维投影 + $\ell_2$ 向量归一化**与周期 **Snake 激活**，把高码率重构的码本利用率拉近 `100%`，奠定了高保真声学重建底座。
+1. **第一代奠基 · 因果 RVQ 与抗坍塌（`SoundStream` `2107.03312` / `EnCodec` `2210.13438` → `DAC` `2306.06546`）**：`SoundStream` 与 `EnCodec` 用因果 SEANet 卷积配多层 RVQ 和量化器随机丢弃建立了流式神经音频压缩的基线；随后 **`DAC`**（Descript Audio Codec，见图 17-PF-97）针对 EnCodec 在高维码本中普遍出现的死码坍塌，引入**低维投影 + $\ell_2$ 向量归一化**与周期 **Snake 激活**，把高码率重构的码本利用率拉近 `100%`，奠定了高保真声学重建底座。
 2. **第二代语义-声学显式解耦（`SpeechTokenizer` `2308.16692` → `Mimi` `2410.00037`）**：纯声学 RVQ 虽能把声音还原得很像，却把“说了什么词”和“说话人音色”混杂在所有层里，语言模型极难学习。**`SpeechTokenizer`** 率先将 RVQ 第 1 层向自监督语义模型（HuBERT）蒸馏，让第 1 层专注语言内容，第 2～8 层专注残差声学与音色（见图 17-10 Tier-1 原图 `PF-98`）。Kyutai 的 **`Mimi`**（[Moshi/Mimi 原图](../figures/papers/tier2/PF-04.png)）进一步将这一思想因果化并引入 **Split-RVQ**：把 1 层语义码本（向 WavLM 蒸馏）与剩余声学 RVQ 支路在潜空间显式分叉后再求和，并搭配 8 层因果 Transformer 瓶颈上下文，把 `24 kHz` 人声压至 **`12.5 Hz / 1.1 kbps`**（8 码本），成为原生全双工对话的标杆底座。
 3. **第三代低帧率双流协同与极简单码本（`DualCodec` `2505.13000` / `FocalCodec` `2502.04465` / `X-Codec 2.0` `2601.20185` / `Qwen3-TTS-12Hz` `2601.15621`）**：低帧率下语义蒸馏与声学保真极易打架。**`DualCodec`**（[DualCodec 原图](../figures/papers/tier2/PF-99.png)）在 `12.5 Hz` 下以双流架构显式分离语义与声学路径；**`FocalCodec`**（[FocalCodec 原图](../figures/papers/tier2/PF-132.png)）及其因果流式版 **`FocalCodec-Stream`**（`arXiv:2509.16195`）用焦点调制网络配单码本二值球面量化（BSQ）把码率压至 `0.16～0.80 kbps`（类似极低率流式代表还有 **`ZipCodec`** `arXiv:2609.11642` 的 `6.25 Hz / 0.80 kbps` 与解耦单流 **`Kanade`** `arXiv:2602.00594`）；**`X-Codec 2.0`** 与 `WavTokenizer`（Ji 等，2024）探索用大词表单码本（如 `25 Hz / 24 kHz` 65,536 级 FSQ）把多码本拍平为一维序列；**`Qwen3-TTS-12Hz`** 则在 `12.5 Hz` 上用 16 层紧凑码本配合 5 层 Code Predictor 与单步因果声码器，在零前瞻下实现 sub-100 ms 级高质量流式起播。
 4. **第四代大一统音频基座扩展（`MOSS-Audio-Tokenizer` `2602.10934`）**：面向未来统一音频基座，**`MOSS-Audio-Tokenizer`（v1 / v2 / Nano 家族）**（[MOSS-Audio-Tokenizer 原图](../figures/papers/tier2/PF-130.png)）采用纯 Transformer 因果编码器-解码器框架并抛弃外部预训练 SSL 教师依赖，按大参数与大规模语料直接遵循 Scaling Law 扩展音频 Tokenizer（从云端高保真大模型覆盖到端侧轻量 `Nano` 变体），验证了“同构纯 Transformer 音频 Tokenizer 可随算力与数据单调提升语义理解与声学重建上限”。
+
+![图 17-PF-97：Descript Audio Codec（DAC，Kumar et al., 2023, arXiv:2306.06546, Fig. 1, CC BY 4.0）各 RVQ 码本层香农熵与 EnCodec 码本坍塌对比原图](../figures/papers/tier1/PF-97.png)
+
+*图 17-PF-97 采编自原论文（Kumar et al., 2023, `arXiv:2306.06546`, Fig. 1；许可协议 `CC BY 4.0`）。横轴为 RVQ 码本层号，纵轴为码本香农熵（`bits`，1024 码表上限 `10.0 bits`）：`EnCodec`（绿虚线）从第 6 层起单调滑坡至 `8.74 bits`，而 `DAC`（橙/蓝实线）凭借低维分解投影与 $\ell_2$ 归一化在全部码本层稳守 `~9.95 bits` 满熵利用，实证破解深层死码坍塌。*
 
 ![图 17-10：SpeechTokenizer（arXiv:2308.16692, CC BY-SA 4.0）统一语义-声学层级解耦架构原图](../figures/papers/tier1/PF-98.png)
 

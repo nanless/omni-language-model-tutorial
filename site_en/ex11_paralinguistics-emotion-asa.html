@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -433,9 +433,9 @@ $$</p>
 <p><strong>Type</strong>: T1 Warm-Up · Exact Algorithm | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E20-05 --trace</code></p>
 <p><strong>Problem</strong>: Fixed downstream BCI latencies comprise encoder <code>28 ms</code>, transducer <code>22 ms</code>, vocoder <code>45 ms</code>, and playback buffer <code>35 ms</code>. Compare first-audio latency and speedup across <code>80 ms</code> streaming, <code>500 ms</code> sliding window, and <code>3,500 ms</code> full-utterance batching, plus serial $\mathrm{RTF}_{\mathrm{causal}}$ at <code>80 ms</code>.</p>
 <p id="eq-S11-5" class="equation-anchor">$$
-L_{\mathrm{E2E}} = T_{\mathrm{chunk}} + t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}} + t_{\mathrm{play}}, \qquad \mathrm{RTF}_{\mathrm{causal}} = \frac{t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}}}{T_{\mathrm{hop}}} \tag{S11-5}
+L_{\mathrm{E2E}} = T_{\mathrm{chunk}} + t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}} + t_{\mathrm{play}}, \qquad \mathrm{RTF}_{\mathrm{causal}} = \frac{t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}}}{D_{\mathrm{hop}}} \tag{S11-5}
 $$</p>
-<p>Here, $T_{\mathrm{chunk}}$ denotes initial chunk acquisition wait, $T_{\mathrm{hop}}$ is steady-state hop size, and $t_{\mathrm{enc}}, t_{\mathrm{trans}}, t_{\mathrm{voc}}, t_{\mathrm{play}}$ are downstream stage latencies.</p>
+<p>Here, $T_{\mathrm{chunk}}$ denotes initial chunk acquisition wait, $D_{\mathrm{hop}}$ is steady-state hop size, and $t_{\mathrm{enc}}, t_{\mathrm{trans}}, t_{\mathrm{voc}}, t_{\mathrm{play}}$ are downstream stage latencies.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Worked Solution and Numerical Verification</summary>
 <p>Fixed downstream stages sum to <strong><code>130.0 ms</code></strong>. Full-utterance batching takes <strong><code>3,630.0 ms</code></strong> (<code>726.0×</code> the <code>5 ms</code> hearing-aid threshold); <code>500 ms</code> windowing takes <code>630.0 ms</code> (<code>5.76×</code> faster); <code>80 ms</code> causal streaming reaches <strong><code>210.0 ms</code></strong> (<strong><code>17.29×</code></strong> faster, <code>42.0×</code> the hearing-aid line). Serial $\mathrm{RTF}_{\mathrm{causal}} = 95 / 80 = \mathbf{1.1875} > 1$, so steady-state execution requires 3-stage pipelining (slowest stage <code>45 ms &lt; 80 ms</code>, preventing backlog).</p>
@@ -523,7 +523,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex10_general-audio-sed-music-lalm.html">← Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

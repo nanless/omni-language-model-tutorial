@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -247,9 +247,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -794,10 +794,10 @@ $$</p>
 \begin{aligned}
 \widehat{\mathbf{X}}_{\mathrm{sym}} &= \Delta_{\mathrm{sym}}\,\mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{sym}}} \right\rceil, -q_{\max}, q_{\max}\right), \qquad
 \widehat{\mathbf{X}}_{\mathrm{asym}} = \Delta_{\mathrm{asym}}\!\left[\mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{asym}}} \right\rceil + z_p, 0, 2^B - 1\right) - z_p\right], \\
-\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \approx 6\,B + 5 - \mathrm{CF}_{\mathrm{dB}}
+\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \approx 6.02\,B + 4.77 - \mathrm{CF}_{\mathrm{dB}}
 \end{aligned} \tag{22-12}
 $$</p>
-<p>Here, $\Delta_{\mathrm{sym}} = \max|\mathbf{X}| / (2^{B-1} - 1)$ and $\Delta_{\mathrm{asym}} = (x_{\max} - x_{\min}) / (2^B - 1)$ denote symmetric and asymmetric step sizes, $z_p$ is integer zero-point, $\mathrm{SQNR}_{\mathrm{dB}}$ is quantization signal-to-noise ratio, and $\mathrm{CF}_{\mathrm{dB}}$ represents signal crest factor. That five-second rule explains why speech resists low bits: a sine wave ($\mathrm{CF}_{\mathrm{dB}} \approx 3\ \mathrm{dB}$) reaches $48 + 5 - 3 = \mathbf{50\ \mathrm{dB}}$ at 8-bit (<code>toy10</code> measures <code>49.95 dB</code> vs <code>49.92 dB</code> theory), whereas real speech mixes loud vowels with faint fricatives ($\mathrm{CF}_{\mathrm{dB}} = \mathbf{12\text{–}18\ \mathrm{dB}}$), crashing INT4 ($B = 4$) to $24 + 5 - 18 = \mathbf{11\ \mathrm{dB}}$!</p>
+<p>Here, $\Delta_{\mathrm{sym}} = \max|\mathbf{X}| / (2^{B-1} - 1)$ and $\Delta_{\mathrm{asym}} = (x_{\max} - x_{\min}) / (2^B - 1)$ denote symmetric and asymmetric step sizes, $z_p$ is integer zero-point, $\mathrm{SQNR}_{\mathrm{dB}}$ is quantization signal-to-noise ratio, and $\mathrm{CF}_{\mathrm{dB}}$ represents signal crest factor (remembered as the quick engineering rule of thumb <code>6B + 5 - CF</code>). That five-second rule explains why speech resists low bits: a sine wave ($\mathrm{CF}_{\mathrm{dB}} \approx 3\ \mathrm{dB}$) reaches $48 + 5 - 3 = \mathbf{50\ \mathrm{dB}}$ at 8-bit (<code>toy10</code> measures <code>49.95 dB</code> vs <code>49.92 dB</code> theory), whereas real speech mixes loud vowels with faint fricatives ($\mathrm{CF}_{\mathrm{dB}} = \mathbf{12\text{–}18\ \mathrm{dB}}$), crashing INT4 ($B = 4$) to $24 + 5 - 18 = \mathbf{11\ \mathrm{dB}}$!</p>
 <p>Equally decisive is loss curvature (Hessian trace $\bar{H}_l$), which varies by a thousandfold across modules: redundant middle LLM layers resemble flat pasture, while final vocoder blocks driving $1920\times$ upsampling to a <code>24 kHz</code> waveform stand on a sheer cliff. Since every added bit cuts quantization variance by <code>4×</code> ($\Delta\mathcal{L}_l \propto \bar{H}_l \cdot 4^{-B_l}$), optimal allocation under average bit budget $\bar{B}$ always shifts bits from flat LLM layers to cliff-edge vocoder tails (replacing uniform <code>[8,8,8,8]</code> with <code>[4,4,8,16]</code> at the same 8-bit average cuts total distortion <code>1.89×</code>):</p>
 <p id="eq-22-13" class="equation-anchor">$$
 \min_{\{B_l\}} \sum_{l=1}^{L_{\mathrm{lyr}}} \Delta\mathcal{L}_l(B_l) \qquad \text{s.t.}\qquad \frac{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l B_l}{\sum_{l=1}^{L_{\mathrm{lyr}}} N_l} \le \bar{B} \tag{22-13}
@@ -1116,7 +1116,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_voice-agents-frameworks-edge-cases.html">← Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

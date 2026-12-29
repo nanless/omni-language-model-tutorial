@@ -850,7 +850,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/15_evaluation-benchmarks-selection.html" data-site-page="15_evaluation-benchmarks-selection.html" data-i18n="backCh15">返回第 15 章 · 评测红线与选型 →</a>
+      <a href="../../../site/31_eval-principles-anti-shortcuts.html" data-site-page="31_eval-principles-anti-shortcuts.html" data-i18n="backCh15">返回第 31 章 · 评测原则与四大红线 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false">暗黑模式</button>
@@ -861,8 +861,8 @@
   <header class="hero">
     <div class="hero-badges">
       <span class="tier-badge" id="tierBadge" data-i18n="tierBadge">[Tier A · 真实 Levenshtein DP 对齐核]</span>
-      <span class="chapter-badge" data-i18n="chBadge">Sim-12 · 第 15 章 §15.3 评测红线微模拟器</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch15）</span>
+      <span class="chapter-badge" data-i18n="chBadge">Sim-12 · 第 31 章评测红线微模拟器</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch31）</span>
     </div>
     <h1 data-i18n="title">为什么同一段录音，不同论文能报出差一倍的 WER？</h1>
     <p class="hero-sub" data-i18n="subtitle">拨动下方 6 枚文本归一化开关，或直接编辑参考文本与模型转写，用真实 Levenshtein 动态规划对齐引擎实时拆解 WER、CER 与中英混合 MER 的误差来源，一眼看穿榜单“格式刷分”与“单边归一化”陷阱。</p>
@@ -1090,7 +1090,7 @@
       <div id="dpMatrixWrap" class="dp-scroll"></div>
     </details>
 
-    <p class="foot-note" data-i18n="footNote">口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch15）保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。MER 口径提示：全部关闭归一化时默认区分拉丁大小写（默认预设得 61.54%），开启「1. 大小写折叠」后即与 Python compute_mer() 默认口径（46.15%）一致。离线纯前端运行，零外部依赖。</p>
+    <p class="foot-note" data-i18n="footNote">口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch31）保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。MER 口径提示：全部关闭归一化时默认区分拉丁大小写（默认预设得 61.54%），开启「1. 大小写折叠」后即与 Python compute_mer() 默认口径（46.15%）一致。离线纯前端运行，零外部依赖。</p>
   </section>
 </main>
 
@@ -1729,13 +1729,13 @@ const Sim12Kernel = (function () {
     zh: {
       pageTitle: "Sim-12 · 中英混说 WER / CER / MER 归一化陷阱真编辑距离 Diff",
       backHome: "← 中文课程站",
-      backCh15: "返回第 15 章 · 评测红线与选型 →",
+      backCh15: "返回第 31 章 · 评测原则与四大红线 →",
       themeLight: "浅色模式",
       themeDark: "暗黑模式",
       langBtn: "English",
       tierBadge: "[Tier A · 真实 Levenshtein DP 对齐核]",
-      chBadge: "Sim-12 · 第 15 章 §15.3 评测红线微模拟器",
-      tierMeta: "对齐 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch15）",
+      chBadge: "Sim-12 · 第 31 章评测红线微模拟器",
+      tierMeta: "对齐 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch31）",
       title: "为什么同一段录音，不同论文能报出差一倍的 WER？",
       subtitle: "拨动下方 6 枚文本归一化开关，或直接编辑参考文本与模型转写，用真实 Levenshtein 动态规划对齐引擎实时拆解 WER、CER 与中英混合 MER 的误差来源，一眼看穿榜单“格式刷分”与“单边归一化”陷阱。",
       guideTitle: "30 秒上手：分清“真听错”与“格式口径差”",
@@ -1792,7 +1792,7 @@ const Sim12Kernel = (function () {
       legI: "插入 I（转写多吐）",
       rawDiffSummary: "展开对照：未归一化（全部关闭）时的原始对齐路径",
       dpMatrixSummary: "展开透明内核：查看当前粒度的 Levenshtein DP 代价表 D(i, j) 与最优回溯路径",
-      footNote: "口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch15）保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。MER 口径提示：全部关闭归一化时默认区分拉丁大小写（默认预设得 61.54%），开启「1. 大小写折叠」后即与 Python compute_mer() 默认口径（46.15%）一致。离线纯前端运行，零外部依赖。",
+      footNote: "口径说明：本模拟器核心算法与教材 codes/chapters/ch14/core/text_normalization.py（历史目录 ch14→Ch31）保持一致（Wagner-Fischer 最小编辑距离 DP，确定性平局回溯优先级 S ≤ D ≤ I，严格满足守恒律 N_C + N_S + N_D = N）。MER 口径提示：全部关闭归一化时默认区分拉丁大小写（默认预设得 61.54%），开启「1. 大小写折叠」后即与 Python compute_mer() 默认口径（46.15%）一致。离线纯前端运行，零外部依赖。",
       emptyStr: "（空）",
       charUnit: "字",
       tokUnit: "词",
@@ -1809,13 +1809,13 @@ const Sim12Kernel = (function () {
     en: {
       pageTitle: "Sim-12 · Code-Switching WER / CER / MER Normalization Traps & Levenshtein Diff",
       backHome: "← English Site",
-      backCh15: "Back to Ch 15 · Evaluation Red Lines →",
+      backCh15: "Back to Ch 31 · Evaluation Principles & Red Lines →",
       themeLight: "Light Mode",
       themeDark: "Dark Mode",
       langBtn: "中文",
       tierBadge: "[Tier A · Exact Levenshtein DP Alignment Kernel]",
-      chBadge: "Sim-12 · Ch 15 §15.3 Evaluation Red Lines Micro-Sim",
-      tierMeta: "Aligned with codes/chapters/ch14/core/text_normalization.py (legacy dir ch14→Ch15)",
+      chBadge: "Sim-12 · Ch 31 Evaluation Red Lines Micro-Sim",
+      tierMeta: "Aligned with codes/chapters/ch14/core/text_normalization.py (legacy dir ch14→Ch31)",
       title: "Why Can Two Papers Report 2× Different WER on the Same Recording?",
       subtitle: "Toggle the 6 text normalizer switches below or edit Reference/Hypothesis freely. Our exact Wagner-Fischer Levenshtein DP kernel decomposes WER, CER, and bilingual MER in real time—exposing leaderboard formatting inflation and one-sided normalizer bugs.",
       guideTitle: "30-Second Walkthrough: Separate True ASR Errors from Format Drift",
@@ -1872,7 +1872,7 @@ const Sim12Kernel = (function () {
       legI: "Insertion I (Extra Hyp)",
       rawDiffSummary: "Compare: Raw Unnormalized Alignment (All Switches Off)",
       dpMatrixSummary: "Inspect Kernel: Exact Levenshtein DP Table D(i, j) & Optimal Backtrack Path",
-      footNote: "Parity note: Exact Wagner-Fischer DP kernel aligned with codes/chapters/ch14/core/text_normalization.py (legacy dir ch14→Ch15; deterministic tie-break S ≤ D ≤ I, invariant N_C + N_S + N_D = N). MER note: with all switches off, Latin casing stays case-sensitive (61.54% on the default preset); enabling '1. Case Folding' matches Python compute_mer() default (46.15%). Zero CDN, runs fully offline.",
+      footNote: "Parity note: Exact Wagner-Fischer DP kernel aligned with codes/chapters/ch14/core/text_normalization.py (legacy dir ch14→Ch31; deterministic tie-break S ≤ D ≤ I, invariant N_C + N_S + N_D = N). MER note: with all switches off, Latin casing stays case-sensitive (61.54% on the default preset); enabling '1. Case Folding' matches Python compute_mer() default (46.15%). Zero CDN, runs fully offline.",
       emptyStr: "(empty)",
       charUnit: "chars",
       tokUnit: "words",
@@ -2171,10 +2171,10 @@ const Sim12Kernel = (function () {
       const deltaWerPp = (curEval.wer.error_rate - rawEval.wer.error_rate) * 100;
       box.className = "diag-box is-alert";
       box.textContent = isEn
-        ? "One-sided normalizer trap active (Ch 15 §15.3.2 Trap #4): Hypothesis was normalized with " + activeCount +
+        ? "One-sided normalizer trap active (Ch 31 Trap #4): Hypothesis was normalized with " + activeCount +
           " rule(s) while Reference stayed raw. WER shifted by " + (deltaWerPp >= 0 ? "+" : "") + deltaWerPp.toFixed(2) +
           " pp (to " + (curEval.wer.error_rate * 100).toFixed(2) + "%). Always run the exact same normalizer script on both sides."
-        : "单边归一化陷阱已触发（对应第 15 章 §15.3.2 陷阱 #4）：仅对模型转写应用了 " + activeCount +
+        : "单边归一化陷阱已触发（对应第 31 章陷阱 #4）：仅对模型转写应用了 " + activeCount +
           " 项规则，参考真值保持原样，导致 WER 相对原始口径变化 " + (deltaWerPp >= 0 ? "+" : "") + deltaWerPp.toFixed(2) +
           " pp（当前 " + (curEval.wer.error_rate * 100).toFixed(2) + "%）。工程评测铁律：参考与假设必须双边锁定同一脚本与版本。";
       return;

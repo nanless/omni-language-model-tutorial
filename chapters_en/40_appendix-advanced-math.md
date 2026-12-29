@@ -272,30 +272,30 @@ Here, $\mathcal{L}_{\mathrm{NELBO}}(\theta)$ denotes the negative log-likelihood
 
 ### C.2.2 Theorem C-N4: VRPO Antithetic ELBO Variance Reduction and Jensen Bias Convergence Rate
 
-**Problem Motivation** (continuing [Chapter 35 §35.4.3](35_elective-modern-acoustic-generation.md#sec-35-4-3)): To match the notation of Chapter 35 §35.4.3, this subsection aliases discrete masking time as $\tau_{\mathrm{rev}} \equiv \tau_{\mathrm{mask}} \in [\varepsilon_\tau, 1]$. Because discrete diffusion lacks an exact autoregressive likelihood, LLaDA 1.5 (`arXiv:2505.19223`) and DIFFA-2 (`arXiv:2601.23161`) approximate the preference margin $\hat{\Delta}$ via Monte Carlo ELBO. Since the DPO loss $f(z)=-\ln\operatorname{sigmoid}(z)$ is strictly convex, estimator variance inflates expected loss via Jensen's inequality; meanwhile, sampling time must be truncated to $[\varepsilon_\tau, 1]$ (typically `0.02`) so that the second moment of $1/\tau_{\mathrm{rev}}$ stays finite.
+**Problem Motivation** (continuing [Chapter 35 §35.4.3](35_elective-modern-acoustic-generation.md#sec-35-4-3)): Because discrete diffusion lacks an exact autoregressive likelihood, LLaDA 1.5 (`arXiv:2505.19223`) and DIFFA-2 (`arXiv:2601.23161`) approximate the preference margin $\hat{\Delta}$ via Monte Carlo ELBO. Since the DPO loss $f(z)=-\ln\operatorname{sigmoid}(z)$ is strictly convex, estimator variance inflates expected loss via Jensen's inequality; meanwhile, discrete masking time must be truncated to $\tau_{\mathrm{mask}} \in [\varepsilon_\tau, 1]$ (typically `0.02`) so that the second moment of $1/\tau_{\mathrm{mask}}$ stays finite.
 
-**Theorem (Theorem C-N4)**: Let a single ELBO draw $Z(\tau_{\mathrm{rev}}, \mathbf{u})$ have conditional mean $\mu(\tau_{\mathrm{rev}})$ and conditional variance $v(\tau_{\mathrm{rev}})$ under a fixed total forward-pass budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$ with even $N_{\mathrm{mc}}$.
+**Theorem (Theorem C-N4)**: Let a single ELBO draw $Z(\tau_{\mathrm{mask}}, \mathbf{u})$ have conditional mean $\mu(\tau_{\mathrm{mask}})$ and conditional variance $v(\tau_{\mathrm{mask}})$ under a fixed total forward-pass budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$ with even $N_{\mathrm{mc}}$.
 
-1. **Law-of-Total-Variance Optimal Budget Allocation ($n_{\mathrm{mask}}=1$)**: Expanding the variance of the nested sample average $\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}$ by the law of total variance gives:
+1. **Law-of-Total-Variance Optimal Budget Allocation ($n_{\mathrm{mask}}=1$)**: Expanding the variance of the nested sample average $\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}$ by the law of total variance gives:
 
 $$
-\operatorname{Var}\!\left(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\right) = \frac{\operatorname{Var}_{\tau_{\mathrm{rev}}}\!\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\!\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{C-19}
+\operatorname{Var}\!\left(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\right) = \frac{\operatorname{Var}_{\tau_{\mathrm{mask}}}\!\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\!\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}} \tag{C-19}
 $$
 
-Here, the second term is invariant for any fixed total budget $N_{\mathrm{mc}}$, whereas the first term decreases strictly with $n_{\tau_{\mathrm{rev}}}$. Consequently, the unique variance-minimizing allocation is $n_{\mathrm{mask}}=1$ and $n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}$, dedicating every forward pass to a distinct time step.
+Here, the second term is invariant for any fixed total budget $N_{\mathrm{mc}}$, whereas the first term decreases strictly with $n_{\tau_{\mathrm{mask}}}$. Consequently, the unique variance-minimizing allocation is $n_{\mathrm{mask}}=1$ and $n_{\tau_{\mathrm{mask}}}=N_{\mathrm{mc}}$, dedicating every forward pass to a distinct time step.
 
-2. **Negative Covariance Under Mirrored Time** ($\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$): Let $\tau_{\mathrm{rev}} \sim \mathcal{U}[\varepsilon_\tau, 1]$. The reflected variable $\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$ shares the exact same marginal distribution $\mathcal{U}[\varepsilon_\tau, 1]$, preserving strict unbiasedness. For any monotone function $h(\tau_{\mathrm{rev}})$ and i.i.d. copies $U, V \sim \mathcal{U}[\varepsilon_\tau, 1]$, the differences $h(U)-h(V)$ and $h(1+\varepsilon_\tau-U)-h(1+\varepsilon_\tau-V)$ always carry opposite signs (or vanish). Expanding the expectation of their product establishes Chebyshev's negative-covariance theorem:
+2. **Negative Covariance Under Mirrored Time** ($\tau'_{\mathrm{mask}} = 1 + \varepsilon_\tau - \tau_{\mathrm{mask}}$): Let $\tau_{\mathrm{mask}} \sim \mathcal{U}[\varepsilon_\tau, 1]$. The reflected variable $\tau'_{\mathrm{mask}} = 1 + \varepsilon_\tau - \tau_{\mathrm{mask}}$ shares the exact same marginal distribution $\mathcal{U}[\varepsilon_\tau, 1]$, preserving strict unbiasedness. For any monotone function $h(\tau_{\mathrm{mask}})$ and i.i.d. copies $U, V \sim \mathcal{U}[\varepsilon_\tau, 1]$, the differences $h(U)-h(V)$ and $h(1+\varepsilon_\tau-U)-h(1+\varepsilon_\tau-V)$ always carry opposite signs (or vanish). Expanding the expectation of their product establishes Chebyshev's negative-covariance theorem:
 
 $$
 \begin{aligned}
 0 &\ge \mathbb{E}\!\Bigl[\bigl(h(U) - h(V)\bigr)\bigl(h(1+\varepsilon_\tau - U) - h(1+\varepsilon_\tau - V)\bigr)\Bigr] \\
-&= 2\,\operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \implies \operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \le 0.
+&= 2\,\operatorname{Cov}\!\bigl(h(\tau_{\mathrm{mask}}),\, h(\tau'_{\mathrm{mask}})\bigr) \implies \operatorname{Cov}\!\bigl(h(\tau_{\mathrm{mask}}),\, h(\tau'_{\mathrm{mask}})\bigr) \le 0.
 \end{aligned} \tag{C-20}
 $$
 
 Here, whenever $h$ is strictly monotone and non-constant on $[\varepsilon_\tau, 1]$, the inequality is strict ($\operatorname{Cov} < 0$, correlation $\rho < 0$); for any linear $h$, equality holds with $\rho = -1$ and variance collapses to zero.
 
-3. **Closed-Form Variance Reduction for Antithetic Averaging**: Form a single antithetic pair $\hat{L}_{\mathrm{anti}}^{(1)}=\frac{1}{2}(h(\tau_{\mathrm{rev}})+h(\tau'_{\mathrm{rev}}))$ and average $N_{\mathrm{mc}}/2$ independent pairs into $\hat{L}_{\mathrm{anti}}$ (while sharing time steps and complementary masks $\mathbf{1}-\mathbf{u}$ across the preference gap $h=g_w-g_l$):
+3. **Closed-Form Variance Reduction for Antithetic Averaging**: Form a single antithetic pair $\hat{L}_{\mathrm{anti}}^{(1)}=\frac{1}{2}(h(\tau_{\mathrm{mask}})+h(\tau'_{\mathrm{mask}}))$ and average $N_{\mathrm{mc}}/2$ independent pairs into $\hat{L}_{\mathrm{anti}}$ (while sharing time steps and complementary masks $\mathbf{1}-\mathbf{u}$ across the preference gap $h=g_w-g_l$):
 
 $$
 \begin{aligned}
@@ -315,7 +315,7 @@ $$
 
 Here, $\xi$ lies between $z_0$ and $\beta_{\mathrm{DPO}}\hat{\Delta}$. Positive Jensen bias therefore decays at $O(1/N_{\mathrm{mc}})$ with the same $(1+\rho)$ compression factor; on the Chapter 35 $N_{\mathrm{mc}}=8$ benchmark, bias drops from `0.0230` to `0.0036` (a **`6.4×`** debiasing gain).
 
-| Sampling Strategy ($K=2$, True Value `+0.40`) | Winner Times $\tau_{\mathrm{rev}}^{(w)}$ | Loser Times $\tau_{\mathrm{rev}}^{(l)}$ | Estimated Margin $\widehat{\Delta}$ | Error vs True Value |
+| Sampling Strategy ($K=2$, True Value `+0.40`) | Winner Times $\tau_{\mathrm{mask}}^{(w)}$ | Loser Times $\tau_{\mathrm{mask}}^{(l)}$ | Estimated Margin $\widehat{\Delta}$ | Error vs True Value |
 |---|---|---|---|---|
 | Independent random draws | $(0.20,\ 0.85)$ | $(0.70,\ 0.15)$ | $+0.2925$ | $-0.1075$ |
 | Shared times (unpaired) | $(0.20,\ 0.85)$ | $(0.20,\ 0.85)$ | $+0.4025$ | $+0.0025$ |
@@ -333,7 +333,7 @@ $$
 D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right) = \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) = \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}\right) \ge 0 \tag{C-23}
 $$
 
-Here, $\mathcal{I}(\cdot)$ denotes conditional total correlation and $H(\cdot)$ is Shannon entropy; for single-token unmasking ($|\mathcal{U}|=1$), total correlation vanishes. **VRPO Failure Boundary**: If $h(\tau_{\mathrm{rev}})$ is even-symmetric about the midpoint (such as $(\tau_{\mathrm{rev}}-0.5)^2$), mirrored points yield identical values with $\rho=+1$, doubling variance (`2×`); production jobs must verify empirical $\rho < 0$ before enabling antithetic pairing.
+Here, $\mathcal{I}(\cdot)$ denotes conditional total correlation and $H(\cdot)$ is Shannon entropy; for single-token unmasking ($|\mathcal{U}|=1$), total correlation vanishes. **VRPO Failure Boundary**: If $h(\tau_{\mathrm{mask}})$ is even-symmetric about the midpoint (such as $(\tau_{\mathrm{mask}}-0.5)^2$), mirrored points yield identical values with $\rho=+1$, doubling variance (`2×`); production jobs must verify empirical $\rho < 0$ before enabling antithetic pairing.
 
 <a name="sec-c-2-3"></a>
 
@@ -858,7 +858,7 @@ The book's advanced equations converge along three unifying threads. First, orth
 
 <a id="q-e38-02"></a>
 
-2. **`E38-02` (Absorbing ELBO, VRPO Jensen Convergence, and Bimodal OT-CFM · §C.2 / `C-N4` / `C-N6`)**: (1) Under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$, prove from Eq. `(C-18)` why the $1/\tau_{\mathrm{mask}}$ weight does not make the integral diverge. (2) Construct a function even-symmetric about $\tau_{\mathrm{rev}}=0.5$ to verify that antithetic pairing yields $\rho=+1$ and doubles variance. (3) For $\mu=\pm 2$, $\sigma_0=1$, and $\sigma_1=0$, evaluate the marginal velocity at $(\tau=0.5, x=0.5)$ via Eq. `(C-24)` and prove that single-step Heun error vanishes on $x'(\tau)=2\tau$. See [`E38-02`](../exercises_en/ex38_appendix-advanced-math.md#e38-02) for full solutions.
+2. **`E38-02` (Absorbing ELBO, VRPO Jensen Convergence, and Bimodal OT-CFM · §C.2 / `C-N4` / `C-N6`)**: (1) Under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$, prove from Eq. `(C-18)` why the $1/\tau_{\mathrm{mask}}$ weight does not make the integral diverge. (2) Construct a function even-symmetric about $\tau_{\mathrm{mask}}=0.5$ to verify that antithetic pairing yields $\rho=+1$ and doubles variance. (3) For $\mu=\pm 2$, $\sigma_0=1$, and $\sigma_1=0$, evaluate the marginal velocity at $(\tau=0.5, x=0.5)$ via Eq. `(C-24)` and prove that single-step Heun error vanishes on $x'(\tau)=2\tau$. See [`E38-02`](../exercises_en/ex38_appendix-advanced-math.md#e38-02) for full solutions.
 
 <a id="q-e38-03"></a>
 

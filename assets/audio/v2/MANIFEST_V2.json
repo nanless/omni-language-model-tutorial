@@ -53,6 +53,7 @@
     {
       "id": "hero_cafe_noise_3200ms",
       "path": "assets/audio/v2/hero/hero_cafe_noise_3200ms.wav",
+      "asset_role": "source_stem",
       "provenance_tier": "real_derived_dsp",
       "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Restaurant_ambience.ogg",
       "license": "Public Domain",

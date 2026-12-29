@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -233,9 +233,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -491,10 +491,10 @@ $$</p>
 <p>Here, $M_{\mathrm{ft}}$ is the single-GPU memory range for lightweight parameter-efficient fine-tuning, where base model weights stay frozen and only small adapter layers (<code>&lt; 1%</code> of parameters) are trained. Pairing quantized <code>4-bit</code> base weights with small adapters sits near <strong><code>1.5 P_B</code></strong> (<code>~10.5 GiB</code> for 7B, viable for short clips on <code>12–24 GB</code> GPUs), while frozen <code>BF16</code> base weights plus adapters and checkpointed audio activations sit near <strong><code>2.5–3.0 P_B</code></strong> (<code>~17.5–21.0 GiB</code> for 7B, fitting comfortably on one <code>24 GB</code> GPU). By contrast, full-parameter fine-tuning updates every weight (<code>~16–18 GiB</code> per billion parameters with optimizer states and activations), pushing a 7B model past one <code>80 GB</code> card without multi-GPU sharding (covered in <code>Vol.4 Ch25</code>).</p>
 <h4 id="h4-formula-4-exact-single-gpu-inference">Formula 4: Exact Single-GPU Inference Budget (Weights, KV Cache, Audio Activations, and 1.2x Margin)</h4>
 <p id="eq-0a-4" class="equation-anchor">$$
-M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
-M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + M_{\mathrm{kv}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
+\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
+M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + \mathrm{VRAM}_{\mathrm{KV}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
 $$</p>
-<p>Here, $M_{\mathrm{kv}}$ is streaming KV-cache memory in binary <code>GiB</code> (the factor of <code>2</code> stores Key and Value tensors), $L_{\mathrm{lyr}}$ is backbone layer count, $n_{\mathrm{kv}}$ is grouped KV heads per layer, $d_{\mathrm{head}}$ is head dimension, $S$ is total sequence length, $B$ is concurrent stream count, and $b_{\mathrm{kv}}$ is KV bit-width (<code>16</code> bits in <code>BF16</code>). Meanwhile, $M_{\mathrm{wt}}$ is weight memory at the chosen precision, $M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ is temporary audio encoding and forward activation workspace (<code>T_aud</code> audio frames, hidden width <code>d_model</code>, workspace factor <code>c_act = 16</code>), $\eta_{\mathrm{oh}} = 1.20$ reserves <code>20%</code> for framework overhead and fragmentation, and $M_{\mathrm{gpu}}$ is usable binary GPU memory.</p>
+<p>Here, $\mathrm{VRAM}_{\mathrm{KV}}$ is streaming KV-cache memory in binary <code>GiB</code> (the factor of <code>2</code> stores Key and Value tensors), $L_{\mathrm{lyr}}$ is backbone layer count, $n_{\mathrm{kv}}$ is grouped KV heads per layer, $d_{\mathrm{head}}$ is head dimension, $S$ is total sequence length, $B$ is concurrent stream count, and $b_{\mathrm{kv}}$ is KV bit-width (<code>16</code> bits in <code>BF16</code>). Meanwhile, $M_{\mathrm{wt}}$ is weight memory at the chosen precision, $M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ is temporary audio encoding and forward activation workspace (<code>T_aud</code> audio frames, hidden width <code>d_model</code>, workspace factor <code>c_act = 16</code>), $\eta_{\mathrm{oh}} = 1.20$ reserves <code>20%</code> for framework overhead and fragmentation, and $M_{\mathrm{gpu}}$ is usable binary GPU memory.</p>
 <p>Plug in one concrete 7B voice-LLM profile (<code>P_B = 7</code>, <code>L_lyr = 28</code>, <code>n_kv = 4</code>, <code>d_head = 128</code>, <code>d_model = 3,584</code>, <code>S = 4,096</code>, <code>T_aud = 750</code> for 60 seconds at <code>12.5 Hz</code>, <code>16-bit</code> KV/activations, and <code>1.20x</code> margin) to compare five realistic deployments:</p>
 <figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures_en/fig04_ch00_rope_kv_growth.png" title="Open full-size figure"><img loading="lazy" alt="Figure 4: KV-cache memory growth across long audio-text contexts" src="../figures_en/fig04_ch00_rope_kv_growth.png" /></a><figcaption>Figure 4: KV-cache memory growth across long audio-text contexts</figcaption></figure>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model Size and Inference Setup / Weights)"><table>
@@ -502,7 +502,7 @@ $$</p>
 <tr>
 <th scope="col">Model Size and Inference Setup</th>
 <th scope="col" style="text-align: right;">Weights $M_{\mathrm{wt}}$</th>
-<th scope="col" style="text-align: right;">KV Cache $M_{\mathrm{kv}}$</th>
+<th scope="col" style="text-align: right;">KV Cache $\mathrm{VRAM}_{\mathrm{KV}}$</th>
 <th scope="col" style="text-align: right;">Activations $M_{\mathrm{act}}$</th>
 <th scope="col" style="text-align: right;">Total with 1.2x Margin $M_{\mathrm{total}}$</th>
 <th scope="col">Minimum Comfortable Tier</th>
@@ -551,7 +551,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>One sizing rule stands out immediately: for a single short stream, weight precision decides whether the model loads (<code>7B</code> shrinks from <strong><code>16.00 GiB</code></strong> in <code>BF16</code> to <strong><code>4.27 GiB</code></strong> in <code>INT4</code>); once you serve many concurrent calls or long meetings, stream count $B$ and context length $S$ drive $M_{\mathrm{kv}}$ into the second memory wall.</p>
+<p>One sizing rule stands out immediately: for a single short stream, weight precision decides whether the model loads (<code>7B</code> shrinks from <strong><code>16.00 GiB</code></strong> in <code>BF16</code> to <strong><code>4.27 GiB</code></strong> in <code>INT4</code>); once you serve many concurrent calls or long meetings, stream count $B$ and context length $S$ drive $\mathrm{VRAM}_{\mathrm{KV}}$ into the second memory wall.</p>
 <h3 id="h3-five-local-hardware-capability-tiers">Five Local Hardware Capability Tiers</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Hardware Tier (Nominal and Usable Binary Memory) / Zero-GPU Course Labs)"><table>
 <thead>
@@ -660,7 +660,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_overview.html">← Overview: Audience, Prerequisites, and Reading Paths</a><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

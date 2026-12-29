@@ -82,14 +82,14 @@
 
 `[T2 Derivation · Specimen + VRAM Budget]` | Linked to [`q-e33-03`](../chapters_en/33_benchmarks-tracks-3-5-cases.md#q-e33-03) / [`q-e33-04`](../chapters_en/33_benchmarks-tracks-3-5-cases.md#q-e33-04) | Repro: `python3 scripts/omni_lab.py run V3-E33-04 --trace`
 
-**Prompt**: Compare `SPEC-11` WER before and after stripping `<think>` tags. Hand-compute `BF16` KV cache VRAM for `2 h` `BLAB` audio at `25 Hz` vs. `12.5 Hz` ($L = 32, n_{\mathrm{kv}} = 8, d_h = 128$), and state `MMAU` version isolation rules.
+**Prompt**: Compare `SPEC-11` WER before and after stripping `<think>` tags. Hand-compute `BF16` KV cache VRAM for `2 h` `BLAB` audio at `25 Hz` vs. `12.5 Hz` ($L = 32, n_{\mathrm{kv}} = 8, d_k = 128$), and state `MMAU` version isolation rules.
 
 $$
 N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad
-M_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_h \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}} \tag{S33-1}
+\mathrm{VRAM}_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_k \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}} \tag{S33-1}
 $$
 
-Here, $f_r$ denotes audio token frame rate, $T_{\mathrm{audio}}$ denotes clip length in seconds, $L, n_{\mathrm{kv}}, d_h$ denote layer count, KV heads, and head dimension, and $b_{\mathrm{dtype}} = 2$ for `BF16`.
+Here, $f_r$ denotes audio token frame rate, $T_{\mathrm{audio}}$ denotes clip length in seconds, $L, n_{\mathrm{kv}}, d_k$ denote layer count, KV heads, and head dimension, and $b_{\mathrm{dtype}} = 2$ for `BF16`.
 
 <details><summary>Detailed Solution and Numerical Check</summary>
 

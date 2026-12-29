@@ -22,10 +22,10 @@
 从工程约束第一性原理出发，本章剖析的端侧、防遗忘与单流架构全部围绕三个可量化硬指标展开博弈：**设备端常驻显存预算**、**多模态接入引起的文本语音税（Modality Tax）**，以及**端到端因果滑窗延迟下界**。我们可以把文本语音税与端侧总显存需求写成两条极简检验式：
 
 $$
-\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + M_{\mathrm{kv}}(f_r, W_{\mathrm{win}}) \tag{14-1}
+\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r, W_{\mathrm{win}}) \tag{14-1}
 $$
 
-其中，$\Delta_{\mathrm{tax}}$ 为同一纯文本基准上多模态化后模型 $\theta_{\mathrm{omni}}$ 相对原始文本底座 $\theta_{\mathrm{base}}$ 的得分差（负值越大说明遗忘越严重，物理冻结方案可严格锁定 $\Delta_{\mathrm{tax}} = 0$）；$M_{\mathrm{edge}}$ 为端侧常驻总显存，由语言主干常驻权重 $M_{\mathrm{core}}$、声学/视觉前端权重 $M_{\mathrm{enc}}$ 以及受帧率 $f_r$ 和滑窗长度 $W_{\mathrm{win}}$ 共同约束的滚动缓存 $M_{\mathrm{kv}}$ 三项构成。
+其中，$\Delta_{\mathrm{tax}}$ 为同一纯文本基准上多模态化后模型 $\theta_{\mathrm{omni}}$ 相对原始文本底座 $\theta_{\mathrm{base}}$ 的得分差（负值越大说明遗忘越严重，物理冻结方案可严格锁定 $\Delta_{\mathrm{tax}} = 0$）；$M_{\mathrm{edge}}$ 为端侧常驻总显存，由语言主干常驻权重 $M_{\mathrm{core}}$、声学/视觉前端权重 $M_{\mathrm{enc}}$ 以及受帧率 $f_r$ 和滑窗长度 $W_{\mathrm{win}}$ 共同约束的滚动缓存 $\mathrm{VRAM}_{\mathrm{KV}}$ 三项构成。
 
 ![图 14-1 全模态理解主干十五强架构全景：部署体量与表征范式四象限技术版图](../figures/svg/svg_v3_v2_08_thinker_15_landscape.svg)
 
@@ -178,7 +178,7 @@ $$
 3. **`PLE`（Per-Layer Embeddings，逐层嵌入卸载）**：多语大词表（常超 `256K`）的嵌入矩阵往往吞掉小模型超过一半的参数体积。`Gemma 3n` 将海量逐层词表嵌入表拆解为按当前 Token ID 稀疏查表的 `PLE` 参数，**全部卸载常驻在手机大容量主机 CPU 内存（RAM）中**，每步仅把命中的极小向量搬入 GPU / NPU 参与计算。设备侧核心常驻显存可写作：
 
 $$
-M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + M_{\mathrm{kv}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
+M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
 $$
 
 其中，$M_{\mathrm{dev}}$ 为手机 GPU/NPU 实际占用的高速显存，$M_{\mathrm{core}}^{\mathrm{quant}}$ 为量化后的核心非嵌入计算权重（`E2B / E4B` 有效活跃参仅约 `2B / 4B`），$M_{\mathrm{usm}}$ 为轻量音频编码器权重，$M_{\mathrm{ple}}$ 为卸载至 CPU RAM 的巨型逐层嵌入表体积。
@@ -383,10 +383,10 @@ $$
 更具系统工程价值的是实时版 `Voxtral-Mini-4B-Realtime` 的**恒定显存滚动滑窗上界**。在编码器端它锁定 `sliding_window = 750` 帧（`50 Hz` 下覆盖 `15 s` 严格因果历史），在 `26` 层语言主干端（`8` 个 KV 头、`head_dim = 128`）锁定 `sliding_window = 8192`（`12.5 Hz` 下约 `10.9 min` 滚动声学记忆）。代入 BF16（`2 B`）即可精确算出单路无限时长音频流的语言主干 KV 显存封顶值：
 
 $$
-M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
+\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
 $$
 
-其中，$M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}}$ 为 `Voxtral-Mini-4B-Realtime` 语言主干满窗 `8,192` 步在 BF16 下的精确 KV 显存封顶值，因子 `2` 对应键和值两份张量，`26` 为 `num_hidden_layers`，`8` 为 `num_key_value_heads`，`128` 为 `head_dim`（单 Token 恰好占用 `104 KiB`）。即便会议连续进行 8 小时不停歇，单路主干 KV 显存也会稳稳锁死在 `832 MiB` 不再膨胀，同时支持推理期动态调节 $\tau_{\mathrm{delay}}$ 在 `240 ms / 480 ms / 960 ms` 之间无缝权衡延迟与精度！两代的共同失效边界在于专注理解、转写与函数调用代理，**无内置发声 Talker**，语音播报需外接流式 TTS。
+其中，$\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}}$ 为 `Voxtral-Mini-4B-Realtime` 语言主干满窗 `8,192` 步在 BF16 下的精确 KV 显存封顶值，因子 `2` 对应键和值两份张量，`26` 为 `num_hidden_layers`，`8` 为 `num_key_value_heads`，`128` 为 `head_dim`（单 Token 恰好占用 `104 KiB`）。即便会议连续进行 8 小时不停歇，单路主干 KV 显存也会稳稳锁死在 `832 MiB` 不再膨胀，同时支持推理期动态调节 $\tau_{\mathrm{delay}}$ 在 `240 ms / 480 ms / 960 ms` 之间无缝权衡延迟与精度！两代的共同失效边界在于专注理解、转写与函数调用代理，**无内置发声 Talker**，语音播报需外接流式 TTS。
 
 下表对 §14.7 三套专注理解与工具调用的纯理解开源生态方案做横向落位总结：
 
@@ -503,7 +503,7 @@ $$
 
 ## 14.9 本章配套思考与实践题
 
-> 下方题干覆盖端侧时分复用算账、隔离式 LoRA 缩放原理、两代 Voxtral 配置对拍、语音税归因以及六大场景综合选型。完整分步参考解答对应 Vol.6 独立习题卷 `ex14`。
+> 下方题干覆盖端侧时分复用算账、隔离式 LoRA 缩放原理、两代 Voxtral 配置对拍、语音税归因以及六大场景综合选型。完整分步参考解答对应 Vol.7 独立习题卷 `ex14`。
 
 - <a id="q-e14-01"></a>**`E14-01`（`MiniCPM-o 4.5` TDM 预算与前瞻核查）**：查阅仓内标本 [`05_minicpm_o_4_5_config.json`](../assets/configs/specimens/05_minicpm_o_4_5_config.json)，结合 `audio_pool_step`、`query_num`、`max_position_embeddings` 与 `s3_stream_prelook_size`，计算：① 音频压缩后的帧率与 `1 Hz` 时分切片的单秒总 Token 数；② 原生上下文窗最多连续承载多少分钟音视频流；③ 说明为何不能将其发声模块称作“零前瞻严格因果流式”。
 - <a id="q-e14-02"></a>**`E14-02`（`Phi-4-Multimodal` 两阶段防污染与 LoRA 步长辨析）**：查阅 [`06_phi4_multimodal_config.json`](../assets/configs/specimens/06_phi4_multimodal_config.json)，对比 `speech_lora`（`r=320, lora_alpha=640`）与第 13 章 `Audio Flamingo 3` `think/` LoRA（`r=64, lora_alpha=16`）的缩放因子 $\alpha/r$ 差异；并解释为何 `Phi-4` 在 Stage 1 必须冻结文本主干且不动 $\text{LoRA}_A$，直到 Stage 2 才反过来冻结音频编码器并训练 $\text{LoRA}_A$。

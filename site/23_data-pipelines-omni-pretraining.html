@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 23 章 · 双轨音频数据清洗流水线与全模态预训练 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -240,9 +240,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -761,7 +761,7 @@ $$</p>
 \tag{23-13}
 $$</p>
 <p>式中 $\mathbf{p}_i = (t_i, h_i, w_i)$ 为第 $i$ 个 Token 的三维旋转位置坐标，$m_i$ 为模态类型，$H, W$ 为单帧视频空间网格高宽，每个样本起点 $i = \mathrm{cu\_seqlens}[s]$ 处强制复位 $t_{\mathrm{cur}} = 0$。</p>
-<p><strong>实跑 <code>codes/kernels/g33_varlen_packing_tmrope_reset.py</code> 精确对拍</strong>：运行 <code>.venv/bin/python codes/kernels/g33_varlen_packing_tmrope_reset.py</code>，脚本构造了两条多模态变长样本——样本 1 长 $L_1 = 4$（1 帧 <code>2×2</code> 视频块），样本 2 长 $L_2 = 6$（2 个音频 Token 加 1 帧 <code>2×2</code> 视频块），单头维度 $d_h = 12$（三轴各分 4 维、每轴 2 对旋转频率），累计边界 $\mathrm{cu\_seqlens} = [0, 4, 10]$：</p>
+<p><strong>实跑 <code>codes/kernels/g33_varlen_packing_tmrope_reset.py</code> 精确对拍</strong>：运行 <code>.venv/bin/python codes/kernels/g33_varlen_packing_tmrope_reset.py</code>，脚本构造了两条多模态变长样本——样本 1 长 $L_1 = 4$（1 帧 <code>2×2</code> 视频块），样本 2 长 $L_2 = 6$（2 个音频 Token 加 1 帧 <code>2×2</code> 视频块），单头维度 $d_k = 12$（三轴各分 4 维、每轴 2 对旋转频率），累计边界 $\mathrm{cu\_seqlens} = [0, 4, 10]$：</p>
 <ul>
 <li><strong>注意力对精确核算</strong>：全局下三角因果对总数 $10 \times 11 / 2 = \mathbf{55}$ 对；块对角合法对仅为 $4 \times 5 / 2 + 6 \times 7 / 2 = 10 + 21 = \mathbf{31}$ 对。一旦漏传 <code>cu_seqlens</code>，会产生整整 <strong><code>24</code></strong> 对跨样本非法串话注意力（占总注意力的 <code>43.6%</code>）；</li>
 <li><strong>3D TMRoPE 边界复位对拍</strong>：样本 1 消耗完 1 帧视频后时间游标推至 <code>1</code>。正确复位时，样本 2 首个音频 Token（全局下标 <code>4</code>）坐标精确归零为 <strong><code>[0, 0, 0]</code></strong>，打包注意力输出与两条样本独立运行在双精度浮点下<strong>完全一致</strong>（零串话污染）；而未复位且漏传 <code>cu_seqlens</code> 的错误基线中，样本 2 起点坐标错漂为 <strong><code>[1, 1, 1]</code></strong>，注意力输出最大绝对偏差飙升至 <strong><code>1.947</code></strong>，严重破坏第二条样本的声学表征。</li>
@@ -839,8 +839,8 @@ $$</p>
 <p><strong>（2）30 分钟超长音频为何单卡必 OOM：<code>Ulysses</code> vs <code>Ring Attention</code> 序列并行算账</strong></p>
 <p>当预训练进入长音频扩窗阶段（例如 <code>Audio Flamingo 3</code> 扩至 <code>10 min</code>，或 <code>Audio Flamingo Next</code> 扩至 <strong><code>30 min</code></strong>），即便用 <code>FSDP2</code> 把模型权重切成碎片，单卡 <code>80 GiB</code> 依然会立刻 OOM。算一笔直白账：<code>30 min = 1,800 s</code> 在 <code>25 Hz</code> 下产生 <strong><code>45,000</code> 个音频 Token</strong>（即使 <code>12.5 Hz</code> 也达 <code>22,500</code> Token）。对 7B 主干（<code>28</code> 层、$d = 3584, d_{\mathrm{ff}} = 18944$），即便开启梯度检查点，单卡仍须保存每层入口残差与当前层反向重算的 SwiGLU 和注意力中间激活，总激活显存随序列长 $L$ 线性冲破 <code>75～90 GiB</code>。这时必须启用<strong>序列并行（Sequence Parallelism, SP）</strong>沿序列长度维切给 $P_{\mathrm{sp}}$ 张卡：</p>
 <ol>
-<li><strong><code>DeepSpeed Ulysses</code>（头维切换 + 2 次 <code>All-to-All</code>）</strong>：输入 <code>(B, L, d)</code> 先沿序列维切成每卡 <code>(B, L/P_sp, d)</code> 并本地算出局部 <code>Q, K, V</code>，形状为 <code>(B, L/P_sp, H, d_h)</code>；<strong>第 1 次 <code>All-to-All</code></strong> 转置为 <code>(B, L, H/P_sp, d_h)</code>，每张卡拿全长序列、仅负责 $1/P_{\mathrm{sp}}$ 个注意力头，直接调用原版 <code>FlashAttention varlen</code> 零改内核；算完后再经<strong>第 2 次 <code>All-to-All</code></strong> 换回 <code>(B, L/P_sp, H, d_h)</code> 过输出投影与前馈层。音频 GQA 必防约束在于 <code>Ulysses</code> 要求并行度满足 <strong>$P_{\mathrm{sp}} \le n_{\mathrm{kv}}$</strong>——例如 <code>Qwen2.5-Omni-7B</code> 仅有 <code>n_kv = 4</code> 个键值头，在单机 <code>8×A800</code> 上直接开 <code>Ulysses = 8</code> 会报错或被迫重复搬运 KV，因此 <code>Ulysses</code> 最适合机内 NVLink 跑满 $P_{\mathrm{sp}} = 4$。</li>
-<li><strong><code>Ring Attention</code>（序列环传 + 在线 Softmax 掩盖通信）</strong>：$P_{\mathrm{sp}}$ 张卡连成逻辑环，每张卡固定持有局部查询 $\mathbf{Q}_r$ <code>(B, L/P_sp, H, d_h)</code>；第 $k$ 轮用安全在线 Softmax（与第 22 章 <code>G30</code> 同源）对当前块 $(\mathbf{K}_j, \mathbf{V}_j)$ 增量更新统计量 $(m, \ell, \mathbf{O})$，<strong>同时在独立 CUDA 流异步将 $(\mathbf{K}_j, \mathbf{V}_j)$ 点对点传给环上下一张卡</strong>。为避免顺序切分下卡 <code>0</code> 只算下三角 <code>1/8</code> 算力而卡 <code>7</code> 算满 <code>8/8</code> 的严重空转，工业实现必须采用 <strong>Zig-Zag 折返配对</strong>（卡 <code>0</code> 拿首尾块 <code>[0, 2P-1]</code>、卡 <code>1</code> 拿 <code>[1, 2P-2]</code>），使各卡非零因果格数严格相等。</li>
+<li><strong><code>DeepSpeed Ulysses</code>（头维切换 + 2 次 <code>All-to-All</code>）</strong>：输入 <code>(B, L, d)</code> 先沿序列维切成每卡 <code>(B, L/P_sp, d)</code> 并本地算出局部 <code>Q, K, V</code>，形状为 <code>(B, L/P_sp, H, d_k)</code>；<strong>第 1 次 <code>All-to-All</code></strong> 转置为 <code>(B, L, H/P_sp, d_k)</code>，每张卡拿全长序列、仅负责 $1/P_{\mathrm{sp}}$ 个注意力头，直接调用原版 <code>FlashAttention varlen</code> 零改内核；算完后再经<strong>第 2 次 <code>All-to-All</code></strong> 换回 <code>(B, L/P_sp, H, d_k)</code> 过输出投影与前馈层。音频 GQA 必防约束在于 <code>Ulysses</code> 要求并行度满足 <strong>$P_{\mathrm{sp}} \le n_{\mathrm{kv}}$</strong>——例如 <code>Qwen2.5-Omni-7B</code> 仅有 <code>n_kv = 4</code> 个键值头，在单机 <code>8×A800</code> 上直接开 <code>Ulysses = 8</code> 会报错或被迫重复搬运 KV，因此 <code>Ulysses</code> 最适合机内 NVLink 跑满 $P_{\mathrm{sp}} = 4$。</li>
+<li><strong><code>Ring Attention</code>（序列环传 + 在线 Softmax 掩盖通信）</strong>：$P_{\mathrm{sp}}$ 张卡连成逻辑环，每张卡固定持有局部查询 $\mathbf{Q}_r$ <code>(B, L/P_sp, H, d_k)</code>；第 $k$ 轮用安全在线 Softmax（与第 22 章 <code>G30</code> 同源）对当前块 $(\mathbf{K}_j, \mathbf{V}_j)$ 增量更新统计量 $(m, \ell, \mathbf{O})$，<strong>同时在独立 CUDA 流异步将 $(\mathbf{K}_j, \mathbf{V}_j)$ 点对点传给环上下一张卡</strong>。为避免顺序切分下卡 <code>0</code> 只算下三角 <code>1/8</code> 算力而卡 <code>7</code> 算满 <code>8/8</code> 的严重空转，工业实现必须采用 <strong>Zig-Zag 折返配对</strong>（卡 <code>0</code> 拿首尾块 <code>[0, 2P-1]</code>、卡 <code>1</code> 拿 <code>[1, 2P-2]</code>），使各卡非零因果格数严格相等。</li>
 <li><strong>生产黄金组合 <code>USP</code>（机内 <code>Ulysses</code> × 机间 <code>Ring</code>）与音频位置编码铁律</strong>：跨节点长音频训练用机内 NVLink 跑 <code>Ulysses</code>（$P_u \le n_{\mathrm{kv}}$）、机间网络跑 <code>Ring</code>（$P_r$），总序列并行度 $P_{\mathrm{sp}} = P_u \cdot P_r$。记单元素字节宽为 $b_a$（BF16 为 <code>2 B</code>），两者单卡单层前向通信量（Ulysses 项按经典 MHA $d$ 口径）与 <code>USP</code> 约束写为：</li>
 </ol>
 <p id="eq-23-15" class="equation-anchor">$$
@@ -849,7 +849,7 @@ V_{\mathrm{Ring}} = 2\, b_a\, B\, L\, d_{\mathrm{kv}}\left(1 - \frac{1}{P_r}\rig
 P_{\mathrm{sp}} = P_u \cdot P_r
 \tag{23-15}
 $$</p>
-<p>式中 $B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_h$ 为键值投影总维度，$P_u, P_r$ 分别为机内 Ulysses 并行度与机间 Ring 并行度。<strong>音频长窗工程细节</strong>：30 分钟音频先按 <code>30 s</code> 窗口并行送入 <code>AF-Whisper</code> 编码（窗间独立，天然按卡均摊），拼出 <code>45,000</code> 帧后再按 Zig-Zag 切分进主干；<strong>3D TMRoPE 或 1D RoPE 必须在切分前按全局真实时间下标计算旋转角</strong>，不可在每张分片卡上重新从 <code>0</code> 编号。</p>
+<p>式中 $B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_k$ 为键值投影总维度，$P_u, P_r$ 分别为机内 Ulysses 并行度与机间 Ring 并行度。<strong>音频长窗工程细节</strong>：30 分钟音频先按 <code>30 s</code> 窗口并行送入 <code>AF-Whisper</code> 编码（窗间独立，天然按卡均摊），拼出 <code>45,000</code> 帧后再按 Zig-Zag 切分进主干；<strong>3D TMRoPE 或 1D RoPE 必须在切分前按全局真实时间下标计算旋转角</strong>，不可在每张分片卡上重新从 <code>0</code> 编号。</p>
 <p><strong>（3）BF16 混合精度主权重红线、梯度累积与动态批长负载均衡</strong></p>
 <p>在 <code>1×A800-80GB (sm_80, CUDA 12.4)</code> 及多卡集群上，预训练默认采用 <strong><code>BF16</code> 混合精度</strong>（<code>sm_80</code> 不支持硬件原生 <code>FP8</code> 张量核，也不得在 CUDA 12.4 宿主机强装 <code>cu130</code> 轮子）。BF16 拥有与 FP32 相同的 8 位指数（动态范围约 <code>1e-38 ～ 3.4e38</code>），因此省去了 FP16 繁琐的动态 <code>GradScaler</code>；但 BF16 仅有 7 位尾数，在数值 <code>1.0</code> 处的最小可表示步进为 $\mathrm{ulp}(1.0) = 2^{-7} \approx 0.0078$。如果偷懒用纯 BF16 原地存权重，当学习率 <code>lr = 1e-5</code> 时，单步更新量远小于半个 <code>ulp</code>，浮点加法 <code>1.0 + 1e-5</code> 会被直接舍入回 <code>1.0</code>，导致训练跑完一晚权重纹丝不动！因此必须守住四处 FP32 红线：① <strong>AdamW 主权重与一/二阶矩强制 FP32</strong>；② <strong>RMSNorm / LayerNorm / Softmax 归约内部升 FP32</strong>；③ <strong>STFT / 梅尔滤波 / CTC LogSumExp 保持 FP32</strong>；④ 多卡梯度归约建议启用 <code>fp32_reduce_scatter</code> 防长程漂移。</p>
 <p>跨卡数扩展训练时，有效全局批量 $B_{\mathrm{eff}}$ 与学习率缩放、断点续训需同步守恒：</p>
@@ -977,7 +977,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="22_streaming-serving-quant-rollback.html">← 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a><a href="24_multimodal-sft-offline-preference.html">第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

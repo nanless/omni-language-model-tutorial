@@ -138,10 +138,10 @@ $$
 **题干**：皮层脑电系统固定后段含编码 `28 ms`、换能 `22 ms`、声码 `45 ms` 与播放缓冲 `35 ms`。对比 `80 ms` 流式、`500 ms` 滑窗与 `3,500 ms` 整句批处理的首音延迟、提速倍数及 `80 ms` 串行 $\mathrm{RTF}_{\mathrm{causal}}$。
 
 $$
-L_{\mathrm{E2E}} = T_{\mathrm{chunk}} + t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}} + t_{\mathrm{play}}, \qquad \mathrm{RTF}_{\mathrm{causal}} = \frac{t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}}}{T_{\mathrm{hop}}} \tag{S11-5}
+L_{\mathrm{E2E}} = T_{\mathrm{chunk}} + t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}} + t_{\mathrm{play}}, \qquad \mathrm{RTF}_{\mathrm{causal}} = \frac{t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}}}{D_{\mathrm{hop}}} \tag{S11-5}
 $$
 
-其中，$T_{\mathrm{chunk}}$ 为首块采集等待，$T_{\mathrm{hop}}$ 为稳态帧移，$t_{\mathrm{enc}}, t_{\mathrm{trans}}, t_{\mathrm{voc}}, t_{\mathrm{play}}$ 为各后段模块耗时。
+其中，$T_{\mathrm{chunk}}$ 为首块采集等待，$D_{\mathrm{hop}}$ 为稳态帧移，$t_{\mathrm{enc}}, t_{\mathrm{trans}}, t_{\mathrm{voc}}, t_{\mathrm{play}}$ 为各后段模块耗时。
 
 <details><summary>参考解答与数值验算</summary>
 

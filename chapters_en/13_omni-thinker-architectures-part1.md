@@ -25,12 +25,12 @@ When you open an open-weight omni-modal `config.json`, do not get distracted by 
 
 | No. | Exact JSON Field | Physical Meaning at a Glance | Engineering Conclusion Derived Directly from the Field |
 | :---: | :--- | :--- | :--- |
-| **1** | `hidden_size` (with `head_dim`) | Residual stream width $d_{\mathrm{model}}$ and per-head dimension $d_h$ | Sets per-layer weight size and projector target dimension; **always check for an explicit `head_dim`** instead of assuming $d_h = d_{\mathrm{model}} / n_q$ |
+| **1** | `hidden_size` (with `head_dim`) | Residual stream width $d_{\mathrm{model}}$ and per-head dimension $d_k$ | Sets per-layer weight size and projector target dimension; **always check for an explicit `head_dim`** instead of assuming $d_k = d_{\mathrm{model}} / n_h$ |
 | **2** | `num_hidden_layers` | Total Transformer or hybrid linear backbone layers $L_{\mathrm{lyr}}$ | Scales KV-cache footprint and serial decoding latency floor linearly; in dual-brain models, `accept_hidden_layer` sets which layer feeds the Talker |
 | **3** | `num_key_value_heads` | Grouped-query attention (GQA) KV head count $n_{\mathrm{kv}}$ | Defines the long-audio memory cliff; compressing from MHA ($n_{\mathrm{kv}}=n_q$) to GQA ($n_{\mathrm{kv}}=4$) cuts KV memory by `7×` to `8×` |
 | **4** | `vocab_size` | Text or joint audio-text vocabulary size $V$ | Comparing against the base text LLM exposes injected discrete audio codebooks; dictates `lm_head` weight size and training logit spikes |
 | **5** | `audio_token_id` (or `audio_token_index`) | Integer ID of the audio feature replacement slot | Governs whether prompt templates connect to the forward pass; **cross-generation key or ID drift silently deafens the model** |
-| **6** | `rope_theta` (with `rope_scaling`) | Rotary positional base $B_{\mathrm{rope}}$ and multidimensional allocation | Determines whether audio-video time axes wrap around after a few seconds or stay unambiguous for over a hundred hours |
+| **6** | `rope_theta` (with `rope_scaling`) | Rotary positional base $\theta_{\mathrm{base}}$ and multidimensional allocation | Determines whether audio-video time axes wrap around after a few seconds or stay unambiguous for over a hundred hours |
 | **7** | `use_cache` | Whether autoregressive decoding enables KV caching by default | Must be `true` in serving; leftover `false` from training exports forces full-prefix recomputation on every token and craters throughput |
 
 <a name="sec-13-1-1"></a>
@@ -40,28 +40,28 @@ When you open an open-weight omni-modal `config.json`, do not get distracted by 
 With those seven fields in hand, two physical formulas suffice for a paper-and-pencil deployment audit. The first computes the KV-cache memory cost per multimodal token in the backbone:
 
 $$
-M_{\mathrm{kv}} = 2\, L_{\mathrm{lyr}}\, n_{\mathrm{kv}}\, d_h\, b_{\mathrm{dtype}} \tag{13-1}
+\mathrm{VRAM}_{\mathrm{KV}} = 2\, L_{\mathrm{lyr}}\, n_{\mathrm{kv}}\, d_k\, b_{\mathrm{dtype}} \tag{13-1}
 $$
 
-Here, $M_{\mathrm{kv}}$ is the KV-cache footprint in bytes per multimodal token, and the factor `2` accounts for separate Key and Value tensors. The counts $L_{\mathrm{lyr}}$ and $n_{\mathrm{kv}}$ come directly from `num_hidden_layers` and `num_key_value_heads`, while $d_h$ comes from an explicit `head_dim` field—falling back to `hidden_size / num_attention_heads` only when `head_dim` is omitted—and $b_{\mathrm{dtype}}$ is bytes per element (`2` for `bfloat16`/`float16`, `4` for `float32`).
+Here, $\mathrm{VRAM}_{\mathrm{KV}}$ is the KV-cache footprint in bytes per multimodal token, and the factor `2` accounts for separate Key and Value tensors. The counts $L_{\mathrm{lyr}}$ and $n_{\mathrm{kv}}$ come directly from `num_hidden_layers` and `num_key_value_heads`, while $d_k$ comes from an explicit `head_dim` field—falling back to `hidden_size / num_attention_heads` only when `head_dim` is omitted—and $b_{\mathrm{dtype}}$ is bytes per element (`2` for `bfloat16`/`float16`, `4` for `float32`).
 
 Let us run a quick check on specimen [`01_qwen3_omni_config.json`](../assets/configs/specimens/01_qwen3_omni_config.json) to dodge the industry's most common **`hidden_size` vs. `head_dim` decoupling trap**. Inside `thinker_config.text_config`, four deceptively familiar numbers appear: `hidden_size = 2048`, `num_attention_heads = 32`, `num_key_value_heads = 4`, and `num_hidden_layers = 48`. Yet right above them sits `"head_dim": 128`. Assuming `2048 / 32 = 64` cuts your KV estimate in half. In reality, Qwen3 MoE projects queries up to $32 \times 128 = 4096$, giving an exact BF16 per-token KV cost via Equation (13-1):
 
 $$
-M_{\mathrm{kv}}^{\mathrm{Qwen3}} = 2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = 96\ \mathrm{KiB/tok} \tag{13-2}
+\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{Qwen3}} = 2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = 96\ \mathrm{KiB/tok} \tag{13-2}
 $$
 
-In Equation (13-2), $M_{\mathrm{kv}}^{\mathrm{Qwen3}}$ denotes the per-token KV footprint of the `Qwen3-Omni` Thinker backbone, and `98,304 B` equals `96 KiB` under binary `1 KiB = 1,024 B`. Multiplying this unit rate settles capacity planning immediately. Ten minutes (`600 s`) of audio at `12.5 Hz` produces `7,500` audio tokens costing only `7,500 × 96 KiB ≈ 703.1 MiB`, which fits effortlessly on one GPU. Add `2 fps` video at `256` visual tokens per frame, however, and ten minutes of video alone hits `307,200` tokens (`28.13 GiB` of KV for one stream), explaining why long video calls require historical visual KV eviction.
+In Equation (13-2), $\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{Qwen3}}$ denotes the per-token KV footprint of the `Qwen3-Omni` Thinker backbone, and `98,304 B` equals `96 KiB` under binary `1 KiB = 1,024 B`. Multiplying this unit rate settles capacity planning immediately. Ten minutes (`600 s`) of audio at `12.5 Hz` produces `7,500` audio tokens costing only `7,500 × 96 KiB ≈ 703.1 MiB`, which fits effortlessly on one GPU. Add `2 fps` video at `256` visual tokens per frame, however, and ten minutes of video alone hits `307,200` tokens (`28.13 GiB` of KV for one stream), explaining why long video calls require historical visual KV eviction.
 
 The second formula estimates the longest phase-wrap-free physical period along the time axis of a 3D rotary encoding from `rope_theta` and the time tick duration:
 
 $$
-\lambda_{\max}^{\mathrm{sec}} = 2\pi\, B_{\mathrm{rope}}^{\,2 j_{\max} / d_h}\, \Delta t_{\mathrm{tick}} \tag{13-3}
+\lambda_{\max}^{\mathrm{sec}} = 2\pi\, \theta_{\mathrm{base}}^{\,2 j_{\max} / d_k}\, \Delta t_{\mathrm{tick}} \tag{13-3}
 $$
 
-Here, $\lambda_{\max}^{\mathrm{sec}}$ is the physical period in seconds of the slowest rotary channel assigned to the time axis, and $B_{\mathrm{rope}}$ is `rope_theta`. The index $j_{\max} \in \{0, \dots, d_h/2 - 1\}$ is the largest channel index allocated to time $T$, $d_h$ is the head dimension, and $\Delta t_{\mathrm{tick}}$ is physical seconds per position grid step (`1 / position_id_per_seconds`).
+Here, $\lambda_{\max}^{\mathrm{sec}}$ is the physical period in seconds of the slowest rotary channel assigned to the time axis, and $\theta_{\mathrm{base}}$ is `rope_theta`. The index $j_{\max} \in \{0, \dots, d_k/2 - 1\}$ is the largest channel index allocated to time $T$, $d_k$ is the head dimension, and $\Delta t_{\mathrm{tick}}$ is physical seconds per position grid step (`1 / position_id_per_seconds`).
 
-Plugging in two real specimens immediately exposes a massive architectural shift. Specimen `#02` (`Qwen2.5-Omni`) uses contiguous `mrope_section = [16, 24, 24]`, capping the time axis at $j_{\max}=15$. With $B_{\mathrm{rope}}=10^6$ and `position_id_per_seconds=25` (`0.04 s/step`), its slowest time channel wraps every `6.40 s`. Specimen `#01` (`Qwen3-Omni`) switches to interleaved `[24, 20, 20]`, granting time the slowest trailing channels up to $j_{\max}=63$. Paired with `position_id_per_seconds=13` (`~76.9 ms/step`), the maximum period expands to **`108.19` hours** (`112.52` hours at a nominal `80 ms` step). Two lines of JSON predict hour-scale audio-visual alignment stability before a single experiment runs.
+Plugging in two real specimens immediately exposes a massive architectural shift. Specimen `#02` (`Qwen2.5-Omni`) uses contiguous `mrope_section = [16, 24, 24]`, capping the time axis at $j_{\max}=15$. With $\theta_{\mathrm{base}}=10^6$ and `position_id_per_seconds=25` (`0.04 s/step`), its slowest time channel wraps every `6.40 s`. Specimen `#01` (`Qwen3-Omni`) switches to interleaved `[24, 20, 20]`, granting time the slowest trailing channels up to $j_{\max}=63$. Paired with `position_id_per_seconds=13` (`~76.9 ms/step`), the maximum period expands to **`108.19` hours** (`112.52` hours at a nominal `80 ms` step). Two lines of JSON predict hour-scale audio-visual alignment stability before a single experiment runs.
 
 The table below aligns all six core model specimens analyzed in this chapter—alongside the `#15` tokenizer config—across the seven golden fields for direct side-by-side auditing:
 
@@ -512,7 +512,7 @@ We have now dissected the heavyweight frontier: dual-brain sparse MoE, 30-minute
 
 ## 13.9 Chapter Review Questions and Practice Exercises
 
-> These exercises test `config.json` reverse-engineering, KV and frame-rate arithmetic, attention-reduction baselines, multi-stage training stability, and sparse MoE deployment sizing. Complete worked solutions and numeric checks reside in Vol.6 workbook `ex13`.
+> These exercises test `config.json` reverse-engineering, KV and frame-rate arithmetic, attention-reduction baselines, multi-stage training stability, and sparse MoE deployment sizing. Complete worked solutions and numeric checks reside in Vol.7 workbook `ex13`.
 
 - <a id="q-e13-01"></a>**`E13-01` (`hidden_size` vs. `head_dim` KV accounting)**: Open [`01_qwen3_omni_config.json`](../assets/configs/specimens/01_qwen3_omni_config.json) and [`02_qwen2_5_omni_config.json`](../assets/configs/specimens/02_qwen2_5_omni_config.json). Compute the exact BF16 per-token Thinker KV footprint (`KiB/tok`) for both generations, then find the ratio of total pure-audio KV memory for a `15 min` clip (`25 Hz` in `Qwen2.5` vs. `12.5 Hz` in `Qwen3`).
 - <a id="q-e13-02"></a>**`E13-02` (Three real-config production failure triage cases)**: An inference script loads `Qwen3-Omni`, `Audio Flamingo 3`, and `Kimi-Audio-7B` in turn, producing three failures: (1) `Qwen3-Omni` runs without errors yet answers completely off-topic; (2) `Audio Flamingo 3` answers accurately but decodes `7×` slower than comparable 7B models; (3) `Kimi-Audio-7B` crashes at init with `Unrecognized model`. Cite exact field names from specimens `#01/#02/#10/#14` to diagnose each root cause and give the minimal code fix.

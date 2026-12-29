@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -352,7 +352,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>展开详解与数值验算</summary>
 <ol>
-<li><strong>实测结果</strong>：梯度无穷范数 <strong><code>1.18e-14</code></strong>；Elo 为 <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong>，95% CI 宽 <strong><code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code></strong>；<code>#1 vs #2</code>（差 <code>109.3</code>）分离，<code>#2 vs #3</code>（差 <code>16.4</code>）重叠。</li>
+<li><strong>实测结果</strong>：梯度无穷范数收敛至机器精度级（$\lt  10^{-12}$）；Elo 为 <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong>，95% CI 宽 <strong><code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code></strong>；<code>#1 vs #2</code>（差 <code>109.3</code>）分离，<code>#2 vs #3</code>（差 <code>16.4</code>）重叠。</li>
 <li><strong>正文 <code>q-e34-05</code></strong>：$R_A=1200, R_B=1000$ 得 $P(A\succ B) = 1/(1+10^{-0.5}) \approx \mathbf{75.97\%}$；<code>[1145, 1175]</code> 与 <code>[1152, 1182]</code> 大幅重叠不可宣称显著反超。</li>
 </ol>
 </details>
@@ -379,7 +379,7 @@ $$</p>
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>解析与小样本正偏</strong>：解析真值 $4\times(0.5^2+0.25^2)=\mathbf{1.2500}$；$n=40$ 虚高至 <strong><code>3.9252</code></strong>（正偏 <code>+2.6752</code>），$n=800$ 仍偏 <code>1.4647</code>。</li>
-<li><strong>外推与截断</strong>：$1/n$ 拟合（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty=\mathbf{1.3058}$（误差压低 98% 至 <strong><code>0.0558</code></strong>）；$n=8$ 将微负特征值 <strong><code>-8.08e-16</code></strong> 截断归零，稳健输出 <strong><code>12.1162</code></strong>。</li>
+<li><strong>外推与截断</strong>：$1/n$ 拟合（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty=\mathbf{1.3058}$（误差压低 98% 至 <strong><code>0.0558</code></strong>）；$n=8$ 将微负特征值（幅值处于机器精度级 $\lt  10^{-12}$）截断归零，稳健输出 <strong><code>12.1162</code></strong>。</li>
 </ol>
 </details>
 <p><strong>一句话易错点</strong>：拿几十条生成音频算普通 FAD 对比大样本参考池，主要量出来的是有限样本抽样抖动税。</p>
@@ -451,9 +451,9 @@ $$</p>
 <p><strong>题干</strong>：计算非对称分数分布下 $\beta_{\mathrm{dcf}}=1.90$ 的校准 <code>minDCF</code> 与对称 <code>EER</code>，提取 <code>SPEC-15</code> 指标，并比较正文 <code>q-e34-03</code> 两组风控阈值代价。</p>
 <p id="eq-S34-4" class="equation-anchor">$$
 \beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}} = 1.90, \qquad
-\mathrm{minDCF} = \min_{\tau}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\tau) + P_{\mathrm{fa}}(\tau)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
+\mathrm{minDCF} = \min_{\theta}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\theta) + P_{\mathrm{fa}}(\theta)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
 $$</p>
-<p>式中 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$ 为真人误拒与伪造误放单次代价，$\pi_{\mathrm{spf}} = 0.05$ 为低欺骗先验概率，$\tau$ 为判决阈值，$P_{\mathrm{miss}}(\tau), P_{\mathrm{fa}}(\tau)$ 为真人误拒率与伪造误放率，分母 $\min(\beta_{\mathrm{dcf}}, 1) = 1$ 将摆烂系统归一为 <code>1.0</code>。</p>
+<p>式中 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$ 为真人误拒与伪造误放单次代价，$\pi_{\mathrm{spf}} = 0.05$ 为低欺骗先验概率，$\theta$ 为判决阈值，$P_{\mathrm{miss}}(\theta), P_{\mathrm{fa}}(\theta)$ 为真人误拒率与伪造误放率，分母 $\min(\beta_{\mathrm{dcf}}, 1) = 1$ 将摆烂系统归一为 <code>1.0</code>。</p>
 <details class="tutorial-disclosure">
 <summary>展开详解与数值验算</summary>
 <ol>
@@ -496,7 +496,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex33_benchmarks-tracks-3-5-cases.html">← 卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

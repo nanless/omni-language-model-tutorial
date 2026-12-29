@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 12 章 · 全模态主干底层机制：多帧率前端、序列交错、三维位置编码与混合注意力 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -248,9 +248,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -321,7 +321,7 @@ window.MathJax = {
 <td>§12.2.1</td>
 </tr>
 <tr>
-<td>$L_{\mathrm{lyr}},\ H_{\mathrm{kv}},\ d_k,\ b$</td>
+<td>$L_{\mathrm{lyr}},\ n_{\mathrm{kv}},\ d_k,\ b$</td>
 <td>主干总层数、每层 KV 头数、单注意力头维度与单元素字节数</td>
 <td>§12.2.3</td>
 </tr>
@@ -539,9 +539,9 @@ $$</p>
 <p>与此同时，主干内部必须坚持<strong>严格下三角因果掩码</strong>，而不是早期多模态视觉模型偏爱的双向 Prefix-LM 掩码。原因在于多轮实时对话的 KV Cache 复用律：若输入音频块内部允许后帧回头看前帧且前帧也能偷看后帧（双向注意力），一旦下一个 <code>500 ms</code> 新音频块抵达，先前所有音频帧的隐藏表示都会因为可见范围变大而发生改变，导致已缓存的历史 KV Cache 全部失效被迫整段重算；唯有在主干侧坚持严格因果掩码（仅在编码器局部窗口内做受控块因果计算），历史前缀的 KV 状态才具备严格数学不变性。</p>
 <p>在核算实时通话显存前，先破除一个几乎所有初学者都会算错的真实配置陷阱——<strong>分组查询注意力（GQA）与 Q 投影解耦升维</strong>。标准多头注意力（MHA）中每个查询头都独享一组键（K）和值（V），显存开销极大；GQA（Ainslie et al., EMNLP 2023）让多个查询头共享同一组 KV 头（例如 <code>32</code> 个查询头共享 <code>4</code> 组 KV 头，KV 显存直降 <code>8×</code>）。更隐蔽的是，像 <code>Qwen3-Omni-30B-A3B</code> 的真实 <code>config.json</code> 中，<code>hidden_size = 2048</code>，可 <code>num_attention_heads = 32</code>、<code>head_dim = 128</code>（<code>32 × 128 = 4096 ≠ 2048</code>），<code>num_key_value_heads = 4</code>！如果误用 <code>hidden_size / num_attention_heads = 64</code> 去估算显存，算出的结果会直接少一半。单 Token 的全主干 KV Cache 字节数必须严格按真实 KV 头数与头维度计算：</p>
 <p id="eq-12-6" class="equation-anchor">$$
-m_{\mathrm{kv}}^{\mathrm{tok}} = 2 \cdot L_{\mathrm{lyr}} \cdot H_{\mathrm{kv}} \cdot d_k \cdot b \tag{12-6}
+m_{\mathrm{kv}}^{\mathrm{tok}} = 2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_k \cdot b \tag{12-6}
 $$</p>
-<p>式中系数 <code>2</code> 对应 K 和 V 两份缓存，$L_{\mathrm{lyr}}$ 为主干总层数，$H_{\mathrm{kv}}$ 为每层 KV 头数，$d_k$ 为单注意力头维度（不可凭 <code>hidden_size</code> 盲除推导），$b$ 为单元素字节数（BF16 为 <code>2 B</code>）。代入 <code>48</code> 层、<code>H_kv = 4</code>、<code>d_k = 128</code>、<code>b = 2 B</code>，每新增 1 个 Token 恰好消耗 <code>2 × 48 × 4 × 128 × 2 = 98,304 B =</code> <strong><code>96 KiB</code></strong>。</p>
+<p>式中系数 <code>2</code> 对应 K 和 V 两份缓存，$L_{\mathrm{lyr}}$ 为主干总层数，$n_{\mathrm{kv}}$ 为每层 KV 头数，$d_k$ 为单注意力头维度（不可凭 <code>hidden_size</code> 盲除推导），$b$ 为单元素字节数（BF16 为 <code>2 B</code>）。代入 <code>48</code> 层、<code>n_kv = 4</code>、<code>d_k = 128</code>、<code>b = 2 B</code>，每新增 1 个 Token 恰好消耗 <code>2 × 48 × 4 × 128 × 2 = 98,304 B =</code> <strong><code>96 KiB</code></strong>。</p>
 <p>由此可直接核算 10 分钟（<code>600 s</code>）连续通话的显存悬崖：纯音频 <code>12.5 Hz</code> 共 <code>7,500</code> Token，KV 仅占 <code>7,500 × 96 KiB ≈</code> <strong><code>703.1 MiB</code></strong>；一旦叠加 <code>2 fps</code> 视频（每帧 <code>256</code> 视觉 Token，每秒 <code>+512 tok/s</code>，10 分钟增 <code>307,200</code> Token），总 KV 暴涨至 <code>314,700 × 96 KiB ≈</code> <strong><code>28.81 GiB</code></strong>（放大约 <strong><code>42×</code></strong>），单路即可逼近中端显卡显存上限。工程上通常执行<strong>非对称视觉 KV 驱逐协议</strong>：永久锁死 System Prompt KV 页，对早于最近 <code>30 s</code> 的历史视觉帧做空间抽稀或驱逐，同时高优先级保留音频与文本语义锚点页。</p>
 <p>在真实全双工语音对话中，主干的 KV Cache 沿 <strong>4 阶段增量状态机</strong>持续接续：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（阶段 / 触发事件与写入内容）"><table>
@@ -600,6 +600,8 @@ $$</p>
 $$</p>
 <p>式中 $\theta_{\mathrm{base}}$ 为旋转基频（长上下文生产模型常用 $10^6$，早年短上下文模型常用 $10^4$），$d_k$ 为单注意力头维度，$\omega_j$ 为第 $j$ 对通道的旋转角频率（弧度/步），$\mathbf{q}_j, \mathbf{k}_j \in \mathbb{R}^2$ 为第 $j$ 对二维子向量。</p>
 <p><strong>10 秒纯整数心算检验</strong>：取单对通道角速度 $\omega = \pi/2$（每走 1 步转 $90^\circ$），$\mathbf{q} = [1, 0]^\top, \mathbf{k} = [1, 0]^\top$。若两词分别在 $m = 1, n = 2$，转后变为 $[0, 1]^\top$ 与 $[-1, 0]^\top$，点积为 <code>0</code>；若把整句话同时往后平移 100 步到 $m = 101, n = 102$，它们依然相差 $n - m = 1$ 步（夹角 $90^\circ$），点积严格不变仍为 <code>0</code>。</p>
+<figure id="fig-svg_ch00_rope_clock" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch00_rope_clock.svg" title="点击查看原尺寸图"><img alt="图 12-SVG-1：1D RoPE 二维钟表指针刚性旋转、相对夹角守恒与快/中/慢多频段指针分工" src="../figures/svg/svg_ch00_rope_clock.svg" /></a><figcaption>图 12-SVG-1：1D RoPE 二维钟表指针刚性旋转、相对夹角守恒与快/中/慢多频段指针分工</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v2_04_6frontends_bbpe_kv">图 12-SVG-1</a> 直观呈现 1D RoPE 的多表盘直觉：上排对比句首 <code>(m = 2, n = 3)</code> 与整体平移 100 帧后的 <code>(m = 102, n = 103)</code>，整张表盘刚性旋转 $180^\circ$ 而两针相对夹角 $\Delta\phi$ 与点积严格恒等；下排展示快、中、慢三档旋转指针如何分工覆盖毫秒级辅音、整句韵律到分钟级长程对话。</em></p>
 <p>可一旦音频和视频同时进场，这根 1D 时钟立刻遭遇双重崩坏：第一，<strong>跨模态时间撕裂</strong>——第 <code>1.0 s</code> 的画面拆成 <code>256</code> 个图像块，而同期 <code>12.5 Hz</code> 音频只有 <code>12</code> 个时间片，按 1D 序号排队时，画面左上角与同期声音在序号轴上相距数百格，模型无法直观判断“这声敲杯子恰好发生在画面中勺子碰到杯壁的那一帧”；第二，<strong>二维画面空间压扁</strong>——把图像按行光栅扫成一维直线，垂直相邻的上下两行像素在 1D 距离上凭空隔开一整行宽度，破坏了图像天然的二维空间邻接。因此，全模态主干必须把位置坐标扩展为物理墙钟与图像高宽三维向量 <strong>$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$</strong>。</p>
 <h3 id="sec-12-3-2">12.3.2 物理挂钟对齐与从连续分块到交错 3D TMRoPE（<code>G19</code>）</h3>
 <p><strong>三维时间对齐多模态旋转位置编码（Time-aligned Multimodal RoPE, 3D TMRoPE）</strong>最早落地于 <code>Qwen2.5-Omni</code>（<code>arXiv:2503.20215</code>），并在 <code>Qwen3-Omni</code>（<code>arXiv:2509.17765</code>）完成通道交错升级。其第一步是用统一的物理挂钟步长 $\Delta t_{\mathrm{tick}}$ 把异步的音、视、文锚定在同一条物理时间轴上：</p>
@@ -712,9 +714,7 @@ $$</p>
 <p>式中 $\mathcal{P}^{(r)}$ 为第 $r$ 轮全部历史 Token 的三维坐标集合，$t_0^{(r+1)}$ 为第 $r + 1$ 轮的全局起跳偏置。代入上例立刻得出 $t_0^{(2)} = 1 + \max(5, 15, 15) = \mathbf{16}$，彻底跨过整个图像网格；同理在 <code>G19</code> 演示算例中，第 1 轮出现坐标 <code>(45, 63, 12)</code> 后，<code>next_turn_position_start</code> 精确输出下一轮起跳点 <strong><code>64</code></strong>。</p>
 <figure id="fig-103" class="book-figure"><a class="figure-original" href="../figures/fig103_concept_tmrope_3d_cube.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 103：3D TMRoPE 三轴坐标立方体、物理时间对齐与 1D 序号撕裂对比" src="../figures/fig103_concept_tmrope_3d_cube.png" /></a><figcaption>图 103：3D TMRoPE 三轴坐标立方体、物理时间对齐与 1D 序号撕裂对比</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-103">图 103</a> 从三维立方体视角呈现音频对角轨迹、视频二维切面以及多轮推进如何沿主对角线跳过整块历史包络盒，防止跨轮坐标碰撞。</em></p>
-<details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>[数学深潜] 3D TMRoPE 正交保持、三维相对平移不变性与一维精确退化证明（式 12-12）</summary>
-<p>按通道分配集合 $\mathcal{J}_T, \mathcal{J}_H, \mathcal{J}_W$ 将旋转矩阵写成 $d_k \times d_k$ 分块对角正交矩阵 $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$，其中每个 $2 \times 2$ 对角块均为二维旋转矩阵 $\mathbf{R}_2(p_{a(j)}\omega_j)$（$a(j) \in \{T, H, W\}$）。于是立即满足：</p>
+<p><strong>3D TMRoPE 正交保持、三维相对平移不变性与一维精确退化证明（式 12-12）</strong>：按通道分配集合 $\mathcal{J}_T, \mathcal{J}_H, \mathcal{J}_W$ 将旋转矩阵写成 $d_k \times d_k$ 分块对角正交矩阵 $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$，其中每个 $2 \times 2$ 对角块均为二维旋转矩阵 $\mathbf{R}_2(p_{a(j)}\omega_j)$（$a(j) \in \{T, H, W\}$）。于是立即满足：</p>
 <p id="eq-12-12" class="equation-anchor">$$
 \begin{aligned}
 \mathbf{R}_{\mathrm{3D}}(\mathbf{p})^\top \mathbf{R}_{\mathrm{3D}}(\mathbf{p}) &= \mathbf{I}_{d_k}, \\
@@ -723,8 +723,7 @@ $$</p>
 = \bigl\langle \mathbf{q},\; \mathbf{R}_{\mathrm{3D}}(\mathbf{p}_k - \mathbf{p}_q)\mathbf{k} \bigr\rangle
 \end{aligned} \tag{12-12}
 $$</p>
-<p>当纯音频或纯文本满足 $p_{q,T} = p_{q,H} = p_{q,W} = p_q$ 且 $p_{k,T} = p_{k,H} = p_{k,W} = p_k$ 时，三组索引并集恰好重构全集合 $\{0, \dots, d_k/2 - 1\}$，内积与标准 1D RoPE 逐比特一致。在 <code>G19</code> 零 GPU 内核的 <code>float64</code> 实测中，正交性误差、任意三维平移 $\boldsymbol{\delta} = (120, 7, -3)$ 不变误差以及纯音频 1D 退化误差均达到机器浮点精度量级（完整长程余弦衰减谱证明见《卷七》附录 C）。</p>
-</details>
+<p>其中 $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$ 为分块对角三维旋转矩阵，$\boldsymbol{\delta}$ 为任意三维平移向量。当纯音频或纯文本满足 $p_{q,T} = p_{q,H} = p_{q,W} = p_q$ 且 $p_{k,T} = p_{k,H} = p_{k,W} = p_k$ 时，三组索引并集恰好重构全集合 $\{0, \dots, d_k/2 - 1\}$，内积与标准 1D RoPE 逐比特一致。在 <code>G19</code> 零 GPU 内核的 <code>float64</code> 实测中，正交性误差、任意三维平移 $\boldsymbol{\delta} = (120, 7, -3)$ 不变误差以及纯音频 1D 退化误差均达到机器浮点精度量级（完整长程余弦衰减谱证明见《卷七》附录 C）。</p>
 <p>三维坐标把声、画、文严丝合缝地钉在了同一根物理时间轴上，可一旦我们把这三路对齐好的 Token 一起送进同一个稠密 Transformer 主干联合训练，开头提到的第二笔账单便会立刻爆发：纯文本的数学与指令遵循能力出现断崖式塌方（语音税）。为什么会这样，又该如何用稀疏专家网络与架构隔离彻底治愈？</p>
 <hr />
 <h2 id="sec-12-4">12.4 防“语音税”四代隔离与多模态稀疏 MoE 双病灶（<code>G20</code>）</h2>
@@ -890,11 +889,11 @@ $$</p>
 \begin{aligned}
 M_{\mathrm{delta}}^{\mathrm{live}} &= L_{\mathrm{lin}} \cdot H_{\mathrm{lin}} \cdot d_v \cdot d_k \cdot b_{\mathrm{state}}, \qquad
 M_{\mathrm{delta}}^{\mathrm{snap}} = N_{\mathrm{snap}} \cdot M_{\mathrm{delta}}^{\mathrm{live}}, \\
-M_{\mathrm{hyb}}^{\mathrm{total}}(S) &= \underbrace{2 L_{\mathrm{gqa}} H_{\mathrm{kv}} S d_k b}_{\text{25\% full GQA KV}} + \underbrace{M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{75\% linear active state}} + \underbrace{(N_{\mathrm{snap}} - 1)\,M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{rollback ring buffer (optional)}}
+M_{\mathrm{hyb}}^{\mathrm{total}}(S) &= \underbrace{2 L_{\mathrm{gqa}} n_{\mathrm{kv}} S d_k b}_{\text{25\% full GQA KV}} + \underbrace{M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{75\% linear active state}} + \underbrace{(N_{\mathrm{snap}} - 1)\,M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{rollback ring buffer (optional)}}
 \end{aligned} \tag{12-17}
 $$</p>
 <p>式中 $L_{\mathrm{lin}}, L_{\mathrm{gqa}}$ 分别为混合主干中线性层与全注意力层的层数（<code>3:1</code> 满足 $L_{\mathrm{lin}} = 3 L_{\mathrm{gqa}}$），$H_{\mathrm{lin}}$ 为线性注意力头数，$d_v, d_k$ 为单头值与键维度，$b_{\mathrm{state}}$ 为状态精度字节数（BF16/FP16 取 <code>2 B</code>，FP32 取 <code>4 B</code>），$N_{\mathrm{snap}}$ 为环形快照总份数（含当前态共 <code>8</code> 份），$S$ 为累计序列长度。</p>
-<p><strong>精准维度假设与 1 小时音视频对账表</strong>：下表统一以标准 <strong>32 层 <code>3:1</code> 混合主干</strong>（<code>24</code> 层 Gated DeltaNet + <code>8</code> 层全精度 GQA）为全书唯一基准；其中线性层配置 $H_{\mathrm{lin}} = 16, d_k = d_v = 128$（BF16 <code>2 B</code>），全注意力层配置 $H_{\mathrm{kv}} = 4, d_k = 128$（BF16 <code>2 B</code>，单层 GQA <code>2 KiB/tok</code>），表末另附 48 层 <code>256k</code> 窗口对照：</p>
+<p><strong>精准维度假设与 1 小时音视频对账表</strong>：下表统一以标准 <strong>32 层 <code>3:1</code> 混合主干</strong>（<code>24</code> 层 Gated DeltaNet + <code>8</code> 层全精度 GQA）为全书唯一基准；其中线性层配置 $H_{\mathrm{lin}} = 16, d_k = d_v = 128$（BF16 <code>2 B</code>），全注意力层配置 $n_{\mathrm{kv}} = 4, d_k = 128$（BF16 <code>2 B</code>，单层 GQA <code>2 KiB/tok</code>），表末另附 48 层 <code>256k</code> 窗口对照：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（计算项与工况（精确公式核算，证据等级 [参数估算]） / 32 层全 GQA（基线））"><table>
 <thead>
 <tr>
@@ -953,9 +952,7 @@ $$</p>
 <figure id="fig-152" class="book-figure"><a class="figure-original" href="../figures/fig152_concept_hybrid_deltanet_kv_budget.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 152：3:1 Gated DeltaNet 混合骨干拓扑及定长状态覆写递推机理" src="../figures/fig152_concept_hybrid_deltanet_kv_budget.png" /></a><figcaption>图 152：3:1 Gated DeltaNet 混合骨干拓扑及定长状态覆写递推机理</figcaption></figure>
 <figure id="fig-22" class="book-figure"><a class="figure-original" href="../figures/fig22_ch04_dual_kv_memory.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 22：8 路并发长对话下 MHA、全 GQA、滑窗与 3:1 混合线性注意力的显存增长曲线" src="../figures/fig22_ch04_dual_kv_memory.png" /></a><figcaption>图 22：8 路并发长对话下 MHA、全 GQA、滑窗与 3:1 混合线性注意力的显存增长曲线</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-152">图 152</a> 与<a class="fig-ref" href="#fig-22">图 22</a> 从单层状态机制到 8 路并发长对话曲线形成闭环：在 <code>3:1</code> 混合骨架下，线性层把总状态斜率削减四分之三，使 8 路并发跑满 60 分钟仍稳落单卡安全线内。</em></p>
-<details class="tutorial-disclosure" data-pdf-mode="open-compact">
-<summary>[数学深潜] Tier 3：Gated DeltaNet 分块并行化（Chunkwise WY 表示）矩阵推导（式 12-18，对拍 G21）</summary>
-<p>按<a class="eq-ref" href="#eq-12-15">式 (12-15)</a> 逐步递推在推理期只需 $O(1)$ 内存，但在训练与长音频 Prefill 期如果串行跑几万步，GPU 的 Tensor Core 矩阵乘法单元会被彻底闲置。Yang et al.（ICLR 2025，<code>arXiv:2412.06464</code>）借助数值线性代数中的 <strong>WY 广义豪斯霍尔德表示</strong>，将长度为 $T$ 的序列切分为块长 $C$（工程常用 $C = 64$）的若干块，使块内运算完全化作高吞吐矩阵乘法（GEMM），而仅在块边界传递定长状态 $\mathbf{S}_{\mathrm{start}}$。</p>
+<p><strong>Gated DeltaNet 分块并行化（Chunkwise WY 表示）矩阵推导（式 12-18，对拍 <code>G21</code>）</strong>：按<a class="eq-ref" href="#eq-12-15">式 (12-15)</a> 逐步递推在推理期只需 $O(1)$ 内存，但在训练与长音频 Prefill 期如果串行跑几万步，GPU 的 Tensor Core 矩阵乘法单元会被彻底闲置。Yang et al.（ICLR 2025，<code>arXiv:2412.06464</code>）借助数值线性代数中的 <strong>WY 广义豪斯霍尔德表示</strong>，将长度为 $T$ 的序列切分为块长 $C$（工程常用 $C = 64$）的若干块，使块内运算完全化作高吞吐矩阵乘法（GEMM），而仅在块边界传递定长状态 $\mathbf{S}_{\mathrm{start}}$。</p>
 <p>在单个长度为 $c \le C$ 的块内（局部步索引 $t = 1, \dots, c$），先在对数空间定义累积衰减 $\gamma_t = \prod_{j=1}^t \alpha_j = \exp\bigl(\sum_{j=1}^t \ln \alpha_j\bigr)$（避免长块连乘下溢），将块内每步的定向纠错项 $\mathbf{u}_t^{\mathrm{eff}} = \beta_t \bigl(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}\mathbf{k}_t\bigr)$ 展开并回代块起点状态 $\mathbf{S}_0 = \mathbf{S}_{\mathrm{start}}$，可发现 $\mathbf{u}_t^{\mathrm{eff}}$ 满足一组<strong>单位下三角线性方程组</strong>：</p>
 <p id="eq-12-18" class="equation-anchor">$$
 \begin{aligned}
@@ -969,7 +966,6 @@ A_{t, j} &= \delta_{t, j} + \mathbb{I}[j \lt  t]\,\beta_t\,\frac{\gamma_t}{\gamm
 $$</p>
 <p>式中 $\mathbf{A} \in \mathbb{R}^{c \times c}$ 为对角线全为 <code>1</code> 的单位下三角阵（保证永远可逆且可用并行前代快速求逆），$\mathbf{W} \in \mathbb{R}^{c \times d_k}$ 与 $\mathbf{U} \in \mathbb{R}^{c \times d_v}$ 为<strong>与历史状态 $\mathbf{S}_{\mathrm{start}}$ 无关的纯块内 WY 因子</strong>（所有块可 100% 并行预计算），$\mathbf{M}_{\mathrm{dec}}$ 为下三角衰减掩码矩阵（满足 $j \le t$ 时取 $\gamma_t / \gamma_j$，其余为 <code>0</code>），$\mathbf{O} \in \mathbb{R}^{c \times d_v}$ 为整块并行输出矩阵，$\mathbf{S}_{\mathrm{end}}$ 为传入下一块的块尾状态。</p>
 <p>实跑 <a href="../codes/kernels/g21_gated_deltanet_wy.py"><code>codes/kernels/g21_gated_deltanet_wy.py</code></a> 在长度 $T = 40$、块长 $C = 8$、$d_k = 16, d_v = 12$ 的随机序列上交叉对拍逐步递推与 WY 分块并行：两者所有步输出 $\mathbf{O}$ 与终态 $\mathbf{S}_T$ 的数值完全等价（误差处于 IEEE-754 双精度舍入极限内）；任意块长 $C$ 的完整数学归纳证明归档于《卷七》附录 C。</p>
-</details>
 <blockquote>
 <p><strong>失效边界</strong>：Gated DeltaNet 的定长压缩高度依赖遗忘门 $\alpha_t$，高冗余视频刷屏或突发打断会带来“长尾指令稀释”与“无快照无法回滚”两类故障——前者靠 <code>3:1</code> 全精度 GQA 锚点层保障精确检索，后者靠每 <code>500 ms</code> 留 <code>8</code> 份环形快照（<code>96 MiB/路</code>）与卷三 5 步回滚协议闭合。</p>
 </blockquote>
@@ -1086,8 +1082,8 @@ $$</p>
 </tr>
 <tr>
 <td><strong>按 <code>hidden_size</code> 盲算 KV</strong></td>
-<td><code>head_dim=128</code> 解耦升维令盲除估算显存少一半</td>
-<td>严格按 <code>2 × L_lyr × H_kv × d_k × b</code> 核算单价</td>
+<td><code>head_dim=128</code> 解耦升维令 <code>hidden_size / n_h</code> 盲除估算显存少一半</td>
+<td>严格按 <code>2 × L_lyr × n_kv × d_k × b</code> 核算单价</td>
 </tr>
 <tr>
 <td><strong>连续分块 <code>[16, 24, 24]</code> TMRoPE</strong></td>
@@ -1159,7 +1155,7 @@ $$</p>
 <div id="q-e12-03"></div>
 
 <ol start="3">
-<li><strong><code>E12-03</code>（<code>head_dim</code> 陷阱与 10 分钟 KV 账）</strong>：对 48 层、<code>hidden_size=2048</code>、<code>H_kv=4</code>、<code>head_dim=128</code>（BF16）主干，核算 10 分钟纯音（<code>12.5 Hz</code>）与叠 <code>2 fps × 256</code> 视频的 KV 总量，并算盲除 <code>hidden_size/32</code> 的偏差。</li>
+<li><strong><code>E12-03</code>（<code>head_dim</code> 陷阱与 10 分钟 KV 账）</strong>：对 48 层、<code>hidden_size=2048</code>、<code>n_kv=4</code>、<code>head_dim=128</code>（BF16）主干，核算 10 分钟纯音（<code>12.5 Hz</code>）与叠 <code>2 fps × 256</code> 视频的 KV 总量，并算盲除 <code>hidden_size/32</code> 的偏差。</li>
 </ol>
 <div id="q-e12-04"></div>
 
@@ -1199,7 +1195,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_paralinguistics-emotion-asa.html">← 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a><a href="13_omni-thinker-architectures-part1.html">第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

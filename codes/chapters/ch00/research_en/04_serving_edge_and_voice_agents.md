@@ -288,7 +288,7 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 
 <a name="sec-4"></a>
 
-## 4. `Gander` Source and 2026 Neural Full-Duplex / Speculative Listening Recipes (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+## 4. `Gander` Source and 2026 Neural Full-Duplex / Speculative Listening Recipes (`[A-Source Verified]` / `[B-Official Docs and Paper]`)
 
 Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes. [`Omni-Interaction-Gander/Omni-Interaction-Agent`](https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent) (Apache-2.0, `arXiv:2609.08977`) implements the clearest open **Cerebellum–Cerebrum split** across `minicpm_ft/mcpmft/` (streaming cerebellum) and `gander_runtime/gander_runtime/` (26-module orchestration runtime).
 
@@ -375,7 +375,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 <a name="sec-4-3"></a>
 
-### 4.3 2026 Neural Full-Duplex, Speculative Listening, and Acoustic Front-End Recipes (`[B-Official Docs & Paper]`)
+### 4.3 2026 Neural Full-Duplex, Speculative Listening, and Acoustic Front-End Recipes (`[B-Official Docs and Paper]`)
 
 Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic front-ends achieved major gains in visual coupling, non-blocking tool streams, playback anchoring, and zero-retraining acceleration (formal equations in Chapters 19–20 and 22):
 
@@ -394,13 +394,13 @@ Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic fro
 
 <a name="sec-5"></a>
 
-## 5. Cloud Serving Engines, Flow Distillation, and Heterogeneous Quantization CLI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 5. Cloud Serving Engines, Flow Distillation, and Heterogeneous Quantization CLI (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 **Version check, 2026-12-15.** [vLLM 0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) is a final release. The corresponding [vLLM-Omni 0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1) shipped on December 12 as a release candidate. The recipes below pin both projects to 0.34.0. Record resolved dependencies and GPU drivers, then test upgrades in isolation. Chapter 22 gives historical benchmarks. Those numbers do not measure these releases.
 
 <a name="sec-5-1"></a>
 
-### 5.1 Five Production Cloud Serving Engines and Launch Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 5.1 Five Production Cloud Serving Engines and Launch Recipes (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 | Engine & Official Repo | Core Architecture & Multimodal Support | Latency / Concurrency Profile (see Ch. 22 & HB-06) | Best Fit |
 | :--- | :--- | :--- | :--- |
@@ -429,7 +429,7 @@ curl --fail --silent --show-error http://127.0.0.1:8091/v1/models
 
 <a name="sec-5-2"></a>
 
-### 5.2 Heterogeneous Quantization Rules, CLI Recipes, and Few-Step Flow Distillation Anchors (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 5.2 Heterogeneous Quantization Rules, CLI Recipes, and Few-Step Flow Distillation Anchors (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 22 `§22.4`):
 
@@ -558,7 +558,7 @@ The diagram connects model compression to heterogeneous edge runtimes across two
 
 <a name="sec-5-3"></a>
 
-### 5.3 `E→P→D` Three-Stage Decoupled Serving, BLAKE3 `int16` Prefix Caching, and 5-Step Atomic Rollback (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 5.3 `E→P→D` Three-Stage Decoupled Serving, BLAKE3 `int16` Prefix Caching, and 5-Step Atomic Rollback (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Text-only LLMs stop at `P–D` (Prefill–Decode) disaggregation, whereas omni voice serving adds a compute-heavy convolutional and local-attention **Encode stage (`E`)**. Keeping `E`, `P`, and `D` serialized on one stream lets a single `120 s` voice memo (`1,500–3,000` audio frames) stall 31 concurrent `80 ms` full-duplex calls by `185 ms` (see [Chapter 22 `§22.2–§22.3`](../../../../chapters_en/22_streaming-serving-quant-rollback.md#sec-22-2)). Production systems upgrade to **`E → P → D` physical separation** while controlling inter-stage hidden-state bandwidth and prefix-cache determinism:
 
@@ -618,7 +618,7 @@ Here, $B_{\mathrm{batch}} = 32$ streams, $L_{\mathrm{lin}} = 24$ recurrent layer
 
 <a name="sec-5-4"></a>
 
-### 5.4 Four Mandatory Audio Quantization Degradation Probes (Paired with `r08`) (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+### 5.4 Four Mandatory Audio Quantization Degradation Probes (Paired with `r08`) (`[A-Source Verified]` / `[B-Official Docs and Paper]`)
 
 Checking WER or perplexity alone lets flattened tones, smeared fricatives, blunted emotion, and low-SNR hallucinations slip into production. Gate every quantized, distilled, or edge-exported checkpoint on all four mandatory audio probes (aligned with [Chapter 22 `§22.4.2`](../../../../chapters_en/22_streaming-serving-quant-rollback.md#sec-22-4-2) and [`codes/recipes/r08_codec_vocoder_hetero_quant.py`](../../../../codes/recipes/r08_codec_vocoder_hetero_quant.py)):
 
@@ -643,7 +643,7 @@ Here, $\Delta \mathrm{RMSE}_{f_0}$ measures tonal pitch-contour error growth, $\
 
 <a name="sec-6"></a>
 
-## 6. Six Edge Export Chains Playbook and Single-Source Dashboard Pointer (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 6. Six Edge Export Chains Playbook and Single-Source Dashboard Pointer (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 > **Single-Source Dashboard**: Quantization traits, hardware backends, and four-layer license boundaries across nine edge and mobile audio/omni runtimes (`whisper.cpp`, `llama.cpp`, `faster-whisper`, `mlx-audio`, `LiteRT-LM`, `sherpa-onnx`, `ExecuTorch`, `MNN`, `transformers.js`) live canonically in the interactive **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-ops)** (auto-rendered from [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 and [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)) and **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)** (edge TTS license alerts in `L16`/`L22`).
 
@@ -662,7 +662,7 @@ To deploy offline across single-card servers, laptops, phones, and browsers, fol
 
 <a name="sec-7"></a>
 
-## 7. Voice Agent Blueprints, MCP, Voice RAG, and Automated QA (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 7. Voice Agent Blueprints, MCP, Voice RAG, and Automated QA (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client acoustic traps (`AudioWorklet`, Bluetooth HFP, iOS `VoiceProcessingIO`, PSTN G.711), the 4-tier QA pyramid, and memory latency-hiding patterns live in [Chapter 21](../../../../chapters_en/21_voice-agents-frameworks-edge-cases.md); below are runnable blueprints.
 
@@ -793,7 +793,7 @@ docker compose up --build
 
 <a name="sec-7-2"></a>
 
-### 7.2 Model Context Protocol (MCP) for Voice Agents (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 7.2 Model Context Protocol (MCP) for Voice Agents (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 [`modelcontextprotocol/python-sdk`](https://github.com/modelcontextprotocol/python-sdk) (**MIT**) standardizes dynamic tool and resource discovery across voice frameworks without bespoke JSON wrappers. Three major ecosystems support native MCP wiring:
 
@@ -855,7 +855,7 @@ if __name__ == "__main__":
 
 <a name="sec-7-3"></a>
 
-### 7.3 Client AEC Fix, Voice/Audio RAG, and Automated QA Harness (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 7.3 Client AEC Fix, Voice/Audio RAG, and Automated QA Harness (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Root-cause tables for the five client traps (`AudioWorklet` + `SharedArrayBuffer`, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS `VoiceProcessingIO`, PSTN G.711 / RFC 4733 DTMF) live in [Chapter 21](../../../../chapters_en/21_voice-agents-frameworks-edge-cases.md). The script below addresses browser Bug 687574. If you also need neural echo cancellation on an edge CPU, you can chain `DTLN-aec` and `DeepFilterNet 3` from `§4.3` (see generative SE hallucination limits in [`fig162`](../../../../figures_en/fig162_ch15_gen_se_hallucination_urgent.png)).
 
@@ -940,7 +940,7 @@ Complementing the training scripts in [Handbook 03 `§8`](03_training_sft_and_rl
 | :--- | :--- | :--- | :--- |
 | [`codes/recipes/r04_parakeet_tdt_streaming_export.py`](../../../../codes/recipes/r04_parakeet_tdt_streaming_export.py) | `Ch06 / Ch22` | `Parakeet-TDT 0.6B v3` (`24L, d=1024, K=9, 8×` subsampling `80 ms/frame`), `durations=[0,1,2,3,4]`, `opset=17` 5-in/5-out explicit-cache ONNX contract | Loads verified specimen config; causal-conv streaming vs. offline `max_abs_diff < 1e-5`; emits hop-normalized `RTF_hop` table for `chunk=80/160/560/1120 ms` |
 | [`codes/recipes/r05_diarizen_redimnet_pipeline.py`](../../../../codes/recipes/r05_diarizen_redimnet_pipeline.py) | `Ch09 / Ch22 / Ch37` | `DiariZen s80` (`80 ms` shift, `8 s` window, 7-class powerset) + `ReDimNet2` `192-d` L2 verification (`thresh=0.55`) + 10-column RTTM export | Enforces `fp32/tf32/bf16` on `sm_80` for TRT parity; detects `[3.60, 4.80] s` overlap and emits valid RTTM; total VRAM **`1.85 GiB`**, `RTF_hop = 0.032` |
-| [`codes/recipes/r06_vllm_omni_serving_a800.py`](../../../../codes/recipes/r06_vllm_omni_serving_a800.py) | `Ch19 / Ch21 / Ch22` | 8B GQA (`32L, H_kv=8, d_head=128`) KV budget + `E→P→D` async chunked prefill (`chunk=512, C=16`); cross-arch table (`sm_80 / sm_89 / sm_120`) | `sm_80` `w4a16_marlin` + `bf16` KV (`1.0 GiB/8k` stream), `6.221 GiB` weights, `61.579 GiB` KV pool supporting **`61`** streams; first-playable-PCM **`TTFA = 133.22 ms`** (excludes 44B WAV header), `RTF_hop = 0.49` |
+| [`codes/recipes/r06_vllm_omni_serving_a800.py`](../../../../codes/recipes/r06_vllm_omni_serving_a800.py) | `Ch19 / Ch21 / Ch22` | 8B GQA (`32L, n_kv=8, d_k=128`) KV budget + `E→P→D` async chunked prefill (`chunk=512, C=16`); cross-arch table (`sm_80 / sm_89 / sm_120`) | `sm_80` `w4a16_marlin` + `bf16` KV (`1.0 GiB/8k` stream), `6.221 GiB` weights, `61.579 GiB` KV pool supporting **`61`** streams; first-playable-PCM **`TTFA = 133.22 ms`** (excludes 44B WAV header), `RTF_hop = 0.49` |
 | [`codes/recipes/r08_codec_vocoder_hetero_quant.py`](../../../../codes/recipes/r08_codec_vocoder_hetero_quant.py) | `Ch17 / Ch22` | Loads Mimi (`24 kHz, 12.5 Hz, 2048` codebook) specimen; `87.5% / 8.5% / 4.0%` 3-subsystem split, `5.0%` low-freq outlier guard + FP32 final 2 vocoder layers | **`2.69×`** compression vs. full BF16; reduces `4–8 kHz` sibilant LSD from naive INT4 **`59.211 dB`** down to **`11.660 dB`** |
 | [`codes/recipes/live_mic_100loc.py`](../../../../codes/recipes/live_mic_100loc.py) | `Ch18 / Ch21 / Ch22` | 110-LOC 16 kHz chunked capture (`320` samples / `20 ms`) + `1.0 s` ring buffer + RMS/ZCR hangover (`6`) VAD; optional `--mode live` via `sounddevice` | `--mode dry-run` processes `90` chunks (`1.8 s`) on pure CPU, detecting `speech_start = 0.4 s` and `speech_end = 1.32 s` (`46` speech chunks) |
 

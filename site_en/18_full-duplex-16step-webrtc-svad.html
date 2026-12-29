@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -321,7 +321,7 @@ window.MathJax = {
 <td>§18.2.2</td>
 </tr>
 <tr>
-<td>$x[n],\ d[n],\ e[n],\ \xi_{\mathrm{Geigel}},\ \tau_{\mathrm{dtd}}$</td>
+<td>$x[n],\ d[n],\ e[n],\ \xi_{\mathrm{Geigel}},\ \theta_{\mathrm{dtd}}$</td>
 <td>Far-end speaker reference, microphone capture, residual error, Geigel double-talk ratio, and freeze threshold</td>
 <td>§18.2.3</td>
 </tr>
@@ -341,7 +341,7 @@ window.MathJax = {
 <td>§18.4.2</td>
 </tr>
 <tr>
-<td>$p_{\mathrm{eot}},\ \tau_{\mathrm{end}},\ S_{\mathrm{barge}},\ D_{\mathrm{ov}},\ g_{\mathrm{onset}}$</td>
+<td>$p_{\mathrm{eot}},\ D_{\mathrm{end}},\ S_{\mathrm{barge}},\ D_{\mathrm{ov}},\ g_{\mathrm{onset}}$</td>
 <td>End-of-turn probability, adaptive silence window, four-feature barge-in score, overlap duration, and onset energy slope</td>
 <td>§18.4.3</td>
 </tr>
@@ -581,9 +581,9 @@ $$</p>
 - <strong>Step 3 (user barges in loudly at $s_3 = 2.0$, mic jumps to $d_3 = 2.5$)</strong>: Without freezing, the filter treats <code>2.5 - 0.375 = 2.125</code> as pure echo error and leaps to $w_3 = 0.375 + 0.5 \times 2.125 = \mathbf{1.4375}$—nearly <strong><code>3×</code></strong> the true echo gain <code>0.5</code>! Once the user stops, the blown weights inject huge synthetic echo back into the uplink.</p>
 <p>The cure is a <strong>Double-Talk Detector (DTD)</strong>: whenever near-end speech is detected, clamp step size $\mu$ to zero (freezing healthy weights in place while continuing to subtract echo) and unfreeze once the user pauses. The classic lightweight criterion is the <strong>Geigel DTD</strong> (augmented in production AEC3 by subband echo coherence and normalized cross-correlation):</p>
 <p id="eq-18-6" class="equation-anchor">$$
-\xi_{\mathrm{Geigel}}[m] = \frac{\max_{n \in \text{blk } m} |d[n]|}{\max_{0 \le i \lt  L} |x[mB - i]| + \varepsilon} > \tau_{\mathrm{dtd}} \implies \mu[m] = 0 \tag{18-6}
+\xi_{\mathrm{Geigel}}[m] = \frac{\max_{n \in \text{blk } m} |d[n]|}{\max_{0 \le i \lt  L} |x[mB - i]| + \varepsilon} > \theta_{\mathrm{dtd}} \implies \mu[m] = 0 \tag{18-6}
 $$</p>
-<p>Here, the numerator takes the peak microphone amplitude in block $m$, the denominator takes the peak far-end reference across the filter's full $L = P B$ span plus $\varepsilon$, and $\tau_{\mathrm{dtd}}$ is the freeze threshold (typical acoustic coupling is below <code>0.5</code>, so production settings use <code>0.50–0.65</code> with a <code>2</code>-block hangover). Re-checking our 30-second example at $\tau_{\mathrm{dtd}} = 0.65$: steps 1–2 yield $0.5 / 1.0 = 0.50 \le 0.65$ (normal adaptation); at step 3, the ratio spikes to $2.5 / 1.0 = \mathbf{2.50} > 0.65$, clamping $\mu = 0$ and keeping $w_3 = 0.375$ unharmed.</p>
+<p>Here, the numerator takes the peak microphone amplitude in block $m$, the denominator takes the peak far-end reference across the filter's full $L = P B$ span plus $\varepsilon$, and $\theta_{\mathrm{dtd}}$ is the freeze threshold (typical acoustic coupling is below <code>0.5</code>, so production settings use <code>0.50–0.65</code> with a <code>2</code>-block hangover). Re-checking our 30-second example at $\theta_{\mathrm{dtd}} = 0.65$: steps 1–2 yield $0.5 / 1.0 = 0.50 \le 0.65$ (normal adaptation); at step 3, the ratio spikes to $2.5 / 1.0 = \mathbf{2.50} > 0.65$, clamping $\mu = 0$ and keeping $w_3 = 0.375$ unharmed.</p>
 <p>Running the full three-phase simulation in <a href="../codes/kernels/g26_pbfdaf_aec_dtd.py"><code>codes/kernels/g26_pbfdaf_aec_dtd.py</code></a> (<code>B = 32, P = 2, L = 64</code>: Phase 1 single-talk convergence, Phase 2 loud near-end barge-in, Phase 3 return to single-talk) reveals a stark <strong><code>+62.54 dB</code></strong> gap:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Evaluation Phase (G26 Deterministic Seed 7) / Geigel DTD Enabled (tau = 0.5))"><table>
 <thead>
@@ -797,9 +797,9 @@ $$</p>
 <h3 id="sec-18-4-3">18.4.3 Semantic sVAD, Adaptive EOT, Four-Feature $S_{\mathrm{barge}}$, and Stuttering Accessibility</h3>
 <p>Production stacks fuse waveform-native prosody (<code>VAP</code> / <code>Smart-Turn v3</code>) with semantic completion (<code>sVAD</code> / <code>EOU</code>) into one composite end-of-turn score $p_{\mathrm{eot}} = w_{\mathrm{sem}}p_{\mathrm{sem}} + w_{\mathrm{pros}}p_{\mathrm{pros}}$, replacing fixed silence timers with an <strong>adaptive endpointing window</strong>:</p>
 <p id="eq-18-10" class="equation-anchor">$$
-\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{18-10}
+D_{\mathrm{end}}(p_{\mathrm{eot}}) = D_{\min} + \big(D_{\max} - D_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{18-10}
 $$</p>
-<p>Here, $\tau_{\min}$ and $\tau_{\max}$ denote the minimum wait on clear completion and maximum patience on mid-thought pauses, while $\gamma > 1$ (typically <code>1.5–2.0</code>) bends the curve downward. Check integer parameters $\tau_{\min} = 200\ \mathrm{ms},\ \tau_{\max} = 1{,}200\ \mathrm{ms},\ \gamma = 2$: when $p_{\mathrm{eot}} = 1.0$ (complete syntax and falling pitch), wait shrinks to <strong><code>200 ms</code></strong>, matching human tempo; at $p_{\mathrm{eot}} = 0.5$, the quadratic curve tightens wait to <strong><code>450 ms</code></strong> (far snappier than linear <code>700 ms</code>); at $p_{\mathrm{eot}} = 0.0$ (<code>"Please change my flight to..."</code> missing its object), patience stretches to <strong><code>1,200 ms</code></strong> to protect thinking pauses (<a class="fig-ref" href="#fig-47">Figure 18-9</a>).</p>
+<p>Here, $D_{\min}$ and $D_{\max}$ denote the minimum wait on clear completion and maximum patience on mid-thought pauses, while $\gamma > 1$ (typically <code>1.5–2.0</code>) bends the curve downward. Check integer parameters $D_{\min} = 200\ \mathrm{ms},\ D_{\max} = 1{,}200\ \mathrm{ms},\ \gamma = 2$: when $p_{\mathrm{eot}} = 1.0$ (complete syntax and falling pitch), wait shrinks to <strong><code>200 ms</code></strong>, matching human tempo; at $p_{\mathrm{eot}} = 0.5$, the quadratic curve tightens wait to <strong><code>450 ms</code></strong> (far snappier than linear <code>700 ms</code>); at $p_{\mathrm{eot}} = 0.0$ (<code>"Please change my flight to..."</code> missing its object), patience stretches to <strong><code>1,200 ms</code></strong> to protect thinking pauses (<a class="fig-ref" href="#fig-47">Figure 18-9</a>).</p>
 <figure id="fig-47" class="book-figure"><a class="figure-original" href="../figures_en/fig47_ch09_vad_vs_eot_roc.png" title="Open full-size figure"><img loading="lazy" alt="Figure 18-9: Fixed acoustic silence timers versus adaptive semantic/prosodic EOT endpointing ROC and latency trade-off curves" src="../figures_en/fig47_ch09_vad_vs_eot_roc.png" /></a><figcaption>Figure 18-9: Fixed acoustic silence timers versus adaptive semantic/prosodic EOT endpointing ROC and latency trade-off curves</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-47">Figure 18-9</a> plots premature cut-in rates against response latency, showing how adaptive semantic/prosodic EOT breaks through the fixed-timer Pareto frontier.</em></p>
 <p>When user audio arrives while the assistant is in <code>SPEAK</code>, the state machine enters a <strong><code>DUAL</code> parallel observation state</strong>. Two cheap physical hard gates filter non-speech first—<strong>harmonicity $\eta_{\mathrm{harm}} \lt  0.35$</strong> rejects coughs and desk knocks, while <strong>near-field $\mathrm{SNR} \lt  3.0\ \mathrm{dB}$</strong> rejects distant chatter. Passing frames are scored by a <strong>four-feature barge-in index $S_{\mathrm{barge}}$</strong> (default threshold <code>0.55</code>) separating backchannels from true cut-ins:</p>
@@ -1098,6 +1098,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-pf-106" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-106.png" title="Open full-size figure"><img loading="lazy" alt="Figure 18-PF-106: Original Delayed Streams Modeling diagram (Zeghidour et al., 2025, arXiv:2509.08753, Fig. 1, CC BY-NC-SA 4.0 unmodified) for aligned streaming ASR and TTS multi-stream modeling" src="../figures/papers/tier1/PF-106.png" /></a><figcaption>Figure 18-PF-106: Original Delayed Streams Modeling diagram (Zeghidour et al., 2025, arXiv:2509.08753, Fig. 1, CC BY-NC-SA 4.0 unmodified) for aligned streaming ASR and TTS multi-stream modeling</figcaption></figure>
+<p><em>Figure 18-PF-106 is adapted verbatim from Zeghidour et al. (2025, <code>arXiv:2509.08753</code>, Fig. 1; license <code>CC BY-NC-SA 4.0</code>, preserved unaltered on its original white background). The upper panel shifts the ASR text stream by a fixed 2-step delay behind the audio stream using <code>[pad]</code> and <code>[word]</code> alignment tokens; the lower panel coordinates action, audio, and text streams on the same lock-step physical grid—laying the sequence-modeling foundation for native dual-stream full-duplex systems such as <code>Moshi</code> in Chapter 19.</em></p>
 <p>Finally, we establish a <strong>four-axis comparative lens</strong> carried consistently through Chapters 19 and 20 across every native full-duplex model and production framework. First, it tracks <strong>acoustic capture and sync ticks</strong> (<code>80 ms</code> lock-step, <code>200 ms</code> chunks, <code>1,000 ms</code> TDM, or <code>20 ms</code> cascade) alongside <strong>auditory representation and backbone entry</strong> (Split-RVQ, continuous projection, or frozen-trunk bypass). Second, it pairs <strong>floor arbitration and rollback</strong> (implicit <code>&lt;PAD&gt;</code>, 3-state double-buffer flip, or 6-queue <code>played_ms</code> truncation) with <strong>multi-stage training and data-mix causality</strong>. Chapter 19 applies this lens first to native parallel dual-stream and single-stream TDM architectures.</p>
 <hr />
 <h2 id="sec-18-6">18.6 Chapter Self-Check and Core Exercises</h2>
@@ -1122,7 +1124,7 @@ $$</p>
 <div id="q-e18-04"></div>
 
 <ol start="4">
-<li><strong><code>E18-04</code> (Double-Talk Divergence Hand Check and Geigel DTD Freeze)</strong>: Take a 1-tap echo path $h = 0.4$, constant far-end $x = 1.0$, $\mu = 0.5$, and $w_0 = 0$. Compute $w_1, w_2$ over two single-talk steps. When near-end speech $s_3 = 1.6$ arrives at step 3, calculate both unfrozen $w_3$ and Geigel-frozen $w_3$ ($\tau_{\mathrm{dtd}} = 0.6$), then compare ERLE divergence in <code>g26_pbfdaf_aec_dtd.py::run_demo</code>.</li>
+<li><strong><code>E18-04</code> (Double-Talk Divergence Hand Check and Geigel DTD Freeze)</strong>: Take a 1-tap echo path $h = 0.4$, constant far-end $x = 1.0$, $\mu = 0.5$, and $w_0 = 0$. Compute $w_1, w_2$ over two single-talk steps. When near-end speech $s_3 = 1.6$ arrives at step 3, calculate both unfrozen $w_3$ and Geigel-frozen $w_3$ ($\theta_{\mathrm{dtd}} = 0.6$), then compare ERLE divergence in <code>g26_pbfdaf_aec_dtd.py::run_demo</code>.</li>
 </ol>
 <div id="q-e18-05"></div>
 
@@ -1132,7 +1134,7 @@ $$</p>
 <div id="q-e18-06"></div>
 
 <ol start="6">
-<li><strong><code>E18-06</code> (Acoustic VAD Hangover Off-by-One and Adaptive EOT Curvature)</strong>: At VAD hop $H_{\mathrm{ms}} = 16\ \mathrm{ms}$, what minimum hangover $N_{\mathrm{hang}}$ bridges a <code>320 ms</code> pause safely under <a class="eq-ref" href="#eq-18-8">Eq. (18-8)</a> and the off-by-one rule? Next, with $\tau_{\min} = 180\ \mathrm{ms}$ and $\tau_{\max} = 1{,}180\ \mathrm{ms}$, compute adaptive wait times at $p_{\mathrm{eot}} \in \{0.0, 0.5, 0.8, 1.0\}$ for both $\gamma = 1$ and $\gamma = 2$.</li>
+<li><strong><code>E18-06</code> (Acoustic VAD Hangover Off-by-One and Adaptive EOT Curvature)</strong>: At VAD hop $H_{\mathrm{ms}} = 16\ \mathrm{ms}$, what minimum hangover $N_{\mathrm{hang}}$ bridges a <code>320 ms</code> pause safely under <a class="eq-ref" href="#eq-18-8">Eq. (18-8)</a> and the off-by-one rule? Next, with $D_{\min} = 180\ \mathrm{ms}$ and $D_{\max} = 1{,}180\ \mathrm{ms}$, compute adaptive wait times at $p_{\mathrm{eot}} \in \{0.0, 0.5, 0.8, 1.0\}$ for both $\gamma = 1$ and $\gamma = 2$.</li>
 </ol>
 <div id="q-e18-07"></div>
 
@@ -1160,7 +1162,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_pluggable-speech-output-codecs.html">← Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

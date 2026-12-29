@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -697,17 +697,17 @@ $$</p>
 </ul>
 <p><strong>Problem</strong>: (1) Evaluate the YIN cumulative mean normalized difference function (CMNDF) on a period-<code>4</code> square wave and a <code>125 Hz</code> synthetic voiced signal, checking the zero valley and frequency error; (2) apply Levinson–Durbin recursion by hand to first-order autocorrelation $r = [4.0, 2.0]$ to find $a_1, k_1, E_1$; (3) verify the orthogonality error of a <code>13 × 13</code> orthonormal DCT-II matrix.</p>
 <p id="eq-S2-8" class="equation-anchor">$$
-d'[\tau] = \begin{cases} 1, & \tau = 0 \\ \dfrac{d[\tau]}{\frac{1}{\tau}\sum_{j=1}^{\tau} d[j]}, & \tau > 0 \end{cases}, \qquad
+d'[k_{\mathrm{lag}}] = \begin{cases} 1, & k_{\mathrm{lag}} = 0 \\ \dfrac{d[k_{\mathrm{lag}}]}{\frac{1}{k_{\mathrm{lag}}}\sum_{j=1}^{k_{\mathrm{lag}}} d[j]}, & k_{\mathrm{lag}} > 0 \end{cases}, \qquad
 k_1 = -\frac{r[1]}{r[0]}, \quad a_1 = k_1, \quad E_1 = r[0](1 - k_1^2)
 \tag{S2-8}
 $$</p>
-<p>Here, $d[\tau]$ denotes the squared difference function at lag $\tau$, $r[0]$ and $r[1]$ are zero-lag and lag-1 autocorrelations, $k_1$ is the first reflection coefficient, and $E_1$ is the residual prediction energy.</p>
+<p>Here, $d[k_{\mathrm{lag}}]$ denotes the squared difference function at lag $k_{\mathrm{lag}}$, $r[0]$ and $r[1]$ are zero-lag and lag-1 autocorrelations, $k_1$ is the first reflection coefficient, and $E_1$ is the residual prediction energy.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Show reference solution and numerical check</summary>
 <ol>
 <li><strong>YIN CMNDF and AR(1) Levinson–Durbin evaluation</strong>: Apply <a class="eq-ref" href="#eq-S2-8">Eq. (S2-8)</a> to locate the CMNDF zero valley and compute the first-order linear-prediction parameters.</li>
 <li><strong>Exact numerical check</strong>:<ul>
-<li><strong>YIN pitch</strong>: the period-<code>4</code> square wave drops to exactly <code>cmndf = 0.0</code> at $\tau = 4$; the <code>125 Hz</code> voiced signal estimates <code>125.004741 Hz</code>, an absolute error of just <code>0.004741 Hz</code>.</li>
+<li><strong>YIN pitch</strong>: the period-<code>4</code> square wave drops to exactly <code>cmndf = 0.0</code> at $k_{\mathrm{lag}} = 4$; the <code>125 Hz</code> voiced signal estimates <code>125.004741 Hz</code>, an absolute error of just <code>0.004741 Hz</code>.</li>
 <li><strong>AR(1) LPC</strong>: substituting $r = [4, 2]$ yields $k_1 = -2/4 = -0.5$, $a_1 = -0.5$, and $E_1 = 4(1 - 0.25) = 3.0$.</li>
 <li><strong>Orthonormal DCT-II</strong>: $\max |\mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13}| \lt  10^{-12}$, reaching the double-precision <code>float64</code> orthogonality limit.</li>
 </ul>
@@ -764,7 +764,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex01_problem-definition.html">← Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

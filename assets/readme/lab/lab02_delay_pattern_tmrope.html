@@ -74,7 +74,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/06_multistream-omni-architectures.html" data-site-page="06_multistream-omni-architectures.html" data-i18n="backCh4">返回第 6 章正文 →</a>
+      <a href="../../../site/12_omni-backbone-tmrope-deltanet.html" data-site-page="12_omni-backbone-tmrope-deltanet.html" data-i18n="backCh4">返回第 12 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -87,7 +87,7 @@
     <h1 data-i18n="title">多码本怎样排布才不会撑爆上下文？</h1>
     <div class="lab-tier-row">
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 codes/chapters/ch00/core/math_foundations.py &amp; Ch06 §6.3–6.4 (arXiv:2609.25611)</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 codes/chapters/ch00/core/math_foundations.py &amp; Ch12–13 (arXiv:2609.25611)</span>
     </div>
     <p class="sub" data-i18n="intro">本实验在浏览器本地实时演算多流自回归、两代 3D TMRoPE 音视频时钟以及 Qwen3.8-Omni-Flash 51.2B Engram 计算 vs 查表显存分解。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。</p>
   </header>
@@ -223,7 +223,7 @@
     </div>
 
     <details>
-      <summary data-i18n="mathSum">展开查看精确数学公式、KV 假设与 Qwen3.8-Omni Engram 参数拆解（与第 6 章一致）</summary>
+      <summary data-i18n="mathSum">展开查看精确数学公式、KV 假设与 Qwen3.8-Omni Engram 参数拆解（与第 12–13 章一致）</summary>
       <div id="mathBody" style="margin-top:0.55rem;line-height:1.65;"></div>
     </details>
   </section>
@@ -243,7 +243,7 @@ const Lab2 = (function () {
   const TMROPE_QWEN3_TICK_MS = 80; // Qwen3-Omni 80 ms interleaved [24, 20, 20] (arXiv:2509.17765)
   const MROPE_QWEN3_SECTION = [24, 20, 20];
 
-  // Qwen3.8-Omni-Flash (arXiv:2609.25611, Ch06 §6.4.1 & 2026-12.json)
+  // Qwen3.8-Omni-Flash (arXiv:2609.25611, Ch13 & 2026-12.json)
   // 125.0B MoE backbone (~6.0B active compute = 4.80% of backbone) + 51.2B O(1) Engram lookup memory
   // Total stored params = 176.2B; active compute share = 6.0 / 176.2 = 3.4052% (~3.41%)
   const ENGRAM_SPEC = {
@@ -463,13 +463,13 @@ const Lab2 = (function () {
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
-      backCh4: "返回第 6 章正文 →",
+      backCh4: "返回第 12 章正文 →",
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 02",
       title: "多码本怎样排布才不会撑爆上下文？",
       tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
-      tierMeta: "对齐 codes/chapters/ch00/core/math_foundations.py & Ch06 §6.3–6.4 (arXiv:2609.25611)",
+      tierMeta: "对齐 codes/chapters/ch00/core/math_foundations.py & Ch12–13 (arXiv:2609.25611)",
       intro: "本实验在浏览器本地实时演算多流自回归、两代 3D TMRoPE 音视频时钟以及 Qwen3.8-Omni-Flash 51.2B Engram 计算 vs 查表显存分解。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。",
       guideTitle: "3 步引导探索（从“显存爆炸”看懂现代多流排布与 Engram 解耦）",
       g1h: "1. 触发 75 Hz × 8 展平反例",
@@ -508,20 +508,20 @@ const Lab2 = (function () {
       c30Title: "30 s 基准（当前模式）",
       c600Title: "10 min 扩展（当前模式）",
       cCeTitle: "反例对比：75 Hz × 8 展平 (10 min)",
-      mathSum: "展开查看精确数学公式、KV 假设与 Qwen3.8-Omni Engram 参数拆解（与第 6 章一致）"
+      mathSum: "展开查看精确数学公式、KV 假设与 Qwen3.8-Omni Engram 参数拆解（与第 12–13 章一致）"
     },
     en: {
       pageTitle: "Lab 2 · Multi-Stream Delay Pattern, 3D TMRoPE & Qwen3.8-Omni Engram Lab",
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
-      backCh4: "Chapter 6 Text →",
+      backCh4: "Chapter 12 Text →",
       themeDark: "Dark",
       themeLight: "Light",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 02",
       title: "How Do Multi-Stream Patterns Prevent Context Explosion?",
       tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
-      tierMeta: "Matches codes/chapters/ch00/core/math_foundations.py & Ch06 §6.3–6.4 (arXiv:2609.25611)",
+      tierMeta: "Matches codes/chapters/ch00/core/math_foundations.py & Ch12–13 (arXiv:2609.25611)",
       intro: "Interactively step through multi-codebook patterns, two generations of 3D TMRoPE clocks, and Qwen3.8-Omni-Flash 51.2B Engram compute-vs-lookup memory decomposition directly in your browser. Inspect causal arrows, step counts, first-packet latency, and BF16 KV memory.",
       guideTitle: "3-Step Guided Discovery (Context Explosion, Omni Clocks & Engram Separation)",
       g1h: "1. Trigger 75 Hz x 8 Flatten Counterexample",
@@ -560,7 +560,7 @@ const Lab2 = (function () {
       c30Title: "30 s Baseline (Active Mode)",
       c600Title: "10 min Scaling (Active Mode)",
       cCeTitle: "Counterexample: 75 Hz × 8 Flattened (10 min)",
-      mathSum: "Expand Exact Equations, KV Assumptions & Qwen3.8-Omni Engram Breakdown (matches Ch 6)"
+      mathSum: "Expand Exact Equations, KV Assumptions & Qwen3.8-Omni Engram Breakdown (matches Ch 12–13)"
     }
   };
 
@@ -942,8 +942,8 @@ const Lab2 = (function () {
               ? "Qwen3-Omni 80 ms 时钟（交错 [24,20,20]）：12.5 Hz AuT Δp_t=1，SigLIP2 动态视觉，废除 2s 分块；Talker 仅消费离散词+底层多模态特征！"
               : "Qwen3-Omni 80 ms Clock (interleaved [24,20,20]): 12.5 Hz AuT Δp_t=1, SigLIP2 vision, chunk-free; Talker uses discrete text + bottom MM features!")
           : (zh
-              ? "Qwen2.5-Omni 40 ms 基准（Ch 6 图 21/103）：[16,24,24] 2s 分块；t=1.0s 时 1D 错位 537 格（视#512 vs 音#1049）→ 3D TMRoPE Δp_t = 25-25 = 0！"
-              : "Qwen2.5-Omni 40 ms Baseline (Ch 6 Figs 21/103): [16,24,24] 2s chunks; at t=1.0s, 1D drifts 537 (#512 vs #1049) -> 3D TMRoPE Δp_t = 25-25 = 0!"),
+              ? "Qwen2.5-Omni 40 ms 基准（Ch 12 图 21/103）：[16,24,24] 2s 分块；t=1.0s 时 1D 错位 537 格（视#512 vs 音#1049）→ 3D TMRoPE Δp_t = 25-25 = 0！"
+              : "Qwen2.5-Omni 40 ms Baseline (Ch 12 Figs 21/103): [16,24,24] 2s chunks; at t=1.0s, 1D drifts 537 (#512 vs #1049) -> 3D TMRoPE Δp_t = 25-25 = 0!"),
         22, H - 20, W - 44
       );
       return;
@@ -1305,8 +1305,8 @@ const Lab2 = (function () {
     } else if (isEngram && m.engram) {
       box.className = "note-box info";
       box.textContent = zh
-        ? `Qwen3.8-Omni-Flash（arXiv:2609.25611，Ch06 §6.4.1）：125B MoE 主干仅激活 ~6.0B（4.80%）做稠密推理，另配 51.2B 外挂 Engram 静态查表记忆（占总存储 176.2B 的 29.1%，却不增加矩阵乘算力，单步计算仅占总存参 3.41%）。在 ${state.precision.toUpperCase()} 下，51.2B Engram 占 ${m.engram.engramGib.toFixed(1)} GiB，可卸载至主机 RAM 释放 HBM！`
-        : `Qwen3.8-Omni-Flash (arXiv:2609.25611, Ch06 §6.4.1): 125B MoE backbone activates only ~6.0B (4.80%) for dense matmuls while 51.2B Engram handles O(1) static N-gram lookup (29.1% of 176.2B stored params at zero dense GEMM cost; active compute = 3.41% of total). In ${state.precision.toUpperCase()}, offloading the ${m.engram.engramGib.toFixed(1)} GiB Engram table to host RAM frees HBM directly.`;
+        ? `Qwen3.8-Omni-Flash（arXiv:2609.25611，Ch13）：125B MoE 主干仅激活 ~6.0B（4.80%）做稠密推理，另配 51.2B 外挂 Engram 静态查表记忆（占总存储 176.2B 的 29.1%，却不增加矩阵乘算力，单步计算仅占总存参 3.41%）。在 ${state.precision.toUpperCase()} 下，51.2B Engram 占 ${m.engram.engramGib.toFixed(1)} GiB，可卸载至主机 RAM 释放 HBM！`
+        : `Qwen3.8-Omni-Flash (arXiv:2609.25611, Ch13): 125B MoE backbone activates only ~6.0B (4.80%) for dense matmuls while 51.2B Engram handles O(1) static N-gram lookup (29.1% of 176.2B stored params at zero dense GEMM cost; active compute = 3.41% of total). In ${state.precision.toUpperCase()}, offloading the ${m.engram.engramGib.toFixed(1)} GiB Engram table to host RAM frees HBM directly.`;
     } else if (state.mode === "parallel") {
       box.className = "note-box alert";
       box.textContent = zh
@@ -1330,8 +1330,8 @@ const Lab2 = (function () {
     } else if (state.mode === "tmrope") {
       box.className = "note-box";
       box.textContent = zh
-        ? `Qwen2.5-Omni 40 ms 基准（Ch 6 图 21/103）：采用 [16, 24, 24] 分块旋转与 2 秒交错块，将 25 Hz Whisper 音频（Δp_t=1）与 2 fps Qwen-ViT 视频（p_t=⌊500k/40⌋）锁在同一物理时钟上；${durEff} s 视听总 token ${m.steps.toLocaleString()}（${m.audTok} 音 + ${m.vidTok} 视 + ${m.txtTok} 文），相比未合并 256p 音视频算力直降 ${(1 / m.flopsMult).toFixed(0)}×！`
-        : `Qwen2.5-Omni 40 ms Baseline (Ch 6 Figs 21/103): Contiguous [16, 24, 24] split with 2 s interleaved chunks locks 25 Hz Whisper audio (Delta p_t=1) and 2 fps Qwen-ViT video (p_t=floor(500k/40)) onto one 40 ms clock. Its ${m.steps.toLocaleString()} tokens (${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt) cut O(S^2) FLOPs by ${(1 / m.flopsMult).toFixed(0)}x vs. unmerged 256p AV!`;
+        ? `Qwen2.5-Omni 40 ms 基准（Ch 12 图 21/103）：采用 [16, 24, 24] 分块旋转与 2 秒交错块，将 25 Hz Whisper 音频（Δp_t=1）与 2 fps Qwen-ViT 视频（p_t=⌊500k/40⌋）锁在同一物理时钟上；${durEff} s 视听总 token ${m.steps.toLocaleString()}（${m.audTok} 音 + ${m.vidTok} 视 + ${m.txtTok} 文），相比未合并 256p 音视频算力直降 ${(1 / m.flopsMult).toFixed(0)}×！`
+        : `Qwen2.5-Omni 40 ms Baseline (Ch 12 Figs 21/103): Contiguous [16, 24, 24] split with 2 s interleaved chunks locks 25 Hz Whisper audio (Delta p_t=1) and 2 fps Qwen-ViT video (p_t=floor(500k/40)) onto one 40 ms clock. Its ${m.steps.toLocaleString()} tokens (${m.audTok} aud + ${m.vidTok} vid + ${m.txtTok} txt) cut O(S^2) FLOPs by ${(1 / m.flopsMult).toFixed(0)}x vs. unmerged 256p AV!`;
     } else {
       box.className = "note-box";
       box.textContent = zh
@@ -1344,11 +1344,11 @@ const Lab2 = (function () {
     setRichParagraphs(mathBody, zh ? [
       [{ b: "• 步数公式：" }, "Flatten ", { code: "S = Q·T" }, "；Parallel / Moshi 主干 ", { code: "S = T" }, "；Delay ", { code: "S = T + Q - 1" }, "；TMRoPE ", { code: "S = T_aud + N_vid·P + L_txt" }, "（", { code: "P=64" }, " 合并视觉块对比 ", { code: "P=256" }, "）。"],
       [{ b: "• KV 显存公式：" }, { code: "KV_bytes = 2 · L · B · H_kv · S · d_h · b" }, "。本页默认 ", { code: "L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)" }, "，单步精确占 ", { code: "131,072 B = 0.125 MiB" }, "（32 头 MHA 为 ", { code: "0.50 MiB/步" }, "）。"],
-      [{ b: "• Qwen3.8-Omni-Flash Engram 分离（Ch06 §6.4.1）：" }, "主干 ", { code: "125.0B" }, " MoE 每步仅激活 ", { code: "~6.0B (4.80%)" }, " 参与稠密矩阵乘；外挂 ", { code: "51.2B" }, " Engram 按局部 N-gram 哈希 O(1) 查表，不增稠密 FLOPs，单步活跃参仅占 ", { code: "176.2B" }, " 总存参的 ", { code: "3.41%" }, "。"]
+      [{ b: "• Qwen3.8-Omni-Flash Engram 分离（Ch13）：" }, "主干 ", { code: "125.0B" }, " MoE 每步仅激活 ", { code: "~6.0B (4.80%)" }, " 参与稠密矩阵乘；外挂 ", { code: "51.2B" }, " Engram 按局部 N-gram 哈希 O(1) 查表，不增稠密 FLOPs，单步活跃参仅占 ", { code: "176.2B" }, " 总存参的 ", { code: "3.41%" }, "。"]
     ] : [
       [{ b: "• Step Counts: " }, "Flatten ", { code: "S = Q*T" }, "; Parallel / Moshi Temporal ", { code: "S = T" }, "; Delay ", { code: "S = T + Q - 1" }, "; TMRoPE ", { code: "S = T_aud + N_vid*P + L_txt" }, " (", { code: "P=64" }, " merged vs. ", { code: "P=256" }, ")."],
       [{ b: "• KV Memory: " }, { code: "KV_bytes = 2 * L * B * H_kv * S * d_h * b" }, ". Default ", { code: "L=32, H_kv=8 (GQA-4), d_h=128, B=1, b=2 (BF16)" }, " = exact ", { code: "131,072 B = 0.125 MiB/step" }, " (4x = ", { code: "0.50 MiB/step" }, " for 32-head MHA)."],
-      [{ b: "• Qwen3.8-Omni-Flash Engram Separation (Ch06 §6.4.1): " }, { code: "125.0B" }, " MoE activates only ", { code: "~6.0B (4.80%)" }, " for dense GEMMs while ", { code: "51.2B" }, " Engram serves O(1) local N-gram hash lookups at zero dense FLOPs (", { code: "3.41%" }, " active share of ", { code: "176.2B" }, " stored params)."]
+      [{ b: "• Qwen3.8-Omni-Flash Engram Separation (Ch13): " }, { code: "125.0B" }, " MoE activates only ", { code: "~6.0B (4.80%)" }, " for dense GEMMs while ", { code: "51.2B" }, " Engram serves O(1) local N-gram hash lookups at zero dense FLOPs (", { code: "3.41%" }, " active share of ", { code: "176.2B" }, " stored params)."]
     ]);
 
     drawCanvas(m);

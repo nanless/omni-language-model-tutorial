@@ -348,7 +348,7 @@ When scaling this recipe across nodes, satisfy Megatron-Core's `WORLD_SIZE == DP
 
 <a name="sec-2-6"></a>
 
-### 2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+### 2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes (`[A-Source Verified]` / `[B-Official Docs and Paper]`)
 
 Auditing `swift/rl_core/grpo_algorithm.py`, `swift/rlhf_trainers/grpo_trainer.py`, `swift/megatron/trainers/grpo_trainer.py`, and `swift/ray/megatron/grpo_trainer.py` confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering **GRPO**, **GSPO**, **DAPO**, **Dr. GRPO**, **SAPO**, **CISPO**, **RLOO**, and **REINFORCE++**.
 
@@ -377,7 +377,7 @@ swift rlhf \
 
 > **Batch Divisibility & Talker VRAM Traps**: In GRPO, `NPROC_PER_NODE * per_device_train_batch_size` must be divisible by `--num_generations 8`—here `4 * 2 = 8` processes just one unique prompt per step, so lowering `NPROC_PER_NODE` to `1` or `2` without raising per-device batch size or gradient accumulation crashes training. Also, leaving `ENABLE_AUDIO_OUTPUT=1` during text-output GRPO wastes ~4–6 GiB of Talker VRAM per GPU under ZeRO-2; set it to `0` unless scoring spoken Talker waveforms.
 
-#### Recipe B: GRPO Family Evolution and Policy Switch Map (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+#### Recipe B: GRPO Family Evolution and Policy Switch Map (`[A-Source Verified]` / `[B-Official Docs and Paper]`)
 
 Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches **one specific piece** of standard GRPO in response to **three concrete audio/MoE failure symptoms**:
 
@@ -397,7 +397,7 @@ The table below maps each variant to its exact flags across `ms-swift`, `verl`, 
 
 > **Why Is GSPO's Clip 500× Tighter Than PPO/DAPO?** GSPO clips the length-normalized sequence geometric mean $s_j(\theta) = \exp(\frac{1}{|y_j|}\sum_t \log r_{j,t})$, so a `3e-4` per-token mean log-ratio shift already equals an $\approx 1.35\times$ sequence-level probability shift across a 1,000-token CoT. Reusing PPO's `0.2` threshold effectively disables clipping and collapses sparse MoE updates.
 
-#### Recipe C: Continuous Flow-Matching RL, Few-Step Distillation, and 2026 Post-RLVR Shift (`[B-Official Docs & Paper]`)
+#### Recipe C: Continuous Flow-Matching RL, Few-Step Distillation, and 2026 Post-RLVR Shift (`[B-Official Docs and Paper]`)
 
 Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapters 24–26 `§26.5`):
 
@@ -410,7 +410,7 @@ Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks re
 
 <a name="sec-3"></a>
 
-## 3. Distributed Multimodal RL: `verl` and `verl-omni` Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 3. Distributed Multimodal RL: `verl` and `verl-omni` Recipes (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 At 30B+ MoE scale or multi-node AV rollout lengths, generation often consumes over 70% of wall-clock time. ByteDance's `verl-project/verl` (formerly `volcengine/verl`, Apache-2.0) and its official omni extension `verl-project/verl-omni` (Apache-2.0) decouple FSDP/Megatron training from asynchronous `vllm-omni` rollouts via HybridFlow.
 
@@ -446,7 +446,7 @@ python3 -m verl_omni.trainer.main_omni \
 
 <a name="sec-3-2"></a>
 
-### 3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (`[B-Official Docs & Paper]`)
+### 3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (`[B-Official Docs and Paper]`)
 
 As [Chapter 26](../../../../chapters_en/26_audio-online-rl-domains.md) shows (building on [Chapter 15](../../../../chapters_en/15_acoustic-reasoning-long-memory.md) acoustic reasoning baselines), relying solely on coarse rule-based rewards can lead to inverted scaling (`Step-Audio-R1` `arXiv:2511.15848`) and the Verifiable Reward Trap (`Step-Audio-R1.5` `arXiv:2604.25719`). Visual summaries of the audio-RL taxonomy, preference duration bias, RL gating, and DuplexPO/MGRD critical windows appear in [`fig123`](../../../../figures_en/fig123_concept_audio_rl_taxonomy.png), [`fig124`](../../../../figures_en/fig124_concept_duplexpo_mgrd_windows.png), [`fig157`](../../../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png), and [`fig158`](../../../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png). Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (`DiffRO`) in `ms-swift` `--external_plugins` or `verl-omni` `reward_manager`:
 
@@ -496,7 +496,7 @@ if __name__ == "__main__":
 
 <a name="sec-4"></a>
 
-## 4. Large-Scale Audio Data Engineering: `Emilia-Pipe`, `Lhotse`, and `varlen` Packing (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 4. Large-Scale Audio Data Engineering: `Emilia-Pipe`, `Lhotse`, and `varlen` Packing (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Speech LM scaling laws (`arXiv:2404.00685`, Cuervo & Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (`TWIST` `2305.13009`, `AudioPaLM` `2306.12925`). See [Chapter 23](../../../../chapters_en/23_data-pipelines-omni-pretraining.md) for scaling-law bit penalties ([`fig155`](../../../../figures_en/fig155_ch09_scaling_laws_bit_penalty.png)), LSH dedup and synthetic collapse ([`fig156`](../../../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png)), the Emilia curation funnel ([`fig54`](../../../../figures_en/fig54_ch11_emilia_data_funnel.png)), and the five-stage training roadmap ([`fig122`](../../../../figures_en/fig122_concept_five_stage_training.png)); this section gives runnable CLI and loader recipes.
 
@@ -610,7 +610,7 @@ Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Act
 
 <a name="sec-6"></a>
 
-## 6. Six Multi-GPU Training Black-Box Playbooks (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+## 6. Six Multi-GPU Training Black-Box Playbooks (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Scaling `Ch23–26` pre-training, multimodal SFT, and online RLVR from one `1×A800-80GB (sm_80)` card to `8×A800` or multi-node clusters rarely fails in model math; failures concentrate inside six distributed systems black boxes. This section converts all six mechanisms into runnable recipes and verification equations (full theory lives in [Chapter 23](../../../../chapters_en/23_data-pipelines-omni-pretraining.md) `§23.3` and [Chapter 24](../../../../chapters_en/24_multimodal-sft-offline-preference.md) `§24.4`).
 
@@ -643,9 +643,9 @@ V_{\mathrm{Ring}} = 2\, b_a\, B\, L\, d_{\mathrm{kv}}\!\left(1 - \frac{1}{P_r}\r
 \tag{H3-2}
 $$
 
-Here, $b_a$ is the activation element width (`2 B` for BF16), $B$ is micro-batch size, $L$ is full sequence length, $d$ is model hidden dimension, $d_{\mathrm{kv}} = n_{\mathrm{kv}} d_h$ is total key-value projection width, $n_{\mathrm{kv}}$ is the number of GQA key-value heads, and $P_u$ and $P_r$ are intra-node `Ulysses` and inter-node `Ring` degrees.
+Here, $b_a$ is the activation element width (`2 B` for BF16), $B$ is micro-batch size, $L$ is full sequence length, $d$ is model hidden dimension, $d_{\mathrm{kv}} = n_{\mathrm{kv}} d_k$ is total key-value projection width, $n_{\mathrm{kv}}$ is the number of GQA key-value heads, and $P_u$ and $P_r$ are intra-node `Ulysses` and inter-node `Ring` degrees.
 
-- **Hard `Ulysses` constraint ($n_{\mathrm{kv}} \ge P_u$)**: `Ulysses` runs two `All-to-All` collectives to transpose `(B, L/P_u, H, d_h)` into `(B, L, H/P_u, d_h)` and calls unmodified `FlashAttention varlen`. Setting $P_u > n_{\mathrm{kv}}$ (for example, `Ulysses=8` on `Qwen2.5-Omni-7B` with `n_kv=4`) fails divisibility or forces redundant KV replication, so cap intra-node NVLink `Ulysses` at $P_u \le n_{\mathrm{kv}}$.
+- **Hard `Ulysses` constraint ($n_{\mathrm{kv}} \ge P_u$)**: `Ulysses` runs two `All-to-All` collectives to transpose `(B, L/P_u, H, d_k)` into `(B, L, H/P_u, d_k)` and calls unmodified `FlashAttention varlen`. Setting $P_u > n_{\mathrm{kv}}$ (for example, `Ulysses=8` on `Qwen2.5-Omni-7B` with `n_kv=4`) fails divisibility or forces redundant KV replication, so cap intra-node NVLink `Ulysses` at $P_u \le n_{\mathrm{kv}}$.
 - **`Ring Attention`, Zig-Zag load balancing, and `USP`**: Across nodes, `Ring` circulates `K/V` blocks asynchronously over peer-to-peer streams while online Softmax hides transfer latency. Pair chunks with **Zig-Zag indexing** (rank `0` holds `[0, 2P_r-1]`) so causal lower-triangular compute balances evenly across ranks, and compute **global 3D TMRoPE timestamps before sharding** rather than resetting to `0` on each shard rank.
 
 <a name="sec-6-3"></a>
@@ -700,7 +700,7 @@ def resume_dcp_checkpoint(model, optimizer, ckpt_dir: str) -> int:
 
 <a name="sec-7"></a>
 
-## 7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog (`[B-Official Docs & Paper]`)
+## 7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog (`[B-Official Docs and Paper]`)
 
 [Chapter 26 `§26.1`](../../../../chapters_en/26_audio-online-rl-domains.md#sec-26-1) dissects **16** core milestone papers across Thinker's four battlegrounds and the Talker boundary. To keep main-text causality crisp without dropping any practical recipe, the table below catalogs the remaining **26 extended battleground papers** (`16 + 26 = 42` total; every arXiv ID is verified against `schema/arxiv_verified_allowlist.json`):
 

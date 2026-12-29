@@ -649,9 +649,9 @@ V_{\mathrm{Ring}} = 2\, b_a\, B\, L\, d_{\mathrm{kv}}\!\left(1 - \frac{1}{P_r}\r
 \tag{H3-2}
 $$
 
-式中 $b_a$ 为激活字节宽（BF16 为 `2 B`），$B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_h$ 为键值投影总维度，$n_{\mathrm{kv}}$ 为 GQA 键值头数，$P_u$ 与 $P_r$ 分别为机内 `Ulysses` 与机间 `Ring` 并行度。
+式中 $b_a$ 为激活字节宽（BF16 为 `2 B`），$B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_k$ 为键值投影总维度，$n_{\mathrm{kv}}$ 为 GQA 键值头数，$P_u$ 与 $P_r$ 分别为机内 `Ulysses` 与机间 `Ring` 并行度。
 
-- **`Ulysses` 核心硬约束**（$n_{\mathrm{kv}} \ge P_u$）：`Ulysses` 通过 2 次 `All-to-All` 将 `(B, L/P_u, H, d_h)` 转置为 `(B, L, H/P_u, d_h)` 并直接调用原生 `FlashAttention varlen`。一旦 $P_u > n_{\mathrm{kv}}$（例如在 `n_kv = 4` 的 `Qwen2.5-Omni-7B` 上对 8 卡强开 `Ulysses=8`），会导致键值头无法整除或被迫重复广播 KV，因此机内 NVLink 严守 $P_u \le n_{\mathrm{kv}}$。
+- **`Ulysses` 核心硬约束**（$n_{\mathrm{kv}} \ge P_u$）：`Ulysses` 通过 2 次 `All-to-All` 将 `(B, L/P_u, H, d_k)` 转置为 `(B, L, H/P_u, d_k)` 并直接调用原生 `FlashAttention varlen`。一旦 $P_u > n_{\mathrm{kv}}$（例如在 `n_kv = 4` 的 `Qwen2.5-Omni-7B` 上对 8 卡强开 `Ulysses=8`），会导致键值头无法整除或被迫重复广播 KV，因此机内 NVLink 严守 $P_u \le n_{\mathrm{kv}}$。
 - **`Ring Attention` + Zig-Zag 折返与 `USP` 组合**：机间长序列走 `Ring`（环形异步点对点传 `K/V`，以在线 Softmax 掩盖通信），但必须采用 **Zig-Zag 折返配对**（卡 `0` 拿首尾块 `[0, 2P_r-1]`）消除因果下三角导致的末卡 `8×` 过载；**音频 3D TMRoPE 必须在切分前按全局真实时间下标计算完毕**，不要在各分片卡内从 `0` 重算。
 
 <a name="sec-6-3"></a>

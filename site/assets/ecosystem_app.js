@@ -355,8 +355,8 @@
       caveat_zh: "避坑：确认关闭旧版 gpt-realtime / whisper-1（2027 Q1 退市），并在真机外放环境验收 ERLE ≥ 20 dB 防自打断。",
       caveat_en: "Pitfall: Avoid retiring gpt-realtime / whisper-1 endpoints (Q1 2027 sunset) and verify ERLE >= 20 dB on real speakerphones.",
       links: [
-        { chapter_key: "ch_duplex", label_zh: "全双工对话与打断", label_en: "Full-Duplex Dialogue", href: "09_full-duplex-dialogue.html" },
-        { chapter_key: "ch_agent", label_zh: "Voice Agent 工程", label_en: "Voice Agents", href: "10_voice-agent-engineering.html" },
+        { chapter_key: "ch_duplex", label_zh: "全双工对话与打断", label_en: "Full-Duplex Dialogue", href: "18_full-duplex-16step-webrtc-svad.html" },
+        { chapter_key: "ch_agent", label_zh: "Voice Agent 工程", label_en: "Voice Agents", href: "21_voice-agents-frameworks-edge-cases.html" },
         { chapter_key: "hb_capstone", label_zh: "HB-07 端到端实战手册", label_en: "HB-07 Capstone Handbook", href: "research/07_capstone_voice_agent_and_omni_sft.html" },
         { label_zh: "Lab 4 全双工打断台", label_en: "Lab 4 Full-Duplex Lab", href: "../assets/readme/lab/lab04_duplex_latency_bargein.html" }
       ]
@@ -379,8 +379,8 @@
       caveat_zh: "避坑：切忌把声码器压到 INT4（会引入滋滋电流声），须采用“LLM INT4 + 声码器 FP16”异构量化；同时在 Tab 4 核验四层许可。",
       caveat_en: "Pitfall: Never quantize vocoders to INT4 (causes harsh buzzing); use heterogeneous LLM INT4 + Vocoder FP16 and audit 4-layer licenses in Tab 4.",
       links: [
-        { chapter_key: "ch_agent", label_zh: "Voice Agent 工程", label_en: "Voice Agents", href: "10_voice-agent-engineering.html" },
-        { chapter_key: "ch_serving", label_zh: "流式服务与量化", label_en: "Serving & Edge", href: "14_streaming-serving-edge.html" },
+        { chapter_key: "ch_agent", label_zh: "Voice Agent 工程", label_en: "Voice Agents", href: "21_voice-agents-frameworks-edge-cases.html" },
+        { chapter_key: "ch_serving", label_zh: "流式服务与量化", label_en: "Serving & Edge", href: "22_streaming-serving-quant-rollback.html" },
         { label_zh: "Lab 6 量化显存预算台", label_en: "Lab 6 VRAM & Quant Lab", href: "../assets/readme/lab/lab06_quantization_vram_spatial.html" }
       ]
     },
@@ -402,7 +402,7 @@
       caveat_zh: "避坑：中英混说严禁只报英文 WER，必须锁定统一归一化器并报 MER；LLM-ASR 静音段须配外部 VAD 防幻觉复读。",
       caveat_en: "Pitfall: Report MER with one locked text normalizer for code-switching; pair LLM-ASR with external VAD to suppress silence hallucinations.",
       links: [
-        { chapter_key: "ch_asr", label_zh: "语音识别与说话人", label_en: "ASR & Speaker", href: "04_asr-translation-speaker.html" },
+        { chapter_key: "ch_asr", label_zh: "语音识别与说话人", label_en: "ASR & Speaker", href: "06_streaming-asr-core-algorithms.html" },
         { label_zh: "Sim-04 CTC/RNN-T/TDT", label_en: "Sim-04 CTC/RNN-T/TDT", href: "../assets/readme/lab/sim04_ctc_rnnt_lattice.html" },
         { label_zh: "Sim-12 WER/MER 归一化", label_en: "Sim-12 WER/MER Diff", href: "../assets/readme/lab/sim12_wer_cer_mer_diff.html" }
       ]
@@ -425,7 +425,7 @@
       caveat_zh: "避坑：Parakeet-TDT 强项在英文与欧洲 25 语，中文/中英混说请改选 Qwen3-ASR 或 FireRedASR2。",
       caveat_en: "Pitfall: Parakeet-TDT excels at English and 25 European languages; switch to Qwen3-ASR or FireRedASR2 for Mandarin code-switching.",
       links: [
-        { chapter_key: "ch_asr", label_zh: "语音识别与 TDT", label_en: "ASR & TDT", href: "04_asr-translation-speaker.html" },
+        { chapter_key: "ch_asr", label_zh: "语音识别与 TDT", label_en: "ASR & TDT", href: "06_streaming-asr-core-algorithms.html" },
         { chapter_key: "hb_asr_tts", label_zh: "HB-02 ASR/TTS/Omni 手册", label_en: "HB-02 ASR/TTS/Omni", href: "research/02_asr_tts_and_omni_models.html" }
       ]
     },
@@ -447,7 +447,7 @@
       caveat_zh: "避坑：严防数据层与依赖层传染——Fish Speech S2 / IndexTTS2 / F5-TTS（Emilia CC-BY-NC）及 GPL phonemizer/espeak-ng 均在 Tab 4 标有红/黄灯提示！",
       caveat_en: "Pitfall: Audit data & dependency layers—Fish Speech S2, IndexTTS2, F5-TTS (Emilia NC), and GPL espeak-ng are flagged in Tab 4!",
       links: [
-        { chapter_key: "ch_tts", label_zh: "语音生成与 OT-CFM", label_en: "TTS & OT-CFM", href: "05_tts-speech-generation.html" },
+        { chapter_key: "ch_tts", label_zh: "语音生成与 OT-CFM", label_en: "TTS & OT-CFM", href: "17_pluggable-speech-output-codecs.html" },
         { label_zh: "Lab 3 流匹配与少步蒸馏", label_en: "Lab 3 Flow Matching Lab", href: "../assets/readme/lab/lab03_flow_matching_ode.html" }
       ]
     },
@@ -469,8 +469,8 @@
       caveat_zh: "避坑：多流音频若不做 Delay Pattern / 帧率压缩直接展平，10 分钟即可撑爆 KV Cache 显存（见 Lab 2 反例）。",
       caveat_en: "Pitfall: Flattening multi-stream audio without Delay Pattern or rate reduction overflows KV VRAM within 10 minutes (see Lab 2).",
       links: [
-        { chapter_key: "ch_omni", label_zh: "多流全模态架构", label_en: "Omni Architectures", href: "06_multistream-omni-architectures.html" },
-        { chapter_key: "ch_reasoning", label_zh: "音频理解与推理", label_en: "Audio Reasoning", href: "07_audio-understanding-reasoning.html" },
+        { chapter_key: "ch_omni", label_zh: "多流全模态架构", label_en: "Omni Architectures", href: "12_omni-backbone-tmrope-deltanet.html" },
+        { chapter_key: "ch_reasoning", label_zh: "音频理解与推理", label_en: "Audio Reasoning", href: "15_acoustic-reasoning-long-memory.html" },
         { label_zh: "Lab 2 延迟模式与 TMRoPE", label_en: "Lab 2 Delay Pattern & TMRoPE", href: "../assets/readme/lab/lab02_delay_pattern_tmrope.html" }
       ]
     },
@@ -492,7 +492,7 @@
       caveat_zh: "避坑：FAD 分数随样本量存在小样本偏置，跨系统必须报无偏外推 FAD_∞，且音频版权/声纹需叠加 C2PA 2.5 水印。",
       caveat_en: "Pitfall: Report unbiased FAD_inf rather than raw small-sample FAD, and embed C2PA 2.5 provenance watermarks for commercial media.",
       links: [
-        { chapter_key: "ch_music_av", label_zh: "音乐、音效与视听生成", label_en: "Music, SFX & AV Gen", href: "08_music-sfx-av-generation.html" },
+        { chapter_key: "ch_music_av", label_zh: "音乐、音效与视听生成", label_en: "Music, SFX & AV Gen", href: "36_elective-music-sfx-av-separation.html" },
         { label_zh: "Sim-13 水印与合规审计", label_en: "Sim-13 Watermark & Compliance", href: "../assets/readme/lab/sim13_watermark_privacy.html" },
         { label_zh: "Sim-16 音画同步感知器", label_en: "Sim-16 AV Lip-Sync Lab", href: "../assets/readme/lab/sim16_av_lipsync_estop.html" }
       ]
@@ -515,7 +515,7 @@
       caveat_zh: "避坑：端侧量化必须保护声码器与梅尔前端在 FP16/FP32，仅对语言模型主体做 W4A16/SmoothQuant 或 1.6-bit 三值量化。",
       caveat_en: "Pitfall: Keep acoustic front-ends and vocoders in FP16/FP32; restrict INT4/SmoothQuant or ternary quantization to LLM weights.",
       links: [
-        { chapter_key: "ch_serving", label_zh: "流式部署与端侧量化", label_en: "Serving & Edge", href: "14_streaming-serving-edge.html" },
+        { chapter_key: "ch_serving", label_zh: "流式部署与端侧量化", label_en: "Serving & Edge", href: "22_streaming-serving-quant-rollback.html" },
         { chapter_key: "hb_serving", label_zh: "HB-04 推理服务与端侧手册", label_en: "HB-04 Serving & Edge Handbook", href: "research/04_serving_edge_and_voice_agents.html" },
         { label_zh: "Lab 6 异构量化预算台", label_en: "Lab 6 Quantization & VRAM", href: "../assets/readme/lab/lab06_quantization_vram_spatial.html" }
       ]
@@ -817,6 +817,9 @@
 
   var HAS_OPS_PANEL = Boolean(doc.querySelector('section[data-eco-panel="tab-ops"]'));
   var SIXTH_TAB_ID = HAS_OPS_PANEL ? "tab-ops" : "tab-repos";
+  var REPO_COUNT = (data.counts && typeof data.counts.repos === "number")
+    ? data.counts.repos
+    : (Array.isArray(data.repos) && data.repos.length ? data.repos.length : 278);
   var DS_RAW_ITEMS = extractDatasetsItems(data.datasets_benchmarks);
   var DS_ITEMS = filterDatasetsBenchmarks(DS_RAW_ITEMS, { type: "ALL", track: "ALL", license: "ALL", query: "" });
   var DS_CORPORA_COUNT = 0;
@@ -834,7 +837,7 @@
     { id: "tab-sota", zh: "3. 🏆 七大赛道 SOTA 榜单", en: "3. 🏆 7 SOTA Leaderboards" },
     { id: "tab-license", zh: "4. 🚦 四层许可红绿灯", en: "4. 🚦 4-Layer License Audit" },
     { id: "tab-metrics", zh: "5. 📏 评测指标体感尺", en: "5. 📏 Metric Rulers" },
-    { id: SIXTH_TAB_ID, zh: "6. 🕒 停服倒计时·日志·268 开源仓", en: "6. 🕒 Sunsets, Changelog & 268 Repos" }
+    { id: SIXTH_TAB_ID, zh: "6. 🕒 停服倒计时·日志·" + REPO_COUNT + " 开源仓", en: "6. 🕒 Sunsets, Changelog & " + REPO_COUNT + " Repos" }
   ];
   if (HAS_DATASETS_TAB) {
     TABS_META.splice(3, 0, {
@@ -885,7 +888,7 @@
       caveatTag: "避坑红线",
       jumpCalc: "去三轨计算器核算成本 →",
       jumpLic: "去四层许可体检 →",
-      jumpRepos: "去 268 开源仓查 SHA →",
+      jumpRepos: "去 " + REPO_COUNT + " 开源仓查 SHA →",
       wizardCount: function (n) { return "已匹配 " + n + " 套落地方案（按契合度排序）"; },
       calcTitle: "三轨实时成本计算器",
       calcIntro: "拖动滑块调整对话轮次 K、隐式缓存命中率、1 FPS 视频与月通话规模，实时对比轨道 A（Token+缓存）、轨道 B（按秒全双工）与轨道 C（自建双卡 HA 盈亏线 M*）。",
@@ -932,23 +935,23 @@
       licLayers: ["ALL", "代码层", "权重层", "数据层", "依赖层"],
       licAllLayers: "全部四层",
       licStatus: function (s, t, r, y, g) { return "展示 " + s + " / " + t + " 条（总计：红灯 " + r + " · 黄灯 " + y + " · 绿灯 " + g + "）"; },
-      regTitle: "全球音频 AI 合规与标识法规排期速查（承接 Ch16 §16.5.3 · HB-06 §3.4）",
-      regIntro: "同步正文第 16 章四红线合规门禁与 Sim-13 校验核，按法域汇总已生效法规与待决联邦法案进度（工程合规参考，非正式法律意见）。",
+      regTitle: "全球音频 AI 合规与标识法规排期速查（承接 Ch27–28 · HB-06 §3.4）",
+      regIntro: "同步正文第 27–28 章安全护栏与合规门禁及 Sim-13 校验核，按法域汇总已生效法规与待决联邦法案进度（工程合规参考，非正式法律意见）。",
       regFilterPh: "过滤法域或法规（如 EU AI Act / GB 45438 / TCPA / SB 1000 / BIPA / ELVIS / NO FAKES）…",
       regStatuses: { ALL: "全部状态", in_force: "已生效", enacted: "已签署/已生效", pending: "立法审议中" },
       regCols: ["编号", "状态", "法域与法规条款", "生效时间与进程", "核心音频 AI 义务", "工程落地动作"],
       regStatusText: function (s, t) { return "展示 " + s + " / " + t + " 项跨法域法规排期条目"; },
-      extTitle: "全书扩展模型、框架与专题基准对照索引（HB-06 §2.3 · 不计入 268 锁定仓）",
-      extIntro: "收录正文第 1–20 章提及但未全部纳入 268 仓锁表的长尾模型、框架与专题基准，支持按名称、章节或 arXiv 快速检索。",
+      extTitle: "全书扩展模型、框架与专题基准对照索引（HB-06 §2.3 · 不计入 " + REPO_COUNT + " 锁定仓）",
+      extIntro: "收录正文第 1–37 章提及但未全部纳入 " + REPO_COUNT + " 仓锁表的长尾模型、框架与专题基准，支持按名称、章节或 arXiv 快速检索。",
       extFilterPh: "检索扩展模型、框架或基准（如 AudioLM / VoxServe / DolphinGemma / DIFFA-2 / VoiceGuard）…",
-      extAllChapters: "全部章节 (Ch01–Ch20)",
+      extAllChapters: "全部章节 (Ch01–Ch37)",
       extCols: ["编号", "名称", "归属章节", "定位与类别", "核验来源 / arXiv", "许可与合规边界", "简要说明"],
-      extStatusText: function (s, t) { return "扩展模型索引命中 " + s + " / " + t + " 项（独立于上方 268 锁定开源仓）"; },
+      extStatusText: function (s, t) { return "扩展模型索引命中 " + s + " / " + t + " 项（独立于上方 " + REPO_COUNT + " 锁定开源仓）"; },
       repoExtHint: function (n) { return " · 下方扩展模型索引另命中 " + n + " 项"; },
       lifeTitle: "商业 API 停服倒计时与生命周期台账",
       changelogTitle: "版本更新日志与勘误时间线（Changelog & Errata）",
-      changelogFilterPh: "搜索勘误/更新日志（如 268 / Sim-14 / 音频 / PDF / 归一化）…",
-      reposTitle: "268 上游锁定开源仓索引",
+      changelogFilterPh: "搜索勘误/更新日志（如 " + REPO_COUNT + " / Lab-03 / 音频 / PDF / 归一化）…",
+      reposTitle: REPO_COUNT + " 上游锁定开源仓索引",
       toggleShaShow: "展开锁定 SHA 与核验日期",
       toggleShaHide: "收起锁定 SHA 列",
       allCats: "全部 9 大领域",
@@ -997,7 +1000,7 @@
       caveatTag: "Key Engineering Pitfall",
       jumpCalc: "Estimate cost in 3-Track Calc →",
       jumpLic: "Audit 4-Layer License →",
-      jumpRepos: "Inspect 268 Pinned Repos →",
+      jumpRepos: "Inspect " + REPO_COUNT + " Pinned Repos →",
       wizardCount: function (n) { return "Matched " + n + " production recipes (ranked by fit)"; },
       calcTitle: "Three-Track Live Voice Cost Calculator",
       calcIntro: "Drag sliders for dialogue turns K, implicit cache hit rate, 1 FPS video, and monthly volume to compare Track A (token+cache), Track B (per-second full-duplex), and Track C (dual-GPU HA breakeven M*).",
@@ -1044,23 +1047,23 @@
       licLayers: ["ALL", "Code", "Weights", "Data", "Dependencies"],
       licAllLayers: "All 4 Layers",
       licStatus: function (s, t, r, y, g) { return "Showing " + s + " / " + t + " rules (Total: Red " + r + " · Yellow " + y + " · Green " + g + ")"; },
-      regTitle: "Global Audio AI Compliance & Labeling Regulatory Timeline (Ch16 §16.5.3 · HB-06 §3.4)",
-      regIntro: "Synced with Chapter 16 release gates and Sim-13, tracking enacted statutes and pending federal bills across jurisdictions (engineering guidance, not formal legal advice).",
+      regTitle: "Global Audio AI Compliance & Labeling Regulatory Timeline (Ch27-28 · HB-06 §3.4)",
+      regIntro: "Synced with Chapters 27-28 safety guardrails, release gates, and Sim-13, tracking enacted statutes and pending federal bills across jurisdictions (engineering guidance, not formal legal advice).",
       regFilterPh: "Filter jurisdiction or statute (e.g., EU AI Act, GB 45438, TCPA, SB 1000, BIPA, ELVIS, NO FAKES)...",
       regStatuses: { ALL: "All Statuses", in_force: "In Force", enacted: "Enacted / In Force", pending: "Pending Bill" },
       regCols: ["ID", "Status", "Jurisdiction & Statute", "Effective Dates / Track", "Core Audio AI Obligations", "Engineering Action"],
       regStatusText: function (s, t) { return "Showing " + s + " / " + t + " cross-jurisdiction regulatory entries"; },
-      extTitle: "Extended Book-Wide Model, Framework & Benchmark Index (HB-06 §2.3 · Separate from 268 Pinned Repos)",
-      extIntro: "Covers long-tail models, frameworks, and benchmarks referenced across Chapters 1-20 outside the 268 pinned repositories, searchable by name, chapter, or arXiv ID.",
+      extTitle: "Extended Book-Wide Model, Framework & Benchmark Index (HB-06 §2.3 · Separate from " + REPO_COUNT + " Pinned Repos)",
+      extIntro: "Covers long-tail models, frameworks, and benchmarks referenced across Chapters 1-37 outside the " + REPO_COUNT + " pinned repositories, searchable by name, chapter, or arXiv ID.",
       extFilterPh: "Search extended models, frameworks, or benchmarks (e.g., AudioLM, VoxServe, DolphinGemma, DIFFA-2)...",
-      extAllChapters: "All Chapters (Ch01-Ch20)",
+      extAllChapters: "All Chapters (Ch01-Ch37)",
       extCols: ["ID", "Name", "Chapter", "Category & Role", "Verified Source / arXiv", "License & Compliance Boundary", "Summary"],
-      extStatusText: function (s, t) { return "Matched " + s + " / " + t + " extended catalog entries (separate from 268 pinned repos)"; },
+      extStatusText: function (s, t) { return "Matched " + s + " / " + t + " extended catalog entries (separate from " + REPO_COUNT + " pinned repos)"; },
       repoExtHint: function (n) { return " · " + n + " additional hit(s) in Extended Model Index below"; },
       lifeTitle: "Commercial API Sunset Countdown & Lifecycle Ledger",
       changelogTitle: "Edition Changelog & Errata Timeline",
-      changelogFilterPh: "Filter changelog & errata (e.g., 268, Sim-14, audio, PDF, normalizer)...",
-      reposTitle: "268 Pinned Upstream Open-Source Repositories",
+      changelogFilterPh: "Filter changelog & errata (e.g., " + REPO_COUNT + ", Lab-03, audio, PDF, normalizer)...",
+      reposTitle: REPO_COUNT + " Pinned Upstream Open-Source Repositories",
       toggleShaShow: "Show Pinned SHA & Verified Date",
       toggleShaHide: "Hide Pinned SHA Column",
       allCats: "All 9 Domains",
@@ -2368,7 +2371,7 @@
     }
   }
 
-  /* ---------------- Tab 6: Sunsets, Changelog & 268 Pinned Repos (Collapsible SHA) ---------------- */
+  /* ---------------- Tab 6: Sunsets, Changelog & Pinned Repos (Collapsible SHA) ---------------- */
 
   function mountReposAndLifecycleTab() {
     var panel = doc.querySelector('section[data-eco-panel="' + SIXTH_TAB_ID + '"]') || doc.getElementById(SIXTH_TAB_ID);
@@ -2545,7 +2548,7 @@
       renderChangelog();
     }
 
-    /* 6C. 268 Pinned Repos with Collapsible SHA Column */
+    /* 6C. Pinned Repos with Collapsible SHA Column */
     var repoQ = doc.getElementById("repo-q");
     var repoCat = doc.getElementById("repo-cat");
     var repoTier = doc.getElementById("repo-tier");
@@ -2710,7 +2713,7 @@
     if (repoTier) repoTier.addEventListener("change", renderRepos);
     renderRepos();
 
-    /* 6D. Extended Book-Wide Model, Framework & Benchmark Catalog (HB-06 §2.3, separate from 268 repos) */
+    /* 6D. Extended Book-Wide Model, Framework & Benchmark Catalog (HB-06 §2.3, separate from pinned repos) */
     var extItems = Array.isArray(data.extended_catalog) ? data.extended_catalog : [];
     if (extItems.length) {
       var existingExt = doc.getElementById("eco-extended-block");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -373,7 +373,7 @@ $$</p>
 <td><a href="04_continuous-audio-encoders-alignment.html#q-e04-03"><code>q-e04-03</code></a></td>
 <td><code>G08</code> 24-layer lookahead inflation and dual ring-cache check</td>
 <td><a href="#e04-09"><code>E04-09</code></a></td>
-<td>End notes compute 24-layer algorithmic delay for $C_R \in \{0, 1, 2\}$</td>
+<td>End notes compute 24-layer algorithmic delay for $C_{\mathrm{right}} \in \{0, 1, 2\}$</td>
 </tr>
 <tr>
 <td><a href="04_continuous-audio-encoders-alignment.html#q-e04-04"><code>q-e04-04</code></a></td>
@@ -609,7 +609,7 @@ $$</p>
 <li><strong>Type / Difficulty</strong>: Streaming attention equivalence test (<code>T3</code> Lab)</li>
 <li><strong>Replay command</strong>: <code>python3 scripts/omni_lab.py run V3-E04-09 --trace</code></li>
 </ul>
-<p><strong>Problem</strong>: On <code>codes/kernels/g08_cache_aware_chunk_attn.py</code> with sequence length $T = 6$, main chunk $C_M = 2$, left context $C_L = 2$, and right lookahead $C_R = 0$, compute the chunk-causal mask density and compare masked full-sequence forward outputs against streaming dual ring-cache outputs (KV cache capacity <code>2</code>). Also check parity on the $T = 29$ demo at $C_R = 0$ and $C_R = 2$.</p>
+<p><strong>Problem</strong>: On <code>codes/kernels/g08_cache_aware_chunk_attn.py</code> with sequence length $T = 6$, main chunk $C_{\mathrm{chunk}} = 2$, left context $C_{\mathrm{left}} = 2$, and right lookahead $C_{\mathrm{right}} = 0$, compute the chunk-causal mask density and compare masked full-sequence forward outputs against streaming dual ring-cache outputs (KV cache capacity <code>2</code>). Also check parity on the $T = 29$ demo at $C_{\mathrm{right}} = 0$ and $C_{\mathrm{right}} = 2$.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Show reference solution and numerical check</summary>
 <ol>
@@ -622,13 +622,13 @@ Total allowed pairs equal $4 + 8 + 8 = 20$ out of $6 \times 6 = 36$, giving dens
 </li>
 <li><strong>Train-inference parity verification</strong>:<ul>
 <li>For <code>T=6, CM=2, CL=2, CR=0</code>, the ring buffer holds exactly <code>2</code> KV steps, and streaming versus full-masked outputs match to $\lt  10^{-12}$ (at <code>float64</code> machine precision).</li>
-<li>On the <code>T=29</code> standard demo, parity error stays $\lt  10^{-12}$ for both $C_R = 0$ and $C_R = 2$ (provided lookahead frames are never committed into the historical KV ring buffer).</li>
+<li>On the <code>T=29</code> standard demo, parity error stays $\lt  10^{-12}$ for both $C_{\mathrm{right}} = 0$ and $C_{\mathrm{right}} = 2$ (provided lookahead frames are never committed into the historical KV ring buffer).</li>
 </ul>
 </li>
 </ol>
 </details>
 <blockquote>
-<p><strong>Common pitfall</strong>: When $C_R > 0$, right-lookahead frames must participate only in the current chunk's attention and never be written into the persistent KV ring cache; premature commitment corrupts every later chunk and breaks train-inference parity.</p>
+<p><strong>Common pitfall</strong>: When $C_{\mathrm{right}} > 0$, right-lookahead frames must participate only in the current chunk's attention and never be written into the persistent KV ring cache; premature commitment corrupts every later chunk and breaks train-inference parity.</p>
 </blockquote>
 <hr />
 <p><a id="e04-10"></a></p>
@@ -713,7 +713,7 @@ $$</p>
 <p><strong><a href="04_continuous-audio-encoders-alignment.html#q-e04-03"><code>q-e04-03</code></a> (<code>24</code>-Layer FastConformer Lookahead Inflation and Premature KV Commit Bug)</strong>:
     <details class="tutorial-disclosure">
 <summary>Show supplementary notes and arithmetic</summary>
-<p>Applying Eq. <code>(4-7)</code>, $T_{\mathrm{algo}} = (C_M + N_{\mathrm{lyr}} C_R)\Delta t$, with $N_{\mathrm{lyr}} = 24, C_M = 4, \Delta t = 80\ \mathrm{ms}$ locks delay at <strong><code>320 ms</code></strong> for $C_R = 0$, inflates to $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$ for $C_R = 1$, and explodes to $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$ for $C_R = 2$. At non-divisible length <code>T = 37</code>, dual ring-cache parity holds to $\lt  10^{-12}$; erroneously committing right-lookahead frames into the KV cache feeds stale, context-truncated keys to every subsequent chunk and immediately breaks parity.</p>
+<p>Applying Eq. <code>(4-7)</code>, $T_{\mathrm{algo}} = (C_{\mathrm{chunk}} + N_{\mathrm{lyr}} C_{\mathrm{right}})\Delta t$, with $N_{\mathrm{lyr}} = 24, C_{\mathrm{chunk}} = 4, \Delta t = 80\ \mathrm{ms}$ locks delay at <strong><code>320 ms</code></strong> for $C_{\mathrm{right}} = 0$, inflates to $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$ for $C_{\mathrm{right}} = 1$, and explodes to $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$ for $C_{\mathrm{right}} = 2$. At non-divisible length <code>T = 37</code>, dual ring-cache parity holds to $\lt  10^{-12}$; erroneously committing right-lookahead frames into the KV cache feeds stale, context-truncated keys to every subsequent chunk and immediately breaks parity.</p>
 </details></p>
 </li>
 <li>
@@ -754,7 +754,7 @@ z_audio = self.calib_norm(proj_out) * self.calib_scale
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex03_front-end-enhancement-aec-kws-vad.html">← Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

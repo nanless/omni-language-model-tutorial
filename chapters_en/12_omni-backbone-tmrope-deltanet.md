@@ -27,7 +27,7 @@ Those two bills expose four structural collisions when a standard text Transform
 |---|---|---|
 | $f_{\mathrm{mel}},\ s_{\mathrm{enc}},\ s_{\mathrm{adp}},\ f_r$ | Mel front-end frame rate, encoder stride, adapter stride, and effective rate entering the backbone | §12.1.1 |
 | $V_{\mathrm{txt}},\ Q,\ V_a,\ \Omega_m$ | Text BBPE vocabulary size, audio codebook depth, per-codebook size, and active output domain for modality $m$ | §12.2.1 |
-| $L_{\mathrm{lyr}},\ H_{\mathrm{kv}},\ d_k,\ b$ | Total backbone layers, KV heads per layer, per-head dimension, and bytes per element | §12.2.3 |
+| $L_{\mathrm{lyr}},\ n_{\mathrm{kv}},\ d_k,\ b$ | Total backbone layers, KV heads per layer, per-head dimension, and bytes per element | §12.2.3 |
 | $\theta_{\mathrm{base}},\ \omega_j,\ \lambda_j^{\mathrm{sec}},\ \Delta t_{\mathrm{tick}}$ | RoPE base frequency (`10^6` in production), channel-$j$ angular speed, physical wavelength, and shared clock tick | §12.3.1 |
 | $(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}}),\ \mathcal{J}_T$ | 3D TMRoPE wall-clock and image row/column coordinates, and channel indices assigned to time | §12.3.2 |
 | $E,\ k,\ f_e^{(m)},\ P_e^{(m)},\ \lambda_m$ | Total MoE experts, active experts per token, modality-$m$ dispatch fraction, mean router probability, and loss weight | §12.4.2 |
@@ -194,10 +194,10 @@ Crucially, the LLM backbone must keep a **strict lower-triangular causal mask** 
 Before budgeting streaming memory, let us defuse a configuration trap that catches nearly every newcomer: **Grouped-Query Attention (GQA) paired with decoupled `head_dim` expansion**. Standard Multi-Head Attention (MHA) gives every query head its own Key and Value cache, which becomes prohibitive at long context. GQA (Ainslie et al., EMNLP 2023) lets multiple query heads share one KV group—for example, `32` query heads sharing `4` KV heads cuts KV memory `8×`. Even sneakier, real configs like `Qwen3-Omni-30B-A3B` set `hidden_size = 2048` alongside `num_attention_heads = 32`, `head_dim = 128` (`32 × 128 = 4096 ≠ 2048`), and `num_key_value_heads = 4`. Estimating `head_dim` naively as `hidden_size / num_attention_heads = 64` undercounts KV memory by half. Always compute per-token KV bytes from actual KV heads and true head dimension:
 
 $$
-m_{\mathrm{kv}}^{\mathrm{tok}} = 2 \cdot L_{\mathrm{lyr}} \cdot H_{\mathrm{kv}} \cdot d_k \cdot b \tag{12-6}
+m_{\mathrm{kv}}^{\mathrm{tok}} = 2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_k \cdot b \tag{12-6}
 $$
 
-Here, the factor `2` accounts for both K and V caches, $L_{\mathrm{lyr}}$ is backbone layer count, $H_{\mathrm{kv}}$ is KV heads per layer, $d_k$ is true per-head dimension (never blind-divided from `hidden_size`), and $b$ is bytes per element (`2 B` for BF16). Plugging in `48` layers, `H_kv = 4`, `d_k = 128`, and `b = 2 B` yields `2 × 48 × 4 × 128 × 2 = 98,304 B =` **`96 KiB`** per token.
+Here, the factor `2` accounts for both K and V caches, $L_{\mathrm{lyr}}$ is backbone layer count, $n_{\mathrm{kv}}$ is KV heads per layer, $d_k$ is true per-head dimension (never blind-divided from `hidden_size`), and $b$ is bytes per element (`2 B` for BF16). Plugging in `48` layers, `n_kv = 4`, `d_k = 128`, and `b = 2 B` yields `2 × 48 × 4 × 128 × 2 = 98,304 B =` **`96 KiB`** per token.
 
 That single number immediately reveals the 10-minute (`600 s`) memory cliff. Audio alone at `12.5 Hz` produces `7,500` tokens, taking `7,500 × 96 KiB ≈` **`703.1 MiB`**. Adding `2 fps` video at `256` visual tokens per frame (`+512 tok/s`, or `307,200` tokens over 10 minutes) drives total KV cache to `314,700 × 96 KiB ≈` **`28.81 GiB`**—a **`42×`** surge that nearly saturates a mid-range GPU for a single user. Production servers therefore enforce **asymmetric visual KV eviction**: pin system-prompt pages permanently, spatially thin or evict video frames older than `30 s`, and preserve audio and text semantic anchor pages at high priority.
 
@@ -242,6 +242,10 @@ $$
 Here, $\theta_{\mathrm{base}}$ is the rotary base frequency (`10^6` in long-context production models, versus `10^4` in older short-context backbones), $d_k$ is per-head dimension, $\omega_j$ is the angular velocity (radians per step) of channel pair $j$, and $\mathbf{q}_j, \mathbf{k}_j \in \mathbb{R}^2$ are the $j$-th 2D subvectors.
 
 **Quick integer sanity check**: Take one pair with angular speed $\omega = \pi/2$ ($90^\circ$ per step) and $\mathbf{q} = [1, 0]^\top$, $\mathbf{k} = [1, 0]^\top$. At $m = 1, n = 2$, the rotated vectors become $[0, 1]^\top$ and $[-1, 0]^\top$, giving a dot product of `0`. Shift the entire sentence `100` steps forward to $m = 101, n = 102$: their gap stays $n - m = 1$ ($90^\circ$), and the dot product remains strictly `0`.
+
+![Figure 12-SVG-1: 1D RoPE 2D clock-hand rotation, relative-angle invariance, and fast/mid/slow multi-band frequency division](../figures_en/svg/svg_ch00_rope_clock.svg)
+
+*Figure 12-SVG-1 visualizes the 1D RoPE multi-dial intuition: the top panels compare sentence onset `(m = 2, n = 3)` against a 100-frame shift `(m = 102, n = 103)`, rotating the whole dial rigidly by $180^\circ$ while keeping the relative angle $\Delta\phi$ and dot product invariant; the bottom row shows fast, medium, and slow rotary hands dividing labor from millisecond consonants through utterance prosody to multi-minute dialogue.*
 
 The moment audio and video arrive together, this 1D clock breaks in two ways. First, **cross-modal temporal tearing**: second `1.0` spawns `256` video patches alongside `12` audio frames at `12.5 Hz`, so a 1D index places the top-left pixel hundreds of steps away from the sound of a spoon clinking the mug in that exact frame. Second, **2D spatial flattening**: raster-scanning image patches into a 1D line separates vertically adjacent rows by an entire row width, destroying native 2D locality. An omni-modal backbone must therefore lift scalar positions into a 3D coordinate vector combining physical wall-clock time with image height and width: **$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$**.
 
@@ -321,10 +325,7 @@ Here, $\mathcal{P}^{(r)}$ is the set of all 3D coordinates emitted in turn $r$, 
 
 *Figure 103 renders the 3D coordinate cube: audio travels along the main diagonal, video frames form orthogonal 2D planes, and each new turn jumps beyond the entire bounding box of prior coordinates.*
 
-<details data-pdf-mode="open-compact">
-<summary>[Mathematical Deep Dive] 3D TMRoPE Orthogonality, 3D Shift Invariance, and Exact 1D Degeneracy Proof (Eq. 12-12)</summary>
-
-Given the disjoint partition $\mathcal{J}_T, \mathcal{J}_H, \mathcal{J}_W$, assemble the $d_k \times d_k$ block-diagonal orthogonal matrix $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$ whose $j$-th $2 \times 2$ block is $\mathbf{R}_2(p_{a(j)}\omega_j)$ with axis $a(j) \in \{T, H, W\}$. Two properties hold identically:
+**3D TMRoPE Orthogonality, 3D Shift Invariance, and Exact 1D Degeneracy Proof (Eq. 12-12)**: Given the disjoint partition $\mathcal{J}_T, \mathcal{J}_H, \mathcal{J}_W$, assemble the $d_k \times d_k$ block-diagonal orthogonal matrix $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$ whose $j$-th $2 \times 2$ block is $\mathbf{R}_2(p_{a(j)}\omega_j)$ with axis $a(j) \in \{T, H, W\}$. Two properties hold identically:
 
 $$
 \begin{aligned}
@@ -335,9 +336,7 @@ $$
 \end{aligned} \tag{12-12}
 $$
 
-Whenever pure audio or text satisfies $p_{q,T} = p_{q,H} = p_{q,W} = p_q$ and $p_{k,T} = p_{k,H} = p_{k,W} = p_k$, the union of the three sets recovers $\{0, \dots, d_k/2 - 1\}$ exactly, matching standard 1D RoPE bit for bit. In `G19` float64 tests, orthogonality error, arbitrary 3D translation invariance under $\boldsymbol{\delta} = (120, 7, -3)$, and pure-audio 1D degeneracy all stay $< 10^{-12}$ (within float64 rounding precision; the full long-range cosine decay proof lives in Vol.7 Appendix C).
-
-</details>
+Here, $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$ is the block-diagonal 3D rotation matrix and $\boldsymbol{\delta}$ is an arbitrary 3D translation shift. Whenever pure audio or text satisfies $p_{q,T} = p_{q,H} = p_{q,W} = p_q$ and $p_{k,T} = p_{k,H} = p_{k,W} = p_k$, the union of the three sets recovers $\{0, \dots, d_k/2 - 1\}$ exactly, matching standard 1D RoPE bit for bit. In `G19` float64 tests, orthogonality error, arbitrary 3D translation invariance under $\boldsymbol{\delta} = (120, 7, -3)$, and pure-audio 1D degeneracy all stay $< 10^{-12}$ (within float64 rounding precision; the full long-range cosine decay proof lives in Vol.7 Appendix C).
 
 3D coordinates pin audio, video, and text onto one shared physical clock. Yet the moment we feed those aligned streams into a single dense Transformer for joint training, the second opening bill strikes: text reasoning and instruction following collapse under the **Speech Tax**. Why does this happen, and how do architectural isolation and multimodal sparse MoE cure it?
 
@@ -498,13 +497,13 @@ $$
 \begin{aligned}
 M_{\mathrm{delta}}^{\mathrm{live}} &= L_{\mathrm{lin}} \cdot H_{\mathrm{lin}} \cdot d_v \cdot d_k \cdot b_{\mathrm{state}}, \qquad
 M_{\mathrm{delta}}^{\mathrm{snap}} = N_{\mathrm{snap}} \cdot M_{\mathrm{delta}}^{\mathrm{live}}, \\
-M_{\mathrm{hyb}}^{\mathrm{total}}(S) &= \underbrace{2 L_{\mathrm{gqa}} H_{\mathrm{kv}} S d_k b}_{\text{25\% full GQA KV}} + \underbrace{M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{75\% linear active state}} + \underbrace{(N_{\mathrm{snap}} - 1)\,M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{rollback ring buffer (optional)}}
+M_{\mathrm{hyb}}^{\mathrm{total}}(S) &= \underbrace{2 L_{\mathrm{gqa}} n_{\mathrm{kv}} S d_k b}_{\text{25\% full GQA KV}} + \underbrace{M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{75\% linear active state}} + \underbrace{(N_{\mathrm{snap}} - 1)\,M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{rollback ring buffer (optional)}}
 \end{aligned} \tag{12-17}
 $$
 
 Here, $L_{\mathrm{lin}}$ and $L_{\mathrm{gqa}}$ are linear and full-attention layer counts (`L_lin = 3 L_gqa` under `3:1`), $H_{\mathrm{lin}}$ is linear attention head count, $d_v, d_k$ are value and key head widths, $b_{\mathrm{state}}$ is state precision in bytes (`2 B` for BF16/FP16, `4 B` for FP32), $N_{\mathrm{snap}}$ is total ring-buffer slots (`8` including live state), and $S$ is accumulated sequence length.
 
-**Exact dimension assumptions and 1-hour audiovisual ledger**: Our book-wide reference is a **32-layer `3:1` hybrid backbone** (`24` Gated DeltaNet layers + `8` full GQA layers), with linear layers at $H_{\mathrm{lin}} = 16, d_k = d_v = 128$ (BF16, `2 B`) and GQA layers at $H_{\mathrm{kv}} = 4, d_k = 128$ (BF16, `2 KiB/tok` per layer). A 48-layer `256k`-context comparison appears in the final row:
+**Exact dimension assumptions and 1-hour audiovisual ledger**: Our book-wide reference is a **32-layer `3:1` hybrid backbone** (`24` Gated DeltaNet layers + `8` full GQA layers), with linear layers at $H_{\mathrm{lin}} = 16, d_k = d_v = 128$ (BF16, `2 B`) and GQA layers at $n_{\mathrm{kv}} = 4, d_k = 128$ (BF16, `2 KiB/tok` per layer). A 48-layer `256k`-context comparison appears in the final row:
 
 | Line Item and Workload (Exact Formula Audit, Evidence Tier `[Parameter Estimate]`) | 32L Full GQA (Baseline) | 32L `3:1` Hybrid (Live Only) | 32L `3:1` Hybrid (With `8` Snapshots) | Memory Savings and Key Takeaways |
 |---|---:|---:|---:|---|
@@ -521,10 +520,7 @@ Here, $L_{\mathrm{lin}}$ and $L_{\mathrm{gqa}}$ are linear and full-attention la
 
 *Figures 152 and 22 connect per-layer mechanics to multi-user serving curves: under a `3:1` hybrid stack, linear layers cut memory slope by three quarters, keeping 8 concurrent 60-minute calls well inside single-GPU bounds.*
 
-<details data-pdf-mode="open-compact">
-<summary>[Mathematical Deep Dive] Tier 3: Chunkwise Parallel Gated DeltaNet via WY Representation (Eq. 12-18, Verified by G21)</summary>
-
-Stepping Equation `(12-15)` serially needs $O(1)$ memory during decoding, yet running tens of thousands of serial steps during training or long-audio prefill leaves GPU Tensor Cores idle. Yang et al. (ICLR 2025, `arXiv:2412.06464`) apply the classical **WY generalized Householder representation** from numerical linear algebra, slicing a length-$T$ sequence into chunks of size $C$ (`C = 64` in production). Intra-chunk work becomes high-throughput matrix multiplication (GEMM), while only fixed-size states $\mathbf{S}_{\mathrm{start}}$ cross chunk boundaries.
+**Chunkwise Parallel Gated DeltaNet via WY Representation (Eq. 12-18, Verified by `G21`)**: Stepping Equation `(12-15)` serially needs $O(1)$ memory during decoding, yet running tens of thousands of serial steps during training or long-audio prefill leaves GPU Tensor Cores idle. Yang et al. (ICLR 2025, `arXiv:2412.06464`) apply the classical **WY generalized Householder representation** from numerical linear algebra, slicing a length-$T$ sequence into chunks of size $C$ (`C = 64` in production). Intra-chunk work becomes high-throughput matrix multiplication (GEMM), while only fixed-size states $\mathbf{S}_{\mathrm{start}}$ cross chunk boundaries.
 
 Within one chunk of length $c \le C$ (local steps $t = 1, \dots, c$), compute cumulative log-space decay $\gamma_t = \prod_{j=1}^t \alpha_j = \exp\bigl(\sum_{j=1}^t \ln \alpha_j\bigr)$ to prevent underflow. Expanding each step's effective delta $\mathbf{u}_t^{\mathrm{eff}} = \beta_t \bigl(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}\mathbf{k}_t\bigr)$ back to the chunk's initial state $\mathbf{S}_0 = \mathbf{S}_{\mathrm{start}}$ reveals a **unit lower-triangular linear system**:
 
@@ -542,8 +538,6 @@ $$
 Here, $\mathbf{A} \in \mathbb{R}^{c \times c}$ is unit lower-triangular (guaranteed invertible via fast parallel forward substitution), $\mathbf{W} \in \mathbb{R}^{c \times d_k}$ and $\mathbf{U} \in \mathbb{R}^{c \times d_v}$ are **state-independent intra-chunk WY factors** precomputed 100% in parallel across all chunks, $\mathbf{M}_{\mathrm{dec}}$ is the lower-triangular decay mask ($\gamma_t / \gamma_j$ for $j \le t$, else `0`), $\mathbf{O} \in \mathbb{R}^{c \times d_v}$ is the full chunk output, and $\mathbf{S}_{\mathrm{end}}$ passes to the next chunk.
 
 Running [`codes/kernels/g21_gated_deltanet_wy.py`](../codes/kernels/g21_gated_deltanet_wy.py) on a random sequence ($T = 40, C = 8, d_k = 16, d_v = 12$) confirms that chunkwise WY matches step-by-step recurrence on every output $\mathbf{O}$ and final state $\mathbf{S}_T$ to within $< 10^{-12}$ (IEEE-754 float64 rounding precision). The general induction proof for arbitrary chunk size $C$ is archived in Vol.7 Appendix C.
-
-</details>
 
 > **Failure Boundary**: Fixed-size compression in Gated DeltaNet depends heavily on the forget gate $\alpha_t$, exposing two failure modes under high-rate video or sudden barge-in: long-tail instruction dilution and irreversible state updates. The `3:1` full-GQA anchor layers prevent dilution, while `8` ring-buffer snapshots every `500 ms` (`96 MiB/stream`) paired with Vol.3's 5-step rollback protocol close the interruption gap.
 
@@ -588,7 +582,7 @@ Picture a user at a cafe holding a phone over the table and speaking a **`2.0 s`
 | **Ultra-High-Stride Front-End (`≤ 6.25 Hz`)** | At `160 ms` per step, rapid pulses under `100 ms` alias and miscount | Keep `12.5 Hz` default; attach on-demand `100 Hz` local replay for transients |
 | **Unchecked `masked_scatter`** | Renamed placeholder makes `audio_mask.sum() == 0`, causing silent deafness | Assert `audio_mask.sum() == audio_embeds.shape[0]` at inference entry |
 | **Bidirectional Prefix-LM Backbone** | Every new streaming chunk invalidates and recomputes all cached KV history | Enforce strict lower-triangular causal mask in backbone; bound bidirectionality inside encoder |
-| **Blind `hidden_size` KV Estimate** | Decoupled `head_dim = 128` makes `hidden_size / H_q` undercount VRAM by 50% | Compute KV cost strictly via `2 × L_lyr × H_kv × d_k × b` |
+| **Blind `hidden_size` KV Estimate** | Decoupled `head_dim = 128` makes `hidden_size / n_h` undercount VRAM by 50% | Compute KV cost strictly via `2 × L_lyr × n_kv × d_k × b` |
 | **Contiguous `[16, 24, 24]` TMRoPE** | At $\theta_{\mathrm{base}}=10^6, 40\ \mathrm{ms}$, slowest time channel wraps at `6.40 s` | Switch to interleaved `[24, 20, 20]` to reach `108.19–112.52 h` |
 | **Next Turn Using `max(t_clk) + 1`** | After a `0.4 s` `16 × 16` clip, origin `6` collides inside the image grid | Enforce 3-axis joint max: `1 + max(t_clk, h_pos, w_pos)` |
 | **Global Pooled MoE Balance Loss** | A `90:10` vision-text batch scores `1.026` globally while text collapses (`3.60`) | Use modality-specific routing or Aux-Loss-Free dynamic bias |
@@ -644,7 +638,7 @@ Expand the offline interactive workbench **Lab 2 (Multi-Stream Layout and 3D TMR
 
 <div id="q-e12-03"></div>
 
-3. **`E12-03` (`head_dim` Trap and 10-Minute KV Budget)**: For a 48-layer backbone with `hidden_size=2048`, `H_kv=4`, and `head_dim=128` (BF16), calculate 10-minute KV cache totals for audio only (`12.5 Hz`) and audio plus `2 fps × 256` video, then quantify the error from naively dividing `hidden_size / 32`.
+3. **`E12-03` (`head_dim` Trap and 10-Minute KV Budget)**: For a 48-layer backbone with `hidden_size=2048`, `n_kv=4`, and `head_dim=128` (BF16), calculate 10-minute KV cache totals for audio only (`12.5 Hz`) and audio plus `2 fps × 256` video, then quantify the error from naively dividing `hidden_size / 32`.
 
 <div id="q-e12-04"></div>
 

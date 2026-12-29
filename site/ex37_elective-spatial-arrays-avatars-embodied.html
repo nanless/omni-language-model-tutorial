@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -262,7 +262,7 @@ window.MathJax = {
 </blockquote>
 <h2 id="h2-题号与-cli-复现索引">题号与 CLI 复现索引</h2>
 <blockquote>
-<p><strong>CLI 兼容映射注记</strong>：下表 <code>E37-01</code> ～ <code>E37-09</code> 绑定的 <code>E18-*</code> / <code>E19-*</code> 为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e37-01</code> ～ <code>q-e37-09</code> 一一对应；<code>E37-10</code> 与 <code>E37-11</code> 直接运行新版 <code>V3-E37-10</code> / <code>V3-E37-11</code> 内核。</p>
+<p><strong>CLI 兼容映射注记</strong>：下表 <code>E37-01</code> ～ <code>E37-09</code> 绑定的 <code>E18-*</code> / <code>E19-*</code> 为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e37-01</code> ～ <code>q-e37-09</code> 一一对应；<code>E37-10</code> 与 <code>E37-11</code> 直接运行新版 <code>V3-E37-10</code> / <code>V3-E37-11</code> 内核。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（题号 / 难度 / 题型）"><table>
 <thead>
@@ -344,7 +344,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <blockquote>
-<p><strong>CLI 兼容提示（<code>E37-01</code> ～ <code>E37-09</code>）</strong>：以下 9 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e37-01</code> ～ <code>q-e37-09</code> 一一对应。</p>
+<p><strong>CLI 兼容提示（<code>E37-01</code> ～ <code>E37-09</code>）</strong>：以下 9 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e37-01</code> ～ <code>q-e37-09</code> 一一对应。</p>
 </blockquote>
 <p><a id="e37-01"></a></p>
 <h3 id="h3-e37-01-g40-gcc-phat-互谱符号与-k-mathrm-l">E37-01 · G40 GCC-PHAT 互谱符号与 $k_{\mathrm{lag}}$</h3>
@@ -358,7 +358,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>符号落点与命名契约</strong>：式 <code>(37-2)</code> 采用 $X_2 X_1^*$ 时，IFFT 正指数与 $e^{-\mathrm{j}\omega_m k_0}$ 在 $k=\mathbf{+2}$ 抵消出峰；误用 $X_1 X_2^*$ 则镜像翻转至 <strong><code>-2</code></strong> 令左右方位颠倒。全书 <code>N2</code> 已将裸 $\tau \in [0,1]$ 专留流匹配时间，故样点滞后须记为 $k_{\mathrm{lag}}$。</li>
-<li><strong>CLI 兼容读数（<code>E18-01</code>，冻结基线套件）</strong>：4 麦 ULA 原始单麦 SINR <code>-0.043 dB</code>、DSB <code>7.025 dB</code>、MVDR 干扰抑至 <code>-57.254 dB</code>、输出 SINR <strong><code>25.076 dB</code></strong>（胜 DSB <code>+18.051 dB</code>）。</li>
+<li><strong>CLI 兼容读数（<code>E18-01</code>，基准回归套件）</strong>：4 麦 ULA 原始单麦 SINR <code>-0.043 dB</code>、DSB <code>7.025 dB</code>、MVDR 干扰抑至 <code>-57.254 dB</code>、输出 SINR <strong><code>25.076 dB</code></strong>（胜 DSB <code>+18.051 dB</code>）。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：互谱共轭位置写反只差一个负号，上线前须用正负已知延迟扫测双向校验。</p>
@@ -376,7 +376,7 @@ window.MathJax = {
 <ol>
 <li><strong>闭式与零陷</strong>：因 $\mathbf{a}_s^H\mathbf{a}_i=0$，有 $\mathbf{R}_{nn}^{-1}\mathbf{a}_s=\sigma_w^{-2}\mathbf{a}_s$，得 $\mathbf{w}_{\mathrm{MVDR}}=[0.5,0.5]^\top$；目标响应 $\mathbf{w}^H\mathbf{a}_s=\mathbf{1.0}$，干扰响应 $\mathbf{w}^H\mathbf{a}_i=\mathbf{0.0}$。</li>
 <li><strong>相位破坏</strong>：$\sigma_\phi = \pi/3$ 时 $\eta_{\mathrm{coh}} = ((\sqrt{3}/2)/(\pi/3))^2 = \mathbf{68.39\%}$，漏能比 $\eta_{\mathrm{leak}} = \mathbf{31.61\%}$（零陷暴跌约 <code>14.7 dB</code>）。独立单路编解码会破坏通道相位差，故必须在同步 PCM 域先做阵列再编码。</li>
-<li><strong>CLI 兼容读数（<code>E18-03</code>，冻结基线套件）</strong>：线性 MVDR 伪影为 <code>0.0</code>（SDR = AB-SDR = <code>13.0302 dB</code>）；非线性单麦降噪 SDR <code>11.4455 dB</code> 而 AB-SDR 跌至 <code>2.1606 dB</code>。</li>
+<li><strong>CLI 兼容读数（<code>E18-03</code>，基准回归套件）</strong>：线性 MVDR 伪影为 <code>0.0</code>（SDR = AB-SDR = <code>13.0302 dB</code>）；非线性单麦降噪 SDR <code>11.4455 dB</code> 而 AB-SDR 跌至 <code>2.1606 dB</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：计算 $\sin(\sigma_\phi)/\sigma_\phi$ 时角度必须先换弧度（$60^\circ = \pi/3$），误用度数会得到严重错误结果。</p>
@@ -393,7 +393,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>三项证明</strong>：首行 <code>[1,0,0,0]</code> 保证 $W'_{\mathrm{FOA}}\equiv W_{\mathrm{FOA}}$；正交性 $\mathbf{D}^\top\mathbf{D}=\mathbf{I}_4$ 保证 $\|\mathbf{b}'[n]\|_2^2=\|\mathbf{b}[n]\|_2^2$；反置换回笛卡尔序得 $\mathbf{v}'_{\mathrm{xyz}}=\mathbf{R}\mathbf{v}_{\mathrm{xyz}}$，实阵 $\mathbf{R}$ 可提至 $\operatorname{Re}$ 外即证 $\mathbf{I}'_{\mathrm{xyz}}=\mathbf{R}\mathbf{I}_{\mathrm{xyz}}$。</li>
-<li><strong>实跑核验与 CLI 兼容读数（<code>E18-04</code>，冻结基线套件）</strong>：<code>G40</code> 全向不变误差 <code>0.0</code>、逐帧能量误差 <code>1.78e-15</code>、声强等变 <code>1.39e-17</code>（均 <code>&lt; 1e-12</code>）。冻结基线套件 <code>E18-04</code> 测得纯增强 WER <code>20.809%</code> 劣于原声 <code>17.81%</code>，对半回混 $\alpha=0.5$ 压至 <strong><code>13.094%</code></strong>。</li>
+<li><strong>实跑核验与 CLI 兼容读数（<code>E18-04</code>，基准回归套件）</strong>：<code>G40</code> 全向不变误差 <code>0.0</code>、逐帧能量误差与声强等变误差均处于机器精度级（$\lt  10^{-12}$）。基准回归套件 <code>E18-04</code> 测得纯增强 WER <code>20.809%</code> 劣于原声 <code>17.81%</code>，对半回混 $\alpha=0.5$ 压至 <strong><code>13.094%</code></strong>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：AmbiX 通道顺序为 <code>[W, Y, Z, X]</code>，漏乘置换阵 $\mathbf{P}\mathbf{R}\mathbf{P}^\top$ 会导致左右前后轴全部错位。</p>
@@ -440,7 +440,7 @@ window.MathJax = {
 </table></div>
 <ol>
 <li><strong>物理结论</strong>：对半回混将正交伪影能量压降 <code>4×</code>，<code>AB-SDR</code> 净涨 <code>+4.85 dB</code>。但在竞争人声下，回混原观测会把清晰干扰人声送回 ASR 引发串词，须改用 TSE/PSE。</li>
-<li><strong>CLI 兼容读数（<code>E18-07</code>，冻结基线套件）</strong>：AmbiX FOA 三组自由场定位最大误差 <code>0.0°</code>，各向同性扩散场 $\psi = 0.9783$。</li>
+<li><strong>CLI 兼容读数（<code>E18-07</code>，基准回归套件）</strong>：AmbiX FOA 三组自由场定位最大误差 <code>0.0°</code>，各向同性扩散场 $\psi = 0.9783$。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：标准 SDR 上升并不保证 ASR 词错率下降，垂直伪影分量对识别器的破坏远大于平稳底噪。</p>
@@ -457,7 +457,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>三路线与负相关</strong>：<code>SELM</code> 在 <code>-5 dB</code> 靠离散语义先验脑补出听似干净却错误率高达 <code>48.2%</code> 的错词，不适用于转录或取证；<code>LLaSE-G1</code> 将错误率压至 <code>15.1%</code>；高忠实场景优先判别式加适度 OA。生成式模型重绘高频相位与原波形不对齐导致 SI-SDR 暴跌，但人耳给高 MOS，故相关系数低至 <strong><code>-0.49</code></strong>。</li>
-<li><strong>许可核查与 CLI 兼容读数（<code>E18-12</code>，冻结基线套件）</strong>：商用 <code>LLaSE-G1</code> 不能只看代码协议，须重点核查<strong>权重层（及上游预训练编码器权重与语料层）</strong>是否存在非商或门控限制。<code>E18-12</code> 测得 <code>1/2/5/12/80 ms</code> 延迟对应凹口 <code>4/7/19/44/296</code> 个，峰谷落差 <code>21.82 dB</code>。</li>
+<li><strong>许可核查与 CLI 兼容读数（<code>E18-12</code>，基准回归套件）</strong>：商用 <code>LLaSE-G1</code> 不能只看代码协议，须重点核查<strong>权重层（及上游预训练编码器权重与语料层）</strong>是否存在非商或门控限制。<code>E18-12</code> 测得 <code>1/2/5/12/80 ms</code> 延迟对应凹口 <code>4/7/19/44/296</code> 个，峰谷落差 <code>21.82 dB</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：只看无参考主观分（如 UTMOS）会漏掉低 SNR 下的严重语义篡改，必须联动 WER 验收。</p>
@@ -474,7 +474,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>混淆锥与伪扩散度</strong>：$\sin 135^\circ = \sin 45^\circ = \sqrt{2}/2 \implies \alpha_{\mathrm{lat}} = \pi/4$，两方位角给出完全相同的 $\tau_{\mathrm{ITD}} = (0.0875/343)(\pi/4+\sqrt{2}/2) = \mathbf{380.74\ \mu\mathrm{s}}$。取 $\sigma_\phi=\pi/2$ 得 $\psi_{\mathrm{art}} = 1 - 4/\pi^2 = \mathbf{0.5947}$（<code>59.5%</code>）。</li>
-<li><strong><code>SING</code> 宽带门槛与 CLI 兼容读数（<code>E19-02</code>，冻结基线套件）</strong>：<code>SING</code> 依赖微腔在 <code>4～12 kHz</code> 产生的衍射凹口编码方位，<code>8 kHz</code> 窄带奈奎斯特上限仅 <code>4 kHz</code> 会切掉全部空间指纹。<code>E19-02</code> 滞后 3 帧恢复 <code>-119.83 ms</code>、<code>LSE-C</code> 仍达 <code>1.1015</code>（随机嘴型 <code>0.0313</code>）。</li>
+<li><strong><code>SING</code> 宽带门槛与 CLI 兼容读数（<code>E19-02</code>，基准回归套件）</strong>：<code>SING</code> 依赖微腔在 <code>4～12 kHz</code> 产生的衍射凹口编码方位，<code>8 kHz</code> 窄带奈奎斯特上限仅 <code>4 kHz</code> 会切掉全部空间指纹。<code>E19-02</code> 滞后 3 帧恢复 <code>-119.83 ms</code>、<code>LSE-C</code> 仍达 <code>1.1015</code>（随机嘴型 <code>0.0313</code>）。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：<code>8 kHz</code> 蓝牙 HFP 链路已在物理层抹除 <code>&gt;4 kHz</code> 方位凹口，后端换再强模型也无法复原单麦方位。</p>
@@ -491,7 +491,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>凹口与 ILD</strong>：<code>2 ms</code> 间距 <code>500 Hz</code> 落入 <code>750..3750 Hz</code> 共 <strong><code>7</code> 个</strong>凹口；<code>12 ms</code> 间距 <code>83.33 Hz</code> 密排 <strong><code>44</code> 个</strong>凹口造成铁罐染色。共享掩码 <code>(0.6, 0.6)</code> 畸变为 <strong><code>0.00 dB</code></strong>，分耳 <code>(0.9, 0.3)</code> 畸变高达 $20\log_{10}3 = \mathbf{+9.54\ \mathrm{dB}}$（<code>E18-13</code> 实测 <code>5.24 dB</code>）。</li>
-<li><strong>CLI 兼容读数（<code>E19-03</code>，冻结基线套件）</strong>：<code>+100 ppm</code> 漂移 1 小时达 <code>360.0 ms</code>；<code>25 → 90 Hz</code> 重采样 RMSE 从 ZOH <code>0.1247</code>、FOH <code>0.0647</code> 降至前瞻线性 <strong><code>0.0125</code></strong>。</li>
+<li><strong>CLI 兼容读数（<code>E19-03</code>，基准回归套件）</strong>：<code>+100 ppm</code> 漂移 1 小时达 <code>360.0 ms</code>；<code>25 → 90 Hz</code> 重采样 RMSE 从 ZOH <code>0.1247</code>、FOH <code>0.0647</code> 降至前瞻线性 <strong><code>0.0125</code></strong>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：ILD 换算分贝须用幅值系数 <code>20 log10</code>，误用 <code>10 log10</code> 会将 <code>+9.54 dB</code> 错算成 <code>+4.77 dB</code>。</p>
@@ -508,7 +508,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>漂移与重采样</strong>：1 小时漂移 $10^{-3}\times 3600\times 100 = \mathbf{360.0\ \mathrm{ms}}$（<code>+40 ms</code> 窗 <code>9×</code>）。<code>60 ms</code> 位于帧 1（<code>0.8</code>）与帧 2（<code>0.2</code>）中点（$\eta=0.5$）：ZOH 得 <strong><code>0.80</code></strong>，FOH 外推得 <strong><code>1.10</code></strong>（拐点过冲），前瞻线性内插得 <strong><code>0.50</code></strong>（多等 <code>40 ms</code>）。</li>
-<li><strong>PTS 锁相与 CLI 兼容读数（<code>E19-08</code>，冻结基线套件）</strong>：<code>E19-01</code> 取 $t_{\mathrm{aud}}^{(0)}=140, L_{\mathrm{la}}=3, f_v=25, \tau_{\mathrm{ren}}=130, \tau_{\mathrm{net}}=15$，得 $\tau_{\mathrm{hold}}^* = 120 + 130 = \mathbf{250.0\ \mathrm{ms}}$、总首包 <strong><code>405.0 ms</code></strong>。<code>E19-08</code> 未授权电汇自动阻塞，授权耗时 <code>2.6 s</code>，打断逆序回滚 <code>[步 2, 步 1]</code>。</li>
+<li><strong>PTS 锁相与 CLI 兼容读数（<code>E19-08</code>，基准回归套件）</strong>：<code>E19-01</code> 取 $t_{\mathrm{aud}}^{(0)}=140, L_{\mathrm{la}}=3, f_v=25, \tau_{\mathrm{ren}}=130, \tau_{\mathrm{net}}=15$，得 $\tau_{\mathrm{hold}}^* = 120 + 130 = \mathbf{250.0\ \mathrm{ms}}$、总首包 <strong><code>405.0 ms</code></strong>。<code>E19-08</code> 未授权电汇自动阻塞，授权耗时 <code>2.6 s</code>，打断逆序回滚 <code>[步 2, 步 1]</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：音频就绪后直接裸发而不按 $\tau_{\mathrm{hold}}^*$ 持音，会立刻制造 <code>+250 ms</code> 严重声超前。</p>
@@ -525,7 +525,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>盲点与漂移</strong>：$\delta^* = 0.02/1.64 = +0.0122$ 帧，$\hat{\Delta}_{\mathrm{sync}} = -(3.0122)\times 40 = \mathbf{-120.49\ \mathrm{ms}}$；高 <code>LSE-C</code> 只看最佳平移尖锐度而不罚恒定滞后。<code>60 s</code> 开环漂移 <strong><code>0.9682</code></strong>，双锚点稳态上界 <strong><code>0.0437</code></strong>（压降 <strong><code>22.17×</code></strong>）。</li>
-<li><strong>阻尼收口与 CLI 兼容读数（<code>E19-10</code>，冻结基线套件）</strong>：$K=3$ 权重 <code>{0.1464, 0.5000, 0.8536}</code>，张嘴 <code>0.80</code> 平滑收口为 <strong><code>[0.683, 0.400, 0.117]</code></strong>。<code>E19-10</code> 精确制动距离为 <code>4.725 cm / 50.925 cm</code>：本地急停 <code>65 ms</code> 下 Python 银行家舍入报 <code>4.72 cm</code>、正文四舍五入记 <code>4.73 cm</code>（安全臂速 <code>0.719 m/s</code>）；云端满块 <code>1,385 ms</code> 下 Python 银行家舍入报 <code>50.92 cm</code>、正文四舍五入记 <code>50.93 cm</code>（<code>0.107 m/s</code>）。</li>
+<li><strong>阻尼收口与 CLI 兼容读数（<code>E19-10</code>，基准回归套件）</strong>：$K=3$ 权重 <code>{0.1464, 0.5000, 0.8536}</code>，张嘴 <code>0.80</code> 平滑收口为 <strong><code>[0.683, 0.400, 0.117]</code></strong>。<code>E19-10</code> 精确制动距离为 <code>4.725 cm / 50.925 cm</code>：本地急停 <code>65 ms</code> 下 Python 银行家舍入报 <code>4.72 cm</code>、正文四舍五入记 <code>4.73 cm</code>（安全臂速 <code>0.719 m/s</code>）；云端满块 <code>1,385 ms</code> 下 Python 银行家舍入报 <code>50.92 cm</code>、正文四舍五入记 <code>50.93 cm</code>（<code>0.107 m/s</code>）。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：单报 <code>LSE-C</code> 会把恒定慢三帧的数字人错评为高分，必须同报零偏距离 $d(0)$ 与 $\hat{\Delta}_{\mathrm{sync}}$。</p>
@@ -560,7 +560,7 @@ window.MathJax = {
 <ol>
 <li><strong>双工况制动</strong>：<code>E19-10</code> 减速段 <code>2.45 cm</code>，精确制动距离为 <strong><code>4.725 cm / 50.925 cm</code></strong>（本地 <code>65 ms</code> 正文四舍五入为 <strong><code>4.73 cm</code></strong>、Python 银行家舍入为 <code>4.72 cm</code>；云端满块 <code>1,385 ms</code> 正文四舍五入为 <strong><code>50.93 cm</code></strong>、Python 银行家舍入为 <code>50.92 cm</code>）。<code>Case-09</code> 高速减速段 <code>25.0 cm</code>：本地 <code>35 ms</code> 停 <strong><code>28.5 cm</code></strong>（余 <code>11.5 cm</code>）；云端加块 <code>730 ms</code> 于 <strong><code>400 ms</code></strong> 即撞穿 <code>40 cm</code> 红线，最终冲至 <strong><code>98.0 cm</code></strong>。</li>
 <li><strong>眼镜预算与原则</strong>：全时推流 <code>1,655 mW</code> 仅撑 <code>27.9 min</code> 且超 <code>800 mW</code> 温升墙；端侧唤醒将云端占空比压至 <code>8%</code>、功耗降至 <code>321 mW</code>，续航拉长 <code>5.16×</code> 至 <strong><code>143.9 min</code></strong>。核心原则：<strong>安全急停、相干前端与唤醒门控常驻本地快回路，慢语义模型置于其后或旁路。</strong></li>
-<li><strong><code>V3-E37-11</code>（<code>G40</code>）实测</strong>：FOA 总能量误差 <code>1.14e-13</code>、逐帧误差 <code>1.78e-15</code>、全向 $W_{\mathrm{FOA}}$ 误差 <code>0.0</code>、声强等变 <code>1.39e-17</code>、正交误差 <code>7.14e-17</code>。</li>
+<li><strong><code>V3-E37-11</code>（<code>G40</code>）实测</strong>：FOA 总能量误差、逐帧误差、声强等变误差与正交误差均处于机器精度级（$\lt  10^{-12}$），全向 $W_{\mathrm{FOA}}$ 误差为 <code>0.0</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：高速工况制动距离由反应延迟线性主导，安全急停链路必须彻底绕开云端与动作块队列。</p>
@@ -568,7 +568,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex36_elective-music-sfx-av-separation.html">← 卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

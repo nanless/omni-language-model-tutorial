@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -527,7 +527,7 @@ $$</p>
 <p>式中，$\mathbf{v}_{\mathrm{ref}}$ 为原始拒答向量，$\mathbf{Q}_{\mathrm{safe}}$ 为安全子空间正交基，$\mathbf{v}_{\mathrm{raw}}$ 为扣除安全子空间投影后的残差方向，$\mathbf{v}_\perp$ 为单位化正交转向向量。</p>
 <details class="tutorial-disclosure">
 <summary>展开详解与数值验算</summary>
-<p>3D 手算扣除 <code>[0.8, 0, 0]</code> 后单位化得 <strong><code>[0.0, 1.0, 0.0]</code></strong>；高维 $r = 12$ 实测正交误差 <strong><code>4.56e-17</code></strong>、良性激活漂移 <strong><code>4.97e-16 &lt; 1e-12</code></strong>，实现零良性漂移。</p>
+<p>3D 手算扣除 <code>[0.8, 0, 0]</code> 后单位化得 <strong><code>[0.0, 1.0, 0.0]</code></strong>；高维 $r = 12$ 实测正交误差与良性激活漂移均处于机器精度级（$\lt  10^{-12}$），实现零良性漂移。</p>
 </details>
 <p><strong>易错点</strong>：把 SVD 截断秩 $r$ 选得过大逼近整层维度，将有效安全拒答方向一并投零导致防护失效。</p>
 <hr />
@@ -603,7 +603,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex15_acoustic-reasoning-long-memory.html">← 独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

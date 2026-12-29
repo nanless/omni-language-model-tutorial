@@ -100,6 +100,60 @@ EXPECTED_PDF_MIN_FORMULAS = quality_floors().get("pdf_min_formulas") or 2500
 EXPECTED_PDF_MIN_LBODY = 500
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+EN_MD_LINK_TARGET_RE = re.compile(r"\[[^\]]*\]\(\s*(?P<target>[^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\s*\)")
+EN_HTML_HREF_RE = re.compile(
+    r"<\s*a\b[^>]*\bhref\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s>]+))",
+    re.IGNORECASE,
+)
+EN_INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.*?)(?<!`)\1(?!`)", re.S)
+
+
+def check_en_cross_language_links(
+    path: Path,
+    body_no_bar: str,
+    display: str,
+    errors: list[str],
+    *,
+    root: Path = ROOT,
+) -> None:
+    """Forbid EN docs (excluding top language bar) from linking to ZH-only peers:
+    ecosystem/*.md (without _EN), workshops/README.md (without _EN), or
+    codes/chapters/ch00/research/*.md (instead of research_en/).
+    """
+    masked = EN_INLINE_CODE_RE.sub(
+        lambda m: "".join("\n" if ch == "\n" else " " for ch in m.group(0)),
+        mask_fenced_code(body_no_bar),
+    )
+    root_resolved = root.resolve()
+    for lineno, line in enumerate(masked.splitlines(), start=1):
+        targets: list[str] = [m.group("target") for m in EN_MD_LINK_TARGET_RE.finditer(line)]
+        for hm in EN_HTML_HREF_RE.finditer(line):
+            href = hm.group(1) or hm.group(2) or hm.group(3) or ""
+            if href:
+                targets.append(href)
+        for raw_target in targets:
+            clean = raw_target.split("#", 1)[0].split("?", 1)[0].strip()
+            if not clean or clean.startswith(("http://", "https://", "mailto:", "tel:", "javascript:")):
+                continue
+            try:
+                resolved = (path.parent / clean).resolve(strict=False).relative_to(root_resolved).as_posix()
+            except ValueError:
+                continue
+            if resolved.startswith("ecosystem/") and resolved.endswith(".md") and not resolved.endswith("_EN.md"):
+                errors.append(
+                    f"Cross-language ZH link in {display}:{lineno}: {raw_target!r} "
+                    f"(EN docs must link to *_EN.md under ecosystem/)"
+                )
+            elif resolved == "workshops/README.md":
+                errors.append(
+                    f"Cross-language ZH link in {display}:{lineno}: {raw_target!r} "
+                    f"(EN docs must link to workshops/README_EN.md)"
+                )
+            elif resolved.startswith("codes/chapters/ch00/research/") and resolved.endswith(".md"):
+                errors.append(
+                    f"Cross-language ZH link in {display}:{lineno}: {raw_target!r} "
+                    f"(EN docs must link to codes/chapters/ch00/research_en/)"
+                )
 
 
 def check_language_bars(manifest: dict, errors: list[str]) -> int:
@@ -369,6 +423,7 @@ def check_chapters_en(
             )
 
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
+        check_en_cross_language_links(path, body_no_bar, display, errors, root=root)
         _audit_en_deep_links(
             path,
             body_no_bar,
@@ -416,6 +471,7 @@ def check_chapters_en(
             )
         referenced_en_figs.update(MD_EN_FIG_RE.findall(body_no_bar))
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
+        check_en_cross_language_links(path, body_no_bar, display, errors, root=root)
         _audit_en_deep_links(path, body_no_bar, zh_path, zh_text, display)
 
     # Validate standalone exercises_en/capstones.md in v3 (anchor parity, zero CJK, hygiene).
@@ -452,6 +508,7 @@ def check_chapters_en(
                 mask_fenced_code(cap_en_body), cap_display, paper_registry, errors, root=root
             )
             check_markdown_hygiene(capstones_en_path, cap_en_body, cap_display, deny_arxiv_re, retired_re, errors)
+            check_en_cross_language_links(capstones_en_path, cap_en_body, cap_display, errors, root=root)
             _audit_en_deep_links(capstones_en_path, cap_en_body, cap_zh_path, cap_zh_text, cap_display)
 
     # Scan additional valid EN figure host dirs (e.g. docs/extensions/*_EN.md, ecosystem/*_EN.md).
@@ -476,6 +533,7 @@ def check_chapters_en(
             en_extra_pfs = validate_paper_figure_refs(
                 mask_fenced_code(extra_body), extra_display, paper_registry, errors, root=root
             )
+            check_en_cross_language_links(extra_en, extra_body, extra_display, errors, root=root)
             if (zh_extra_pfs or en_extra_pfs) and en_extra_pfs != zh_extra_pfs:
                 errors.append(
                     f"Shared paper figure PF-* mismatch vs ZH in {extra_display}: EN={en_extra_pfs} vs ZH={zh_extra_pfs}"
@@ -564,6 +622,7 @@ def check_chapters_en(
                 f"EN={en_hb_svgs} vs ZH={zh_hb_svgs}"
             )
         check_markdown_hygiene(hb_path, hb_body, display, deny_arxiv_re, retired_re, errors)
+        check_en_cross_language_links(hb_path, hb_body, display, errors, root=root)
         _audit_en_deep_links(hb_path, hb_body, zh_hb_path, zh_hb_text, display)
 
     if deep_link_stats is not None:

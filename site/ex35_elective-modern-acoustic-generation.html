@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>卷七独立题解 · 第 35 章 · 现代声学生成专题 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -262,7 +262,7 @@ window.MathJax = {
 </blockquote>
 <h2 id="h2-题号与-cli-复现索引">题号与 CLI 复现索引</h2>
 <blockquote>
-<p><strong>CLI 兼容映射注记</strong>：下表 <code>E35-01</code> ～ <code>E35-10</code> 绑定的 <code>E05-*</code> / <code>E17-*</code> 为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e35-01</code> ～ <code>q-e35-10</code> 一一对应；<code>E35-11</code> 与 <code>E35-12</code> 直接运行新版 <code>V3-E35-11</code> / <code>V3-E35-12</code> 内核。</p>
+<p><strong>CLI 兼容映射注记</strong>：下表 <code>E35-01</code> ～ <code>E35-10</code> 绑定的 <code>E05-*</code> / <code>E17-*</code> 为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e35-01</code> ～ <code>q-e35-10</code> 一一对应；<code>E35-11</code> 与 <code>E35-12</code> 直接运行新版 <code>V3-E35-11</code> / <code>V3-E35-12</code> 内核。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（题号 / 难度 / 题型）"><table>
 <thead>
@@ -350,7 +350,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <blockquote>
-<p><strong>CLI 兼容提示（<code>E35-01</code> ～ <code>E35-10</code>）</strong>：以下 10 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e35-01</code> ～ <code>q-e35-10</code> 一一对应。</p>
+<p><strong>CLI 兼容提示（<code>E35-01</code> ～ <code>E35-10</code>）</strong>：以下 10 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e35-01</code> ～ <code>q-e35-10</code> 一一对应。</p>
 </blockquote>
 <p><a id="e35-01"></a></p>
 <h3 id="h3-e35-01-零样本续写帧率与全局前缀账本">E35-01 · 零样本续写帧率与全局前缀账本</h3>
@@ -366,7 +366,7 @@ window.MathJax = {
 <li><strong><code>50 Hz</code> 拼接</strong>：$12 + 28 + 11 \times 50 = \mathbf{590}$ 步（参考段 <code>312</code> 步占 <code>52.88%</code>）。</li>
 <li><strong><code>12.5 Hz</code> 拼接</strong>：$40 + 11 \times 12.5 = \mathbf{177.5}$ 步（取整 <code>178</code> 步），节约率 $1 - (177.5/590)^2 = \mathbf{90.95\%}$。</li>
 <li><strong><code>24</code> 步全局音色前缀</strong>：略去参考字与参考声，配 <code>12.5 Hz</code> 目标音总计 $24 + 28 + 62.5 = \mathbf{114.5}$ 步，节约 <strong><code>96.23%</code></strong>（若目标保持 <code>50 Hz</code> 为 <code>302</code> 步，节约 <code>73.80%</code>）。</li>
-<li><strong>CLI 兼容读数（<code>E05-01</code>，冻结基线套件）</strong>：$V=16$ 健康步熵 <code>1.3512 nats</code>、跳词峰 <code>2.7339 nats</code>（步 <code>[4]</code>）、循环熵 <code>0.2763 nats</code>（步 <code>[8..11]</code>），硬屏蔽后复读码概率 <code>0.7305 → 0.0</code>。</li>
+<li><strong>CLI 兼容读数（<code>E05-01</code>，基准回归套件）</strong>：$V=16$ 健康步熵 <code>1.3512 nats</code>、跳词峰 <code>2.7339 nats</code>（步 <code>[4]</code>）、循环熵 <code>0.2763 nats</code>（步 <code>[8..11]</code>），硬屏蔽后复读码概率 <code>0.7305 → 0.0</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：全局前缀既替换参考音也替换参考文本，且二次注意力节约率须按步数平方比而非线性比计算。</p>
@@ -384,7 +384,7 @@ window.MathJax = {
 <ol>
 <li><strong>香农熵</strong>：$H_t = -0.92\ln 0.92 - 0.08\ln(0.08/31) = \mathbf{0.5535\ \mathrm{nats}}$；因 $\ln 32 = 3.4657\ \mathrm{nats}$，得 $\tilde{H}_t = \mathbf{0.1597}$（<code>15.97%</code>），落入低熵复读预警带。</li>
 <li><strong>RAS 软惩罚</strong>：码 1 扣分至 $\tilde{z}_{t,1} = 6.2 - 1.5\times 3 = \mathbf{1.7}$，分差 $4.4 - 1.7 = 2.7$，除以 $T_{\mathrm{temp}} = 0.8$ 得指数 <code>3.375</code>，故 $\tilde{p}_{t,2}/\tilde{p}_{t,1} = e^{3.375} = \mathbf{29.224}$。</li>
-<li><strong>CLI 兼容读数（<code>E05-04</code>，冻结基线套件）</strong>：<code>Qwen3-TTS-12Hz</code>、<code>FireRedTTS-2</code>、<code>CosyVoice 2</code> 教学 TTFA 为 <code>97.0 / 140.0 / 150.0 ms</code>，较离线 NAR（<code>1,060.0 ms</code>）快 <code>10.93×</code>。</li>
+<li><strong>CLI 兼容读数（<code>E05-04</code>，基准回归套件）</strong>：<code>Qwen3-TTS-12Hz</code>、<code>FireRedTTS-2</code>、<code>CosyVoice 2</code> 教学 TTFA 为 <code>97.0 / 140.0 / 150.0 ms</code>，较离线 NAR（<code>1,060.0 ms</code>）快 <code>10.93×</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：RAS 必须先扣分再除以温度 $T_{\mathrm{temp}}$，顺序反了会把等效惩罚缩错 $1/T_{\mathrm{temp}}$ 倍。</p>
@@ -402,7 +402,7 @@ window.MathJax = {
 <ol>
 <li><strong>TTFA 对比</strong>：LM 首块 $(3+1)\times 12 = 48\ \mathrm{ms}$，解码加淡化 <code>45 ms</code>。攒 <code>3</code> 词等文本 <code>100 ms</code>，$\mathrm{TTFA}_{\mathrm{bi}} = \mathbf{193.0\ \mathrm{ms}}$；等 <code>12</code> 词标点等文本 <code>400 ms</code>，$\mathrm{TTFA}_{\mathrm{punc}} = \mathbf{493.0\ \mathrm{ms}}$，双向流式直省 <strong><code>300.0 ms</code></strong>。</li>
 <li><strong>稳态实时率</strong>：每块 <code>3</code> 帧新增可播时长 <code>150 ms</code>，计算耗时 $3\times 12 + 35 = 71\ \mathrm{ms}$，得 $\mathrm{RTF}_{\mathrm{steady}} = 71/150 = \mathbf{0.4733} \lt  1$。</li>
-<li><strong>CLI 兼容读数（<code>E05-05</code>，冻结基线套件）</strong>：掩码 OT-CFM 帧 2 插值 <code>[0.80001, 0.09997]</code>、损失 <code>0.024993</code>、提示帧扰动差 <code>0.0</code>、梯度差分误差 <code>3.24e-12</code>。</li>
+<li><strong>CLI 兼容读数（<code>E05-05</code>，基准回归套件）</strong>：掩码 OT-CFM 帧 2 插值 <code>[0.80001, 0.09997]</code>、损失 <code>0.024993</code>、提示帧扰动差 <code>0.0</code>、梯度差分误差 <code>3.24e-12</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：稳态 $\mathrm{RTF}_{\mathrm{steady}}$ 须按每块新增可播时长归一化，不能把一次性前瞻帧混入稳态分母。</p>
@@ -420,7 +420,7 @@ window.MathJax = {
 <ol>
 <li><strong>原点归零</strong>：$x=0$ 时 $\tanh(0)=0 \implies m_{\mathrm{post}}(0,\tau)=0 \implies u_\tau(0) \equiv \mathbf{0}$，分水岭两侧等大反向牵引精确抵消。</li>
 <li><strong>数值代入</strong>：$\tau=0.4, x=0.5$ 时 $\sigma_\tau^2 = 0.36$，自变量 $0.4\times 6\times 0.5 / 0.36 = 10/3$，得 $m_{\mathrm{post}} = 6\tanh(10/3) = \mathbf{5.9847}$，$u_{0.4}(0.5) = (5.9847 - 0.5)/0.6 = \mathbf{9.1412}$。早期分叉区 $\tanh$ 曲率剧烈，加密前段步长可压低截断误差。</li>
-<li><strong>CLI 兼容读数（<code>E05-07</code>，冻结基线套件）</strong>：8 步 Sway（$s=-1.0$）首步由 <code>0.125</code> 压至 <code>0.01921</code>，早期节点占比由 <code>28.57%</code> 翻倍至 <code>57.14%</code>，误差由 <code>0.36503</code> 降至 <code>0.33934</code>（降 <code>7.04%</code>）。</li>
+<li><strong>CLI 兼容读数（<code>E05-07</code>，基准回归套件）</strong>：8 步 Sway（$s=-1.0$）首步由 <code>0.125</code> 压至 <code>0.01921</code>，早期节点占比由 <code>28.57%</code> 翻倍至 <code>57.14%</code>，误差由 <code>0.36503</code> 降至 <code>0.33934</code>（降 <code>7.04%</code>）。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：条件 OT 路径是直线不代表边缘速度场是常数；双峰交汇区在早期存在强弯折。</p>
@@ -438,7 +438,7 @@ window.MathJax = {
 <ol>
 <li><strong><code>2</code> 步 Euler（$h=0.5$）</strong>：$x_1 = 0 + 0.5\times 0 = 0$，$x_2 = 0 + 0.5\times 0.75 = \mathbf{0.375}$，绝对误差 <strong><code>0.625</code></strong>。</li>
 <li><strong><code>1</code> 步 Heun（$h=1.0$）</strong>：$k_1 = f(0) = 0, k_2 = f(1) = 3$，$x_1^{\mathrm{Heun}} = \frac{1}{2}(0+3) = \mathbf{1.500}$，绝对误差 <strong><code>0.500 &lt; 0.625</code></strong>。Heun 具 $O(h^2)$ 二阶精度，对 $x'=2\tau$ 精确零误差，在 <code>G39</code> 全部 NFE 预算下均领先 Euler。</li>
-<li><strong>CLI 兼容读数（<code>E05-08</code>，冻结基线套件）</strong>：CFG 扫描于 $w_{\mathrm{cfg}}=2$ 达谷底误差 <code>0.0179</code>，$w_{\mathrm{cfg}}=8$ 反弹至 <code>0.4990</code>（削波 <code>47.06%</code>）；多条件基准输出 <code>[2.7, -2.2]</code>。</li>
+<li><strong>CLI 兼容读数（<code>E05-08</code>，基准回归套件）</strong>：CFG 扫描于 $w_{\mathrm{cfg}}=2$ 达谷底误差 <code>0.0179</code>，$w_{\mathrm{cfg}}=8$ 反弹至 <code>0.4990</code>（削波 <code>47.06%</code>）；多条件基准输出 <code>[2.7, -2.2]</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：评测求解器应当对齐相同 <strong>NFE</strong>（网络前向次数）而非步数，因为 Heun 每步需 2 次前向。</p>
@@ -485,7 +485,7 @@ window.MathJax = {
 </table></div>
 <ol>
 <li><strong>倒流区间</strong>：$s=2.0 > 1.7519$ 在 $u=0.75$ 越界至 <code>1.0154</code>，在 $u \in [0.75, 1.00]$ 出现负步长 <strong><code>-0.0154</code></strong>。</li>
-<li><strong>CLI 兼容读数（<code>E05-09</code>，冻结基线套件）</strong>：8 轮余弦解蔽掩码数为 <code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code>，前 2 轮仅揭 <code>8</code> 词、末 2 轮揭 <code>38</code> 词。</li>
+<li><strong>CLI 兼容读数（<code>E05-09</code>，基准回归套件）</strong>：8 轮余弦解蔽掩码数为 <code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code>，前 2 轮仅揭 <code>8</code> 词、末 2 轮揭 <code>38</code> 词。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：仅看端点 $f(0)=0, f(1)=1$ 查不出倒流，必须核验全区间导数非负（$s \in [-1, 1.7519]$）。</p>
@@ -503,7 +503,7 @@ window.MathJax = {
 <ol>
 <li><strong>正确合成</strong>：文本增量 $[2.0, 1.0]^\top$、音色增量 $[1.0, 2.5]^\top$，得 $\tilde{\mathbf{v}}_{\mathrm{dual}} = [-0.5, 0.5]^\top + 2[2, 1]^\top + 1.5[1, 2.5]^\top = \mathbf{[5.00, 6.25]^\top}$。</li>
 <li><strong>误减证明</strong>：若第二项错减 $\mathbf{v}(\varnothing,\varnothing)$，展开比正解多出 $w_{\mathrm{spk}}(\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)-\mathbf{v}(\varnothing,\varnothing)) = [3.00, 1.50]^\top$，等效把文本权重抬至 $w_{\mathrm{txt}}+w_{\mathrm{spk}}=3.5$，错误速度飙至 <code>[8.00, 7.75]</code> 引发过冲。</li>
-<li><strong>CLI 兼容读数（<code>E17-03</code>，冻结基线套件）</strong>：无 $\sigma$-VAE 闭环增益 <code>1.04</code> 致终态 RMS 发散至 <code>12.6183</code>；注入最优噪声后增益降为 <code>0.8353</code>、RMS 稳态 <code>0.0944</code>。</li>
+<li><strong>CLI 兼容读数（<code>E17-03</code>，基准回归套件）</strong>：无 $\sigma$-VAE 闭环增益 <code>1.04</code> 致终态 RMS 发散至 <code>12.6183</code>；注入最优噪声后增益降为 <code>0.8353</code>、RMS 稳态 <code>0.0944</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：Dual-CFG 音色项必须减中间态 $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)$ 才能满足等权望远镜收缩。</p>
@@ -521,7 +521,7 @@ window.MathJax = {
 <ol>
 <li><strong>覆盖重数</strong>：$K=7$（$3 \nmid 7$）得 $m[6..11] = \mathbf{[3, 2, 2, 3, 2, 2]}$，在 <code>24 kHz</code> 注入 $f_{\mathrm{art}} = 24{,}000/3 = \mathbf{8{,}000\ \mathrm{Hz}}$ 棋盘嗡鸣；$K=6$（$3 \mid 6$）恒为 <strong><code>[2, 2, 2, 2, 2, 2]</code></strong>，彻底消噪。</li>
 <li><strong>尾缓存</strong>：$L_{\mathrm{tail}} = 2{,}048 - 512 = \mathbf{1{,}536}$ 点，在 <code>24 kHz</code> 下为 <strong><code>64.0 ms</code></strong>。</li>
-<li><strong>CLI 兼容读数（<code>E17-04</code>，冻结基线套件）</strong>：<code>VibeVoice</code> 总步幅 <code>3,200×</code>、帧率 <code>7.5 Hz</code>，<code>64k</code> 上下文续航 <strong><code>116.51 min</code></strong>（<code>90 min</code> 占 <code>40,500</code> 帧）。</li>
+<li><strong>CLI 兼容读数（<code>E17-04</code>，基准回归套件）</strong>：<code>VibeVoice</code> 总步幅 <code>3,200×</code>、帧率 <code>7.5 Hz</code>，<code>64k</code> 上下文续航 <strong><code>116.51 min</code></strong>（<code>90 min</code> 占 <code>40,500</code> 帧）。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：流式 iSTFT 跨块尾缓存长 $N_{\mathrm{fft}} - H$ 而非帧移 $H$，截短缓存会触发块边界咔哒声。</p>
@@ -539,7 +539,7 @@ window.MathJax = {
 <ol>
 <li><strong>少步蒸馏对比</strong>：<code>IntMeanFlow</code> 用区间积分平均速度替代显式 JVP，免教师可从头训练；<code>Kyutai LSD</code> 靠自身流场一致性做 1 步拉格朗日自蒸馏，同样无外部教师与 JVP 显存开销，适配纯 CPU 实时合成。</li>
 <li><strong>奇异极限与末步截断</strong>：虽然 $\tau_{\mathrm{rev}} \to 0^+$ 时漂移因子有限收敛至 $a^2/2$，但另一端 $\tau_{\mathrm{rev}} \to 1^-$ 仍存在 $1/(1-\tau_{\mathrm{rev}})$ 发散，且末步继续注入随机噪声会给清音叠嘶嘶底噪，故近终步须切确定性 ODE 截断。</li>
-<li><strong>CLI 兼容读数（<code>E17-07</code>，冻结基线套件）</strong>：<code>VoxCPM2</code> 编解码步幅 <code>640 / 1,920</code>（非对称 <code>3.0×</code>），带宽扩展 <code>+16.0 kHz</code>（<code>16 → 48 kHz</code>），LM Patch 帧率 <code>6.25 Hz</code>。</li>
+<li><strong>CLI 兼容读数（<code>E17-07</code>，基准回归套件）</strong>：<code>VoxCPM2</code> 编解码步幅 <code>640 / 1,920</code>（非对称 <code>3.0×</code>），带宽扩展 <code>+16.0 kHz</code>（<code>16 → 48 kHz</code>），LM Patch 帧率 <code>6.25 Hz</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：$\tau_{\mathrm{rev}} \to 0^+$ 漂移有限并不代表全区间无奇点，仍需在两端设安全截断窗。</p>
@@ -557,7 +557,7 @@ window.MathJax = {
 <ol>
 <li><strong>稳定下界</strong>：$\sigma_z = \sqrt{0.64} = 0.8$，$\sigma_{\min} = 0.8\sqrt{0.09} = \mathbf{0.2400}$。</li>
 <li><strong>走廊开关判定</strong>：$R_{\min}=1{,}200\ \mathrm{bps}$ 时 $2R_{\min}/(Df_r)=5$，$\sigma_{\max} = 0.8/\sqrt{31} = \mathbf{0.1437} \lt  \sigma_{\min}$，<strong>走廊关闭</strong>；$R_{\min}=600\ \mathrm{bps}$ 时指数 <code>2.5</code>，$\sigma_{\max} = 0.8/\sqrt{2^{2.5}-1} = \mathbf{0.3707} > \sigma_{\min}$，<strong>走廊开启</strong>，可行域 <code>(0.2400, 0.3707]</code>。</li>
-<li><strong>CLI 兼容读数（<code>E17-08</code>，冻结基线套件）</strong>：线性调度 $\tau_{\mathrm{rev}}=0.25$ 权重 <code>4.0</code>；余弦同点掩码率 <code>0.0761</code>、权重 <code>7.8969</code>；经验掩码率 <code>0.4037</code> 贴合理论 <code>0.40</code>。</li>
+<li><strong>CLI 兼容读数（<code>E17-08</code>，基准回归套件）</strong>：线性调度 $\tau_{\mathrm{rev}}=0.25$ 权重 <code>4.0</code>；余弦同点掩码率 <code>0.0761</code>、权重 <code>7.8969</code>；经验掩码率 <code>0.4037</code> 贴合理论 <code>0.40</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：题设给的是方差 $\sigma_z^2 = 0.64$，若忘记开根号，上下界会整体少乘 <code>0.8</code>。</p>
@@ -601,7 +601,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">← 卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

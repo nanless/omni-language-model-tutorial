@@ -97,7 +97,7 @@ $$
 1. **2 帧贪心失配反例**：
     - **贪心解码**：每帧独立选最高概率符号 $\varnothing$，得到唯一路径 $(\varnothing, \varnothing)$，折叠为空串，路径概率仅 $0.55^2 = 0.3025$；
     - **前缀束边缘求和**：合并折叠为 `"a"` 的全部 `3` 条合法路径 $(\varnothing,\mathrm{a}), (\mathrm{a},\varnothing), (\mathrm{a},\mathrm{a})$，总概率为 $0.2475 + 0.2475 + 0.2025 = 0.6975$，以逾 `2.3×` 优势压倒空串。
-2. **3 帧锚点精确手算**：`8` 条总路径中仅全空 $(\varnothing,\varnothing,\varnothing)$（概率 $0.5 \times 0.4 \times 0.7 = 0.14$）与双字 $(\mathrm{a},\varnothing,\mathrm{a})$（概率 $0.5 \times 0.4 \times 0.3 = 0.06$）不折叠为 `"a"`，由式 `(S6-3)` 得精确边缘概率 `0.80`。实测与前向对数 DP 误差为 `5.5511e-17`（双精度机器零）。
+2. **3 帧锚点精确手算**：`8` 条总路径中仅全空 $(\varnothing,\varnothing,\varnothing)$（概率 $0.5 \times 0.4 \times 0.7 = 0.14$）与双字 $(\mathrm{a},\varnothing,\mathrm{a})$（概率 $0.5 \times 0.4 \times 0.3 = 0.06$）不折叠为 `"a"`，由式 `(S6-3)` 得精确边缘概率 `0.80`。实测与前向对数 DP 误差为机器精度级（$< 10^{-12}$，双精度机器零）。
 
 </details>
 
@@ -125,7 +125,7 @@ $$
 
 1. **RNN-T 单调路径组合计数**：每次发射非空白标签仅令纵坐标 $u \to u + 1$（不消耗时间帧），发射空白仅令横坐标 $t \to t + 1$，终点须以第 $T$ 帧空白结束，共需做 $U$ 次向上步与 $T - 1$ 次向右步的任意排列，因此合法路径数如式 `(S6-4)` 所示。
 2. **数值核验**：
-    - `T = 3, U = 2`：路径数 $\binom{4}{2} = 6$ 条，前向 DP 总概率 `0.01083917`，与暴力枚举绝对差为 `8.8818e-16`；
+    - `T = 3, U = 2`：路径数 $\binom{4}{2} = 6$ 条，前向 DP 总概率 `0.01083917`，与暴力枚举绝对差达到机器精度级（$< 10^{-12}$）；
     - `T = 2, U = 3`（$U > T$）：CTC 要求至少 `3` 帧故边缘概率恒零，而 RNN-T 允许单帧连续发射多词，合法路径数为 $\binom{4}{3} = 4$ 条，DP 与暴力枚举误差严格为 `0.0`。
 
 </details>
@@ -267,7 +267,7 @@ $$
 1. **3 帧等概率 CTC 解析梯度手算**：总计 $2^3 = 8$ 条等概率路径（每条 $1/8$），排除全空 $(\varnothing,\varnothing,\varnothing)$ 与双字 $(\mathrm{a},\varnothing,\mathrm{a})$ 后剩 `6` 条合法路径：
     - 合法路径总概率 $Z = 6 / 8 = 0.75$；
     - 其中 $t = 1$ 时刻发射 `"a"` 的合法路径有 `4` 条：$(\varnothing,\mathrm{a},\varnothing), (\varnothing,\mathrm{a},\mathrm{a}), (\mathrm{a},\mathrm{a},\varnothing), (\mathrm{a},\mathrm{a},\mathrm{a})$，故后验占用概率 $\gamma_1(\mathrm{a}) = 4 / 6 = 2/3 \approx 0.666667$；
-    - 代入式 `(S6-1)` 得到式 `(S6-5)` 的解析梯度 `-1/6 ≈ -0.166667`，内核交叉检验绝对误差为 `2.7756e-17`。
+    - 代入式 `(S6-1)` 得到式 `(S6-5)` 的解析梯度 `-1/6 ≈ -0.166667`，内核交叉检验绝对误差达到机器精度级（$< 10^{-12}$）。
 2. **双轨前缀束反例核验**：在 2 帧概率 `[0.50, 0.40, 0.10]` 上，贪心解码输出空串（`beam_greedy_prefix = []`，路径概率 `0.25`），而双轨前缀束合并 $(\varnothing,\mathrm{a}), (\mathrm{a},\varnothing), (\mathrm{a},\mathrm{a})$ 得到 `"a"`（索引 `[1]`），总概率 $0.20 + 0.20 + 0.16 = 0.56$ 胜出。
 
 </details>
@@ -401,7 +401,7 @@ $$
 - **[`q-e06-06`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-06)（实时字幕与离线高精双模 ASR 引擎选型）**：
   <details><summary>展开补充点拨</summary>
 
-  - **实时字幕路（`< 300 ms`、长静音零幻觉）**：采用严格因果 `Cache-Aware FastConformer` 或流式 `Zipformer` + **TDT / Pruned RNN-T**（`C_R = 0`，块宽 `160～240 ms`），入口串接 `FireRedVAD` / `Silero-VAD` 四态滞回门控，出口配 LCP 部分假设稳定器消除闪回，验收锁定 `P95 首字延迟 < 300 ms` 与静音幻觉率 `< 1%`。
+  - **实时字幕路（`< 300 ms`、长静音零幻觉）**：采用严格因果 `Cache-Aware FastConformer` 或流式 `Zipformer` + **TDT / Pruned RNN-T**（$C_{\mathrm{right}} = 0$，块宽 `160～240 ms`），入口串接 `FireRedVAD` / `Silero-VAD` 四态滞回门控，出口配 LCP 部分假设稳定器消除闪回，验收锁定 `P95 首字延迟 < 300 ms` 与静音幻觉率 `< 1%`。
   - **课后 1 h 中英混讲离线路**：先由 VAD 按自然停顿切分为 `15～25 s` 逻辑段，主模型选用 **`Qwen3-ASR-1.7B`** 或 **`Cohere Transcribe 2`**（配中文/中英上下文纠错），后接 **`G15` CTC-Viterbi ForcedAligner** 产出毫秒级词时间戳，并采用中字英词统一计错的 **`MER`** + 词边界偏移误差作为联合验收口径。
 
   </details>

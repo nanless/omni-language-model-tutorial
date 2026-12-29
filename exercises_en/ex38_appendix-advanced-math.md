@@ -8,7 +8,7 @@
 
 ## Exercise Index and CLI Reproducibility Map
 
-> **CLI Compatibility Mapping Note**: In the table below, `23.1`–`23.6` bound to `E38-01`–`E38-06` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the frozen physical baseline suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while each hand derivation matches `q-e38-01`–`q-e38-06` one-to-one. In particular, `23.3`–`23.5` bound to `E38-03`–`E38-05` retain the legacy `appendix_c` ordering (verifying InfoNCE/FAD, FOA/Wigner-D, and queueing/CTMC baselines respectively) independently of the corresponding new hand derivations.
+> **CLI Compatibility Mapping Note**: In the table below, `23.1`–`23.6` bound to `E38-01`–`E38-06` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the reference regression suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while each hand derivation matches `q-e38-01`–`q-e38-06` one-to-one. In particular, `23.3`–`23.5` bound to `E38-03`–`E38-05` retain the legacy `appendix_c` ordering (verifying InfoNCE/FAD, FOA/Wigner-D, and queueing/CTMC baselines respectively) independently of the corresponding new hand derivations.
 
 | Exercise | Tier / Type | CLI ID (Compatibility Alias) | Section and New Theorem | Verification Core |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 
 ---
 
-> **CLI Compatibility Note (`E38-01`–`E38-06`)**: The CLI compatibility readings for the 6 exercises below come from the frozen physical baseline suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while every worked derivation matches `q-e38-01`–`q-e38-06` one-to-one.
+> **CLI Compatibility Note (`E38-01`–`E38-06`)**: The CLI compatibility readings for the 6 exercises below come from the reference regression suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while every worked derivation matches `q-e38-01`–`q-e38-06` one-to-one.
 
 <a id="e38-01"></a>
 
@@ -38,7 +38,7 @@ Here, $\rho_t$ and $\hat{A}_t$ denote policy ratio and advantage, $\varepsilon_{
 
 1. **PPO does not lock to zero**: Unclipped $0.65 \times 1.5 = \mathbf{0.975}$ is smaller than clipped $0.8 \times 1.5 = \mathbf{1.20}$, so $\min$ selects the unclipped branch and preserves the `+1.5` gradient to pull the under-weighted high-advantage action back up.
 2. **Three-distribution truncated IS**: True expectation is `1.0`, true ratios are $\rho_{\mathrm{true}}=[10/11,\ 10.0]$, and truncated ratios are $\bar{\rho}=[10/11,\ 2.0]$. Unclipped mean is `1.0`, bias is **`0.0`**, and variance equals MSE at **`0.818182`**. Clipping gives mean `0.92`, bias **`-0.08`**, variance **`0.011782`**, and MSE **`0.018182`**—an exact **`45.0×`** MSE reduction.
-3. **CLI compatibility reading (`23.1`, frozen baseline suite)**: DPO partition error is $< 10^{-12}$, $k_3$ KL reduces variance `62.5×` (`0.2510 → 0.0040`), GSPO linear variance drops `249.5×`, and DiffRO gradient error is `4.84e-11`.
+3. **CLI compatibility reading (`23.1`, reference regression suite)**: DPO partition error is $< 10^{-12}$, $k_3$ KL reduces variance `62.5×` (`0.2510 → 0.0040`), GSPO linear variance drops `249.5×`, and DiffRO gradient error is `4.84e-11`.
 
 </details>
 
@@ -61,7 +61,7 @@ Here, $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ denotes the linear retention probabi
 
 1. **Singularity cancellation and even symmetry**: Under linear scheduling, the marginal mask probability equals $\tau_{\mathrm{mask}}$ exactly, canceling the outer $1/\tau_{\mathrm{mask}}$ weight to constant **`1`** in expectation; uniformly bounded cross-entropy then guarantees a finite integral. Choosing $h(\tau_{\mathrm{rev}})=(\tau_{\mathrm{rev}}-0.5)^2$ satisfies $h(1-\tau_{\mathrm{rev}})\equiv h(\tau_{\mathrm{rev}})$, forcing $\rho=+1$ and **doubling (`2.0×`)** paired-mean variance relative to two independent draws.
 2. **Bimodal velocity and exact Heun**: Substituting gives $(1-\tau)^2=0.25$ and argument `2.0`, so $m_{\mathrm{post}}=2\tanh(2)=\mathbf{1.9281}$ and $u_{0.5}(0.5)=(1.9281-0.5)/0.5=\mathbf{2.8561}$. On $x'=2\tau$, one Heun step ($h=1$) yields $k_1=0$ and $k_2=2$, giving $x_1^{\mathrm{Heun}}=\mathbf{1.0}$ with **`0.0`** error.
-3. **CLI compatibility reading (`23.2`, frozen baseline suite)**: Idempotent-absorption error is `0.0`, matrix-exponential mismatch is $< 10^{-12}$, ELBO approximation error is `0.0012`, and VRPO cuts variance by **`12,475×`**.
+3. **CLI compatibility reading (`23.2`, reference regression suite)**: Idempotent-absorption error is `0.0`, matrix-exponential mismatch is $< 10^{-12}$, ELBO approximation error is `0.0012`, and VRPO cuts variance by **`12,475×`**.
 
 </details>
 
@@ -69,7 +69,7 @@ Here, $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ denotes the linear retention probabi
 
 ---
 
-> **CLI Compatibility Note (`E38-03`–`E38-05` Legacy Ordering)**: The `23.3`–`23.5` CLI compatibility readings below come from the frozen physical baseline suites bound in `schema/exercise_registry_v3.json` (preserving legacy `appendix_c` ordering for backward compatibility), while each worked derivation matches `q-e38-03`–`q-e38-05` one-to-one.
+> **CLI Compatibility Note (`E38-03`–`E38-05` Legacy Ordering)**: The `23.3`–`23.5` CLI compatibility readings below come from the reference regression suites bound in `schema/exercise_registry_v3.json` (preserving legacy `appendix_c` ordering for backward compatibility), while each worked derivation matches `q-e38-03`–`q-e38-05` one-to-one.
 
 <a id="e38-03"></a>
 
@@ -86,7 +86,7 @@ Here, $\lambda_{\max}$ denotes maximum alias-free period, $\theta_{\mathrm{base}
 
 1. **TMRoPE duration ratio**: Contiguous slicing stops at temporal index $j=15$, yielding period $2\pi(10^6)^{15/64}\times 0.04=\mathbf{6.4046\ \mathrm{s}}$. Interleaved slicing reaches $j=63$ at `12.5 Hz` (`0.08 s`), extending the period to **`112.5168 h`**, a ratio of $10^{4.5}\times 2=\mathbf{6.3246\times 10^4\times}$. Pure audio shares identical coordinates across all three axes and collapses to full-capacity 1D RoPE, escaping the `6.40 s` limit.
 2. **DeltaNet and SARSteer**: The transition eigenvalue is $\lambda_k = 1 \times (1 - 1.5 \times 4) = \mathbf{-5.0}$; since $|\lambda_k|=5>1$, the recurrence **diverges** without key unit-normalization. Orthogonal projection gives $\mathbf{P}_\perp\mathbf{v}_{\mathrm{ref}}=[0,0.6,0]^\top$, yielding optimal unit vector $\mathbf{v}_\perp=\mathbf{[0,1,0]^\top}$ and retained norm ratio **`0.60`** (`0.0` benign drift).
-3. **CLI compatibility reading (`23.3`, frozen baseline suite)**: InfoNCE approaches the true `1.2819 nats` as $K=4/16/64$ (`0.7629 → 1.1210 → 1.2513`), and rank-deficient PSD-FAD yields finite real value `17.7858`.
+3. **CLI compatibility reading (`23.3`, reference regression suite)**: InfoNCE approaches the true `1.2819 nats` as $K=4/16/64$ (`0.7629 → 1.1210 → 1.2513`), and rank-deficient PSD-FAD yields finite real value `17.7858`.
 
 </details>
 
@@ -108,7 +108,7 @@ Here, $K$ denotes candidate batch size, $\sigma_{r,k}^2$ and $\sigma_{g,k}^2$ de
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **InfoNCE and FAD**: For $K=32$, the lower-bound ceiling is $\ln 32 = \mathbf{3.4657\ \mathrm{nats}}$; reaching `5.0 nats` requires at least $K_{\min} = \lceil e^5 \rceil = \mathbf{149}$ (necessary condition). Diagonal FAD equals $(2-1)^2 + (1-2)^2 = \mathbf{2.00}$ (equivalently $5+5-2(2+2)=2$).
-2. **Dual-order debiasing and CLI compatibility reading (`23.4`, frozen baseline suite)**: Averaging forward log-odds $\beta_i-\beta_j+\delta_{\mathrm{pos}}$ with reversed log-odds $\beta_i-\beta_j-\delta_{\mathrm{pos}}$ cancels $\pm\delta_{\mathrm{pos}}$ identically. On the frozen `23.4` suite, free-field FOA DOA error is $< 10^{-12}\ \mathrm{deg}$, Wigner-D equivariance error is $< 10^{-12}$, and mono-downmix intensity vanishes (`0.0`).
+2. **Dual-order debiasing and CLI compatibility reading (`23.4`, reference regression suite)**: Averaging forward log-odds $\beta_i-\beta_j+\delta_{\mathrm{pos}}$ with reversed log-odds $\beta_i-\beta_j-\delta_{\mathrm{pos}}$ cancels $\pm\delta_{\mathrm{pos}}$ identically. On the `23.4` reference regression suite, free-field FOA DOA error is $< 10^{-12}\ \mathrm{deg}$, Wigner-D equivariance error is $< 10^{-12}$, and mono-downmix intensity vanishes (`0.0`).
 
 </details>
 
@@ -130,7 +130,7 @@ Here, $\Delta\phi_x$ denotes the $X$-channel phase lag, $\mathbf{P}_{\mathrm{ACN
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Mirror inversion**: $\hat{I}_{a,x} = |S|^2\cos(120^\circ) = \mathbf{-\frac{1}{2}|S|^2 < 0}$. Active intensity flips sign and halves in magnitude, mirroring a front source ($+x$) directly to the **rear (`-x`)**.
-2. **Wigner-D rotation and CLI compatibility reading (`23.5`, frozen baseline suite)**: AmbiX vector `[W,Y,Z,X] = [1,0,0,1]` has energy `2`. Applying $\operatorname{blkdiag}(1,\mathbf{D}^{(1)})$ maps dipole `[0,0,1]` to `[1,0,0]`, producing **`[1, 1, 0, 0]`** (pointing left along $+y$) with exact energy **`2`**. On the frozen `23.5` suite at $\rho=0.8$, M/M/1 waits `80 ms` vs. M/D/1 `40 ms`, and CTMC probability conservation error is $< 10^{-12}$.
+2. **Wigner-D rotation and CLI compatibility reading (`23.5`, reference regression suite)**: AmbiX vector `[W,Y,Z,X] = [1,0,0,1]` has energy `2`. Applying $\operatorname{blkdiag}(1,\mathbf{D}^{(1)})$ maps dipole `[0,0,1]` to `[1,0,0]`, producing **`[1, 1, 0, 0]`** (pointing left along $+y$) with exact energy **`2`**. On the `23.5` reference regression suite at $\rho=0.8$, M/M/1 waits `80 ms` vs. M/D/1 `40 ms`, and CTMC probability conservation error is $< 10^{-12}$.
 
 </details>
 
@@ -153,7 +153,7 @@ Here, $\rho_{\mathrm{util}}$ denotes utilization, $c_a^2$ and $c_s^2$ denote arr
 
 1. **Deterministic halving**: Utilization factor is `0.75 / 0.25 = 3`. Before optimization ($c_s^2=1$), $W_q = 3 \times 1 \times 20 = \mathbf{60.0\ \mathrm{ms}}$; with deterministic service ($c_s^2=0$), wait halves exactly to **`30.0 ms`** (saving `30.0 ms`, or `50.0%`).
 2. **KKT allocation and SmoothQuant**: Sensitivity ratio $256 = 2^8$ gives $\Delta B^* = \frac{1}{2} \times 8 = \mathbf{+4.0\ \mathrm{bit}}$. Optimal migration scale is $s_j^* = \sqrt{64/1} = \mathbf{8.0}$, balancing both activation and weight peaks at **`8.0`**.
-3. **CLI compatibility reading (`23.6`, frozen baseline suite)**: Hessian prediction relative error is `0.161%`, heavy-tailed 4-bit SQNR drops `11.23 dB`, and continuous KKT allocation `[5.8856, 7.8856, 11.8856]` cuts distortion **`20.42×`** below uniform 6-bit quantization.
+3. **CLI compatibility reading (`23.6`, reference regression suite)**: Hessian prediction relative error is `0.161%`, heavy-tailed 4-bit SQNR drops `11.23 dB`, and continuous KKT allocation `[5.8856, 7.8856, 11.8856]` cuts distortion **`20.42×`** below uniform 6-bit quantization.
 
 </details>
 

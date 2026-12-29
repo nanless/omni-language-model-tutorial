@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -93,7 +93,7 @@ window.MathJax = {
 <li><a href="#sec-5-5-4">5.5.4 12-Field Core Comparison Cards Across All Eight SSL Families</a></li>
 <li><a href="#sec-5-6">5.6 Failure-Boundary Summary, Chapter Exercises, and Further Reading</a></li>
 <li><a href="#sec-5-6-1">5.6.1 Chapter Failure-Boundary Summary</a></li>
-<li><a href="#sec-5-6-2-2">5.6.2 Hands-On Exercises (E05-01 to E05-06)</a></li>
+<li><a href="#sec-5-6-2">5.6.2 Hands-On Exercises (E05-01 to E05-06)</a></li>
 <li><a href="#h2-further-reading-and-core-references">Further Reading and Core References</a></li>
 </ul>
 </li>
@@ -244,9 +244,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -392,6 +392,49 @@ $$</p>
 <li>When tracking speaker identity across a sentence, closing both gates ($g_i^{(\mathrm{update})} = 0, g_i^{(\mathrm{reset})} = 0$) recovers baseline $d_{i-j} = \mathbf{-2.0}$; if $\omega_{\mathrm{grpb}} \lt  0$ with the reset gate open, distant penalties soften further to let cross-utterance speaker cues through.</li>
 </ul>
 <p><strong>Engineering Failure Boundary</strong>. Although WavLM topped SUPERB across full-stack speech tasks, two hard boundaries remain. First, its 1D speech CNN and speech-cluster labels hit a structural ceiling on polyphonic music and overlapping non-speech soundscapes. Second, operating at <code>16 kHz</code> (Nyquist limit <code>8 kHz</code>) strips high-frequency fricatives and instrument overtones at entry, so it cannot handle <code>24–48 kHz</code> hi-fi acoustic reconstruction alone.</p>
+<p><strong>Multi-Speaker Turn-Taking and Channel-Mismatch Listening Contrasts (<code>rb_t2</code>, shared export gain <code>0.869503</code>, Public Domain Mark 1.0)</strong>. Lower your playback volume first and audition five real-source clips highlighting the speaker-tracking and channel-invariance cues that WavLM-style full-stack speech encoders must preserve:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Audio Clip Link / Duration)"><table>
+<thead>
+<tr>
+<th scope="col">Audio Clip Link</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col">Real Acoustic and Speaker Condition</th>
+<th scope="col">Representation Listening Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_01.ogg">rb_t2_01.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_01.ogg" src="../assets/audio/real_bench/part1/rb_t2_01.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>6.81 s</code></td>
+<td>Two-speaker clean turn-taking dialogue (zero overlap)</td>
+<td>Clean timbre separation and turn gaps as the baseline reference</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_03.ogg">rb_t2_03.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_03.ogg" src="../assets/audio/real_bench/part1/rb_t2_03.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>6.61 s</code></td>
+<td>Three-speaker rapid turn switching (diarization stress)</td>
+<td>Dense short turns stressing GRPB cross-frame speaker anchoring</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_04.ogg">rb_t2_04.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_04.ogg" src="../assets/audio/real_bench/part1/rb_t2_04.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td>Same-speaker clean near-field enrollment sample</td>
+<td>Clean near-field reference anchor paired with <code>rb_t2_05</code> channel shift and <code>rb_t2_06</code> impostor probe</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_05.ogg">rb_t2_05.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_05.ogg" src="../assets/audio/real_bench/part1/rb_t2_05.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.07 s</code></td>
+<td>Same-speaker mismatched channel probe (telephony + reverb)</td>
+<td>Bandlimiting and reverberation probing channel-invariant features</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_06.ogg">rb_t2_06.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_06.ogg" src="../assets/audio/real_bench/part1/rb_t2_06.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.47 s</code></td>
+<td>Cross-speaker same-gender impostor negative sample (Female B)</td>
+<td>Close pitch-range contrast testing shallow-to-mid speaker separation</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-5-3">5.3 Re-Clustering-Free Scaling to Millions of Hours: BEST-RQ and w2v-BERT 2.0</h2>
 <p>Once unlabeled audio corpora expand from tens of thousands of hours to millions of hours across <code>100+</code> languages, multi-round offline re-clustering becomes an operational wall: extracting intermediate features from 4 million hours to disk and running distributed K-means burns thousands of GPU hours and hundreds of <code>TiB</code> of scratch storage. Two modern architectures break free from offline re-clustering entirely.</p>
@@ -530,7 +573,7 @@ $$</p>
 <h3 id="sec-5-5-4">5.5.4 12-Field Core Comparison Cards Across All Eight SSL Families</h3>
 <p>To present all twelve technical fields clearly without cramped horizontal overflow, the reference matrix splits cleanly into <strong>Table 5-1 (Architecture, Input, and Masking — Fields 1–6)</strong> and <strong>Table 5-2 (Proctor Paradigm, Gradient Flow, and Failure Boundaries — Fields 7–12)</strong>.</p>
 <p><strong>Table 5-1: Architecture, Input, and Masking Comparison Card Across Eight SSL Families (Fields 1–6)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Model Family (Ref) / Input Domain and Features)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Model Family (Ref) / Input Domain and Features)"><table>
 <thead>
 <tr>
 <th scope="col">Model Family (Ref)</th>
@@ -609,7 +652,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>Table 5-2: Proctor Paradigm, Gradient Flow, and Downstream Fit Card Across Eight SSL Families (Fields 7–12)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Model Family / Proctor Paradigm)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Model Family / Proctor Paradigm)"><table>
 <thead>
 <tr>
 <th scope="col">Model Family</th>
@@ -690,7 +733,7 @@ $$</p>
 <hr />
 <h2 id="sec-5-6">5.6 Failure-Boundary Summary, Chapter Exercises, and Further Reading</h2>
 <h3 id="sec-5-6-1">5.6.1 Chapter Failure-Boundary Summary</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Mechanism / Falsifiable Failure Boundary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Mechanism / Falsifiable Failure Boundary)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism</th>
@@ -739,8 +782,7 @@ $$</p>
 <blockquote>
 <p><strong>Handoff to Chapter 6</strong>: We have now opened every black box inside the eight self-supervised speech and general-audio families, forging noise-robust <code>50 Hz</code> and <code>25 Hz</code> auditory representations straight from unlabeled sound. Yet in live captions, voice assistants, and simultaneous translation, continuous vectors alone are not enough: how do we decode <code>50 Hz</code> frames into exact, low-latency, monotonic text without hallucinating on long silences or blowing up GPU memory under large vocabularies? Next, <a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a> builds the five workhorse decoding engines from scratch—CTC collapse and prefix beam search, ILME prior subtraction, Pruned RNN-T and TDT frame skipping, and Whisper's 30-second anti-loop seek state machine.</p>
 </blockquote>
-<p><a id="sec-5-6-2"></a></p>
-<h3 id="sec-5-6-2-2">5.6.2 Hands-On Exercises (E05-01 to E05-06)</h3>
+<h3 id="sec-5-6-2">5.6.2 Hands-On Exercises (E05-01 to E05-06)</h3>
 <ol>
 <li><a id="q-e05-01"></a><strong><code>[E05-01 · ★ Basic Calculation]</code> Gumbel-Softmax Diversity Loss and Dead-Code Gradients</strong>: For $G = 1, V = 8$, compute batch entropy $H(\bar{p})$ and diversity loss $\mathcal{L}_d$ (Eq. <code>5-1</code>) under uniform balance (<code>1/8</code> each), half-dead usage (<code>1/4</code> on four codes, <code>0</code> on four), and single-code collapse (<code>[1, 0, ..., 0]</code>). Differentiate $\partial \mathcal{L}_d / \partial \bar{p}_v$ to show why dormant codes receive a strong upward recovery gradient.</li>
 <li><a id="q-e05-02"></a><strong><code>[E05-02 · ★ Basic Calculation]</code> HuBERT Low-Temperature Cosine Head and $\alpha = 1$ Ablation</strong>: Given $K = 500$ offline clusters with true-class cosine similarity <code>+0.8</code> and <code>0.0</code> for all <code>499</code> wrong classes, compute true-class Softmax probability and cross-entropy loss at $T_{\mathrm{hub}} = 1.0$ vs. $T_{\mathrm{hub}} = 0.1$. Trace gradient paths to explain why setting $\alpha = 0.5$ weakens long-range contextual modeling.</li>
@@ -760,7 +802,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_continuous-audio-encoders-alignment.html">← Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

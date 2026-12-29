@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -262,7 +262,7 @@ window.MathJax = {
 </blockquote>
 <h2 id="h2-exercise-index-and-cli-reproducibili">Exercise Index and CLI Reproducibility Map</h2>
 <blockquote>
-<p><strong>CLI Compatibility Mapping Note</strong>: In the table below, the <code>E05-*</code> and <code>E17-*</code> identifiers bound to <code>E35-01</code>–<code>E35-10</code> are legacy compatibility <code>cli_spec_id</code> values. Their CLI readings come from the frozen physical baseline suites registered in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while each hand derivation matches <code>q-e35-01</code>–<code>q-e35-10</code> one-to-one. Exercises <code>E35-11</code> and <code>E35-12</code> execute the new <code>V3-E35-11</code> and <code>V3-E35-12</code> kernels directly.</p>
+<p><strong>CLI Compatibility Mapping Note</strong>: In the table below, the <code>E05-*</code> and <code>E17-*</code> identifiers bound to <code>E35-01</code>–<code>E35-10</code> are legacy compatibility <code>cli_spec_id</code> values. Their CLI readings come from the reference regression suites registered in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while each hand derivation matches <code>q-e35-01</code>–<code>q-e35-10</code> one-to-one. Exercises <code>E35-11</code> and <code>E35-12</code> execute the new <code>V3-E35-11</code> and <code>V3-E35-12</code> kernels directly.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Exercise / Tier / Type)"><table>
 <thead>
@@ -350,7 +350,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <blockquote>
-<p><strong>CLI Compatibility Note (<code>E35-01</code>–<code>E35-10</code>)</strong>: The CLI compatibility readings for the 10 exercises below come from the frozen physical baseline suites bound in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while each worked derivation aligns one-to-one with <code>q-e35-01</code>–<code>q-e35-10</code> in the main text.</p>
+<p><strong>CLI Compatibility Note (<code>E35-01</code>–<code>E35-10</code>)</strong>: The CLI compatibility readings for the 10 exercises below come from the reference regression suites bound in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while each worked derivation aligns one-to-one with <code>q-e35-01</code>–<code>q-e35-10</code> in the main text.</p>
 </blockquote>
 <p><a id="e35-01"></a></p>
 <h3 id="h3-e35-01-zero-shot-continuation-frame-">E35-01 · Zero-Shot Continuation Frame Rate and Global Prefix Ledger</h3>
@@ -366,7 +366,7 @@ window.MathJax = {
 <li><strong><code>50 Hz</code> concatenation</strong>: $12 + 28 + 11 \times 50 = \mathbf{590}$ steps (the reference prompt occupies <code>312</code> steps, or <code>52.88%</code>).</li>
 <li><strong><code>12.5 Hz</code> concatenation</strong>: $40 + 11 \times 12.5 = \mathbf{177.5}$ steps (<code>178</code> rounded), yielding quadratic-attention savings of $1 - (177.5/590)^2 = \mathbf{90.95\%}$.</li>
 <li><strong><code>24</code>-step global speaker prefix</strong>: Dropping both reference text and reference audio while pairing with <code>12.5 Hz</code> target audio gives $24 + 28 + 62.5 = \mathbf{114.5}$ steps, saving <strong><code>96.23%</code></strong> (keeping <code>50 Hz</code> target audio yields <code>302</code> steps, saving <code>73.80%</code>).</li>
-<li><strong>CLI compatibility reading (<code>E05-01</code>, frozen baseline suite)</strong>: For $V=16$, healthy step entropy is <code>1.3512 nats</code>, skip-word spike entropy is <code>2.7339 nats</code> (step <code>[4]</code>), and loop entropy drops to <code>0.2763 nats</code> (steps <code>[8..11]</code>); hard masking drives repeated-token probability from <code>0.7305</code> to <code>0.0</code>.</li>
+<li><strong>CLI compatibility reading (<code>E05-01</code>, reference regression suite)</strong>: For $V=16$, healthy step entropy is <code>1.3512 nats</code>, skip-word spike entropy is <code>2.7339 nats</code> (step <code>[4]</code>), and loop entropy drops to <code>0.2763 nats</code> (steps <code>[8..11]</code>); hard masking drives repeated-token probability from <code>0.7305</code> to <code>0.0</code>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: A global speaker prefix replaces both the reference audio and the reference transcript, and quadratic-attention savings depend on the squared length ratio rather than the linear ratio.</p>
@@ -384,7 +384,7 @@ window.MathJax = {
 <ol>
 <li><strong>Shannon entropy</strong>: $H_t = -0.92\ln 0.92 - 0.08\ln(0.08/31) = \mathbf{0.5535\ \mathrm{nats}}$. Since $\ln 32 = 3.4657\ \mathrm{nats}$, normalized entropy is $\tilde{H}_t = \mathbf{0.1597}$ (<code>15.97%</code>), inside the low-entropy repetition-warning band.</li>
 <li><strong>RAS soft penalty</strong>: Penalizing token <code>1</code> yields $\tilde{z}_{t,1} = 6.2 - 1.5 \times 3 = \mathbf{1.7}$. The logit gap is $4.4 - 1.7 = 2.7$; dividing by $T_{\mathrm{temp}} = 0.8$ gives exponent <code>3.375</code>, so $\tilde{p}_{t,2}/\tilde{p}_{t,1} = e^{3.375} = \mathbf{29.224}$.</li>
-<li><strong>CLI compatibility reading (<code>E05-04</code>, frozen baseline suite)</strong>: Pedagogical TTFA values for <code>Qwen3-TTS-12Hz</code>, <code>FireRedTTS-2</code>, and <code>CosyVoice 2</code> are <code>97.0 / 140.0 / 150.0 ms</code>, reaching <code>10.93×</code> faster startup than offline NAR (<code>1,060.0 ms</code>).</li>
+<li><strong>CLI compatibility reading (<code>E05-04</code>, reference regression suite)</strong>: Pedagogical TTFA values for <code>Qwen3-TTS-12Hz</code>, <code>FireRedTTS-2</code>, and <code>CosyVoice 2</code> are <code>97.0 / 140.0 / 150.0 ms</code>, reaching <code>10.93×</code> faster startup than offline NAR (<code>1,060.0 ms</code>).</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: RAS must subtract the repetition penalty before dividing by temperature $T_{\mathrm{temp}}$; reversing the order mis-scales the effective penalty by $1/T_{\mathrm{temp}}$.</p>
@@ -402,7 +402,7 @@ window.MathJax = {
 <ol>
 <li><strong>TTFA comparison</strong>: First-chunk LM time is $(3+1) \times 12 = 48\ \mathrm{ms}$, and decoding plus crossfade adds <code>45 ms</code>. Waiting <code>3</code> tokens takes <code>100 ms</code>, giving $\mathrm{TTFA}_{\mathrm{bi}} = \mathbf{193.0\ \mathrm{ms}}$; waiting <code>12</code> tokens for punctuation takes <code>400 ms</code>, giving $\mathrm{TTFA}_{\mathrm{punc}} = \mathbf{493.0\ \mathrm{ms}}$. Bidirectional streaming saves <strong><code>300.0 ms</code></strong> directly.</li>
 <li><strong>Steady-state real-time factor</strong>: Each <code>3</code>-frame chunk yields <code>150 ms</code> of new playable audio while consuming $3 \times 12 + 35 = 71\ \mathrm{ms}$ of compute, so $\mathrm{RTF}_{\mathrm{steady}} = 71/150 = \mathbf{0.4733} \lt  1$.</li>
-<li><strong>CLI compatibility reading (<code>E05-05</code>, frozen baseline suite)</strong>: Masked OT-CFM frame-2 interpolation is <code>[0.80001, 0.09997]</code>, loss is <code>0.024993</code>, prompt-frame perturbation delta is <code>0.0</code>, and finite-difference gradient error is <code>3.24e-12</code>.</li>
+<li><strong>CLI compatibility reading (<code>E05-05</code>, reference regression suite)</strong>: Masked OT-CFM frame-2 interpolation is <code>[0.80001, 0.09997]</code>, loss is <code>0.024993</code>, prompt-frame perturbation delta is <code>0.0</code>, and finite-difference gradient error is <code>3.24e-12</code>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Steady-state $\mathrm{RTF}_{\mathrm{steady}}$ must normalize by the newly playable audio duration per chunk rather than mixing one-time lookahead frames into the steady-state denominator.</p>
@@ -420,7 +420,7 @@ window.MathJax = {
 <ol>
 <li><strong>Zero velocity at the origin</strong>: At $x=0$, $\tanh(0)=0$ implies $m_{\mathrm{post}}(0,\tau)=0$ and hence $u_\tau(0) \equiv \mathbf{0}$; equal and opposite pulls from the two modes cancel exactly along the watershed.</li>
 <li><strong>Numerical evaluation</strong>: At $\tau=0.4$ and $x=0.5$, $\sigma_\tau^2 = 0.36$ and the argument is $0.4 \times 6 \times 0.5 / 0.36 = 10/3$. Thus $m_{\mathrm{post}} = 6\tanh(10/3) = \mathbf{5.9847}$ and $u_{0.4}(0.5) = (5.9847 - 0.5)/0.6 = \mathbf{9.1412}$. Because $\tanh$ exhibits sharp curvature in the early bifurcation zone, clustering early integration steps suppresses truncation error.</li>
-<li><strong>CLI compatibility reading (<code>E05-07</code>, frozen baseline suite)</strong>: An 8-step Sway schedule ($s=-1.0$) shrinks the first step from <code>0.125</code> to <code>0.01921</code>, doubles early-node share from <code>28.57%</code> to <code>57.14%</code>, and lowers integration error from <code>0.36503</code> to <code>0.33934</code> (a <code>7.04%</code> drop).</li>
+<li><strong>CLI compatibility reading (<code>E05-07</code>, reference regression suite)</strong>: An 8-step Sway schedule ($s=-1.0$) shrinks the first step from <code>0.125</code> to <code>0.01921</code>, doubles early-node share from <code>28.57%</code> to <code>57.14%</code>, and lowers integration error from <code>0.36503</code> to <code>0.33934</code> (a <code>7.04%</code> drop).</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Straight conditional OT paths do not imply a constant marginal velocity field; trajectories bend sharply near early mode bifurcations.</p>
@@ -438,7 +438,7 @@ window.MathJax = {
 <ol>
 <li><strong><code>2</code> Euler steps ($h=0.5$)</strong>: $x_1 = 0 + 0.5 \times 0 = 0$ and $x_2 = 0 + 0.5 \times 0.75 = \mathbf{0.375}$, giving an absolute error of <strong><code>0.625</code></strong>.</li>
 <li><strong><code>1</code> Heun step ($h=1.0$)</strong>: $k_1 = f(0) = 0$ and $k_2 = f(1) = 3$, giving $x_1^{\mathrm{Heun}} = \frac{1}{2}(0+3) = \mathbf{1.500}$ and an absolute error of <strong><code>0.500 &lt; 0.625</code></strong>. Heun attains $O(h^2)$ accuracy, integrates $x'=2\tau$ with exact zero error, and outperforms Euler across every NFE budget in <code>G39</code>.</li>
-<li><strong>CLI compatibility reading (<code>E05-08</code>, frozen baseline suite)</strong>: The CFG sweep reaches minimum error <code>0.0179</code> at $w_{\mathrm{cfg}}=2$ and rebounds to <code>0.4990</code> at $w_{\mathrm{cfg}}=8$ (<code>47.06%</code> clipping); the multi-condition benchmark outputs <code>[2.7, -2.2]</code>.</li>
+<li><strong>CLI compatibility reading (<code>E05-08</code>, reference regression suite)</strong>: The CFG sweep reaches minimum error <code>0.0179</code> at $w_{\mathrm{cfg}}=2$ and rebounds to <code>0.4990</code> at $w_{\mathrm{cfg}}=8$ (<code>47.06%</code> clipping); the multi-condition benchmark outputs <code>[2.7, -2.2]</code>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Solver comparisons must align equal <strong>NFE</strong> (number of network evaluations) rather than step counts, because Heun uses two evaluations per step.</p>
@@ -485,7 +485,7 @@ window.MathJax = {
 </table></div>
 <ol>
 <li><strong>Reversal interval</strong>: Because $s=2.0 > 1.7519$, the map overshoots to <code>1.0154</code> at $u=0.75$ and produces a negative step <strong><code>-0.0154</code></strong> over $u \in [0.75, 1.00]$.</li>
-<li><strong>CLI compatibility reading (<code>E05-09</code>, frozen baseline suite)</strong>: An 8-round cosine unmasking schedule yields mask counts <code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code>, revealing only <code>8</code> tokens in the first two rounds versus <code>38</code> in the final two.</li>
+<li><strong>CLI compatibility reading (<code>E05-09</code>, reference regression suite)</strong>: An 8-round cosine unmasking schedule yields mask counts <code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code>, revealing only <code>8</code> tokens in the first two rounds versus <code>38</code> in the final two.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Checking endpoints $f(0)=0$ and $f(1)=1$ alone misses time reversal; non-negative derivative across the entire interval ($s \in [-1, 1.7519]$) must be verified.</p>
@@ -503,7 +503,7 @@ window.MathJax = {
 <ol>
 <li><strong>Correct synthesis</strong>: The text shift is $[2.0, 1.0]^\top$ and the speaker shift is $[1.0, 2.5]^\top$, yielding $\tilde{\mathbf{v}}_{\mathrm{dual}} = [-0.5, 0.5]^\top + 2[2, 1]^\top + 1.5[1, 2.5]^\top = \mathbf{[5.00, 6.25]^\top}$.</li>
 <li><strong>Double-counting proof</strong>: Subtracting $\mathbf{v}(\varnothing,\varnothing)$ in the second term adds an extra $w_{\mathrm{spk}}(\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)-\mathbf{v}(\varnothing,\varnothing)) = [3.00, 1.50]^\top$, effectively inflating text weight to $w_{\mathrm{txt}}+w_{\mathrm{spk}}=3.5$ and driving the erroneous velocity to <code>[8.00, 7.75]</code>.</li>
-<li><strong>CLI compatibility reading (<code>E17-03</code>, frozen baseline suite)</strong>: Without $\sigma$-VAE, closed-loop gain <code>1.04</code> causes terminal RMS to diverge to <code>12.6183</code>; optimal noise injection drops gain to <code>0.8353</code> and stabilizes RMS at <code>0.0944</code>.</li>
+<li><strong>CLI compatibility reading (<code>E17-03</code>, reference regression suite)</strong>: Without $\sigma$-VAE, closed-loop gain <code>1.04</code> causes terminal RMS to diverge to <code>12.6183</code>; optimal noise injection drops gain to <code>0.8353</code> and stabilizes RMS at <code>0.0944</code>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: The speaker term in Dual-CFG must subtract the intermediate velocity $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)$ to preserve equal-weight telescoping cancellation.</p>
@@ -521,7 +521,7 @@ window.MathJax = {
 <ol>
 <li><strong>Overlap multiplicity</strong>: For $K=7$ ($3 \nmid 7$), $m[6..11] = \mathbf{[3, 2, 2, 3, 2, 2]}$, injecting a checkerboard hum at $f_{\mathrm{art}} = 24{,}000/3 = \mathbf{8{,}000\ \mathrm{Hz}}$ under <code>24 kHz</code> sampling. For $K=6$ ($3 \mid 6$), $m[6..11]$ stays constant at <strong><code>[2, 2, 2, 2, 2, 2]</code></strong>, removing the artifact.</li>
 <li><strong>Tail buffer</strong>: $L_{\mathrm{tail}} = 2{,}048 - 512 = \mathbf{1{,}536}$ samples, which equals <strong><code>64.0 ms</code></strong> at <code>24 kHz</code>.</li>
-<li><strong>CLI compatibility reading (<code>E17-04</code>, frozen baseline suite)</strong>: <code>VibeVoice</code> uses total stride <code>3,200×</code> and frame rate <code>7.5 Hz</code>, giving <strong><code>116.51 min</code></strong> of <code>64k</code>-context endurance (<code>40,500</code> frames for <code>90 min</code>).</li>
+<li><strong>CLI compatibility reading (<code>E17-04</code>, reference regression suite)</strong>: <code>VibeVoice</code> uses total stride <code>3,200×</code> and frame rate <code>7.5 Hz</code>, giving <strong><code>116.51 min</code></strong> of <code>64k</code>-context endurance (<code>40,500</code> frames for <code>90 min</code>).</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: A streaming iSTFT must carry a cross-chunk tail buffer of length $N_{\mathrm{fft}} - H$, not the hop size $H$; truncating the tail triggers chunk-boundary clicks.</p>
@@ -539,7 +539,7 @@ window.MathJax = {
 <ol>
 <li><strong>Few-step distillation contrast</strong>: <code>IntMeanFlow</code> replaces explicit Jacobian-vector products (JVPs) with interval-averaged velocities and trains from scratch without a teacher. <code>Kyutai LSD</code> applies one-step Lagrangian self-distillation via internal flow consistency, likewise avoiding external teachers and JVP memory overhead for real-time CPU synthesis.</li>
 <li><strong>Singular limit and terminal truncation</strong>: Although the drift factor converges finitely to $a^2/2$ as $\tau_{\mathrm{rev}} \to 0^+$, the opposite endpoint $\tau_{\mathrm{rev}} \to 1^-$ still diverges as $1/(1-\tau_{\mathrm{rev}})$, and injecting stochastic noise on the last step overlays hiss onto unvoiced fricatives. Near-terminal steps therefore switch to deterministic ODE truncation.</li>
-<li><strong>CLI compatibility reading (<code>E17-07</code>, frozen baseline suite)</strong>: <code>VoxCPM2</code> uses asymmetric encoder/decoder strides <code>640 / 1,920</code> (<code>3.0×</code>), extends bandwidth by <code>+16.0 kHz</code> (<code>16 → 48 kHz</code>), and runs at a <code>6.25 Hz</code> LM patch rate.</li>
+<li><strong>CLI compatibility reading (<code>E17-07</code>, reference regression suite)</strong>: <code>VoxCPM2</code> uses asymmetric encoder/decoder strides <code>640 / 1,920</code> (<code>3.0×</code>), extends bandwidth by <code>+16.0 kHz</code> (<code>16 → 48 kHz</code>), and runs at a <code>6.25 Hz</code> LM patch rate.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Finite drift at $\tau_{\mathrm{rev}} \to 0^+$ does not eliminate singularities across the whole interval; both endpoints still require safe truncation windows.</p>
@@ -557,7 +557,7 @@ window.MathJax = {
 <ol>
 <li><strong>Stability lower bound</strong>: From $\sigma_z = \sqrt{0.64} = 0.8$, we get $\sigma_{\min} = 0.8\sqrt{0.09} = \mathbf{0.2400}$.</li>
 <li><strong>Corridor feasibility</strong>: At $R_{\min}=1{,}200\ \mathrm{bps}$, $2R_{\min}/(Df_r)=5$, giving $\sigma_{\max} = 0.8/\sqrt{31} = \mathbf{0.1437} \lt  \sigma_{\min}$, so the <strong>corridor is closed</strong>. At $R_{\min}=600\ \mathrm{bps}$, the exponent is <code>2.5</code>, yielding $\sigma_{\max} = 0.8/\sqrt{2^{2.5}-1} = \mathbf{0.3707} > \sigma_{\min}$, so the <strong>corridor opens</strong> over <code>(0.2400, 0.3707]</code>.</li>
-<li><strong>CLI compatibility reading (<code>E17-08</code>, frozen baseline suite)</strong>: At $\tau_{\mathrm{rev}}=0.25$, linear scheduling gives weight <code>4.0</code>, whereas cosine scheduling yields mask rate <code>0.0761</code> and weight <code>7.8969</code>; empirical mask rate <code>0.4037</code> closely matches the theoretical <code>0.40</code>.</li>
+<li><strong>CLI compatibility reading (<code>E17-08</code>, reference regression suite)</strong>: At $\tau_{\mathrm{rev}}=0.25$, linear scheduling gives weight <code>4.0</code>, whereas cosine scheduling yields mask rate <code>0.0761</code> and weight <code>7.8969</code>; empirical mask rate <code>0.4037</code> closely matches the theoretical <code>0.40</code>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: The prompt specifies variance $\sigma_z^2 = 0.64$; forgetting to take the square root leaves both bounds off by a factor of <code>0.8</code>.</p>
@@ -601,7 +601,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">← Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

@@ -10,7 +10,7 @@ Six indexed record categories (plus curated FAQ direct answers and ecosystem):
   1. ``chapter_section``  — All 26 authored chapters (intro + h2/h3 sections,
                             prose, tables, and tagged equations).
   2. ``handbook_section`` — All 8 authored research handbooks (HB-00..HB-07).
-  3. ``exercise``         — All 338 exercises (E00-01..E23-06) with dedicated
+  3. ``exercise``         — All 420 exercises (ex01..ex38) with dedicated
                             anchor URLs.
   4. ``glossary``         — All 151 bilingual glossary terms (#001..#151) from
                             ``docs/glossary.md``, cross-indexed with both ZH and
@@ -65,7 +65,7 @@ INDEX_ASSIGN_SUFFIX = ";\n"
 MIN_CHAPTERS = 26
 MIN_HANDBOOKS = 8
 MIN_GLOSSARY_TERMS = 151
-MIN_EXERCISES = 338
+MIN_EXERCISES = 420
 MIN_ARCHITECTURES = 59
 MIN_QA_ITEMS = 96
 

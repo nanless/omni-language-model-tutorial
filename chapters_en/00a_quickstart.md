@@ -212,17 +212,17 @@ Here, $M_{\mathrm{ft}}$ is the single-GPU memory range for lightweight parameter
 #### Formula 4: Exact Single-GPU Inference Budget (Weights, KV Cache, Audio Activations, and 1.2x Margin)
 
 $$
-M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
-M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + M_{\mathrm{kv}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
+\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
+M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + \mathrm{VRAM}_{\mathrm{KV}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
 $$
 
-Here, $M_{\mathrm{kv}}$ is streaming KV-cache memory in binary `GiB` (the factor of `2` stores Key and Value tensors), $L_{\mathrm{lyr}}$ is backbone layer count, $n_{\mathrm{kv}}$ is grouped KV heads per layer, $d_{\mathrm{head}}$ is head dimension, $S$ is total sequence length, $B$ is concurrent stream count, and $b_{\mathrm{kv}}$ is KV bit-width (`16` bits in `BF16`). Meanwhile, $M_{\mathrm{wt}}$ is weight memory at the chosen precision, $M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ is temporary audio encoding and forward activation workspace (`T_aud` audio frames, hidden width `d_model`, workspace factor `c_act = 16`), $\eta_{\mathrm{oh}} = 1.20$ reserves `20%` for framework overhead and fragmentation, and $M_{\mathrm{gpu}}$ is usable binary GPU memory.
+Here, $\mathrm{VRAM}_{\mathrm{KV}}$ is streaming KV-cache memory in binary `GiB` (the factor of `2` stores Key and Value tensors), $L_{\mathrm{lyr}}$ is backbone layer count, $n_{\mathrm{kv}}$ is grouped KV heads per layer, $d_{\mathrm{head}}$ is head dimension, $S$ is total sequence length, $B$ is concurrent stream count, and $b_{\mathrm{kv}}$ is KV bit-width (`16` bits in `BF16`). Meanwhile, $M_{\mathrm{wt}}$ is weight memory at the chosen precision, $M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ is temporary audio encoding and forward activation workspace (`T_aud` audio frames, hidden width `d_model`, workspace factor `c_act = 16`), $\eta_{\mathrm{oh}} = 1.20$ reserves `20%` for framework overhead and fragmentation, and $M_{\mathrm{gpu}}$ is usable binary GPU memory.
 
 Plug in one concrete 7B voice-LLM profile (`P_B = 7`, `L_lyr = 28`, `n_kv = 4`, `d_head = 128`, `d_model = 3,584`, `S = 4,096`, `T_aud = 750` for 60 seconds at `12.5 Hz`, `16-bit` KV/activations, and `1.20x` margin) to compare five realistic deployments:
 
 ![Figure 4: KV-cache memory growth across long audio-text contexts](../figures_en/fig04_ch00_rope_kv_growth.png)
 
-| Model Size and Inference Setup | Weights $M_{\mathrm{wt}}$ | KV Cache $M_{\mathrm{kv}}$ | Activations $M_{\mathrm{act}}$ | Total with 1.2x Margin $M_{\mathrm{total}}$ | Minimum Comfortable Tier |
+| Model Size and Inference Setup | Weights $M_{\mathrm{wt}}$ | KV Cache $\mathrm{VRAM}_{\mathrm{KV}}$ | Activations $M_{\mathrm{act}}$ | Total with 1.2x Margin $M_{\mathrm{total}}$ | Minimum Comfortable Tier |
 |---|---:|---:|---:|---:|---|
 | **1.5B INT4 single stream** ($S=4{,}096$) | `0.70 GiB` | `0.11 GiB` | `0.03 GiB` | **`1.01 GiB`** | CPU Laptop / Apple Silicon Mac |
 | **7B INT4 single stream** ($S=4{,}096$) | `3.26 GiB` | `0.22 GiB` | `0.08 GiB` | **`4.27 GiB`** | Apple Silicon Mac / 12 GB GPU |
@@ -230,7 +230,7 @@ Plug in one concrete 7B voice-LLM profile (`P_B = 7`, `L_lyr = 28`, `n_kv = 4`, 
 | **7B BF16 8 concurrent streams** ($S=4{,}096$) | `13.04 GiB` | `1.75 GiB` | `0.64 GiB` | **`18.52 GiB`** | 24 GB GPU |
 | **32B BF16 single stream** ($S=8{,}192$) | `59.60 GiB` | `2.00 GiB` | `0.11 GiB` | **`74.06 GiB`** | 80 GB Datacenter GPU |
 
-One sizing rule stands out immediately: for a single short stream, weight precision decides whether the model loads (`7B` shrinks from **`16.00 GiB`** in `BF16` to **`4.27 GiB`** in `INT4`); once you serve many concurrent calls or long meetings, stream count $B$ and context length $S$ drive $M_{\mathrm{kv}}$ into the second memory wall.
+One sizing rule stands out immediately: for a single short stream, weight precision decides whether the model loads (`7B` shrinks from **`16.00 GiB`** in `BF16` to **`4.27 GiB`** in `INT4`); once you serve many concurrent calls or long meetings, stream count $B$ and context length $S$ drive $\mathrm{VRAM}_{\mathrm{KV}}$ into the second memory wall.
 
 ### Five Local Hardware Capability Tiers
 

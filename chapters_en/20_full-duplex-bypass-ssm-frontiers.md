@@ -83,10 +83,10 @@ First is **vocabulary-level wake-word-free state tokens**. `VITA-1.5` adds three
 Second is **dual-instance hot-swapping (`Instance A` speaking ∥ `Instance B` listening)**. As shown in Figure 20-2 middle row, serving hosts two active model contexts sharing weights. While `Instance A` streams its reply, `Instance B` continuously inspects fresh microphone chunks. Emitting `<2>` ignores coughs or television noise without disturbing `A`; emitting `<1>` immediately kills `A`'s playback, copies `A`'s dialogue history truncated to `played_ms` into `B`, promotes `B` to speaker, and flips roles. The exact memory and handoff latency costs follow:
 
 $$
-M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,M_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
+M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,\mathrm{VRAM}_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
 $$
 
-Here, $M_{\mathrm{weight}}$ denotes read-only shared model weights inside one serving process, $2\,M_{\mathrm{KV}}(T)$ represents doubled KV Cache memory for two live contexts (weights also double across separate processes), and $\Delta_{\mathrm{swap}}$ denotes total barge-in hot-swap delay summing `Instance B`'s `<1>` classification time $t_{\mathrm{cls}}$, played-history sync time $t_{\mathrm{sync}}$, and `Instance B`'s time-to-first-audio $t_{\mathrm{TTFA}}^{(B)}$.
+Here, $M_{\mathrm{weight}}$ denotes read-only shared model weights inside one serving process, $2\,\mathrm{VRAM}_{\mathrm{KV}}(T)$ represents doubled KV Cache memory for two live contexts (weights also double across separate processes), and $\Delta_{\mathrm{swap}}$ denotes total barge-in hot-swap delay summing `Instance B`'s `<1>` classification time $t_{\mathrm{cls}}$, played-history sync time $t_{\mathrm{sync}}$, and `Instance B`'s time-to-first-audio $t_{\mathrm{TTFA}}^{(B)}$.
 
 **Falsifiable Failure Boundary**: `VITA-1.5` upgrades an audiovisual LLM into a wake-word-free duplex assistant with minimal retraining, yet dual KV contexts halve per-GPU concurrency, and serial classification plus history sync push live barge-in handoffs into **`~1.0–1.5 s`**—too slow for brisk conversational banter.
 

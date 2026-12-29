@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -239,9 +239,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -310,9 +310,9 @@ window.MathJax = {
 <p id="eq-0c-1" class="equation-anchor">$$
 \rho_{\mathrm{len}} = \frac{f_{\mathrm{aud}}}{f_{\mathrm{txt}}}, \qquad
 \rho_{\mathrm{attn}} = \rho_{\mathrm{len}}^2, \qquad
-M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot (D \cdot f_{\mathrm{aud}}) \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}. \tag{0c-1}
+\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot (D \cdot f_{\mathrm{aud}}) \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}. \tag{0c-1}
 $$</p>
-<p>Here, $f_{\mathrm{aud}}$ is the audio unit rate entering the backbone (<code>Hz</code>), $f_{\mathrm{txt}}$ is the spoken text rate (<code>4 tok/s</code>), $\rho_{\mathrm{len}}$ and $\rho_{\mathrm{attn}}$ are the sequence-length and quadratic attention multiples over text, $D$ is audio duration (<code>s</code>), $L_{\mathrm{lyr}}$, $n_{\mathrm{kv}}$, $d_{\mathrm{head}}$, and $b_{\mathrm{kv}}$ are layer count, KV heads, head dimension, and KV bit-width, and $M_{\mathrm{kv}}$ is single-stream KV-cache memory in binary <code>GiB</code>.</p>
+<p>Here, $f_{\mathrm{aud}}$ is the audio unit rate entering the backbone (<code>Hz</code>), $f_{\mathrm{txt}}$ is the spoken text rate (<code>4 tok/s</code>), $\rho_{\mathrm{len}}$ and $\rho_{\mathrm{attn}}$ are the sequence-length and quadratic attention multiples over text, $D$ is audio duration (<code>s</code>), $L_{\mathrm{lyr}}$, $n_{\mathrm{kv}}$, $d_{\mathrm{head}}$, and $b_{\mathrm{kv}}$ are layer count, KV heads, head dimension, and KV bit-width, and $\mathrm{VRAM}_{\mathrm{KV}}$ is single-stream KV-cache memory in binary <code>GiB</code>.</p>
 <figure id="fig-6" class="book-figure"><a class="figure-original" href="../figures_en/fig06_ch01_rate_mismatch_ladder.png" title="Open full-size figure"><img loading="lazy" alt="Figure 6: Modality rate-mismatch compression ladder from raw waveform to text tokens" src="../figures_en/fig06_ch01_rate_mismatch_ladder.png" /></a><figcaption>Figure 6: Modality rate-mismatch compression ladder from raw waveform to text tokens</figcaption></figure>
 <p>Evaluate <a class="eq-ref" href="#eq-0c-1">Equation (0c-1)</a> on <strong>60 seconds of single-stream speech</strong> inside a standard 7B backbone (<code>32</code> layers, <code>8</code> KV heads, head width <code>128</code>, <code>16-bit</code> cache):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Representation of 60 s Speech / 60 s Sequence Length)"><table>
@@ -573,13 +573,13 @@ $$</p>
 <td><strong><code>Q9</code></strong></td>
 <td>Is a lower audio frame rate (such as <code>12.5 Hz</code>) always better?</td>
 <td>Lower rates slash memory and compute, yet lengthen per-frame buffering and make fine voice timbre and pitch harder to reconstruct—a classic delay-fidelity trade-off.</td>
-<td><a href="00a_quickstart.html#sec-2">00a §2</a> · <code>Vol.2 Ch12</code></td>
+<td><a href="00a_quickstart.html#sec-2">00a §2</a> · <a href="17_pluggable-speech-output-codecs.html">Vol.3 Ch17</a></td>
 </tr>
 <tr>
 <td><strong><code>Q10</code></strong></td>
 <td>Why do some synthetic voices sound clear word-for-word yet flatten Mandarin four tones?</td>
 <td>Overly aggressive low-bitrate compression or text-heavy tokens quantize smooth $f_0$ pitch curves into flat steps; preserving pitch cues and running four-tone probes fixes this.</td>
-<td><a href="00a_quickstart.html#sec-1">00a §1</a> · <code>Vol.2 Ch12</code></td>
+<td><a href="00a_quickstart.html#sec-1">00a §1</a> · <a href="17_pluggable-speech-output-codecs.html">Vol.3 Ch17</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -616,13 +616,13 @@ $$</p>
 <td><strong><code>Q14</code></strong></td>
 <td>Why does a model with offline <code>RTF = 0.3</code> still stutter in live streaming?</td>
 <td>Reports often divide step time by the full overlap window instead of the new hop $D_{\mathrm{hop}}$, hiding a <code>3–4x</code> slowdown—or ignore concurrency queuing and network jitter.</td>
-<td><a href="#sec-5">00c §5</a> · <code>Vol.3 Ch21</code></td>
+<td><a href="#sec-5">00c §5</a> · <a href="22_streaming-serving-quant-rollback.html">Vol.3 Ch22</a></td>
 </tr>
 <tr>
 <td><strong><code>Q15</code></strong></td>
 <td>Why does standard <code>4-bit</code> (<code>INT4</code>) quantization add metallic buzz to speech output?</td>
 <td>Backbone weights tolerate quantization well, but waveform vocoder output layers are ultra-sensitive to rounding noise; mixed-precision protection restores crisp highs.</td>
-<td><a href="00a_quickstart.html#sec-1">00a §1</a> · <code>Vol.3 Ch21</code></td>
+<td><a href="00a_quickstart.html#sec-1">00a §1</a> · <a href="22_streaming-serving-quant-rollback.html">Vol.3 Ch22</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -647,7 +647,7 @@ $$</p>
 <td><strong><code>Q17</code></strong></td>
 <td>Why does a nominal <code>24 GB</code> GPU run out of memory loading <code>22 GiB</code> of weights?</td>
 <td>Box labels often use decimal GB (<code>24 GB ≈ 22.35 GiB</code>), and live inference still needs room for KV cache, audio activations, and <code>~20%</code> runtime overhead.</td>
-<td><a href="00a_quickstart.html#sec-3">00a §3</a> · <code>Vol.3 Ch21</code></td>
+<td><a href="00a_quickstart.html#sec-3">00a §3</a> · <a href="22_streaming-serving-quant-rollback.html">Vol.3 Ch22</a></td>
 </tr>
 <tr>
 <td><strong><code>Q18</code></strong></td>
@@ -665,7 +665,7 @@ $$</p>
 <td><strong><code>Q20</code></strong></td>
 <td>If open weights are freely downloadable online, can I use them commercially?</td>
 <td>Not automatically; audio releases span four separate layers—code, model weights, training data, and runtime dependencies—and every layer must be checked before commercial use.</td>
-<td><code>Vol.4 Ch28</code> · <a href="../ecosystem/quarterly-selection.md"><code>quarterly-selection.md</code></a></td>
+<td><code>Vol.4 Ch28</code> · <a href="../ecosystem/quarterly-selection_EN.md"><code>quarterly-selection_EN.md</code></a></td>
 </tr>
 </tbody>
 </table></div>
@@ -680,7 +680,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00b_sound-io-and-spectrograms.html">← Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

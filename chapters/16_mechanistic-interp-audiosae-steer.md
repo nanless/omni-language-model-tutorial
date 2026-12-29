@@ -354,7 +354,7 @@ $$
 
 **20 秒 3D 勾股数口算**：设三维隐空间中良性语音安全轴为 $x$ 轴，即 $\mathbf{Q}_{\mathrm{safe}} = \mathbf{q}_1 = [1,\ 0,\ 0]^\top$，原始拒答方向倾斜地指在 $\mathbf{v}_{\mathrm{ref}} = [0.8,\ 0.6,\ 0]^\top$（满足勾股数 $0.8^2 + 0.6^2 = 1$）。若不消融直接沿 $\mathbf{v}_{\mathrm{ref}}$ 转向，在良性轴上会制造高达 `0.8` 的巨大分量污染（`toy17` 中朴素消融直接把良性紧急语音压扁至仅剩 `22%` 余量）。按式 `(16-11)` 分三步心算：先求在安全轴上的投影影子 $(\mathbf{q}_1^\top \mathbf{v}_{\mathrm{ref}})\mathbf{q}_1 = [0.8,\ 0,\ 0]^\top$；再减去影子得正交残余 $[0,\ 0.6,\ 0]^\top$；最后除以模长 `0.6` 单位化，得到精确正交转向向量 **$\mathbf{v}_\perp = [0,\ 1,\ 0]^\top$**——与良性语音的内积瞬间归零，同时完整保住了沿 $y$ 轴的 `0.6` 原始拦截力！
 
-**`G23` 与 `r07` 高维实跑对拍**：在 [`codes/kernels/g23_audiosae_sarsteer_svd.py`](../codes/kernels/g23_audiosae_sarsteer_svd.py) 中，除了 3D 勾股数精确验证 `[0.8, 0.6, 0] → [0.0, 1.0, 0.0]` 外，进一步在 $d = 64$、良性子空间秩 $r = 12$ 的高维矩阵上采用两遍修正 Gram-Schmidt 重正交校验，实测正交误差 $\lVert \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp \rVert_\infty = \mathbf{4.56 \times 10^{-17}}$、在 $\eta = 1.5$ 下良性子空间最大漂移仅 **`4.97 \times 10^{-16}`**（双精度机器零）。在 [`codes/recipes/r07_sarsteer_audiosae_guard_a800.py`](../codes/recipes/r07_sarsteer_audiosae_guard_a800.py) 的 $d = 64, r = 16$ 干跑验证中，未正交前良性子空间漂移高达 `0.3838`，经 SVD 正交投影后降至 **`5.62 \times 10^{-16}`**。
+**`G23` 与 `r07` 高维实跑对拍**：在 [`codes/kernels/g23_audiosae_sarsteer_svd.py`](../codes/kernels/g23_audiosae_sarsteer_svd.py) 中，除了 3D 勾股数精确验证 `[0.8, 0.6, 0] → [0.0, 1.0, 0.0]` 外，进一步在 $d = 64$、良性子空间秩 $r = 12$ 的高维矩阵上采用两遍修正 Gram-Schmidt 重正交校验，实测正交误差 $\lVert \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp \rVert_\infty < 10^{-12}$（双精度浮点 `1 ulp` 机器零）、在 $\eta = 1.5$ 下良性子空间最大漂移 $< 10^{-12}$（双精度浮点 `2 ulp` 机器零）。在 [`codes/recipes/r07_sarsteer_audiosae_guard_a800.py`](../codes/recipes/r07_sarsteer_audiosae_guard_a800.py) 的 $d = 64, r = 16$ 干跑验证中，未正交前良性子空间漂移高达 `0.3838`，经 SVD 正交投影后降至 $< 10^{-12}$（双精度浮点 `3 ulp` 机器零）。
 
 <a name="sec-16-4-3"></a>
 
@@ -434,7 +434,7 @@ def attach_audiosae_sarsteer_hook(
 | **推理资源增量** | 外挂 `AudioSAE` 权重显存与单层前向开销 | `< 100 MiB` / `< 1%` 延迟 | `26.23M` 参数，仅增 **`0.0488 GiB`**（`~50 MiB`） |
 | **离线训练成本** | 单卡 BF16 字典训练总显存（含优化器状态） | 单卡 `A800-80GB` 轻松容纳 | 总显存仅 **`2.24 GiB`**（无需多卡并行） |
 | **负向病灶压制** | 非人声底噪幻觉降幅 / 越狱攻击拦截增益 | 幻觉降幅 `>= 60%～70%` | `gamma = 1.20` 处幻觉投影降 **`80.0%`**（`2.5 → 0.5`） |
-| **正向无损保真** | 干净语音 $\lvert\Delta\mathrm{WER}\rvert$ 与良性急救子空间漂移 | $\lvert\Delta\mathrm{WER}\rvert \le 0.1\ \mathrm{pp}$ / 漂移 `< 1e-10` | 干净残差 MSE **`0.0`**；良性漂移 **`5.62e-16`** |
+| **正向无损保真** | 干净语音 $\lvert\Delta\mathrm{WER}\rvert$ 与良性急救子空间漂移 | $\lvert\Delta\mathrm{WER}\rvert \le 0.1\ \mathrm{pp}$ / 漂移 `< 1e-10` | 干净残差 MSE **`0.0`**；良性漂移 **$< 10^{-12}$**（双精度浮点机器零） |
 | **防过转向红线** | 补偿强度 $\gamma$ 硬上限保护 | 严格阻断 $\gamma > 1.8$ | 传入 `--gamma > 1.8` 自动触发 fail-closed 退出 |
 
 <a name="sec-16-5-2"></a>
@@ -460,7 +460,7 @@ def attach_audiosae_sarsteer_hook(
 > **动手剧本（[Sim-17 全屏](../assets/readme/lab/sim17_audio_reasoning_sarcasm.html)、[Sim-13 安全延伸](../assets/readme/lab/sim13_watermark_privacy.html)、`toy17`、`G23` 与 `r07`）**
 >
 > 1. **运行 10 秒听觉微玩具 `toy17`**：执行 `.venv/bin/python scripts/omni_lab.py toy 17`（支持 `--break naive_ablation` 与 `--verify`），亲耳对比 `-18 dBFS` 共享增益导出的三段音频——干净紧急中文人声（`01_benign_emergency_clean.wav`）、未正交消融沿 `[0.8, 0.6, 0]` 误伤致残余 `22%` 音量的崩塌版（`02_break_naive_ablation_muted.wav`），以及 `SARSteer` 正交投影 `[0, 1, 0]` 100% 保留紧急语音的修复版（`03_ok_sarsteer_orthogonal.wav`）。
-> 2. **复现 `G23` 纯 NumPy 核**：执行 `.venv/bin/python codes/kernels/g23_audiosae_sarsteer_svd.py`，一键核对 $L_1$ 收缩 `10.0 → 9.0` vs Top-1 / JumpReLU 零收缩 `10.0`、3D 勾股锚点 `[0.0, 1.0, 0.0]`，以及 $d=64, r=12$ 高维正交误差 `4.56e-17` 与良性漂移 `4.97e-16`。
+> 2. **复现 `G23` 纯 NumPy 核**：执行 `.venv/bin/python codes/kernels/g23_audiosae_sarsteer_svd.py`，一键核对 $L_1$ 收缩 `10.0 → 9.0` vs Top-1 / JumpReLU 零收缩 `10.0`、3D 勾股锚点 `[0.0, 1.0, 0.0]`，以及 $d=64, r=12$ 高维正交误差与良性漂移均达到机器精度级（$< 10^{-12}$，双精度浮点 `1–2 ulp` 以内）。
 > 3. **体验 `r07` A800 配方干跑与失败拦截**：先执行 `.venv/bin/python codes/recipes/r07_sarsteer_audiosae_guard_a800.py --mode dry-run` 查看 `0.0488 GiB` Hook 显存账本与 `80.0%` 幻觉压降，再传入 `--gamma 2.0` 亲验 fail-closed 安全红线如何自动拦截过转向风险；安全水印与说话人隐私防护的延伸交互可打开 [Sim-13](../assets/readme/lab/sim13_watermark_privacy.html) 衔接卷五。
 
 <a name="sec-16-5-3"></a>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -229,29 +229,29 @@ window.MathJax = {
 <li><a href="#sec-2-3">2.3 Four-Modal Omni DeepSpeed ZeRO-2 Joint SFT Recipe ([A-Source Verified])</a></li>
 <li><a href="#sec-2-4">2.4 Line-by-Line Mechanics of the DeepSpeed ZeRO-3 ENABLE_AUDIO_OUTPUT=0 Trap ([A-Source Verified])</a></li>
 <li><a href="#sec-2-5">2.5 Three Parallelism Recipes for Qwen3-Omni-30B-A3B MoE ([A-Source Verified])</a></li>
-<li><a href="#sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes ([A-Source Verified] / [B-Official Docs &amp; Paper])</a></li>
-<li><a href="#sec-3">3. Distributed Multimodal RL: verl and verl-omni Recipes ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes ([A-Source Verified] / [B-Official Docs and Paper])</a></li>
+<li><a href="#sec-3">3. Distributed Multimodal RL: verl and verl-omni Recipes ([B-Official Docs and Paper] / [C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-3-1">3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with verl-omni ([C-Isolated GPU Recipe])</a></li>
-<li><a href="#sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins ([B-Official Docs &amp; Paper])</a></li>
-<li><a href="#sec-4">4. Large-Scale Audio Data Engineering: Emilia-Pipe, Lhotse, and varlen Packing ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins ([B-Official Docs and Paper])</a></li>
+<li><a href="#sec-4">4. Large-Scale Audio Data Engineering: Emilia-Pipe, Lhotse, and varlen Packing ([B-Official Docs and Paper] / [C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-4-1">4.1 Emilia-Pipe CLI Recipe and Commercial-Clean Emilia-YODAS Isolation ([C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-4-2">4.2 Lhotse Dynamic Duration Bucketing, WebDataset Shards, and varlen Packing ([C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-5">5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting, and Ecosystem Pointer</a></li>
 <li><a href="#sec-5-1">5.1 Anti-Forgetting Config Diffs and Multi-GPU Troubleshooting Matrix ([C-Isolated GPU Recipe])</a></li>
-<li><a href="#sec-6">6. Six Multi-GPU Training Black-Box Playbooks ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-6">6. Six Multi-GPU Training Black-Box Playbooks ([B-Official Docs and Paper] / [C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-6-1">6.1 Playbooks 1–2: FSDP2 DTensor and ZeRO-2 / ZeRO-3 Sharding Budgets</a></li>
 <li><a href="#sec-6-2">6.2 Playbook 3: Ulysses vs. Ring Attention Sequence Parallelism ($n_{\mathrm{kv}} \ge P_u$)</a></li>
 <li><a href="#sec-6-3">6.3 Playbooks 4–6: Liger Kernel Fused CE, DCP Checkpointing, and cu_seqlens Packing</a></li>
-<li><a href="#sec-7">7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog ([B-Official Docs &amp; Paper])</a></li>
+<li><a href="#sec-7">7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog ([B-Official Docs and Paper])</a></li>
 <li><a href="#sec-8">8. Single-Card 1×A800-80GB Runnable Recipe Scripts (r01 / r02 / r03 / r07) ([A-Source Verified] / [C-Isolated GPU Recipe])</a></li>
 <li><a href="#h2-further-navigation">Further Navigation</a></li>
 </ul>
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -665,7 +665,7 @@ megatron sft \
 </code></pre>
 <p>Four switches govern MoE stability and speed: <code>--moe_permute_fusion true</code> and <code>--moe_grouped_gemm true</code> fuse routing with grouped GEMMs, while <code>--moe_shared_expert_overlap true</code> hides cross-GPU traffic behind compute. Add <code>--moe_aux_loss_coeff 1e-3</code> to prevent audio-token expert collapse, and enable <code>--cross_entropy_loss_fusion true</code> to avoid large-vocabulary logit memory spikes.</p>
 <p>When scaling this recipe across nodes, satisfy Megatron-Core's <code>WORLD_SIZE == DP * PP * TP</code> and <code>EP</code> divisibility constraints strictly. Note also that <code>--sequence_parallel true</code> requires <code>TP &gt; 1</code> (it is a no-op or rejected at <code>TP=1</code>), and audio or AV sequences longer than 8k tokens require <code>--context_parallel_size</code> to stay within activation VRAM limits.</p>
-<h3 id="sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<h3 id="sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs and Paper]</code>)</h3>
 <p>Auditing <code>swift/rl_core/grpo_algorithm.py</code>, <code>swift/rlhf_trainers/grpo_trainer.py</code>, <code>swift/megatron/trainers/grpo_trainer.py</code>, and <code>swift/ray/megatron/grpo_trainer.py</code> confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering <strong>GRPO</strong>, <strong>GSPO</strong>, <strong>DAPO</strong>, <strong>Dr. GRPO</strong>, <strong>SAPO</strong>, <strong>CISPO</strong>, <strong>RLOO</strong>, and <strong>REINFORCE++</strong>.</p>
 <h4 id="h4-recipe-a-qwen2-5-omni-7b-multimodal-">Recipe A: Qwen2.5-Omni-7B Multimodal GRPO (4×50 GiB, ZeRO-2)</h4>
 <pre><code class="language-bash"># Source path: ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh (4 * 50 GiB)
@@ -690,7 +690,7 @@ swift rlhf \
 <blockquote>
 <p><strong>Batch Divisibility &amp; Talker VRAM Traps</strong>: In GRPO, <code>NPROC_PER_NODE * per_device_train_batch_size</code> must be divisible by <code>--num_generations 8</code>—here <code>4 * 2 = 8</code> processes just one unique prompt per step, so lowering <code>NPROC_PER_NODE</code> to <code>1</code> or <code>2</code> without raising per-device batch size or gradient accumulation crashes training. Also, leaving <code>ENABLE_AUDIO_OUTPUT=1</code> during text-output GRPO wastes ~4–6 GiB of Talker VRAM per GPU under ZeRO-2; set it to <code>0</code> unless scoring spoken Talker waveforms.</p>
 </blockquote>
-<h4 id="h4-recipe-b-grpo-family-evolution-and-p">Recipe B: GRPO Family Evolution and Policy Switch Map (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h4>
+<h4 id="h4-recipe-b-grpo-family-evolution-and-p">Recipe B: GRPO Family Evolution and Policy Switch Map (<code>[A-Source Verified]</code> / <code>[B-Official Docs and Paper]</code>)</h4>
 <p>Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches <strong>one specific piece</strong> of standard GRPO in response to <strong>three concrete audio/MoE failure symptoms</strong>:</p>
 <ol>
 <li><strong>Symptom 1 (MoE routing jitter explodes token-level IS ratio products)</strong>: Subtle expert switches compound across long completions → use <strong>GSPO</strong> (sequence geometric-mean ratio) or <strong>SAPO</strong> (smooth soft gating); see <a href="../../figures_en/fig151_concept_grpo_vs_gspo_moe_routing.png"><code>fig151</code></a> and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>.</li>
@@ -743,7 +743,7 @@ swift rlhf \
 <blockquote>
 <p><strong>Why Is GSPO's Clip 500× Tighter Than PPO/DAPO?</strong> GSPO clips the length-normalized sequence geometric mean $s_j(\theta) = \exp(\frac{1}{|y_j|}\sum_t \log r_{j,t})$, so a <code>3e-4</code> per-token mean log-ratio shift already equals an $\approx 1.35\times$ sequence-level probability shift across a 1,000-token CoT. Reusing PPO's <code>0.2</code> threshold effectively disables clipping and collapses sparse MoE updates.</p>
 </blockquote>
-<h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation, and 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
+<h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation, and 2026 Post-RLVR Shift (<code>[B-Official Docs and Paper]</code>)</h4>
 <p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapters 24–26 <code>§26.5</code>):</p>
 <ul>
 <li><strong>Audio-Native Continuous Flow-Matching &amp; Diffusion RL (<code>FlowTTS-GRPO</code> <code>arXiv:2606.23190</code>, Interspeech 2026 / <code>DiffusionNFT</code> <code>arXiv:2509.16117</code>, ICLR 2026 Oral)</strong>: <code>FlowTTS-GRPO</code> rewrites deterministic flow-matching ODEs as marginally equivalent reverse SDEs with Gaussian exploration noise so exact step log-likelihoods drive external non-differentiable WER / <code>SIM-o</code> group advantages; <code>DiffusionNFT</code> skips reverse-SDE noise altogether and performs implicit positive-pull / negative-push fine-tuning directly on the forward velocity-matching objective, preserving crisp high-frequency fricatives and few-step distillation compatibility.</li>
@@ -752,7 +752,7 @@ swift rlhf \
 <li><strong>Post-RLVR Critique &amp; Rubric Generative-RM Audio RLHF</strong>: <code>Omni-R1</code> (<code>arXiv:2505.09439</code>) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. <strong><code>Step-Audio-R1.5</code></strong> (<code>arXiv:2604.25719</code>, 32B closed weights; distinct from dual-brain <code>Step-Audio-R1.1</code>) diagnoses the <strong>"Verifiable Reward Trap"</strong> where pure RLVR flattens prosody and empathy, pivoting to <strong>Rubric Generative-RM Audio RLHF</strong> (<code>77.97</code> 8-bench avg, <code>Big Bench Audio 98.30</code>, <code>MMSU 79.03</code>, <code>MMAU 77.90</code>, <code>Audio MC 41.15</code>). Companion <strong><code>StepAudio 2.5</code></strong> (<code>arXiv:2605.23463</code>) pairs task-tailored RLHF with verifiable ASR MTP, while <strong><code>Qwen3.5-Omni</code></strong> (<code>arXiv:2604.15804</code>) adds <strong>ARIA</strong> adaptive-rate interleaved alignment for streaming speech generation.</li>
 </ul>
 <hr />
-<h2 id="sec-3">3. Distributed Multimodal RL: <code>verl</code> and <code>verl-omni</code> Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<h2 id="sec-3">3. Distributed Multimodal RL: <code>verl</code> and <code>verl-omni</code> Recipes (<code>[B-Official Docs and Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
 <p>At 30B+ MoE scale or multi-node AV rollout lengths, generation often consumes over 70% of wall-clock time. ByteDance's <code>verl-project/verl</code> (formerly <code>volcengine/verl</code>, Apache-2.0) and its official omni extension <code>verl-project/verl-omni</code> (Apache-2.0) decouple FSDP/Megatron training from asynchronous <code>vllm-omni</code> rollouts via HybridFlow.</p>
 <h3 id="sec-3-1">3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with <code>verl-omni</code> (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Always export <code>VERL_USE_EXTERNAL_MODULES=verl_omni</code> before launch so the multimodal data collator and <code>vllm_omni</code> rollout backend register properly. The repo ships preset <code>examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh</code>; a minimal annotated launch looks like this:</p>
@@ -778,7 +778,7 @@ python3 -m verl_omni.trainer.main_omni \
   trainer.total_training_steps=100 \
   trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
 </code></pre>
-<h3 id="sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (<code>[B-Official Docs &amp; Paper]</code>)</h3>
+<h3 id="sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (<code>[B-Official Docs and Paper]</code>)</h3>
 <p>As <a href="../26_audio-online-rl-domains.html">Chapter 26</a> shows (building on <a href="../15_acoustic-reasoning-long-memory.html">Chapter 15</a> acoustic reasoning baselines), relying solely on coarse rule-based rewards can lead to inverted scaling (<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>) and the Verifiable Reward Trap (<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>). Visual summaries of the audio-RL taxonomy, preference duration bias, RL gating, and DuplexPO/MGRD critical windows appear in <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>. Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (<code>DiffRO</code>) in <code>ms-swift</code> <code>--external_plugins</code> or <code>verl-omni</code> <code>reward_manager</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Task Family / Primary Verifiable Accuracy Reward)"><table>
 <thead>
@@ -854,7 +854,7 @@ if __name__ == &quot;__main__&quot;:
     print(f&quot;good={audio_temporal_rlvr_reward(good, gold):.3f} | bad_long={audio_temporal_rlvr_reward(bad_long, gold):.3f}&quot;)
 </code></pre>
 <hr />
-<h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code>, and <code>varlen</code> Packing (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code>, and <code>varlen</code> Packing (<code>[B-Official Docs and Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
 <p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../23_data-pipelines-omni-pretraining.html">Chapter 23</a> for scaling-law bit penalties (<a href="../../figures_en/fig155_ch09_scaling_laws_bit_penalty.png"><code>fig155</code></a>), LSH dedup and synthetic collapse (<a href="../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>), the Emilia curation funnel (<a href="../../figures_en/fig54_ch11_emilia_data_funnel.png"><code>fig54</code></a>), and the five-stage training roadmap (<a href="../../figures_en/fig122_concept_five_stage_training.png"><code>fig122</code></a>); this section gives runnable CLI and loader recipes.</p>
 <h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> CLI Recipe and Commercial-Clean <code>Emilia-YODAS</code> Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Amphion's <code>Emilia-Pipe</code> (<code>arXiv:2407.05361</code>, <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>, 24 kHz cleaning) and long-dialogue <code>Emilia2</code> (<code>arXiv:2611.13614</code>, 229k h, dropping <code>&lt;24 kHz</code> sources and standardizing on <strong>44.1 kHz mono float32</strong>) define wild-audio curation. Enforce the license boundary strictly: original <code>Emilia</code> (101k h) and <code>Emilia2</code> are <strong>CC-BY-NC-4.0</strong>, whereas isolated <strong><code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>, 114k+ h) is CC-BY-4.0</strong>:</p>
@@ -1041,7 +1041,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-6">6. Six Multi-GPU Training Black-Box Playbooks (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<h2 id="sec-6">6. Six Multi-GPU Training Black-Box Playbooks (<code>[B-Official Docs and Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
 <p>Scaling <code>Ch23–26</code> pre-training, multimodal SFT, and online RLVR from one <code>1×A800-80GB (sm_80)</code> card to <code>8×A800</code> or multi-node clusters rarely fails in model math; failures concentrate inside six distributed systems black boxes. This section converts all six mechanisms into runnable recipes and verification equations (full theory lives in <a href="../23_data-pipelines-omni-pretraining.html">Chapter 23</a> <code>§23.3</code> and <a href="../24_multimodal-sft-offline-preference.html">Chapter 24</a> <code>§24.4</code>).</p>
 <h3 id="sec-6-1">6.1 Playbooks 1–2: <code>FSDP2 DTensor</code> and <code>ZeRO-2 / ZeRO-3</code> Sharding Budgets</h3>
 <p>Under BF16 mixed precision with FP32 AdamW states, each trainable parameter uses <code>16 B</code> (<code>2 B</code> BF16 weight, <code>2 B</code> BF16 gradient, <code>4 B</code> FP32 master weight, and <code>8 B</code> FP32 first/second moments). For total parameter count $P$ across $N_{\mathrm{gpu}}$ data-parallel ranks, per-GPU static model-state bytes and per-step collective volume (in parameter elements) follow:</p>
@@ -1062,9 +1062,9 @@ V_{\mathrm{Ulysses}} = \frac{4\, b_a\, B\, L\, d}{P_u}\!\left(1 - \frac{1}{P_u}\
 V_{\mathrm{Ring}} = 2\, b_a\, B\, L\, d_{\mathrm{kv}}\!\left(1 - \frac{1}{P_r}\right)
 \tag{H3-2}
 $$</p>
-<p>Here, $b_a$ is the activation element width (<code>2 B</code> for BF16), $B$ is micro-batch size, $L$ is full sequence length, $d$ is model hidden dimension, $d_{\mathrm{kv}} = n_{\mathrm{kv}} d_h$ is total key-value projection width, $n_{\mathrm{kv}}$ is the number of GQA key-value heads, and $P_u$ and $P_r$ are intra-node <code>Ulysses</code> and inter-node <code>Ring</code> degrees.</p>
+<p>Here, $b_a$ is the activation element width (<code>2 B</code> for BF16), $B$ is micro-batch size, $L$ is full sequence length, $d$ is model hidden dimension, $d_{\mathrm{kv}} = n_{\mathrm{kv}} d_k$ is total key-value projection width, $n_{\mathrm{kv}}$ is the number of GQA key-value heads, and $P_u$ and $P_r$ are intra-node <code>Ulysses</code> and inter-node <code>Ring</code> degrees.</p>
 <ul>
-<li><strong>Hard <code>Ulysses</code> constraint ($n_{\mathrm{kv}} \ge P_u$)</strong>: <code>Ulysses</code> runs two <code>All-to-All</code> collectives to transpose <code>(B, L/P_u, H, d_h)</code> into <code>(B, L, H/P_u, d_h)</code> and calls unmodified <code>FlashAttention varlen</code>. Setting $P_u > n_{\mathrm{kv}}$ (for example, <code>Ulysses=8</code> on <code>Qwen2.5-Omni-7B</code> with <code>n_kv=4</code>) fails divisibility or forces redundant KV replication, so cap intra-node NVLink <code>Ulysses</code> at $P_u \le n_{\mathrm{kv}}$.</li>
+<li><strong>Hard <code>Ulysses</code> constraint ($n_{\mathrm{kv}} \ge P_u$)</strong>: <code>Ulysses</code> runs two <code>All-to-All</code> collectives to transpose <code>(B, L/P_u, H, d_k)</code> into <code>(B, L, H/P_u, d_k)</code> and calls unmodified <code>FlashAttention varlen</code>. Setting $P_u > n_{\mathrm{kv}}$ (for example, <code>Ulysses=8</code> on <code>Qwen2.5-Omni-7B</code> with <code>n_kv=4</code>) fails divisibility or forces redundant KV replication, so cap intra-node NVLink <code>Ulysses</code> at $P_u \le n_{\mathrm{kv}}$.</li>
 <li><strong><code>Ring Attention</code>, Zig-Zag load balancing, and <code>USP</code></strong>: Across nodes, <code>Ring</code> circulates <code>K/V</code> blocks asynchronously over peer-to-peer streams while online Softmax hides transfer latency. Pair chunks with <strong>Zig-Zag indexing</strong> (rank <code>0</code> holds <code>[0, 2P_r-1]</code>) so causal lower-triangular compute balances evenly across ranks, and compute <strong>global 3D TMRoPE timestamps before sharding</strong> rather than resetting to <code>0</code> on each shard rank.</li>
 </ul>
 <h3 id="sec-6-3">6.3 Playbooks 4–6: <code>Liger Kernel</code> Fused CE, <code>DCP</code> Checkpointing, and <code>cu_seqlens</code> Packing</h3>
@@ -1128,7 +1128,7 @@ def resume_dcp_checkpoint(model, optimizer, ckpt_dir: str) -&gt; int:
     return int(state[&quot;step&quot;])
 </code></pre>
 <hr />
-<h2 id="sec-7">7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<h2 id="sec-7">7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog (<code>[B-Official Docs and Paper]</code>)</h2>
 <p><a href="../26_audio-online-rl-domains.html#sec-26-1">Chapter 26 <code>§26.1</code></a> dissects <strong>16</strong> core milestone papers across Thinker's four battlegrounds and the Talker boundary. To keep main-text causality crisp without dropping any practical recipe, the table below catalogs the remaining <strong>26 extended battleground papers</strong> (<code>16 + 26 = 42</code> total; every arXiv ID is verified against <code>schema/arxiv_verified_allowlist.json</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (# &amp; Paper / Verified arXiv ID)"><table>
 <thead>
@@ -1395,7 +1395,7 @@ def resume_dcp_checkpoint(model, optimizer, ckpt_dir: str) -&gt; int:
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

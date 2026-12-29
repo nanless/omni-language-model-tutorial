@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -250,9 +250,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -571,27 +571,27 @@ $$</p>
 <p>Here, $\mathcal{L}_{\mathrm{NELBO}}(\theta)$ denotes the negative log-likelihood upper bound, ${\bar{\alpha}}'_{\tau_{\mathrm{mask}}}$ is the survival-rate derivative, and $\mathbb{I}[x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}]$ indicates masked positions. Under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$, the singular outer weight $1/\tau_{\mathrm{mask}}$ cancels the marginal masking probability $\tau_{\mathrm{mask}}$ in expectation to exactly <code>1</code>. For a per-token cross-entropy of $0.40+1.20\tau_{\mathrm{mask}}$, the analytic integral equals <strong><code>1.0000 nats</code></strong>, matching a 500-step Riemann sum to within <code>0.0012</code>.</p>
 <p><a name="sec-c-2-2"></a></p>
 <h3 id="h3-c-2-2-theorem-c-n4-vrpo-antithetic-e">C.2.2 Theorem C-N4: VRPO Antithetic ELBO Variance Reduction and Jensen Bias Convergence Rate</h3>
-<p><strong>Problem Motivation</strong> (continuing <a href="35_elective-modern-acoustic-generation.html#sec-35-4-3">Chapter 35 §35.4.3</a>): To match the notation of Chapter 35 §35.4.3, this subsection aliases discrete masking time as $\tau_{\mathrm{rev}} \equiv \tau_{\mathrm{mask}} \in [\varepsilon_\tau, 1]$. Because discrete diffusion lacks an exact autoregressive likelihood, LLaDA 1.5 (<code>arXiv:2505.19223</code>) and DIFFA-2 (<code>arXiv:2601.23161</code>) approximate the preference margin $\hat{\Delta}$ via Monte Carlo ELBO. Since the DPO loss $f(z)=-\ln\operatorname{sigmoid}(z)$ is strictly convex, estimator variance inflates expected loss via Jensen's inequality; meanwhile, sampling time must be truncated to $[\varepsilon_\tau, 1]$ (typically <code>0.02</code>) so that the second moment of $1/\tau_{\mathrm{rev}}$ stays finite.</p>
-<p><strong>Theorem (Theorem C-N4)</strong>: Let a single ELBO draw $Z(\tau_{\mathrm{rev}}, \mathbf{u})$ have conditional mean $\mu(\tau_{\mathrm{rev}})$ and conditional variance $v(\tau_{\mathrm{rev}})$ under a fixed total forward-pass budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$ with even $N_{\mathrm{mc}}$.</p>
+<p><strong>Problem Motivation</strong> (continuing <a href="35_elective-modern-acoustic-generation.html#sec-35-4-3">Chapter 35 §35.4.3</a>): Because discrete diffusion lacks an exact autoregressive likelihood, LLaDA 1.5 (<code>arXiv:2505.19223</code>) and DIFFA-2 (<code>arXiv:2601.23161</code>) approximate the preference margin $\hat{\Delta}$ via Monte Carlo ELBO. Since the DPO loss $f(z)=-\ln\operatorname{sigmoid}(z)$ is strictly convex, estimator variance inflates expected loss via Jensen's inequality; meanwhile, discrete masking time must be truncated to $\tau_{\mathrm{mask}} \in [\varepsilon_\tau, 1]$ (typically <code>0.02</code>) so that the second moment of $1/\tau_{\mathrm{mask}}$ stays finite.</p>
+<p><strong>Theorem (Theorem C-N4)</strong>: Let a single ELBO draw $Z(\tau_{\mathrm{mask}}, \mathbf{u})$ have conditional mean $\mu(\tau_{\mathrm{mask}})$ and conditional variance $v(\tau_{\mathrm{mask}})$ under a fixed total forward-pass budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$ with even $N_{\mathrm{mc}}$.</p>
 <ol>
-<li><strong>Law-of-Total-Variance Optimal Budget Allocation ($n_{\mathrm{mask}}=1$)</strong>: Expanding the variance of the nested sample average $\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}$ by the law of total variance gives:</li>
+<li><strong>Law-of-Total-Variance Optimal Budget Allocation ($n_{\mathrm{mask}}=1$)</strong>: Expanding the variance of the nested sample average $\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}$ by the law of total variance gives:</li>
 </ol>
 <p id="eq-C-19" class="equation-anchor">$$
-\operatorname{Var}\!\left(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\right) = \frac{\operatorname{Var}_{\tau_{\mathrm{rev}}}\!\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\!\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{C-19}
+\operatorname{Var}\!\left(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\right) = \frac{\operatorname{Var}_{\tau_{\mathrm{mask}}}\!\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\!\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}} \tag{C-19}
 $$</p>
-<p>Here, the second term is invariant for any fixed total budget $N_{\mathrm{mc}}$, whereas the first term decreases strictly with $n_{\tau_{\mathrm{rev}}}$. Consequently, the unique variance-minimizing allocation is $n_{\mathrm{mask}}=1$ and $n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}$, dedicating every forward pass to a distinct time step.</p>
+<p>Here, the second term is invariant for any fixed total budget $N_{\mathrm{mc}}$, whereas the first term decreases strictly with $n_{\tau_{\mathrm{mask}}}$. Consequently, the unique variance-minimizing allocation is $n_{\mathrm{mask}}=1$ and $n_{\tau_{\mathrm{mask}}}=N_{\mathrm{mc}}$, dedicating every forward pass to a distinct time step.</p>
 <ol start="2">
-<li><strong>Negative Covariance Under Mirrored Time</strong> ($\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$): Let $\tau_{\mathrm{rev}} \sim \mathcal{U}[\varepsilon_\tau, 1]$. The reflected variable $\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$ shares the exact same marginal distribution $\mathcal{U}[\varepsilon_\tau, 1]$, preserving strict unbiasedness. For any monotone function $h(\tau_{\mathrm{rev}})$ and i.i.d. copies $U, V \sim \mathcal{U}[\varepsilon_\tau, 1]$, the differences $h(U)-h(V)$ and $h(1+\varepsilon_\tau-U)-h(1+\varepsilon_\tau-V)$ always carry opposite signs (or vanish). Expanding the expectation of their product establishes Chebyshev's negative-covariance theorem:</li>
+<li><strong>Negative Covariance Under Mirrored Time</strong> ($\tau'_{\mathrm{mask}} = 1 + \varepsilon_\tau - \tau_{\mathrm{mask}}$): Let $\tau_{\mathrm{mask}} \sim \mathcal{U}[\varepsilon_\tau, 1]$. The reflected variable $\tau'_{\mathrm{mask}} = 1 + \varepsilon_\tau - \tau_{\mathrm{mask}}$ shares the exact same marginal distribution $\mathcal{U}[\varepsilon_\tau, 1]$, preserving strict unbiasedness. For any monotone function $h(\tau_{\mathrm{mask}})$ and i.i.d. copies $U, V \sim \mathcal{U}[\varepsilon_\tau, 1]$, the differences $h(U)-h(V)$ and $h(1+\varepsilon_\tau-U)-h(1+\varepsilon_\tau-V)$ always carry opposite signs (or vanish). Expanding the expectation of their product establishes Chebyshev's negative-covariance theorem:</li>
 </ol>
 <p id="eq-C-20" class="equation-anchor">$$
 \begin{aligned}
 0 &\ge \mathbb{E}\!\Bigl[\bigl(h(U) - h(V)\bigr)\bigl(h(1+\varepsilon_\tau - U) - h(1+\varepsilon_\tau - V)\bigr)\Bigr] \\
-&= 2\,\operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \implies \operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \le 0.
+&= 2\,\operatorname{Cov}\!\bigl(h(\tau_{\mathrm{mask}}),\, h(\tau'_{\mathrm{mask}})\bigr) \implies \operatorname{Cov}\!\bigl(h(\tau_{\mathrm{mask}}),\, h(\tau'_{\mathrm{mask}})\bigr) \le 0.
 \end{aligned} \tag{C-20}
 $$</p>
 <p>Here, whenever $h$ is strictly monotone and non-constant on $[\varepsilon_\tau, 1]$, the inequality is strict ($\operatorname{Cov} \lt  0$, correlation $\rho \lt  0$); for any linear $h$, equality holds with $\rho = -1$ and variance collapses to zero.</p>
 <ol start="3">
-<li><strong>Closed-Form Variance Reduction for Antithetic Averaging</strong>: Form a single antithetic pair $\hat{L}_{\mathrm{anti}}^{(1)}=\frac{1}{2}(h(\tau_{\mathrm{rev}})+h(\tau'_{\mathrm{rev}}))$ and average $N_{\mathrm{mc}}/2$ independent pairs into $\hat{L}_{\mathrm{anti}}$ (while sharing time steps and complementary masks $\mathbf{1}-\mathbf{u}$ across the preference gap $h=g_w-g_l$):</li>
+<li><strong>Closed-Form Variance Reduction for Antithetic Averaging</strong>: Form a single antithetic pair $\hat{L}_{\mathrm{anti}}^{(1)}=\frac{1}{2}(h(\tau_{\mathrm{mask}})+h(\tau'_{\mathrm{mask}}))$ and average $N_{\mathrm{mc}}/2$ independent pairs into $\hat{L}_{\mathrm{anti}}$ (while sharing time steps and complementary masks $\mathbf{1}-\mathbf{u}$ across the preference gap $h=g_w-g_l$):</li>
 </ol>
 <p id="eq-C-21" class="equation-anchor">$$
 \begin{aligned}
@@ -612,8 +612,8 @@ $$</p>
 <thead>
 <tr>
 <th scope="col">Sampling Strategy ($K=2$, True Value <code>+0.40</code>)</th>
-<th scope="col">Winner Times $\tau_{\mathrm{rev}}^{(w)}$</th>
-<th scope="col">Loser Times $\tau_{\mathrm{rev}}^{(l)}$</th>
+<th scope="col">Winner Times $\tau_{\mathrm{mask}}^{(w)}$</th>
+<th scope="col">Loser Times $\tau_{\mathrm{mask}}^{(l)}$</th>
 <th scope="col">Estimated Margin $\widehat{\Delta}$</th>
 <th scope="col">Error vs True Value</th>
 </tr>
@@ -649,7 +649,7 @@ $$</p>
 <p id="eq-C-23" class="equation-anchor">$$
 D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right) = \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) = \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}\right) \ge 0 \tag{C-23}
 $$</p>
-<p>Here, $\mathcal{I}(\cdot)$ denotes conditional total correlation and $H(\cdot)$ is Shannon entropy; for single-token unmasking ($|\mathcal{U}|=1$), total correlation vanishes. <strong>VRPO Failure Boundary</strong>: If $h(\tau_{\mathrm{rev}})$ is even-symmetric about the midpoint (such as $(\tau_{\mathrm{rev}}-0.5)^2$), mirrored points yield identical values with $\rho=+1$, doubling variance (<code>2×</code>); production jobs must verify empirical $\rho \lt  0$ before enabling antithetic pairing.</p>
+<p>Here, $\mathcal{I}(\cdot)$ denotes conditional total correlation and $H(\cdot)$ is Shannon entropy; for single-token unmasking ($|\mathcal{U}|=1$), total correlation vanishes. <strong>VRPO Failure Boundary</strong>: If $h(\tau_{\mathrm{mask}})$ is even-symmetric about the midpoint (such as $(\tau_{\mathrm{mask}}-0.5)^2$), mirrored points yield identical values with $\rho=+1$, doubling variance (<code>2×</code>); production jobs must verify empirical $\rho \lt  0$ before enabling antithetic pairing.</p>
 <p><a name="sec-c-2-3"></a></p>
 <h3 id="h3-c-2-3-theorem-c-n6-closed-form-1d-sy">C.2.3 Theorem C-N6: Closed-Form 1D Symmetric Bimodal OT-CFM Marginal Velocity and Second-Order Heun Error Bound</h3>
 <p><strong>Geometric Intuition</strong> (continuing <a href="35_elective-modern-acoustic-generation.html#sec-35-2-1">Chapter 35 §35.2.1–§35.2.2</a> and <code>G39</code>): Although every conditional path $x_\tau=(1-\tau)x_0+\tau x_1$ is a straight line, inference particles must follow the posterior-weighted mean velocity of all conditional paths passing through $(x,\tau)$. A bimodal target therefore forces a sharp early fork near the origin followed by straight trajectories once a mode is selected.</p>
@@ -1134,7 +1134,7 @@ $$</p>
 </ol>
 <p><a id="q-e38-02"></a></p>
 <ol start="2">
-<li><strong><code>E38-02</code> (Absorbing ELBO, VRPO Jensen Convergence, and Bimodal OT-CFM · §C.2 / <code>C-N4</code> / <code>C-N6</code>)</strong>: (1) Under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$, prove from <a class="eq-ref" href="#eq-C-18">Eq. (C-18)</a> why the $1/\tau_{\mathrm{mask}}$ weight does not make the integral diverge. (2) Construct a function even-symmetric about $\tau_{\mathrm{rev}}=0.5$ to verify that antithetic pairing yields $\rho=+1$ and doubles variance. (3) For $\mu=\pm 2$, $\sigma_0=1$, and $\sigma_1=0$, evaluate the marginal velocity at $(\tau=0.5, x=0.5)$ via <a class="eq-ref" href="#eq-C-24">Eq. (C-24)</a> and prove that single-step Heun error vanishes on $x'(\tau)=2\tau$. See <a href="ex38_appendix-advanced-math.html#e38-02"><code>E38-02</code></a> for full solutions.</li>
+<li><strong><code>E38-02</code> (Absorbing ELBO, VRPO Jensen Convergence, and Bimodal OT-CFM · §C.2 / <code>C-N4</code> / <code>C-N6</code>)</strong>: (1) Under the linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$, prove from <a class="eq-ref" href="#eq-C-18">Eq. (C-18)</a> why the $1/\tau_{\mathrm{mask}}$ weight does not make the integral diverge. (2) Construct a function even-symmetric about $\tau_{\mathrm{mask}}=0.5$ to verify that antithetic pairing yields $\rho=+1$ and doubles variance. (3) For $\mu=\pm 2$, $\sigma_0=1$, and $\sigma_1=0$, evaluate the marginal velocity at $(\tau=0.5, x=0.5)$ via <a class="eq-ref" href="#eq-C-24">Eq. (C-24)</a> and prove that single-step Heun error vanishes on $x'(\tau)=2\tau$. See <a href="ex38_appendix-advanced-math.html#e38-02"><code>E38-02</code></a> for full solutions.</li>
 </ol>
 <p><a id="q-e38-03"></a></p>
 <ol start="3">
@@ -1156,7 +1156,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="39_appendix-triage-and-review.html">← Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

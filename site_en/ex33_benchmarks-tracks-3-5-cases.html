@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -383,12 +383,12 @@ window.MathJax = {
 <p><a id="e33-04"></a></p>
 <h3 id="h3-e33-04-ar-06-reasoning-think-strip-g">E33-04 · <code>AR-06</code> Reasoning <code>&lt;think&gt;</code> Strip Guard and Long-Audio KV Cache VRAM</h3>
 <p><code>[T2 Derivation · Specimen + VRAM Budget]</code> | Linked to <a href="33_benchmarks-tracks-3-5-cases.html#q-e33-03"><code>q-e33-03</code></a> / <a href="33_benchmarks-tracks-3-5-cases.html#q-e33-04"><code>q-e33-04</code></a> | Repro: <code>python3 scripts/omni_lab.py run V3-E33-04 --trace</code></p>
-<p><strong>Prompt</strong>: Compare <code>SPEC-11</code> WER before and after stripping <code>&lt;think&gt;</code> tags. Hand-compute <code>BF16</code> KV cache VRAM for <code>2 h</code> <code>BLAB</code> audio at <code>25 Hz</code> vs. <code>12.5 Hz</code> ($L = 32, n_{\mathrm{kv}} = 8, d_h = 128$), and state <code>MMAU</code> version isolation rules.</p>
+<p><strong>Prompt</strong>: Compare <code>SPEC-11</code> WER before and after stripping <code>&lt;think&gt;</code> tags. Hand-compute <code>BF16</code> KV cache VRAM for <code>2 h</code> <code>BLAB</code> audio at <code>25 Hz</code> vs. <code>12.5 Hz</code> ($L = 32, n_{\mathrm{kv}} = 8, d_k = 128$), and state <code>MMAU</code> version isolation rules.</p>
 <p id="eq-S33-1" class="equation-anchor">$$
 N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad
-M_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_h \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}} \tag{S33-1}
+\mathrm{VRAM}_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_k \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}} \tag{S33-1}
 $$</p>
-<p>Here, $f_r$ denotes audio token frame rate, $T_{\mathrm{audio}}$ denotes clip length in seconds, $L, n_{\mathrm{kv}}, d_h$ denote layer count, KV heads, and head dimension, and $b_{\mathrm{dtype}} = 2$ for <code>BF16</code>.</p>
+<p>Here, $f_r$ denotes audio token frame rate, $T_{\mathrm{audio}}$ denotes clip length in seconds, $L, n_{\mathrm{kv}}, d_k$ denote layer count, KV heads, and head dimension, and $b_{\mathrm{dtype}} = 2$ for <code>BF16</code>.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Detailed Solution and Numerical Check</summary>
 <ol>
@@ -499,7 +499,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex32_benchmarks-tracks-1-2-cases.html">← Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

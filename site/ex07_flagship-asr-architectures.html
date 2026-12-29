@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -470,7 +470,7 @@ $$</p>
 <p><a id="e07-07"></a></p>
 <h3 id="h3-e07-07-qwen3-asr-1-7b-仓内配置-aut-编码器与-">E07-07：<code>Qwen3-ASR-1.7B</code> 仓内配置 AuT 编码器与 Thinker GQA 核验</h3>
 <p><strong>题型</strong>：T2 推导 · 配置标本核验 ｜ <strong>CLI</strong>：<code>python3 scripts/omni_lab.py run V3-E07-07 --trace</code></p>
-<p><strong>题干</strong>：核验 <a href="../assets/configs/specimens/16_qwen3_asr_1_7b_config.json"><code>16_qwen3_asr_1_7b_config.json</code></a> 中 AuT 音频编码器层数与维度、Thinker LLM 层数与词表规模、声明支持语种数及 GQA 组倍率 $G_{\mathrm{GQA}} = H_q / H_{kv}$。</p>
+<p><strong>题干</strong>：核验 <a href="../assets/configs/specimens/16_qwen3_asr_1_7b_config.json"><code>16_qwen3_asr_1_7b_config.json</code></a> 中 AuT 音频编码器层数与维度、Thinker LLM 层数与词表规模、声明支持语种数及 GQA 组倍率 $G_{\mathrm{GQA}} = n_h / n_{\mathrm{kv}}$。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>参考解答与数值验算</summary>
 <p>AuT：<code>audio_encoder_layers = 24</code>、<code>audio_d_model = 1024</code>、<code>num_mel_bins = 128</code>、<code>audio_output_dim = 2048</code>。Thinker：<code>llm_layers = 28</code>、<code>llm_hidden_size = 2048</code>、<code>vocab_size = 151936</code>、<code>llm_gqa_ratio = 2</code>，支持 <strong><code>30</code></strong> 语种。</p>
@@ -635,7 +635,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex06_streaming-asr-core-algorithms.html">← 配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

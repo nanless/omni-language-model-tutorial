@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -523,11 +523,11 @@ $$</p>
 </ol>
 <p>为了把长音频评测中的算力约束算清楚，我们可以用连续帧率与二次注意力显存预算式（<code>[T2]</code> 工程算账）直接估算不同音频时长在单卡 <code>1×A800（80 GiB HBM）</code> 下的 KV Cache 压力：</p>
 <p id="eq-33-3" class="equation-anchor">$$
-N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad M_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_h \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
+N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad \mathrm{VRAM}_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_k \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
 \tag{33-3}
 $$</p>
-<p>其中 $f_r$ 为输入大语言模型主干的有效音频帧率（<code>Hz</code>），$T_{\mathrm{audio}}$ 为单条音频时长（<code>s</code>），$N_{\mathrm{tok}}$ 为展开后的音频 Token 序列长度，$L$ 为解码器层数，$n_{\mathrm{kv}}$ 为每层 GQA 键值头数，$d_h$ 为单头维度，$b_{\mathrm{dtype}}$ 为每元素字节数（<code>A800 sm_80</code> 上 <code>BF16</code> 为 <code>2</code> 字节）。</p>
-<p>做一组纯口算即可看清长音频为何会爆显存：设 $f_r = 25\ \mathrm{Hz}$，一段 <code>1 h</code>（<code>3,600 s</code>）录音会产生 $N_{\mathrm{tok}} = 90,000$ 个音频 Token；在 <code>L = 32</code> 层、$n_{\mathrm{kv}} = 8$ 头、$d_h = 128$、<code>BF16</code>（<code>2</code> 字节）的典型 <code>7B～8B</code> 主干下，单帧 KV 占用 $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$，<code>90,000</code> 帧仅单条请求的 KV Cache 就吃掉约 <code>11.0 GiB</code>。一旦将帧率压至 <code>12.5 Hz</code> 或采用滑动窗与状态空间压缩，KV 显存立即减半，但同时必须接受 <code>80 ms</code> 级时间分辨率对快速敲击计数的天然损耗。</p>
+<p>其中 $f_r$ 为输入大语言模型主干的有效音频帧率（<code>Hz</code>），$T_{\mathrm{audio}}$ 为单条音频时长（<code>s</code>），$N_{\mathrm{tok}}$ 为展开后的音频 Token 序列长度，$L$ 为解码器层数，$n_{\mathrm{kv}}$ 为每层 GQA 键值头数，$d_k$ 为单头维度，$b_{\mathrm{dtype}}$ 为每元素字节数（<code>A800 sm_80</code> 上 <code>BF16</code> 为 <code>2</code> 字节）。</p>
+<p>做一组纯口算即可看清长音频为何会爆显存：设 $f_r = 25\ \mathrm{Hz}$，一段 <code>1 h</code>（<code>3,600 s</code>）录音会产生 $N_{\mathrm{tok}} = 90,000$ 个音频 Token；在 <code>L = 32</code> 层、$n_{\mathrm{kv}} = 8$ 头、$d_k = 128$、<code>BF16</code>（<code>2</code> 字节）的典型 <code>7B～8B</code> 主干下，单帧 KV 占用 $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$，<code>90,000</code> 帧仅单条请求的 KV Cache 就吃掉约 <code>11.0 GiB</code>。一旦将帧率压至 <code>12.5 Hz</code> 或采用滑动窗与状态空间压缩，KV 显存立即减半，但同时必须接受 <code>80 ms</code> 级时间分辨率对快速敲击计数的天然损耗。</p>
 <figure id="fig-svg_ch07_attn_dilution" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch07_attn_dilution.svg" title="点击查看原尺寸图"><img alt="图 33-5：长音频连续帧率下的注意力稀释与位置编码退化机制示意图" src="../figures/svg/svg_ch07_attn_dilution.svg" /></a><figcaption>图 33-5：长音频连续帧率下的注意力稀释与位置编码退化机制示意图</figcaption></figure>
 <p><em>图 33-5 从注意力熵增与下采样别名两方面，直观拆解了为何 <code>VoiceGiraffe</code> 与 <code>BLAB</code> 上容易同时出现“全帧率显存吃紧”和“过度池化漏掉 <code>2 s</code> 短目标”的工程两难。</em></p>
 <h3 id="sec-33-2-2">33.2.2 标志性考场精讲：OmniBench、WorldSense、OmniVideoBench 与 Video-MME（B28 / B29 / B32 / B33）</h3>
@@ -976,7 +976,7 @@ $$</p>
 <div id="q-e33-04"></div>
 
 <ol start="4">
-<li><strong><code>E33-04</code>（小时级长音频 KV Cache 显存算账）</strong>：按<a class="eq-ref" href="#eq-33-3">式 (33-3)</a>，在 $L = 32, n_{\mathrm{kv}} = 8, d_h = 128$、<code>BF16</code> 条件下，比较 <code>25 Hz</code> 与 <code>12.5 Hz</code> 两种音频帧率处理一段 <code>2 h</code> <code>BLAB</code> 录音时的单请求 KV 显存占用，并分析降帧率对 <code>Q-34</code> 敲击计数的副作用。</li>
+<li><strong><code>E33-04</code>（小时级长音频 KV Cache 显存算账）</strong>：按<a class="eq-ref" href="#eq-33-3">式 (33-3)</a>，在 $L = 32, n_{\mathrm{kv}} = 8, d_k = 128$、<code>BF16</code> 条件下，比较 <code>25 Hz</code> 与 <code>12.5 Hz</code> 两种音频帧率处理一段 <code>2 h</code> <code>BLAB</code> 录音时的单请求 KV 显存占用，并分析降帧率对 <code>Q-34</code> 敲击计数的副作用。</li>
 </ol>
 <div id="q-e33-05"></div>
 
@@ -1014,7 +1014,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="32_benchmarks-tracks-1-2-cases.html">← 第 32 章 · 音频评测基准全景（上）：赛道 1–2 的 21 大基准与 20 道真题剖析</a><a href="34_benchmarks-tracks-6-7-hardcases.html">第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

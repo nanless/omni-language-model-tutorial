@@ -401,7 +401,7 @@ This section covers extended-parameter and standalone prompts from [Chapter 6 §
 - **[`q-e06-06`](../chapters_en/06_streaming-asr-core-algorithms.md#q-e06-06) (Dual-Mode Real-Time Caption and Offline Bilingual ASR Architecture)**:
   <details><summary>Show supplementary notes</summary>
 
-  - **Real-time caption path (`< 300 ms`, zero silence hallucinations)**: Pair a strict causal `Cache-Aware FastConformer` or streaming `Zipformer` with **TDT / Pruned RNN-T** (`C_R = 0`, chunk `160–240 ms`), gated upstream by `FireRedVAD` or `Silero-VAD` four-state hysteresis and smoothed downstream by an LCP partial stabilizer. Acceptance targets: `P95 first-token latency < 300 ms` and silence hallucination rate `< 1%`.
+  - **Real-time caption path (`< 300 ms`, zero silence hallucinations)**: Pair a strict causal `Cache-Aware FastConformer` or streaming `Zipformer` with **TDT / Pruned RNN-T** ($C_{\mathrm{right}} = 0$, chunk `160–240 ms`), gated upstream by `FireRedVAD` or `Silero-VAD` four-state hysteresis and smoothed downstream by an LCP partial stabilizer. Acceptance targets: `P95 first-token latency < 300 ms` and silence hallucination rate `< 1%`.
   - **1-hour offline Chinese-English lecture path**: Segment on natural pauses (`15–25 s`) via VAD, transcribe with **`Qwen3-ASR-1.7B`** or **`Cohere Transcribe 2`** (with bilingual context correction), and align millisecond word boundaries via **`G15` CTC-Viterbi ForcedAligner**. Evaluate jointly with mixed-script **`MER`** (Chinese characters plus English words) and word-boundary offset error.
 
   </details>

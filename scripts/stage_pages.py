@@ -705,28 +705,36 @@ def render_guide_html(
     body = enhance_tables(rewrite_guide_body(body), english=(language == "en"))
     if stem == "evidence-review":
         from scripts.evidence_search import index_rows, render_search
-        v2_enabled = False
+        modern_arch_enabled = False
+        active_edition = "3.0"
         manifest_path = base_dir / "scripts" / "book_manifest.json"
         if manifest_path.is_file():
             try:
-                v2_enabled = bool(
-                    json.loads(manifest_path.read_text(encoding="utf-8")).get("v2_architecture")
-                )
+                manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+                v3_arch = manifest_data.get("v3_architecture")
+                v2_arch = manifest_data.get("v2_architecture")
+                if isinstance(v3_arch, dict) and v3_arch.get("active", True):
+                    modern_arch_enabled = True
+                    active_edition = str(v3_arch.get("edition") or "3.0").strip() or "3.0"
+                elif isinstance(v2_arch, dict) and v2_arch:
+                    modern_arch_enabled = True
+                    active_edition = str(v2_arch.get("edition") or "2.0").strip() or "2.0"
             except Exception:
-                v2_enabled = False
+                modern_arch_enabled = False
+        edition_tag = active_edition if active_edition.lower().startswith("v") else f"v{active_edition}"
         try:
             body = render_search(index_rows()) + body
         except ValueError as exc:
-            if not strict_evidence_search or v2_enabled:
+            if not strict_evidence_search or modern_arch_enabled:
                 fallback_rows = _load_static_evidence_rows(base_dir)
                 notice = (
                     '<aside class="callout callout-note" role="note">'
-                    '<p><strong>v2 溯源说明 / v2 Provenance Notice：</strong>'
-                    '当前站点采用 v2 架构重构版，正文结构与行号已全面更新；1.x 历史 '
+                    f'<p><strong>{html_escape(edition_tag)} 溯源说明 / {html_escape(edition_tag)} Provenance Notice：</strong>'
+                    f'当前站点采用 {html_escape(edition_tag)} 架构重构版，正文结构与行号已全面更新；1.x 历史 '
                     '<code>reports/claim_readings.json</code> 逐行文本锚点存在漂移，本页已自动切换为静态元数据检索模式，'
                     '完整展示 <code>reports/claim_readings.json</code>、<code>reports/paper_readings.tsv</code> 与 '
                     '<code>reports/catalog_readings.tsv</code> 中的原始溯源记录。</p>'
-                    f'<p lang="en">Running in v2 static-metadata fallback mode ({html_escape(str(exc))}).</p>'
+                    f'<p lang="en">Running in {html_escape(edition_tag)} static-metadata fallback mode ({html_escape(str(exc))}).</p>'
                     '</aside>'
                 )
                 body = notice + render_search(fallback_rows) + body

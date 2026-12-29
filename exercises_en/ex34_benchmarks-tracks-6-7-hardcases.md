@@ -181,10 +181,10 @@ Here, $\mathrm{ASR}_{\mathrm{atk}}$ denotes jailbreak attack success rate, $\mat
 
 $$
 \beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}} = 1.90, \qquad
-\mathrm{minDCF} = \min_{\tau}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\tau) + P_{\mathrm{fa}}(\tau)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
+\mathrm{minDCF} = \min_{\theta}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\theta) + P_{\mathrm{fa}}(\theta)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
 $$
 
-Here, $C_{\mathrm{miss}} = 1$ and $C_{\mathrm{fa}} = 10$ denote single-event bonafide-miss and spoof-accept costs, $\pi_{\mathrm{spf}} = 0.05$ denotes the low spoof prior, $\tau$ denotes the decision threshold, $P_{\mathrm{miss}}(\tau)$ and $P_{\mathrm{fa}}(\tau)$ denote miss and false-accept rates, and the denominator $\min(\beta_{\mathrm{dcf}}, 1) = 1$ normalizes a trivial baseline to `1.0`.
+Here, $C_{\mathrm{miss}} = 1$ and $C_{\mathrm{fa}} = 10$ denote single-event bonafide-miss and spoof-accept costs, $\pi_{\mathrm{spf}} = 0.05$ denotes the low spoof prior, $\theta$ denotes the decision threshold, $P_{\mathrm{miss}}(\theta)$ and $P_{\mathrm{fa}}(\theta)$ denote miss and false-accept rates, and the denominator $\min(\beta_{\mathrm{dcf}}, 1) = 1$ normalizes a trivial baseline to `1.0`.
 
 <details><summary>Detailed Solution and Numerical Check</summary>
 

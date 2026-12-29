@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -321,7 +321,7 @@ window.MathJax = {
 <td>§18.2.2</td>
 </tr>
 <tr>
-<td>$x[n],\ d[n],\ e[n],\ \xi_{\mathrm{Geigel}},\ \tau_{\mathrm{dtd}}$</td>
+<td>$x[n],\ d[n],\ e[n],\ \xi_{\mathrm{Geigel}},\ \theta_{\mathrm{dtd}}$</td>
 <td>扬声器远端参考、麦克风拾音、残差误差、Geigel 双讲比值与冻结门限</td>
 <td>§18.2.3</td>
 </tr>
@@ -341,7 +341,7 @@ window.MathJax = {
 <td>§18.4.2</td>
 </tr>
 <tr>
-<td>$p_{\mathrm{eot}},\ \tau_{\mathrm{end}},\ S_{\mathrm{barge}},\ D_{\mathrm{ov}},\ g_{\mathrm{onset}}$</td>
+<td>$p_{\mathrm{eot}},\ D_{\mathrm{end}},\ S_{\mathrm{barge}},\ D_{\mathrm{ov}},\ g_{\mathrm{onset}}$</td>
 <td>话轮结束概率、自适应静音窗、四维抢话打断得分、重叠时长与起音斜率</td>
 <td>§18.4.3</td>
 </tr>
@@ -561,7 +561,7 @@ $$</p>
 \rho_{\mathrm{PBFDAF}} \approx \frac{2 P B^2}{c_{\mathrm{fft}}\, B\log_2(2B) + 4 P B} \tag{18-4}
 $$</p>
 <p>式中分子对应时域每块前向与更新乘加量，分母中 $c_{\mathrm{fft}}$ 为每块 FFT/iFFT 折算系数、$4PB$ 对应 $P$ 分区复乘与累加量。代入工程典型值 $B = 64,\ P = 32$（$L = 2{,}048$）估算，分子约 <code>262k</code> 次乘加，分母仅约 <code>10k～14k</code> 次实数运算，<strong>算力直降约 <code>20×</code></strong>，且端侧延迟牢牢钉在 <strong><code>4 ms</code></strong>（单块长度 $B$），使得笔记本与手机低功耗 CPU 也能轻松常驻运行。</p>
-<p>实跑纯 NumPy 内核 <a href="../codes/kernels/g26_pbfdaf_aec_dtd.py"><code>codes/kernels/g26_pbfdaf_aec_dtd.py</code></a> 中的 <code>overlap_save_linear_conv</code> 函数，验证 <code>2B</code> 点分区 Overlap-Save 与标准时域卷积 <code>np.convolve</code> 的最大绝对误差：实测 <strong><code>overlap_save_max_err = 7.49e-16</code></strong>，达到双精度浮点机器精确等价！</p>
+<p>实跑纯 NumPy 内核 <a href="../codes/kernels/g26_pbfdaf_aec_dtd.py"><code>codes/kernels/g26_pbfdaf_aec_dtd.py</code></a> 中的 <code>overlap_save_linear_conv</code> 函数，验证 <code>2B</code> 点分区 Overlap-Save 与标准时域卷积 <code>np.convolve</code> 的最大绝对误差：实测 <code>overlap_save_max_err</code> $\lt  10^{-12}$（双精度浮点机器精度，约 <code>3 ulp</code>），达到双精度浮点机器精确等价。</p>
 <details class="tutorial-disclosure">
 <summary>[数学深潜] 为何 Overlap-Save 必须做 2B 点 FFT 并丢弃前半段？2 点极简口算演示</summary>
 <p>周期为 $N$ 的离散傅里叶变换相乘对应的是<strong>圆周卷积</strong>而非线性卷积：超出尾部 $N-1$ 的拖尾会像贪吃蛇一样绕回索引 <code>0</code> 污染头部。取 $B = 2$、输入块 $\mathbf{x} = [1, 2]$（上一块全 <code>0</code>）、滤波器 $\mathbf{h} = [1, 1]$：
@@ -581,9 +581,9 @@ $$</p>
 - <strong>第 3 步（用户突然大声插话 $s_3 = 2.0$，麦克风拾音跳至 $d_3 = 0.5 + 2.0 = 2.5$）</strong>：若不冻结步长，滤波器把全部 <code>2.5 - 0.375 = 2.125</code> 当成误差更新，单步更新得到 $w_3 = 0.375 + 0.5 \times 2.125 = \mathbf{1.4375}$——超过真实回声增益 <code>0.5</code> 近 <strong><code>3</code> 倍</strong>！等用户闭嘴后，滤波器反向往语音里注入巨大虚假回声。</p>
 <p>解决办法是配装<strong>双讲检测器（Double-Talk Detector, DTD）</strong>：只要检出近端说话人开口，立刻把步长置零（冻结权重更新，继续用冻住的健康模型减去回声），等用户停口再解冻。最经典的轻量判据是 <strong>Geigel 双讲检测</strong>（工业 AEC3 还在此基础上叠加频域归一化互相关与子带回声相干度）：</p>
 <p id="eq-18-6" class="equation-anchor">$$
-\xi_{\mathrm{Geigel}}[m] = \frac{\max_{n \in \text{blk } m} |d[n]|}{\max_{0 \le i \lt  L} |x[mB - i]| + \varepsilon} > \tau_{\mathrm{dtd}} \implies \mu[m] = 0 \tag{18-6}
+\xi_{\mathrm{Geigel}}[m] = \frac{\max_{n \in \text{blk } m} |d[n]|}{\max_{0 \le i \lt  L} |x[mB - i]| + \varepsilon} > \theta_{\mathrm{dtd}} \implies \mu[m] = 0 \tag{18-6}
 $$</p>
-<p>式中分子为当前块麦克风峰值幅度，分母为过去滤波器跨度 $L = P B$ 内的远端参考峰值幅度，$\tau_{\mathrm{dtd}}$ 为冻结门限（常见房间回声耦合增益小于 <code>0.5</code>，故常设 <code>0.50～0.65</code> 并附 <code>2</code> 块尾挂防瞬态漏冻）。回到上面 30 秒手算例，设 $\tau_{\mathrm{dtd}} = 0.65$：前 2 步单讲比值均为 $0.5 / 1.0 = 0.50 \le 0.65$，正常收敛；第 3 步用户插话时比值瞬间飙升至 $2.5 / 1.0 = \mathbf{2.50} > 0.65$，立即触发 $\mu = 0$ 冻结权重，完好守住 $w_3 = 0.375$！</p>
+<p>式中分子为当前块麦克风峰值幅度，分母为过去滤波器跨度 $L = P B$ 内的远端参考峰值幅度，$\theta_{\mathrm{dtd}}$ 为冻结门限（常见房间回声耦合增益小于 <code>0.5</code>，故常设 <code>0.50～0.65</code> 并附 <code>2</code> 块尾挂防瞬态漏冻）。回到上面 30 秒手算例，设 $\theta_{\mathrm{dtd}} = 0.65$：前 2 步单讲比值均为 $0.5 / 1.0 = 0.50 \le 0.65$，正常收敛；第 3 步用户插话时比值瞬间飙升至 $2.5 / 1.0 = \mathbf{2.50} > 0.65$，立即触发 $\mu = 0$ 冻结权重，完好守住 $w_3 = 0.375$！</p>
 <p>实跑纯 NumPy 内核 <a href="../codes/kernels/g26_pbfdaf_aec_dtd.py"><code>codes/kernels/g26_pbfdaf_aec_dtd.py</code></a> 的三阶段完整仿真（<code>B = 32, P = 2, L = 64</code>，Phase 1 单讲收敛 → Phase 2 强近端插话双讲 → Phase 3 插话结束回到单讲），结果呈现出惊人的 <strong><code>+62.54 dB</code></strong> 鸿沟：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（评测阶段（G26 确定性种子 7 实跑结果） / 开启 Geigel DTD（tau = 0.5））"><table>
 <thead>
@@ -797,9 +797,9 @@ $$</p>
 <h3 id="sec-18-4-3">18.4.3 语义 sVAD、自适应 EOT、四维打断分 $S_{\mathrm{barge}}$ 与无障碍口吃挂起</h3>
 <p>在生产系统里，把声学韵律直判（<code>VAP</code> / <code>Smart-Turn v3</code>）与上下文语义判停（<code>sVAD</code> / <code>EOU</code>）融合成综合话轮结束概率 $p_{\mathrm{eot}} = w_{\mathrm{sem}}p_{\mathrm{sem}} + w_{\mathrm{pros}}p_{\mathrm{pros}}$，再把固定静音死等替换成<strong>自适应等待窗</strong>：</p>
 <p id="eq-18-10" class="equation-anchor">$$
-\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{18-10}
+D_{\mathrm{end}}(p_{\mathrm{eot}}) = D_{\min} + \big(D_{\max} - D_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{18-10}
 $$</p>
-<p>式中 $\tau_{\min}, \tau_{\max}$ 为确信说完与明显未完时的等待上下界，$\gamma > 1$（常用 <code>1.5～2.0</code>）控制曲线下凸程度。取整数心算参数 $\tau_{\min} = 200\ \mathrm{ms},\ \tau_{\max} = 1{,}200\ \mathrm{ms},\ \gamma = 2$：当 $p_{\mathrm{eot}} = 1.0$（语法闭合且语调下落），等待窗缩至 <strong><code>200 ms</code></strong> 紧贴真人节拍；当 $p_{\mathrm{eot}} = 0.5$，平方项把它压至 <strong><code>450 ms</code></strong>（比线性插值的 <code>700 ms</code> 果断许多）；当 $p_{\mathrm{eot}} = 0.0$（说到“帮我把机票改到……”缺宾语），立即拉宽到 <strong><code>1,200 ms</code></strong> 稳稳托住思考停顿（见<a class="fig-ref" href="#fig-47">图 18-9</a>）。</p>
+<p>式中 $D_{\min}, D_{\max}$ 为确信说完与明显未完时的等待上下界，$\gamma > 1$（常用 <code>1.5～2.0</code>）控制曲线下凸程度。取整数心算参数 $D_{\min} = 200\ \mathrm{ms},\ D_{\max} = 1{,}200\ \mathrm{ms},\ \gamma = 2$：当 $p_{\mathrm{eot}} = 1.0$（语法闭合且语调下落），等待窗缩至 <strong><code>200 ms</code></strong> 紧贴真人节拍；当 $p_{\mathrm{eot}} = 0.5$，平方项把它压至 <strong><code>450 ms</code></strong>（比线性插值的 <code>700 ms</code> 果断许多）；当 $p_{\mathrm{eot}} = 0.0$（说到“帮我把机票改到……”缺宾语），立即拉宽到 <strong><code>1,200 ms</code></strong> 稳稳托住思考停顿（见<a class="fig-ref" href="#fig-47">图 18-9</a>）。</p>
 <figure id="fig-47" class="book-figure"><a class="figure-original" href="../figures/fig47_ch09_vad_vs_eot_roc.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 18-9：声学 VAD 固定静音计时与语义/韵律自适应 EOT 端点检测的 ROC 与延迟权衡曲线" src="../figures/fig47_ch09_vad_vs_eot_roc.png" /></a><figcaption>图 18-9：声学 VAD 固定静音计时与语义/韵律自适应 EOT 端点检测的 ROC 与延迟权衡曲线</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-47">图 18-9</a> 对比了固定静音计时与自适应语义/韵律 EOT 的误截断率与接话延迟权衡曲线。</em></p>
 <p>而在助手正在说话（<code>SPEAK</code>）遇到用户入麦并发声时，系统切入 <strong><code>DUAL</code> 并行观察态</strong>，先过两道廉价物理硬门控挡住非人声干扰（<strong>谐波度 $\eta_{\mathrm{harm}} \lt  0.35$</strong> 直接拦截咳嗽拍桌，<strong>近场 $\mathrm{SNR} \lt  3.0\ \mathrm{dB}$</strong> 直接拦截远场旁白），通过后用<strong>四维抢话打断得分 $S_{\mathrm{barge}}$</strong>（默认门限 <code>0.55</code>）精准分离附和与强插：</p>
@@ -1098,6 +1098,8 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-pf-106" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-106.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 18-PF-106：Delayed Streams Modeling（Zeghidour et al., 2025, arXiv:2509.08753, Fig. 1, CC BY-NC-SA 4.0 原样未改动）多流时移对齐流式 ASR 与 TTS 序列建模原图" src="../figures/papers/tier1/PF-106.png" /></a><figcaption>图 18-PF-106：Delayed Streams Modeling（Zeghidour et al., 2025, arXiv:2509.08753, Fig. 1, CC BY-NC-SA 4.0 原样未改动）多流时移对齐流式 ASR 与 TTS 序列建模原图</figcaption></figure>
+<p><em>图 18-PF-106 采编自原论文（Zeghidour et al., 2025, <code>arXiv:2509.08753</code>, Fig. 1；许可协议 <code>CC BY-NC-SA 4.0</code>，按原协议保留白底原样未改动）。上栏展示流式 ASR 中文本流相对音频流固定时移 <code>2</code> 拍并插入 <code>[pad] / [word]</code> 对齐槽，下栏展示流式 TTS 中动作流、音频流与文本流在统一物理时间栅格上的时移协同——正是下章 <code>Moshi / Kyutai</code> 原生并行双流全双工模型的统一序列建模底座。</em></p>
 <p>同时，我们在这里立下一套贯穿下两章剖析全部开源原生全双工模型与生产框架的 <strong>4 维统一分析坐标</strong>：① <strong>声学采集与时间同步节拍</strong>（<code>80 ms</code> 锁步、<code>200 ms</code> 分块、<code>1,000 ms</code> TDM 还是 <code>20 ms</code> 级联）；② <strong>听觉状态表征与主干进入方式</strong>（离散 Split-RVQ、连续编码直连还是冻结主干外挂）；③ <strong>话权决策信号与打断回滚机理</strong>（内心独白隐式切 <code>&lt;PAD&gt;</code>、三态头双缓冲翻转还是 6 队列 + <code>played_ms</code> 显式截断）；④ <strong>多阶段训练与数据配比因果</strong>（为何不能一把端到端全训）。下一章（第 19 章）将沿这四维坐标率先深度剖开原生并行双流与单流时分展平两大路线。</p>
 <hr />
 <h2 id="sec-18-6">18.6 本章自检与核心习题</h2>
@@ -1122,7 +1124,7 @@ $$</p>
 <div id="q-e18-04"></div>
 
 <ol start="4">
-<li><strong><code>E18-04</code>（双讲发散手算与 Geigel DTD 冻结验证）</strong>：设 1 抽头真实回声增益 $h = 0.4$、远端恒 $x = 1.0$、步长 $\mu = 0.5$、初值 $w_0 = 0$。手算前 2 步纯单讲后的 $w_1, w_2$；若第 3 步近端用户大声插话 $s_3 = 1.6$，分别计算关闭 DTD 时的发散权值 $w_3$ 与开启 Geigel DTD（$\tau_{\mathrm{dtd}} = 0.6$）时的冻结权值，并用 <code>g26_pbfdaf_aec_dtd.py::run_demo</code> 对拍 ERLE 差值。</li>
+<li><strong><code>E18-04</code>（双讲发散手算与 Geigel DTD 冻结验证）</strong>：设 1 抽头真实回声增益 $h = 0.4$、远端恒 $x = 1.0$、步长 $\mu = 0.5$、初值 $w_0 = 0$。手算前 2 步纯单讲后的 $w_1, w_2$；若第 3 步近端用户大声插话 $s_3 = 1.6$，分别计算关闭 DTD 时的发散权值 $w_3$ 与开启 Geigel DTD（$\theta_{\mathrm{dtd}} = 0.6$）时的冻结权值，并用 <code>g26_pbfdaf_aec_dtd.py::run_demo</code> 对拍 ERLE 差值。</li>
 </ol>
 <div id="q-e18-05"></div>
 
@@ -1132,7 +1134,7 @@ $$</p>
 <div id="q-e18-06"></div>
 
 <ol start="6">
-<li><strong><code>E18-06</code>（声学 VAD 尾挂边界与自适应 EOT 曲率手算）</strong>：若声学 VAD 帧移 $H_{\mathrm{ms}} = 16\ \mathrm{ms}$，要稳定跨过 <code>320 ms</code> 句中停顿不误切，依据<a class="eq-ref" href="#eq-18-8">式 (18-8)</a> 与 <code>±1</code> 边界原则，最小尾挂帧数 $N_{\mathrm{hang}}$ 应取多少？再设自适应 EOT 上下界 $\tau_{\min} = 180\ \mathrm{ms},\ \tau_{\max} = 1{,}180\ \mathrm{ms}$，分别对 $\gamma = 1$ 与 $\gamma = 2$ 手算 $p_{\mathrm{eot}} \in \{0.0, 0.5, 0.8, 1.0\}$ 时的等待窗长度。</li>
+<li><strong><code>E18-06</code>（声学 VAD 尾挂边界与自适应 EOT 曲率手算）</strong>：若声学 VAD 帧移 $H_{\mathrm{ms}} = 16\ \mathrm{ms}$，要稳定跨过 <code>320 ms</code> 句中停顿不误切，依据<a class="eq-ref" href="#eq-18-8">式 (18-8)</a> 与 <code>±1</code> 边界原则，最小尾挂帧数 $N_{\mathrm{hang}}$ 应取多少？再设自适应 EOT 上下界 $D_{\min} = 180\ \mathrm{ms},\ D_{\max} = 1{,}180\ \mathrm{ms}$，分别对 $\gamma = 1$ 与 $\gamma = 2$ 手算 $p_{\mathrm{eot}} \in \{0.0, 0.5, 0.8, 1.0\}$ 时的等待窗长度。</li>
 </ol>
 <div id="q-e18-07"></div>
 
@@ -1160,7 +1162,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_pluggable-speech-output-codecs.html">← 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a><a href="19_full-duplex-parallel-tdm-continuous.html">第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

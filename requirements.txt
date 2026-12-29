@@ -1,5 +1,5 @@
 # Full locked zero-GPU dependencies for CI & offline publication (figures/site/PDF).
-# For 10-second learning-only setup (exercises + 12 audible toys), install only numpy:
+# For 10-second learning-only setup (exercises + 18 audible toys), install only numpy:
 #   pip install -e .        (uses pyproject.toml core dependency: numpy>=1.26)
 # Optional extras in pyproject.toml: .[publish], .[dev], .[workshops], .[gpu-handbooks]
 numpy==2.5.3

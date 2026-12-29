@@ -35,7 +35,7 @@ $$
 
 <details><summary>展开详解与数值验算</summary>
 
-1. **实测结果**：梯度无穷范数 **`1.18e-14`**；Elo 为 **`[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`**，95% CI 宽 **`[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]`**；`#1 vs #2`（差 `109.3`）分离，`#2 vs #3`（差 `16.4`）重叠。
+1. **实测结果**：梯度无穷范数收敛至机器精度级（$< 10^{-12}$）；Elo 为 **`[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`**，95% CI 宽 **`[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]`**；`#1 vs #2`（差 `109.3`）分离，`#2 vs #3`（差 `16.4`）重叠。
 2. **正文 `q-e34-05`**：$R_A=1200, R_B=1000$ 得 $P(A\succ B) = 1/(1+10^{-0.5}) \approx \mathbf{75.97\%}$；`[1145, 1175]` 与 `[1152, 1182]` 大幅重叠不可宣称显著反超。
 
 </details>
@@ -74,7 +74,7 @@ $$
 <details><summary>展开详解与数值验算</summary>
 
 1. **解析与小样本正偏**：解析真值 $4\times(0.5^2+0.25^2)=\mathbf{1.2500}$；$n=40$ 虚高至 **`3.9252`**（正偏 `+2.6752`），$n=800$ 仍偏 `1.4647`。
-2. **外推与截断**：$1/n$ 拟合（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty=\mathbf{1.3058}$（误差压低 98% 至 **`0.0558`**）；$n=8$ 将微负特征值 **`-8.08e-16`** 截断归零，稳健输出 **`12.1162`**。
+2. **外推与截断**：$1/n$ 拟合（$R^2=\mathbf{0.9975}$）得 $\mathrm{FAD}_\infty=\mathbf{1.3058}$（误差压低 98% 至 **`0.0558`**）；$n=8$ 将微负特征值（幅值处于机器精度级 $< 10^{-12}$）截断归零，稳健输出 **`12.1162`**。
 
 </details>
 
@@ -181,10 +181,10 @@ $$
 
 $$
 \beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}} = 1.90, \qquad
-\mathrm{minDCF} = \min_{\tau}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\tau) + P_{\mathrm{fa}}(\tau)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
+\mathrm{minDCF} = \min_{\theta}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\theta) + P_{\mathrm{fa}}(\theta)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
 $$
 
-式中 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$ 为真人误拒与伪造误放单次代价，$\pi_{\mathrm{spf}} = 0.05$ 为低欺骗先验概率，$\tau$ 为判决阈值，$P_{\mathrm{miss}}(\tau), P_{\mathrm{fa}}(\tau)$ 为真人误拒率与伪造误放率，分母 $\min(\beta_{\mathrm{dcf}}, 1) = 1$ 将摆烂系统归一为 `1.0`。
+式中 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$ 为真人误拒与伪造误放单次代价，$\pi_{\mathrm{spf}} = 0.05$ 为低欺骗先验概率，$\theta$ 为判决阈值，$P_{\mathrm{miss}}(\theta), P_{\mathrm{fa}}(\theta)$ 为真人误拒率与伪造误放率，分母 $\min(\beta_{\mathrm{dcf}}, 1) = 1$ 将摆烂系统归一为 `1.0`。
 
 <details><summary>展开详解与数值验算</summary>
 

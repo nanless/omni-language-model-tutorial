@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -249,9 +249,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -1068,9 +1068,9 @@ V_{\mathrm{Ulysses}} = \frac{4\, b_a\, B\, L\, d}{P_u}\!\left(1 - \frac{1}{P_u}\
 V_{\mathrm{Ring}} = 2\, b_a\, B\, L\, d_{\mathrm{kv}}\!\left(1 - \frac{1}{P_r}\right)
 \tag{H3-2}
 $$</p>
-<p>式中 $b_a$ 为激活字节宽（BF16 为 <code>2 B</code>），$B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_h$ 为键值投影总维度，$n_{\mathrm{kv}}$ 为 GQA 键值头数，$P_u$ 与 $P_r$ 分别为机内 <code>Ulysses</code> 与机间 <code>Ring</code> 并行度。</p>
+<p>式中 $b_a$ 为激活字节宽（BF16 为 <code>2 B</code>），$B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_k$ 为键值投影总维度，$n_{\mathrm{kv}}$ 为 GQA 键值头数，$P_u$ 与 $P_r$ 分别为机内 <code>Ulysses</code> 与机间 <code>Ring</code> 并行度。</p>
 <ul>
-<li><strong><code>Ulysses</code> 核心硬约束</strong>（$n_{\mathrm{kv}} \ge P_u$）：<code>Ulysses</code> 通过 2 次 <code>All-to-All</code> 将 <code>(B, L/P_u, H, d_h)</code> 转置为 <code>(B, L, H/P_u, d_h)</code> 并直接调用原生 <code>FlashAttention varlen</code>。一旦 $P_u > n_{\mathrm{kv}}$（例如在 <code>n_kv = 4</code> 的 <code>Qwen2.5-Omni-7B</code> 上对 8 卡强开 <code>Ulysses=8</code>），会导致键值头无法整除或被迫重复广播 KV，因此机内 NVLink 严守 $P_u \le n_{\mathrm{kv}}$。</li>
+<li><strong><code>Ulysses</code> 核心硬约束</strong>（$n_{\mathrm{kv}} \ge P_u$）：<code>Ulysses</code> 通过 2 次 <code>All-to-All</code> 将 <code>(B, L/P_u, H, d_k)</code> 转置为 <code>(B, L, H/P_u, d_k)</code> 并直接调用原生 <code>FlashAttention varlen</code>。一旦 $P_u > n_{\mathrm{kv}}$（例如在 <code>n_kv = 4</code> 的 <code>Qwen2.5-Omni-7B</code> 上对 8 卡强开 <code>Ulysses=8</code>），会导致键值头无法整除或被迫重复广播 KV，因此机内 NVLink 严守 $P_u \le n_{\mathrm{kv}}$。</li>
 <li><strong><code>Ring Attention</code> + Zig-Zag 折返与 <code>USP</code> 组合</strong>：机间长序列走 <code>Ring</code>（环形异步点对点传 <code>K/V</code>，以在线 Softmax 掩盖通信），但必须采用 <strong>Zig-Zag 折返配对</strong>（卡 <code>0</code> 拿首尾块 <code>[0, 2P_r-1]</code>）消除因果下三角导致的末卡 <code>8×</code> 过载；<strong>音频 3D TMRoPE 必须在切分前按全局真实时间下标计算完毕</strong>，不要在各分片卡内从 <code>0</code> 重算。</li>
 </ul>
 <h3 id="sec-6-3">6.3 项 4～6：<code>Liger Kernel</code> 分块融合 CE、<code>DCP</code> 分布式检查点与 <code>cu_seqlens</code> Packing</h3>
@@ -1401,7 +1401,7 @@ def resume_dcp_checkpoint(model, optimizer, ckpt_dir: str) -&gt; int:
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

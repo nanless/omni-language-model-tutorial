@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -470,7 +470,7 @@ $$</p>
 <p><a id="e07-07"></a></p>
 <h3 id="h3-e07-07-qwen3-asr-1-7b-aut-encoder-an">E07-07: <code>Qwen3-ASR-1.7B</code> AuT Encoder and Thinker GQA Specimen Verification</h3>
 <p><strong>Type</strong>: T2 Derivation · Config Specimen Audit | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E07-07 --trace</code></p>
-<p><strong>Problem</strong>: Inspect <a href="../assets/configs/specimens/16_qwen3_asr_1_7b_config.json"><code>16_qwen3_asr_1_7b_config.json</code></a> to extract the AuT audio encoder depth and dimensions, Thinker LLM depth and vocabulary size, declared language count, and grouped-query attention ratio $G_{\mathrm{GQA}} = H_q / H_{kv}$.</p>
+<p><strong>Problem</strong>: Inspect <a href="../assets/configs/specimens/16_qwen3_asr_1_7b_config.json"><code>16_qwen3_asr_1_7b_config.json</code></a> to extract the AuT audio encoder depth and dimensions, Thinker LLM depth and vocabulary size, declared language count, and grouped-query attention ratio $G_{\mathrm{GQA}} = n_h / n_{\mathrm{kv}}$.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Worked Solution and Numerical Verification</summary>
 <p>AuT encoder: <code>audio_encoder_layers = 24</code>, <code>audio_d_model = 1024</code>, <code>num_mel_bins = 128</code>, and <code>audio_output_dim = 2048</code>. Thinker backbone: <code>llm_layers = 28</code>, <code>llm_hidden_size = 2048</code>, <code>vocab_size = 151936</code>, and <code>llm_gqa_ratio = 2</code>, with <strong><code>30</code></strong> declared supported languages.</p>
@@ -635,7 +635,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex06_streaming-asr-core-algorithms.html">← Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

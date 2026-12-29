@@ -346,18 +346,18 @@ Here, $k \in \{0,\dots,N-1\}$ indexes window samples, $3/8$ is the DC floor, and
 **Problem**: (1) Evaluate the YIN cumulative mean normalized difference function (CMNDF) on a period-`4` square wave and a `125 Hz` synthetic voiced signal, checking the zero valley and frequency error; (2) apply Levinson–Durbin recursion by hand to first-order autocorrelation $r = [4.0, 2.0]$ to find $a_1, k_1, E_1$; (3) verify the orthogonality error of a `13 × 13` orthonormal DCT-II matrix.
 
 $$
-d'[\tau] = \begin{cases} 1, & \tau = 0 \\ \dfrac{d[\tau]}{\frac{1}{\tau}\sum_{j=1}^{\tau} d[j]}, & \tau > 0 \end{cases}, \qquad
+d'[k_{\mathrm{lag}}] = \begin{cases} 1, & k_{\mathrm{lag}} = 0 \\ \dfrac{d[k_{\mathrm{lag}}]}{\frac{1}{k_{\mathrm{lag}}}\sum_{j=1}^{k_{\mathrm{lag}}} d[j]}, & k_{\mathrm{lag}} > 0 \end{cases}, \qquad
 k_1 = -\frac{r[1]}{r[0]}, \quad a_1 = k_1, \quad E_1 = r[0](1 - k_1^2)
 \tag{S2-8}
 $$
 
-Here, $d[\tau]$ denotes the squared difference function at lag $\tau$, $r[0]$ and $r[1]$ are zero-lag and lag-1 autocorrelations, $k_1$ is the first reflection coefficient, and $E_1$ is the residual prediction energy.
+Here, $d[k_{\mathrm{lag}}]$ denotes the squared difference function at lag $k_{\mathrm{lag}}$, $r[0]$ and $r[1]$ are zero-lag and lag-1 autocorrelations, $k_1$ is the first reflection coefficient, and $E_1$ is the residual prediction energy.
 
 <details><summary>Show reference solution and numerical check</summary>
 
 1. **YIN CMNDF and AR(1) Levinson–Durbin evaluation**: Apply Eq. `(S2-8)` to locate the CMNDF zero valley and compute the first-order linear-prediction parameters.
 2. **Exact numerical check**:
-    - **YIN pitch**: the period-`4` square wave drops to exactly `cmndf = 0.0` at $\tau = 4$; the `125 Hz` voiced signal estimates `125.004741 Hz`, an absolute error of just `0.004741 Hz`.
+    - **YIN pitch**: the period-`4` square wave drops to exactly `cmndf = 0.0` at $k_{\mathrm{lag}} = 4$; the `125 Hz` voiced signal estimates `125.004741 Hz`, an absolute error of just `0.004741 Hz`.
     - **AR(1) LPC**: substituting $r = [4, 2]$ yields $k_1 = -2/4 = -0.5$, $a_1 = -0.5$, and $E_1 = 4(1 - 0.25) = 3.0$.
     - **Orthonormal DCT-II**: $\max |\mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13}| < 10^{-12}$, reaching the double-precision `float64` orthogonality limit.
 

@@ -13,6 +13,7 @@
   "pdf_max_bytes": 52428800,
   "pdf_warn_bytes": 48234496,
   "pdf_delivery_mode": "release-manifest",
+  "pdf_release_tag": "v3.0.0",
   "chapter_soft_kb": 235,
   "chapter_hard_kb": 250,
   "quality_floors": {
@@ -433,6 +434,7 @@
     "active": true,
     "edition": "3.0",
     "pdf_distribution_mode": "github_releases",
+    "pdf_release_tag": "v3.0.0",
     "pdf_volumes": {
       "vol0_beginner_ramp": {
         "volume_code": "Vol.0",
@@ -2032,16 +2034,16 @@
       "id": "hb05",
       "file": "05_exercises_audio_and_labs.md",
       "html": "05_exercises_audio_and_labs.html",
-      "title_zh": "手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营",
-      "title_en": "HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools & 4 Workshops",
+      "title_zh": "手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营",
+      "title_en": "HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools & 5 Workshops",
       "authored": true
     },
     {
       "id": "hb06",
       "file": "06_benchmarks_errata_and_licenses.md",
       "html": "06_benchmarks_errata_and_licenses.html",
-      "title_zh": "手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账",
-      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 268-Repo Licenses",
+      "title_zh": "手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账",
+      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 278-Repo Licenses",
       "authored": true
     },
     {
@@ -2057,6 +2059,7 @@
     {
       "id": "lab01",
       "file": "assets/readme/lab/lab01_mel_rvq_codec.html",
+      "chapters": "Ch 00b / Ch 02 / Ch 17",
       "title_zh": "Lab 1 · Mel 谱与 RVQ 比特率失真实验室",
       "title_en": "Lab 1 · Mel Spectrogram & RVQ Bitrate-Distortion",
       "authored": true
@@ -2064,6 +2067,7 @@
     {
       "id": "lab02",
       "file": "assets/readme/lab/lab02_delay_pattern_tmrope.html",
+      "chapters": "Ch 12",
       "title_zh": "Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室",
       "title_en": "Lab 2 · Multi-Stream Delay Pattern & 3D TMRoPE",
       "authored": true
@@ -2071,6 +2075,7 @@
     {
       "id": "lab03",
       "file": "assets/readme/lab/lab03_flow_matching_ode.html",
+      "chapters": "Ch 35",
       "title_zh": "Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室",
       "title_en": "Lab 3 · OT-CFM Flow Matching, CFG & Few-Step Distillation",
       "authored": true
@@ -2078,6 +2083,7 @@
     {
       "id": "lab04",
       "file": "assets/readme/lab/lab04_duplex_latency_bargein.html",
+      "chapters": "Ch 18 / Ch 19 / Ch 21",
       "title_zh": "Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室",
       "title_en": "Lab 4 · Full-Duplex Barge-In, Backchannels & V2V Latency",
       "authored": true
@@ -2085,6 +2091,7 @@
     {
       "id": "lab05",
       "file": "assets/readme/lab/lab05_grpo_diffro_alignment.html",
+      "chapters": "Ch 25 / Ch 26",
       "title_zh": "Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室",
       "title_en": "Lab 5 · GRPO/GSPO, DiffRO & DuplexPO Alignment",
       "authored": true
@@ -2092,6 +2099,7 @@
     {
       "id": "lab06",
       "file": "assets/readme/lab/lab06_quantization_vram_spatial.html",
+      "chapters": "Ch 22 / Ch 37",
       "title_zh": "Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室",
       "title_en": "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Collapse",
       "authored": true
@@ -2215,8 +2223,8 @@
     {
       "id": "toy01",
       "file": "codes/toys/toy01_aliasing_stft.py",
-      "chapter": "ch00",
-      "exercise_id": "E00-04",
+      "chapter": "ch00b/ch02",
+      "exercise_id": "E02-02",
       "title_zh": "混叠怪音 + STFT 4ms vs 128ms 测不准拖尾",
       "title_en": "Aliasing Ghost Tones & STFT 4ms vs 128ms Uncertainty Smear",
       "authored": true
@@ -2224,8 +2232,8 @@
     {
       "id": "toy02",
       "file": "codes/toys/toy02_rvq_metal.py",
-      "chapter": "ch03",
-      "exercise_id": "E03-08",
+      "chapter": "ch17",
+      "exercise_id": "E17-04",
       "title_zh": "RVQ Q=1 金属电音 vs Q=4 清晰 + 160ms 硬切喀哒声",
       "title_en": "RVQ Q=1 Metallic Buzz vs Q=4 Clean & 160ms Hard-Cut Clicks",
       "authored": true
@@ -2233,8 +2241,8 @@
     {
       "id": "toy03",
       "file": "codes/toys/toy03_tonal_collapse.py",
-      "chapter": "ch03",
-      "exercise_id": "E03-03",
+      "chapter": "ch17",
+      "exercise_id": "E17-02",
       "title_zh": "语义粗量化压平普通话四声 f0",
       "title_en": "Coarse Semantic VQ Flattening Mandarin Four-Tone f0",
       "authored": true
@@ -2242,8 +2250,8 @@
     {
       "id": "toy04",
       "file": "codes/toys/toy04_ctc_collapse.py",
-      "chapter": "ch04",
-      "exercise_id": "E04-02",
+      "chapter": "ch06",
+      "exercise_id": "E06-02",
       "title_zh": "CTC 贪心塌缩 vs 前向 DP 边际和 + 静音复读幻觉",
       "title_en": "CTC Greedy Collapse vs Forward DP Marginal & Silence Loop Hallucination",
       "authored": true
@@ -2251,17 +2259,17 @@
     {
       "id": "toy05",
       "file": "codes/toys/toy05_cfg_overshoot.py",
-      "chapter": "ch05/ch08",
-      "exercise_id": "E08-05",
-      "title_zh": "OT-CFM 流匹配 CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲削波（对接第 8 章双条件 CFG 桩）",
-      "title_en": "OT-CFM CFG w=1 Muffled vs w=3 Sweet-Spot vs w=8 Overshoot Clipping (Ch 08 Dual-CFG Stub)",
+      "chapter": "ch35/ch36",
+      "exercise_id": "E36-03",
+      "title_zh": "OT-CFM 流匹配 CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲削波（对接第 36 章双条件 CFG 桩）",
+      "title_en": "OT-CFM CFG w=1 Muffled vs w=3 Sweet-Spot vs w=8 Overshoot Clipping (Ch 36 Dual-CFG Stub)",
       "authored": true
     },
     {
       "id": "toy06",
       "file": "codes/toys/toy06_delay_desync.py",
-      "chapter": "ch06",
-      "exercise_id": "E06-02",
+      "chapter": "ch12",
+      "exercise_id": "E12-02",
       "title_zh": "多流 Delay Pattern 错位重影 vs 正确阶梯延迟",
       "title_en": "Multi-Stream Delay Pattern Ghost Desync vs Causal Staircase",
       "authored": true
@@ -2269,17 +2277,17 @@
     {
       "id": "toy07",
       "file": "codes/toys/toy07_duplex_collision.py",
-      "chapter": "ch09",
-      "exercise_id": "E09-06",
-      "title_zh": "双声道全双工：式 (9-5) 动态判定回馈 HOLD vs 抢话 YIELD",
-      "title_en": "Stereo Full-Duplex: Eq. (9-5) Dynamic Backchannel HOLD vs Barge-in YIELD",
+      "chapter": "ch18",
+      "exercise_id": "E18-06",
+      "title_zh": "双声道全双工：动态判定回馈 HOLD vs 抢话 YIELD",
+      "title_en": "Stereo Full-Duplex: Dynamic Backchannel HOLD vs Barge-in YIELD",
       "authored": true
     },
     {
       "id": "toy08",
       "file": "codes/toys/toy08_data_collapse.py",
-      "chapter": "ch11",
-      "exercise_id": "E11-06",
+      "chapter": "ch23",
+      "exercise_id": "E23-06",
       "title_zh": "8 代有限样本重采样合成塌缩 vs 50% 真人兜底",
       "title_en": "8-Gen Finite-Sample Recursive Model Collapse vs 50% Real-Data Anchor",
       "authored": true
@@ -2287,8 +2295,8 @@
     {
       "id": "toy09",
       "file": "codes/toys/toy09_grpo_chanting.py",
-      "chapter": "ch13",
-      "exercise_id": "E13-01",
+      "chapter": "ch25",
+      "exercise_id": "E25-04",
       "title_zh": "GRPO 唯 WER 刷分念经 vs 韵律+KL 护栏（真实对照音频）",
       "title_en": "GRPO WER-Only Reward Hacking vs Prosody+KL Guard (Real Contrast Audio)",
       "authored": true
@@ -2296,8 +2304,8 @@
     {
       "id": "toy10",
       "file": "codes/toys/toy10_int4_vocoder_buzz.py",
-      "chapter": "ch14",
-      "exercise_id": "E14-07",
+      "chapter": "ch22",
+      "exercise_id": "E22-07",
       "title_zh": "声码器离群通道逐张量 INT4 擦音归零 vs 逐通道/FP32 尾层",
       "title_en": "Vocoder Outlier-Channel Per-Tensor INT4 Sibilant Collapse vs Per-Channel/FP32 Tail",
       "authored": true
@@ -2305,8 +2313,8 @@
     {
       "id": "toy11",
       "file": "codes/toys/toy11_spatial_comb_se.py",
-      "chapter": "ch18",
-      "exercise_id": "E18-12",
+      "chapter": "ch37",
+      "exercise_id": "E37-05",
       "title_zh": "过度降噪空洞失真（Oracle 噪声谱基线）+ 2ms 双麦梳状滤波金属腔",
       "title_en": "Over-Suppression Hollow SE (Oracle Noise PSD Baseline) & 2ms Dual-Mic Comb Barrel",
       "authored": true
@@ -2314,8 +2322,8 @@
     {
       "id": "toy12",
       "file": "codes/toys/toy12_watermark_wash.py",
-      "chapter": "ch16",
-      "exercise_id": "E16-02",
+      "chapter": "ch28",
+      "exercise_id": "E28-02",
       "title_zh": "4-Stage 神经 Codec 洗白高频水印 vs 低频潜空间脏纸盲检",
       "title_en": "4-Stage Neural Codec HF Watermark Washout vs Blind Latent Dirty-Paper Coding",
       "authored": true
@@ -2323,8 +2331,8 @@
     {
       "id": "toy13",
       "file": "codes/toys/toy13_sarcasm_audio_blind.py",
-      "chapter": "ch07",
-      "exercise_id": "E07-01",
+      "chapter": "ch11",
+      "exercise_id": "E11-01",
       "title_zh": "副语言反讽 vs Audio-Blind 纯文本失明",
       "title_en": "Paralinguistic Sarcasm vs Audio-Blind Text-Only Shortcut",
       "authored": true
@@ -2332,8 +2340,8 @@
     {
       "id": "toy14",
       "file": "codes/toys/toy14_eval_trap_norm_simr.py",
-      "chapter": "ch15",
-      "exercise_id": "E15-01",
+      "chapter": "ch31",
+      "exercise_id": "E31-01",
       "title_zh": "评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / SIM-r 染色反转",
       "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion",
       "authored": true
@@ -2341,8 +2349,8 @@
     {
       "id": "toy15",
       "file": "codes/toys/toy15_audio_zoom_and_mgrd_rl.py",
-      "chapter": "ch07/ch13",
-      "exercise_id": "E13-06",
+      "chapter": "ch15/ch26",
+      "exercise_id": "E26-02",
       "title_zh": "Audio-Zoom 12.5Hz 漏瞬态 vs 100Hz 检出 + MGRD 反事实遮音门控",
       "title_en": "Audio-Zoom 12.5Hz Miss vs 100Hz Resolve & MGRD Counterfactual Mute Gate",
       "authored": true
@@ -2350,8 +2358,8 @@
     {
       "id": "toy16",
       "file": "codes/toys/toy16_tmrope_ruler_scale.py",
-      "chapter": "ch06",
-      "exercise_id": "E06-10",
+      "chapter": "ch12",
+      "exercise_id": "E12-10",
       "title_zh": "3D TMRoPE 标尺尺度：6.40s 毫米尺 vs 112.52h 公里尺与轮次碰撞",
       "title_en": "3D TMRoPE Ruler Scale: 6.40s mm-Ruler vs 112.52h km-Ruler & Turn Collision",
       "authored": true
@@ -2359,8 +2367,8 @@
     {
       "id": "toy17",
       "file": "codes/toys/toy17_audiosae_sarsteer_defense.py",
-      "chapter": "ch07/ch16",
-      "exercise_id": "E07-16",
+      "chapter": "ch16/ch27",
+      "exercise_id": "E16-03",
       "title_zh": "AudioSAE 残差保留干预 + SARSteer 正交安全转向防误伤良性应急语音",
       "title_en": "AudioSAE Residual-Preserving Intervention & SARSteer Orthogonal Safety Defense",
       "authored": true
@@ -2368,8 +2376,8 @@
     {
       "id": "toy18",
       "file": "codes/toys/toy18_deltanet_rollback_and_transport.py",
-      "chapter": "ch06/ch09/ch14",
-      "exercise_id": "E06-16",
+      "chapter": "ch12/ch18/ch22",
+      "exercise_id": "E12-08",
       "title_zh": "DeltaNet 8 快照打断回滚 (96 MiB/路) + WebRTC vs TCP 600ms 黑洞",
       "title_en": "DeltaNet 8-Snapshot Barge-in Rollback (96 MiB/stream) & WebRTC vs TCP 600ms Blackhole",
       "authored": true

@@ -53,8 +53,8 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/11_data-engineering-and-multimodal-pretraining.html" data-site-page="11_data-engineering-and-multimodal-pretraining.html" data-i18n="backCh11">第 11 章正文</a>
-      <a href="../../../site/12_multimodal-sft-and-preference.html" data-site-page="12_multimodal-sft-and-preference.html" data-i18n="backCh12">第 12 章正文 →</a>
+      <a href="../../../site/23_data-pipelines-omni-pretraining.html" data-site-page="23_data-pipelines-omni-pretraining.html" data-i18n="backCh11">第 23 章正文</a>
+      <a href="../../../site/24_multimodal-sft-offline-preference.html" data-site-page="24_multimodal-sft-offline-preference.html" data-i18n="backCh12">第 24 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -67,9 +67,9 @@
     <h1 data-i18n="title">多域温度混合、文本回放防遗忘 ODE 与长语音 DPO / SimPO 翻号实验台</h1>
     <div class="lab-tier-row">
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch09/core/data_pretraining.py（历史目录 ch09→Ch11） · ch10/core/data_curriculum_mixer.py &amp; grpo_dpo_diffro_toy.py（ch10→Ch12–13）</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch09/core/data_pretraining.py（历史目录 ch09→Ch23） · ch10/core/data_curriculum_mixer.py &amp; grpo_dpo_diffro_toy.py（ch10→Ch24–25）</span>
     </div>
-    <p class="sub" data-i18n="intro">将第 11–12 章三套核心数学模型放入同一浏览器实验台：在线求解温度缩放多域混合（p_i ∝ D_i^(1/T_mix)）与香农有效熵、闭式文本回放防遗忘 ODE（式 12-4–12-5）与 §11.5.3 教学漂移上界，以及长语音场景下 DPO 长度偏置翻号与 SimPO 长度归一化对照。</p>
+    <p class="sub" data-i18n="intro">将第 23–24 章三套核心数学模型放入同一浏览器实验台：在线求解温度缩放多域混合（p_i ∝ D_i^(1/T_mix)）与香农有效熵、闭式文本回放防遗忘 ODE（Ch24）与 Ch23 教学漂移上界，以及长语音场景下 DPO 长度偏置翻号与 SimPO 长度归一化对照。</p>
   </header>
 
   <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
@@ -102,15 +102,15 @@
 
   <div class="tab-bar" role="tablist" aria-label="实验模块切换" data-aria-zh="实验模块切换" data-aria-en="Experiment module tabs" id="sim09Tablist">
     <button type="button" role="tab" id="tab-mix" class="tab-btn" data-tab="mix" aria-selected="true" aria-controls="panel-mix" tabindex="0">
-      <span class="t-k" data-i18n="t1k">TAB 1 · CH11 语料混合</span>
+      <span class="t-k" data-i18n="t1k">TAB 1 · CH23 语料混合</span>
       <span class="t-name" data-i18n="t1n">温度缩放 p_i ∝ D_i^(1/T_mix) 与有效熵</span>
     </button>
     <button type="button" role="tab" id="tab-replay" class="tab-btn" data-tab="replay" aria-selected="false" aria-controls="panel-replay" tabindex="-1">
-      <span class="t-k" data-i18n="t2k">TAB 2 · CH11–12 反遗忘</span>
+      <span class="t-k" data-i18n="t2k">TAB 2 · CH23–24 反遗忘</span>
       <span class="t-name" data-i18n="t2n">文本回放防遗忘 ODE 与语音税拐点</span>
     </button>
     <button type="button" role="tab" id="tab-dpo" class="tab-btn" data-tab="dpo" aria-selected="false" aria-controls="panel-dpo" tabindex="-1">
-      <span class="t-k" data-i18n="t3k">TAB 3 · CH12 离线偏好</span>
+      <span class="t-k" data-i18n="t3k">TAB 3 · CH24 离线偏好</span>
       <span class="t-name" data-i18n="t3n">长语音 DPO vs SimPO 长度偏置翻号</span>
     </button>
   </div>
@@ -204,7 +204,7 @@
   <!-- ====================================================================== -->
   <section id="panel-replay" class="tab-panel" role="tabpanel" aria-labelledby="tab-replay" hidden style="display:none">
     <h2 data-i18n="m2Head">Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E12-02）</h2>
-    <div class="analogy" data-i18n="m2Note">纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE（式 12-4–12-5）与 §11.5.3 教学漂移上界。</div>
+    <div class="analogy" data-i18n="m2Note">纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE（Ch24）与 Ch23 教学漂移上界。</div>
 
     <div class="grid-two">
       <div>
@@ -255,7 +255,7 @@
             <p class="kpi-label" data-i18n="kHarm">联合调和均值 H(ρ)</p>
             <p class="kpi-val" id="outHarm">—</p>
             <p class="kpi-sub" id="subHarm">—</p>
-            <p class="kpi-gloss" data-i18n="gHarm">§11.5.3 漂移上界随 ρ 升高单调收紧，ρ=0 且未冻结时为 ∞。</p>
+            <p class="kpi-gloss" data-i18n="gHarm">Ch23 漂移上界随 ρ 升高单调收紧，ρ=0 且未冻结时为 ∞。</p>
           </div>
         </div>
         <div id="explainReplay" class="note-box" aria-live="polite"></div>
@@ -643,15 +643,15 @@ const Sim09 = (function () {
       replayAria: "文本回放防遗忘 ODE 曲线与帕累托拐点",
       dpoAria: "DPO 与 SimPO 长度偏置翻号曲线对比",
       backHome: "← 中文课程站",
-      backCh11: "第 11 章正文",
-      backCh12: "第 12 章正文 →",
+      backCh11: "第 23 章正文",
+      backCh12: "第 24 章正文 →",
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-09",
       title: "多域温度混合、文本回放防遗忘 ODE 与长语音 DPO / SimPO 翻号实验台",
       tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
-      tierMeta: "对齐 ch09/core/data_pretraining.py（历史目录 ch09→Ch11） · ch10/core/data_curriculum_mixer.py & grpo_dpo_diffro_toy.py（ch10→Ch12–13）",
-      intro: "将第 11–12 章三套核心数学模型放入同一浏览器实验台：在线求解温度缩放多域混合（p_i ∝ D_i^(1/T_mix)）与香农有效熵、闭式文本回放防遗忘 ODE（式 12-4–12-5）与 §11.5.3 教学漂移上界，以及长语音场景下 DPO 长度偏置翻号与 SimPO 长度归一化对照。",
+      tierMeta: "对齐 ch09/core/data_pretraining.py（历史目录 ch09→Ch23） · ch10/core/data_curriculum_mixer.py & grpo_dpo_diffro_toy.py（ch10→Ch24–25）",
+      intro: "将第 23–24 章三套核心数学模型放入同一浏览器实验台：在线求解温度缩放多域混合（p_i ∝ D_i^(1/T_mix)）与香农有效熵、闭式文本回放防遗忘 ODE（Ch24）与 Ch23 教学漂移上界，以及长语音场景下 DPO 长度偏置翻号与 SimPO 长度归一化对照。",
       guideTitle: "3 步引导探索（看清多模态继续预训练与离线偏好对齐的三道数学门槛）",
       g1h: "温度 T_mix 拉起低资源域",
       g1p: "在 Tab 1 把 T_mix 从 1.0 拉到 2.0：观察占比仅 2% 的低资源语音域如何被放大 3.6× 以上而不压垮主语料。",
@@ -663,11 +663,11 @@ const Sim09 = (function () {
       ceReplayBtn: "反例 B：零文本回放 ρ_txt=0（语音税灾难遗忘）",
       ceDpoBtn: "反例 C：2× 长语音 DPO 翻号（Δ=-1.84 < 0）",
       btnReset: "恢复默认",
-      t1k: "TAB 1 · CH11 语料混合",
+      t1k: "TAB 1 · CH23 语料混合",
       t1n: "温度缩放 p_i ∝ D_i^(1/T_mix) 与有效熵",
-      t2k: "TAB 2 · CH11–12 反遗忘",
+      t2k: "TAB 2 · CH23–24 反遗忘",
       t2n: "文本回放防遗忘 ODE 与语音税拐点",
-      t3k: "TAB 3 · CH12 离线偏好",
+      t3k: "TAB 3 · CH24 离线偏好",
       t3n: "长语音 DPO vs SimPO 长度偏置翻号",
       m1Head: "Tab 1 / 温度缩放多域混合 p_i ∝ D_i^(1/T_mix) 与有效香农熵（对齐 fig55a）",
       m1Note: "自然语料分布严重长尾（如 50 : 25 : 15 : 8 : 2）。按自然比例采样（T_mix=1）会饿死低资源语音域；强行均匀采样（T_mix→∞）又会反复背诵小语料导致过拟合。温度缩放是对数空间下的平滑折中。",
@@ -688,7 +688,7 @@ const Sim09 = (function () {
       thScaled: "缩放后占比 p_i",
       thMult: "相对过采样倍率",
       m2Head: "Tab 2 / 文本回放防遗忘 ODE 与“语音税”帕累托拐点（对齐 fig55b / E12-02）",
-      m2Note: "纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE（式 12-4–12-5）与 §11.5.3 教学漂移上界。",
+      m2Note: "纯音频继续预训练（ρ_txt=0）会快速拉高语音能力，却把文本推理准确率从 78% 拖向 30% 下界（“语音税”）。本面板在线求解闭式两态松弛 ODE（Ch24）与 Ch23 教学漂移上界。",
       lblRho: "文本回放比例 ρ_txt",
       hintRho: "默认 S=1000 步下，调和均值 H(ρ) 峰值在 ρ*=0.55（70.86%）。",
       lblSteps: "继续预训练步数 S",
@@ -698,7 +698,7 @@ const Sim09 = (function () {
       kAudAcc: "音频能力习得",
       gAudAcc: "a_aud(S) = 0.86 × (1 - exp(-γ_a(1-ρ)S))。",
       kHarm: "联合调和均值 H(ρ)",
-      gHarm: "§11.5.3 漂移上界随 ρ 升高单调收紧，ρ=0 且未冻结时为 ∞。",
+      gHarm: "Ch23 漂移上界随 ρ 升高单调收紧，ρ=0 且未冻结时为 ∞。",
       capReplay: "(2a) 步数 s ∈ [0, S] 文本保留 vs 音频习得 ODE 轨迹 与 (2b) ρ_txt 帕累托曲线与最优拐点 ρ*",
       m3Head: "Tab 3 / 长语音 DPO vs SimPO 长度偏置翻号实时算例（对齐 E12 / grpo_dpo_diffro_toy.py）",
       m3Note: "语音帧长动辄数百步：一条更有表现力的好回答 y_w 往往比仓促敷衍的差回答 y_l 长 2 倍。即使 y_w 的逐 token 质量明显更高（-1.10 > -1.35），未归一化序列求和仍会让原始似然和偏移参考下的 DPO 边际翻负，反向惩罚好回答！",
@@ -728,15 +728,15 @@ const Sim09 = (function () {
       replayAria: "Text-replay anti-forgetting ODE trajectory and Pareto knee",
       dpoAria: "DPO vs SimPO length-bias margin sign-flip comparison",
       backHome: "← English Site",
-      backCh11: "Chapter 11 Text",
-      backCh12: "Chapter 12 Text →",
+      backCh11: "Chapter 23 Text",
+      backCh12: "Chapter 24 Text →",
       themeDark: "Dark",
       themeLight: "Light",
       kicker: "OMNI & SPEECH LM · TIER A MATH KERNEL SIM-09",
       title: "Temperature Domain Mixing, Text-Replay Anti-Forgetting ODE & Long-Speech DPO vs. SimPO",
       tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
-      tierMeta: "Matches ch09/core/data_pretraining.py (legacy dir ch09→Ch11) · ch10/core/data_curriculum_mixer.py & grpo_dpo_diffro_toy.py (ch10→Ch12–13)",
-      intro: "Unifies three Chapter 11–12 mathematical kernels in one offline workbench: log-stabilized temperature-scaled domain mixing (p_i ~ D_i^(1/T_mix)) & Shannon entropy, closed-form text-replay anti-forgetting ODE (Eqs. 12-4–12-5) with §11.5.3 analytical drift bound, and real-time long-speech DPO vs. SimPO length-bias sign-flip arithmetic.",
+      tierMeta: "Matches ch09/core/data_pretraining.py (legacy dir ch09→Ch23) · ch10/core/data_curriculum_mixer.py & grpo_dpo_diffro_toy.py (ch10→Ch24–25)",
+      intro: "Unifies three Chapter 23–24 mathematical kernels in one offline workbench: log-stabilized temperature-scaled domain mixing (p_i ~ D_i^(1/T_mix)) & Shannon entropy, closed-form text-replay anti-forgetting ODE (Ch24) with Ch23 analytical drift bound, and real-time long-speech DPO vs. SimPO length-bias sign-flip arithmetic.",
       guideTitle: "3-Step Guided Discovery (Three Math Bottlenecks in Omni Pretraining & Preference Alignment)",
       g1h: "Lift Low-Resource Domains with T_mix",
       g1p: "In Tab 1, move T_mix from 1.0 to 2.0 and watch the 2% low-resource speech slice gain >3.6x share without starving the text backbone.",
@@ -748,11 +748,11 @@ const Sim09 = (function () {
       ceReplayBtn: "Counterexample B: Zero Text Replay rho_txt=0 (Voice-Tax Crash)",
       ceDpoBtn: "Counterexample C: 2x Long Speech DPO Sign Flip (Margin = -1.84)",
       btnReset: "Reset",
-      t1k: "TAB 1 · CH11 DATA MIXING",
+      t1k: "TAB 1 · CH23 DATA MIXING",
       t1n: "Temperature Scaling p_i ~ D_i^(1/T_mix) & Entropy",
-      t2k: "TAB 2 · CH11–12 REPLAY ODE",
+      t2k: "TAB 2 · CH23–24 REPLAY ODE",
       t2n: "Text-Replay Anti-Forgetting & Voice-Tax Knee",
-      t3k: "TAB 3 · CH12 PREFERENCE",
+      t3k: "TAB 3 · CH24 PREFERENCE",
       t3n: "Long-Speech DPO vs. SimPO Length Bias",
       m1Head: "Tab 1 / Temperature-Scaled Multi-Domain Mixing p_i ~ D_i^(1/T_mix) & Shannon Entropy (Fig. 55a)",
       m1Note: "Raw multimodal corpora are heavily skewed (e.g. 50:25:15:8:2). Natural sampling (T_mix=1) starves rare audio domains; uniform sampling (T_mix->inf) overfits tiny slices. Temperature scaling smoothly interpolates in log space.",
@@ -773,7 +773,7 @@ const Sim09 = (function () {
       thScaled: "Scaled Share p_i",
       thMult: "Relative Oversample",
       m2Head: "Tab 2 / Text-Replay Anti-Forgetting ODE & Voice-Tax Pareto Knee (Fig. 55b / E12-02)",
-      m2Note: "Audio-only continual pretraining (rho_txt=0) lifts speech accuracy quickly while pulling text reasoning from 78% toward the 30% floor (Voice Tax). Solves the exact closed-form two-state relaxation ODE (Eqs. 12-4–12-5) and §11.5.3 analytical drift bound.",
+      m2Note: "Audio-only continual pretraining (rho_txt=0) lifts speech accuracy quickly while pulling text reasoning from 78% toward the 30% floor (Voice Tax). Solves the exact closed-form two-state relaxation ODE (Ch24) and Ch23 analytical drift bound.",
       lblRho: "Text Replay Ratio rho_txt",
       hintRho: "At default S=1000 steps, harmonic mean H(rho) peaks at rho*=0.55 (70.86%).",
       lblSteps: "Continual Pretraining Steps S",
@@ -783,7 +783,7 @@ const Sim09 = (function () {
       kAudAcc: "Audio Acquisition",
       gAudAcc: "a_aud(S) = 0.86 * (1 - exp(-gamma_a*(1-rho)*S)).",
       kHarm: "Joint Harmonic H(rho)",
-      gHarm: "§11.5.3 drift bound tightens monotonically with rho; unbounded (inf) at rho=0 unfrozen.",
+      gHarm: "Ch23 drift bound tightens monotonically with rho; unbounded (inf) at rho=0 unfrozen.",
       capReplay: "(2a) Step-Wise Text Retention vs. Audio Growth ODE & (2b) Replay Pareto Knee rho*",
       m3Head: "Tab 3 / Long-Speech DPO vs. SimPO Length-Bias Sign Flip (E12 / grpo_dpo_diffro_toy.py)",
       m3Note: "Expressive speech spans hundreds of codec frames: a natural winning reply y_w is often 2x longer than a rushed losing reply y_l. Even with better per-token log-prob (-1.10 > -1.35), unnormalized sums flip raw gap and skewed-ref DPO negative!",
@@ -1346,11 +1346,11 @@ const Sim09 = (function () {
     const exRep = document.getElementById("explainReplay");
     exRep.className = (!state.freezeBackbone && rep.rho < 0.05) ? "note-box alert" : "note-box";
     exRep.textContent = state.freezeBackbone
-      ? (zh ? `冻结骨干模式（μ_iso=∞，对应 Stage 1/3 或 MoLoRA 路由冻结）：文本准确率严格锁定 78.00%（零语音税），§11.5.3 漂移上界恒为 0.0000。`
-            : `Frozen backbone mode (mu_iso=inf, Stage 1/3 or MoLoRA): text accuracy stays locked at 78.00% (zero voice tax) with §11.5.3 drift bound identically 0.0000.`)
+      ? (zh ? `冻结骨干模式（μ_iso=∞，对应 Stage 1/3 或 MoLoRA 路由冻结）：文本准确率严格锁定 78.00%（零语音税），Ch23 漂移上界恒为 0.0000。`
+            : `Frozen backbone mode (mu_iso=inf, Stage 1/3 or MoLoRA): text accuracy stays locked at 78.00% (zero voice tax) with Ch23 drift bound identically 0.0000.`)
       : (rep.rho < 0.05
-        ? (zh ? `灾难性遗忘警示（ρ_txt=${rep.rho.toFixed(2)}）：缺少文本回放锚定，S=${state.nSteps} 步后文本准确率暴跌 ${(rep.voiceTaxDrop * 100).toFixed(2)} 个百分点，§11.5.3 漂移上界发散为 ${boundTxt}。`
-              : `Catastrophic forgetting alert (rho_txt=${rep.rho.toFixed(2)}): without text replay, text accuracy drops ${(rep.voiceTaxDrop * 100).toFixed(2)} pp after ${state.nSteps} steps (§11.5.3 drift bound = ${boundTxt}).`)
+        ? (zh ? `灾难性遗忘警示（ρ_txt=${rep.rho.toFixed(2)}）：缺少文本回放锚定，S=${state.nSteps} 步后文本准确率暴跌 ${(rep.voiceTaxDrop * 100).toFixed(2)} 个百分点，Ch23 漂移上界发散为 ${boundTxt}。`
+              : `Catastrophic forgetting alert (rho_txt=${rep.rho.toFixed(2)}): without text replay, text accuracy drops ${(rep.voiceTaxDrop * 100).toFixed(2)} pp after ${state.nSteps} steps (Ch23 drift bound = ${boundTxt}).`)
         : (zh ? `当前 ρ_txt=${rep.rho.toFixed(2)}，文本保留 ${(rep.textAcc * 100).toFixed(2)}%，音频习得 ${(rep.audioAcc * 100).toFixed(2)}%，联合调和均值 ${(rep.jointHarmonic * 100).toFixed(2)}%（当前 S=${state.nSteps} 最优拐点 ρ*=${sweep.optimalReplayRatio.toFixed(2)}，峰值 ${(sweep.optimalJointHarmonic * 100).toFixed(2)}%）。`
               : `At rho_txt=${rep.rho.toFixed(2)}, text=${(rep.textAcc * 100).toFixed(2)}%, audio=${(rep.audioAcc * 100).toFixed(2)}%, harmonic H=${(rep.jointHarmonic * 100).toFixed(2)}% (optimal knee rho*=${sweep.optimalReplayRatio.toFixed(2)}, peak ${(sweep.optimalJointHarmonic * 100).toFixed(2)}%).`));
 
@@ -1379,11 +1379,11 @@ const Sim09 = (function () {
 
     setRichParagraphs(document.getElementById("mathBody"), zh ? [
       [{ b: "• Tab 1 · 温度缩放多域混合：" }, { code: "p_i(T_mix) = exp((ln D_i - max_j ln D_j) / T_mix) / Σ_k exp((ln D_k - max_j ln D_j) / T_mix)" }, "，有效香农熵 ", { code: "H(p) = -Σ p_i ln p_i" }, "，有效域数 ", { code: "N_eff = exp(H)" }, "（与 ", { code: "data_curriculum_mixer.temperature_scaled_mix" }, " 逐位一致）。"],
-      [{ b: "• Tab 2 · 文本回放防遗忘 ODE（式 12-4–12-5）与 §11.5.3 教学漂移上界：" }, { code: "r_txt(S) = r_eq + (1 - r_eq)·exp(-(λ_f + λ_r)S)" }, "，", { code: "a_aud(S) = 0.86·(1 - exp(-γ_a(1 - ρ)S))" }, "，", { code: "ΔL_txt <= ((1 - ρ)ḡ²) / (ρκ_rep + μ_iso) + β_anc D_KL (1 - ρ)" }, "（与 ", { code: "data_pretraining.text_replay_pareto_and_bound" }, " 误差 ≤ 1e-12）。"],
+      [{ b: "• Tab 2 · 文本回放防遗忘 ODE（Ch24）与 Ch23 教学漂移上界：" }, { code: "r_txt(S) = r_eq + (1 - r_eq)·exp(-(λ_f + λ_r)S)" }, "，", { code: "a_aud(S) = 0.86·(1 - exp(-γ_a(1 - ρ)S))" }, "，", { code: "ΔL_txt <= ((1 - ρ)ḡ²) / (ρκ_rep + μ_iso) + β_anc D_KL (1 - ρ)" }, "（与 ", { code: "data_pretraining.text_replay_pareto_and_bound" }, " 误差 ≤ 1e-12）。"],
       [{ b: "• Tab 3 · DPO vs SimPO 长度偏置：" }, { code: "Δ_DPO = β_DPO [(log π(y_w) - log π_ref(y_w)) - (log π(y_l) - log π_ref(y_l))]" }, "；", { code: "Δ_SimPO = (β_SimPO/|y_w|) log π(y_w) - (β_SimPO/|y_l|) log π(y_l) - γ_SimPO" }, "，损失 ", { code: "L = softplus(-Δ)" }, "（与 ", { code: "grpo_dpo_diffro_toy.dpo_duration_bias_demo" }, " 误差 ≤ 1e-12）。"]
     ] : [
       [{ b: "• Tab 1 · Temperature-Scaled Domain Mixing: " }, { code: "p_i(T_mix) = exp((ln D_i - max ln D) / T_mix) / Z" }, ", Shannon entropy ", { code: "H(p) = -sum p_i ln p_i" }, ", effective domains ", { code: "N_eff = exp(H)" }, " (exact match to ", { code: "data_curriculum_mixer.temperature_scaled_mix" }, ")."],
-      [{ b: "• Tab 2 · Text-Replay Anti-Forgetting ODE (Eqs. 12-4–12-5) & §11.5.3 Drift Bound: " }, { code: "r_txt(S) = r_eq + (1 - r_eq)*exp(-(lam_f + lam_r)*S)" }, ", ", { code: "a_aud(S) = 0.86*(1 - exp(-gamma_a*(1-rho)*S))" }, ", ", { code: "Delta L_txt <= ((1-rho)*g^2)/(rho*kappa_rep + mu_iso) + beta_anc*KL*(1-rho)" }, " (matches ", { code: "data_pretraining.text_replay_pareto_and_bound" }, " within 1e-12)."],
+      [{ b: "• Tab 2 · Text-Replay Anti-Forgetting ODE (Ch24) & Ch23 Drift Bound: " }, { code: "r_txt(S) = r_eq + (1 - r_eq)*exp(-(lam_f + lam_r)*S)" }, ", ", { code: "a_aud(S) = 0.86*(1 - exp(-gamma_a*(1-rho)*S))" }, ", ", { code: "Delta L_txt <= ((1-rho)*g^2)/(rho*kappa_rep + mu_iso) + beta_anc*KL*(1-rho)" }, " (matches ", { code: "data_pretraining.text_replay_pareto_and_bound" }, " within 1e-12)."],
       [{ b: "• Tab 3 · DPO vs. SimPO Length Bias: " }, { code: "Delta_DPO = beta_DPO*((log pi_w - log ref_w) - (log pi_l - log ref_l))" }, "; ", { code: "Delta_SimPO = (beta_SimPO/|y_w|)log pi_w - (beta_SimPO/|y_l|)log pi_l - gamma" }, ", ", { code: "L = softplus(-Delta)" }, " (matches ", { code: "grpo_dpo_diffro_toy.dpo_duration_bias_demo" }, " within 1e-12)."]
     ]);
 

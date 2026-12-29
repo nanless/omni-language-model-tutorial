@@ -91,7 +91,7 @@
 
 <a id="omni-mini-14d"></a>
 
-> **两周紧凑贯通指针（Omni-Mini 9 站动手路线）**：如果只有 14 天冲刺时间，可只沿全书 9 个核心纯 NumPy 动手站逐站推进——依次串联 **Vol.0**（`00a` 原型与 `toy 01 / 02`）、**Vol.1**（[第 1 章](01_problem-definition.md)速率显存账、[第 2 章](02_audio-io-physics-classical-features.md)时频特征、[第 3 章](03_front-end-enhancement-aec-kws-vad.md)前端门控、[第 4 章](04_continuous-audio-encoders-alignment.md)连续编码器、[第 6 章](06_streaming-asr-core-algorithms.md)流式解码）、**Vol.2**（多流主干与反讽推理）、**Vol.3**（流式发声、全双工打断与部署）、**Vol.4**（微调回放与对齐）以及 **Vol.5**（帧移 RTF 与四层许可签收），直接衔接 **Vol.8** `HB-07` 综合实战。
+> **两周紧凑贯通指针（Omni-Mini 动手路线）**：如果只有 14 天冲刺时间，可只沿全书 9 个核心动手站逐站推进，衔接 6 站独立脚本 `codes/omni_mini/`——依次串联 **Vol.0**（`00a` 原型与 `toy 01 / 02`）、**Vol.1**（[第 1 章](01_problem-definition.md)速率显存账、[第 2 章](02_audio-io-physics-classical-features.md)时频特征、[第 3 章](03_front-end-enhancement-aec-kws-vad.md)前端门控、[第 4 章](04_continuous-audio-encoders-alignment.md)连续编码器、[第 6 章](06_streaming-asr-core-algorithms.md)流式解码）、**Vol.2**（多流主干与反讽推理）、**Vol.3**（流式发声、全双工打断与部署）、**Vol.4**（微调回放与对齐）以及 **Vol.5**（帧移 RTF 与四层许可签收），直接衔接 **Vol.8** `HB-07` 综合实战。
 
 ---
 

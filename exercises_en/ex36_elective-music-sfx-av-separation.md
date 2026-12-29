@@ -8,7 +8,7 @@
 
 ## Exercise Index and CLI Reproducibility Map
 
-> **CLI Compatibility Mapping Note**: In the table below, all `E08-*` identifiers bound to `E36-01`–`E36-11` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the frozen physical baseline suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while every hand derivation matches `q-e36-01`–`q-e36-11` one-to-one.
+> **CLI Compatibility Mapping Note**: In the table below, all `E08-*` identifiers bound to `E36-01`–`E36-11` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the reference regression suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while every hand derivation matches `q-e36-01`–`q-e36-11` one-to-one.
 
 | Exercise | Tier / Type | CLI ID | Chapter Anchor and Verification Core |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 
 ---
 
-> **CLI Compatibility Note (`E36-01`–`E36-11`)**: The CLI compatibility readings for the 11 exercises below come from the frozen physical baseline suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while every hand derivation matches `q-e36-01`–`q-e36-11` one-to-one.
+> **CLI Compatibility Note (`E36-01`–`E36-11`)**: The CLI compatibility readings for the 11 exercises below come from the reference regression suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while every hand derivation matches `q-e36-01`–`q-e36-11` one-to-one.
 
 <a id="e36-01"></a>
 
@@ -43,7 +43,7 @@ Here, $\mathbf{Y}$ denotes the residual output, $\boldsymbol{\alpha}_1$ and $\bo
 
 1. **Deadlock and fix**: Writing bare $\boldsymbol{\gamma}_1 \odot \mathrm{LN}(\mathbf{X})$ yields all-zero activations at step 0, forcing $\mathrm{Attn}(\mathbf{0})=\mathbf{0}$ alongside $\boldsymbol{\alpha}_1=\mathbf{0}$ in a mutual zero-gradient deadlock. Rewriting the modulation as $(\mathbf{1}+\boldsymbol{\gamma}_1)\odot\mathrm{LN}(\mathbf{X})+\boldsymbol{\beta}_1$ keeps step-0 activations nonzero and immediately activates $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1$.
 2. **Hand check**: Since $\mathrm{LN}([2,6]^\top)=[-1,+1]^\top$, we obtain $\mathbf{H}_1 = [1.25,0.75]^\top\odot[-1,1]^\top + [1,-1]^\top = \mathbf{[-0.25, -0.25]^\top}$.
-3. **CLI compatibility reading (`E08-01`, frozen baseline suite)**: Identity mapping error is `0.0`, Jacobian error is `1.40e-10`, activation perturbation is `1.7913`, and first-step gate gradient is `0.4108`.
+3. **CLI compatibility reading (`E08-01`, reference regression suite)**: Identity mapping error is `0.0`, Jacobian error is `1.40e-10`, activation perturbation is `1.7913`, and first-step gate gradient is `0.4108`.
 
 </details>
 
@@ -65,7 +65,7 @@ Here, $\alpha_\tau$ and $\sigma_\tau$ denote trigonometric schedule coefficients
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Singularity-free gain**: Because $\alpha_\tau^2+\sigma_\tau^2\equiv 1$, the rotation matrix inverse equals its transpose with no division. At $\tau=0.01$, $\alpha_{0.01}=\mathbf{0.015707}$ and $\sigma_{0.01}=\mathbf{0.999877}$: $\epsilon$-prediction amplifies error by **`63.66×`**, whereas `v`-prediction stays bounded at **`0.9999×`**.
-2. **CLI compatibility reading (`E08-03`, frozen baseline suite)**: OT-CFM achieves tortuosity `1.0`, curvature `0.0`, and 1-step Euler error `0.0`; curved VP has curvature `0.4624`, 4-step Euler error `0.2895`, and 16-step midpoint error `0.00139`.
+2. **CLI compatibility reading (`E08-03`, reference regression suite)**: OT-CFM achieves tortuosity `1.0`, curvature `0.0`, and 1-step Euler error `0.0`; curved VP has curvature `0.4624`, 4-step Euler error `0.2895`, and 16-step midpoint error `0.00139`.
 
 </details>
 
@@ -87,7 +87,7 @@ Here, $\mathbf{c}_1$ and $\mathbf{c}_2$ denote sequentially applied conditions, 
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Non-commutative counterexample**: Take $\mathbf{v}(\varnothing,\varnothing)=[0,0]^\top$, $\mathbf{v}(\mathbf{c}_{\mathrm{vid}},\varnothing)=[2,0]^\top$, $\mathbf{v}(\varnothing,\mathbf{c}_{\mathrm{txt}})=[1,1]^\top$, and $\mathbf{v}(\mathbf{c}_{\mathrm{vid}},\mathbf{c}_{\mathrm{txt}})=[3,2]^\top$ with weights $(4, 2)$. Video-first outputs **`[10, 4]`**, whereas text-first outputs **`[8, 6]`**, confirming that the temporal-anchor condition must come first.
-2. **CLI compatibility reading (`E08-05`, frozen baseline suite)**: Telescoping error is $< 10^{-12}$, unguided recovery error is $< 10^{-12}$, and dual-condition NFE ratio is `1.5×`. Sweeping $w_2=1/3/6/10$ yields clipping distances `0.0 / 0.3360 / 2.8083 / 6.3790`, requiring $w_1+w_2 \le 9$.
+2. **CLI compatibility reading (`E08-05`, reference regression suite)**: Telescoping error is $< 10^{-12}$, unguided recovery error is $< 10^{-12}$, and dual-condition NFE ratio is `1.5×`. Sweeping $w_2=1/3/6/10$ yields clipping distances `0.0 / 0.3360 / 2.8083 / 6.3790`, requiring $w_1+w_2 \le 9$.
 
 </details>
 
@@ -110,7 +110,7 @@ Here, $\mathbf{p}=h_\phi(\mathbf{h}_t^{(l)})$ denotes the projected latent vecto
 
 1. **Matched-noise mechanism**: At $\tau=0.3$, generated regions carry `70%` noise; hard-pasting noise-free context creates an abrupt variance step that vocoders turn into boundary pops. Known context must be noised synchronously via $(1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_{\mathrm{known}}$.
 2. **Tangent orthogonality and layer choice**: Applying the quotient rule yields the tangent-space projector, whose inner product with $\mathbf{p}$ vanishes identically (purely directional update). Because semantic teachers lack sharp high-frequency transients, attaching `REPA` to the final DiT layer dulls transients; it belongs on early-to-middle (`1/3`) layers and is dropped at inference.
-3. **CLI compatibility reading (`E08-08`, frozen baseline suite)**: Four-minute step totals across the four tiers are `48,000 / 5,160 / 3,000 / 1,200`; 96-bar open-loop drift is `276.43 ms` theoretical (`262.61 ms` measured), compressed to `12.33 ms` by hybrid chunked DiT.
+3. **CLI compatibility reading (`E08-08`, reference regression suite)**: Four-minute step totals across the four tiers are `48,000 / 5,160 / 3,000 / 1,200`; 96-bar open-loop drift is `276.43 ms` theoretical (`262.61 ms` measured), compressed to `12.33 ms` by hybrid chunked DiT.
 
 </details>
 
@@ -133,7 +133,7 @@ Here, $D=240\ \mathrm{s}$ denotes song duration, $f_r$ and $Q_{\mathrm{eff}}$ de
 
 1. **Four-tier step budgets**: `MusicGen 50 Hz × 4` requires **`48,000`** steps, `Stable Audio 2 21.5 Hz` requires **`5,160`**, `HeartCodec 12.5 Hz` requires **`3,000`**, and `DiffRhythm 2 5 Hz` requires **`1,200`**.
 2. **Bars `48` and `96` RMS drift**: At $b=48$, $\sqrt{120^2 + 48 \times 196} = \mathbf{154.30\ \mathrm{ms}}$ (`96.99 ms` unbiased). At $b=96$, $\sqrt{240^2 + 96 \times 196} = \mathbf{276.43\ \mathrm{ms}}$ (`137.17 ms` unbiased).
-3. **CLI compatibility reading (`E08-09`, frozen baseline suite)**: At `160 BPM`, 32nd-note spacing is `46.875 ms`; 8 notes fall into `5` frames at `12.5 Hz` (`37.5%` collision rate), and symbolic major-triad semitone intervals match `[4, 7]` exactly.
+3. **CLI compatibility reading (`E08-09`, reference regression suite)**: At `160 BPM`, 32nd-note spacing is `46.875 ms`; 8 notes fall into `5` frames at `12.5 Hz` (`37.5%` collision rate), and symbolic major-triad semitone intervals match `[4, 7]` exactly.
 
 </details>
 
@@ -156,7 +156,7 @@ Here, $\Delta t_{32}$ denotes 32nd-note spacing in milliseconds, $M$ and $S$ den
 
 1. **Collision rate**: At `180 BPM`, $\Delta t_{32} = \mathbf{41.667\ \mathrm{ms}}$. On a `12.5 Hz` grid (`80 ms` bins), floor-binning as in `E08-09` places 8 notes into `4` bins (**`50.0%`** collision; nearest rounding uses `5` bins, or `37.5%`). On a `25 Hz` grid (`40 ms` bins), $41.667 > 40$ assigns all 8 notes to distinct frames (**`0.0%`** collision).
 2. **Out-of-phase kick summing**: Original energy is $|L|^2+|R|^2=2$, transforming to $M=0$ and $S=\sqrt{2}$. High-passing the side channel below `120 Hz` ($\tilde{S}=0$) collapses energy to **`0`**, confirming complete cancellation on mono playback.
-3. **CLI compatibility reading (`E08-10`, frozen baseline suite)**: Sub-frame audiovisual cross-correlation achieves max estimation error `0.0112 ms` and cleanly flags `-80 ms` and `+200 ms` violations.
+3. **CLI compatibility reading (`E08-10`, reference regression suite)**: Sub-frame audiovisual cross-correlation achieves max estimation error `0.0112 ms` and cleanly flags `-80 ms` and `+200 ms` violations.
 
 </details>
 
@@ -179,7 +179,7 @@ Here, $k^*$ denotes the discrete peak index, $\delta^*$ is the sub-frame offset,
 
 1. **Missed failures**: The ITU-R acceptance window is `[-125, +45] ms`. A symmetric threshold $|\Delta_{\mathrm{AV}}|\le 100\ \mathrm{ms}$ lets **`(+45, +100] ms` audio-early failures** slip through while falsely rejecting valid mildly lagging clips in `[-125, -100) ms`.
 2. **Sub-frame calculation**: $\delta^* = (0.78-0.88)/[2(0.78-1.88+0.88)] = -0.10/(-0.44) = \mathbf{+0.2273}$ frames. Multiplying by `10 ms` gives $\hat{\Delta}_{\mathrm{AV}} = \mathbf{+22.27\ \mathrm{ms}}$, safely inside the window.
-3. **CLI compatibility reading (`E08-12`, frozen baseline suite)**: Identical-distribution FAD is $< 10^{-12}$, shifted-sample FAD is `0.46`, and matched vs. mismatched CLAP cosines are `+0.9947 / -0.1940`.
+3. **CLI compatibility reading (`E08-12`, reference regression suite)**: Identical-distribution FAD is $< 10^{-12}$, shifted-sample FAD is `0.46`, and matched vs. mismatched CLAP cosines are `+0.9947 / -0.1940`.
 
 </details>
 
@@ -202,7 +202,7 @@ Here, $r_v$ and $r_a$ denote video and audio frame rates, $\theta_j^{(\mathrm{vi
 
 1. **Scaling and phase lock**: The scale factor is $r_v/r_a = 24/12.5 = \mathbf{1.92}$. At $3.5\ \mathrm{s}$, video index is `84` and audio index is `43.75`; scaling maps audio to $43.75 \times 1.92 = \mathbf{84.0}$, giving exact phase difference **`0.0 rad`**.
 2. **Audio Sink mechanism**: Adding a fixed zero-value slot $\mathbf{v}_{\mathrm{sink}}=\mathbf{0}$ keeps $\exp(s_{\mathrm{sink}})$ in the Softmax denominator so weights still sum to `1`, while draining excess cross-modal attention mass during silence or black frames to suppress output norm.
-3. **CLI compatibility reading (`E08-13`, frozen baseline suite)**: `SAM Audio` uses `1,920×` compression, `40 ms` frames, `[25, 256]` shape for `1 s`, and `0.0` unpack error; 16-step midpoint (`32 NFE`) achieves RMSE `0.000571`, reducing 4-step Euler error (`0.021608`) by `37.8×`.
+3. **CLI compatibility reading (`E08-13`, reference regression suite)**: `SAM Audio` uses `1,920×` compression, `40 ms` frames, `[25, 256]` shape for `1 s`, and `0.0` unpack error; 16-step midpoint (`32 NFE`) achieves RMSE `0.000571`, reducing 4-step Euler error (`0.021608`) by `37.8×`.
 
 </details>
 
@@ -225,7 +225,7 @@ Here, $D=4\ \mathrm{s}$ denotes clip duration, $f_v$ and $f_a$ denote video and 
 
 1. **Token imbalance**: $N_v = (4 \times 24 / 8) \times 448 = \mathbf{5{,}376}$ and $N_a = 4 \times 25 = \mathbf{100}$, a ratio of **`53.76 : 1`**. Without $\lambda_a > 1$, audio contributes under `2%` of total gradient norm and gets drowned out by video.
 2. **`SAM Audio` shape and NFE**: `4.0 s` at `25 Hz` produces `100` frames; concatenating dual noisy stems (`256d`), mixture (`128d`), visual mask (`64d`), and span prompt (`16d`) gives **`(100, 464)`**. A 16-step midpoint solver takes `32 NFE` per candidate, totaling **`128 NFE`** for `Best-of-4`.
-3. **CLI compatibility reading (`E08-14`, frozen baseline suite)**: Scale-invariance error is `0.0 dB`, conservation projection lowers relative residual error from `0.0985` to $< 10^{-12}$, and target SI-SDR reaches `16.618 dB` (`+15.611 dB` gain).
+3. **CLI compatibility reading (`E08-14`, reference regression suite)**: Scale-invariance error is `0.0 dB`, conservation projection lowers relative residual error from `0.0985` to $< 10^{-12}$, and target SI-SDR reaches `16.618 dB` (`+15.611 dB` gain).
 
 </details>
 
@@ -248,7 +248,7 @@ Here, $e_{\mathrm{cons}} = y - (\hat{s}_{\mathrm{tgt}}+\hat{s}_{\mathrm{res}})$ 
 
 1. **Four-point `500 Hz` phase trap**: One period lasts `2.0 ms`; sampling every `0.5 ms` yields $\mathbf{s}=[1,0,-1,0]$. A quarter-cycle shift of only **`0.5 ms`** produces $\hat{\mathbf{s}}=[0,1,0,-1]$, zeroing the inner product and collapsing SI-SDR to $-\infty\ \mathrm{dB}$.
 2. **Optimality of equal splitting**: The gap is $e_{\mathrm{cons}} = 12 - 8 = \mathbf{4}$. Adding `2` to each stem yields target **`7`** and residual **`5`**, attaining the unique minimum squared edit cost $2^2+2^2 = \mathbf{8}$ in Eq. `(S36-10)`.
-3. **CLI compatibility reading (`E08-15`, frozen baseline suite)**: `3 s` at `25 Hz` gives `75` frames with `30` active frames (`40%`), and four-stream concatenation equals `464d` exactly.
+3. **CLI compatibility reading (`E08-15`, reference regression suite)**: `3 s` at `25 Hz` gives `75` frames with `30` active frames (`40%`), and four-stream concatenation equals `464d` exactly.
 
 </details>
 
@@ -269,7 +269,7 @@ Here, $\rho$ denotes judge correlation with human perception, $\sigma_Q$ is sing
 
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
-1. **Inflection and judge mismatch**: Going from `k=1` to `k=8` lifts the extreme-value factor from `0` to **`1.42`** (`E08-16` frozen baseline suite measures `+2.902 dB`). Doubling compute to `k=16` (`512 NFE`) adds only **`+0.35`** (to `1.77`), sharply lowering efficiency. At $\sigma_Q=2\ \mathrm{dB}$ and `k=8`, $\rho=0.85$ yields **`+2.41 dB`**, whereas a mismatched judge at $\rho=0.05$ collapses to **`+0.14 dB`** (`17×` drop; the uncorrelated `E08-16` baseline measures just `+0.291 dB`).
+1. **Inflection and judge mismatch**: Going from `k=1` to `k=8` lifts the extreme-value factor from `0` to **`1.42`** (`E08-16` reference regression suite measures `+2.902 dB`). Doubling compute to `k=16` (`512 NFE`) adds only **`+0.35`** (to `1.77`), sharply lowering efficiency. At $\sigma_Q=2\ \mathrm{dB}$ and `k=8`, $\rho=0.85$ yields **`+2.41 dB`**, whereas a mismatched judge at $\rho=0.05$ collapses to **`+0.14 dB`** (`17×` drop; the uncorrelated `E08-16` baseline measures just `+0.291 dB`).
 2. **Unsuitable for live calls**: `Best-of-8` requires non-causal full-clip encoding, `256 NFE`, and reranking, violating both the `50 ms` latency budget and strict causality; live call enhancement requires causal array or low-latency front ends.
 
 </details>

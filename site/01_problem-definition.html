@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -245,9 +245,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -339,8 +339,8 @@ window.MathJax = {
 <li><strong>音频语言模型（ALM / LALM）</strong>：面向广义声学域 $\mathcal{A}$ 的理解（$\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，如 Qwen2-Audio、Audio Flamingo 3，见卷二第 10～11 章）或生成模型（$\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM、MusicGen，见卷六第 36 章），理解类多为离线回合制。</li>
 <li><strong>语音语言模型（SLM / SpeechLM）</strong>：聚焦人类口语 $\mathcal{S}$，绕开显式纯文本中转。参照 Arora 等人（<code>arXiv:2504.08528</code>）与 Cui 等人（<code>arXiv:2410.03751</code>），含纯语音模型 $\mathcal{S} \to \mathcal{S}$（GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（Spirit-LM、GLM-4-Voice，见卷二第 12 章）。</li>
 <li><strong>口语对话模型（SDM）</strong>：面向实时多轮交互，显式建模停顿、回馈词与打断。<strong>半双工 SDM</strong> 轮流听说（LLaMA-Omni）；<strong>全双工 SDM</strong> 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（Moshi、PersonaPlex，见卷三第 18 章）。</li>
-<li><strong>全模态语言模型（OLM / Omni-MLLM）</strong>：单一架构原生接收至少三种模态（如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$）并原生输出至少两种模态（典型为流式文本与语音），开源代表如 Qwen3/3.5-Omni、MiniCPM-o 4.5（见卷二第 12～13 章），闭源契约与压测基线见 <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>。</li>
-<li><strong>语音智能体（Voice Agent）</strong>：任务闭环的系统级应用（Negi 等人，<code>arXiv:2609.30798</code>）。无论内核采用级联编排（LiveKit、Pipecat）还是原生语音接口，上线须组合实时传输、回声消除、打断状态机、外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与状态回滚（见卷三第 19～20 章）。</li>
+<li><strong>全模态语言模型（OLM / Omni-MLLM）</strong>：单一架构原生接收至少三种模态（如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$）并原生输出至少两种模态（典型为流式文本与语音），开源代表如 Qwen3/3.5-Omni、MiniCPM-o 4.5（见卷二第 12～14 章），闭源契约与压测基线见 <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>。</li>
+<li><strong>语音智能体（Voice Agent）</strong>：任务闭环的系统级应用（Negi 等人，<code>arXiv:2609.30798</code>）。无论内核采用级联编排（LiveKit、Pipecat）还是原生语音接口，上线须组合实时传输、回声消除、打断状态机、外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与状态回滚（见卷三第 21 章）。</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（系统类别 / 输入模态域）"><table>
 <thead>
@@ -558,12 +558,12 @@ $$</p>
 <p>其中 $N = f_r D$ 是送入自注意力层的序列步数，$d_{\mathrm{model}}$ 是主干隐藏维度（7B～8B 模型常见 <code>4,096</code>），$C_{\mathrm{attn}}$ 是单层稠密自注意力的浮点运算量。若主干改用局部滑动窗口或混合线性注意力，长序列复杂度可由二次降为线性。拿 <code>10 min</code> 音频（$d_{\mathrm{model}} = 4{,}096$）核算：<code>100 Hz</code> 对数梅尔谱（<code>60,000</code> 帧）单层耗费 <code>58,982 GFLOPs</code>；压到 <code>50 Hz</code> 降为 <code>1/4</code>；压到 <code>12.5 Hz</code>（<code>7,500</code> 步）则整整缩小 <strong><code>64×</code></strong> 至 <code>922 GFLOPs</code>，同时也回落到前馈网络与注意力的算力拐点 $N \sim 6 d_{\mathrm{model}} \approx 24{,}576$ 步以下，不再被二次项拖垮。</p>
 <p>再核对<strong>流式 KV 缓存显存</strong>。把 32 层因果 Transformer 想象成一座 32 层档案楼：为了在生成新一步时不重复计算历史特征，每一层都要为历史每一步留下一对定长便签——用于检索匹配的 <strong>Key</strong> 与承载内容的 <strong>Value</strong>。借助分组查询注意力（GQA，让多个查询头共享同一组键值头），总 KV 缓存字节数等于七个维度的连乘：</p>
 <p id="eq-1-5" class="equation-anchor">$$
-M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]
+\mathrm{VRAM}_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B n_{\mathrm{kv}} N d_k b_{\mathrm{elem}} \quad [\mathrm{bytes}]
 \tag{1-5}
 $$</p>
-<p>其中常数 <code>2</code> 表示 Key 与 Value 各存一份，$L_{\mathrm{lyr}}$ 是解码器层数，$B$ 是并发对话路数，$H_{\mathrm{kv}}$ 是每层实际缓存的键值头数，$N$ 是累计上下文步数，$d_h$ 是单头维度，$b_{\mathrm{elem}}$ 是单元素精度字节数（FP16/BF16 取 <code>2 B</code>，INT8 取 <code>1 B</code>），$M_{\mathrm{KV}}$ 严格按二进制 <code>1,024</code> 进位换算为 <code>KiB / MiB / GiB</code>。</p>
+<p>其中常数 <code>2</code> 表示 Key 与 Value 各存一份，$L_{\mathrm{lyr}}$ 是解码器层数，$B$ 是并发对话路数，$n_{\mathrm{kv}}$ 是每层实际缓存的键值头数，$N$ 是累计上下文步数，$d_k$ 是单头维度，$b_{\mathrm{elem}}$ 是单元素精度字节数（FP16/BF16 取 <code>2 B</code>，INT8 取 <code>1 B</code>），$\mathrm{VRAM}_{\mathrm{KV}}$ 严格按二进制 <code>1,024</code> 进位换算为 <code>KiB / MiB / GiB</code>。</p>
 <blockquote>
-<p><strong>15 秒手算（记住 <code>128 KiB/token</code> 黄金单价）</strong>：取主流 7B～8B FP16 主干配置 $L_{\mathrm{lyr}} = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2\ \mathrm{B}$。</p>
+<p><strong>15 秒手算（记住 <code>128 KiB/token</code> 黄金单价）</strong>：取主流 7B～8B FP16 主干配置 $L_{\mathrm{lyr}} = 32, B = 1, n_{\mathrm{kv}} = 8, d_k = 128, b_{\mathrm{elem}} = 2\ \mathrm{B}$。</p>
 <ul>
 <li><strong>单步显存单价</strong>：$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB/token}}$（等价于<strong>每 8 步恰好占 <code>1 MiB</code></strong>，极易心算）；</li>
 <li><strong>10 分钟对话对照</strong>：<code>4 tok/s</code> 文本（<code>2,400</code> 步）仅占 <code>300.0 MiB</code>；<code>12.5 Hz</code> 语音时间步（<code>7,500</code> 步）占 <strong><code>937.5 MiB</code></strong>；<code>50 Hz</code> SSL 特征（<code>30,000</code> 步）占 <strong><code>3.66 GiB</code></strong>；而 <code>600 tok/s</code> 展平 EnCodec（<code>360,000</code> 步）飙升至 <strong><code>43.95 GiB</code></strong>，仅 KV 缓存本身就击穿单张 <code>24 GiB</code> 消费级显卡；</li>
@@ -668,7 +668,7 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-1-3-3">1.3.3 Case-01：同一批真实语音在六大范式中的横切走查</h3>
-<p>把同一批受控真实录音送进六条管线，最能看清它们在真实业务中的行为分叉。请调低音量试听三组同源样本：同句反讽对照 <a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">sarcasm_zh_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio>（<code>3.14 s</code>、$f_0 = 139\ \mathrm{Hz}$）对比 <a href="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">sarcasm_zh_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">请使用上方 WAV 链接下载。</audio>（<code>1.22 s</code>、$f_0 = 303\ \mathrm{Hz}$）；同句情绪对照 <a href="../assets/audio/v2/scenes/emo_same_text_neutral.wav">emo_same_text_neutral.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_neutral.wav" src="../assets/audio/v2/scenes/emo_same_text_neutral.wav">请使用上方 WAV 链接下载。</audio>（<code>3.24 s</code>）对比 <a href="../assets/audio/v2/scenes/emo_same_text_angry.wav">emo_same_text_angry.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_angry.wav" src="../assets/audio/v2/scenes/emo_same_text_angry.wav">请使用上方 WAV 链接下载。</audio>（<code>2.09 s</code>）；咖啡馆渐进含噪对照 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio>（干净）、<a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">请使用上方 WAV 链接下载。</audio>（<code>+10 dB</code>）与 <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">请使用上方 WAV 链接下载。</audio>（<code>+5 dB</code>）。</p>
+<p>把同一批受控真实录音送进六条管线，最能看清它们在真实业务中的行为分叉。请调低音量试听三组同源样本：同句反讽对照 <a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">sarcasm_zh_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio>（<code>3.14 s</code>、$f_0 = 139\ \mathrm{Hz}$）对比 <a href="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">sarcasm_zh_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">请使用上方 WAV 链接下载。</audio>（<code>1.22 s</code>、$f_0 = 303\ \mathrm{Hz}$）；同句情绪对照 <a href="../assets/audio/v2/scenes/emo_same_text_neutral.wav">emo_same_text_neutral.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_neutral.wav" src="../assets/audio/v2/scenes/emo_same_text_neutral.wav">请使用上方 WAV 链接下载。</audio>（<code>3.24 s</code>）对比 <a href="../assets/audio/v2/scenes/emo_same_text_angry.wav">emo_same_text_angry.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_angry.wav" src="../assets/audio/v2/scenes/emo_same_text_angry.wav">请使用上方 WAV 链接下载。</audio>（<code>2.09 s</code>）；咖啡馆渐进含噪对照 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio>（干净）、<a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">请使用上方 WAV 链接下载。</audio>（<code>+10 dB</code>）与 <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">请使用上方 WAV 链接下载。</audio>（<code>+5 dB</code>）。同时可对照全书跨卷双语真声基准锚点（分组 <code>golden_bundle</code>，共享导出增益 <code>0.961442</code>）：中文双语者多句连续朗读 <a href="../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg">golden_zh_multi.ogg</a><audio class="audio-sample" controls preload="none" aria-label="golden_zh_multi.ogg" src="../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg">请使用上方 OGG 音频链接下载。</audio>（<code>7.21 s</code>，Public Domain Mark 1.0）与英文双人轻混响会议对话 <a href="../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg">golden_en_meeting.ogg</a><audio class="audio-sample" controls preload="none" aria-label="golden_en_meeting.ogg" src="../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg">请使用上方 OGG 音频链接下载。</audio>（<code>7.21 s</code>，含轻度混响与轮转重叠），直观感受多语者长语流跨范式流转时的速率与副语言保真差异。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（架构范式 / 输入主干信号）"><table>
 <thead>
 <tr>
@@ -733,36 +733,36 @@ $$</p>
 <h2 id="sec-1-4">1.4 实时性度量、级联信息瓶颈与“语音税”现象</h2>
 <p>把语音大模型送上真实通话，必须同时过三道硬关：实时吞吐与延迟构成的<strong>时间墙</strong>、纯文本窄门造成的<strong>信息漏斗</strong>，以及“听清了字却智力骤降”构成的<strong>语音税墙</strong>。</p>
 <h3 id="sec-1-4-1">1.4.1 帧移归一化 RTF、窗长陷阱与因果首包延迟</h3>
-<p>把流式推理想象成匀速传送带：每隔帧移 $T_{\mathrm{hop}}$ 送来一块新音频，单步计算耗墙钟时间 $T_{\mathrm{proc}}$。只要处理慢于到达，未算完的帧就会在队列里越堆越高，因此衡量可持续实时的<strong>唯一合法分母是新增帧移时长 $T_{\mathrm{hop}}$</strong>：</p>
+<p>把流式推理想象成匀速传送带：每隔帧移 $D_{\mathrm{hop}}$ 送来一块新音频，单步计算耗墙钟时间 $T_{\mathrm{proc}}$。只要处理慢于到达，未算完的帧就会在队列里越堆越高，因此衡量可持续实时的<strong>唯一合法分母是新增帧移时长 $D_{\mathrm{hop}}$</strong>：</p>
 <p id="eq-1-6" class="equation-anchor">$$
 \begin{aligned}
-\mathrm{RTF} &= \frac{T_{\mathrm{proc}}}{T_{\mathrm{hop}}}, \\
-\mathrm{RTFx} &= \frac{1}{\mathrm{RTF}} = \frac{T_{\mathrm{hop}}}{T_{\mathrm{proc}}}
+\mathrm{RTF} &= \frac{T_{\mathrm{proc}}}{D_{\mathrm{hop}}}, \\
+\mathrm{RTFx} &= \frac{1}{\mathrm{RTF}} = \frac{D_{\mathrm{hop}}}{T_{\mathrm{proc}}}
 \end{aligned}
 \tag{1-6}
 $$</p>
-<p>其中 $T_{\mathrm{hop}} > 0$ 是相邻两步推进的新增帧移（<code>ms</code>），$T_{\mathrm{proc}}$ 是单步墙钟耗时（<code>ms</code>），$\mathrm{RTF}$ 是实时因子（可持续须 $\le 1$，生产多路并发常留 $\le 0.5$），$\mathrm{RTFx}$ 是实时吞吐倍率（须 $\ge 1\times$）。</p>
-<p>工程报告中最隐蔽的误算，是错拿重叠分帧的<strong>分析窗长</strong> $T_{\mathrm{win}}$ 作分母去算虚假 $\mathrm{RTF}_{\mathrm{fake}} = T_{\mathrm{proc}} / T_{\mathrm{win}}$。只要窗有重叠（$T_{\mathrm{win}} > T_{\mathrm{hop}}$），就会系统性低估负载并掩盖队列积压：</p>
+<p>其中 $D_{\mathrm{hop}} > 0$ 是相邻两步推进的新增帧移（<code>ms</code>），$T_{\mathrm{proc}}$ 是单步墙钟耗时（<code>ms</code>），$\mathrm{RTF}$ 是实时因子（可持续须 $\le 1$，生产多路并发常留 $\le 0.5$），$\mathrm{RTFx}$ 是实时吞吐倍率（须 $\ge 1\times$）。</p>
+<p>工程报告中最隐蔽的误算，是错拿重叠分帧的<strong>分析窗长</strong> $D_{\mathrm{win}}$ 作分母去算虚假 $\mathrm{RTF}_{\mathrm{fake}} = T_{\mathrm{proc}} / D_{\mathrm{win}}$。只要窗有重叠（$D_{\mathrm{win}} > D_{\mathrm{hop}}$），就会系统性低估负载并掩盖队列积压：</p>
 <p id="eq-1-7" class="equation-anchor">$$
 \begin{aligned}
-\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} &= \frac{T_{\mathrm{win}}}{T_{\mathrm{hop}}}, \\
+\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} &= \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}, \\
 \Delta_{\mathrm{q}}(D) &= D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right)
 \end{aligned}
 \tag{1-7}
 $$</p>
-<p>其中 $T_{\mathrm{win}}$ 是单帧分析窗时长，$D$ 是持续推流时长（<code>s</code>），$\Delta_{\mathrm{q}}(D)$ 是推流 $D$ 秒后累计不可消除的队列滞后。</p>
+<p>其中 $D_{\mathrm{win}}$ 是单帧分析窗时长，$D$ 是持续推流时长（<code>s</code>），$\Delta_{\mathrm{q}}(D)$ 是推流 $D$ 秒后累计不可消除的队列滞后。</p>
 <blockquote>
-<p><strong>15 秒手算（窗长陷阱与波动排班）</strong>：设 <code>16 kHz</code> 前端 $T_{\mathrm{win}} = 25\ \mathrm{ms}$、$T_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按帧移算，$\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1$（无法实时），推流 <code>60 s</code> 积压 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 滞后；错除 <code>25 ms</code> 窗长则算出假象 $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} \lt  1$，把负载低估 <strong><code>2.5×</code></strong>。反过来，若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间交替，平均负载 $\overline{\mathrm{RTF}} = 0.95 \le 1$，队列只在 <code>0</code> 与 <code>5 ms</code> 间有界循环而不发散。</p>
+<p><strong>15 秒手算（窗长陷阱与波动排班）</strong>：设 <code>16 kHz</code> 前端 $D_{\mathrm{win}} = 25\ \mathrm{ms}$、$D_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按帧移算，$\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1$（无法实时），推流 <code>60 s</code> 积压 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 滞后；错除 <code>25 ms</code> 窗长则算出假象 $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} \lt  1$，把负载低估 <strong><code>2.5×</code></strong>。反过来，若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间交替，平均负载 $\overline{\mathrm{RTF}} = 0.95 \le 1$，队列只在 <code>0</code> 与 <code>5 ms</code> 间有界循环而不发散。</p>
 </blockquote>
 <p>此外，流式系统必须分清 <strong><code>streaming</code></strong> 与 <strong><code>strictly causal</code></strong>（仅前瞻帧数 $N_{\mathrm{look}} = 0$ 才称严格因果），稳态算法延迟与首包延迟下界为：</p>
 <p id="eq-1-8" class="equation-anchor">$$
 \begin{aligned}
-L_{\mathrm{alg}} &= (1 + N_{\mathrm{look}})\, T_{\mathrm{hop}}, \\
+L_{\mathrm{alg}} &= (1 + N_{\mathrm{look}})\, D_{\mathrm{hop}}, \\
 L_{\mathrm{TTFA}} &= L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}
 \end{aligned}
 \tag{1-8}
 $$</p>
-<p>其中 $N_{\mathrm{look}} \ge 0$ 是未来前瞻帧数，$T_{\mathrm{hop}}$ 是稳态帧移，$L_{\mathrm{net}}$ 是双程网络加抖动缓冲，$L_{\mathrm{alg}}$ 与 $L_{\mathrm{TTFA}}$ 分别是纯算法与端到端首包延迟下界。对 <code>12.5 Hz</code> 系统（$T_{\mathrm{hop}} = 80\ \mathrm{ms}$、$T_{\mathrm{proc}} = 35\ \mathrm{ms}$、$L_{\mathrm{net}} = 60\ \mathrm{ms}$），严格因果总 TTFA 为 <strong><code>175 ms</code></strong>；加 <code>3</code> 帧前瞻后多耗 <code>240 ms</code>，总 TTFA 跳涨至 <strong><code>415 ms</code></strong>（冷启动第 0 帧不补零还须多等 $T_{\mathrm{win}} - T_{\mathrm{hop}}$）。</p>
+<p>其中 $N_{\mathrm{look}} \ge 0$ 是未来前瞻帧数，$D_{\mathrm{hop}}$ 是稳态帧移，$L_{\mathrm{net}}$ 是双程网络加抖动缓冲，$L_{\mathrm{alg}}$ 与 $L_{\mathrm{TTFA}}$ 分别是纯算法与端到端首包延迟下界。对 <code>12.5 Hz</code> 系统（$D_{\mathrm{hop}} = 80\ \mathrm{ms}$、$T_{\mathrm{proc}} = 35\ \mathrm{ms}$、$L_{\mathrm{net}} = 60\ \mathrm{ms}$），严格因果总 TTFA 为 <strong><code>175 ms</code></strong>；加 <code>3</code> 帧前瞻后多耗 <code>240 ms</code>，总 TTFA 跳涨至 <strong><code>415 ms</code></strong>（冷启动第 0 帧不补零还须多等 $D_{\mathrm{win}} - D_{\mathrm{hop}}$）。</p>
 <h3 id="sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</h3>
 <p>Stivers 等人（2009）跨十种语言发现，人类自然话轮停顿集中在 <strong><code>200 ms</code></strong>；Levinson（2016）指出人脑组织开口需超 <code>600 ms</code>，全靠提前约 <code>400 ms</code> 边听边预判起跑才卡住 <code>200 ms</code>。反观范式 A 级联管线，五段耗时串行相加：</p>
 <p id="eq-1-9" class="equation-anchor">$$
@@ -902,7 +902,7 @@ $$</p>
 <ol>
 <li><strong>禁止跨听测面板直接比较绝对 MOS 分</strong>：不同评委与播放条件会使绝对 MOS 漂移 <code>0.3–0.6</code> 分，仅允许同组盲听、CMOS 或 MUSHRA 附置信区间对比。</li>
 <li><strong>代理指标不等同于真人盲听</strong>：<code>UTMOS</code>、<code>FAD</code> 与 <code>Whisper</code> 或音频大模型裁判仅作辅助筛选；音色相似度须区分 <code>SIM-o</code> 与 <code>SIM-r</code>，并防文本归一化口径漂移。</li>
-<li><strong>严格区分 <code>streaming</code>、<code>strictly causal</code> 与实测实时</strong>：须披露前瞻帧数 $N_{\mathrm{look}}$、硬件型号、并发路数与按<strong>帧移时长 $T_{\mathrm{hop}}$</strong> 归一化的 <code>RTF</code>。</li>
+<li><strong>严格区分 <code>streaming</code>、<code>strictly causal</code> 与实测实时</strong>：须披露前瞻帧数 $N_{\mathrm{look}}$、硬件型号、并发路数与按<strong>帧移时长 $D_{\mathrm{hop}}$</strong> 归一化的 <code>RTF</code>。</li>
 <li><strong>伪影探针强制核查</strong>：降噪、量化与低码率编解码须同步核验叹息、四声基频 $f_0$ 与高频齿擦音畸变。</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（核心标尺与优劣方向 / 物理含义与典型区间）"><table>
@@ -921,8 +921,8 @@ $$</p>
 </tr>
 <tr>
 <td><strong><code>RTF</code>（帧移口径）与 <code>RTFx</code></strong>（$\downarrow$ / $\uparrow$）</td>
-<td>$T_{\mathrm{proc}} / T_{\mathrm{hop}}$；可持续 <code>&lt;= 1.0</code>，生产 <code>&lt;= 0.5</code></td>
-<td>错除窗长 $T_{\mathrm{win}}$ 掩盖积压，或隐瞒 $N_{\mathrm{look}} > 0$</td>
+<td>$T_{\mathrm{proc}} / D_{\mathrm{hop}}$；可持续 <code>&lt;= 1.0</code>，生产 <code>&lt;= 0.5</code></td>
+<td>错除窗长 $D_{\mathrm{win}}$ 掩盖积压，或隐瞒 $N_{\mathrm{look}} > 0$</td>
 </tr>
 <tr>
 <td><strong><code>MOS / CMOS</code> 对比 <code>UTMOS</code></strong>（$\uparrow$）</td>
@@ -996,11 +996,11 @@ $$</p>
 </ol>
 <p><a id="q-e01-02"></a></p>
 <ol start="2">
-<li><strong>核心题 2（对应 <code>E01-06</code> · GQA KV 显存预算）</strong>：对 <code>32</code> 层、$H_{\mathrm{kv}} = 8$、$d_h = 128$、FP16（<code>2 B</code>）单路推理主干，按<a class="eq-ref" href="#eq-1-5">式 (1-5)</a> 与二进制单位计算单 token KV 缓存单价、<code>10 min</code> 音频在 <code>4 tok/s / 12.5 Hz / 50 Hz / 600 tok/s</code> 下的显存占用，以及纯 KV 预算 <code>24 GiB</code> 在 <code>12.5 Hz</code> 与 <code>600 tok/s</code> 下的最长续航分钟数。</li>
+<li><strong>核心题 2（对应 <code>E01-06</code> · GQA KV 显存预算）</strong>：对 <code>32</code> 层、$n_{\mathrm{kv}} = 8$、$d_k = 128$、FP16（<code>2 B</code>）单路推理主干，按<a class="eq-ref" href="#eq-1-5">式 (1-5)</a> 与二进制单位计算单 token KV 缓存单价、<code>10 min</code> 音频在 <code>4 tok/s / 12.5 Hz / 50 Hz / 600 tok/s</code> 下的显存占用，以及纯 KV 预算 <code>24 GiB</code> 在 <code>12.5 Hz</code> 与 <code>600 tok/s</code> 下的最长续航分钟数。</li>
 </ol>
 <p><a id="q-e01-03"></a></p>
 <ol start="3">
-<li><strong>核心题 3（对应 <code>E01-08</code> · 帧移 RTF 与窗长陷阱）</strong>：流式前端分析窗 $T_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $T_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测单步耗时 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 与<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 分别求真实 $\mathrm{RTF}_{\mathrm{true}}$、误除窗长的虚假 $\mathrm{RTF}_{\mathrm{fake}}$、低估倍数与 <code>60 s</code> 累计队列滞后；再检验若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间周期交替，排队延迟是否发散。</li>
+<li><strong>核心题 3（对应 <code>E01-08</code> · 帧移 RTF 与窗长陷阱）</strong>：流式前端分析窗 $D_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测单步耗时 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 与<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 分别求真实 $\mathrm{RTF}_{\mathrm{true}}$、误除窗长的虚假 $\mathrm{RTF}_{\mathrm{fake}}$、低估倍数与 <code>60 s</code> 累计队列滞后；再检验若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间周期交替，排队延迟是否发散。</li>
 </ol>
 <p><a id="q-e01-04"></a></p>
 <ol start="4">
@@ -1048,7 +1048,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00c_audio-llm-interfaces-metrics.html">← 音频进入大语言模型的接口机制、三类架构路线、核心度量尺与 20 问索引</a><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

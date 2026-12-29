@@ -16,13 +16,13 @@
     "retired_acronyms_count": 6
   },
   "stats": {
-    "total_verified_ids": 897,
-    "cited_in_scanned_docs": 544,
+    "total_verified_ids": 898,
+    "cited_in_scanned_docs": 627,
     "from_reference_titles_catalog": 832,
     "pre_registered_r11_r14_2026": 31,
-    "scanned_markdown_files": 120,
+    "scanned_markdown_files": 212,
     "excluded_files": [],
-    "allowlist_total": 897
+    "allowlist_total": 898
   },
   "verified_ids": {
     "1211.3711": {
@@ -3753,6 +3753,16 @@
       ],
       "cited_in_docs": true,
       "title": "Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models"
+    },
+    "2503.10522": {
+      "title": "AudioX: Diffusion Transformer for Anything-to-Audio Generation",
+      "sources": [
+        "sources_lock_c3_55",
+        "reports_benchmark_sources",
+        "docs_benchmark_sources"
+      ],
+      "cited_in_docs": true,
+      "verified_date": "2026-12-29"
     },
     "2503.11197": {
       "sources": [

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>快速上手：零 GPU 环境、首个音频原型与五档硬件显存账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -233,9 +233,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -474,29 +474,29 @@ print(f&quot;SR={sr} Hz | ch={ch} | dur={len(mono)/sr:.2f} s | RMS={rms_dbfs:.2f
 <p>硬件厂商在包装盒和云控制台上常标称十进制 GB（如 <code>12 GB</code>、<code>24 GB</code>、<code>80 GB</code>），但操作系统与显卡驱动实际按二进制 GiB 分配显存，标称 <code>12 GB</code>、<code>24 GB</code>、<code>80 GB</code> 在二进制口径下分别约为 <code>11.18 GiB</code>、<code>22.35 GiB</code>、<code>74.51 GiB</code>（部分数据中心卡标称 <code>80 GB HBM</code> 实际可用接近 <code>79.2 GiB</code>，具体以 <code>nvidia-smi</code> 实测为准）。所有显存预算统一折算为二进制 GiB，才能避免“账面刚好够、一加载就显存溢出”的尴尬。</p>
 <h3 id="h3-四条二进制-gib-显存估算式">四条二进制 GiB 显存估算式</h3>
 <p>设模型总参数量为 $P = P_B \times 10^9$（其中 $P_B$ 以“十亿参数 / B”为单位，例如 7B 模型取 $P_B = 7$）。以下四条式子依次给出 <strong><code>BF16</code> 推理快算</strong>、<strong><code>INT4</code> 量化推理快算</strong>、<strong>轻量参数高效微调快算</strong>以及<strong>含 KV Cache、音频激活与系统余量的单卡精确推理总账</strong>。</p>
-<p><strong>第一条：<code>BF16</code> 推理权重与单路快算（<code>2.2 P_B</code> 口径）</strong></p>
+<h4 id="h4-第一条-bf16-推理权重与单路快算-2-2-p-b-口径">第一条：<code>BF16</code> 推理权重与单路快算（<code>2.2 P_B</code> 口径）</h4>
 <p id="eq-0a-1" class="equation-anchor">$$
 M_{\mathrm{wt,bf16}} = \frac{16\,P}{8 \times 2^{30}} \approx 1.86\,P_B\ \mathrm{GiB}, \qquad
 M_{\mathrm{bf16}} \approx 2.2\,P_B\ \mathrm{GiB}. \tag{0a-1}
 $$</p>
 <p>其中 $P$ 为模型总参数量，$P_B = P / 10^9$ 为以十亿计的参数规模，$M_{\mathrm{wt,bf16}}$ 为 <code>BF16</code>（每参数 <code>16 bit</code> 即 <code>2</code> 字节）纯权重二进制显存占用，$M_{\mathrm{bf16}}$ 为加上约 <code>18%～20%</code> 音频前端与运行开销后的单路推理速算值。代入 7B 模型（$P_B = 7$）：纯 <code>BF16</code> 权重为 <strong><code>13.04 GiB</code></strong>（已经超过 <code>12 GB</code> 档显卡），按 <code>2.2 P_B</code> 速算约 <strong><code>15.4 GiB</code></strong>（下表计入长上下文 KV 与完整 1.2× 安全余量后精确为 <strong><code>16.00 GiB</code></strong>），需要 <code>24 GB</code> 档或更大显存。</p>
-<p><strong>第二条：<code>INT4</code> 量化推理权重与单路快算（<code>0.7 P_B</code> 口径）</strong></p>
+<h4 id="h4-第二条-int4-量化推理权重与单路快算-0-7-p-b-口径">第二条：<code>INT4</code> 量化推理权重与单路快算（<code>0.7 P_B</code> 口径）</h4>
 <p id="eq-0a-2" class="equation-anchor">$$
 M_{\mathrm{wt,int4}} = \frac{4\,P}{8 \times 2^{30}} \approx 0.47\,P_B\ \mathrm{GiB}, \qquad
 M_{\mathrm{int4}} \approx 0.7\,P_B\ \mathrm{GiB}. \tag{0a-2}
 $$</p>
 <p>其中 $M_{\mathrm{wt,int4}}$ 为 4 比特整数量化（每参数 <code>4 bit</code>）纯权重占用，$M_{\mathrm{int4}}$ 为计入分组量化缩放因子、未量化的敏感音频头与运行余量后的单路速算值。代入 7B 模型：纯 <code>INT4</code> 权重骤降至 <strong><code>3.26 GiB</code></strong>，按 <code>0.7 P_B</code> 速算约 <strong><code>4.9 GiB</code></strong>（下表单路精确总账 <strong><code>4.27 GiB</code></strong>），轻松装进 <code>12 GB</code> 消费独显或 <code>16 GiB</code> 统一内存 Mac。</p>
-<p><strong>第三条：轻量参数高效微调显存快算（<code>1.5～3.0 P_B</code> 口径）</strong></p>
+<h4 id="h4-第三条-轻量参数高效微调显存快算-1-5-3-0-p-b-口径">第三条：轻量参数高效微调显存快算（<code>1.5～3.0 P_B</code> 口径）</h4>
 <p id="eq-0a-3" class="equation-anchor">$$
 M_{\mathrm{ft}} \in [1.5,\, 3.0] \cdot P_B\ \mathrm{GiB}. \tag{0a-3}
 $$</p>
 <p>其中 $M_{\mathrm{ft}}$ 为冻结原主干、仅更新少量低秩适配层（<code>LoRA</code> / 轻量微调）时的单卡显存速算区间。采用量化底座加轻量适配微调时接近下界 <strong><code>1.5 P_B</code></strong>（7B 约 <strong><code>10.5 GiB</code></strong>，短片段可跑在 <code>12～24 GB</code> 显卡上）；采用 <code>BF16</code> 冻结底座加轻量适配层与激活重算时接近 <strong><code>2.5～3.0 P_B</code></strong>（7B 约 <strong><code>17.5～21.0 GiB</code></strong>，单张 <code>24 GB</code> 显卡稳跑）。若改为更新全部参数的全参微调，梯度与优化器状态会推高至 <code>16～18 GiB / B</code> 以上，7B 模型单卡需 <code>80 GB</code> 档配合显存优化或多卡切分（详见卷四第 25 章）。</p>
-<p><strong>第四条：单卡推理总显存精确核算（含 KV Cache、音频激活与 1.2× 余量）</strong></p>
+<h4 id="h4-第四条-单卡推理总显存精确核算-含-kv-cache-音频激活与-1-2">第四条：单卡推理总显存精确核算（含 KV Cache、音频激活与 1.2× 余量）</h4>
 <p id="eq-0a-4" class="equation-anchor">$$
-M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
-M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + M_{\mathrm{kv}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
+\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
+M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + \mathrm{VRAM}_{\mathrm{KV}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
 $$</p>
-<p>其中 $M_{\mathrm{kv}}$ 为自回归历史键值缓存（KV Cache，系数 <code>2</code> 对应 Key 和 Value），$L_{\mathrm{lyr}}$ 为主干层数，$n_{\mathrm{kv}}$ 为每层分组键值头数，$d_{\mathrm{head}}$ 为单头维度，$S$ 为上下文总步数，$B$ 为并发路数，$b_{\mathrm{kv}}$ 为缓存位宽（常见取 <code>16 bit</code>）；$M_{\mathrm{wt}}$ 为对应精度的模型权重，$M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ 为单次 <code>T_aud</code> 帧音频编码与前向激活临时缓冲（$d_{\mathrm{model}}$ 为隐藏维度、缓冲系数 $c_{\mathrm{act}}$ 常取 <code>16</code>），$\eta_{\mathrm{oh}}$ 为框架与显存碎片余量系数（推荐 <code>1.20</code>），$M_{\mathrm{gpu}}$ 为显卡实测可用二进制显存上限。</p>
+<p>其中 $\mathrm{VRAM}_{\mathrm{KV}}$ 为自回归历史键值缓存（KV Cache，系数 <code>2</code> 对应 Key 和 Value），$L_{\mathrm{lyr}}$ 为主干层数，$n_{\mathrm{kv}}$ 为每层分组键值头数，$d_{\mathrm{head}}$ 为单头维度，$S$ 为上下文总步数，$B$ 为并发路数，$b_{\mathrm{kv}}$ 为缓存位宽（常见取 <code>16 bit</code>）；$M_{\mathrm{wt}}$ 为对应精度的模型权重，$M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ 为单次 <code>T_aud</code> 帧音频编码与前向激活临时缓冲（$d_{\mathrm{model}}$ 为隐藏维度、缓冲系数 $c_{\mathrm{act}}$ 常取 <code>16</code>），$\eta_{\mathrm{oh}}$ 为框架与显存碎片余量系数（推荐 <code>1.20</code>），$M_{\mathrm{gpu}}$ 为显卡实测可用二进制显存上限。</p>
 <p>拿一组典型 7B 级语音大语言模型配置代入手算一遍：$P_B = 7$、$L_{\mathrm{lyr}} = 28$、$n_{\mathrm{kv}} = 4$、$d_{\mathrm{head}} = 128$、$d_{\mathrm{model}} = 3{,}584$、上下文 $S = 4{,}096$、单路 60 秒 <code>12.5 Hz</code> 音频 $T_{\mathrm{aud}} = 750$、缓存与激活按 <code>16 bit</code> 计且余量 $\eta_{\mathrm{oh}} = 1.20$。代入式 <a class="eq-ref" href="#eq-0a-1">(0a-1)</a>～<a class="eq-ref" href="#eq-0a-4">(0a-4)</a>，立刻得到五种典型推理形态的统一精确数字：</p>
 <figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures/fig04_ch00_rope_kv_growth.png" title="点击查看原尺寸图"><img loading="lazy" alt="图4 长上下文推进下的 KV Cache 显存增长曲线" src="../figures/fig04_ch00_rope_kv_growth.png" /></a><figcaption>图4 长上下文推进下的 KV Cache 显存增长曲线</figcaption></figure>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型规模与推理配置 / 权重）"><table>
@@ -504,7 +504,7 @@ $$</p>
 <tr>
 <th scope="col">模型规模与推理配置</th>
 <th scope="col" style="text-align: right;">权重 $M_{\mathrm{wt}}$</th>
-<th scope="col" style="text-align: right;">KV Cache $M_{\mathrm{kv}}$</th>
+<th scope="col" style="text-align: right;">KV Cache $\mathrm{VRAM}_{\mathrm{KV}}$</th>
 <th scope="col" style="text-align: right;">激活缓冲 $M_{\mathrm{act}}$</th>
 <th scope="col" style="text-align: right;">含 1.2× 余量总计 $M_{\mathrm{total}}$</th>
 <th scope="col">最低稳妥硬件档位</th>
@@ -553,7 +553,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>从这张算账表可以直观看到一条选型铁律：当单路并发、上下文长度适中时，权重位宽决定生死（<code>7B</code> 从 <code>BF16</code> 压到 <code>INT4</code> 后，总显存从 <strong><code>16.00 GiB</code></strong> 骤降到 <strong><code>4.27 GiB</code></strong>）；一旦上线做高并发通话或超长会议音频，并发路数 $B$ 与上下文长度 $S$ 会共同推高 $M_{\mathrm{kv}}$，成为第二道显存瓶颈。</p>
+<p>从这张算账表可以直观看到一条选型铁律：当单路并发、上下文长度适中时，权重位宽决定生死（<code>7B</code> 从 <code>BF16</code> 压到 <code>INT4</code> 后，总显存从 <strong><code>16.00 GiB</code></strong> 骤降到 <strong><code>4.27 GiB</code></strong>）；一旦上线做高并发通话或超长会议音频，并发路数 $B$ 与上下文长度 $S$ 会共同推高 $\mathrm{VRAM}_{\mathrm{KV}}$，成为第二道显存瓶颈。</p>
 <h3 id="h3-五档硬件能力边界总览表">五档硬件能力边界总览表</h3>
 <p>把上面四条算式对应到现实里最常见的五档硬件，就能明确知道不同设备能顺畅做哪些事、不适合勉强硬跑哪些任务：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（硬件档位（标称与二进制可用参考） / 零 GPU 教程实验）"><table>
@@ -663,7 +663,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_overview.html">← 导读：适用人群、前置知识说明与全书阅读路线</a><a href="00b_sound-io-and-spectrograms.html">声音物理、音频读写规范、语谱图判读与六类常见故障排查 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

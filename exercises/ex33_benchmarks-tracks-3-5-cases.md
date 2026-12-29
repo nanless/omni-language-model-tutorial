@@ -82,14 +82,14 @@
 
 `[T2 推导 · 标本 + 显存账]` ｜ 联动 [`q-e33-03`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-03) / [`q-e33-04`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-04) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-04 --trace`
 
-**题干**：对比 `SPEC-11` 剥离 `<think>` 前后 WER；手算 $L=32, n_{\mathrm{kv}}=8, d_h=128$、`BF16` 下 `25 Hz` 与 `12.5 Hz` 处理 `2 h` `BLAB` 的 KV 显存，并说明 `MMAU` 版本隔离。
+**题干**：对比 `SPEC-11` 剥离 `<think>` 前后 WER；手算 $L=32, n_{\mathrm{kv}}=8, d_k=128$、`BF16` 下 `25 Hz` 与 `12.5 Hz` 处理 `2 h` `BLAB` 的 KV 显存，并说明 `MMAU` 版本隔离。
 
 $$
 N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad
-M_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_h \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}} \tag{S33-1}
+\mathrm{VRAM}_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_k \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}} \tag{S33-1}
 $$
 
-式中 $f_r$ 为音频帧率，$T_{\mathrm{audio}}$ 为时长（`s`），$L, n_{\mathrm{kv}}, d_h$ 为层数、KV 头数与头维，$b_{\mathrm{dtype}}=2$（`BF16`）。
+式中 $f_r$ 为音频帧率，$T_{\mathrm{audio}}$ 为时长（`s`），$L, n_{\mathrm{kv}}, d_k$ 为层数、KV 头数与头维，$b_{\mathrm{dtype}}=2$（`BF16`）。
 
 <details><summary>展开详解与数值验算</summary>
 

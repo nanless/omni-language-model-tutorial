@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 32 章 · 音频评测基准全景（上）：赛道 1–2 的 21 大基准与 20 道真题剖析 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -247,9 +247,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -736,7 +736,7 @@ $$</p>
 <li><strong>指标陷阱与精准捕获</strong>：单一 <code>DNSMOS OVRL</code> 代理分（<code>1～5</code>）容易给音色干净但内容胡编的生成增强打出高分，因此 <code>Q-03</code> 强制通过 <strong><code>VERSA</code></strong>（<code>configs/urgent_panel.yaml</code>）联立 <code>DNSMOS OVRL</code>、<code>PESQ-WB</code>、<code>STOI</code> 与下游 <strong><code>ASR WER (%)</code></strong> 四维同评，并在入围前六名后强制进入真人盲听 MOS / CMOS 终审。</li>
 <li><strong>工程排查启示</strong>：增强模型不能只盯去噪干净度，凡要接入 ASR 的前端必须核算增强前后的下游 WER 净变化（必要时采用观测回混 OA 缓解音素损伤）；复现命令：<code>python -m versa.bin.scorer --pred {PRED_WAV_SCP} --gt {GT_WAV_SCP} --score_config configs/urgent_panel.yaml --output {OUT_DIR}/q03.jsonl</code>。</li>
 </ul>
-<h4 id="h4-q-04-非稳态家庭噪声与房间混响分离增强-dns-whamr-关联-b"><code>Q-04</code> · 非稳态家庭噪声与房间混响分离增强（<code>DNS &amp; WHAMR!</code>，关联 <code>B68 / B69</code>）</h4>
+<h4 id="h4-q-04-非稳态家庭噪声与房间混响分离增强-dns-whamr-关联-b"><code>Q-04</code> · 非稳态家庭噪声与房间混响分离增强（<code>DNS / WHAMR!</code>，关联 <code>B68 / B69</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：在强室内混响（<code>RT60</code> 达 <code>0.6～1.0 s</code>）上叠加突然响起的电视对白、键盘敲击与餐具碰撞等非稳态家庭干扰声。</li>
 <li><strong>朴素模型为何失效</strong>：基于稳态噪声谱估计的传统滤波器把突发的非稳态高频干扰误判为人声放行，或把长混响拖尾中的弱元音直接剪碎，导致输出听感出现明显断续截断。</li>
@@ -751,28 +751,28 @@ $$</p>
 <figure id="fig-28" class="book-figure"><a class="figure-original" href="../figures/fig28_ch05_post_asr_stabilizer.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 32-8 后 ASR 流式稳定器与多域失真转写误差分解诊断图" src="../figures/fig28_ch05_post_asr_stabilizer.png" /></a><figcaption>图 32-8 后 ASR 流式稳定器与多域失真转写误差分解诊断图</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-28">图 32-8</a> 展示流式与复杂声学转写中的典型稳定性权衡：面对噪声、口音与语码转换导致的解码抖动，合理设置前缀稳定窗与双边一致后处理能够显著压低闪烁改写与异常插入错率。</em></p>
 <h3 id="sec-32-4-2">32.4.2 角度 <code>A02</code>：方言、口音与语码转换识别（<code>Q-05</code>～<code>Q-08</code>）</h3>
-<h4 id="h4-q-05-普通话会议与网络多域转写-wenetspeech-aishel"><code>Q-05</code> · 普通话会议与网络多域转写（<code>WenetSpeech &amp; AISHELL-2</code>，关联 <code>D14 / D16 / D15</code>）</h4>
+<h4 id="h4-q-05-普通话会议与网络多域转写-wenetspeech-aishel"><code>Q-05</code> · 普通话会议与网络多域转写（<code>WenetSpeech / AISHELL-2</code>，关联 <code>D14 / D16 / D15</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：跨 <code>WenetSpeech test_meeting / test_net</code> 与 <code>AISHELL-2 ios</code> 三域评估中文转写，涵盖快语速连读、强烈综艺背景音乐与远场会议室混响。</li>
 <li><strong>朴素模型为何失效</strong>：在 <code>AISHELL-1</code> 朗读集上刷到 <code>3%</code> 以下的传统声学模型缺乏真实口语连读与上下文语义纠偏能力，遇到同音异义专名（如 <code>"公式"</code> vs <code>"公室"</code>、<code>"期权"</code> vs <code>"弃权"</code>）在混响背景下出现成片同音错字。</li>
 <li><strong>指标陷阱与精准捕获</strong>：仅看次指标 <code>AISHELL-1 CER</code> 会制造“中文已接近完美”的错觉；必须以 <code>test_meeting</code> 与 <code>test_net</code> 的 <strong><code>CER (%)</code></strong> 为主指标，并同步核对 <code>RTFx</code> 确保复杂大语言模型重打分未拖垮在线吞吐。</li>
 <li><strong>工程排查启示</strong>：在保留端到端语音编码器优势的同时，结合 <code>Track-T</code> 多域口语训练与上下文语义解码压低远场同音错字；复现入口 <code>--recipe Q-05 --data-dir {DATA_DIR}/wenetspeech_aishell2</code>（对接 <code>UltraEval-Audio</code>）。</li>
 </ul>
-<h4 id="h4-q-06-中英及多语句内语码转换转写-switchlingua-cs-d"><code>Q-06</code> · 中英及多语句内语码转换转写（<code>SwitchLingua &amp; CS-Dialogue</code>，关联 <code>D83 / D84</code>）</h4>
+<h4 id="h4-q-06-中英及多语句内语码转换转写-switchlingua-cs-d"><code>Q-06</code> · 中英及多语句内语码转换转写（<code>SwitchLingua / CS-Dialogue</code>，关联 <code>D83 / D84</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：选自 <code>SwitchLingua</code>（<code>arXiv:2506.00087</code>）与 <code>CS-Dialogue</code> 的高频句内中英混说语音（如 <code>"我们明天先 review 一下这个 pipeline 的 latency"</code>），一句话内可在中文与英文之间切换 <code>2～4</code> 次。</li>
 <li><strong>朴素模型为何失效</strong>：依赖句首语种标签（LID）的传统多语模型一旦把整句锁死为中文，就会把 <code>"review"</code>、<code>"pipeline"</code> 强行音译成荒谬汉字（如 <code>"瑞威"</code>、<code>"派普兰"</code>）或直接吞词丢弃。</li>
 <li><strong>指标陷阱与精准捕获</strong>：如第 31 章所证，空格 WER 会把连续汉字粘成一词、逐字符 CER 又会重罚英文长词；本题强制锁定 <strong><code>MER (%)</code></strong> 为主指标，并拆报 <code>ZH CER</code>、<code>EN WER</code> 与<strong>切换点错率（Switch-Point Error）</strong>，精准揪出“单语都对、一跨语就错”的切换盲区。</li>
 <li><strong>工程排查启示</strong>：训练期在词表与解码约束上移除“单句单一语种锁”，并针对切换点前后 <code>±1</code> 词做专项错例挖掘；复现入口 <code>--recipe Q-06 --data-dir {DATA_DIR}/code_switch</code>。</li>
 </ul>
-<h4 id="h4-q-07-区域重口音多域英语泛化-afrispeech-multiben"><code>Q-07</code> · 区域重口音多域英语泛化（<code>AfriSpeech-MultiBench &amp; Dialog</code>，关联 <code>D85 / D86</code>）</h4>
+<h4 id="h4-q-07-区域重口音多域英语泛化-afrispeech-multiben"><code>Q-07</code> · 区域重口音多域英语泛化（<code>AfriSpeech-MultiBench / Dialog</code>，关联 <code>D85 / D86</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：取自 <code>AfriSpeech-MultiBench</code>（<code>arXiv:2511.14255</code>）临床与通用对话测试集，叠加非洲多国高强度非母语口音、独特元音偏移以及高密度医学临床术语。</li>
 <li><strong>朴素模型为何失效</strong>：以北美与英式母语语料为主训练的通用英语模型在元音空间映射失准，又缺乏临床词汇先验，导致总体 WER 翻倍甚至三倍，关键药名与症状实体漏识率极高。</li>
 <li><strong>指标陷阱与精准捕获</strong>：主指标为总体 <code>WER (%)</code>，但必须同步审计 <strong><code>Accent Group Worst-Case WER (%)</code></strong>（最差口音子群错率）与 <strong><code>Entity Recall (%)</code></strong>（临床实体召回率），防止优势口音的高分掩盖少数口音用户的全面不可用。</li>
 <li><strong>工程排查启示</strong>：面向全球部署的语音模型需引入口音均衡采样与轻量级领域 LoRA 适配，上线前把最差口音桶纳入硬约束闸门；复现入口 <code>--recipe Q-07 --data-dir {DATA_DIR}/afrispeech</code>。</li>
 </ul>
-<h4 id="h4-q-08-102-语种长尾多语识别与语种判别-fleurs-common"><code>Q-08</code> · 102 语种长尾多语识别与语种判别（<code>FLEURS &amp; Common Voice</code>，关联 <code>B56 / D11</code>）</h4>
+<h4 id="h4-q-08-102-语种长尾多语识别与语种判别-fleurs-common"><code>Q-08</code> · 102 语种长尾多语识别与语种判别（<code>FLEURS / Common Voice</code>，关联 <code>B56 / D11</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：跨越 <code>FLEURS</code> 全部 <code>102</code> 语种及 <code>Mozilla Common Voice</code> 众包多语测试集，既包含英语、中文等高资源语种，也覆盖冰岛语、高棉语、阿姆哈拉语等低资源长尾语种。</li>
 <li><strong>朴素模型为何失效</strong>：多语联合训练时梯度被高资源语种主导，低资源语种在声学模糊段容易触发语言模型“语言漂移”，直接退化成输出英语或邻近大语种的流畅幻觉；另需警惕直接在 <code>Common Voice</code> <code>validated.tsv</code> 上训练引发的说话人泄露。</li>
@@ -780,7 +780,7 @@ $$</p>
 <li><strong>工程排查启示</strong>：训练期对多语采样使用温度平滑权重 $p_l \propto N_l^{1/\tau_{\mathrm{mix}}}$ 抬升长尾曝光，并严格使用官方 <code>train.tsv</code> 隔离测试说话人；复现入口 <code>--recipe Q-08 --data-dir {DATA_DIR}/fleurs</code>。</li>
 </ul>
 <h3 id="sec-32-4-3">32.4.3 角度 <code>A03</code>：热词专名、长句规范化与流式同传（<code>Q-09</code>～<code>Q-12</code>）</h3>
-<h4 id="h4-q-09-财经专名与低频热词偏置召回-earnings22-spgisp"><code>Q-09</code> · 财经专名与低频热词偏置召回（<code>Earnings22 &amp; SPGISpeech</code>，关联 <code>B50 / D12</code>）</h4>
+<h4 id="h4-q-09-财经专名与低频热词偏置召回-earnings22-spgisp"><code>Q-09</code> · 财经专名与低频热词偏置召回（<code>Earnings22 / SPGISpeech</code>，关联 <code>B50 / D12</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：真实财报电话会议录音密集出现企业缩写（<code>EBITDA</code>、<code>non-GAAP</code>）、冷门高管人名、股票代码与金额量词（如 <code>"$3.25 million in Q4 2019"</code>），并配备随场传入的热词表 <code>hotwords.txt</code>。</li>
 <li><strong>朴素模型为何失效</strong>：纯端到端 CTC / RNN-T 无外部上下文注入接口，高频把生僻缩略词按发音强拆成常见英文词；而直接把数百个热词塞进 LLM-ASR 提示词时，注意力容易稀释并引发正常词汇被误改成热词。</li>
@@ -818,7 +818,7 @@ $$</p>
 <li><strong>指标陷阱与精准捕获</strong>：单纯单人 WER 无法惩罚“字全对但归错了说话人”，本题强制使用 <strong><code>fgnt/meeteval</code></strong> 评测带 <code>5 s</code> 时间容差窗的 <strong><code>tcpWER (%)</code></strong>（第 31 章式 <code>(31-11)</code>）为主指标，联报 <code>cpWER (%)</code> 与 <code>DER (%)</code>；同时注意不可把历届 CHiME-6/7/8 域时数直接累加。</li>
 <li><strong>工程排查启示</strong>：结合多通道引导源分离（GSS）或端到端目标说话人 ASR（TS-ASR）解耦重叠语音，输出标准 <code>STM</code> 供自动评判；复现命令：<code>meeteval-wer tcpwer -r {DATA_DIR}/chime8_ref.stm -h {PRED_DIR}/chime8_hyp.stm --collar 5</code>。</li>
 </ul>
-<h4 id="h4-q-14-普通话远场-8-通道会议识别与分离-alimeeting-ai"><code>Q-14</code> · 普通话远场 8 通道会议识别与分离（<code>AliMeeting &amp; AISHELL-4</code>，关联 <code>B53 / D17</code>）</h4>
+<h4 id="h4-q-14-普通话远场-8-通道会议识别与分离-alimeeting-ai"><code>Q-14</code> · 普通话远场 8 通道会议识别与分离（<code>AliMeeting / AISHELL-4</code>，关联 <code>B53 / D17</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：融合 <code>AliMeeting</code>（<code>arXiv:2110.07393</code>，<code>120 h</code> 普通话会议，极高重叠率）与 <code>AISHELL-4</code> 的 <code>8</code> 通道远场圆阵测试集，每场 <code>2～4</code> 名说话人高频中文抢话。</li>
 <li><strong>朴素模型为何失效</strong>：单麦普通话 ASR 遇到两人同时开口时产生严重声学特征混叠，轻则漏掉半句汉字，重则把两人的词句混拼成语义混乱的错句并挂到错误说话人名下。</li>
@@ -832,7 +832,7 @@ $$</p>
 <li><strong>指标陷阱与精准捕获</strong>：如果评测脚本沿用 <code>0.25 s</code> 宽松 Collar 并忽略重叠段，DIHARD III 的得分会被人为美化 <code>10～15 pp</code>；本题严格锁死 <strong><code>DER (%, collar=0.0s, with overlap)</code></strong> 为主指标，必须同步输出 <code>JER (%)</code> 以及 <strong><code>Miss / FA / Confusion</code></strong> 三分项拆解表（<a class="eq-ref" href="#eq-32-3">式 (32-3)</a>），一眼定位瓶颈在 VAD 漏检、虚警还是声纹聚类混淆。</li>
 <li><strong>工程排查启示</strong>：升级为支持帧级多标签预测的端到端神经日志模型（如 EEND / Pyannote / Sortformer / DiariZen）并用真实重叠数据校准多标签门限；复现命令：<code>meeteval-der md_eval_22 -r {DATA_DIR}/dihard3_ref.rttm -h {PRED_DIR}/dihard3_hyp.rttm --collar 0.0</code>。</li>
 </ul>
-<h4 id="h4-q-16-多域会议日志与盲源分离对照-ami-voxconverse-l"><code>Q-16</code> · 多域会议日志与盲源分离对照（<code>AMI / VoxConverse &amp; LibriMix</code>，关联 <code>B52 / B54 / B70</code>）</h4>
+<h4 id="h4-q-16-多域会议日志与盲源分离对照-ami-voxconverse-l"><code>Q-16</code> · 多域会议日志与盲源分离对照（<code>AMI / VoxConverse / LibriMix</code>，关联 <code>B52 / B54 / B70</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：联立 <code>AMI SDM</code> 单远麦、<code>VoxConverse</code>（<code>arXiv:2007.01216</code>，野外多域视频录音 <code>3,830 min</code>）与 <code>LibriMix 2-mix</code>（<code>arXiv:2005.11262</code>）双人纯净/带噪混合语音，同时考验跨域说话人日志与波形盲源分离。</li>
 <li><strong>朴素模型为何失效</strong>：在近讲耳机上调优好的日志模型迁移到 <code>AMI SDM</code> 远场单麦时因房间混响拖尾导致边界虚警激增；在 <code>LibriMix</code> 上，欠收敛分离网络容易在两路输出中留下微弱串扰（Speaker Leakage），听感上出现“幽灵背景人声”。</li>
@@ -862,14 +862,14 @@ $$</p>
 <li><strong>指标陷阱与精准捕获</strong>：评测必须锁定官方冻结转写器口径（英文 <code>whisper-large-v3</code>，中文 <code>paraformer-zh</code>）核算 <code>CER/WER (%)</code>，音色相似度<strong>死锁原始参考 <code>SIM-o</code></strong>（杜绝第 31 章拆穿的 <code>SIM-r</code> 染色反超），并把 <code>test-hard</code> 与常规 <code>test-zh / test-en</code> 分开报告，防止常规集的高分掩盖难句崩溃。</li>
 <li><strong>工程排查启示</strong>：在自回归解码端引入重复感知采样（RAS）或单调对齐硬约束，并对多音字接入上下文 G2P 前端；复现入口 <code>--recipe Q-18 --data-dir {DATA_DIR}/seed_tts_eval --split test-hard</code>。</li>
 </ul>
-<h4 id="h4-q-19-多语种与方言野外参考音色克隆-cv3-eval-ttsds2-"><code>Q-19</code> · 多语种与方言野外参考音色克隆（<code>CV3-Eval &amp; TTSDS2</code>，关联 <code>B62 / B61 / D21</code>）</h4>
+<h4 id="h4-q-19-多语种与方言野外参考音色克隆-cv3-eval-ttsds2-"><code>Q-19</code> · 多语种与方言野外参考音色克隆（<code>CV3-Eval / TTSDS2</code>，关联 <code>B62 / B61 / D21</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：结合 <code>CV3-Eval</code>（<code>arXiv:2505.17589</code>，参考音来自带背景底噪、混响与方言口音的真实野外短语音）与分布基准 <code>TTSDS2</code>（<code>arXiv:2506.19441</code>），评估跨语种与野外参考音条件下的克隆稳健性。</li>
 <li><strong>朴素模型为何失效</strong>：仅用 <code>LibriTTS</code> 等棚录洁净音频训练的零样本 TTS，一接到 <code>3 s</code> 野外带噪参考音，便会把参考里的咖啡馆噪声、房间闷罐混响连同口音一起原封不动克隆进输出语音，甚至导致跨语种克隆时音色骤变。</li>
 <li><strong>指标陷阱与精准捕获</strong>：正如第 31 章所述，洁净参考集早已饱和且近真人区 <code>UTMOS</code> 会发生秩反转；本题强制以 <code>WER/CER</code>、<code>SIM-o</code>、<strong><code>TTSDS2 Composite</code></strong>（综合韵律、说话人、环境与通用表征四因子的 2-Wasserstein 分布距离；注意论文报告的 <strong><code>0.67</code> 是与人类评分的平均相关性系数，而非感知得分本身</strong>）和真人盲听 <code>Blind CMOS</code> 联合定案。</li>
 <li><strong>工程排查启示</strong>：训练 <code>Track-S</code> 发声语料须保持高信噪比，同时在参考音编码器侧做声学去噪与音色解耦增强；复现入口 <code>--recipe Q-19 --data-dir {DATA_DIR}/cv3_eval</code>。</li>
 </ul>
-<h4 id="h4-q-20-自然语言层次化韵律控制与情绪表达-instructttseva"><code>Q-20</code> · 自然语言层次化韵律控制与情绪表达（<code>InstructTTSEval &amp; EmergentTTS-Eval</code>，关联 <code>B63 / B60 / B64 / B65</code>）</h4>
+<h4 id="h4-q-20-自然语言层次化韵律控制与情绪表达-instructttseva"><code>Q-20</code> · 自然语言层次化韵律控制与情绪表达（<code>InstructTTSEval / EmergentTTS-Eval</code>，关联 <code>B63 / B60 / B64 / B65</code>）</h4>
 <ul>
 <li><strong>真实题面与声学陷阱</strong>：联立 <code>InstructTTSEval</code>（<code>arXiv:2506.16381</code>，<code>3</code> 档控制粒度、每档各 <code>1,000</code> 英与 <code>1,000</code> 中共 <strong><code>6,000</code></strong> 题）与 <code>EmergentTTS-Eval</code>（<code>arXiv:2505.23009</code>，<strong><code>1,645</code></strong> 条覆盖情绪、副语言、外语、句法与疑问语气的复杂提示），要求模型按自然语言指令精确调控语速、气声叹息、停顿与情绪张力。</li>
 <li><strong>朴素模型为何失效</strong>：大多数只看字错率训练的模型面对 <code>"用压低声音、略带疲惫和迟疑的语气读出这句话"</code> 这类指令，直接忽略副语言要求，退化成千篇一律的平淡播音朗读腔，且在复杂反问句上丧失升调曲线。</li>
@@ -999,7 +999,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="31_eval-principles-anti-shortcuts.html">← 第 31 章 · 音频评测原则、四大红线八要素与反刷分工程方法</a><a href="33_benchmarks-tracks-3-5-cases.html">第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

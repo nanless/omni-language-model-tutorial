@@ -304,7 +304,7 @@ Reading benchmark specs is only warm-up. Real debugging power comes from knowing
 - **Metric Trap and Precision Capture**: Standalone `DNSMOS OVRL` (`1–5`) easily rewards clean-sounding phonetic hallucinations. `Q-03` therefore runs **`VERSA`** (`configs/urgent_panel.yaml`) pairing `DNSMOS OVRL`, `PESQ-WB`, `STOI`, and downstream **`ASR WER (%)`**, followed by human MOS/CMOS finals for top-6 contenders.
 - **Engineering Fix and CLI**: Always measure net downstream WER change for ASR front ends (blending via observation adding when needed); run `python -m versa.bin.scorer --pred {PRED_WAV_SCP} --gt {GT_WAV_SCP} --score_config configs/urgent_panel.yaml --output {OUT_DIR}/q03.jsonl`.
 
-#### `Q-04` · Non-Stationary Household Noise and Room Reverb Separation (`DNS & WHAMR!`, linked to `B68 / B69`)
+#### `Q-04` · Non-Stationary Household Noise and Room Reverb Separation (`DNS / WHAMR!`, linked to `B68 / B69`)
 
 - **Real Prompt and Acoustic Trap**: Combines heavy indoor reverberation (`RT60` of `0.6–1.0 s`) with sudden non-stationary home interferers such as TV dialogue, typing, and clattering dishes.
 - **Why Naive Models Fail**: Stationary noise trackers leak sharp transient interferers as speech or chop weak vowels buried inside long reverberation tails, creating choppy audio cutouts.
@@ -326,28 +326,28 @@ Here, $\mathbf{s}$ denotes the clean target reference, $\mathbf{x}_{\mathrm{mix}
 
 ### 32.4.2 Angle `A02`: Dialects, Accents, and Code-Switching (`Q-05`–`Q-08`)
 
-#### `Q-05` · Multi-Domain Mandarin Meeting and Wild ASR (`WenetSpeech & AISHELL-2`, linked to `D14 / D16 / D15`)
+#### `Q-05` · Multi-Domain Mandarin Meeting and Wild ASR (`WenetSpeech / AISHELL-2`, linked to `D14 / D16 / D15`)
 
 - **Real Prompt and Acoustic Trap**: Evaluates Mandarin across `WenetSpeech test_meeting`, `test_net`, and `AISHELL-2 ios`, covering fast conversational coarticulation, loud variety-show BGM, and far-field room reverb.
 - **Why Naive Models Fail**: Acoustic models tuned for `< 3%` on clean `AISHELL-1` lack conversational context and fall into dense homophone errors on reverberant domain terms (such as confusing Mandarin homophones for *formula* vs. *office* or *options* vs. *waiver*).
 - **Metric Trap and Precision Capture**: Secondary `AISHELL-1 CER` fosters false confidence. Anchor primary decisions on `test_meeting` and `test_net` **`CER (%)`**, paired with `RTFx` to confirm LLM rescoring does not break serving throughput.
 - **Engineering Fix and CLI**: Combine strong speech encoders with `Track-T` multi-domain conversational data and semantic rescoring; run `--recipe Q-05 --data-dir {DATA_DIR}/wenetspeech_aishell2` via `UltraEval-Audio`.
 
-#### `Q-06` · Intra-Sentential Mandarin–English Code-Switching (`SwitchLingua & CS-Dialogue`, linked to `D83 / D84`)
+#### `Q-06` · Intra-Sentential Mandarin–English Code-Switching (`SwitchLingua / CS-Dialogue`, linked to `D83 / D84`)
 
 - **Real Prompt and Acoustic Trap**: Samples dense intra-sentential code-switching from `SwitchLingua` (`arXiv:2506.00087`) and `CS-Dialogue`—Mandarin sentences switching into English terms like `"review"`, `"pipeline"`, and `"latency"` two to four times per clause.
 - **Why Naive Models Fail**: Multilingual models locked to a single utterance-level LID tag force English technical words into nonsensical Mandarin phonetic transliterations or drop them completely.
 - **Metric Trap and Precision Capture**: As Chapter 31 proved, space WER glues Chinese runs while pure CER over-penalizes English words. Lock **`MER (%)`** as primary metric and break out `ZH CER`, `EN WER`, and **Switch-Point Error** to isolate cross-language boundary failures.
 - **Engineering Fix and CLI**: Remove single-language utterance locks during training and decoding, and mine hard errors within `±1` token of switch boundaries; run `--recipe Q-06 --data-dir {DATA_DIR}/code_switch`.
 
-#### `Q-07` · Regional Heavy-Accent Multi-Domain English (`AfriSpeech-MultiBench & Dialog`, linked to `D85 / D86`)
+#### `Q-07` · Regional Heavy-Accent Multi-Domain English (`AfriSpeech-MultiBench / Dialog`, linked to `D85 / D86`)
 
 - **Real Prompt and Acoustic Trap**: Uses clinical and general dialogue from `AfriSpeech-MultiBench` (`arXiv:2511.14255`), combining diverse non-native African English accents, vowel shifts, and dense medical terminology.
 - **Why Naive Models Fail**: Models trained predominantly on North American and British speech misclassify shifted vowels and lack clinical priors, doubling or tripling WER while dropping critical drug names and symptoms.
 - **Metric Trap and Precision Capture**: Pair overall `WER (%)` with **`Accent Group Worst-Case WER (%)`** and **`Entity Recall (%)`** so strong performance on major accents cannot mask total failure for minority accent groups.
 - **Engineering Fix and CLI**: Use accent-balanced sampling plus lightweight domain LoRA adaptation and gate releases on worst-group WER; run `--recipe Q-07 --data-dir {DATA_DIR}/afrispeech`.
 
-#### `Q-08` · 102-Language Long-Tail Multilingual ASR and LID (`FLEURS & Common Voice`, linked to `B56 / D11`)
+#### `Q-08` · 102-Language Long-Tail Multilingual ASR and LID (`FLEURS / Common Voice`, linked to `B56 / D11`)
 
 - **Real Prompt and Acoustic Trap**: Spans all `102` `FLEURS` languages alongside crowdsourced `Mozilla Common Voice`, mixing high-resource giants with low-resource long-tail tongues such as Icelandic, Khmer, and Amharic.
 - **Why Naive Models Fail**: High-resource gradients dominate joint training, causing low-resource audio under noise to trigger "language drift" into fluent English hallucinations. Training directly on `Common Voice validated.tsv` also leaks test speakers.
@@ -358,7 +358,7 @@ Here, $\mathbf{s}$ denotes the clean target reference, $\mathbf{x}_{\mathrm{mix}
 
 ### 32.4.3 Angle `A03`: Hotwords, Long-Form Formatting, Streaming Translation, and Accessibility (`Q-09`–`Q-12`)
 
-#### `Q-09` · Financial Entities and Low-Frequency Hotword Biasing (`Earnings22 & SPGISpeech`, linked to `B50 / D12`)
+#### `Q-09` · Financial Entities and Low-Frequency Hotword Biasing (`Earnings22 / SPGISpeech`, linked to `B50 / D12`)
 
 - **Real Prompt and Acoustic Trap**: Real earnings calls packed with acronyms (`EBITDA`, `non-GAAP`), rare executive surnames, ticker symbols, and currency phrases (`"$3.25 million in Q4 2019"`), paired with session hotword lists `hotwords.txt`.
 - **Why Naive Models Fail**: Vanilla CTC/RNN-T models lack external biasing hooks and split rare acronyms into common words, while stuffing hundreds of hotwords into an LLM-ASR prompt dilutes attention and triggers false rewrites of ordinary words.
@@ -401,7 +401,7 @@ Here, $\mathbf{s}$ denotes the clean target reference, $\mathbf{x}_{\mathrm{mix}
 - **Metric Trap and Precision Capture**: Plain WER ignores speaker misattribution. Score with **`fgnt/meeteval`** using `5 s`-collar **`tcpWER (%)`** (Chapter 31 Eq. `(31-11)`) alongside `cpWER (%)` and `DER (%)`, and never sum hours across CHiME-6/7/8 editions directly.
 - **Engineering Fix and CLI**: Pair Guided Source Separation (GSS) or end-to-end target-speaker ASR (TS-ASR) with standard `STM` exports; run `meeteval-wer tcpwer -r {DATA_DIR}/chime8_ref.stm -h {PRED_DIR}/chime8_hyp.stm --collar 5`.
 
-#### `Q-14` · Mandarin Far-Field 8-Channel Meeting ASR and Separation (`AliMeeting & AISHELL-4`, linked to `B53 / D17`)
+#### `Q-14` · Mandarin Far-Field 8-Channel Meeting ASR and Separation (`AliMeeting / AISHELL-4`, linked to `B53 / D17`)
 
 - **Real Prompt and Acoustic Trap**: Combines 8-channel circular-array far-field meetings from `AliMeeting` (`arXiv:2110.07393`, `120 h` high-overlap Mandarin) and `AISHELL-4`, featuring `2–4` talkers with dense interruptions.
 - **Why Naive Models Fail**: Single-mic Mandarin ASR suffers severe feature collision during simultaneous speech, dropping half-clauses or stitching two speakers into garbled sentences under the wrong speaker tag.
@@ -415,7 +415,7 @@ Here, $\mathbf{s}$ denotes the clean target reference, $\mathbf{x}_{\mathrm{mix}
 - **Metric Trap and Precision Capture**: Switching to a `0.25 s` collar while ignoring overlap beautifies DIHARD III scores by `10–15 pp`. Lock **`DER (%, collar=0.0s, with overlap)`** and output `JER (%)` plus **`Miss / FA / Confusion`** breakdowns (Eq. `(32-3)`) to isolate VAD vs. clustering faults immediately.
 - **Engineering Fix and CLI**: Adopt frame-level multi-label neural diarizers (EEND, Pyannote, Sortformer, or DiariZen) calibrated on real overlap data; run `meeteval-der md_eval_22 -r {DATA_DIR}/dihard3_ref.rttm -h {PRED_DIR}/dihard3_hyp.rttm --collar 0.0`.
 
-#### `Q-16` · Cross-Domain Meeting Diarization and Blind Source Separation (`AMI / VoxConverse & LibriMix`, linked to `B52 / B54 / B70`)
+#### `Q-16` · Cross-Domain Meeting Diarization and Blind Source Separation (`AMI / VoxConverse / LibriMix`, linked to `B52 / B54 / B70`)
 
 - **Real Prompt and Acoustic Trap**: Combines `AMI SDM` single distant mic, `VoxConverse` (`arXiv:2007.01216`, `3,830 min` wild multi-domain video), and `LibriMix 2-mix` (`arXiv:2005.11262`) clean/noisy two-speaker mixtures to jointly test diarization transfer and waveform separation.
 - **Why Naive Models Fail**: Diarizers tuned on close-talk headsets suffer false-alarm spikes from `AMI SDM` reverb tails; under-converged `LibriMix` separators leave faint "ghost speaker" crosstalk across output channels.
@@ -453,14 +453,14 @@ Here, $\mathbf{x}_{\mathrm{orig}}$ and $\hat{\mathbf{x}}_{\mathrm{codec}}$ denot
 - **Metric Trap and Precision Capture**: Pin official frozen transcribers (`whisper-large-v3` for English, `paraformer-zh` for Mandarin) for `CER/WER (%)`, lock voice similarity to original-reference **`SIM-o`** (blocking Chapter 31's `SIM-r` bias), and separate `test-hard` from `test-zh / test-en`.
 - **Engineering Fix and CLI**: Add repetition-aware sampling (RAS) or monotonic alignment constraints plus contextual G2P front ends; run `--recipe Q-18 --data-dir {DATA_DIR}/seed_tts_eval --split test-hard`.
 
-#### `Q-19` · Multilingual and Dialect Cloning from Wild References (`CV3-Eval & TTSDS2`, linked to `B62 / B61 / D21`)
+#### `Q-19` · Multilingual and Dialect Cloning from Wild References (`CV3-Eval / TTSDS2`, linked to `B62 / B61 / D21`)
 
 - **Real Prompt and Acoustic Trap**: Pairs `CV3-Eval` (`arXiv:2505.17589`, where `3 s` prompts carry real cafe noise, reverb, and dialect accents) with distributional benchmark `TTSDS2` (`arXiv:2506.19441`) to test wild cross-lingual cloning stability.
 - **Why Naive Models Fail**: Models trained solely on studio corpora like `LibriTTS` copy ambient cafe noise and boxy room reverb straight from the `3 s` prompt into generated audio, or lose target timbre across languages.
 - **Metric Trap and Precision Capture**: Because clean prompts are saturated and near-human `UTMOS` inverts, evaluate jointly via `WER/CER`, `SIM-o`, **`TTSDS2 Composite`** (2-Wasserstein distance across prosody, speaker, environment, and general features—note the paper's **`0.67` is mean correlation with human ratings, not a perceptual score**), and human `Blind CMOS`.
 - **Engineering Fix and CLI**: Keep `Track-S` synthesis targets studio-clean while training the prompt encoder for acoustic denoising and timbre disentanglement; run `--recipe Q-19 --data-dir {DATA_DIR}/cv3_eval`.
 
-#### `Q-20` · Hierarchical Natural-Language Prosody and Emotion Control (`InstructTTSEval & EmergentTTS-Eval`, linked to `B63 / B60 / B64 / B65`)
+#### `Q-20` · Hierarchical Natural-Language Prosody and Emotion Control (`InstructTTSEval / EmergentTTS-Eval`, linked to `B63 / B60 / B64 / B65`)
 
 - **Real Prompt and Acoustic Trap**: Combines `InstructTTSEval` (`arXiv:2506.16381`, `3` granularity tiers × `1,000` EN + `1,000` ZH = **`6,000`** prompts) with `EmergentTTS-Eval` (`arXiv:2505.23009`, **`1,645`** complex prompts covering emotions, paralinguistics, foreign words, syntax, and questions), requiring exact control over pacing, breathy sighs, pauses, and emotional arc.
 - **Why Naive Models Fail**: Models optimized mostly for low WER ignore instructions like *"speak quietly with weary hesitation"*, reverting to flat broadcast narration and dropping rising intonation on rhetorical questions.

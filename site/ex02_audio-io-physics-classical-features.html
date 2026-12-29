@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -461,7 +461,7 @@ $$</p>
 <ol>
 <li><strong>WOLA 逆变换的 NOLA 充要条件</strong>：加权叠加重建在每个采样点 $n$ 上除以<a class="eq-ref" href="#eq-S2-3">式 (S2-3)</a> 的平方窗累加包络 $W_2[n]$。完美重建要求内部区满足 $W_2[n] > 0$（NOLA），并不强制要求 $W_2[n]$ 恒为常数。</li>
 <li><strong>数值核验</strong>：<ul>
-<li><strong>60% 重叠（$H=160$）</strong>：复谱形状 <code>(201, 9)</code>，内部区 $400 \le n \lt  1{,}280$ 的 $W_2[n]$ 分布在 <code>[0.856762746, 1.018237254]</code>，严格远离零，最大绝对重建误差为 <code>6.6613e-16</code>（双精度机器精度）；</li>
+<li><strong>60% 重叠（$H=160$）</strong>：复谱形状 <code>(201, 9)</code>，内部区 $400 \le n \lt  1{,}280$ 的 $W_2[n]$ 分布在 <code>[0.856762746, 1.018237254]</code>，严格远离零，最大绝对重建误差达到机器精度级（$\lt  10^{-12}$，双精度机器精度）；</li>
 <li><strong>零重叠（$H=400$）</strong>：因 $w_{\mathrm{Hann}}[0] = 0$，所有帧起点 $n = 400k$ 处仅有单帧覆盖导致 $W_2[400k] = 0$。由于每 <code>400</code> 点恰好包含 <code>11</code> 个 <code>440 Hz</code> 正弦周期与 <code>25</code> 个 <code>1,000 Hz</code> 余弦周期，边界原值恒为 $x[400k] = 0.5$，逆变换将其抹零，最大绝对误差精确达 <code>0.5</code>。</li>
 </ul>
 </li>
@@ -553,7 +553,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>展开参考解答与数值验算</summary>
 <ol>
-<li><strong>维度与重建误差</strong>：单边频点数 $400/2 + 1 = 201$，帧数 $(13{,}040 - 400)/160 + 1 = 80$，复谱形状为 <code>(201, 80)</code>。在内部区逐点除以 $W_2[n]$ 后，实测最大重建误差为 <code>3.3307e-16</code>（双精度舍入噪声级）。</li>
+<li><strong>维度与重建误差</strong>：单边频点数 $400/2 + 1 = 201$，帧数 $(13{,}040 - 400)/160 + 1 = 80$，复谱形状为 <code>(201, 80)</code>。在内部区逐点除以 $W_2[n]$ 后，实测最大重建误差达到机器精度级（$\lt  10^{-12}$，双精度舍入噪声级）。</li>
 <li><strong>频率网格</strong>：由 $\Delta f = f_s / N_{\mathrm{fft}}$ 得 <code>N_fft = 256 / 512 / 1024</code> 对应的频率间隔依次为 <code>62.50 Hz</code>、<code>31.25 Hz</code> 与 <code>15.625 Hz</code>（脚本四舍五入显示 <code>15.62 Hz</code>）。</li>
 </ol>
 </details>
@@ -658,7 +658,7 @@ $$</p>
 <li><strong>降幂恒等式解析推导</strong>：对周期 Hann 窗 $w[k] = \frac{1}{2}(1 - \cos(2\pi k/N))$，利用 $\cos^2\theta = \frac{1+\cos 2\theta}{2}$ 展开平方项得到<a class="eq-ref" href="#eq-S2-7">式 (S2-7)</a>。当 $N=4, H=1$ 时每个位置叠 4 帧，一阶与二阶余弦求和均精确抵消，稳态平方和恒为 $4 \times \frac{3}{8} = 1.5$（严格平方 COLA，波纹 <code>0.0</code>）；当 $N=4, H=2$ 时仅叠 2 帧，二阶余弦同相叠加，平方和在 <code>0.5</code> 与 <code>1.0</code> 间振荡，波纹达 <code>0.5</code>（非平方 COLA）。</li>
 <li><strong>周期窗与对称窗对照（内核 <code>g01_stft_cola_ola.py</code>）</strong>：<ul>
 <li><code>N=16, H=4</code>：周期窗稳态平方波纹为 <code>0.0</code>；对称窗（分母用 <code>N-1=15</code>）端点重叠双零破坏平移周期性，产生 <code>0.007246</code> 残余波纹；</li>
-<li><code>512</code> 点信号在 <code>N_fft=128, H=32</code> 周期 Hann 窗下，STFT/ISTFT 最大绝对重构误差为 <code>3.3307e-16</code>。</li>
+<li><code>512</code> 点信号在 <code>N_fft=128, H=32</code> 周期 Hann 窗下，STFT/ISTFT 最大绝对重构误差达到机器精度级（$\lt  10^{-12}$）。</li>
 </ul>
 </li>
 </ol>
@@ -697,25 +697,25 @@ $$</p>
 </ul>
 <p><strong>题干</strong>：（1）在周期 <code>4</code> 方波与 <code>125 Hz</code> 合成浊音上运行 YIN 累积均值归一化差分函数（CMNDF），核验零谷位置与估计误差；（2）对 1 阶自相关序列 $r = [4.0, 2.0]$ 按 Levinson–Durbin 递推手算 $a_1, k_1, E_1$；（3）验证 <code>13 × 13</code> 正交 DCT-II 矩阵的正交误差。</p>
 <p id="eq-S2-8" class="equation-anchor">$$
-d'[\tau] = \begin{cases} 1, & \tau = 0 \\ \dfrac{d[\tau]}{\frac{1}{\tau}\sum_{j=1}^{\tau} d[j]}, & \tau > 0 \end{cases}, \qquad
+d'[k_{\mathrm{lag}}] = \begin{cases} 1, & k_{\mathrm{lag}} = 0 \\ \dfrac{d[k_{\mathrm{lag}}]}{\frac{1}{k_{\mathrm{lag}}}\sum_{j=1}^{k_{\mathrm{lag}}} d[j]}, & k_{\mathrm{lag}} > 0 \end{cases}, \qquad
 k_1 = -\frac{r[1]}{r[0]}, \quad a_1 = k_1, \quad E_1 = r[0](1 - k_1^2)
 \tag{S2-8}
 $$</p>
-<p>式中：$d[\tau]$ 为滞后 $\tau$ 处的平方差分函数，$r[0], r[1]$ 分别为零滞后与一阶自相关，$k_1$ 为一阶反射系数，$E_1$ 为预测残差能量。</p>
+<p>式中：$d[k_{\mathrm{lag}}]$ 为滞后 $k_{\mathrm{lag}}$ 处的平方差分函数，$r[0], r[1]$ 分别为零滞后与一阶自相关，$k_1$ 为一阶反射系数，$E_1$ 为预测残差能量。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>展开参考解答与数值验算</summary>
 <ol>
-<li><strong>YIN CMNDF 与 AR(1) Levinson–Durbin 核验口径</strong>：按<a class="eq-ref" href="#eq-S2-8">式 (S2-8)</a> 分别评估滞后 $\tau$ 处的归一化差分与一阶线性预测递推。</li>
+<li><strong>YIN CMNDF 与 AR(1) Levinson–Durbin 核验口径</strong>：按<a class="eq-ref" href="#eq-S2-8">式 (S2-8)</a> 分别评估滞后 $k_{\mathrm{lag}}$ 处的归一化差分与一阶线性预测递推。</li>
 <li><strong>精确数值核验</strong>：<ul>
-<li><strong>YIN 基频</strong>：周期 <code>4</code> 方波在 $\tau = 4$ 处精确归零（<code>cmndf = 0.0</code>）；<code>125 Hz</code> 浊音基频估计值为 <code>125.004741 Hz</code>，绝对误差仅 <code>0.004741 Hz</code>；</li>
+<li><strong>YIN 基频</strong>：周期 <code>4</code> 方波在 $k_{\mathrm{lag}} = 4$ 处精确归零（<code>cmndf = 0.0</code>）；<code>125 Hz</code> 浊音基频估计值为 <code>125.004741 Hz</code>，绝对误差仅 <code>0.004741 Hz</code>；</li>
 <li><strong>AR(1) LPC</strong>：代入 $r = [4, 2]$ 得 $k_1 = -2/4 = -0.5$，$a_1 = -0.5$，$E_1 = 4(1 - 0.25) = 3.0$；</li>
-<li><strong>正交 DCT-II</strong>：$\max |\mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13}| = 1.3808 \times 10^{-15}$，达到双精度正交上限。</li>
+<li><strong>正交 DCT-II</strong>：$\max |\mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13}| \lt  10^{-12}$，达到双精度正交上限。</li>
 </ul>
 </li>
 </ol>
 </details>
 <blockquote>
-<p><strong>易错提示</strong>：YIN 使用累积均值归一化而非原始差分最小值，正是为了抑制 $\tau \to 0$ 处的零滞后伪谷与倍频错判；同时注意 DCT-II 第 0 行因子为 $\sqrt{1/N}$、其余行为 $\sqrt{2/N}$，漏掉该差异会破坏矩阵正交性。</p>
+<p><strong>易错提示</strong>：YIN 使用累积均值归一化而非原始差分最小值，正是为了抑制 $k_{\mathrm{lag}} \to 0$ 处的零滞后伪谷与倍频错判；同时注意 DCT-II 第 0 行因子为 $\sqrt{1/N}$、其余行为 $\sqrt{2/N}$，漏掉该差异会破坏矩阵正交性。</p>
 </blockquote>
 <hr />
 <h2 id="h2-正文章尾思考题补充点拨">正文章尾思考题补充点拨</h2>
@@ -764,7 +764,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex01_problem-definition.html">← 配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

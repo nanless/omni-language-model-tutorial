@@ -90,7 +90,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/07_audio-understanding-reasoning.html" data-site-page="07_audio-understanding-reasoning.html" data-i18n="backCh07">返回第 7 章正文 →</a>
+      <a href="../../../site/15_acoustic-reasoning-long-memory.html" data-site-page="15_acoustic-reasoning-long-memory.html" data-i18n="backCh07">返回第 15 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -99,13 +99,13 @@
   </nav>
 
   <header>
-    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Ch07 声学理解与推理微仿真器 Sim-17</p>
+    <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · Ch11/15/16 声学推理与转向微仿真器 Sim-17</p>
     <h1 data-i18n="title">Sim 17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器</h1>
     <div class="lab-tier-row">
-      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实 WAV 声学基线与 Ch07 数学核对拍]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch07/core/clap_infonce_ser.py &amp; interp_probing_patching.py · Ch07 Eq. (7-6–7-8, 7-13)</span>
+      <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实 WAV 声学基线与 Ch11/15/16 数学核对拍]</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch07/core/clap_infonce_ser.py &amp; interp_probing_patching.py（历史目录 ch07→Ch11/15/16）</span>
     </div>
-    <p class="sub" data-i18n="intro">围绕第 7 章“同句反讽字面劫持、长思维链倒置扩展与正交表征转向”，接入 Audio Pack v2 的 4 段真实中英同句反讽对照 WAV，同屏拆解 Text-Only (Audio-Blind)、Audio-CoT 与 SARSteer 三条推理路线在韵律反差与文本先验冲突下的概率分叉。</p>
+    <p class="sub" data-i18n="intro">围绕第 11、15、16 章“同句反讽字面劫持、长思维链倒置扩展与正交表征转向”，接入 Audio Pack v2 的 4 段真实中英同句反讽对照 WAV，同屏拆解 Text-Only (Audio-Blind)、Audio-CoT 与 SARSteer 三条推理路线在韵律反差与文本先验冲突下的概率分叉。</p>
   </header>
 
   <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
@@ -203,7 +203,7 @@
             <output id="sarAlphaVal">1.15</output>
           </div>
           <input id="sarAlphaRange" type="range" min="0.00" max="2.00" step="0.05" value="1.15">
-          <p class="slider-hint" data-i18n="hintSarAlpha">Ch07 §7.5.2 甜点区 α ∈ [1.00, 1.30]：正交投影保良性子空间漂移 = 0.000；α &gt; 1.65 进入过转向预警。</p>
+          <p class="slider-hint" data-i18n="hintSarAlpha">Ch16 SARSteer 甜点区 α ∈ [1.00, 1.30]：正交投影保良性子空间漂移 = 0.000；α &gt; 1.65 进入过转向预警。</p>
         </div>
 
         <div class="slider-block">
@@ -339,7 +339,7 @@
     <div class="intuition-grid">
       <div class="intuition-item">
         <p><strong data-i18n="int1h">① Text-Only 为什么必封顶 75%？</strong></p>
-        <p data-i18n="int1p">Ch01 与 Ch07 算出：在 25% 反讽率的日常对话里，哪怕 ASR 错字率是 0%，抹掉声调那一刻就永久丢失了 81.13% 的意图信息；字幕里只剩赞美词，模型在全部反讽句上必然猜错，准确率硬锁在 75%。</p>
+        <p data-i18n="int1p">Ch01 与 Ch11 算出：在 25% 反讽率的日常对话里，哪怕 ASR 错字率是 0%，抹掉声调那一刻就永久丢失了 81.13% 的意图信息；字幕里只剩赞美词，模型在全部反讽句上必然猜错，准确率硬锁在 75%。</p>
       </div>
       <div class="intuition-item">
         <p><strong data-i18n="int2h">② Audio-CoT 为什么会“越想越偏”？</strong></p>
@@ -351,13 +351,13 @@
       </div>
     </div>
     <div class="chapter-cta-row">
-      <span class="sub" data-i18n="intuitFoot">想看完整推导、E07-09～E07-16 代码核与 MMAU/MMAR 基准对比？前往第 7 章正文继续精读。</span>
-      <a class="chapter-cta" href="../../../site/07_audio-understanding-reasoning.html" data-site-page="07_audio-understanding-reasoning.html" data-i18n="ctaCh07">前往第 7 章：音频理解、情感与推理 →</a>
+      <span class="sub" data-i18n="intuitFoot">想看完整推导、配套代码核与 MMAU/MMAR 基准对比？前往第 15 章正文继续精读。</span>
+      <a class="chapter-cta" href="../../../site/15_acoustic-reasoning-long-memory.html" data-site-page="15_acoustic-reasoning-long-memory.html" data-i18n="ctaCh07">前往第 15 章：声学推理与长上下文记忆 →</a>
     </div>
   </section>
 
   <details>
-    <summary data-i18n="mathSum">展开查看 Sim-17 数学核公式与 Ch07 代码对拍说明</summary>
+    <summary data-i18n="mathSum">展开查看 Sim-17 数学核公式与 Ch11/15/16 代码对拍说明</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
   </details>
 </main>
@@ -664,14 +664,14 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
     zh: {
       pageTitle: "Sim 17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器",
       backHome: "← 中文课程站",
-      backCh07: "返回第 7 章正文 →",
+      backCh07: "返回第 15 章正文 →",
       themeDark: "暗黑模式",
       themeLight: "暖纸浅色",
-      kicker: "全模态与语音语言模型 · Ch07 声学理解与推理微仿真器 Sim-17",
+      kicker: "全模态与语音语言模型 · Ch11/15/16 声学推理与转向微仿真器 Sim-17",
       title: "Sim 17 · 音频反讽推理与 Audio-CoT / SARSteer 仿真器",
-      tierBadge: "[Tier A · 真实 WAV 声学基线与 Ch07 数学核对拍]",
-      tierMeta: "对齐 ch07/core/clap_infonce_ser.py & interp_probing_patching.py · Ch07 Eq. (7-6–7-8, 7-13)",
-      intro: "围绕第 7 章“同句反讽字面劫持、长思维链倒置扩展与正交表征转向”，接入 Audio Pack v2 的 4 段真实中英同句反讽对照 WAV，同屏拆解 Text-Only (Audio-Blind)、Audio-CoT 与 SARSteer 三条推理路线在韵律反差与文本先验冲突下的概率分叉。",
+      tierBadge: "[Tier A · 真实 WAV 声学基线与 Ch11/15/16 数学核对拍]",
+      tierMeta: "对齐 ch07/core/clap_infonce_ser.py & interp_probing_patching.py（历史目录 ch07→Ch11/15/16）",
+      intro: "围绕第 11、15、16 章“同句反讽字面劫持、长思维链倒置扩展与正交表征转向”，接入 Audio Pack v2 的 4 段真实中英同句反讽对照 WAV，同屏拆解 Text-Only (Audio-Blind)、Audio-CoT 与 SARSteer 三条推理路线在韵律反差与文本先验冲突下的概率分叉。",
       guideTitle: "3 步引导探索（实听同句反差 → 拉高文本先验看劫持 → 调大 SARSteer α 正交纠偏）",
       g1h: "切换 4 段真实 WAV 听辨副语言",
       g1p: "在相同褒义台词下对比真诚与反讽两版录音：中文版时长拉长 2.58×（1.22 s → 3.14 s）、中位 F0 骤降 164 Hz（303 → 139 Hz）；英文版拉长 2.74×（1.24 s → 3.40 s）、中位 F0 骤降 137 Hz（245 → 109 Hz）。",
@@ -696,7 +696,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
       lblElongation: "句末拉长倍数（相对真诚基线时长倍率）",
       hintElongation: "真实实测：中文反讽 2.58×（3.14 s / 1.22 s），英文反讽 2.74×（3.40 s / 1.24 s），真诚基准 1.00×。",
       lblSarAlpha: "SARSteer 转向强度 α（正交声学表示干预）",
-      hintSarAlpha: "Ch07 §7.5.2 甜点区 α ∈ [1.00, 1.30]：正交投影保良性子空间漂移 = 0.000；α > 1.65 进入过转向预警。",
+      hintSarAlpha: "Ch16 SARSteer 甜点区 α ∈ [1.00, 1.30]：正交投影保良性子空间漂移 = 0.000；α > 1.65 进入过转向预警。",
       lblTextBias: "文本先验偏差强度（褒义字面权重 / 长链自回声）",
       hintTextBias: "越过式 (7-6) 临界翻转点 α* 后，文本先验压倒声学证据导致 Audio-CoT 翻盘误判。",
       lblPipeSwitch: "3. 推理管线对比切换（同屏展示三条路线概率与判断）",
@@ -727,26 +727,26 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
       intuitTitle: "给初学者的直觉解释：为什么“听清每个字”还是会被反讽骗过？",
       intuitLead: "把音频大模型想成一位“同时看字幕和听耳机”的裁判。遇到“行啊，那你可真棒！”或 \"Oh great, you really nailed it!\" 这类褒义字面配反讽语调时，三条路线的差别本质在于“耳机里的证据能不能压过字幕里的先入为主”：",
       int1h: "① Text-Only 为什么必封顶 75%？",
-      int1p: "Ch01 与 Ch07 算出：在 25% 反讽率的日常对话里，哪怕 ASR 错字率是 0%，抹掉声调那一刻就永久丢失了 81.13% 的意图信息；字幕里只剩赞美词，模型在全部反讽句上必然猜错，准确率硬锁在 75%。",
+      int1p: "Ch01 与 Ch11 算出：在 25% 反讽率的日常对话里，哪怕 ASR 错字率是 0%，抹掉声调那一刻就永久丢失了 81.13% 的意图信息；字幕里只剩赞美词，模型在全部反讽句上必然猜错，准确率硬锁在 75%。",
       int2h: "② Audio-CoT 为什么会“越想越偏”？",
       int2p: "写长思维链时，每多写 1 个文字 token 就在自注意力里多叠一层文本自回声。按式 (7-7)(7-8)，音频注意力在第 150 步跌至 12.9%、第 500 步仅剩 1.1%，无锚定长链在拐点 L*=44（66.2%）后倒跌至 50.4%；施加 ATT/MGRD 锚定则升至 81.0%。",
       int3h: "③ SARSteer 为什么敢干预又不伤正常语音？",
       int3p: "直接硬加转向向量会误伤真诚赞美。SARSteer 按式 (7-13) 先把转向方向在良性语音子空间 Q_safe 上的影子投影清零（良性漂移 = 0.000），再沿正交方向以甜点强度 α ≈ 1.15–1.25 放大声学证据，做到高文本偏差下稳抓反讽、零误伤真诚。",
-      intuitFoot: "想看完整推导、E07-09～E07-16 代码核与 MMAU/MMAR 基准对比？前往第 7 章正文继续精读。",
-      ctaCh07: "前往第 7 章：音频理解、情感与推理 →",
-      mathSum: "展开查看 Sim-17 数学核公式与 Ch07 代码对拍说明"
+      intuitFoot: "想看完整推导、配套代码核与 MMAU/MMAR 基准对比？前往第 15 章正文继续精读。",
+      ctaCh07: "前往第 15 章：声学推理与长上下文记忆 →",
+      mathSum: "展开查看 Sim-17 数学核公式与 Ch11/15/16 代码对拍说明"
     },
     en: {
       pageTitle: "Sim 17 · Audio Sarcasm Reasoning & Audio-CoT / SARSteer Simulator",
       backHome: "← English Course Home",
-      backCh07: "Back to Chapter 7 →",
+      backCh07: "Back to Chapter 15 →",
       themeDark: "Dark Mode",
       themeLight: "Warm Paper",
-      kicker: "Omni & Speech Language Models · Ch07 Audio Reasoning Micro-Simulator Sim-17",
+      kicker: "Omni & Speech Language Models · Ch11/15/16 Audio Reasoning & Steering Micro-Simulator Sim-17",
       title: "Sim 17 · Audio Sarcasm Reasoning & Audio-CoT / SARSteer Simulator",
-      tierBadge: "[Tier A · Real WAV Acoustic Baselines & Ch07 Math Kernel]",
-      tierMeta: "Aligned with ch07/core/clap_infonce_ser.py & interp_probing_patching.py · Ch07 Eqs. (7-6–7-8, 7-13)",
-      intro: "Built around Chapter 7 (text-shortcut hijacking, Audio-CoT inverted scaling, and orthogonal representation steering), this simulator wires 4 real Audio Pack v2 WAV recordings to compare Text-Only (Audio-Blind), Audio-CoT, and SARSteer side by side under shifting prosodic contrast and literal-text bias.",
+      tierBadge: "[Tier A · Real WAV Acoustic Baselines & Ch11/15/16 Math Kernel]",
+      tierMeta: "Aligned with ch07/core/clap_infonce_ser.py & interp_probing_patching.py (legacy dir ch07→Ch11/15/16)",
+      intro: "Built around Chapters 11, 15 & 16 (text-shortcut hijacking, Audio-CoT inverted scaling, and orthogonal representation steering), this simulator wires 4 real Audio Pack v2 WAV recordings to compare Text-Only (Audio-Blind), Audio-CoT, and SARSteer side by side under shifting prosodic contrast and literal-text bias.",
       guideTitle: "3-Step Guided Exploration (Audition Real Pairs -> Raise Text Bias -> Apply Orthogonal SARSteer)",
       g1h: "Audition 4 Real Same-Sentence WAV Pairs",
       g1p: "Compare sincere vs ironic prosody on identical literal praise: Mandarin stretches 2.58x (1.22 s -> 3.14 s) with a 164 Hz median F0 drop (303 -> 139 Hz); English stretches 2.74x (1.24 s -> 3.40 s) with a 137 Hz median F0 drop (245 -> 109 Hz).",
@@ -771,7 +771,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
       lblElongation: "Final Elongation Ratio (Relative to Sincere Duration)",
       hintElongation: "Measured baselines: Mandarin ironic 2.58x (3.14/1.22 s), English ironic 2.74x (3.40/1.24 s), sincere 1.00x.",
       lblSarAlpha: "SARSteer Steering Strength alpha (Orthogonal Intervention)",
-      hintSarAlpha: "Ch07 Sec. 7.5.2 sweet spot alpha in [1.00, 1.30]: zero benign subspace drift (0.000); alpha > 1.65 triggers over-steering caution.",
+      hintSarAlpha: "Ch16 SARSteer sweet spot alpha in [1.00, 1.30]: zero benign subspace drift (0.000); alpha > 1.65 triggers over-steering caution.",
       lblTextBias: "Text Prior Bias Strength (Literal Praise & CoT Self-Echo)",
       hintTextBias: "Crossing Eq. (7-6) critical point alpha* lets literal praise override waveform evidence in ungrounded Audio-CoT.",
       lblPipeSwitch: "3. Reasoning Pipeline Focus (All 3 Shown Simultaneously)",
@@ -802,14 +802,14 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
       intuitTitle: "Beginner Intuition: Why 0% Word Error Still Fails Sarcasm",
       intuitLead: "Think of an omni audio model as a judge reading captions while wearing headphones. On literal praise delivered with a deadpan sigh (\"Oh great, you really nailed it!\"), the three routes differ in whether headphone prosody survives caption bias:",
       int1h: "1. Why Text-Only Caps at 75% Accuracy",
-      int1p: "As proven in Ch01 & Ch07, at a 25% sarcasm rate even a 0%-WER transcript permanently erases 81.13% of intent information. Seeing only praise text forces errors on all ironic utterances, hard-capping accuracy at 75%.",
+      int1p: "As proven in Ch01 & Ch11, at a 25% sarcasm rate even a 0%-WER transcript permanently erases 81.13% of intent information. Seeing only praise text forces errors on all ironic utterances, hard-capping accuracy at 75%.",
       int2h: "2. Why Audio-CoT Can Get Worse When Thinking Longer",
       int2p: "Each generated text token adds self-echo competition in attention. Under Eqs. (7-7)–(7-8), audio attention drops to 12.9% at step 150 and 1.1% at step 500; ungrounded accuracy peaks at L*=44 (66.2%) then slides to 50.4%, whereas ATT/MGRD grounding reaches 81.0%.",
       int3h: "3. Why SARSteer Fixes Sarcasm Without Hurting Sincere Speech",
       int3p: "Naive vector addition distorts benign speech. SARSteer Eq. (7-13) projects out the benign speech subspace Q_safe first (benign drift = 0.000), then steers orthogonally at alpha ~ 1.15–1.25 to hold irony accuracy under high text bias.",
-      intuitFoot: "Want full derivations, E07-09 to E07-16 verification scripts, and MMAU/MMAR tables? Continue reading Chapter 7.",
-      ctaCh07: "Go to Chapter 7: Audio Understanding & Reasoning →",
-      mathSum: "Expand Sim-17 Math Kernel & Ch07 Code Verification Notes"
+      intuitFoot: "Want full derivations, companion verification scripts, and MMAU/MMAR tables? Continue reading Chapter 15.",
+      ctaCh07: "Go to Chapter 15: Acoustic Reasoning & Long Memory →",
+      mathSum: "Expand Sim-17 Math Kernel & Ch11/15/16 Code Verification Notes"
     }
   };
 
@@ -842,7 +842,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
     const zh = state.lang === "zh";
     if (zh) {
       appendRichLine(body, [
-        { b: "• 文本捷径翻转临界点（Ch07 式 7-6，clap_infonce_ser.py）：" },
+        { b: "• 文本捷径翻转临界点（Ch11，clap_infonce_ser.py）：" },
         { code: "α* = Δ_a / (Δ_a + Δ_t)" },
         "，当前样本计算得 ",
         { code: "Δ_a = " + res.deltaA.toFixed(2) },
@@ -853,7 +853,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
         "。"
       ]);
       appendRichLine(body, [
-        { b: "• Audio-CoT 音频注意力稀释（Ch07 式 7-7，T_a = 200, Δ_mod = 1.6, λ_echo = 0.004）：" },
+        { b: "• Audio-CoT 音频注意力稀释（Ch15，T_a = 200, Δ_mod = 1.6, λ_echo = 0.004）：" },
         { code: "A_aud(s) = T_a / (T_a + s · exp(Δ_mod + λ_echo · s))" },
         "，当前文本先验对应的等效思维步数 ",
         { code: "s = " + res.cotEffSteps },
@@ -862,7 +862,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
         "。"
       ]);
       appendRichLine(body, [
-        { b: "• SARSteer 正交表示转向（Ch07 式 7-13，interp_probing_patching.py）：" },
+        { b: "• SARSteer 正交表示转向（Ch16，interp_probing_patching.py）：" },
         { code: "v_⊥ = (I - Q_safe Q_safe^T) v / ||(I - Q_safe Q_safe^T) v||_2" },
         "，",
         { code: "h' = h + α · v_⊥" },
@@ -872,7 +872,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
       ]);
     } else {
       appendRichLine(body, [
-        { b: "• Text-Shortcut Flip Threshold (Ch07 Eq. 7-6, clap_infonce_ser.py): " },
+        { b: "• Text-Shortcut Flip Threshold (Ch11, clap_infonce_ser.py): " },
         { code: "alpha* = Delta_a / (Delta_a + Delta_t)" },
         "; current sample yields ",
         { code: "Delta_a = " + res.deltaA.toFixed(2) },
@@ -883,7 +883,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
         "."
       ]);
       appendRichLine(body, [
-        { b: "• Audio-CoT Attention Dilution (Ch07 Eq. 7-7, T_a = 200, Delta_mod = 1.6, lambda_echo = 0.004): " },
+        { b: "• Audio-CoT Attention Dilution (Ch15, T_a = 200, Delta_mod = 1.6, lambda_echo = 0.004): " },
         { code: "A_aud(s) = T_a / (T_a + s * exp(Delta_mod + lambda_echo * s))" },
         "; effective CoT step ",
         { code: "s = " + res.cotEffSteps },
@@ -892,7 +892,7 @@ if (typeof window !== "undefined") window.Sim17 = Sim17;
         "."
       ]);
       appendRichLine(body, [
-        { b: "• SARSteer Orthogonal Steering (Ch07 Eq. 7-13, interp_probing_patching.py): " },
+        { b: "• SARSteer Orthogonal Steering (Ch16, interp_probing_patching.py): " },
         { code: "v_perp = (I - Q_safe Q_safe^T) v / ||(I - Q_safe Q_safe^T) v||_2" },
         ", ",
         { code: "h' = h + alpha * v_perp" },

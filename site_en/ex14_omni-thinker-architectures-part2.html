@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -569,14 +569,14 @@ $$</p>
 <p><strong>Type and Difficulty</strong>: Memory Capacity Modeling · ★★★★ (Tier 4) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E14-11 --trace</code></p>
 <p><strong>Problem</strong>: For a 48-layer, 4-KV-head backbone with explicit decoupled <code>head_dim = 128</code> (BF16), compute KV bytes per token, <code>10 min</code> pure-audio KV (<code>12.5 Hz</code>), and total KV plus inflation multiplier when adding <code>2 fps × 256</code> video.</p>
 <p id="eq-S14-11" class="equation-anchor">$$
-B_{\mathrm{tok}} = 2 L H_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
+B_{\mathrm{tok}} = 2 L n_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
 $$</p>
-<p>Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $M_{\mathrm{tot}}$ denotes total KV VRAM, $L = 48, H_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ define layer geometry and BF16 size, and $f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ define stream rates and duration.</p>
+<p>Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $M_{\mathrm{tot}}$ denotes total KV VRAM, $L = 48, n_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ define layer geometry and BF16 size, and $f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ define stream rates and duration.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Worked Solution and Numerical Verification</summary>
 <p>Each token occupies <strong><code>98,304 B</code></strong> (<code>96 KiB</code>). Ten minutes of audio (<code>7,500</code> tokens) takes <strong><code>703.125 MiB</code></strong>, while adding <code>307,200</code> video tokens drives total KV to <strong><code>28.8116 GiB</code></strong>—a <strong><code>41.96×</code></strong> surge.</p>
 </details>
-<p><strong>Common Pitfall</strong>: Ignoring an explicit <code>head_dim = 128</code> and computing <code>hidden_size / H_q = 64</code> cuts estimated KV memory in half.</p>
+<p><strong>Common Pitfall</strong>: Ignoring an explicit <code>head_dim = 128</code> and computing <code>hidden_size / n_h = 64</code> cuts estimated KV memory in half.</p>
 <hr />
 <h2 id="h2-supplementary-notes-for-end-of-chapt">Supplementary Notes for End-of-Chapter Review Questions</h2>
 <details class="tutorial-disclosure tutorial-hint">
@@ -594,7 +594,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex13_omni-thinker-architectures-part1.html">← Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

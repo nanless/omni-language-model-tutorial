@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 7 · Flagship ASR Architectures and Frontier Evolution · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -95,7 +95,7 @@ window.MathJax = {
 <li><a href="#sec-7-6-1">7.6.1 Architecture Card A: Backbone, Frame Rate, Vocabulary, and Licensing</a></li>
 <li><a href="#sec-7-6-2">7.6.2 Architecture Card B: Streaming Circuit, Isolated-Protocol Metrics, and Failure Boundaries</a></li>
 <li><a href="#sec-7-6-3">7.6.3 Timeless Architecture Selection Tree (Version-Independent Physical Criteria)</a></li>
-<li><a href="#sec-7-7-2">7.7 Practice Exercises and Thought Questions</a></li>
+<li><a href="#sec-7-7">7.7 Practice Exercises and Thought Questions</a></li>
 <li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
 </ul>
 </li>
@@ -242,9 +242,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -900,10 +900,9 @@ $$</p>
 </code></pre>
 <p>Picking the right backbone solves only half the production problem. The moment any model meets live traffic, five deep engineering challenges arrive: millisecond word-level forced alignment, dynamic hotword injection without hijacking ordinary words, flicker-free streaming captions with semantic ITN, diagnosing 14 subtle production failure modes, and simultaneous speech translation across reordered grammars. <a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Forced Alignment, Diagnostics, and Simultaneous Speech Translation</a> tackles each of those battlegrounds next.</p>
 <hr />
-<p><a id="sec-7-7"></a></p>
-<h2 id="sec-7-7-2">7.7 Practice Exercises and Thought Questions</h2>
+<h2 id="sec-7-7">7.7 Practice Exercises and Thought Questions</h2>
 <blockquote>
-<p>The problems below test core architectural mechanics, config reverse-engineering, equation-level scaling checks, and deployment selection. Full step-by-step solutions and verification scripts belong to the Vol.1 exercise track.</p>
+<p>The problems below test core architectural mechanics, config reverse-engineering, equation-level scaling checks, and deployment selection. Full step-by-step solutions and verification scripts belong to the Vol.7 standalone workbook <code>ex07</code>.</p>
 </blockquote>
 <ul>
 <li><a id="q-e07-01"></a><strong><code>E07-01</code> (Subsampling Factor and Attention Matrix Scaling)</strong>: A <code>24 s</code> utterance at <code>16 kHz</code> is converted to <code>10 ms</code>-hop log-Mel frames. Compute the encoder self-attention sequence length $T_{\mathrm{enc}}$ for <code>Whisper-large-v3</code> (<code>2×</code> subsampling padded to its fixed <code>30 s</code> window) versus <code>Parakeet-TDT-0.6B-v3</code> (<code>8×</code> subsampling over actual duration), and find the ratio of single-layer global attention matrix elements between the two.</li>
@@ -926,7 +925,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_streaming-asr-core-algorithms.html">← Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

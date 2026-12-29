@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
+<title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-asset-prefix" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -221,23 +221,23 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html" class="active">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html" class="active">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 <ul class="toc-sub">
 <li><a href="#sec-0">0. Quick Reference: Tasks, Benchmarks and Commercial Boundaries (2026-12-25)</a></li>
 <li><a href="#sec-0-1">0.1 Six-Track Benchmark and Model Selector (Synced with 2026-12.json)</a></li>
 <li><a href="#sec-0-2">0.2 Top-10 Commercially Clean Corpora and Top-10 Unsaturated Benchmarks</a></li>
 <li><a href="#sec-0-3">0.3 Commercial Compliance Traffic-Light Checklist (Code × Weights × Data × Dependencies)</a></li>
-<li><a href="#sec-1">1. Corpus and Benchmark Evaluation Methodology, 269-Item SSOT and One-Command CLI ([A-Source Verified] / [B-Official Docs &amp; Paper])</a></li>
+<li><a href="#sec-1">1. Corpus and Benchmark Evaluation Methodology, 269-Item SSOT and One-Command CLI ([A-Source Verified] / [B-Official Docs and Paper])</a></li>
 <li><a href="#sec-1-1">1.1 Eight Reporting Elements and Four Audio Evaluation Red Lines</a></li>
 <li><a href="#sec-1-2">1.2 Seven Saturated or Legacy Baselines ([Historical / Sanity Baseline Only])</a></li>
 <li><a href="#sec-1-3">1.3 Fifteen Flagship Benchmarks One-Command CLI and 60-Recipe Evaluator ([A-Source Verified])</a></li>
-<li><a href="#sec-2">2. Closed Systems, SOTA Matrices and Three-Track Cost Anti-Drift Rules ([B-Official Docs &amp; Paper])</a></li>
+<li><a href="#sec-2">2. Closed Systems, SOTA Matrices and Three-Track Cost Anti-Drift Rules ([B-Official Docs and Paper])</a></li>
 <li><a href="#sec-2-1">2.1 Seven Quantitative SOTA Matrices (Mapped to 2026-12.json and ecosystem.html)</a></li>
 <li><a href="#sec-2-2">2.2 Commercial API vs. Self-Hosted Three-Track Decision Guide (2026-12)</a></li>
 <li><a href="#sec-2-3">2.3 Extended Book-Wide Model, Framework and Benchmark Reference Index (88 Entries)</a></li>
-<li><a href="#sec-3">3. Four-Layer Open-Source License Audit and 29 Traps (L01–L29, [A-Source Verified] / [B-Official Docs &amp; Paper])</a></li>
+<li><a href="#sec-3">3. Four-Layer Open-Source License Audit and 29 Traps (L01–L29, [A-Source Verified] / [B-Official Docs and Paper])</a></li>
 <li><a href="#sec-3-1">3.1 Five-Tier Fetch Policy in SOURCES.lock.json (278 Pinned Repositories)</a></li>
 <li><a href="#sec-3-2">3.2 Three Major Commercial-Clean Corrections (Not Non-Commercial)</a></li>
 <li><a href="#sec-3-3">3.3 Master Ledger of 29 Four-Layer License Traps (L01–L29)</a></li>
@@ -265,7 +265,7 @@ window.MathJax = {
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><a class="topnav-link" href="../00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="../labs.html"><span>Labs</span></a><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/06_benchmarks_errata_and_licenses.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <span><a href="../index.html">Home</a> / Research Handbooks / HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</span>
+      <span><a href="../index.html">Home</a> / Research Handbooks / HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</span>
       <span class="lang-pill">
         <a href="../../site/research/06_benchmarks_errata_and_licenses.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
         <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
@@ -406,7 +406,7 @@ window.MathJax = {
 </ul>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. Corpus and Benchmark Evaluation Methodology, 269-Item SSOT and One-Command CLI (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
+<h2 id="sec-1">1. Corpus and Benchmark Evaluation Methodology, 269-Item SSOT and One-Command CLI (<code>[A-Source Verified]</code> / <code>[B-Official Docs and Paper]</code>)</h2>
 <blockquote>
 <p><strong>v3.0 Single-Source Ledger (<code>269</code> Active Items + <code>1</code> Retracted Tombstone = <code>270</code> Slots)</strong>: <a href="../../schema/datasets_benchmarks_ssot.json"><code>schema/datasets_benchmarks_ssot.json</code></a> registers <strong><code>144</code> active corpora</strong> and <strong><code>125</code> active benchmarks</strong> (plus one retired tombstone slot <code>B46</code>). Corpora span <code>60</code> book-featured and <code>84</code> site-extended entries across <code>T1</code> ASR/multilingual (39), <code>T2</code> front-end/meeting/speaker (29), <code>T3</code> events/music/AV (34), <code>T4</code> paralinguistics/duplex (26), <code>T5</code> TTS/codec (13), and <code>T6</code> safety/spoof/clinical (3). Benchmarks span <code>65</code> book-featured and <code>60</code> site-extended entries across seven tracks, rendered with <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> in the <strong><a href="../../site_en/ecosystem.html#tab-metrics">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong>.</p>
 <p><strong>Permanent Tombstone Slot <code>B46</code></strong>: Slot <code>B46</code> (<code>Real-Time Audio Tool Bench</code>, OpenReview <code>Ik1wWn6iIr</code>) was verified as a withdrawn ICLR 2027 submission and is permanently marked <code>retracted_tombstone</code> (<code>active = false</code>). Preserving the slot while excluding it from active totals prevents <code>B47</code>–<code>B126</code> ID drift.</p>
@@ -419,8 +419,8 @@ window.MathJax = {
 <li><strong>Separate <code>streaming</code>, <code>strictly causal</code>, and hop-normalized <code>RTF</code></strong>: Normalize real-time factor strictly by <strong>new hop duration</strong> ($\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} \lt  1$), stating lookahead $N_{\mathrm{look}}$, GPU SKU, and concurrent streams.</li>
 <li><strong>Always run artifact probes</strong>: After quantization, enhancement, or low-bitrate coding, audit Mandarin four-tone $f_0$, 4–8 kHz fricative retention, and emotion SER alongside clean WER.</li>
 </ol>
-<figure id="fig-svg_arch_hb06_eval_license_4layer_gate" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" title="Open full-size figure"><img alt="Full-stack contamination-resistant audio evaluation pipeline and 278-repo four-layer license gate (HB-06; diagram baseline shows 268 repos)" src="../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" /></a><figcaption>Full-stack contamination-resistant audio evaluation pipeline and 278-repo four-layer license gate (HB-06; diagram baseline shows 268 repos)</figcaption></figure>
-<p>The diagram distills release verification into two serial gates. The upper track encodes the eight reporting elements and four red lines into a five-stage pipeline (leakage-free base, pinned normalizer, five-axis metrics, statistical confidence verification, and release approval) pinned to hardware SKU and random seed. The lower track runs the fail-closed four-layer license gate over all 278 pinned repositories in <code>SOURCES.lock.json</code> (diagram schematic depicts the 268-repo baseline architecture), blocking code, weight, <code>L05–L06</code> data NC taint, and <code>L07–L12</code> bundled dependency traps.</p>
+<figure id="fig-svg_arch_hb06_eval_license_4layer_gate" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" title="Open full-size figure"><img alt="Full-stack contamination-resistant audio evaluation pipeline and 278-repo four-layer license gate (HB-06)" src="../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" /></a><figcaption>Full-stack contamination-resistant audio evaluation pipeline and 278-repo four-layer license gate (HB-06)</figcaption></figure>
+<p>The diagram distills release verification into two serial gates. The upper track encodes the eight reporting elements and four red lines into a five-stage pipeline (leakage-free base, pinned normalizer, five-axis metrics, statistical confidence verification, and release approval) pinned to hardware SKU and random seed. The lower track runs the fail-closed four-layer license gate over all 278 pinned repositories in <code>SOURCES.lock.json</code>, blocking code, weight, <code>L05–L06</code> data NC taint, and <code>L07–L12</code> bundled dependency traps.</p>
 <blockquote class="callout callout-boundary">
 <p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure boundary</strong>: Mixing one-sided text normalization or cross-panel absolute MOS into an evaluation run—or auditing only root <code>MIT</code>/<code>Apache-2.0</code> badges while skipping weights and upstream training corpora—produces false SOTA claims or pre-launch legal blocks.</p>
 </blockquote>
@@ -629,7 +629,7 @@ $$</p>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-2">2. Closed Systems, SOTA Matrices and Three-Track Cost Anti-Drift Rules (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<h2 id="sec-2">2. Closed Systems, SOTA Matrices and Three-Track Cost Anti-Drift Rules (<code>[B-Official Docs and Paper]</code>)</h2>
 <blockquote>
 <p><strong>Single Source &amp; Live Cost Calculator</strong>: All 10 closed-source families / 17 system cards, 2026–2027 Q1 deprecation and price-hike timelines, 7 SOTA matrices (Matrices 1–7), and commercial vs. self-hosted cost tables render automatically from <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> inside <strong><a href="../../site_en/ecosystem.html#tab-pricing">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (Tabs 1–4). Interactive dual-H100 HA break-even checks also run in <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>.</p>
 </blockquote>
@@ -1537,7 +1537,7 @@ $$</p>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-3">3. Four-Layer Open-Source License Audit and 29 Traps (<code>L01</code>–<code>L29</code>, <code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
+<h2 id="sec-3">3. Four-Layer Open-Source License Audit and 29 Traps (<code>L01</code>–<code>L29</code>, <code>[A-Source Verified]</code> / <code>[B-Official Docs and Paper]</code>)</h2>
 <p>Checking only a GitHub root <code>LICENSE</code> badge invites compliance failures. <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and its sparse fetcher <a href="../../codes/chapters/ch00/upstream/fetch_upstreams.py"><code>upstream/fetch_upstreams.py</code></a> audit four layers across every tracked repository: <strong>code license × weight license × upstream training data inheritance × bundled third-party dependencies</strong>.</p>
 <h3 id="sec-3-1">3.1 Five-Tier Fetch Policy in <code>SOURCES.lock.json</code> (278 Pinned Repositories)</h3>
 <p><a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> (<code>schema_version: 2.1</code>, <code>verified_date: 2026-12-25</code>) pins <strong>278 repositories</strong> across Cat 1–Cat 9, 100% locked to 40-char commit SHAs with zero HTTP 404 entries. Representative pinned repositories include <code>DualCodec</code>, <code>Voxtral-Mini-4B-Realtime-2602</code>, <code>DAPO</code>, <code>Dr. GRPO</code>, <code>AudioSAE</code>, <code>JALMBench</code>, <code>tau2-bench</code>, <code>SACRED-Bench</code>, <code>SARSteer</code>, and <code>GTCRN</code> (browse interactively in the <a href="../../site_en/ecosystem.html#tab-license">Ecosystem Dashboard</a> and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>). Sparse checkout permits <strong>210 repos</strong> by default (<code>206</code> permissive + <code>4</code> weak copyleft) and isolates <strong>68 repos</strong>: <strong>2 <code>strong_copyleft</code></strong> (<code>Plachtaa/seed-vc</code> GPL-3.0 and <code>unslothai/unsloth</code> AGPL-3.0 Studio/CLI, requiring <code>--allow-copyleft</code>) and <strong>66 <code>non_commercial_research</code></strong> (requiring <code>--allow-non-commercial</code>), alongside <code>closed_api_metadata_only</code>.</p>
@@ -1860,7 +1860,7 @@ $$</p>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

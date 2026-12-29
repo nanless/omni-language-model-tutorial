@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>音频进入大语言模型的接口机制、三类架构路线、核心度量尺与 20 问索引 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -239,9 +239,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -311,9 +311,9 @@ window.MathJax = {
 <p id="eq-0c-1" class="equation-anchor">$$
 \rho_{\mathrm{len}} = \frac{f_{\mathrm{aud}}}{f_{\mathrm{txt}}}, \qquad
 \rho_{\mathrm{attn}} = \rho_{\mathrm{len}}^2, \qquad
-M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot (D \cdot f_{\mathrm{aud}}) \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}. \tag{0c-1}
+\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot (D \cdot f_{\mathrm{aud}}) \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}. \tag{0c-1}
 $$</p>
-<p>其中 $f_{\mathrm{aud}}$ 为音频送入主干时的每秒单元帧率（单位 <code>Hz</code>），$f_{\mathrm{txt}}$ 为等长口语文本速率（取 <code>4 tok/s</code>），$\rho_{\mathrm{len}}$ 与 $\rho_{\mathrm{attn}}$ 分别为音频相对文本的序列长度倍率与自注意力计算倍率，$D$ 为音频时长（单位 <code>s</code>），$L_{\mathrm{lyr}}$、$n_{\mathrm{kv}}$、$d_{\mathrm{head}}$、$b_{\mathrm{kv}}$ 依次为主干层数、键值头数、单头维度与缓存位宽，$M_{\mathrm{kv}}$ 为单路 KV Cache 占用的二进制 <code>GiB</code> 显存。</p>
+<p>其中 $f_{\mathrm{aud}}$ 为音频送入主干时的每秒单元帧率（单位 <code>Hz</code>），$f_{\mathrm{txt}}$ 为等长口语文本速率（取 <code>4 tok/s</code>），$\rho_{\mathrm{len}}$ 与 $\rho_{\mathrm{attn}}$ 分别为音频相对文本的序列长度倍率与自注意力计算倍率，$D$ 为音频时长（单位 <code>s</code>），$L_{\mathrm{lyr}}$、$n_{\mathrm{kv}}$、$d_{\mathrm{head}}$、$b_{\mathrm{kv}}$ 依次为主干层数、键值头数、单头维度与缓存位宽，$\mathrm{VRAM}_{\mathrm{KV}}$ 为单路 KV Cache 占用的二进制 <code>GiB</code> 显存。</p>
 <figure id="fig-6" class="book-figure"><a class="figure-original" href="../figures/fig06_ch01_rate_mismatch_ladder.png" title="点击查看原尺寸图"><img loading="lazy" alt="图6 从 24 kHz 原始波形到 12.5 Hz 低帧率编码的速率压缩阶梯" src="../figures/fig06_ch01_rate_mismatch_ladder.png" /></a><figcaption>图6 从 24 kHz 原始波形到 12.5 Hz 低帧率编码的速率压缩阶梯</figcaption></figure>
 <p>拿一个标准 <code>7B</code> 级大语言模型主干（<code>32</code> 层、<code>8</code> 组键值头、单头 <code>128</code> 维、<code>BF16</code> 即 <code>2</code> 字节缓存）处理 <strong><code>60</code> 秒单路音频</strong>代入手算，五个表征层级之间会出现触目惊心的数量级落差：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（60 秒同一段口语的表征层级 / 60 秒序列长度）"><table>
@@ -575,13 +575,13 @@ $$</p>
 <td><strong><code>Q9</code></strong></td>
 <td>音频编解码器把帧率压得越低（如 <code>12.5 Hz</code>）就一定越好吗？</td>
 <td>低帧率大幅省显存，但会拉长单帧攒帧等待、加大音色与声调还原难度，需要在延迟、保真和算力间折中。</td>
-<td>本卷 <a href="00a_quickstart.html#sec-2"><code>00a §2</code></a> · 卷二第 12 章</td>
+<td>本卷 <a href="00a_quickstart.html#sec-2"><code>00a §2</code></a> · <a href="17_pluggable-speech-output-codecs.html">卷三第 17 章</a></td>
 </tr>
 <tr>
 <td><strong><code>Q10</code></strong></td>
 <td>为什么有些语音合成听起来字字清楚，但普通话四声像外国人？</td>
 <td>极低码率压缩或只重文本语义而忽略基频轮廓时，声调曲线容易被压平，需要专门保留音高信息并用四声探针复检。</td>
-<td>本卷 <a href="00a_quickstart.html#sec-1"><code>00a §1</code></a> · 卷二第 12 章</td>
+<td>本卷 <a href="00a_quickstart.html#sec-1"><code>00a §1</code></a> · <a href="17_pluggable-speech-output-codecs.html">卷三第 17 章</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -618,13 +618,13 @@ $$</p>
 <td><strong><code>Q14</code></strong></td>
 <td>离线测试明明 <code>RTF = 0.3</code>，为什么一上线流式播报就卡顿？</td>
 <td>多半是误把含重叠的大窗长当分母虚低了实时率，或忽略了并发排队与首块网络抖动；流式必须按帧移 $D_{\mathrm{hop}}$ 核算。</td>
-<td>本篇 <a href="#sec-5"><code>§5</code></a> · 卷三第 21 章</td>
+<td>本篇 <a href="#sec-5"><code>§5</code></a> · <a href="22_streaming-serving-quant-rollback.html">卷三第 22 章</a></td>
 </tr>
 <tr>
 <td><strong><code>Q15</code></strong></td>
 <td>给声音模型做 <code>INT4</code> 量化省显存，为什么人声突然冒出电流蜂鸣？</td>
 <td>主干权重通常较耐量化，但靠近波形还原的声码器层对精度极敏感，盲目全网 <code>INT4</code> 会破坏高频擦音，应做混合精度保护。</td>
-<td>本卷 <a href="00a_quickstart.html#sec-1"><code>00a §1</code></a> · 卷三第 21 章</td>
+<td>本卷 <a href="00a_quickstart.html#sec-1"><code>00a §1</code></a> · <a href="22_streaming-serving-quant-rollback.html">卷三第 22 章</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -649,7 +649,7 @@ $$</p>
 <td><strong><code>Q17</code></strong></td>
 <td>标称 <code>24 GB</code> 显卡为什么加载 <code>22 GiB</code> 权重就直接显存溢出？</td>
 <td>厂商常标十进制 GB（<code>24 GB</code> 约合 <code>22.35 GiB</code>），且推理还需预留 KV Cache、音频激活与约 <code>20%</code> 框架碎片余量。</td>
-<td>本卷 <a href="00a_quickstart.html#sec-3"><code>00a §3</code></a> · 卷三第 21 章</td>
+<td>本卷 <a href="00a_quickstart.html#sec-3"><code>00a §3</code></a> · <a href="22_streaming-serving-quant-rollback.html">卷三第 22 章</a></td>
 </tr>
 <tr>
 <td><strong><code>Q18</code></strong></td>
@@ -682,7 +682,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00b_sound-io-and-spectrograms.html">← 声音物理、音频读写规范、语谱图判读与六类常见故障排查</a><a href="01_problem-definition.html">第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

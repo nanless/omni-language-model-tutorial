@@ -296,10 +296,10 @@ $$
 **题干**：对 48 层、4 KV 头、解耦 `head_dim = 128`（BF16）主干，核算单 token KV 字节数、`10 min` 纯音频（`12.5 Hz`）KV 显存，以及叠加 `2 fps × 256` 视频后的总 KV 与膨胀倍率。
 
 $$
-B_{\mathrm{tok}} = 2 L H_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
+B_{\mathrm{tok}} = 2 L n_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
 $$
 
-式中，$B_{\mathrm{tok}}$ 为单 token KV 字节数，$M_{\mathrm{tot}}$ 为总 KV 显存，$L = 48, H_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ 为层数、键值头、头维与字节数，$f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ 为音视频速率与时长。
+式中，$B_{\mathrm{tok}}$ 为单 token KV 字节数，$M_{\mathrm{tot}}$ 为总 KV 显存，$L = 48, n_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ 为层数、键值头、头维与字节数，$f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ 为音视频速率与时长。
 
 <details>
 <summary>展开详解与数值验算</summary>
@@ -308,7 +308,7 @@ $$
 
 </details>
 
-**易错点**：忽视解耦声明的 `head_dim = 128` 而盲算 `hidden_size / H_q = 64`，把真实 KV 缓存足足低估一半。
+**易错点**：忽视解耦声明的 `head_dim = 128` 而盲算 `hidden_size / n_h = 64`，把真实 KV 缓存足足低估一半。
 
 ---
 

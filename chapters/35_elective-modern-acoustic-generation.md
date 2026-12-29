@@ -6,6 +6,7 @@
 >
 > - **跨章衔接**：[第 17 章](17_pluggable-speech-output-codecs.md)已详述 Thinker→Talker 六接口、VQ/RVQ/FSQ、Griffin-Lim 与因果环形拼接，本章不重复展开；在线 RL 优化器归口[第 25 章](25_audio-online-rl-optimizers.md)，Talker 侧 `DiffRO / DiffusionNFT` 边界见[第 26 章 §26.5](26_audio-online-rl-domains.md#sec-26-5)，本章在 §35.2.4 补全 `FlowTTS-GRPO` 反向 SDE 推导与四维发声奖励接口以形成闭环。
 > - **双人群分流（`Skip-to-Delta`）**：熟悉自回归与扩散基础的工程师可速览 §35.1.1 与 §35.2.1，精读 `RAS`、`G39` 等 NFE 对拍、`Sway` 单调域、`IntMeanFlow / LSD`、`FlowTTS-GRPO`、$\sigma$-VAE 走廊、`BD3-LM` 与 `VRPO`；初学者按节顺读并同步实跑 [`g39_otcfm_bimodal_euler_heun.py`](../codes/kernels/g39_otcfm_bimodal_euler_heun.py) 与 [`toy05_cfg_overshoot.py`](../codes/toys/toy05_cfg_overshoot.py)。
+> - **参考阅读预算**：速览四条生成主线、选型总表与失效边界 `25 分钟` ｜ 精读 OT-CFM、Dual-CFG、$\sigma$-VAE 走廊与块扩散/VRPO 完整推导 `75 分钟` ｜ 实跑 `G39`、`toy05` 并操作 `Lab 3` / `Sim-14` `30 分钟`。
 > - **配套零 GPU 资产**：算法核 `G39`、微玩具 `toy05`（`omni_lab.py toy 05`）、交互实验室 [**Lab 3**](../assets/readme/lab/lab03_flow_matching_ode.html) 与 [**Sim-14**](../assets/readme/lab/sim14_masked_diffusion_lm.html)。
 
 一句普通中文“行啊，那你可真棒”，低沉拖腔念出是冷嘲热讽，清亮上扬则是真诚夸赞——字面未变，梅尔谱、基频轨迹与停顿节奏却天差地别。与“声波→文本”的多对一归约相反，现代声学生成直面**一对多逆问题**：仅凭 `3 s` 参考音与增量文本，合成听得清、像本人、起播快、少出错且可原地改词的连续人声。本章按四条主线展开：自回归与混合流式（§35.1）、OT-CFM 流匹配与少步蒸馏/声码/RL（§35.2）、无 Tokenizer 连续潜空间 LM（§35.3），以及吸收态与块离散扩散（§35.4）。
@@ -16,7 +17,7 @@
 
 ### 统一时间轴与核心符号速查
 
-本章锁死两套互补时间变量以防跨文献撞车：**正向生成流时间 $\tau \in [0, 1]$**（`0` 纯噪 → `1` 干净语音，用于 OT-CFM、Euler/Heun、Sway 与 LSD）；**逆向加噪或掩码时间 $\tau_{\mathrm{rev}} \in [0, 1]$**（`0` 干净 → `1` 纯噪或全 `[M]`，推理沿 $1 \to 0$，用于 NTD、吸收态扩散与 `FlowTTS-GRPO` SDE）。
+本章锁死三套物理语义清晰的时间变量以防跨文献撞车：**正向生成流时间 $\tau \in [0, 1]$**（`0` 纯噪 → `1` 干净语音，用于 OT-CFM、Euler/Heun、Sway 与 LSD）；**连续逆向加噪时间 $\tau_{\mathrm{rev}} \in [0, 1]$**（`0` 干净 → `1` 纯噪，推理沿 $1 \to 0$，用于 NTD 与 `FlowTTS-GRPO` SDE）；**离散吸收态掩码时间 $\tau_{\mathrm{mask}} \in (0, 1]$**（`0` 洁净 → `1` 全 `[M]`，与附录 C §C.2 严格统一，用于 §35.4 吸收态扩散与 VRPO）。
 
 | 符号 | 含义与工程直觉 | 首次出现 |
 |---|---|---|
@@ -26,7 +27,7 @@
 | $w_{\mathrm{cfg}},\ w_{\mathrm{txt}},\ w_{\mathrm{spk}}$ | 标准 CFG 引导倍率与 Dual-CFG 文本/音色解耦权重 | §35.2.3 |
 | $m[n],\ S \mid K,\ \mathbf{u}(\cdot,\tau_{\mathrm{src}},\tau_{\mathrm{dst}})$ | 转置卷积覆盖重数、无棋盘伪影整除条件与区间平均弦速度 | §35.2.4 |
 | $C_{\mathrm{frame}},\ \mathcal{L}_{\mathrm{flux}},\ \sigma_{\mathrm{inj}},\ \lambda_{\mathrm{cl}}$ | 连续帧香农容量、MELLE 频谱通量、$\sigma$-VAE 注入尺度与闭环谱半径 | §35.3.1 |
-| $\bar{\alpha}_{\tau_{\mathrm{rev}}},\ B_{\mathrm{blk}},\ S_{\mathrm{blk}},\ N_{\mathrm{mc}},\ \rho$ | 吸收态留存率、块宽与块内步数、VRPO 预算与对偶相关系数 | §35.4.1 |
+| $\bar{\alpha}_{\tau_{\mathrm{mask}}},\ B_{\mathrm{blk}},\ S_{\mathrm{blk}},\ N_{\mathrm{mc}},\ \rho$ | 吸收态留存率、块宽与块内步数、VRPO 预算与对偶相关系数 | §35.4.1 |
 
 ---
 
@@ -251,6 +252,13 @@ $$
 
 *图 35-12 显示 $w_{\mathrm{cfg}} = 2.0$ 稳守 `0 dBFS` 之下，而 $w_{\mathrm{cfg}} \ge 5.0$ 冲破满刻度并诱发 `3–8 kHz` 高频纹波（甜点 $w_{\mathrm{cfg}} \in [2.0, 3.0]$）。*
 
+顺次试听下表仓内 `rb_add_03` 跨语种音色保持对照真声（共享导出增益 `0.866462`，源自 LibriVox Public Domain Mark 1.0，请调低音量），可直听检验零样本克隆与 Dual-CFG 解耦中“保中文源声纹包络、留英语自然韵律”的听觉目标：
+
+| 跨语种音色保持对照（共享增益 `0.866462`） | 时长 / RMS | 声学构造与直听要点 |
+|---|---:|---|
+| [`rb_add_03_01_src_timbre_zh_female.ogg`](../assets/audio/real_bench/part2/rb_add_03_01_src_timbre_zh_female.ogg) | `3.77 s` / `-19.35 dBFS` | **中文源说话人参考音色**：真实中文女声（中位 $f_0 \approx 210\ \mathrm{Hz}$），作为跨语种音色迁移的源声纹包络锚点 |
+| [`rb_add_03_02_crosslingual_en_matched.ogg`](../assets/audio/real_bench/part2/rb_add_03_02_crosslingual_en_matched.ogg) | `3.84 s` / `-19.25 dBFS` | **跨语种谱包络对齐英文目标**：同音域英文女声经 `70%` 长时谱包络倾斜对齐中文源音色，直听音色一致性与英语韵律保留 |
+
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Lab 3：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
@@ -422,12 +430,12 @@ $$
 连续自回归长句如同反复复印复印件：第 $t$ 步误差一旦被放大并喂回第 $t+1$ 步，数十秒即崩裂啸叫。**VibeVoice**（`arXiv:2508.19205`）用固定分布噪声注入 **$\sigma$-VAE** 剥夺编码器压零方差（左悬崖）的自由度，并以六级步幅链 `[8, 5, 5, 4, 2, 2]` 将 `24 kHz` 压至 `7.5 Hz`（`64k` 窗口留 `20%` 文本后承载 **`116.5 分钟`**，续航为 `50 Hz` 8-RVQ 的 `53×`）：
 
 $$
-\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t \quad \bigl(\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64})\bigr),
+\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma_{\mathrm{inj}}| \odot \boldsymbol{\epsilon}_t \quad \bigl(\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64})\bigr),
 \qquad
 R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200 \implies f_r = 7.5\ \mathrm{Hz} \tag{35-17}
 $$
 
-式中 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$ 为声学编码器均值，$\sigma \sim \mathcal{N}(0, C_\sigma^2)$ 取绝对值（稳态分析记等效注入尺度为 $\sigma_{\mathrm{inj}}$），$R_{\mathrm{VibeVoice}}$ 为总下采样倍率。
+式中 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$ 为声学编码器均值，$\sigma_{\mathrm{inj}} \sim \mathcal{N}(0, C_\sigma^2)$ 取绝对值作为注入噪声尺度（下述稳态分析直接以 $\sigma_{\mathrm{inj}}$ 记其等效尺度），$R_{\mathrm{VibeVoice}}$ 为总下采样倍率。
 
 训练期注入噪声迫使预测器乘上维纳岭收缩阻尼因子 $\gamma(\sigma_{\mathrm{inj}}) = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$。在平稳转移 $a$ 与开环扰动增益 $\eta$ 下，闭环谱半径 $\lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})(a + \eta)$。要求李雅普诺夫稳定 $|\lambda_{\mathrm{cl}}| < 1$ 导出**稳定下界 $\sigma_{\min}$**，要求 $D$ 维通道保住最低有效码率 $R_{\min}$ 导出**香农容量上界 $\sigma_{\max}$**（防过噪后验坍缩右悬崖）：
 
@@ -496,34 +504,34 @@ $$
 
 ### 35.4.1 吸收态 `[M]` 前向加噪、ELBO 天平与 `Case-11` 走查及六段实听
 
-吸收态离散扩散（`MDLM`, `arXiv:2406.07524`；`LLaDA`, `arXiv:2502.09992`）沿逆向时间 $\tau_{\mathrm{rev}} \in (0, 1]$ 以留存概率 $\bar{\alpha}_{\tau_{\mathrm{rev}}}$ 保留原词或永久涂黑为 `[M]`。在 SUBS 参数化下，连续时间负 ELBO 化简为带失效率配重 $w(\tau_{\mathrm{rev}}) = -\bar{\alpha}'_{\tau_{\mathrm{rev}}}/(1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})$ 的掩码交叉熵：
+吸收态离散扩散（`MDLM`, `arXiv:2406.07524`；`LLaDA`, `arXiv:2502.09992`）沿离散掩码时间 $\tau_{\mathrm{mask}} \in (0, 1]$ 以留存概率 $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ 保留原词或永久涂黑为 `[M]`。在 SUBS 参数化下，连续时间负 ELBO 化简为带失效率配重 $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}}/(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$ 的掩码交叉熵：
 
 $$
 \begin{aligned}
-q(x_{\tau_{\mathrm{rev}},i} \mid x_{0,i}) &= \bar{\alpha}_{\tau_{\mathrm{rev}}}\,\delta_{x_{\tau_{\mathrm{rev}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})\,\delta_{x_{\tau_{\mathrm{rev}},i},\, [\mathrm{M}]}, \\
-\mathcal{L}_{\mathrm{MDM}}(\theta) &= -\mathbb{E}_{\tau_{\mathrm{rev}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{rev}}} \sim q}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{rev}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{rev}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{rev}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{rev}}}\bigr)\right]
+q(x_{\tau_{\mathrm{mask}},i} \mid x_{0,i}) &= \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\delta_{x_{\tau_{\mathrm{mask}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\delta_{x_{\tau_{\mathrm{mask}},i},\, [\mathrm{M}]}, \\
+\mathcal{L}_{\mathrm{MDM}}(\theta) &= -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{mask}}} \sim q}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{mask}}}\bigr)\right]
 \end{aligned} \tag{35-21}
 $$
 
-式中 $\mathbf{p}_0$ 为固定提示，$\mathbf{r}_0 \in \mathcal{V}^{L'}$ 为待生成目标，$\delta_{a,b}$ 为克罗内克指示符。在线性调度 $\bar{\alpha}_{\tau_{\mathrm{rev}}} = 1 - \tau_{\mathrm{rev}}$ 下，$w(\tau_{\mathrm{rev}}) = 1/\tau_{\mathrm{rev}}$ 精确拉平不同掩码率考分：4 字短语“今天下雨”（每字裸熵 `0.693 nats`）在 $\tau_{\mathrm{rev}} = 0.25$ 遮 1 字乘 `4.0` 与 $\tau_{\mathrm{rev}} = 0.75$ 遮 3 字乘 `1.333` 均精确等于 **`2.773 nats`**。
+式中 $\mathbf{p}_0$ 为固定提示，$\mathbf{r}_0 \in \mathcal{V}^{L'}$ 为待生成目标，$\delta_{a,b}$ 为克罗内克指示符。在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ 下，$w(\tau_{\mathrm{mask}}) = 1/\tau_{\mathrm{mask}}$ 精确拉平不同掩码率考分：4 字短语“今天下雨”（每字裸熵 `0.693 nats`）在 $\tau_{\mathrm{mask}} = 0.25$ 遮 1 字乘 `4.0` 与 $\tau_{\mathrm{mask}} = 0.75$ 遮 3 字乘 `1.333` 均精确等于 **`2.773 nats`**。
 
 更深层的理论结论在于：在连续时间极限下，贝叶斯最优去噪器的负 ELBO 积分与掩码调度曲线完全无关，**零间隙精确等于真实序列联合熵** $H(X_1, \dots, X_L)$；余弦调度仅把梯度权重倾注至收尾精修。
 
 ![图 35-21：吸收态掩码扩散“今天下雨”蒙眼填空天平与正逆时间轴极性对照](../figures/svg/svg_ch17_masked_diff_balance.svg)
 
-*图 35-21 展示轻重掩码两端 `2.773 nats` 天平配平、等面积守恒 $\tau_{\mathrm{rev}} \cdot (1/\tau_{\mathrm{rev}}) \equiv 1$ 及正逆时间轴反极性对照。*
+*图 35-21 展示轻重掩码两端 `2.773 nats` 天平配平、等面积守恒 $\tau_{\mathrm{mask}} \cdot (1/\tau_{\mathrm{mask}}) \equiv 1$ 及正逆时间轴反极性对照。*
 
 反向解蔽若单步盲猜过多强耦合槽位，条件独立假设会招致 KL 拼缝撕裂。**ReMDM**（`arXiv:2503.00307`）按负香农熵优先锁定最笃定锚点（支持低置信重掩码）；全模态固定画布（`Omni-Diffusion`, `arXiv:2603.06577`）另对尾部 `[PAD]` 施加位置惩罚，防早期浪费在填空白：
 
 $$
-H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{rev},s-1}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{rev},s-1}}),
+H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}}),
 \qquad
 \mathrm{Score}_i^{\mathrm{ent}} = -H_i,
 \qquad
 \mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}[i \ge 100]\,\gamma_p\,\frac{i}{L} \tag{35-22}
 $$
 
-式中 $H_i$ 为第 $i$ 掩码位预测香农熵，$\gamma_p = 0.5$ 为尾部惩罚系数，$L$ 为画布总长。笃定位 `(0.90, 0.10)` 熵仅 `0.325 nats`，自动先于犹豫位 `(0.50, 0.50)`（`0.693 nats`）解锁；有限步脱掩概率须取精确差分 $(\bar{\alpha}_{\tau_{\mathrm{rev}}-\Delta\tau_{\mathrm{rev}}} - \bar{\alpha}_{\tau_{\mathrm{rev}}})/(1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})$ 防越界。
+式中 $H_i$ 为第 $i$ 掩码位预测香农熵，$\gamma_p = 0.5$ 为尾部惩罚系数，$L$ 为画布总长。笃定位 `(0.90, 0.10)` 熵仅 `0.325 nats`，自动先于犹豫位 `(0.50, 0.50)`（`0.693 nats`）解锁；有限步脱掩概率须取精确差分 $(\bar{\alpha}_{\tau_{\mathrm{mask}}-\Delta\tau_{\mathrm{mask}}} - \bar{\alpha}_{\tau_{\mathrm{mask}}})/(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$ 防越界。
 
 ![图 35-22：吸收态离散扩散三阶演进——DIFFA-2、LLaDA-TTS 原位填空与块扩散 KV 缓存](../figures/fig133_concept_discrete_diffusion_diffa.png)
 
@@ -551,7 +559,7 @@ $$
 
 以 8 词目标句 **`"今天 下午 三点 在 会议室 讨论 新 方案"`** 做 4 步负熵锚定去掩码走查，并与 `Step = 1` 盲猜反例对照：
 
-| 去掩码步次（$\tau_{\mathrm{rev}}$） | 本步锁定策略（按 $-H_i$） | 当前 8 槽序列状态 | 物理与语义诊断 |
+| 去掩码步次（$\tau_{\mathrm{mask}}$） | 本步锁定策略（按 $-H_i$） | 当前 8 槽序列状态 | 物理与语义诊断 |
 |---|---|---|---|
 | **Step 0**（`1.00`） | 初始全吸收态画布 | `[M] [M] [M] [M] [M] [M] [M] [M]` | 8 槽全空，全局骨架尚未建立 |
 | **Step 1**（`0.75`） | 锁最低熵 `"今天"`（槽 1）、`"方案"`（槽 8） | **`今天`** `[M] [M] [M] [M] [M] [M]` **`方案`** | 句首时间与句尾宾语率先搭起双侧边界 |
@@ -595,33 +603,35 @@ $$
 
 ### 35.4.3 `VRPO`：离散扩散对偶 ELBO 方差缩减偏好优化（`5.94×` 降噪与 `6.4×` 消偏）
 
-双向离散扩散缺少精确总对数似然，只能靠蒙特卡洛 ELBO 估计胜败优势差 $\hat{\Delta}_{\mathrm{ELBO}} = (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)) - (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l))$。但 DPO 损失 $f(z) = -\ln\sigma(z)$ 是严格向上弯曲的凸碗（$f''(z) \le 1/4$）；由**琴生不等式**，哪怕估计量无偏，方差也会系统性吹胖期望损失，且二阶偏差上界正比于 $\frac{1}{8}\beta_{\mathrm{DPO}}^2\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}})$：
+双向离散扩散缺少精确总对数似然，只能靠蒙特卡洛 ELBO 估计胜败优势差 $\hat{\Delta}_{\mathrm{ELBO}} = (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)) - (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l))$。但 DPO 损失 $f(z) = -\ln\operatorname{sigmoid}(z)$ 是严格向上弯曲的凸碗（$f''(z) \le 1/4$）；由**琴生不等式**，哪怕估计量无偏，方差也会系统性吹胖期望损失，且二阶偏差上界正比于 $\frac{1}{8}\beta_{\mathrm{DPO}}^2\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}})$：
 
 $$
-\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr),
+\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln\operatorname{sigmoid}\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr),
 \qquad
-\mathbb{E}\!\bigl[-\ln\sigma(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr] - \Bigl(-\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}_{\mathrm{ELBO}}]\bigr)\Bigr) \le \frac{1}{8}\beta_{\mathrm{DPO}}^2\,\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}}) \tag{35-24}
+\mathbb{E}\!\bigl[-\ln\operatorname{sigmoid}(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr] - \Bigl(-\ln\operatorname{sigmoid}\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}_{\mathrm{ELBO}}]\bigr)\Bigr) \le \frac{1}{8}\beta_{\mathrm{DPO}}^2\,\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}}) \tag{35-24}
 $$
 
-式中 $\beta_{\mathrm{DPO}} > 0$ 为偏好逆温系数，$\sigma(\cdot)$ 为 Sigmoid 函数。**10 秒琴生偏差手算**：真值 $\Delta = 0,\ \beta_{\mathrm{DPO}} = 1$ 时真损失为 $\ln 2 \approx \mathbf{0.6931}$；若无偏估计量等概率抖动至 $\pm 2$，凸碗均值为 $\frac{1}{2}[\ln(1+e^{-2}) + \ln(1+e^2)] \approx \mathbf{1.1269}$，凭空制造 **`+62.6%`** 虚假膨胀！采样区间须截断至 $[\epsilon_\tau, 1]$（如 `[0.02, 1]`）防 $1/\tau_{\mathrm{rev}}$ 二阶矩发散。
+式中 $\beta_{\mathrm{DPO}} > 0$ 为偏好逆温系数，$\operatorname{sigmoid}(\cdot)$ 为 Sigmoid 函数。**10 秒琴生偏差手算**：真值 $\Delta = 0,\ \beta_{\mathrm{DPO}} = 1$ 时真损失为 $\ln 2 \approx \mathbf{0.6931}$；若无偏估计量等概率抖动至 $\pm 2$，凸碗均值为 $\frac{1}{2}[\ln(1+e^{-2}) + \ln(1+e^2)] \approx \mathbf{1.1269}$，凭空制造 **`+62.6%`** 虚假膨胀！采样区间须截断至 $[\epsilon_\tau, 1]$（如 `[0.02, 1]`）防 $1/\tau_{\mathrm{mask}}$ 二阶矩发散。
 
-在固定前向预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$ 下，**LLaDA 1.5**（`arXiv:2505.19223`）与 **DIFFA-2**（`arXiv:2601.23161`）的 **VRPO** 靠两根零算力支柱斩断方差：① 按全方差分解，第二项在定预算下恒定，故取 **$n_{\mathrm{mask}} = 1$** 把预算全铺向不同时间步（$n_{\tau_{\mathrm{rev}}} = N_{\mathrm{mc}}$）使总方差最小；② 两两构造镜像互补时间 $\tau'_{\mathrm{rev},k} = 1 + \epsilon_\tau - \tau_{\mathrm{rev},k}$ 与互补掩码 $\mathbf{1} - \mathbf{u}_k$（并与参考模型共享种子），只要成对相关 $\rho < 0$，总方差即再乘 $(1 + \rho)$：
+在固定前向预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$ 下，**LLaDA 1.5**（`arXiv:2505.19223`）与 **DIFFA-2**（`arXiv:2601.23161`）的 **VRPO** 靠两根零算力支柱斩断方差：① 按全方差分解，第二项在定预算下恒定，故取 **$n_{\mathrm{mask}} = 1$** 把预算全铺向不同时间步（$n_{\tau_{\mathrm{mask}}} = N_{\mathrm{mc}}$）使总方差最小；② 两两构造镜像互补时间 $\tau'_{\mathrm{mask},k} = 1 + \epsilon_\tau - \tau_{\mathrm{mask},k}$ 与互补掩码 $\mathbf{1} - \mathbf{u}_k$（并与参考模型共享种子），只要成对相关 $\rho < 0$，总方差即再乘 $(1 + \rho)$：
 
 $$
 \begin{aligned}
-\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\bigr) &= \frac{\mathrm{Var}_{\tau_{\mathrm{rev}}}\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}}, \\
-\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{rev},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{rev},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \qquad
+\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\bigr) &= \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}}, \\
+\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{mask},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{mask},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \qquad
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{35-25}
 $$
 
-式中 $\mu(\tau_{\mathrm{rev}}), v(\tau_{\mathrm{rev}})$ 为条件均值与方差，$\hat{\mathcal{B}}_1$ 为单次 ELBO 估计，$\tilde{\mathcal{B}}_{\pi_\theta}$ 为对偶均值，$\rho$ 为成对相关系数。在固定 `8` 次前向预算下，VRPO 实现 **`5.94×` 降噪**与 **`6.4×` 琴生消偏**：
+式中 $\mu(\tau_{\mathrm{mask}}), v(\tau_{\mathrm{mask}})$ 为条件均值与方差，$\hat{\mathcal{B}}_1$ 为单次 ELBO 估计，$\tilde{\mathcal{B}}_{\pi_\theta}$ 为对偶均值，$\rho$ 为成对相关系数。在固定 `8` 次前向预算下，VRPO 实现 **`5.94×` 降噪**与 **`6.4×` 琴生消偏**：
 
 | 采样策略（固定 $N_{\mathrm{mc}} = 8$） | 前向分配 | 相关 $\rho$ | ELBO 方差 | 降噪倍率 | DPO 琴生偏差 |
 |---|---|---:|---:|---:|---:|
 | 朴素分配 | `1 × 8` | `0.00` | `3.42` | `1.00×` | `0.0230` |
 | VRPO 最优分配 | `8 × 1` | `0.00` | `0.95` | **`3.60×`** | `0.0082` |
 | **VRPO 互补对偶配对** | **4 对（8 次）** | **`-0.48`** | **`0.58`** | **`5.94×`** | **`0.0036`**（降 **`6.4×`**） |
+
+*表注：表中 `-0.48` 为时间项/单分量实测对偶相关系数；叠加独立掩码噪声后，整项合并估计量对应的等价相关系数约为 `-0.39`（对应实测方差比 `0.5753 / 0.95 ≈ 0.606 = 1 - 0.394`），代回式 `(35-25)` 即可严格闭合。*
 
 ![图 35-25：VRPO 琴生凸碗膨胀机理与互补对偶配对降方差示意](../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg)
 
@@ -631,7 +641,7 @@ $$
 
 *图 35-26 左图呈现固定 8 次前向下 `5.94×` 降噪与 `6.4×` 消偏；右图印证全序列扩散在 `3.44 s` 击穿 `200 ms` 实时线，而块扩散稳锁 `17.2 ms`（`10.24 s` 快 `26.45×`、`30 s` 快 `130×`）。*
 
-> **VRPO 失效边界**：对偶配对仅在实测 $\rho < 0$ 时净降噪；若目标关于区间中点偶对称（如 $(\tau_{\mathrm{rev}} - 0.5)^2$ 令 $\rho = +1$），方差反而加倍，上线前务必核验实测 $\rho$ 符号。
+> **VRPO 失效边界**：对偶配对仅在实测 $\rho < 0$ 时净降噪；若目标关于区间中点偶对称（如 $(\tau_{\mathrm{mask}} - 0.5)^2$ 令 $\rho = +1$），方差反而加倍，上线前务必核验实测 $\rho$ 符号。
 
 ---
 
@@ -703,11 +713,11 @@ $$
 
 <a id="q-e35-11"></a>
 
-11. **`E35-11`（余弦掩码配重与 `BD3-LM` 压缩比）**：① 推导 $\bar{\alpha}_{\tau_{\mathrm{rev}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{rev}})$ 的配重 $w(\tau_{\mathrm{rev}})$ 并求 $\tau_{\mathrm{rev}} = 0.20$ 与 `0.80` 处比值；② 设 $L_p = 48,\ L = 192$，对比 $S_{\mathrm{full}} = 24$ 与块扩散（$B_{\mathrm{blk}} = 12,\ S_{\mathrm{blk}} = 4$）总注意力对数与首块压缩倍率。
+11. **`E35-11`（余弦掩码配重与 `BD3-LM` 压缩比）**：① 推导 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ 的配重 $w(\tau_{\mathrm{mask}})$ 并求 $\tau_{\mathrm{mask}} = 0.20$ 与 `0.80` 处比值；② 设 $L_p = 48,\ L = 192$，对比 $S_{\mathrm{full}} = 24$ 与块扩散（$B_{\mathrm{blk}} = 12,\ S_{\mathrm{blk}} = 4$）总注意力对数与首块压缩倍率。
 
 <a id="q-e35-12"></a>
 
-12. **`E35-12`（`VRPO` 琴生上界与偶对称失效）**：① 取 $\Delta = 0.5,\ \beta_{\mathrm{DPO}} = 0.5$，对比标准差 `2.0` 与降噪 `4×` 后的式 `(35-24)` 琴生上界；② 构造关于 $\tau_{\mathrm{rev}} = 0.5$ 偶对称的目标，证明镜像配对致 $\rho = +1$ 且方差翻倍。
+12. **`E35-12`（`VRPO` 琴生上界与偶对称失效）**：① 取 $\Delta = 0.5,\ \beta_{\mathrm{DPO}} = 0.5$，对比标准差 `2.0` 与降噪 `4×` 后的式 `(35-24)` 琴生上界；② 构造关于 $\tau_{\mathrm{mask}} = 0.5$ 偶对称的目标，证明镜像配对致 $\rho = +1$ 且方差翻倍。
 
 > **跨章接力棒**：至此，本章完成了全书现代声学生成（AR TTS、OT-CFM、少步蒸馏、声码器、连续潜空间 LM 与块离散扩散）的唯一数学 SSOT 闭环。若需回查 Thinker→Talker 六类解耦接口与因果环形拼接细节，请回看[第 17 章](17_pluggable-speech-output-codecs.md)；若需将四维发声奖励与 `FlowTTS-GRPO` 接入大规模在线强化学习流水线，请衔接[第 25–26 章](26_audio-online-rl-domains.md#sec-26-5)；若需查阅全书各声学生成模型的实时版本快照与四层许可矩阵，请检索课程站 [`ecosystem.html`](../site/ecosystem.html#tab-sota) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3)。
 

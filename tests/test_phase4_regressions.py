@@ -60,7 +60,7 @@ V3_HB05_LOCKED_H2_ZH = [
     "2. 全书 v3.0 全部 38 册独立题解（420 题）、16 道大题与纯 NumPy 内核总表（`[A-一手源码核验]`）",
     "3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）",
     "4. 随仓音频库：162 段 WAV（Audio Pack v2 + 母源 + 切片 + 章级对照）与 120 段共享增益 Opus 真声库（`[A-一手源码核验]`）",
-    "5. 18 枚免安装离线交互浏览器工具（6 个综合实验室 + 12 枚分章微仿真器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）",
+    "5. 18 枚离线浏览器 HTML（14 枚活跃工具 + 4 枚融合重定向壳）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）",
     "6. 维护者参考：`io_contracts.py` 安全契约与全仓 CI 校验（`[A-一手源码核验]`）",
     "延伸与关联导航",
 ]
@@ -69,7 +69,7 @@ V3_HB05_LOCKED_H2_EN = [
     "2. Canonical v3.0 Map: All 38 Standalone Workbooks (420 Exercises), 16 Capstones and Pure-NumPy Kernels (`[A-Source Verified]`)",
     "3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) and `--guide` Audition (`[A-Source Verified]`)",
     "4. Bundled Audio Library: 162 WAVs (Audio Pack v2, Masters, Excerpts, Suites) and 120 Shared-Gain Opus Clips (`[A-Source Verified]`)",
-    "5. 18 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 12 Micro-Simulators) and Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)",
+    "5. 18 Offline Browser HTML Files (14 Active Tools + 4 Fused Redirect Shells) and Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)",
     "6. Maintainer Reference: `io_contracts.py` Safety Contracts and Repo-Wide CI (`[A-Source Verified]`)",
     "Further Navigation",
 ]

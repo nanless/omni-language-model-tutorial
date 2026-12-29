@@ -66,7 +66,7 @@ $$
 <details><summary>展开参考解答与数值验算</summary>
 
 1. **正交变换与协方差去相关原理**：正交矩阵 $\mathbf{C}$ 满足 $\mathbf{C}\mathbf{C}^\top = \mathbf{I}_{40}$，变换前后协方差矩阵的弗罗贝尼乌斯范数严格守恒，而能量会向低阶倒谱主轴集中，显著压缩通道间相关性（如式 `(S3-2)` 所度量）。
-2. **数值核验**：正交误差 $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| = 5.0636 \times 10^{-15}$；静态 + $\Delta$ + $\Delta^2$ 拼接后特征形状为 `(39, 80)`；非对角协方差范数比由对数梅尔谱的 `0.9225` 降至全维 DCT 后的 `0.7821`。
+2. **数值核验**：正交误差达到机器精度级（$\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| < 10^{-12}$）；静态 + $\Delta$ + $\Delta^2$ 拼接后特征形状为 `(39, 80)`；非对角协方差范数比由对数梅尔谱的 `0.9225` 降至全维 DCT 后的 `0.7821`。
 
 </details>
 
@@ -194,12 +194,12 @@ $$
 **题干**：口吃 `200` 次句中静默阻塞服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$（单位 `ms`，中位数约 `854 ms`）。求固定 `600 ms` 与 `1,800 ms` 门限的理论截断概率；再按动态挂起式取 $T_{\mathrm{base}} = 600\ \mathrm{ms}$、$\Delta T_{\max} = 1{,}400\ \mathrm{ms}$、$\alpha_{\mathrm{sed}} = 0.5$，在句中（$p_{\mathrm{cont}} \in [0.68, 0.96], s_{\mathrm{disf}} \in [0.55, 0.95]$）与流利句尾（$p_{\mathrm{cont}} = 0.05, s_{\mathrm{disf}} = 0$）核验实测截断率与挂起时长。
 
 $$
-P(T_{\mathrm{block}} > \tau) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\tau - \mu}{\sigma\sqrt{2}}\right), \qquad
+P(T_{\mathrm{block}} > \theta_{\mathrm{blk}}) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\theta_{\mathrm{blk}} - \mu}{\sigma\sqrt{2}}\right), \qquad
 T_{\mathrm{hang}} = T_{\mathrm{base}} + \Delta T_{\max}\!\left(p_{\mathrm{cont}} + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\right)
 \tag{S3-4}
 $$
 
-式中：$\mu = 6.75, \sigma = 0.45$ 为阻塞时长对数参数，$p_{\mathrm{cont}}$ 为语义未完结概率，$s_{\mathrm{disf}}$ 为不流畅阻塞得分（挂起总和按上限截断至 $T_{\mathrm{base}} + \Delta T_{\max}$）。
+式中：$\theta_{\mathrm{blk}}$ 为阻塞截断判决阈值，$\mu = 6.75, \sigma = 0.45$ 为阻塞时长对数参数，$p_{\mathrm{cont}}$ 为语义未完结概率，$s_{\mathrm{disf}}$ 为不流畅阻塞得分（挂起总和按上限截断至 $T_{\mathrm{base}} + \Delta T_{\max}$）。
 
 <details><summary>展开参考解答与数值验算</summary>
 

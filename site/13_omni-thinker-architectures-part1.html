@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -248,9 +248,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -308,8 +308,8 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>1</strong></td>
 <td style="text-align: left;"><code>hidden_size</code>（配合 <code>head_dim</code>）</td>
-<td style="text-align: left;">主干残差流宽度 $d_{\mathrm{model}}$（与单头注意力维 $d_h$）</td>
-<td style="text-align: left;">决定单层权重体量与投影器目标维；<strong>必须同时核查是否显式存在 <code>head_dim</code></strong>，不可默认假设 $d_h = d_{\mathrm{model}} / n_q$</td>
+<td style="text-align: left;">主干残差流宽度 $d_{\mathrm{model}}$（与单头注意力维 $d_k$）</td>
+<td style="text-align: left;">决定单层权重体量与投影器目标维；<strong>必须同时核查是否显式存在 <code>head_dim</code></strong>，不可默认假设 $d_k = d_{\mathrm{model}} / n_h$</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>2</strong></td>
@@ -338,7 +338,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>rope_theta</code>（配合 <code>rope_scaling</code>）</td>
-<td style="text-align: left;">旋转位置编码基数 $B_{\mathrm{rope}}$ 与多维分配方案</td>
+<td style="text-align: left;">旋转位置编码基数 $\theta_{\mathrm{base}}$ 与多维分配方案</td>
 <td style="text-align: left;">决定音频与视频时间轴在不发生相位折返的前提下能撑住几秒还是上百小时</td>
 </tr>
 <tr>
@@ -352,20 +352,20 @@ window.MathJax = {
 <h3 id="sec-13-1-1">13.1.1 用两个手算公式把字段翻译成显存与时长</h3>
 <p>读懂七个字段后，只需套入两条最核心的物理换算式，就能在纸笔上完成部署可行性初审。第一条是全模态主干每个 Token 的 KV Cache 显存单价公式：</p>
 <p id="eq-13-1" class="equation-anchor">$$
-M_{\mathrm{kv}} = 2\, L_{\mathrm{lyr}}\, n_{\mathrm{kv}}\, d_h\, b_{\mathrm{dtype}} \tag{13-1}
+\mathrm{VRAM}_{\mathrm{KV}} = 2\, L_{\mathrm{lyr}}\, n_{\mathrm{kv}}\, d_k\, b_{\mathrm{dtype}} \tag{13-1}
 $$</p>
-<p>其中，$M_{\mathrm{kv}}$ 为单个多模态 Token 占用的 KV Cache 字节数，因子 <code>2</code> 对应键（Key）与值（Value）两份张量，$L_{\mathrm{lyr}}$ 读取自 <code>num_hidden_layers</code>，$n_{\mathrm{kv}}$ 读取自 <code>num_key_value_heads</code>，$d_h$ 读取自显式 <code>head_dim</code>（仅当配置中省略 <code>head_dim</code> 时才按 <code>hidden_size / num_attention_heads</code> 推导），$b_{\mathrm{dtype}}$ 为单元素字节数（<code>bfloat16</code> 与 <code>float16</code> 取 <code>2</code> 字节，<code>float32</code> 取 <code>4</code> 字节）。</p>
+<p>其中，$\mathrm{VRAM}_{\mathrm{KV}}$ 为单个多模态 Token 占用的 KV Cache 字节数，因子 <code>2</code> 对应键（Key）与值（Value）两份张量，$L_{\mathrm{lyr}}$ 读取自 <code>num_hidden_layers</code>，$n_{\mathrm{kv}}$ 读取自 <code>num_key_value_heads</code>，$d_k$ 读取自显式 <code>head_dim</code>（仅当配置中省略 <code>head_dim</code> 时才按 <code>hidden_size / num_attention_heads</code> 推导），$b_{\mathrm{dtype}}$ 为单元素字节数（<code>bfloat16</code> 与 <code>float16</code> 取 <code>2</code> 字节，<code>float32</code> 取 <code>4</code> 字节）。</p>
 <p>让我们立刻用真实标本 <a href="../assets/configs/specimens/01_qwen3_omni_config.json"><code>01_qwen3_omni_config.json</code></a> 做一次 20 秒手算，避开全行业最容易踩中的 <strong><code>hidden_size</code> 与 <code>head_dim</code> 解耦陷阱</strong>。翻开该标本的 <code>thinker_config.text_config</code>，你会看到四个极具迷惑性的数字：<code>hidden_size = 2048</code>、<code>num_attention_heads = 32</code>、<code>num_key_value_heads = 4</code>、<code>num_hidden_layers = 48</code>，但在上方还静静躺着一行 <code>"head_dim": 128</code>！如果按传统习惯拿 <code>2048 / 32 = 64</code> 去估算单头维度，算出的单 Token KV 显存只有真实值的一半。实际上，Qwen3 MoE 主干在注意力投影层做了显式升维（$32 \times 128 = 4096$），代入<a class="eq-ref" href="#eq-13-1">式 (13-1)</a> 得到 BF16 下真实单价为：</p>
 <p id="eq-13-2" class="equation-anchor">$$
-M_{\mathrm{kv}}^{\mathrm{Qwen3}} = 2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = 96\ \mathrm{KiB/tok} \tag{13-2}
+\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{Qwen3}} = 2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = 96\ \mathrm{KiB/tok} \tag{13-2}
 $$</p>
-<p>其中，左侧 $M_{\mathrm{kv}}^{\mathrm{Qwen3}}$ 为 <code>Qwen3-Omni</code> Thinker 主干单 Token KV 占用，右侧 <code>98,304 B</code> 按二进制 <code>1 KiB = 1,024 B</code> 精确换算为 <code>96 KiB</code>。按这个单价一乘就心里有数：10 分钟（<code>600 s</code>）纯音频在 <code>12.5 Hz</code> 下产生 <code>7,500</code> 个音频 Token，仅占 <code>7,500 × 96 KiB ≈ 703.1 MiB</code> 显存，单卡极其轻松；但若同时叠加 <code>2 fps</code> 视频且每帧 <code>256</code> 视觉 Token，10 分钟视频本身就高达 <code>307,200</code> Token，单路 KV 瞬间飙升至 <code>28.13 GiB</code>，这就是为何长视频通话必须配合历史视觉 KV 驱逐协议。</p>
+<p>其中，左侧 $\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{Qwen3}}$ 为 <code>Qwen3-Omni</code> Thinker 主干单 Token KV 占用，右侧 <code>98,304 B</code> 按二进制 <code>1 KiB = 1,024 B</code> 精确换算为 <code>96 KiB</code>。按这个单价一乘就心里有数：10 分钟（<code>600 s</code>）纯音频在 <code>12.5 Hz</code> 下产生 <code>7,500</code> 个音频 Token，仅占 <code>7,500 × 96 KiB ≈ 703.1 MiB</code> 显存，单卡极其轻松；但若同时叠加 <code>2 fps</code> 视频且每帧 <code>256</code> 视觉 Token，10 分钟视频本身就高达 <code>307,200</code> Token，单路 KV 瞬间飙升至 <code>28.13 GiB</code>，这就是为何长视频通话必须配合历史视觉 KV 驱逐协议。</p>
 <p>第二条公式则用 <code>rope_theta</code> 与时间步长直接估算三维位置编码中时间轴的最长无折返物理周期：</p>
 <p id="eq-13-3" class="equation-anchor">$$
-\lambda_{\max}^{\mathrm{sec}} = 2\pi\, B_{\mathrm{rope}}^{\,2 j_{\max} / d_h}\, \Delta t_{\mathrm{tick}} \tag{13-3}
+\lambda_{\max}^{\mathrm{sec}} = 2\pi\, \theta_{\mathrm{base}}^{\,2 j_{\max} / d_k}\, \Delta t_{\mathrm{tick}} \tag{13-3}
 $$</p>
-<p>其中，$\lambda_{\max}^{\mathrm{sec}}$ 为时间轴最慢旋转通道对应的物理时间周期（秒），$B_{\mathrm{rope}}$ 读取自 <code>rope_theta</code>，$j_{\max} \in \{0, \dots, d_h/2 - 1\}$ 为分配给时间轴 $T$ 的最大通道索引，$d_h$ 为单头维度，$\Delta t_{\mathrm{tick}}$ 为单个时间位置格对应的物理秒数（由 <code>1 / position_id_per_seconds</code> 决定）。</p>
-<p>用两份真实标本代入<a class="eq-ref" href="#eq-13-3">式 (13-3)</a> 立即见效。在标本 <code>#02</code>（<code>Qwen2.5-Omni</code>）中，<code>mrope_section</code> 为 <code>[16, 24, 24]</code> 连续分块，时间轴最大索引仅到 $j_{\max}=15$，配合 $B_{\mathrm{rope}}=10^6$ 与 <code>position_id_per_seconds=25</code>（即 <code>0.04 s/格</code>），算得最慢时间通道周期只有短短 <code>6.40 s</code>。而在标本 <code>#01</code>（<code>Qwen3-Omni</code>）中，<code>mrope_section</code> 改为 <code>[24, 20, 20]</code> 交错分块，时间轴拿到了最末尾四把慢速“公里尺”，最大索引跃升至 $j_{\max}=63$；配合 <code>position_id_per_seconds=13</code>（约 <code>76.9 ms/格</code>），最长周期拉长至 <strong><code>108.19</code> 小时</strong>（理论 <code>80 ms</code> 步长下为 <code>112.52</code> 小时）。仅凭读取配置里的两行字段，就能在跑实验之前预判模型在小时级音画对齐上的表现。</p>
+<p>其中，$\lambda_{\max}^{\mathrm{sec}}$ 为时间轴最慢旋转通道对应的物理时间周期（秒），$\theta_{\mathrm{base}}$ 读取自 <code>rope_theta</code>，$j_{\max} \in \{0, \dots, d_k/2 - 1\}$ 为分配给时间轴 $T$ 的最大通道索引，$d_k$ 为单头维度，$\Delta t_{\mathrm{tick}}$ 为单个时间位置格对应的物理秒数（由 <code>1 / position_id_per_seconds</code> 决定）。</p>
+<p>用两份真实标本代入<a class="eq-ref" href="#eq-13-3">式 (13-3)</a> 立即见效。在标本 <code>#02</code>（<code>Qwen2.5-Omni</code>）中，<code>mrope_section</code> 为 <code>[16, 24, 24]</code> 连续分块，时间轴最大索引仅到 $j_{\max}=15$，配合 $\theta_{\mathrm{base}}=10^6$ 与 <code>position_id_per_seconds=25</code>（即 <code>0.04 s/格</code>），算得最慢时间通道周期只有短短 <code>6.40 s</code>。而在标本 <code>#01</code>（<code>Qwen3-Omni</code>）中，<code>mrope_section</code> 改为 <code>[24, 20, 20]</code> 交错分块，时间轴拿到了最末尾四把慢速“公里尺”，最大索引跃升至 $j_{\max}=63$；配合 <code>position_id_per_seconds=13</code>（约 <code>76.9 ms/格</code>），最长周期拉长至 <strong><code>108.19</code> 小时</strong>（理论 <code>80 ms</code> 步长下为 <code>112.52</code> 小时）。仅凭读取配置里的两行字段，就能在跑实验之前预判模型在小时级音画对齐上的表现。</p>
 <p>下表将本章剖析的全部 6 份核心模型标本（含 <code>#15</code> 配套 Tokenizer）的黄金七字段并排对账，方便读者横向查验差异：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（标本编号与模型 / hidden_size / head_dim）"><table>
 <thead>
@@ -942,7 +942,7 @@ $$</p>
 <hr />
 <h2 id="sec-13-9">13.9 本章配套思考与实践题</h2>
 <blockquote>
-<p>下方题干覆盖 <code>config.json</code> 黄金字段反推、KV 显存与帧率算账、注意力缩减基线辨析、多阶段训练防崩溃与稀疏专家选型。完整分步解答与数值核验对应 Vol.6 独立习题卷 <code>ex13</code>。</p>
+<p>下方题干覆盖 <code>config.json</code> 黄金字段反推、KV 显存与帧率算账、注意力缩减基线辨析、多阶段训练防崩溃与稀疏专家选型。完整分步解答与数值核验对应 Vol.7 独立习题卷 <code>ex13</code>。</p>
 </blockquote>
 <ul>
 <li><a id="q-e13-01"></a><strong><code>E13-01</code>（<code>hidden_size</code> 与 <code>head_dim</code> 解耦 KV 算账）</strong>：打开仓内标本 <a href="../assets/configs/specimens/01_qwen3_omni_config.json"><code>01_qwen3_omni_config.json</code></a> 与 <a href="../assets/configs/specimens/02_qwen2_5_omni_config.json"><code>02_qwen2_5_omni_config.json</code></a>。分别计算两代 Thinker 主干在 BF16 下单 Token 的 KV Cache 占用（单位 <code>KiB/tok</code>），并计算一段 <code>15 min</code> 纯音频（<code>Qwen2.5</code> 按 <code>25 Hz</code>、<code>Qwen3</code> 按 <code>12.5 Hz</code>）在两代模型中的纯音频 KV 总显存之比。</li>
@@ -965,7 +965,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_omni-backbone-tmrope-deltanet.html">← 第 12 章 · 全模态主干底层机制：多帧率前端、序列交错、三维位置编码与混合注意力</a><a href="14_omni-thinker-architectures-part2.html">第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

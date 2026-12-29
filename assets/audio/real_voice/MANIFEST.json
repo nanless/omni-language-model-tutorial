@@ -5,6 +5,7 @@
   "clips": [
     {
       "file": "rv_001_20.wav",
+      "asset_role": "source_stem",
       "source_item": "sestinas_1808_librivox",
       "source_file": "sestinas_001_various_64kb.mp3",
       "source_url": "https://archive.org/download/sestinas_1808_librivox/sestinas_001_various_64kb.mp3",
@@ -19,6 +20,7 @@
     },
     {
       "file": "rv_001_50.wav",
+      "asset_role": "source_stem",
       "source_item": "sestinas_1808_librivox",
       "source_file": "sestinas_001_various_64kb.mp3",
       "source_url": "https://archive.org/download/sestinas_1808_librivox/sestinas_001_various_64kb.mp3",
@@ -33,6 +35,7 @@
     },
     {
       "file": "rv_001_80.wav",
+      "asset_role": "source_stem",
       "source_item": "sestinas_1808_librivox",
       "source_file": "sestinas_001_various_64kb.mp3",
       "source_url": "https://archive.org/download/sestinas_1808_librivox/sestinas_001_various_64kb.mp3",
@@ -47,6 +50,7 @@
     },
     {
       "file": "rv_002_20.wav",
+      "asset_role": "source_stem",
       "source_item": "sestinas_1808_librivox",
       "source_file": "sestinas_002_various_64kb.mp3",
       "source_url": "https://archive.org/download/sestinas_1808_librivox/sestinas_002_various_64kb.mp3",
@@ -89,6 +93,7 @@
     },
     {
       "file": "rv_003_20.wav",
+      "asset_role": "source_stem",
       "source_item": "sestinas_1808_librivox",
       "source_file": "sestinas_003_various_64kb.mp3",
       "source_url": "https://archive.org/download/sestinas_1808_librivox/sestinas_003_various_64kb.mp3",
@@ -103,6 +108,7 @@
     },
     {
       "file": "rv_003_50.wav",
+      "asset_role": "source_stem",
       "source_item": "sestinas_1808_librivox",
       "source_file": "sestinas_003_various_64kb.mp3",
       "source_url": "https://archive.org/download/sestinas_1808_librivox/sestinas_003_various_64kb.mp3",
@@ -117,6 +123,7 @@
     },
     {
       "file": "rv_003_80.wav",
+      "asset_role": "source_stem",
       "source_item": "sestinas_1808_librivox",
       "source_file": "sestinas_003_various_64kb.mp3",
       "source_url": "https://archive.org/download/sestinas_1808_librivox/sestinas_003_various_64kb.mp3",

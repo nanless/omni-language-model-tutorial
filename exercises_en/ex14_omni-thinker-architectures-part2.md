@@ -296,10 +296,10 @@ Measured maximum text-branch output drift is strictly **`0.0`** (zero speech tax
 **Problem**: For a 48-layer, 4-KV-head backbone with explicit decoupled `head_dim = 128` (BF16), compute KV bytes per token, `10 min` pure-audio KV (`12.5 Hz`), and total KV plus inflation multiplier when adding `2 fps × 256` video.
 
 $$
-B_{\mathrm{tok}} = 2 L H_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
+B_{\mathrm{tok}} = 2 L n_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
 $$
 
-Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $M_{\mathrm{tot}}$ denotes total KV VRAM, $L = 48, H_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ define layer geometry and BF16 size, and $f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ define stream rates and duration.
+Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $M_{\mathrm{tot}}$ denotes total KV VRAM, $L = 48, n_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ define layer geometry and BF16 size, and $f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ define stream rates and duration.
 
 <details>
 <summary>Worked Solution and Numerical Verification</summary>
@@ -308,7 +308,7 @@ Each token occupies **`98,304 B`** (`96 KiB`). Ten minutes of audio (`7,500` tok
 
 </details>
 
-**Common Pitfall**: Ignoring an explicit `head_dim = 128` and computing `hidden_size / H_q = 64` cuts estimated KV memory in half.
+**Common Pitfall**: Ignoring an explicit `head_dim = 128` and computing `hidden_size / n_h = 64` cuts estimated KV memory in half.
 
 ---
 

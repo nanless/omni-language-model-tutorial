@@ -25,12 +25,12 @@
 
 | 编号 | 真实 JSON 字段名 | 一眼看懂的物理含义 | 从字段直接倒推的工程结论 |
 | :---: | :--- | :--- | :--- |
-| **1** | `hidden_size`（配合 `head_dim`） | 主干残差流宽度 $d_{\mathrm{model}}$（与单头注意力维 $d_h$） | 决定单层权重体量与投影器目标维；**必须同时核查是否显式存在 `head_dim`**，不可默认假设 $d_h = d_{\mathrm{model}} / n_q$ |
+| **1** | `hidden_size`（配合 `head_dim`） | 主干残差流宽度 $d_{\mathrm{model}}$（与单头注意力维 $d_k$） | 决定单层权重体量与投影器目标维；**必须同时核查是否显式存在 `head_dim`**，不可默认假设 $d_k = d_{\mathrm{model}} / n_h$ |
 | **2** | `num_hidden_layers` | 主干 Transformer（或混合线性层）总层数 $L_{\mathrm{lyr}}$ | 线性决定 KV Cache 总量与串行解码最小延迟下界；双脑架构中 `accept_hidden_layer` 决定哪一层特征送给发声侧 |
 | **3** | `num_key_value_heads` | 分组查询注意力（GQA）的 KV 头数 $n_{\mathrm{kv}}$ | 决定长音频上下文的显存生死线；从 MHA（$n_{\mathrm{kv}}=n_q$）压到 GQA（$n_{\mathrm{kv}}=4$）可直接把 KV 显存砍去 $7\times$ 到 $8\times$ |
 | **4** | `vocab_size` | 文本（或音文共享）词表总大小 $V$ | 对比标准底座词表即可瞬间识破是否塞入了离散音频输出码本；直接决定 `lm_head` 权重体积与训练期 Logits 显存尖峰 |
 | **5** | `audio_token_id`（或 `audio_token_index`） | 序列中音频特征替换占位符的整型 ID | 决定预处理模板与模型前向是否成功对接；**字段名或数值一旦跨代变动，静默错位就会让模型彻底变聋** |
-| **6** | `rope_theta`（配合 `rope_scaling`） | 旋转位置编码基数 $B_{\mathrm{rope}}$ 与多维分配方案 | 决定音频与视频时间轴在不发生相位折返的前提下能撑住几秒还是上百小时 |
+| **6** | `rope_theta`（配合 `rope_scaling`） | 旋转位置编码基数 $\theta_{\mathrm{base}}$ 与多维分配方案 | 决定音频与视频时间轴在不发生相位折返的前提下能撑住几秒还是上百小时 |
 | **7** | `use_cache` | 推理自回归阶段是否默认启用 KV Cache | 正常推理必须为 `true`；若训练脚本导出权重时残留 `false`，每生成 1 个新词都会全量重算前文，吞吐暴跌 |
 
 <a name="sec-13-1-1"></a>
@@ -40,28 +40,28 @@
 读懂七个字段后，只需套入两条最核心的物理换算式，就能在纸笔上完成部署可行性初审。第一条是全模态主干每个 Token 的 KV Cache 显存单价公式：
 
 $$
-M_{\mathrm{kv}} = 2\, L_{\mathrm{lyr}}\, n_{\mathrm{kv}}\, d_h\, b_{\mathrm{dtype}} \tag{13-1}
+\mathrm{VRAM}_{\mathrm{KV}} = 2\, L_{\mathrm{lyr}}\, n_{\mathrm{kv}}\, d_k\, b_{\mathrm{dtype}} \tag{13-1}
 $$
 
-其中，$M_{\mathrm{kv}}$ 为单个多模态 Token 占用的 KV Cache 字节数，因子 `2` 对应键（Key）与值（Value）两份张量，$L_{\mathrm{lyr}}$ 读取自 `num_hidden_layers`，$n_{\mathrm{kv}}$ 读取自 `num_key_value_heads`，$d_h$ 读取自显式 `head_dim`（仅当配置中省略 `head_dim` 时才按 `hidden_size / num_attention_heads` 推导），$b_{\mathrm{dtype}}$ 为单元素字节数（`bfloat16` 与 `float16` 取 `2` 字节，`float32` 取 `4` 字节）。
+其中，$\mathrm{VRAM}_{\mathrm{KV}}$ 为单个多模态 Token 占用的 KV Cache 字节数，因子 `2` 对应键（Key）与值（Value）两份张量，$L_{\mathrm{lyr}}$ 读取自 `num_hidden_layers`，$n_{\mathrm{kv}}$ 读取自 `num_key_value_heads`，$d_k$ 读取自显式 `head_dim`（仅当配置中省略 `head_dim` 时才按 `hidden_size / num_attention_heads` 推导），$b_{\mathrm{dtype}}$ 为单元素字节数（`bfloat16` 与 `float16` 取 `2` 字节，`float32` 取 `4` 字节）。
 
 让我们立刻用真实标本 [`01_qwen3_omni_config.json`](../assets/configs/specimens/01_qwen3_omni_config.json) 做一次 20 秒手算，避开全行业最容易踩中的 **`hidden_size` 与 `head_dim` 解耦陷阱**。翻开该标本的 `thinker_config.text_config`，你会看到四个极具迷惑性的数字：`hidden_size = 2048`、`num_attention_heads = 32`、`num_key_value_heads = 4`、`num_hidden_layers = 48`，但在上方还静静躺着一行 `"head_dim": 128`！如果按传统习惯拿 `2048 / 32 = 64` 去估算单头维度，算出的单 Token KV 显存只有真实值的一半。实际上，Qwen3 MoE 主干在注意力投影层做了显式升维（$32 \times 128 = 4096$），代入式 (13-1) 得到 BF16 下真实单价为：
 
 $$
-M_{\mathrm{kv}}^{\mathrm{Qwen3}} = 2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = 96\ \mathrm{KiB/tok} \tag{13-2}
+\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{Qwen3}} = 2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = 96\ \mathrm{KiB/tok} \tag{13-2}
 $$
 
-其中，左侧 $M_{\mathrm{kv}}^{\mathrm{Qwen3}}$ 为 `Qwen3-Omni` Thinker 主干单 Token KV 占用，右侧 `98,304 B` 按二进制 `1 KiB = 1,024 B` 精确换算为 `96 KiB`。按这个单价一乘就心里有数：10 分钟（`600 s`）纯音频在 `12.5 Hz` 下产生 `7,500` 个音频 Token，仅占 `7,500 × 96 KiB ≈ 703.1 MiB` 显存，单卡极其轻松；但若同时叠加 `2 fps` 视频且每帧 `256` 视觉 Token，10 分钟视频本身就高达 `307,200` Token，单路 KV 瞬间飙升至 `28.13 GiB`，这就是为何长视频通话必须配合历史视觉 KV 驱逐协议。
+其中，左侧 $\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{Qwen3}}$ 为 `Qwen3-Omni` Thinker 主干单 Token KV 占用，右侧 `98,304 B` 按二进制 `1 KiB = 1,024 B` 精确换算为 `96 KiB`。按这个单价一乘就心里有数：10 分钟（`600 s`）纯音频在 `12.5 Hz` 下产生 `7,500` 个音频 Token，仅占 `7,500 × 96 KiB ≈ 703.1 MiB` 显存，单卡极其轻松；但若同时叠加 `2 fps` 视频且每帧 `256` 视觉 Token，10 分钟视频本身就高达 `307,200` Token，单路 KV 瞬间飙升至 `28.13 GiB`，这就是为何长视频通话必须配合历史视觉 KV 驱逐协议。
 
 第二条公式则用 `rope_theta` 与时间步长直接估算三维位置编码中时间轴的最长无折返物理周期：
 
 $$
-\lambda_{\max}^{\mathrm{sec}} = 2\pi\, B_{\mathrm{rope}}^{\,2 j_{\max} / d_h}\, \Delta t_{\mathrm{tick}} \tag{13-3}
+\lambda_{\max}^{\mathrm{sec}} = 2\pi\, \theta_{\mathrm{base}}^{\,2 j_{\max} / d_k}\, \Delta t_{\mathrm{tick}} \tag{13-3}
 $$
 
-其中，$\lambda_{\max}^{\mathrm{sec}}$ 为时间轴最慢旋转通道对应的物理时间周期（秒），$B_{\mathrm{rope}}$ 读取自 `rope_theta`，$j_{\max} \in \{0, \dots, d_h/2 - 1\}$ 为分配给时间轴 $T$ 的最大通道索引，$d_h$ 为单头维度，$\Delta t_{\mathrm{tick}}$ 为单个时间位置格对应的物理秒数（由 `1 / position_id_per_seconds` 决定）。
+其中，$\lambda_{\max}^{\mathrm{sec}}$ 为时间轴最慢旋转通道对应的物理时间周期（秒），$\theta_{\mathrm{base}}$ 读取自 `rope_theta`，$j_{\max} \in \{0, \dots, d_k/2 - 1\}$ 为分配给时间轴 $T$ 的最大通道索引，$d_k$ 为单头维度，$\Delta t_{\mathrm{tick}}$ 为单个时间位置格对应的物理秒数（由 `1 / position_id_per_seconds` 决定）。
 
-用两份真实标本代入式 (13-3) 立即见效。在标本 `#02`（`Qwen2.5-Omni`）中，`mrope_section` 为 `[16, 24, 24]` 连续分块，时间轴最大索引仅到 $j_{\max}=15$，配合 $B_{\mathrm{rope}}=10^6$ 与 `position_id_per_seconds=25`（即 `0.04 s/格`），算得最慢时间通道周期只有短短 `6.40 s`。而在标本 `#01`（`Qwen3-Omni`）中，`mrope_section` 改为 `[24, 20, 20]` 交错分块，时间轴拿到了最末尾四把慢速“公里尺”，最大索引跃升至 $j_{\max}=63$；配合 `position_id_per_seconds=13`（约 `76.9 ms/格`），最长周期拉长至 **`108.19` 小时**（理论 `80 ms` 步长下为 `112.52` 小时）。仅凭读取配置里的两行字段，就能在跑实验之前预判模型在小时级音画对齐上的表现。
+用两份真实标本代入式 (13-3) 立即见效。在标本 `#02`（`Qwen2.5-Omni`）中，`mrope_section` 为 `[16, 24, 24]` 连续分块，时间轴最大索引仅到 $j_{\max}=15$，配合 $\theta_{\mathrm{base}}=10^6$ 与 `position_id_per_seconds=25`（即 `0.04 s/格`），算得最慢时间通道周期只有短短 `6.40 s`。而在标本 `#01`（`Qwen3-Omni`）中，`mrope_section` 改为 `[24, 20, 20]` 交错分块，时间轴拿到了最末尾四把慢速“公里尺”，最大索引跃升至 $j_{\max}=63$；配合 `position_id_per_seconds=13`（约 `76.9 ms/格`），最长周期拉长至 **`108.19` 小时**（理论 `80 ms` 步长下为 `112.52` 小时）。仅凭读取配置里的两行字段，就能在跑实验之前预判模型在小时级音画对齐上的表现。
 
 下表将本章剖析的全部 6 份核心模型标本（含 `#15` 配套 Tokenizer）的黄金七字段并排对账，方便读者横向查验差异：
 
@@ -512,7 +512,7 @@ $$
 
 ## 13.9 本章配套思考与实践题
 
-> 下方题干覆盖 `config.json` 黄金字段反推、KV 显存与帧率算账、注意力缩减基线辨析、多阶段训练防崩溃与稀疏专家选型。完整分步解答与数值核验对应 Vol.6 独立习题卷 `ex13`。
+> 下方题干覆盖 `config.json` 黄金字段反推、KV 显存与帧率算账、注意力缩减基线辨析、多阶段训练防崩溃与稀疏专家选型。完整分步解答与数值核验对应 Vol.7 独立习题卷 `ex13`。
 
 - <a id="q-e13-01"></a>**`E13-01`（`hidden_size` 与 `head_dim` 解耦 KV 算账）**：打开仓内标本 [`01_qwen3_omni_config.json`](../assets/configs/specimens/01_qwen3_omni_config.json) 与 [`02_qwen2_5_omni_config.json`](../assets/configs/specimens/02_qwen2_5_omni_config.json)。分别计算两代 Thinker 主干在 BF16 下单 Token 的 KV Cache 占用（单位 `KiB/tok`），并计算一段 `15 min` 纯音频（`Qwen2.5` 按 `25 Hz`、`Qwen3` 按 `12.5 Hz`）在两代模型中的纯音频 KV 总显存之比。
 - <a id="q-e13-02"></a>**`E13-02`（三类真实配置文件排雷诊断）**：现有一段加载推理脚本，依次尝试加载 `Qwen3-Omni`、`Audio Flamingo 3` 与 `Kimi-Audio-7B` 三个模型，上线后分别出现三类现象：① `Qwen3-Omni` 无报错输出却完全答非所问；② `Audio Flamingo 3` 回答准确但吞吐比同规模 7B 慢 `7×`；③ `Kimi-Audio-7B` 在初始化阶段直接抛出 `Unrecognized model`。请结合标本 `#01/#02/#10/#14` 的精确字段名给出逐条根因定位与最小修复语句。

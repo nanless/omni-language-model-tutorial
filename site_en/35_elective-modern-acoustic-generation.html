@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -247,9 +247,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -285,6 +285,7 @@ window.MathJax = {
 <ul>
 <li><strong>Cross-Chapter Handoff</strong>: <a href="17_pluggable-speech-output-codecs.html">Chapter 17</a> already details the six Thinker-to-Talker interfaces, VQ/RVQ/FSQ, Griffin-Lim, and causal ring overlap-add, so none of that material is repeated here. Online RL optimizers reside in <a href="25_audio-online-rl-optimizers.html">Chapter 25</a>, while Talker-side <code>DiffRO</code> and <code>DiffusionNFT</code> boundaries live in <a href="26_audio-online-rl-domains.html#sec-26-5">Chapter 26 §26.5</a>; §35.2.4 completes the loop with the <code>FlowTTS-GRPO</code> reverse-SDE derivation and the four-dimensional vocal reward interface.</li>
 <li><strong>Dual-Track Reading Path (<code>Skip-to-Delta</code>)</strong>: Engineers already comfortable with autoregressive models and diffusion basics can skim §35.1.1 and §35.2.1, then focus on <code>RAS</code>, the <code>G39</code> equal-NFE benchmark, the <code>Sway</code> monotone domain, <code>IntMeanFlow</code> and <code>LSD</code>, <code>FlowTTS-GRPO</code>, the $\sigma$-VAE stability corridor, <code>BD3-LM</code>, and <code>VRPO</code>. Beginners should read sequentially while running <a href="../codes/kernels/g39_otcfm_bimodal_euler_heun.py"><code>g39_otcfm_bimodal_euler_heun.py</code></a> and <a href="../codes/toys/toy05_cfg_overshoot.py"><code>toy05_cfg_overshoot.py</code></a>.</li>
+<li><strong>Estimated Reading Budget</strong>: High-level overview of all four generation tracks, selection matrix, and failure boundaries <code>25 min</code> | Complete derivations for OT-CFM, Dual-CFG, the $\sigma$-VAE corridor, block diffusion, and VRPO <code>75 min</code> | Running <code>G39</code>, <code>toy05</code>, and exploring <code>Lab 3</code> / <code>Sim-14</code> <code>30 min</code>.</li>
 <li><strong>Companion Zero-GPU Assets</strong>: Kernel <code>G39</code>, micro-toy <code>toy05</code> (<code>omni_lab.py toy 05</code>), and interactive browser tools <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><strong>Lab 3</strong></a> and <a href="../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><strong>Sim-14</strong></a>.</li>
 </ul>
 </blockquote>
@@ -294,7 +295,12 @@ window.MathJax = {
 <p>Quantitative comparisons must state eight elements: dataset and split, acoustic condition, causal or lookahead setup, metric definition and direction, matched baseline, statistical aggregation, hardware-latency context, and primary source. They must also enforce four audio redlines. First, <strong>never compare absolute MOS scores across separate listening panels</strong>; restrict claims to same-panel blind tests, CMOS, MUSHRA, or confidence intervals. Second, <strong>proxy scores never equal human blind listening</strong>: lock <code>WER / CER</code> to a reference ASR (<code>Whisper-large-v3</code> or <code>Paraformer-zh</code>), distinguish original-reference <code>SIM-o</code> from inflated codec-reconstructed <code>SIM-r</code>, and never substitute <code>UTMOS</code> or <code>TTSDS2</code> (<code>arXiv:2506.19441</code>) for human panels. Third, <strong>separate streaming, strictly causal, and measured real-time operation</strong>, normalizing <code>RTF &lt; 1</code> by <strong>newly playable audio duration</strong> while stating lookahead frames, hardware SKU, and concurrency. Fourth, <strong>always run artifact probes</strong> covering tonal $f_0$, breathiness, and <code>4–8 kHz</code> voiceless fricatives.</p>
 </blockquote>
 <h3 id="h3-unified-time-axes-and-core-symbol-re">Unified Time Axes and Core Symbol Reference</h3>
-<p>To prevent cross-paper sign collisions, this chapter locks two complementary time variables throughout. <strong>Forward generative flow time</strong> $\tau \in [0, 1]$ runs from <code>0</code> (pure noise) to <code>1</code> (clean speech), governing OT-CFM, Euler/Heun integration, Sway sampling, and LSD. <strong>Reverse noising or masking time</strong> $\tau_{\mathrm{rev}} \in [0, 1]$ runs from <code>0</code> (clean speech) to <code>1</code> (pure noise or all <code>[M]</code>). Inference steps along $1 \to 0$, governing NTD, absorbing-state diffusion, and the <code>FlowTTS-GRPO</code> SDE.</p>
+<p>To prevent cross-paper sign collisions, this chapter locks three distinct time variables throughout:</p>
+<ul>
+<li><strong>Forward generative flow time</strong> $\tau \in [0, 1]$ runs from <code>0</code> (pure noise) to <code>1</code> (clean speech), governing OT-CFM, Euler/Heun integration, Sway sampling, and LSD.</li>
+<li><strong>Continuous reverse noising time</strong> $\tau_{\mathrm{rev}} \in [0, 1]$ runs from <code>0</code> (clean speech) to <code>1</code> (pure noise) with inference along $1 \to 0$, governing NTD and the <code>FlowTTS-GRPO</code> SDE.</li>
+<li><strong>Discrete absorbing-mask time</strong> $\tau_{\mathrm{mask}} \in (0, 1]$ runs from <code>0</code> (clean) to <code>1</code> (fully masked <code>[M]</code>), matching Appendix C §C.2 verbatim across §35.4 absorbing diffusion and VRPO.</li>
+</ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Intuition)"><table>
 <thead>
 <tr>
@@ -335,7 +341,7 @@ window.MathJax = {
 <td>§35.3.1</td>
 </tr>
 <tr>
-<td>$\bar{\alpha}_{\tau_{\mathrm{rev}}},\ B_{\mathrm{blk}},\ S_{\mathrm{blk}},\ N_{\mathrm{mc}},\ \rho$</td>
+<td>$\bar{\alpha}_{\tau_{\mathrm{mask}}},\ B_{\mathrm{blk}},\ S_{\mathrm{blk}},\ N_{\mathrm{mc}},\ \rho$</td>
 <td>Absorbing survival rate, block width, intra-block unmasking steps, VRPO budget, and antithetic pair correlation</td>
 <td>§35.4.1</td>
 </tr>
@@ -543,6 +549,28 @@ $$</p>
 <p><em>Figure 35-11 illustrates early bimodal tug-of-war followed by late straightening on the left, alongside non-overlapping Dual-CFG directional scaling on the right.</em></p>
 <figure id="fig-32" class="book-figure"><a class="figure-original" href="../figures_en/fig32_ch06_cfg_formant_overshoot.png" title="Open full-size figure"><img loading="lazy" alt="Figure 35-12: Formant envelope overshoot, high-frequency ripple, and distortion-alignment trade-off as CFG guidance rises from 1 to 8" src="../figures_en/fig32_ch06_cfg_formant_overshoot.png" /></a><figcaption>Figure 35-12: Formant envelope overshoot, high-frequency ripple, and distortion-alignment trade-off as CFG guidance rises from 1 to 8</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-32">Figure 35-12</a> confirms that $w_{\mathrm{cfg}} = 2.0$ remains safely under <code>0 dBFS</code>, whereas $w_{\mathrm{cfg}} \ge 5.0$ breaches full scale and injects <code>3–8 kHz</code> spectral ripple (sweet spot $w_{\mathrm{cfg}} \in [2.0, 3.0]$).</em></p>
+<p>Audition the bundled <code>rb_add_03</code> cross-lingual timbre pair below (shared export gain <code>0.866462</code>, LibriVox Public Domain Mark 1.0; lower volume before playing) to hear the perceptual target of zero-shot cloning and Dual-CFG decoupling—preserving a Mandarin source speaker's spectral envelope while keeping natural English prosody:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Cross-Lingual Timbre Pair (Shared Gain 0.866462) / Duration / RMS)"><table>
+<thead>
+<tr>
+<th scope="col">Cross-Lingual Timbre Pair (Shared Gain <code>0.866462</code>)</th>
+<th scope="col" style="text-align: right;">Duration / RMS</th>
+<th scope="col">Acoustic Construction and Listening Cues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_add_03_01_src_timbre_zh_female.ogg"><code>rb_add_03_01_src_timbre_zh_female.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_03_01_src_timbre_zh_female.ogg" src="../assets/audio/real_bench/part2/rb_add_03_01_src_timbre_zh_female.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code> / <code>-19.35 dBFS</code></td>
+<td><strong>Mandarin source speaker reference</strong>: real Mandarin female voice (median $f_0 \approx 210\ \mathrm{Hz}$) serving as the target timbre envelope</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_add_03_02_crosslingual_en_matched.ogg"><code>rb_add_03_02_crosslingual_en_matched.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_03_02_crosslingual_en_matched.ogg" src="../assets/audio/real_bench/part2/rb_add_03_02_crosslingual_en_matched.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.84 s</code> / <code>-19.25 dBFS</code></td>
+<td><strong>Spectrally matched English target</strong>: real English female voice tilted <code>70%</code> toward the Mandarin long-term spectral envelope while retaining English prosody</td>
+</tr>
+</tbody>
+</table></div>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1&amp;lang=en&lang=en" data-sim-title="Lab 3: OT-CFM Straight Flow, 1–2 Step Distillation, and CFG Overshoot">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
@@ -560,7 +588,7 @@ $$</p>
 <blockquote>
 <p><strong>Micro-Toy <code>toy05</code> and Group B Real Female Voice CFG Overshoot Audition (Shared Gain <code>0.9565</code>; Lower Volume Before Playing <code>w8</code>)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py toy 05</code> (supports <code>--in your_voice.wav</code>) to reproduce all three settings locally. The three tracks below modulate a real female voice master and can be compared against clean LibriVox recordings (<a href="../assets/audio/real_voice/rv_002_50.wav"><code>rv_002_50.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_002_50.wav" src="../assets/audio/real_voice/rv_002_50.wav">Use the WAV link above to download.</audio>, <a href="../assets/audio/real_voice/rv_002_80.wav"><code>rv_002_80.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_002_80.wav" src="../assets/audio/real_voice/rv_002_80.wav">Use the WAV link above to download.</audio>):</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audition Track (2.40 s) / RMS / Peak (dBFS))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audition Track (2.40 s) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
 <th scope="col">Audition Track (<code>2.40 s</code>)</th>
@@ -627,7 +655,7 @@ $$</p>
 $$</p>
 <p>Here, $\sigma_{\tau_{\mathrm{rev}}}$ denotes the injected step noise scale, $\mathrm{d}\bar{\mathbf{w}}_{\tau_{\mathrm{rev}}}$ represents the reverse Wiener increment, $\boldsymbol{\mu}_\theta$ denotes the single-step transition mean, and $\ln \pi_\theta$ provides the exact policy log-likelihood consumed by Chapter 25 GRPO/DAPO optimizers. Mind both singular boundaries: $1/\tau_{\mathrm{rev}}$ diverges as $\tau_{\mathrm{rev}} \to 0^+$, and a vanishing denominator $\sigma_{\tau_{\mathrm{rev}}} \to 0^+$ explodes importance ratios. Implementations set $\sigma_{\tau_{\mathrm{rev}}} = a\sqrt{\tau_{\mathrm{rev}}/(1-\tau_{\mathrm{rev}})}$, skip the terminal step, and retune the noise schedule for high-frequency speech detail.</p>
 <p>Regardless of which optimizer sits downstream, TTS exposes a uniform <strong>four-dimensional normalized reward interface</strong> $R_{\mathrm{TTS}} = \sum_{j=1}^4 w_j r_j$ paired with a minimum-component guardrail to stop single-metric reward hacking such as the robotic cadence exposed by <code>WaveRL</code> (<code>arXiv:2612.18324</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Typical TTS Failure / Normalized Reward Interface)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Typical TTS Failure / Normalized Reward Interface)"><table>
 <thead>
 <tr>
 <th scope="col">Typical TTS Failure</th>
@@ -660,7 +688,7 @@ $$</p>
 </table></div>
 <h3 id="sec-35-2-5">35.2.5 Emotion Disentanglement, Multi-Speaker Podcast Prosody, In-Place Editing, and Alignment-Free Pronunciation QA</h3>
 <p>Attribute disentanglement (<code>NaturalSpeech 3</code>, <code>arXiv:2403.03100</code>; <code>Vevo</code> and <code>Vevo2</code>, <code>arXiv:2502.07243</code>, <code>arXiv:2508.16332</code>) factors content, prosody, and speaker timbre into near-orthogonal subspaces, cutting cross-attribute linear leakage $R^2$ by over <code>95%</code>. Audition the four controlled Audio Pack v2 clips below, which lock one Mandarin speaker and one sentence (<em>"Let's discuss the new proposal at three o'clock in the conference room this afternoon."</em>). Rendered via offline controlled synthesis at shared gain <code>1.004</code> (lower volume before playing), they confirm strict monotonic duration ordering (<code>sad &gt; neutral &gt; happy &gt; angry</code>) and exact inverse monotonic separation in median $f_0$ and $f_0$ IQR:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audition Track (16 kHz, Same Speaker and Text) / Duration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Audition Track (16 kHz, Same Speaker and Text) / Duration)"><table>
 <thead>
 <tr>
 <th scope="col">Audition Track (<code>16 kHz</code>, Same Speaker and Text)</th>
@@ -721,7 +749,7 @@ $$</p>
 C_{\mathrm{frame}} = \frac{D}{2}\log_2\!\bigl(1 + \mathrm{SNR}\bigr), \qquad R_{\mathrm{cont}} = f_r\,C_{\mathrm{frame}} \tag{35-15}
 $$</p>
 <p>Here, $D$ denotes latent dimensionality, $\mathrm{SNR}$ is the linear signal-to-noise ratio, and $f_r$ is the frame rate. At <code>12.5 Hz</code> (<code>80 ms/frame</code>, <code>125</code> frames per <code>10 s</code>), a 32-dimensional continuous stream at <code>20 dB</code> ($\mathrm{SNR} = 100$) achieves $16\log_2(101) \approx \mathbf{106.53\ \mathrm{bits/frame}}$ and <strong><code>1,331.6 bps</code></strong>—surpassing an 8-layer discrete <code>Mimi</code> stream by <code>1.21×</code> with zero sequence inflation and zero codebook lag:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Accounting Dimension / 8-RVQ Discrete Stream (Mimi, ))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Accounting Dimension / 8-RVQ Discrete Stream (Mimi, ))"><table>
 <thead>
 <tr>
 <th scope="col">Accounting Dimension</th>
@@ -763,11 +791,11 @@ $$</p>
 <h3 id="sec-35-3-3">35.3.3 $\sigma$-VAE Dual Shannon Corridor, Lyapunov Stability Lower Bound, and <code>VibeVoice</code> 120-Step Closed-Loop Spectral Radius</h3>
 <p>Long-form continuous autoregression acts like photocopying a photocopy: if step-$t$ error amplifies when fed back into step $t+1$, audio collapses into screeching distortion within tens of seconds. <strong>VibeVoice</strong> (<code>arXiv:2508.19205</code>) blocks that collapse by injecting fixed-distribution noise via $\sigma$-VAE so the encoder cannot drive variance to zero (the left cliff). Its six-stage stride chain <code>[8, 5, 5, 4, 2, 2]</code> compresses <code>24 kHz</code> speech down to <code>7.5 Hz</code>, fitting <strong><code>116.5 minutes</code></strong> into a <code>64k</code> context window after reserving <code>20%</code> for text—<code>53×</code> longer than <code>50 Hz</code> 8-RVQ streams:</p>
 <p id="eq-35-17" class="equation-anchor">$$
-\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t \quad \bigl(\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64})\bigr),
+\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma_{\mathrm{inj}}| \odot \boldsymbol{\epsilon}_t \quad \bigl(\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64})\bigr),
 \qquad
 R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200 \implies f_r = 7.5\ \mathrm{Hz} \tag{35-17}
 $$</p>
-<p>Here, $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$ denotes the acoustic encoder mean, $\sigma \sim \mathcal{N}(0, C_\sigma^2)$ is folded to its magnitude (with steady-state analysis denoting the equivalent injection scale by $\sigma_{\mathrm{inj}}$), and $R_{\mathrm{VibeVoice}}$ represents the total downsampling factor.</p>
+<p>Here, $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$ denotes the acoustic encoder mean, $\sigma_{\mathrm{inj}} \sim \mathcal{N}(0, C_\sigma^2)$ is folded to its magnitude as the injected noise scale (used directly as the equivalent scale $\sigma_{\mathrm{inj}}$ in the stability analysis below), and $R_{\mathrm{VibeVoice}}$ represents the total downsampling factor.</p>
 <p>Training-time noise injection forces the predictor to apply a Wiener ridge-shrinkage damping factor $\gamma(\sigma_{\mathrm{inj}}) = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$. Under steady transition $a$ and open-loop perturbation gain $\eta$, the closed-loop spectral radius becomes $\lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})(a + \eta)$. Enforcing Lyapunov stability $|\lambda_{\mathrm{cl}}| \lt  1$ yields the <strong>stability lower bound</strong> $\sigma_{\min}$, while preserving a minimum effective bitrate $R_{\min}$ across $D$ dimensions yields the <strong>Shannon capacity upper bound</strong> $\sigma_{\max}$ against over-noised posterior collapse (the right cliff):</p>
 <p id="eq-35-18" class="equation-anchor">$$
 \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)},
@@ -776,7 +804,7 @@ $$</p>
 $$</p>
 <p>Here, $\sigma_z$ denotes the per-dimension signal standard deviation, $a$ and $\eta$ represent the transition and perturbation coefficients, and $[\sigma_{\min}, \sigma_{\max}]$ defines the safe operating corridor. A 3-step check makes the damping concrete: starting from offset <code>1.00</code> with open-loop gain <code>1.1</code>, unregularized rollout grows to <code>1.33</code> in 3 steps; enabling $\sigma$-VAE with $\gamma = 0.8$ lowers the spectral radius to <code>0.88</code> and pulls error back down to <strong><code>0.68</code></strong>.</p>
 <p>Plugging VibeVoice parameters $a = 0.96,\ \eta = 0.08,\ \sigma_z^2 = 0.50,\ D = 64,\ f_r = 7.5\ \mathrm{Hz}$ gives $\sigma_{\min} = 0.1414$. Carrying a full single-branch acoustic budget (<code>1,000 bps</code>) squeezes the corridor to <code>[0.1414, 0.172]</code>, whereas adding a parallel semantic branch cuts acoustic load to <code>500 bps</code> and widens the safe band to <code>[0.172, 0.393]</code> (by contrast, narrowing latent width to $D = 16$ collapses the upper bound to <code>0.0022 &lt; 0.1414</code>, closing the corridor completely). The table below records the complete <strong>VibeVoice 120-step closed-loop spectral-radius measurements</strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Noise Level / Ridge Shrinkage)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Noise Level / Ridge Shrinkage)"><table>
 <thead>
 <tr>
 <th scope="col">Noise Level $\sigma_{\mathrm{inj}}$</th>
@@ -846,26 +874,26 @@ $$</p>
 <figure id="fig-svg_v3_v6_02_discrete_diff_vrpo_bd3lm" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v6_02_discrete_diff_vrpo_bd3lm.svg" title="Open full-size figure"><img alt="Figure 35-20: Panorama of absorbing-mask discrete diffusion, BD3-LM block-diffusion KV reuse, VRPO antithetic variance reduction, and AR RAS entropy guard" src="../figures_en/svg/svg_v3_v6_02_discrete_diff_vrpo_bd3lm.svg" /></a><figcaption>Figure 35-20: Panorama of absorbing-mask discrete diffusion, BD3-LM block-diffusion KV reuse, VRPO antithetic variance reduction, and AR RAS entropy guard</figcaption></figure>
 <p><em>Figure 35-20 traces four mechanisms across three panels. The left panel walks through the 4-step negative-entropy unmasking of <code>Case-11</code> (8-word sentence), while the middle panel shows <code>BD3-LM</code> freezing inter-block KV caches to cut startup latency to <code>17.2 ms</code> (<code>26.45×</code> faster). Top-right Panel C1 depicts <code>VRPO</code> antithetic pairing achieving <code>5.94×</code> variance reduction and <code>6.4×</code> Jensen debiasing. Bottom-right Panel C2 shows the AR <code>RAS</code> step-level Shannon entropy $H_t$ loop guard staying inside the <code>1.1–2.6 nats</code> corridor and preventing greedy lockup at step <code>46</code>.</em></p>
 <h3 id="sec-35-4-1">35.4.1 Absorbing <code>[M]</code> Forward Noising, the ELBO Balance Scale, <code>Case-11</code> Walkthrough, and Six Bundled Audition Clips</h3>
-<p>Absorbing-state discrete diffusion (<code>MDLM</code>, <code>arXiv:2406.07524</code>; <code>LLaDA</code>, <code>arXiv:2502.09992</code>) steps along reverse time $\tau_{\mathrm{rev}} \in (0, 1]$, retaining each token with probability $\bar{\alpha}_{\tau_{\mathrm{rev}}}$ or masking it permanently to <code>[M]</code>. Under SUBS parameterization, the continuous-time negative ELBO reduces to masked cross-entropy weighted by the hazard ratio $w(\tau_{\mathrm{rev}}) = -\bar{\alpha}'_{\tau_{\mathrm{rev}}}/(1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})$:</p>
+<p>Absorbing-state discrete diffusion (<code>MDLM</code>, <code>arXiv:2406.07524</code>; <code>LLaDA</code>, <code>arXiv:2502.09992</code>) steps along discrete masking time $\tau_{\mathrm{mask}} \in (0, 1]$, retaining each token with probability $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ or masking it permanently to <code>[M]</code>. Under SUBS parameterization, the continuous-time negative ELBO reduces to masked cross-entropy weighted by the hazard ratio $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}}/(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$:</p>
 <p id="eq-35-21" class="equation-anchor">$$
 \begin{aligned}
-q(x_{\tau_{\mathrm{rev}},i} \mid x_{0,i}) &= \bar{\alpha}_{\tau_{\mathrm{rev}}}\,\delta_{x_{\tau_{\mathrm{rev}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})\,\delta_{x_{\tau_{\mathrm{rev}},i},\, [\mathrm{M}]}, \\
-\mathcal{L}_{\mathrm{MDM}}(\theta) &= -\mathbb{E}_{\tau_{\mathrm{rev}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{rev}}} \sim q}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{rev}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{rev}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{rev}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{rev}}}\bigr)\right]
+q(x_{\tau_{\mathrm{mask}},i} \mid x_{0,i}) &= \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\delta_{x_{\tau_{\mathrm{mask}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\delta_{x_{\tau_{\mathrm{mask}},i},\, [\mathrm{M}]}, \\
+\mathcal{L}_{\mathrm{MDM}}(\theta) &= -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{mask}}} \sim q}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{mask}}}\bigr)\right]
 \end{aligned} \tag{35-21}
 $$</p>
-<p>Here, $\mathbf{p}_0$ denotes the fixed prompt, $\mathbf{r}_0 \in \mathcal{V}^{L'}$ is the target sequence, and $\delta_{a,b}$ denotes the Kronecker indicator. Under a linear schedule $\bar{\alpha}_{\tau_{\mathrm{rev}}} = 1 - \tau_{\mathrm{rev}}$, the weight becomes $w(\tau_{\mathrm{rev}}) = 1/\tau_{\mathrm{rev}}$, balancing every masking level identically: on a 4-token phrase (<em>"It is raining today"</em>, each token carrying <code>0.693 nats</code> raw entropy), masking 1 token at $\tau_{\mathrm{rev}} = 0.25$ times <code>4.0</code> and masking 3 tokens at $\tau_{\mathrm{rev}} = 0.75$ times <code>1.333</code> both equal <strong><code>2.773 nats</code></strong> exactly.</p>
+<p>Here, $\mathbf{p}_0$ denotes the fixed prompt, $\mathbf{r}_0 \in \mathcal{V}^{L'}$ is the target sequence, and $\delta_{a,b}$ denotes the Kronecker indicator. Under a linear schedule $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$, the weight becomes $w(\tau_{\mathrm{mask}}) = 1/\tau_{\mathrm{mask}}$, balancing every masking level identically: on a 4-token phrase (<em>"It is raining today"</em>, each token carrying <code>0.693 nats</code> raw entropy), masking 1 token at $\tau_{\mathrm{mask}} = 0.25$ times <code>4.0</code> and masking 3 tokens at $\tau_{\mathrm{mask}} = 0.75$ times <code>1.333</code> both equal <strong><code>2.773 nats</code></strong> exactly.</p>
 <p>A deeper theoretical property follows in the continuous-time limit: the negative ELBO integral of the Bayes-optimal denoiser is strictly invariant to the masking schedule and <strong>equals the exact sequence joint entropy</strong> $H(X_1, \dots, X_L)$ with zero variational gap; a cosine schedule simply shifts more gradient weight onto final-stage refinement.</p>
 <figure id="fig-svg_ch17_masked_diff_balance" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch17_masked_diff_balance.svg" title="Open full-size figure"><img alt="Figure 35-21: Absorbing-mask diffusion balance scale on a four-token phrase and forward versus reverse time-axis polarity comparison" src="../figures_en/svg/svg_ch17_masked_diff_balance.svg" /></a><figcaption>Figure 35-21: Absorbing-mask diffusion balance scale on a four-token phrase and forward versus reverse time-axis polarity comparison</figcaption></figure>
-<p><em>Figure 35-21 illustrates the <code>2.773 nats</code> balance between light and heavy masking, equal-area conservation $\tau_{\mathrm{rev}} \cdot (1/\tau_{\mathrm{rev}}) \equiv 1$, and the opposite polarities of forward and reverse time axes.</em></p>
+<p><em>Figure 35-21 illustrates the <code>2.773 nats</code> balance between light and heavy masking, equal-area conservation $\tau_{\mathrm{mask}} \cdot (1/\tau_{\mathrm{mask}}) \equiv 1$, and the opposite polarities of forward and reverse time axes.</em></p>
 <p>During reverse unmasking, decoding too many coupled slots in a single step violates conditional independence and tears local seams via a KL penalty. <strong>ReMDM</strong> (<code>arXiv:2503.00307</code>) unlocks the most certain anchors first by negative Shannon entropy and optionally remasks uncertain slots. For fixed-canvas omni-modal diffusion, <strong>Omni-Diffusion</strong> (<code>arXiv:2603.06577</code>) adds a position penalty on trailing <code>[PAD]</code> slots so early rounds do not waste steps filling silence:</p>
 <p id="eq-35-22" class="equation-anchor">$$
-H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{rev},s-1}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{rev},s-1}}),
+H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}}),
 \qquad
 \mathrm{Score}_i^{\mathrm{ent}} = -H_i,
 \qquad
 \mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}[i \ge 100]\,\gamma_p\,\frac{i}{L} \tag{35-22}
 $$</p>
-<p>Here, $H_i$ denotes predictive Shannon entropy at masked slot $i$, $\gamma_p = 0.5$ is the tail-position penalty weight, and $L$ is total canvas length. A confident slot at <code>(0.90, 0.10)</code> has entropy <code>0.325 nats</code>, automatically unlocking before a hesitant <code>(0.50, 0.50)</code> slot at <code>0.693 nats</code>. Finite-step unmasking probabilities must use the exact ratio $(\bar{\alpha}_{\tau_{\mathrm{rev}}-\Delta\tau_{\mathrm{rev}}} - \bar{\alpha}_{\tau_{\mathrm{rev}}})/(1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})$ to stay within <code>[0, 1]</code>.</p>
+<p>Here, $H_i$ denotes predictive Shannon entropy at masked slot $i$, $\gamma_p = 0.5$ is the tail-position penalty weight, and $L$ is total canvas length. A confident slot at <code>(0.90, 0.10)</code> has entropy <code>0.325 nats</code>, automatically unlocking before a hesitant <code>(0.50, 0.50)</code> slot at <code>0.693 nats</code>. Finite-step unmasking probabilities must use the exact ratio $(\bar{\alpha}_{\tau_{\mathrm{mask}}-\Delta\tau_{\mathrm{mask}}} - \bar{\alpha}_{\tau_{\mathrm{mask}}})/(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$ to stay within <code>[0, 1]</code>.</p>
 <figure id="fig-133" class="book-figure"><a class="figure-original" href="../figures_en/fig133_concept_discrete_diffusion_diffa.png" title="Open full-size figure"><img loading="lazy" alt="Figure 35-22: Three-stage evolution of absorbing discrete diffusion—DIFFA-2, LLaDA-TTS in-place infilling, and block-diffusion KV caching" src="../figures_en/fig133_concept_discrete_diffusion_diffa.png" /></a><figcaption>Figure 35-22: Three-stage evolution of absorbing discrete diffusion—DIFFA-2, LLaDA-TTS in-place infilling, and block-diffusion KV caching</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-133">Figure 35-22</a> traces full-sequence unmasking with <code>VRPO</code> in <code>DIFFA-2</code> (<code>arXiv:2601.23161</code>), seamless in-place word editing in <code>LLaDA-TTS</code> (<code>arXiv:2603.26364</code>), and streaming block-diffusion KV reuse.</em></p>
 <figure id="fig-73" class="book-figure"><a class="figure-original" href="../figures_en/fig73_ch15_masked_diffusion_steps.png" title="Open full-size figure"><img loading="lazy" alt="Figure 35-23: Absorbing-mask discrete diffusion step phase transition and schedule profiles—confidence-guided unmasking hits 99.1% in 4 steps" src="../figures_en/fig73_ch15_masked_diffusion_steps.png" /></a><figcaption>Figure 35-23: Absorbing-mask discrete diffusion step phase transition and schedule profiles—confidence-guided unmasking hits 99.1% in 4 steps</figcaption></figure>
@@ -886,10 +914,10 @@ $$</p>
 
 <h4 id="h4-case-11-4-step-absorbing-unmasking-w"><code>Case-11</code>: 4-Step Absorbing Unmasking Walkthrough on an 8-Word Sentence and Six-Clip Bundled Audio Verification</h4>
 <p>Below is a 4-step negative-entropy unmasking walkthrough on the 8-word target <strong><code>"Today PM 3pm in room talk new plan"</code></strong> (matching Figure 35-20 Panel A slot for slot), contrasted against the <code>Step = 1</code> blind-guess counterexample:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Unmasking Step () / Slot-Locking Policy (by ))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Unmasking Step () / Slot-Locking Policy (by ))"><table>
 <thead>
 <tr>
-<th scope="col">Unmasking Step ($\tau_{\mathrm{rev}}$)</th>
+<th scope="col">Unmasking Step ($\tau_{\mathrm{mask}}$)</th>
 <th scope="col">Slot-Locking Policy (by $-H_i$)</th>
 <th scope="col">Current 8-Slot Sequence State</th>
 <th scope="col">Physical and Semantic Diagnosis</th>
@@ -935,7 +963,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>Auditioning all six <code>16 kHz / 2.56 s</code> tracks below—derived from real English male voice master <code>en_male_clean.wav</code> under shared gain <code>1.0752</code> (lower volume before playing)—verifies all four physical boundaries across §35.3 and §35.4 in one pass:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Bundled Audio (Master en_male_clean.wav) / Underlying Mechanism and Audible Window)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Bundled Audio (Master en_male_clean.wav) / Underlying Mechanism and Audible Window)"><table>
 <thead>
 <tr>
 <th scope="col">Bundled Audio (Master <code>en_male_clean.wav</code>)</th>
@@ -996,23 +1024,23 @@ $$</p>
 <figure id="fig-167" class="book-figure"><a class="figure-original" href="../figures_en/fig167_concept_block_diffusion_kv_masks.png" title="Open full-size figure"><img loading="lazy" alt="Figure 35-24: 8×8 attention mask and KV-cache comparison across pure AR, full-sequence discrete diffusion (DIFFA-2), and block diffusion (BD3-LM)" src="../figures_en/fig167_concept_block_diffusion_kv_masks.png" /></a><figcaption>Figure 35-24: 8×8 attention mask and KV-cache comparison across pure AR, full-sequence discrete diffusion (DIFFA-2), and block diffusion (BD3-LM)</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-167">Figure 35-24</a> compares lower-triangular causal, full-bidirectional recompute, and block-staircase masks (choose block width <code>8–16</code> frames; widths $\le 2$ pay multi-step overhead and underperform pure AR).</em></p>
 <h3 id="sec-35-4-3">35.4.3 <code>VRPO</code>: Antithetic ELBO Variance Reduction for Discrete-Diffusion Preference Alignment (<code>5.94×</code> Variance Cut and <code>6.4×</code> Debiasing)</h3>
-<p>Bidirectional discrete diffusion has no exact closed-form total log-likelihood, so DPO must estimate the preference margin via Monte Carlo ELBO: $\hat{\Delta}_{\mathrm{ELBO}} = (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)) - (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l))$. Because the DPO loss $f(z) = -\ln\sigma(z)$ forms a strictly upward-curving convex bowl ($f''(z) \le 1/4$), <strong>Jensen's inequality</strong> ensures that even an unbiased estimator systematically inflates expected loss, with a second-order bias upper bound proportional to $\frac{1}{8}\beta_{\mathrm{DPO}}^2\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}})$:</p>
+<p>Bidirectional discrete diffusion has no exact closed-form total log-likelihood, so DPO must estimate the preference margin via Monte Carlo ELBO: $\hat{\Delta}_{\mathrm{ELBO}} = (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)) - (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l))$. Because the DPO loss $f(z) = -\ln\operatorname{sigmoid}(z)$ forms a strictly upward-curving convex bowl ($f''(z) \le 1/4$), <strong>Jensen's inequality</strong> ensures that even an unbiased estimator systematically inflates expected loss, with a second-order bias upper bound proportional to $\frac{1}{8}\beta_{\mathrm{DPO}}^2\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}})$:</p>
 <p id="eq-35-24" class="equation-anchor">$$
-\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr),
+\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln\operatorname{sigmoid}\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr),
 \qquad
-\mathbb{E}\!\bigl[-\ln\sigma(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr] - \Bigl(-\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}_{\mathrm{ELBO}}]\bigr)\Bigr) \le \frac{1}{8}\beta_{\mathrm{DPO}}^2\,\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}}) \tag{35-24}
+\mathbb{E}\!\bigl[-\ln\operatorname{sigmoid}(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr] - \Bigl(-\ln\operatorname{sigmoid}\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}_{\mathrm{ELBO}}]\bigr)\Bigr) \le \frac{1}{8}\beta_{\mathrm{DPO}}^2\,\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}}) \tag{35-24}
 $$</p>
-<p>Here, $\beta_{\mathrm{DPO}} > 0$ denotes the preference inverse temperature and $\sigma(\cdot)$ represents the sigmoid function. A quick hand check exposes the trap: at true margin $\Delta = 0$ and $\beta_{\mathrm{DPO}} = 1$, exact loss is $\ln 2 \approx \mathbf{0.6931}$, yet an unbiased estimator oscillating equally between $\pm 2$ averages $\frac{1}{2}[\ln(1+e^{-2}) + \ln(1+e^2)] \approx \mathbf{1.1269}$—a <strong><code>+62.6%</code></strong> phantom inflation! Sampling must also truncate time to $[\epsilon_\tau, 1]$ (such as <code>[0.02, 1]</code>) so the second moment of $1/\tau_{\mathrm{rev}}$ remains finite.</p>
-<p>Under a fixed forward budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$, <strong>VRPO</strong> from <strong>LLaDA 1.5</strong> (<code>arXiv:2505.19223</code>) and <strong>DIFFA-2</strong> (<code>arXiv:2601.23161</code>) slashes variance at zero extra compute via two pillars. First, by the law of total variance, the second term is fixed once $N_{\mathrm{mc}}$ is fixed, so setting $n_{\mathrm{mask}} = 1$ allocates all $n_{\tau_{\mathrm{rev}}} = N_{\mathrm{mc}}$ passes to distinct timesteps and minimizes variance. Second, pairing mirrored times $\tau'_{\mathrm{rev},k} = 1 + \epsilon_\tau - \tau_{\mathrm{rev},k}$ with complementary masks $\mathbf{1} - \mathbf{u}_k$ (sharing seeds with the reference model) multiplies total variance by $(1 + \rho)$ whenever pair correlation $\rho \lt  0$:</p>
+<p>Here, $\beta_{\mathrm{DPO}} > 0$ denotes the preference inverse temperature and $\operatorname{sigmoid}(\cdot)$ represents the sigmoid function. A quick hand check exposes the trap: at true margin $\Delta = 0$ and $\beta_{\mathrm{DPO}} = 1$, exact loss is $\ln 2 \approx \mathbf{0.6931}$, yet an unbiased estimator oscillating equally between $\pm 2$ averages $\frac{1}{2}[\ln(1+e^{-2}) + \ln(1+e^2)] \approx \mathbf{1.1269}$—a <strong><code>+62.6%</code></strong> phantom inflation! Sampling must also truncate time to $[\epsilon_\tau, 1]$ (such as <code>[0.02, 1]</code>) so the second moment of $1/\tau_{\mathrm{mask}}$ remains finite.</p>
+<p>Under a fixed forward budget $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$, <strong>VRPO</strong> from <strong>LLaDA 1.5</strong> (<code>arXiv:2505.19223</code>) and <strong>DIFFA-2</strong> (<code>arXiv:2601.23161</code>) slashes variance at zero extra compute via two pillars. First, by the law of total variance, the second term is fixed once $N_{\mathrm{mc}}$ is fixed, so setting $n_{\mathrm{mask}} = 1$ allocates all $n_{\tau_{\mathrm{mask}}} = N_{\mathrm{mc}}$ passes to distinct timesteps and minimizes variance. Second, pairing mirrored times $\tau'_{\mathrm{mask},k} = 1 + \epsilon_\tau - \tau_{\mathrm{mask},k}$ with complementary masks $\mathbf{1} - \mathbf{u}_k$ (sharing seeds with the reference model) multiplies total variance by $(1 + \rho)$ whenever pair correlation $\rho \lt  0$:</p>
 <p id="eq-35-25" class="equation-anchor">$$
 \begin{aligned}
-\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\bigr) &= \frac{\mathrm{Var}_{\tau_{\mathrm{rev}}}\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}}, \\
-\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{rev},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{rev},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \qquad
+\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\bigr) &= \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}}, \\
+\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{mask},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{mask},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \qquad
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{35-25}
 $$</p>
-<p>Here, $\mu(\tau_{\mathrm{rev}})$ and $v(\tau_{\mathrm{rev}})$ denote conditional mean and variance, $\hat{\mathcal{B}}_1$ represents a single-sample ELBO estimate, $\tilde{\mathcal{B}}_{\pi_\theta}$ is the antithetic mean, and $\rho$ is the pair correlation coefficient. At a fixed budget of <code>8</code> forward passes, VRPO achieves <strong><code>5.94×</code> variance reduction</strong> and <strong><code>6.4×</code> Jensen debiasing</strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Sampling Strategy (Fixed ) / Forward Allocation)"><table>
+<p>Here, $\mu(\tau_{\mathrm{mask}})$ and $v(\tau_{\mathrm{mask}})$ denote conditional mean and variance, $\hat{\mathcal{B}}_1$ represents a single-sample ELBO estimate, $\tilde{\mathcal{B}}_{\pi_\theta}$ is the antithetic mean, and $\rho$ is the pair correlation coefficient. At a fixed budget of <code>8</code> forward passes, VRPO achieves <strong><code>5.94×</code> variance reduction</strong> and <strong><code>6.4×</code> Jensen debiasing</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Sampling Strategy (Fixed ) / Forward Allocation)"><table>
 <thead>
 <tr>
 <th scope="col">Sampling Strategy (Fixed $N_{\mathrm{mc}} = 8$)</th>
@@ -1050,16 +1078,17 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p><em>Table note: <code>-0.48</code> is the measured antithetic correlation of the time-axis / single component; after combining with mask-noise variance, the full-estimator equivalent correlation is approximately <code>-0.39</code> (matching the measured variance ratio <code>0.5753 / 0.95 ≈ 0.606 = 1 - 0.394</code>), closing <a class="eq-ref" href="#eq-35-25">Eq. (35-25)</a> exactly.</em></p>
 <figure id="fig-svg_ch17_vrpo_jensen_antithetic" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch17_vrpo_jensen_antithetic.svg" title="Open full-size figure"><img alt="Figure 35-25: Mechanism of VRPO Jensen convex-bowl inflation and variance shrinkage via complementary antithetic pairing" src="../figures_en/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></a><figcaption>Figure 35-25: Mechanism of VRPO Jensen convex-bowl inflation and variance shrinkage via complementary antithetic pairing</figcaption></figure>
 <p><em>Figure 35-25 shows visually how tightening estimator endpoints collapses the convex-bowl midpoint lift (Jensen bias) linearly with variance.</em></p>
 <figure id="fig-74" class="book-figure"><a class="figure-original" href="../figures_en/fig74_ch15_vrpo_block_diffusion.png" title="Open full-size figure"><img loading="lazy" alt="Figure 35-26: Empirical comparison of discrete-diffusion VRPO antithetic variance reduction and block-diffusion streaming TTFA compression" src="../figures_en/fig74_ch15_vrpo_block_diffusion.png" /></a><figcaption>Figure 35-26: Empirical comparison of discrete-diffusion VRPO antithetic variance reduction and block-diffusion streaming TTFA compression</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-74">Figure 35-26</a> (left) confirms the <code>5.94×</code> variance cut and <code>6.4×</code> debiasing at 8 forward passes; the right panel shows full-sequence diffusion breaching the <code>200 ms</code> real-time bar at <code>3.44 s</code>, while block diffusion holds <code>17.2 ms</code> (<code>26.45×</code> faster at <code>10.24 s</code>, <code>130×</code> faster at <code>30 s</code>).</em></p>
 <blockquote>
-<p><strong>VRPO Failure Boundary</strong>: Antithetic pairing reduces variance only when measured $\rho \lt  0$. If the target is even-symmetric around the interval midpoint (such as $(\tau_{\mathrm{rev}} - 0.5)^2$, which forces $\rho = +1$), variance doubles instead—always verify the empirical sign of $\rho$ before enabling antithetic pairing.</p>
+<p><strong>VRPO Failure Boundary</strong>: Antithetic pairing reduces variance only when measured $\rho \lt  0$. If the target is even-symmetric around the interval midpoint (such as $(\tau_{\mathrm{mask}} - 0.5)^2$, which forces $\rho = +1$), variance doubles instead—always verify the empirical sign of $\rho$ before enabling antithetic pairing.</p>
 </blockquote>
 <hr />
 <h2 id="sec-35-5">35.5 Chapter-Wide Failure-Boundary Selection Matrix, Local Hands-On Verification, and Selected Exercises</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Acoustic Generation Route / Best-Fit Scenario)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Acoustic Generation Route / Best-Fit Scenario)"><table>
 <thead>
 <tr>
 <th scope="col">Acoustic Generation Route</th>
@@ -1154,11 +1183,11 @@ $$</p>
 </ol>
 <p><a id="q-e35-11"></a></p>
 <ol start="11">
-<li><strong><code>E35-11</code> (Cosine Hazard Weighting and <code>BD3-LM</code> Compression Ratio)</strong>: (1) Derive the hazard weight $w(\tau_{\mathrm{rev}})$ for $\bar{\alpha}_{\tau_{\mathrm{rev}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{rev}})$ and compute its ratio between $\tau_{\mathrm{rev}} = 0.20$ and <code>0.80</code>. (2) For $L_p = 48$ and $L = 192$, compare total attention pairs and first-block compression ratio between $S_{\mathrm{full}} = 24$ and block diffusion ($B_{\mathrm{blk}} = 12,\ S_{\mathrm{blk}} = 4$).</li>
+<li><strong><code>E35-11</code> (Cosine Hazard Weighting and <code>BD3-LM</code> Compression Ratio)</strong>: (1) Derive the hazard weight $w(\tau_{\mathrm{mask}})$ for $\bar{\alpha}_{\tau_{\mathrm{mask}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ and compute its ratio between $\tau_{\mathrm{mask}} = 0.20$ and <code>0.80</code>. (2) For $L_p = 48$ and $L = 192$, compare total attention pairs and first-block compression ratio between $S_{\mathrm{full}} = 24$ and block diffusion ($B_{\mathrm{blk}} = 12,\ S_{\mathrm{blk}} = 4$).</li>
 </ol>
 <p><a id="q-e35-12"></a></p>
 <ol start="12">
-<li><strong><code>E35-12</code> (<code>VRPO</code> Jensen Upper Bound and Even-Symmetric Failure)</strong>: (1) At $\Delta = 0.5$ and $\beta_{\mathrm{DPO}} = 0.5$, compare the <a class="eq-ref" href="#eq-35-24">Eq. (35-24)</a> Jensen upper bound for standard deviation <code>2.0</code> against a <code>4×</code> variance reduction. (2) Construct a target even-symmetric around $\tau_{\mathrm{rev}} = 0.5$ and prove that mirrored pairing induces $\rho = +1$ and doubles variance.</li>
+<li><strong><code>E35-12</code> (<code>VRPO</code> Jensen Upper Bound and Even-Symmetric Failure)</strong>: (1) At $\Delta = 0.5$ and $\beta_{\mathrm{DPO}} = 0.5$, compare the <a class="eq-ref" href="#eq-35-24">Eq. (35-24)</a> Jensen upper bound for standard deviation <code>2.0</code> against a <code>4×</code> variance reduction. (2) Construct a target even-symmetric around $\tau_{\mathrm{mask}} = 0.5$ and prove that mirrored pairing induces $\rho = +1$ and doubles variance.</li>
 </ol>
 <blockquote>
 <p><strong>Cross-Chapter Handoff</strong>: This closes the book's unified mathematical SSOT for modern acoustic generation—covering AR TTS, OT-CFM, few-step distillation, vocoders, continuous-latent audio LMs, and block discrete diffusion. To revisit the six decoupled Thinker-to-Talker interfaces and causal ring overlap-add, return to <a href="17_pluggable-speech-output-codecs.html">Chapter 17</a>; to plug the four-dimensional vocal reward and <code>FlowTTS-GRPO</code> into large-scale online RL pipelines, proceed to <a href="26_audio-online-rl-domains.html#sec-26-5">Chapters 25–26</a>; and for live model snapshots and four-layer license matrices across all acoustic generators, consult <a href="../site_en/ecosystem.html#tab-sota"><code>ecosystem.html</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html#sec-3"><code>HB-06</code></a>.</p>
@@ -1174,7 +1203,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="34_benchmarks-tracks-6-7-hardcases.html">← Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

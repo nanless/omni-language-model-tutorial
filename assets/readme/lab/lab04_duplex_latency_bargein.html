@@ -156,7 +156,7 @@
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/00a_quickstart.html" data-site-page="00a_quickstart.html" data-i18n="backQuick">15 分钟入门前哨</a>
-      <a href="../../../site/09_full-duplex-dialogue.html" data-site-page="09_full-duplex-dialogue.html" data-i18n="backCh9">第 9 章正文 →</a>
+      <a href="../../../site/18_full-duplex-16step-webrtc-svad.html" data-site-page="18_full-duplex-16step-webrtc-svad.html" data-i18n="backCh9">第 18 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -294,7 +294,7 @@
   <section class="billing-card" aria-labelledby="bill-h">
     <div class="billing-head">
       <h2 id="bill-h" style="margin:0" data-i18n="billTitle">04 / 2026-12-25 三轨实时计费账单与双 H100 HA 盈亏平衡核算</h2>
-      <span class="snapshot-pill" data-i18n="billSnap">数据口径：reports/snapshots/2026-12.json (2026-12-25) &amp; Ch10 E10-14/15</span>
+      <span class="snapshot-pill" data-i18n="billSnap">数据口径：reports/snapshots/2026-12.json (2026-12-25) &amp; Ch21 成本模型</span>
     </div>
     <p class="sub" data-i18n="billIntro">把商业实时语音成本拆成三条独立轨道同屏核算：① Token + 95% 隐式前缀缓存（gemini-live-1 对照无缓存二次方膨胀）；② 按秒会话费率表（Meta Muse / gpt-live-1.2 / gemini-live-duplex-1）；③ 自建双 H100 HA 集群（含 $15,000/mo MLOps 人力与 $5,110/mo 双卡 HA 地板）。</p>
 
@@ -320,7 +320,7 @@
           <output id="turnsOut">10 轮 (5 min)</output>
         </div>
         <input id="turnsRange" type="range" min="2" max="40" step="2" value="10">
-        <p class="slider-hint" data-i18n="hintTurns">对齐 Ch10 E10-14 基准（每 2 轮合 1 分钟）；拉高至 40 轮直击无缓存 O(K²) 膨胀 vs 95% 缓存。</p>
+        <p class="slider-hint" data-i18n="hintTurns">对齐 Ch21 成本基准（每 2 轮合 1 分钟）；拉高至 40 轮直击无缓存 O(K²) 膨胀 vs 95% 缓存。</p>
       </div>
     </div>
 
@@ -471,7 +471,7 @@
             <output id="threshVal">0.55</output>
           </div>
           <input id="threshRange" type="range" min="0.15" max="0.90" step="0.05" value="0.55">
-          <p class="slider-hint" data-i18n="ms_hintThresh">Ch09 Eq. (9-5) 默认门限 0.55；过低导致附和词误停，过高导致强插撞车。</p>
+          <p class="slider-hint" data-i18n="ms_hintThresh">Ch18 默认门限 0.55；过低导致附和词误停，过高导致强插撞车。</p>
         </div>
         <div class="slider-block">
           <div class="slider-head">
@@ -521,14 +521,14 @@
     </section>
 
     <section aria-labelledby="ms-sec2-h">
-      <h2 id="ms-sec2-h" data-i18n="ms_sec2Head">02 / 各架构实时指标卡（首音延迟 / 误打断率 / 撞车时长）与 Ch09 FDB 实测锚点</h2>
+      <h2 id="ms-sec2-h" data-i18n="ms_sec2Head">02 / 各架构实时指标卡（首音延迟 / 误打断率 / 撞车时长）与 Ch18–20 FDB 实测锚点</h2>
       <div class="arch-kpi-grid" id="archKpiGrid"></div>
 
       <div class="table-wrap">
-        <table class="lab-table" id="fdbTable" aria-label="Ch09 Full-Duplex-Bench 实测指标与架构因果对照表" data-aria-zh="Ch09 Full-Duplex-Bench 实测指标与架构因果对照表" data-aria-en="Ch09 Full-Duplex-Bench empirical metrics and architecture causality table">
+        <table class="lab-table" id="fdbTable" aria-label="Ch18–20 Full-Duplex-Bench 实测指标与架构因果对照表" data-aria-zh="Ch18–20 Full-Duplex-Bench 实测指标与架构因果对照表" data-aria-en="Ch18–20 Full-Duplex-Bench empirical metrics and architecture causality table">
           <thead>
             <tr>
-              <th data-i18n="ms_thModel">代表系统（Ch09 §9.5.1 口径）</th>
+              <th data-i18n="ms_thModel">代表系统（Ch18–20 口径）</th>
               <th data-i18n="ms_thPause">停顿 TOR ↓</th>
               <th data-i18n="ms_thSmooth">平滑接管 TOR ↑ / 延迟 ↓</th>
               <th data-i18n="ms_thInt">打断退让 TOR ↑ / 语义(0–5) ↑</th>
@@ -540,7 +540,7 @@
       </div>
 
       <details>
-        <summary data-i18n="ms_mathSum">展开查看 Ch09 精确公式核与当前场景数值验算（Eq. 9-1–9-7, 9-14）</summary>
+        <summary data-i18n="ms_mathSum">展开查看 Ch18–19 精确公式核与当前场景数值验算</summary>
         <div id="microMathBody" style="margin-top:.55rem;line-height:1.65;"></div>
       </details>
     </section>
@@ -865,12 +865,12 @@ const Sim18 = (function () {
     }
   };
   const ARCHS = [
-    { id: "moshi", frameMs: 80, baseTtfaMs: 265, baseYieldMs: 160, bcSensitivity: 0.92, baseFalseIntPct: 78, aecImmunityPct: 24, jitterWeight: 0.55, fdbRefZh: "Ch09 FDB: Moshi 265 ms / PersonaPlex-v1 170 ms (语义 4.29)", fdbRefEn: "Ch09 FDB: Moshi 265 ms / PersonaPlex-v1 170 ms (Sem 4.29)" },
-    { id: "freeze", frameMs: 160, baseTtfaMs: 953, baseYieldMs: 310, bcSensitivity: 0.58, baseFalseIntPct: 52, aecImmunityPct: 30, jitterWeight: 0.85, fdbRefZh: "Ch09 FDB: 953 ms / 语义 3.62 / BC TOR 0.64", fdbRefEn: "Ch09 FDB: 953 ms / Sem 3.62 / BC TOR 0.64" },
-    { id: "minicpm", frameMs: 120, baseTtfaMs: 390, baseYieldMs: 210, bcSensitivity: 0.24, baseFalseIntPct: 16, aecImmunityPct: 28, jitterWeight: 0.70, fdbRefZh: "Ch09 §9.3.4/§9.3.6: 1 Hz TDM + 子片急停 / 异步 FSQ ~300–500 ms", fdbRefEn: "Ch09 §9.3.4/§9.3.6: 1 Hz TDM + sub-chunk abort / async FSQ ~300–500 ms" },
-    { id: "salmonn", frameMs: 40, baseTtfaMs: 310, baseYieldMs: 190, bcSensitivity: 0.18, baseFalseIntPct: 12, aecImmunityPct: 62, jitterWeight: 0.50, fdbRefZh: "Ch09 §9.3.5/§9.3.6: 25 Hz Mamba 连续流 / thinking 潜态抑回声", fdbRefEn: "Ch09 §9.3.5/§9.3.6: 25 Hz Mamba continuous / thinking latent resists echo" },
-    { id: "flexduo", frameMs: 200, baseTtfaMs: 560, baseYieldMs: 280, bcSensitivity: 0.28, baseFalseIntPct: 22, aecImmunityPct: 36, jitterWeight: 0.80, fdbRefZh: "Ch09 §9.3.3: 外置 SlidingWindow + Idle 门控降误打断 23.1%", fdbRefEn: "Ch09 §9.3.3: External SlidingWindow + Idle gate (-23.1% false-int)" },
-    { id: "cascade", frameMs: 260, baseTtfaMs: 1050, baseYieldMs: 420, bcSensitivity: 0.82, baseFalseIntPct: 72, aecImmunityPct: 18, jitterWeight: 1.00, fdbRefZh: "Ch09 L0 基线: 1,050 ms (越 1s 红线) / 无 AEC 自断循环", fdbRefEn: "Ch09 L0 Baseline: 1,050 ms (>1s line) / Self-int w/o AEC" }
+    { id: "moshi", frameMs: 80, baseTtfaMs: 265, baseYieldMs: 160, bcSensitivity: 0.92, baseFalseIntPct: 78, aecImmunityPct: 24, jitterWeight: 0.55, fdbRefZh: "Ch19 FDB: Moshi 265 ms / PersonaPlex-v1 170 ms (语义 4.29)", fdbRefEn: "Ch19 FDB: Moshi 265 ms / PersonaPlex-v1 170 ms (Sem 4.29)" },
+    { id: "freeze", frameMs: 160, baseTtfaMs: 953, baseYieldMs: 310, bcSensitivity: 0.58, baseFalseIntPct: 52, aecImmunityPct: 30, jitterWeight: 0.85, fdbRefZh: "Ch20 FDB: 953 ms / 语义 3.62 / BC TOR 0.64", fdbRefEn: "Ch20 FDB: 953 ms / Sem 3.62 / BC TOR 0.64" },
+    { id: "minicpm", frameMs: 120, baseTtfaMs: 390, baseYieldMs: 210, bcSensitivity: 0.24, baseFalseIntPct: 16, aecImmunityPct: 28, jitterWeight: 0.70, fdbRefZh: "Ch19–20: 1 Hz TDM + 子片急停 / 异步 FSQ ~300–500 ms", fdbRefEn: "Ch19–20: 1 Hz TDM + sub-chunk abort / async FSQ ~300–500 ms" },
+    { id: "salmonn", frameMs: 40, baseTtfaMs: 310, baseYieldMs: 190, bcSensitivity: 0.18, baseFalseIntPct: 12, aecImmunityPct: 62, jitterWeight: 0.50, fdbRefZh: "Ch20: 25 Hz Mamba 连续流 / thinking 潜态抑回声", fdbRefEn: "Ch20: 25 Hz Mamba continuous / thinking latent resists echo" },
+    { id: "flexduo", frameMs: 200, baseTtfaMs: 560, baseYieldMs: 280, bcSensitivity: 0.28, baseFalseIntPct: 22, aecImmunityPct: 36, jitterWeight: 0.80, fdbRefZh: "Ch20: 外置 SlidingWindow + Idle 门控降误打断 23.1%", fdbRefEn: "Ch20: External SlidingWindow + Idle gate (-23.1% false-int)" },
+    { id: "cascade", frameMs: 260, baseTtfaMs: 1050, baseYieldMs: 420, bcSensitivity: 0.82, baseFalseIntPct: 72, aecImmunityPct: 18, jitterWeight: 1.00, fdbRefZh: "Ch18 L0 基线: 1,050 ms (越 1s 红线) / 无 AEC 自断循环", fdbRefEn: "Ch18 L0 Baseline: 1,050 ms (>1s line) / Self-int w/o AEC" }
   ];
   function addSeg(list, startMs, endMs, state) {
     const s = Math.max(0, Math.min(TIMELINE_MS, Math.round(startMs)));
@@ -1035,7 +1035,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
       backQuick: "15 分钟入门前哨",
-      backCh9: "第 9 章正文 →",
+      backCh9: "第 18 章正文 →",
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 04",
@@ -1072,7 +1072,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       step3: "03 / 实时双轨可视化时间线播放头与打断回滚日志",
       tlCap: "实时同步播放头（用户语音 / 内部管线与状态 / 助手发声与回滚）",
       billTitle: "04 / 2026-12-25 三轨实时计费账单与双 H100 HA 盈亏平衡核算",
-      billSnap: "数据口径：reports/snapshots/2026-12.json (2026-12-25) & Ch10 E10-14/15",
+      billSnap: "数据口径：reports/snapshots/2026-12.json (2026-12-25) & Ch21 成本模型",
       billIntro: "把商业实时语音成本拆成三条独立轨道同屏核算：① Token + 95% 隐式前缀缓存（gemini-live-1 对照无缓存二次方膨胀）；② 按秒会话费率表（Meta Muse / gpt-live-1.2 / gemini-live-duplex-1）；③ 自建双 H100 HA 集群（含 $15,000/mo MLOps 人力与 $5,110/mo 双卡 HA 地板）。",
       vol50k: "起步 5 万 min/月",
       vol347k: "对标 $0.060 平衡点 (34.7 万)",
@@ -1081,7 +1081,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       lblVol: "月通话总量 M (分钟/月)",
       hintVol: "拖动观察低流量期双 H100 HA 固定摊销如何远高于商业 API，以及跨越 M* 后的成本反转。",
       lblTurns: "单通对话轮数 K（影响 Token 重送）",
-      hintTurns: "对齐 Ch10 E10-14 基准（每 2 轮合 1 分钟）；拉高至 40 轮直击无缓存 O(K²) 膨胀 vs 95% 缓存。",
+      hintTurns: "对齐 Ch21 成本基准（每 2 轮合 1 分钟）；拉高至 40 轮直击无缓存 O(K²) 膨胀 vs 95% 缓存。",
       avBillingLbl: "开启 1 FPS 实时视频/屏幕共享（叠加视频费率：gemini-live-1 +$0.015/min，gpt-live-1.2 $0.070，duplex-1 $0.105）",
       haFloorLbl: "计入双 H100 HA 冗余保底地板（2×730h×$3.50 = $5,110/mo；取消勾选则退化为无冗余 $0 地板）",
       bkTrack1: "轨道 1 · gemini-live-1 (95% 缓存)",
@@ -1133,7 +1133,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       ms_archCascade: "Half-Duplex Cascade (L0 级联基线)",
       ms_archCascadeSub: "L0 VAD 尾挂 + ASR→LLM→TTS (1,050 ms)",
       ms_lblThresh: "打断判定阈值 θ_barge",
-      ms_hintThresh: "Ch09 Eq. (9-5) 默认门限 0.55；过低导致附和词误停，过高导致强插撞车。",
+      ms_hintThresh: "Ch18 默认门限 0.55；过低导致附和词误停，过高导致强插撞车。",
       ms_lblAec: "AEC 回声残余强度",
       ms_hintAec: "0–20% 为健康硬件 AEC3；≥50% 模拟无 AEC 外放漏声（-8 dB / +45 ms）。",
       ms_lblJitter: "网络抖动 (ms)",
@@ -1145,13 +1145,13 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       ms_btnStepFwd: "+80 ms (1 拍)",
       ms_btnZero: "归零 0 ms",
       ms_capTimeline: "多轨全双工时间轴显微镜（User 输入包络 + 所选架构状态色带 + 红线当前游标）",
-      ms_sec2Head: "02 / 各架构实时指标卡（首音延迟 / 误打断率 / 撞车时长）与 Ch09 FDB 实测锚点",
-      ms_thModel: "代表系统（Ch09 §9.5.1 口径）",
+      ms_sec2Head: "02 / 各架构实时指标卡（首音延迟 / 误打断率 / 撞车时长）与 Ch18–20 FDB 实测锚点",
+      ms_thModel: "代表系统（Ch18–20 口径）",
       ms_thPause: "停顿 TOR ↓",
       ms_thSmooth: "平滑接管 TOR ↑ / 延迟 ↓",
       ms_thInt: "打断退让 TOR ↑ / 语义(0–5) ↑",
       ms_thCause: "决定该指标的直接架构因果",
-      ms_mathSum: "展开查看 Ch09 精确公式核与当前场景数值验算（Eq. 9-1–9-7, 9-14）"
+      ms_mathSum: "展开查看 Ch18–19 精确公式核与当前场景数值验算"
     },
     en: {
       pageTitle: "Lab 4 · Full-Duplex Barge-In, V2V Latency & 3-Track Billing Lab",
@@ -1167,7 +1167,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
       backQuick: "15-Min Quickstart",
-      backCh9: "Chapter 9 Text →",
+      backCh9: "Chapter 18 Text →",
       themeDark: "Dark",
       themeLight: "Light",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 04",
@@ -1204,7 +1204,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       step3: "03 / Live Synchronized Visual Timeline Playhead & Rollback Trace",
       tlCap: "Live playhead (User Mic / Pipeline & FSM State / Assistant Speaker & Rollback)",
       billTitle: "04 / 2026-12-25 Three-Track Realtime Billing & Dual-H100 HA Breakeven",
-      billSnap: "Source: reports/snapshots/2026-12.json (2026-12-25) & Ch10 E10-14/15",
+      billSnap: "Source: reports/snapshots/2026-12.json (2026-12-25) & Ch21 cost model",
       billIntro: "Audit commercial voice-agent economics across three distinct billing tracks: (1) Token + 95% implicit cache (gemini-live-1 vs uncached quadratic growth); (2) Per-second session meters (Meta Muse / gpt-live-1.2 / gemini-live-duplex-1); (3) Self-hosted Dual-H100 HA cluster ($15,000/mo MLOps FTE + $5,110/mo HA GPU floor).",
       vol50k: "Startup 50k min/mo",
       vol347k: "vs $0.060 Breakeven (347k)",
@@ -1213,7 +1213,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       lblVol: "Monthly Call Volume M (min/mo)",
       hintVol: "Drag to see how Dual-H100 HA fixed amortization dominates at low volume and flips past M*.",
       lblTurns: "Turns per Call K (affects token resend)",
-      hintTurns: "Matches Ch10 E10-14 workload (2 turns/min); push K to 40 to expose uncached O(K^2) blowup vs 95% cache.",
+      hintTurns: "Matches Ch21 cost workload (2 turns/min); push K to 40 to expose uncached O(K^2) blowup vs 95% cache.",
       avBillingLbl: "Enable 1 FPS Video / Screen Share (+$0.015/min gemini-live-1, $0.070 gpt-live-1.2, $0.105 duplex-1)",
       haFloorLbl: "Include Dual-H100 HA Redundancy Floor (2x730h x $3.50 = $5,110/mo; uncheck for $0 no-HA floor)",
       bkTrack1: "Track 1 · gemini-live-1 (95% Cache)",
@@ -1265,7 +1265,7 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       ms_archCascade: "Half-Duplex Cascade (L0 Cascade Baseline)",
       ms_archCascadeSub: "L0 VAD hangover + ASR->LLM->TTS (1,050 ms)",
       ms_lblThresh: "Barge-In Decision Threshold θ_barge",
-      ms_hintThresh: "Ch09 Eq. (9-5) default 0.55; lower triggers backchannel false halts, higher causes barge-in collision.",
+      ms_hintThresh: "Ch18 default threshold 0.55; lower triggers backchannel false halts, higher causes barge-in collision.",
       ms_lblAec: "AEC Echo Residual Strength",
       ms_hintAec: "0–20% models healthy hardware AEC3; >=50% models uncancelled speaker leak (-8 dB / +45 ms).",
       ms_lblJitter: "Network Jitter (ms)",
@@ -1277,13 +1277,13 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       ms_btnStepFwd: "+80 ms (1 Frame)",
       ms_btnZero: "Reset 0 ms",
       ms_capTimeline: "Multi-Track Full-Duplex Timeline Microscope (User Input Envelope + Architecture State Bands + Red Cursor)",
-      ms_sec2Head: "02 / Live Per-Architecture KPI Cards (TTFA / False-Interrupt / Collision) & Ch09 FDB Anchors",
-      ms_thModel: "Reference System (Ch09 §9.5.1)",
+      ms_sec2Head: "02 / Live Per-Architecture KPI Cards (TTFA / False-Interrupt / Collision) & Ch18–20 FDB Anchors",
+      ms_thModel: "Reference System (Ch18–20)",
       ms_thPause: "Pause TOR ↓",
       ms_thSmooth: "Smooth TOR ↑ / Latency ↓",
       ms_thInt: "Interrupt TOR ↑ / Sem (0–5) ↑",
       ms_thCause: "Direct Architectural Causality",
-      ms_mathSum: "Expand Ch09 Exact Equation Kernel & Active Scenario Audit (Eq. 9-1–9-7, 9-14)"
+      ms_mathSum: "Expand Ch18–19 Exact Equation Kernel & Active Scenario Audit"
     }
   };
 
@@ -1827,8 +1827,8 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
     document.getElementById("budgetNote").textContent =
       (zh ? "从用户说完到助手首包的预设预算 " : "Preset end-of-turn to first packet budget ") +
       pipe.stages.map(s => s.id.toUpperCase() + " " + s.v).join(" + ") + " = " + total + " ms. " +
-      (zh ? "提示音只标记事件。第 9 章音轨 01、02 中的 200、1200 ms 是两位说话人的合成交接间隔。"
-          : "Beeps mark events only. The 200 and 1200 ms gaps in Ch 9 clips 01 and 02 are synthesized gaps between speakers.");
+      (zh ? "提示音只标记事件。第 18 章配套音轨 01、02 中的 200、1200 ms 是两位说话人的合成交接间隔。"
+          : "Beeps mark events only. The 200 and 1200 ms gaps in Ch 18 clips 01 and 02 are synthesized gaps between speakers.");
 
     document.getElementById("vadVal").textContent = `${state.vadMs} ms`;
     document.getElementById("netVal").textContent = `${state.netMs} ms`;
@@ -1935,8 +1935,8 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
     if (state.cafe && state.mode === "cascaded") {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 9～10 章）。`
-        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 9–10).`;
+        ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 18～21 章全双工与第 9～10 章背景人声/声景）。`
+        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 18–21 full-duplex & Ch 9–10 background speech/soundscapes).`;
     } else if (state.mode === "duplex") {
       box.className = "note-box";
       box.textContent = zh
@@ -2470,13 +2470,13 @@ if (typeof window !== "undefined") window.Sim18 = Sim18;
       clearEl(mBody);
       const leadMs = Sim18.anticipatoryLeadMs(600, 0, 200), moshiFloor = Sim18.moshiAlgoDelayMs(12.5, 1), taxMs = Sim18.hangoverLatencyTaxMs(13, 20), eotMid = Sim18.adaptiveEotWindowMs(0.5, 200, 1200, 2.0);
       const paras = zh ? [
-        [{ b: "• 人类 200 ms 认知悖论（Ch09 Eq. 9-1–9-2）：" }, { code: `T_lead = 600 + 0 - 200 = ${leadMs} ms` }],
-        [{ b: "• 四类重叠事件打断得分（Ch09 Eq. 9-5）：" }, { code: `S_barge = ${sim.bargeScore.toFixed(3)}` }, "（附和词 0.080 vs 强插 0.855，默认门限 0.55）。"],
-        [{ b: "• VAD 尾挂税与 Moshi 算法延迟地板（Ch09 Eq. 9-6–9-7, 9-14）：" }, { code: `Δ_hang = ${taxMs} ms` }, "，", { code: `τ_end(0.5) = ${eotMid.toFixed(0)} ms` }, "，", { code: `Δ_Moshi = ${moshiFloor.toFixed(0)} ms` }, "。"]
+        [{ b: "• 人类 200 ms 认知悖论（Ch18）：" }, { code: `T_lead = 600 + 0 - 200 = ${leadMs} ms` }],
+        [{ b: "• 四类重叠事件打断得分（Ch18）：" }, { code: `S_barge = ${sim.bargeScore.toFixed(3)}` }, "（附和词 0.080 vs 强插 0.855，默认门限 0.55）。"],
+        [{ b: "• VAD 尾挂税与 Moshi 算法延迟地板（Ch18–19）：" }, { code: `Δ_hang = ${taxMs} ms` }, "，", { code: `τ_end(0.5) = ${eotMid.toFixed(0)} ms` }, "，", { code: `Δ_Moshi = ${moshiFloor.toFixed(0)} ms` }, "。"]
       ] : [
-        [{ b: "• Levinson 200 ms Cognitive Paradox (Ch09 Eq. 9-1–9-2): " }, { code: `T_lead = 600 + 0 - 200 = ${leadMs} ms` }],
-        [{ b: "• 4-Class Overlap Barge-In Score (Ch09 Eq. 9-5): " }, { code: `S_barge = ${sim.bargeScore.toFixed(3)}` }, " (backchannel 0.080 vs strong barge-in 0.855; threshold 0.55)."],
-        [{ b: "• VAD Hangover Tax & Moshi Floor (Ch09 Eq. 9-6–9-7, 9-14): " }, { code: `Δ_hang = ${taxMs} ms` }, ", ", { code: `τ_end(0.5) = ${eotMid.toFixed(0)} ms` }, ", ", { code: `Δ_Moshi = ${moshiFloor.toFixed(0)} ms` }, "."]
+        [{ b: "• Levinson 200 ms Cognitive Paradox (Ch18): " }, { code: `T_lead = 600 + 0 - 200 = ${leadMs} ms` }],
+        [{ b: "• 4-Class Overlap Barge-In Score (Ch18): " }, { code: `S_barge = ${sim.bargeScore.toFixed(3)}` }, " (backchannel 0.080 vs strong barge-in 0.855; threshold 0.55)."],
+        [{ b: "• VAD Hangover Tax & Moshi Floor (Ch18–19): " }, { code: `Δ_hang = ${taxMs} ms` }, ", ", { code: `τ_end(0.5) = ${eotMid.toFixed(0)} ms` }, ", ", { code: `Δ_Moshi = ${moshiFloor.toFixed(0)} ms` }, "."]
       ];
       paras.forEach(parts => {
         const p = document.createElement("p"); p.style.margin = "0.35rem 0";

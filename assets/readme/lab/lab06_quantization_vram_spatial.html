@@ -106,8 +106,8 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/14_streaming-serving-edge.html" data-site-page="14_streaming-serving-edge.html" data-i18n="backCh12">第 14 章正文</a>
-      <a href="../../../site/18_spatial-array-enhancement-bridge.html" data-site-page="18_spatial-array-enhancement-bridge.html" data-i18n="backCh14">第 18 章正文 →</a>
+      <a href="../../../site/22_streaming-serving-quant-rollback.html" data-site-page="22_streaming-serving-quant-rollback.html" data-i18n="backCh12">第 22 章正文</a>
+      <a href="../../../site/37_elective-spatial-arrays-avatars-embodied.html" data-site-page="37_elective-spatial-arrays-avatars-embodied.html" data-i18n="backCh14">第 37 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -120,9 +120,9 @@
     <h1 data-i18n="title">怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？</h1>
     <div class="lab-tier-row">
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 显存/SQNR/1.6-bit 三值与 FOA 真计算核 + 文献表 2 锚点]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch13/core/hetero_quantization.py（历史目录 ch13→Ch14） &amp; ch15/core/foa_ambix_so3.py（ch15→Ch18） · 含 KittenTTS 2 (1.6-bit) 与端云预设</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch13/core/hetero_quantization.py（历史目录 ch13→Ch22） &amp; ch15/core/foa_ambix_so3.py（ch15→Ch37） · 含 KittenTTS 2 (1.6-bit) 与端云预设</span>
     </div>
-    <p class="sub" data-i18n="intro">关联第 14 章、第 18 章与附录 C（§23.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！</p>
+    <p class="sub" data-i18n="intro">关联第 22 章、第 37 章与附录 C。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！</p>
   </header>
 
   <!-- 3-Step Guided Discovery Card -->
@@ -157,11 +157,11 @@
   <!-- Accessible 2-Tab Switch (6A / 6B) -->
   <div class="tab-bar" role="tablist" aria-label="实验 6A 与 6B 页签切换" id="lab6Tablist">
     <button type="button" role="tab" id="tab-6a" class="tab-btn" data-tab="6a" aria-selected="true" aria-controls="panel-6a" tabindex="0">
-      <span class="t-k" data-i18n="tab6aK">TAB 6A · 第 14 章 &amp; 附录 C（默认）</span>
+      <span class="t-k" data-i18n="tab6aK">TAB 6A · 第 22 章 &amp; 附录 C（默认）</span>
       <span class="t-name" data-i18n="tab6aN">三子系统异构量化、显存与重尾峰度 κ</span>
     </button>
     <button type="button" role="tab" id="tab-6b" class="tab-btn" data-tab="6b" aria-selected="false" aria-controls="panel-6b" tabindex="-1">
-      <span class="t-k" data-i18n="tab6bK">TAB 6B · 第 18 章空间听觉</span>
+      <span class="t-k" data-i18n="tab6bK">TAB 6B · 第 37 章空间听觉</span>
       <span class="t-name" data-i18n="tab6bN">4 通道 FOA 空间声场与单声道坍缩</span>
     </button>
   </div>
@@ -171,7 +171,7 @@
   <!-- ====================================================================== -->
   <section id="panel-6a" class="card tab-panel active" role="tabpanel" aria-labelledby="tab-6a">
     <div class="step-bar">
-      <h2 id="pa-h" style="margin:0" data-i18n="paTitle">Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 14 章）</h2>
+      <h2 id="pa-h" style="margin:0" data-i18n="paTitle">Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 22 章）</h2>
       <span class="badge" id="paBadge">—</span>
     </div>
 
@@ -405,7 +405,7 @@
   <!-- ====================================================================== -->
   <section id="panel-6b" class="card tab-panel" role="tabpanel" aria-labelledby="tab-6b" hidden style="display:none">
     <div class="step-bar">
-      <h2 id="pb-h" style="margin:0" data-i18n="pbTitle">Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 18 章）</h2>
+      <h2 id="pb-h" style="margin:0" data-i18n="pbTitle">Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 37 章）</h2>
       <span class="badge" id="pbBadge">AmbiX FOA · φ=+45° · ||I_a||/E=1.00</span>
     </div>
 
@@ -518,7 +518,7 @@
   </section>
 
   <details>
-    <summary data-i18n="mathSum">展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 14、18 章 &amp; 附录 C）</summary>
+    <summary data-i18n="mathSum">展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 22、37 章 &amp; 附录 C）</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
   </details>
 </main>
@@ -1159,7 +1159,7 @@ const Lab6 = (function () {
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
       tierBadge: "[Tier A · 显存/SQNR/1.6-bit 三值与 FOA 真计算核 + 文献表 2 锚点]",
-      tierMeta: "对齐 ch13/core/hetero_quantization.py（历史目录 ch13→Ch14） & ch15/core/foa_ambix_so3.py（ch15→Ch18） · 含 KittenTTS 2 (1.6-bit) 与端云预设",
+      tierMeta: "对齐 ch13/core/hetero_quantization.py（历史目录 ch13→Ch22） & ch15/core/foa_ambix_so3.py（ch15→Ch37） · 含 KittenTTS 2 (1.6-bit) 与端云预设",
       btnT16: "1.6-bit 三值",
       vocProtectLbl: "声码器 FP16 保护开关（防止极端量化压垮声码器尾层，显存增量 <0.3 GiB）",
       deployTitle: "2026 端云部署预设与 1.6-bit 三值打包账本（KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot）",
@@ -1197,11 +1197,11 @@ const Lab6 = (function () {
       compassAria: "可拖拽 2D 方位角罗盘与有功声强矢量",
       bfmtAria: "AmbiX 四通道幅值与左右耳双耳电平对比",
       backHome: "← 中文课程站",
-      backCh12: "第 14 章正文",
-      backCh14: "第 18 章正文 →",
+      backCh12: "第 22 章正文",
+      backCh14: "第 37 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 06",
       title: "怎么把全模态大模型塞进单卡而不毁音质？为什么单声道会抹杀 3D 方位？",
-      intro: "关联第 14 章、第 18 章与附录 C（§23.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！",
+      intro: "关联第 22 章、第 37 章与附录 C。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！",
       guideTitle: "🧭 新手 3 步探索指南（先听反例 → 再拖峰度与罗盘 → 推广到大模型）",
       g1Head: "点这里 · 揭穿“声码器 INT4”陷阱",
       g1Body: "在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。切换混合精度和 INT4，对照并发估算与论文的 50k 步结果。",
@@ -1212,11 +1212,11 @@ const Lab6 = (function () {
       ceABtn: "⚡ 反例 A · 全 INT4 声码器与合成蜂鸣（6A）",
       ceBBtn: "⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）",
       btnReset: "↺ 恢复推荐异构配置",
-      tab6aK: "TAB 6A · 第 14 章 & 附录 C（默认）",
+      tab6aK: "TAB 6A · 第 22 章 & 附录 C（默认）",
       tab6aN: "三子系统异构量化、显存与重尾峰度 κ",
-      tab6bK: "TAB 6B · 第 18 章空间听觉",
+      tab6bK: "TAB 6B · 第 37 章空间听觉",
       tab6bN: "4 通道 FOA 空间声场与单声道坍缩",
-      paTitle: "Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 14 章）",
+      paTitle: "Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 22 章）",
       llmHead: "1. LLM 推理主干规模与精度",
       m7b: "7B 稠密 (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
@@ -1252,7 +1252,7 @@ const Lab6 = (function () {
       kRescue: "逐通道定标挽回",
       gRescue: "按通道独立缩放（或 SmoothQuant）可立救回大段 SQNR。",
       capKurt: "(a3) 等方差重尾激活分布（红）拉宽 x_max 与 2–8 bit 均匀量化 SQNR 塌陷曲线（对齐附录 C 图 87b）",
-      pbTitle: "Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 18 章）",
+      pbTitle: "Tab 6B / 4 通道 FOA 空间声场罗盘与单声道坍缩（第 37 章）",
       pbAnalogy: "💡 空间听觉人话速查：4 通道 FOA 就像 4 只紧挨在一起的麦克风——W 管全向响度，X 管前后，Y 管左右，Z 管上下。光靠左右两只耳朵无法区分左前 +45° 和左后 +135°（两者到达两耳的时间差 ITD 完全一样，叫“混淆锥”），但 FOA 的 X 通道正负号一帧就能打破前后混淆！一旦粗暴混缩成单声道，Y=Z=X 全归零，3D 空间信息永远不可逆蒸发！",
       btnFoa: "4 通道 FOA (AmbiX ACN/SN3D)",
       btnMono: "单声道混缩 (仅留 W_FOA, Y=Z=X=0)",
@@ -1276,7 +1276,7 @@ const Lab6 = (function () {
       mInt: "归一化有功声强 ||I_a||/E",
       capCompass: "(b1) 可拖拽 2D 方位角罗盘（点击/拖动声源 · 绿箭头 = 有功声强矢量 I_a）",
       capBfmt: "(b2) AmbiX 四通道 (W_FOA, Y, Z, X) 幅值与左右耳双耳渲染电平对比",
-      mathSum: "展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 14、18 章 & 附录 C）"
+      mathSum: "展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 22、37 章 & 附录 C）"
     },
     en: {
       pageTitle: "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Audio Lab",
@@ -1284,7 +1284,7 @@ const Lab6 = (function () {
       themeDark: "Dark",
       themeLight: "Light",
       tierBadge: "[Tier A · Real VRAM/SQNR/1.6-bit Ternary & FOA Kernels + Table 2 Anchors]",
-      tierMeta: "Matches ch13/core/hetero_quantization.py (legacy dir ch13→Ch14) & ch15/core/foa_ambix_so3.py (ch15→Ch18) · Adds KittenTTS 2 (1.6-bit) & Edge/Cloud Presets",
+      tierMeta: "Matches ch13/core/hetero_quantization.py (legacy dir ch13→Ch22) & ch15/core/foa_ambix_so3.py (ch15→Ch37) · Adds KittenTTS 2 (1.6-bit) & Edge/Cloud Presets",
       btnT16: "1.6-bit Ternary",
       vocProtectLbl: "Vocoder FP16 Protection Switch (locks vocoder against INT4 buzz for <0.3 GiB extra VRAM)",
       deployTitle: "2026 Edge-Cloud Deployment Presets & 1.6-bit Ternary Packing (KittenTTS 2 / TensorRT-Edge-LLM / SGLang-Omni v0.3.0 / NeuroPilot)",
@@ -1322,11 +1322,11 @@ const Lab6 = (function () {
       compassAria: "Draggable 2D azimuth compass with active intensity vector",
       bfmtAria: "AmbiX four-channel gains and binaural left right ear levels",
       backHome: "← English Site",
-      backCh12: "Chapter 14 Text",
-      backCh14: "Chapter 18 Text →",
+      backCh12: "Chapter 22 Text",
+      backCh14: "Chapter 37 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 06",
       title: "How Do We Fit an Omni Model on One GPU Without Ruining Audio—and Why Does Mono Kill 3D Space?",
-      intro: "Bridging Chapter 14, Chapter 18 & Appendix C (§23.6). Split cleanly into Tabs 6A and 6B: clicking either counterexample automatically switches to the matching tab—zero off-screen surprises!",
+      intro: "Bridging Chapter 22, Chapter 37 & Appendix C. Split cleanly into Tabs 6A and 6B: clicking either counterexample automatically switches to the matching tab—zero off-screen surprises!",
       guideTitle: "🧭 3-Step Guided Discovery (Hear Counterexample → Drag Kurtosis & Compass → Scale to Production)",
       g1Head: "Click Here · Expose the Vocoder INT4 Trap",
       g1Body: "In 6A, choose 7B, INT8 backbone and encoder, and 141 streams. Compare the capacity estimates and published 50k-step results for mixed and INT4 vocoders.",
@@ -1337,11 +1337,11 @@ const Lab6 = (function () {
       ceABtn: "⚡ Example A · INT4 vocoder and simulated buzz (6A)",
       ceBBtn: "⚡ Counterexample B: Mono Downmix (Opens 6B · Intensity Vanishes & Center Collapse)",
       btnReset: "↺ Reset Recommended Hetero Mix",
-      tab6aK: "TAB 6A · CH. 14 & APP. C (DEFAULT)",
+      tab6aK: "TAB 6A · CH. 22 & APP. C (DEFAULT)",
       tab6aN: "3-Subsystem Quantization, VRAM & Kurtosis κ",
-      tab6bK: "TAB 6B · CH. 18 SPATIAL AUDIO",
+      tab6bK: "TAB 6B · CH. 37 SPATIAL AUDIO",
       tab6bN: "4-Channel FOA Spatial Field & Mono Collapse",
-      paTitle: "Tab 6A / Three-Subsystem Heterogeneous Quantization & H100 VRAM Calculator (Ch. 14)",
+      paTitle: "Tab 6A / Three-Subsystem Heterogeneous Quantization & H100 VRAM Calculator (Ch. 22)",
       llmHead: "1. LLM Backbone Size & Precision",
       m7b: "7B Dense (7.6B Active)",
       m30b: "30B-A3B MoE (3.3B Active)",
@@ -1377,7 +1377,7 @@ const Lab6 = (function () {
       kRescue: "Per-Channel Rescue",
       gRescue: "Independent per-channel scaling (or SmoothQuant) recovers most lost dB.",
       capKurt: "(a3) Unit-Variance Heavy-Tail Distribution (Red) & 2–8 Bit Uniform SQNR Collapse (App. C Fig. 87b)",
-      pbTitle: "Tab 6B / 4-Channel FOA Spatial Compass & Mono Downmix Collapse (Ch. 18)",
+      pbTitle: "Tab 6B / 4-Channel FOA Spatial Compass & Mono Downmix Collapse (Ch. 37)",
       pbAnalogy: "💡 Plain-language spatial guide: 4-ch FOA acts like 4 co-located mics—W captures omnidirectional loudness, X Front/Back, Y Left/Right, Z Up/Down. Two ears alone cannot distinguish +45° Front-Left from +135° Back-Left (identical ITD = Cone of Confusion), yet FOA's signed X channel resolves it in 1 frame! Mixing to mono zeroes Y=Z=X and permanently destroys 3D space!",
       btnFoa: "4-ch FOA (AmbiX ACN/SN3D)",
       btnMono: "Stereo-to-Mono Downmix (W_FOA only, Y=Z=X=0)",
@@ -1401,7 +1401,7 @@ const Lab6 = (function () {
       mInt: "Norm Intensity ||I_a||/E",
       capCompass: "(b1) Interactive 2D Azimuth Compass (Click/Drag Source · Green Arrow = Active Intensity I_a)",
       capBfmt: "(b2) AmbiX B-Format (W_FOA, Y, Z, X) Gains & Binaural Left/Right Ear Levels",
-      mathSum: "Expand Quantization VRAM, Heavy-Tail Kurtosis SQNR & AmbiX FOA Equations (Ch. 14, 18 & App. C)"
+      mathSum: "Expand Quantization VRAM, Heavy-Tail Kurtosis SQNR & AmbiX FOA Equations (Ch. 22, 37 & App. C)"
     }
   };
 
@@ -2751,7 +2751,7 @@ const Lab6 = (function () {
   });
 
   const initialTab = typeof Core.getRequestedTab === "function"
-    ? Core.getRequestedTab(TAB_IDS, { quant: "6a", vram: "6a", kurtosis: "6a", spatial: "6b", foa: "6b", doa: "6b", mono: "6b" }, "6a")
+    ? Core.getRequestedTab(TAB_IDS, { quant: "6a", vram: "6a", kurtosis: "6a", serving: "6a", sim19: "6a", spatial: "6b", foa: "6b", doa: "6b", mono: "6b" }, "6a")
     : "6a";
   setActiveTab(initialTab, false);
   applyLang();

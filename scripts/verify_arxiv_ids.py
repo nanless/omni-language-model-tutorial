@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from fnmatch import fnmatch
 import json
 from pathlib import Path
 import re
@@ -40,13 +41,18 @@ DEFAULT_SCAN_GLOBS: tuple[str, ...] = (
     "exercises/*.md",
     "exercises_en/*.md",
     "ecosystem/*.md",
+    "docs/*.md",
     "docs/extensions/*.md",
 )
 
-# Maintainer governance ledger documenting denylisted IDs inside fenced JSON.
+# Maintainer governance ledger documenting denylisted IDs inside fenced JSON,
+# plus historical errata logs documenting corrected legacy arXiv IDs.
 EXCLUDED_FILES: frozenset[str] = frozenset({
     "docs/maintainers/denylist-and-governance.md",
 })
+EXCLUDED_GLOBS: tuple[str, ...] = (
+    "docs/errata-*.md",
+)
 
 # HB-06 files where explicit historical errata sections/lines may cite corrected IDs.
 ERRATA_EXEMPT_CAPABLE_FILES: frozenset[str] = frozenset({
@@ -295,7 +301,7 @@ def resolve_target_files(root: Path, explicit_files: list[str] | None) -> tuple[
             rel = p.relative_to(root_resolved).as_posix()
         except ValueError:
             rel = p.as_posix()
-        if rel in EXCLUDED_FILES:
+        if rel in EXCLUDED_FILES or any(fnmatch(rel, pat) for pat in EXCLUDED_GLOBS):
             excluded.append(rel)
             continue
         included.append(p)

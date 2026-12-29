@@ -696,7 +696,7 @@ details.math-disclosure summary {
   <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-links">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/04_asr-translation-speaker.html" data-site-page="04_asr-translation-speaker.html" data-i18n="backCh04">返回第 4 章正文 →</a>
+      <a href="../../../site/06_streaming-asr-core-algorithms.html" data-site-page="06_streaming-asr-core-algorithms.html" data-i18n="backCh04">返回第 6 章正文 →</a>
     </div>
     <div class="top-nav-tools">
       <button id="themeBtn" type="button" class="btn-ghost" data-toggle-theme aria-pressed="false">暗黑</button>
@@ -709,8 +709,8 @@ details.math-disclosure summary {
     <div class="sim-header-main">
       <div class="badge-row">
         <span id="tierBadge" class="tier-badge" data-i18n="tierBadge">[Tier A · 真实动态规划核]</span>
-        <span class="chapter-tag" data-i18n="chapterTag">Ch 04 · Sim-04 · ASR 对齐与换能器微模拟器</span>
-        <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch00/core/math_foundations.py &amp; ch05/core/ctc_rnnt_beam.py（历史目录 ch05→Ch04）</span>
+        <span class="chapter-tag" data-i18n="chapterTag">Ch 06 · Sim-04 · 流式 ASR 对齐与换能器微模拟器</span>
+        <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch00/core/math_foundations.py &amp; ch05/core/ctc_rnnt_beam.py（历史目录 ch05→Ch06）</span>
       </div>
       <h1 data-i18n="title">CTC 路径折叠与 RNN-T / TDT 二维格点动态规划</h1>
       <p class="lead" data-i18n="lead">用浏览器本地精确对数域 DP（与教材 Python 真核 <code>ctc_forward_logprob</code> / <code>rnnt_forward_logprob</code> / <code>tdt_forward_logprob</code> 同口径）直击两个核心问题：为什么 CTC 必须插入空白符 ε，以及为什么 RNN-T 多出一维纵轴 u 就能打破条件独立与 U ≤ T 锁死。</p>
@@ -828,11 +828,11 @@ details.math-disclosure summary {
         </div>
 
         <details class="math-disclosure">
-          <summary data-i18n="ctcMathSum">展开查看本核精确递推公式（与 codes/chapters/ch00/core/math_foundations.py 及第 4 章式 4-1 一致）</summary>
+          <summary data-i18n="ctcMathSum">展开查看本核精确递推公式（与 codes/chapters/ch00/core/math_foundations.py 及第 6 章一致）</summary>
           <div class="formula-block" id="ctcMathBody">扩展标签 y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (长度 S = 2U + 1, blank = 0)
 前向: α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)
       N(s) = {s, s-1, s-2} 当 s≥2 且 y'_s ≠ ε 且 y'_s ≠ y'_{s-2}；否则 {s, s-1}
-后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 4 章式 4-1 一致)
+后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 6 章一致)
 后验: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)),  逐帧严格满足 Σ_s γ_t(s) = 1</div>
         </details>
       </div>
@@ -928,7 +928,7 @@ details.math-disclosure summary {
         </div>
 
         <details class="math-disclosure">
-          <summary data-i18n="rnntMathSum">展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 一致，历史目录 ch05→Ch04；式 4-3 / 4-4）</summary>
+          <summary data-i18n="rnntMathSum">展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 一致，历史目录 ch05→Ch06）</summary>
           <div class="formula-block" id="rnntMathBody">标准 RNN-T (0-based t ∈ [0, T-1], u ∈ [0, U]):
   α(0, 0) = 0 (对数域)
   α(t, u) = logsumexp( α(t-1, u) + ln P(ε | t-1, u),  α(t, u-1) + ln P(y_u | t, u-1) )
@@ -1586,11 +1586,11 @@ if (typeof window !== "undefined") {
   const I18N = {
     zh: {
       backHome: "← 中文课程站",
-      backCh04: "返回第 4 章正文 →",
+      backCh04: "返回第 6 章正文 →",
       btnReset: "一键复位",
       tierBadge: "[Tier A · 真实动态规划核]",
-      chapterTag: "Ch 04 · Sim-04 · ASR 对齐与换能器微模拟器",
-      tierMeta: "对齐 ch00/core/math_foundations.py & ch05/core/ctc_rnnt_beam.py（历史目录 ch05→Ch04）",
+      chapterTag: "Ch 06 · Sim-04 · 流式 ASR 对齐与换能器微模拟器",
+      tierMeta: "对齐 ch00/core/math_foundations.py & ch05/core/ctc_rnnt_beam.py（历史目录 ch05→Ch06）",
       title: "CTC 路径折叠与 RNN-T / TDT 二维格点动态规划",
       lead: "用浏览器本地精确对数域 DP（与教材 Python 真核 ctc_forward_logprob / rnnt_forward_logprob / tdt_forward_logprob 同口径）直击两个核心问题：为什么 CTC 必须插入空白符 ε，以及为什么 RNN-T 多出一维纵轴 u 就能打破条件独立与 U ≤ T 锁死。",
       tabCtc: "模块 A · CTC 路径折叠与前向-后向对数 DP",
@@ -1616,7 +1616,7 @@ if (typeof window !== "undefined") {
       legVit: "Viterbi 最优合法路径",
       legManual: "手工编辑路径 π",
       legForbid: "红叉 = 禁止跨 ε 直连重复字母",
-      ctcMathSum: "展开查看本核精确递推公式（与 codes/chapters/ch00/core/math_foundations.py 及第 4 章式 4-1 一致）",
+      ctcMathSum: "展开查看本核精确递推公式（与 codes/chapters/ch00/core/math_foundations.py 及第 6 章一致）",
       rnntCtrlTitle: "01 / 选择二维格点场景、TDT 跳步与历史依赖",
       rnntCtrlSub: "横轴 t 为输入声学帧，纵轴 u 为已发射文本前缀。向右箭头发射空白跳帧（Δt=1），向上箭头发射非空 token（Δu=1，不消耗帧！）。",
       rPreSee: "标准对齐 (T=6, U=3: SEE)",
@@ -1640,7 +1640,7 @@ if (typeof window !== "undefined") {
       rLegUp: "↑ 发射非空 token y_{u+1}（Δu=1）",
       rLegTdt: "↗ TDT 跨帧跳步（Δt∈{1,2,4}）",
       rLegBest: "高亮粗线 = 最优路径（Viterbi）",
-      rnntMathSum: "展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 一致，历史目录 ch05→Ch04；式 4-3 / 4-4）",
+      rnntMathSum: "展开查看 RNN-T / TDT 精确递推公式（与 ch05/core/ctc_rnnt_beam.py 一致，历史目录 ch05→Ch06）",
       cmpTitle: "03 / CTC（1D 条件独立）vs RNN-T（2D 历史依赖）vs TDT（2D 跨帧跳步）几何本质对照",
       thDim: "比较维度",
       thCtc: "CTC（1D 时间轴折叠）",
@@ -1669,11 +1669,11 @@ if (typeof window !== "undefined") {
     },
     en: {
       backHome: "← Course Home",
-      backCh04: "Back to Ch 04 →",
+      backCh04: "Back to Ch 06 →",
       btnReset: "Reset All",
       tierBadge: "[Tier A · Exact DP Kernel]",
-      chapterTag: "Ch 04 · Sim-04 · ASR Alignment & Transducer Micro-Simulator",
-      tierMeta: "Matches ch00/core/math_foundations.py & ch05/core/ctc_rnnt_beam.py (legacy dir ch05→Ch04)",
+      chapterTag: "Ch 06 · Sim-04 · Streaming ASR Alignment & Transducer Micro-Simulator",
+      tierMeta: "Matches ch00/core/math_foundations.py & ch05/core/ctc_rnnt_beam.py (legacy dir ch05→Ch06)",
       title: "CTC Path Collapse & 2D RNN-T / TDT Lattice Dynamic Programming",
       lead: "Exact browser log-space DP matching Python kernels (ctc_forward_logprob / rnnt_forward_logprob / tdt_forward_logprob): explore why CTC requires blank ε for repeated letters and why adding vertical label axis u in RNN-T / TDT breaks conditional independence and the U ≤ T cap.",
       tabCtc: "Module A · CTC Path Collapse & Forward-Backward Log-DP",
@@ -1699,7 +1699,7 @@ if (typeof window !== "undefined") {
       legVit: "Viterbi Best Legal Path",
       legManual: "Edited Path π",
       legForbid: "Red X = Skip forbidden across ε for repeated char",
-      ctcMathSum: "Show exact CTC recursion (matches codes/chapters/ch00/core/math_foundations.py & Ch 04 Eq. 4-1)",
+      ctcMathSum: "Show exact CTC recursion (matches codes/chapters/ch00/core/math_foundations.py & Ch 06)",
       rnntCtrlTitle: "01 / 2D Lattice Scenario, TDT Skips & History Coupling",
       rnntCtrlSub: "Horizontal axis t is acoustic frames; vertical axis u is emitted prefix. Right arrow emits blank (Δt=1); up arrow emits non-blank token (Δu=1, consumes 0 frames).",
       rPreSee: "Standard (T=6, U=3: SEE)",
@@ -1723,7 +1723,7 @@ if (typeof window !== "undefined") {
       rLegUp: "↑ Emit token y_{u+1} (Δu=1)",
       rLegTdt: "↗ TDT Duration Skip (Δt∈{1,2,4})",
       rLegBest: "Bold Path = Optimal (Viterbi)",
-      rnntMathSum: "Show exact RNN-T / TDT recursion (matches ch05/core/ctc_rnnt_beam.py, legacy dir ch05→Ch04; Eqs. 4-3 / 4-4)",
+      rnntMathSum: "Show exact RNN-T / TDT recursion (matches ch05/core/ctc_rnnt_beam.py, legacy dir ch05→Ch06)",
       cmpTitle: "03 / Geometric Comparison: CTC (1D Independent) vs RNN-T (2D Autoregressive) vs TDT (Skip)",
       thDim: "Dimension",
       thCtc: "CTC (1D Time Collapse)",
@@ -1748,7 +1748,7 @@ if (typeof window !== "undefined") {
       rowCostK: "Greedy Joint Evals",
       rowCostCtc: "T parallel frame projections (fast, but greedy single-path can lose to prefix-beam marginal)",
       rowCostRnnt: "Always T + U joint evaluations (many blank steps spend compute)",
-      rowCostTdt: "Drops sharply with skips (e.g., Ch 04 T=100, U=16, D_max=4: 116 → 33 evals, 3.52× speedup)"
+      rowCostTdt: "Drops sharply with skips (e.g., Ch 06 T=100, U=16, D_max=4: 116 → 33 evals, 3.52× speedup)"
     }
   };
 
@@ -2498,9 +2498,9 @@ if (typeof window !== "undefined") {
     } else if (pre.exactToy && Math.abs(state.rnntBlankBias) < 1e-6 && Math.abs(state.rnntLmStrength - 1.2) < 1e-6) {
       insEl.className = "inspector-box ok";
       insEl.innerHTML = lang === "en"
-        ? "<strong>Textbook §4.1.2 Exact Hand-Calc Match:</strong> α(2,1) = 0.5000, terminal blank P(ε|2,1) = 0.8000 → P_RNN-T(a|x) = <strong>" +
+        ? "<strong>Textbook Ch 06 Exact Hand-Calc Match:</strong> α(2,1) = 0.5000, terminal blank P(ε|2,1) = 0.8000 → P_RNN-T(a|x) = <strong>" +
           fmtNum(totalP, 4) + "</strong> (matches 0.4000 exactly)."
-        : "<strong>复现第 4 章 §4.1.2 手算原题：</strong>α(2,1) = 0.5000，乘以末帧终止空白 P(ε|2,1) = 0.8000，精确得到 P_RNN-T(a|x) = <strong>" +
+        : "<strong>复现第 6 章手算原题：</strong>α(2,1) = 0.5000，乘以末帧终止空白 P(ε|2,1) = 0.8000，精确得到 P_RNN-T(a|x) = <strong>" +
           fmtNum(totalP, 4) + "</strong>（与手算 0.4000 逐位一致）。";
     } else {
       insEl.className = "inspector-box ok";
@@ -2802,12 +2802,12 @@ if (typeof window !== "undefined") {
         ? "Extended sequence y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (length S = 2U + 1, blank = 0)\n" +
           "Forward:  α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)\n" +
           "          N(s) = {s, s-1, s-2} if s >= 2 and y'_s != ε and y'_s != y'_{s-2}; else {s, s-1}\n" +
-          "Backward: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (excludes current-frame emission, Ch 04 Eq. 4-1)\n" +
+          "Backward: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (excludes current-frame emission, Ch 06)\n" +
           "Posterior: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)), strictly satisfying Σ_s γ_t(s) = 1 per frame"
         : "扩展标签 y' = [ε, y_0, ε, y_1, ..., y_{U-1}, ε] (长度 S = 2U + 1, blank = 0)\n" +
           "前向: α_t(s) = log P(y'_s | h_t) + logsumexp(α_{t-1}(r)),  r ∈ N(s)\n" +
           "      N(s) = {s, s-1, s-2} 当 s≥2 且 y'_s ≠ ε 且 y'_s ≠ y'_{s-2}；否则 {s, s-1}\n" +
-          "后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 4 章式 4-1 一致)\n" +
+          "后向: β_t(s) = logsumexp(β_{t+1}(r) + log P(y'_r | h_{t+1}))  (不含当前帧发射，与第 6 章一致)\n" +
           "后验: γ_t(s) = exp(α_t(s) + β_t(s) - ln P_CTC(y|x)),  逐帧严格满足 Σ_s γ_t(s) = 1";
     }
     const rnntMathEl = document.getElementById("rnntMathBody");

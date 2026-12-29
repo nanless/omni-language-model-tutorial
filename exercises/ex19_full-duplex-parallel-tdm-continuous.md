@@ -80,7 +80,7 @@ $\Delta_a = 1 \Rightarrow 160.0\ \mathrm{ms}$，$\Delta_a = 2 \Rightarrow 240.0\
 
 **题型与难度**：`[T4 进阶 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-11 --trace`（对应 `§19.2.1`）。
 
-设滑窗 $W = 64$、前缀 $S_p = 16$、$d_h = 32$（种子 `911`），对比 FIFO 滑窗与永久 KV 钉住在 $t \in \{24, 63, 80, 239\}$ 的提示注意力质量与人设余弦相似度。
+设滑窗 $W = 64$、前缀 $S_p = 16$、$d_k = 32$（种子 `911`），对比 FIFO 滑窗与永久 KV 钉住在 $t \in \{24, 63, 80, 239\}$ 的提示注意力质量与人设余弦相似度。
 
 <details><summary>展开详解与实测数值验算</summary>
 

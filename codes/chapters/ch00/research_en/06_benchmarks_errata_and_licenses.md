@@ -66,7 +66,7 @@ Pick the shortest route for your immediate task:
 
 <a name="sec-1"></a>
 
-## 1. Corpus and Benchmark Evaluation Methodology, 269-Item SSOT and One-Command CLI (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
+## 1. Corpus and Benchmark Evaluation Methodology, 269-Item SSOT and One-Command CLI (`[A-Source Verified]` / `[B-Official Docs and Paper]`)
 
 > **v3.0 Single-Source Ledger (`269` Active Items + `1` Retracted Tombstone = `270` Slots)**: [`schema/datasets_benchmarks_ssot.json`](../../../../schema/datasets_benchmarks_ssot.json) registers **`144` active corpora** and **`125` active benchmarks** (plus one retired tombstone slot `B46`). Corpora span `60` book-featured and `84` site-extended entries across `T1` ASR/multilingual (39), `T2` front-end/meeting/speaker (29), `T3` events/music/AV (34), `T4` paralinguistics/duplex (26), `T5` TTS/codec (13), and `T6` safety/spoof/clinical (3). Benchmarks span `65` book-featured and `60` site-extended entries across seven tracks, rendered with [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) in the **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-metrics)**.
 >
@@ -83,9 +83,9 @@ Every quantitative audio claim must specify eight elements—**dataset and split
 3. **Separate `streaming`, `strictly causal`, and hop-normalized `RTF`**: Normalize real-time factor strictly by **new hop duration** ($\mathrm{RTF}_{\mathrm{hop}} = T_{\mathrm{comp}}/D_{\mathrm{hop}} < 1$), stating lookahead $N_{\mathrm{look}}$, GPU SKU, and concurrent streams.
 4. **Always run artifact probes**: After quantization, enhancement, or low-bitrate coding, audit Mandarin four-tone $f_0$, 4–8 kHz fricative retention, and emotion SER alongside clean WER.
 
-![Full-stack contamination-resistant audio evaluation pipeline and 278-repo four-layer license gate (HB-06; diagram baseline shows 268 repos)](../../../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg)
+![Full-stack contamination-resistant audio evaluation pipeline and 278-repo four-layer license gate (HB-06)](../../../../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg)
 
-The diagram distills release verification into two serial gates. The upper track encodes the eight reporting elements and four red lines into a five-stage pipeline (leakage-free base, pinned normalizer, five-axis metrics, statistical confidence verification, and release approval) pinned to hardware SKU and random seed. The lower track runs the fail-closed four-layer license gate over all 278 pinned repositories in `SOURCES.lock.json` (diagram schematic depicts the 268-repo baseline architecture), blocking code, weight, `L05–L06` data NC taint, and `L07–L12` bundled dependency traps.
+The diagram distills release verification into two serial gates. The upper track encodes the eight reporting elements and four red lines into a five-stage pipeline (leakage-free base, pinned normalizer, five-axis metrics, statistical confidence verification, and release approval) pinned to hardware SKU and random seed. The lower track runs the fail-closed four-layer license gate over all 278 pinned repositories in `SOURCES.lock.json`, blocking code, weight, `L05–L06` data NC taint, and `L07–L12` bundled dependency traps.
 
 > **Failure boundary**: Mixing one-sided text normalization or cross-panel absolute MOS into an evaluation run—or auditing only root `MIT`/`Apache-2.0` badges while skipping weights and upstream training corpora—produces false SOTA claims or pre-launch legal blocks.
 
@@ -150,7 +150,7 @@ The table below lists **15 flagship benchmarks** directly launchable via `codes/
 
 <a name="sec-2"></a>
 
-## 2. Closed Systems, SOTA Matrices and Three-Track Cost Anti-Drift Rules (`[B-Official Docs & Paper]`)
+## 2. Closed Systems, SOTA Matrices and Three-Track Cost Anti-Drift Rules (`[B-Official Docs and Paper]`)
 
 > **Single Source & Live Cost Calculator**: All 10 closed-source families / 17 system cards, 2026–2027 Q1 deprecation and price-hike timelines, 7 SOTA matrices (Matrices 1–7), and commercial vs. self-hosted cost tables render automatically from [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) inside **[Ecosystem Dashboard (`ecosystem.html`)](../../../../site_en/ecosystem.html#tab-pricing)** (Tabs 1–4). Interactive dual-H100 HA break-even checks also run in [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
 
@@ -287,7 +287,7 @@ Long-tail models, frameworks, and specialized benchmarks cited across the textbo
 
 <a name="sec-3"></a>
 
-## 3. Four-Layer Open-Source License Audit and 29 Traps (`L01`–`L29`, `[A-Source Verified]` / `[B-Official Docs & Paper]`)
+## 3. Four-Layer Open-Source License Audit and 29 Traps (`L01`–`L29`, `[A-Source Verified]` / `[B-Official Docs and Paper]`)
 
 Checking only a GitHub root `LICENSE` badge invites compliance failures. [`SOURCES.lock.json`](../SOURCES.lock.json) and its sparse fetcher [`upstream/fetch_upstreams.py`](../upstream/fetch_upstreams.py) audit four layers across every tracked repository: **code license × weight license × upstream training data inheritance × bundled third-party dependencies**.
 

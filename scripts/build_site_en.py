@@ -127,8 +127,8 @@ HB_TITLE_EN = {
     "hb02": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
-    "hb05": "HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools & 4 Workshops",
-    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 268-Repo Licenses",
+    "hb05": "HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools & 5 Workshops",
+    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 278-Repo Licenses",
     "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }
 
@@ -289,12 +289,23 @@ def rewrite_links_for_site_en(
                     return f'{attr}={quote_ch}{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
             if norm_base in exercise_map:
                 return f'{attr}={quote_ch}{exercise_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base in ("README.md", "README_EN.md") and exercise_map:
+                first_ex = (
+                    "ex01_problem-definition.html"
+                    if "ex01_problem-definition.html" in exercise_map.values()
+                    else next(iter(exercise_map.values()))
+                )
+                return f'{attr}={quote_ch}{first_ex}{query_part}{frag_part}{quote_ch}'
             if norm_base.startswith(("exercises_en/", "../exercises_en/", "exercises/", "../exercises/")):
                 fname = Path(norm_base).name
                 if fname in exercise_map:
                     return f'{attr}={quote_ch}{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
                 if fname in ("README.md", "README_EN.md") and exercise_map:
-                    first_ex = next(iter(exercise_map.values()))
+                    first_ex = (
+                        "ex01_problem-definition.html"
+                        if "ex01_problem-definition.html" in exercise_map.values()
+                        else next(iter(exercise_map.values()))
+                    )
                     return f'{attr}={quote_ch}{first_ex}{query_part}{frag_part}{quote_ch}'
             if norm_base in ("../codes/chapters/ch00/research_en/README.md", "../codes/chapters/ch00/research/README.md"):
                 return f'{attr}={quote_ch}research/index.html{query_part}{frag_part}{quote_ch}'
@@ -863,7 +874,7 @@ _METRIC_RULERS_EN: list[dict[str, Any]] = [
             {"level": "bad", "label": "Unusable", "range": "> 20%", "feel": "Severe semantic gaps causing repeated clarification loops in voice agents."},
         ],
         "redline": "Lock the exact text normalizer (e.g. Whisper Normalizer) across systems; report MER on code-switching rather than English-only WER.",
-        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+        "chapter_url": "31_eval-principles-anti-shortcuts.html",
     },
     {
         "id": "v2v",
@@ -877,7 +888,7 @@ _METRIC_RULERS_EN: list[dict[str, Any]] = [
             {"level": "bad", "label": "Walkie-Talkie Dead Air", "range": "V2V > 1100 ms", "feel": "Classic 3-stage serial cascade pause that breaks natural conversational flow."},
         ],
         "redline": "Always report P50/P95/P99 tail latencies over the full pipeline (including VAD/EOT and network jitter), not single-module first-frame time.",
-        "chapter_url": "09_full-duplex-dialogue.html#sec-9-1",
+        "chapter_url": "18_full-duplex-16step-webrtc-svad.html",
     },
     {
         "id": "utmos",
@@ -891,7 +902,7 @@ _METRIC_RULERS_EN: list[dict[str, Any]] = [
             {"level": "bad", "label": "Severe Degradation", "range": "< 3.2", "feel": "Robotic buzzing, muffled syllables, or tone collapse unsuitable for live dialogue."},
         ],
         "redline": "Redline 1: Never compare absolute MOS across separate listening panels. Redline 2: Proxy scores (UTMOS/FAD/LLM judges) never replace blind human listening.",
-        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-2",
+        "chapter_url": "31_eval-principles-anti-shortcuts.html",
     },
     {
         "id": "sim",
@@ -905,7 +916,7 @@ _METRIC_RULERS_EN: list[dict[str, Any]] = [
             {"level": "bad", "label": "Identity Lost", "range": "< 0.45", "feel": "Collapses back toward the model's average default voice."},
         ],
         "redline": "Always lock cross-model comparisons to SIM-o (original reference waveform); never inflate scores using SIM-r (codec-reconstructed reference).",
-        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+        "chapter_url": "31_eval-principles-anti-shortcuts.html",
     },
     {
         "id": "rtf",
@@ -919,7 +930,7 @@ _METRIC_RULERS_EN: list[dict[str, Any]] = [
             {"level": "bad", "label": "Non-Real-Time", "range": "RTF >= 1.0 (RTFx <= 1x)", "feel": "Slower than playback; lag grows linearly as (RTF - 1)*T over continuous speech."},
         ],
         "redline": "Redline 3: Streaming RTF must divide by newly emitted hop duration D_hop, never by overlapped window duration D_win.",
-        "chapter_url": "14_streaming-serving-edge.html#sec-14-1",
+        "chapter_url": "22_streaming-serving-quant-rollback.html",
     },
     {
         "id": "erle",
@@ -933,7 +944,7 @@ _METRIC_RULERS_EN: list[dict[str, Any]] = [
             {"level": "bad", "label": "Self-Barge-In Loop", "range": "< 8 dB", "feel": "Agent cuts itself off within 100 ms of speaking, causing stutter loops."},
         ],
         "redline": "Verify on real speakerphone / laptop loudspeaker hardware (not headphones alone) to catch WebAudio AEC bypass bugs.",
-        "chapter_url": "10_voice-agent-engineering.html#sec-10-3",
+        "chapter_url": "21_voice-agents-frameworks-edge-cases.html",
     },
     {
         "id": "sync",
@@ -947,18 +958,18 @@ _METRIC_RULERS_EN: list[dict[str, Any]] = [
             {"level": "bad", "label": "Desynchronized", "range": "< -185 ms or > +90 ms", "feel": "Audio and visual channels feel detached, degrading comprehension and trust."},
         ],
         "redline": "Human perception is sharply asymmetric: audio leading video by +45 ms already feels broken, far stricter than audio lag.",
-        "chapter_url": "19_embodied-av-avatars-gui-agents.html#sec-19-1",
+        "chapter_url": "37_elective-spatial-arrays-avatars-embodied.html",
     },
 ]
 
 _SOTA_META_EN: dict[str, tuple[str, str]] = {
-    "matrix_1_open_asr_leaderboard": ("ASR & Multilingual Transcription", "Ch 04 / Ch 15"),
-    "matrix_2_seed_tts_and_emergent_tts": ("TTS & Zero-Shot Voice Cloning", "Ch 05 / Ch 15"),
-    "matrix_3_neural_codec_reconstruction": ("Neural Audio Codecs & Low-Bitrate Reconstruction", "Ch 03 / Ch 15"),
-    "matrix_4_audio_understanding_and_reasoning": ("Audio Understanding & Acoustic Reasoning (MMAU / MMAR)", "Ch 07 / Ch 15"),
-    "matrix_5_full_duplex_and_voice_agent": ("Full-Duplex Dialogue & Voice Agents (Tau / FDB)", "Ch 09-10 / Ch 15"),
-    "matrix_6_omni_modal_and_long_audio": ("Omni-Modal Understanding & Long Audio (Video-MME)", "Ch 06 / Ch 15"),
-    "matrix_7_audiogen_v2a_music_sep": ("Music, SFX, Video-to-Audio & Separation", "Ch 08 / Ch 15"),
+    "matrix_1_open_asr_leaderboard": ("ASR & Multilingual Transcription", "Ch 06-08 / Ch 32"),
+    "matrix_2_seed_tts_and_emergent_tts": ("TTS & Zero-Shot Voice Cloning", "Ch 17 / Ch 35 / Ch 34"),
+    "matrix_3_neural_codec_reconstruction": ("Neural Audio Codecs & Low-Bitrate Reconstruction", "Ch 17 / Ch 34"),
+    "matrix_4_audio_understanding_and_reasoning": ("Audio Understanding & Acoustic Reasoning (MMAU / MMAR)", "Ch 10-11 / Ch 15 / Ch 33"),
+    "matrix_5_full_duplex_and_voice_agent": ("Full-Duplex Dialogue & Voice Agents (Tau / FDB)", "Ch 18-21 / Ch 33"),
+    "matrix_6_omni_modal_and_long_audio": ("Omni-Modal Understanding & Long Audio (Video-MME)", "Ch 12-15 / Ch 33"),
+    "matrix_7_audiogen_v2a_music_sep": ("Music, SFX, Video-to-Audio & Separation", "Ch 36 / Ch 32"),
 }
 
 _SOTA_SUBTABLE_EN: dict[str, str] = {
@@ -1510,11 +1521,13 @@ def _normalize_lifecycle_en(snapshot_notices: list[dict[str, Any]], cutoff: str)
         for tok in norm_tokens:
             key_to_item[(provider.lower(), status, target_date, tok)] = rec
 
-    for entry in _LIFECYCLE_EN_SUPPLEMENTS:
-        _add(entry, cutoff)
-    for entry in snapshot_notices:
-        if isinstance(entry, dict):
+    valid_snapshot = [entry for entry in snapshot_notices if isinstance(entry, dict)]
+    if valid_snapshot:
+        for entry in valid_snapshot:
             _add(entry, "snapshot")
+    else:
+        for entry in _LIFECYCLE_EN_SUPPLEMENTS:
+            _add(entry, cutoff)
 
     urgency_rank = {"shutdown": 0, "critical": 1, "warn": 2, "caution": 3, "active": 4}
     items.sort(
@@ -1794,13 +1807,13 @@ def parse_ecosystem_bundle_en(
     chapter_links = _strip_cjk_deep(site_data_bundle.build_chapter_links(manifest, lang="en"))
     topic_html = chapter_links.get("by_topic") or {}
     _ruler_topic_anchor_en: dict[str, tuple[str, str]] = {
-        "wer": ("evaluation", "#sec-15-3"),
-        "v2v": ("duplex", "#sec-9-1"),
-        "utmos": ("evaluation", "#sec-15-2"),
-        "sim": ("evaluation", "#sec-15-3"),
-        "rtf": ("serving", "#sec-14-1"),
-        "erle": ("agent", "#sec-10-3"),
-        "sync": ("embodied", "#sec-19-1"),
+        "wer": ("evaluation", ""),
+        "v2v": ("duplex", ""),
+        "utmos": ("evaluation", ""),
+        "sim": ("evaluation", ""),
+        "rtf": ("serving", ""),
+        "erle": ("agent", ""),
+        "sync": ("embodied", ""),
     }
     metric_rulers_bound_en: list[dict[str, Any]] = []
     for ruler in _METRIC_RULERS_EN:
@@ -1810,10 +1823,7 @@ def parse_ecosystem_bundle_en(
             tkey, default_frag = _ruler_topic_anchor_en[rid]
             target_html = topic_html.get(tkey)
             if target_html:
-                orig_page = str(rc.get("chapter_url") or "").split("#", 1)[0]
-                rc["chapter_url"] = (
-                    f"{target_html}{default_frag}" if target_html == orig_page else target_html
-                )
+                rc["chapter_url"] = f"{target_html}{default_frag}"
         metric_rulers_bound_en.append(rc)
 
     payload: dict[str, Any] = {
@@ -1831,6 +1841,7 @@ def parse_ecosystem_bundle_en(
             "datasets_benchmarks": len(datasets_benchmarks["items"]),
             "datasets_benchmarks_active": int((datasets_benchmarks.get("counts") or {}).get("active_total", 0)),
             "api_lifecycle": len(api_lifecycle),
+            "notice_count": len(api_lifecycle),
             "metric_rulers": len(metric_rulers_bound_en),
             "interactive_labs": labs_count,
         },
@@ -2976,7 +2987,7 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
       badge: "Sub-400 ms Flagship",
       summary: "For pure voice at scale, pick Meta Muse ($0.02/min) or gemini-live-1 with 95% implicit caching. For native 1 FPS video/screen sharing and barge-in rollback, use gpt-live-1.2 ($0.07/min) or gemini-live-duplex-1 ($0.105/min).",
       guard: "Validate NLMS-AEC (ERLE >= 25 dB) on physical loudspeakers and roll back unplayed context using client played_ms.",
-      links: [["Ch 09 Full-Duplex", "09_full-duplex-dialogue.html"], ["Ch 10 Unit Economics", "10_voice-agent-engineering.html"], ["HB-07 Capstone", "research/07_capstone_voice_agent_and_omni_sft.html"]]
+      links: [["Ch 18 Full-Duplex", "18_full-duplex-16step-webrtc-svad.html"], ["Ch 21 Unit Economics", "21_voice-agents-frameworks-edge-cases.html"], ["HB-07 Capstone", "research/07_capstone_voice_agent_and_omni_sft.html"]]
     },
     {
       task: "voice-agent",
@@ -2986,7 +2997,7 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
       badge: "Private Deployment",
       summary: "Pair a 12.5 Hz causal codec with Thinker-Talker streaming on A100/H100 using mixed precision (W4A16/INT8 backbone + FP32 vocoder tail) to hold V2V latency under 350 ms.",
       guard: "Dual-GPU HA fixed costs typically break even above ~300k-500k monthly minutes; verify all 4 license layers in Tab 4 first.",
-      links: [["Ch 06 Multi-Stream", "06_multistream-omni-architectures.html"], ["Ch 14 Streaming Serving", "14_streaming-serving-edge.html"], ["HB-04 Serving", "research/04_serving_edge_and_voice_agents.html"]]
+      links: [["Ch 12 Multi-Stream", "12_omni-backbone-tmrope-deltanet.html"], ["Ch 22 Streaming Serving", "22_streaming-serving-quant-rollback.html"], ["HB-04 Serving", "research/04_serving_edge_and_voice_agents.html"]]
     },
     {
       task: "asr-subtitle",
@@ -2996,7 +3007,7 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
       badge: "Transcription & ST",
       summary: "Use streaming RNN-T / TDT (Parakeet-TDT / Voxtral Realtime 3.1) for live captions, and Qwen3-ASR or FireRedASR with a post-ASR stabilizer for high-accuracy multilingual transcription.",
       guard: "Lock an identical text normalizer across systems and report MER on code-switched speech.",
-      links: [["Ch 04 ASR & ST", "04_asr-translation-speaker.html"], ["Ch 15 Redlines", "15_evaluation-benchmarks-selection.html"]]
+      links: [["Ch 06-08 ASR & ST", "06_streaming-asr-core-algorithms.html"], ["Ch 31 Redlines", "31_eval-principles-anti-shortcuts.html"]]
     },
     {
       task: "tts-clone",
@@ -3006,7 +3017,7 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
       badge: "Speech Synthesis",
       summary: "Use causal streaming AR + few-step OT-CFM vocoders for lowest TTFA, or continuous-latent conversational models for multi-speaker long-form podcasts.",
       guard: "Lock speaker similarity to SIM-o (original reference) and check weight licenses before commercial use.",
-      links: [["Ch 05 TTS", "05_tts-speech-generation.html"], ["Ch 17 Continuous LMs", "17_continuous-and-diffusion-audio-lm.html"]]
+      links: [["Ch 17 Speech Output", "17_pluggable-speech-output-codecs.html"], ["Ch 35 Acoustic Generation", "35_elective-modern-acoustic-generation.html"]]
     },
     {
       task: "audio-reasoning",
@@ -3016,7 +3027,7 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
       badge: "Prosody & Reasoning",
       summary: "Keep high-fidelity acoustic encoders intact so sarcasm, sighs, and ambient cues survive; watch for Audio-CoT inverted scaling beyond optimal chain lengths.",
       guard: "Audit with blind human checks under noisy backgrounds to catch text-prior shortcuts.",
-      links: [["Ch 07 Audio Reasoning", "07_audio-understanding-reasoning.html"], ["Ch 15 MMAU/MMAR", "15_evaluation-benchmarks-selection.html"]]
+      links: [["Ch 15 Audio Reasoning", "15_acoustic-reasoning-long-memory.html"], ["Ch 31 Eval Principles", "31_eval-principles-anti-shortcuts.html"]]
     },
     {
       task: "music-av",
@@ -3026,7 +3037,7 @@ ECOSYSTEM_APP_EN_JS = r"""/* Interactive 5-Tab English Ecosystem Workbench & 3-T
       badge: "Music & A/V",
       summary: "Choose beat-anchored DiTs (ACE-Step / YuE2) for full songs, frame-locked MMAudio / ThinkSound for video-to-audio Foley, and Meta SAM Audio for prompted stem separation.",
       guard: "Respect ITU-R BT.1359 asymmetric lip-sync bounds (+45 ms early audio feels broken) and verify corpus rights.",
-      links: [["Ch 08 Music & A/V", "08_music-sfx-av-generation.html"], ["Ch 19 Embodied A/V", "19_embodied-av-avatars-gui-agents.html"]]
+      links: [["Ch 36 Music & A/V", "36_elective-music-sfx-av-separation.html"], ["Ch 37 Spatial & Embodied", "37_elective-spatial-arrays-avatars-embodied.html"]]
     }
   ];
 
@@ -3601,39 +3612,20 @@ window.MathJax = {{
     return page
 
 
-EXTRA_MICRO_TOYS_EN: tuple[dict[str, str], ...] = (
-    {
-        "num": "13",
-        "file": "toy13_sarcasm_audio_blind.py",
-        "ch": "07_audio-understanding-reasoning.html",
-        "ch_lbl": "Ch 07",
-        "title_en": "Paralinguistic Sarcasm vs. Audio-Blind Text-Only Shortcut",
-    },
-    {
-        "num": "14",
-        "file": "toy14_eval_trap_norm_simr.py",
-        "ch": "15_evaluation-benchmarks-selection.html",
-        "ch_lbl": "Ch 15",
-        "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion",
-    },
-)
-
-
-def load_micro_toys_metadata_en(*, root: Path = ROOT) -> list[dict[str, str]]:
-    """Return all 14 single-file pure-NumPy micro-toys with verified line counts (0 CJK)."""
-    base_toys = [dict(t) for t in load_micro_toys_metadata(root=root)]
-    seen_nums = {str(t.get("num", "")).zfill(2) for t in base_toys}
-    toys_dir = root / "codes" / "toys"
-    for item in EXTRA_MICRO_TOYS_EN:
-        num_key = str(item["num"]).zfill(2)
-        if num_key in seen_nums:
-            continue
-        p = toys_dir / item["file"]
-        line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
-        rec = dict(item)
-        rec["lines"] = str(line_count)
-        base_toys.append(rec)
-        seen_nums.add(num_key)
+def load_micro_toys_metadata_en(
+    *, manifest: dict | None = None, root: Path = ROOT
+) -> list[dict[str, str]]:
+    """Return all authored single-file pure-NumPy micro-toys with verified line counts (0 CJK)."""
+    resolved_manifest = manifest
+    if resolved_manifest is None:
+        try:
+            resolved_manifest = load_manifest(root=root)
+        except Exception:
+            resolved_manifest = None
+    base_toys = [
+        dict(t)
+        for t in load_micro_toys_metadata(manifest=resolved_manifest, root=root)
+    ]
     for rec in base_toys:
         rec["title_en"] = _strip_cjk(str(rec.get("title_en") or ""))
         rec["ch_lbl"] = _strip_cjk(str(rec.get("ch_lbl") or ""))
@@ -3768,7 +3760,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
             f"</div></article>"
         )
 
-    toys = load_micro_toys_metadata_en(root=ROOT)
+    toys = load_micro_toys_metadata_en(manifest=manifest, root=ROOT)
     toy_cards_html: list[str] = []
     for t in toys:
         cmd = f".venv/bin/python scripts/omni_lab.py toy {t['num']}"
@@ -4049,8 +4041,8 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
     cutoff = edition_cutoff_date(manifest)
     eco_bundle = bundles.get("ecosystem") or {}
     eco_counts = eco_bundle.get("counts") or {}
-    repo_count = int(eco_counts.get("repos", 268))
-    labs_count = int(eco_counts.get("interactive_labs", 17))
+    repo_count = int(eco_counts.get("repos", 278))
+    labs_count = int(eco_counts.get("interactive_labs", 14))
     ds_counts = (eco_bundle.get("datasets_benchmarks") or {}).get("counts") or {}
     ds_active = int(ds_counts.get("active_total", eco_counts.get("datasets_benchmarks_active", 269)))
     ds_corpora = int(ds_counts.get("corpora_active", 144))
@@ -4075,7 +4067,7 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
       <div class="wb-kpi"><strong>{ds_active}</strong><span>{ds_corpora} Corpora + {ds_benchmarks} Benchmarks</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} Tracks</strong><span>{int(eco_counts.get("sota_rows", 137))} Same-Harness Rows</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 29))} Rules</strong><span>4-Layer License Gotchas</span></div>
-      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 28))} Notices</strong><span>API Lifecycle &amp; Sunset Ledger</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 27))} Notices</strong><span>API Lifecycle &amp; Sunset Ledger</span></div>
     </div>
   </section>
 

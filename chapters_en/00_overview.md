@@ -91,7 +91,7 @@ Take one hour to scan **Vol.0** ([00a](00a_quickstart.md) VRAM formulas, [00b](0
 
 <a id="omni-mini-14d"></a>
 
-> **14-Day Compact Route (`Omni-Mini` 9-Station Hands-On Thread)**: Short on time? Follow nine pure-NumPy coding stations across the book. Start with **Vol.0** (`00a` prototype and `toy 01 / 02`) and **Vol.1** ([Ch. 1](01_problem-definition.md) rate/memory ledger, `Vol.1 Ch02` time-frequency features, `Vol.1 Ch03` front-end gating, `Vol.1 Ch04` continuous encoders, `Vol.1 Ch06` streaming decoding). Then complete **Vol.2** (multi-stream backbones and sarcasm), **Vol.3** (speech output, full-duplex, and serving), **Vol.4** (fine-tuning replay), and **Vol.5** (hop-normalized RTF and license sign-off), landing directly in **Vol.8** `HB-07`.
+> **14-Day Compact Route (`Omni-Mini` Hands-On Thread)**: Short on time? Follow nine core hands-on stations across the book, bridging directly into the six standalone scripts under `codes/omni_mini/`. Start with **Vol.0** (`00a` prototype and `toy 01 / 02`) and **Vol.1** ([Ch. 1](01_problem-definition.md) rate/memory ledger, `Vol.1 Ch02` time-frequency features, `Vol.1 Ch03` front-end gating, `Vol.1 Ch04` continuous encoders, `Vol.1 Ch06` streaming decoding). Then complete **Vol.2** (multi-stream backbones and sarcasm), **Vol.3** (speech output, full-duplex, and serving), **Vol.4** (fine-tuning replay), and **Vol.5** (hop-normalized RTF and license sign-off), landing directly in **Vol.8** `HB-07`.
 
 ---
 

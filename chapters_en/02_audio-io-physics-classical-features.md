@@ -457,20 +457,20 @@ Here $a_1, \dots, a_p$ are predictor coefficients ($a_0 = 1$) and $r[m]$ is lag-
 
 > **Quick Hand Arithmetic (First-Order AR Check)**: Given autocorrelation $r = [4, 2]$ ($r[0] = 4, r[1] = 2$) at order $p = 1$, Equation `(2-15)` yields $a_1 \cdot 4 = -2$, so $k_1 = a_1 = \mathbf{-0.5}$ and minimum residual energy $E_1 = r[0](1 - k_1^2) = 4 \times (1 - 0.25) = \mathbf{3.0}$. Calling `levinson_durbin([4.0, 2.0], order=1)` in `g05_cepstrum_lpc_mfcc.py` matches identically; positive-definite autocorrelation guarantees $\lvert k_m \rvert < 1$, keeping all filter poles safely inside the unit circle for stable synthesis.
 
-**Orthogonal DCT-II MFCC**: Applying an **orthogonal Type-II Discrete Cosine Transform (DCT-II)** to an $M$-band log-Mel frame $M_{\mathrm{mel}}[b, \ell]$ and retaining the first `13` low-quefrency terms yields classical **MFCCs**. Always include the piecewise orthonormal scaling factor $\alpha_c$:
+**Orthogonal DCT-II MFCC**: Applying an **orthogonal Type-II Discrete Cosine Transform (DCT-II)** to an $M$-band log-Mel frame $M_{\mathrm{mel}}[b, \ell]$ and retaining the first `13` low-quefrency terms yields classical **MFCCs**. Always include the piecewise orthonormal scaling factor $c_k$:
 
 $$
-\mathrm{MFCC}[c, \ell] = \alpha_c \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi c (2b + 1)}{2M}\right),
+\mathrm{MFCC}[k, \ell] = c_k \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi k (2b + 1)}{2M}\right),
 \qquad
-\alpha_c =
+c_k =
 \begin{cases}
-\sqrt{\dfrac{1}{M}}, & c = 0, \\[8pt]
-\sqrt{\dfrac{2}{M}}, & c = 1, \dots, C - 1
+\sqrt{\dfrac{1}{M}}, & k = 0, \\[8pt]
+\sqrt{\dfrac{2}{M}}, & k = 1, \dots, C - 1
 \end{cases}
 \tag{2-16}
 $$
 
-Here $M$ is Mel channel count (typically `40`), $C \le M$ is kept cepstral order (typically `13`), $b$ indexes Mel bands, $c$ indexes cepstral coefficients, and $\alpha_c$ enforces row orthonormality. Omitting the special $c = 0$ factor $\sqrt{1/M}$ or $\sqrt{2/M}$ breaks $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$ and skews total-energy scaling against higher dimensions. Calling `ortho_dct2_matrix(13, 40)` in `g05_cepstrum_lpc_mfcc.py` confirms $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert < 10^{-12}$ (float64 machine precision, `5 ulp`).
+Here $M$ is Mel channel count (typically `40`), $C \le M$ is kept cepstral order (typically `13`), $b$ indexes Mel bands, $k$ indexes cepstral coefficients, and $c_k$ enforces row orthonormality. Omitting the special $k = 0$ factor $\sqrt{1/M}$ or $\sqrt{2/M}$ breaks $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$ and skews total-energy scaling against higher dimensions. Calling `ortho_dct2_matrix(13, 40)` in `g05_cepstrum_lpc_mfcc.py` confirms $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert < 10^{-12}$ (float64 machine precision, `5 ulp`).
 
 This also explains why deep neural networks favor `80/128-Mel` over `13`-D MFCCs: DCT-II originally decorrelated features for diagonal-covariance GMMs, but mixing all bands into global cosines destroys local frequency translation equivariance needed by 2D convolutions and drops fine high-frequency cues—though orthogonal MFCCs remain crisp and efficient for ultra-lightweight edge models.
 
@@ -629,7 +629,6 @@ We have traced sound across its entire pre-neural journey: digital packaging, ha
 
 Figure 88 places this acoustic front-end chapter within the nine-volume layout and charts three reader tracks—foundational learners, algorithm researchers, and real-time voice engineers—into perception, the Thinker backbone, duplex systems, and hands-on workshops.
 
-<a id="sec-2-7-2"></a>
 <a name="sec-2-7-2"></a>
 
 ### 2.7.2 Core Chapter Exercises (Quick Problem Overview)
@@ -658,7 +657,7 @@ Verify any kernel directly from the repository root via `.venv/bin/python -c "fr
 
 <a id="q-e02-06"></a>
 
-6. **Core Problem 6 (`G04`/`G05` Elective Synthesis and Causal Receptive Field)**: Solve Levinson–Durbin by hand for $r = [4, 2]$ ($a_1, k_1, E_1$), write the orthonormal DCT-II factor $\alpha_c$ and check `13 × 40` orthonormality, hand-compute YIN $d[k_{\mathrm{lag}}]$ and CMNDF $d'[k_{\mathrm{lag}}]$ on a period-`4` square wave, and verify `wav2vec 2.0`'s stride `320` and `400`-sample receptive field via Equation `(2-21)`.
+6. **Core Problem 6 (`G04`/`G05` Elective Synthesis and Causal Receptive Field)**: Solve Levinson–Durbin by hand for $r = [4, 2]$ ($a_1, k_1, E_1$), write the orthonormal DCT-II factor $c_k$ and check `13 × 40` orthonormality, hand-compute YIN $d[k_{\mathrm{lag}}]$ and CMNDF $d'[k_{\mathrm{lag}}]$ on a period-`4` square wave, and verify `wav2vec 2.0`'s stride `320` and `400`-sample receptive field via Equation `(2-21)`.
 
 ---
 

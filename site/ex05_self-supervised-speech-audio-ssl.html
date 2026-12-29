@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -524,7 +524,7 @@ $$</p>
 <li><strong>题型 / 难度</strong>：长音频系统算账（<code>T4</code> 系统）</li>
 <li><strong>复现命令</strong>：<code>python3 scripts/omni_lab.py run E02-16 --trace</code></li>
 </ul>
-<p><strong>题干</strong>：<code>10 min</code>（<code>600 s</code>）语音经 <code>50 Hz</code> SSL 编码器输出原始帧流，配 $L_{\mathrm{txt}} = 128$ 文本 token 送入 <code>32</code> 层、$H_{\mathrm{kv}} = 8$、$d_h = 128$、FP16（单 token KV 显存 <code>128 KiB = 0.125 MiB</code>）大语言模型主干。核算原始 <code>50 Hz</code>、<code>4×</code> MLP（<code>12.5 Hz</code>）、窗口 Q-Former（<code>W=17, N_q=1</code>）及门控交叉注意力（<code>12.5 Hz</code> 外置）的音频 token 数、注意力缩减倍率与自注意力 KV 缓存显存（<code>MiB</code>）。</p>
+<p><strong>题干</strong>：<code>10 min</code>（<code>600 s</code>）语音经 <code>50 Hz</code> SSL 编码器输出原始帧流，配 $L_{\mathrm{txt}} = 128$ 文本 token 送入 <code>32</code> 层、$n_{\mathrm{kv}} = 8$、$d_k = 128$、FP16（单 token KV 显存 <code>128 KiB = 0.125 MiB</code>）大语言模型主干。核算原始 <code>50 Hz</code>、<code>4×</code> MLP（<code>12.5 Hz</code>）、窗口 Q-Former（<code>W=17, N_q=1</code>）及门控交叉注意力（<code>12.5 Hz</code> 外置）的音频 token 数、注意力缩减倍率与自注意力 KV 缓存显存（<code>MiB</code>）。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>展开参考解答与数值验算</summary>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（适配器架构 / 音频 token 数）"><table>
@@ -814,7 +814,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex04_continuous-audio-encoders-alignment.html">← 配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

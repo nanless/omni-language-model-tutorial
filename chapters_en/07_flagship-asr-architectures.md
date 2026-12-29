@@ -537,12 +537,11 @@ Picking the right backbone solves only half the production problem. The moment a
 
 ---
 
-<a id="sec-7-7"></a>
 <a name="sec-7-7"></a>
 
 ## 7.7 Practice Exercises and Thought Questions
 
-> The problems below test core architectural mechanics, config reverse-engineering, equation-level scaling checks, and deployment selection. Full step-by-step solutions and verification scripts belong to the Vol.1 exercise track.
+> The problems below test core architectural mechanics, config reverse-engineering, equation-level scaling checks, and deployment selection. Full step-by-step solutions and verification scripts belong to the Vol.7 standalone workbook `ex07`.
 
 - <a id="q-e07-01"></a>**`E07-01` (Subsampling Factor and Attention Matrix Scaling)**: A `24 s` utterance at `16 kHz` is converted to `10 ms`-hop log-Mel frames. Compute the encoder self-attention sequence length $T_{\mathrm{enc}}$ for `Whisper-large-v3` (`2×` subsampling padded to its fixed `30 s` window) versus `Parakeet-TDT-0.6B-v3` (`8×` subsampling over actual duration), and find the ratio of single-layer global attention matrix elements between the two.
 - <a id="q-e07-02"></a>**`E07-02` (Reverse-Engineering Streaming Latency from `config.json`)**: Inspect [`18_voxtral_mini_4b_realtime_2602_config.json`](../assets/configs/specimens/18_voxtral_mini_4b_realtime_2602_config.json) using `audio_length_per_tok`, `downsample_factor`, `default_num_delay_tokens`, `sliding_window`, and GQA head counts. Derive (1) encoder frame rate and post-projector token rate in Hz, (2) default streaming latency in ms plus $\tau_{\mathrm{delay}}$ values for `240 ms` and `960 ms`, and (3) rolling KV-cache history length in seconds for both the audio encoder and language backbone.

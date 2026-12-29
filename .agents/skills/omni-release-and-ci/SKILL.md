@@ -21,7 +21,7 @@ Ground truth & live SSOT pointers:
 - **Default strict gates**: `scripts/quality_check{,_en}.py` enable `--strict-deep-links` (`default=True`) and `--pdf-mode {auto,local,release-manifest}` (`default="auto"`), and `scripts/prose_lint_en.py` enables `--strict-fragments` (`default=True`; pass `--no-strict-*` for audit-only diagnostics).
 
 > **Active Wave-0 zero-hallucination guards (`N-01`..`N-06`) & floor contracts**:
-> 1. `scripts/verify_arxiv_ids.py --check` (**Guard N-01**): Two-tier arXiv ID gateway—hard-blocks the 21 denylisted IDs in `scripts/book_manifest.json` and requires all cited arXiv IDs to match `schema/arxiv_verified_allowlist.json` (**897** verified IDs; `--bootstrap` refreshes the allowlist).
+> 1. `scripts/verify_arxiv_ids.py --check` (**Guard N-01**): Two-tier arXiv ID gateway—hard-blocks the 21 denylisted IDs in `scripts/book_manifest.json` and requires all cited arXiv IDs to match `schema/arxiv_verified_allowlist.json` (**898** verified IDs; `--bootstrap` refreshes the allowlist).
 > 2. `scripts/sync_counts_ssot.py --check` (**Guard N-02**): Recomputes unique-key repo counts from disk against `schema/counts_ssot.json`, validates `schema/datasets_benchmarks_ssot.json` (**269** active + `B46` tombstone) and `schema/exercise_registry_v3.json` (**420** active + **82** archived = **502** specs / **48** student tasks), and enforces the exact **21-file** `reports/` red line (`--write` / `--bootstrap-registries` update schemas).
 > 3. `scripts/audit_arithmetic_consistency.py --strict` (**Guard N-03**): Verifies Markdown table sum closures, SSOT count closures, and audio header/manifest duration arithmetic.
 > 4. `scripts/audit_paper_figures.py --strict` (**Guard N-04**): Audits all **87** third-party paper figures (**54** Tier-1 + **33** Tier-2) and license/attribution metadata in `figures/papers/MANIFEST.json`.
@@ -177,7 +177,7 @@ Run verification matching the active workflow profile (`zh-dev` during Chinese-f
 .venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python scripts/prose_lint_en.py --strict --files chapters_en/*.md codes/chapters/ch00/research_en/*.md exercises_en/*.md ecosystem/*_EN.md docs/extensions/*_EN.md README_EN.md
 
-# 4. Deep exercise field verification & independent transfer probes (v3 913 numeric + 29 groups / 108 transfer)
+# 4. Deep exercise field verification & independent transfer probes (v3 926 numeric + 40 groups / 155 transfer)
 .venv/bin/python scripts/review_exercises.py --verify
 .venv/bin/python scripts/review_exercises.py --transfer
 
@@ -191,7 +191,7 @@ node assets/readme/lab/check-labs-browser.mjs
 node scripts/verify_site_browser.mjs \
   --url http://127.0.0.1:8877/site/index.html \
   --viewports 1440x900,1280x800,390x844 \
-  --pages 00_math-foundations.html,00a_quickstart.html \
+  --pages 00_overview.html,00a_quickstart.html \
   --screenshots-dir /tmp/omni-cdp-shots
 ```
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -95,7 +95,7 @@ window.MathJax = {
 <li><a href="#sec-8-4-1">8.4.1 Cascade Latency, Wait-$k$, and Closing the LAAL Length-Cheating Loophole</a></li>
 <li><a href="#sec-8-4-2">8.4.2 Six-Step German SOV Reordering Walkthrough and Adaptive Policies (AlignAtt / EMMA)</a></li>
 <li><a href="#sec-8-4-3">8.4.3 Active SimulST Pillars, Evaluation Standards, and Isochronous Dubbing</a></li>
-<li><a href="#sec-8-5-2">8.5 Practice Exercises and Thought Questions</a></li>
+<li><a href="#sec-8-5">8.5 Practice Exercises and Thought Questions</a></li>
 <li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
 </ul>
 </li>
@@ -240,9 +240,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -704,6 +704,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p>When ingesting multi-track meeting or broadcast audio into ASR, never collapse stereo channels into mono blindly before checking track layout. Put on headphones and audition <a href="../assets/audio/real_bench/part1/rb_add_06_01.ogg">rb_add_06_01.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_add_06_01.ogg" src="../assets/audio/real_bench/part1/rb_add_06_01.ogg">Use the OGG audio link above to download.</audio> (<code>6.01 s</code>, <code>48 kHz</code> stereo Opus from group <code>rb_add_06</code>, shared export gain <code>0.968135</code>, CC0-1.0): for the first <code>3.0 s</code>, left-channel speech stays cleanly separated from right-channel piano, whereas collapsing to mono at <code>3.0 s</code> buries speech under accompaniment—showing why production pipelines should transcribe per channel instead of averaging blindly.</p>
 <h3 id="sec-8-3-2">8.3.2 Five Failure Families · 14 Production Diagnostic Cases</h3>
 <p><strong>Family 1: Acoustic Front-End and Channel Degradation (Cases 1–3)</strong></p>
 <ul>
@@ -947,8 +948,7 @@ $$</p>
 </table></div>
 <p>We have now closed the entire speech-recognition loop—from core algorithms (Chapter 6) and flagship architectures (Chapter 7) to forced alignment, <code>&lt;OOB&gt;</code> hotwords, stability layers, 14 failure modes, and simultaneous translation (Chapter 8). Vol.1 concludes next in <a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>, tackling speaker verification, diarization, target-speaker extraction, and noise-resistant <strong>audio-visual speech recognition (AVSR)</strong>.</p>
 <hr />
-<p><a id="sec-8-5"></a></p>
-<h2 id="sec-8-5-2">8.5 Practice Exercises and Thought Questions</h2>
+<h2 id="sec-8-5">8.5 Practice Exercises and Thought Questions</h2>
 <blockquote>
 <p>These exercises test <code>G15</code> forced alignment, <code>G14</code> TCPGen probability conservation, post-ASR hygiene, 14-mode failure triage, and <code>LAAL</code> evaluation. Verify your answers directly against the repository kernels and annotation specimens.</p>
 </blockquote>
@@ -973,7 +973,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_flagship-asr-architectures.html">← Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

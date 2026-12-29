@@ -371,7 +371,7 @@ $$
 
 式中 $\mathbf{p}_i = (t_i, h_i, w_i)$ 为第 $i$ 个 Token 的三维旋转位置坐标，$m_i$ 为模态类型，$H, W$ 为单帧视频空间网格高宽，每个样本起点 $i = \mathrm{cu\_seqlens}[s]$ 处强制复位 $t_{\mathrm{cur}} = 0$。
 
-**实跑 `codes/kernels/g33_varlen_packing_tmrope_reset.py` 精确对拍**：运行 `.venv/bin/python codes/kernels/g33_varlen_packing_tmrope_reset.py`，脚本构造了两条多模态变长样本——样本 1 长 $L_1 = 4$（1 帧 `2×2` 视频块），样本 2 长 $L_2 = 6$（2 个音频 Token 加 1 帧 `2×2` 视频块），单头维度 $d_h = 12$（三轴各分 4 维、每轴 2 对旋转频率），累计边界 $\mathrm{cu\_seqlens} = [0, 4, 10]$：
+**实跑 `codes/kernels/g33_varlen_packing_tmrope_reset.py` 精确对拍**：运行 `.venv/bin/python codes/kernels/g33_varlen_packing_tmrope_reset.py`，脚本构造了两条多模态变长样本——样本 1 长 $L_1 = 4$（1 帧 `2×2` 视频块），样本 2 长 $L_2 = 6$（2 个音频 Token 加 1 帧 `2×2` 视频块），单头维度 $d_k = 12$（三轴各分 4 维、每轴 2 对旋转频率），累计边界 $\mathrm{cu\_seqlens} = [0, 4, 10]$：
 
 - **注意力对精确核算**：全局下三角因果对总数 $10 \times 11 / 2 = \mathbf{55}$ 对；块对角合法对仅为 $4 \times 5 / 2 + 6 \times 7 / 2 = 10 + 21 = \mathbf{31}$ 对。一旦漏传 `cu_seqlens`，会产生整整 **`24`** 对跨样本非法串话注意力（占总注意力的 `43.6%`）；
 - **3D TMRoPE 边界复位对拍**：样本 1 消耗完 1 帧视频后时间游标推至 `1`。正确复位时，样本 2 首个音频 Token（全局下标 `4`）坐标精确归零为 **`[0, 0, 0]`**，打包注意力输出与两条样本独立运行在双精度浮点下**完全一致**（零串话污染）；而未复位且漏传 `cu_seqlens` 的错误基线中，样本 2 起点坐标错漂为 **`[1, 1, 1]`**，注意力输出最大绝对偏差飙升至 **`1.947`**，严重破坏第二条样本的声学表征。
@@ -429,8 +429,8 @@ $$
 
 当预训练进入长音频扩窗阶段（例如 `Audio Flamingo 3` 扩至 `10 min`，或 `Audio Flamingo Next` 扩至 **`30 min`**），即便用 `FSDP2` 把模型权重切成碎片，单卡 `80 GiB` 依然会立刻 OOM。算一笔直白账：`30 min = 1,800 s` 在 `25 Hz` 下产生 **`45,000` 个音频 Token**（即使 `12.5 Hz` 也达 `22,500` Token）。对 7B 主干（`28` 层、$d = 3584, d_{\mathrm{ff}} = 18944$），即便开启梯度检查点，单卡仍须保存每层入口残差与当前层反向重算的 SwiGLU 和注意力中间激活，总激活显存随序列长 $L$ 线性冲破 `75～90 GiB`。这时必须启用**序列并行（Sequence Parallelism, SP）**沿序列长度维切给 $P_{\mathrm{sp}}$ 张卡：
 
-1. **`DeepSpeed Ulysses`（头维切换 + 2 次 `All-to-All`）**：输入 `(B, L, d)` 先沿序列维切成每卡 `(B, L/P_sp, d)` 并本地算出局部 `Q, K, V`，形状为 `(B, L/P_sp, H, d_h)`；**第 1 次 `All-to-All`** 转置为 `(B, L, H/P_sp, d_h)`，每张卡拿全长序列、仅负责 $1/P_{\mathrm{sp}}$ 个注意力头，直接调用原版 `FlashAttention varlen` 零改内核；算完后再经**第 2 次 `All-to-All`** 换回 `(B, L/P_sp, H, d_h)` 过输出投影与前馈层。音频 GQA 必防约束在于 `Ulysses` 要求并行度满足 **$P_{\mathrm{sp}} \le n_{\mathrm{kv}}$**——例如 `Qwen2.5-Omni-7B` 仅有 `n_kv = 4` 个键值头，在单机 `8×A800` 上直接开 `Ulysses = 8` 会报错或被迫重复搬运 KV，因此 `Ulysses` 最适合机内 NVLink 跑满 $P_{\mathrm{sp}} = 4$。
-2. **`Ring Attention`（序列环传 + 在线 Softmax 掩盖通信）**：$P_{\mathrm{sp}}$ 张卡连成逻辑环，每张卡固定持有局部查询 $\mathbf{Q}_r$ `(B, L/P_sp, H, d_h)`；第 $k$ 轮用安全在线 Softmax（与第 22 章 `G30` 同源）对当前块 $(\mathbf{K}_j, \mathbf{V}_j)$ 增量更新统计量 $(m, \ell, \mathbf{O})$，**同时在独立 CUDA 流异步将 $(\mathbf{K}_j, \mathbf{V}_j)$ 点对点传给环上下一张卡**。为避免顺序切分下卡 `0` 只算下三角 `1/8` 算力而卡 `7` 算满 `8/8` 的严重空转，工业实现必须采用 **Zig-Zag 折返配对**（卡 `0` 拿首尾块 `[0, 2P-1]`、卡 `1` 拿 `[1, 2P-2]`），使各卡非零因果格数严格相等。
+1. **`DeepSpeed Ulysses`（头维切换 + 2 次 `All-to-All`）**：输入 `(B, L, d)` 先沿序列维切成每卡 `(B, L/P_sp, d)` 并本地算出局部 `Q, K, V`，形状为 `(B, L/P_sp, H, d_k)`；**第 1 次 `All-to-All`** 转置为 `(B, L, H/P_sp, d_k)`，每张卡拿全长序列、仅负责 $1/P_{\mathrm{sp}}$ 个注意力头，直接调用原版 `FlashAttention varlen` 零改内核；算完后再经**第 2 次 `All-to-All`** 换回 `(B, L/P_sp, H, d_k)` 过输出投影与前馈层。音频 GQA 必防约束在于 `Ulysses` 要求并行度满足 **$P_{\mathrm{sp}} \le n_{\mathrm{kv}}$**——例如 `Qwen2.5-Omni-7B` 仅有 `n_kv = 4` 个键值头，在单机 `8×A800` 上直接开 `Ulysses = 8` 会报错或被迫重复搬运 KV，因此 `Ulysses` 最适合机内 NVLink 跑满 $P_{\mathrm{sp}} = 4$。
+2. **`Ring Attention`（序列环传 + 在线 Softmax 掩盖通信）**：$P_{\mathrm{sp}}$ 张卡连成逻辑环，每张卡固定持有局部查询 $\mathbf{Q}_r$ `(B, L/P_sp, H, d_k)`；第 $k$ 轮用安全在线 Softmax（与第 22 章 `G30` 同源）对当前块 $(\mathbf{K}_j, \mathbf{V}_j)$ 增量更新统计量 $(m, \ell, \mathbf{O})$，**同时在独立 CUDA 流异步将 $(\mathbf{K}_j, \mathbf{V}_j)$ 点对点传给环上下一张卡**。为避免顺序切分下卡 `0` 只算下三角 `1/8` 算力而卡 `7` 算满 `8/8` 的严重空转，工业实现必须采用 **Zig-Zag 折返配对**（卡 `0` 拿首尾块 `[0, 2P-1]`、卡 `1` 拿 `[1, 2P-2]`），使各卡非零因果格数严格相等。
 3. **生产黄金组合 `USP`（机内 `Ulysses` × 机间 `Ring`）与音频位置编码铁律**：跨节点长音频训练用机内 NVLink 跑 `Ulysses`（$P_u \le n_{\mathrm{kv}}$）、机间网络跑 `Ring`（$P_r$），总序列并行度 $P_{\mathrm{sp}} = P_u \cdot P_r$。记单元素字节宽为 $b_a$（BF16 为 `2 B`），两者单卡单层前向通信量（Ulysses 项按经典 MHA $d$ 口径）与 `USP` 约束写为：
 
 $$
@@ -440,7 +440,7 @@ P_{\mathrm{sp}} = P_u \cdot P_r
 \tag{23-15}
 $$
 
-式中 $B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_h$ 为键值投影总维度，$P_u, P_r$ 分别为机内 Ulysses 并行度与机间 Ring 并行度。**音频长窗工程细节**：30 分钟音频先按 `30 s` 窗口并行送入 `AF-Whisper` 编码（窗间独立，天然按卡均摊），拼出 `45,000` 帧后再按 Zig-Zag 切分进主干；**3D TMRoPE 或 1D RoPE 必须在切分前按全局真实时间下标计算旋转角**，不可在每张分片卡上重新从 `0` 编号。
+式中 $B$ 为微批样本数，$L$ 为完整序列长度，$d$ 为模型隐藏维度，$d_{\mathrm{kv}} = n_{\mathrm{kv}} d_k$ 为键值投影总维度，$P_u, P_r$ 分别为机内 Ulysses 并行度与机间 Ring 并行度。**音频长窗工程细节**：30 分钟音频先按 `30 s` 窗口并行送入 `AF-Whisper` 编码（窗间独立，天然按卡均摊），拼出 `45,000` 帧后再按 Zig-Zag 切分进主干；**3D TMRoPE 或 1D RoPE 必须在切分前按全局真实时间下标计算旋转角**，不可在每张分片卡上重新从 `0` 编号。
 
 **（3）BF16 混合精度主权重红线、梯度累积与动态批长负载均衡**
 

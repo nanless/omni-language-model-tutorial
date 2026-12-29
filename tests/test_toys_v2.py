@@ -287,10 +287,18 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
 
         v3_active = manifest_utils.is_v3_active(manifest_utils.load_manifest(REPO_ROOT))
         if v3_active:
-            self.assertGreaterEqual(prog["total"], 2)
             reg_path = REPO_ROOT / "schema" / "exercise_registry_v3.json"
             reg = json.loads(reg_path.read_text(encoding="utf-8"))
+            expected_active_student = sum(
+                1 for item in reg.get("active_exercises", []) if item.get("student_task_id")
+            )
+            expected_archived_student = sum(
+                1 for item in reg.get("archived_cli_extensions", []) if item.get("student_task_id")
+            )
+            self.assertEqual(expected_active_student, 46)
             self.assertEqual(reg["counts"]["student_tasks_mapped"], 48)
+            self.assertEqual(prog["total"], expected_active_student)
+            self.assertEqual(prog.get("archived_total"), expected_archived_student)
 
             # Verify chapter-scoped student check on active v3 chapter ch01 (E01-02, E01-04)
             p_ch01 = subprocess.run(
@@ -306,7 +314,22 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             self.assertEqual(set(ch01_json.keys()), {"E01-02", "E01-04"})
             self.assertEqual(ch01_json["E01-02"]["todo_fn"], "todo_e01_02_rate_ladder")
 
-            # Verify fail-closed JSON contract when querying an exercise ID with no active chapter TODO stub
+            # Verify multi-package v3 chapter ch02 spans physical_pkg ch00 (E02-01, E02-02) + ch02 (E02-05)
+            p_ch02 = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "check", "ch02", "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertIn(p_ch02.returncode, (0, 1), p_ch02.stderr)
+            ch02_json = json.loads(p_ch02.stdout)
+            self.assertEqual(set(ch02_json.keys()), {"E02-01", "E02-02", "E02-05"})
+            self.assertEqual(ch02_json["E02-01"]["physical_pkg"], "ch00")
+            self.assertEqual(ch02_json["E02-05"]["physical_pkg"], "ch02")
+
+            # Verify single-exercise v3 check E06-02 routes via registry to ch05/E04-02
             p_e06 = subprocess.run(
                 [sys.executable, str(OMNI_LAB), "check", "E06-02", "--json"],
                 cwd=REPO_ROOT,
@@ -315,10 +338,44 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
                 encoding="utf-8",
                 check=False,
             )
-            self.assertEqual(p_e06.returncode, 2, p_e06.stderr)
+            self.assertIn(p_e06.returncode, (0, 1), p_e06.stderr)
             e06_json = json.loads(p_e06.stdout)
-            self.assertFalse(e06_json["ok"])
-            self.assertIn("E06-02", e06_json["not_student_tasks"])
+            self.assertIn("E06-02", e06_json)
+            self.assertEqual(e06_json["E06-02"]["chapter_id"], "ch06")
+            self.assertEqual(e06_json["E06-02"]["physical_pkg"], "ch05")
+            self.assertEqual(e06_json["E06-02"]["student_task_id"], "E04-02")
+            self.assertEqual(e06_json["E06-02"]["todo_fn"], "todo_e05_02_ctc_prefix_marginal")
+
+            # Verify fail-closed JSON contract when querying a non-student v3 exercise ID (E06-01)
+            p_e06_01 = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "check", "E06-01", "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p_e06_01.returncode, 2, p_e06_01.stderr)
+            e06_01_json = json.loads(p_e06_01.stdout)
+            self.assertFalse(e06_01_json["ok"])
+            self.assertIn("E06-01", e06_01_json["not_student_tasks"])
+            self.assertEqual(e06_01_json["available_student_tasks"], ["E06-02"])
+
+            # Verify labs --json exposes v3.0 chapter bindings for lab01..lab06
+            p_labs_v3 = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "labs", "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p_labs_v3.returncode, 0, p_labs_v3.stderr)
+            labs_by_id = {t["id"]: t["chapters"] for t in json.loads(p_labs_v3.stdout)["tools"]}
+            self.assertIn("Ch 17", labs_by_id["lab01"])
+            self.assertEqual(labs_by_id["lab02"], "Ch 12")
+            self.assertIn("Ch 25", labs_by_id["lab05"])
+            self.assertIn("Ch 22", labs_by_id["lab06"])
         else:
             self.assertGreaterEqual(prog["total"], 48)
 

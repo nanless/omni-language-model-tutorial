@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omni-language-model-tutorial"
-version = "2.0.0"
+version = "3.0.0"
 description = "Open-source bilingual speech and omni-modal language model textbook with pure-NumPy zero-GPU teaching kernels, interactive browser labs, and reproducible audio benchmarks"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -35,7 +35,7 @@ classifiers = [
   "Topic :: Multimedia :: Sound/Audio :: Speech",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-# Core zero-GPU learning runtime (10-second install: pure NumPy + stdlib for all exercises & 12 audible toys).
+# Core zero-GPU learning runtime (10-second install: pure NumPy + stdlib for all exercises & 18 audible toys).
 dependencies = [
   "numpy>=1.26",
 ]

@@ -1077,6 +1077,111 @@ def _verify_audio_manifest(
     }
 
 
+MIN_VOL1_5_NON_TALKER_TO_TALKER_RATIO = 20.0
+MIN_RL_THINKER_SHARE_PCT = 95.0
+MAX_CH26_TALKER_SHARE_PCT = 8.0
+
+
+def _extract_h2_section_bytes(md_path: Path, heading_re: re.Pattern[str]) -> int | None:
+    text = md_path.read_text(encoding="utf-8")
+    m = heading_re.search(text)
+    if not m:
+        return None
+    m_next = re.search(r"^##\s+", text[m.end() :], re.MULTILINE)
+    end = m.end() + m_next.start() if m_next else len(text)
+    return len(text[m.start() : end].encode("utf-8"))
+
+
+def check_thinker_talker_ratios(root: Path) -> tuple[list[str], dict[str, Any]]:
+    """Recompute Thinker-first ratios across Vol.1-Vol.5 (Ch01-34) and RL pair (Ch25-26)
+    for ZH and EN editions to guard against silent front-door claim drift.
+
+    Skips gracefully on minimal synthetic temp roots that do not include chapter trees.
+    """
+    errors: list[str] = []
+    metrics: dict[str, Any] = {}
+    is_main_repo = root.resolve() == ROOT.resolve()
+    lang_dirs = (("zh", root / "chapters"), ("en", root / "chapters_en"))
+    present = [(lang, d) for lang, d in lang_dirs if d.is_dir()]
+    if not present and not is_main_repo:
+        return errors, {"status": "skipped_no_chapters", "editions": {}}
+
+    for lang, ch_dir in lang_dirs:
+        if not ch_dir.is_dir():
+            if is_main_repo:
+                errors.append(f"[ratio] Missing chapter directory for {lang}: {ch_dir.name}/")
+            continue
+        ch_map: dict[int, Path] = {}
+        for p in sorted(ch_dir.glob("[0-3][0-9]_*.md")):
+            m = re.match(r"^(\d{2})_", p.name)
+            if m:
+                num = int(m.group(1))
+                if 1 <= num <= 37:
+                    ch_map[num] = p
+
+        missing_core = [i for i in range(1, 35) if i not in ch_map]
+        if missing_core:
+            if is_main_repo:
+                errors.append(f"[ratio] {lang}: missing Vol.1-5 chapters {missing_core[:5]}")
+            continue
+
+        vol1_5_bytes = sum(len(ch_map[i].read_bytes()) for i in range(1, 35))
+        ch17_bytes = len(ch_map[17].read_bytes())
+        s24_6_bytes = _extract_h2_section_bytes(ch_map[24], re.compile(r"^##\s+24\.6\b", re.MULTILINE))
+        s26_5_bytes = _extract_h2_section_bytes(ch_map[26], re.compile(r"^##\s+26\.5\b", re.MULTILINE))
+        if s24_6_bytes is None or s24_6_bytes <= 0:
+            errors.append(f"[ratio] {lang}: missing Talker sidebar heading '## 24.6' in {ch_map[24].name}")
+            continue
+        if s26_5_bytes is None or s26_5_bytes <= 0:
+            errors.append(f"[ratio] {lang}: missing Talker sidebar heading '## 26.5' in {ch_map[26].name}")
+            continue
+
+        talker_v1_5 = ch17_bytes + s24_6_bytes + s26_5_bytes
+        non_talker_v1_5 = vol1_5_bytes - talker_v1_5
+        v1_5_ratio = non_talker_v1_5 / float(talker_v1_5)
+        v1_5_talker_pct = 100.0 * talker_v1_5 / float(vol1_5_bytes)
+
+        ch25_bytes = len(ch_map[25].read_bytes())
+        ch26_bytes = len(ch_map[26].read_bytes())
+        rl_bytes = ch25_bytes + ch26_bytes
+        rl_thinker_pct = 100.0 * (rl_bytes - s26_5_bytes) / float(rl_bytes)
+        rl_talker_pct = 100.0 * s26_5_bytes / float(rl_bytes)
+        ch26_talker_pct = 100.0 * s26_5_bytes / float(ch26_bytes)
+
+        v1_6_ratio: float | None = None
+        if all(i in ch_map for i in (35, 36, 37)):
+            vol1_6_bytes = vol1_5_bytes + sum(len(ch_map[i].read_bytes()) for i in (35, 36, 37))
+            gen_v1_6 = talker_v1_5 + len(ch_map[35].read_bytes()) + len(ch_map[36].read_bytes())
+            v1_6_ratio = round((vol1_6_bytes - gen_v1_6) / float(gen_v1_6), 2)
+
+        metrics[lang] = {
+            "vol1_5_non_talker_to_talker_ratio": round(v1_5_ratio, 2),
+            "vol1_5_talker_pct": round(v1_5_talker_pct, 2),
+            "vol1_6_non_gen_to_gen_ratio": v1_6_ratio,
+            "rl_ch25_26_thinker_pct": round(rl_thinker_pct, 2),
+            "rl_ch25_26_talker_pct": round(rl_talker_pct, 2),
+            "ch26_talker_pct": round(ch26_talker_pct, 2),
+        }
+
+        if v1_5_ratio < MIN_VOL1_5_NON_TALKER_TO_TALKER_RATIO:
+            errors.append(
+                f"[ratio] {lang}: Vol.1-Vol.5 non-Talker:Talker ratio={v1_5_ratio:.2f}:1 "
+                f"< {MIN_VOL1_5_NON_TALKER_TO_TALKER_RATIO:.1f}:1 floor."
+            )
+        if rl_thinker_pct < MIN_RL_THINKER_SHARE_PCT:
+            errors.append(
+                f"[ratio] {lang}: Ch25-26 RL Thinker share={rl_thinker_pct:.2f}% "
+                f"< {MIN_RL_THINKER_SHARE_PCT:.1f}% floor."
+            )
+        if ch26_talker_pct > MAX_CH26_TALKER_SHARE_PCT:
+            errors.append(
+                f"[ratio] {lang}: Ch26 Talker sidebar (§26.5) share={ch26_talker_pct:.2f}% "
+                f"> {MAX_CH26_TALKER_SHARE_PCT:.1f}% cap."
+            )
+
+    return errors, {"status": "checked" if metrics else "skipped_no_chapters", "editions": metrics}
+
+
 def run_audit(root: Path = ROOT, *, strict: bool = False) -> tuple[list[str], dict[str, Any]]:
     all_errors: list[str] = []
 
@@ -1096,12 +1201,16 @@ def run_audit(root: Path = ROOT, *, strict: bool = False) -> tuple[list[str], di
     )
     all_errors.extend(real_errors)
 
+    ratio_errors, ratio_stats = check_thinker_talker_ratios(root)
+    all_errors.extend(ratio_errors)
+
     summary = {
         "strict": strict,
         "markdown": md_stats,
         "ssot": ssot_stats,
         "audio_v2": v2_stats,
         "audio_real_bench": real_stats,
+        "thinker_talker_ratios": ratio_stats,
         "error_count": len(all_errors),
     }
     return all_errors, summary
@@ -1158,6 +1267,14 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
 
+        ratio_editions = summary.get("thinker_talker_ratios", {}).get("editions", {})
+        ratio_str = ""
+        if "zh" in ratio_editions:
+            rz = ratio_editions["zh"]
+            ratio_str = (
+                f", thinker_ratio(zh)={rz['vol1_5_non_talker_to_talker_ratio']}:1 "
+                f"(RL={rz['rl_ch25_26_thinker_pct']}%)"
+            )
         print(
             f"[OK] audit_arithmetic_consistency passed: "
             f"md_files={md['markdown_files_scanned']}, sum_check_tables={md['sum_check_tables']} "
@@ -1165,7 +1282,7 @@ def main(argv: list[str] | None = None) -> int:
             f"ssot_checked={len(ssot['ssot_files_checked'])} "
             f"(skipped={len(ssot['ssot_files_skipped'])}, closure_checks={ssot['ssot_closure_checks']}), "
             f"audio_v2={v2['clips_checked']} clips/{v2.get('groups_checked', 0)} groups, "
-            f"audio_real_bench={rb['clips_checked']} ({rb['status']})."
+            f"audio_real_bench={rb['clips_checked']} ({rb['status']}){ratio_str}."
         )
     return 1 if errors else 0
 

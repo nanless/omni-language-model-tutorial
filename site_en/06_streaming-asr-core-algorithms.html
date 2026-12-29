@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -94,7 +94,7 @@ window.MathJax = {
 <li><a href="#sec-6-5-3">6.5.3 Four Recognition Paradigms and Locked-Benchmark Open-Source ASR Pillars</a></li>
 <li><a href="#sec-6-6">6.6 Failure-Boundary Summary, Chapter Exercises, and Further Reading</a></li>
 <li><a href="#sec-6-6-1">6.6.1 Chapter Failure-Boundary Summary</a></li>
-<li><a href="#sec-6-6-2-2">6.6.2 Hands-On Exercises (E06-01 to E06-06)</a></li>
+<li><a href="#sec-6-6-2">6.6.2 Hands-On Exercises (E06-01 to E06-06)</a></li>
 <li><a href="#h2-further-reading-and-core-references">Further Reading and Core References</a></li>
 </ul>
 </li>
@@ -243,9 +243,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -541,6 +541,8 @@ $$</p>
 <p>An <strong>RNN-Transducer (RNN-T, <code>arXiv:1211.3711</code>)</strong> consists of three parts: a <strong>Transcription Network (Encoder)</strong> emitting $\mathbf{h}_t$ ($t = 1, \dots, T$), a lightweight <strong>Prediction Network (Predictor)</strong> tracking previously emitted non-blank tokens in state $\mathbf{g}_u$ ($u = 0, \dots, U$), and a <strong>Joint Network (Joiner)</strong> that broadcasts and adds $\mathbf{h}_t$ and $\mathbf{g}_u$, applies a nonlinearity, and projects to the augmented vocabulary (including <code>&lt;blank&gt;</code>).</p>
 <figure id="fig-svg_v3_v1_07_ctc_rnnt_tdt_lattice" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg" title="Open full-size figure"><img alt="Figure 6-SVG-2: Side-by-side comparison of 1D CTC path collapse, 2D RNN-T lattice flow, and TDT diagonal frame-skipping" src="../figures_en/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg" /></a><figcaption>Figure 6-SVG-2: Side-by-side comparison of 1D CTC path collapse, 2D RNN-T lattice flow, and TDT diagonal frame-skipping</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-svg_v3_v1_07_ctc_rnnt_tdt_lattice">Figure 6-SVG-2</a> contrasts 1D CTC collapse, 2D RNN-T horizontal-blank/vertical-label transitions, and TDT diagonal skips that jump across steady frames.</em></p>
+<figure id="fig-svg_ch04_ctc_rnnt_grid" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch04_ctc_rnnt_grid.svg" title="Open full-size figure"><img alt="Figure 6-SVG-3: Detailed ASR alignment geometry evolution across 1D CTC blank separation, 2D RNN-T orthogonal steps, and TDT diagonal frame skips" src="../figures_en/svg/svg_ch04_ctc_rnnt_grid.svg" /></a><figcaption>Figure 6-SVG-3: Detailed ASR alignment geometry evolution across 1D CTC blank separation, 2D RNN-T orthogonal steps, and TDT diagonal frame skips</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch04_ctc_rnnt_grid">Figure 6-SVG-3</a> traces concrete paths across all three topologies. The left panel contrasts valid blank-separated <code>"book"</code> against collapsed <code>"bok"</code> under 1D CTC ($T$ steps), while the center panel shows 2D RNN-T restricted to single horizontal blank or vertical label moves ($T + U$ steps). The right panel shows TDT jointly predicting duration $d$ to leap diagonally across steady vowels and silence, cutting the same alignment from 7 steps down to 3.</em></p>
 <p>On the 2D $(t, u)$ grid starting at $(1, 0)$, moving right emits <code>&lt;blank&gt;</code> and advances time ($t \to t+1$, probability $\varnothing(t, u)$), while moving up emits target token $y_{u+1}$ on the same frame ($u \to u+1$, probability $y(t, u)$). Multiple upward steps per frame lift CTC's $U \le T$ restriction completely. Unlike CTC, <strong>RNN-T's forward variable $\alpha(t, u)$ measures probability arriving at node $(t, u)$ before emitting from it</strong>, so reaching $(T, U)$ still requires one final exit blank $\varnothing(T, U)$:</p>
 <p id="eq-6-6" class="equation-anchor">$$
 \begin{aligned}
@@ -900,8 +902,7 @@ $$</p>
 <blockquote>
 <p><strong>Handoff to <a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></strong>: We have now built all five core streaming ASR mathematical engines—CTC collapse and dual-track prefix beam search, Bayesian ILME prior subtraction, Pruned RNN-T and TDT frame skipping, and Whisper's 30-second anti-loop seek machine. Next comes the systems question: how do flagship open-source models assemble these algorithms into production checkpoints? Chapter 7 dissects real architectures and <code>config.json</code> specs across Whisper, Parakeet-TDT, SenseVoice, Granite-5.0-TurboCTC, FireRedASR2S, Qwen3-ASR, and Voxtral-Realtime, before Chapters 8–9 tackle hotword biasing, forced alignment, text hygiene, simultaneous speech translation, speaker diarization, and target speaker extraction.</p>
 </blockquote>
-<p><a id="sec-6-6-2"></a></p>
-<h3 id="sec-6-6-2-2">6.6.2 Hands-On Exercises (E06-01 to E06-06)</h3>
+<h3 id="sec-6-6-2">6.6.2 Hands-On Exercises (E06-01 to E06-06)</h3>
 <ol>
 <li><a id="q-e06-01"></a><strong><code>[E06-01 · ★ Basic Calculation]</code> CTC Collapse, Minimum Frames, and 3-Frame Gradient Check (<code>G09</code>)</strong>: Determine the minimum CTC frame count $T_{\min}$ for <code>"letter"</code>. Then modify <code>codes/kernels/g09_ctc_forward_backward.py</code> so <code>T = 3</code> frames emit <code>[0.6, 0.4]</code> over <code>{"&lt;blank&gt;", "a"}</code>; list all 6 valid paths by hand to compute $Z$, middle-frame posterior $\gamma_1(\mathrm{a})$, and exact gradient $\partial \mathcal{L}_{\mathrm{CTC}} / \partial z_{1, \mathrm{a}}$, matching the kernel to <code>&lt; 1e-12</code>.</li>
 <li><a id="q-e06-02"></a><strong><code>[E06-02 · ★ Basic Verification]</code> Dual-Track CTC Prefix Beam and LM Double-Counting Bug (<code>G10</code>)</strong>: Trace <code>(p_blank, p_non_blank)</code> for <code>"a"</code> and <code>"aa"</code> over 3 frames in <code>codes/kernels/g10_ctc_prefix_beam.py</code>. Next, deliberately inject the external LM score into the acoustic recursion states rather than only into pruning, and explain the resulting distortion between short and long prefixes.</li>
@@ -922,7 +923,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_self-supervised-speech-audio-ssl.html">← Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

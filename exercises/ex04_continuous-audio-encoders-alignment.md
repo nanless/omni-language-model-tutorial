@@ -38,7 +38,7 @@ $$
 |---|---|---|---|
 | [`q-e04-01`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-01) | AuT 四级卷积感受野与 Whisper 30 s 补零浪费 | [`E04-02`](#e04-02)、[`E04-11`](#e04-11) | 亦参第 3 章 `E03-03`；文末补算 `1.5 s / 6.0 s` 浪费比 |
 | [`q-e04-02`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-02) | Conformer ConvMod 六步张量形状与因果死穴 | 见文末补充点拨 | 独立于 CLI 题，文末给出六步形状与参数量 |
-| [`q-e04-03`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-03) | `G08` 24 层右看延迟膨胀与双环缓等价复验 | [`E04-09`](#e04-09) | 文末补算 `24` 层 $C_R \in \{0, 1, 2\}$ 算法等待时长 |
+| [`q-e04-03`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-03) | `G08` 24 层右看延迟膨胀与双环缓等价复验 | [`E04-09`](#e04-09) | 文末补算 `24` 层 $C_{\mathrm{right}} \in \{0, 1, 2\}$ 算法等待时长 |
 | [`q-e04-04`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-04) | Zipformer BiasNorm 能量保留与 SwooshR 渐近斜率 | [`E04-10`](#e04-10) | 文末按 $\mathbf{b}=[-2,-2]$ 补算三帧模长对比 |
 | [`q-e04-05`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-05) | AuT `10 min` 块对角算力与 7 帧 CIF 水位走查 | [`E04-11`](#e04-11) | 亦参第 5 章 `E05-04`；文末给出 `600 s` 与 7 帧手算 |
 | [`q-e04-06`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-06) | Pre-RMSNorm 残差模长校准与梯度倒数律 | 见文末补充点拨 | 独立于 CLI 题，文末给出 `20×` 畸变核算与校准伪代码 |
@@ -237,7 +237,7 @@ $$
 - **题型 / 难度**：流式注意力等价验证（`T3` 实验）
 - **复现命令**：`python3 scripts/omni_lab.py run V3-E04-09 --trace`
 
-**题干**：在 `codes/kernels/g08_cache_aware_chunk_attn.py` 上配置序列长 $T = 6$、主块 $C_M = 2$、左上下文 $C_L = 2$、右看 $C_R = 0$，计算分块因果掩码的允许连接密度，并对比整句带掩码前向与流式双环形缓存（KV 缓存容量 `2`）的数值最大绝对差，以及 $T = 29$ 标准演示在 $C_R = 0$ 与 $C_R = 2$ 下的误差。
+**题干**：在 `codes/kernels/g08_cache_aware_chunk_attn.py` 上配置序列长 $T = 6$、主块 $C_{\mathrm{chunk}} = 2$、左上下文 $C_{\mathrm{left}} = 2$、右看 $C_{\mathrm{right}} = 0$，计算分块因果掩码的允许连接密度，并对比整句带掩码前向与流式双环形缓存（KV 缓存容量 `2`）的数值最大绝对差，以及 $T = 29$ 标准演示在 $C_{\mathrm{right}} = 0$ 与 $C_{\mathrm{right}} = 2$ 下的误差。
 
 <details><summary>展开参考解答与数值验算</summary>
 
@@ -247,12 +247,12 @@ $$
     - 块 2（2 行）各看左缓存 `2` 列 + 本块 `2` 列 = `4` 列，共 $2 \times 4 = 8$ 个有效位置；
    总有效配对为 $4 + 8 + 8 = 20$，占 $6 \times 6 = 36$ 的比例为 $20 / 36 \approx 0.555556$（`55.56%`）。
 2. **训推机器精度等价核验**：
-    - `T=6, CM=2, CL=2, CR=0`：KV 环形缓存容量固定为 `2`，全序列掩码前向与流式环缓前向最大绝对差为 `2.2204e-16`（`< 1e-12`，严格机器精度等价）；
-    - `T=29` 标准演示：$C_R = 0$ 误差为 `1.5543e-15`，$C_R = 2$（保持右看帧不写入历史 KV 环缓）误差为 `1.3323e-15`。
+    - `T=6, CM=2, CL=2, CR=0`：KV 环形缓存容量固定为 `2`，全序列掩码前向与流式环缓前向最大绝对差达到机器精度级（$< 10^{-12}$，严格等价）；
+    - `T=29` 标准演示：$C_{\mathrm{right}} = 0$ 与 $C_{\mathrm{right}} = 2$（保持右看帧不写入历史 KV 环缓）误差均保持在机器精度级（$< 10^{-12}$）。
 
 </details>
 
-> **易错提示**：当使用非零右看块 $C_R > 0$ 时，右侧前瞻帧只参与当前块计算而不可提前提交进历史 KV 环形缓存，否则后续块会产生状态污染与训推偏离。
+> **易错提示**：当使用非零右看块 $C_{\mathrm{right}} > 0$ 时，右侧前瞻帧只参与当前块计算而不可提前提交进历史 KV 环形缓存，否则后续块会产生状态污染与训推偏离。
 
 ---
 
@@ -340,7 +340,7 @@ $$
 - **[`q-e04-03`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-03)（`24` 层 FastConformer 右看膨胀与错误提交 KV 诊断）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
-  由式 `(4-7)` $T_{\mathrm{algo}} = (C_M + N_{\mathrm{lyr}} C_R)\Delta t$，代入 $N_{\mathrm{lyr}} = 24, C_M = 4, \Delta t = 80\ \mathrm{ms}$：$C_R = 0$ 时锁死 **`320 ms`**；$C_R = 1$ 膨胀至 $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$；$C_R = 2$ 飙升至 $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$。在 `T = 37` 非整除长度下，双环缓与整句掩码差值 `< 1e-12`；一旦误把右看帧提交进历史 KV 环缓，后续块会重复读取被过早截断上下文算出的脏键，立即破坏训推等价性。
+  由式 `(4-7)` $T_{\mathrm{algo}} = (C_{\mathrm{chunk}} + N_{\mathrm{lyr}} C_{\mathrm{right}})\Delta t$，代入 $N_{\mathrm{lyr}} = 24, C_{\mathrm{chunk}} = 4, \Delta t = 80\ \mathrm{ms}$：$C_{\mathrm{right}} = 0$ 时锁死 **`320 ms`**；$C_{\mathrm{right}} = 1$ 膨胀至 $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$；$C_{\mathrm{right}} = 2$ 飙升至 $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$。在 `T = 37` 非整除长度下，双环缓与整句掩码差值 $< 10^{-12}$；一旦误把右看帧提交进历史 KV 环缓，后续块会重复读取被过早截断上下文算出的脏键，立即破坏训推等价性。
 
   </details>
 

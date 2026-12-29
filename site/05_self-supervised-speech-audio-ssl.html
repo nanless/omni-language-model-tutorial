@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 5 章 · 八类自监督语音与通用音频表征学习 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -244,9 +244,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -392,6 +392,49 @@ $$</p>
 <li>若当前帧需要跨句追踪主说话人音色，查询向量关闭双门使 $g_i^{(\mathrm{update})} = 0.0, g_i^{(\mathrm{reset})} = 0.0$，则偏置平滑退化为原始 $d_{i-j} = \mathbf{-2.0}$；若 $\omega_{\mathrm{grpb}}$ 学得负值且重置门开启，甚至能进一步弱化远距惩罚以放行跨百帧的声纹参考。</li>
 </ul>
 <p><strong>工程失效边界</strong>。WavLM 将单通道抗噪与全栈语音表征推上巅峰（在 SUPERB 榜单长期领跑），但其两项固有边界同样清晰：其一，底层仍沿用单人一维波形卷积与离线语音聚类，面对交响乐多声部和弦、环境机械异响等非人声多源并发声景时，1D 语音先验存在结构天花板；其二，由于全链工作在 <code>16 kHz</code> 采样率（奈奎斯特上限 <code>8 kHz</code>），高频气声擦音与乐器泛音在入口即被截断，无法单独胜任 <code>24–48 kHz</code> 高保真声学细节重建。</p>
+<p><strong>多说话人轮转与异信道表征试听对照（<code>rb_t2</code> 共享导出增益 <code>0.869503</code>，Public Domain Mark 1.0）</strong>。试听前请先调低音量，直接感受 WavLM 类全栈语音表征在多语者切换、远场信道失配与同性别冒认压力下的真实声学线索：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（音频编号与直链 / 时长）"><table>
+<thead>
+<tr>
+<th scope="col">音频编号与直链</th>
+<th scope="col" style="text-align: right;">时长</th>
+<th scope="col">真实声学与说话人条件</th>
+<th scope="col">表征听辨焦点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_01.ogg">rb_t2_01.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_01.ogg" src="../assets/audio/real_bench/part1/rb_t2_01.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>6.81 s</code></td>
+<td>双人清晰交替轮转对话（无重叠）</td>
+<td>对比两说话人音色与轮转静音缝，作基础区分标尺</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_03.ogg">rb_t2_03.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_03.ogg" src="../assets/audio/real_bench/part1/rb_t2_03.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>6.61 s</code></td>
+<td>三人短轮转快速切话（3-Speaker Diarization）</td>
+<td>密集话轮切换下，考验 GRPB 跨帧声纹锚定能力</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_04.ogg">rb_t2_04.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_04.ogg" src="../assets/audio/real_bench/part1/rb_t2_04.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td>同语者近讲清晰注册样本（Enrollment）</td>
+<td>作为跨信道验证（<code>rb_t2_05</code>）与同性别冒认（<code>rb_t2_06</code>）的近讲干净注册锚点</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_05.ogg">rb_t2_05.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_05.ogg" src="../assets/audio/real_bench/part1/rb_t2_05.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.07 s</code></td>
+<td>同语者异信道远场测试样本（电话带通加混响）</td>
+<td>频带截断与混响畸变下，检视信道不变表征鲁棒性</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t2_06.ogg">rb_t2_06.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t2_06.ogg" src="../assets/audio/real_bench/part1/rb_t2_06.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>3.47 s</code></td>
+<td>跨语者同性别冒认负样本（Impostor Female B）</td>
+<td>近音域同性别对照，检验中浅层声纹区分度</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-5-3">5.3 免重聚类与百万小时扩展路线：BEST-RQ 与 w2v-BERT 2.0</h2>
 <p>当工业界把无标注语料从数万小时推进到数百万小时、覆盖超过 100 种语言时，HuBERT 与 WavLM 的多轮停训离线重聚类成了最沉重的流水线负担：单是把 400 万小时音频抽一遍中间层特征、落盘并在全量帧上运行分布式 K-means，就会吃掉数千张 GPU 小时与数百 TiB 临时存储。为彻底拔掉这根效率卡刺，工业界演化出两条免离线重聚类的超大规模扩展路线。</p>
@@ -530,7 +573,7 @@ $$</p>
 <h3 id="sec-5-5-4">5.5.4 八大 SSL 家族 12 字段核心参数对比卡</h3>
 <p>为兼顾完整 12 项核心技术字段与纸面清晰可读性，下面将 8 大 SSL 家族的对比卡拆分为“<strong>表 5-1：架构、输入与掩码配置卡（6 列）</strong>”与“<strong>表 5-2：监考机制、梯度流与下游适配卡（6 列）</strong>”，方便读者从工程选型与训练实现双视角快速检索。</p>
 <p><strong>表 5-1：八大 SSL 家族架构、输入与掩码配置卡（字段 1–6）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（模型家族（出处） / 输入域与预处理特征）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（模型家族（出处） / 输入域与预处理特征）"><table>
 <thead>
 <tr>
 <th scope="col">模型家族（出处）</th>
@@ -609,7 +652,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>表 5-2：八大 SSL 家族监考机制、梯度流与下游适配卡（字段 7–12）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（模型家族 / 监考范式归类）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（模型家族 / 监考范式归类）"><table>
 <thead>
 <tr>
 <th scope="col">模型家族</th>
@@ -690,7 +733,7 @@ $$</p>
 <hr />
 <h2 id="sec-5-6">5.6 失效边界总表、配套练习题干与延伸阅读</h2>
 <h3 id="sec-5-6-1">5.6.1 全章核心机制失效边界总表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（机制模块 / 一句话可证伪失效边界）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（机制模块 / 一句话可证伪失效边界）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -759,7 +802,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="04_continuous-audio-encoders-alignment.html">← 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a><a href="06_streaming-asr-core-algorithms.html">第 6 章 · 流式语音识别核心算法与解码引擎 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

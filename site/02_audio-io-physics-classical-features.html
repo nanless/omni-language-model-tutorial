@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -248,9 +248,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -574,7 +574,7 @@ $$</p>
 </ul>
 </blockquote>
 <p><strong>代码实证对称窗反例（<code>N = 16, H = 4</code>）</strong>：许多框架（如 <code>numpy.hanning(N)</code>、<code>scipy.signal.windows.hann(N, sym=True)</code>）默认生成的是分母为 <strong><code>N - 1</code></strong> 的<strong>对称窗</strong>而非分母为 <code>N</code> 的周期窗。对称窗首尾两点同时为 <code>0</code>，破坏了整周期旋转对称性。</p>
-<p>运行教学内核 <a href="../codes/kernels/g01_stft_cola_ola.py"><code>codes/kernels/g01_stft_cola_ola.py</code></a> 的 <code>run_demo()</code> 可直接核验这一反例：在 75% 重叠配置 <strong><code>N = 16, H = 4</code></strong> 下，周期窗（<code>periodic=True</code>）稳态包络精确锁死 <strong><code>1.500000</code></strong>（波纹 <code>4.44e-16</code>），而误用对称窗（<code>periodic=False</code>）后，稳态包络在 <strong><code>1.4026</code></strong>（精确 <code>1.402627</code>）与 <strong><code>1.4099</code></strong>（精确 <code>1.409873</code>）之间周期震荡，留下 <strong><code>0.007246</code></strong> 的非零波纹，直接打破严格 COLA（在 <code>N = 4, H = 1</code> 时对称窗均值更跌落至 <code>1.125</code>）。在周期窗下执行 <code>g01</code> 的 WOLA 往返重构，<code>N = 16, H = 4</code> 与 <code>N = 256, H = 64</code> 的最大误差均低至 <strong><code>4.44e-16</code></strong>（双精度机器精度）。</p>
+<p>运行教学内核 <a href="../codes/kernels/g01_stft_cola_ola.py"><code>codes/kernels/g01_stft_cola_ola.py</code></a> 的 <code>run_demo()</code> 可直接核验这一反例：在 75% 重叠配置 <strong><code>N = 16, H = 4</code></strong> 下，周期窗（<code>periodic=True</code>）稳态包络精确锁死 <strong><code>1.500000</code></strong>（波纹处于机器精度级，$\lt  10^{-12}$），而误用对称窗（<code>periodic=False</code>）后，稳态包络在 <strong><code>1.4026</code></strong>（精确 <code>1.402627</code>）与 <strong><code>1.4099</code></strong>（精确 <code>1.409873</code>）之间周期震荡，留下 <strong><code>0.007246</code></strong> 的非零波纹，直接打破严格 COLA（在 <code>N = 4, H = 1</code> 时对称窗均值更跌落至 <code>1.125</code>）。在周期窗下执行 <code>g01</code> 的 WOLA 往返重构，<code>N = 16, H = 4</code> 与 <code>N = 256, H = 64</code> 的最大误差均达到机器精度级（<strong>$\lt  10^{-12}$</strong>）。</p>
 <p>播放前请先调低音量，可在共享导出增益 <code>0.6</code> 下逐段对照随仓真实中文女声 <code>16 kHz</code> 干声基准与 Hann 窗 STFT 到 iSTFT 的 COLA 精确重建音频，亲耳核验严格平方 COLA 往返是否引入咔嗒声或音色畸变：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（随仓对照音轨（16 kHz WAV，共享增益 0.6） / 时长）"><table>
 <thead>
@@ -731,18 +731,18 @@ $$</p>
 <blockquote>
 <p><strong>15 秒手算（1 阶自回归 AR 检验）</strong>：给定自相关 $r = [4, 2]$（即 $r[0] = 4, r[1] = 2$），求 $p = 1$ 阶 LPC。由<a class="eq-ref" href="#eq-2-15">式 (2-15)</a> 直接得 $a_1 \cdot 4 = -2$，故反射系数与预测系数均为 $k_1 = a_1 = \mathbf{-0.5}$，最小预测残差能量 $E_1 = r[0](1 - k_1^2) = 4 \times (1 - 0.25) = \mathbf{3.0}$。运行 <code>g05_cepstrum_lpc_mfcc.py</code> 中的 <code>levinson_durbin([4.0, 2.0], order=1)</code> 输出精确一致，且只要自相关序列正定，必有 $\lvert k_m \rvert \lt  1$，从而保证全极点声道滤波器所有极点严格位于单位圆内、合成永不发散。</p>
 </blockquote>
-<p><strong>正交 DCT-II MFCC</strong>：把倒谱思想直接搬到 $M$ 维对数梅尔谱 $M_{\mathrm{mel}}[b, \ell]$ 上，做一次<strong>正交 II 型离散余弦变换（DCT-II）</strong>并只保留前 <code>13</code> 维低倒频率分量，就得到经典语音识别与说话人特征 <strong>MFCC</strong>。写矩阵乘法时务必带上分段正交归一化系数 $\alpha_c$：</p>
+<p><strong>正交 DCT-II MFCC</strong>：把倒谱思想直接搬到 $M$ 维对数梅尔谱 $M_{\mathrm{mel}}[b, \ell]$ 上，做一次<strong>正交 II 型离散余弦变换（DCT-II）</strong>并只保留前 <code>13</code> 维低倒频率分量，就得到经典语音识别与说话人特征 <strong>MFCC</strong>。写矩阵乘法时务必带上分段正交归一化系数 $c_k$：</p>
 <p id="eq-2-16" class="equation-anchor">$$
-\mathrm{MFCC}[c, \ell] = \alpha_c \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi c (2b + 1)}{2M}\right),
+\mathrm{MFCC}[k, \ell] = c_k \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi k (2b + 1)}{2M}\right),
 \qquad
-\alpha_c =
+c_k =
 \begin{cases}
-\sqrt{\dfrac{1}{M}}, & c = 0, \\[8pt]
-\sqrt{\dfrac{2}{M}}, & c = 1, \dots, C - 1
+\sqrt{\dfrac{1}{M}}, & k = 0, \\[8pt]
+\sqrt{\dfrac{2}{M}}, & k = 1, \dots, C - 1
 \end{cases}
 \tag{2-16}
 $$</p>
-<p>其中 $M$ 是输入梅尔通道数（常用 <code>40</code>），$C \le M$ 是保留的倒谱阶数（常用 <code>13</code>），$b$ 是梅尔带下标，$c$ 是倒谱系数下标，$\alpha_c$ 是分段归一化权重。缺少第 <code>0</code> 行的特殊因子 $\sqrt{1/M}$ 或漏掉 $\sqrt{2/M}$，变换矩阵 $\mathbf{D} \in \mathbb{R}^{C \times M}$ 便不再满足行正交性 $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$，导致第 0 维总能量与其余维度尺度失衡。调用 <code>g05_cepstrum_lpc_mfcc.py</code> 的 <code>ortho_dct2_matrix(13, 40)</code> 可实测 $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert = \mathbf{1.12 \times 10^{-15}}$。</p>
+<p>其中 $M$ 是输入梅尔通道数（常用 <code>40</code>），$C \le M$ 是保留的倒谱阶数（常用 <code>13</code>），$b$ 是梅尔带下标，$k$ 是倒谱系数下标，$c_k$ 是分段归一化权重。缺少第 <code>0</code> 行的特殊因子 $\sqrt{1/M}$ 或漏掉 $\sqrt{2/M}$，变换矩阵 $\mathbf{D} \in \mathbb{R}^{C \times M}$ 便不再满足行正交性 $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$，导致第 0 维总能量与其余维度尺度失衡。调用 <code>g05_cepstrum_lpc_mfcc.py</code> 的 <code>ortho_dct2_matrix(13, 40)</code> 可实测 $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert \lt  10^{-12}$（机器精度级）。</p>
 <p>这也顺便解释了为何现代深度神经网络多用 <code>80/128-Mel</code> 取代 <code>13 维 MFCC</code>：DCT-II 原本用于帮传统高斯混合模型（GMM）的对角协方差做维度去相关，但它把局部相邻频带混合进了全局余弦基，破坏了二维卷积赖以工作的局部频域平移不变性并截断高频细节；而在超轻量端侧模型与声道解耦分析中，正交 MFCC 依旧简洁高效。</p>
 <h3 id="sec-2-5-2">2.5.2 YIN 基频 $f_0$ 估计与累计均值归一化差分函数（<code>G04</code>）</h3>
 <p>中文声调（妈、麻、马、骂）、第 1 章反讽语音（<code>303 Hz</code> 对比 <code>139 Hz</code>）以及语音合成韵律评测，都离不开精确的基频 $f_0$ 提取。全书严格约定：连续时间流匹配变量保留给 $\tau \in [0, 1]$，而基频搜索中的<strong>离散样点滞后（Lag）全程记作 $k_{\mathrm{lag}}$</strong>，避免跨章符号冲突。</p>
@@ -850,7 +850,7 @@ $$</p>
 <tr>
 <td><a href="../codes/kernels/g01_stft_cola_ola.py"><code>g01_stft_cola_ola.py</code></a></td>
 <td>周期对比对称 Hann 平方 COLA 与 WOLA 逆变换</td>
-<td><code>N=16, H=4</code> 周期稳态 <code>1.5</code> 对比对称波纹 <code>1.4026–1.4099</code>；重构误差 <code>4.44e-16</code></td>
+<td><code>N=16, H=4</code> 周期稳态 <code>1.5</code> 对比对称波纹 <code>1.4026–1.4099</code>；重构误差机器精度级（$\lt  10^{-12}$）</td>
 <td>声码器与语音增强逆变换周期嗡鸣与增益抖动</td>
 </tr>
 <tr>
@@ -874,7 +874,7 @@ $$</p>
 <tr>
 <td><a href="../codes/kernels/g05_cepstrum_lpc_mfcc.py"><code>g05_cepstrum_lpc_mfcc.py</code></a></td>
 <td>实倒谱解卷、Levinson–Durbin LPC 与正交 MFCC</td>
-<td>AR(1) <code>r=[4,2]</code> 得 <code>a1=-0.5, E1=3.0</code>；<code>13×40</code> DCT-II 正交误差 <code>1.12e-15</code></td>
+<td>AR(1) <code>r=[4,2]</code> 得 <code>a1=-0.5, E1=3.0</code>；<code>13×40</code> DCT-II 正交误差机器精度级（$\lt  10^{-12}$）</td>
 <td>传统声学特征尺度失衡与全极点声道合成发散</td>
 </tr>
 <tr>
@@ -911,7 +911,7 @@ $$</p>
 </ol>
 <p><a id="q-e02-06"></a></p>
 <ol start="6">
-<li><strong>核心题 6（<code>G04</code> 与 <code>G05</code> 选读综合及因果感受野）</strong>：对一阶自相关 $r = [4, 2]$ 按 Levinson–Durbin 递推手算 $a_1, k_1, E_1$，写出正交 DCT-II 的分段归一化因子 $\alpha_c$ 并核验 <code>13 × 40</code> 矩阵正交性；再手算周期 <code>4</code> 方波的 YIN 差分函数 $d[k_{\mathrm{lag}}]$ 与 CMNDF $d'[k_{\mathrm{lag}}]$，并按<a class="eq-ref" href="#eq-2-21">式 (2-21)</a> 验算 <code>wav2vec 2.0</code> 七层前端的总步长 <code>320</code> 与感受野 <code>400</code> 点。</li>
+<li><strong>核心题 6（<code>G04</code> 与 <code>G05</code> 选读综合及因果感受野）</strong>：对一阶自相关 $r = [4, 2]$ 按 Levinson–Durbin 递推手算 $a_1, k_1, E_1$，写出正交 DCT-II 的分段归一化因子 $c_k$ 并核验 <code>13 × 40</code> 矩阵正交性；再手算周期 <code>4</code> 方波的 YIN 差分函数 $d[k_{\mathrm{lag}}]$ 与 CMNDF $d'[k_{\mathrm{lag}}]$，并按<a class="eq-ref" href="#eq-2-21">式 (2-21)</a> 验算 <code>wav2vec 2.0</code> 七层前端的总步长 <code>320</code> 与感受野 <code>400</code> 点。</li>
 </ol>
 <hr />
 <h2 id="h2-参考文献与延伸阅读">参考文献与延伸阅读</h2>
@@ -933,7 +933,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="01_problem-definition.html">← 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a><a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

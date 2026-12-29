@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -249,9 +249,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -467,16 +467,16 @@ $$</p>
 <p>由于 $p'_{\mathrm{ideal}}(L) = \frac{\Delta p_{\mathrm{reason}}}{L_0} e^{-L/L_0} > 0$ 且随着 $L$ 增大呈指数衰减，而 $g'(L) \lt  0$ 且括号内差值 $p_{\mathrm{ideal}}(L) - p_{\mathrm{surr}} > 0$ 单调扩大，两项必然在唯一驻点 $L^*$ 处抵消。短链区（$L \lt  L^*$）首项占优，长链区（$L > L^*$）次项占优导致单调下滑至 $p_{\mathrm{surr}} = 0.42$。若借助重注入或反事实锚定将长链区锁定在 $g(L) \ge g_{\mathrm{floor}} = 0.78$，则 $g'(L) = 0$，准确率单调收敛于 $0.78 \times 0.92 + 0.22 \times 0.42 = 0.810$。</p>
 </details>
 <h3 id="sec-15-2-2">15.2.2 物理对称 RoPE 衰减核与跨层/周期重注入机制（<code>G22</code> 实跑核验）</h3>
-<p><a class="eq-ref" href="#eq-15-2">式 (15-2)</a> 用集总参数抓住了稀释直觉，但在真实 Transformer 解码器里，位置衰减并非人为捏造的单调函数，而是直接来自旋转位置编码（RoPE）各频率通道的余弦叠加。对于单个注意力头维度 $d_h$ 与基数 $B_{\mathrm{rope}}$，假设查询与键向量各分量独立同分布且方差归一，相对位置差为 $\Delta = p_q - p_k$ 时的期望内积核具有严格的<strong>物理偶对称性</strong>：</p>
+<p><a class="eq-ref" href="#eq-15-2">式 (15-2)</a> 用集总参数抓住了稀释直觉，但在真实 Transformer 解码器里，位置衰减并非人为捏造的单调函数，而是直接来自旋转位置编码（RoPE）各频率通道的余弦叠加。对于单个注意力头维度 $d_k$ 与基数 $\theta_{\mathrm{base}}$，假设查询与键向量各分量独立同分布且方差归一，相对位置差为 $\Delta = p_q - p_k$ 时的期望内积核具有严格的<strong>物理偶对称性</strong>：</p>
 <p id="eq-15-4" class="equation-anchor">$$
-\theta_j = B_{\mathrm{rope}}^{-2j/d_h}, \qquad
-K_{\mathrm{rope}}(\Delta) = \frac{2}{d_h}\sum_{j=0}^{d_h/2 - 1} \cos(\Delta\,\theta_j), \qquad
+\theta_j = \theta_{\mathrm{base}}^{-2j/d_k}, \qquad
+K_{\mathrm{rope}}(\Delta) = \frac{2}{d_k}\sum_{j=0}^{d_k/2 - 1} \cos(\Delta\,\theta_j), \qquad
 K_{\mathrm{rope}}(\Delta) \equiv K_{\mathrm{rope}}(-\Delta)
 \tag{15-4}
 $$</p>
-<p>其中 $\theta_j$ 为第 $j$ 对旋转通道的角频率（$j = 0, \dots, d_h/2 - 1$），$\Delta$ 为查询与键的相对位置差，$K_{\mathrm{rope}}(\Delta)$ 为期望内积核。因为 $\cos(\cdot)$ 是严格的偶函数，核函数满足精确的左右对称性（<code>G22</code> 内核实测对称误差精确为 <code>0.0</code>），并且当 $\Delta = 0$ 时取最大值 <code>1.0</code>，随着 $\lvert\Delta\rvert$ 增大，高频通道相位迅速散开而发生相消干涉，使远程音频键的期望内积显著低于近邻思考词。</p>
+<p>其中 $\theta_j$ 为第 $j$ 对旋转通道的角频率（$j = 0, \dots, d_k/2 - 1$），$\Delta$ 为查询与键的相对位置差，$K_{\mathrm{rope}}(\Delta)$ 为期望内积核。因为 $\cos(\cdot)$ 是严格的偶函数，核函数满足精确的左右对称性（<code>G22</code> 内核实测对称误差精确为 <code>0.0</code>），并且当 $\Delta = 0$ 时取最大值 <code>1.0</code>，随着 $\lvert\Delta\rvert$ 增大，高频通道相位迅速散开而发生相消干涉，使远程音频键的期望内积显著低于近邻思考词。</p>
 <p><strong>打破远程衰减最直接的物理手段是周期性声学锚点重注入（Periodic Audio Anchor Re-injection）</strong>：每生成 $W_{\mathrm{ref}}$ 个思考 Token，就将压缩后的 $m_r$ 个关键音频摘要锚点重新插入当前位置并重置其相对 RoPE 距离，必要时叠加轻度音频注意力偏置 $b_{\mathrm{aud}} > 0$。为了兼顾工程仿真与解析直觉，我们在仓库中用两种互补模型验证同一机理：</p>
-<p><strong>模型一 · 精确余弦 RoPE 核仿真（直接对应 <a href="../codes/kernels/g22_rope_decay_reinject.py"><code>codes/kernels/g22_rope_decay_reinject.py</code></a> 实跑）</strong>：取音频前缀 $N_a = 32$、头维 $d_h = 128$、$B_{\mathrm{rope}} = 10^4$、内积缩放因子 <code>4.0</code>、重注入周期 $W_{\mathrm{ref}} = 64$、每次重注 $m_r = 8$ 个音频锚点、偏置 $b_{\mathrm{aud}} = 1.2$。直接运行 <code>.venv/bin/python codes/kernels/g22_rope_decay_reinject.py</code> 得到精确步进对照：</p>
+<p><strong>模型一 · 精确余弦 RoPE 核仿真（直接对应 <a href="../codes/kernels/g22_rope_decay_reinject.py"><code>codes/kernels/g22_rope_decay_reinject.py</code></a> 实跑）</strong>：取音频前缀 $N_a = 32$、头维 $d_k = 128$、$\theta_{\mathrm{base}} = 10^4$、内积缩放因子 <code>4.0</code>、重注入周期 $W_{\mathrm{ref}} = 64$、每次重注 $m_r = 8$ 个音频锚点、偏置 $b_{\mathrm{aud}} = 1.2$。直接运行 <code>.venv/bin/python codes/kernels/g22_rope_decay_reinject.py</code> 得到精确步进对照：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（思考长度 / 无重注基线音频份额）"><table>
 <thead>
 <tr>
@@ -764,7 +764,7 @@ t_k = \sum_{j \le k} \Delta t_j, \qquad
 \tag{15-11}
 $$</p>
 <p>其中 $\mathcal{G}_k$ 为第 $k$ 个合并分组包含的原始帧下标集合，$\delta_t$ 为原始第 $t$ 帧的物理时长（支持 <code>80 ms</code> 粗帧与 <code>10 ms</code> 放大帧混合输入），$\Delta t_k$ 为合并后第 $k$ 个超级 Token 覆盖的物理跨度，$t_k$ 为其严格守恒的物理结束时刻。</p>
-<p>做一道 <strong>20 秒口算核验</strong>：假设录音开头有 <code>5</code> 帧连续 <code>80 ms</code> 静音被合并成第 <code>1</code> 格，我们显式记录其跨度 $\Delta t_1 = 5 \times 80 = 400\ \mathrm{ms}$；紧接着第 <code>2</code> 格是一声 <code>80 ms</code> 的清脆玻璃碎裂，其起始时刻由前缀和直接锁定在 <code>400 ms</code>、结束时刻在 <code>480 ms</code>，丝毫不因前面的 <code>5:1</code> 压缩而产生时间漂移。运行 <a href="../codes/kernels/g22_rope_decay_reinject.py"><code>codes/kernels/g22_rope_decay_reinject.py</code></a> 的 <code>dynamic_frame_merge</code> 验证由 <code>4</code> 帧 <code>80 ms</code> 稳态 + <code>4</code> 帧 <code>10 ms</code> 异质瞬态 + <code>4</code> 帧 <code>80 ms</code> 稳态组成的 <code>12</code> 帧混合流（总时长 <code>0.68 s</code>）：算法将其无损压成 <code>4</code> 个有效分组，实测总时长守恒误差仅 <code>1.11e-16</code>（双精度机器零）。</p>
+<p>做一道 <strong>20 秒口算核验</strong>：假设录音开头有 <code>5</code> 帧连续 <code>80 ms</code> 静音被合并成第 <code>1</code> 格，我们显式记录其跨度 $\Delta t_1 = 5 \times 80 = 400\ \mathrm{ms}$；紧接着第 <code>2</code> 格是一声 <code>80 ms</code> 的清脆玻璃碎裂，其起始时刻由前缀和直接锁定在 <code>400 ms</code>、结束时刻在 <code>480 ms</code>，丝毫不因前面的 <code>5:1</code> 压缩而产生时间漂移。运行 <a href="../codes/kernels/g22_rope_decay_reinject.py"><code>codes/kernels/g22_rope_decay_reinject.py</code></a> 的 <code>dynamic_frame_merge</code> 验证由 <code>4</code> 帧 <code>80 ms</code> 稳态 + <code>4</code> 帧 <code>10 ms</code> 异质瞬态 + <code>4</code> 帧 <code>80 ms</code> 稳态组成的 <code>12</code> 帧混合流（总时长 <code>0.68 s</code>）：算法将其无损压成 <code>4</code> 个有效分组，实测总时长守恒误差达到机器精度级（$\lt  10^{-12}$，双精度浮点 <code>1 ulp</code> 以内）。</p>
 <h3 id="sec-15-5-3">15.5.3 小时级流式四大记忆引擎与音视频冲突校准</h3>
 <p>面向 <code>1～3</code> 小时持续流式听觉助手，单靠扩长原生注意力窗既不经济也不稳健。工业界通常把小时级音频记忆拆分为四套各司其职的引擎，并在系统中按需组合：</p>
 <ol>
@@ -887,6 +887,31 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p>另附仓内 <code>rb_add_01</code> 声调与方言推理补充对照（共 <code>2</code> 段 <code>.ogg</code> Opus 真声，路径 <code>assets/audio/real_bench/part1/</code>，共享导出增益 <code>1.011648</code>，源自 LibriVox Public Domain Mark 1.0），用于检验慢思考模型在普通话四声与粤语九声六调/入声韵尾之间的细粒度音系区分：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（补充声调推理探针 / 随仓真实音频（共享增益 1.011648））"><table>
+<thead>
+<tr>
+<th scope="col">补充声调推理探针</th>
+<th scope="col">随仓真实音频（共享增益 <code>1.011648</code>）</th>
+<th scope="col" style="text-align: right;">声道 / 时长</th>
+<th scope="col">精确声学条件与推理考纲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>声调探针 A · 普通话基准</strong></td>
+<td><a href="../assets/audio/real_bench/part1/rb_add_01_01.ogg"><code>rb_add_01_01.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_01_01.ogg" src="../assets/audio/real_bench/part1/rb_add_01_01.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;">单声道 <code>3.77 s</code></td>
+<td>标准普通话四声调朗读参考（鲁迅《彷徨·祝福》选段）</td>
+</tr>
+<tr>
+<td><strong>声调探针 B · 粤语入声对照</strong></td>
+<td><a href="../assets/audio/real_bench/part1/rb_add_01_02.ogg"><code>rb_add_01_02.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_01_02.ogg" src="../assets/audio/real_bench/part1/rb_add_01_02.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;">单声道 <code>4.61 s</code></td>
+<td>真实粤语词典朗读对照（九声六调与 <code>-p/-t/-k</code> 入声短促闭塞韵尾）</td>
+</tr>
+</tbody>
+</table></div>
 <p><strong>真题 1（静态双耳定位盲区：<code>rb_t5_01</code> vs <code>rb_t5_02</code>）</strong>：设问“说话人位于听者左侧还是右侧？”。绝大多数音频预处理代码习惯在加载波形第一行写下 <code>wav = wav.mean(dim=0)</code> 将双声道压成单声道。这一行代码在物理上彻底抹杀了左右耳时间差（ITD）与声级差（ILD），令 <code>-48°</code> 与 <code>+48°</code> 两段录音对编码器几乎完全等价，无论模型在 <code>&lt;think&gt;</code> 里怎样长篇推理都只能 <code>50%</code> 盲猜。正确闭环须在前端保留双声道或显式输入左右耳互相关时延与高频能量差特征，<code>&lt;think&gt;</code> 在 Hop 1 记录 <code>ILD &lt; 0</code>（左耳能量更强且先到达），Hop 2 判定 <code>rb_t5_01</code> 位于左前方、镜像段 <code>rb_t5_02</code> 位于右前方。</p>
 <p><strong>真题 2（动态双耳轨迹与双语空间归属：<code>rb_t5_03</code> 与 <code>rb_t5_04</code>）</strong>：对 <code>rb_t5_03</code> 设问“雨幕中的警笛是自左向右还是自右向左驶过？”，对 <code>rb_t5_04</code> 设问“用中文发言的人在听者哪一侧？”。这两题叠加了空间定位与跨模态多跳：<code>rb_t5_03</code> 须分段追踪 <code>[0.0–1.5 s]</code>、 <code>[1.5–3.0 s]</code>、<code>[3.0–4.4 s]</code> 三个窗口的左右声级重心变化，由左偏 <code>-65°</code> 连续移向右侧 <code>+65°</code> 才能确认自左向右运动；<code>rb_t5_04</code> 则需要先把双语语音按左右声道空间解耦（避免 <code>separate_source</code> 缺席时中英字词混叠），在 Hop 1 锚定左耳英文女声与右耳中文男声，在 Hop 2 回答“右侧”。</p>
 <p><strong>真题 3（反事实事件时序重排：<code>rb_t5_05</code> vs <code>rb_t5_06</code>）</strong>：两段录音包含完全相同的三种真实环境声，仅事件先后顺序相反，设问“警笛是在雨声之前还是之后响起？”。如果编码器末端使用了全局均值池化，两段音频的特征向量余弦相似度接近 <code>1.0</code>，模型必然无法分辨先后；若模型存在严重文本先验，也可能固执认为“先起鸟鸣后下雨再响警笛”。正确 <code>&lt;think&gt;</code> 流程对 <code>rb_t5_05</code> 依次写出三个粗扫时间段 <code>[鸟鸣 → 雨声 → 警笛]</code> 得出“雨声之后”，而在反事实重排的 <code>rb_t5_06</code> 上立刻反转输出“雨声之前”，并用 <code>verify_timestamp</code> 锁定起音边界，直接通过 §15.3.4 的反事实一致性检验。</p>
@@ -918,7 +943,7 @@ $$</p>
 </ol>
 </blockquote>
 <h3 id="sec-15-6-3">15.6.3 全章核心机制可证伪失效边界总表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（核心机制 / 一句话可证伪失效边界）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（核心机制 / 一句话可证伪失效边界）"><table>
 <thead>
 <tr>
 <th scope="col">核心机制</th>
@@ -1017,7 +1042,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="14_omni-thinker-architectures-part2.html">← 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a><a href="16_mechanistic-interp-audiosae-steer.html">第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

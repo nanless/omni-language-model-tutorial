@@ -31,13 +31,16 @@ from codes.kernels import (
     g01_stft_cola_ola as g01,
     g02_mel_filterbank_diag as g02,
     g03_sro_clock_drift as g03,
+    g04_pitch_yin_cmndf as g04,
     g05_cepstrum_lpc_mfcc as g05,
     g06_spectral_wiener_se as g06,
     g07_vad_schmitt_fsm as g07,
     g08_cache_aware_chunk_attn as g08,
     g09_ctc_forward_backward as g09,
+    g10_ctc_prefix_beam as g10,
     g11_shallow_fusion_ilme as g11,
     g12_pruned_rnnt_tdt as g12,
+    g13_whisper_seek_window as g13,
     g14_tcpgen_trie_bias as g14,
     g15_ctc_viterbi_forced_align as g15,
     g16_speaker_aam_asnorm_eer as g16,
@@ -46,14 +49,22 @@ from codes.kernels import (
     g19_tmrope_3d_interleaved as g19,
     g20_moe_modality_balance as g20,
     g21_gated_deltanet_wy as g21,
+    g22_rope_decay_reinject as g22,
     g23_audiosae_sarsteer_svd as g23,
     g24_vq_ste_ema_fsq as g24,
+    g25_griffin_lim_phase as g25,
     g26_pbfdaf_aec_dtd as g26,
     g27_vap_turn_projection as g27,
+    g28_moshi_dual_stream_step as g28,
+    g29_xgrammar_fsm_mask as g29,
     g30_flash_online_softmax as g30,
+    g31_paged_prefix_async_prefill as g31,
     g32_speculative_exact_sample as g32,
     g33_varlen_packing_tmrope_reset as g33,
+    g34_lora_molora_routing as g34,
     g35_six_rlvr_kl_k3 as g35,
+    g36_mgrd_duplexpo_counterfactual as g36,
+    g37_min_tdcf_mcadams_watermark as g37,
     g38_sisdr_stoi_lufs_blind as g38,
     g39_otcfm_bimodal_euler_heun as g39,
     g40_gcc_phat_mvdr_foa as g40,
@@ -65,7 +76,7 @@ ProbeRow = tuple[str, str, str, Any, Any, float]
 
 
 def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
-    """Yield (probe_id, scenario, field, observed, expected, atol) across 28+ kernel probes."""
+    """Yield (probe_id, scenario, field, observed, expected, atol) across all 40 G01-G40 kernels."""
     # 1. G01: COLA hop sweep & STFT/iSTFT perfect reconstruction
     if selected in (None, "G01"):
         for hop, expect_cola in ((1, True), (2, True), (4, False)):
@@ -96,7 +107,18 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
             yield "G03", f"df={df_hz}Hz,T={dur}s", "sro_ppm", float(res["sro_ppm"]), expected_ppm, 1e-9
             yield "G03", f"df={df_hz}Hz,T={dur}s", "drift_samples", float(res["drift_samples_nominal"]), expected_drift, 1e-9
 
-    # 4. G05: Levinson-Durbin AR(1) parameter sweep & DCT-II orthogonality
+    # 4. G04: YIN CMNDF exact f0 recovery across non-default integer-period pitches & d'[0]=1 invariant
+    if selected in (None, "G04"):
+        sr = 16000.0
+        n = np.arange(1024, dtype=np.float64)
+        for f0_true in (160.0, 250.0, 320.0):
+            frame = np.sin(2.0 * pi * f0_true * n / sr)
+            est = g04.estimate_f0_yin(frame, sample_rate=sr, f_min=60.0, f_max=500.0, threshold=0.1)
+            yield "G04", f"sine_{int(f0_true)}Hz", "f0_hz", float(est["f0_hz"]), f0_true, 0.5
+        _, cmndf = g04.yin_cmndf(np.sin(2.0 * pi * 250.0 * n / sr), k_max=128)
+        yield "G04", "cmndf_zero_lag", "d_prime_0", float(cmndf[0]), 1.0, 1e-12
+
+    # 5. G05: Levinson-Durbin AR(1) parameter sweep & DCT-II orthogonality
     if selected in (None, "G05"):
         for r0, r1 in ((4.0, 2.0), (10.0, -6.0), (5.0, 0.0)):
             a_coeffs, _k_refl, err = g05.levinson_durbin(np.array([r0, r1], dtype=np.float64), order=1)
@@ -152,7 +174,19 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
                     ) / (2.0 * eps)
             yield "G09", f"T=5,V=4,target={target}", "max_fd_err", float(np.max(np.abs(grad - fd))), 0.0, 1e-6
 
-    # 9. G11: ILME lambda_ilm sweep flips ranking from y1 -> y2 -> hallucinated y3
+    # 10. G10: CTC Prefix Beam exact 2-frame marginal 1 - p0*q0 vs greedy blank trap
+    if selected in (None, "G10"):
+        for p0, q0, exp_greedy in ((0.4, 0.4, (1,)), (0.55, 0.55, ())):
+            probs = np.array([[p0, 1.0 - p0], [q0, 1.0 - q0]], dtype=np.float64)
+            lp = np.log(probs)
+            greedy = g10.ctc_greedy_decode(lp, blank_id=0)
+            beams = g10.ctc_prefix_beam_search(lp, beam_size=4, blank_id=0)
+            top = beams[0]
+            yield "G10", f"p0={p0},q0={q0}", "greedy_tokens", list(greedy), list(exp_greedy), 0.0
+            yield "G10", f"p0={p0},q0={q0}", "beam_top_prefix", list(top["prefix"]), [1], 0.0
+            yield "G10", f"p0={p0},q0={q0}", "acoustic_prob", float(top["acoustic_prob"]), 1.0 - p0 * q0, 1e-12
+
+    # 11. G11: ILME lambda_ilm sweep flips ranking from y1 -> y2 -> hallucinated y3
     if selected in (None, "G11"):
         cands = [
             {"id": "y1", "text": "a b", "log_p_asr": -2.0, "log_p_ilm": -1.0, "log_p_elm": -4.0, "length": 2},
@@ -172,7 +206,18 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
             yield "G12", f"weights={w},blank", "p_d1", float(d_blank[1]), exp_p1, 1e-12
             yield "G12", f"weights={w},blank", "prob_sum", float(np.sum(d_blank)), 1.0, 1e-12
 
-    # 11. G14: TCPGen pointer mixing preserves unit simplex and falls back cleanly on OOB
+    # 13. G13: Whisper seek realignment, anti-deadlock forced advance & compression-ratio gate
+    if selected in (None, "G13"):
+        adv_open = g13.advance_seek(0, 6000, [], trailing_open_timestamp=14.2, window_frames=3000)
+        yield "G13", "trailing_open=14.2s", "next_seek", int(adv_open["next_seek"]), 1420, 0.0
+        adv_dead = g13.advance_seek(0, 6000, [], trailing_open_timestamp=0.0, window_frames=3000)
+        yield "G13", "delta_seek=0_guard", "forced_advance", bool(adv_dead["forced_advance"]), True, 0.0
+        yield "G13", "delta_seek=0_guard", "next_seek", int(adv_dead["next_seek"]), 3000, 0.0
+        gate_rep = g13.evaluate_three_gates("hello " * 30, avg_logprob=-0.1, no_speech_prob=0.05)
+        yield "G13", "30x_repetition", "cr_failed", bool(gate_rep["cr_failed"]), True, 0.0
+        yield "G13", "30x_repetition", "needs_fallback", bool(gate_rep["needs_fallback"]), True, 0.0
+
+    # 14. G14: TCPGen pointer mixing preserves unit simplex and falls back cleanly on OOB
     if selected in (None, "G14"):
         p_base = np.array([0.1, 0.2, 0.3, 0.4], dtype=np.float64)
         for gate in (0.0, 0.5, 0.9):
@@ -285,7 +330,21 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
             yield "G21", f"alpha={a_val},beta={b_val}", "out_diff", float(np.max(np.abs(y_rec - y_wy))), 0.0, 1e-12
             yield "G21", f"alpha={a_val},beta={b_val}", "state_diff", float(np.max(np.abs(s_rec - s_wy))), 0.0, 1e-12
 
-    # 19. G23: SARSteer orthogonal projection orthogonality, idempotency & zero benign drift
+    # 22. G22: RoPE distance kernel K(0)=1, even symmetry K(-d)=K(d) & duration-conserving merge
+    if selected in (None, "G22"):
+        for d_head, base in ((64, 1e4), (128, 1e6)):
+            k0 = float(g22.rope_distance_kernel(0.0, d_head=d_head, base=base))
+            kp = float(g22.rope_distance_kernel(17.5, d_head=d_head, base=base))
+            km = float(g22.rope_distance_kernel(-17.5, d_head=d_head, base=base))
+            yield "G22", f"d={d_head},base={base:.0e}", "kernel_at_zero", k0, 1.0, 1e-12
+            yield "G22", f"d={d_head},base={base:.0e}", "even_sym_err", abs(kp - km), 0.0, 1e-12
+        feats = np.array([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]], dtype=np.float64)
+        dts = np.array([0.05, 0.07, 0.11], dtype=np.float64)
+        merged = g22.dynamic_frame_merge(feats, dts, similarity_threshold=0.95)
+        yield "G22", "merge_3_to_2", "merged_dt", [float(x) for x in merged["merged_dt"]], [0.12, 0.11], 1e-12
+        yield "G22", "merge_3_to_2", "duration_err", float(merged["duration_conservation_error"]), 0.0, 1e-12
+
+    # 23. G23: SARSteer orthogonal projection orthogonality, idempotency & zero benign drift
     if selected in (None, "G23"):
         rng = np.random.default_rng(223)
         for rank in (3, 6):
@@ -308,7 +367,18 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
             ids_back = g24.fsq_codes_to_ids(codes, levels, centered=True)
             yield "G24", f"levels={levels}", "bijective_exact", bool(np.array_equal(ids, ids_back)), True, 0.0
 
-    # 21. G26: PBFDAF Overlap-Save linear convolution exact parity vs np.convolve
+    # 25. G25: Griffin-Lim magnitude projection exact scaling & non-default STFT/iSTFT roundtrip
+    if selected in (None, "G25"):
+        z_proj = complex(g25.project_magnitude(5.0 + 12.0j, 26.0))
+        yield "G25", "proj(5+12j,26)", "real_part", z_proj.real, 10.0, 1e-12
+        yield "G25", "proj(5+12j,26)", "imag_part", z_proj.imag, 24.0, 1e-12
+        rng = np.random.default_rng(225)
+        sig = rng.standard_normal(512)
+        spec = g25.stft(sig, n_fft=128, hop_length=32)
+        rec = g25.istft(spec, n_fft=128, hop_length=32, length=len(sig))
+        yield "G25", "n_fft=128,hop=32", "roundtrip_err", float(np.max(np.abs(rec - sig))), 0.0, 1e-12
+
+    # 26. G26: PBFDAF Overlap-Save linear convolution exact parity vs np.convolve
     if selected in (None, "G26"):
         rng = np.random.default_rng(226)
         x = rng.standard_normal(96)
@@ -329,7 +399,32 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
         res_b = g27.vap_marginal_shift_prob(p_shift_only, current_speaker=0, future_bins=(2, 3), n_bins=4)
         yield "G27", "pure_B_takeover", "p_shift", float(res_b["p_shift"]), 1.0, 1e-12
 
-    # 23. G30: FlashAttention tiled online softmax matches exact attention across block sizes (< 1e-12)
+    # 28. G28: Moshi delay align/unalign exact invertibility & skip_user_depth 50% step saving
+    if selected in (None, "G28"):
+        toks = np.arange(42, dtype=np.int64).reshape(7, 6)
+        al = g28.moshi_delay_align(toks, delta_a=2, pad_token=-1, frame_ms=80.0)
+        rec_toks = g28.moshi_delay_unalign(al["delayed"], delta_a=2)
+        yield "G28", "T=7,Q=6,delta_a=2", "unalign_exact", bool(np.array_equal(rec_toks, toks)), True, 0.0
+        yield "G28", "T=7,Q=6,delta_a=2", "first_frame_ready_ms", float(al["first_frame_ready_ms"]), 240.0, 1e-12
+        st_skip = g28.moshi_dual_stream_step(np.zeros((13,), dtype=np.int64), n_codebooks=6, skip_user_depth=True)
+        st_full = g28.moshi_dual_stream_step(np.zeros((13,), dtype=np.int64), n_codebooks=6, skip_user_depth=False)
+        yield "G28", "Q=6,skip_user=True", "depth_steps", int(st_skip["depth_steps_executed"]), 6, 0.0
+        yield "G28", "Q=6,skip_user=False", "depth_steps", int(st_full["depth_steps_executed"]), 12, 0.0
+
+    # 29. G29: xgrammar uint32 bitmask roundtrip & barge-in played_ms coverage cutoff
+    if selected in (None, "G29"):
+        rng = np.random.default_rng(229)
+        for v_size in (37, 100):
+            mask = rng.random(v_size) > 0.4
+            unpacked = g29.unpack_bitmask(g29.pack_bitmask(mask), v_size)
+            yield "G29", f"bitmask_V={v_size}", "roundtrip_exact", bool(np.array_equal(mask, unpacked)), True, 0.0
+        words = [("alpha", 0.0, 200.0), ("beta", 200.0, 400.0), ("gamma", 400.0, 600.0)]
+        t_strict = g29.truncate_by_played_ms(words, played_ms=280.0, theta_cov=0.5)
+        t_loose = g29.truncate_by_played_ms(words, played_ms=280.0, theta_cov=0.3)
+        yield "G29", "played=280ms,cov=0.5", "kept_text", str(t_strict["kept_text"]), "alpha", 0.0
+        yield "G29", "played=280ms,cov=0.3", "kept_text", str(t_loose["kept_text"]), "alpha beta", 0.0
+
+    # 30. G30: FlashAttention tiled online softmax matches exact attention across block sizes (< 1e-12)
     if selected in (None, "G30"):
         rng = np.random.default_rng(230)
         q = rng.standard_normal((8, 6))
@@ -341,7 +436,25 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
             out = g30.flash_attention_forward(q, k, v, mask=causal, block_q=bq, block_k=bk)
             yield "G30", f"bq={bq},bk={bk}", "max_abs_err", float(np.max(np.abs(out - ref))), 0.0, 1e-12
 
-    # 24. G32: Speculative decoding exact marginal recovers target distribution p (< 1e-12)
+    # 31. G31: Prefix content-hash modality isolation, DeltaNet snapshot byte ledger & exact rollback
+    if selected in (None, "G31"):
+        h_aud = g31.compute_block_content_hash("root", b"same_payload", modality="audio")
+        h_txt = g31.compute_block_content_hash("root", b"same_payload", modality="text")
+        yield "G31", "same_bytes_diff_mod", "hashes_distinct", (h_aud != h_txt), True, 0.0
+        ledger = g31.deltanet_snapshot_bytes(
+            n_deltanet_layers=12, n_heads=8, d_k=64, d_v=64, bytes_per_elem=2, n_snapshots=6, n_sessions=4
+        )
+        yield "G31", "L=12,H=8,64x64,S=6,N=4", "total_bytes", int(ledger["total_bytes"]), 12 * 8 * 64 * 64 * 2 * 6 * 4, 0.0
+        rng = np.random.default_rng(231)
+        k_arr = rng.standard_normal((10, 4))
+        k_arr /= np.linalg.norm(k_arr, axis=-1, keepdims=True)
+        rb = g31.deltanet_snapshot_rollback(
+            k_arr, rng.standard_normal((10, 4)), rng.standard_normal((10, 4)),
+            np.full(10, 0.9), np.full(10, 0.5), rollback_to_step=5, snapshot_stride=3,
+        )
+        yield "G31", "T=10,rb=5,stride=3", "state_max_err", float(rb["state_max_err"]), 0.0, 1e-12
+
+    # 32. G32: Speculative decoding exact marginal recovers target distribution p (< 1e-12)
     if selected in (None, "G32"):
         for p, q in (
             ([0.5, 0.3, 0.2], [0.2, 0.6, 0.2]),
@@ -365,7 +478,24 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
             res = g33.packed_vs_unpacked_attention(q_list, k_list, v_list, use_tmrope=True)
             yield "G33", f"doc_lens={lens}", "max_abs_diff", float(res["max_abs_diff"]), 0.0, 1e-12
 
-    # 26. G35: Schulman KL k3 autodiff = forward KL (p0 - q0) vs stop-grad = reverse KL
+    # 34. G34: MoLoRA text-branch zero drift + active branch exact delta & masked CE ignore_index=-100
+    if selected in (None, "G34"):
+        rng = np.random.default_rng(234)
+        w0 = rng.standard_normal((4, 3))
+        a_mat = rng.standard_normal((2, 3))
+        b_mat = rng.standard_normal((4, 2))
+        x_in = rng.standard_normal((2, 3))
+        r_txt = g34.molora_forward_backward(x_in, w0, a_mat, b_mat, False, alpha=4.0, dL_dh=np.ones((2, 4)))
+        r_aud = g34.molora_forward_backward(x_in, w0, a_mat, b_mat, True, alpha=4.0, dL_dh=np.ones((2, 4)))
+        exp_aud = x_in @ w0.T + (4.0 / 2.0) * (x_in @ a_mat.T @ b_mat.T)
+        yield "G34", "text_branch", "text_max_drift", float(r_txt["text_max_drift"]), 0.0, 1e-12
+        yield "G34", "text_branch", "dL_dA_max", float(np.max(np.abs(r_txt["dL_dA"]))), 0.0, 1e-12
+        yield "G34", "audio_branch", "forward_err", float(np.max(np.abs(r_aud["h"] - exp_aud))), 0.0, 1e-12
+        ce = g34.masked_ce_loss_grad(np.zeros((3, 4), dtype=np.float64), np.array([1, -100, 2], dtype=np.int64))
+        yield "G34", "uniform_V4_1ignored", "loss", float(ce["loss"]), log(4.0), 1e-12
+        yield "G34", "uniform_V4_1ignored", "ignored_grad_norm", float(ce["ignored_grad_norm"]), 0.0, 1e-12
+
+    # 35. G35: Schulman KL k3 autodiff = forward KL (p0 - q0) vs stop-grad = reverse KL
     if selected in (None, "G35"):
         for p0, q0 in ((0.75, 0.5), (0.6, 0.25)):
             res = g35.kl_k3_grad_check(p_probs=[p0, 1.0 - p0], q_probs=[q0, 1.0 - q0], eps_fd=1e-6)
@@ -374,7 +504,28 @@ def alternate_inputs_v3(selected: str | None = None) -> Iterator[ProbeRow]:
             yield "G35", f"p0={p0},q0={q0}", "fd_k3_autodiff", float(res["fd_k3_autodiff_grad"]), exp_fwd, 1e-6
             yield "G35", f"p0={p0},q0={q0}", "fd_sg_reverse", float(res["fd_sg_reverse_kl_grad"]), exp_rev, 1e-6
 
-    # 27. G38: SI-SDR positive scale invariance & AR-01 blind shortcut gate flip
+    # 36. G36: MGRD ATAR/shortcut closed-form ratios & DuplexPO critical-window zero outer gradient
+    if selected in (None, "G36"):
+        atar = g36.compute_atar_metrics([1.0, 1.0, 1.0, 0.0], [0.0, 0.0, 1.0, 0.0])
+        yield "G36", "3pos_2grounded_1short", "atar", float(atar["atar"]), 2.0 / 3.0, 1e-12
+        yield "G36", "3pos_2grounded_1short", "shortcut_rate", float(atar["shortcut_rate"]), 1.0 / 3.0, 1e-12
+        dup = g36.duplexpo_window_grad_mask(10, 3, 7, np.ones(10, dtype=np.float64), advantage=1.0)
+        yield "G36", "T=10,win=[3,7]", "n_active_frames", int(dup["n_active_frames"]), 7 - 3 + 1, 0.0
+        yield "G36", "T=10,win=[3,7]", "outer_grad_max", float(dup["non_critical_policy_grad_max_abs"]), 0.0, 1e-12
+
+    # 37. G37: C_llr(0)=1 bit, McAdams alpha=1 identity & zero-noise watermark BER=0
+    if selected in (None, "G37"):
+        cllr_zero = g37.compute_cllr(np.zeros(6, dtype=np.float64), np.zeros(6, dtype=np.float64))
+        yield "G37", "zero_llr_6v6", "cllr_bits", float(cllr_zero), 1.0, 1e-12
+        lpc = np.array([1.0, -0.7, 0.45, -0.15], dtype=np.float64)
+        mc_id = g37.mcadams_pole_warp(lpc, alpha=1.0)
+        yield "G37", "mcadams_alpha=1.0", "identity_err", float(np.max(np.abs(np.asarray(mc_id["warped_coeffs"]) - lpc))), 0.0, 1e-12
+        wm = g37.embed_extract_watermark_ber(
+            np.zeros(128, dtype=np.float64), [1, 0, 1, 1, 0, 0, 1, 0], strength=0.3, seed=202637, noise_std=0.0
+        )
+        yield "G37", "8bit_clean", "ber", float(wm["ber"]), 0.0, 1e-12
+
+    # 38. G38: SI-SDR positive scale invariance & AR-01 blind shortcut gate flip
     if selected in (None, "G38"):
         ref = np.array([2.0, 0.0, -2.0, 0.0], dtype=np.float64)
         est = np.array([4.0, 2.0, -4.0, -2.0], dtype=np.float64)

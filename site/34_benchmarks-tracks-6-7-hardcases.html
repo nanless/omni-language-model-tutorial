@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -388,10 +388,10 @@ $$</p>
 <li><strong>从棚录到野外对抗的三代演进 —— <code>ASVspoof 2019 (B110)</code> → <code>ASVspoof 2021 (B111)</code> → <code>ASVspoof 5 (B71)</code></strong>：<code>ASVspoof 2019</code>（<code>arXiv:1911.01601</code>）完成了洁净棚录逻辑接入与物理重放的基础奠基，但已严重饱和；<code>ASVspoof 2021</code>（<code>arXiv:2109.00537</code>）引入真实电话信道与超 <code>60</code> 万条有损编解码重压数据（DF 轨），首次暴露有损压缩会让棚录检测器 EER 暴涨 <code>5～10×</code>；<strong><code>ASVspoof 5</code></strong>（<code>B71</code>，<code>arXiv:2601.03944</code>，<code>53</code> 支参赛队，许可 <code>[非商红灯]</code>，商用训练须严格隔离）则把重心推向大规模众包野外录音、对抗样本与编解码混合欺骗，并将<strong>独立最小检测代价（<code>minDCF</code>，Track 1）与声纹联合最小串联代价（<code>min a-DCF</code>，Track 2）确立为主排名指标</strong>（<code>[T1]</code> 核心骨架），明确不再以单一 <code>EER</code> 作为主榜标准：</li>
 </ol>
 <p id="eq-34-3" class="equation-anchor">$$
-\beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}}, \qquad \mathrm{minDCF} = \min_{\tau}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\tau) + P_{\mathrm{fa}}(\tau)}{\min(\beta_{\mathrm{dcf}}, 1)}
+\beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}}, \qquad \mathrm{minDCF} = \min_{\theta}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\theta) + P_{\mathrm{fa}}(\theta)}{\min(\beta_{\mathrm{dcf}}, 1)}
 \tag{34-3}
 $$</p>
-<p>其中 $C_{\mathrm{miss}}$ 为误拒真人代价，$C_{\mathrm{fa}}$ 为误放伪造语音代价，$\pi_{\mathrm{spf}} \in (0, 1)$ 为线上欺骗先验概率，$\beta_{\mathrm{dcf}}$ 为先验与罚金折算后的等效错判权重比，分母 $\min(\beta_{\mathrm{dcf}}, 1)$ 将全拒或全放两类摆烂基线归一化为 <code>1.0</code>，$P_{\mathrm{miss}}(\tau)$ 与 $P_{\mathrm{fa}}(\tau)$ 分别为阈值 $\tau$ 下的漏拒真人率与误放假声率。</p>
+<p>其中 $C_{\mathrm{miss}}$ 为误拒真人代价，$C_{\mathrm{fa}}$ 为误放伪造语音代价，$\pi_{\mathrm{spf}} \in (0, 1)$ 为线上欺骗先验概率，$\beta_{\mathrm{dcf}}$ 为先验与罚金折算后的等效错判权重比，分母 $\min(\beta_{\mathrm{dcf}}, 1)$ 将全拒或全放两类摆烂基线归一化为 <code>1.0</code>，$P_{\mathrm{miss}}(\theta)$ 与 $P_{\mathrm{fa}}(\theta)$ 分别为阈值 $\theta$ 下的漏拒真人率与误放假声率。</p>
 <p>口算验证 <code>ASVspoof 5</code> 规范设定（与第 28 章式 <code>(28-5)</code> 及 <code>G37</code> 内核完全同口径）：取 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$、低欺骗先验 $\pi_{\mathrm{spf}} = 0.05$，立刻算得 $\beta_{\mathrm{dcf}} = (1 \times 0.95) / (10 \times 0.05) = \mathbf{1.90}$、分母 $\min(1.90, 1) = 1$；尽管单次误放骗子罚金是误拒真人的 <code>10</code> 倍，但 <code>95%</code> 流量是合法真人（先验比 <code>19:1</code> 压倒代价比），使等效权重 <code>1.90</code> 落在 $P_{\mathrm{miss}}$ 上。若某阈值下 $P_{\mathrm{miss}} = 0.04$、$P_{\mathrm{fa}} = 0.05$，则归一化代价 $\mathrm{DCF} = 1.90 \times 0.04 + 0.05 = \mathbf{0.126}$；一旦检测器只在对称 <code>EER</code> 点选阈值而不按先验与罚金联合加权，线上整体期望业务损失将被明显扭曲。</p>
 <ol start="2">
 <li><strong>毫秒级局部篡改定位 —— <code>PartialSpoof</code>（<code>B72</code>，<code>arXiv:2104.02518</code> / <code>arXiv:2204.05177</code>，许可 <code>[条件黄灯]</code>）</strong>：专门拦截“真声夹假词”的局部拼接伪造——例如一段 <code>3.42 s</code> 录音里仅篡改了 <code>740 ms</code> 的金额数字，整段池化模型因 <code>78%</code> 真帧稀释直接放行。评测 <code>PartialSpoof</code> 必须标明时间分辨率粒度（整句级 vs 帧级/段级 <code>20 ms～160 ms</code>），不可把整句 EER 与段级 EER 混写。</li>
@@ -801,10 +801,10 @@ $$</p>
 <li><strong>单卡实时并发与 <code>RTF</code> 容量核算（<code>[T2]</code> 工程算账）</strong>：遵循全书评测红线三，实时率必须按<strong>新增帧移时长（Hop）</strong>归一化，并与单卡显存潮汐利用率联立核算：</li>
 </ol>
 <p id="eq-34-7" class="equation-anchor">$$
-\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{T_{\mathrm{hop}}}, \qquad C_{\max} = \min\!\left(\left\lfloor \frac{\eta_{\mathrm{util}}}{\mathrm{RTF}_{\mathrm{hop}}} \right\rfloor,\;\left\lfloor \frac{V_{\mathrm{total}} - V_{\mathrm{weights}}}{V_{\mathrm{kv+act}}} \right\rfloor\right)
+\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{D_{\mathrm{hop}}}, \qquad C_{\max} = \min\!\left(\left\lfloor \frac{\eta_{\mathrm{util}}}{\mathrm{RTF}_{\mathrm{hop}}} \right\rfloor,\;\left\lfloor \frac{V_{\mathrm{total}} - V_{\mathrm{weights}}}{V_{\mathrm{kv+act}}} \right\rfloor\right)
 \tag{34-7}
 $$</p>
-<p>其中 $T_{\mathrm{compute}}$ 为单次增量前向计算耗时，$T_{\mathrm{hop}}$ 为单步新增音频帧移时长（如 <code>80 ms</code>），$\eta_{\mathrm{util}} \in (0, 1)$ 为保证尾延迟不雪崩的峰值算力安全利用率（线上实时语音常取 <code>0.35</code>～<code>0.50</code>），$V_{\mathrm{total}}$ 为单卡可用显存（如 <code>1×A800</code> 为 <code>80 GiB</code>），$V_{\mathrm{weights}}$ 为模型权重与框架常驻显存，$V_{\mathrm{kv+act}}$ 为单路活跃会话的 KV Cache 与激活缓冲占用。</p>
+<p>其中 $T_{\mathrm{compute}}$ 为单次增量前向计算耗时，$D_{\mathrm{hop}}$ 为单步新增音频帧移时长（如 <code>80 ms</code>），$\eta_{\mathrm{util}} \in (0, 1)$ 为保证尾延迟不雪崩的峰值算力安全利用率（线上实时语音常取 <code>0.35</code>～<code>0.50</code>），$V_{\mathrm{total}}$ 为单卡可用显存（如 <code>1×A800</code> 为 <code>80 GiB</code>），$V_{\mathrm{weights}}$ 为模型权重与框架常驻显存，$V_{\mathrm{kv+act}}$ 为单路活跃会话的 KV Cache 与激活缓冲占用。</p>
 <p>做一组纯口算即可看清容量上限：设某流式模型在 <code>A800 sm_80 BF16</code> 下每步处理 <code>80 ms</code> 音频耗时 <code>4 ms</code>（$\mathrm{RTF}_{\mathrm{hop}} = 0.05$），按 $\eta_{\mathrm{util}} = 0.40$ 计算算力上限为 $\lfloor 0.40 / 0.05 \rfloor = 8$ 路；若权重占 <code>32 GiB</code>、每路会话占 <code>4 GiB</code>，显存上限为 $\lfloor (80 - 32) / 4 \rfloor = 12$ 路；两项取较小值，单卡安全并发容量锁定为 <strong><code>8</code> 路</strong>，防止把离线批处理吞吐错当线上并发能力。</p>
 <h3 id="sec-34-5-2">34.5.2 <code>Case-07</code> 综合选型七步闭环流程表（衔接 Layer-4 生态年鉴）</h3>
 <p>综合七大赛道与 <code>65</code> 个精讲基准，工程团队在为新产品拍板架构与模型底座时，应按以下<strong>七步选型闭环流程</strong>逐关推进。为严守 Layer-1 纸书与 Layer-4 活体生态的四层半衰期物理隔离，下表锁定永恒的方法论流程与硬门禁，所有随季度变动的实时模型榜、商用 API 报价、自建盈亏平衡点与退市日历均指向独立 Layer-4 文档：<a href="ecosystem/quarterly-selection.html"><strong>季度全赛道选型与四层合规指南</strong></a> 与 <a href="ecosystem/pricing-and-tco.html"><strong>商业 API 报价与自建 TCO 核算</strong></a>。</p>
@@ -1095,7 +1095,7 @@ $$</p>
 <hr />
 <h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
 <ol>
-<li><strong>音频安全、越狱防护与跨模态幻觉</strong>：Peng, Z. et al. (2025), <em>JALMBench</em> (<code>arXiv:2505.17568</code>); Shen, X. et al. (2024), <em>VoiceJailbreak</em> (<code>arXiv:2405.19103</code>); Kang, S. et al. (2026), <em>AudioSafetyBench &amp; AudioGuard</em> (<code>arXiv:2604.08867</code>); Yang, X. et al. (2025), <em>SACRED-Bench &amp; SALMONN-Guard</em> (<code>arXiv:2511.10222</code>); <em>AJailBench</em> (<code>arXiv:2505.15406</code>); <em>Omni-SafetyBench</em> (<code>arXiv:2508.07173</code>); <em>AudioTrust</em> (<code>arXiv:2505.16211</code>); <em>AudioJailbreak OTA</em> (<code>arXiv:2505.14103</code>); <em>Audio-Hallucination POPE</em> (<code>arXiv:2406.08402</code>); <em>AVHBench</em> (<code>arXiv:2410.18325</code>); <em>CMM</em> (<code>arXiv:2410.12787</code>); <em>MISHAP-Bench</em> (<code>arXiv:2609.33893</code>); <em>SHALLOW</em> (<code>arXiv:2510.16567</code>); <em>SVHalluc</em> (<code>arXiv:2606.02642</code>).</li>
+<li><strong>音频安全、越狱防护与跨模态幻觉</strong>：Peng, Z. et al. (2025), <em>JALMBench</em> (<code>arXiv:2505.17568</code>); Shen, X. et al. (2024), <em>VoiceJailbreak</em> (<code>arXiv:2405.19103</code>); Kang, S. et al. (2026), <em>AudioSafetyBench &amp; AudioGuard</em> (<code>arXiv:2604.08867</code>); Yang, Y. et al. (2025), <em>SACRED-Bench &amp; SALMONN-Guard</em> (<code>arXiv:2511.10222</code>); <em>AJailBench</em> (<code>arXiv:2505.15406</code>); <em>Omni-SafetyBench</em> (<code>arXiv:2508.07173</code>); <em>AudioTrust</em> (<code>arXiv:2505.16211</code>); <em>AudioJailbreak OTA</em> (<code>arXiv:2505.14103</code>); <em>Audio-Hallucination POPE</em> (<code>arXiv:2406.08402</code>); <em>AVHBench</em> (<code>arXiv:2410.18325</code>); <em>CMM</em> (<code>arXiv:2410.12787</code>); <em>MISHAP-Bench</em> (<code>arXiv:2609.33893</code>); <em>SHALLOW</em> (<code>arXiv:2510.16567</code>); <em>SVHalluc</em> (<code>arXiv:2606.02642</code>).</li>
 <li><strong>深度伪造检测、局部篡改定位、主动水印与隐私匿名</strong>：Wang, X. et al. (2024, 2026), <em>ASVspoof 5</em> (<code>arXiv:2408.08739</code>, <code>arXiv:2601.03944</code>); <em>ASVspoof 2019 &amp; 2021</em> (<code>arXiv:1911.01601</code>, <code>arXiv:2109.00537</code>); Zhang, L. et al. (2021, 2022), <em>PartialSpoof</em> (<code>arXiv:2104.02518</code>, <code>arXiv:2204.05177</code>); <em>In-The-Wild</em> (<code>arXiv:2203.16263</code>); <em>CodecFake+</em> (<code>arXiv:2501.08238</code>); <em>DFADD</em> (<code>arXiv:2409.08731</code>); <em>WildSpoof Challenge</em> (<code>arXiv:2508.16858</code>); <em>SpoofCeleb</em> (<code>arXiv:2409.17285</code>); <em>MLAAD</em> (<code>arXiv:2401.09512</code>); <em>AudioSeal</em> (<code>arXiv:2401.17264</code>); <em>VoicePrivacy Challenge</em> (<code>arXiv:2601.11846</code>).</li>
 <li><strong>语音合成、零样本克隆、编解码器、增强与统一评测套件</strong>：Anastassiou, P. et al. (2024), <em>SEED-TTS-Eval</em> (<code>arXiv:2406.02430</code>); Minixhofer, C. et al. (2025), <em>TTSDS &amp; TTSDS2</em> (<code>arXiv:2506.19441</code>); <em>CV3-Eval</em> (<code>arXiv:2505.17589</code>); <em>URGENT Challenge</em> (<code>arXiv:2601.13531</code>); <em>Codec-SUPERB</em> (<code>arXiv:2402.13071</code>); <em>VERSA</em> (<code>arXiv:2412.17667</code>); <em>EmergentTTS-Eval</em> (<code>arXiv:2505.23009</code>); <em>InstructTTSEval</em> (<code>arXiv:2506.16381</code>); <em>Audiobox-Aesthetics</em> (<code>arXiv:2502.05139</code>); <em>Movie Gen Audio &amp; MMAudio</em> (<code>arXiv:2410.13720</code>, <code>arXiv:2412.15322</code>); <em>VoiceMOS</em> (<code>arXiv:2203.11389</code>); <em>SDX / BSSEval v4</em> (<code>arXiv:2407.07275</code>).</li>
 </ol>
@@ -1103,7 +1103,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="33_benchmarks-tracks-3-5-cases.html">← 第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析</a><a href="35_elective-modern-acoustic-generation.html">第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

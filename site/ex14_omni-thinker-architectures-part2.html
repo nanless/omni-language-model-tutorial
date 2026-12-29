@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -569,14 +569,14 @@ $$</p>
 <p><strong>题型与难度</strong>：显存容量建模 · ★★★★（Tier 4）｜<strong>CLI</strong>：<code>python3 scripts/omni_lab.py run V3-E14-11 --trace</code></p>
 <p><strong>题干</strong>：对 48 层、4 KV 头、解耦 <code>head_dim = 128</code>（BF16）主干，核算单 token KV 字节数、<code>10 min</code> 纯音频（<code>12.5 Hz</code>）KV 显存，以及叠加 <code>2 fps × 256</code> 视频后的总 KV 与膨胀倍率。</p>
 <p id="eq-S14-11" class="equation-anchor">$$
-B_{\mathrm{tok}} = 2 L H_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
+B_{\mathrm{tok}} = 2 L n_{\mathrm{kv}} d_{\mathrm{head}} b, \qquad M_{\mathrm{tot}} = \bigl(f_a D + f_v K_v D\bigr) B_{\mathrm{tok}} \tag{S14-11}
 $$</p>
-<p>式中，$B_{\mathrm{tok}}$ 为单 token KV 字节数，$M_{\mathrm{tot}}$ 为总 KV 显存，$L = 48, H_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ 为层数、键值头、头维与字节数，$f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ 为音视频速率与时长。</p>
+<p>式中，$B_{\mathrm{tok}}$ 为单 token KV 字节数，$M_{\mathrm{tot}}$ 为总 KV 显存，$L = 48, n_{\mathrm{kv}} = 4, d_{\mathrm{head}} = 128, b = 2\ \mathrm{B}$ 为层数、键值头、头维与字节数，$f_a = 12.5\ \mathrm{Hz}, f_v = 2\ \mathrm{fps}, K_v = 256, D = 600\ \mathrm{s}$ 为音视频速率与时长。</p>
 <details class="tutorial-disclosure">
 <summary>展开详解与数值验算</summary>
 <p>单 token 占 <strong><code>98,304 B</code></strong>（<code>96 KiB</code>）；<code>10 min</code> 纯音 <code>7,500</code> token 仅占 <strong><code>703.125 MiB</code></strong>；叠加 <code>307,200</code> 视频 token 后总 KV 飙升至 <strong><code>28.8116 GiB</code></strong>，膨胀 <strong><code>41.96×</code></strong>。</p>
 </details>
-<p><strong>易错点</strong>：忽视解耦声明的 <code>head_dim = 128</code> 而盲算 <code>hidden_size / H_q = 64</code>，把真实 KV 缓存足足低估一半。</p>
+<p><strong>易错点</strong>：忽视解耦声明的 <code>head_dim = 128</code> 而盲算 <code>hidden_size / n_h = 64</code>，把真实 KV 缓存足足低估一半。</p>
 <hr />
 <h2 id="h2-正文章尾思考题补充点拨">正文章尾思考题补充点拨</h2>
 <details class="tutorial-disclosure">
@@ -594,7 +594,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex13_omni-thinker-architectures-part1.html">← 独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

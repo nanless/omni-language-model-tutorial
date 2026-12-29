@@ -167,7 +167,7 @@ $$
 
 **题型**：T2 推导 · 配置标本核验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E07-07 --trace`
 
-**题干**：核验 [`16_qwen3_asr_1_7b_config.json`](../assets/configs/specimens/16_qwen3_asr_1_7b_config.json) 中 AuT 音频编码器层数与维度、Thinker LLM 层数与词表规模、声明支持语种数及 GQA 组倍率 $G_{\mathrm{GQA}} = H_q / H_{kv}$。
+**题干**：核验 [`16_qwen3_asr_1_7b_config.json`](../assets/configs/specimens/16_qwen3_asr_1_7b_config.json) 中 AuT 音频编码器层数与维度、Thinker LLM 层数与词表规模、声明支持语种数及 GQA 组倍率 $G_{\mathrm{GQA}} = n_h / n_{\mathrm{kv}}$。
 
 <details><summary>参考解答与数值验算</summary>
 

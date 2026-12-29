@@ -194,12 +194,12 @@ Here, $N_{\mathrm{win}} = 400$ denotes the initial STFT window length, $H = 160$
 **Problem**: Suppose `200` mid-utterance stuttering silent blocks follow a log-normal distribution $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$ in milliseconds (median ~`854 ms`). Compute theoretical cutoff probabilities at fixed `600 ms` and `1,800 ms` thresholds. Then apply dynamic hangover with $T_{\mathrm{base}} = 600\ \mathrm{ms}$, $\Delta T_{\max} = 1{,}400\ \mathrm{ms}$, and $\alpha_{\mathrm{sed}} = 0.5$ to check simulated cutoff rates and hangover durations for mid-utterance blocks ($p_{\mathrm{cont}} \in [0.68, 0.96], s_{\mathrm{disf}} \in [0.55, 0.95]$) versus fluent turn ends ($p_{\mathrm{cont}} = 0.05, s_{\mathrm{disf}} = 0$).
 
 $$
-P(T_{\mathrm{block}} > \tau) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\tau - \mu}{\sigma\sqrt{2}}\right), \qquad
+P(T_{\mathrm{block}} > \theta_{\mathrm{blk}}) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\theta_{\mathrm{blk}} - \mu}{\sigma\sqrt{2}}\right), \qquad
 T_{\mathrm{hang}} = T_{\mathrm{base}} + \Delta T_{\max}\!\left(p_{\mathrm{cont}} + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\right)
 \tag{S3-4}
 $$
 
-Here, $\mu = 6.75$ and $\sigma = 0.45$ denote the log-duration parameters, $p_{\mathrm{cont}}$ denotes semantic continuation probability, and $s_{\mathrm{disf}}$ denotes the disfluency-block score (with the total hangover capped at $T_{\mathrm{base}} + \Delta T_{\max}$).
+Here, $\theta_{\mathrm{blk}}$ denotes the silent-block cutoff threshold, $\mu = 6.75$ and $\sigma = 0.45$ denote the log-duration parameters, $p_{\mathrm{cont}}$ denotes semantic continuation probability, and $s_{\mathrm{disf}}$ denotes the disfluency-block score (with the total hangover capped at $T_{\mathrm{base}} + \Delta T_{\max}$).
 
 <details><summary>Show reference solution and numerical check</summary>
 

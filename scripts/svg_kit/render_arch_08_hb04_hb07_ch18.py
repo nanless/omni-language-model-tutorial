@@ -254,14 +254,14 @@ def _draw_band_container(
 
 
 # ---------------------------------------------------------------------------
-# ARCH-43: HB-06 §1 Full-Stack Audio Eval & 268-Repo 4-Layer License Gate
+# ARCH-43: HB-06 §1 Full-Stack Audio Eval & 278-Repo 4-Layer License Gate
 # Limits: H_zh <= 600, H_en <= 700
 # ---------------------------------------------------------------------------
 
 def render_arch43_eval_license_gate(lang: str = "zh") -> tuple[str, ArchSvgCanvas]:
     title = T(
-        "全栈音频评测防污染流水线与 268 仓四层许可门禁（HB-06）",
-        "Full-Stack Audio Evaluation Pipeline & 268-Repo 4-Layer License Gate (HB-06)",
+        "全栈音频评测防污染流水线与 278 仓四层许可门禁（HB-06）",
+        "Full-Stack Audio Evaluation Pipeline & 278-Repo 4-Layer License Gate (HB-06)",
     )
     subtitle = T(
         "上栏：八要素同口径防污染评测底座与 SIM-o/SIM-r 共偏核验；下栏：代码、权重、上游数据与运行时依赖四层商用拦截闸门",
@@ -363,7 +363,7 @@ def render_arch43_eval_license_gate(lang: str = "zh") -> tuple[str, ArchSvgCanva
             "accent_red",
             T("L01-L29 审计红线闸", "L01-L29 Audit Gate"),
             [
-                T("268 锁定仓全量 SBOM 逐层落盘", "268-repo full SBOM per-layer audit"),
+                T("278 锁定仓全量 SBOM（210 启用 / 68 隔离）", "278-repo SBOM (210 active / 68 isolated)"),
                 T("四层全绿放行；任一违规即阻断", "4x green to ship; any hit blocks"),
             ],
             T("Fail-Closed", "Fail-Closed"),
@@ -460,7 +460,7 @@ def render_arch43_eval_license_gate(lang: str = "zh") -> tuple[str, ArchSvgCanva
         y_cur,
         avail_w,
         band2_h,
-        title=T("下栏 · 268 仓四层开源许可拦截闸门（L01-L29 高危陷阱全检）", "Bottom Band: 268-Repo 4-Layer Open-Source License Gate (L01-L29 Trap Audit)"),
+        title=T("下栏 · 278 仓四层开源许可拦截闸门（210 默认启用 / 68 隔离，L01-L29 全检）", "Bottom Band: 278-Repo 4-Layer License Gate (210 Active / 68 Isolated, L01-L29)"),
         role="accent_red",
         lang=lang,
         right_badge=T("HB-06 §3.3 L01-L29", "HB-06 Sec 3.3 L01-L29"),

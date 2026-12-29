@@ -160,7 +160,7 @@ Here, $\tilde{L}$ denotes the number of emitted tokens and $a_{\mathrm{rem}} \in
 - **Type / Difficulty**: Long-audio system accounting (`T4` System)
 - **Replay command**: `python3 scripts/omni_lab.py run E02-16 --trace`
 
-**Problem**: A `10 min` (`600 s`) clip passes through a `50 Hz` SSL encoder alongside $L_{\mathrm{txt}} = 128$ text tokens into a `32`-layer GQA LLM ($H_{\mathrm{kv}} = 8, d_h = 128$, FP16, `128 KiB = 0.125 MiB` KV per token). Compare audio token counts, attention-pair reduction ratios, and backbone self-attention KV VRAM (`MiB`) across raw `50 Hz`, `4×` MLP (`12.5 Hz`), windowed Q-Former (`W=17, N_q=1`), and external gated cross-attention (`12.5 Hz`).
+**Problem**: A `10 min` (`600 s`) clip passes through a `50 Hz` SSL encoder alongside $L_{\mathrm{txt}} = 128$ text tokens into a `32`-layer GQA LLM ($n_{\mathrm{kv}} = 8, d_k = 128$, FP16, `128 KiB = 0.125 MiB` KV per token). Compare audio token counts, attention-pair reduction ratios, and backbone self-attention KV VRAM (`MiB`) across raw `50 Hz`, `4×` MLP (`12.5 Hz`), windowed Q-Former (`W=17, N_q=1`), and external gated cross-attention (`12.5 Hz`).
 
 <details><summary>Show reference solution and numerical check</summary>
 

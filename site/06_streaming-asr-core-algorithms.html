@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 6 章 · 流式语音识别核心算法与解码引擎 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -243,9 +243,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -541,6 +541,8 @@ $$</p>
 <p><strong>RNN 换能器（RNN-T，<code>arXiv:1211.3711</code>）</strong>由三块积木构成：① <strong>转录网络（Encoder）</strong>把声学特征编成 $\mathbf{h}_t$（$t = 1, \dots, T$）；② <strong>预测网络（Predictor）</strong>类似一个只看历史已吐非空白文字的轻型语言模型，维护状态 $\mathbf{g}_u$（$u = 0, \dots, U$）；③ <strong>联合网络（Joiner）</strong>把任意声学帧 $\mathbf{h}_t$ 与任意文本状态 $\mathbf{g}_u$ 广播相加、过非线性激活后投影到扩充词表（含 <code>&lt;blank&gt;</code>），给出格点 $(t, u)$ 上的转移概率分布。</p>
 <figure id="fig-svg_v3_v1_07_ctc_rnnt_tdt_lattice" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg" title="点击查看原尺寸图"><img alt="图 6-SVG-2 一维 CTC 路径折叠、二维 RNN-T 格点流与 TDT 斜弧跳步解码全景对照" src="../figures/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg" /></a><figcaption>图 6-SVG-2 一维 CTC 路径折叠、二维 RNN-T 格点流与 TDT 斜弧跳步解码全景对照</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-svg_v3_v1_07_ctc_rnnt_tdt_lattice">图 6-SVG-2</a> 并排展示一维 CTC 折叠、二维 RNN-T 格点（横走 <code>&lt;blank&gt;</code> 消费帧、竖走实字推进文本）与 TDT 斜弧跳步的几何结构与步数差异。</em></p>
+<figure id="fig-svg_ch04_ctc_rnnt_grid" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch04_ctc_rnnt_grid.svg" title="点击查看原尺寸图"><img alt="图 6-SVG-3 语音识别对齐几何演进细节：1D CTC 空白分隔防塌缩、2D RNN-T 正交单步格点与 TDT 斜向跨帧跳步" src="../figures/svg/svg_ch04_ctc_rnnt_grid.svg" /></a><figcaption>图 6-SVG-3 语音识别对齐几何演进细节：1D CTC 空白分隔防塌缩、2D RNN-T 正交单步格点与 TDT 斜向跨帧跳步</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch04_ctc_rnnt_grid">图 6-SVG-3</a> 从具体路径算例拆解三种范式的拓扑演化：左栏对比 <code>"book"</code>（有 $\varnothing$ 隔开双写字母）与误塌缩为 <code>"bok"</code> 的 1D 序列限制（总步数 $T$）；中栏标出 2D RNN-T 格点仅允许右移空白与上移吐字的正交步进（总步数 $T + U$）；右栏展示 TDT 联合预测时长 $d$ 沿斜弧跨帧跳过静音与长元音，在同格点上把解码步数由 7 步压至 3 步。</em></p>
 <p>在二维 $(t, u)$ 格点上，从左下角起点 $(1, 0)$ 出发，向右走一步代表吐 <code>&lt;blank&gt;</code> 消费当前帧（$t \to t+1$，概率记为 $\varnothing(t, u)$），向上走一步代表吐出下一个目标字 $y_{u+1}$ 但停在当前声学帧（$u \to u+1$，概率记为 $y(t, u)$）。由于允许在单帧内连续竖直吐字，RNN-T 彻底解除了 CTC 的 $U \le T$ 约束。注意与 CTC 的口径细微差别：<strong>RNN-T 的前向变量 $\alpha(t, u)$ 定义为“抵达节点 $(t, u)$、尚未发出本格转移”的总概率</strong>，因此抵达右上角 $(T, U)$ 后必须再乘一次退出空白 $\varnothing(T, U)$ 才算完整结束整句：</p>
 <p id="eq-6-6" class="equation-anchor">$$
 \begin{aligned}
@@ -921,7 +923,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="05_self-supervised-speech-audio-ssl.html">← 第 5 章 · 八类自监督语音与通用音频表征学习</a><a href="07_flagship-asr-architectures.html">第 7 章 · 主流语音识别架构剖析与前沿演进 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

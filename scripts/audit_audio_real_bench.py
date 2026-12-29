@@ -81,6 +81,23 @@ CORE_REQUIRED_FIELDS: tuple[str, ...] = (
     "export_gain",
 )
 
+COVERAGE_SEARCH_GLOBS: tuple[str, ...] = (
+    "chapters/*.md",
+    "chapters_en/*.md",
+    "exercises/*.md",
+    "exercises_en/*.md",
+    "codes/chapters/ch00/research/*.md",
+    "codes/chapters/ch00/research_en/*.md",
+    "docs/*.md",
+    "docs/extensions/*.md",
+    "ecosystem/*.md",
+    "assets/readme/lab/*.html",
+    "assets/readme/lab/*.js",
+    "assets/readme/lab/*.md",
+    "scripts/course_home/*.html",
+    "scripts/course_home_en/*.html",
+)
+
 
 def _is_strict_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
@@ -204,6 +221,59 @@ def _extract_peaks_map(peaks_doc: dict[str, Any]) -> tuple[dict[str, Any] | None
                 return val, None
             return None, f"audio_peaks_opus.json `{key}` must be a JSON object"
     return None, "audio_peaks_opus.json must contain a `peaks` (or `files`) JSON object"
+
+
+def check_real_bench_coverage(
+    root: Path,
+    clips: list[Any],
+    errors: list[str],
+) -> tuple[bool, int, int]:
+    """Read-only coverage check: every registered .ogg clip must be referenced at least once
+    in tutorial prose or offline browser tools (0 orphans).
+
+    Skips gracefully on minimal synthetic audio-only test fixtures lacking prose/lab dirs.
+    Returns (coverage_checked, referenced_count, orphan_count).
+    """
+    source_files: list[Path] = []
+    seen: set[Path] = set()
+    for pat in COVERAGE_SEARCH_GLOBS:
+        for p in sorted(root.glob(pat)):
+            rp = p.resolve()
+            if p.is_file() and rp not in seen:
+                seen.add(rp)
+                source_files.append(p)
+
+    is_main_repo = root.resolve() == ROOT.resolve()
+    if not source_files and not is_main_repo:
+        return False, 0, 0
+
+    corpus_parts: list[str] = []
+    for p in source_files:
+        try:
+            corpus_parts.append(p.read_text(encoding="utf-8", errors="ignore"))
+        except OSError:
+            continue
+    corpus = "\n".join(corpus_parts)
+
+    referenced = 0
+    orphans = 0
+    for idx, entry in enumerate(clips):
+        if not isinstance(entry, dict):
+            continue
+        cid = str(entry.get("id", f"<idx:{idx}>"))
+        rel_path = entry.get("path")
+        if not isinstance(rel_path, str) or not rel_path.strip():
+            continue
+        basename = Path(rel_path).name
+        if rel_path in corpus or basename in corpus:
+            referenced += 1
+        else:
+            orphans += 1
+            errors.append(
+                f"{cid}: orphan real_bench Opus clip ({rel_path}) is not referenced "
+                f"in any tutorial prose or browser lab tool (0 orphans required)"
+            )
+    return True, referenced, orphans
 
 
 def audit_audio_real_bench(
@@ -443,11 +513,19 @@ def audit_audio_real_bench(
                 f"per-file peak normalization / loudnorm is forbidden; values: {detail})"
             )
 
+    # Gate (6) Prose & browser-tool reference coverage (120/120, 0 orphans)
+    coverage_checked, referenced_clips, orphan_clips = check_real_bench_coverage(
+        root, clips, errors
+    )
+
     return {
         "passed": len(errors) == 0,
         "scaffold_empty": False,
         "total_clips": len(clips),
         "groups_checked": len(group_gains),
+        "coverage_checked": coverage_checked,
+        "referenced_clips": referenced_clips,
+        "orphan_clips": orphan_clips,
         "error_count": len(errors),
         "errors": errors,
     }
@@ -510,9 +588,14 @@ def main(argv: list[str] | None = None) -> int:
     elif report["passed"] and report["scaffold_empty"]:
         print("[OK] 0 registered real_bench opus clips (Wave 0 scaffold)")
     elif report["passed"]:
+        cov_str = (
+            f", coverage={report['referenced_clips']}/{report['total_clips']}"
+            if report.get("coverage_checked")
+            else ""
+        )
         print(
             f"[OK] {report['total_clips']} real_bench opus clips verified across "
-            f"{report['groups_checked']} shared-gain group(s), 0 errors."
+            f"{report['groups_checked']} shared-gain group(s){cov_str}, 0 errors."
         )
     else:
         print(

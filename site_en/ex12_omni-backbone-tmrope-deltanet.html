@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -452,7 +452,7 @@ $$</p>
 <p><a id="e12-04"></a></p>
 <h3 id="h3-e12-04-3d-tmrope-16-24-24-orthogonal">E12-04: 3D TMRoPE <code>[16, 24, 24]</code> Orthogonality, 1D Collapse, and 3D Translation Invariance</h3>
 <p><strong>Type and Difficulty</strong>: Rotation Matrix Analysis and Stub Check · ★★★☆ (Tier 3, stub <code>E06-10</code>) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E06-10 --trace</code> | <strong>Stub Check</strong>: <code>python3 scripts/omni_lab.py check E06-10 --lang en</code></p>
-<p><strong>Problem</strong>: Apply <code>[16, 24, 24]</code> 3D rotations to a single-head vector of dimension $d_h = 128$. Verify the 1D RoPE(37) collapse error at <code>(37, 37, 37)</code>, the norm-preservation error, and the inner-product error after translating <code>(10, 2, 3)</code> and <code>(25, 5, 1)</code> jointly by <code>(+15, +4, +7)</code>.</p>
+<p><strong>Problem</strong>: Apply <code>[16, 24, 24]</code> 3D rotations to a single-head vector of dimension $d_k = 128$. Verify the 1D RoPE(37) collapse error at <code>(37, 37, 37)</code>, the norm-preservation error, and the inner-product error after translating <code>(10, 2, 3)</code> and <code>(25, 5, 1)</code> jointly by <code>(+15, +4, +7)</code>.</p>
 <p id="eq-S12-4" class="equation-anchor">$$
 \bigl(\mathbf{R}(\mathbf{p}_1 + \boldsymbol{\delta})\mathbf{q}\bigr)^\top \bigl(\mathbf{R}(\mathbf{p}_2 + \boldsymbol{\delta})\mathbf{k}\bigr) = \mathbf{q}^\top \mathbf{R}(\mathbf{p}_2 - \mathbf{p}_1)\mathbf{k} \tag{S12-4}
 $$</p>
@@ -480,11 +480,11 @@ $$</p>
 <p><a id="e12-06"></a></p>
 <h3 id="h3-e12-06-dual-system-thinker-talker-an">E12-06: Dual-System Thinker, Talker, and Streaming Encoder KV VRAM Ledger</h3>
 <p><strong>Type and Difficulty</strong>: Memory Capacity Accounting · ★★★☆ (Tier 3) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E06-12 --trace</code></p>
-<p><strong>Problem</strong>: Consider a single-stream BF16 deployment of Thinker (<code>48L</code>, $H_{\mathrm{kv}} = 4, d_h = 128$, <code>16 tok/s</code>), Talker (<code>24L</code>, $H_{\mathrm{kv}} = 4, d_h = 128$, <code>8 tok/s</code>), and AuT (<code>32L</code>, $H_{\mathrm{kv}} = 16, d_h = 80$, fixed <code>100</code>-frame sliding window). Compute total KV memory at <code>1</code>, <code>10</code>, and <code>60 min</code> plus the 60-minute component shares.</p>
+<p><strong>Problem</strong>: Consider a single-stream BF16 deployment of Thinker (<code>48L</code>, $n_{\mathrm{kv}} = 4, d_k = 128$, <code>16 tok/s</code>), Talker (<code>24L</code>, $n_{\mathrm{kv}} = 4, d_k = 128$, <code>8 tok/s</code>), and AuT (<code>32L</code>, $n_{\mathrm{kv}} = 16, d_k = 80$, fixed <code>100</code>-frame sliding window). Compute total KV memory at <code>1</code>, <code>10</code>, and <code>60 min</code> plus the 60-minute component shares.</p>
 <p id="eq-S12-6" class="equation-anchor">$$
-B_{\mathrm{tok}} = 2 L H_{\mathrm{kv}} d_h b, \qquad M_{\mathrm{KV}}(T) = \bigl(B_{\mathrm{tok}}^{\mathrm{th}} r_{\mathrm{th}} + B_{\mathrm{tok}}^{\mathrm{tk}} r_{\mathrm{tk}}\bigr) T + M_{\mathrm{enc}}^{\mathrm{win}} \tag{S12-6}
+B_{\mathrm{tok}} = 2 L n_{\mathrm{kv}} d_k b, \qquad \mathrm{VRAM}_{\mathrm{KV}}(T) = \bigl(B_{\mathrm{tok}}^{\mathrm{th}} r_{\mathrm{th}} + B_{\mathrm{tok}}^{\mathrm{tk}} r_{\mathrm{tk}}\bigr) T + M_{\mathrm{enc}}^{\mathrm{win}} \tag{S12-6}
 $$</p>
-<p>Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $L, H_{\mathrm{kv}}, d_h$ denote layer count, KV heads, and head dimension, $b = 2\ \mathrm{B}$ is BF16 width, $r_{\mathrm{th}}, r_{\mathrm{tk}}$ denote token rates, $T$ is duration, and $M_{\mathrm{enc}}^{\mathrm{win}}$ denotes the constant encoder sliding-window cache.</p>
+<p>Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $L, n_{\mathrm{kv}}, d_k$ denote layer count, KV heads, and head dimension, $b = 2\ \mathrm{B}$ is BF16 width, $r_{\mathrm{th}}, r_{\mathrm{tk}}$ denote token rates, $T$ is duration, and $M_{\mathrm{enc}}^{\mathrm{win}}$ denotes the constant encoder sliding-window cache.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Worked Solution and Numerical Verification</summary>
 <p>Thinker costs <code>96 KiB/tok</code> and Talker costs <code>48 KiB/tok</code> (<code>112.5 MiB/min</code> combined), while AuT stays fixed at <code>15.62 MiB</code>. Total KV memory reaches <strong><code>128.12 MiB</code></strong> (<code>1 min</code>), <strong><code>1,140.62 MiB</code></strong> (<code>10 min</code>), and <strong><code>6.6071 GiB</code></strong> (<code>60 min</code>, split <code>79.82% / 19.95% / 0.23%</code>). Weights occupy <code>65.7514 GiB</code>, leaving <code>14.2486 GiB</code> free on an 80 GiB GPU.</p>
@@ -508,7 +508,7 @@ $$</p>
 <p><a id="e12-08"></a></p>
 <h3 id="h3-e12-08-gated-deltanet-overwrite-iden">E12-08: Gated DeltaNet Overwrite Identity and 256k Hybrid Memory Savings</h3>
 <p><strong>Type and Difficulty</strong>: Derivation and Stub Check · ★★★★ (Tier 4, stub <code>E06-16</code>) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E06-16 --trace</code> | <strong>Stub Check</strong>: <code>python3 scripts/omni_lab.py check E06-16 --lang en</code></p>
-<p><strong>Problem</strong>: Verify equivalence of the two update forms at $\alpha_t = 0.9, \beta_t = 0.7$. Compare additive and DeltaNet readback errors when overwriting $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ with $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$ on unit key $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$. Then compute the <code>256k</code> VRAM reduction for a 48-layer ($H_{\mathrm{kv}} = 4, d_h = 128$, BF16) <code>3:1</code> hybrid (<code>12L</code> GQA + <code>36L</code> FP32 state).</p>
+<p><strong>Problem</strong>: Verify equivalence of the two update forms at $\alpha_t = 0.9, \beta_t = 0.7$. Compare additive and DeltaNet readback errors when overwriting $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ with $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$ on unit key $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$. Then compute the <code>256k</code> VRAM reduction for a 48-layer ($n_{\mathrm{kv}} = 4, d_k = 128$, BF16) <code>3:1</code> hybrid (<code>12L</code> GQA + <code>36L</code> FP32 state).</p>
 <p id="eq-S12-8" class="equation-anchor">$$
 \mathbf{S}_t = \alpha_t \mathbf{S}_{t-1}(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top = \alpha_t \mathbf{S}_{t-1} + \beta_t\bigl(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}\mathbf{k}_t\bigr)\mathbf{k}_t^\top \tag{S12-8}
 $$</p>
@@ -536,9 +536,9 @@ $$</p>
 <p><a id="e12-10"></a></p>
 <h3 id="h3-e12-10-interleaved-3d-tmrope-wavelen">E12-10: Interleaved 3D TMRoPE Wavelength Scales and Injective Multi-Turn Origins</h3>
 <p><strong>Type and Difficulty</strong>: Rotational Period Analysis · ★★★☆ (Tier 3) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E12-10 --trace</code></p>
-<p><strong>Problem</strong>: At $\theta_{\mathrm{base}} = 10^6$ and $d_h = 128$, compare the maximum temporal wavelength of contiguous <code>[16, 24, 24]</code> under Qwen2.5-Omni's <strong><code>25 Hz</code> (<code>0.04 s/tick</code>)</strong> clock against interleaved <code>[24, 20, 20]</code> at <strong><code>12.5 Hz</code> (<code>0.08 s/tick</code>)</strong> and <strong><code>13 Hz</code></strong>. Then compute the next-turn injective origin after maximum coordinates <code>(12, 8, 5)</code>.</p>
+<p><strong>Problem</strong>: At $\theta_{\mathrm{base}} = 10^6$ and $d_k = 128$, compare the maximum temporal wavelength of contiguous <code>[16, 24, 24]</code> under Qwen2.5-Omni's <strong><code>25 Hz</code> (<code>0.04 s/tick</code>)</strong> clock against interleaved <code>[24, 20, 20]</code> at <strong><code>12.5 Hz</code> (<code>0.08 s/tick</code>)</strong> and <strong><code>13 Hz</code></strong>. Then compute the next-turn injective origin after maximum coordinates <code>(12, 8, 5)</code>.</p>
 <p id="eq-S12-10" class="equation-anchor">$$
-\lambda_i = 2\pi \theta_{\mathrm{base}}^{2i/d_h}, \qquad T_{\max} = \frac{\lambda_{i_{\max}}}{f_r}, \qquad p_0^{(\mathrm{next})} = 1 + \max_{(t,h,w)}\max(t, h, w) \tag{S12-10}
+\lambda_i = 2\pi \theta_{\mathrm{base}}^{2i/d_k}, \qquad T_{\max} = \frac{\lambda_{i_{\max}}}{f_r}, \qquad p_0^{(\mathrm{next})} = 1 + \max_{(t,h,w)}\max(t, h, w) \tag{S12-10}
 $$</p>
 <p>Here, $\lambda_i$ denotes the step period of rotation pair $i$, $i_{\max}$ denotes the highest temporal pair index, $T_{\max}$ denotes the maximum wrap-free temporal span, $f_r$ denotes the clock tick rate, and $p_0^{(\mathrm{next})}$ denotes the shared next-turn origin across all three axes.</p>
 <details class="tutorial-disclosure tutorial-solution">
@@ -592,7 +592,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex11_paralinguistics-emotion-asa.html">← Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

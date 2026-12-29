@@ -10,7 +10,7 @@ description: >-
   exercises) and 16+16 capstones (exercises/capstones.md), 6-station
   codes/omni_mini/, 10 codes/recipes/, 18 micro-toys (codes/toys/toy01..18), 5
   workshops (28 smoke tests), scripts/omni_lab.py 8 subcommands, and
-  non-circular v3 numeric (913) and transfer (29 groups / 108 probes) oracles.
+  non-circular v3 numeric (926) and transfer (40 groups / 155 probes) oracles.
   Activate when editing kernels, exercises, micro-toys, omni_mini, recipes,
   workshops, or verification checks. Do not use for browser labs, figure
   layouts, or release packaging.
@@ -64,7 +64,7 @@ Every chapter and v3 exercise runner MUST satisfy all invariants:
 
 Never copy code output into expected test values or write self-comparing assertions:
 
-- **v3 independent numeric oracles (`scripts/exercise_numeric_checks_v3.py`)**: pins **913** hand-derived independent field checks across the 420 active textbook exercises (alongside compatibility coverage in `scripts/exercise_numeric_checks.py`). Derive every new expected value from closed-form math or independent reference formulas.
+- **v3 independent numeric oracles (`scripts/exercise_numeric_checks_v3.py`)**: pins **926** hand-derived independent field checks across the 420 active textbook exercises (alongside compatibility coverage in `scripts/exercise_numeric_checks.py`). Derive every new expected value from closed-form math or independent reference formulas.
 - **v3 transfer & alternate-input controls (`scripts/exercise_transfer_checks_v3.py`)**: verifies **29** exercise groups / **108** alternate-input and changed-condition probes (alongside `scripts/exercise_transfer_checks.py`) so kernels cannot pass by hardcoding worked-example constants.
 
 ## 4. Cross-Pipeline Blast Radius

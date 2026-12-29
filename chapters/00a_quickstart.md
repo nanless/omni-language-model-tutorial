@@ -187,7 +187,7 @@ print(f"SR={sr} Hz | ch={ch} | dur={len(mono)/sr:.2f} s | RMS={rms_dbfs:.2f} dBF
 
 设模型总参数量为 $P = P_B \times 10^9$（其中 $P_B$ 以“十亿参数 / B”为单位，例如 7B 模型取 $P_B = 7$）。以下四条式子依次给出 **`BF16` 推理快算**、**`INT4` 量化推理快算**、**轻量参数高效微调快算**以及**含 KV Cache、音频激活与系统余量的单卡精确推理总账**。
 
-**第一条：`BF16` 推理权重与单路快算（`2.2 P_B` 口径）**
+#### 第一条：`BF16` 推理权重与单路快算（`2.2 P_B` 口径）
 
 $$
 M_{\mathrm{wt,bf16}} = \frac{16\,P}{8 \times 2^{30}} \approx 1.86\,P_B\ \mathrm{GiB}, \qquad
@@ -196,7 +196,7 @@ $$
 
 其中 $P$ 为模型总参数量，$P_B = P / 10^9$ 为以十亿计的参数规模，$M_{\mathrm{wt,bf16}}$ 为 `BF16`（每参数 `16 bit` 即 `2` 字节）纯权重二进制显存占用，$M_{\mathrm{bf16}}$ 为加上约 `18%～20%` 音频前端与运行开销后的单路推理速算值。代入 7B 模型（$P_B = 7$）：纯 `BF16` 权重为 **`13.04 GiB`**（已经超过 `12 GB` 档显卡），按 `2.2 P_B` 速算约 **`15.4 GiB`**（下表计入长上下文 KV 与完整 1.2× 安全余量后精确为 **`16.00 GiB`**），需要 `24 GB` 档或更大显存。
 
-**第二条：`INT4` 量化推理权重与单路快算（`0.7 P_B` 口径）**
+#### 第二条：`INT4` 量化推理权重与单路快算（`0.7 P_B` 口径）
 
 $$
 M_{\mathrm{wt,int4}} = \frac{4\,P}{8 \times 2^{30}} \approx 0.47\,P_B\ \mathrm{GiB}, \qquad
@@ -205,7 +205,7 @@ $$
 
 其中 $M_{\mathrm{wt,int4}}$ 为 4 比特整数量化（每参数 `4 bit`）纯权重占用，$M_{\mathrm{int4}}$ 为计入分组量化缩放因子、未量化的敏感音频头与运行余量后的单路速算值。代入 7B 模型：纯 `INT4` 权重骤降至 **`3.26 GiB`**，按 `0.7 P_B` 速算约 **`4.9 GiB`**（下表单路精确总账 **`4.27 GiB`**），轻松装进 `12 GB` 消费独显或 `16 GiB` 统一内存 Mac。
 
-**第三条：轻量参数高效微调显存快算（`1.5～3.0 P_B` 口径）**
+#### 第三条：轻量参数高效微调显存快算（`1.5～3.0 P_B` 口径）
 
 $$
 M_{\mathrm{ft}} \in [1.5,\, 3.0] \cdot P_B\ \mathrm{GiB}. \tag{0a-3}
@@ -213,20 +213,20 @@ $$
 
 其中 $M_{\mathrm{ft}}$ 为冻结原主干、仅更新少量低秩适配层（`LoRA` / 轻量微调）时的单卡显存速算区间。采用量化底座加轻量适配微调时接近下界 **`1.5 P_B`**（7B 约 **`10.5 GiB`**，短片段可跑在 `12～24 GB` 显卡上）；采用 `BF16` 冻结底座加轻量适配层与激活重算时接近 **`2.5～3.0 P_B`**（7B 约 **`17.5～21.0 GiB`**，单张 `24 GB` 显卡稳跑）。若改为更新全部参数的全参微调，梯度与优化器状态会推高至 `16～18 GiB / B` 以上，7B 模型单卡需 `80 GB` 档配合显存优化或多卡切分（详见卷四第 25 章）。
 
-**第四条：单卡推理总显存精确核算（含 KV Cache、音频激活与 1.2× 余量）**
+#### 第四条：单卡推理总显存精确核算（含 KV Cache、音频激活与 1.2× 余量）
 
 $$
-M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
-M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + M_{\mathrm{kv}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
+\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
+M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + \mathrm{VRAM}_{\mathrm{KV}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
 $$
 
-其中 $M_{\mathrm{kv}}$ 为自回归历史键值缓存（KV Cache，系数 `2` 对应 Key 和 Value），$L_{\mathrm{lyr}}$ 为主干层数，$n_{\mathrm{kv}}$ 为每层分组键值头数，$d_{\mathrm{head}}$ 为单头维度，$S$ 为上下文总步数，$B$ 为并发路数，$b_{\mathrm{kv}}$ 为缓存位宽（常见取 `16 bit`）；$M_{\mathrm{wt}}$ 为对应精度的模型权重，$M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ 为单次 `T_aud` 帧音频编码与前向激活临时缓冲（$d_{\mathrm{model}}$ 为隐藏维度、缓冲系数 $c_{\mathrm{act}}$ 常取 `16`），$\eta_{\mathrm{oh}}$ 为框架与显存碎片余量系数（推荐 `1.20`），$M_{\mathrm{gpu}}$ 为显卡实测可用二进制显存上限。
+其中 $\mathrm{VRAM}_{\mathrm{KV}}$ 为自回归历史键值缓存（KV Cache，系数 `2` 对应 Key 和 Value），$L_{\mathrm{lyr}}$ 为主干层数，$n_{\mathrm{kv}}$ 为每层分组键值头数，$d_{\mathrm{head}}$ 为单头维度，$S$ 为上下文总步数，$B$ 为并发路数，$b_{\mathrm{kv}}$ 为缓存位宽（常见取 `16 bit`）；$M_{\mathrm{wt}}$ 为对应精度的模型权重，$M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ 为单次 `T_aud` 帧音频编码与前向激活临时缓冲（$d_{\mathrm{model}}$ 为隐藏维度、缓冲系数 $c_{\mathrm{act}}$ 常取 `16`），$\eta_{\mathrm{oh}}$ 为框架与显存碎片余量系数（推荐 `1.20`），$M_{\mathrm{gpu}}$ 为显卡实测可用二进制显存上限。
 
 拿一组典型 7B 级语音大语言模型配置代入手算一遍：$P_B = 7$、$L_{\mathrm{lyr}} = 28$、$n_{\mathrm{kv}} = 4$、$d_{\mathrm{head}} = 128$、$d_{\mathrm{model}} = 3{,}584$、上下文 $S = 4{,}096$、单路 60 秒 `12.5 Hz` 音频 $T_{\mathrm{aud}} = 750$、缓存与激活按 `16 bit` 计且余量 $\eta_{\mathrm{oh}} = 1.20$。代入式 `(0a-1)`～`(0a-4)`，立刻得到五种典型推理形态的统一精确数字：
 
 ![图4 长上下文推进下的 KV Cache 显存增长曲线](../figures/fig04_ch00_rope_kv_growth.png)
 
-| 模型规模与推理配置 | 权重 $M_{\mathrm{wt}}$ | KV Cache $M_{\mathrm{kv}}$ | 激活缓冲 $M_{\mathrm{act}}$ | 含 1.2× 余量总计 $M_{\mathrm{total}}$ | 最低稳妥硬件档位 |
+| 模型规模与推理配置 | 权重 $M_{\mathrm{wt}}$ | KV Cache $\mathrm{VRAM}_{\mathrm{KV}}$ | 激活缓冲 $M_{\mathrm{act}}$ | 含 1.2× 余量总计 $M_{\mathrm{total}}$ | 最低稳妥硬件档位 |
 |---|---:|---:|---:|---:|---|
 | **1.5B INT4 单路推理**（$S=4{,}096$） | `0.70 GiB` | `0.11 GiB` | `0.03 GiB` | **`1.01 GiB`** | CPU 笔记本 / Apple Silicon Mac |
 | **7B INT4 单路推理**（$S=4{,}096$） | `3.26 GiB` | `0.22 GiB` | `0.08 GiB` | **`4.27 GiB`** | Apple Silicon Mac / 12 GB 档独显 |
@@ -234,7 +234,7 @@ $$
 | **7B BF16 8 路并发**（$S=4{,}096$） | `13.04 GiB` | `1.75 GiB` | `0.64 GiB` | **`18.52 GiB`** | 24 GB 档独显 |
 | **32B BF16 单路推理**（$S=8{,}192$） | `59.60 GiB` | `2.00 GiB` | `0.11 GiB` | **`74.06 GiB`** | 80 GB 档单卡（A800 / H100） |
 
-从这张算账表可以直观看到一条选型铁律：当单路并发、上下文长度适中时，权重位宽决定生死（`7B` 从 `BF16` 压到 `INT4` 后，总显存从 **`16.00 GiB`** 骤降到 **`4.27 GiB`**）；一旦上线做高并发通话或超长会议音频，并发路数 $B$ 与上下文长度 $S$ 会共同推高 $M_{\mathrm{kv}}$，成为第二道显存瓶颈。
+从这张算账表可以直观看到一条选型铁律：当单路并发、上下文长度适中时，权重位宽决定生死（`7B` 从 `BF16` 压到 `INT4` 后，总显存从 **`16.00 GiB`** 骤降到 **`4.27 GiB`**）；一旦上线做高并发通话或超长会议音频，并发路数 $B$ 与上下文长度 $S$ 会共同推高 $\mathrm{VRAM}_{\mathrm{KV}}$，成为第二道显存瓶颈。
 
 ### 五档硬件能力边界总览表
 

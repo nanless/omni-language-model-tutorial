@@ -363,6 +363,18 @@ Here, $\varepsilon_{\mathrm{act}}$ is the target-activity energy threshold, $\la
 
 3. **Gate Releases on Non-Target Rejection Tests and Add Silence Gating**: Never judge PSE by overlapped `SI-SDRi` alone—verify `> 25–35 dB` non-target suppression and zero ASR false wake-ups. Check the math on two channels with amplitude `10` each: while speaking, FiLM applies $1+\boldsymbol{\gamma}=[2,0]$ to output `20` target and `0` interferer; while silent, even if the separator leaks amplitude `2` (`14 dB` suppression), cascading a smooth closed-lip gate $g_{\mathrm{gate}}=0.05$ drives residual leakage down to `0.1` (**`40 dB`** total suppression). In live streaming UDiT deployments, enforce fixed block commit contracts (committing only causally completed frames while reusing past block KV read-only) and cascade "spatial beamforming first, voiceprint PSE second" on multi-mic devices.
 
+**Real-Bench TSE and Cross-Style Speaker Listening Bench (`rb_t9`, 7 clips, shared export gain `0.591107`, Public Domain Mark 1.0)**. Lower playback volume first and audition the full matched-gain set covering enrollment, two- and three-talker mixtures, sample-aligned ground truth, long-window speaker transitions, and cross-accent controls:
+
+| Audio Clip Link | Duration | Real Acoustic and Speaker Condition | Extraction and Voiceprint Listening Focus |
+|---|---:|---|---|
+| [rb_t9_01_tse_enroll_target_zh.ogg](../assets/audio/real_bench/part2/rb_t9_01_tse_enroll_target_zh.ogg) | `3.61 s` | TSE triplet (1/3): clean Mandarin female enrollment anchor | Clean target timbre and pitch enrollment cue |
+| [rb_t9_02_tse_mixture_2spk_0db.ogg](../assets/audio/real_bench/part2/rb_t9_02_tse_mixture_2spk_0db.ogg) | `4.01 s` | TSE triplet (2/3): `0 dB SIR` two-speaker overlap mixture | Equal-energy linear mix of target female and male interferer |
+| [rb_t9_03_tse_clean_target_gt.ogg](../assets/audio/real_bench/part2/rb_t9_03_tse_clean_target_gt.ogg) | `4.01 s` | TSE triplet (3/3): sample-aligned clean target ground truth | Phase-aligned to `rb_t9_02` for direct A/B and `SI-SDR` reference |
+| [rb_t9_04_tse_mixture_3spk_cafe.ogg](../assets/audio/real_bench/part2/rb_t9_04_tse_mixture_3spk_cafe.ogg) | `4.01 s` | TSE stress test: 3-speaker cocktail party + cafe babble | Target mixed with two talkers (`+2/+4 dB SIR`) and `+12 dB` babble |
+| [rb_t9_05_long_window_boundary_6s.ogg](../assets/audio/real_bench/part2/rb_t9_05_long_window_boundary_6s.ogg) | `6.41 s` | Long-window boundary: `6.4 s` stream shifting speaker at `4.4 s` | Tests chunked streaming boundary tracking without speaker bleed |
+| [rb_t9_06_cross_accent_en_speaker_a.ogg](../assets/audio/real_bench/part2/rb_t9_06_cross_accent_en_speaker_a.ogg) | `4.20 s` | Cross-style English speaker A: formal British narration (~$122\ \mathrm{Hz}$) | Articulated low-pitch speaker control A |
+| [rb_t9_07_cross_accent_en_speaker_b.ogg](../assets/audio/real_bench/part2/rb_t9_07_cross_accent_en_speaker_b.ogg) | `4.65 s` | Cross-style English speaker B: conversational US speech with pauses | Natural breaths and cadence paired with A for accent robustness |
+
 <a name="sec-9-3-3"></a>
 
 ### 9.3.3 Zero-Enrollment Visually Guided `AV-TSE`: 25 fps Clock Grid and Four-State Closed-Lip Gating

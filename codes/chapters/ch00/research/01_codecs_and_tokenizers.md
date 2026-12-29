@@ -90,7 +90,7 @@ with torch.no_grad():
 
 ## 2. 核心源码逐行解剖：Split-RVQ、8D FSQ 与轴序桥接（`[A-一手源码核验]`）
 
-跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把 v3.0 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)（原 2.0 第 3 章）的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 **Mimi Split-RVQ**，另一套是免码表平坦单流标杆 **NeuCodec / S3 Tokenizer 8D FSQ**。
+跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把[第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 **Mimi Split-RVQ**，另一套是免码表平坦单流标杆 **NeuCodec / S3 Tokenizer 8D FSQ**。
 
 <a name="sec-2-1"></a>
 

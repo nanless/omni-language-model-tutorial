@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -240,9 +240,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -794,6 +794,31 @@ $$</p>
 \tag{28-13}
 $$</p>
 <p>式中 $t_i \lt  t_j \lt  t_k$ 为原音频三处局部能量极大频谱峰的时刻，$s > 0$ 为保音高时间拉伸倍率，$t'_i, t'_j, t'_k$ 为变速后的对应时刻，$\rho_{ijk}$ 为严格变速不变的无量纲指纹特征。做一道 <strong>10 秒心算</strong>：原曲三峰位于 <code>1.0 / 2.0 / 5.0 s</code>，加速 <code>1.35×</code> 后变为 <code>1.35 / 2.70 / 6.75 s</code>，绝对时间差全部错位，但对数间隔比始终精确锁死在 $\ln(5.40 / 1.35) = \ln 4 \approx \mathbf{1.39}$。在仓内模块 <code>codes/chapters/ch17/</code> 对应 <code>E16-12</code> 测试中，<code>PeakNetFP</code> 在 <code>0.75× / 1.00× / 1.35×</code> 三档均保持 <strong><code>100%</code></strong> Top-1 命中率。</p>
+<p>版权指纹检索与合规去污同样面临“人声叠加背景音乐伴奏”的混音干扰场景：下表挂载同属 <code>rb_t10</code> 共享增益组（<code>export_gain = 0.820353</code>）的两段实测音乐人声分离对照真声，用于直听检验分离后纯钢琴伴奏轨上的残余人声泄漏对被动指纹召回的影响：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（随仓版权混音与分轨对照 / 时长 / 共享增益 / RMS）"><table>
+<thead>
+<tr>
+<th scope="col">随仓版权混音与分轨对照</th>
+<th scope="col">时长 / 共享增益 / RMS</th>
+<th scope="col">声学构造与指纹/合规检索要点</th>
+<th scope="col">来源许可</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t10_06_music_vocal_mixture.ogg"><code>rb_t10_06_music_vocal_mixture.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t10_06_music_vocal_mixture.ogg" src="../assets/audio/real_bench/part2/rb_t10_06_music_vocal_mixture.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td><code>4.01 s</code> / <code>0.820353</code> / <code>-17.53 dBFS</code></td>
+<td><strong>真人女声 + 巴赫钢琴混音（<code>+3 dB</code>）</strong>：前景人声覆盖伴奏谐波，直接提指纹易触发峰值遮蔽</td>
+<td>LibriVox PDM 1.0 + Bach CC0</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t10_07_music_vocal_isolated_stem.ogg"><code>rb_t10_07_music_vocal_isolated_stem.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t10_07_music_vocal_isolated_stem.ogg" src="../assets/audio/real_bench/part2/rb_t10_07_music_vocal_isolated_stem.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td><code>4.01 s</code> / <code>0.820353</code> / <code>-21.33 dBFS</code></td>
+<td><strong>严格样本对齐纯钢琴伴奏轨</strong>：同增益真值对照，直听核验分轨残余人声泄漏与版权曲库匹配稳定性</td>
+<td>Bach CC0（Open Well-Tempered Clavier）</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-28-2-4">28.2.4 联动真核交互台 <code>Sim-13</code> 动手实操</h3>
 <p>展开下方内嵌离线真核微模拟器 <strong>Sim-13</strong>（<code>?embed=1</code>），它与仓内 Python 算法核逐项数值对拍，并在底部内置了 Audio Pack v2 三段真实人声听诊条（中文干净母源、咖啡馆 <code>+5 dB</code> 野外噪声对照与英文干净母源）：</p>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim13_watermark_privacy.html?embed=1" data-sim-title="Sim-13 · 三代音频水印 BER、McAdams 极角弯曲与 2026-12-25 合规检查台">
@@ -825,7 +850,7 @@ $$</p>
 <figure id="fig-svg_ch16_watermark_generations" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch16_watermark_generations.svg" title="点击查看原尺寸图"><img alt="图 28-8（28-SVG-4）：三代音频水印抗神经编解码洗白演进与 McAdams 极点弯曲机制及跨法域合规落点" src="../figures/svg/svg_ch16_watermark_generations.svg" /></a><figcaption>图 28-8（28-SVG-4）：三代音频水印抗神经编解码洗白演进与 McAdams 极点弯曲机制及跨法域合规落点</figcaption></figure>
 <p><em>图 28-8（28-SVG-4）串联了前文三代水印与声纹匿名化两项底层技术，并明确标示出它们在全球七项音频 AI 法规中的核心对应义务——用抗重编码潜水印加 <code>C2PA 2.5</code> 满足显隐双标与公开核验，用会话随机匿名化守住声纹生物特征合规底线。</em></p>
 <p>下表完整汇总截至 <code>2026-12-25</code> 核验的全球七项音频 AI 核心法规（严格 6 列，与仓内 <code>ecosystem.html#tab-license</code> 动态看板同源）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（编号 / 法域）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（编号 / 法域）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -914,7 +939,7 @@ $$</p>
 <figure id="fig-135" class="book-figure"><a class="figure-original" href="../figures/fig135_concept_latent_watermark_compliance.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 28-9（原图 135）：后置波形水印遭神经 Codec 洗白、潜空间与 Token 内生水印存活对照及全球七项法规合规落点指引" src="../figures/fig135_concept_latent_watermark_compliance.png" /></a><figcaption>图 28-9（原图 135）：后置波形水印遭神经 Codec 洗白、潜空间与 Token 内生水印存活对照及全球七项法规合规落点指引</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-135">图 28-9</a>（原<a class="fig-ref" href="#fig-135">图 135</a>）把底层水印抗洗白技术与跨法域合规落点锚定在同一视图：面对神经编解码洗白与 <code>CA SB 1000</code> 全规模公开检测义务，唯有“抗洗白内生水印 + <code>C2PA 2.5</code> + 免费核验入口”才能稳过自动化发版门禁。</em></p>
 <p>最后附上一份面向开源模型与数据集选型的<strong>三档纯文字商业许可快速自查表</strong>（完整 <code>L01–L29</code> 四层许可审计总账见 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3"><code>HB-06 §3.3</code></a>），帮助团队在训练与集成源头就避开开源许可传染陷阱：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（许可档位标签 / 核心判定标准（代码 / 权重 / 训练语料 / 依赖四层穿透核查））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（许可档位标签 / 核心判定标准（代码 / 权重 / 训练语料 / 依赖四层穿透核查））"><table>
 <thead>
 <tr>
 <th scope="col">许可档位标签</th>
@@ -943,7 +968,7 @@ $$</p>
 <hr />
 <h2 id="sec-28-4">28.4 全章失效边界、Workshop 4 离线门禁与配套练习</h2>
 <h3 id="sec-28-4-1">28.4.1 鉴伪、水印、匿名与合规防线可证伪失效边界总表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（防线或算法模块 / 一句话可证伪失效边界）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（防线或算法模块 / 一句话可证伪失效边界）"><table>
 <thead>
 <tr>
 <th scope="col">防线或算法模块</th>
@@ -1050,7 +1075,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="27_audio-llm-safety-guardrails.html">← 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a><a href="29_corpora-asr-dialects-speaker.html">第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

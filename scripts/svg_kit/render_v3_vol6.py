@@ -514,8 +514,8 @@ def build_v3_v6_01_acoustic_gen_ssot_otcfm_sigma_vae(lang: str = "zh") -> tuple[
 
     # Clear non-overlapping curve callouts in open whitespace bands
     canvas.text(gx0 + gw * 0.42, gy0 + 15.0, "σ=0.00, λ=1.04 → 12.62", size=9.5, fill=ACCENT_RED, weight=700, anchor="middle", mono=True)
-    canvas.text(gx0 + gw * 0.70, gy0 + 89.0, "σ=0.10, λ=1.02 (10.3x)", size=9.5, fill=st_dec["text"], weight=600, anchor="middle", mono=True)
-    canvas.text(gx0 + gw * 0.60, gy0 + 106.0, "σ=0.35, λ=0.835 → 0.094", size=9.5, fill=ACCENT_GREEN, weight=700, anchor="middle", mono=True)
+    canvas.text(gx0 + gw - 4.0, gy0 + 94.0, "σ=0.10, λ=1.02 (10.3x)", size=9.5, fill=st_dec["text"], weight=600, anchor="end", mono=True)
+    canvas.text(gx0 + gw - 4.0, gy0 + 109.0, "σ=0.35, λ=0.835 → 0.094", size=9.5, fill=ACCENT_GREEN, weight=700, anchor="end", mono=True)
 
     # Bottom summary line inside C1
     canvas.text(

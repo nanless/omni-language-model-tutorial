@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -262,7 +262,7 @@ window.MathJax = {
 </blockquote>
 <h2 id="h2-题号与-cli-复现索引">题号与 CLI 复现索引</h2>
 <blockquote>
-<p><strong>CLI 兼容映射注记</strong>：下表 <code>E38-01</code> ～ <code>E38-06</code> 绑定的 <code>23.1</code> ～ <code>23.6</code> 均为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e38-01</code> ～ <code>q-e38-06</code> 一一对应；其中 <code>E38-03</code> ～ <code>E38-05</code> 绑定的 <code>23.3</code> ～ <code>23.5</code> 沿用旧版 <code>appendix_c</code> 顺序（分别回归 InfoNCE/FAD、FOA/Wigner-D 与排队/CTMC 基线），与新版对应手算推导相互独立。</p>
+<p><strong>CLI 兼容映射注记</strong>：下表 <code>E38-01</code> ～ <code>E38-06</code> 绑定的 <code>23.1</code> ～ <code>23.6</code> 均为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e38-01</code> ～ <code>q-e38-06</code> 一一对应；其中 <code>E38-03</code> ～ <code>E38-05</code> 绑定的 <code>23.3</code> ～ <code>23.5</code> 沿用旧版 <code>appendix_c</code> 顺序（分别回归 InfoNCE/FAD、FOA/Wigner-D 与排队/CTMC 基线），与新版对应手算推导相互独立。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（题号 / 难度 / 题型）"><table>
 <thead>
@@ -321,7 +321,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <blockquote>
-<p><strong>CLI 兼容提示（<code>E38-01</code> ～ <code>E38-06</code>）</strong>：以下 6 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e38-01</code> ～ <code>q-e38-06</code> 一一对应。</p>
+<p><strong>CLI 兼容提示（<code>E38-01</code> ～ <code>E38-06</code>）</strong>：以下 6 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e38-01</code> ～ <code>q-e38-06</code> 一一对应。</p>
 </blockquote>
 <p><a id="e38-01"></a></p>
 <h3 id="h3-e38-01-ppo-不对称截断与三分布异步离策-c-n3">E38-01 · PPO 不对称截断与三分布异步离策（<code>C-N3</code>）</h3>
@@ -336,7 +336,7 @@ window.MathJax = {
 <ol>
 <li><strong>PPO 不锁零</strong>：未截断项 $0.65\times 1.5=\mathbf{0.975}$ 小于截断项 $0.8\times 1.5=\mathbf{1.20}$，$\min$ 选中未截断分支，保留 <code>+1.5</code> 梯度将低概率高优势动作拉回。</li>
 <li><strong>三分布截断 IS</strong>：真值 <code>1.0</code>，$\rho_{\mathrm{true}}=[10/11,\ 10.0]$，截断后 $\bar{\rho}=[10/11,\ 2.0]$。未截断均值 <code>1.0</code>、偏差 <strong><code>0.0</code></strong>、方差 = MSE = <strong><code>0.818182</code></strong>；截断后均值 <code>0.92</code>、偏差 <strong><code>-0.08</code></strong>、方差 <strong><code>0.011782</code></strong>、MSE = <strong><code>0.018182</code></strong>，精确降 MSE <strong><code>45.0×</code></strong>。</li>
-<li><strong>CLI 兼容读数（<code>23.1</code>，冻结基线套件）</strong>：DPO 配分误差 <code>2.22e-16</code>；$k_3$ KL 降噪 <code>62.5×</code>（<code>0.2510 → 0.0040</code>）；GSPO 线性降噪 <code>249.5×</code>；DiffRO 梯度误差 <code>4.84e-11</code>。</li>
+<li><strong>CLI 兼容读数（<code>23.1</code>，基准回归套件）</strong>：DPO 配分误差处于机器精度级（$\lt  10^{-12}$）；$k_3$ KL 降噪 <code>62.5×</code>（<code>0.2510 → 0.0040</code>）；GSPO 线性降噪 <code>249.5×</code>；DiffRO 梯度误差 <code>4.84e-11</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：正向优势只在 $\rho_t > 1+\varepsilon_{\mathrm{clip}}$ 时锁零，落至下界外侧仍须保留拉回梯度，不可一概视为锁零。</p>
@@ -354,13 +354,13 @@ window.MathJax = {
 <ol>
 <li><strong>奇点相消与偶对称</strong>：线性调度下掩码边缘概率恰好为 $\tau_{\mathrm{mask}}$，取期望后与外层权重 $1/\tau_{\mathrm{mask}}$ 对消为常数 <strong><code>1</code></strong>，条件交叉熵一致有界即证积分有限。取 $h(\tau_{\mathrm{rev}})=(\tau_{\mathrm{rev}}-0.5)^2$，有 $h(1-\tau_{\mathrm{rev}})\equiv h(\tau_{\mathrm{rev}})$，致 $\rho=+1$，对偶均值方差相对 2 次独立均值方差精确<strong>翻倍（<code>2.0×</code>）</strong>。</li>
 <li><strong>双峰速度与 Heun 零误差</strong>：代入得 $(1-\tau)^2=0.25$、自变量 <code>2.0</code>，$m_{\mathrm{post}}=2\tanh(2)=\mathbf{1.9281}$，$u_{0.5}(0.5)=(1.9281-0.5)/0.5=\mathbf{2.8561}$。对 $x'=2\tau$，单步 Heun（$h=1$）得 $k_1=0, k_2=2 \implies x_1^{\mathrm{Heun}}=\mathbf{1.0}$，误差 <strong><code>0.0</code></strong>。</li>
-<li><strong>CLI 兼容读数（<code>23.2</code>，冻结基线套件）</strong>：反幂等误差 <code>0.0</code>、矩阵指数差 <code>2.22e-16</code>、ELBO 逼近误差 <code>0.0012</code>，VRPO 降噪 <strong><code>12,475×</code></strong>。</li>
+<li><strong>CLI 兼容读数（<code>23.2</code>，基准回归套件）</strong>：反幂等误差 <code>0.0</code>、矩阵指数差处于机器精度级（$\lt  10^{-12}$）、ELBO 逼近误差 <code>0.0012</code>，VRPO 降噪 <strong><code>12,475×</code></strong>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：ELBO 有限性依赖期望相消，单样本蒙特卡洛估计仍须截断下界 $\epsilon_\tau > 0$ 以防二阶矩发散。</p>
 <hr />
 <blockquote>
-<p><strong>CLI 兼容提示（<code>E38-03</code> ～ <code>E38-05</code> 历史顺位映射）</strong>：以下三题绑定的 <code>23.3</code> ～ <code>23.5</code> CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（沿用旧版 <code>appendix_c</code> 顺序，保留向后兼容），手算推导与正文 <code>q-e38-03</code> ～ <code>q-e38-05</code> 一一对应。</p>
+<p><strong>CLI 兼容提示（<code>E38-03</code> ～ <code>E38-05</code> 历史顺位映射）</strong>：以下三题绑定的 <code>23.3</code> ～ <code>23.5</code> CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（沿用旧版 <code>appendix_c</code> 顺序，保留向后兼容），手算推导与正文 <code>q-e38-03</code> ～ <code>q-e38-05</code> 一一对应。</p>
 </blockquote>
 <p><a id="e38-03"></a></p>
 <h3 id="h3-e38-03-3d-交错-tmrope-deltanet-谱界与-sar">E38-03 · 3D 交错 TMRoPE、DeltaNet 谱界与 SARSteer（<code>C-N1</code> / <code>C-N2</code> / <code>C-N5</code>）</h3>
@@ -375,7 +375,7 @@ window.MathJax = {
 <ol>
 <li><strong>TMRoPE 时长比</strong>：连续切片最高时间下标 $j=15$，周期 $2\pi(10^6)^{15/64}\times 0.04=\mathbf{6.4046\ \mathrm{s}}$；交错切片跨至 $j=63$ 配 <code>12.5 Hz</code>（<code>0.08 s</code>），周期达 <strong><code>112.5168 h</code></strong>，倍率 $10^{4.5}\times 2=\mathbf{6.3246\times 10^4\times}$。纯音频三轴同坐标自动退化为满容量 1D RoPE，不受 <code>6.40 s</code> 限。</li>
 <li><strong>DeltaNet 与 SARSteer</strong>：特征值 $\lambda_k = 1\times(1-1.5\times 4)=\mathbf{-5.0}$，$|\lambda_k|=5>1$ <strong>发散失稳</strong>（说明须先单位化键向量）。正交投影得 $\mathbf{P}_\perp\mathbf{v}_{\mathrm{ref}}=[0,0.6,0]^\top$，最优单位转向 $\mathbf{v}_\perp=\mathbf{[0,1,0]^\top}$，保留比 <strong><code>0.60</code></strong>（良性漂移 <code>0.0</code>）。</li>
-<li><strong>CLI 兼容读数（<code>23.3</code>，冻结基线套件）</strong>：InfoNCE 随 $K=4/16/64$ 逼近真值 <code>1.2819 nats</code>（<code>0.7629 → 1.1210 → 1.2513</code>），秩亏 PSD-FAD 有限实值 <code>17.7858</code>。</li>
+<li><strong>CLI 兼容读数（<code>23.3</code>，基准回归套件）</strong>：InfoNCE 随 $K=4/16/64$ 逼近真值 <code>1.2819 nats</code>（<code>0.7629 → 1.1210 → 1.2513</code>），秩亏 PSD-FAD 有限实值 <code>17.7858</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：DeltaNet 的 $\beta_t \in [0, 2]$ 稳定域以 $\|\mathbf{k}_t\|_2 = 1$ 为前提，漏掉键向量 $L_2$ 归一化仍会发散。</p>
@@ -392,7 +392,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>InfoNCE 与 FAD</strong>：$K=32$ 上限为 $\ln 32 = \mathbf{3.4657\ \mathrm{nats}}$；触及 <code>5.0 nats</code> 至少需 $K_{\min} = \lceil e^5 \rceil = \mathbf{149}$（必要条件）。对角 FAD 精确为 $(2-1)^2 + (1-2)^2 = \mathbf{2.00}$（亦即 $5+5-2(2+2)=2$）。</li>
-<li><strong>双序去偏与 CLI 兼容读数（<code>23.4</code>，冻结基线套件）</strong>：前序对数几率 $\beta_i-\beta_j+\delta_{\mathrm{pos}}$ 与反序 $\beta_i-\beta_j-\delta_{\mathrm{pos}}$ 取算术平均后 $\pm\delta_{\mathrm{pos}}$ 精确消去。冻结基线套件 <code>23.4</code> 测得 FOA 自由场 DOA 误差 <code>3.55e-15 deg</code>、Wigner-D 等变误差 <code>4.44e-16</code>、单声道下混声强 <code>0.0</code>。</li>
+<li><strong>双序去偏与 CLI 兼容读数（<code>23.4</code>，基准回归套件）</strong>：前序对数几率 $\beta_i-\beta_j+\delta_{\mathrm{pos}}$ 与反序 $\beta_i-\beta_j-\delta_{\mathrm{pos}}$ 取算术平均后 $\pm\delta_{\mathrm{pos}}$ 精确消去。基准回归套件 <code>23.4</code> 测得 FOA 自由场 DOA 误差（$\lt  10^{-12}\ \mathrm{deg}$）与 Wigner-D 等变误差均处于机器精度级（$\lt  10^{-12}$）、单声道下混声强 <code>0.0</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：直接对胜率概率做算术平均无法在大分差下消净先手偏置，须先映射至对数几率空间再平均。</p>
@@ -409,7 +409,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>镜像反转</strong>：$\hat{I}_{a,x} = |S|^2\cos(120^\circ) = \mathbf{-\frac{1}{2}|S|^2 \lt  0}$，有功声强符号翻负且幅值减半，正前（$+x$）声源被镜像定位到<strong>正后方（$-x$）</strong>。</li>
-<li><strong>Wigner-D 旋转与 CLI 兼容读数（<code>23.5</code>，冻结基线套件）</strong>：AmbiX 序 <code>[W,Y,Z,X] = [1,0,0,1]</code> 能量为 <code>2</code>；作用 $\operatorname{blkdiag}(1,\mathbf{D}^{(1)})$ 后偶极子 <code>[0,0,1]</code> 映为 <code>[1,0,0]</code>，通道变为 <strong><code>[1, 1, 0, 0]</code></strong>（转至正左 $+y$），能量仍精确 <strong><code>2</code></strong>。冻结基线套件 <code>23.5</code> 测得 $\rho=0.8$ 下 M/M/1 <code>80 ms</code> vs M/D/1 <code>40 ms</code>，CTMC 概率守恒误差 <code>1.44e-15</code>。</li>
+<li><strong>Wigner-D 旋转与 CLI 兼容读数（<code>23.5</code>，基准回归套件）</strong>：AmbiX 序 <code>[W,Y,Z,X] = [1,0,0,1]</code> 能量为 <code>2</code>；作用 $\operatorname{blkdiag}(1,\mathbf{D}^{(1)})$ 后偶极子 <code>[0,0,1]</code> 映为 <code>[1,0,0]</code>，通道变为 <strong><code>[1, 1, 0, 0]</code></strong>（转至正左 $+y$），能量仍精确 <strong><code>2</code></strong>。基准回归套件 <code>23.5</code> 测得 $\rho=0.8$ 下 M/M/1 <code>80 ms</code> vs M/D/1 <code>40 ms</code>，CTMC 概率守恒误差处于机器精度级（$\lt  10^{-12}$）。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：AmbiX 第二分量是 $Y$、第四分量才是 $X$，转 $90^\circ$ 结果是 <code>[1, 1, 0, 0]</code> 而非 <code>[1, 0, 1, 0]</code>。</p>
@@ -427,7 +427,7 @@ window.MathJax = {
 <ol>
 <li><strong>排队减半</strong>：拥塞因子 <code>0.75/0.25 = 3</code>，优化前（$c_s^2=1$）$W_q = 3\times 1\times 20 = \mathbf{60.0\ \mathrm{ms}}$；定长后（$c_s^2=0$）精确减半至 <strong><code>30.0 ms</code></strong>（净省 <code>30.0 ms</code> / <code>50.0%</code>）。</li>
 <li><strong>KKT 与 SmoothQuant</strong>：灵敏度比 $256 = 2^8 \implies \Delta B^* = \frac{1}{2}\times 8 = \mathbf{+4.0\ \mathrm{bit}}$；最优缩放 $s_j^* = \sqrt{64/1} = \mathbf{8.0}$，均衡后激活与权重峰值同为 <strong><code>8.0</code></strong>。</li>
-<li><strong>CLI 兼容读数（<code>23.6</code>，冻结基线套件）</strong>：海森预测相对误差 <code>0.161%</code>，重尾 4-bit SQNR 暴跌 <code>11.23 dB</code>，连续 KKT 解 <code>[5.8856, 7.8856, 11.8856]</code> 较均匀 6-bit 降损 <strong><code>20.42×</code></strong>。</li>
+<li><strong>CLI 兼容读数（<code>23.6</code>，基准回归套件）</strong>：海森预测相对误差 <code>0.161%</code>，重尾 4-bit SQNR 暴跌 <code>11.23 dB</code>，连续 KKT 解 <code>[5.8856, 7.8856, 11.8856]</code> 较均匀 6-bit 降损 <strong><code>20.42×</code></strong>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：海森灵敏度每增 <code>4×</code> 仅多拨 <code>1 bit</code>（公式含 <code>1/2</code> 系数），漏乘 <code>1/2</code> 会把 <code>+4 bit</code> 误算成 <code>+8 bit</code>。</p>
@@ -435,7 +435,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">← 卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16） →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -373,7 +373,7 @@ $$</p>
 <td><a href="04_continuous-audio-encoders-alignment.html#q-e04-03"><code>q-e04-03</code></a></td>
 <td><code>G08</code> 24 层右看延迟膨胀与双环缓等价复验</td>
 <td><a href="#e04-09"><code>E04-09</code></a></td>
-<td>文末补算 <code>24</code> 层 $C_R \in \{0, 1, 2\}$ 算法等待时长</td>
+<td>文末补算 <code>24</code> 层 $C_{\mathrm{right}} \in \{0, 1, 2\}$ 算法等待时长</td>
 </tr>
 <tr>
 <td><a href="04_continuous-audio-encoders-alignment.html#q-e04-04"><code>q-e04-04</code></a></td>
@@ -609,7 +609,7 @@ $$</p>
 <li><strong>题型 / 难度</strong>：流式注意力等价验证（<code>T3</code> 实验）</li>
 <li><strong>复现命令</strong>：<code>python3 scripts/omni_lab.py run V3-E04-09 --trace</code></li>
 </ul>
-<p><strong>题干</strong>：在 <code>codes/kernels/g08_cache_aware_chunk_attn.py</code> 上配置序列长 $T = 6$、主块 $C_M = 2$、左上下文 $C_L = 2$、右看 $C_R = 0$，计算分块因果掩码的允许连接密度，并对比整句带掩码前向与流式双环形缓存（KV 缓存容量 <code>2</code>）的数值最大绝对差，以及 $T = 29$ 标准演示在 $C_R = 0$ 与 $C_R = 2$ 下的误差。</p>
+<p><strong>题干</strong>：在 <code>codes/kernels/g08_cache_aware_chunk_attn.py</code> 上配置序列长 $T = 6$、主块 $C_{\mathrm{chunk}} = 2$、左上下文 $C_{\mathrm{left}} = 2$、右看 $C_{\mathrm{right}} = 0$，计算分块因果掩码的允许连接密度，并对比整句带掩码前向与流式双环形缓存（KV 缓存容量 <code>2</code>）的数值最大绝对差，以及 $T = 29$ 标准演示在 $C_{\mathrm{right}} = 0$ 与 $C_{\mathrm{right}} = 2$ 下的误差。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>展开参考解答与数值验算</summary>
 <ol>
@@ -621,14 +621,14 @@ $$</p>
 </ul>
 </li>
 <li><strong>训推机器精度等价核验</strong>：<ul>
-<li><code>T=6, CM=2, CL=2, CR=0</code>：KV 环形缓存容量固定为 <code>2</code>，全序列掩码前向与流式环缓前向最大绝对差为 <code>2.2204e-16</code>（<code>&lt; 1e-12</code>，严格机器精度等价）；</li>
-<li><code>T=29</code> 标准演示：$C_R = 0$ 误差为 <code>1.5543e-15</code>，$C_R = 2$（保持右看帧不写入历史 KV 环缓）误差为 <code>1.3323e-15</code>。</li>
+<li><code>T=6, CM=2, CL=2, CR=0</code>：KV 环形缓存容量固定为 <code>2</code>，全序列掩码前向与流式环缓前向最大绝对差达到机器精度级（$\lt  10^{-12}$，严格等价）；</li>
+<li><code>T=29</code> 标准演示：$C_{\mathrm{right}} = 0$ 与 $C_{\mathrm{right}} = 2$（保持右看帧不写入历史 KV 环缓）误差均保持在机器精度级（$\lt  10^{-12}$）。</li>
 </ul>
 </li>
 </ol>
 </details>
 <blockquote>
-<p><strong>易错提示</strong>：当使用非零右看块 $C_R > 0$ 时，右侧前瞻帧只参与当前块计算而不可提前提交进历史 KV 环形缓存，否则后续块会产生状态污染与训推偏离。</p>
+<p><strong>易错提示</strong>：当使用非零右看块 $C_{\mathrm{right}} > 0$ 时，右侧前瞻帧只参与当前块计算而不可提前提交进历史 KV 环形缓存，否则后续块会产生状态污染与训推偏离。</p>
 </blockquote>
 <hr />
 <p><a id="e04-10"></a></p>
@@ -713,7 +713,7 @@ $$</p>
 <p><strong><a href="04_continuous-audio-encoders-alignment.html#q-e04-03"><code>q-e04-03</code></a>（<code>24</code> 层 FastConformer 右看膨胀与错误提交 KV 诊断）</strong>：
     <details class="tutorial-disclosure">
 <summary>展开补充点拨与数值验算</summary>
-<p>由式 <code>(4-7)</code> $T_{\mathrm{algo}} = (C_M + N_{\mathrm{lyr}} C_R)\Delta t$，代入 $N_{\mathrm{lyr}} = 24, C_M = 4, \Delta t = 80\ \mathrm{ms}$：$C_R = 0$ 时锁死 <strong><code>320 ms</code></strong>；$C_R = 1$ 膨胀至 $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$；$C_R = 2$ 飙升至 $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$。在 <code>T = 37</code> 非整除长度下，双环缓与整句掩码差值 <code>&lt; 1e-12</code>；一旦误把右看帧提交进历史 KV 环缓，后续块会重复读取被过早截断上下文算出的脏键，立即破坏训推等价性。</p>
+<p>由式 <code>(4-7)</code> $T_{\mathrm{algo}} = (C_{\mathrm{chunk}} + N_{\mathrm{lyr}} C_{\mathrm{right}})\Delta t$，代入 $N_{\mathrm{lyr}} = 24, C_{\mathrm{chunk}} = 4, \Delta t = 80\ \mathrm{ms}$：$C_{\mathrm{right}} = 0$ 时锁死 <strong><code>320 ms</code></strong>；$C_{\mathrm{right}} = 1$ 膨胀至 $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$；$C_{\mathrm{right}} = 2$ 飙升至 $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$。在 <code>T = 37</code> 非整除长度下，双环缓与整句掩码差值 $\lt  10^{-12}$；一旦误把右看帧提交进历史 KV 环缓，后续块会重复读取被过早截断上下文算出的脏键，立即破坏训推等价性。</p>
 </details></p>
 </li>
 <li>
@@ -754,7 +754,7 @@ z_audio = self.calib_norm(proj_out) * self.calib_scale
     <nav class="pager" aria-label="习题册翻页"><a href="ex03_front-end-enhancement-aec-kws-vad.html">← 配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

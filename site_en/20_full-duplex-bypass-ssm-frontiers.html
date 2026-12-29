@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -243,9 +243,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -328,9 +328,9 @@ def on_audio_chunk(chunk_pcm, active_buf, listen_buf, session):
 <p>First is <strong>vocabulary-level wake-word-free state tokens</strong>. <code>VITA-1.5</code> adds three control symbols to its text vocabulary: <strong><code>&lt;1&gt;</code></strong> flags an audio clip as valid human speech directed at the assistant, <strong><code>&lt;2&gt;</code></strong> flags room noise or background chatter so the model stays silent without requiring "Hey Siri" wake words, and <strong><code>&lt;end&gt;</code></strong> closes a completed turn.</p>
 <p>Second is <strong>dual-instance hot-swapping (<code>Instance A</code> speaking ∥ <code>Instance B</code> listening)</strong>. As shown in Figure 20-2 middle row, serving hosts two active model contexts sharing weights. While <code>Instance A</code> streams its reply, <code>Instance B</code> continuously inspects fresh microphone chunks. Emitting <code>&lt;2&gt;</code> ignores coughs or television noise without disturbing <code>A</code>; emitting <code>&lt;1&gt;</code> immediately kills <code>A</code>'s playback, copies <code>A</code>'s dialogue history truncated to <code>played_ms</code> into <code>B</code>, promotes <code>B</code> to speaker, and flips roles. The exact memory and handoff latency costs follow:</p>
 <p id="eq-20-2" class="equation-anchor">$$
-M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,M_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
+M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,\mathrm{VRAM}_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
 $$</p>
-<p>Here, $M_{\mathrm{weight}}$ denotes read-only shared model weights inside one serving process, $2\,M_{\mathrm{KV}}(T)$ represents doubled KV Cache memory for two live contexts (weights also double across separate processes), and $\Delta_{\mathrm{swap}}$ denotes total barge-in hot-swap delay summing <code>Instance B</code>'s <code>&lt;1&gt;</code> classification time $t_{\mathrm{cls}}$, played-history sync time $t_{\mathrm{sync}}$, and <code>Instance B</code>'s time-to-first-audio $t_{\mathrm{TTFA}}^{(B)}$.</p>
+<p>Here, $M_{\mathrm{weight}}$ denotes read-only shared model weights inside one serving process, $2\,\mathrm{VRAM}_{\mathrm{KV}}(T)$ represents doubled KV Cache memory for two live contexts (weights also double across separate processes), and $\Delta_{\mathrm{swap}}$ denotes total barge-in hot-swap delay summing <code>Instance B</code>'s <code>&lt;1&gt;</code> classification time $t_{\mathrm{cls}}$, played-history sync time $t_{\mathrm{sync}}$, and <code>Instance B</code>'s time-to-first-audio $t_{\mathrm{TTFA}}^{(B)}$.</p>
 <p><strong>Falsifiable Failure Boundary</strong>: <code>VITA-1.5</code> upgrades an audiovisual LLM into a wake-word-free duplex assistant with minimal retraining, yet dual KV contexts halve per-GPU concurrency, and serial classification plus history sync push live barge-in handoffs into <strong><code>~1.0–1.5 s</code></strong>—too slow for brisk conversational banter.</p>
 <h3 id="sec-20-1-3">20.1.3 <code>FlexDuo</code>: Pluggable <code>120 ms</code> Sliding Control Plane and Selective-Listening <code>Idle</code> State</h3>
 <blockquote>
@@ -921,7 +921,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_full-duplex-parallel-tdm-continuous.html">← Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

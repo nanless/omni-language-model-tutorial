@@ -114,7 +114,7 @@ Run Stage A from the repository root:
 
 <a name="sec-2-1"></a>
 
-### 2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent and Async MCP (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent and Async MCP (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Silero VAD MIT, Smart-Turn v3 BSD-2-Clause, MCP MIT) gated on four production SLOs: stereo V2V `p50 <= 320 ms` / `p95 <= 400 ms` / `p99 <= 550 ms`, barge-in stop `p95 <= 250 ms`, backchannel false interruption `< 5%`, far-end single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix cache hit `>= 80%`.
 
@@ -136,7 +136,7 @@ Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Sile
 
 <a name="sec-2-2"></a>
 
-### 2.2 Workshop 2: Codec Probes, Bilingual MER and Four-Red-Lines CI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 2.2 Workshop 2: Codec Probes, Bilingual MER and Four-Red-Lines CI (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 compliance into file-driven CI: real WAV probes and a pinned normalizer write JSON artifacts first, and the auditor validates those files independently with zero hardcoded dummy metrics.
 
@@ -181,7 +181,7 @@ Workshop 3 covers real WAV curation, four-layer license gating, two-stage `ms-sw
 <a id="ws-04"></a>
 <a name="sec-2-4"></a>
 
-### 2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks and E-Stop Safety (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
+### 2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks and E-Stop Safety (`[B-Official Docs and Paper]` / `[C-Isolated GPU Recipe]`)
 
 Workshop 4 audits pre-launch streaming capacity, watermark survival under neural codec washing, anti-spoofing/privacy trade-offs, and physical E-stop clearance, bridging cloud `vLLM-Omni`/`SGLang-Omni` FP8 to edge `sherpa-onnx`/`llama.cpp-omni`.
 

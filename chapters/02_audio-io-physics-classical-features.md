@@ -299,7 +299,7 @@ $$
 
 **代码实证对称窗反例（`N = 16, H = 4`）**：许多框架（如 `numpy.hanning(N)`、`scipy.signal.windows.hann(N, sym=True)`）默认生成的是分母为 **`N - 1`** 的**对称窗**而非分母为 `N` 的周期窗。对称窗首尾两点同时为 `0`，破坏了整周期旋转对称性。
 
-运行教学内核 [`codes/kernels/g01_stft_cola_ola.py`](../codes/kernels/g01_stft_cola_ola.py) 的 `run_demo()` 可直接核验这一反例：在 75% 重叠配置 **`N = 16, H = 4`** 下，周期窗（`periodic=True`）稳态包络精确锁死 **`1.500000`**（波纹 `4.44e-16`），而误用对称窗（`periodic=False`）后，稳态包络在 **`1.4026`**（精确 `1.402627`）与 **`1.4099`**（精确 `1.409873`）之间周期震荡，留下 **`0.007246`** 的非零波纹，直接打破严格 COLA（在 `N = 4, H = 1` 时对称窗均值更跌落至 `1.125`）。在周期窗下执行 `g01` 的 WOLA 往返重构，`N = 16, H = 4` 与 `N = 256, H = 64` 的最大误差均低至 **`4.44e-16`**（双精度机器精度）。
+运行教学内核 [`codes/kernels/g01_stft_cola_ola.py`](../codes/kernels/g01_stft_cola_ola.py) 的 `run_demo()` 可直接核验这一反例：在 75% 重叠配置 **`N = 16, H = 4`** 下，周期窗（`periodic=True`）稳态包络精确锁死 **`1.500000`**（波纹处于机器精度级，$< 10^{-12}$），而误用对称窗（`periodic=False`）后，稳态包络在 **`1.4026`**（精确 `1.402627`）与 **`1.4099`**（精确 `1.409873`）之间周期震荡，留下 **`0.007246`** 的非零波纹，直接打破严格 COLA（在 `N = 4, H = 1` 时对称窗均值更跌落至 `1.125`）。在周期窗下执行 `g01` 的 WOLA 往返重构，`N = 16, H = 4` 与 `N = 256, H = 64` 的最大误差均达到机器精度级（**$< 10^{-12}$**）。
 
 播放前请先调低音量，可在共享导出增益 `0.6` 下逐段对照随仓真实中文女声 `16 kHz` 干声基准与 Hann 窗 STFT 到 iSTFT 的 COLA 精确重建音频，亲耳核验严格平方 COLA 往返是否引入咔嗒声或音色畸变：
 
@@ -457,20 +457,20 @@ $$
 
 > **15 秒手算（1 阶自回归 AR 检验）**：给定自相关 $r = [4, 2]$（即 $r[0] = 4, r[1] = 2$），求 $p = 1$ 阶 LPC。由式 `(2-15)` 直接得 $a_1 \cdot 4 = -2$，故反射系数与预测系数均为 $k_1 = a_1 = \mathbf{-0.5}$，最小预测残差能量 $E_1 = r[0](1 - k_1^2) = 4 \times (1 - 0.25) = \mathbf{3.0}$。运行 `g05_cepstrum_lpc_mfcc.py` 中的 `levinson_durbin([4.0, 2.0], order=1)` 输出精确一致，且只要自相关序列正定，必有 $\lvert k_m \rvert < 1$，从而保证全极点声道滤波器所有极点严格位于单位圆内、合成永不发散。
 
-**正交 DCT-II MFCC**：把倒谱思想直接搬到 $M$ 维对数梅尔谱 $M_{\mathrm{mel}}[b, \ell]$ 上，做一次**正交 II 型离散余弦变换（DCT-II）**并只保留前 `13` 维低倒频率分量，就得到经典语音识别与说话人特征 **MFCC**。写矩阵乘法时务必带上分段正交归一化系数 $\alpha_c$：
+**正交 DCT-II MFCC**：把倒谱思想直接搬到 $M$ 维对数梅尔谱 $M_{\mathrm{mel}}[b, \ell]$ 上，做一次**正交 II 型离散余弦变换（DCT-II）**并只保留前 `13` 维低倒频率分量，就得到经典语音识别与说话人特征 **MFCC**。写矩阵乘法时务必带上分段正交归一化系数 $c_k$：
 
 $$
-\mathrm{MFCC}[c, \ell] = \alpha_c \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi c (2b + 1)}{2M}\right),
+\mathrm{MFCC}[k, \ell] = c_k \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi k (2b + 1)}{2M}\right),
 \qquad
-\alpha_c =
+c_k =
 \begin{cases}
-\sqrt{\dfrac{1}{M}}, & c = 0, \\[8pt]
-\sqrt{\dfrac{2}{M}}, & c = 1, \dots, C - 1
+\sqrt{\dfrac{1}{M}}, & k = 0, \\[8pt]
+\sqrt{\dfrac{2}{M}}, & k = 1, \dots, C - 1
 \end{cases}
 \tag{2-16}
 $$
 
-其中 $M$ 是输入梅尔通道数（常用 `40`），$C \le M$ 是保留的倒谱阶数（常用 `13`），$b$ 是梅尔带下标，$c$ 是倒谱系数下标，$\alpha_c$ 是分段归一化权重。缺少第 `0` 行的特殊因子 $\sqrt{1/M}$ 或漏掉 $\sqrt{2/M}$，变换矩阵 $\mathbf{D} \in \mathbb{R}^{C \times M}$ 便不再满足行正交性 $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$，导致第 0 维总能量与其余维度尺度失衡。调用 `g05_cepstrum_lpc_mfcc.py` 的 `ortho_dct2_matrix(13, 40)` 可实测 $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert = \mathbf{1.12 \times 10^{-15}}$。
+其中 $M$ 是输入梅尔通道数（常用 `40`），$C \le M$ 是保留的倒谱阶数（常用 `13`），$b$ 是梅尔带下标，$k$ 是倒谱系数下标，$c_k$ 是分段归一化权重。缺少第 `0` 行的特殊因子 $\sqrt{1/M}$ 或漏掉 $\sqrt{2/M}$，变换矩阵 $\mathbf{D} \in \mathbb{R}^{C \times M}$ 便不再满足行正交性 $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$，导致第 0 维总能量与其余维度尺度失衡。调用 `g05_cepstrum_lpc_mfcc.py` 的 `ortho_dct2_matrix(13, 40)` 可实测 $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert < 10^{-12}$（机器精度级）。
 
 这也顺便解释了为何现代深度神经网络多用 `80/128-Mel` 取代 `13 维 MFCC`：DCT-II 原本用于帮传统高斯混合模型（GMM）的对角协方差做维度去相关，但它把局部相邻频带混合进了全局余弦基，破坏了二维卷积赖以工作的局部频域平移不变性并截断高频细节；而在超轻量端侧模型与声道解耦分析中，正交 MFCC 依旧简洁高效。
 
@@ -614,11 +614,11 @@ $$
 
 | 教学资产路径 | 对应核心机制 | 可复现关键数字锚点 | 直接排查的线上事故 |
 |---|---|---|---|
-| [`g01_stft_cola_ola.py`](../codes/kernels/g01_stft_cola_ola.py) | 周期对比对称 Hann 平方 COLA 与 WOLA 逆变换 | `N=16, H=4` 周期稳态 `1.5` 对比对称波纹 `1.4026–1.4099`；重构误差 `4.44e-16` | 声码器与语音增强逆变换周期嗡鸣与增益抖动 |
+| [`g01_stft_cola_ola.py`](../codes/kernels/g01_stft_cola_ola.py) | 周期对比对称 Hann 平方 COLA 与 WOLA 逆变换 | `N=16, H=4` 周期稳态 `1.5` 对比对称波纹 `1.4026–1.4099`；重构误差机器精度级（$< 10^{-12}$） | 声码器与语音增强逆变换周期嗡鸣与增益抖动 |
 | [`g02_mel_filterbank_diag.py`](../codes/kernels/g02_mel_filterbank_diag.py) | `128-Mel` HTK/Slaney 死带与 `G.711` 窄带黑洞 | `16k/400/128-Mel` HTK `4` 死带 `[0,3,6,13]` 与 `+9.59 dB` 倾斜；`G.711` 缺失 `32.5%–43.8%` | 训练/推理梅尔前端口径漂移与电话客服识别骤崩 |
 | [`g03_sro_clock_drift.py`](../codes/kernels/g03_sro_clock_drift.py) | 双晶振 `62.5 ppm` 漂移与线性 ASRC 补偿 | `48,000 vs 48,003 Hz` 3 min 漂移 `540` 点（`11.25 ms` / `180` 抽头）；ASRC 挽回 `+62.47 dB` ERLE | USB 麦加扬声器通话几分钟后回声消除彻底失效 |
 | [`g04_pitch_yin_cmndf.py`](../codes/kernels/g04_pitch_yin_cmndf.py) | YIN 基频 $f_0$ 与有界 CMNDF 谷底搜索 | `125 Hz` 误差 `0.0047 Hz`、`200 Hz` 误差 `0.0130 Hz`（滞后全程记 $k_{\mathrm{lag}}$） | 声调评测八度跳变与清音段越界死循环 |
-| [`g05_cepstrum_lpc_mfcc.py`](../codes/kernels/g05_cepstrum_lpc_mfcc.py) | 实倒谱解卷、Levinson–Durbin LPC 与正交 MFCC | AR(1) `r=[4,2]` 得 `a1=-0.5, E1=3.0`；`13×40` DCT-II 正交误差 `1.12e-15` | 传统声学特征尺度失衡与全极点声道合成发散 |
+| [`g05_cepstrum_lpc_mfcc.py`](../codes/kernels/g05_cepstrum_lpc_mfcc.py) | 实倒谱解卷、Levinson–Durbin LPC 与正交 MFCC | AR(1) `r=[4,2]` 得 `a1=-0.5, E1=3.0`；`13×40` DCT-II 正交误差机器精度级（$< 10^{-12}$） | 传统声学特征尺度失衡与全极点声道合成发散 |
 | `omni_lab.py toy 01 / 03` | 混叠折返、窗长测不准与汉语四声基频压平 | `4×` 无抗混叠抽取怪音；四声 $f_0$ 压平声调丧失 | 粗暴切片降采样与低码率前端声调崩塌听辨 |
 
 ![图88 全书 1 + 8 九册精装学习地图与 Thinker-First 主干路径](../figures/fig88_concept_gate_roadmap.png)
@@ -653,7 +653,7 @@ $$
 
 <a id="q-e02-06"></a>
 
-6. **核心题 6（`G04` 与 `G05` 选读综合及因果感受野）**：对一阶自相关 $r = [4, 2]$ 按 Levinson–Durbin 递推手算 $a_1, k_1, E_1$，写出正交 DCT-II 的分段归一化因子 $\alpha_c$ 并核验 `13 × 40` 矩阵正交性；再手算周期 `4` 方波的 YIN 差分函数 $d[k_{\mathrm{lag}}]$ 与 CMNDF $d'[k_{\mathrm{lag}}]$，并按式 `(2-21)` 验算 `wav2vec 2.0` 七层前端的总步长 `320` 与感受野 `400` 点。
+6. **核心题 6（`G04` 与 `G05` 选读综合及因果感受野）**：对一阶自相关 $r = [4, 2]$ 按 Levinson–Durbin 递推手算 $a_1, k_1, E_1$，写出正交 DCT-II 的分段归一化因子 $c_k$ 并核验 `13 × 40` 矩阵正交性；再手算周期 `4` 方波的 YIN 差分函数 $d[k_{\mathrm{lag}}]$ 与 CMNDF $d'[k_{\mathrm{lag}}]$，并按式 `(2-21)` 验算 `wav2vec 2.0` 七层前端的总步长 `320` 与感受野 `400` 点。
 
 ---
 

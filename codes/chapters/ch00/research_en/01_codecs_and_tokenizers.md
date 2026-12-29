@@ -86,7 +86,7 @@ Expected terminal output (exact integer IDs may vary slightly by checkpoint revi
 
 ## 2. Core Upstream Source Anatomy: Split-RVQ, 8D FSQ and Axis Bridging (`[A-Source Verified]`)
 
-After running a black-box call, open two canonical upstream codebases to map v3.0 [Chapter 17](../../../../chapters_en/17_pluggable-speech-output-codecs.md) equations (formerly Chapter 3) directly onto live tensor flows: **Mimi Split-RVQ** (low-frame-rate multi-codebook standard) and **NeuCodec / S3 Tokenizer 8D FSQ** (codebook-free flat single-stream standard).
+After running a black-box call, open two canonical upstream codebases to map [Chapter 17](../../../../chapters_en/17_pluggable-speech-output-codecs.md) equations directly onto live tensor flows: **Mimi Split-RVQ** (low-frame-rate multi-codebook standard) and **NeuCodec / S3 Tokenizer 8D FSQ** (codebook-free flat single-stream standard).
 
 <a name="sec-2-1"></a>
 

@@ -184,14 +184,14 @@ Here, $V_q$ denotes the vocabulary size of codebook layer $q$, $R$ is the decima
 - **Type / Difficulty**: Memory budget derivation (`T2` Derivation)
 - **Replay command**: `.venv/bin/python scripts/omni_lab.py run E01-06 --trace`
 
-**Problem**: Consider a grouped-query attention backbone with $L_{\mathrm{lyr}} = 32$ layers, $H_{\mathrm{kv}} = 8$ KV heads, head dimension $d_h = 128$, concurrency $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{B}$). Using binary units (`KiB / MiB / GiB`, base `1,024`), compute three items: (1) per-token KV footprint; (2) 10-minute VRAM at `4 tok/s`, `12.5 Hz`, `50 Hz`, and `600 tok/s`, plus 1 hour at `12.5 Hz`; and (3) maximum continuous audio minutes fitting inside a pure `24 GiB` KV budget at `12.5 Hz` versus `600 tok/s`.
+**Problem**: Consider a grouped-query attention backbone with $L_{\mathrm{lyr}} = 32$ layers, $n_{\mathrm{kv}} = 8$ KV heads, head dimension $d_k = 128$, concurrency $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{B}$). Using binary units (`KiB / MiB / GiB`, base `1,024`), compute three items: (1) per-token KV footprint; (2) 10-minute VRAM at `4 tok/s`, `12.5 Hz`, `50 Hz`, and `600 tok/s`, plus 1 hour at `12.5 Hz`; and (3) maximum continuous audio minutes fitting inside a pure `24 GiB` KV budget at `12.5 Hz` versus `600 tok/s`.
 
 $$
-M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]
+\mathrm{VRAM}_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B n_{\mathrm{kv}} N d_k b_{\mathrm{elem}} \quad [\mathrm{bytes}]
 \tag{S1-4}
 $$
 
-Here, $L_{\mathrm{lyr}}$ is the Transformer layer count, $B$ is concurrency, $H_{\mathrm{kv}}$ is the number of GQA key-value heads, $N$ is the cached token count, $d_h$ is the head dimension, $b_{\mathrm{elem}}$ is bytes per element, and the factor `2` stores both keys and values.
+Here, $L_{\mathrm{lyr}}$ is the Transformer layer count, $B$ is concurrency, $n_{\mathrm{kv}}$ is the number of GQA key-value heads, $N$ is the cached token count, $d_k$ is the head dimension, $b_{\mathrm{elem}}$ is bytes per element, and the factor `2` stores both keys and values.
 
 <details><summary>Show reference solution and numerical check</summary>
 
@@ -243,26 +243,26 @@ Here, $L_{\mathrm{lyr}}$ is the Transformer layer count, $B$ is concurrency, $H_
 - **Type / Difficulty**: Real-time diagnostics and queue recurrence (`T3` Lab)
 - **Replay command**: `.venv/bin/python scripts/omni_lab.py run E01-08 --trace`
 
-**Problem**: A streaming acoustic front end uses analysis window $T_{\mathrm{win}} = 25\ \mathrm{ms}$, frame hop $T_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured per-step compute $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Calculate three results: (1) true hop-normalized $\mathrm{RTF}_{\mathrm{true}}$ and $\mathrm{RTFx}$; (2) erroneous window-divided $\mathrm{RTF}_{\mathrm{fake}}$ and its understatement factor; and (3) queue backlog after `60 s` of continuous streaming. Finally, trace the first 6 queueing waits if per-frame compute alternates between `15 ms` and `4 ms` at `10 ms` arrival spacing.
+**Problem**: A streaming acoustic front end uses analysis window $D_{\mathrm{win}} = 25\ \mathrm{ms}$, frame hop $D_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured per-step compute $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Calculate three results: (1) true hop-normalized $\mathrm{RTF}_{\mathrm{true}}$ and $\mathrm{RTFx}$; (2) erroneous window-divided $\mathrm{RTF}_{\mathrm{fake}}$ and its understatement factor; and (3) queue backlog after `60 s` of continuous streaming. Finally, trace the first 6 queueing waits if per-frame compute alternates between `15 ms` and `4 ms` at `10 ms` arrival spacing.
 
 $$
-\mathrm{RTF}_{\mathrm{true}} = \frac{T_{\mathrm{proc}}}{T_{\mathrm{hop}}}, \qquad
+\mathrm{RTF}_{\mathrm{true}} = \frac{T_{\mathrm{proc}}}{D_{\mathrm{hop}}}, \qquad
 \mathrm{RTFx} = \frac{1}{\mathrm{RTF}_{\mathrm{true}}}, \qquad
 \Delta_{\mathrm{q}}(D) = D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right)
 \tag{S1-5}
 $$
 
-Here, $T_{\mathrm{proc}}$ is measured per-step compute time, $T_{\mathrm{hop}}$ is the newly emitted hop interval per step, $T_{\mathrm{win}}$ is the overlapping analysis window, $D$ is total streaming duration, and $\Delta_{\mathrm{q}}(D)$ is cumulative queue lag.
+Here, $T_{\mathrm{proc}}$ is measured per-step compute time, $D_{\mathrm{hop}}$ is the newly emitted hop interval per step, $D_{\mathrm{win}}$ is the overlapping analysis window, $D$ is total streaming duration, and $\Delta_{\mathrm{q}}(D)$ is cumulative queue lag.
 
 <details><summary>Show reference solution and numerical check</summary>
 
 1. **True hop-normalized metric**: Eq. `(S1-5)` gives $\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1.0$ and $\mathrm{RTFx} = 10 / 12 \approx \mathbf{0.8333\times}$, meaning the front end **cannot run in real time**.
-2. **Window-length trap**: Dividing by the analysis window produces a misleading $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = \mathbf{0.48} < 1.0$, systematically understating true load by $T_{\mathrm{win}} / T_{\mathrm{hop}} = 25 / 10 = \mathbf{2.5\times}$.
+2. **Window-length trap**: Dividing by the analysis window produces a misleading $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = \mathbf{0.48} < 1.0$, systematically understating true load by $D_{\mathrm{win}} / D_{\mathrm{hop}} = 25 / 10 = \mathbf{2.5\times}$.
 3. **60-second backlog and alternating queue**: Continuous streaming over `60 s` builds $\Delta_{\mathrm{q}}(60) = 60 \times (1.20 - 1) = \mathbf{12.0\ \mathrm{s}}$ of lag. For alternating `15 / 4 ms` step times, iterating $Q_{i+1} = \max(0, Q_i + T_{\mathrm{proc},i} - 10)$ yields **`[0.0, 5.0, 0.0, 5.0, 0.0, 5.0] ms`**. Because average step compute is `9.5 ms <= 10 ms` (mean load `0.95 <= 1`), the queue oscillates within a bounded window instead of diverging.
 
 </details>
 
-> **Common pitfall**: Regardless of how widely analysis windows overlap, a new frame arrives every `10 ms`, so real-time feasibility always divides by $T_{\mathrm{hop}}$. Occasional frames above one hop stay bounded as long as amortized load stays at or below `1.0`.
+> **Common pitfall**: Regardless of how widely analysis windows overlap, a new frame arrives every `10 ms`, so real-time feasibility always divides by $D_{\mathrm{hop}}$. Occasional frames above one hop stay bounded as long as amortized load stays at or below `1.0`.
 
 ---
 
@@ -273,15 +273,15 @@ Here, $T_{\mathrm{proc}}$ is measured per-step compute time, $T_{\mathrm{hop}}$ 
 - **Type / Difficulty**: Causal latency accounting (`T3` Lab)
 - **Replay command**: `.venv/bin/python scripts/omni_lab.py run E01-09 --trace`
 
-**Problem**: A `12.5 Hz` streaming system runs at frame hop $T_{\mathrm{hop}} = 80\ \mathrm{ms}$, per-step compute $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and network plus jitter buffer $L_{\mathrm{net}} = 60\ \mathrm{ms}$. Compare algorithmic latency, total cold-start TTFA, and pure lookahead overhead between strict causality ($N_{\mathrm{look}} = 0$) and 3-frame right lookahead ($N_{\mathrm{look}} = 3$).
+**Problem**: A `12.5 Hz` streaming system runs at frame hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, per-step compute $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and network plus jitter buffer $L_{\mathrm{net}} = 60\ \mathrm{ms}$. Compare algorithmic latency, total cold-start TTFA, and pure lookahead overhead between strict causality ($N_{\mathrm{look}} = 0$) and 3-frame right lookahead ($N_{\mathrm{look}} = 3$).
 
 $$
-L_{\mathrm{alg}} = (1 + N_{\mathrm{look}})\, T_{\mathrm{hop}}, \qquad
+L_{\mathrm{alg}} = (1 + N_{\mathrm{look}})\, D_{\mathrm{hop}}, \qquad
 L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}
 \tag{S1-6}
 $$
 
-Here, $N_{\mathrm{look}}$ is the number of future lookahead frames, $T_{\mathrm{hop}}$ is the frame hop, $L_{\mathrm{alg}}$ is algorithmic buffering latency, $T_{\mathrm{proc}}$ is single-step inference time, $L_{\mathrm{net}}$ is network and jitter buffering, and $L_{\mathrm{TTFA}}$ is end-to-end time-to-first-audio.
+Here, $N_{\mathrm{look}}$ is the number of future lookahead frames, $D_{\mathrm{hop}}$ is the frame hop, $L_{\mathrm{alg}}$ is algorithmic buffering latency, $T_{\mathrm{proc}}$ is single-step inference time, $L_{\mathrm{net}}$ is network and jitter buffering, and $L_{\mathrm{TTFA}}$ is end-to-end time-to-first-audio.
 
 <details><summary>Show reference solution and numerical check</summary>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -244,9 +244,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -546,9 +546,9 @@ $$</p>
 <li><strong>Delta 3 · Permanent KV Pinning Against Long-Call Amnesia</strong>: Standard sliding-window attention of length $W$ frames (<code>2,048</code> frames ≈ <code>163.8 s</code>) evicts opening voice and role instructions under FIFO after three minutes. <code>PersonaPlex-7B</code> pins the leading $S_p$ prompt slots permanently in GPU memory while rolling only the remaining $W - S_p$ dialogue slots:</li>
 </ol>
 <p id="eq-19-7" class="equation-anchor">$$
-\mathcal{K}_t = \underbrace{\mathcal{K}_{1:S_p}}_{\text{Pinned Voice + Role}} \;\Vert\; \underbrace{\mathcal{K}_{\max(S_p+1,\; t - (W - S_p) + 1):t}}_{\text{Rolling Dialogue Window}}, \qquad M_{\mathrm{pin}} = 2\,L_{\mathrm{lyr}}\,n_{\mathrm{kv}}\,d_h\,b_{\mathrm{dtype}}\,S_p \tag{19-7}
+\mathcal{K}_t = \underbrace{\mathcal{K}_{1:S_p}}_{\text{Pinned Voice + Role}} \;\Vert\; \underbrace{\mathcal{K}_{\max(S_p+1,\; t - (W - S_p) + 1):t}}_{\text{Rolling Dialogue Window}}, \qquad M_{\mathrm{pin}} = 2\,L_{\mathrm{lyr}}\,n_{\mathrm{kv}}\,d_k\,b_{\mathrm{dtype}}\,S_p \tag{19-7}
 $$</p>
-<p>Here, $\mathcal{K}_t$ denotes the active KV cache visible at beat $t$, $S_p$ denotes the number of pinned voice-and-role prompt frames ($S_p \lt  W$), $W$ is total sliding-window capacity, $M_{\mathrm{pin}}$ represents permanent KV memory in bytes for the pinned prefix, and $L_{\mathrm{lyr}}, n_{\mathrm{kv}}, d_h, b_{\mathrm{dtype}}$ denote layer count, KV head count, head dimension, and element byte size. With <code>S_p = 300</code> frames (<code>24 s</code> of voice plus instructions), plain FIFO wipes persona memory at <code>140–164 s</code>, whereas <a class="eq-ref" href="#eq-19-7">Equation (19-7)</a> locks persona fidelity across arbitrarily long calls.</p>
+<p>Here, $\mathcal{K}_t$ denotes the active KV cache visible at beat $t$, $S_p$ denotes the number of pinned voice-and-role prompt frames ($S_p \lt  W$), $W$ is total sliding-window capacity, $M_{\mathrm{pin}}$ represents permanent KV memory in bytes for the pinned prefix, and $L_{\mathrm{lyr}}, n_{\mathrm{kv}}, d_k, b_{\mathrm{dtype}}$ denote layer count, KV head count, head dimension, and element byte size. With <code>S_p = 300</code> frames (<code>24 s</code> of voice plus instructions), plain FIFO wipes persona memory at <code>140–164 s</code>, whereas <a class="eq-ref" href="#eq-19-7">Equation (19-7)</a> locks persona fidelity across arbitrarily long calls.</p>
 <p>For post-training, <code>PersonaPlex-7B</code> replaces pure synthetic fine-tuning with <strong>dual-source mixed post-training</strong> totaling <code>&lt; 5,000</code> hours: <code>1,217</code> hours (<code>7,303</code> calls) of real <code>Fisher</code> stereo telephone speech preserve natural backchannels and breathing cadence, while synthetic multi-turn service dialogues teach complex policy compliance. When citing benchmarks, always distinguish the paper's two checkpoints. The <strong>paper experimental build (Table 2)</strong> hits <strong><code>70 ms</code></strong> smooth turn-taking latency but keeps pause takeover at <code>0.584</code>. The public <strong><code>personaplex-7b-v1</code> release (Table 6)</strong> rebalances real-phone weighting to hold smooth latency at <strong><code>170 ms</code></strong>—still faster than the <code>200 ms</code> human conversational mode—while cutting pause takeover to <strong><code>0.358</code></strong>, lifting post-barge-in semantics to <strong><code>4.29 / 5</code></strong>, and trimming backchannel interruption rate to <strong><code>0.27</code></strong>.</p>
 <figure id="fig-48" class="book-figure"><a class="figure-original" href="../figures_en/fig48_ch09_personaplex_kv_prefill.png" title="Open full-size figure"><img loading="lazy" alt="Figure 19-4 PersonaPlex-7B permanent KV Pinning anti-amnesia safety band and experimental vs. release latency comparison" src="../figures_en/fig48_ch09_personaplex_kv_prefill.png" /></a><figcaption>Figure 19-4 PersonaPlex-7B permanent KV Pinning anti-amnesia safety band and experimental vs. release latency comparison</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-48">Figure 19-4</a> left panel quantifies how plain FIFO loses system prompts at roughly <code>140–164 s</code> under $W=2{,}048, S_p=300$, whereas KV Pinning stays locked inside the safe zone. The right panel plots the experimental checkpoint (<code>70 ms</code>) and public v1 release (<code>170 ms</code>) relative to the <code>200 ms</code> human turn-taking benchmark.</em></p>
@@ -872,7 +872,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_full-duplex-16step-webrtc-svad.html">← Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

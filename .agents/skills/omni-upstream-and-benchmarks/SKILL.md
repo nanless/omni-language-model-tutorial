@@ -5,7 +5,7 @@ description: >-
   default fetch-enabled / 68 isolated), four-layer license compliance via
   fetch_upstreams.py, schema/datasets_benchmarks_ssot.json (269 active: 144
   corpora plus 125 benchmarks plus B46 tombstone),
-  schema/arxiv_verified_allowlist.json (897 verified IDs), 20-group / 25-file
+  schema/arxiv_verified_allowlist.json (898 verified IDs), 20-group / 25-file
   HF Config specimens, 21 annotation specimens (SPEC-01..21), 60 CLI benchmark
   recipes (assets/eval_recipes/benchmarks_cli.json), 7 regulations, 27 API
   lifecycle notices, date-stamped SOTA snapshots, and HB-06 catalog
@@ -18,7 +18,7 @@ description: >-
 
 Ground truth (`schema/counts_ssot.json`, `edition_cutoff_date: "2026-12-25"` in `scripts/book_manifest.json`):
 - **Upstream lockfile (`codes/chapters/ch00/SOURCES.lock.json`)**: **278** locked repos (**264** GitHub + **14** Hugging Face; **210** default `fetch_enabled: true` = **206** `permissive` + **4** `weak_copyleft`; **68** isolated `fetch_enabled: false` = **66** `non_commercial_research` + **2** `strong_copyleft`; `omitted_extension_count: 42` in `codes/chapters/ch00/upstream/fetch_upstreams.py`).
-- **Datasets, benchmarks & arXiv SSOT**: `schema/datasets_benchmarks_ssot.json` (**269** active items = **144** corpora + **125** active benchmarks + **1** retracted tombstone `B46`, totaling 270 slots; reconciled with baseline `reports/catalog_readings.tsv` 176 rows), `schema/arxiv_verified_allowlist.json` (**897** verified arXiv IDs guarded by `scripts/verify_arxiv_ids.py --check`), `reports/upstream_readings.json` (**29** commit-pinned repos / **49** files), `reports/benchmark_sources.json` (**94** sub-tables / **1,211** fields), and `reports/benchmark_followup.tsv` (**387** follow-up rows).
+- **Datasets, benchmarks & arXiv SSOT**: `schema/datasets_benchmarks_ssot.json` (**269** active items = **144** corpora + **125** active benchmarks + **1** retracted tombstone `B46`, totaling 270 slots; reconciled with baseline `reports/catalog_readings.tsv` 176 rows), `schema/arxiv_verified_allowlist.json` (**898** verified arXiv IDs guarded by `scripts/verify_arxiv_ids.py --check`), `reports/upstream_readings.json` (**29** commit-pinned repos / **49** files), `reports/benchmark_sources.json` (**94** sub-tables / **1,211** fields), and `reports/benchmark_followup.tsv` (**387** follow-up rows).
 - **Specimens, CLI eval recipes & ecosystem**: `assets/configs/specimens/CONFIGS_MANIFEST.json` (**20** groups / **25** files of anonymously reproducible HF/GitHub config specimens, `budget_max_bytes: 122880`), `assets/annotations/specimens/SPECIMENS_MANIFEST.json` (**21** real-format audio/speech annotation specimens `SPEC-01..21`), `assets/eval_recipes/benchmarks_cli.json` (**60** reproducible multi-angle CLI evaluation recipes `Q-01..Q-60` across 16 diagnostic angles, zero hardcoded model scores, paired with `codes/recipes/eval_bench.py`), `reports/snapshots/2026-12.json` (**27** `api_lifecycle_notices`, **7** `sota_matrices`, **7** `commercial_voice_pricing_2026_12` rate cards, **29** `four_layer_license_gotchas`), **7** global audio AI regulations + **88** D2 extended models (`scripts/site_data_bundle.py`), and **4 + 4** Layer-4 ecosystem boards under `ecosystem/`.
 
 ## 1. Inventory & Authority

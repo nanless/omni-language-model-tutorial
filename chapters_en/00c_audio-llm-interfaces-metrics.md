@@ -59,10 +59,10 @@ Natural speech averages roughly `4` text tokens per second (`240` tokens per min
 $$
 \rho_{\mathrm{len}} = \frac{f_{\mathrm{aud}}}{f_{\mathrm{txt}}}, \qquad
 \rho_{\mathrm{attn}} = \rho_{\mathrm{len}}^2, \qquad
-M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot (D \cdot f_{\mathrm{aud}}) \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}. \tag{0c-1}
+\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot (D \cdot f_{\mathrm{aud}}) \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}. \tag{0c-1}
 $$
 
-Here, $f_{\mathrm{aud}}$ is the audio unit rate entering the backbone (`Hz`), $f_{\mathrm{txt}}$ is the spoken text rate (`4 tok/s`), $\rho_{\mathrm{len}}$ and $\rho_{\mathrm{attn}}$ are the sequence-length and quadratic attention multiples over text, $D$ is audio duration (`s`), $L_{\mathrm{lyr}}$, $n_{\mathrm{kv}}$, $d_{\mathrm{head}}$, and $b_{\mathrm{kv}}$ are layer count, KV heads, head dimension, and KV bit-width, and $M_{\mathrm{kv}}$ is single-stream KV-cache memory in binary `GiB`.
+Here, $f_{\mathrm{aud}}$ is the audio unit rate entering the backbone (`Hz`), $f_{\mathrm{txt}}$ is the spoken text rate (`4 tok/s`), $\rho_{\mathrm{len}}$ and $\rho_{\mathrm{attn}}$ are the sequence-length and quadratic attention multiples over text, $D$ is audio duration (`s`), $L_{\mathrm{lyr}}$, $n_{\mathrm{kv}}$, $d_{\mathrm{head}}$, and $b_{\mathrm{kv}}$ are layer count, KV heads, head dimension, and KV bit-width, and $\mathrm{VRAM}_{\mathrm{KV}}$ is single-stream KV-cache memory in binary `GiB`.
 
 ![Figure 6: Modality rate-mismatch compression ladder from raw waveform to text tokens](../figures_en/fig06_ch01_rate_mismatch_ladder.png)
 
@@ -215,8 +215,8 @@ Bookmark this twenty-question map as your Vol.0 quick reference. Every entry del
 | **`Q6`** | Why can we not feed raw `.wav` samples directly into an LLM? | `24 kHz` raw audio has `24,000` samples/second (`6,000x` longer than text), costing `175.8 GiB` of KV cache per minute on a 7B model; compression to `12.5–50 Hz` is mandatory. | [00c §2](#sec-2) · [Ch. 1](01_problem-definition.md) |
 | **`Q7`** | If speech recognition hits `0%` word error, why do we still need audio LLMs? | Plain text permanently erases pitch, sighs, pauses, and background sound—making same-word sarcasm and spoken emotion unsolvable from text alone. | [00c §1](#sec-1) · `Vol.2 Ch10–Ch11` |
 | **`Q8`** | What is the "Voice Tax," and why does speaking lower reasoning accuracy? | Longer acoustic sequences, projection loss, and unbalanced audio training reduce reasoning accuracy compared with asking the exact same question in text. | [Ch. 1](01_problem-definition.md) · `Vol.4 Ch25` |
-| **`Q9`** | Is a lower audio frame rate (such as `12.5 Hz`) always better? | Lower rates slash memory and compute, yet lengthen per-frame buffering and make fine voice timbre and pitch harder to reconstruct—a classic delay-fidelity trade-off. | [00a §2](00a_quickstart.md#sec-2) · `Vol.2 Ch12` |
-| **`Q10`** | Why do some synthetic voices sound clear word-for-word yet flatten Mandarin four tones? | Overly aggressive low-bitrate compression or text-heavy tokens quantize smooth $f_0$ pitch curves into flat steps; preserving pitch cues and running four-tone probes fixes this. | [00a §1](00a_quickstart.md#sec-1) · `Vol.2 Ch12` |
+| **`Q9`** | Is a lower audio frame rate (such as `12.5 Hz`) always better? | Lower rates slash memory and compute, yet lengthen per-frame buffering and make fine voice timbre and pitch harder to reconstruct—a classic delay-fidelity trade-off. | [00a §2](00a_quickstart.md#sec-2) · [Vol.3 Ch17](17_pluggable-speech-output-codecs.md) |
+| **`Q10`** | Why do some synthetic voices sound clear word-for-word yet flatten Mandarin four tones? | Overly aggressive low-bitrate compression or text-heavy tokens quantize smooth $f_0$ pitch curves into flat steps; preserving pitch cues and running four-tone probes fixes this. | [00a §1](00a_quickstart.md#sec-1) · [Vol.3 Ch17](17_pluggable-speech-output-codecs.md) |
 
 ### Block C (`Q11–Q15`): Live Dialogue, Full-Duplex Barge-In, and Latency
 
@@ -225,18 +225,18 @@ Bookmark this twenty-question map as your Vol.0 quick reference. Every entry del
 | **`Q11`** | Have native full-duplex models completely replaced cascade pipelines? | No; optimized streaming cascades reach `370–410 ms`, stay easy to audit and swap, and remain the pragmatic workhorse for high-compliance apps. | [00c §4](#sec-4) · `Vol.3 Ch19` |
 | **`Q12`** | Why do assistants interrupt my thinking pauses or stop when I say *"uh-huh"*? | Energy-only silence detectors cannot tell pauses, polite backchannels, and real cut-ins apart; good duplex controllers combine timing and semantics to yield in `150 ms` only on real barge-in. | `Vol.3 Ch18` · [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) |
 | **`Q13`** | Why does a speakerphone assistant accidentally interrupt itself? | Sound from the speaker loops back into the microphone; without effective Acoustic Echo Cancellation (`AEC`), the assistant mistakes its own voice for user barge-in. | `Vol.1 Ch03` · `Vol.3 Ch18–Ch19` |
-| **`Q14`** | Why does a model with offline `RTF = 0.3` still stutter in live streaming? | Reports often divide step time by the full overlap window instead of the new hop $D_{\mathrm{hop}}$, hiding a `3–4x` slowdown—or ignore concurrency queuing and network jitter. | [00c §5](#sec-5) · `Vol.3 Ch21` |
-| **`Q15`** | Why does standard `4-bit` (`INT4`) quantization add metallic buzz to speech output? | Backbone weights tolerate quantization well, but waveform vocoder output layers are ultra-sensitive to rounding noise; mixed-precision protection restores crisp highs. | [00a §1](00a_quickstart.md#sec-1) · `Vol.3 Ch21` |
+| **`Q14`** | Why does a model with offline `RTF = 0.3` still stutter in live streaming? | Reports often divide step time by the full overlap window instead of the new hop $D_{\mathrm{hop}}$, hiding a `3–4x` slowdown—or ignore concurrency queuing and network jitter. | [00c §5](#sec-5) · [Vol.3 Ch22](22_streaming-serving-quant-rollback.md) |
+| **`Q15`** | Why does standard `4-bit` (`INT4`) quantization add metallic buzz to speech output? | Backbone weights tolerate quantization well, but waveform vocoder output layers are ultra-sensitive to rounding noise; mixed-precision protection restores crisp highs. | [00a §1](00a_quickstart.md#sec-1) · [Vol.3 Ch22](22_streaming-serving-quant-rollback.md) |
 
 ### Block D (`Q16–Q20`): Hardware Sizing, Evaluation Traps, and Licensing
 
 | # | Frequent Beginner Question | Plain-English Answer | Home Reference |
 |---|---|---|---|
 | **`Q16`** | Can I finish the core tutorial on an ordinary CPU laptop without a GPU? | Yes; every zero-GPU kernel, micro-toy, and offline browser tool runs in seconds on CPU. You only need a GPU later for multi-billion fine-tuning or load tests. | [00a §3](00a_quickstart.md#sec-3) · [00 Overview](00_overview.md) |
-| **`Q17`** | Why does a nominal `24 GB` GPU run out of memory loading `22 GiB` of weights? | Box labels often use decimal GB (`24 GB ≈ 22.35 GiB`), and live inference still needs room for KV cache, audio activations, and `~20%` runtime overhead. | [00a §3](00a_quickstart.md#sec-3) · `Vol.3 Ch21` |
+| **`Q17`** | Why does a nominal `24 GB` GPU run out of memory loading `22 GiB` of weights? | Box labels often use decimal GB (`24 GB ≈ 22.35 GiB`), and live inference still needs room for KV cache, audio activations, and `~20%` runtime overhead. | [00a §3](00a_quickstart.md#sec-3) · [Vol.3 Ch22](22_streaming-serving-quant-rollback.md) |
 | **`Q18`** | If Paper A reports `MOS 4.3` and Paper B reports `MOS 4.1`, is A strictly better? | No; separate listener panels, anchors, and headphones shift absolute MOS scores. Only matched-panel blind tests or relative comparisons are valid. | `Vol.5 Ch31` |
 | **`Q19`** | Can automatic quality scores (`UTMOS` or LLM judges) replace human blind listening? | No; proxy metrics are great for fast triage, yet they miss subtle sibilant rasp, tone flattening, and looping artifacts. Always pair them with human checks before launch. | `Vol.5 Ch31` |
-| **`Q20`** | If open weights are freely downloadable online, can I use them commercially? | Not automatically; audio releases span four separate layers—code, model weights, training data, and runtime dependencies—and every layer must be checked before commercial use. | `Vol.4 Ch28` · [`quarterly-selection.md`](../ecosystem/quarterly-selection.md) |
+| **`Q20`** | If open weights are freely downloadable online, can I use them commercially? | Not automatically; audio releases span four separate layers—code, model weights, training data, and runtime dependencies—and every layer must be checked before commercial use. | `Vol.4 Ch28` · [`quarterly-selection_EN.md`](../ecosystem/quarterly-selection_EN.md) |
 
 ### Vol.0 Wrap-Up: Stepping Into Vol.1
 

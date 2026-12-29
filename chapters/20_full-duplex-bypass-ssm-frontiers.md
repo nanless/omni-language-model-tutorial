@@ -83,10 +83,10 @@ def on_audio_chunk(chunk_pcm, active_buf, listen_buf, session):
 第二根骨头是**双实例热切换（Instance A 播报 ∥ Instance B 监听）**。如图 20-2 中行所示，推理集群同时常驻两份共享权重的模型上下文实例。当实例 A 正在流式向用户播报答复时，实例 B 在后台持续接收最新麦克风音频块：若 B 吐出 `<2>`，判定为电视背景声或咳嗽，完全不打扰 A 续播；一旦 B 吐出 `<1>`，调度器立刻掐断 A 的播报流，将 A 截至实际已播毫秒数 `played_ms` 的对话历史同步写入 B，瞬间由 B 接管生成新答复，随后 A 与 B 互换“听/说”角色。这套机制的代价与切换延迟可以一目了然地算清：
 
 $$
-M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,M_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
+M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,\mathrm{VRAM}_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
 $$
 
-式中，$M_{\mathrm{weight}}$ 为单份共享模型权重显存（同一推理进程内双实例可共享只读权重），$2\,M_{\mathrm{KV}}(T)$ 为两份并发活跃上下文占用的双倍 KV Cache 显存（若部署为独立进程则权重亦翻倍），$\Delta_{\mathrm{swap}}$ 为打断热切换总耗时，由实例 B 判定 `<1>` 的耗时 $t_{\mathrm{cls}}$、已播历史同步耗时 $t_{\mathrm{sync}}$ 与实例 B 首音延迟 $t_{\mathrm{TTFA}}^{(B)}$ 组成。
+式中，$M_{\mathrm{weight}}$ 为单份共享模型权重显存（同一推理进程内双实例可共享只读权重），$2\,\mathrm{VRAM}_{\mathrm{KV}}(T)$ 为两份并发活跃上下文占用的双倍 KV Cache 显存（若部署为独立进程则权重亦翻倍），$\Delta_{\mathrm{swap}}$ 为打断热切换总耗时，由实例 B 判定 `<1>` 的耗时 $t_{\mathrm{cls}}$、已播历史同步耗时 $t_{\mathrm{sync}}$ 与实例 B 首音延迟 $t_{\mathrm{TTFA}}^{(B)}$ 组成。
 
 **可证伪失效边界**：`VITA-1.5` 几乎零改造就能把一套强视听理解模型升级为免唤醒全双工交互系统，但双并发 KV（乃至双进程权重）使单卡并发密度直接折半，且串行分类加历史重同步使其端到端打断切换通常落在 **`~1.0–1.5 s`** 区间，在快节奏电话抢拍上远慢于原生 `80 ms` 双流。
 

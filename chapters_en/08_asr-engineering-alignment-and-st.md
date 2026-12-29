@@ -297,6 +297,8 @@ Before walking through the 14 cases, put on headphones (lower volume first) and 
 | [rb_t1_11.ogg](../assets/audio/real_bench/part1/rb_t1_11.ogg) | `4.20 s` | Severe composite noise ($\mathrm{SNR} = 0\ \mathrm{dB}$, PDM 1.0) | Cases 3 and 5: Aggressive denoising artifacts hurting WER |
 | [rb_t1_12.ogg](../assets/audio/real_bench/part1/rb_t1_12.ogg) | `3.47 s` | Narrowband telephony (`300–3,400 Hz` + $\mu$-law companding, PDM 1.0) | Case 1: Lost fricatives `/s, f, sh/` and sample-rate mismatch |
 
+When ingesting multi-track meeting or broadcast audio into ASR, never collapse stereo channels into mono blindly before checking track layout. Put on headphones and audition [rb_add_06_01.ogg](../assets/audio/real_bench/part1/rb_add_06_01.ogg) (`6.01 s`, `48 kHz` stereo Opus from group `rb_add_06`, shared export gain `0.968135`, CC0-1.0): for the first `3.0 s`, left-channel speech stays cleanly separated from right-channel piano, whereas collapsing to mono at `3.0 s` buries speech under accompaniment—showing why production pipelines should transcribe per channel instead of averaging blindly.
+
 <a name="sec-8-3-2"></a>
 
 ### 8.3.2 Five Failure Families · 14 Production Diagnostic Cases
@@ -482,7 +484,6 @@ We have now closed the entire speech-recognition loop—from core algorithms (Ch
 
 ---
 
-<a id="sec-8-5"></a>
 <a name="sec-8-5"></a>
 
 ## 8.5 Practice Exercises and Thought Questions

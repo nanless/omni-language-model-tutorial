@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -252,9 +252,9 @@ window.MathJax = {
 <li><a href="#h2-延伸与关联导航">延伸与关联导航</a></li>
 </ul>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -1357,7 +1357,7 @@ async def test_barge_in_backchannel_and_generation_fence():
 <tr>
 <td style="text-align: left;"><a href="../../codes/recipes/r06_vllm_omni_serving_a800.py"><code>codes/recipes/r06_vllm_omni_serving_a800.py</code></a></td>
 <td style="text-align: left;"><code>Ch19 / Ch21 / Ch22</code></td>
-<td style="text-align: left;">8B GQA（<code>32L, H_kv=8, d_head=128</code>）显存账 + <code>E→P→D</code> 异步 Chunked Prefill（<code>chunk=512, C=16</code>）；内置 <code>sm_80 / sm_89 / sm_120</code> 跨架构对照</td>
+<td style="text-align: left;">8B GQA（<code>32L, n_kv=8, d_k=128</code>）显存账 + <code>E→P→D</code> 异步 Chunked Prefill（<code>chunk=512, C=16</code>）；内置 <code>sm_80 / sm_89 / sm_120</code> 跨架构对照</td>
 <td style="text-align: left;"><code>sm_80</code> 用 <code>w4a16_marlin</code> + <code>bf16</code> KV（<code>1.0 GiB/8k</code> 路），权重 <code>6.221 GiB</code>，可用 KV 池 <code>61.579 GiB</code> 最高 <strong><code>61</code> 路</strong>；首帧可播 PCM <strong><code>TTFA = 133.22 ms</code></strong>（排除 44B WAV 头）、<code>RTF_hop = 0.49</code></td>
 </tr>
 <tr>
@@ -1401,7 +1401,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

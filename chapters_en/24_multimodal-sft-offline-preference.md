@@ -566,7 +566,7 @@ One of the most puzzling SFT failures is watching `train_loss` glide from `2.4` 
 > .venv/bin/python codes/recipes/r02_qwen_omni_thinker_sft_a800.py --mode dry-run --variant qwen3_omni_30b_a3b
 > ```
 >
-> Step-by-step exercise solutions and non-circular assertions live in standalone workbook `ex24`; the end-to-end lightweight SFT workshop lives in [`workshops/03_omni_sft_data_and_lora/`](../workshops/README.md), and multi-GPU YAML recipes are indexed in `HB-03`.
+> Step-by-step exercise solutions and non-circular assertions live in standalone workbook `ex24`; the end-to-end lightweight SFT workshop lives in [`workshops/03_omni_sft_data_and_lora/`](../workshops/README_EN.md), and multi-GPU YAML recipes are indexed in `HB-03`.
 
 <div id="q-e24-01"></div>
 

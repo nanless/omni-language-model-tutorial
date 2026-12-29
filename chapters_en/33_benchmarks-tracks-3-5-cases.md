@@ -164,13 +164,13 @@ Long-audio benchmarks frequently get conflated across three distinct time scales
 To ground long-audio memory limits numerically, we estimate KV-cache pressure on a single `1×A800 (80 GiB HBM)` GPU from frame rate and sequence duration (`[T2]` engineering budget):
 
 $$
-N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad M_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_h \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
+N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad \mathrm{VRAM}_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_k \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
 \tag{33-3}
 $$
 
-Here, $f_r$ denotes the effective audio frame rate (`Hz`) fed into the LLM backbone, $T_{\mathrm{audio}}$ represents clip duration (`s`), $N_{\mathrm{tok}}$ denotes expanded audio token count, $L$ denotes decoder layer depth, $n_{\mathrm{kv}}$ represents GQA key-value heads per layer, $d_h$ denotes head dimension, and $b_{\mathrm{dtype}}$ represents bytes per element (`2` bytes for `BF16` on `A800 sm_80`).
+Here, $f_r$ denotes the effective audio frame rate (`Hz`) fed into the LLM backbone, $T_{\mathrm{audio}}$ represents clip duration (`s`), $N_{\mathrm{tok}}$ denotes expanded audio token count, $L$ denotes decoder layer depth, $n_{\mathrm{kv}}$ represents GQA key-value heads per layer, $d_k$ denotes head dimension, and $b_{\mathrm{dtype}}$ represents bytes per element (`2` bytes for `BF16` on `A800 sm_80`).
 
-A quick plug-in check explains why hour-long streams exhaust VRAM. At $f_r = 25\ \mathrm{Hz}$, a `1 h` (`3,600 s`) recording produces $N_{\mathrm{tok}} = 90,000$ tokens. On a typical `7B–8B` backbone with `L = 32`, $n_{\mathrm{kv}} = 8$, $d_h = 128$, and `BF16` (`2` bytes), each frame takes $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$, so `90,000` frames consume roughly `11.0 GiB` of KV cache for a single request. Halving $f_r$ to `12.5 Hz` or using sliding windows and SSM compression cuts KV memory in half, at the cost of `80 ms` temporal coarsening that harms rapid strike counting.
+A quick plug-in check explains why hour-long streams exhaust VRAM. At $f_r = 25\ \mathrm{Hz}$, a `1 h` (`3,600 s`) recording produces $N_{\mathrm{tok}} = 90,000$ tokens. On a typical `7B–8B` backbone with `L = 32`, $n_{\mathrm{kv}} = 8$, $d_k = 128$, and `BF16` (`2` bytes), each frame takes $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$, so `90,000` frames consume roughly `11.0 GiB` of KV cache for a single request. Halving $f_r$ to `12.5 Hz` or using sliding windows and SSM compression cuts KV memory in half, at the cost of `80 ms` temporal coarsening that harms rapid strike counting.
 
 ![Figure 33-5: Diagram of attention dilution and positional encoding decay across continuous long-audio frame streams](../figures_en/svg/svg_ch07_attn_dilution.svg)
 
@@ -475,7 +475,7 @@ All three offline zero-GPU commands return `"status": "ok"`, verifying `no_hardc
 
 <div id="q-e33-04"></div>
 
-4. **`E33-04` (Hour-Scale KV-Cache VRAM Budgeting)**: Using Eq. `(33-3)` with $L = 32, n_{\mathrm{kv}} = 8, d_h = 128$, and `BF16`, compare per-request KV-cache VRAM for `25 Hz` vs. `12.5 Hz` on a `2 h` `BLAB` recording, and explain how halving frame rate degrades `Q-34` strike counting.
+4. **`E33-04` (Hour-Scale KV-Cache VRAM Budgeting)**: Using Eq. `(33-3)` with $L = 32, n_{\mathrm{kv}} = 8, d_k = 128$, and `BF16`, compare per-request KV-cache VRAM for `25 Hz` vs. `12.5 Hz` on a `2 h` `BLAB` recording, and explain how halving frame rate degrades `Q-34` strike counting.
 
 <div id="q-e33-05"></div>
 

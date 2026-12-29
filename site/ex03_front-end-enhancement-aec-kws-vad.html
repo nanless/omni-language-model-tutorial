@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -432,7 +432,7 @@ $$</p>
 <summary>展开参考解答与数值验算</summary>
 <ol>
 <li><strong>正交变换与协方差去相关原理</strong>：正交矩阵 $\mathbf{C}$ 满足 $\mathbf{C}\mathbf{C}^\top = \mathbf{I}_{40}$，变换前后协方差矩阵的弗罗贝尼乌斯范数严格守恒，而能量会向低阶倒谱主轴集中，显著压缩通道间相关性（如<a class="eq-ref" href="#eq-S3-2">式 (S3-2)</a> 所度量）。</li>
-<li><strong>数值核验</strong>：正交误差 $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| = 5.0636 \times 10^{-15}$；静态 + $\Delta$ + $\Delta^2$ 拼接后特征形状为 <code>(39, 80)</code>；非对角协方差范数比由对数梅尔谱的 <code>0.9225</code> 降至全维 DCT 后的 <code>0.7821</code>。</li>
+<li><strong>数值核验</strong>：正交误差达到机器精度级（$\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| \lt  10^{-12}$）；静态 + $\Delta$ + $\Delta^2$ 拼接后特征形状为 <code>(39, 80)</code>；非对角协方差范数比由对数梅尔谱的 <code>0.9225</code> 降至全维 DCT 后的 <code>0.7821</code>。</li>
 </ol>
 </details>
 <blockquote>
@@ -595,11 +595,11 @@ $$</p>
 </ul>
 <p><strong>题干</strong>：口吃 <code>200</code> 次句中静默阻塞服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$（单位 <code>ms</code>，中位数约 <code>854 ms</code>）。求固定 <code>600 ms</code> 与 <code>1,800 ms</code> 门限的理论截断概率；再按动态挂起式取 $T_{\mathrm{base}} = 600\ \mathrm{ms}$、$\Delta T_{\max} = 1{,}400\ \mathrm{ms}$、$\alpha_{\mathrm{sed}} = 0.5$，在句中（$p_{\mathrm{cont}} \in [0.68, 0.96], s_{\mathrm{disf}} \in [0.55, 0.95]$）与流利句尾（$p_{\mathrm{cont}} = 0.05, s_{\mathrm{disf}} = 0$）核验实测截断率与挂起时长。</p>
 <p id="eq-S3-4" class="equation-anchor">$$
-P(T_{\mathrm{block}} > \tau) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\tau - \mu}{\sigma\sqrt{2}}\right), \qquad
+P(T_{\mathrm{block}} > \theta_{\mathrm{blk}}) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\theta_{\mathrm{blk}} - \mu}{\sigma\sqrt{2}}\right), \qquad
 T_{\mathrm{hang}} = T_{\mathrm{base}} + \Delta T_{\max}\!\left(p_{\mathrm{cont}} + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\right)
 \tag{S3-4}
 $$</p>
-<p>式中：$\mu = 6.75, \sigma = 0.45$ 为阻塞时长对数参数，$p_{\mathrm{cont}}$ 为语义未完结概率，$s_{\mathrm{disf}}$ 为不流畅阻塞得分（挂起总和按上限截断至 $T_{\mathrm{base}} + \Delta T_{\max}$）。</p>
+<p>式中：$\theta_{\mathrm{blk}}$ 为阻塞截断判决阈值，$\mu = 6.75, \sigma = 0.45$ 为阻塞时长对数参数，$p_{\mathrm{cont}}$ 为语义未完结概率，$s_{\mathrm{disf}}$ 为不流畅阻塞得分（挂起总和按上限截断至 $T_{\mathrm{base}} + \Delta T_{\max}$）。</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>展开参考解答与数值验算</summary>
 <ol>
@@ -891,7 +891,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex02_audio-io-physics-classical-features.html">← 配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

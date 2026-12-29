@@ -131,7 +131,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/05_tts-speech-generation.html" data-site-page="05_tts-speech-generation.html" data-i18n="backCh6">返回第 5 章正文 →</a>
+      <a href="../../../site/35_elective-modern-acoustic-generation.html" data-site-page="35_elective-modern-acoustic-generation.html" data-i18n="backCh6">返回第 35 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -144,10 +144,10 @@
     <h1 data-i18n="title">把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？</h1>
     <div class="lab-tier-row">
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 2D 闭式速度场真数值积分核 + 共振峰试听代理]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch06/core/tts_flow_g2p.py（历史目录 ch06→Ch05） &amp; Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch06/core/tts_flow_g2p.py（历史目录 ch06→Ch35） &amp; Ch22 / Ch35 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)</span>
     </div>
     <p class="sub" data-i18n="intro">本实验在浏览器本地实时求解五种声学生成常微分方程与少步蒸馏核（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow / LongCat-AudioDiT2 2 步蒸馏 / MeanFlowSE 1-NFE 单步），并将终点潜态合成为 16 kHz 元音音频。</p>
-    <p class="sub" data-i18n="implnote" style="margin-top:4px;font-size:0.82rem;">实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。</p>
+    <p class="sub" data-i18n="implnote" style="margin-top:4px;font-size:0.82rem;">实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 35 章与第 22 章，解析速度场移植自 ch06/core/tts_flow_g2p.py。</p>
   </header>
 
   <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
@@ -163,7 +163,7 @@
       </div>
       <div class="guide-step">
         <p class="guide-step-h" data-i18n="g3h">3. 推广到大模型（为什么这样做）</p>
-        <p class="guide-step-p" data-i18n="g3p">弯路扩散要跑 32–64 步太慢；现代语音 DiT 采用 OT-CFM 直线流 + NFT/DMDR/MeanFlow 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 5 / 8 / 14 章）。</p>
+        <p class="guide-step-p" data-i18n="g3p">弯路扩散要跑 32–64 步太慢；现代语音 DiT 采用 OT-CFM 直线流 + NFT/DMDR/MeanFlow 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 22 / 35 / 36 章）。</p>
       </div>
     </div>
   </div>
@@ -533,7 +533,7 @@
             <button type="button" class="mdlm-chip" data-sigma="0.350" aria-pressed="false">σ=0.35 (VibeVoice 500 bps)</button>
             <button type="button" class="mdlm-chip" data-sigma="0.600" aria-pressed="false">σ=0.60 (过噪)</button>
           </div>
-          <p class="slider-hint" data-i18n="md_hintSigma">基准参数对齐第 17 章 §17.4.2 与 E17-03：σ_z = √0.5 ≈ 0.7071，a = 0.96，η = 0.08，f_r = 7.5 Hz。</p>
+          <p class="slider-hint" data-i18n="md_hintSigma">基准参数对齐第 35 章 σ-VAE 稳定走廊：σ_z = √0.5 ≈ 0.7071，a = 0.96，η = 0.08，f_r = 7.5 Hz。</p>
         </div>
 
         <div class="slider-block">
@@ -1235,22 +1235,22 @@ if (typeof window !== "undefined") window.Sim14 = Sim14;
       navLabel: "课程导航",
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
-      backCh6: "返回第 5 章正文 →",
+      backCh6: "返回第 35 章正文 →",
       themeDark: "暗黑模式",
       themeLight: "浅色模式",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 03",
       title: "把纯噪声雕琢成人声：为什么直线流快 10 倍，引导太猛又会破音？",
       tierBadge: "[Tier A · 2D 闭式速度场真数值积分核 + 共振峰试听代理]",
-      tierMeta: "对齐 ch06/core/tts_flow_g2p.py（历史目录 ch06→Ch05） & Ch14 §14.4 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
+      tierMeta: "对齐 ch06/core/tts_flow_g2p.py（历史目录 ch06→Ch35） & Ch22 / Ch35 · 含 LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
       intro: "本实验在浏览器本地实时求解五种声学生成常微分方程与少步蒸馏核（OT-CFM 直线流 / 弯曲扩散 VP-SDE / 2 步 MeanFlow / LongCat-AudioDiT2 2 步蒸馏 / MeanFlowSE 1-NFE 单步），并将终点潜态合成为 16 kHz 元音音频。",
-      implnote: "实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 5 章（§5.2）与第 14 章（§14.4），解析速度场移植自 ch06/core/tts_flow_g2p.py。",
+      implnote: "实现说明：本页采用精确闭式 2 高斯速度场与确定性谐波共振峰到波形解析代理（浏览器内不含任何神经 DiT 权重或神经声码器），用于隔离并试听 ODE 轨道曲率、Euler 离散截断误差（N=1..32）与 CFG 过锐化饱和失真。真实多百万参数流匹配 TTS 与神经声码器行为见第 35 章与第 22 章，解析速度场移植自 ch06/core/tts_flow_g2p.py。",
       guideTitle: "3 步引导探索（用 2D 向量场与耳朵秒懂流匹配、CFG 与 1–2 步蒸馏）",
       g1h: "1. 触发双反例（弯曲坍缩 vs CFG 破音）",
       g1p: "先勾「反例 B（2 步弯曲扩散坍缩）」播放——听共振峰糊掉跑调；再勾「反例 A（w_cfg=8.0）」——看红线冲过目标并听刺耳金属破音！",
       g2h: "2. 对比 2026 前沿 1–2 步蒸馏预设",
       g2p: "依次点击「LongCat-AudioDiT2 (2 步蒸馏)」与「MeanFlowSE (1-NFE 单步)」，观察前向次数如何从 16 pass 压至 2 pass 与 1 pass 且保持极低漂移。",
       g3h: "3. 推广到大模型（为什么这样做）",
-      g3p: "弯路扩散要跑 32–64 步太慢；现代语音 DiT 采用 OT-CFM 直线流 + NFT/DMDR/MeanFlow 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 5 / 8 / 14 章）。",
+      g3p: "弯路扩散要跑 32–64 步太慢；现代语音 DiT 采用 OT-CFM 直线流 + NFT/DMDR/MeanFlow 少步蒸馏，并把 w_cfg 锁在 1.5～2.5（第 22 / 35 / 36 章）。",
       step1: "01 / 选择向量场范式、NFE 步数与 CFG 强度",
       mOtcfm: "OT-CFM 直线流",
       mCurved: "弯曲扩散 (VP-SDE)",
@@ -1345,7 +1345,7 @@ if (typeof window !== "undefined") window.Sim14 = Sim14;
       md_m2Head: "Tab 3 / σ-VAE 香农信息瓶颈双级带检核（单路 1 kbps 严带 vs VibeVoice 双路 500 bps 残差带）",
       md_m2Note: "连续潜空间自回归面临“左右夹击”：噪声注入 σ 低于 Lyapunov 下界 0.1414 时，反馈特征值 λ_cl > 1，暴露偏差逐帧滚雪球发散；σ 超过单路 1 kbps 信息论上界 0.172 后，单靠声学流装不下完整语音；若采用 VibeVoice 双路架构（语义流 + 声学残差流），声学通道可放宽至 500 bps 残差带 [0.172, 0.393]，但超过 0.393 则步入过噪后验坍缩区。",
       md_lblSigma: "编码器噪声注入尺度 σ_inj（对比 0.1414 / 0.172 / 0.393 三道门槛）",
-      md_hintSigma: "基准参数对齐第 17 章 §17.4.2 与 E17-03：σ_z = √0.5 ≈ 0.7071，a = 0.96，η = 0.08，f_r = 7.5 Hz。",
+      md_hintSigma: "基准参数对齐第 35 章 σ-VAE 稳定走廊：σ_z = √0.5 ≈ 0.7071，a = 0.96，η = 0.08，f_r = 7.5 Hz。",
       md_lblDim: "连续潜空间维度 D（VibeVoice 宽潜维 D=64 vs 窄潜维反例 D=16）",
       md_lblFr: "声学潜帧率 f_r（Hz，VibeVoice = 7.5 Hz，Mimi/Pocket-TTS = 12.5 Hz）",
       md_kBitrate: "香农潜信道码率 R",
@@ -1377,22 +1377,22 @@ if (typeof window !== "undefined") window.Sim14 = Sim14;
       navLabel: "Course navigation",
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
-      backCh6: "Chapter 5 Text →",
+      backCh6: "Chapter 35 Text →",
       themeDark: "Dark",
       themeLight: "Light",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 03",
       title: "Sculpting Noise into Speech: Why Straight Paths Beat Curves & Why High CFG Clips?",
       tierBadge: "[Tier A · Real 2D Closed-Form Velocity Integrator + Formant Surrogate]",
-      tierMeta: "Matches ch06/core/tts_flow_g2p.py (legacy dir ch06→Ch05) & Ch14 §14.4 · Adds LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
+      tierMeta: "Matches ch06/core/tts_flow_g2p.py (legacy dir ch06→Ch35) & Ch22 / Ch35 · Adds LongCat-AudioDiT2 (2-NFE) / MeanFlowSE (1-NFE)",
       intro: "Solves five acoustic generative ODEs and few-step distillation kernels in your browser (OT-CFM Straight Flow, Curved Diffusion VP-SDE, 2-Step MeanFlow, LongCat-AudioDiT2 2-Step Distilled, and MeanFlowSE 1-NFE) and synthesizes a 16 kHz formant utterance from the terminal state.",
-      implnote: "Implementation note: This browser lab uses an exact closed-form 2-Gaussian velocity field plus a deterministic harmonic formant-to-waveform analytical surrogate (zero neural DiT weights and zero neural vocoder in the browser) so learners can isolate and hear ODE trajectory curvature, Euler discretization truncation error (N=1..32), and CFG over-sharpening saturation without neural confounders. Real multi-million-parameter flow-matching TTS and neural vocoder behavior is covered in Chapter 5 (§5.2) and Chapter 14 (§14.4); the analytical velocity field is ported from ch06/core/tts_flow_g2p.py.",
+      implnote: "Implementation note: This browser lab uses an exact closed-form 2-Gaussian velocity field plus a deterministic harmonic formant-to-waveform analytical surrogate (zero neural DiT weights and zero neural vocoder in the browser) so learners can isolate and hear ODE trajectory curvature, Euler discretization truncation error (N=1..32), and CFG over-sharpening saturation without neural confounders. Real multi-million-parameter flow-matching TTS and neural vocoder behavior is covered in Chapter 35 and Chapter 22; the analytical velocity field is ported from ch06/core/tts_flow_g2p.py.",
       guideTitle: "3-Step Guided Discovery (Flow Matching, CFG & 1–2 Step Distillation)",
       g1h: "1. Trigger Both Counterexamples",
       g1p: "Check Counterexample B (2-step curved collapse) and press Play to hear smeared vowels; then check Counterexample A (w_cfg=8.0) to hear harsh metallic clipping!",
       g2h: "2. Compare 2026 1–2 Step Distillation Presets",
       g2p: "Click LongCat-AudioDiT2 (2-Step Distilled) and MeanFlowSE (1-NFE) to see forward passes drop from 16 to 2 and 1 with near-zero endpoint drift.",
       g3h: "3. Scale to Real Models (Why Systems Do This)",
-      g3p: "Curved diffusion needs 32-64 passes; modern speech DiTs use straight OT-CFM + NFT/DMDR/MeanFlow distillation with w_cfg in [1.5, 2.5] (Ch 5, 8 & 14).",
+      g3p: "Curved diffusion needs 32-64 passes; modern speech DiTs use straight OT-CFM + NFT/DMDR/MeanFlow distillation with w_cfg in [1.5, 2.5] (Ch 22, 35 & 36).",
       step1: "01 / Choose Vector Field, NFE Steps & CFG Scale",
       mOtcfm: "OT-CFM Straight Path",
       mCurved: "Curved Diffusion (VP-SDE)",
@@ -1487,7 +1487,7 @@ if (typeof window !== "undefined") window.Sim14 = Sim14;
       md_m2Head: "Tab 3 / σ-VAE Shannon Bottleneck Dual-Band Auditor (1 kbps Strict vs VibeVoice 500 bps Residual)",
       md_m2Note: "Continuous autoregressive latents are squeezed from both sides: below the Lyapunov floor σ_min = 0.1414, closed-loop eigenvalue λ_cl > 1 causes exponential exposure-bias drift; above 0.172, single-stream acoustic capacity drops below 1 kbps. VibeVoice's dual-stream architecture permits a 500 bps acoustic residual band [0.172, 0.393], while σ > 0.393 enters posterior collapse.",
       md_lblSigma: "Encoder Noise Scale σ_inj (Thresholds: 0.1414 / 0.172 / 0.393)",
-      md_hintSigma: "Parameters match Ch17 §17.4.2 & E17-03: σ_z = √0.5 ≈ 0.7071, a = 0.96, η = 0.08, f_r = 7.5 Hz.",
+      md_hintSigma: "Parameters match Ch35 sigma-VAE stability corridor: σ_z = √0.5 ≈ 0.7071, a = 0.96, η = 0.08, f_r = 7.5 Hz.",
       md_lblDim: "Continuous Latent Dimension D (VibeVoice D=64 vs Narrow D=16 Counterexample)",
       md_lblFr: "Acoustic Frame Rate f_r (Hz; VibeVoice = 7.5 Hz, Mimi/Pocket-TTS = 12.5 Hz)",
       md_kBitrate: "Shannon Channel Bitrate R",

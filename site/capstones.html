@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16） · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -255,7 +255,7 @@ window.MathJax = {
     <div class="content">
       <h1>Vol.7 统一系统设计大题全集（<code>CAP-01</code> ～ <code>CAP-16</code>）</h1>
 <blockquote>
-<p><strong>本册定位</strong>：全卷汇总 <strong>16 道架构级系统设计大题</strong>（12 道升级继承旧版 <code>v2.1.0</code> + 4 道 <code>v3.0</code> 新增），覆盖前端时钟分叉、方言流式 ASR、全模态显存、可插拔 Codec、16 步全双工、智能体回滚与 Serving、百万小时预训练、在线 RL 与纵深安全合规、全栈评测、流式发声及具身急停。每题均按五段式展开（场景约束 → 陷阱反例 → 架构算账 → 取舍降级 → 门禁与 100 分 Rubric），不占各章 CLI 题号，规范锚点 <code>#cap-01</code>～<code>#cap-16</code>，12 道继承题附无冲突备注锚点 <code>#legacy-cap-XX</code>。</p>
+<p><strong>本册定位</strong>：全卷汇总 <strong>16 道架构级系统设计大题</strong>，覆盖前端时钟分叉、方言流式 ASR、全模态显存、可插拔 Codec、16 步全双工、智能体回滚与 Serving、百万小时预训练、在线 RL 与纵深安全合规、全栈评测、流式发声及具身急停。每题均按五段式展开（场景约束 → 陷阱反例 → 架构算账 → 取舍降级 → 门禁与 100 分 Rubric），不占各章 CLI 题号，规范锚点为 <code>#cap-01</code>～<code>#cap-16</code>。</p>
 </blockquote>
 <hr />
 <h2 id="h2-全书-16-道系统设计大题总览索引">全书 16 道系统设计大题总览索引</h2>
@@ -266,7 +266,6 @@ window.MathJax = {
 <th scope="col" style="text-align: center;">卷与章</th>
 <th scope="col" style="text-align: left;">核心考题</th>
 <th scope="col" style="text-align: left;">关键量化红线</th>
-<th scope="col" style="text-align: center;">旧版溯源</th>
 </tr>
 </thead>
 <tbody>
@@ -275,112 +274,96 @@ window.MathJax = {
 <td style="text-align: center;"><code>V1</code> <code>Ch02–03</code></td>
 <td style="text-align: left;">多硬件采集、<code>62.5 ppm</code> 漂移与 AEC 双路分叉</td>
 <td style="text-align: left;">前端 <code>&lt;= 40 ms</code>、<code>60 min</code> 零脱锁、<code>15.63 KiB</code></td>
-<td style="text-align: center;"><code>v3.0</code> 新增</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-02"><code>CAP-02</code></a></td>
 <td style="text-align: center;"><code>V1</code> <code>Ch04–07</code></td>
 <td style="text-align: left;">千小时方言/码切流式 ASR（FastConformer/TDT/LLM）</td>
 <td style="text-align: left;"><code>A800</code> <code>32</code> 路、<code>&lt;= 320 ms</code>、<code>MER &lt;= 8.5%</code></td>
-<td style="text-align: center;"><code>v3.0</code> 新增</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-03"><code>CAP-03</code></a></td>
 <td style="text-align: center;"><code>V1</code> <code>Ch08–09</code></td>
 <td style="text-align: left;">多语会议 ASR、对齐、热词、同传与日志/AVSR</td>
 <td style="text-align: left;"><code>1×A800</code> <code>16</code> 路、源语 <code>&lt;= 450 ms</code>、<code>LAAL &lt;= 1.8 s</code></td>
-<td style="text-align: center;">旧 <code>CAP-04</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-04"><code>CAP-04</code></a></td>
 <td style="text-align: center;"><code>V2</code> <code>Ch12–14</code></td>
 <td style="text-align: left;">多流交错与 Thinker–Talker（TMRoPE/DeltaNet/MoE）</td>
 <td style="text-align: left;"><code>TTFA &lt;= 260 ms</code>、<code>2 fps</code>、云 <code>8</code> 路 + 端 <code>16 GiB</code></td>
-<td style="text-align: center;">旧 <code>CAP-06</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-05"><code>CAP-05</code></a></td>
 <td style="text-align: center;"><code>V2</code> <code>Ch10–11,15–16</code></td>
 <td style="text-align: left;">反讽质检防 Audio-Blind 与 AudioSAE/SARSteer</td>
 <td style="text-align: left;">日 <code>50,000</code> 通、漏检 <code>&lt; 8%</code>、过拒 <code>0</code></td>
-<td style="text-align: center;">旧 <code>CAP-07</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-06"><code>CAP-06</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch17</code></td>
 <td style="text-align: left;">低码率可插拔 Codec、Split-RVQ 四声与接口</td>
 <td style="text-align: left;">编码 <code>&lt;= 80 ms</code>、声码 <code>&lt;= 100 ms</code>、KV <code>~1 GiB</code></td>
-<td style="text-align: center;">旧 <code>CAP-03</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-07"><code>CAP-07</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch18</code></td>
 <td style="text-align: left;">WebRTC/NetEQ + PBFDAF AEC3 + sVAD 16 步网关</td>
 <td style="text-align: left;">急停 <code>&lt;= 180 ms</code>、轮次 <code>&lt;= 280 ms</code>、附和 <code>&lt; 2%</code></td>
-<td style="text-align: center;"><code>v3.0</code> 新增</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-08"><code>CAP-08</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch19–20</code></td>
 <td style="text-align: left;"><code>200 ms</code> 级全双工外放架构选型与四层许可</td>
 <td style="text-align: left;"><code>-8 dB/+45 ms</code> <code>0</code> 自打断、口吃 <code>&lt; 5%</code>、<code>RTT=320 ms</code></td>
-<td style="text-align: center;">旧 <code>CAP-09</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-09"><code>CAP-09</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch21</code></td>
 <td style="text-align: left;">咖啡馆全双工、<code>played_ms</code> 回滚与幂等 MCP/SAGA</td>
 <td style="text-align: left;"><code>5%</code> 丢包、<code>P95 &lt;= 500 ms</code>、<code>10 万分/月</code></td>
-<td style="text-align: center;">旧 <code>CAP-10</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-10"><code>CAP-10</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch22</code></td>
 <td style="text-align: left;">A800/H100 与端侧 <code>200 ms</code> 三池 Serving 与量化</td>
 <td style="text-align: left;"><code>B=32</code> 路 8K、<code>TTFA &lt;= 200 ms</code>、留 <code>&gt;= 15 GiB</code></td>
-<td style="text-align: center;">旧 <code>CAP-14</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-11"><code>CAP-11</code></a></td>
 <td style="text-align: center;"><code>V4</code> <code>Ch23–24</code></td>
 <td style="text-align: left;">100 万 h 双轨清洗防污染、<code>varlen</code> 与 500 条 SFT</td>
 <td style="text-align: left;">零传染、补零 <code>~2%</code>、纯文本不掉智</td>
-<td style="text-align: center;">旧 <code>CAP-11</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-12"><code>CAP-12</code></a></td>
 <td style="text-align: center;"><code>V4</code> <code>Ch25–26</code></td>
 <td style="text-align: left;">异步 Rollout、六优化器与 MGRD/AudioRubrics</td>
 <td style="text-align: left;"><code>4×80 GiB</code> (7B) / <code>8×80 GiB</code> (30B-A3B)</td>
-<td style="text-align: center;">旧 <code>CAP-13</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-13"><code>CAP-13</code></a></td>
 <td style="text-align: center;"><code>V4</code> <code>Ch27–28</code></td>
 <td style="text-align: left;">Thinker 纵深护栏（CADV/AudioGuard/SARSteer）与 7 法规</td>
 <td style="text-align: left;">车载 <code>&lt;= 320 ms</code>、急救误拒 <code>0</code>、RVQ 后 $z \ge 5.0$</td>
-<td style="text-align: center;"><code>v3.0</code> 新增</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-14"><code>CAP-14</code></a></td>
 <td style="text-align: center;"><code>V5</code> <code>Ch29–34</code></td>
 <td style="text-align: left;">防污染、抗共偏、2 天 MVP 与四层许可评测平台</td>
 <td style="text-align: left;">三隔离、<code>SIM-o</code>/同面板 CMOS、<code>FAD_∞</code></td>
-<td style="text-align: center;">旧 <code>CAP-15</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-15"><code>CAP-15</code></a></td>
 <td style="text-align: center;"><code>V6</code> <code>Ch35–36</code></td>
 <td style="text-align: left;">高并发低 TTFA 流式声学生成（OT-CFM/MaskGCT）</td>
 <td style="text-align: left;"><code>64</code> 路、<code>TTFA &lt;= 180 ms</code>、<code>RTF_steady &lt; 0.45</code></td>
-<td style="text-align: center;">旧 <code>CAP-05</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-16"><code>CAP-16</code></a></td>
 <td style="text-align: center;"><code>V6</code> <code>Ch37</code></td>
 <td style="text-align: left;">远场阵列桥接、正向声驱唇数字人与安全急停</td>
 <td style="text-align: left;"><code>4</code> 麦相干、<code>90 Hz</code> <code>[-60,+40] ms</code>、急停 <code>&lt; 50 ms</code></td>
-<td style="text-align: center;">旧 <code>CAP-19</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1753,7 +1736,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex38_appendix-advanced-math.html">← 卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a><span></span></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

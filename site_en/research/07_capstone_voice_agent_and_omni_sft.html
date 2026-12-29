@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html" class="active">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 <ul class="toc-sub">
@@ -232,10 +232,10 @@ window.MathJax = {
 <li><a href="#sec-1-2">1.2 Workshop Directory, v3.0 Chapter Links and Hardware Tiers</a></li>
 <li><a href="#sec-1-3">1.3 Four-Stage Progression and One-Command Verification</a></li>
 <li><a href="#sec-2">2. Five Workshops, Live-Mic Prototype and Verified Baselines</a></li>
-<li><a href="#sec-2-1">2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent and Async MCP ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
-<li><a href="#sec-2-2">2.2 Workshop 2: Codec Probes, Bilingual MER and Four-Red-Lines CI ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-2-1">2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent and Async MCP ([B-Official Docs and Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-2-2">2.2 Workshop 2: Codec Probes, Bilingual MER and Four-Red-Lines CI ([B-Official Docs and Paper] / [C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-2-3">2.3 Workshop 3: Bilingual Curation, Anti-Forgetting Tiny SFT and Talker Stitching ([A-Source Verified] / [C-Isolated GPU Recipe])</a></li>
-<li><a href="#sec-2-4">2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks and E-Stop Safety ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-2-4">2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks and E-Stop Safety ([B-Official Docs and Paper] / [C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-2-5">2.5 Workshop 5: Thinker Packing, Six RLVR Optimizers, MGRD/DuplexPO and SARSteer Safety Red Team ([A-Source Verified] / v3.0 New)</a></li>
 <li><a href="#sec-2-6">2.6 100-LOC Live Microphone Chunked VAD Prototype (codes/recipes/live_mic_100loc.py, [A-Source Verified])</a></li>
 <li><a href="#sec-3">3. Two Critical Engineering Pitfalls and Six-Layer Triage Map</a></li>
@@ -432,7 +432,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-2">2. Five Workshops, Live-Mic Prototype and Verified Baselines</h2>
 <p><a id="ws-01"></a></p>
-<h3 id="sec-2-1">2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent and Async MCP (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<h3 id="sec-2-1">2.1 Workshop 1: Sub-400 ms Full-Duplex Voice Agent and Async MCP (<code>[B-Official Docs and Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Workshop 1 uses a 100% commercially permissive stack (Pipecat BSD-2-Clause, Silero VAD MIT, Smart-Turn v3 BSD-2-Clause, MCP MIT) gated on four production SLOs: stereo V2V <code>p50 &lt;= 320 ms</code> / <code>p95 &lt;= 400 ms</code> / <code>p99 &lt;= 550 ms</code>, barge-in stop <code>p95 &lt;= 250 ms</code>, backchannel false interruption <code>&lt; 5%</code>, far-end single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix cache hit <code>&gt;= 80%</code>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
 <thead>
@@ -471,7 +471,7 @@ window.MathJax = {
 <li><strong>Tier 1/2 live upgrade</strong>: Install <code>pipecat-ai[daily,silero,local-smart-turn,deepgram,openai,cartesia]==1.18.0</code> and <code>mcp==1.27.0</code> in an isolated <code>uv</code> venv, populate <code>.env</code>, and verify with <code>run_agent.py --mode cloud-pipecat</code>.</li>
 </ul>
 <p><a id="ws-02"></a></p>
-<h3 id="sec-2-2">2.2 Workshop 2: Codec Probes, Bilingual MER and Four-Red-Lines CI (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<h3 id="sec-2-2">2.2 Workshop 2: Codec Probes, Bilingual MER and Four-Red-Lines CI (<code>[B-Official Docs and Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Workshop 2 turns the book's Four Audio Evaluation Red Lines and Gate 5 compliance into file-driven CI: real WAV probes and a pinned normalizer write JSON artifacts first, and the auditor validates those files independently with zero hardcoded dummy metrics.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
 <thead>
@@ -577,7 +577,7 @@ window.MathJax = {
 <li><strong>Tier 1/2 GPU training</strong>: Install <code>torch&gt;=2.5</code>, <code>ms-swift</code>, <code>qwen-omni-utils</code>, and <code>deepspeed&gt;=0.15</code> in an isolated <code>uv</code> venv and run <code>run_sft_workflow.py --mode gpu-ms-swift</code> to emit the full two-stage <code>ENABLE_AUDIO_OUTPUT=0</code> training, resolution, and stitching pipeline.</li>
 </ul>
 <p><a id="ws-04"></a></p>
-<h3 id="sec-2-4">2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks and E-Stop Safety (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
+<h3 id="sec-2-4">2.4 Workshop 4: Streaming Capacity, Edge Fallback, Watermarks and E-Stop Safety (<code>[B-Official Docs and Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Workshop 4 audits pre-launch streaming capacity, watermark survival under neural codec washing, anti-spoofing/privacy trade-offs, and physical E-stop clearance, bridging cloud <code>vLLM-Omni</code>/<code>SGLang-Omni</code> FP8 to edge <code>sherpa-onnx</code>/<code>llama.cpp-omni</code>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Module File / Core Responsibility &amp; Engineering Contract)"><table>
 <thead>
@@ -931,7 +931,7 @@ $$</p>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

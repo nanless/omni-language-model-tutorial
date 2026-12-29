@@ -2,30 +2,30 @@
 
 🌐 [简体中文](../exercises/capstones.md) ｜ **English**
 
-> **Scope**: This volume brings together all **16 architecture-level system-design capstones** (12 upgraded from the legacy `v2.1.0` series plus 4 newly added in `v3.0`). Together they span front-end clock divergence, dialect streaming ASR, omni-backbone VRAM budgets, pluggable codecs, 16-step full-duplex telephony, voice-agent rollback and serving, million-hour pretraining, online RL, defense-in-depth safety compliance, full-stack evaluation, streaming acoustic generation, and embodied emergency stop. Every capstone follows a uniform five-part structure (scenario constraints, intuition traps, architecture and budgets, trade-offs and degradation, acceptance gates and a 100-point rubric) without consuming chapter CLI exercise IDs. Canonical anchors run `#cap-01` through `#cap-16`, and the 12 inherited capstones retain conflict-free legacy anchors `#legacy-cap-XX`.
+> **Scope**: This volume brings together all **16 architecture-level system-design capstones**. Together they span front-end clock divergence, dialect streaming ASR, omni-backbone VRAM budgets, pluggable codecs, 16-step full-duplex telephony, voice-agent rollback and serving, million-hour pretraining, online RL, defense-in-depth safety compliance, full-stack evaluation, streaming acoustic generation, and embodied emergency stop. Every capstone follows a uniform five-part structure (scenario constraints, intuition traps, architecture and budgets, trade-offs and degradation, acceptance gates and a 100-point rubric) without consuming chapter CLI exercise IDs, anchored canonically at `#cap-01` through `#cap-16`.
 
 ---
 
 ## Master Index of All 16 System-Design Capstones
 
-| ID | Vol. / Ch | Core Design Problem | Key Quantitative Redlines | Lineage |
-| :---: | :---: | :--- | :--- | :---: |
-| [`CAP-01`](#cap-01) | `V1` `Ch 02–03` | Multi-hardware capture, `62.5 ppm` drift, and dual-branch AEC split | Front end `<= 40 ms`, `60 min` zero unlock, `15.63 KiB` | New in `v3.0` |
-| [`CAP-02`](#cap-02) | `V1` `Ch 04–07` | 1,200-hour dialect/code-switching streaming ASR (FastConformer/TDT/LLM) | `A800` `32` streams, `<= 320 ms`, `MER <= 8.5%` | New in `v3.0` |
-| [`CAP-03`](#cap-03) | `V1` `Ch 08–09` | Multilingual meeting ASR, alignment, hotwords, ST, and diarization/AVSR | `1×A800` `16` streams, source `<= 450 ms`, `LAAL <= 1.8 s` | Legacy `CAP-04` |
-| [`CAP-04`](#cap-04) | `V2` `Ch 12–14` | Multi-stream interleaving and Thinker–Talker (TMRoPE/DeltaNet/MoE) | `TTFA <= 260 ms`, `2 fps`, cloud `8` streams + edge `16 GiB` | Legacy `CAP-06` |
-| [`CAP-05`](#cap-05) | `V2` `Ch 10–11, 15–16` | Sarcasm QA anti-Audio-Blind reasoning and AudioSAE/SARSteer | `50,000` calls/day, miss rate `< 8%`, `0` over-refusals | Legacy `CAP-07` |
-| [`CAP-06`](#cap-06) | `V3` `Ch 17` | Low-bitrate pluggable codec, Split-RVQ tone fidelity, and interface | Encode `<= 80 ms`, vocode `<= 100 ms`, KV `~1 GiB` | Legacy `CAP-03` |
-| [`CAP-07`](#cap-07) | `V3` `Ch 18` | WebRTC/NetEQ + PBFDAF AEC3 + semantic sVAD 16-step gateway | Stop `<= 180 ms`, turn `<= 280 ms`, backchannel `< 2%` | New in `v3.0` |
-| [`CAP-08`](#cap-08) | `V3` `Ch 19–20` | `200 ms`-class full-duplex speakerphone selection and 4-layer licenses | `-8 dB/+45 ms` `0` self-barge, stutter `< 5%`, `RTT=320 ms` | Legacy `CAP-09` |
-| [`CAP-09`](#cap-09) | `V3` `Ch 21` | Cafe full-duplex, `played_ms` rollback, and idempotent MCP/SAGA | `5%` loss, `P95 <= 500 ms`, `100k min/mo` | Legacy `CAP-10` |
-| [`CAP-10`](#cap-10) | `V3` `Ch 22` | A800/H100 and edge `200 ms` three-pool serving and quantization | `B=32` at 8K, `TTFA <= 200 ms`, `>= 15 GiB` headroom | Legacy `CAP-14` |
-| [`CAP-11`](#cap-11) | `V4` `Ch 23–24` | 1M-hour dual-track curation, `varlen` packing, and 500-sample SFT | Zero taint, `~2%` padding, zero text-reasoning drop | Legacy `CAP-11` |
-| [`CAP-12`](#cap-12) | `V4` `Ch 25–26` | Async rollout, six optimizers, and MGRD/AudioRubrics post-training | `4×80 GiB` (7B) / `8×80 GiB` (30B-A3B) | Legacy `CAP-13` |
-| [`CAP-13`](#cap-13) | `V4` `Ch 27–28` | Thinker guardrails (CADV/AudioGuard/SARSteer) and 7 regulations | In-car `<= 320 ms`, `0` emergency false-blocks, $z \ge 5.0$ | New in `v3.0` |
-| [`CAP-14`](#cap-14) | `V5` `Ch 29–34` | Anti-contamination, debiasing, 2-day MVP, and 4-layer eval platform | Triple split, `SIM-o`/same-panel CMOS, `FAD_∞` | Legacy `CAP-15` |
-| [`CAP-15`](#cap-15) | `V6` `Ch 35–36` | High-concurrency low-TTFA streaming TTS (OT-CFM/MaskGCT) and sep. | `64` streams, `TTFA <= 180 ms`, `RTF_steady < 0.45` | Legacy `CAP-05` |
-| [`CAP-16`](#cap-16) | `V6` `Ch 37` | Far-field array bridge, audio-driven avatar, and embodied E-stop | `4`-mic coherent, `90 Hz` `[-60,+40] ms`, stop `< 50 ms` | Legacy `CAP-19` |
+| ID | Vol. / Ch | Core Design Problem | Key Quantitative Redlines |
+| :---: | :---: | :--- | :--- |
+| [`CAP-01`](#cap-01) | `V1` `Ch 02–03` | Multi-hardware capture, `62.5 ppm` drift, and dual-branch AEC split | Front end `<= 40 ms`, `60 min` zero unlock, `15.63 KiB` |
+| [`CAP-02`](#cap-02) | `V1` `Ch 04–07` | 1,200-hour dialect/code-switching streaming ASR (FastConformer/TDT/LLM) | `A800` `32` streams, `<= 320 ms`, `MER <= 8.5%` |
+| [`CAP-03`](#cap-03) | `V1` `Ch 08–09` | Multilingual meeting ASR, alignment, hotwords, ST, and diarization/AVSR | `1×A800` `16` streams, source `<= 450 ms`, `LAAL <= 1.8 s` |
+| [`CAP-04`](#cap-04) | `V2` `Ch 12–14` | Multi-stream interleaving and Thinker–Talker (TMRoPE/DeltaNet/MoE) | `TTFA <= 260 ms`, `2 fps`, cloud `8` streams + edge `16 GiB` |
+| [`CAP-05`](#cap-05) | `V2` `Ch 10–11, 15–16` | Sarcasm QA anti-Audio-Blind reasoning and AudioSAE/SARSteer | `50,000` calls/day, miss rate `< 8%`, `0` over-refusals |
+| [`CAP-06`](#cap-06) | `V3` `Ch 17` | Low-bitrate pluggable codec, Split-RVQ tone fidelity, and interface | Encode `<= 80 ms`, vocode `<= 100 ms`, KV `~1 GiB` |
+| [`CAP-07`](#cap-07) | `V3` `Ch 18` | WebRTC/NetEQ + PBFDAF AEC3 + semantic sVAD 16-step gateway | Stop `<= 180 ms`, turn `<= 280 ms`, backchannel `< 2%` |
+| [`CAP-08`](#cap-08) | `V3` `Ch 19–20` | `200 ms`-class full-duplex speakerphone selection and 4-layer licenses | `-8 dB/+45 ms` `0` self-barge, stutter `< 5%`, `RTT=320 ms` |
+| [`CAP-09`](#cap-09) | `V3` `Ch 21` | Cafe full-duplex, `played_ms` rollback, and idempotent MCP/SAGA | `5%` loss, `P95 <= 500 ms`, `100k min/mo` |
+| [`CAP-10`](#cap-10) | `V3` `Ch 22` | A800/H100 and edge `200 ms` three-pool serving and quantization | `B=32` at 8K, `TTFA <= 200 ms`, `>= 15 GiB` headroom |
+| [`CAP-11`](#cap-11) | `V4` `Ch 23–24` | 1M-hour dual-track curation, `varlen` packing, and 500-sample SFT | Zero taint, `~2%` padding, zero text-reasoning drop |
+| [`CAP-12`](#cap-12) | `V4` `Ch 25–26` | Async rollout, six optimizers, and MGRD/AudioRubrics post-training | `4×80 GiB` (7B) / `8×80 GiB` (30B-A3B) |
+| [`CAP-13`](#cap-13) | `V4` `Ch 27–28` | Thinker guardrails (CADV/AudioGuard/SARSteer) and 7 regulations | In-car `<= 320 ms`, `0` emergency false-blocks, $z \ge 5.0$ |
+| [`CAP-14`](#cap-14) | `V5` `Ch 29–34` | Anti-contamination, debiasing, 2-day MVP, and 4-layer eval platform | Triple split, `SIM-o`/same-panel CMOS, `FAD_∞` |
+| [`CAP-15`](#cap-15) | `V6` `Ch 35–36` | High-concurrency low-TTFA streaming TTS (OT-CFM/MaskGCT) and sep. | `64` streams, `TTFA <= 180 ms`, `RTF_steady < 0.45` |
+| [`CAP-16`](#cap-16) | `V6` `Ch 37` | Far-field array bridge, audio-driven avatar, and embodied E-stop | `4`-mic coherent, `90 Hz` `[-60,+40] ms`, stop `< 50 ms` |
 
 ---
 

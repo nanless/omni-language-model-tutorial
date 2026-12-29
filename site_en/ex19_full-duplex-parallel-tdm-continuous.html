@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -382,7 +382,7 @@ $$</p>
 <p><a id="e19-04"></a></p>
 <h3 id="h3-e19-04-personaplex-permanent-kv-pinn">E19-04 · PersonaPlex Permanent KV Pinning vs. FIFO Sliding-Window Eviction</h3>
 <p><strong>Type &amp; Difficulty</strong>: <code>[T4 Advanced · Zero-GPU Simulation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E09-11 --trace</code> (maps to <code>§19.2.1</code>).</p>
-<p>With sliding window $W = 64$, system prefix $S_p = 16$, and $d_h = 32$ (seed <code>911</code>), compare FIFO eviction against permanent KV pinning at steps $t \in \{24, 63, 80, 239\}$ using prompt attention mass and persona cosine similarity.</p>
+<p>With sliding window $W = 64$, system prefix $S_p = 16$, and $d_k = 32$ (seed <code>911</code>), compare FIFO eviction against permanent KV pinning at steps $t \in \{24, 63, 80, 239\}$ using prompt attention mass and persona cosine similarity.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Detailed Solution and Verified Numerical Check</summary>
 <p>Inside the initial window ($t = 24, 63$), both policies behave identically (prompt attention <code>0.718616 / 0.302610</code>, cosine <code>0.978935 / 0.870378</code>). Past the boundary, FIFO evicts prefix slots over <code>t = 64..79</code>, collapsing prompt attention to <code>0.0</code> and persona cosine to <code>-0.121553 / 0.014141</code> at $t = 80, 239$. Permanent KV pinning preserves attention at <code>0.323659 / 0.271385</code> and cosine at <code>0.865233 / 0.877110</code>.</p>
@@ -463,7 +463,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex18_full-duplex-16step-webrtc-svad.html">← Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

@@ -538,7 +538,7 @@ Q1. 是否存在硬实时首字延迟要求（例如语音通话 / 实时交互�
 
 ## 7.7 本章配套思考与实践题
 
-> 下方题干覆盖本章核心架构机制、配置字段反推、公式量级核算与工程选型决策，完整参考解答与核验脚本对应 Vol.1 习题体系。
+> 下方题干覆盖本章核心架构机制、配置字段反推、公式量级核算与工程选型决策，完整参考解答与核验脚本对应 Vol.7 独立习题卷 `ex07`。
 
 - <a id="q-e07-01"></a>**`E07-01`（下采样倍率与注意力面积核算）**：已知一段 `24 s` 的 `16 kHz` 语音经 `10 ms` 帧移提取梅尔谱。分别计算 `Whisper-large-v3`（`2×` 下采样，补零至 `30 s` 固定窗）与 `Parakeet-TDT-0.6B-v3`（`8×` 下采样，按实际时长编码）送入自注意力编码器的序列长度 $T_{\mathrm{enc}}$，并计算两者单层全局自注意力得分矩阵元素数量之比。
 - <a id="q-e07-02"></a>**`E07-02`（从真实 `config.json` 反推流式延迟与帧率）**：查阅 [`18_voxtral_mini_4b_realtime_2602_config.json`](../assets/configs/specimens/18_voxtral_mini_4b_realtime_2602_config.json)，结合 `audio_length_per_tok`、`downsample_factor`、`default_num_delay_tokens`、`sliding_window` 与 GQA 头数，推导：① 编码器层与投影器后的帧率分别是多少 Hz；② 默认流式延迟为多少毫秒，切换至 `240 ms` 与 `960 ms` 时对应的 $\tau_{\mathrm{delay}}$ 取值；③ 编码器与语言主干滚动 KV 缓存分别覆盖多少秒历史音频。

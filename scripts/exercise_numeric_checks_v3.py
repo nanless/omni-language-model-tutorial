@@ -97,6 +97,12 @@ _REV_KL_GRAD_Z0 = _P_K3_0 * _P_K3_1 * (log(_P_K3_0 / _Q_K3_0) - log(_P_K3_1 / _Q
 _FWD_KL_GRAD_Z0 = _P_K3_0 - _Q_K3_0
 # Sway sampling monotone ceiling: s_max = 1 / (pi/2 - 1)
 _SWAY_S_MAX = 1.0 / (pi / 2.0 - 1.0)
+# V3-E09-11 PSE enrollment cosine gating (enroll=(0.8,0.6,0,0), tau=0.45, k=12)
+_PSE_COS_T = (0.8 * 0.84 + 0.6 * 0.5425864) / sqrt(0.84**2 + 0.5425864**2)
+_PSE_COS_I = (0.8 * (-0.1) + 0.6 * 0.2) / sqrt((-0.1) ** 2 + 0.2**2 + 0.9746794**2)
+_PSE_GATE_T = 1.0 / (1.0 + exp(-12.0 * (_PSE_COS_T - 0.45)))
+_PSE_GATE_I = 1.0 / (1.0 + exp(-12.0 * (_PSE_COS_I - 0.45)))
+_PSE_SIR_GAIN_DB = 20.0 * log10(_PSE_GATE_T / _PSE_GATE_I)
 # 3D TMRoPE contiguous (Qwen2.5 25 Hz tick, section [16,24,24], max t-channel 15)
 # vs interleaved (12.5 Hz and 13 Hz ticks, max t-channel 63)
 _TMROPE_CONTIG_S = (2.0 * pi * (1e6 ** (2 * 15 / 128))) / 25.0
@@ -427,8 +433,14 @@ V3_CASES: dict[str, Case] = {
         der_fa_4s=1.0,
         der_confusion_4s=1.0,
     ),
-    "V3-E09-11": boundary(
+    "V3-E09-11": calc(
+        cos_target=_PSE_COS_T,
+        cos_interferer=_PSE_COS_I,
+        gate_target=_PSE_GATE_T,
+        gate_interferer=_PSE_GATE_I,
+        sir_gain_db=_PSE_SIR_GAIN_DB,
         target_preserved_over_95pct=True,
+        atol=1e-4,
     ),
     "V3-E09-12": calc(
         alpha_init=0.0,
@@ -639,9 +651,18 @@ V3_CASES: dict[str, Case] = {
         fits_8k_context=True,
         atol=1e-3,
     ),
-    "V3-E15-08": boundary(
+    "V3-E15-08": calc(
+        grounded_model__hop1_acc=14 / 20,
+        grounded_model__hop2_marginal=(12 + 1) / 20,
+        grounded_model__cond_retention=12 / 14,
+        grounded_model__wrong_hop1_lucky_rate=1 / 6,
+        shortcut_model__hop1_acc=14 / 20,
+        shortcut_model__hop2_marginal=(7 + 5) / 20,
+        shortcut_model__cond_retention=7 / 14,
+        shortcut_model__wrong_hop1_lucky_rate=5 / 6,
         grounded_beats_shortcut_retention=True,
         shortcut_flagged=True,
+        atol=1e-4,
     ),
     "V3-E15-09": boundary(
         total_chains=3,

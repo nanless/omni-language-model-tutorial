@@ -183,10 +183,10 @@ $$
 3. **第三根骨头 · 永久 KV Pinning 防长聊失忆**：原生滑窗注意力容量设为 $W$ 帧（如 `2,048` 帧对应约 `163.8 s`），常规先进先出（FIFO）队列聊过三分钟就会把开头的声纹与角色指令彻底逐出。`PersonaPlex-7B` 把前 $S_p$ 个系统提示槽永久钉死在显存前端，只对后 $W - S_p$ 个对话槽执行环形滑动更新，并记录显存界限：
 
 $$
-\mathcal{K}_t = \underbrace{\mathcal{K}_{1:S_p}}_{\text{Pinned Voice + Role}} \;\Vert\; \underbrace{\mathcal{K}_{\max(S_p+1,\; t - (W - S_p) + 1):t}}_{\text{Rolling Dialogue Window}}, \qquad M_{\mathrm{pin}} = 2\,L_{\mathrm{lyr}}\,n_{\mathrm{kv}}\,d_h\,b_{\mathrm{dtype}}\,S_p \tag{19-7}
+\mathcal{K}_t = \underbrace{\mathcal{K}_{1:S_p}}_{\text{Pinned Voice + Role}} \;\Vert\; \underbrace{\mathcal{K}_{\max(S_p+1,\; t - (W - S_p) + 1):t}}_{\text{Rolling Dialogue Window}}, \qquad M_{\mathrm{pin}} = 2\,L_{\mathrm{lyr}}\,n_{\mathrm{kv}}\,d_k\,b_{\mathrm{dtype}}\,S_p \tag{19-7}
 $$
 
-其中，$\mathcal{K}_t$ 为第 $t$ 拍主干可见的有效键值缓存集合，$S_p$ 为钉死的声纹与文本提示总帧数，$W$ 为总滑窗长度（须满足 $S_p < W$），$M_{\mathrm{pin}}$ 为常驻钉住提示占用的 KV 显存字节数，$L_{\mathrm{lyr}}, n_{\mathrm{kv}}, d_h, b_{\mathrm{dtype}}$ 分别为层数、KV 头数、单头维度与数据类型字节数。以 `S_p = 300` 帧（`24 s` 声纹加人设）估算，常规 FIFO 在聊满 `140–164 s` 时会彻底丢失音色与角色设定，而开启式 (19-7) 后人设在整个长通话期间保持稳定。
+其中，$\mathcal{K}_t$ 为第 $t$ 拍主干可见的有效键值缓存集合，$S_p$ 为钉死的声纹与文本提示总帧数，$W$ 为总滑窗长度（须满足 $S_p < W$），$M_{\mathrm{pin}}$ 为常驻钉住提示占用的 KV 显存字节数，$L_{\mathrm{lyr}}, n_{\mathrm{kv}}, d_k, b_{\mathrm{dtype}}$ 分别为层数、KV 头数、单头维度与数据类型字节数。以 `S_p = 300` 帧（`24 s` 声纹加人设）估算，常规 FIFO 在聊满 `140–164 s` 时会彻底丢失音色与角色设定，而开启式 (19-7) 后人设在整个长通话期间保持稳定。
 
 在训练配方上，`PersonaPlex-7B` 摒弃了纯合成微调，采用**“双源混合后训练”**：将 `1,217` 小时（`7,303` 段）`Fisher` 真人双声道电话与大规模合成多轮客服对话混合微调（总时长 `< 5,000` 小时）——真人电话负责保住自然附和“嗯嗯/对”与呼吸节拍，合成客服负责教会模型听懂复杂角色规则（如异地刷卡拒付核验流程）。引用其评测指标时，务必区分原论文里的两个不同检查点：**论文实验版（Table 2）**平滑轮次延迟极低至 **`70 ms`**，但停顿抢话仍为 `0.584`；公开发布版 **`personaplex-7b-v1`（Table 6）**通过调整真人电话配比，把平滑延迟稳在 **`170 ms`**（依然快于人类 `200 ms` 接话众数），同时将停顿接管率一路压低至 **`0.358`**、打断语义连贯分跃升至 **`4.29 / 5`**、回馈误打断率压至 **`0.27`**。
 

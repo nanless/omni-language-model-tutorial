@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5 · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -524,11 +524,11 @@ $$</p>
 </ol>
 <p>To ground long-audio memory limits numerically, we estimate KV-cache pressure on a single <code>1×A800 (80 GiB HBM)</code> GPU from frame rate and sequence duration (<code>[T2]</code> engineering budget):</p>
 <p id="eq-33-3" class="equation-anchor">$$
-N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad M_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_h \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
+N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad \mathrm{VRAM}_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_k \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
 \tag{33-3}
 $$</p>
-<p>Here, $f_r$ denotes the effective audio frame rate (<code>Hz</code>) fed into the LLM backbone, $T_{\mathrm{audio}}$ represents clip duration (<code>s</code>), $N_{\mathrm{tok}}$ denotes expanded audio token count, $L$ denotes decoder layer depth, $n_{\mathrm{kv}}$ represents GQA key-value heads per layer, $d_h$ denotes head dimension, and $b_{\mathrm{dtype}}$ represents bytes per element (<code>2</code> bytes for <code>BF16</code> on <code>A800 sm_80</code>).</p>
-<p>A quick plug-in check explains why hour-long streams exhaust VRAM. At $f_r = 25\ \mathrm{Hz}$, a <code>1 h</code> (<code>3,600 s</code>) recording produces $N_{\mathrm{tok}} = 90,000$ tokens. On a typical <code>7B–8B</code> backbone with <code>L = 32</code>, $n_{\mathrm{kv}} = 8$, $d_h = 128$, and <code>BF16</code> (<code>2</code> bytes), each frame takes $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$, so <code>90,000</code> frames consume roughly <code>11.0 GiB</code> of KV cache for a single request. Halving $f_r$ to <code>12.5 Hz</code> or using sliding windows and SSM compression cuts KV memory in half, at the cost of <code>80 ms</code> temporal coarsening that harms rapid strike counting.</p>
+<p>Here, $f_r$ denotes the effective audio frame rate (<code>Hz</code>) fed into the LLM backbone, $T_{\mathrm{audio}}$ represents clip duration (<code>s</code>), $N_{\mathrm{tok}}$ denotes expanded audio token count, $L$ denotes decoder layer depth, $n_{\mathrm{kv}}$ represents GQA key-value heads per layer, $d_k$ denotes head dimension, and $b_{\mathrm{dtype}}$ represents bytes per element (<code>2</code> bytes for <code>BF16</code> on <code>A800 sm_80</code>).</p>
+<p>A quick plug-in check explains why hour-long streams exhaust VRAM. At $f_r = 25\ \mathrm{Hz}$, a <code>1 h</code> (<code>3,600 s</code>) recording produces $N_{\mathrm{tok}} = 90,000$ tokens. On a typical <code>7B–8B</code> backbone with <code>L = 32</code>, $n_{\mathrm{kv}} = 8$, $d_k = 128$, and <code>BF16</code> (<code>2</code> bytes), each frame takes $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$, so <code>90,000</code> frames consume roughly <code>11.0 GiB</code> of KV cache for a single request. Halving $f_r$ to <code>12.5 Hz</code> or using sliding windows and SSM compression cuts KV memory in half, at the cost of <code>80 ms</code> temporal coarsening that harms rapid strike counting.</p>
 <figure id="fig-svg_ch07_attn_dilution" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch07_attn_dilution.svg" title="Open full-size figure"><img alt="Figure 33-5: Diagram of attention dilution and positional encoding decay across continuous long-audio frame streams" src="../figures_en/svg/svg_ch07_attn_dilution.svg" /></a><figcaption>Figure 33-5: Diagram of attention dilution and positional encoding decay across continuous long-audio frame streams</figcaption></figure>
 <p><em>Figure 33-5 illustrates how rising attention entropy and downsampling aliasing create the core long-audio dilemma on <code>VoiceGiraffe</code> and <code>BLAB</code>: keeping full frame rate strains KV memory, while aggressive pooling misses <code>2 s</code> needles.</em></p>
 <h3 id="sec-33-2-2">33.2.2 Flagship Arenas: OmniBench, WorldSense, OmniVideoBench, and Video-MME (B28 / B29 / B32 / B33)</h3>
@@ -977,7 +977,7 @@ $$</p>
 <div id="q-e33-04"></div>
 
 <ol start="4">
-<li><strong><code>E33-04</code> (Hour-Scale KV-Cache VRAM Budgeting)</strong>: Using <a class="eq-ref" href="#eq-33-3">Eq. (33-3)</a> with $L = 32, n_{\mathrm{kv}} = 8, d_h = 128$, and <code>BF16</code>, compare per-request KV-cache VRAM for <code>25 Hz</code> vs. <code>12.5 Hz</code> on a <code>2 h</code> <code>BLAB</code> recording, and explain how halving frame rate degrades <code>Q-34</code> strike counting.</li>
+<li><strong><code>E33-04</code> (Hour-Scale KV-Cache VRAM Budgeting)</strong>: Using <a class="eq-ref" href="#eq-33-3">Eq. (33-3)</a> with $L = 32, n_{\mathrm{kv}} = 8, d_k = 128$, and <code>BF16</code>, compare per-request KV-cache VRAM for <code>25 Hz</code> vs. <code>12.5 Hz</code> on a <code>2 h</code> <code>BLAB</code> recording, and explain how halving frame rate degrades <code>Q-34</code> strike counting.</li>
 </ol>
 <div id="q-e33-05"></div>
 
@@ -1015,7 +1015,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="32_benchmarks-tracks-1-2-cases.html">← Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

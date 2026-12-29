@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -247,9 +247,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -285,6 +285,7 @@ window.MathJax = {
 <ul>
 <li><strong>跨章衔接</strong>：<a href="17_pluggable-speech-output-codecs.html">第 17 章</a>已详述 Thinker→Talker 六接口、VQ/RVQ/FSQ、Griffin-Lim 与因果环形拼接，本章不重复展开；在线 RL 优化器归口<a href="25_audio-online-rl-optimizers.html">第 25 章</a>，Talker 侧 <code>DiffRO / DiffusionNFT</code> 边界见<a href="26_audio-online-rl-domains.html#sec-26-5">第 26 章 §26.5</a>，本章在 §35.2.4 补全 <code>FlowTTS-GRPO</code> 反向 SDE 推导与四维发声奖励接口以形成闭环。</li>
 <li><strong>双人群分流（<code>Skip-to-Delta</code>）</strong>：熟悉自回归与扩散基础的工程师可速览 §35.1.1 与 §35.2.1，精读 <code>RAS</code>、<code>G39</code> 等 NFE 对拍、<code>Sway</code> 单调域、<code>IntMeanFlow / LSD</code>、<code>FlowTTS-GRPO</code>、$\sigma$-VAE 走廊、<code>BD3-LM</code> 与 <code>VRPO</code>；初学者按节顺读并同步实跑 <a href="../codes/kernels/g39_otcfm_bimodal_euler_heun.py"><code>g39_otcfm_bimodal_euler_heun.py</code></a> 与 <a href="../codes/toys/toy05_cfg_overshoot.py"><code>toy05_cfg_overshoot.py</code></a>。</li>
+<li><strong>参考阅读预算</strong>：速览四条生成主线、选型总表与失效边界 <code>25 分钟</code> ｜ 精读 OT-CFM、Dual-CFG、$\sigma$-VAE 走廊与块扩散/VRPO 完整推导 <code>75 分钟</code> ｜ 实跑 <code>G39</code>、<code>toy05</code> 并操作 <code>Lab 3</code> / <code>Sim-14</code> <code>30 分钟</code>。</li>
 <li><strong>配套零 GPU 资产</strong>：算法核 <code>G39</code>、微玩具 <code>toy05</code>（<code>omni_lab.py toy 05</code>）、交互实验室 <a href="../assets/readme/lab/lab03_flow_matching_ode.html"><strong>Lab 3</strong></a> 与 <a href="../assets/readme/lab/sim14_masked_diffusion_lm.html"><strong>Sim-14</strong></a>。</li>
 </ul>
 </blockquote>
@@ -294,7 +295,7 @@ window.MathJax = {
 <p>定量对比须交代数据集划分、声学条件、因果/前瞻配置、指标方向、同条件基线、统计聚合、算力延迟语境与出处八要素，并严守四红线：① <strong>禁跨面板比绝对 MOS</strong>，仅限同组盲听、CMOS、MUSHRA 或置信区间；② <strong>代理指标不等同真人盲听</strong>，<code>WER / CER</code> 锁定参考 ASR（<code>Whisper-large-v3</code> / <code>Paraformer-zh</code>），音色区分对照原音的 <code>SIM-o</code> 与对照编解码重建音的 <code>SIM-r</code>（后者易虚高），<code>UTMOS</code> / <code>TTSDS2</code>（<code>arXiv:2506.19441</code>）不替代盲听；③ <strong>区分流式、严格因果与实测实时</strong>，<code>RTF &lt; 1</code> 须按<strong>新增可播时长</strong>归一化并标明前瞻帧、硬件与并发数；④ <strong>强制核查伪影探针</strong>，同步抽检四声 $f_0$、气声与 <code>4–8 kHz</code> 高频清擦音。</p>
 </blockquote>
 <h3 id="h3-统一时间轴与核心符号速查">统一时间轴与核心符号速查</h3>
-<p>本章锁死两套互补时间变量以防跨文献撞车：<strong>正向生成流时间 $\tau \in [0, 1]$</strong>（<code>0</code> 纯噪 → <code>1</code> 干净语音，用于 OT-CFM、Euler/Heun、Sway 与 LSD）；<strong>逆向加噪或掩码时间 $\tau_{\mathrm{rev}} \in [0, 1]$</strong>（<code>0</code> 干净 → <code>1</code> 纯噪或全 <code>[M]</code>，推理沿 $1 \to 0$，用于 NTD、吸收态扩散与 <code>FlowTTS-GRPO</code> SDE）。</p>
+<p>本章锁死三套物理语义清晰的时间变量以防跨文献撞车：<strong>正向生成流时间 $\tau \in [0, 1]$</strong>（<code>0</code> 纯噪 → <code>1</code> 干净语音，用于 OT-CFM、Euler/Heun、Sway 与 LSD）；<strong>连续逆向加噪时间 $\tau_{\mathrm{rev}} \in [0, 1]$</strong>（<code>0</code> 干净 → <code>1</code> 纯噪，推理沿 $1 \to 0$，用于 NTD 与 <code>FlowTTS-GRPO</code> SDE）；<strong>离散吸收态掩码时间 $\tau_{\mathrm{mask}} \in (0, 1]$</strong>（<code>0</code> 洁净 → <code>1</code> 全 <code>[M]</code>，与附录 C §C.2 严格统一，用于 §35.4 吸收态扩散与 VRPO）。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（符号 / 含义与工程直觉）"><table>
 <thead>
 <tr>
@@ -335,7 +336,7 @@ window.MathJax = {
 <td>§35.3.1</td>
 </tr>
 <tr>
-<td>$\bar{\alpha}_{\tau_{\mathrm{rev}}},\ B_{\mathrm{blk}},\ S_{\mathrm{blk}},\ N_{\mathrm{mc}},\ \rho$</td>
+<td>$\bar{\alpha}_{\tau_{\mathrm{mask}}},\ B_{\mathrm{blk}},\ S_{\mathrm{blk}},\ N_{\mathrm{mc}},\ \rho$</td>
 <td>吸收态留存率、块宽与块内步数、VRPO 预算与对偶相关系数</td>
 <td>§35.4.1</td>
 </tr>
@@ -543,6 +544,28 @@ $$</p>
 <p><em>图 35-11 左栏呈现双峰早期拉锯与后期拉直，右栏演示 Dual-CFG 互不重复叠加的两路方向拉伸。</em></p>
 <figure id="fig-32" class="book-figure"><a class="figure-original" href="../figures/fig32_ch06_cfg_formant_overshoot.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 35-12：CFG 引导强度从 1 到 8 的共振峰包络过冲、高频纹波与失真—对齐权衡" src="../figures/fig32_ch06_cfg_formant_overshoot.png" /></a><figcaption>图 35-12：CFG 引导强度从 1 到 8 的共振峰包络过冲、高频纹波与失真—对齐权衡</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-32">图 35-12</a> 显示 $w_{\mathrm{cfg}} = 2.0$ 稳守 <code>0 dBFS</code> 之下，而 $w_{\mathrm{cfg}} \ge 5.0$ 冲破满刻度并诱发 <code>3–8 kHz</code> 高频纹波（甜点 $w_{\mathrm{cfg}} \in [2.0, 3.0]$）。</em></p>
+<p>顺次试听下表仓内 <code>rb_add_03</code> 跨语种音色保持对照真声（共享导出增益 <code>0.866462</code>，源自 LibriVox Public Domain Mark 1.0，请调低音量），可直听检验零样本克隆与 Dual-CFG 解耦中“保中文源声纹包络、留英语自然韵律”的听觉目标：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（跨语种音色保持对照（共享增益 0.866462） / 时长 / RMS）"><table>
+<thead>
+<tr>
+<th scope="col">跨语种音色保持对照（共享增益 <code>0.866462</code>）</th>
+<th scope="col" style="text-align: right;">时长 / RMS</th>
+<th scope="col">声学构造与直听要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_add_03_01_src_timbre_zh_female.ogg"><code>rb_add_03_01_src_timbre_zh_female.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_03_01_src_timbre_zh_female.ogg" src="../assets/audio/real_bench/part2/rb_add_03_01_src_timbre_zh_female.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>3.77 s</code> / <code>-19.35 dBFS</code></td>
+<td><strong>中文源说话人参考音色</strong>：真实中文女声（中位 $f_0 \approx 210\ \mathrm{Hz}$），作为跨语种音色迁移的源声纹包络锚点</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_add_03_02_crosslingual_en_matched.ogg"><code>rb_add_03_02_crosslingual_en_matched.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_03_02_crosslingual_en_matched.ogg" src="../assets/audio/real_bench/part2/rb_add_03_02_crosslingual_en_matched.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>3.84 s</code> / <code>-19.25 dBFS</code></td>
+<td><strong>跨语种谱包络对齐英文目标</strong>：同音域英文女声经 <code>70%</code> 长时谱包络倾斜对齐中文源音色，直听音色一致性与英语韵律保留</td>
+</tr>
+</tbody>
+</table></div>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab03_flow_matching_ode.html?embed=1" data-sim-title="Lab 3：OT-CFM 直线流、1–2 步蒸馏与 CFG 过冲">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
@@ -560,7 +583,7 @@ $$</p>
 <blockquote>
 <p><strong>微玩具 <code>toy05</code> 与 Group B 真实女声 CFG 过冲实听（共享增益 <code>0.9565</code>，播放 <code>w8</code> 前请调低音量）</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 05</code>（支持 <code>--in your_voice.wav</code>）复现三档对比；下表三轨基于真实女声母源调制，可对照 LibriVox 真人原声（<a href="../assets/audio/real_voice/rv_002_50.wav"><code>rv_002_50.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_002_50.wav" src="../assets/audio/real_voice/rv_002_50.wav">请使用上方 WAV 链接下载。</audio>、<a href="../assets/audio/real_voice/rv_002_80.wav"><code>rv_002_80.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="rv_002_80.wav" src="../assets/audio/real_voice/rv_002_80.wav">请使用上方 WAV 链接下载。</audio>）：</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（试听音频（2.40 s） / RMS / Peak（dBFS））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频（2.40 s） / RMS / Peak（dBFS））"><table>
 <thead>
 <tr>
 <th scope="col">试听音频（<code>2.40 s</code>）</th>
@@ -627,7 +650,7 @@ $$</p>
 $$</p>
 <p>式中 $\sigma_{\tau_{\mathrm{rev}}}$ 为步级注入噪声标准差，$\mathrm{d}\bar{\mathbf{w}}_{\tau_{\mathrm{rev}}}$ 为反向维纳增量，$\boldsymbol{\mu}_\theta$ 为单步转移均值，$\ln\pi_\theta$ 为可供第 25 章 GRPO/DAPO 消费的策略对数似然。注意双端奇异边界：$\tau_{\mathrm{rev}} \to 0^+$ 时 $1/\tau_{\mathrm{rev}}$ 发散、$\sigma_{\tau_{\mathrm{rev}}} \to 0^+$ 时分母趋零引爆比率，工程取 $\sigma_{\tau_{\mathrm{rev}}} = a\sqrt{\tau_{\mathrm{rev}}/(1-\tau_{\mathrm{rev}})}$ 跳过末步，且须重调音频高频噪声表。</p>
 <p>无论下游采用何种对齐算法，TTS 向上游（第 26 章）暴露的奖励统一封装为<strong>四维归一化接口</strong> $R_{\mathrm{TTS}} = \sum_{j=1}^4 w_j r_j$ 并叠加最小值短板护栏（防 <code>WaveRL</code>, <code>arXiv:2612.18324</code> 揭露的单 WER 机械腔）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（TTS 典型失效 / 归一化奖励接口）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（TTS 典型失效 / 归一化奖励接口）"><table>
 <thead>
 <tr>
 <th scope="col">TTS 典型失效</th>
@@ -660,7 +683,7 @@ $$</p>
 </table></div>
 <h3 id="sec-35-2-5">35.2.5 情感解耦、多人播客韵律、局部改词与无切分发音质检</h3>
 <p>属性解耦（<code>NaturalSpeech 3</code>, <code>arXiv:2403.03100</code>；<code>Vevo / Vevo2</code>, <code>arXiv:2502.07243</code>, <code>arXiv:2508.16332</code>）把内容、韵律与音色压入近似正交子空间，将跨属性线性泄漏方差 $R^2$ 压降逾 <code>95%</code>。试听下表本仓 Audio Pack v2 同人同句四情受控对照（锁定同一声线与文本“今天下午三点在会议室讨论新方案。”，共享增益 <code>1.004</code>，如实标注为离线受控合成，请调低音量），可亲耳验证时长严格 <code>悲伤 &gt; 中性 &gt; 开心 &gt; 愤怒</code>，中位 $f_0$ 与 $f_0$ IQR 严格反向单调分离：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音轨（16 kHz，同人同句） / 时长）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（试听音轨（16 kHz，同人同句） / 时长）"><table>
 <thead>
 <tr>
 <th scope="col">试听音轨（<code>16 kHz</code>，同人同句）</th>
@@ -721,7 +744,7 @@ $$</p>
 C_{\mathrm{frame}} = \frac{D}{2}\log_2\!\bigl(1 + \mathrm{SNR}\bigr), \qquad R_{\mathrm{cont}} = f_r\,C_{\mathrm{frame}} \tag{35-15}
 $$</p>
 <p>式中 $D$ 为潜向量维数，$\mathrm{SNR}$ 为线性信噪比，$f_r$ 为帧率。取 <code>12.5 Hz</code>（每帧 <code>80 ms</code>，<code>10 s</code> 共 <code>125</code> 帧），32 维 <code>20 dB</code>（$\mathrm{SNR}=100$）连续潜流单帧容量达 $16\log_2(101) \approx \mathbf{106.53\ \mathrm{bits/frame}}$、码率 <strong><code>1,331.6 bps</code></strong>，零序列膨胀、零码本滞后即超越 8 层 <code>Mimi</code> 离散流（<code>1.21×</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（账本维度 / 8-RVQ 离散流（Mimi，））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（账本维度 / 8-RVQ 离散流（Mimi，））"><table>
 <thead>
 <tr>
 <th scope="col">账本维度</th>
@@ -763,11 +786,11 @@ $$</p>
 <h3 id="sec-35-3-3">35.3.3 $\sigma$-VAE 双级香农走廊、李雅普诺夫稳定下界与 <code>VibeVoice</code> 120 步闭环谱半径</h3>
 <p>连续自回归长句如同反复复印复印件：第 $t$ 步误差一旦被放大并喂回第 $t+1$ 步，数十秒即崩裂啸叫。<strong>VibeVoice</strong>（<code>arXiv:2508.19205</code>）用固定分布噪声注入 <strong>$\sigma$-VAE</strong> 剥夺编码器压零方差（左悬崖）的自由度，并以六级步幅链 <code>[8, 5, 5, 4, 2, 2]</code> 将 <code>24 kHz</code> 压至 <code>7.5 Hz</code>（<code>64k</code> 窗口留 <code>20%</code> 文本后承载 <strong><code>116.5 分钟</code></strong>，续航为 <code>50 Hz</code> 8-RVQ 的 <code>53×</code>）：</p>
 <p id="eq-35-17" class="equation-anchor">$$
-\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t \quad \bigl(\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64})\bigr),
+\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma_{\mathrm{inj}}| \odot \boldsymbol{\epsilon}_t \quad \bigl(\boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64})\bigr),
 \qquad
 R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}200 \implies f_r = 7.5\ \mathrm{Hz} \tag{35-17}
 $$</p>
-<p>式中 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$ 为声学编码器均值，$\sigma \sim \mathcal{N}(0, C_\sigma^2)$ 取绝对值（稳态分析记等效注入尺度为 $\sigma_{\mathrm{inj}}$），$R_{\mathrm{VibeVoice}}$ 为总下采样倍率。</p>
+<p>式中 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$ 为声学编码器均值，$\sigma_{\mathrm{inj}} \sim \mathcal{N}(0, C_\sigma^2)$ 取绝对值作为注入噪声尺度（下述稳态分析直接以 $\sigma_{\mathrm{inj}}$ 记其等效尺度），$R_{\mathrm{VibeVoice}}$ 为总下采样倍率。</p>
 <p>训练期注入噪声迫使预测器乘上维纳岭收缩阻尼因子 $\gamma(\sigma_{\mathrm{inj}}) = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$。在平稳转移 $a$ 与开环扰动增益 $\eta$ 下，闭环谱半径 $\lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})(a + \eta)$。要求李雅普诺夫稳定 $|\lambda_{\mathrm{cl}}| \lt  1$ 导出<strong>稳定下界 $\sigma_{\min}$</strong>，要求 $D$ 维通道保住最低有效码率 $R_{\min}$ 导出<strong>香农容量上界 $\sigma_{\max}$</strong>（防过噪后验坍缩右悬崖）：</p>
 <p id="eq-35-18" class="equation-anchor">$$
 \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)},
@@ -776,7 +799,7 @@ $$</p>
 $$</p>
 <p>式中 $\sigma_z$ 为信号单维标准差，$a, \eta$ 为转移与扰动系数，$\sigma_{\min}$ 与 $\sigma_{\max}$ 共同划定安全走廊。<strong>3 步心算</strong>：初始偏移 <code>1.00</code>、开环放大 <code>1.1</code>，无正则 3 步膨胀至 <code>1.33</code>；开启 $\sigma$-VAE 得 $\gamma = 0.8$ 后谱半径跌至 <code>0.88</code>，3 步收束回 <strong><code>0.68</code></strong>。</p>
 <p>代入 VibeVoice 参数 $a = 0.96,\ \eta = 0.08,\ \sigma_z^2 = 0.50,\ D = 64,\ f_r = 7.5\ \mathrm{Hz}$ 得 <strong>$\sigma_{\min} = 0.1414$</strong>：单路全频（<code>1,000 bps</code>）走廊窄至 <code>[0.1414, 0.172]</code>；并联语义支路令声学仅担 <code>500 bps</code> 残差，放宽至 <code>[0.172, 0.393]</code>（若窄潜维 $D = 16$，上界塌至 <code>0.0022 &lt; 0.1414</code> 彻底无解）。下表保留 <strong>VibeVoice 120 步闭环谱半径完整实测</strong>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（噪声档位 / 岭收缩）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（噪声档位 / 岭收缩）"><table>
 <thead>
 <tr>
 <th scope="col">噪声档位 $\sigma_{\mathrm{inj}}$</th>
@@ -846,26 +869,26 @@ $$</p>
 <figure id="fig-svg_v3_v6_02_discrete_diff_vrpo_bd3lm" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v6_02_discrete_diff_vrpo_bd3lm.svg" title="点击查看原尺寸图"><img alt="图 35-20：吸收态掩码离散扩散、BD3-LM 块扩散 KV 复用与 VRPO 对偶降方差全景" src="../figures/svg/svg_v3_v6_02_discrete_diff_vrpo_bd3lm.svg" /></a><figcaption>图 35-20：吸收态掩码离散扩散、BD3-LM 块扩散 KV 复用与 VRPO 对偶降方差全景</figcaption></figure>
 <p><em>图 35-20 左栏呈现 <code>Case-11</code> 八词句 4 步负熵锚定解蔽，中栏呈现 <code>BD3-LM</code> 块间固化 KV 将首包压至 <code>17.2 ms</code>（提速 <code>26.45×</code>），右栏上半部 C1 呈现 <code>VRPO</code> 对偶配对实现 <code>5.94×</code> 降噪与 <code>6.4×</code> 琴生消偏，右栏下半部 C2 呈现 AR <code>RAS</code> 步级香农熵 $H_t$ 防卡带回环（稳居 <code>1.1–2.6 nats</code> 走廊，防贪婪解码在第 <code>46</code> 步锁死）。</em></p>
 <h3 id="sec-35-4-1">35.4.1 吸收态 <code>[M]</code> 前向加噪、ELBO 天平与 <code>Case-11</code> 走查及六段实听</h3>
-<p>吸收态离散扩散（<code>MDLM</code>, <code>arXiv:2406.07524</code>；<code>LLaDA</code>, <code>arXiv:2502.09992</code>）沿逆向时间 $\tau_{\mathrm{rev}} \in (0, 1]$ 以留存概率 $\bar{\alpha}_{\tau_{\mathrm{rev}}}$ 保留原词或永久涂黑为 <code>[M]</code>。在 SUBS 参数化下，连续时间负 ELBO 化简为带失效率配重 $w(\tau_{\mathrm{rev}}) = -\bar{\alpha}'_{\tau_{\mathrm{rev}}}/(1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})$ 的掩码交叉熵：</p>
+<p>吸收态离散扩散（<code>MDLM</code>, <code>arXiv:2406.07524</code>；<code>LLaDA</code>, <code>arXiv:2502.09992</code>）沿离散掩码时间 $\tau_{\mathrm{mask}} \in (0, 1]$ 以留存概率 $\bar{\alpha}_{\tau_{\mathrm{mask}}}$ 保留原词或永久涂黑为 <code>[M]</code>。在 SUBS 参数化下，连续时间负 ELBO 化简为带失效率配重 $w(\tau_{\mathrm{mask}}) = -\bar{\alpha}'_{\tau_{\mathrm{mask}}}/(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$ 的掩码交叉熵：</p>
 <p id="eq-35-21" class="equation-anchor">$$
 \begin{aligned}
-q(x_{\tau_{\mathrm{rev}},i} \mid x_{0,i}) &= \bar{\alpha}_{\tau_{\mathrm{rev}}}\,\delta_{x_{\tau_{\mathrm{rev}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})\,\delta_{x_{\tau_{\mathrm{rev}},i},\, [\mathrm{M}]}, \\
-\mathcal{L}_{\mathrm{MDM}}(\theta) &= -\mathbb{E}_{\tau_{\mathrm{rev}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{rev}}} \sim q}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{rev}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{rev}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{rev}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{rev}}}\bigr)\right]
+q(x_{\tau_{\mathrm{mask}},i} \mid x_{0,i}) &= \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\delta_{x_{\tau_{\mathrm{mask}},i},\, x_{0,i}} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\delta_{x_{\tau_{\mathrm{mask}},i},\, [\mathrm{M}]}, \\
+\mathcal{L}_{\mathrm{MDM}}(\theta) &= -\mathbb{E}_{\tau_{\mathrm{mask}} \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_{\tau_{\mathrm{mask}}} \sim q}\!\left[\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau_{\mathrm{mask}},i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_{\tau_{\mathrm{mask}}}\bigr)\right]
 \end{aligned} \tag{35-21}
 $$</p>
-<p>式中 $\mathbf{p}_0$ 为固定提示，$\mathbf{r}_0 \in \mathcal{V}^{L'}$ 为待生成目标，$\delta_{a,b}$ 为克罗内克指示符。在线性调度 $\bar{\alpha}_{\tau_{\mathrm{rev}}} = 1 - \tau_{\mathrm{rev}}$ 下，$w(\tau_{\mathrm{rev}}) = 1/\tau_{\mathrm{rev}}$ 精确拉平不同掩码率考分：4 字短语“今天下雨”（每字裸熵 <code>0.693 nats</code>）在 $\tau_{\mathrm{rev}} = 0.25$ 遮 1 字乘 <code>4.0</code> 与 $\tau_{\mathrm{rev}} = 0.75$ 遮 3 字乘 <code>1.333</code> 均精确等于 <strong><code>2.773 nats</code></strong>。</p>
+<p>式中 $\mathbf{p}_0$ 为固定提示，$\mathbf{r}_0 \in \mathcal{V}^{L'}$ 为待生成目标，$\delta_{a,b}$ 为克罗内克指示符。在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = 1 - \tau_{\mathrm{mask}}$ 下，$w(\tau_{\mathrm{mask}}) = 1/\tau_{\mathrm{mask}}$ 精确拉平不同掩码率考分：4 字短语“今天下雨”（每字裸熵 <code>0.693 nats</code>）在 $\tau_{\mathrm{mask}} = 0.25$ 遮 1 字乘 <code>4.0</code> 与 $\tau_{\mathrm{mask}} = 0.75$ 遮 3 字乘 <code>1.333</code> 均精确等于 <strong><code>2.773 nats</code></strong>。</p>
 <p>更深层的理论结论在于：在连续时间极限下，贝叶斯最优去噪器的负 ELBO 积分与掩码调度曲线完全无关，<strong>零间隙精确等于真实序列联合熵</strong> $H(X_1, \dots, X_L)$；余弦调度仅把梯度权重倾注至收尾精修。</p>
 <figure id="fig-svg_ch17_masked_diff_balance" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch17_masked_diff_balance.svg" title="点击查看原尺寸图"><img alt="图 35-21：吸收态掩码扩散“今天下雨”蒙眼填空天平与正逆时间轴极性对照" src="../figures/svg/svg_ch17_masked_diff_balance.svg" /></a><figcaption>图 35-21：吸收态掩码扩散“今天下雨”蒙眼填空天平与正逆时间轴极性对照</figcaption></figure>
-<p><em>图 35-21 展示轻重掩码两端 <code>2.773 nats</code> 天平配平、等面积守恒 $\tau_{\mathrm{rev}} \cdot (1/\tau_{\mathrm{rev}}) \equiv 1$ 及正逆时间轴反极性对照。</em></p>
+<p><em>图 35-21 展示轻重掩码两端 <code>2.773 nats</code> 天平配平、等面积守恒 $\tau_{\mathrm{mask}} \cdot (1/\tau_{\mathrm{mask}}) \equiv 1$ 及正逆时间轴反极性对照。</em></p>
 <p>反向解蔽若单步盲猜过多强耦合槽位，条件独立假设会招致 KL 拼缝撕裂。<strong>ReMDM</strong>（<code>arXiv:2503.00307</code>）按负香农熵优先锁定最笃定锚点（支持低置信重掩码）；全模态固定画布（<code>Omni-Diffusion</code>, <code>arXiv:2603.06577</code>）另对尾部 <code>[PAD]</code> 施加位置惩罚，防早期浪费在填空白：</p>
 <p id="eq-35-22" class="equation-anchor">$$
-H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{rev},s-1}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{rev},s-1}}),
+H_i = -\sum_{v \in \mathcal{V}} p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}})\ln p_\theta(v \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{mask},s-1}}),
 \qquad
 \mathrm{Score}_i^{\mathrm{ent}} = -H_i,
 \qquad
 \mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}[i \ge 100]\,\gamma_p\,\frac{i}{L} \tag{35-22}
 $$</p>
-<p>式中 $H_i$ 为第 $i$ 掩码位预测香农熵，$\gamma_p = 0.5$ 为尾部惩罚系数，$L$ 为画布总长。笃定位 <code>(0.90, 0.10)</code> 熵仅 <code>0.325 nats</code>，自动先于犹豫位 <code>(0.50, 0.50)</code>（<code>0.693 nats</code>）解锁；有限步脱掩概率须取精确差分 $(\bar{\alpha}_{\tau_{\mathrm{rev}}-\Delta\tau_{\mathrm{rev}}} - \bar{\alpha}_{\tau_{\mathrm{rev}}})/(1 - \bar{\alpha}_{\tau_{\mathrm{rev}}})$ 防越界。</p>
+<p>式中 $H_i$ 为第 $i$ 掩码位预测香农熵，$\gamma_p = 0.5$ 为尾部惩罚系数，$L$ 为画布总长。笃定位 <code>(0.90, 0.10)</code> 熵仅 <code>0.325 nats</code>，自动先于犹豫位 <code>(0.50, 0.50)</code>（<code>0.693 nats</code>）解锁；有限步脱掩概率须取精确差分 $(\bar{\alpha}_{\tau_{\mathrm{mask}}-\Delta\tau_{\mathrm{mask}}} - \bar{\alpha}_{\tau_{\mathrm{mask}}})/(1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})$ 防越界。</p>
 <figure id="fig-133" class="book-figure"><a class="figure-original" href="../figures/fig133_concept_discrete_diffusion_diffa.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 35-22：吸收态离散扩散三阶演进——DIFFA-2、LLaDA-TTS 原位填空与块扩散 KV 缓存" src="../figures/fig133_concept_discrete_diffusion_diffa.png" /></a><figcaption>图 35-22：吸收态离散扩散三阶演进——DIFFA-2、LLaDA-TTS 原位填空与块扩散 KV 缓存</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-133">图 35-22</a> 串联 <code>DIFFA-2</code>（<code>arXiv:2601.23161</code>）全句解蔽配 <code>VRPO</code>、<code>LLaDA-TTS</code>（<code>arXiv:2603.26364</code>）原位无缝换词与块扩散流式缓存。</em></p>
 <figure id="fig-73" class="book-figure"><a class="figure-original" href="../figures/fig73_ch15_masked_diffusion_steps.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 35-23：吸收掩码离散扩散步数相变与调度剖面——置信度解蔽 4 步跃达 99.1%" src="../figures/fig73_ch15_masked_diffusion_steps.png" /></a><figcaption>图 35-23：吸收掩码离散扩散步数相变与调度剖面——置信度解蔽 4 步跃达 99.1%</figcaption></figure>
@@ -886,10 +909,10 @@ $$</p>
 
 <h4 id="h4-case-11-8-词句子-4-步吸收态去掩码走查与六段随仓音频实听总对"><code>Case-11</code>：8 词句子 4 步吸收态去掩码走查与六段随仓音频实听总对照</h4>
 <p>以 8 词目标句 <strong><code>"今天 下午 三点 在 会议室 讨论 新 方案"</code></strong> 做 4 步负熵锚定去掩码走查，并与 <code>Step = 1</code> 盲猜反例对照：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（去掩码步次（） / 本步锁定策略（按 ））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（去掩码步次（） / 本步锁定策略（按 ））"><table>
 <thead>
 <tr>
-<th scope="col">去掩码步次（$\tau_{\mathrm{rev}}$）</th>
+<th scope="col">去掩码步次（$\tau_{\mathrm{mask}}$）</th>
 <th scope="col">本步锁定策略（按 $-H_i$）</th>
 <th scope="col">当前 8 槽序列状态</th>
 <th scope="col">物理与语义诊断</th>
@@ -935,7 +958,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>顺次试听下表全部 6 段基于真实英文男声母源 <code>en_male_clean.wav</code> 衍生的 <code>16 kHz / 2.56 s</code> 音频（共享增益 <code>1.0752</code>，请调低音量），可一次性验收 §35.3 与 §35.4 的四类物理边界：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（随仓音频（母源 en_male_clean.wav） / 对应机理与听觉定位）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（随仓音频（母源 en_male_clean.wav） / 对应机理与听觉定位）"><table>
 <thead>
 <tr>
 <th scope="col">随仓音频（母源 <code>en_male_clean.wav</code>）</th>
@@ -996,23 +1019,23 @@ $$</p>
 <figure id="fig-167" class="book-figure"><a class="figure-original" href="../figures/fig167_concept_block_diffusion_kv_masks.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 35-24：AR、全序列离散扩散（DIFFA-2）与块扩散（BD3-LM）的 8×8 注意力掩码与 KV 缓存对照" src="../figures/fig167_concept_block_diffusion_kv_masks.png" /></a><figcaption>图 35-24：AR、全序列离散扩散（DIFFA-2）与块扩散（BD3-LM）的 8×8 注意力掩码与 KV 缓存对照</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-167">图 35-24</a> 对照下三角因果、全双向重算与分块阶梯掩码（推荐块宽 <code>8–16</code> 帧，块宽 $\le 2$ 时多步开销反逊纯 AR）。</em></p>
 <h3 id="sec-35-4-3">35.4.3 <code>VRPO</code>：离散扩散对偶 ELBO 方差缩减偏好优化（<code>5.94×</code> 降噪与 <code>6.4×</code> 消偏）</h3>
-<p>双向离散扩散缺少精确总对数似然，只能靠蒙特卡洛 ELBO 估计胜败优势差 $\hat{\Delta}_{\mathrm{ELBO}} = (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)) - (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l))$。但 DPO 损失 $f(z) = -\ln\sigma(z)$ 是严格向上弯曲的凸碗（$f''(z) \le 1/4$）；由<strong>琴生不等式</strong>，哪怕估计量无偏，方差也会系统性吹胖期望损失，且二阶偏差上界正比于 $\frac{1}{8}\beta_{\mathrm{DPO}}^2\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}})$：</p>
+<p>双向离散扩散缺少精确总对数似然，只能靠蒙特卡洛 ELBO 估计胜败优势差 $\hat{\Delta}_{\mathrm{ELBO}} = (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_w) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_w)) - (\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}_l) - \hat{\mathcal{B}}_{\pi_{\mathrm{ref}}}(\mathbf{y}_l))$。但 DPO 损失 $f(z) = -\ln\operatorname{sigmoid}(z)$ 是严格向上弯曲的凸碗（$f''(z) \le 1/4$）；由<strong>琴生不等式</strong>，哪怕估计量无偏，方差也会系统性吹胖期望损失，且二阶偏差上界正比于 $\frac{1}{8}\beta_{\mathrm{DPO}}^2\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}})$：</p>
 <p id="eq-35-24" class="equation-anchor">$$
-\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr),
+\mathcal{L}_{\mathrm{DPO\text{-}E}}(\theta) = -\ln\operatorname{sigmoid}\!\bigl(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}}\bigr),
 \qquad
-\mathbb{E}\!\bigl[-\ln\sigma(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr] - \Bigl(-\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}_{\mathrm{ELBO}}]\bigr)\Bigr) \le \frac{1}{8}\beta_{\mathrm{DPO}}^2\,\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}}) \tag{35-24}
+\mathbb{E}\!\bigl[-\ln\operatorname{sigmoid}(\beta_{\mathrm{DPO}}\,\hat{\Delta}_{\mathrm{ELBO}})\bigr] - \Bigl(-\ln\operatorname{sigmoid}\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}_{\mathrm{ELBO}}]\bigr)\Bigr) \le \frac{1}{8}\beta_{\mathrm{DPO}}^2\,\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}}) \tag{35-24}
 $$</p>
-<p>式中 $\beta_{\mathrm{DPO}} > 0$ 为偏好逆温系数，$\sigma(\cdot)$ 为 Sigmoid 函数。<strong>10 秒琴生偏差手算</strong>：真值 $\Delta = 0,\ \beta_{\mathrm{DPO}} = 1$ 时真损失为 $\ln 2 \approx \mathbf{0.6931}$；若无偏估计量等概率抖动至 $\pm 2$，凸碗均值为 $\frac{1}{2}[\ln(1+e^{-2}) + \ln(1+e^2)] \approx \mathbf{1.1269}$，凭空制造 <strong><code>+62.6%</code></strong> 虚假膨胀！采样区间须截断至 $[\epsilon_\tau, 1]$（如 <code>[0.02, 1]</code>）防 $1/\tau_{\mathrm{rev}}$ 二阶矩发散。</p>
-<p>在固定前向预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$ 下，<strong>LLaDA 1.5</strong>（<code>arXiv:2505.19223</code>）与 <strong>DIFFA-2</strong>（<code>arXiv:2601.23161</code>）的 <strong>VRPO</strong> 靠两根零算力支柱斩断方差：① 按全方差分解，第二项在定预算下恒定，故取 <strong>$n_{\mathrm{mask}} = 1$</strong> 把预算全铺向不同时间步（$n_{\tau_{\mathrm{rev}}} = N_{\mathrm{mc}}$）使总方差最小；② 两两构造镜像互补时间 $\tau'_{\mathrm{rev},k} = 1 + \epsilon_\tau - \tau_{\mathrm{rev},k}$ 与互补掩码 $\mathbf{1} - \mathbf{u}_k$（并与参考模型共享种子），只要成对相关 $\rho \lt  0$，总方差即再乘 $(1 + \rho)$：</p>
+<p>式中 $\beta_{\mathrm{DPO}} > 0$ 为偏好逆温系数，$\operatorname{sigmoid}(\cdot)$ 为 Sigmoid 函数。<strong>10 秒琴生偏差手算</strong>：真值 $\Delta = 0,\ \beta_{\mathrm{DPO}} = 1$ 时真损失为 $\ln 2 \approx \mathbf{0.6931}$；若无偏估计量等概率抖动至 $\pm 2$，凸碗均值为 $\frac{1}{2}[\ln(1+e^{-2}) + \ln(1+e^2)] \approx \mathbf{1.1269}$，凭空制造 <strong><code>+62.6%</code></strong> 虚假膨胀！采样区间须截断至 $[\epsilon_\tau, 1]$（如 <code>[0.02, 1]</code>）防 $1/\tau_{\mathrm{mask}}$ 二阶矩发散。</p>
+<p>在固定前向预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$ 下，<strong>LLaDA 1.5</strong>（<code>arXiv:2505.19223</code>）与 <strong>DIFFA-2</strong>（<code>arXiv:2601.23161</code>）的 <strong>VRPO</strong> 靠两根零算力支柱斩断方差：① 按全方差分解，第二项在定预算下恒定，故取 <strong>$n_{\mathrm{mask}} = 1$</strong> 把预算全铺向不同时间步（$n_{\tau_{\mathrm{mask}}} = N_{\mathrm{mc}}$）使总方差最小；② 两两构造镜像互补时间 $\tau'_{\mathrm{mask},k} = 1 + \epsilon_\tau - \tau_{\mathrm{mask},k}$ 与互补掩码 $\mathbf{1} - \mathbf{u}_k$（并与参考模型共享种子），只要成对相关 $\rho \lt  0$，总方差即再乘 $(1 + \rho)$：</p>
 <p id="eq-35-25" class="equation-anchor">$$
 \begin{aligned}
-\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\bigr) &= \frac{\mathrm{Var}_{\tau_{\mathrm{rev}}}\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}}, \\
-\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{rev},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{rev},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \qquad
+\mathrm{Var}\!\bigl(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\bigr) &= \frac{\mathrm{Var}_{\tau_{\mathrm{mask}}}\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}}, \\
+\tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_{\mathrm{mask},k}, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_{\mathrm{mask},k}, \mathbf{1}-\mathbf{u}_k)\Bigr], \qquad
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{35-25}
 $$</p>
-<p>式中 $\mu(\tau_{\mathrm{rev}}), v(\tau_{\mathrm{rev}})$ 为条件均值与方差，$\hat{\mathcal{B}}_1$ 为单次 ELBO 估计，$\tilde{\mathcal{B}}_{\pi_\theta}$ 为对偶均值，$\rho$ 为成对相关系数。在固定 <code>8</code> 次前向预算下，VRPO 实现 <strong><code>5.94×</code> 降噪</strong>与 <strong><code>6.4×</code> 琴生消偏</strong>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（采样策略（固定 ） / 前向分配）"><table>
+<p>式中 $\mu(\tau_{\mathrm{mask}}), v(\tau_{\mathrm{mask}})$ 为条件均值与方差，$\hat{\mathcal{B}}_1$ 为单次 ELBO 估计，$\tilde{\mathcal{B}}_{\pi_\theta}$ 为对偶均值，$\rho$ 为成对相关系数。在固定 <code>8</code> 次前向预算下，VRPO 实现 <strong><code>5.94×</code> 降噪</strong>与 <strong><code>6.4×</code> 琴生消偏</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（采样策略（固定 ） / 前向分配）"><table>
 <thead>
 <tr>
 <th scope="col">采样策略（固定 $N_{\mathrm{mc}} = 8$）</th>
@@ -1050,16 +1073,17 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p><em>表注：表中 <code>-0.48</code> 为时间项/单分量实测对偶相关系数；叠加独立掩码噪声后，整项合并估计量对应的等价相关系数约为 <code>-0.39</code>（对应实测方差比 <code>0.5753 / 0.95 ≈ 0.606 = 1 - 0.394</code>），代回<a class="eq-ref" href="#eq-35-25">式 (35-25)</a> 即可严格闭合。</em></p>
 <figure id="fig-svg_ch17_vrpo_jensen_antithetic" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" title="点击查看原尺寸图"><img alt="图 35-25：VRPO 琴生凸碗膨胀机理与互补对偶配对降方差示意" src="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></a><figcaption>图 35-25：VRPO 琴生凸碗膨胀机理与互补对偶配对降方差示意</figcaption></figure>
 <p><em>图 35-25 直观说明收窄估计弦端点如何令凸碗中点抬升（琴生偏差）随方差线性坍缩。</em></p>
 <figure id="fig-74" class="book-figure"><a class="figure-original" href="../figures/fig74_ch15_vrpo_block_diffusion.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 35-26：离散扩散 VRPO 对偶降噪与块扩散流式 TTFA 压缩实测对照" src="../figures/fig74_ch15_vrpo_block_diffusion.png" /></a><figcaption>图 35-26：离散扩散 VRPO 对偶降噪与块扩散流式 TTFA 压缩实测对照</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-74">图 35-26</a> 左图呈现固定 8 次前向下 <code>5.94×</code> 降噪与 <code>6.4×</code> 消偏；右图印证全序列扩散在 <code>3.44 s</code> 击穿 <code>200 ms</code> 实时线，而块扩散稳锁 <code>17.2 ms</code>（<code>10.24 s</code> 快 <code>26.45×</code>、<code>30 s</code> 快 <code>130×</code>）。</em></p>
 <blockquote>
-<p><strong>VRPO 失效边界</strong>：对偶配对仅在实测 $\rho \lt  0$ 时净降噪；若目标关于区间中点偶对称（如 $(\tau_{\mathrm{rev}} - 0.5)^2$ 令 $\rho = +1$），方差反而加倍，上线前务必核验实测 $\rho$ 符号。</p>
+<p><strong>VRPO 失效边界</strong>：对偶配对仅在实测 $\rho \lt  0$ 时净降噪；若目标关于区间中点偶对称（如 $(\tau_{\mathrm{mask}} - 0.5)^2$ 令 $\rho = +1$），方差反而加倍，上线前务必核验实测 $\rho$ 符号。</p>
 </blockquote>
 <hr />
 <h2 id="sec-35-5">35.5 全章失效边界选型总表、动手实跑与精选习题</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（声学生成路线 / 最佳适用场景）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（声学生成路线 / 最佳适用场景）"><table>
 <thead>
 <tr>
 <th scope="col">声学生成路线</th>
@@ -1154,11 +1178,11 @@ $$</p>
 </ol>
 <p><a id="q-e35-11"></a></p>
 <ol start="11">
-<li><strong><code>E35-11</code>（余弦掩码配重与 <code>BD3-LM</code> 压缩比）</strong>：① 推导 $\bar{\alpha}_{\tau_{\mathrm{rev}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{rev}})$ 的配重 $w(\tau_{\mathrm{rev}})$ 并求 $\tau_{\mathrm{rev}} = 0.20$ 与 <code>0.80</code> 处比值；② 设 $L_p = 48,\ L = 192$，对比 $S_{\mathrm{full}} = 24$ 与块扩散（$B_{\mathrm{blk}} = 12,\ S_{\mathrm{blk}} = 4$）总注意力对数与首块压缩倍率。</li>
+<li><strong><code>E35-11</code>（余弦掩码配重与 <code>BD3-LM</code> 压缩比）</strong>：① 推导 $\bar{\alpha}_{\tau_{\mathrm{mask}}} = \cos(\frac{\pi}{2}\tau_{\mathrm{mask}})$ 的配重 $w(\tau_{\mathrm{mask}})$ 并求 $\tau_{\mathrm{mask}} = 0.20$ 与 <code>0.80</code> 处比值；② 设 $L_p = 48,\ L = 192$，对比 $S_{\mathrm{full}} = 24$ 与块扩散（$B_{\mathrm{blk}} = 12,\ S_{\mathrm{blk}} = 4$）总注意力对数与首块压缩倍率。</li>
 </ol>
 <p><a id="q-e35-12"></a></p>
 <ol start="12">
-<li><strong><code>E35-12</code>（<code>VRPO</code> 琴生上界与偶对称失效）</strong>：① 取 $\Delta = 0.5,\ \beta_{\mathrm{DPO}} = 0.5$，对比标准差 <code>2.0</code> 与降噪 <code>4×</code> 后的<a class="eq-ref" href="#eq-35-24">式 (35-24)</a> 琴生上界；② 构造关于 $\tau_{\mathrm{rev}} = 0.5$ 偶对称的目标，证明镜像配对致 $\rho = +1$ 且方差翻倍。</li>
+<li><strong><code>E35-12</code>（<code>VRPO</code> 琴生上界与偶对称失效）</strong>：① 取 $\Delta = 0.5,\ \beta_{\mathrm{DPO}} = 0.5$，对比标准差 <code>2.0</code> 与降噪 <code>4×</code> 后的<a class="eq-ref" href="#eq-35-24">式 (35-24)</a> 琴生上界；② 构造关于 $\tau_{\mathrm{mask}} = 0.5$ 偶对称的目标，证明镜像配对致 $\rho = +1$ 且方差翻倍。</li>
 </ol>
 <blockquote>
 <p><strong>跨章接力棒</strong>：至此，本章完成了全书现代声学生成（AR TTS、OT-CFM、少步蒸馏、声码器、连续潜空间 LM 与块离散扩散）的唯一数学 SSOT 闭环。若需回查 Thinker→Talker 六类解耦接口与因果环形拼接细节，请回看<a href="17_pluggable-speech-output-codecs.html">第 17 章</a>；若需将四维发声奖励与 <code>FlowTTS-GRPO</code> 接入大规模在线强化学习流水线，请衔接<a href="26_audio-online-rl-domains.html#sec-26-5">第 25–26 章</a>；若需查阅全书各声学生成模型的实时版本快照与四层许可矩阵，请检索课程站 <a href="../site/ecosystem.html#tab-sota"><code>ecosystem.html</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3"><code>HB-06</code></a>。</p>
@@ -1174,7 +1198,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="34_benchmarks-tracks-6-7-hardcases.html">← 第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析</a><a href="36_elective-music-sfx-av-separation.html">第 36 章 · 选修扩展 Ⅱ：宽带音效、长曲音乐、音画同步与开放指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

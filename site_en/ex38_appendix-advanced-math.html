@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -262,7 +262,7 @@ window.MathJax = {
 </blockquote>
 <h2 id="h2-exercise-index-and-cli-reproducibili">Exercise Index and CLI Reproducibility Map</h2>
 <blockquote>
-<p><strong>CLI Compatibility Mapping Note</strong>: In the table below, <code>23.1</code>–<code>23.6</code> bound to <code>E38-01</code>–<code>E38-06</code> are legacy compatibility <code>cli_spec_id</code> values. Their CLI readings come from the frozen physical baseline suites registered in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while each hand derivation matches <code>q-e38-01</code>–<code>q-e38-06</code> one-to-one. In particular, <code>23.3</code>–<code>23.5</code> bound to <code>E38-03</code>–<code>E38-05</code> retain the legacy <code>appendix_c</code> ordering (verifying InfoNCE/FAD, FOA/Wigner-D, and queueing/CTMC baselines respectively) independently of the corresponding new hand derivations.</p>
+<p><strong>CLI Compatibility Mapping Note</strong>: In the table below, <code>23.1</code>–<code>23.6</code> bound to <code>E38-01</code>–<code>E38-06</code> are legacy compatibility <code>cli_spec_id</code> values. Their CLI readings come from the reference regression suites registered in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while each hand derivation matches <code>q-e38-01</code>–<code>q-e38-06</code> one-to-one. In particular, <code>23.3</code>–<code>23.5</code> bound to <code>E38-03</code>–<code>E38-05</code> retain the legacy <code>appendix_c</code> ordering (verifying InfoNCE/FAD, FOA/Wigner-D, and queueing/CTMC baselines respectively) independently of the corresponding new hand derivations.</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Exercise / Tier / Type)"><table>
 <thead>
@@ -321,7 +321,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <blockquote>
-<p><strong>CLI Compatibility Note (<code>E38-01</code>–<code>E38-06</code>)</strong>: The CLI compatibility readings for the 6 exercises below come from the frozen physical baseline suites bound in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while every worked derivation matches <code>q-e38-01</code>–<code>q-e38-06</code> one-to-one.</p>
+<p><strong>CLI Compatibility Note (<code>E38-01</code>–<code>E38-06</code>)</strong>: The CLI compatibility readings for the 6 exercises below come from the reference regression suites bound in <code>schema/exercise_registry_v3.json</code> for backward compatibility, while every worked derivation matches <code>q-e38-01</code>–<code>q-e38-06</code> one-to-one.</p>
 </blockquote>
 <p><a id="e38-01"></a></p>
 <h3 id="h3-e38-01-asymmetric-ppo-clipping-and-t">E38-01 · Asymmetric PPO Clipping and Three-Distribution Async Off-Policy IS (<code>C-N3</code>)</h3>
@@ -336,7 +336,7 @@ window.MathJax = {
 <ol>
 <li><strong>PPO does not lock to zero</strong>: Unclipped $0.65 \times 1.5 = \mathbf{0.975}$ is smaller than clipped $0.8 \times 1.5 = \mathbf{1.20}$, so $\min$ selects the unclipped branch and preserves the <code>+1.5</code> gradient to pull the under-weighted high-advantage action back up.</li>
 <li><strong>Three-distribution truncated IS</strong>: True expectation is <code>1.0</code>, true ratios are $\rho_{\mathrm{true}}=[10/11,\ 10.0]$, and truncated ratios are $\bar{\rho}=[10/11,\ 2.0]$. Unclipped mean is <code>1.0</code>, bias is <strong><code>0.0</code></strong>, and variance equals MSE at <strong><code>0.818182</code></strong>. Clipping gives mean <code>0.92</code>, bias <strong><code>-0.08</code></strong>, variance <strong><code>0.011782</code></strong>, and MSE <strong><code>0.018182</code></strong>—an exact <strong><code>45.0×</code></strong> MSE reduction.</li>
-<li><strong>CLI compatibility reading (<code>23.1</code>, frozen baseline suite)</strong>: DPO partition error is $\lt  10^{-12}$, $k_3$ KL reduces variance <code>62.5×</code> (<code>0.2510 → 0.0040</code>), GSPO linear variance drops <code>249.5×</code>, and DiffRO gradient error is <code>4.84e-11</code>.</li>
+<li><strong>CLI compatibility reading (<code>23.1</code>, reference regression suite)</strong>: DPO partition error is $\lt  10^{-12}$, $k_3$ KL reduces variance <code>62.5×</code> (<code>0.2510 → 0.0040</code>), GSPO linear variance drops <code>249.5×</code>, and DiffRO gradient error is <code>4.84e-11</code>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Positive advantage locks the gradient to zero only when $\rho_t > 1+\varepsilon_{\mathrm{clip}}$; falling below the lower bound still retains a restoring gradient.</p>
@@ -354,13 +354,13 @@ window.MathJax = {
 <ol>
 <li><strong>Singularity cancellation and even symmetry</strong>: Under linear scheduling, the marginal mask probability equals $\tau_{\mathrm{mask}}$ exactly, canceling the outer $1/\tau_{\mathrm{mask}}$ weight to constant <strong><code>1</code></strong> in expectation; uniformly bounded cross-entropy then guarantees a finite integral. Choosing $h(\tau_{\mathrm{rev}})=(\tau_{\mathrm{rev}}-0.5)^2$ satisfies $h(1-\tau_{\mathrm{rev}})\equiv h(\tau_{\mathrm{rev}})$, forcing $\rho=+1$ and <strong>doubling (<code>2.0×</code>)</strong> paired-mean variance relative to two independent draws.</li>
 <li><strong>Bimodal velocity and exact Heun</strong>: Substituting gives $(1-\tau)^2=0.25$ and argument <code>2.0</code>, so $m_{\mathrm{post}}=2\tanh(2)=\mathbf{1.9281}$ and $u_{0.5}(0.5)=(1.9281-0.5)/0.5=\mathbf{2.8561}$. On $x'=2\tau$, one Heun step ($h=1$) yields $k_1=0$ and $k_2=2$, giving $x_1^{\mathrm{Heun}}=\mathbf{1.0}$ with <strong><code>0.0</code></strong> error.</li>
-<li><strong>CLI compatibility reading (<code>23.2</code>, frozen baseline suite)</strong>: Idempotent-absorption error is <code>0.0</code>, matrix-exponential mismatch is $\lt  10^{-12}$, ELBO approximation error is <code>0.0012</code>, and VRPO cuts variance by <strong><code>12,475×</code></strong>.</li>
+<li><strong>CLI compatibility reading (<code>23.2</code>, reference regression suite)</strong>: Idempotent-absorption error is <code>0.0</code>, matrix-exponential mismatch is $\lt  10^{-12}$, ELBO approximation error is <code>0.0012</code>, and VRPO cuts variance by <strong><code>12,475×</code></strong>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Finiteness of the ELBO relies on cancellation in expectation; single-sample Monte Carlo training still needs a lower cutoff $\epsilon_\tau > 0$ to avoid infinite second moments.</p>
 <hr />
 <blockquote>
-<p><strong>CLI Compatibility Note (<code>E38-03</code>–<code>E38-05</code> Legacy Ordering)</strong>: The <code>23.3</code>–<code>23.5</code> CLI compatibility readings below come from the frozen physical baseline suites bound in <code>schema/exercise_registry_v3.json</code> (preserving legacy <code>appendix_c</code> ordering for backward compatibility), while each worked derivation matches <code>q-e38-03</code>–<code>q-e38-05</code> one-to-one.</p>
+<p><strong>CLI Compatibility Note (<code>E38-03</code>–<code>E38-05</code> Legacy Ordering)</strong>: The <code>23.3</code>–<code>23.5</code> CLI compatibility readings below come from the reference regression suites bound in <code>schema/exercise_registry_v3.json</code> (preserving legacy <code>appendix_c</code> ordering for backward compatibility), while each worked derivation matches <code>q-e38-03</code>–<code>q-e38-05</code> one-to-one.</p>
 </blockquote>
 <p><a id="e38-03"></a></p>
 <h3 id="h3-e38-03-3d-interleaved-tmrope-deltane">E38-03 · 3D Interleaved TMRoPE, DeltaNet Spectral Bound, and SARSteer (<code>C-N1</code> / <code>C-N2</code> / <code>C-N5</code>)</h3>
@@ -375,7 +375,7 @@ window.MathJax = {
 <ol>
 <li><strong>TMRoPE duration ratio</strong>: Contiguous slicing stops at temporal index $j=15$, yielding period $2\pi(10^6)^{15/64}\times 0.04=\mathbf{6.4046\ \mathrm{s}}$. Interleaved slicing reaches $j=63$ at <code>12.5 Hz</code> (<code>0.08 s</code>), extending the period to <strong><code>112.5168 h</code></strong>, a ratio of $10^{4.5}\times 2=\mathbf{6.3246\times 10^4\times}$. Pure audio shares identical coordinates across all three axes and collapses to full-capacity 1D RoPE, escaping the <code>6.40 s</code> limit.</li>
 <li><strong>DeltaNet and SARSteer</strong>: The transition eigenvalue is $\lambda_k = 1 \times (1 - 1.5 \times 4) = \mathbf{-5.0}$; since $|\lambda_k|=5>1$, the recurrence <strong>diverges</strong> without key unit-normalization. Orthogonal projection gives $\mathbf{P}_\perp\mathbf{v}_{\mathrm{ref}}=[0,0.6,0]^\top$, yielding optimal unit vector $\mathbf{v}_\perp=\mathbf{[0,1,0]^\top}$ and retained norm ratio <strong><code>0.60</code></strong> (<code>0.0</code> benign drift).</li>
-<li><strong>CLI compatibility reading (<code>23.3</code>, frozen baseline suite)</strong>: InfoNCE approaches the true <code>1.2819 nats</code> as $K=4/16/64$ (<code>0.7629 → 1.1210 → 1.2513</code>), and rank-deficient PSD-FAD yields finite real value <code>17.7858</code>.</li>
+<li><strong>CLI compatibility reading (<code>23.3</code>, reference regression suite)</strong>: InfoNCE approaches the true <code>1.2819 nats</code> as $K=4/16/64$ (<code>0.7629 → 1.1210 → 1.2513</code>), and rank-deficient PSD-FAD yields finite real value <code>17.7858</code>.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: DeltaNet's $\beta_t \in [0, 2]$ stability window holds only when $\|\mathbf{k}_t\|_2 = 1$; omitting $L_2$ key normalization still triggers divergence.</p>
@@ -392,7 +392,7 @@ window.MathJax = {
 <summary>Show Step-by-Step Solution and Numerical Verification</summary>
 <ol>
 <li><strong>InfoNCE and FAD</strong>: For $K=32$, the lower-bound ceiling is $\ln 32 = \mathbf{3.4657\ \mathrm{nats}}$; reaching <code>5.0 nats</code> requires at least $K_{\min} = \lceil e^5 \rceil = \mathbf{149}$ (necessary condition). Diagonal FAD equals $(2-1)^2 + (1-2)^2 = \mathbf{2.00}$ (equivalently $5+5-2(2+2)=2$).</li>
-<li><strong>Dual-order debiasing and CLI compatibility reading (<code>23.4</code>, frozen baseline suite)</strong>: Averaging forward log-odds $\beta_i-\beta_j+\delta_{\mathrm{pos}}$ with reversed log-odds $\beta_i-\beta_j-\delta_{\mathrm{pos}}$ cancels $\pm\delta_{\mathrm{pos}}$ identically. On the frozen <code>23.4</code> suite, free-field FOA DOA error is $\lt  10^{-12}\ \mathrm{deg}$, Wigner-D equivariance error is $\lt  10^{-12}$, and mono-downmix intensity vanishes (<code>0.0</code>).</li>
+<li><strong>Dual-order debiasing and CLI compatibility reading (<code>23.4</code>, reference regression suite)</strong>: Averaging forward log-odds $\beta_i-\beta_j+\delta_{\mathrm{pos}}$ with reversed log-odds $\beta_i-\beta_j-\delta_{\mathrm{pos}}$ cancels $\pm\delta_{\mathrm{pos}}$ identically. On the <code>23.4</code> reference regression suite, free-field FOA DOA error is $\lt  10^{-12}\ \mathrm{deg}$, Wigner-D equivariance error is $\lt  10^{-12}$, and mono-downmix intensity vanishes (<code>0.0</code>).</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Averaging raw win probabilities fails to eliminate position bias under large skill gaps; always map to log-odds space before averaging.</p>
@@ -409,7 +409,7 @@ window.MathJax = {
 <summary>Show Step-by-Step Solution and Numerical Verification</summary>
 <ol>
 <li><strong>Mirror inversion</strong>: $\hat{I}_{a,x} = |S|^2\cos(120^\circ) = \mathbf{-\frac{1}{2}|S|^2 \lt  0}$. Active intensity flips sign and halves in magnitude, mirroring a front source ($+x$) directly to the <strong>rear (<code>-x</code>)</strong>.</li>
-<li><strong>Wigner-D rotation and CLI compatibility reading (<code>23.5</code>, frozen baseline suite)</strong>: AmbiX vector <code>[W,Y,Z,X] = [1,0,0,1]</code> has energy <code>2</code>. Applying $\operatorname{blkdiag}(1,\mathbf{D}^{(1)})$ maps dipole <code>[0,0,1]</code> to <code>[1,0,0]</code>, producing <strong><code>[1, 1, 0, 0]</code></strong> (pointing left along $+y$) with exact energy <strong><code>2</code></strong>. On the frozen <code>23.5</code> suite at $\rho=0.8$, M/M/1 waits <code>80 ms</code> vs. M/D/1 <code>40 ms</code>, and CTMC probability conservation error is $\lt  10^{-12}$.</li>
+<li><strong>Wigner-D rotation and CLI compatibility reading (<code>23.5</code>, reference regression suite)</strong>: AmbiX vector <code>[W,Y,Z,X] = [1,0,0,1]</code> has energy <code>2</code>. Applying $\operatorname{blkdiag}(1,\mathbf{D}^{(1)})$ maps dipole <code>[0,0,1]</code> to <code>[1,0,0]</code>, producing <strong><code>[1, 1, 0, 0]</code></strong> (pointing left along $+y$) with exact energy <strong><code>2</code></strong>. On the <code>23.5</code> reference regression suite at $\rho=0.8$, M/M/1 waits <code>80 ms</code> vs. M/D/1 <code>40 ms</code>, and CTMC probability conservation error is $\lt  10^{-12}$.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: In AmbiX order, the second component is $Y$ and the fourth is $X$, so a $+90^\circ$ yaw gives <code>[1, 1, 0, 0]</code> rather than <code>[1, 0, 1, 0]</code>.</p>
@@ -427,7 +427,7 @@ window.MathJax = {
 <ol>
 <li><strong>Deterministic halving</strong>: Utilization factor is <code>0.75 / 0.25 = 3</code>. Before optimization ($c_s^2=1$), $W_q = 3 \times 1 \times 20 = \mathbf{60.0\ \mathrm{ms}}$; with deterministic service ($c_s^2=0$), wait halves exactly to <strong><code>30.0 ms</code></strong> (saving <code>30.0 ms</code>, or <code>50.0%</code>).</li>
 <li><strong>KKT allocation and SmoothQuant</strong>: Sensitivity ratio $256 = 2^8$ gives $\Delta B^* = \frac{1}{2} \times 8 = \mathbf{+4.0\ \mathrm{bit}}$. Optimal migration scale is $s_j^* = \sqrt{64/1} = \mathbf{8.0}$, balancing both activation and weight peaks at <strong><code>8.0</code></strong>.</li>
-<li><strong>CLI compatibility reading (<code>23.6</code>, frozen baseline suite)</strong>: Hessian prediction relative error is <code>0.161%</code>, heavy-tailed 4-bit SQNR drops <code>11.23 dB</code>, and continuous KKT allocation <code>[5.8856, 7.8856, 11.8856]</code> cuts distortion <strong><code>20.42×</code></strong> below uniform 6-bit quantization.</li>
+<li><strong>CLI compatibility reading (<code>23.6</code>, reference regression suite)</strong>: Hessian prediction relative error is <code>0.161%</code>, heavy-tailed 4-bit SQNR drops <code>11.23 dB</code>, and continuous KKT allocation <code>[5.8856, 7.8856, 11.8856]</code> cuts distortion <strong><code>20.42×</code></strong> below uniform 6-bit quantization.</li>
 </ol>
 </details>
 <p><strong>Common Pitfall</strong>: Every <code>4×</code> increase in Hessian sensitivity warrants only <code>1</code> extra bit because of the <code>1/2</code> factor; omitting <code>1/2</code> miscomputes <code>+4 bit</code> as <code>+8 bit</code>.</p>
@@ -435,7 +435,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">← Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

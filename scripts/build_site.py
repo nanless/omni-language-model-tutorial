@@ -419,7 +419,16 @@ def write_site_runtime_data_js(
             for v in existing_vols
             if str(v.get("lang") or "").lower() == lang_code and v.get("role") != "compat_default"
         }
-        v3_vols = active_architecture(manifest).get("pdf_volumes") or {}
+        v3_cfg = active_architecture(manifest)
+        release_tag = (
+            str(
+                (v3_cfg.get("pdf_release_tag") if isinstance(v3_cfg, dict) else None)
+                or manifest.get("pdf_release_tag")
+                or "v3.0.0"
+            ).strip()
+            or "v3.0.0"
+        )
+        v3_vols = v3_cfg.get("pdf_volumes") or {}
         for vkey, vspec in v3_vols.items():
             if not isinstance(vspec, dict) or vkey in covered:
                 continue
@@ -437,7 +446,7 @@ def write_site_runtime_data_js(
                     "slug": slug,
                     "role": "volume",
                     "title": vtitle,
-                    "release_url": f"{DEFAULT_RELEASES_URL}/latest/download/{fname}",
+                    "release_url": f"{DEFAULT_RELEASES_URL}/download/{release_tag}/{fname}",
                 }
             )
         pdf_payload["volumes"] = existing_vols
@@ -2091,12 +2100,23 @@ def rewrite_links_for_site(
                     return f'{attr}={quote_ch}{chapter_map[fname]}{query_part}{frag_part}{quote_ch}'
             if norm_base in exercise_map:
                 return f'{attr}={quote_ch}{exercise_map[norm_base]}{query_part}{frag_part}{quote_ch}'
+            if norm_base in ("README.md", "README_EN.md") and exercise_map:
+                first_ex = (
+                    "ex01_problem-definition.html"
+                    if "ex01_problem-definition.html" in exercise_map.values()
+                    else next(iter(exercise_map.values()))
+                )
+                return f'{attr}={quote_ch}{first_ex}{query_part}{frag_part}{quote_ch}'
             if norm_base.startswith(("exercises/", "../exercises/", "exercises_en/", "../exercises_en/")):
                 fname = Path(norm_base).name
                 if fname in exercise_map:
                     return f'{attr}={quote_ch}{exercise_map[fname]}{query_part}{frag_part}{quote_ch}'
                 if fname in ("README.md", "README_EN.md") and exercise_map:
-                    first_ex = next(iter(exercise_map.values()))
+                    first_ex = (
+                        "ex01_problem-definition.html"
+                        if "ex01_problem-definition.html" in exercise_map.values()
+                        else next(iter(exercise_map.values()))
+                    )
                     return f'{attr}={quote_ch}{first_ex}{query_part}{frag_part}{quote_ch}'
             if norm_base == "../codes/chapters/ch00/research/README.md":
                 return f'{attr}={quote_ch}research/index.html{query_part}{frag_part}{quote_ch}'
@@ -4338,7 +4358,7 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
       badge: "亚 400 ms 首选",
       summary: "纯语音高并发首选 Meta Muse ($0.02/min) 或 gemini-live-1 + 95% 隐式缓存；需要 1 FPS 屏幕/视频与原生抢话回滚优先 gpt-live-1.2 ($0.07/min) 或 gemini-live-duplex-1 ($0.105/min)。",
       guard: "上线前务必在实机扬声器验证 NLMS-AEC（ERLE >= 25 dB），并按客户端 played_ms 回滚未播上下文。",
-      links: [["第 9 章全双工", "09_full-duplex-dialogue.html"], ["第 10 章成本账本", "10_voice-agent-engineering.html"], ["HB-07 实战", "research/07_capstone_voice_agent_and_omni_sft.html"]]
+      links: [["第 18 章全双工", "18_full-duplex-16step-webrtc-svad.html"], ["第 21 章成本账本", "21_voice-agents-frameworks-edge-cases.html"], ["HB-07 实战", "research/07_capstone_voice_agent_and_omni_sft.html"]]
     },
     {
       task: "voice-agent",
@@ -4348,7 +4368,7 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
       badge: "私有化商用",
       summary: "采用 12.5 Hz 因果 Codec + Thinker-Talker 双流自建，单卡 A100/H100 结合异构量化（骨干 W4A16/INT8 + 声码器尾段 FP32）稳控 < 350 ms。",
       guard: "月通话量超过约 30–50 万分钟后双卡 HA 固定成本方低于商用 API；商用前先过 Tab 4 四层许可红绿灯。",
-      links: [["第 6 章多流主干", "06_multistream-omni-architectures.html"], ["第 14 章流式部署", "14_streaming-serving-edge.html"], ["HB-04 服务化", "research/04_serving_edge_and_voice_agents.html"]]
+      links: [["第 12 章多流主干", "12_omni-backbone-tmrope-deltanet.html"], ["第 22 章流式部署", "22_streaming-serving-quant-rollback.html"], ["HB-04 服务化", "research/04_serving_edge_and_voice_agents.html"]]
     },
     {
       task: "asr-subtitle",
@@ -4358,7 +4378,7 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
       badge: "听写与同传",
       summary: "低延迟字幕用 RNN-T / TDT 流式模型（Parakeet-TDT / Voxtral Realtime 3.1）；离线高精多语与中英混说优先 Qwen3-ASR 或 FireRedASR + 文本后处理稳定器。",
       guard: "跨模型比较必须锁死同一 Whisper Normalizer，中英混说一律报 MER 而非单一 WER。",
-      links: [["第 4 章 ASR 与同传", "04_asr-translation-speaker.html"], ["第 15 章评测红线", "15_evaluation-benchmarks-selection.html"]]
+      links: [["第 6–8 章 ASR 与同传", "06_streaming-asr-core-algorithms.html"], ["第 31 章评测红线", "31_eval-principles-anti-shortcuts.html"]]
     },
     {
       task: "tts-clone",
@@ -4368,7 +4388,7 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
       badge: "发声与克隆",
       summary: "极速首包选因果流式自回归 + 少步 OT-CFM 声码器；长文多角色有声书与播客选连续潜空间 / 对话式 TTS（如 VibeVoice / Fish Speech S2）。",
       guard: "对比说话人相似度锁定 SIM-o（原参考波形），并严禁将非商权重直接带入商用管线。",
-      links: [["第 5 章语音合成", "05_tts-speech-generation.html"], ["第 17 章连续潜空间", "17_continuous-and-diffusion-audio-lm.html"]]
+      links: [["第 17 章语音输出", "17_pluggable-speech-output-codecs.html"], ["第 35 章声学生成", "35_elective-modern-acoustic-generation.html"]]
     },
     {
       task: "audio-reasoning",
@@ -4378,7 +4398,7 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
       badge: "副语言与推理",
       summary: "反讽、情绪、环境声事件与长录音推理须保留高保真声学编码器而非走 ASR 文本窄口；注意 Audio-CoT 存在倒置缩放拐点，不宜盲目拉长思考链。",
       guard: "在真实背景噪声与多声源叠加下做盲听核验，避免纯文本先验猜题虚高。",
-      links: [["第 7 章音频理解", "07_audio-understanding-reasoning.html"], ["第 15 章 MMAU/MMAR", "15_evaluation-benchmarks-selection.html"]]
+      links: [["第 15 章声学推理", "15_acoustic-reasoning-long-memory.html"], ["第 31 章评测原则", "31_eval-principles-anti-shortcuts.html"]]
     },
     {
       task: "music-av",
@@ -4388,7 +4408,7 @@ ECOSYSTEM_APP_JS = r"""/* Interactive 5-Tab Ecosystem Workbench & 3-Track Live C
       badge: "音乐与音画",
       summary: "整曲生成选 DiT + 语义节拍锚定（ACE-Step / YuE2）；视频配音选同步帧条件模型（MMAudio / ThinkSound）；指令式人声/器乐分离优先 Meta SAM Audio。",
       guard: "遵循 ITU-R BT.1359 不对称唇音容限（音频提前 > +45 ms 即明显出戏），并核查音频训练语料版权边界。",
-      links: [["第 8 章音乐与音画", "08_music-sfx-av-generation.html"], ["第 19 章音视频同步", "19_embodied-av-avatars-gui-agents.html"]]
+      links: [["第 36 章音乐与音画", "36_elective-music-sfx-av-separation.html"], ["第 37 章空间与具身", "37_elective-spatial-arrays-avatars-embodied.html"]]
     }
   ];
 
@@ -5616,9 +5636,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "codec",
         "level_zh": "入门",
         "level_en": "Beginner",
-        "ch_href": "03_neural-codecs-tokenizers.html",
-        "ch_zh": "第 3 章",
-        "ch_en": "Ch 03",
+        "ch_href": "17_pluggable-speech-output-codecs.html",
+        "ch_zh": "第 17 章",
+        "ch_en": "Ch 17",
         "desc_zh": "拖动 RVQ 码本层数与比特率，实时听见金属电音、普通话四声拉平与 160 ms 硬切咔哒爆音。",
         "desc_en": "Sweep RVQ depth and bitrate to hear metallic artifacts, Mandarin tone flattening, and 160 ms hard-cut clicks.",
     },
@@ -5626,9 +5646,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "architecture",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "06_multistream-omni-architectures.html",
-        "ch_zh": "第 6 章",
-        "ch_en": "Ch 06",
+        "ch_href": "12_omni-backbone-tmrope-deltanet.html",
+        "ch_zh": "第 12 章",
+        "ch_en": "Ch 12",
         "desc_zh": "交互排布 Delay Pattern 阶梯错位与 3D TMRoPE 时空时钟，对比音画同步与多流 KV 增长。",
         "desc_en": "Explore Delay Pattern staircases and 3D TMRoPE clocks across audio, text, and video streams.",
     },
@@ -5636,9 +5656,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "architecture",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "05_tts-speech-generation.html",
-        "ch_zh": "第 5 章",
-        "ch_en": "Ch 05",
+        "ch_href": "35_elective-modern-acoustic-generation.html",
+        "ch_zh": "第 35 章",
+        "ch_en": "Ch 35",
         "desc_zh": "动态调节 OT-CFM 欧拉步数 NFE 与 CFG 引导强度 w，听清低 w 发闷与高 w 共振峰过冲。",
         "desc_en": "Adjust OT-CFM Euler NFE steps and CFG guidance w to compare muffled low-w vs. overshoot distortion.",
     },
@@ -5646,9 +5666,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "duplex",
         "level_zh": "入门",
         "level_en": "Beginner",
-        "ch_href": "09_full-duplex-dialogue.html",
-        "ch_zh": "第 9 章",
-        "ch_en": "Ch 09",
+        "ch_href": "18_full-duplex-16step-webrtc-svad.html",
+        "ch_zh": "第 18 章",
+        "ch_en": "Ch 18",
         "desc_zh": "亲手触发轻声附和“嗯”与真实抢话打断，观察五态机切换、320 ms vs 1,150 ms 瀑布与 KV 回滚。",
         "desc_en": "Trigger backchannels and decisive barge-ins to inspect 5-state turn-taking, V2V waterfalls, and KV rollback.",
     },
@@ -5656,9 +5676,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "duplex",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "13_audio-reinforcement-learning.html",
-        "ch_zh": "第 13 章",
-        "ch_en": "Ch 13",
+        "ch_href": "25_audio-online-rl-optimizers.html",
+        "ch_zh": "第 25 / 26 章",
+        "ch_en": "Ch 25 / 26",
         "desc_zh": "可视化 GRPO/GSPO 重要性比值方差、DiffRO 可微奖励与 DuplexPO 抢话对齐曲线。",
         "desc_en": "Visualize GRPO/GSPO ratio variance, DiffRO differentiable rewards, and DuplexPO interruption alignment.",
     },
@@ -5666,9 +5686,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "deploy",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "14_streaming-serving-edge.html",
-        "ch_zh": "第 14 / 18 章",
-        "ch_en": "Ch 14 / 18",
+        "ch_href": "22_streaming-serving-quant-rollback.html",
+        "ch_zh": "第 22 / 37 章",
+        "ch_en": "Ch 22 / 37",
         "desc_zh": "听辨声码器全 INT4 电流蜂鸣 vs 尾段 FP32 保真，并实时核算显存与 FOA 空间坍缩。",
         "desc_en": "Audition full-INT4 vocoder buzz vs. FP32-tail recovery alongside VRAM budgeting and FOA spatial collapse.",
     },
@@ -5676,9 +5696,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "codec",
         "level_zh": "入门",
         "level_en": "Beginner",
-        "ch_href": "00_math-foundations.html",
-        "ch_zh": "第 0 章",
-        "ch_en": "Ch 00",
+        "ch_href": "02_audio-io-physics-classical-features.html",
+        "ch_zh": "第 2 章",
+        "ch_en": "Ch 02",
         "desc_zh": "交互验证奈奎斯特混叠 FFT、STFT 窗长时频测不准权衡与 RoPE 复平面旋转。",
         "desc_en": "Interactive Nyquist aliasing FFT, STFT time-frequency uncertainty trade-off, and RoPE complex rotation.",
     },
@@ -5686,9 +5706,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "codec",
         "level_zh": "入门",
         "level_en": "Beginner",
-        "ch_href": "02_acoustic-frontends-ssl.html",
-        "ch_zh": "第 2 章",
-        "ch_en": "Ch 02",
+        "ch_href": "04_continuous-audio-encoders-alignment.html",
+        "ch_zh": "第 2 / 4 章",
+        "ch_en": "Ch 02 / 04",
         "desc_zh": "对比 HTK 与 Slaney 梅尔滤波器组频率响应，动态计算扩张卷积有效感受野。",
         "desc_en": "Compare HTK vs. Slaney Mel filterbanks and compute dilated convolution receptive fields live.",
     },
@@ -5696,9 +5716,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "architecture",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "04_asr-translation-speaker.html",
-        "ch_zh": "第 4 章",
-        "ch_en": "Ch 04",
+        "ch_href": "06_streaming-asr-core-algorithms.html",
+        "ch_zh": "第 6 章",
+        "ch_en": "Ch 06",
         "desc_zh": "逐步演练 CTC 空白路径折叠与 RNN-T / TDT 二维格点动态规划转移。",
         "desc_en": "Step through CTC blank-path collapsing and RNN-T / TDT 2D lattice dynamic programming.",
     },
@@ -5706,9 +5726,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "duplex",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "11_data-engineering-and-multimodal-pretraining.html",
-        "ch_zh": "第 11 / 12 章",
-        "ch_en": "Ch 11 / 12",
+        "ch_href": "23_data-pipelines-omni-pretraining.html",
+        "ch_zh": "第 23 / 24 章",
+        "ch_en": "Ch 23 / 24",
         "desc_zh": "调节多域采样温度、文本回放防遗忘 ODE 与 DPO / SimPO 长度偏置曲线。",
         "desc_en": "Tune temperature domain mixing, text-replay forgetting ODEs, and DPO vs. SimPO length bias.",
     },
@@ -5716,9 +5736,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "deploy",
         "level_zh": "入门",
         "level_en": "Beginner",
-        "ch_href": "15_evaluation-benchmarks-selection.html",
-        "ch_zh": "第 15 章",
-        "ch_en": "Ch 15",
+        "ch_href": "31_eval-principles-anti-shortcuts.html",
+        "ch_zh": "第 31 章",
+        "ch_en": "Ch 31",
         "desc_zh": "亲手输入中英混说句子，真实 Levenshtein Diff 暴露归一化陷阱对 WER / CER / MER 的影响。",
         "desc_en": "Test code-switched utterances with live Levenshtein diffs exposing WER / CER / MER normalization traps.",
     },
@@ -5726,9 +5746,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "deploy",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "16_safety-watermarking-privacy.html",
-        "ch_zh": "第 16 章",
-        "ch_en": "Ch 16",
+        "ch_href": "28_forgery-localization-watermarks.html",
+        "ch_zh": "第 28 章",
+        "ch_en": "Ch 28",
         "desc_zh": "对比三代音频水印抗神经 Codec 攻击存活率、McAdams 声纹匿名化与合规审计清单。",
         "desc_en": "Test 3-gen watermark survival under codec washout, McAdams anonymization, and compliance checklists.",
     },
@@ -5736,9 +5756,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "architecture",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "17_continuous-and-diffusion-audio-lm.html",
-        "ch_zh": "第 17 章",
-        "ch_en": "Ch 17",
+        "ch_href": "35_elective-modern-acoustic-generation.html",
+        "ch_zh": "第 35 章",
+        "ch_en": "Ch 35",
         "desc_zh": "演示吸收态离散扩散并行解蔽、1/τ ELBO 拉平与 σ-VAE 连续潜空间方差护栏。",
         "desc_en": "Visualize absorbing-mask parallel unmasking, 1/τ ELBO equalization, and σ-VAE variance guards.",
     },
@@ -5746,9 +5766,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "deploy",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "19_embodied-av-avatars-gui-agents.html",
-        "ch_zh": "第 19 章",
-        "ch_en": "Ch 19",
+        "ch_href": "37_elective-spatial-arrays-avatars-embodied.html",
+        "ch_zh": "第 37 章",
+        "ch_en": "Ch 37",
         "desc_zh": "体验 ITU-R BT.1359 唇音同步不对称容限，并演算具身机器人语音急停制动净空。",
         "desc_en": "Experience asymmetric ITU-R BT.1359 lip-sync bounds and embodied robot voice E-Stop braking clearance.",
     },
@@ -5756,9 +5776,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "architecture",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "07_audio-understanding-reasoning.html",
-        "ch_zh": "第 7 章",
-        "ch_en": "Ch 07",
+        "ch_href": "11_paralinguistics-emotion-asa.html",
+        "ch_zh": "第 11 / 15 / 16 章",
+        "ch_en": "Ch 11 / 15 / 16",
         "desc_zh": "拆解音频反讽与副语言声学线索（f0 / 停顿 / 气声），对比 Audio-CoT 推理链与 SARSteer 注意力引导。",
         "desc_en": "Inspect paralinguistic sarcasm cues (f0, pauses, breathiness) alongside Audio-CoT reasoning and SARSteer steering.",
     },
@@ -5766,9 +5786,9 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "duplex",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "09_full-duplex-dialogue.html",
-        "ch_zh": "第 9 章",
-        "ch_en": "Ch 09",
+        "ch_href": "18_full-duplex-16step-webrtc-svad.html",
+        "ch_zh": "第 18 / 19 章",
+        "ch_en": "Ch 18 / 19",
         "desc_zh": "毫秒级并排透视五类全双工架构的听/说/停顿时间轴，定位附和词保流与抢话打断切口。",
         "desc_en": "Compare five full-duplex architectures on a millisecond timeline to inspect backchannel holding and barge-in cuts.",
     },
@@ -5776,29 +5796,43 @@ LAB_META_BY_ID: dict[str, dict[str, str]] = {
         "topic": "deploy",
         "level_zh": "进阶",
         "level_en": "Intermediate",
-        "ch_href": "14_streaming-serving-edge.html",
-        "ch_zh": "第 13 / 14 章",
-        "ch_en": "Ch 13 / 14",
+        "ch_href": "22_streaming-serving-quant-rollback.html",
+        "ch_zh": "第 22 / 25 章",
+        "ch_en": "Ch 22 / 25",
         "desc_zh": "交互式演算 200 ms 流式推理延迟预算、离群通道量化失真，以及 GRPO 复合奖励裁判权重权衡。",
         "desc_en": "Explore 200 ms streaming serving latency budgets, outlier-channel quantization distortion, and GRPO composite judge weights.",
+    },
+    "sim21": {
+        "topic": "duplex",
+        "level_zh": "进阶",
+        "level_en": "Intermediate",
+        "ch_href": "23_data-pipelines-omni-pretraining.html",
+        "ch_zh": "第 23 / 24 / 30 章",
+        "ch_en": "Ch 23 / 24 / 30",
+        "desc_zh": "交互对比音频-文本打包策略、块对角注意力掩码防串话与多流样本格式拼接开销。",
+        "desc_en": "Explore audio-text sequence packing, block-diagonal attention masks, and multi-stream training format overhead.",
     },
 }
 
 MICRO_TOYS_SPEC: tuple[dict[str, str], ...] = (
-    {"num": "01", "file": "toy01_aliasing_stft.py", "ch": "00_math-foundations.html", "ch_lbl": "Ch 00", "title_zh": "混叠怪音与 STFT 4 ms vs 128 ms 测不准拖尾", "title_en": "Aliasing Ghost Tones & STFT 4 ms vs. 128 ms Uncertainty Smear"},
-    {"num": "02", "file": "toy02_rvq_metal.py", "ch": "03_neural-codecs-tokenizers.html", "ch_lbl": "Ch 03", "title_zh": "RVQ Q=1 金属电音 vs Q=4 清晰人声与硬切咔哒", "title_en": "RVQ Q=1 Metallic Buzz vs. Q=4 Clean & 160 ms Hard-Cut Clicks"},
-    {"num": "03", "file": "toy03_tonal_collapse.py", "ch": "03_neural-codecs-tokenizers.html", "ch_lbl": "Ch 03", "title_zh": "粗粒度语义量化抹平普通话四声基频", "title_en": "Coarse Semantic Quantization Flattening Mandarin Four-Tone f0"},
-    {"num": "04", "file": "toy04_ctc_collapse.py", "ch": "04_asr-translation-speaker.html", "ch_lbl": "Ch 04", "title_zh": "CTC 贪心路径坍缩 vs 前缀 DP 与静音循环幻觉", "title_en": "CTC Greedy Collapse vs. Prefix DP Marginal & Silence-Loop Hallucination"},
-    {"num": "05", "file": "toy05_cfg_overshoot.py", "ch": "05_tts-speech-generation.html", "ch_lbl": "Ch 05", "title_zh": "OT-CFM 流匹配 CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲", "title_en": "OT-CFM CFG w=1 Muffled vs. w=3 Sweet Spot vs. w=8 Overshoot"},
-    {"num": "06", "file": "toy06_delay_desync.py", "ch": "06_multistream-omni-architectures.html", "ch_lbl": "Ch 06", "title_zh": "多流 Delay Pattern 鬼影错位 vs 因果阶梯对齐", "title_en": "Multi-Stream Delay Pattern Ghost Desync vs. Causal Staircase Alignment"},
-    {"num": "07", "file": "toy07_duplex_collision.py", "ch": "09_full-duplex-dialogue.html", "ch_lbl": "Ch 09", "title_zh": "立体声全双工碰撞：附和误断、回声自打断与 AEC 护航", "title_en": "Stereo Full-Duplex Collision: Backchannel Cut, Echo Loop & AEC Barge-In"},
-    {"num": "08", "file": "toy08_data_collapse.py", "ch": "11_data-engineering-and-multimodal-pretraining.html", "ch_lbl": "Ch 11", "title_zh": "8 代递归合成数据塌缩 vs 50% 真人数据锚定", "title_en": "8-Generation Recursive Synthetic Collapse vs. 50% Real-Data Anchor"},
-    {"num": "09", "file": "toy09_grpo_chanting.py", "ch": "13_audio-reinforcement-learning.html", "ch_lbl": "Ch 13", "title_zh": "GRPO 纯 WER 刷分机械念经 vs 韵律+KL 护栏", "title_en": "GRPO WER-Only Reward Hacking (Chanting) vs. Prosody + KL Guard"},
-    {"num": "10", "file": "toy10_int4_vocoder_buzz.py", "ch": "14_streaming-serving-edge.html", "ch_lbl": "Ch 14", "title_zh": "声码器尾层强压 INT4 齿擦音蜂鸣 vs 混合精度保真", "title_en": "INT4 Last-Layer Vocoder Sibilant Buzz vs. Mixed-Precision Recovery"},
-    {"num": "11", "file": "toy11_spatial_comb_se.py", "ch": "18_spatial-array-enhancement-bridge.html", "ch_lbl": "Ch 18", "title_zh": "过度降噪空洞水声与 2 ms 双麦梳状滤波铁桶音", "title_en": "Over-Suppression Hollow SE Distortion & 2 ms Dual-Mic Comb-Filter Barrel"},
-    {"num": "12", "file": "toy12_watermark_wash.py", "ch": "16_safety-watermarking-privacy.html", "ch_lbl": "Ch 16", "title_zh": "扩频水印遭 RVQ 洗白 vs 潜空间水印存活与 120 ms 音画失步", "title_en": "Spread-Spectrum RVQ Washout vs. Latent Watermark Survival & 120 ms Desync"},
-    {"num": "13", "file": "toy13_sarcasm_audio_blind.py", "ch": "07_audio-understanding-reasoning.html", "ch_lbl": "Ch 07", "title_zh": "副语言反讽 vs Audio-Blind 纯文本失明（f0 / 停顿 / 气声线索探针）", "title_en": "Paralinguistic Sarcasm vs. Audio-Blind Text-Only Shortcut"},
-    {"num": "14", "file": "toy14_eval_trap_norm_simr.py", "ch": "15_evaluation-benchmarks-selection.html", "ch_lbl": "Ch 15", "title_zh": "评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / SIM-r 染色反转", "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion"},
+    {"num": "01", "file": "toy01_aliasing_stft.py", "ch": "02_audio-io-physics-classical-features.html", "ch_lbl": "Ch 02", "title_zh": "混叠怪音与 STFT 4 ms vs 128 ms 测不准拖尾", "title_en": "Aliasing Ghost Tones & STFT 4 ms vs. 128 ms Uncertainty Smear"},
+    {"num": "02", "file": "toy02_rvq_metal.py", "ch": "17_pluggable-speech-output-codecs.html", "ch_lbl": "Ch 17", "title_zh": "RVQ Q=1 金属电音 vs Q=4 清晰人声与硬切咔哒", "title_en": "RVQ Q=1 Metallic Buzz vs. Q=4 Clean & 160 ms Hard-Cut Clicks"},
+    {"num": "03", "file": "toy03_tonal_collapse.py", "ch": "17_pluggable-speech-output-codecs.html", "ch_lbl": "Ch 17", "title_zh": "粗粒度语义量化抹平普通话四声基频", "title_en": "Coarse Semantic Quantization Flattening Mandarin Four-Tone f0"},
+    {"num": "04", "file": "toy04_ctc_collapse.py", "ch": "06_streaming-asr-core-algorithms.html", "ch_lbl": "Ch 06", "title_zh": "CTC 贪心路径坍缩 vs 前缀 DP 与静音循环幻觉", "title_en": "CTC Greedy Collapse vs. Prefix DP Marginal & Silence-Loop Hallucination"},
+    {"num": "05", "file": "toy05_cfg_overshoot.py", "ch": "35_elective-modern-acoustic-generation.html", "ch_lbl": "Ch 35", "title_zh": "OT-CFM 流匹配 CFG w=1 发闷 vs w=3 甜点 vs w=8 过冲", "title_en": "OT-CFM CFG w=1 Muffled vs. w=3 Sweet Spot vs. w=8 Overshoot"},
+    {"num": "06", "file": "toy06_delay_desync.py", "ch": "12_omni-backbone-tmrope-deltanet.html", "ch_lbl": "Ch 12", "title_zh": "多流 Delay Pattern 鬼影错位 vs 因果阶梯对齐", "title_en": "Multi-Stream Delay Pattern Ghost Desync vs. Causal Staircase Alignment"},
+    {"num": "07", "file": "toy07_duplex_collision.py", "ch": "18_full-duplex-16step-webrtc-svad.html", "ch_lbl": "Ch 18", "title_zh": "立体声全双工碰撞：附和误断、回声自打断与 AEC 护航", "title_en": "Stereo Full-Duplex Collision: Backchannel Cut, Echo Loop & AEC Barge-In"},
+    {"num": "08", "file": "toy08_data_collapse.py", "ch": "23_data-pipelines-omni-pretraining.html", "ch_lbl": "Ch 23", "title_zh": "8 代递归合成数据塌缩 vs 50% 真人数据锚定", "title_en": "8-Generation Recursive Synthetic Collapse vs. 50% Real-Data Anchor"},
+    {"num": "09", "file": "toy09_grpo_chanting.py", "ch": "25_audio-online-rl-optimizers.html", "ch_lbl": "Ch 25", "title_zh": "GRPO 纯 WER 刷分机械念经 vs 韵律+KL 护栏", "title_en": "GRPO WER-Only Reward Hacking (Chanting) vs. Prosody + KL Guard"},
+    {"num": "10", "file": "toy10_int4_vocoder_buzz.py", "ch": "22_streaming-serving-quant-rollback.html", "ch_lbl": "Ch 22", "title_zh": "声码器尾层强压 INT4 齿擦音蜂鸣 vs 混合精度保真", "title_en": "INT4 Last-Layer Vocoder Sibilant Buzz vs. Mixed-Precision Recovery"},
+    {"num": "11", "file": "toy11_spatial_comb_se.py", "ch": "37_elective-spatial-arrays-avatars-embodied.html", "ch_lbl": "Ch 37", "title_zh": "过度降噪空洞水声与 2 ms 双麦梳状滤波铁桶音", "title_en": "Over-Suppression Hollow SE Distortion & 2 ms Dual-Mic Comb-Filter Barrel"},
+    {"num": "12", "file": "toy12_watermark_wash.py", "ch": "28_forgery-localization-watermarks.html", "ch_lbl": "Ch 28", "title_zh": "扩频水印遭 RVQ 洗白 vs 潜空间水印存活与 120 ms 音画失步", "title_en": "Spread-Spectrum RVQ Washout vs. Latent Watermark Survival & 120 ms Desync"},
+    {"num": "13", "file": "toy13_sarcasm_audio_blind.py", "ch": "11_paralinguistics-emotion-asa.html", "ch_lbl": "Ch 11", "title_zh": "副语言反讽 vs Audio-Blind 纯文本失明（f0 / 停顿 / 气声线索探针）", "title_en": "Paralinguistic Sarcasm vs. Audio-Blind Text-Only Shortcut"},
+    {"num": "14", "file": "toy14_eval_trap_norm_simr.py", "ch": "31_eval-principles-anti-shortcuts.html", "ch_lbl": "Ch 31", "title_zh": "评测三大陷阱：单边归一化幽灵 WER / 静音复读 >100% / SIM-r 染色反转", "title_en": "Three Eval Traps: Asymmetric Norm Ghost WER, >100% Silence Loop & SIM-r Inversion"},
+    {"num": "15", "file": "toy15_audio_zoom_and_mgrd_rl.py", "ch": "15_acoustic-reasoning-long-memory.html", "ch_lbl": "Ch 15 / 26", "title_zh": "Audio-Zoom 12.5 Hz 漏检 vs 100 Hz 精细分辨与 MGRD 反事实静音门控", "title_en": "Audio-Zoom 12.5 Hz Miss vs. 100 Hz Resolve & MGRD Counterfactual Mute Gate"},
+    {"num": "16", "file": "toy16_tmrope_ruler_scale.py", "ch": "12_omni-backbone-tmrope-deltanet.html", "ch_lbl": "Ch 12", "title_zh": "3D TMRoPE 标尺尺度：6.40 s 毫米尺 vs 112.52 h 公里尺与轮次碰撞", "title_en": "3D TMRoPE Ruler Scale: 6.40 s mm-Ruler vs. 112.52 h km-Ruler & Turn Collision"},
+    {"num": "17", "file": "toy17_audiosae_sarsteer_defense.py", "ch": "16_mechanistic-interp-audiosae-steer.html", "ch_lbl": "Ch 16 / 27", "title_zh": "AudioSAE 残差保持干预与 SARSteer 正交安全防线", "title_en": "AudioSAE Residual-Preserving Intervention & SARSteer Orthogonal Safety Defense"},
+    {"num": "18", "file": "toy18_deltanet_rollback_and_transport.py", "ch": "22_streaming-serving-quant-rollback.html", "ch_lbl": "Ch 12 / 18 / 22", "title_zh": "DeltaNet 8 快照抢话回滚（96 MiB/路）与 WebRTC vs TCP 600 ms 黑洞", "title_en": "DeltaNet 8-Snapshot Barge-in Rollback (96 MiB/stream) & WebRTC vs. TCP 600 ms Blackhole"},
 )
 
 
@@ -5817,9 +5851,17 @@ def load_micro_toys_metadata(*, manifest: dict | None = None, root: Path = ROOT)
             base_rec = dict(spec_by_file.get(fname, {}))
             m_num = re.search(r"(\d{2})", str(item.get("id") or fname))
             num = base_rec.get("num") or (m_num.group(1) if m_num else "00")
+            explicit_v3_ch = str(item.get("chapter_v3") or "").split("/")[0].strip()
             raw_ch = str(item.get("chapter") or "").split("/")[0].strip()
-            ch_href = ch_by_id.get(raw_ch) or base_rec.get("ch") or "00_overview.html"
-            ch_lbl = raw_ch.replace("ch", "Ch ") if raw_ch.startswith("ch") else (base_rec.get("ch_lbl") or "正文")
+            if explicit_v3_ch and explicit_v3_ch in ch_by_id:
+                ch_href = ch_by_id[explicit_v3_ch]
+                ch_lbl = explicit_v3_ch.replace("ch", "Ch ") if explicit_v3_ch.startswith("ch") else (base_rec.get("ch_lbl") or "正文")
+            elif base_rec.get("ch"):
+                ch_href = base_rec["ch"]
+                ch_lbl = base_rec.get("ch_lbl") or "正文"
+            else:
+                ch_href = ch_by_id.get(raw_ch) or "00_overview.html"
+                ch_lbl = raw_ch.replace("ch", "Ch ") if raw_ch.startswith("ch") else "正文"
             p = toys_dir / fname
             line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
             out.append(
@@ -6200,7 +6242,7 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
     cutoff = edition_cutoff_date(manifest)
     eco_bundle = bundles.get("ecosystem") or {}
     eco_counts = eco_bundle.get("counts") or {}
-    repo_count = int(eco_counts.get("repos", 268))
+    repo_count = int(eco_counts.get("repos", 278))
     ds_counts = (eco_bundle.get("datasets_benchmarks") or {}).get("counts") or {}
     ds_active = int(ds_counts.get("active_total", eco_counts.get("datasets_benchmarks_active", 269)))
     ds_corpora = int(ds_counts.get("corpora_active", 144))
@@ -6226,7 +6268,7 @@ def render_ecosystem_page(manifest: dict, digest: str, bundles: dict[str, dict])
       <div class="wb-kpi"><strong>{ds_active} 项</strong><span>{ds_corpora} 语料 + {ds_benchmarks} 基准</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("sota_matrices", 7))} 大赛道</strong><span>{int(eco_counts.get("sota_rows", 137))} 行同口径基准</span></div>
       <div class="wb-kpi"><strong>{int(eco_counts.get("license_gotchas", 29))} 条</strong><span>四层许可红绿灯</span></div>
-      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 28))} 项</strong><span>API 停服与新发台账</span></div>
+      <div class="wb-kpi"><strong>{int(eco_counts.get("api_lifecycle", 27))} 项</strong><span>API 停服与新发台账</span></div>
     </div>
   </section>
 

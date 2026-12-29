@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -255,7 +255,7 @@ window.MathJax = {
     <div class="content">
       <h1>Vol. 7 Unified System-Design Capstones (<code>CAP-01</code>–<code>CAP-16</code>)</h1>
 <blockquote>
-<p><strong>Scope</strong>: This volume brings together all <strong>16 architecture-level system-design capstones</strong> (12 upgraded from the legacy <code>v2.1.0</code> series plus 4 newly added in <code>v3.0</code>). Together they span front-end clock divergence, dialect streaming ASR, omni-backbone VRAM budgets, pluggable codecs, 16-step full-duplex telephony, voice-agent rollback and serving, million-hour pretraining, online RL, defense-in-depth safety compliance, full-stack evaluation, streaming acoustic generation, and embodied emergency stop. Every capstone follows a uniform five-part structure (scenario constraints, intuition traps, architecture and budgets, trade-offs and degradation, acceptance gates and a 100-point rubric) without consuming chapter CLI exercise IDs. Canonical anchors run <code>#cap-01</code> through <code>#cap-16</code>, and the 12 inherited capstones retain conflict-free legacy anchors <code>#legacy-cap-XX</code>.</p>
+<p><strong>Scope</strong>: This volume brings together all <strong>16 architecture-level system-design capstones</strong>. Together they span front-end clock divergence, dialect streaming ASR, omni-backbone VRAM budgets, pluggable codecs, 16-step full-duplex telephony, voice-agent rollback and serving, million-hour pretraining, online RL, defense-in-depth safety compliance, full-stack evaluation, streaming acoustic generation, and embodied emergency stop. Every capstone follows a uniform five-part structure (scenario constraints, intuition traps, architecture and budgets, trade-offs and degradation, acceptance gates and a 100-point rubric) without consuming chapter CLI exercise IDs, anchored canonically at <code>#cap-01</code> through <code>#cap-16</code>.</p>
 </blockquote>
 <hr />
 <h2 id="h2-master-index-of-all-16-system-design">Master Index of All 16 System-Design Capstones</h2>
@@ -266,7 +266,6 @@ window.MathJax = {
 <th scope="col" style="text-align: center;">Vol. / Ch</th>
 <th scope="col" style="text-align: left;">Core Design Problem</th>
 <th scope="col" style="text-align: left;">Key Quantitative Redlines</th>
-<th scope="col" style="text-align: center;">Lineage</th>
 </tr>
 </thead>
 <tbody>
@@ -275,112 +274,96 @@ window.MathJax = {
 <td style="text-align: center;"><code>V1</code> <code>Ch 02–03</code></td>
 <td style="text-align: left;">Multi-hardware capture, <code>62.5 ppm</code> drift, and dual-branch AEC split</td>
 <td style="text-align: left;">Front end <code>&lt;= 40 ms</code>, <code>60 min</code> zero unlock, <code>15.63 KiB</code></td>
-<td style="text-align: center;">New in <code>v3.0</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-02"><code>CAP-02</code></a></td>
 <td style="text-align: center;"><code>V1</code> <code>Ch 04–07</code></td>
 <td style="text-align: left;">1,200-hour dialect/code-switching streaming ASR (FastConformer/TDT/LLM)</td>
 <td style="text-align: left;"><code>A800</code> <code>32</code> streams, <code>&lt;= 320 ms</code>, <code>MER &lt;= 8.5%</code></td>
-<td style="text-align: center;">New in <code>v3.0</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-03"><code>CAP-03</code></a></td>
 <td style="text-align: center;"><code>V1</code> <code>Ch 08–09</code></td>
 <td style="text-align: left;">Multilingual meeting ASR, alignment, hotwords, ST, and diarization/AVSR</td>
 <td style="text-align: left;"><code>1×A800</code> <code>16</code> streams, source <code>&lt;= 450 ms</code>, <code>LAAL &lt;= 1.8 s</code></td>
-<td style="text-align: center;">Legacy <code>CAP-04</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-04"><code>CAP-04</code></a></td>
 <td style="text-align: center;"><code>V2</code> <code>Ch 12–14</code></td>
 <td style="text-align: left;">Multi-stream interleaving and Thinker–Talker (TMRoPE/DeltaNet/MoE)</td>
 <td style="text-align: left;"><code>TTFA &lt;= 260 ms</code>, <code>2 fps</code>, cloud <code>8</code> streams + edge <code>16 GiB</code></td>
-<td style="text-align: center;">Legacy <code>CAP-06</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-05"><code>CAP-05</code></a></td>
 <td style="text-align: center;"><code>V2</code> <code>Ch 10–11, 15–16</code></td>
 <td style="text-align: left;">Sarcasm QA anti-Audio-Blind reasoning and AudioSAE/SARSteer</td>
 <td style="text-align: left;"><code>50,000</code> calls/day, miss rate <code>&lt; 8%</code>, <code>0</code> over-refusals</td>
-<td style="text-align: center;">Legacy <code>CAP-07</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-06"><code>CAP-06</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch 17</code></td>
 <td style="text-align: left;">Low-bitrate pluggable codec, Split-RVQ tone fidelity, and interface</td>
 <td style="text-align: left;">Encode <code>&lt;= 80 ms</code>, vocode <code>&lt;= 100 ms</code>, KV <code>~1 GiB</code></td>
-<td style="text-align: center;">Legacy <code>CAP-03</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-07"><code>CAP-07</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch 18</code></td>
 <td style="text-align: left;">WebRTC/NetEQ + PBFDAF AEC3 + semantic sVAD 16-step gateway</td>
 <td style="text-align: left;">Stop <code>&lt;= 180 ms</code>, turn <code>&lt;= 280 ms</code>, backchannel <code>&lt; 2%</code></td>
-<td style="text-align: center;">New in <code>v3.0</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-08"><code>CAP-08</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch 19–20</code></td>
 <td style="text-align: left;"><code>200 ms</code>-class full-duplex speakerphone selection and 4-layer licenses</td>
 <td style="text-align: left;"><code>-8 dB/+45 ms</code> <code>0</code> self-barge, stutter <code>&lt; 5%</code>, <code>RTT=320 ms</code></td>
-<td style="text-align: center;">Legacy <code>CAP-09</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-09"><code>CAP-09</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch 21</code></td>
 <td style="text-align: left;">Cafe full-duplex, <code>played_ms</code> rollback, and idempotent MCP/SAGA</td>
 <td style="text-align: left;"><code>5%</code> loss, <code>P95 &lt;= 500 ms</code>, <code>100k min/mo</code></td>
-<td style="text-align: center;">Legacy <code>CAP-10</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-10"><code>CAP-10</code></a></td>
 <td style="text-align: center;"><code>V3</code> <code>Ch 22</code></td>
 <td style="text-align: left;">A800/H100 and edge <code>200 ms</code> three-pool serving and quantization</td>
 <td style="text-align: left;"><code>B=32</code> at 8K, <code>TTFA &lt;= 200 ms</code>, <code>&gt;= 15 GiB</code> headroom</td>
-<td style="text-align: center;">Legacy <code>CAP-14</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-11"><code>CAP-11</code></a></td>
 <td style="text-align: center;"><code>V4</code> <code>Ch 23–24</code></td>
 <td style="text-align: left;">1M-hour dual-track curation, <code>varlen</code> packing, and 500-sample SFT</td>
 <td style="text-align: left;">Zero taint, <code>~2%</code> padding, zero text-reasoning drop</td>
-<td style="text-align: center;">Legacy <code>CAP-11</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-12"><code>CAP-12</code></a></td>
 <td style="text-align: center;"><code>V4</code> <code>Ch 25–26</code></td>
 <td style="text-align: left;">Async rollout, six optimizers, and MGRD/AudioRubrics post-training</td>
 <td style="text-align: left;"><code>4×80 GiB</code> (7B) / <code>8×80 GiB</code> (30B-A3B)</td>
-<td style="text-align: center;">Legacy <code>CAP-13</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-13"><code>CAP-13</code></a></td>
 <td style="text-align: center;"><code>V4</code> <code>Ch 27–28</code></td>
 <td style="text-align: left;">Thinker guardrails (CADV/AudioGuard/SARSteer) and 7 regulations</td>
 <td style="text-align: left;">In-car <code>&lt;= 320 ms</code>, <code>0</code> emergency false-blocks, $z \ge 5.0$</td>
-<td style="text-align: center;">New in <code>v3.0</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-14"><code>CAP-14</code></a></td>
 <td style="text-align: center;"><code>V5</code> <code>Ch 29–34</code></td>
 <td style="text-align: left;">Anti-contamination, debiasing, 2-day MVP, and 4-layer eval platform</td>
 <td style="text-align: left;">Triple split, <code>SIM-o</code>/same-panel CMOS, <code>FAD_∞</code></td>
-<td style="text-align: center;">Legacy <code>CAP-15</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-15"><code>CAP-15</code></a></td>
 <td style="text-align: center;"><code>V6</code> <code>Ch 35–36</code></td>
 <td style="text-align: left;">High-concurrency low-TTFA streaming TTS (OT-CFM/MaskGCT) and sep.</td>
 <td style="text-align: left;"><code>64</code> streams, <code>TTFA &lt;= 180 ms</code>, <code>RTF_steady &lt; 0.45</code></td>
-<td style="text-align: center;">Legacy <code>CAP-05</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a href="#cap-16"><code>CAP-16</code></a></td>
 <td style="text-align: center;"><code>V6</code> <code>Ch 37</code></td>
 <td style="text-align: left;">Far-field array bridge, audio-driven avatar, and embodied E-stop</td>
 <td style="text-align: left;"><code>4</code>-mic coherent, <code>90 Hz</code> <code>[-60,+40] ms</code>, stop <code>&lt; 50 ms</code></td>
-<td style="text-align: center;">Legacy <code>CAP-19</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1753,7 +1736,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex38_appendix-advanced-math.html">← Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

@@ -115,7 +115,7 @@ The exact joint entropy is $H(P) = 1.018230\ \mathrm{nats}$ ($\mathrm{PPL} = 2.7
 
 **Type and Difficulty**: Rotation Matrix Analysis and Stub Check · ★★★☆ (Tier 3, stub `E06-10`) | **CLI**: `python3 scripts/omni_lab.py run E06-10 --trace` | **Stub Check**: `python3 scripts/omni_lab.py check E06-10 --lang en`
 
-**Problem**: Apply `[16, 24, 24]` 3D rotations to a single-head vector of dimension $d_h = 128$. Verify the 1D RoPE(37) collapse error at `(37, 37, 37)`, the norm-preservation error, and the inner-product error after translating `(10, 2, 3)` and `(25, 5, 1)` jointly by `(+15, +4, +7)`.
+**Problem**: Apply `[16, 24, 24]` 3D rotations to a single-head vector of dimension $d_k = 128$. Verify the 1D RoPE(37) collapse error at `(37, 37, 37)`, the norm-preservation error, and the inner-product error after translating `(10, 2, 3)` and `(25, 5, 1)` jointly by `(+15, +4, +7)`.
 
 $$
 \bigl(\mathbf{R}(\mathbf{p}_1 + \boldsymbol{\delta})\mathbf{q}\bigr)^\top \bigl(\mathbf{R}(\mathbf{p}_2 + \boldsymbol{\delta})\mathbf{k}\bigr) = \mathbf{q}^\top \mathbf{R}(\mathbf{p}_2 - \mathbf{p}_1)\mathbf{k} \tag{S12-4}
@@ -165,13 +165,13 @@ The clip forms `2` chunks containing `100` audio tokens and `2,048` video tokens
 
 **Type and Difficulty**: Memory Capacity Accounting · ★★★☆ (Tier 3) | **CLI**: `python3 scripts/omni_lab.py run E06-12 --trace`
 
-**Problem**: Consider a single-stream BF16 deployment of Thinker (`48L`, $H_{\mathrm{kv}} = 4, d_h = 128$, `16 tok/s`), Talker (`24L`, $H_{\mathrm{kv}} = 4, d_h = 128$, `8 tok/s`), and AuT (`32L`, $H_{\mathrm{kv}} = 16, d_h = 80$, fixed `100`-frame sliding window). Compute total KV memory at `1`, `10`, and `60 min` plus the 60-minute component shares.
+**Problem**: Consider a single-stream BF16 deployment of Thinker (`48L`, $n_{\mathrm{kv}} = 4, d_k = 128$, `16 tok/s`), Talker (`24L`, $n_{\mathrm{kv}} = 4, d_k = 128$, `8 tok/s`), and AuT (`32L`, $n_{\mathrm{kv}} = 16, d_k = 80$, fixed `100`-frame sliding window). Compute total KV memory at `1`, `10`, and `60 min` plus the 60-minute component shares.
 
 $$
-B_{\mathrm{tok}} = 2 L H_{\mathrm{kv}} d_h b, \qquad M_{\mathrm{KV}}(T) = \bigl(B_{\mathrm{tok}}^{\mathrm{th}} r_{\mathrm{th}} + B_{\mathrm{tok}}^{\mathrm{tk}} r_{\mathrm{tk}}\bigr) T + M_{\mathrm{enc}}^{\mathrm{win}} \tag{S12-6}
+B_{\mathrm{tok}} = 2 L n_{\mathrm{kv}} d_k b, \qquad \mathrm{VRAM}_{\mathrm{KV}}(T) = \bigl(B_{\mathrm{tok}}^{\mathrm{th}} r_{\mathrm{th}} + B_{\mathrm{tok}}^{\mathrm{tk}} r_{\mathrm{tk}}\bigr) T + M_{\mathrm{enc}}^{\mathrm{win}} \tag{S12-6}
 $$
 
-Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $L, H_{\mathrm{kv}}, d_h$ denote layer count, KV heads, and head dimension, $b = 2\ \mathrm{B}$ is BF16 width, $r_{\mathrm{th}}, r_{\mathrm{tk}}$ denote token rates, $T$ is duration, and $M_{\mathrm{enc}}^{\mathrm{win}}$ denotes the constant encoder sliding-window cache.
+Here, $B_{\mathrm{tok}}$ denotes KV bytes per token, $L, n_{\mathrm{kv}}, d_k$ denote layer count, KV heads, and head dimension, $b = 2\ \mathrm{B}$ is BF16 width, $r_{\mathrm{th}}, r_{\mathrm{tk}}$ denote token rates, $T$ is duration, and $M_{\mathrm{enc}}^{\mathrm{win}}$ denotes the constant encoder sliding-window cache.
 
 <details>
 <summary>Worked Solution and Numerical Verification</summary>
@@ -215,7 +215,7 @@ Uniform dispatch sets $f_e = P_e = 1/8$, yielding **`1.0`**. Single-expert colla
 
 **Type and Difficulty**: Derivation and Stub Check · ★★★★ (Tier 4, stub `E06-16`) | **CLI**: `python3 scripts/omni_lab.py run E06-16 --trace` | **Stub Check**: `python3 scripts/omni_lab.py check E06-16 --lang en`
 
-**Problem**: Verify equivalence of the two update forms at $\alpha_t = 0.9, \beta_t = 0.7$. Compare additive and DeltaNet readback errors when overwriting $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ with $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$ on unit key $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$. Then compute the `256k` VRAM reduction for a 48-layer ($H_{\mathrm{kv}} = 4, d_h = 128$, BF16) `3:1` hybrid (`12L` GQA + `36L` FP32 state).
+**Problem**: Verify equivalence of the two update forms at $\alpha_t = 0.9, \beta_t = 0.7$. Compare additive and DeltaNet readback errors when overwriting $\mathbf{v}_{\mathrm{old}} = [2, -1, 3, 0.5]^\top$ with $\mathbf{v}_{\mathrm{new}} = [-0.5, 4, 1, -2]^\top$ on unit key $\mathbf{k} = [0.6, 0.8, 0, 0]^\top$. Then compute the `256k` VRAM reduction for a 48-layer ($n_{\mathrm{kv}} = 4, d_k = 128$, BF16) `3:1` hybrid (`12L` GQA + `36L` FP32 state).
 
 $$
 \mathbf{S}_t = \alpha_t \mathbf{S}_{t-1}(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top = \alpha_t \mathbf{S}_{t-1} + \beta_t\bigl(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}\mathbf{k}_t\bigr)\mathbf{k}_t^\top \tag{S12-8}
@@ -265,10 +265,10 @@ The combined vocabulary size is **`168,320`**. Encoding gives `151,936 + 3 × 2,
 
 **Type and Difficulty**: Rotational Period Analysis · ★★★☆ (Tier 3) | **CLI**: `python3 scripts/omni_lab.py run V3-E12-10 --trace`
 
-**Problem**: At $\theta_{\mathrm{base}} = 10^6$ and $d_h = 128$, compare the maximum temporal wavelength of contiguous `[16, 24, 24]` under Qwen2.5-Omni's **`25 Hz` (`0.04 s/tick`)** clock against interleaved `[24, 20, 20]` at **`12.5 Hz` (`0.08 s/tick`)** and **`13 Hz`**. Then compute the next-turn injective origin after maximum coordinates `(12, 8, 5)`.
+**Problem**: At $\theta_{\mathrm{base}} = 10^6$ and $d_k = 128$, compare the maximum temporal wavelength of contiguous `[16, 24, 24]` under Qwen2.5-Omni's **`25 Hz` (`0.04 s/tick`)** clock against interleaved `[24, 20, 20]` at **`12.5 Hz` (`0.08 s/tick`)** and **`13 Hz`**. Then compute the next-turn injective origin after maximum coordinates `(12, 8, 5)`.
 
 $$
-\lambda_i = 2\pi \theta_{\mathrm{base}}^{2i/d_h}, \qquad T_{\max} = \frac{\lambda_{i_{\max}}}{f_r}, \qquad p_0^{(\mathrm{next})} = 1 + \max_{(t,h,w)}\max(t, h, w) \tag{S12-10}
+\lambda_i = 2\pi \theta_{\mathrm{base}}^{2i/d_k}, \qquad T_{\max} = \frac{\lambda_{i_{\max}}}{f_r}, \qquad p_0^{(\mathrm{next})} = 1 + \max_{(t,h,w)}\max(t, h, w) \tag{S12-10}
 $$
 
 Here, $\lambda_i$ denotes the step period of rotation pair $i$, $i_{\max}$ denotes the highest temporal pair index, $T_{\max}$ denotes the maximum wrap-free temporal span, $f_r$ denotes the clock tick rate, and $p_0^{(\mathrm{next})}$ denotes the shared next-turn origin across all three axes.

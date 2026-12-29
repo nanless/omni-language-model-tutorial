@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 36 章 · 选修扩展 Ⅱ：宽带音效、长曲音乐、音画同步与开放指令分离 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -244,9 +244,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -286,6 +286,7 @@ window.MathJax = {
 <li><strong>原生 JAVG 与 <code>Meta SAM Audio 464d</code> 完整解剖（§36.4）</strong>：双塔 <code>54×</code> 体量失衡加权、<code>464d</code> 通道拼接、<code>2.5 s</code> 逐层张量走查、16 步 Midpoint ODE、4 数字证毕 SI-SDR 相移陷阱、混音守恒平分与 <code>Best-of-8</code> 拐点。</li>
 </ol>
 <ul>
+<li><strong>双人群分流（<code>Skip-to-Delta</code>）</strong>：熟悉流匹配与扩散基础的音频/视频算法工程师可速览 §36.1.1 导语，直奔 <code>AdaLN-Zero</code> / <code>v</code>-预测与 <code>REPA</code>、长曲节拍漂移方差分解、<code>Scaled-RoPE</code> 音画锁相与 <code>Meta SAM Audio 464d</code> 守恒投影；初学者建议按 §36.1 → §36.4 顺读并同步实跑 <code>omni_lab.py run E08-YY --trace</code>。</li>
 <li><strong>代码与生态入口</strong>：本章全部零 GPU 纯 NumPy 验证脚本位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>（直跑 <code>.venv/bin/python scripts/omni_lab.py run E08-YY --trace</code>）；全量商用价格与四层许可清册归档于<a href="../site/ecosystem.html#tab-sota">全景生态看板</a>、<a href="research/02_asr_tts_and_omni_models.html#sec-4-5">HB-02 §4.5</a> 与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-1">HB-06 §2.1</a>。</li>
 </ul>
 </blockquote>
@@ -469,7 +470,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>在 $\tau = 0.05$ 处，<code>v</code>-预测对高噪声区预测误差的稳健性较 $\epsilon$-预测高出 <strong><code>12.75×</code></strong>，同时精确反演最大数值误差低至机器精度 <code>2.22e-16</code>。</p>
+<p>在 $\tau = 0.05$ 处，<code>v</code>-预测对高噪声区预测误差的稳健性较 $\epsilon$-预测高出 <strong><code>12.75×</code></strong>，同时精确反演最大数值误差达到机器精度级（$\lt  10^{-12}$）。</p>
 <p>虽然 <code>v</code>-预测消除了高噪声奇点，单位圆轨迹仍具非零弯曲加速度；将其与卷六第 35 章详述的 <strong>OT-CFM 直线流</strong>并置比较：</p>
 <p id="eq-36-5" class="equation-anchor">$$\ddot{\mathbf{z}}_\tau = -\left(\frac{\pi}{2}\right)^2 \mathbf{z}_\tau \neq \mathbf{0}, \qquad
 \mathbf{z}_\tau^{\mathrm{OT}} = (1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad
@@ -714,7 +715,7 @@ window.MathJax = {
 \implies
 \left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
 = \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a} \tag{36-14}$$</p>
-<p>式中 $\theta_j^{(\mathrm{vid})}, \theta_j^{(\mathrm{aud})}$ 为第 $j$ 维对的视/音频 RoPE 角频率，$r_v, r_a$ 为潜帧率，$\mathbf{R}(\cdot)$ 为二维旋转矩阵，$\mathbf{q}_{v,t_v}, \mathbf{k}_{a,t_a}$ 为物理时刻 $t_v, t_a$ 的查询与键向量。代回算例：第 <code>2.0 s</code> 音频累计角 <code>50 × 0.96θ = 48θ</code>，零误差重合！实跑 <code>E08-11</code> 对拍：未缩放 RoPE 仅 <code>1.0 s</code> 即漂出 <code>3.0705 rad</code>，缩放后在 <code>1.0 s / 3.5 s</code> 保持机器精度零漂移（<code>1.78e-15 / 7.11e-15 rad</code>）。</p>
+<p>式中 $\theta_j^{(\mathrm{vid})}, \theta_j^{(\mathrm{aud})}$ 为第 $j$ 维对的视/音频 RoPE 角频率，$r_v, r_a$ 为潜帧率，$\mathbf{R}(\cdot)$ 为二维旋转矩阵，$\mathbf{q}_{v,t_v}, \mathbf{k}_{a,t_a}$ 为物理时刻 $t_v, t_a$ 的查询与键向量。代回算例：第 <code>2.0 s</code> 音频累计角 <code>50 × 0.96θ = 48θ</code>，零误差重合！实跑 <code>E08-11</code> 对拍：未缩放 RoPE 仅 <code>1.0 s</code> 即漂出 <code>3.0705 rad</code>，缩放后在 <code>1.0 s / 3.5 s</code> 保持机器精度级零漂移（$\lt  10^{-12}\ \mathrm{rad}$）。</p>
 <p>长时流式生成还会遇到 Softmax 归一引发的冗余权重串扰。<strong>OmniForcing</strong>（<code>arXiv:2603.11647</code>）在前缀放置零旋转全零值的 <strong>Audio Sink（注意力汇聚槽）</strong>，吸收静默空镜的多余权重——<code>E08-11</code> 实测吸走 <strong><code>74.08%</code></strong> 冗余注意力质量，把串扰输出范数从 <code>2.0799</code> 砍至 <strong><code>0.5390</code></strong>。</p>
 <figure id="fig-svg_ch08_scaled_rope_av" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch08_scaled_rope_av.svg" title="点击查看原尺寸图"><img alt="图 36-7（原图 8-SVG-1）：跨帧率音视频 Scaled-RoPE 锁相与 ITU-R 非对称同步窗" src="../figures/svg/svg_ch08_scaled_rope_av.svg" /></a><figcaption>图 36-7（原图 8-SVG-1）：跨帧率音视频 Scaled-RoPE 锁相与 ITU-R 非对称同步窗</figcaption></figure>
 <p><em>图 36-7（原图 8-SVG-1）上下叠合了内部时钟锁相（<code>24 FPS</code> 配 <code>12.5 Hz</code> 缩放 <code>1.92×</code>）与外部 ITU-R / EBU R37 非对称同步窗（另可在 <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 互动核验三维时钟网格）。</em></p>
@@ -957,7 +958,7 @@ window.MathJax = {
 \tilde{\mathbf{s}}_{\mathrm{res}} = \hat{\mathbf{s}}_{\mathrm{res}} + \frac{1}{2}\mathbf{e}_{\mathrm{cons}}
 \implies
 \tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}} \tag{36-19}$$</p>
-<p>式中 $\mathbf{e}_{\mathrm{cons}}$ 为混音守恒残差，$\tilde{\mathbf{s}}_{\mathrm{tgt}}, \tilde{\mathbf{s}}_{\mathrm{res}}$ 为投影后的严格守恒双轨。单点 3 秒心算：原混音 <code>10</code>，模型输出目标 <code>6</code>、残余 <code>2</code>，缺口 <code>+2</code>；两轨各补 <code>+1</code> 变为 <code>7</code> 和 <code>3</code>，总修改代价 $1^2+1^2=\mathbf{2}$ 严格小于全塞一轨的 <code>4</code>。实跑 <code>E08-14</code> 将 <code>9.85%</code> 守恒误差压至 <strong><code>6.71e-17</code></strong> 并维持 <code>+15.61 dB</code> SI-SDRi（代价是残余轨一半误差回灌目标轨）。</p>
+<p>式中 $\mathbf{e}_{\mathrm{cons}}$ 为混音守恒残差，$\tilde{\mathbf{s}}_{\mathrm{tgt}}, \tilde{\mathbf{s}}_{\mathrm{res}}$ 为投影后的严格守恒双轨。单点 3 秒心算：原混音 <code>10</code>，模型输出目标 <code>6</code>、残余 <code>2</code>，缺口 <code>+2</code>；两轨各补 <code>+1</code> 变为 <code>7</code> 和 <code>3</code>，总修改代价 $1^2+1^2=\mathbf{2}$ 严格小于全塞一轨的 <code>4</code>。实跑 <code>E08-14</code> 将 <code>9.85%</code> 守恒误差压至机器精度级（$\lt  10^{-12}$）并维持 <code>+15.61 dB</code> SI-SDRi（代价是残余轨一半误差回灌目标轨）。</p>
 <p>最后核算测试期并行采样 $k$ 条候选重排（<strong>Best-of-$k$</strong>）的边际规律。设单次质量标准差为 $\sigma_Q$、裁判与真人听感相关系数为 $\rho \in [0, 1]$，择优期望净增服从次线性极值律（增速仅约 $\sqrt{2\ln k}$）：</p>
 <p id="eq-36-20" class="equation-anchor">$$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \rho\,\sigma_Q\,\mathbb{E}\!\left[\max_{1 \le j \le k} Z_j\right], \qquad Z_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1) \tag{36-20}$$</p>
 <p>式中 $\Delta Q_{\mathrm{Bo}k}$ 为 Best-of-$k$ 期望质量净增，$\rho$ 为裁判与真人听感相关性，$\sigma_Q$ 为单次采样质量标准差，$Z_j$ 为标准正态随机变量。</p>
@@ -1163,7 +1164,7 @@ window.MathJax = {
     <nav class="pager" aria-label="章节翻页"><a href="35_elective-modern-acoustic-generation.html">← 第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型</a><a href="37_elective-spatial-arrays-avatars-embodied.html">第 37 章 · 选修专题：空间阵列前端接口、实时数字人与具身安全急停 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

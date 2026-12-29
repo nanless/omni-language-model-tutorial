@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -250,9 +250,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -297,9 +297,9 @@ window.MathJax = {
 <h2 id="sec-14-1">14.1 端侧轻量、防遗忘隔离与单流演进总图</h2>
 <p>从工程约束第一性原理出发，本章剖析的端侧、防遗忘与单流架构全部围绕三个可量化硬指标展开博弈：<strong>设备端常驻显存预算</strong>、<strong>多模态接入引起的文本语音税（Modality Tax）</strong>，以及<strong>端到端因果滑窗延迟下界</strong>。我们可以把文本语音税与端侧总显存需求写成两条极简检验式：</p>
 <p id="eq-14-1" class="equation-anchor">$$
-\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + M_{\mathrm{kv}}(f_r, W_{\mathrm{win}}) \tag{14-1}
+\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r, W_{\mathrm{win}}) \tag{14-1}
 $$</p>
-<p>其中，$\Delta_{\mathrm{tax}}$ 为同一纯文本基准上多模态化后模型 $\theta_{\mathrm{omni}}$ 相对原始文本底座 $\theta_{\mathrm{base}}$ 的得分差（负值越大说明遗忘越严重，物理冻结方案可严格锁定 $\Delta_{\mathrm{tax}} = 0$）；$M_{\mathrm{edge}}$ 为端侧常驻总显存，由语言主干常驻权重 $M_{\mathrm{core}}$、声学/视觉前端权重 $M_{\mathrm{enc}}$ 以及受帧率 $f_r$ 和滑窗长度 $W_{\mathrm{win}}$ 共同约束的滚动缓存 $M_{\mathrm{kv}}$ 三项构成。</p>
+<p>其中，$\Delta_{\mathrm{tax}}$ 为同一纯文本基准上多模态化后模型 $\theta_{\mathrm{omni}}$ 相对原始文本底座 $\theta_{\mathrm{base}}$ 的得分差（负值越大说明遗忘越严重，物理冻结方案可严格锁定 $\Delta_{\mathrm{tax}} = 0$）；$M_{\mathrm{edge}}$ 为端侧常驻总显存，由语言主干常驻权重 $M_{\mathrm{core}}$、声学/视觉前端权重 $M_{\mathrm{enc}}$ 以及受帧率 $f_r$ 和滑窗长度 $W_{\mathrm{win}}$ 共同约束的滚动缓存 $\mathrm{VRAM}_{\mathrm{KV}}$ 三项构成。</p>
 <figure id="fig-svg_v3_v2_08_thinker_15_landscape" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_08_thinker_15_landscape.svg" title="点击查看原尺寸图"><img alt="图 14-1 全模态理解主干十五强架构全景：部署体量与表征范式四象限技术版图" src="../figures/svg/svg_v3_v2_08_thinker_15_landscape.svg" /></a><figcaption>图 14-1 全模态理解主干十五强架构全景：部署体量与表征范式四象限技术版图</figcaption></figure>
 <p><em>图 14-1 整合第 13–14 章主流全模态 Thinker 家族：横轴标定从手机端侧 <code>&lt;4 GiB</code> 到云端多卡百亿稀疏 MoE 的部署体量，纵轴区分连续投影/模态隔离 LoRA 与离散/单流交错两大表征范式，覆盖全卷 15 大核心 Thinker 旗舰（含 <code>ZONOS3-Small</code>）。</em></p>
 <p>围绕<a class="eq-ref" href="#eq-14-1">式 (14-1)</a> 中的两个核心杠杆，本章其余七节按清晰的问题演化链推进：§14.2 看 <code>MiniCPM-o 4.5</code> 如何用 <code>10 Hz</code> 压帧加 <code>1 Hz</code> 时分复用在单卡端侧跑通全双工音视频；§14.3 看 <code>Phi-4-Multimodal</code> 如何用冻结主干加隔离式 <code>MoLoRA</code> 做到纯文本严格零退化；§14.4 看 <code>Gemma 3n/4</code> 与 <code>LFM2.5 → LFM3-Audio-2B</code> 如何攻克手机 <code>2–3 GiB</code> 常驻内存墙；§14.5 与 §14.6 梳理 <code>Baichuan-Omni-1.5</code>、<code>MOSS-Speech</code>、<code>GLM-4-Voice</code>、<code>LLaMA-Omni 1/2</code> 与 <code>VITA-1.5</code> 的单流/半双工演进与教训；§14.7 则把 <code>DeSTA2.5-Audio</code>、<code>Ultravox</code> 与 <code>Voxtral</code> 离线/实时双标本放到一起，完成从自生成防遗忘到严格因果无限流式代理的收官。</p>
@@ -436,7 +436,7 @@ $$</p>
 <li><strong><code>PLE</code>（Per-Layer Embeddings，逐层嵌入卸载）</strong>：多语大词表（常超 <code>256K</code>）的嵌入矩阵往往吞掉小模型超过一半的参数体积。<code>Gemma 3n</code> 将海量逐层词表嵌入表拆解为按当前 Token ID 稀疏查表的 <code>PLE</code> 参数，<strong>全部卸载常驻在手机大容量主机 CPU 内存（RAM）中</strong>，每步仅把命中的极小向量搬入 GPU / NPU 参与计算。设备侧核心常驻显存可写作：</li>
 </ol>
 <p id="eq-14-4" class="equation-anchor">$$
-M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + M_{\mathrm{kv}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
+M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
 $$</p>
 <p>其中，$M_{\mathrm{dev}}$ 为手机 GPU/NPU 实际占用的高速显存，$M_{\mathrm{core}}^{\mathrm{quant}}$ 为量化后的核心非嵌入计算权重（<code>E2B / E4B</code> 有效活跃参仅约 <code>2B / 4B</code>），$M_{\mathrm{usm}}$ 为轻量音频编码器权重，$M_{\mathrm{ple}}$ 为卸载至 CPU RAM 的巨型逐层嵌入表体积。</p>
 <p>工程选型必须牢记两道硬边界：<strong>一是模型变体筛选</strong>——同仓库中 <strong><code>Gemma 4</code> 仅 <code>E2B</code>、<code>E4B</code> 与 <code>12B Unified</code> 变体包含原生音频编码器</strong>，切不可误拿纯视觉/纯文本变体部署语音任务；<strong>二是协议与门控差异</strong>——<code>Gemma 3n</code> 权重遵循 <code>Gemma Terms of Use</code>（且在 Hugging Face 为手动审批门控仓，故不纳入匿名免登录标本包），而 <code>Gemma 4</code> 权重已切换为宽松的 <strong>Apache-2.0</strong> 许可。</p>
@@ -622,9 +622,9 @@ $$</p>
 <p>其中，$N_{\mathrm{vox}}^{\mathrm{40m}}$ 为 <code>40 min</code> 连续录音在 <code>12.5 Hz</code> 下产生的音频 Token 数，$D_{\mathrm{delay}}$ 为实时版 <code>Voxtral-Mini-4B-Realtime</code> 的默认声学前瞻延迟，$\tau_{\mathrm{delay}} = 6$ 读取自标本 <code>#18</code> 的 <code>default_num_delay_tokens</code>，$f_r = 12.5\ \mathrm{Hz}$（对应 <code>80 ms/tok</code>）。离线版 <code>30,000</code> Token 恰好稳稳装进 <code>32K</code> 常规上下文窗口（且主干本身支持 <code>128K</code>），这使得 <code>Voxtral Mini 3B</code> 与 <code>Small 24B</code> 能够直接跳过独立 ASR 管道，一口气听完 <code>40</code> 分钟会议录音并原生输出结构化 JSON 函数调用。</p>
 <p>更具系统工程价值的是实时版 <code>Voxtral-Mini-4B-Realtime</code> 的<strong>恒定显存滚动滑窗上界</strong>。在编码器端它锁定 <code>sliding_window = 750</code> 帧（<code>50 Hz</code> 下覆盖 <code>15 s</code> 严格因果历史），在 <code>26</code> 层语言主干端（<code>8</code> 个 KV 头、<code>head_dim = 128</code>）锁定 <code>sliding_window = 8192</code>（<code>12.5 Hz</code> 下约 <code>10.9 min</code> 滚动声学记忆）。代入 BF16（<code>2 B</code>）即可精确算出单路无限时长音频流的语言主干 KV 显存封顶值：</p>
 <p id="eq-14-8" class="equation-anchor">$$
-M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
+\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
 $$</p>
-<p>其中，$M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}}$ 为 <code>Voxtral-Mini-4B-Realtime</code> 语言主干满窗 <code>8,192</code> 步在 BF16 下的精确 KV 显存封顶值，因子 <code>2</code> 对应键和值两份张量，<code>26</code> 为 <code>num_hidden_layers</code>，<code>8</code> 为 <code>num_key_value_heads</code>，<code>128</code> 为 <code>head_dim</code>（单 Token 恰好占用 <code>104 KiB</code>）。即便会议连续进行 8 小时不停歇，单路主干 KV 显存也会稳稳锁死在 <code>832 MiB</code> 不再膨胀，同时支持推理期动态调节 $\tau_{\mathrm{delay}}$ 在 <code>240 ms / 480 ms / 960 ms</code> 之间无缝权衡延迟与精度！两代的共同失效边界在于专注理解、转写与函数调用代理，<strong>无内置发声 Talker</strong>，语音播报需外接流式 TTS。</p>
+<p>其中，$\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}}$ 为 <code>Voxtral-Mini-4B-Realtime</code> 语言主干满窗 <code>8,192</code> 步在 BF16 下的精确 KV 显存封顶值，因子 <code>2</code> 对应键和值两份张量，<code>26</code> 为 <code>num_hidden_layers</code>，<code>8</code> 为 <code>num_key_value_heads</code>，<code>128</code> 为 <code>head_dim</code>（单 Token 恰好占用 <code>104 KiB</code>）。即便会议连续进行 8 小时不停歇，单路主干 KV 显存也会稳稳锁死在 <code>832 MiB</code> 不再膨胀，同时支持推理期动态调节 $\tau_{\mathrm{delay}}$ 在 <code>240 ms / 480 ms / 960 ms</code> 之间无缝权衡延迟与精度！两代的共同失效边界在于专注理解、转写与函数调用代理，<strong>无内置发声 Talker</strong>，语音播报需外接流式 TTS。</p>
 <p>下表对 §14.7 三套专注理解与工具调用的纯理解开源生态方案做横向落位总结：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（对比维度 / DeSTA2.5-Audio）"><table>
 <thead>
@@ -1009,7 +1009,7 @@ $$</p>
 <hr />
 <h2 id="sec-14-9">14.9 本章配套思考与实践题</h2>
 <blockquote>
-<p>下方题干覆盖端侧时分复用算账、隔离式 LoRA 缩放原理、两代 Voxtral 配置对拍、语音税归因以及六大场景综合选型。完整分步参考解答对应 Vol.6 独立习题卷 <code>ex14</code>。</p>
+<p>下方题干覆盖端侧时分复用算账、隔离式 LoRA 缩放原理、两代 Voxtral 配置对拍、语音税归因以及六大场景综合选型。完整分步参考解答对应 Vol.7 独立习题卷 <code>ex14</code>。</p>
 </blockquote>
 <ul>
 <li><a id="q-e14-01"></a><strong><code>E14-01</code>（<code>MiniCPM-o 4.5</code> TDM 预算与前瞻核查）</strong>：查阅仓内标本 <a href="../assets/configs/specimens/05_minicpm_o_4_5_config.json"><code>05_minicpm_o_4_5_config.json</code></a>，结合 <code>audio_pool_step</code>、<code>query_num</code>、<code>max_position_embeddings</code> 与 <code>s3_stream_prelook_size</code>，计算：① 音频压缩后的帧率与 <code>1 Hz</code> 时分切片的单秒总 Token 数；② 原生上下文窗最多连续承载多少分钟音视频流；③ 说明为何不能将其发声模块称作“零前瞻严格因果流式”。</li>
@@ -1032,7 +1032,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_omni-thinker-architectures-part1.html">← 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a><a href="15_acoustic-reasoning-long-memory.html">第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

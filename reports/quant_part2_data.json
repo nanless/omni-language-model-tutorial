@@ -925,14 +925,14 @@
       "source_script_digest": "30b2f1cf8727d2f9",
       "source_script_sha256": "30b2f1cf8727d2f9d68f565dd2cdfd2a493bfd83141f4e1b2d810c5391aa1365",
       "numerical_report": "codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json",
-      "numerical_report_digest": "216ccec0621ce2936df9ddf76a0bd9009ae4d5e74f7ff2facf329cff22df628b",
+      "numerical_report_digest": "dc159ef11ccc9ebd6b152c3156d53d3dd147a84eae63f1f322924ef5bdf748cd",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "reports/benchmark_sources.json": "1ce6b8525bfdf721669230b90e89f6644e5541033a2ba0c666eb118b2508dc66",
         "reports/snapshots/2026-12.json": "5daf3f57ef319e7317e5baf9e04271c6640408bbe3846b8d9eb4987e3a3d6f37",
         "scripts/asr_plot_data.py": "043a1f772f72bb7eef21995de2372056015e51d4db688adcd7c9e6458aed37c3",
         "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
-        "scripts/book_manifest.json": "3a6c57372aff9c3596b0f9e9258a46360c636cec9fad59ab53f03a660bfdb211",
+        "scripts/book_manifest.json": "17d4e4e999678bf4e6ad11eb24a7c0969b26b64e08baed906d296cf1ded6dadd",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
         "scripts/make_quant_part2.py": "30b2f1cf8727d2f9d68f565dd2cdfd2a493bfd83141f4e1b2d810c5391aa1365",
         "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"

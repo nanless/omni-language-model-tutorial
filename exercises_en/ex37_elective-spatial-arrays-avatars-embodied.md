@@ -8,7 +8,7 @@
 
 ## Exercise Index and CLI Reproducibility Map
 
-> **CLI Compatibility Mapping Note**: In the table below, the `E18-*` and `E19-*` identifiers bound to `E37-01`–`E37-09` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the frozen physical baseline suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while each hand derivation aligns one-to-one with `q-e37-01`–`q-e37-09`. Exercises `E37-10` and `E37-11` run the new `V3-E37-10` and `V3-E37-11` kernels directly.
+> **CLI Compatibility Mapping Note**: In the table below, the `E18-*` and `E19-*` identifiers bound to `E37-01`–`E37-09` are legacy compatibility `cli_spec_id` values. Their CLI readings come from the reference regression suites registered in `schema/exercise_registry_v3.json` for backward compatibility, while each hand derivation aligns one-to-one with `q-e37-01`–`q-e37-09`. Exercises `E37-10` and `E37-11` run the new `V3-E37-10` and `V3-E37-11` kernels directly.
 
 | Exercise | Tier / Type | CLI ID | Chapter Anchor and Verification Core |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 
 ---
 
-> **CLI Compatibility Note (`E37-01`–`E37-09`)**: The CLI compatibility readings for the 9 exercises below come from the frozen physical baseline suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while each worked derivation aligns one-to-one with `q-e37-01`–`q-e37-09` in the main text.
+> **CLI Compatibility Note (`E37-01`–`E37-09`)**: The CLI compatibility readings for the 9 exercises below come from the reference regression suites bound in `schema/exercise_registry_v3.json` for backward compatibility, while each worked derivation aligns one-to-one with `q-e37-01`–`q-e37-09` in the main text.
 
 <a id="e37-01"></a>
 
@@ -42,7 +42,7 @@ Here, $X_1$ and $X_2$ denote discrete Fourier spectra of microphones 1 and 2, $\
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Peak sign and notation contract**: With $X_2 X_1^*$ as in Eq. `(37-2)`, the positive IFFT exponent cancels $e^{-\mathrm{j}\omega_m k_0}$ to peak at $k=\mathbf{+2}$; swapping to $X_1 X_2^*$ mirrors the peak to **`-2`** and flips left/right azimuth. Under global convention `N2`, bare $\tau \in [0,1]$ is reserved for continuous flow time, so sample lag is denoted $k_{\mathrm{lag}}$.
-2. **CLI compatibility reading (`E18-01`, frozen baseline suite)**: For a 4-mic ULA, single-mic input SINR is `-0.043 dB`, DSB reaches `7.025 dB`, and MVDR suppresses interference to `-57.254 dB`, lifting output SINR to **`25.076 dB`** (`+18.051 dB` over DSB).
+2. **CLI compatibility reading (`E18-01`, reference regression suite)**: For a 4-mic ULA, single-mic input SINR is `-0.043 dB`, DSB reaches `7.025 dB`, and MVDR suppresses interference to `-57.254 dB`, lifting output SINR to **`25.076 dB`** (`+18.051 dB` over DSB).
 
 </details>
 
@@ -65,7 +65,7 @@ Here, $\mathbf{R}_{nn}$ denotes the interference-plus-noise covariance matrix, $
 
 1. **Closed form and null**: Because $\mathbf{a}_s^H\mathbf{a}_i=0$, we have $\mathbf{R}_{nn}^{-1}\mathbf{a}_s=\sigma_w^{-2}\mathbf{a}_s$, yielding $\mathbf{w}_{\mathrm{MVDR}}=[0.5,0.5]^\top$. Target response is $\mathbf{w}^H\mathbf{a}_s=\mathbf{1.0}$ and interferer response is $\mathbf{w}^H\mathbf{a}_i=\mathbf{0.0}$.
 2. **Phase destruction**: At $\sigma_\phi = \pi/3$, $\eta_{\mathrm{coh}} = ((\sqrt{3}/2)/(\pi/3))^2 = \mathbf{68.39\%}$ and $\eta_{\mathrm{leak}} = \mathbf{31.61\%}$ (collapsing null depth by roughly `14.7 dB`). Independent per-channel codecs scramble inter-mic phase, so beamforming must run on synchronized PCM before encoding.
-3. **CLI compatibility reading (`E18-03`, frozen baseline suite)**: Linear MVDR incurs `0.0` artifact energy (`SDR = AB-SDR = 13.0302 dB`), whereas nonlinear single-mic SE scores `11.4455 dB` SDR but drops to `2.1606 dB` AB-SDR.
+3. **CLI compatibility reading (`E18-03`, reference regression suite)**: Linear MVDR incurs `0.0` artifact energy (`SDR = AB-SDR = 13.0302 dB`), whereas nonlinear single-mic SE scores `11.4455 dB` SDR but drops to `2.1606 dB` AB-SDR.
 
 </details>
 
@@ -87,7 +87,7 @@ Here, $\mathbf{D}_{\mathrm{AmbiX}}$ denotes the `4×4` AmbiX rotation matrix, $\
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Three conservation proofs**: The top row `[1,0,0,0]` keeps $W'_{\mathrm{FOA}}\equiv W_{\mathrm{FOA}}$ invariant. Orthogonality $\mathbf{D}^\top\mathbf{D}=\mathbf{I}_4$ preserves per-frame norm $\|\mathbf{b}'[n]\|_2^2=\|\mathbf{b}[n]\|_2^2$. Unpermuting back to Cartesian order gives $\mathbf{v}'_{\mathrm{xyz}}=\mathbf{R}\mathbf{v}_{\mathrm{xyz}}$; pulling real matrix $\mathbf{R}$ outside $\operatorname{Re}(\cdot)$ proves $\mathbf{I}'_{\mathrm{xyz}}=\mathbf{R}\mathbf{I}_{\mathrm{xyz}}$.
-2. **Verification and CLI compatibility reading (`E18-04`, frozen baseline suite)**: In `G40`, omnidirectional error is `0.0`, per-frame energy error is $< 10^{-12}$, and intensity equivariance error is $< 10^{-12}$. On the frozen `E18-04` suite, pure SE worsens WER from `17.81%` to `20.809%`, whereas `50/50` observation adding ($\alpha=0.5$) lowers WER to **`13.094%`**.
+2. **Verification and CLI compatibility reading (`E18-04`, reference regression suite)**: In `G40`, omnidirectional error is `0.0`, per-frame energy error is $< 10^{-12}$, and intensity equivariance error is $< 10^{-12}$. On the `E18-04` reference regression suite, pure SE worsens WER from `17.81%` to `20.809%`, whereas `50/50` observation adding ($\alpha=0.5$) lowers WER to **`13.094%`**.
 
 </details>
 
@@ -114,7 +114,7 @@ Here, $y_x, y_y, y_z$ denote the three orthogonal components of the blended vect
 | `0.5` | `[1.025, 0.625, 0.200]` | `(1.0506, 0.3906, 0.0400)` | `+3.87 dB` | **`+14.19 dB`** | **`+1.23 dB`** |
 
 1. **Physical conclusion**: Blending at $\alpha=0.5$ cuts orthogonal artifact power by `4×`, lifting `AB-SDR` by `+4.85 dB`. Under competing talkers, however, mixing back the raw observation reintroduces intelligible interfering speech into ASR and causes cross-talk insertions, requiring TSE or PSE instead.
-2. **CLI compatibility reading (`E18-07`, frozen baseline suite)**: AmbiX FOA free-field localization achieves `0.0°` max error across three test directions, and the isotropic diffuse field measures $\psi = 0.9783$.
+2. **CLI compatibility reading (`E18-07`, reference regression suite)**: AmbiX FOA free-field localization achieves `0.0°` max error across three test directions, and the isotropic diffuse field measures $\psi = 0.9783$.
 
 </details>
 
@@ -136,7 +136,7 @@ Here, $\mathcal{E}_{\mathrm{resid}}$ denotes residual noise and truncation error
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Three-way trade-off and negative correlation**: At `-5 dB`, `SELM` relies on discrete semantic priors to fabricate clean-sounding words at `48.2%` WER, ruling it out for transcription or forensics. `LLaSE-G1` lowers error to `15.1%`, while high-fidelity pipelines still prefer discriminative SE plus moderate OA. Generative models resynthesize high-frequency phase unaligned to the raw waveform, dragging down SI-SDR while raising human MOS and yielding `-0.49` correlation.
-2. **License check and CLI compatibility reading (`E18-12`, frozen baseline suite)**: Shipping `LLaSE-G1` commercially requires auditing the **weight layer (including upstream pretrained encoder weights and training-corpus terms)** rather than code licenses alone. The frozen `E18-12` suite reports `4 / 7 / 19 / 44 / 296` comb notches at `1 / 2 / 5 / 12 / 80 ms` delay with a `21.82 dB` peak-to-valley swing.
+2. **License check and CLI compatibility reading (`E18-12`, reference regression suite)**: Shipping `LLaSE-G1` commercially requires auditing the **weight layer (including upstream pretrained encoder weights and training-corpus terms)** rather than code licenses alone. The `E18-12` reference regression suite reports `4 / 7 / 19 / 44 / 296` comb notches at `1 / 2 / 5 / 12 / 80 ms` delay with a `21.82 dB` peak-to-valley swing.
 
 </details>
 
@@ -158,7 +158,7 @@ Here, $a_{\mathrm{head}}=0.0875\ \mathrm{m}$ and $c=343\ \mathrm{m/s}$ denote he
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Cone of confusion and pseudo-diffuseness**: Because $\sin 135^\circ = \sin 45^\circ = \sqrt{2}/2$, both azimuths fold to $\alpha_{\mathrm{lat}} = \pi/4$ and produce identical $\tau_{\mathrm{ITD}} = (0.0875/343)(\pi/4+\sqrt{2}/2) = \mathbf{380.74\ \mu\mathrm{s}}$. Setting $\sigma_\phi=\pi/2$ gives $\psi_{\mathrm{art}} = 1 - 4/\pi^2 = \mathbf{0.5947}$ (`59.5%`).
-2. **`SING` bandwidth limit and CLI compatibility reading (`E19-02`, frozen baseline suite)**: `SING` encodes direction via micro-cavity diffraction notches in `4–12 kHz`; an `8 kHz` narrowband link caps Nyquist at `4 kHz` and erases every spatial cue. On `E19-02`, a 3-frame lag recovers `-119.83 ms` yet keeps `LSE-C` high at `1.1015` (versus `0.0313` for random lip motion).
+2. **`SING` bandwidth limit and CLI compatibility reading (`E19-02`, reference regression suite)**: `SING` encodes direction via micro-cavity diffraction notches in `4–12 kHz`; an `8 kHz` narrowband link caps Nyquist at `4 kHz` and erases every spatial cue. On `E19-02`, a 3-frame lag recovers `-119.83 ms` yet keeps `LSE-C` high at `1.1015` (versus `0.0313` for random lip motion).
 
 </details>
 
@@ -180,7 +180,7 @@ Here, $\tau_p$ denotes hearing-aid group delay, $m\in\mathbb{N}$ is the notch or
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Comb notches and ILD distortion**: A `2 ms` delay spaces notches every `500 Hz` across `750..3750 Hz`, yielding **`7`** notches. A `12 ms` delay spaces them every `83.33 Hz`, packing **`44`** notches and metallic coloration into the speech band. Shared `(0.6, 0.6)` masks induce **`0.00 dB`** ILD error, whereas split `(0.9, 0.3)` masks distort ILD by $20\log_{10}3 = \mathbf{+9.54\ \mathrm{dB}}$ (`E18-13` measures `5.24 dB`).
-2. **CLI compatibility reading (`E19-03`, frozen baseline suite)**: A `+100 ppm` clock offset drifts `360.0 ms` in one hour; `25 → 90 Hz` resampling RMSE drops from `0.1247` (ZOH) and `0.0647` (FOH) down to **`0.0125`** with lookahead linear interpolation.
+2. **CLI compatibility reading (`E19-03`, reference regression suite)**: A `+100 ppm` clock offset drifts `360.0 ms` in one hour; `25 → 90 Hz` resampling RMSE drops from `0.1247` (ZOH) and `0.0647` (FOH) down to **`0.0125`** with lookahead linear interpolation.
 
 </details>
 
@@ -202,7 +202,7 @@ Here, $T$ denotes duration in seconds, $\Delta\epsilon$ is crystal offset in `pp
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Drift and resampling**: One-hour drift equals $10^{-3} \times 3600 \times 100 = \mathbf{360.0\ \mathrm{ms}}$ (`9×` the `+40 ms` window). At `60 ms` (midpoint $\eta=0.5$ between frame 1 at `0.8` and frame 2 at `0.2`), ZOH outputs **`0.80`**, FOH extrapolates to **`1.10`** (corner overshoot), and lookahead linear interpolation yields **`0.50`** at a `40 ms` delay cost.
-2. **PTS lock and CLI compatibility reading (`E19-08`, frozen baseline suite)**: In `E19-01`, $t_{\mathrm{aud}}^{(0)}=140$, $L_{\mathrm{la}}=3$, $f_v=25$, $\tau_{\mathrm{ren}}=130$, and $\tau_{\mathrm{net}}=15$ give $\tau_{\mathrm{hold}}^* = 120 + 130 = \mathbf{250.0\ \mathrm{ms}}$ and total TTFA **`405.0 ms`**. In `E19-08`, unauthorized wire transfer blocks automatically, authorization takes `2.6 s`, and barge-in rolls back in reverse order `[Step 2, Step 1]`.
+2. **PTS lock and CLI compatibility reading (`E19-08`, reference regression suite)**: In `E19-01`, $t_{\mathrm{aud}}^{(0)}=140$, $L_{\mathrm{la}}=3$, $f_v=25$, $\tau_{\mathrm{ren}}=130$, and $\tau_{\mathrm{net}}=15$ give $\tau_{\mathrm{hold}}^* = 120 + 130 = \mathbf{250.0\ \mathrm{ms}}$ and total TTFA **`405.0 ms`**. In `E19-08`, unauthorized wire transfer blocks automatically, authorization takes `2.6 s`, and barge-in rolls back in reverse order `[Step 2, Step 1]`.
 
 </details>
 
@@ -224,7 +224,7 @@ Here, $\sigma=0.025$ denotes per-step perturbation, $t=1{,}500$ is the frame cou
 <details><summary>Show Step-by-Step Solution and Numerical Verification</summary>
 
 1. **Blind spot and drift**: Sub-frame shift is $\delta^* = 0.02/1.64 = +0.0122$ frames, giving $\hat{\Delta}_{\mathrm{sync}} = -(3.0122) \times 40 = \mathbf{-120.49\ \mathrm{ms}}$; `LSE-C` scores only peak sharpness at the best shift and never penalizes constant lag. Over `60 s`, open-loop drift reaches **`0.9682`**, whereas dual-anchor steady-state drift caps at **`0.0437`** (a **`22.17×`** drop).
-2. **Damped closure and CLI compatibility reading (`E19-10`, frozen baseline suite)**: For $K=3$, weights `{0.1464, 0.5000, 0.8536}` close a `0.80` jaw opening smoothly through **`[0.683, 0.400, 0.117]`**. On `E19-10`, exact stopping distances are `4.725 cm / 50.925 cm`: under `65 ms` local E-stop, Python banker's rounding prints `4.72 cm` while chapter half-up rounding records `4.73 cm` (`0.719 m/s` safe arm speed); under `1,385 ms` cloud full-chunk latency, Python banker's rounding prints `50.92 cm` while chapter half-up rounding records `50.93 cm` (`0.107 m/s`).
+2. **Damped closure and CLI compatibility reading (`E19-10`, reference regression suite)**: For $K=3$, weights `{0.1464, 0.5000, 0.8536}` close a `0.80` jaw opening smoothly through **`[0.683, 0.400, 0.117]`**. On `E19-10`, exact stopping distances are `4.725 cm / 50.925 cm`: under `65 ms` local E-stop, Python banker's rounding prints `4.72 cm` while chapter half-up rounding records `4.73 cm` (`0.719 m/s` safe arm speed); under `1,385 ms` cloud full-chunk latency, Python banker's rounding prints `50.92 cm` while chapter half-up rounding records `50.93 cm` (`0.107 m/s`).
 
 </details>
 

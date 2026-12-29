@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<title>HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops · Omni &amp; Speech LM Tutorial</title>
+<title>HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
 <meta name="omni-asset-prefix" content="../">
 <meta name="omni-repo-root" content="../../">
@@ -221,7 +221,7 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 <ul class="toc-sub">
 <li><a href="#sec-1">1. Learner Onboarding: 30-Minute Route and Unified CLI Card ([A-Source Verified])</a></li>
 <li><a href="#sec-1-1">1.1 Only 30 Minutes? Four-Step Starter Route</a></li>
@@ -238,17 +238,17 @@ window.MathJax = {
 <li><a href="#sec-3">3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) and --guide Audition ([A-Source Verified])</a></li>
 <li><a href="#sec-3-1">3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss and Reverb/Array)</a></li>
 <li><a href="#sec-4">4. Bundled Audio Library: 162 WAVs (Audio Pack v2, Masters, Excerpts, Suites) and 120 Shared-Gain Opus Clips ([A-Source Verified])</a></li>
-<li><a href="#sec-5">5. 18 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 12 Micro-Simulators) and Verification Guide ([A-Source Verified] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-5">5. 18 Offline Browser HTML Files (14 Active Tools + 4 Fused Redirect Shells) and Verification Guide ([A-Source Verified] / [C-Isolated GPU Recipe])</a></li>
 <li><a href="#sec-5-1">5.1 Complete Matrix of 6 Browser Labs and Critical Counterexamples</a></li>
 <li><a href="#sec-5-2">5.2 Automated Verification Contract and Node.js ↔ Python Parity ([A-Source Verified])</a></li>
-<li><a href="#sec-5-3">5.3 Twelve Real-Kernel Chapter Micro-Simulators (Including Sim-21, 18 Browser Tools Total, [A-Source Verified])</a></li>
+<li><a href="#sec-5-3">5.3 Eight Active Chapter Micro-Simulators and Four Fused Redirect Shells (18 Offline Browser HTML Files Total, [A-Source Verified])</a></li>
 <li><a href="#sec-6">6. Maintainer Reference: io_contracts.py Safety Contracts and Repo-Wide CI ([A-Source Verified])</a></li>
 <li><a href="#sec-6-1">6.1 Shared Export Gain, Real-Source Loader and Five Iron Laws of io_contracts.py</a></li>
 <li><a href="#sec-6-2">6.2 Non-Circular Unit Tests and Portable CI Gate Commands</a></li>
 <li><a href="#h2-further-navigation">Further Navigation</a></li>
 </ul>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -269,7 +269,7 @@ window.MathJax = {
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="../index.html"><span>Home</span></a><a class="topnav-link" href="../00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="../labs.html"><span>Labs</span></a><a class="topnav-link" href="../ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="../glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</span>
+      <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</span>
       <span class="lang-pill">
         <a href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
         <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
@@ -283,11 +283,11 @@ window.MathJax = {
 <p><strong>Beginner Four-Question Orientation Card</strong></p>
 <ul>
 <li><strong>When to read</strong>: Read this when you only have an everyday laptop (no GPU) and want to hear acoustic failure modes, verify textbook formulas, finish student fill-ins, run the 6-station <code>Omni-Mini</code> pipeline and 5 workshops, or launch interactive labs.</li>
-<li><strong>What you gain</strong>: Master <code>scripts/omni_lab.py</code> (<code>doctor / toy / check / workshop / list / labs / run / audio</code>) to invoke all 18 micro-toys (<code>toy01..18</code>), 420 active CLI exercises (paired with 38 standalone exercise workbooks and 16 <code>CAP</code> capstones), 40 standalone <code>G01–G40</code> pure-NumPy kernels, 6 isolated fast extension suites (<code>~179 ms</code>), 6-station <code>Omni-Mini</code>, 162 bundled WAVs (including Audio Pack v2) plus 120 shared-gain Opus real-speech clips, 18 browser tools (including <code>sim21</code>), and <code>workshops/01..05/</code> (28 smoke tests).</li>
+<li><strong>What you gain</strong>: Master <code>scripts/omni_lab.py</code> (<code>doctor / toy / check / workshop / list / labs / run / audio</code>) to invoke all 18 micro-toys (<code>toy01..18</code>), 420 active CLI exercises (paired with 38 standalone exercise workbooks and 16 <code>CAP</code> capstones), 40 standalone <code>G01–G40</code> pure-NumPy kernels, 6 isolated fast extension suites (<code>~179 ms</code>), 6-station <code>Omni-Mini</code>, 162 bundled WAVs (including Audio Pack v2) plus 120 shared-gain Opus real-speech clips, 18 offline browser HTML files (14 active tools: 6 full labs + 8 micro-simulators, plus 4 fused redirect shells <code>sim02/14/18/19</code>), and <code>workshops/01..05/</code> (28 smoke tests).</li>
 <li><strong>10-minute minimal path</strong>: Run <code>.venv/bin/python scripts/omni_lab.py doctor</code>, play <code>omni_lab.py toy 02</code> to hear RVQ metallic artifacts, then open <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> or run <code>omni_lab.py workshop smoke</code>.</li>
 <li><strong>What to skip first</strong>: If you are running multi-GPU fine-tuning or cloud serving, skip §6 maintainer contracts and return whenever you need a specific exercise ID, toy, or listening probe.</li>
 </ul>
-<p><strong>Handbook Scope (Information cutoff: 2026-12-25, v3.0 Master Guide)</strong>: This handbook serves as the master entry to the zero-GPU ecosystem. It covers <strong>18 single-file audible-failure micro-toys</strong> (<a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a>, <code>toy01..18</code>), <strong>420 active CLI exercises plus 82 archived physical specs = 502 registered specs</strong> across 38 standalone workbooks, 16 unified <code>CAP-01..16</code> capstones, 23 legacy packages, 6 isolated fast v3 packages (<code>~179 ms</code>), 36 chapter kernels, and <strong><code>G01–G40</code> 40 standalone pure-NumPy kernels</strong>. It also tracks the <strong>6-station stateful <code>Omni-Mini</code> skeleton</strong> (<code>codes/omni_mini/s01..s06</code>), <strong>162 bundled WAVs</strong> (Audio Pack v2 <a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a> + 18 real masters + 9 LibriVox clips + 112 suite WAVs), <strong>120 shared-gain Opus real-speech clips</strong> (<a href="../../assets/audio/real_bench/MANIFEST_REAL.json"><code>MANIFEST_REAL.json</code></a>), <strong>18 offline browser tools (6 full labs + 12 micro-simulators incl. <code>sim21</code>)</strong>, and <strong>5 zero-GPU workshops (28 smoke tests: <code>6+5+5+6+6</code>)</strong> (<a href="../../workshops/README_EN.md"><code>workshops/01..05/</code></a>).</p>
+<p><strong>Handbook Scope (Information cutoff: 2026-12-25)</strong>: This handbook serves as the master entry to the zero-GPU ecosystem. It covers <strong>18 single-file audible-failure micro-toys</strong> (<a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a>, <code>toy01..18</code>), <strong>420 active CLI exercises plus 82 archived physical specs = 502 registered specs</strong> across 38 standalone workbooks, 16 unified <code>CAP-01..16</code> capstones, 23 compatibility packages, 6 isolated fast suites (<code>~179 ms</code>), 36 chapter kernels, and <strong><code>G01–G40</code> 40 standalone pure-NumPy kernels</strong>. It also tracks the <strong>6-station stateful <code>Omni-Mini</code> skeleton</strong> (<code>codes/omni_mini/s01..s06</code>), <strong>162 bundled WAVs</strong> (Audio Pack v2 <a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a> + 18 real masters + 9 LibriVox clips + 112 suite WAVs), <strong>120 shared-gain Opus real-speech clips</strong> (<a href="../../assets/audio/real_bench/MANIFEST_REAL.json"><code>MANIFEST_REAL.json</code></a>), <strong>18 offline browser HTML files (14 active tools: 6 full labs + 8 micro-simulators, plus 4 fused redirect shells <code>sim02/14/18/19</code>)</strong>, and <strong>5 zero-GPU workshops (28 smoke tests: <code>6+5+5+6+6</code>)</strong> (<a href="../../workshops/README_EN.md"><code>workshops/01..05/</code></a>).</p>
 <p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Every path, command, exercise ID, and manifest is verified directly against the repository tree, <code>schema/counts_ssot.json</code>, and <code>schema/exercise_registry_v3.json</code>.</p>
 </blockquote>
 <hr />
@@ -364,7 +364,7 @@ pip install -r requirements.txt
 </tbody>
 </table></div>
 <h3 id="sec-1-3">1.3 Eighteen Karpathy-Style Audible-Collapse Micro-Toys (<code>codes/toys/</code>)</h3>
-<p><a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a> ships <strong>18 pure-stdlib + NumPy, <code>&lt;= 120</code>-line single-file scripts</strong> (14 baseline toys plus <code>v3.0</code> additions <code>toy15</code>–<code>toy18</code>) that even run standalone outside the repo. Every A/B pair shares <code>-18 dBFS</code> export gain with 15 ms fades, accepts your own voice via <code>--in &lt;wav&gt;</code>, and connects to <code>stubs.py</code> fill-ins via <code>--student</code>:</p>
+<p><a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a> ships <strong>18 pure-stdlib + NumPy, <code>&lt;= 120</code>-line single-file scripts</strong> (<code>toy01</code>–<code>toy18</code>) that even run standalone outside the repo. Every A/B pair shares <code>-18 dBFS</code> export gain with 15 ms fades, accepts your own voice via <code>--in &lt;wav&gt;</code>, and connects to <code>stubs.py</code> fill-ins via <code>--student</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (ID / Standalone Script (codes/toys/))"><table>
 <thead>
 <tr>
@@ -505,7 +505,7 @@ pip install -r requirements.txt
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Unified System-Design Capstones (<code>CAP-01</code>–<code>CAP-16</code>, 16 Capstones)</strong>: Separately from the 420 active CLI exercises in §2, the unified Vol. 7 capstone anthology (<a href="../capstones.html"><code>exercises_en/capstones.md</code></a>) provides <strong>16 architecture-level <code>[T5]</code> system design capstones</strong> with 100-point rubrics. Twelve capstones upgrade legacy v2.1 design problems, and four (<code>CAP-01</code>, <code>CAP-02</code>, <code>CAP-07</code>, <code>CAP-13</code>) are new in v3.0. They span front-end clock drift, dialect ASR, Thinker–Talker VRAM, 16-step full-duplex gateways, rollback serving, million-hour curation, online RL, defense-in-depth compliance, evaluation platforms, and E-stop clearance (see the full index in <a href="07_capstone_voice_agent_and_omni_sft.html#sec-4-3">HB-07 §4.3</a>).</p>
+<p><strong>Unified System-Design Capstones (<code>CAP-01</code>–<code>CAP-16</code>, 16 Capstones)</strong>: Separately from the 420 active CLI exercises in §2, the unified Vol. 7 capstone anthology (<a href="../capstones.html"><code>exercises_en/capstones.md</code></a>) provides <strong>16 architecture-level <code>[T5]</code> system design capstones</strong> with 100-point rubrics. They span front-end clock drift, dialect ASR, Thinker–Talker VRAM, 16-step full-duplex gateways, rollback serving, million-hour curation, online RL, defense-in-depth compliance, evaluation platforms, and E-stop clearance (see the full index in <a href="07_capstone_voice_agent_and_omni_sft.html#sec-4-3">HB-07 §4.3</a>).</p>
 </blockquote>
 <h3 id="sec-1-4">1.4 Five Zero-GPU-Compatible Engineering Workshops (<code>workshops/01..05/</code>, 28 Smoke Tests: <code>6+5+5+6+6</code>)</h3>
 <p><a href="../../workshops/README_EN.md"><code>workshops/</code></a> provides five importable, unit-tested repositories supporting pure CPU offline loops (<code>--mode cpu-offline</code>), totaling <strong>28 non-circular smoke tests (<code>6 + 5 + 5 + 6 + 6</code>)</strong>, documented in <strong><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07</a></strong>:</p>
@@ -1193,7 +1193,7 @@ $$</p>
 <li><strong>Audio Pack v2 (<a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a>, <a href="../../assets/audio/v2/MANIFEST_V2.json"><code>MANIFEST_V2.json</code></a>, 37 indexed 16 kHz PCM16 WAVs)</strong>: Combines <strong>23 newly generated WAVs</strong> with <strong>14 read-only reused real public masters</strong>. New files cover 5 strictly <code>3.200 s</code> Hero Clip dual-track assets (<code>hero/</code>) and 18 scene clips (<code>scenes/</code>: bilingual sarcasm, 4-emotion contrasts, stereo duplex turns, dense fricatives, factory E-stop, 120 BPM drums, and <code>0/+120 ms</code> AV sync). All entries carry three-tier provenance (<code>14</code> <code>real_public_archive</code>, <code>4</code> <code>real_derived_dsp</code>, <code>19</code> <code>controlled_tts_demo</code> explicitly marked synthetic), <code>-18.0 ± 1.5 dBFS</code> shared gain, and permissive licenses. Verify offline via <code>.venv/bin/python scripts/build_audio_pack_v2.py --check</code> and <code>.venv/bin/python scripts/audit_audio_v2.py</code>.</li>
 <li><strong>18 Bundled Real-Audio Master Clips (<code>assets/audio/real_voice/downloaded/</code>, 2,324,312 bytes / 2.22 MiB)</strong>: Uniform 16 kHz mono 16-bit PCM WAV. <strong>10 Mandarin &amp; English speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>, 1.24 MiB) include 9 LibriVox Public Domain Mark 1.0 clips and 1 Wikimedia Commons CC BY 3.0 Mandarin four-tone clip. <strong>8 real non-speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a>, 0.98 MiB) cover ESC-50/Freesound CC0 rain and siren, restaurant ambience, Bach piano, djembe, wild nightingale, and 3:1 downsampled CWRU bearing vibrations. Full provenance and SHA-256 digests live in <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
 <li><strong>9 Standalone LibriVox Excerpts (<code>assets/audio/real_voice/</code>, 693,690 bytes / 0.66 MiB)</strong>: <a href="../../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a> indexes 9 Public Domain Mark 1.0 2.4 s clips from <code>sestinas_1808_librivox</code>, verified separately from the 112 chapter WAVs, 18 masters, and Audio Pack v2 (112 + 18 + 9 + 23 = <strong>162 bundled WAVs</strong>).</li>
-<li><strong>v3.0 Addition — 120 Shared-Gain Opus Real-Speech Clips (<a href="../../assets/audio/real_bench/MANIFEST_REAL.json"><code>assets/audio/real_bench/MANIFEST_REAL.json</code></a>, 2,327,089 bytes / 2.22 MiB)</strong>: Built for real-audio benchmarking, hard-case dissection, and web listening rooms, this library organizes <strong>120 <code>48 kHz</code> <code>ogg/opus</code> clips across 20 groups</strong> (<code>24–64 kbps</code>: 61 at <code>24 kbps</code>, 44 at <code>32 kbps</code>, 4 at <code>48 kbps</code>, and 11 at <code>64 kbps</code>). Its contract enforces <code>target_rms_dbfs = -18.0</code>, <code>max_peak_linear = 0.85</code>, and <code>shared_export_gain_per_group = true</code>, preventing per-clip peak matching. Every clip records 12 provenance fields and a SHA-256 hash sourced from Public Domain LibriVox, CC0, CC-BY, and CWRU public academic masters with deterministic DSP variants and zero NC taint.</li>
+<li><strong>120 Shared-Gain Opus Real-Speech Clips (<a href="../../assets/audio/real_bench/MANIFEST_REAL.json"><code>assets/audio/real_bench/MANIFEST_REAL.json</code></a>, 2,327,089 bytes / 2.22 MiB)</strong>: Built for real-audio benchmarking, hard-case dissection, and web listening rooms, this library organizes <strong>120 <code>48 kHz</code> <code>ogg/opus</code> clips across 20 groups</strong> (<code>24–64 kbps</code>: 61 at <code>24 kbps</code>, 44 at <code>32 kbps</code>, 4 at <code>48 kbps</code>, and 11 at <code>64 kbps</code>). Its contract enforces <code>target_rms_dbfs = -18.0</code>, <code>max_peak_linear = 0.85</code>, and <code>shared_export_gain_per_group = true</code>, preventing per-clip peak matching. Every clip records 12 provenance fields and a SHA-256 hash sourced from Public Domain LibriVox, CC0, CC-BY, and CWRU public academic masters with deterministic DSP variants and zero NC taint.</li>
 </ol>
 </blockquote>
 <p>Beyond these 18 bundled master clips and 9 standalone excerpts, any future expansion of the planned 16 real short speech anchors specified in Chapter 15 (<code>§15.1.2</code>, excluded from current asset totals) must satisfy six hard admission gates before merge. Each 2–4 s anchor targets clean read speech, Mandarin tones, code-switching, noise, backchannels, or mild reverb:</p>
@@ -1206,8 +1206,8 @@ $$</p>
 <li><strong>Read-only integrity checks</strong>: Once locked into <code>MANIFEST.json</code>, quality gates check disk bytes against recorded hashes to block accidental overwrites or re-encoding drift.</li>
 </ol>
 <hr />
-<h2 id="sec-5">5. 18 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 12 Micro-Simulators) and Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p><code>assets/readme/lab/</code> ships <strong>18</strong> zero-build, zero-CDN bilingual offline interactive browser tools sharing <code>lab_core.css</code> and <code>lab_core.js</code> in the same directory. The suite includes <strong>6 full browser labs (<code>lab01</code>–<code>lab06</code>, §5.1)</strong>—1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)—plus <strong>12 real-kernel chapter micro-simulators (<code>sim01</code>, <code>sim02</code>, <code>sim04</code>, <code>sim09</code>, <code>sim12</code>, <code>sim13</code>, <code>sim14</code>, <code>sim16</code>, <code>sim17</code>, <code>sim18</code>, <code>sim19</code>, and v3.0 addition <code>sim21</code>)</strong> listed in §5.3.</p>
+<h2 id="sec-5">5. 18 Offline Browser HTML Files (14 Active Tools + 4 Fused Redirect Shells) and Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p><code>assets/readme/lab/</code> ships <strong>18</strong> zero-build, zero-CDN bilingual offline browser HTML files sharing <code>lab_core.css</code> and <code>lab_core.js</code> in the same directory. Of these, <strong>14 are active interactive tools</strong>: <strong>6 full browser labs (<code>lab01</code>–<code>lab06</code>, §5.1)</strong>—1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)—plus <strong>8 active real-kernel chapter micro-simulators (<code>sim01</code>, <code>sim04</code>, <code>sim09</code>, <code>sim12</code>, <code>sim13</code>, <code>sim16</code>, <code>sim17</code>, <code>sim21</code>)</strong>. The remaining <strong>4 files are fused redirect shells (<code>sim02</code>→<code>sim01</code>, <code>sim14</code>→<code>lab03</code>, <code>sim18</code>→<code>lab04</code>, <code>sim19</code>→<code>lab06</code>)</strong>, all cataloged in §5.3.</p>
 <p>All 18 interactive tools share four engineering guarantees: accessible high-contrast light/dark styling, live <code>?lang=zh|en</code> and in-page language switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices across all 9 audio-enabled tools (Labs 1, 3, 4, 5, 6 and Sims 01, 02, 13, 16), and at least one single-click <strong>"Critical Counterexample"</strong> toggle. Among the 6 full labs, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 14 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 18 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong> to prevent cognitive overload.</p>
 <h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs and Critical Counterexamples</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
@@ -1314,8 +1314,8 @@ assert js[&quot;grid&quot;] == grid.tolist()
 print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quot;, grid.shape)
 '
 </code></pre>
-<h3 id="sec-5-3">5.3 Twelve Real-Kernel Chapter Micro-Simulators (Including <code>Sim-21</code>, 18 Browser Tools Total, <code>[A-Source Verified]</code>)</h3>
-<p>Complementing the 6 full browser labs above, <code>assets/readme/lab/</code> ships <strong>12 lightweight real-kernel chapter micro-simulators</strong> (making <strong>18 interactive browser tools</strong> in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual <code>?lang=en</code> switching:</p>
+<h3 id="sec-5-3">5.3 Eight Active Chapter Micro-Simulators and Four Fused Redirect Shells (18 Offline Browser HTML Files Total, <code>[A-Source Verified]</code>)</h3>
+<p>Complementing the 6 full browser labs above, <code>assets/readme/lab/</code> ships <strong>8 active lightweight real-kernel chapter micro-simulators</strong> and <strong>4 backward-compatible fused redirect shells</strong> (<code>sim02/14/18/19</code>, redirecting automatically to the matching focused tab inside the consolidated labs or micro-simulators), making <strong>18 offline browser HTML files</strong> in total. Every tool runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual <code>?lang=en</code> switching:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (ID &amp; File Path / Linked Chapters)"><table>
 <thead>
 <tr>
@@ -1331,9 +1331,9 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <td style="text-align: left;">Real-FFT Nyquist aliasing fold, STFT window-length time-frequency trade-off, and 2D complex-plane RoPE rotation</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Sim-02</strong><br><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><code>sim02_frontend_mel_rf.html</code></a></td>
+<td style="text-align: left;"><strong>Sim-02 (Fused Redirect Shell → <code>Sim-01</code>)</strong><br><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><code>sim02_frontend_mel_rf.html</code></a></td>
 <td style="text-align: center;">Ch. 2 / <code>V1 Ch02,04</code></td>
-<td style="text-align: left;">HTK vs. Slaney Mel filterbank gain tilt and causal dilated 1D convolution receptive-field growth</td>
+<td style="text-align: left;">Redirects to the <code>mel_rf</code> tab in <code>Sim-01</code>: HTK vs. Slaney Mel filterbank gain tilt and causal dilated 1D convolution receptive-field growth</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-04</strong><br><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en"><code>sim04_ctc_rnnt_lattice.html</code></a></td>
@@ -1356,9 +1356,9 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <td style="text-align: left;">Three-generation audio watermark BER under codec attacks, McAdams pole-angle warping, and <code>2026-12-25</code> global compliance checklist</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Sim-14</strong><br><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><code>sim14_masked_diffusion_lm.html</code></a></td>
+<td style="text-align: left;"><strong>Sim-14 (Fused Redirect Shell → <code>Lab 3</code>)</strong><br><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><code>sim14_masked_diffusion_lm.html</code></a></td>
 <td style="text-align: center;">Ch. 17 / <code>V6 Ch35</code></td>
-<td style="text-align: left;">Absorbing-mask parallel unmasking, $1/\tau$ logit flattening, and $\sigma$-VAE dual-level Shannon band check</td>
+<td style="text-align: left;">Redirects to the <code>mdlm</code> tab in <code>Lab 3</code>: absorbing-mask parallel unmasking, $1/\tau$ logit flattening, and $\sigma$-VAE dual-level Shannon band check</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-16</strong><br><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en"><code>sim16_av_lipsync_estop.html</code></a></td>
@@ -1371,18 +1371,18 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <td style="text-align: left;">Paralinguistic sarcasm reasoning tuning $f_0$ contour, pause ratio, and breathiness to contrast Audio-Blind text shortcuts, Audio-CoT inverted scaling, and SARSteer steering</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Sim-18</strong><br><a href="../../assets/readme/lab/sim18_duplex_timeline_microscope.html?lang=en"><code>sim18_duplex_timeline_microscope.html</code></a></td>
+<td style="text-align: left;"><strong>Sim-18 (Fused Redirect Shell → <code>Lab 4</code>)</strong><br><a href="../../assets/readme/lab/sim18_duplex_timeline_microscope.html?lang=en"><code>sim18_duplex_timeline_microscope.html</code></a></td>
 <td style="text-align: center;">Ch. 9 / <code>V3 Ch18–19</code></td>
-<td style="text-align: left;">Millisecond-resolution 5-architecture full-duplex timeline microscope comparing cascade VAD, Moshi 12.5 Hz lockstep, MiniCPM-o 4.5 1 Hz TDM, Freeze-Omni/FlexDuo, and PersonaPlex under barge-in and backchannels</td>
+<td style="text-align: left;">Redirects to the <code>microscope</code> tab in <code>Lab 4</code>: millisecond-resolution 5-architecture full-duplex timeline microscope comparing cascade VAD, Moshi 12.5 Hz lockstep, MiniCPM-o 4.5 1 Hz TDM, Freeze-Omni/FlexDuo, and PersonaPlex under barge-in and backchannels</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Sim-19</strong><br><a href="../../assets/readme/lab/sim19_serving_rl_step_sandbox.html?lang=en"><code>sim19_serving_rl_step_sandbox.html</code></a></td>
+<td style="text-align: left;"><strong>Sim-19 (Fused Redirect Shell → <code>Lab 6</code>)</strong><br><a href="../../assets/readme/lab/sim19_serving_rl_step_sandbox.html?lang=en"><code>sim19_serving_rl_step_sandbox.html</code></a></td>
 <td style="text-align: center;">Ch. 13–14 / <code>V3 Ch22</code> / <code>V4 Ch25</code></td>
-<td style="text-align: left;">End-to-end 200 ms streaming latency budget, outlier-channel INT4/W4A16 quantization collapse vs. mixed-precision protection, and GRPO composite judge sandbox</td>
+<td style="text-align: left;">Redirects to the <code>serving</code> tab in <code>Lab 6</code>: end-to-end 200 ms streaming latency budget, outlier-channel INT4/W4A16 quantization collapse vs. mixed-precision protection, and GRPO composite judge sandbox</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-21</strong><br><a href="../../assets/readme/lab/sim21_token_packing_mask_formats.html?lang=en"><code>sim21_token_packing_mask_formats.html</code></a></td>
-<td style="text-align: center;"><code>V4 Ch23–24</code> (<code>v3.0</code> new)</td>
+<td style="text-align: center;"><code>V4 Ch23–24</code></td>
 <td style="text-align: left;"><code>cu_seqlens</code> varlen packing block-diagonal mask, <code>labels=-100</code> gradient isolation, chat templates, and multimodal audio tensor ledger</td>
 </tr>
 </tbody>
@@ -1437,7 +1437,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

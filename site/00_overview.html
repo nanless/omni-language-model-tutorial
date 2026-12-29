@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>导读：适用人群、前置知识说明与全书阅读路线 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -233,9 +233,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -410,7 +410,7 @@ window.MathJax = {
 <p>用 1 小时速览 <strong>Vol.0</strong> <a href="00a_quickstart.html"><code>00a</code></a> 显存估算式、<a href="00b_sound-io-and-spectrograms.html"><code>00b</code></a> 故障速查表与 <a href="00c_audio-llm-interfaces-metrics.html"><code>00c</code></a> 序列悬崖；随后系统攻读 <strong>Vol.1</strong> 全九章（<a href="01_problem-definition.html">第 1～9 章</a>，涵盖前端门控、连续编码器、八类自监督表征、流式解码与多说话人分离）、<strong>Vol.2</strong>（音频理解、多流主干、推理与可解释性）、<strong>Vol.3</strong>（流式发声、全双工与部署）、<strong>Vol.4</strong>（多模态预训练与音频强化学习）与 <strong>Vol.5</strong>，并按需选读 <strong>Vol.6</strong> 与 <strong>Vol.8</strong> <code>HB-00</code>–<code>HB-07</code> 源码手册复现。<strong>可跳过</strong>：<code>00a</code> 基础环境安装指南与暂不涉及方向的 <strong>Vol.6</strong> 单章。</p>
 <p><a id="omni-mini-14d"></a></p>
 <blockquote>
-<p><strong>两周紧凑贯通指针（Omni-Mini 9 站动手路线）</strong>：如果只有 14 天冲刺时间，可只沿全书 9 个核心纯 NumPy 动手站逐站推进——依次串联 <strong>Vol.0</strong>（<code>00a</code> 原型与 <code>toy 01 / 02</code>）、<strong>Vol.1</strong>（<a href="01_problem-definition.html">第 1 章</a>速率显存账、<a href="02_audio-io-physics-classical-features.html">第 2 章</a>时频特征、<a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章</a>前端门控、<a href="04_continuous-audio-encoders-alignment.html">第 4 章</a>连续编码器、<a href="06_streaming-asr-core-algorithms.html">第 6 章</a>流式解码）、<strong>Vol.2</strong>（多流主干与反讽推理）、<strong>Vol.3</strong>（流式发声、全双工打断与部署）、<strong>Vol.4</strong>（微调回放与对齐）以及 <strong>Vol.5</strong>（帧移 RTF 与四层许可签收），直接衔接 <strong>Vol.8</strong> <code>HB-07</code> 综合实战。</p>
+<p><strong>两周紧凑贯通指针（Omni-Mini 动手路线）</strong>：如果只有 14 天冲刺时间，可只沿全书 9 个核心动手站逐站推进，衔接 6 站独立脚本 <code>codes/omni_mini/</code>——依次串联 <strong>Vol.0</strong>（<code>00a</code> 原型与 <code>toy 01 / 02</code>）、<strong>Vol.1</strong>（<a href="01_problem-definition.html">第 1 章</a>速率显存账、<a href="02_audio-io-physics-classical-features.html">第 2 章</a>时频特征、<a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章</a>前端门控、<a href="04_continuous-audio-encoders-alignment.html">第 4 章</a>连续编码器、<a href="06_streaming-asr-core-algorithms.html">第 6 章</a>流式解码）、<strong>Vol.2</strong>（多流主干与反讽推理）、<strong>Vol.3</strong>（流式发声、全双工打断与部署）、<strong>Vol.4</strong>（微调回放与对齐）以及 <strong>Vol.5</strong>（帧移 RTF 与四层许可签收），直接衔接 <strong>Vol.8</strong> <code>HB-07</code> 综合实战。</p>
 </blockquote>
 <hr />
 <h2 id="sec-4">4. 双入口动手说明、试听规范与导引卷通关清单</h2>
@@ -449,7 +449,7 @@ window.MathJax = {
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 返回课程首页</a><a href="00a_quickstart.html">快速上手：零 GPU 环境、首个音频原型与五档硬件显存账 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

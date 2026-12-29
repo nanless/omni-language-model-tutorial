@@ -138,10 +138,10 @@ Healthy speech yields `VSA = 308,600.0 Hz^2` and `FCR = 0.8377`; dysarthric spee
 **Problem**: Fixed downstream BCI latencies comprise encoder `28 ms`, transducer `22 ms`, vocoder `45 ms`, and playback buffer `35 ms`. Compare first-audio latency and speedup across `80 ms` streaming, `500 ms` sliding window, and `3,500 ms` full-utterance batching, plus serial $\mathrm{RTF}_{\mathrm{causal}}$ at `80 ms`.
 
 $$
-L_{\mathrm{E2E}} = T_{\mathrm{chunk}} + t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}} + t_{\mathrm{play}}, \qquad \mathrm{RTF}_{\mathrm{causal}} = \frac{t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}}}{T_{\mathrm{hop}}} \tag{S11-5}
+L_{\mathrm{E2E}} = T_{\mathrm{chunk}} + t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}} + t_{\mathrm{play}}, \qquad \mathrm{RTF}_{\mathrm{causal}} = \frac{t_{\mathrm{enc}} + t_{\mathrm{trans}} + t_{\mathrm{voc}}}{D_{\mathrm{hop}}} \tag{S11-5}
 $$
 
-Here, $T_{\mathrm{chunk}}$ denotes initial chunk acquisition wait, $T_{\mathrm{hop}}$ is steady-state hop size, and $t_{\mathrm{enc}}, t_{\mathrm{trans}}, t_{\mathrm{voc}}, t_{\mathrm{play}}$ are downstream stage latencies.
+Here, $T_{\mathrm{chunk}}$ denotes initial chunk acquisition wait, $D_{\mathrm{hop}}$ is steady-state hop size, and $t_{\mathrm{enc}}, t_{\mathrm{trans}}, t_{\mathrm{voc}}, t_{\mathrm{play}}$ are downstream stage latencies.
 
 <details><summary>Worked Solution and Numerical Verification</summary>
 

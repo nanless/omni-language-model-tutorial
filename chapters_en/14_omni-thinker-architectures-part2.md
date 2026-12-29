@@ -22,10 +22,10 @@ Running a `560B` sparse giant across an `8×H800` cluster is undeniably impressi
 From first principles of deployment engineering, every architecture in Part 2 negotiates three quantifiable hard constraints: **resident on-device memory**, **multimodal text degradation (the Modality Tax)**, and **end-to-end causal sliding-window latency**. Two compact equations capture both the text tax and the edge memory ceiling:
 
 $$
-\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + M_{\mathrm{kv}}(f_r, W_{\mathrm{win}}) \tag{14-1}
+\Delta_{\mathrm{tax}} = \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{omni}}) - \mathrm{Score}_{\mathrm{text}}(\theta_{\mathrm{base}}), \qquad M_{\mathrm{edge}} = M_{\mathrm{core}} + M_{\mathrm{enc}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r, W_{\mathrm{win}}) \tag{14-1}
 $$
 
-Here, $\Delta_{\mathrm{tax}}$ measures the score shift of the multimodal checkpoint $\theta_{\mathrm{omni}}$ relative to its original text base $\theta_{\mathrm{base}}$ on the same text benchmark—larger negative values indicate worse forgetting, while physically frozen backbones guarantee $\Delta_{\mathrm{tax}} = 0$. The edge footprint $M_{\mathrm{edge}}$ sums resident core LLM weights $M_{\mathrm{core}}$, audio/vision encoder weights $M_{\mathrm{enc}}$, and rolling KV memory $M_{\mathrm{kv}}$ governed by frame rate $f_r$ and window length $W_{\mathrm{win}}$.
+Here, $\Delta_{\mathrm{tax}}$ measures the score shift of the multimodal checkpoint $\theta_{\mathrm{omni}}$ relative to its original text base $\theta_{\mathrm{base}}$ on the same text benchmark—larger negative values indicate worse forgetting, while physically frozen backbones guarantee $\Delta_{\mathrm{tax}} = 0$. The edge footprint $M_{\mathrm{edge}}$ sums resident core LLM weights $M_{\mathrm{core}}$, audio/vision encoder weights $M_{\mathrm{enc}}$, and rolling KV memory $\mathrm{VRAM}_{\mathrm{KV}}$ governed by frame rate $f_r$ and window length $W_{\mathrm{win}}$.
 
 ![Figure 14-1 Four-quadrant architectural landscape of the 15 omni-modal understanding backbones by deployment footprint and representation paradigm](../figures_en/svg/svg_v3_v2_08_thinker_15_landscape.svg)
 
@@ -179,7 +179,7 @@ How does a `5B–8B` total-parameter multimodal checkpoint run smoothly inside *
 3. **`PLE` (Per-Layer Embeddings offloaded to CPU RAM)**: Huge multilingual vocabularies (`>256K` entries) often swallow over half of a small model's total bytes. `Gemma 3n` factors per-layer token lookup tables into sparse `PLE` parameters **parked in abundant host CPU RAM**, streaming only the tiny indexed vectors for active tokens onto the GPU or NPU. Resident accelerator memory shrinks to:
 
 $$
-M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + M_{\mathrm{kv}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
+M_{\mathrm{dev}} = M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{usm}} + \mathrm{VRAM}_{\mathrm{KV}}(f_r) \ll M_{\mathrm{core}}^{\mathrm{quant}} + M_{\mathrm{ple}} \tag{14-4}
 $$
 
 Here, $M_{\mathrm{dev}}$ is fast GPU/NPU memory actually occupied on device, $M_{\mathrm{core}}^{\mathrm{quant}}$ is quantized non-embedding core weights (`~2B / 4B` active in `E2B / E4B`), $M_{\mathrm{usm}}$ is the compact USM audio encoder, and $M_{\mathrm{ple}}$ is the massive per-layer embedding store offloaded to host RAM.
@@ -382,10 +382,10 @@ Here, $N_{\mathrm{vox}}^{\mathrm{40m}}$ is total audio tokens for `40 min` of au
 Even more valuable for streaming systems is `Voxtral-Mini-4B-Realtime`'s **constant-memory rolling KV ceiling**. The encoder caps causal history at `sliding_window = 750` frames (`15 s` at `50 Hz`), while the `26`-layer LM (`8` KV heads, `head_dim = 128`) caps KV cache at `sliding_window = 8192` (`~10.9 min` at `12.5 Hz`). Multiplying in BF16 (`2 B`) pins down the exact per-stream LM KV ceiling:
 
 $$
-M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
+\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}} = 2 \times 26 \times 8 \times 128 \times 2\ \mathrm{B} \times 8{,}192 = 872{,}415{,}232\ \mathrm{B} = 832\ \mathrm{MiB} \tag{14-8}
 $$
 
-In Equation (14-8), $M_{\mathrm{kv}}^{\mathrm{vox\text{-}rt}}$ denotes the exact BF16 LM KV ceiling across a full `8,192`-step window (`2` for K/V, `26` layers, `8` KV heads, `128` head dim = `104 KiB/tok`). Even across an uninterrupted 8-hour broadcast, per-stream LM KV stays strictly flat at `832 MiB`, while runtime conditioning dials $\tau_{\mathrm{delay}}$ seamlessly across `240 ms`, `480 ms`, or `960 ms` to trade latency for accuracy. Both models share one clear boundary: they specialize in understanding, transcription, and tool calling with **no built-in Talker**, requiring an external streaming TTS for spoken replies.
+In Equation (14-8), $\mathrm{VRAM}_{\mathrm{KV}}^{\mathrm{vox\text{-}rt}}$ denotes the exact BF16 LM KV ceiling across a full `8,192`-step window (`2` for K/V, `26` layers, `8` KV heads, `128` head dim = `104 KiB/tok`). Even across an uninterrupted 8-hour broadcast, per-stream LM KV stays strictly flat at `832 MiB`, while runtime conditioning dials $\tau_{\mathrm{delay}}$ seamlessly across `240 ms`, `480 ms`, or `960 ms` to trade latency for accuracy. Both models share one clear boundary: they specialize in understanding, transcription, and tool calling with **no built-in Talker**, requiring an external streaming TTS for spoken replies.
 
 The table below positions all three pure-understanding open toolkits from §14.7 side by side:
 
@@ -502,7 +502,7 @@ Having mapped the static skeletons of all fifteen mainstream omni-modal brains, 
 
 ## 14.9 Chapter Review Questions and Practice Exercises
 
-> These exercises cover edge TDM token budgets, isolated-LoRA scaling ratios, offline vs. realtime Voxtral config auditing, modality-tax attribution, and six-scenario architecture selection. Full step-by-step solutions live in Vol.6 workbook `ex14`.
+> These exercises cover edge TDM token budgets, isolated-LoRA scaling ratios, offline vs. realtime Voxtral config auditing, modality-tax attribution, and six-scenario architecture selection. Full step-by-step solutions live in Vol.7 workbook `ex14`.
 
 - <a id="q-e14-01"></a>**`E14-01` (`MiniCPM-o 4.5` TDM budget and lookahead audit)**: Inspect [`05_minicpm_o_4_5_config.json`](../assets/configs/specimens/05_minicpm_o_4_5_config.json) using `audio_pool_step`, `query_num`, `max_position_embeddings`, and `s3_stream_prelook_size`. Calculate: (1) the compressed audio frame rate and total tokens per `1 Hz` slice; (2) the maximum continuous audio-video duration fitting inside the native context window; (3) why its synthesis stack cannot be labeled "zero-lookahead strictly causal streaming."
 - <a id="q-e14-02"></a>**`E14-02` (`Phi-4-Multimodal` anti-pollution staging and LoRA scaling contrast)**: Open [`06_phi4_multimodal_config.json`](../assets/configs/specimens/06_phi4_multimodal_config.json) and compare $\alpha/r$ for `speech_lora` (`r=320, lora_alpha=640`) against Chapter 13's `Audio Flamingo 3` `think/` LoRA (`r=64, lora_alpha=16`). Explain why `Phi-4` freezes both the text base and $\text{LoRA}_A$ during Stage 1, then flips to freezing the audio encoder while training $\text{LoRA}_A$ in Stage 2.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -413,7 +413,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>参考详解与数值验算</summary>
 <ol>
-<li>$\lambda_2 = 0.06933$，两步理论衰减 <code>0.91854</code>，特征残差 <code>8.4552e-16</code>；狄利克雷能量 Redwing 仅 <code>0.0947</code> 对随机哈希 <code>0.9766</code>。</li>
+<li>$\lambda_2 = 0.06933$，两步理论衰减 <code>0.91854</code>，特征残差达到机器精度级（$\lt  10^{-12}$）；狄利克雷能量 Redwing 仅 <code>0.0947</code> 对随机哈希 <code>0.9766</code>。</li>
 <li><code>82.92%</code> token 改写下随机哈希 $z$ 从 <code>9.553</code> 塌至 <code>0.645</code>，Redwing 从 <code>8.779</code> 稳守 <strong><code>6.971</code></strong>。</li>
 </ol>
 </details>
@@ -519,7 +519,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>参考详解与数值验算</summary>
 <ol>
-<li>共轭成对弯曲且 $r_k \lt  1$ 保实系数稳定：实测最大虚部残差 <code>0.0</code>、最大半径 <code>0.92</code>，$\alpha = 1.0$ 恒等误差 <code>6.8834e-15</code>。</li>
+<li>共轭成对弯曲且 $r_k \lt  1$ 保实系数稳定：实测最大虚部残差 <code>0.0</code>、最大半径 <code>0.92</code>，$\alpha = 1.0$ 恒等误差达到机器精度级（$\lt  10^{-12}$）。</li>
 <li>潜空间扩频水印 SNR <code>9.5991 dB</code>，无噪 <code>BER = 0.0</code>，$\sigma = 1.5$ 强噪下 <code>BER = 0.1875</code>。</li>
 </ol>
 </details>
@@ -562,7 +562,7 @@ $$</p>
     <nav class="pager" aria-label="习题册翻页"><a href="ex27_audio-llm-safety-guardrails.html">← 配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

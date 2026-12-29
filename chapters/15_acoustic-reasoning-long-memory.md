@@ -178,20 +178,20 @@ $$
 
 ### 15.2.2 物理对称 RoPE 衰减核与跨层/周期重注入机制（`G22` 实跑核验）
 
-式 `(15-2)` 用集总参数抓住了稀释直觉，但在真实 Transformer 解码器里，位置衰减并非人为捏造的单调函数，而是直接来自旋转位置编码（RoPE）各频率通道的余弦叠加。对于单个注意力头维度 $d_h$ 与基数 $B_{\mathrm{rope}}$，假设查询与键向量各分量独立同分布且方差归一，相对位置差为 $\Delta = p_q - p_k$ 时的期望内积核具有严格的**物理偶对称性**：
+式 `(15-2)` 用集总参数抓住了稀释直觉，但在真实 Transformer 解码器里，位置衰减并非人为捏造的单调函数，而是直接来自旋转位置编码（RoPE）各频率通道的余弦叠加。对于单个注意力头维度 $d_k$ 与基数 $\theta_{\mathrm{base}}$，假设查询与键向量各分量独立同分布且方差归一，相对位置差为 $\Delta = p_q - p_k$ 时的期望内积核具有严格的**物理偶对称性**：
 
 $$
-\theta_j = B_{\mathrm{rope}}^{-2j/d_h}, \qquad
-K_{\mathrm{rope}}(\Delta) = \frac{2}{d_h}\sum_{j=0}^{d_h/2 - 1} \cos(\Delta\,\theta_j), \qquad
+\theta_j = \theta_{\mathrm{base}}^{-2j/d_k}, \qquad
+K_{\mathrm{rope}}(\Delta) = \frac{2}{d_k}\sum_{j=0}^{d_k/2 - 1} \cos(\Delta\,\theta_j), \qquad
 K_{\mathrm{rope}}(\Delta) \equiv K_{\mathrm{rope}}(-\Delta)
 \tag{15-4}
 $$
 
-其中 $\theta_j$ 为第 $j$ 对旋转通道的角频率（$j = 0, \dots, d_h/2 - 1$），$\Delta$ 为查询与键的相对位置差，$K_{\mathrm{rope}}(\Delta)$ 为期望内积核。因为 $\cos(\cdot)$ 是严格的偶函数，核函数满足精确的左右对称性（`G22` 内核实测对称误差精确为 `0.0`），并且当 $\Delta = 0$ 时取最大值 `1.0`，随着 $\lvert\Delta\rvert$ 增大，高频通道相位迅速散开而发生相消干涉，使远程音频键的期望内积显著低于近邻思考词。
+其中 $\theta_j$ 为第 $j$ 对旋转通道的角频率（$j = 0, \dots, d_k/2 - 1$），$\Delta$ 为查询与键的相对位置差，$K_{\mathrm{rope}}(\Delta)$ 为期望内积核。因为 $\cos(\cdot)$ 是严格的偶函数，核函数满足精确的左右对称性（`G22` 内核实测对称误差精确为 `0.0`），并且当 $\Delta = 0$ 时取最大值 `1.0`，随着 $\lvert\Delta\rvert$ 增大，高频通道相位迅速散开而发生相消干涉，使远程音频键的期望内积显著低于近邻思考词。
 
 **打破远程衰减最直接的物理手段是周期性声学锚点重注入（Periodic Audio Anchor Re-injection）**：每生成 $W_{\mathrm{ref}}$ 个思考 Token，就将压缩后的 $m_r$ 个关键音频摘要锚点重新插入当前位置并重置其相对 RoPE 距离，必要时叠加轻度音频注意力偏置 $b_{\mathrm{aud}} > 0$。为了兼顾工程仿真与解析直觉，我们在仓库中用两种互补模型验证同一机理：
 
-**模型一 · 精确余弦 RoPE 核仿真（直接对应 [`codes/kernels/g22_rope_decay_reinject.py`](../codes/kernels/g22_rope_decay_reinject.py) 实跑）**：取音频前缀 $N_a = 32$、头维 $d_h = 128$、$B_{\mathrm{rope}} = 10^4$、内积缩放因子 `4.0`、重注入周期 $W_{\mathrm{ref}} = 64$、每次重注 $m_r = 8$ 个音频锚点、偏置 $b_{\mathrm{aud}} = 1.2$。直接运行 `.venv/bin/python codes/kernels/g22_rope_decay_reinject.py` 得到精确步进对照：
+**模型一 · 精确余弦 RoPE 核仿真（直接对应 [`codes/kernels/g22_rope_decay_reinject.py`](../codes/kernels/g22_rope_decay_reinject.py) 实跑）**：取音频前缀 $N_a = 32$、头维 $d_k = 128$、$\theta_{\mathrm{base}} = 10^4$、内积缩放因子 `4.0`、重注入周期 $W_{\mathrm{ref}} = 64$、每次重注 $m_r = 8$ 个音频锚点、偏置 $b_{\mathrm{aud}} = 1.2$。直接运行 `.venv/bin/python codes/kernels/g22_rope_decay_reinject.py` 得到精确步进对照：
 
 | 思考长度 $k$ | 无重注基线音频份额 | 仅周期重注（$b_{\mathrm{aud}}=0$） | 周期重注 + 音频偏置（$b_{\mathrm{aud}}=1.2$） | 重注加偏置相对基线倍率 |
 |---:|---:|---:|---:|---:|
@@ -442,7 +442,7 @@ $$
 
 其中 $\mathcal{G}_k$ 为第 $k$ 个合并分组包含的原始帧下标集合，$\delta_t$ 为原始第 $t$ 帧的物理时长（支持 `80 ms` 粗帧与 `10 ms` 放大帧混合输入），$\Delta t_k$ 为合并后第 $k$ 个超级 Token 覆盖的物理跨度，$t_k$ 为其严格守恒的物理结束时刻。
 
-做一道 **20 秒口算核验**：假设录音开头有 `5` 帧连续 `80 ms` 静音被合并成第 `1` 格，我们显式记录其跨度 $\Delta t_1 = 5 \times 80 = 400\ \mathrm{ms}$；紧接着第 `2` 格是一声 `80 ms` 的清脆玻璃碎裂，其起始时刻由前缀和直接锁定在 `400 ms`、结束时刻在 `480 ms`，丝毫不因前面的 `5:1` 压缩而产生时间漂移。运行 [`codes/kernels/g22_rope_decay_reinject.py`](../codes/kernels/g22_rope_decay_reinject.py) 的 `dynamic_frame_merge` 验证由 `4` 帧 `80 ms` 稳态 + `4` 帧 `10 ms` 异质瞬态 + `4` 帧 `80 ms` 稳态组成的 `12` 帧混合流（总时长 `0.68 s`）：算法将其无损压成 `4` 个有效分组，实测总时长守恒误差仅 `1.11e-16`（双精度机器零）。
+做一道 **20 秒口算核验**：假设录音开头有 `5` 帧连续 `80 ms` 静音被合并成第 `1` 格，我们显式记录其跨度 $\Delta t_1 = 5 \times 80 = 400\ \mathrm{ms}$；紧接着第 `2` 格是一声 `80 ms` 的清脆玻璃碎裂，其起始时刻由前缀和直接锁定在 `400 ms`、结束时刻在 `480 ms`，丝毫不因前面的 `5:1` 压缩而产生时间漂移。运行 [`codes/kernels/g22_rope_decay_reinject.py`](../codes/kernels/g22_rope_decay_reinject.py) 的 `dynamic_frame_merge` 验证由 `4` 帧 `80 ms` 稳态 + `4` 帧 `10 ms` 异质瞬态 + `4` 帧 `80 ms` 稳态组成的 `12` 帧混合流（总时长 `0.68 s`）：算法将其无损压成 `4` 个有效分组，实测总时长守恒误差达到机器精度级（$< 10^{-12}$，双精度浮点 `1 ulp` 以内）。
 
 <a name="sec-15-5-3"></a>
 
@@ -509,6 +509,13 @@ $$
 | **真题 4 · 陶鼓快速敲击计数** | [`rb_t5_07_multihop_count_3hits.ogg`](../assets/audio/real_bench/part2/rb_t5_07_multihop_count_3hits.ogg)<br>[`rb_t5_08_multihop_count_5hits.ogg`](../assets/audio/real_bench/part2/rb_t5_08_multihop_count_5hits.ogg) | 单声道 `4.21 s`<br>单声道 `4.21 s` | 真实 CC0 陶瓷非洲鼓分别敲击 **`3` 次** 与 **`5` 次**，伴 `-18 dB` 餐厅轻底噪 |
 | **真题 5 · 多源复合因果场景** | [`rb_t5_09_scene_speech_cafe_causal.ogg`](../assets/audio/real_bench/part2/rb_t5_09_scene_speech_cafe_causal.ogg) | 单声道 `4.51 s` | 真实中文人声叠加 **`+7 dB` SNR 餐厅人群** 与 **`+15 dB` SNR 巴赫钢琴** |
 | **真题 6 · 工业异响跨时域突变定位** | [`rb_t5_10_scene_industrial_fault_vs_speech.ogg`](../assets/audio/real_bench/part2/rb_t5_10_scene_industrial_fault_vs_speech.ogg) | 单声道 `4.51 s` | 英文人声背景前半段为 CWRU 健康轴承，**`2.25 s` 处突变为外圈故障周期冲击** |
+
+另附仓内 `rb_add_01` 声调与方言推理补充对照（共 `2` 段 `.ogg` Opus 真声，路径 `assets/audio/real_bench/part1/`，共享导出增益 `1.011648`，源自 LibriVox Public Domain Mark 1.0），用于检验慢思考模型在普通话四声与粤语九声六调/入声韵尾之间的细粒度音系区分：
+
+| 补充声调推理探针 | 随仓真实音频（共享增益 `1.011648`） | 声道 / 时长 | 精确声学条件与推理考纲 |
+|---|---|---:|---|
+| **声调探针 A · 普通话基准** | [`rb_add_01_01.ogg`](../assets/audio/real_bench/part1/rb_add_01_01.ogg) | 单声道 `3.77 s` | 标准普通话四声调朗读参考（鲁迅《彷徨·祝福》选段） |
+| **声调探针 B · 粤语入声对照** | [`rb_add_01_02.ogg`](../assets/audio/real_bench/part1/rb_add_01_02.ogg) | 单声道 `4.61 s` | 真实粤语词典朗读对照（九声六调与 `-p/-t/-k` 入声短促闭塞韵尾） |
 
 **真题 1（静态双耳定位盲区：`rb_t5_01` vs `rb_t5_02`）**：设问“说话人位于听者左侧还是右侧？”。绝大多数音频预处理代码习惯在加载波形第一行写下 `wav = wav.mean(dim=0)` 将双声道压成单声道。这一行代码在物理上彻底抹杀了左右耳时间差（ITD）与声级差（ILD），令 `-48°` 与 `+48°` 两段录音对编码器几乎完全等价，无论模型在 `<think>` 里怎样长篇推理都只能 `50%` 盲猜。正确闭环须在前端保留双声道或显式输入左右耳互相关时延与高频能量差特征，`<think>` 在 Hop 1 记录 `ILD < 0`（左耳能量更强且先到达），Hop 2 判定 `rb_t5_01` 位于左前方、镜像段 `rb_t5_02` 位于右前方。
 

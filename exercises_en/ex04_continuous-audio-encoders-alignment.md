@@ -38,7 +38,7 @@ Here, $k_l$ and $d_l$ denote the kernel width and dilation of convolutional laye
 |---|---|---|---|
 | [`q-e04-01`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-01) | AuT 4-stage receptive field and Whisper 30 s padding waste | [`E04-02`](#e04-02), [`E04-11`](#e04-11) | Also see Chapter 3 `E03-03`; end notes add `1.5 s / 6.0 s` waste |
 | [`q-e04-02`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-02) | Conformer ConvMod six-step shapes and causal traps | End notes below | Standalone from CLI; six-step shapes and parameter count below |
-| [`q-e04-03`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-03) | `G08` 24-layer lookahead inflation and dual ring-cache check | [`E04-09`](#e04-09) | End notes compute 24-layer algorithmic delay for $C_R \in \{0, 1, 2\}$ |
+| [`q-e04-03`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-03) | `G08` 24-layer lookahead inflation and dual ring-cache check | [`E04-09`](#e04-09) | End notes compute 24-layer algorithmic delay for $C_{\mathrm{right}} \in \{0, 1, 2\}$ |
 | [`q-e04-04`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-04) | Zipformer BiasNorm energy retention and SwooshR asymptotes | [`E04-10`](#e04-10) | End notes compare 3-frame norms at $\mathbf{b}=[-2,-2]$ |
 | [`q-e04-05`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-05) | AuT `10 min` block-diagonal pairs and 7-frame CIF trace | [`E04-11`](#e04-11) | Also see Chapter 5 `E05-04`; end notes trace `600 s` and 7 frames |
 | [`q-e04-06`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-06) | Pre-RMSNorm residual norm calibration and inverse-gradient law | End notes below | Standalone from CLI; `20×` distortion math and 3-line code below |
@@ -237,7 +237,7 @@ All five systems compress `100 Hz` Mel streams into the `10.0–25.0 Hz` sweet s
 - **Type / Difficulty**: Streaming attention equivalence test (`T3` Lab)
 - **Replay command**: `python3 scripts/omni_lab.py run V3-E04-09 --trace`
 
-**Problem**: On `codes/kernels/g08_cache_aware_chunk_attn.py` with sequence length $T = 6$, main chunk $C_M = 2$, left context $C_L = 2$, and right lookahead $C_R = 0$, compute the chunk-causal mask density and compare masked full-sequence forward outputs against streaming dual ring-cache outputs (KV cache capacity `2`). Also check parity on the $T = 29$ demo at $C_R = 0$ and $C_R = 2$.
+**Problem**: On `codes/kernels/g08_cache_aware_chunk_attn.py` with sequence length $T = 6$, main chunk $C_{\mathrm{chunk}} = 2$, left context $C_{\mathrm{left}} = 2$, and right lookahead $C_{\mathrm{right}} = 0$, compute the chunk-causal mask density and compare masked full-sequence forward outputs against streaming dual ring-cache outputs (KV cache capacity `2`). Also check parity on the $T = 29$ demo at $C_{\mathrm{right}} = 0$ and $C_{\mathrm{right}} = 2$.
 
 <details><summary>Show reference solution and numerical check</summary>
 
@@ -248,11 +248,11 @@ All five systems compress `100 Hz` Mel streams into the `10.0–25.0 Hz` sweet s
    Total allowed pairs equal $4 + 8 + 8 = 20$ out of $6 \times 6 = 36$, giving density $20 / 36 \approx 0.555556$ (`55.56%`).
 2. **Train-inference parity verification**:
     - For `T=6, CM=2, CL=2, CR=0`, the ring buffer holds exactly `2` KV steps, and streaming versus full-masked outputs match to $< 10^{-12}$ (at `float64` machine precision).
-    - On the `T=29` standard demo, parity error stays $< 10^{-12}$ for both $C_R = 0$ and $C_R = 2$ (provided lookahead frames are never committed into the historical KV ring buffer).
+    - On the `T=29` standard demo, parity error stays $< 10^{-12}$ for both $C_{\mathrm{right}} = 0$ and $C_{\mathrm{right}} = 2$ (provided lookahead frames are never committed into the historical KV ring buffer).
 
 </details>
 
-> **Common pitfall**: When $C_R > 0$, right-lookahead frames must participate only in the current chunk's attention and never be written into the persistent KV ring cache; premature commitment corrupts every later chunk and breaks train-inference parity.
+> **Common pitfall**: When $C_{\mathrm{right}} > 0$, right-lookahead frames must participate only in the current chunk's attention and never be written into the persistent KV ring cache; premature commitment corrupts every later chunk and breaks train-inference parity.
 
 ---
 
@@ -340,7 +340,7 @@ This section completes the standalone and extended-parameter prompts from [Chapt
 - **[`q-e04-03`](../chapters_en/04_continuous-audio-encoders-alignment.md#q-e04-03) (`24`-Layer FastConformer Lookahead Inflation and Premature KV Commit Bug)**:
   <details><summary>Show supplementary notes and arithmetic</summary>
 
-  Applying Eq. `(4-7)`, $T_{\mathrm{algo}} = (C_M + N_{\mathrm{lyr}} C_R)\Delta t$, with $N_{\mathrm{lyr}} = 24, C_M = 4, \Delta t = 80\ \mathrm{ms}$ locks delay at **`320 ms`** for $C_R = 0$, inflates to $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$ for $C_R = 1$, and explodes to $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$ for $C_R = 2$. At non-divisible length `T = 37`, dual ring-cache parity holds to $< 10^{-12}$; erroneously committing right-lookahead frames into the KV cache feeds stale, context-truncated keys to every subsequent chunk and immediately breaks parity.
+  Applying Eq. `(4-7)`, $T_{\mathrm{algo}} = (C_{\mathrm{chunk}} + N_{\mathrm{lyr}} C_{\mathrm{right}})\Delta t$, with $N_{\mathrm{lyr}} = 24, C_{\mathrm{chunk}} = 4, \Delta t = 80\ \mathrm{ms}$ locks delay at **`320 ms`** for $C_{\mathrm{right}} = 0$, inflates to $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$ for $C_{\mathrm{right}} = 1$, and explodes to $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$ for $C_{\mathrm{right}} = 2$. At non-divisible length `T = 37`, dual ring-cache parity holds to $< 10^{-12}$; erroneously committing right-lookahead frames into the KV cache feeds stale, context-truncated keys to every subsequent chunk and immediately breaks parity.
 
   </details>
 

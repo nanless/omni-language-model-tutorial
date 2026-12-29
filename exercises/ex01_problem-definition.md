@@ -184,14 +184,14 @@ $$
 - **题型 / 难度**：显存预算推导（`T2` 推导）
 - **复现命令**：`.venv/bin/python scripts/omni_lab.py run E01-06 --trace`
 
-**题干**：给定采用分组查询注意力的主干模型：$L_{\mathrm{lyr}} = 32$ 层、$H_{\mathrm{kv}} = 8$ 个键值头、单头维 $d_h = 128$、并发路数 $B = 1$、FP16 精度（$b_{\mathrm{elem}} = 2\ \mathrm{B}$）。按二进制单位（`KiB / MiB / GiB`，底数 `1,024`）求：（1）单 token KV 占用；（2）10 分钟音频在 `4 tok/s`、`12.5 Hz`、`50 Hz`、`600 tok/s` 及 1 小时 `12.5 Hz` 的显存；（3）纯 KV 预算 `24 GiB` 在 `12.5 Hz` 与 `600 tok/s` 下的最长连续分钟数。
+**题干**：给定采用分组查询注意力的主干模型：$L_{\mathrm{lyr}} = 32$ 层、$n_{\mathrm{kv}} = 8$ 个键值头、单头维 $d_k = 128$、并发路数 $B = 1$、FP16 精度（$b_{\mathrm{elem}} = 2\ \mathrm{B}$）。按二进制单位（`KiB / MiB / GiB`，底数 `1,024`）求：（1）单 token KV 占用；（2）10 分钟音频在 `4 tok/s`、`12.5 Hz`、`50 Hz`、`600 tok/s` 及 1 小时 `12.5 Hz` 的显存；（3）纯 KV 预算 `24 GiB` 在 `12.5 Hz` 与 `600 tok/s` 下的最长连续分钟数。
 
 $$
-M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]
+\mathrm{VRAM}_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B n_{\mathrm{kv}} N d_k b_{\mathrm{elem}} \quad [\mathrm{bytes}]
 \tag{S1-4}
 $$
 
-式中：$L_{\mathrm{lyr}}$ 为 Transformer 层数，$B$ 为并发路数，$H_{\mathrm{kv}}$ 为 GQA 键值头数，$N$ 为缓存总步数，$d_h$ 为单头维度，$b_{\mathrm{elem}}$ 为单元素字节数，常数 `2` 对应 Key 与 Value 两份缓存。
+式中：$L_{\mathrm{lyr}}$ 为 Transformer 层数，$B$ 为并发路数，$n_{\mathrm{kv}}$ 为 GQA 键值头数，$N$ 为缓存总步数，$d_k$ 为单头维度，$b_{\mathrm{elem}}$ 为单元素字节数，常数 `2` 对应 Key 与 Value 两份缓存。
 
 <details><summary>展开参考解答与数值验算</summary>
 
@@ -243,26 +243,26 @@ $$
 - **题型 / 难度**：实时性诊断与排队递推（`T3` 实验）
 - **复现命令**：`.venv/bin/python scripts/omni_lab.py run E01-08 --trace`
 
-**题干**：某流式听觉前端分析窗长 $T_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $T_{\mathrm{hop}} = 10\ \mathrm{ms}$，实测单步计算耗时 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。计算：（1）帧移口径真实 $\mathrm{RTF}_{\mathrm{true}}$ 与 $\mathrm{RTFx}$；（2）误除窗长得到的虚假 $\mathrm{RTF}_{\mathrm{fake}}$ 与低估倍数；（3）持续推流 `60 s` 后的队列积压；再检验若每帧耗时在 `15 ms` 与 `4 ms` 间交替（到达间隔 `10 ms`），前 6 步排队等待序列如何变化。
+**题干**：某流式听觉前端分析窗长 $D_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 10\ \mathrm{ms}$，实测单步计算耗时 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。计算：（1）帧移口径真实 $\mathrm{RTF}_{\mathrm{true}}$ 与 $\mathrm{RTFx}$；（2）误除窗长得到的虚假 $\mathrm{RTF}_{\mathrm{fake}}$ 与低估倍数；（3）持续推流 `60 s` 后的队列积压；再检验若每帧耗时在 `15 ms` 与 `4 ms` 间交替（到达间隔 `10 ms`），前 6 步排队等待序列如何变化。
 
 $$
-\mathrm{RTF}_{\mathrm{true}} = \frac{T_{\mathrm{proc}}}{T_{\mathrm{hop}}}, \qquad
+\mathrm{RTF}_{\mathrm{true}} = \frac{T_{\mathrm{proc}}}{D_{\mathrm{hop}}}, \qquad
 \mathrm{RTFx} = \frac{1}{\mathrm{RTF}_{\mathrm{true}}}, \qquad
 \Delta_{\mathrm{q}}(D) = D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right)
 \tag{S1-5}
 $$
 
-式中：$T_{\mathrm{proc}}$ 为单步实测耗时，$T_{\mathrm{hop}}$ 为每步新推进的帧移时长，$T_{\mathrm{win}}$ 为重叠分析窗长，$D$ 为持续推流总时长，$\Delta_{\mathrm{q}}(D)$ 为累计队列滞后时长。
+式中：$T_{\mathrm{proc}}$ 为单步实测耗时，$D_{\mathrm{hop}}$ 为每步新推进的帧移时长，$D_{\mathrm{win}}$ 为重叠分析窗长，$D$ 为持续推流总时长，$\Delta_{\mathrm{q}}(D)$ 为累计队列滞后时长。
 
 <details><summary>展开参考解答与数值验算</summary>
 
 1. **真实帧移口径**：代入式 `(S1-5)` 得 $\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1.0$，$\mathrm{RTFx} = 10 / 12 \approx \mathbf{0.8333\times}$，系统**无法实时运行**。
-2. **窗长陷阱与低估倍数**：误以窗长作分母得 $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = \mathbf{0.48} < 1.0$，造成“余量充裕”的假象，系统性低估真实负载 $T_{\mathrm{win}} / T_{\mathrm{hop}} = 25 / 10 = \mathbf{2.5\times}$。
+2. **窗长陷阱与低估倍数**：误以窗长作分母得 $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = \mathbf{0.48} < 1.0$，造成“余量充裕”的假象，系统性低估真实负载 $D_{\mathrm{win}} / D_{\mathrm{hop}} = 25 / 10 = \mathbf{2.5\times}$。
 3. **60 秒积压与交替排队递推**：持续推流 `60 s` 累积滞后 $\Delta_{\mathrm{q}}(60) = 60 \times (1.20 - 1) = \mathbf{12.0\ \mathrm{s}}$。对交替耗时 `15 / 4 ms`，按 $Q_{i+1} = \max(0, Q_i + T_{\mathrm{proc},i} - 10)$ 逐拍递推，前 6 步等待序列为 **`[0.0, 5.0, 0.0, 5.0, 0.0, 5.0] ms`**；由于两步均摊耗时 `9.5 ms <= 10 ms`（均摊负载 `0.95 <= 1`），队列保持有界抖动而不发散。
 
 </details>
 
-> **易错提示**：无论分析窗重叠多宽，上游传送带每 `10 ms` 都会送来一个新任务，因此实时性红线只认帧移 $T_{\mathrm{hop}}$；单帧瞬时超过帧移只要均摊负载不超 `1.0` 且缓冲够用仍可稳态有界。
+> **易错提示**：无论分析窗重叠多宽，上游传送带每 `10 ms` 都会送来一个新任务，因此实时性红线只认帧移 $D_{\mathrm{hop}}$；单帧瞬时超过帧移只要均摊负载不超 `1.0` 且缓冲够用仍可稳态有界。
 
 ---
 
@@ -273,15 +273,15 @@ $$
 - **题型 / 难度**：因果延迟核算（`T3` 实验）
 - **复现命令**：`.venv/bin/python scripts/omni_lab.py run E01-09 --trace`
 
-**题干**：某 `12.5 Hz` 流式系统帧移 $T_{\mathrm{hop}} = 80\ \mathrm{ms}$、单步计算耗时 $T_{\mathrm{proc}} = 35\ \mathrm{ms}$、网络与抖动缓冲 $L_{\mathrm{net}} = 60\ \mathrm{ms}$。对比严格因果（$N_{\mathrm{look}} = 0$）与 3 帧右前瞻（$N_{\mathrm{look}} = 3$）的算法延迟、总冷启动 TTFA 及纯前瞻额外开销。
+**题干**：某 `12.5 Hz` 流式系统帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、单步计算耗时 $T_{\mathrm{proc}} = 35\ \mathrm{ms}$、网络与抖动缓冲 $L_{\mathrm{net}} = 60\ \mathrm{ms}$。对比严格因果（$N_{\mathrm{look}} = 0$）与 3 帧右前瞻（$N_{\mathrm{look}} = 3$）的算法延迟、总冷启动 TTFA 及纯前瞻额外开销。
 
 $$
-L_{\mathrm{alg}} = (1 + N_{\mathrm{look}})\, T_{\mathrm{hop}}, \qquad
+L_{\mathrm{alg}} = (1 + N_{\mathrm{look}})\, D_{\mathrm{hop}}, \qquad
 L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}
 \tag{S1-6}
 $$
 
-式中：$N_{\mathrm{look}}$ 为右前瞻未来帧数，$T_{\mathrm{hop}}$ 为单步帧移，$L_{\mathrm{alg}}$ 为收齐所需波形的算法等待延迟，$T_{\mathrm{proc}}$ 为单步推理耗时，$L_{\mathrm{net}}$ 为往返网络与抖动缓冲，$L_{\mathrm{TTFA}}$ 为端到端首包音频延迟。
+式中：$N_{\mathrm{look}}$ 为右前瞻未来帧数，$D_{\mathrm{hop}}$ 为单步帧移，$L_{\mathrm{alg}}$ 为收齐所需波形的算法等待延迟，$T_{\mathrm{proc}}$ 为单步推理耗时，$L_{\mathrm{net}}$ 为往返网络与抖动缓冲，$L_{\mathrm{TTFA}}$ 为端到端首包音频延迟。
 
 <details><summary>展开参考解答与数值验算</summary>
 

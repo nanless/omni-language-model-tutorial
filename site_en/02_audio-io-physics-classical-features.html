@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -91,7 +91,7 @@ window.MathJax = {
 <li><a href="#sec-2-6-2">2.6.2 1D Causal Dilated Convolution Receptive Fields and the Mimi SEANet Ledger</a></li>
 <li><a href="#sec-2-7">2.7 Chapter Summary, Toolchain Map, and Core Exercises</a></li>
 <li><a href="#sec-2-7-1">2.7.1 Five Kernels, Micro-Toys, and Production Incident Map</a></li>
-<li><a href="#sec-2-7-2-2">2.7.2 Core Chapter Exercises (Quick Problem Overview)</a></li>
+<li><a href="#sec-2-7-2">2.7.2 Core Chapter Exercises (Quick Problem Overview)</a></li>
 <li><a href="#h2-references-and-further-reading">References and Further Reading</a></li>
 </ul>
 </li>
@@ -248,9 +248,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -732,18 +732,18 @@ $$</p>
 <blockquote>
 <p><strong>Quick Hand Arithmetic (First-Order AR Check)</strong>: Given autocorrelation $r = [4, 2]$ ($r[0] = 4, r[1] = 2$) at order $p = 1$, <a class="eq-ref" href="#eq-2-15">Equation (2-15)</a> yields $a_1 \cdot 4 = -2$, so $k_1 = a_1 = \mathbf{-0.5}$ and minimum residual energy $E_1 = r[0](1 - k_1^2) = 4 \times (1 - 0.25) = \mathbf{3.0}$. Calling <code>levinson_durbin([4.0, 2.0], order=1)</code> in <code>g05_cepstrum_lpc_mfcc.py</code> matches identically; positive-definite autocorrelation guarantees $\lvert k_m \rvert \lt  1$, keeping all filter poles safely inside the unit circle for stable synthesis.</p>
 </blockquote>
-<p><strong>Orthogonal DCT-II MFCC</strong>: Applying an <strong>orthogonal Type-II Discrete Cosine Transform (DCT-II)</strong> to an $M$-band log-Mel frame $M_{\mathrm{mel}}[b, \ell]$ and retaining the first <code>13</code> low-quefrency terms yields classical <strong>MFCCs</strong>. Always include the piecewise orthonormal scaling factor $\alpha_c$:</p>
+<p><strong>Orthogonal DCT-II MFCC</strong>: Applying an <strong>orthogonal Type-II Discrete Cosine Transform (DCT-II)</strong> to an $M$-band log-Mel frame $M_{\mathrm{mel}}[b, \ell]$ and retaining the first <code>13</code> low-quefrency terms yields classical <strong>MFCCs</strong>. Always include the piecewise orthonormal scaling factor $c_k$:</p>
 <p id="eq-2-16" class="equation-anchor">$$
-\mathrm{MFCC}[c, \ell] = \alpha_c \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi c (2b + 1)}{2M}\right),
+\mathrm{MFCC}[k, \ell] = c_k \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi k (2b + 1)}{2M}\right),
 \qquad
-\alpha_c =
+c_k =
 \begin{cases}
-\sqrt{\dfrac{1}{M}}, & c = 0, \\[8pt]
-\sqrt{\dfrac{2}{M}}, & c = 1, \dots, C - 1
+\sqrt{\dfrac{1}{M}}, & k = 0, \\[8pt]
+\sqrt{\dfrac{2}{M}}, & k = 1, \dots, C - 1
 \end{cases}
 \tag{2-16}
 $$</p>
-<p>Here $M$ is Mel channel count (typically <code>40</code>), $C \le M$ is kept cepstral order (typically <code>13</code>), $b$ indexes Mel bands, $c$ indexes cepstral coefficients, and $\alpha_c$ enforces row orthonormality. Omitting the special $c = 0$ factor $\sqrt{1/M}$ or $\sqrt{2/M}$ breaks $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$ and skews total-energy scaling against higher dimensions. Calling <code>ortho_dct2_matrix(13, 40)</code> in <code>g05_cepstrum_lpc_mfcc.py</code> confirms $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert \lt  10^{-12}$ (float64 machine precision, <code>5 ulp</code>).</p>
+<p>Here $M$ is Mel channel count (typically <code>40</code>), $C \le M$ is kept cepstral order (typically <code>13</code>), $b$ indexes Mel bands, $k$ indexes cepstral coefficients, and $c_k$ enforces row orthonormality. Omitting the special $k = 0$ factor $\sqrt{1/M}$ or $\sqrt{2/M}$ breaks $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$ and skews total-energy scaling against higher dimensions. Calling <code>ortho_dct2_matrix(13, 40)</code> in <code>g05_cepstrum_lpc_mfcc.py</code> confirms $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert \lt  10^{-12}$ (float64 machine precision, <code>5 ulp</code>).</p>
 <p>This also explains why deep neural networks favor <code>80/128-Mel</code> over <code>13</code>-D MFCCs: DCT-II originally decorrelated features for diagonal-covariance GMMs, but mixing all bands into global cosines destroys local frequency translation equivariance needed by 2D convolutions and drops fine high-frequency cues—though orthogonal MFCCs remain crisp and efficient for ultra-lightweight edge models.</p>
 <h3 id="sec-2-5-2">2.5.2 YIN Pitch ($f_0$) Estimation and the Cumulative Mean Normalized Difference Function (<code>G04</code>)</h3>
 <p>Mandarin lexical tones (<em>mā, má, mǎ, mà</em>), Chapter 1's sarcasm contrast (<code>303 Hz</code> vs. <code>139 Hz</code>), and TTS prosody evaluation all rely on accurate fundamental frequency $f_0$. Across this book, continuous flow-matching time is reserved for $\tau \in [0, 1]$, so discrete sample lag in pitch search is denoted <strong>$k_{\mathrm{lag}}$</strong> to prevent symbol collision.</p>
@@ -890,8 +890,7 @@ $$</p>
 </table></div>
 <figure id="fig-88" class="book-figure"><a class="figure-original" href="../figures_en/fig88_concept_gate_roadmap.png" title="Open full-size figure"><img loading="lazy" alt="Figure 88: Nine-volume hardcover learning roadmap and Thinker-First main track" src="../figures_en/fig88_concept_gate_roadmap.png" /></a><figcaption>Figure 88: Nine-volume hardcover learning roadmap and Thinker-First main track</figcaption></figure>
 <p><a class="fig-ref" href="#fig-88">Figure 88</a> places this acoustic front-end chapter within the nine-volume layout and charts three reader tracks—foundational learners, algorithm researchers, and real-time voice engineers—into perception, the Thinker backbone, duplex systems, and hands-on workshops.</p>
-<p><a id="sec-2-7-2"></a></p>
-<h3 id="sec-2-7-2-2">2.7.2 Core Chapter Exercises (Quick Problem Overview)</h3>
+<h3 id="sec-2-7-2">2.7.2 Core Chapter Exercises (Quick Problem Overview)</h3>
 <p>Verify any kernel directly from the repository root via <code>.venv/bin/python -c "from codes.kernels import g01_stft_cola_ola as g; print(g.run_demo())"</code> (swapping <code>g01..g05</code>), and run the micro-toys via <code>.venv/bin/python scripts/omni_lab.py toy 01</code> and <code>toy 03</code>. Work through these six core exercises first (complete step-by-step solutions appear in the companion exercise workbook):</p>
 <p><a id="q-e02-01"></a></p>
 <ol>
@@ -915,7 +914,7 @@ $$</p>
 </ol>
 <p><a id="q-e02-06"></a></p>
 <ol start="6">
-<li><strong>Core Problem 6 (<code>G04</code>/<code>G05</code> Elective Synthesis and Causal Receptive Field)</strong>: Solve Levinson–Durbin by hand for $r = [4, 2]$ ($a_1, k_1, E_1$), write the orthonormal DCT-II factor $\alpha_c$ and check <code>13 × 40</code> orthonormality, hand-compute YIN $d[k_{\mathrm{lag}}]$ and CMNDF $d'[k_{\mathrm{lag}}]$ on a period-<code>4</code> square wave, and verify <code>wav2vec 2.0</code>'s stride <code>320</code> and <code>400</code>-sample receptive field via <a class="eq-ref" href="#eq-2-21">Equation (2-21)</a>.</li>
+<li><strong>Core Problem 6 (<code>G04</code>/<code>G05</code> Elective Synthesis and Causal Receptive Field)</strong>: Solve Levinson–Durbin by hand for $r = [4, 2]$ ($a_1, k_1, E_1$), write the orthonormal DCT-II factor $c_k$ and check <code>13 × 40</code> orthonormality, hand-compute YIN $d[k_{\mathrm{lag}}]$ and CMNDF $d'[k_{\mathrm{lag}}]$ on a period-<code>4</code> square wave, and verify <code>wav2vec 2.0</code>'s stride <code>320</code> and <code>400</code>-sample receptive field via <a class="eq-ref" href="#eq-2-21">Equation (2-21)</a>.</li>
 </ol>
 <hr />
 <h2 id="h2-references-and-further-reading">References and Further Reading</h2>
@@ -937,7 +936,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

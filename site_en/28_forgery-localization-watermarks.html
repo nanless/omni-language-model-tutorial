@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -240,9 +240,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -794,6 +794,31 @@ $$</p>
 \tag{28-13}
 $$</p>
 <p>Here, $t_i \lt  t_j \lt  t_k$ denote original timestamps of three local spectral energy peaks, $s > 0$ is the pitch-preserving tempo scale factor, $t'_i, t'_j, t'_k$ are stretched timestamps, and $\rho_{ijk}$ denotes the strictly speed-invariant fingerprint feature. A <strong>10-second mental check</strong>: three peaks at <code>1.0 / 2.0 / 5.0 s</code> accelerated <code>1.35×</code> move to <code>1.35 / 2.70 / 6.75 s</code>, breaking every absolute delta—yet their log-ratio stays locked at $\ln(5.40 / 1.35) = \ln 4 \approx \mathbf{1.39}$. In <code>codes/chapters/ch17/</code> (<code>E16-12</code>), <code>PeakNetFP</code> holds <strong><code>100%</code></strong> Top-1 accuracy across <code>0.75×</code>, <code>1.00×</code>, and <code>1.35×</code>.</p>
+<p>Copyright lookup and dataset decontamination frequently encounter foreground speech layered over background music accompaniment. The two bundled clips below from the same <code>rb_t10</code> shared-gain group (<code>export_gain = 0.820353</code>) let you audition a <code>+3 dB</code> vocal-plus-piano mixture against its sample-aligned isolated accompaniment stem to check how vocal masking and separation leakage affect passive fingerprint retrieval:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Bundled Copyright Mixture &amp; Stem Pair / Duration / Shared Gain / RMS)"><table>
+<thead>
+<tr>
+<th scope="col">Bundled Copyright Mixture &amp; Stem Pair</th>
+<th scope="col">Duration / Shared Gain / RMS</th>
+<th scope="col">Acoustic Construction &amp; Fingerprinting Takeaway</th>
+<th scope="col">Source License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t10_06_music_vocal_mixture.ogg"><code>rb_t10_06_music_vocal_mixture.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t10_06_music_vocal_mixture.ogg" src="../assets/audio/real_bench/part2/rb_t10_06_music_vocal_mixture.ogg">Use the OGG audio link above to download.</audio></td>
+<td><code>4.01 s</code> / <code>0.820353</code> / <code>-17.53 dBFS</code></td>
+<td><strong>Real female vocal + Bach piano mixture (<code>+3 dB</code>)</strong>: foreground speech masks accompaniment spectral peaks during raw fingerprinting</td>
+<td>LibriVox PDM 1.0 + Bach CC0</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t10_07_music_vocal_isolated_stem.ogg"><code>rb_t10_07_music_vocal_isolated_stem.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t10_07_music_vocal_isolated_stem.ogg" src="../assets/audio/real_bench/part2/rb_t10_07_music_vocal_isolated_stem.ogg">Use the OGG audio link above to download.</audio></td>
+<td><code>4.01 s</code> / <code>0.820353</code> / <code>-21.33 dBFS</code></td>
+<td><strong>Sample-aligned isolated piano stem</strong>: shared-gain ground truth for auditing residual vocal leakage and catalog-matching stability</td>
+<td>Bach CC0 (Open Well-Tempered Clavier)</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-28-2-4">28.2.4 Hands-On Exploration in Interactive Workbench <code>Sim-13</code></h3>
 <p>Expand the embedded offline math-kernel micro-simulator <strong>Sim-13</strong> (<code>?embed=1&amp;lang=en</code>) below. Its calculations match our Python kernels numerically and include an Audio Pack v2 real-speech listening strip at the bottom (clean Mandarin baseline, <code>+5 dB</code> noisy cafe stress clip, and clean English baseline):</p>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim13_watermark_privacy.html?embed=1&amp;lang=en&lang=en" data-sim-title="Sim-13 · 3-Gen Audio Watermark BER, McAdams Pole Warping &amp; 2026-12-25 Compliance Workbench">
@@ -825,7 +850,7 @@ $$</p>
 <figure id="fig-svg_ch16_watermark_generations" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch16_watermark_generations.svg" title="Open full-size figure"><img alt="Figure 28-8 (28-SVG-4): Three-generation codec-resilient watermark evolution, McAdams pole warping, and cross-jurisdictional compliance mapping" src="../figures_en/svg/svg_ch16_watermark_generations.svg" /></a><figcaption>Figure 28-8 (28-SVG-4): Three-generation codec-resilient watermark evolution, McAdams pole warping, and cross-jurisdictional compliance mapping</figcaption></figure>
 <p><em>Figure 28-8 (28-SVG-4) connects three-generation watermarking and voiceprint anonymization directly to global statutory obligations—pairing codec-resilient latent watermarks and <code>C2PA 2.5</code> for dual disclosure and public verification, and per-session anonymization for biometric privacy.</em></p>
 <p>The table below summarizes all seven global audio AI statutes verified as of <code>2026-12-25</code> (strictly 6 columns, synchronized with the live dashboard at <code>ecosystem.html#tab-license</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (ID / Jurisdiction)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (ID / Jurisdiction)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -914,7 +939,7 @@ $$</p>
 <figure id="fig-135" class="book-figure"><a class="figure-original" href="../figures_en/fig135_concept_latent_watermark_compliance.png" title="Open full-size figure"><img loading="lazy" alt="Figure 28-9 (Fig. 135): Post-hoc waveform washout under neural codecs versus latent and token-native watermark survival mapped to seven global regulations" src="../figures_en/fig135_concept_latent_watermark_compliance.png" /></a><figcaption>Figure 28-9 (Fig. 135): Post-hoc waveform washout under neural codecs versus latent and token-native watermark survival mapped to seven global regulations</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-135">Figure 28-9</a> (<a class="fig-ref" href="#fig-135">Fig. 135</a>) aligns codec-resilient watermarking directly with global statutory duties: under neural-codec washout and <code>CA SB 1000</code>'s all-scale public-detector mandate, only an integrated stack of codec-resilient watermarking, <code>C2PA 2.5</code>, and free public verification clears automated release gates.</em></p>
 <p>Finally, use this <strong>three-tier plain-text open-source commercial license audit table</strong> (full <code>L01–L29</code> four-layer audit ledger in <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3"><code>HB-06 §3.3</code></a>) to prevent license contagion at training and integration time:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (License Tier Tag / Core Audit Criteria (Four-Layer Check: Code / Weights / Data / Dependencies))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (License Tier Tag / Core Audit Criteria (Four-Layer Check: Code / Weights / Data / Dependencies))"><table>
 <thead>
 <tr>
 <th scope="col">License Tier Tag</th>
@@ -943,7 +968,7 @@ $$</p>
 <hr />
 <h2 id="sec-28-4">28.4 Chapter Failure Boundaries, Workshop 4 Offline Gate, and Exercises</h2>
 <h3 id="sec-28-4-1">28.4.1 Falsifiable Failure Boundaries for Anti-Spoofing, Watermarks, Anonymization, and Compliance</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Defense or Algorithm Module / One-Sentence Falsifiable Failure Boundary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Defense or Algorithm Module / One-Sentence Falsifiable Failure Boundary)"><table>
 <thead>
 <tr>
 <th scope="col">Defense or Algorithm Module</th>
@@ -1050,7 +1075,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="27_audio-llm-safety-guardrails.html">← Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

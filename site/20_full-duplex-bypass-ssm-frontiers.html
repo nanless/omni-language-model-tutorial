@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -243,9 +243,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -328,9 +328,9 @@ def on_audio_chunk(chunk_pcm, active_buf, listen_buf, session):
 <p>第一根骨头是<strong>词表内置免唤醒状态词</strong>。<code>VITA-1.5</code> 在标准文本词表里扩充了三枚专用控制符：<strong><code>&lt;1&gt;</code></strong> 标记当前音频为面向助手的有效人类查询、<strong><code>&lt;2&gt;</code></strong> 标记当前音频为环境杂音或旁人闲聊（模型直接保持静默忽略，从而在常开麦场景下彻底省去“嘿 Siri”类唤醒词）、<strong><code>&lt;end&gt;</code></strong> 标记单轮回复完整闭合。</p>
 <p>第二根骨头是<strong>双实例热切换（Instance A 播报 ∥ Instance B 监听）</strong>。如图 20-2 中行所示，推理集群同时常驻两份共享权重的模型上下文实例。当实例 A 正在流式向用户播报答复时，实例 B 在后台持续接收最新麦克风音频块：若 B 吐出 <code>&lt;2&gt;</code>，判定为电视背景声或咳嗽，完全不打扰 A 续播；一旦 B 吐出 <code>&lt;1&gt;</code>，调度器立刻掐断 A 的播报流，将 A 截至实际已播毫秒数 <code>played_ms</code> 的对话历史同步写入 B，瞬间由 B 接管生成新答复，随后 A 与 B 互换“听/说”角色。这套机制的代价与切换延迟可以一目了然地算清：</p>
 <p id="eq-20-2" class="equation-anchor">$$
-M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,M_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
+M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,\mathrm{VRAM}_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
 $$</p>
-<p>式中，$M_{\mathrm{weight}}$ 为单份共享模型权重显存（同一推理进程内双实例可共享只读权重），$2\,M_{\mathrm{KV}}(T)$ 为两份并发活跃上下文占用的双倍 KV Cache 显存（若部署为独立进程则权重亦翻倍），$\Delta_{\mathrm{swap}}$ 为打断热切换总耗时，由实例 B 判定 <code>&lt;1&gt;</code> 的耗时 $t_{\mathrm{cls}}$、已播历史同步耗时 $t_{\mathrm{sync}}$ 与实例 B 首音延迟 $t_{\mathrm{TTFA}}^{(B)}$ 组成。</p>
+<p>式中，$M_{\mathrm{weight}}$ 为单份共享模型权重显存（同一推理进程内双实例可共享只读权重），$2\,\mathrm{VRAM}_{\mathrm{KV}}(T)$ 为两份并发活跃上下文占用的双倍 KV Cache 显存（若部署为独立进程则权重亦翻倍），$\Delta_{\mathrm{swap}}$ 为打断热切换总耗时，由实例 B 判定 <code>&lt;1&gt;</code> 的耗时 $t_{\mathrm{cls}}$、已播历史同步耗时 $t_{\mathrm{sync}}$ 与实例 B 首音延迟 $t_{\mathrm{TTFA}}^{(B)}$ 组成。</p>
 <p><strong>可证伪失效边界</strong>：<code>VITA-1.5</code> 几乎零改造就能把一套强视听理解模型升级为免唤醒全双工交互系统，但双并发 KV（乃至双进程权重）使单卡并发密度直接折半，且串行分类加历史重同步使其端到端打断切换通常落在 <strong><code>~1.0–1.5 s</code></strong> 区间，在快节奏电话抢拍上远慢于原生 <code>80 ms</code> 双流。</p>
 <h3 id="sec-20-1-3">20.1.3 <code>FlexDuo</code>：可插拔 <code>120 ms</code> 滑窗与选择性听觉 <code>Idle</code> 缓冲态</h3>
 <blockquote>
@@ -921,7 +921,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="19_full-duplex-parallel-tdm-continuous.html">← 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a><a href="21_voice-agents-frameworks-edge-cases.html">第 21 章 · 实时语音智能体架构、生产边界与系统选型 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

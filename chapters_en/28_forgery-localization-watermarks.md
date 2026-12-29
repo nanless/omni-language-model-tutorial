@@ -357,6 +357,13 @@ $$
 
 Here, $t_i < t_j < t_k$ denote original timestamps of three local spectral energy peaks, $s > 0$ is the pitch-preserving tempo scale factor, $t'_i, t'_j, t'_k$ are stretched timestamps, and $\rho_{ijk}$ denotes the strictly speed-invariant fingerprint feature. A **10-second mental check**: three peaks at `1.0 / 2.0 / 5.0 s` accelerated `1.35×` move to `1.35 / 2.70 / 6.75 s`, breaking every absolute delta—yet their log-ratio stays locked at $\ln(5.40 / 1.35) = \ln 4 \approx \mathbf{1.39}$. In `codes/chapters/ch17/` (`E16-12`), `PeakNetFP` holds **`100%`** Top-1 accuracy across `0.75×`, `1.00×`, and `1.35×`.
 
+Copyright lookup and dataset decontamination frequently encounter foreground speech layered over background music accompaniment. The two bundled clips below from the same `rb_t10` shared-gain group (`export_gain = 0.820353`) let you audition a `+3 dB` vocal-plus-piano mixture against its sample-aligned isolated accompaniment stem to check how vocal masking and separation leakage affect passive fingerprint retrieval:
+
+| Bundled Copyright Mixture & Stem Pair | Duration / Shared Gain / RMS | Acoustic Construction & Fingerprinting Takeaway | Source License |
+|---|---|---|---|
+| [`rb_t10_06_music_vocal_mixture.ogg`](../assets/audio/real_bench/part2/rb_t10_06_music_vocal_mixture.ogg) | `4.01 s` / `0.820353` / `-17.53 dBFS` | **Real female vocal + Bach piano mixture (`+3 dB`)**: foreground speech masks accompaniment spectral peaks during raw fingerprinting | LibriVox PDM 1.0 + Bach CC0 |
+| [`rb_t10_07_music_vocal_isolated_stem.ogg`](../assets/audio/real_bench/part2/rb_t10_07_music_vocal_isolated_stem.ogg) | `4.01 s` / `0.820353` / `-21.33 dBFS` | **Sample-aligned isolated piano stem**: shared-gain ground truth for auditing residual vocal leakage and catalog-matching stability | Bach CC0 (Open Well-Tempered Clavier) |
+
 <a name="sec-28-2-4"></a>
 
 ### 28.2.4 Hands-On Exploration in Interactive Workbench `Sim-13`

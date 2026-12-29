@@ -7668,6 +7668,34 @@ def update_pdf_manifest_entry(
     ]
 
     mode_val = pdf_delivery_mode(manifest) if isinstance(manifest, dict) else "local"
+    v3_cfg = v3_architecture(manifest) if isinstance(manifest, dict) else {}
+    release_tag = (
+        str(
+            (v3_cfg.get("pdf_release_tag") if isinstance(v3_cfg, dict) else None)
+            or (manifest.get("pdf_release_tag") if isinstance(manifest, dict) else None)
+            or "v3.0.0"
+        ).strip()
+        or "v3.0.0"
+    )
+    active_vol_order = {
+        vkey: idx
+        for idx, vkey in enumerate(active_or_default_volume_keys(manifest))
+    }
+
+    def _volume_sort_index(entry: dict[str, Any]) -> int:
+        raw_idx = entry.get("volume_index")
+        if raw_idx is not None:
+            try:
+                return int(raw_idx)
+            except (TypeError, ValueError):
+                pass
+        vol_key = str(entry.get("volume") or "")
+        if vol_key in active_vol_order:
+            return active_vol_order[vol_key]
+        m_num = re.search(r"vol(\d+)", str(entry.get("slug") or vol_key or entry.get("id") or ""))
+        if m_num:
+            return int(m_num.group(1))
+        return 99
 
     def _upsert(entry_id: str, target_path: Path, role: str) -> None:
         existing_match = next(
@@ -7691,12 +7719,14 @@ def update_pdf_manifest_entry(
             "build_date": identity.build_date,
             "creator": creator_tool,
         }
+        canonical_release_url = f"{REPO_HOME_URL}/releases/download/{release_tag}/{target_path.name}"
         if isinstance(existing_match, dict):
             for url_key in ("release_url", "download_url", "url"):
-                if existing_match.get(url_key):
-                    record[url_key] = existing_match[url_key]
+                prev_url = existing_match.get(url_key)
+                if prev_url and "/releases/latest/download/" not in str(prev_url):
+                    record[url_key] = prev_url
         if mode_val == "release-manifest" and not any(record.get(k) for k in ("release_url", "download_url", "url")):
-            record["release_url"] = f"{REPO_HOME_URL}/releases/latest/download/{target_path.name}"
+            record["release_url"] = canonical_release_url
         for idx, cur in enumerate(volumes_list):
             if cur.get("id") == entry_id or cur.get("file") == target_path.name:
                 volumes_list[idx] = record
@@ -7706,6 +7736,14 @@ def update_pdf_manifest_entry(
     _upsert(f"{lang_code}-{vol_slug}", pdf_path, "volume")
     if sync_default_path is not None and sync_default_path.is_file():
         _upsert(f"{lang_code}-default", sync_default_path, "compat_default")
+
+    volumes_list.sort(
+        key=lambda v: (
+            _volume_sort_index(v),
+            0 if v.get("lang") == "zh" else 1,
+            str(v.get("id", "")),
+        )
+    )
 
     edition_val = "3.0" if is_v3_active(manifest) else str(existing.get("edition") or "2.1.0-baseline")
     payload = {
@@ -7725,6 +7763,7 @@ def update_pdf_manifest_entry(
         tmp_path = Path(tmp_f.name)
     try:
         tmp_path.write_text(serialized, encoding="utf-8")
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, manifest_file)
     finally:
         tmp_path.unlink(missing_ok=True)

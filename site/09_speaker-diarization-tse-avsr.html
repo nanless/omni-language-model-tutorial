@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -804,6 +804,61 @@ $$</p>
 <ol start="3">
 <li><strong>单列非目标说话人拒识测试集并叠加静音门控</strong>：评测不宜只看重叠 <code>SI-SDRi</code>，必须考核目标静默段残余抑制比（<code>&gt; 25～35 dB</code>）与 ASR 零误唤醒。15 秒整数心算：2 通道特征目标与干扰幅值均为 <code>10</code>，开口时 FiLM 施 $1+\boldsymbol{\gamma}=[2,0]$ 得目标 <code>20</code>、干扰 <code>0</code>；闭嘴时即便分离器泄漏幅值 <code>2</code>（仅抑 <code>14 dB</code>），叠加平滑闭嘴门控 $g_{\mathrm{gate}}=0.05$ 后残余立压至 <code>0.1</code>，达成 <strong><code>40 dB</code></strong> 深度抑制，彻底杜绝幻觉。在流式工程部署中，块因果 UDiT 还需把延迟预算拆成固定块长与严格因果提交契约（每步仅提交已完成因果注意力计算的帧，历史块 KV 缓存只读复用不回改），并在多麦硬件上遵循“先空域波束初筛、后声纹 PSE 提纯”的级联秩序，避免单通道网络硬扛强远场混响。</li>
 </ol>
+<p><strong>目标说话人提取与跨风格声纹真实基准听诊台（<code>rb_t9</code> 共 7 段，统一共享导出增益 <code>0.591107</code>，Public Domain Mark 1.0）</strong>。试听前请先调低音量，在完全一致的响度标尺下逐段比对注册声纹、双人/三人鸡尾酒会混音、纯净目标真值、长窗边界切换与跨风格英文说话人对照：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（音频编号与直链 / 时长）"><table>
+<thead>
+<tr>
+<th scope="col">音频编号与直链</th>
+<th scope="col" style="text-align: right;">时长</th>
+<th scope="col">真实声学与说话人条件</th>
+<th scope="col">分离与声纹听辨焦点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_01_tse_enroll_target_zh.ogg">rb_t9_01_tse_enroll_target_zh.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_01_tse_enroll_target_zh.ogg" src="../assets/audio/real_bench/part2/rb_t9_01_tse_enroll_target_zh.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>3.61 s</code></td>
+<td>TSE 三联对照①：目标中文女声注册参考声纹</td>
+<td>锚定纯净目标说话人音色与基频特征</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_02_tse_mixture_2spk_0db.ogg">rb_t9_02_tse_mixture_2spk_0db.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_02_tse_mixture_2spk_0db.ogg" src="../assets/audio/real_bench/part2/rb_t9_02_tse_mixture_2spk_0db.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.01 s</code></td>
+<td>TSE 三联对照②：<code>0 dB SIR</code> 双人重叠混音</td>
+<td>目标女声与干扰男声等能量线性叠加</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_03_tse_clean_target_gt.ogg">rb_t9_03_tse_clean_target_gt.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_03_tse_clean_target_gt.ogg" src="../assets/audio/real_bench/part2/rb_t9_03_tse_clean_target_gt.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.01 s</code></td>
+<td>TSE 三联对照③：严格样本对齐纯净目标真值</td>
+<td>与 <code>rb_t9_02</code> 同相位对齐，作直听与 <code>SI-SDR</code> 参考</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_04_tse_mixture_3spk_cafe.ogg">rb_t9_04_tse_mixture_3spk_cafe.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_04_tse_mixture_3spk_cafe.ogg" src="../assets/audio/real_bench/part2/rb_t9_04_tse_mixture_3spk_cafe.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.01 s</code></td>
+<td>TSE 极限混音：三人鸡尾酒会加咖啡馆底噪</td>
+<td>目标女声叠两路干扰（<code>+2/+4 dB SIR</code>）与 <code>+12 dB</code> 餐厅噪</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_05_long_window_boundary_6s.ogg">rb_t9_05_long_window_boundary_6s.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_05_long_window_boundary_6s.ogg" src="../assets/audio/real_bench/part2/rb_t9_05_long_window_boundary_6s.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>6.41 s</code></td>
+<td>长窗边界切片：<code>6.4 s</code> 流在 <code>4.4 s</code> 切换说话人</td>
+<td>检验流式分块长窗跨边界追踪与防粘连能力</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_06_cross_accent_en_speaker_a.ogg">rb_t9_06_cross_accent_en_speaker_a.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_06_cross_accent_en_speaker_a.ogg" src="../assets/audio/real_bench/part2/rb_t9_06_cross_accent_en_speaker_a.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.20 s</code></td>
+<td>跨风格英文说话人 A：低沉古典英式朗读（~$122\ \mathrm{Hz}$）</td>
+<td>规整吐字与低基频声纹参照 A</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_07_cross_accent_en_speaker_b.ogg">rb_t9_07_cross_accent_en_speaker_b.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_07_cross_accent_en_speaker_b.ogg" src="../assets/audio/real_bench/part2/rb_t9_07_cross_accent_en_speaker_b.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.65 s</code></td>
+<td>跨风格英文说话人 B：自然停顿美式演说口语</td>
+<td>含换气与节奏抑扬，配对检验跨口音/跨风格鲁棒性</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-9-3-3">9.3.3 零声纹视觉引导 <code>AV-TSE</code>：25 fps 时钟网格与四态闭嘴门控</h3>
 <p>陌生访客来不及提前录声纹、同性别近音色并排易串台时，带摄像头的端侧设备转向<strong>零声纹视觉引导 <code>AV-TSE</code></strong>（开创工作见 <code>Looking to Listen</code>，<code>arXiv:1804.03619</code>）。构建严格因果视听流的首要基石是 <strong><code>25 fps</code> 零分数相位漂移时钟网格</strong>：</p>
 <p id="eq-9-13" class="equation-anchor">$$
@@ -813,7 +868,7 @@ K_{\mathrm{stft}} = \frac{100\ \mathrm{Hz}}{25\ \mathrm{fps}} = 4\ \mathrm{STFT\
 $$</p>
 <p>其中 $T_v$ 为单视频帧时长，$N_{\mathrm{samp}}$ 为每视频帧严格对应的 <code>16 kHz</code> 音频样点数，$K_{\mathrm{stft}}$ 为 <code>10 ms</code> 帧移 STFT 对齐倍率。对比 <code>30 fps</code> 产生的 <code>533.33...</code> 非整数样点抖动，<code>25 fps</code> 构成了零累积漂移的精确整数时钟树。</p>
 <p>纯 CPU 端侧因果前端组合 <strong><code>SCRFD</code></strong>（毫秒级人脸与唇部关键点定位）、<strong>因果 <code>LR-ASD</code></strong>（40 ms 步进主动说话人检测概率 $p_{\mathrm{asd}}$）与低延迟神经 VAD（输出语音活动概率 $p_{\mathrm{vad}}$，过滤无声咀嚼），共同驱动<strong>双级四态闭嘴静音门控状态机</strong>。需要特别标清合规红线：开源研究原型常采用 <strong><code>TEN-VAD</code></strong>，但其附带 <strong><code>L08</code> 非 OSI 附加限制（明确禁止终端设备部署与禁止与声网竞争）</strong>；面向商用端侧平板、车载或嵌入式硬件量产出货时，VAD 节点<strong>必须替换为 <code>Silero VAD</code>（MIT）或 <code>FireRedVAD</code>（Apache-2.0）</strong>。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（状态节点 / 触发转移条件）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（状态节点 / 触发转移条件）"><table>
 <thead>
 <tr>
 <th scope="col">状态节点</th>
@@ -867,7 +922,7 @@ $$</p>
 <p>当环境落入 <code>0 dB</code> 甚至 <code>-5 dB</code> 嘈杂人声，或用户在安静场合气声窃窃私语（基频 $f_0 = 0$）时，单靠麦克风频谱已难以完整解码语音。将 <code>25 fps</code> 唇部视觉信息直接融合进识别解码器——<strong>音视频语音识别（AVSR）</strong>——由此成为抗噪终极防线。</p>
 <h3 id="sec-9-4-1">9.4.1 视位同口型天花板与 25 fps 唇部诊断标本</h3>
 <p>纯视觉唇读为何永远无法取代声音？根源在构音解剖学的<strong>视位（Viseme）多对一折叠</strong>：摄像头只能拍到外部嘴唇开合与下颌轮廓，完全看不见藏在喉部的声带清浊振动与口腔后部的软腭鼻腔开合（经典深度唇读研究见 <code>arXiv:1806.06053</code>）。下表列出英汉语音中最典型的三组同口型混淆族，直观解释视觉信息的物理上限：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（构音部位类别 / 视觉唇形特征（摄像头可见））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（构音部位类别 / 视觉唇形特征（摄像头可见））"><table>
 <thead>
 <tr>
 <th scope="col">构音部位类别</th>
@@ -907,7 +962,7 @@ $$</p>
 $$</p>
 <p>其中 $\gamma_0, \beta_{\mathrm{snr}}$ 为恶化曲线中点与斜率。代入 $p_{a0}=0.03, p_{\mathrm{vis}}=0.36, \gamma_0=-2\ \mathrm{dB}, \beta_{\mathrm{snr}}=0.30$：极噪下纯唇读卡死在 <code>36%</code> 同口型天花板，但在强噪中声学恰保留低频清浊线索、视觉恰看清唇齿开合——<strong>误差正交互补</strong>，在 $e^*=0.20$ 处凭空换回 $\mathbf{+5.36\ \mathrm{dB}}$ 等效信噪比增益，足以在 <code>0 dB</code> Babble 下救回逾半数 WER。</p>
 <p>核查仓库真实标本 <a href="../assets/annotations/specimens/20_avsr_25fps_lip_roi.json"><code>assets/annotations/specimens/20_avsr_25fps_lip_roi.json</code></a> 中的三条极端工况诊断记录，可直观检验融合收益与防劫持红线：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（标本编号与工况 / 声学与同步状态）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（标本编号与工况 / 声学与同步状态）"><table>
 <thead>
 <tr>
 <th scope="col">标本编号与工况</th>
@@ -966,7 +1021,7 @@ $$</p>
 <p><strong>四代 <code>MMS-LLaMA</code>（Yeo et al., ACL 2025）</strong>直面大语言模型接入的序列膨胀痛点：常规 <code>25～50 Hz</code> 视听流每分钟耗掉数千个多模态输入单元，既挤占 LLM 上下文又拖慢首字延迟。<code>MMS-LLaMA</code> 依据人类口语每秒仅发出约 3～5 个音节的物理信息率，设计了<strong>多模态语音信息率自适应压缩器</strong>，动态合并相邻稳态冗余帧，将联合视听流压低至惊人的 <strong><code>3.5 tok/s</code></strong>（较 <code>50 Hz</code> 压缩 <strong><code>14.3×</code></strong>，较 <code>25 Hz</code> 压缩 <strong><code>7.1×</code></strong>），再投影送入 LLM，以近纯文本算力预算打通强噪唇读与长上下文推理。中文与远场车载场景可配合 <code>MISP 2022</code>（<code>arXiv:2303.06326</code>）与 <code>AISHELL-5</code>（<code>arXiv:2505.23036</code>）完成双模态回归测试。</p>
 <figure id="fig-svg_v3_v1_13_avsr_lip_fusion" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v1_13_avsr_lip_fusion.svg" title="点击查看原尺寸图"><img alt="图 9-SVG-3：四代 AVSR 音视频唇读抗噪融合演化全景——AV-HuBERT、Auto-AVSR、Whisper-Flamingo 与 MMS-LLaMA" src="../figures/svg/svg_v3_v1_13_avsr_lip_fusion.svg" /></a><figcaption>图 9-SVG-3：四代 AVSR 音视频唇读抗噪融合演化全景——AV-HuBERT、Auto-AVSR、Whisper-Flamingo 与 MMS-LLaMA</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-svg_v3_v1_13_avsr_lip_fusion">图 9-SVG-3</a> 串联四代 AVSR 接口演进：以 <code>25 fps</code>（<code>640</code> 样点/帧）为统一底座，经自监督掩码预测、伪标规模化与零初始化 $\tanh(\alpha_g)$ 门控，走向 <code>3.5 tok/s</code> 极低帧率 LLM 桥接。</em></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（AVSR 代际与代表 / 核心范式）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（AVSR 代际与代表 / 核心范式）"><table>
 <thead>
 <tr>
 <th scope="col">AVSR 代际与代表</th>
@@ -1018,7 +1073,7 @@ $$</p>
         └─ 直播多麦 / AI 教学平板         ──▶ 零声纹 AV-TSE（SCRFD + LR-ASD + Silero VAD / FireRedVAD 商用洁净四态门控 [1.5 s / -40 dB]；研究原链 TEN-VAD 受 L08 限禁端侧）
                                               └─ 同秒重叠抢话 ──▶ 串联因果 TF-GridNet / MossFormer2 分离层
 </code></pre>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（业务场景 / 推荐主干技术栈）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（业务场景 / 推荐主干技术栈）"><table>
 <thead>
 <tr>
 <th scope="col">业务场景</th>
@@ -1056,7 +1111,7 @@ $$</p>
 </table></div>
 <p>在多模块串联投产前，还应逐项核查四条跨层工程守则：第一，严格核对四层许可边界，把代码开源、预训练权重与附加限制条款分开审计——<code>Streaming Sortformer v2/v2.1</code>、<code>ReDimNet2</code>、<code>Silero VAD</code>（MIT）与 <code>FireRedVAD</code>（Apache-2.0）商用洁净，<code>DiariZen</code> 部分 2026 权重与 <code>MossFormer2</code> 原图含非商条款，而 <strong><code>TEN-VAD</code> 附带 <code>L08</code> 非 OSI 附加限制，明确禁止终端设备部署与禁止与声网竞争</strong>，商用平板或硬件量产必须替换为 <code>Silero VAD</code> 或 <code>FireRedVAD</code>；第二，流式吞吐验收一律按<strong>新增帧移时长</strong>归一化计算实时率 <code>RTF</code> 并记录硬件 SKU 与并发路数，避免把批处理离线吞吐误报为流式单路时延；第三，前端阵列、PSE 与 AVSR 级联时须核算累计缓冲延迟，确保端到端音画偏移始终落于人类与模型容忍窗内；第四，凡发生麦克风型号更换、房间部署迁移或编解码码率调整，必须立刻在独立 <code>dev</code> 集上重新校准 <code>AS-Norm</code> 队列与 <code>actDCF</code> 阈值，防止静默性能漂移。</p>
 <h3 id="sec-9-5-2">9.5.2 全章核心机制失效边界总表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（核心机制 / 一句话可证伪失效边界）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（核心机制 / 一句话可证伪失效边界）"><table>
 <thead>
 <tr>
 <th scope="col">核心机制</th>
@@ -1182,7 +1237,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_asr-engineering-alignment-and-st.html">← 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a><a href="10_general-audio-sed-music-lalm.html">第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

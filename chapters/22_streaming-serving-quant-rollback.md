@@ -226,7 +226,7 @@ $$
 | `G30` 实跑核验项 | 测试配置 | 实测精确结果 | 工程门禁结论 |
 |---|---|---|---|
 | **纯整数 `30` 心算对拍** | `s=[0, ln2, 0, ln4], v=[10,20,30,40], block_size=2` | 输出 **`30.0`**，绝对误差 **`0.0`** | 与全局手算严格一致 |
-| **2D 分块 Flash vs 全量参考** | `(N_q=24, N_k=32, d_k=16, d_v=16)`，`block_q=6, block_k=7` | 最大绝对误差 **`4.996e-16`**（`< 1e-12`） | 达到双精度机器极限等价 |
+| **2D 分块 Flash vs 全量参考** | `(N_q=24, N_k=32, d_k=16, d_v=16)`，`block_q=6, block_k=7` | 最大绝对误差 $< 10^{-12}$（双精度浮点机器精度，约 `2 ulp`） | 达到双精度机器极限等价 |
 | **全 `-inf` 掩码行防护** | 第 0 行整行置 `-np.inf`，第 1..23 行因果掩码 | 第 0 行范数 **`0.0`**，`NaN = 0`，`Inf = 0` | 零 `RuntimeWarning`，免疫空窗崩塌 |
 
 <a name="sec-22-3-2"></a>
@@ -336,11 +336,11 @@ $$
 \begin{aligned}
 \widehat{\mathbf{X}}_{\mathrm{sym}} &= \Delta_{\mathrm{sym}}\,\mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{sym}}} \right\rceil, -q_{\max}, q_{\max}\right), \qquad
 \widehat{\mathbf{X}}_{\mathrm{asym}} = \Delta_{\mathrm{asym}}\!\left[\mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{asym}}} \right\rceil + z_p, 0, 2^B - 1\right) - z_p\right], \\
-\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \approx 6\,B + 5 - \mathrm{CF}_{\mathrm{dB}}
+\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \approx 6.02\,B + 4.77 - \mathrm{CF}_{\mathrm{dB}}
 \end{aligned} \tag{22-12}
 $$
 
-式中 $\Delta_{\mathrm{sym}} = \max|\mathbf{X}| / (2^{B-1} - 1)$ 与 $\Delta_{\mathrm{asym}} = (x_{\max} - x_{\min}) / (2^B - 1)$ 为对称与非对称步长，$z_p$ 为整数零点，$\mathrm{SQNR}_{\mathrm{dB}}$ 为量化信噪比，$\mathrm{CF}_{\mathrm{dB}}$ 为信号波峰因数。这条 5 秒心算律一眼看穿人声为何天生惧怕低比特：标准正弦波 $\mathrm{CF}_{\mathrm{dB}} \approx 3\ \mathrm{dB}$，8-bit 可得 $48 + 5 - 3 = \mathbf{50\ \mathrm{dB}}$（`toy10` 实测 `49.95 dB` vs 理论 `49.92 dB`）；而真实语音强元音冲顶、轻擦音贴地，$\mathrm{CF}_{\mathrm{dB}}$ 高达 **`12–18 dB`**，压到 INT4（$B=4$）时信噪比瞬间塌至 $24 + 5 - 18 = \mathbf{11\ \mathrm{dB}}$！
+式中 $\Delta_{\mathrm{sym}} = \max|\mathbf{X}| / (2^{B-1} - 1)$ 与 $\Delta_{\mathrm{asym}} = (x_{\max} - x_{\min}) / (2^B - 1)$ 为对称与非对称步长，$z_p$ 为整数零点，$\mathrm{SQNR}_{\mathrm{dB}}$ 为量化信噪比，$\mathrm{CF}_{\mathrm{dB}}$ 为信号波峰因数（工程速算口诀记作 `6B + 5 - CF`）。这条 5 秒心算律一眼看穿人声为何天生惧怕低比特：标准正弦波 $\mathrm{CF}_{\mathrm{dB}} \approx 3\ \mathrm{dB}$，8-bit 可得 $48 + 5 - 3 = \mathbf{50\ \mathrm{dB}}$（`toy10` 实测 `49.95 dB` vs 理论 `49.92 dB`）；而真实语音强元音冲顶、轻擦音贴地，$\mathrm{CF}_{\mathrm{dB}}$ 高达 **`12–18 dB`**，压到 INT4（$B=4$）时信噪比瞬间塌至 $24 + 5 - 18 = \mathbf{11\ \mathrm{dB}}$！
 
 更关键的是，不同网络层的损失曲率（Hessian 对角迹 $\bar{H}_l$）相差上千倍：LLM 骨干冗余内层像平缓草地，而紧贴 `24 kHz` 波形输出、背后连着 $1920\times$ 上采样放大器的声码器末层像陡峭悬崖。每增加 `1 bit` 位宽可使量化方差缩小为 `1/4`（$\Delta\mathcal{L}_l \propto \bar{H}_l \cdot 4^{-B_l}$），因此在全局平均比特预算 $\bar{B}$ 下，最优策略永远是从草地层抽血补贴悬崖层（固定平均 `8 bit` 时，把均匀 `[8,8,8,8]` 改为异构 `[4,4,8,16]` 可把总失真砍低 `1.89×`）：
 

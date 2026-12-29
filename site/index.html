@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>首页 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -208,9 +208,9 @@
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -254,7 +254,7 @@
       </p>
       <h1 id="course-title" tabindex="-1">听懂语音里的潜台词，<br><span>造出 320 ms 全双工语音智能体</span></h1>
       <p class="course-online-note">单文件便携版已内置声学对照与模式切换；进入在线课程站可打开 <span data-ssot-count="documents.chapters_zh">44</span> 篇九卷双语主文、<span data-ssot-count="exercises.registered_textbook_exercises">420</span> 道独立题解、<span data-ssot-count="figures.bilingual_svg_pairs">145</span>+<span data-ssot-count="figures.bilingual_svg_pairs">145</span> 张双语 SVG、<span data-ssot-count="architecture_exhibits">59</span> 件系统架构展品、14 枚活跃交互工具（含 4 枚重定向壳）、<span data-ssot-count="code_and_workshops.micro_toys">18</span> 套微玩具与 <span data-ssot-count="code_and_workshops.workshops">5</span> 座零 GPU 实战营。</p>
-      <p class="course-deck">全书按 Thinker-first 体系（必读主干 <code>Vol.1</code>–<code>Vol.5</code> Thinker : Talker = <code>10.1 : 1</code>，RL 双章 Thinker 占 <code>96.95%</code>）组织为 <code>1 + 8</code> 九册精装。从 16 kHz 一维声波出发，用普通笔记本就能跑通的纯 NumPy 内核与真声对比，带你贯通前端门控、音频理解主干、全双工打断、RLVR 对齐与低显存流式部署。</p>
+      <p class="course-deck">全书按 Thinker-first 体系（必读主干 <code>Vol.1</code>–<code>Vol.5</code> 非 Talker : Talker 实测约 <code>25.3 : 1</code>，Talker 仅占 <code>3.8%</code>；并入 <code>Vol.6</code> 选修生成章 <code>Ch35–36</code> 后为 <code>10.4 : 1</code>；RL 双章 Thinker 占 <code>97.0%</code>）组织为 <code>1 + 8</code> 九册精装。从 16 kHz 一维声波出发，用普通笔记本就能跑通的纯 NumPy 内核与真声对比，带你贯通前端门控、音频理解主干、全双工打断、RLVR 对齐与低显存流式部署。</p>
       <div class="course-actions">
         <a class="course-cta" href="#course-tracks">🚀 选我的学习路线 <span aria-hidden="true">↓</span></a>
         <a class="course-secondary" href="00a_quickstart.html">⏱️ 零 GPU 快速上手与显存账 <span aria-hidden="true">→</span></a>
@@ -404,7 +404,7 @@
         <h3>零跳步推导、Thinker RL 与源码复现</h3>
         <p class="course-track-who">适合算法研究员与硕博研究生，系统打通 90 个公式命名空间、六大 RLVR 优化器与多卡复现。</p>
         <ul class="course-track-stops">
-          <li><code>Vol.1–Vol.5</code> 必读主干 34 章（Thinker : Talker = <code>10.1 : 1</code>）</li>
+          <li><code>Vol.1–Vol.5</code> 必读主干 34 章（非 Talker : Talker 实测约 <code>25.3 : 1</code>，Talker 仅占 <code>3.8%</code>）</li>
           <li><code>Vol.6</code> 声学生成、音乐分离与空间具身 3 章选修扩展</li>
           <li><code>Vol.7–Vol.8</code> <span data-ssot-count="exercises.registered_textbook_exercises">420</span> 题解、16 CAP、278 仓与 <code>HB-00–HB-07</code></li>
         </ul>
@@ -657,7 +657,7 @@
       <article class="course-stage-card">
         <span class="course-stage-num">Vol.4 · 训练与安全卷（Ch23–Ch28）</span>
         <h3>预训练、SFT、Thinker RL 与纵深安全</h3>
-        <p>双轨数据清洗与预训练、SFT 反遗忘与偏好、六大 RLVR 优化器与 Thinker 四大战场（96.95%）、安全护栏、水印与 7 法规。</p>
+        <p>双轨数据清洗与预训练、SFT 反遗忘与偏好、六大 RLVR 优化器与 Thinker 四大战场（Thinker 占 97.0%，§26.5 Talker 占 3.0%）、安全护栏、水印与 7 法规。</p>
         <div class="course-stage-links">
           <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 RLVR</a>
           <a href="../assets/readme/lab/sim21_token_packing_mask_formats.html">Sim-21 打包</a>
@@ -779,7 +779,7 @@
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

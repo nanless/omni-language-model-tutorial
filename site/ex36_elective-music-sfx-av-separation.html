@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -262,7 +262,7 @@ window.MathJax = {
 </blockquote>
 <h2 id="h2-题号与-cli-复现索引">题号与 CLI 复现索引</h2>
 <blockquote>
-<p><strong>CLI 兼容映射注记</strong>：下表 <code>E36-01</code> ～ <code>E36-11</code> 绑定的 <code>E08-*</code> 均为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e36-01</code> ～ <code>q-e36-11</code> 一一对应。</p>
+<p><strong>CLI 兼容映射注记</strong>：下表 <code>E36-01</code> ～ <code>E36-11</code> 绑定的 <code>E08-*</code> 均为历史兼容 <code>cli_spec_id</code>，其 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e36-01</code> ～ <code>q-e36-11</code> 一一对应。</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（题号 / 难度 / 题型）"><table>
 <thead>
@@ -344,7 +344,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <blockquote>
-<p><strong>CLI 兼容提示（<code>E36-01</code> ～ <code>E36-11</code>）</strong>：以下 11 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的冻结物理基线套件（保留向后兼容），手算推导与正文 <code>q-e36-01</code> ～ <code>q-e36-11</code> 一一对应。</p>
+<p><strong>CLI 兼容提示（<code>E36-01</code> ～ <code>E36-11</code>）</strong>：以下 11 题的 CLI 兼容读数来自 <code>schema/exercise_registry_v3.json</code> 绑定的基准回归套件（保留向后兼容），手算推导与正文 <code>q-e36-01</code> ～ <code>q-e36-11</code> 一一对应。</p>
 </blockquote>
 <p><a id="e36-01"></a></p>
 <h3 id="h3-e36-01-adaln-zero-死锁反证与手算">E36-01 · AdaLN-Zero 死锁反证与手算</h3>
@@ -359,7 +359,7 @@ window.MathJax = {
 <ol>
 <li><strong>死锁与解除</strong>：裸写 $\boldsymbol{\gamma}_1 \odot \mathrm{LN}(\mathbf{X})$ 在第 0 步输出全零，致 $\mathrm{Attn}(\mathbf{0})=\mathbf{0}$ 且门控 $\boldsymbol{\alpha}_1=\mathbf{0}$，形成双向零梯度死锁；改写为 $(\mathbf{1}+\boldsymbol{\gamma}_1)\odot\mathrm{LN}(\mathbf{X})+\boldsymbol{\beta}_1$ 后第 0 步非零激活立即唤醒 $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1$。</li>
 <li><strong>手算验算</strong>：$\mathrm{LN}([2,6]^\top)=[-1,+1]^\top$，得 $\mathbf{H}_1 = [1.25,0.75]^\top\odot[-1,1]^\top + [1,-1]^\top = \mathbf{[-0.25, -0.25]^\top}$。</li>
-<li><strong>CLI 兼容读数（<code>E08-01</code>，冻结基线套件）</strong>：恒等映射误差 <code>0.0</code>、雅可比误差 <code>1.40e-10</code>、激活扰动 <code>1.7913</code>、首步门控梯度 <code>0.4108</code>。</li>
+<li><strong>CLI 兼容读数（<code>E08-01</code>，基准回归套件）</strong>：恒等映射误差 <code>0.0</code>、雅可比误差 <code>1.40e-10</code>、激活扰动 <code>1.7913</code>、首步门控梯度 <code>0.4108</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：手算二维 <code>LayerNorm</code> 须用总体方差（除以 $d=2$），用样本方差（除以 $d-1$）会算错归一值。</p>
@@ -376,7 +376,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>无奇点对比</strong>：因 $\alpha_\tau^2+\sigma_\tau^2\equiv 1$，旋转矩阵转置即逆，免除法。在 $\tau=0.01$ 时 $\alpha_{0.01}=\mathbf{0.015707},\ \sigma_{0.01}=\mathbf{0.999877}$：$\epsilon$-预测把误差放大 <strong><code>63.66×</code></strong>，而 <code>v</code>-预测仅 <strong><code>0.9999×</code></strong>。</li>
-<li><strong>CLI 兼容读数（<code>E08-03</code>，冻结基线套件）</strong>：OT-CFM 弯曲度 <code>1.0</code>、曲率 <code>0.0</code>、1 步 Euler 误差 <code>0.0</code>；弯曲 VP 曲率 <code>0.4624</code>，4 步 Euler 误差 <code>0.2895</code>，16 步中点法压至 <code>0.00139</code>。</li>
+<li><strong>CLI 兼容读数（<code>E08-03</code>，基准回归套件）</strong>：OT-CFM 弯曲度 <code>1.0</code>、曲率 <code>0.0</code>、1 步 Euler 误差 <code>0.0</code>；弯曲 VP 曲率 <code>0.4624</code>，4 步 Euler 误差 <code>0.2895</code>，16 步中点法压至 <code>0.00139</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：$\epsilon$-预测的高噪爆炸源于反推干净态的 $1/\alpha_\tau$ 除法，单纯压低学习率无法消除。</p>
@@ -393,7 +393,7 @@ window.MathJax = {
 <summary>展开详解与数值验算</summary>
 <ol>
 <li><strong>不可交换反例</strong>：设 $\mathbf{v}(\varnothing,\varnothing)=[0,0]^\top, \mathbf{v}(\mathbf{c}_{\mathrm{vid}},\varnothing)=[2,0]^\top, \mathbf{v}(\varnothing,\mathbf{c}_{\mathrm{txt}})=[1,1]^\top, \mathbf{v}(\mathbf{c}_{\mathrm{vid}},\mathbf{c}_{\mathrm{txt}})=[3,2]^\top$，取 $(4, 2)$。视频居首得 <strong><code>[10, 4]</code></strong>，文本居首得 <strong><code>[8, 6]</code></strong>，故时序锚定条件须居首。</li>
-<li><strong>CLI 兼容读数（<code>E08-05</code>，冻结基线套件）</strong>：望远镜误差 <code>4.44e-16</code>、无引导还原 <code>5.55e-17</code>、双条件 NFE 比 <code>1.5×</code>；扫描 $w_2=1/3/6/10$ 削波距离为 <code>0.0 / 0.3360 / 2.8083 / 6.3790</code>，须守 $w_1+w_2 \le 9$。</li>
+<li><strong>CLI 兼容读数（<code>E08-05</code>，基准回归套件）</strong>：望远镜误差与无引导还原误差均处于机器精度级（$\lt  10^{-12}$）、双条件 NFE 比 <code>1.5×</code>；扫描 $w_2=1/3/6/10$ 削波距离为 <code>0.0 / 0.3360 / 2.8083 / 6.3790</code>，须守 $w_1+w_2 \le 9$。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：$w_1 \neq w_2$ 时交换条件顺序会改写共同分量的放大倍率，削弱音画踩点。</p>
@@ -411,7 +411,7 @@ window.MathJax = {
 <ol>
 <li><strong>同雾度机理</strong>：$\tau=0.3$ 时生成区含 <code>70%</code> 噪声，硬拼零噪已知区会造能量方差阶跃，经声码器放大为接缝爆音；须按 $(1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_{\mathrm{known}}$ 同步加噪。</li>
 <li><strong>切向正交与挂载层</strong>：商法则直接导出切空间投影阵，与 $\mathbf{p}$ 内积恒零（纯调方向）。因语义教师缺乏高频瞬态，挂 DiT 最末层会迫使输出发闷糊边，应仅挂前中 <code>1/3</code> 层且推理拆除。</li>
-<li><strong>CLI 兼容读数（<code>E08-08</code>，冻结基线套件）</strong>：4 分钟四档总步数 <code>48,000 / 5,160 / 3,000 / 1,200</code>；96 小节开环理论漂移 <code>276.43 ms</code>（实测 <code>262.61 ms</code>），混合分块 DiT 压至 <code>12.33 ms</code>。</li>
+<li><strong>CLI 兼容读数（<code>E08-08</code>，基准回归套件）</strong>：4 分钟四档总步数 <code>48,000 / 5,160 / 3,000 / 1,200</code>；96 小节开环理论漂移 <code>276.43 ms</code>（实测 <code>262.61 ms</code>），混合分块 DiT 压至 <code>12.33 ms</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：REPA 投影头仅用于训练加速，推理时务必拆除，也不可拿它替代主观听感指标。</p>
@@ -429,7 +429,7 @@ window.MathJax = {
 <ol>
 <li><strong>四档步数</strong>：<code>MusicGen 50Hz×4</code> 为 <strong><code>48,000</code></strong>，<code>Stable Audio 2 21.5Hz</code> 为 <strong><code>5,160</code></strong>，<code>HeartCodec 12.5Hz</code> 为 <strong><code>3,000</code></strong>，<code>DiffRhythm 2 5Hz</code> 为 <strong><code>1,200</code></strong>。</li>
 <li><strong>第 <code>48 / 96</code> 小节漂移</strong>：$b=48$ 得 $\sqrt{120^2 + 48\times 196} = \mathbf{154.30\ \mathrm{ms}}$（无偏置 <code>96.99 ms</code>）；$b=96$ 得 $\sqrt{240^2 + 96\times 196} = \mathbf{276.43\ \mathrm{ms}}$（无偏置 <code>137.17 ms</code>）。</li>
-<li><strong>CLI 兼容读数（<code>E08-09</code>，冻结基线套件）</strong>：<code>160 BPM</code> 三十二分音符间距 <code>46.875 ms</code>，8 音落入 <code>12.5 Hz</code> 仅占 <code>5</code> 帧（碰撞率 <code>37.5%</code>），符号大三和弦半音程精确 <code>[4, 7]</code>。</li>
+<li><strong>CLI 兼容读数（<code>E08-09</code>，基准回归套件）</strong>：<code>160 BPM</code> 三十二分音符间距 <code>46.875 ms</code>，8 音落入 <code>12.5 Hz</code> 仅占 <code>5</code> 帧（碰撞率 <code>37.5%</code>），符号大三和弦半音程精确 <code>[4, 7]</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：单小节 <code>2.5 ms</code> 偏置按 $b$ 线性累积、方差按 $b^2$ 增长，长曲后半段会迅速压倒 $\sqrt{b}$ 随机抖动。</p>
@@ -447,7 +447,7 @@ window.MathJax = {
 <ol>
 <li><strong>碰撞率</strong>：<code>180 BPM</code> 下 $\Delta t_{32} = \mathbf{41.667\ \mathrm{ms}}$。<code>12.5 Hz</code>（帧宽 <code>80 ms</code>）按 <code>E08-09</code> 向下取整分桶落入 <code>4</code> 帧，碰撞率 <strong><code>50.0%</code></strong>（四舍五入占 <code>5</code> 帧，碰撞 <code>37.5%</code>）；<code>25 Hz</code>（帧宽 <code>40 ms</code>）因 $41.667 > 40$，8 音全落不同帧，碰撞 <strong><code>0.0%</code></strong>。</li>
 <li><strong>反相底鼓归中</strong>：原始能量 $|L|^2+|R|^2=2$，变换得 $M=0, S=\sqrt{2}$；滤除 <code>&lt;120 Hz</code> 侧声道（$\tilde{S}=0$）后能量直跌至 <strong><code>0</code></strong>，验证低频反相在单声道归中下完全抵消。</li>
-<li><strong>CLI 兼容读数（<code>E08-10</code>，冻结基线套件）</strong>：音画亚帧互相关最大估计误差 <code>0.0112 ms</code>，准确拦截 <code>-80 ms</code> 与 <code>+200 ms</code> 越界点。</li>
+<li><strong>CLI 兼容读数（<code>E08-10</code>，基准回归套件）</strong>：音画亚帧互相关最大估计误差 <code>0.0112 ms</code>，准确拦截 <code>-80 ms</code> 与 <code>+200 ms</code> 越界点。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：<code>&lt;120 Hz</code> 归中无法挽救已完全反相的底鼓，而是用于发行前暴露并剔除危险侧向低频。</p>
@@ -465,7 +465,7 @@ window.MathJax = {
 <ol>
 <li><strong>漏放区域</strong>：ITU-R 窗为 <code>[-125, +45] ms</code>，对称阈值 $|\Delta_{\mathrm{AV}}|\le 100\ \mathrm{ms}$ 会漏放 <strong><code>(+45, +100] ms</code> 的“声音提前于画面”穿帮样本</strong>，同时误杀 <code>[-125, -100) ms</code> 合法微滞后样本。</li>
 <li><strong>亚帧手算</strong>：$\delta^* = (0.78-0.88)/[2(0.78-1.88+0.88)] = -0.10/(-0.44) = \mathbf{+0.2273}$ 帧，乘 <code>10 ms</code> 得 $\hat{\Delta}_{\mathrm{AV}} = \mathbf{+22.27\ \mathrm{ms}}$（落入安全窗）。</li>
-<li><strong>CLI 兼容读数（<code>E08-12</code>，冻结基线套件）</strong>：同分布 FAD <code>8.88e-16</code>、平移样本 FAD <code>0.46</code>，CLAP 匹配/失配余弦 <code>+0.9947 / -0.1940</code>。</li>
+<li><strong>CLI 兼容读数（<code>E08-12</code>，基准回归套件）</strong>：同分布 FAD 处于机器精度级（$\lt  10^{-12}$）、平移样本 FAD <code>0.46</code>，CLAP 匹配/失配余弦 <code>+0.9947 / -0.1940</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：只报无符号 <code>|DeSync|</code> 会掩盖“声超前”致命穿帮，必须带符号按非对称窗验收。</p>
@@ -483,7 +483,7 @@ window.MathJax = {
 <ol>
 <li><strong>缩放与锁相</strong>：缩放因子 $r_v/r_a = 24/12.5 = \mathbf{1.92}$。在 $3.5\ \mathrm{s}$ 处视频索引 <code>84</code>、音频索引 <code>43.75</code>，缩放后音频等效坐标 $43.75\times 1.92 = \mathbf{84.0}$，相位差精确 <strong><code>0.0 rad</code></strong>。</li>
 <li><strong>Audio Sink 机理</strong>：增设固定零值向量 $\mathbf{v}_{\mathrm{sink}}=\mathbf{0}$ 的键槽后，Softmax 分母纳入 $\exp(s_{\mathrm{sink}})$ 仍归一为 <code>1</code>，静音/黑屏时把冗余注意力质量泄入零槽，直接压低跨模态输出范数。</li>
-<li><strong>CLI 兼容读数（<code>E08-13</code>，冻结基线套件）</strong>：<code>SAM Audio</code> 压缩比 <code>1,920×</code>、帧宽 <code>40 ms</code>、<code>1 s</code> 形状 <code>[25, 256]</code>、解包误差 <code>0.0</code>；16 步中点法（<code>32 NFE</code>）RMSE <code>0.000571</code>，较 4 步 Euler（<code>0.021608</code>）降 <code>37.8×</code>。</li>
+<li><strong>CLI 兼容读数（<code>E08-13</code>，基准回归套件）</strong>：<code>SAM Audio</code> 压缩比 <code>1,920×</code>、帧宽 <code>40 ms</code>、<code>1 s</code> 形状 <code>[25, 256]</code>、解包误差 <code>0.0</code>；16 步中点法（<code>32 NFE</code>）RMSE <code>0.000571</code>，较 4 步 Euler（<code>0.021608</code>）降 <code>37.8×</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：直接混用不同帧率的离散索引做跨模态 RoPE，几秒后视音频时钟即彻底错拍。</p>
@@ -501,7 +501,7 @@ window.MathJax = {
 <ol>
 <li><strong>体量失衡</strong>：$N_v = (4\times 24/8)\times 448 = \mathbf{5{,}376}$，$N_a = 4\times 25 = \mathbf{100}$，比值 <strong><code>53.76 : 1</code></strong>。不设 $\lambda_a > 1$ 时音频梯度占比不足 <code>2%</code> 而被视觉淹没。</li>
 <li><strong><code>SAM Audio</code> 形状与 NFE</strong>：<code>4.0 s @ 25 Hz</code> 为 <code>100</code> 帧，拼接双轨带噪 <code>256d</code> + 混音 <code>128d</code> + 视觉掩码 <code>64d</code> + 跨度提示 <code>16d</code> 得 <strong><code>(100, 464)</code></strong>；16 步中点法每候选 <code>32 NFE</code>，<code>Best-of-4</code> 共 <strong><code>128 NFE</code></strong>。</li>
-<li><strong>CLI 兼容读数（<code>E08-14</code>，冻结基线套件）</strong>：尺度不变误差 <code>0.0 dB</code>，守恒投影相对误差由 <code>0.0985</code> 压至 <code>6.71e-17</code>，目标 SI-SDR <code>16.618 dB</code>（净增 <code>+15.611 dB</code>）。</li>
+<li><strong>CLI 兼容读数（<code>E08-14</code>，基准回归套件）</strong>：尺度不变误差 <code>0.0 dB</code>，守恒投影相对误差由 <code>0.0985</code> 压至机器精度级（$\lt  10^{-12}$），目标 SI-SDR <code>16.618 dB</code>（净增 <code>+15.611 dB</code>）。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：中点法每步需 2 次前向，<code>16</code> 步对应 <code>32 NFE</code>，切忌误算成 <code>16 × 4 = 64 NFE</code>。</p>
@@ -519,7 +519,7 @@ window.MathJax = {
 <ol>
 <li><strong><code>500 Hz</code> 四点陷阱</strong>：周期 <code>2.0 ms</code>，每 <code>0.5 ms</code> 采一点得 $\mathbf{s}=[1,0,-1,0]$。仅延迟四分之一周期 <strong><code>0.5 ms</code></strong> 即变为 $\hat{\mathbf{s}}=[0,1,0,-1]$，内积归零、SI-SDR 跌至 $-\infty\ \mathrm{dB}$。</li>
 <li><strong>平分最优性</strong>：缺口 $e_{\mathrm{cons}} = 12 - 8 = \mathbf{4}$，各补 <code>2</code> 得目标 <strong><code>7</code></strong>、残余 <strong><code>5</code></strong>，总平方修改代价 $2^2+2^2 = \mathbf{8}$ 达<a class="eq-ref" href="#eq-S36-10">式 (S36-10)</a> 唯一全局下界。</li>
-<li><strong>CLI 兼容读数（<code>E08-15</code>，冻结基线套件）</strong>：<code>3 s @ 25 Hz</code> 共 <code>75</code> 帧、活跃 <code>30</code> 帧（<code>40%</code>），四路拼接总宽精确 <code>464d</code>。</li>
+<li><strong>CLI 兼容读数（<code>E08-15</code>，基准回归套件）</strong>：<code>3 s @ 25 Hz</code> 共 <code>75</code> 帧、活跃 <code>30</code> 帧（<code>40%</code>），四路拼接总宽精确 <code>464d</code>。</li>
 </ol>
 </details>
 <p><strong>易错点</strong>：生成式分轨对亚毫秒相移极度敏感，评测时须联报多分辨率 STFT 幅度谱与感知指标。</p>
@@ -535,7 +535,7 @@ window.MathJax = {
 <details class="tutorial-disclosure">
 <summary>展开详解与数值验算</summary>
 <ol>
-<li><strong>拐点与失配</strong>：<code>k=1 → 8</code> 极值因子由 <code>0</code> 升至 <strong><code>1.42</code></strong>（<code>E08-16</code> 冻结基线套件实测增 <code>+2.902 dB</code>）；扩至 <code>k=16</code> 算力翻倍至 <code>512 NFE</code>，因子仅增 <strong><code>+0.35</code></strong>（<code>1.77</code>），性价比陡降。若 $\sigma_Q=2\ \mathrm{dB}$、取 <code>k=8</code>，$\rho=0.85$ 得 <strong><code>+2.41 dB</code></strong>，裁判失配至 $\rho=0.05$ 则塌至 <strong><code>+0.14 dB</code></strong>（缩水 <code>17×</code>；<code>E08-16</code> 冻结基线套件无相关实测仅 <code>+0.291 dB</code>）。</li>
+<li><strong>拐点与失配</strong>：<code>k=1 → 8</code> 极值因子由 <code>0</code> 升至 <strong><code>1.42</code></strong>（<code>E08-16</code> 基准回归套件实测增 <code>+2.902 dB</code>）；扩至 <code>k=16</code> 算力翻倍至 <code>512 NFE</code>，因子仅增 <strong><code>+0.35</code></strong>（<code>1.77</code>），性价比陡降。若 $\sigma_Q=2\ \mathrm{dB}$、取 <code>k=8</code>，$\rho=0.85$ 得 <strong><code>+2.41 dB</code></strong>，裁判失配至 $\rho=0.05$ 则塌至 <strong><code>+0.14 dB</code></strong>（缩水 <code>17×</code>；<code>E08-16</code> 基准回归套件无相关实测仅 <code>+0.291 dB</code>）。</li>
 <li><strong>实时通话不可用</strong>：<code>Best-of-8</code> 需非因果整段编码加 <code>256 NFE</code> 与重排裁判，远破 <code>50 ms</code> 实时红线且违背严格因果约束，通话降噪应走因果阵列或低延迟前端。</li>
 </ol>
 </details>
@@ -544,7 +544,7 @@ window.MathJax = {
     <nav class="pager" aria-label="习题册翻页"><a href="ex35_elective-modern-acoustic-generation.html">← 卷七独立题解 · 第 35 章 · 现代声学生成专题</a><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

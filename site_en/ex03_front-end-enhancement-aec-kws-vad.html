@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -595,11 +595,11 @@ $$</p>
 </ul>
 <p><strong>Problem</strong>: Suppose <code>200</code> mid-utterance stuttering silent blocks follow a log-normal distribution $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$ in milliseconds (median ~<code>854 ms</code>). Compute theoretical cutoff probabilities at fixed <code>600 ms</code> and <code>1,800 ms</code> thresholds. Then apply dynamic hangover with $T_{\mathrm{base}} = 600\ \mathrm{ms}$, $\Delta T_{\max} = 1{,}400\ \mathrm{ms}$, and $\alpha_{\mathrm{sed}} = 0.5$ to check simulated cutoff rates and hangover durations for mid-utterance blocks ($p_{\mathrm{cont}} \in [0.68, 0.96], s_{\mathrm{disf}} \in [0.55, 0.95]$) versus fluent turn ends ($p_{\mathrm{cont}} = 0.05, s_{\mathrm{disf}} = 0$).</p>
 <p id="eq-S3-4" class="equation-anchor">$$
-P(T_{\mathrm{block}} > \tau) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\tau - \mu}{\sigma\sqrt{2}}\right), \qquad
+P(T_{\mathrm{block}} > \theta_{\mathrm{blk}}) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln\theta_{\mathrm{blk}} - \mu}{\sigma\sqrt{2}}\right), \qquad
 T_{\mathrm{hang}} = T_{\mathrm{base}} + \Delta T_{\max}\!\left(p_{\mathrm{cont}} + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\right)
 \tag{S3-4}
 $$</p>
-<p>Here, $\mu = 6.75$ and $\sigma = 0.45$ denote the log-duration parameters, $p_{\mathrm{cont}}$ denotes semantic continuation probability, and $s_{\mathrm{disf}}$ denotes the disfluency-block score (with the total hangover capped at $T_{\mathrm{base}} + \Delta T_{\max}$).</p>
+<p>Here, $\theta_{\mathrm{blk}}$ denotes the silent-block cutoff threshold, $\mu = 6.75$ and $\sigma = 0.45$ denote the log-duration parameters, $p_{\mathrm{cont}}$ denotes semantic continuation probability, and $s_{\mathrm{disf}}$ denotes the disfluency-block score (with the total hangover capped at $T_{\mathrm{base}} + \Delta T_{\max}$).</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Show reference solution and numerical check</summary>
 <ol>
@@ -891,7 +891,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex02_audio-io-physics-classical-features.html">← Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

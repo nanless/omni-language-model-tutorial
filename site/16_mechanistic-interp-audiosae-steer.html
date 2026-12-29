@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -244,9 +244,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -685,7 +685,7 @@ $$</p>
 $$</p>
 <p>其中 $\mathbf{h}$ 与 $\mathbf{h}'$ 分别为转向前后目标层隐藏状态，$\eta$ 为控制安全强度的标量步长。上述展开清晰地证明：<strong>无论安全转向强度 $\eta$ 调得多大，隐状态在整片良性安全子空间 $\mathbf{Q}_{\mathrm{safe}}$ 内的全部 $r$ 维坐标都保持精确零漂移</strong>！</p>
 <p><strong>20 秒 3D 勾股数口算</strong>：设三维隐空间中良性语音安全轴为 $x$ 轴，即 $\mathbf{Q}_{\mathrm{safe}} = \mathbf{q}_1 = [1,\ 0,\ 0]^\top$，原始拒答方向倾斜地指在 $\mathbf{v}_{\mathrm{ref}} = [0.8,\ 0.6,\ 0]^\top$（满足勾股数 $0.8^2 + 0.6^2 = 1$）。若不消融直接沿 $\mathbf{v}_{\mathrm{ref}}$ 转向，在良性轴上会制造高达 <code>0.8</code> 的巨大分量污染（<code>toy17</code> 中朴素消融直接把良性紧急语音压扁至仅剩 <code>22%</code> 余量）。按<a class="eq-ref" href="#eq-16-11">式 (16-11)</a> 分三步心算：先求在安全轴上的投影影子 $(\mathbf{q}_1^\top \mathbf{v}_{\mathrm{ref}})\mathbf{q}_1 = [0.8,\ 0,\ 0]^\top$；再减去影子得正交残余 $[0,\ 0.6,\ 0]^\top$；最后除以模长 <code>0.6</code> 单位化，得到精确正交转向向量 <strong>$\mathbf{v}_\perp = [0,\ 1,\ 0]^\top$</strong>——与良性语音的内积瞬间归零，同时完整保住了沿 $y$ 轴的 <code>0.6</code> 原始拦截力！</p>
-<p><strong><code>G23</code> 与 <code>r07</code> 高维实跑对拍</strong>：在 <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> 中，除了 3D 勾股数精确验证 <code>[0.8, 0.6, 0] → [0.0, 1.0, 0.0]</code> 外，进一步在 $d = 64$、良性子空间秩 $r = 12$ 的高维矩阵上采用两遍修正 Gram-Schmidt 重正交校验，实测正交误差 $\lVert \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp \rVert_\infty = \mathbf{4.56 \times 10^{-17}}$、在 $\eta = 1.5$ 下良性子空间最大漂移仅 <strong><code>4.97 \times 10^{-16}</code></strong>（双精度机器零）。在 <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> 的 $d = 64, r = 16$ 干跑验证中，未正交前良性子空间漂移高达 <code>0.3838</code>，经 SVD 正交投影后降至 <strong><code>5.62 \times 10^{-16}</code></strong>。</p>
+<p><strong><code>G23</code> 与 <code>r07</code> 高维实跑对拍</strong>：在 <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> 中，除了 3D 勾股数精确验证 <code>[0.8, 0.6, 0] → [0.0, 1.0, 0.0]</code> 外，进一步在 $d = 64$、良性子空间秩 $r = 12$ 的高维矩阵上采用两遍修正 Gram-Schmidt 重正交校验，实测正交误差 $\lVert \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp \rVert_\infty \lt  10^{-12}$（双精度浮点 <code>1 ulp</code> 机器零）、在 $\eta = 1.5$ 下良性子空间最大漂移 $\lt  10^{-12}$（双精度浮点 <code>2 ulp</code> 机器零）。在 <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> 的 $d = 64, r = 16$ 干跑验证中，未正交前良性子空间漂移高达 <code>0.3838</code>，经 SVD 正交投影后降至 $\lt  10^{-12}$（双精度浮点 <code>3 ulp</code> 机器零）。</p>
 <h3 id="sec-16-4-3">16.4.3 听觉聚焦转向与正交干预的统一视角</h3>
 <p>潜空间转向不仅能做“减法去幻觉”和“正交防误拒”，还能反向执行“加法拉回注意力”。在 <strong><code>Steering Where to Listen</code></strong>（Lin &amp; Lee, 2026，<code>arXiv:2606.11400</code>）与因果子空间分析（Maghsoudi et al., 2026，<code>arXiv:2602.01247</code>）中，研究者通过对比“模型真正盯住音频关键片段并答对”与“模型忽略音频、仅靠文本先验猜错”两组前向激活，抽取出<strong>听觉聚焦方向</strong> $\mathbf{v}_{\mathrm{listen}}$，并在思考中层的声学检索头输出端注入加性偏移 $\mathbf{h}' = \mathbf{h} + \eta_{\mathrm{aud}}\,\mathbf{v}_{\mathrm{listen}}$。这一机制与第 15 章的对称 RoPE 注意力重注入高度互补：当模型因长思考链或强诱导文本而即将发生“中途覆写”时，正交校准后的听觉聚焦向量能以零重训开销把注意力重新拽回真实声学证据，同时借由良性语法子空间投影保护，避免破坏语言输出的流畅度。</p>
 <details class="tutorial-disclosure" data-pdf-mode="open-compact">
@@ -769,7 +769,7 @@ def attach_audiosae_sarsteer_hook(
 <td><strong>正向无损保真</strong></td>
 <td>干净语音 $\lvert\Delta\mathrm{WER}\rvert$ 与良性急救子空间漂移</td>
 <td>$\lvert\Delta\mathrm{WER}\rvert \le 0.1\ \mathrm{pp}$ / 漂移 <code>&lt; 1e-10</code></td>
-<td>干净残差 MSE <strong><code>0.0</code></strong>；良性漂移 <strong><code>5.62e-16</code></strong></td>
+<td>干净残差 MSE <strong><code>0.0</code></strong>；良性漂移 <strong>$\lt  10^{-12}$</strong>（双精度浮点机器零）</td>
 </tr>
 <tr>
 <td><strong>防过转向红线</strong></td>
@@ -799,7 +799,7 @@ def attach_audiosae_sarsteer_hook(
 <p><strong>动手剧本（<a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html">Sim-17 全屏</a>、<a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 安全延伸</a>、<code>toy17</code>、<code>G23</code> 与 <code>r07</code>）</strong></p>
 <ol>
 <li><strong>运行 10 秒听觉微玩具 <code>toy17</code></strong>：执行 <code>.venv/bin/python scripts/omni_lab.py toy 17</code>（支持 <code>--break naive_ablation</code> 与 <code>--verify</code>），亲耳对比 <code>-18 dBFS</code> 共享增益导出的三段音频——干净紧急中文人声（<code>01_benign_emergency_clean.wav</code>）、未正交消融沿 <code>[0.8, 0.6, 0]</code> 误伤致残余 <code>22%</code> 音量的崩塌版（<code>02_break_naive_ablation_muted.wav</code>），以及 <code>SARSteer</code> 正交投影 <code>[0, 1, 0]</code> 100% 保留紧急语音的修复版（<code>03_ok_sarsteer_orthogonal.wav</code>）。</li>
-<li><strong>复现 <code>G23</code> 纯 NumPy 核</strong>：执行 <code>.venv/bin/python codes/kernels/g23_audiosae_sarsteer_svd.py</code>，一键核对 $L_1$ 收缩 <code>10.0 → 9.0</code> vs Top-1 / JumpReLU 零收缩 <code>10.0</code>、3D 勾股锚点 <code>[0.0, 1.0, 0.0]</code>，以及 $d=64, r=12$ 高维正交误差 <code>4.56e-17</code> 与良性漂移 <code>4.97e-16</code>。</li>
+<li><strong>复现 <code>G23</code> 纯 NumPy 核</strong>：执行 <code>.venv/bin/python codes/kernels/g23_audiosae_sarsteer_svd.py</code>，一键核对 $L_1$ 收缩 <code>10.0 → 9.0</code> vs Top-1 / JumpReLU 零收缩 <code>10.0</code>、3D 勾股锚点 <code>[0.0, 1.0, 0.0]</code>，以及 $d=64, r=12$ 高维正交误差与良性漂移均达到机器精度级（$\lt  10^{-12}$，双精度浮点 <code>1–2 ulp</code> 以内）。</li>
 <li><strong>体验 <code>r07</code> A800 配方干跑与失败拦截</strong>：先执行 <code>.venv/bin/python codes/recipes/r07_sarsteer_audiosae_guard_a800.py --mode dry-run</code> 查看 <code>0.0488 GiB</code> Hook 显存账本与 <code>80.0%</code> 幻觉压降，再传入 <code>--gamma 2.0</code> 亲验 fail-closed 安全红线如何自动拦截过转向风险；安全水印与说话人隐私防护的延伸交互可打开 <a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13</a> 衔接卷五。</li>
 </ol>
 </blockquote>
@@ -909,7 +909,7 @@ def attach_audiosae_sarsteer_hook(
     <nav class="pager" aria-label="章节翻页"><a href="15_acoustic-reasoning-long-memory.html">← 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a><a href="17_pluggable-speech-output-codecs.html">第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

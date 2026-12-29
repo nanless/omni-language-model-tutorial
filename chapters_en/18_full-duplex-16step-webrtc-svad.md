@@ -23,11 +23,11 @@
 | $T_{\mathrm{plan}},\ T_{\mathrm{init}},\ \Delta_{\mathrm{TRP}},\ T_{\mathrm{lead}}$ | Language planning time, vocal articulation margin, modal human turn gap, and concurrent pre-planning lead | §18.2.1 |
 | $\Delta f_{\mathrm{ppm}},\ N_{\mathrm{drift}}$ | Dual-oscillator relative clock skew (`ppm`) and cumulative drifted sample count | §18.2.1 |
 | $B,\ P,\ L,\ \mu,\ \mathbf{W}[p, k]$ | PBFDAF block length, partition count, total filter taps, normalized step size, and frequency-domain adaptive weights | §18.2.2 |
-| $x[n],\ d[n],\ e[n],\ \xi_{\mathrm{Geigel}},\ \tau_{\mathrm{dtd}}$ | Far-end speaker reference, microphone capture, residual error, Geigel double-talk ratio, and freeze threshold | §18.2.3 |
+| $x[n],\ d[n],\ e[n],\ \xi_{\mathrm{Geigel}},\ \theta_{\mathrm{dtd}}$ | Far-end speaker reference, microphone capture, residual error, Geigel double-talk ratio, and freeze threshold | §18.2.3 |
 | $\mathrm{RTO},\ \mathrm{SRTT},\ D_{\mathrm{jb}}$ | TCP retransmission timeout, smoothed round-trip time, and adaptive jitter-buffer target (`ms`) | §18.3.1 |
 | $\Delta_{\mathrm{hang}},\ N_{\mathrm{hang}},\ H_{\mathrm{ms}}$ | Acoustic VAD hangover latency tax, hangover frame count, and frame hop duration (`ms`) | §18.4.1 |
 | $p_{\mathrm{shift}},\ p_{\mathrm{hold}},\ S_{\mathrm{shift}},\ S_{\mathrm{hold}}$ | VAP far-window shift and hold probabilities and their corresponding joint binary state sets | §18.4.2 |
-| $p_{\mathrm{eot}},\ \tau_{\mathrm{end}},\ S_{\mathrm{barge}},\ D_{\mathrm{ov}},\ g_{\mathrm{onset}}$ | End-of-turn probability, adaptive silence window, four-feature barge-in score, overlap duration, and onset energy slope | §18.4.3 |
+| $p_{\mathrm{eot}},\ D_{\mathrm{end}},\ S_{\mathrm{barge}},\ D_{\mathrm{ov}},\ g_{\mathrm{onset}}$ | End-of-turn probability, adaptive silence window, four-feature barge-in score, overlap duration, and onset energy slope | §18.4.3 |
 
 ---
 
@@ -201,10 +201,10 @@ The instant the user speaks over the assistant, loud near-end speech $s[n]$ floo
 The cure is a **Double-Talk Detector (DTD)**: whenever near-end speech is detected, clamp step size $\mu$ to zero (freezing healthy weights in place while continuing to subtract echo) and unfreeze once the user pauses. The classic lightweight criterion is the **Geigel DTD** (augmented in production AEC3 by subband echo coherence and normalized cross-correlation):
 
 $$
-\xi_{\mathrm{Geigel}}[m] = \frac{\max_{n \in \text{blk } m} |d[n]|}{\max_{0 \le i < L} |x[mB - i]| + \varepsilon} > \tau_{\mathrm{dtd}} \implies \mu[m] = 0 \tag{18-6}
+\xi_{\mathrm{Geigel}}[m] = \frac{\max_{n \in \text{blk } m} |d[n]|}{\max_{0 \le i < L} |x[mB - i]| + \varepsilon} > \theta_{\mathrm{dtd}} \implies \mu[m] = 0 \tag{18-6}
 $$
 
-Here, the numerator takes the peak microphone amplitude in block $m$, the denominator takes the peak far-end reference across the filter's full $L = P B$ span plus $\varepsilon$, and $\tau_{\mathrm{dtd}}$ is the freeze threshold (typical acoustic coupling is below `0.5`, so production settings use `0.50–0.65` with a `2`-block hangover). Re-checking our 30-second example at $\tau_{\mathrm{dtd}} = 0.65$: steps 1–2 yield $0.5 / 1.0 = 0.50 \le 0.65$ (normal adaptation); at step 3, the ratio spikes to $2.5 / 1.0 = \mathbf{2.50} > 0.65$, clamping $\mu = 0$ and keeping $w_3 = 0.375$ unharmed.
+Here, the numerator takes the peak microphone amplitude in block $m$, the denominator takes the peak far-end reference across the filter's full $L = P B$ span plus $\varepsilon$, and $\theta_{\mathrm{dtd}}$ is the freeze threshold (typical acoustic coupling is below `0.5`, so production settings use `0.50–0.65` with a `2`-block hangover). Re-checking our 30-second example at $\theta_{\mathrm{dtd}} = 0.65$: steps 1–2 yield $0.5 / 1.0 = 0.50 \le 0.65$ (normal adaptation); at step 3, the ratio spikes to $2.5 / 1.0 = \mathbf{2.50} > 0.65$, clamping $\mu = 0$ and keeping $w_3 = 0.375$ unharmed.
 
 Running the full three-phase simulation in [`codes/kernels/g26_pbfdaf_aec_dtd.py`](../codes/kernels/g26_pbfdaf_aec_dtd.py) (`B = 32, P = 2, L = 64`: Phase 1 single-talk convergence, Phase 2 loud near-end barge-in, Phase 3 return to single-talk) reveals a stark **`+62.54 dB`** gap:
 
@@ -370,10 +370,10 @@ Running `G27` on the **full 8-bit `256`-state** space (barge-in threshold `0.50`
 Production stacks fuse waveform-native prosody (`VAP` / `Smart-Turn v3`) with semantic completion (`sVAD` / `EOU`) into one composite end-of-turn score $p_{\mathrm{eot}} = w_{\mathrm{sem}}p_{\mathrm{sem}} + w_{\mathrm{pros}}p_{\mathrm{pros}}$, replacing fixed silence timers with an **adaptive endpointing window**:
 
 $$
-\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{18-10}
+D_{\mathrm{end}}(p_{\mathrm{eot}}) = D_{\min} + \big(D_{\max} - D_{\min}\big)\,\big(1 - p_{\mathrm{eot}}\big)^{\gamma}, \qquad \gamma > 0 \tag{18-10}
 $$
 
-Here, $\tau_{\min}$ and $\tau_{\max}$ denote the minimum wait on clear completion and maximum patience on mid-thought pauses, while $\gamma > 1$ (typically `1.5–2.0`) bends the curve downward. Check integer parameters $\tau_{\min} = 200\ \mathrm{ms},\ \tau_{\max} = 1{,}200\ \mathrm{ms},\ \gamma = 2$: when $p_{\mathrm{eot}} = 1.0$ (complete syntax and falling pitch), wait shrinks to **`200 ms`**, matching human tempo; at $p_{\mathrm{eot}} = 0.5$, the quadratic curve tightens wait to **`450 ms`** (far snappier than linear `700 ms`); at $p_{\mathrm{eot}} = 0.0$ (`"Please change my flight to..."` missing its object), patience stretches to **`1,200 ms`** to protect thinking pauses (Figure 18-9).
+Here, $D_{\min}$ and $D_{\max}$ denote the minimum wait on clear completion and maximum patience on mid-thought pauses, while $\gamma > 1$ (typically `1.5–2.0`) bends the curve downward. Check integer parameters $D_{\min} = 200\ \mathrm{ms},\ D_{\max} = 1{,}200\ \mathrm{ms},\ \gamma = 2$: when $p_{\mathrm{eot}} = 1.0$ (complete syntax and falling pitch), wait shrinks to **`200 ms`**, matching human tempo; at $p_{\mathrm{eot}} = 0.5$, the quadratic curve tightens wait to **`450 ms`** (far snappier than linear `700 ms`); at $p_{\mathrm{eot}} = 0.0$ (`"Please change my flight to..."` missing its object), patience stretches to **`1,200 ms`** to protect thinking pauses (Figure 18-9).
 
 ![Figure 18-9: Fixed acoustic silence timers versus adaptive semantic/prosodic EOT endpointing ROC and latency trade-off curves](../figures_en/fig47_ch09_vad_vs_eot_roc.png)
 
@@ -511,6 +511,10 @@ Never judge a full-duplex system by one isolated number: a mute model that never
 | **4. Latency Agility** | Turn gap $\Delta_{\mathrm{turn}}\ (\downarrow)$ / stop $\Delta_{\mathrm{int}}\ (\downarrow)$ | Skipping semantic checks for raw energy cut-in lowers latency but spikes false stops | $\Delta_{\mathrm{turn}} \le 350\ \mathrm{ms}$, $\Delta_{\mathrm{int}} \le 200\ \mathrm{ms}$ |
 | **5. Post-Barge-In Coherence** | Semantic coherence (`0–5`, $\uparrow$) | Tightly coupled voice tuning yields fast stops yet loses context (`< 1.0`) | `>= 3.8 / 5.0` (strong Thinker preserved) |
 
+![Figure 18-PF-106: Original Delayed Streams Modeling diagram (Zeghidour et al., 2025, arXiv:2509.08753, Fig. 1, CC BY-NC-SA 4.0 unmodified) for aligned streaming ASR and TTS multi-stream modeling](../figures/papers/tier1/PF-106.png)
+
+*Figure 18-PF-106 is adapted verbatim from Zeghidour et al. (2025, `arXiv:2509.08753`, Fig. 1; license `CC BY-NC-SA 4.0`, preserved unaltered on its original white background). The upper panel shifts the ASR text stream by a fixed 2-step delay behind the audio stream using `[pad]` and `[word]` alignment tokens; the lower panel coordinates action, audio, and text streams on the same lock-step physical grid—laying the sequence-modeling foundation for native dual-stream full-duplex systems such as `Moshi` in Chapter 19.*
+
 Finally, we establish a **four-axis comparative lens** carried consistently through Chapters 19 and 20 across every native full-duplex model and production framework. First, it tracks **acoustic capture and sync ticks** (`80 ms` lock-step, `200 ms` chunks, `1,000 ms` TDM, or `20 ms` cascade) alongside **auditory representation and backbone entry** (Split-RVQ, continuous projection, or frozen-trunk bypass). Second, it pairs **floor arbitration and rollback** (implicit `<PAD>`, 3-state double-buffer flip, or 6-queue `played_ms` truncation) with **multi-stage training and data-mix causality**. Chapter 19 applies this lens first to native parallel dual-stream and single-stream TDM architectures.
 
 ---
@@ -535,7 +539,7 @@ Finally, we establish a **four-axis comparative lens** carried consistently thro
 
 <div id="q-e18-04"></div>
 
-4. **`E18-04` (Double-Talk Divergence Hand Check and Geigel DTD Freeze)**: Take a 1-tap echo path $h = 0.4$, constant far-end $x = 1.0$, $\mu = 0.5$, and $w_0 = 0$. Compute $w_1, w_2$ over two single-talk steps. When near-end speech $s_3 = 1.6$ arrives at step 3, calculate both unfrozen $w_3$ and Geigel-frozen $w_3$ ($\tau_{\mathrm{dtd}} = 0.6$), then compare ERLE divergence in `g26_pbfdaf_aec_dtd.py::run_demo`.
+4. **`E18-04` (Double-Talk Divergence Hand Check and Geigel DTD Freeze)**: Take a 1-tap echo path $h = 0.4$, constant far-end $x = 1.0$, $\mu = 0.5$, and $w_0 = 0$. Compute $w_1, w_2$ over two single-talk steps. When near-end speech $s_3 = 1.6$ arrives at step 3, calculate both unfrozen $w_3$ and Geigel-frozen $w_3$ ($\theta_{\mathrm{dtd}} = 0.6$), then compare ERLE divergence in `g26_pbfdaf_aec_dtd.py::run_demo`.
 
 <div id="q-e18-05"></div>
 
@@ -543,7 +547,7 @@ Finally, we establish a **four-axis comparative lens** carried consistently thro
 
 <div id="q-e18-06"></div>
 
-6. **`E18-06` (Acoustic VAD Hangover Off-by-One and Adaptive EOT Curvature)**: At VAD hop $H_{\mathrm{ms}} = 16\ \mathrm{ms}$, what minimum hangover $N_{\mathrm{hang}}$ bridges a `320 ms` pause safely under Eq. `(18-8)` and the off-by-one rule? Next, with $\tau_{\min} = 180\ \mathrm{ms}$ and $\tau_{\max} = 1{,}180\ \mathrm{ms}$, compute adaptive wait times at $p_{\mathrm{eot}} \in \{0.0, 0.5, 0.8, 1.0\}$ for both $\gamma = 1$ and $\gamma = 2$.
+6. **`E18-06` (Acoustic VAD Hangover Off-by-One and Adaptive EOT Curvature)**: At VAD hop $H_{\mathrm{ms}} = 16\ \mathrm{ms}$, what minimum hangover $N_{\mathrm{hang}}$ bridges a `320 ms` pause safely under Eq. `(18-8)` and the off-by-one rule? Next, with $D_{\min} = 180\ \mathrm{ms}$ and $D_{\max} = 1{,}180\ \mathrm{ms}$, compute adaptive wait times at $p_{\mathrm{eot}} \in \{0.0, 0.5, 0.8, 1.0\}$ for both $\gamma = 1$ and $\gamma = 2$.
 
 <div id="q-e18-07"></div>
 

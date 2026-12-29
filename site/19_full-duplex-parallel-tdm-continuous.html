@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -244,9 +244,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -546,9 +546,9 @@ $$</p>
 <li><strong>第三根骨头 · 永久 KV Pinning 防长聊失忆</strong>：原生滑窗注意力容量设为 $W$ 帧（如 <code>2,048</code> 帧对应约 <code>163.8 s</code>），常规先进先出（FIFO）队列聊过三分钟就会把开头的声纹与角色指令彻底逐出。<code>PersonaPlex-7B</code> 把前 $S_p$ 个系统提示槽永久钉死在显存前端，只对后 $W - S_p$ 个对话槽执行环形滑动更新，并记录显存界限：</li>
 </ol>
 <p id="eq-19-7" class="equation-anchor">$$
-\mathcal{K}_t = \underbrace{\mathcal{K}_{1:S_p}}_{\text{Pinned Voice + Role}} \;\Vert\; \underbrace{\mathcal{K}_{\max(S_p+1,\; t - (W - S_p) + 1):t}}_{\text{Rolling Dialogue Window}}, \qquad M_{\mathrm{pin}} = 2\,L_{\mathrm{lyr}}\,n_{\mathrm{kv}}\,d_h\,b_{\mathrm{dtype}}\,S_p \tag{19-7}
+\mathcal{K}_t = \underbrace{\mathcal{K}_{1:S_p}}_{\text{Pinned Voice + Role}} \;\Vert\; \underbrace{\mathcal{K}_{\max(S_p+1,\; t - (W - S_p) + 1):t}}_{\text{Rolling Dialogue Window}}, \qquad M_{\mathrm{pin}} = 2\,L_{\mathrm{lyr}}\,n_{\mathrm{kv}}\,d_k\,b_{\mathrm{dtype}}\,S_p \tag{19-7}
 $$</p>
-<p>其中，$\mathcal{K}_t$ 为第 $t$ 拍主干可见的有效键值缓存集合，$S_p$ 为钉死的声纹与文本提示总帧数，$W$ 为总滑窗长度（须满足 $S_p \lt  W$），$M_{\mathrm{pin}}$ 为常驻钉住提示占用的 KV 显存字节数，$L_{\mathrm{lyr}}, n_{\mathrm{kv}}, d_h, b_{\mathrm{dtype}}$ 分别为层数、KV 头数、单头维度与数据类型字节数。以 <code>S_p = 300</code> 帧（<code>24 s</code> 声纹加人设）估算，常规 FIFO 在聊满 <code>140–164 s</code> 时会彻底丢失音色与角色设定，而开启<a class="eq-ref" href="#eq-19-7">式 (19-7)</a> 后人设在整个长通话期间保持稳定。</p>
+<p>其中，$\mathcal{K}_t$ 为第 $t$ 拍主干可见的有效键值缓存集合，$S_p$ 为钉死的声纹与文本提示总帧数，$W$ 为总滑窗长度（须满足 $S_p \lt  W$），$M_{\mathrm{pin}}$ 为常驻钉住提示占用的 KV 显存字节数，$L_{\mathrm{lyr}}, n_{\mathrm{kv}}, d_k, b_{\mathrm{dtype}}$ 分别为层数、KV 头数、单头维度与数据类型字节数。以 <code>S_p = 300</code> 帧（<code>24 s</code> 声纹加人设）估算，常规 FIFO 在聊满 <code>140–164 s</code> 时会彻底丢失音色与角色设定，而开启<a class="eq-ref" href="#eq-19-7">式 (19-7)</a> 后人设在整个长通话期间保持稳定。</p>
 <p>在训练配方上，<code>PersonaPlex-7B</code> 摒弃了纯合成微调，采用<strong>“双源混合后训练”</strong>：将 <code>1,217</code> 小时（<code>7,303</code> 段）<code>Fisher</code> 真人双声道电话与大规模合成多轮客服对话混合微调（总时长 <code>&lt; 5,000</code> 小时）——真人电话负责保住自然附和“嗯嗯/对”与呼吸节拍，合成客服负责教会模型听懂复杂角色规则（如异地刷卡拒付核验流程）。引用其评测指标时，务必区分原论文里的两个不同检查点：<strong>论文实验版（Table 2）</strong>平滑轮次延迟极低至 <strong><code>70 ms</code></strong>，但停顿抢话仍为 <code>0.584</code>；公开发布版 <strong><code>personaplex-7b-v1</code>（Table 6）</strong>通过调整真人电话配比，把平滑延迟稳在 <strong><code>170 ms</code></strong>（依然快于人类 <code>200 ms</code> 接话众数），同时将停顿接管率一路压低至 <strong><code>0.358</code></strong>、打断语义连贯分跃升至 <strong><code>4.29 / 5</code></strong>、回馈误打断率压至 <strong><code>0.27</code></strong>。</p>
 <figure id="fig-48" class="book-figure"><a class="figure-original" href="../figures/fig48_ch09_personaplex_kv_prefill.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 19-4 PersonaPlex-7B 永久 KV Pinning 抗遗忘安全带与实验版/发布版延迟对照" src="../figures/fig48_ch09_personaplex_kv_prefill.png" /></a><figcaption>图 19-4 PersonaPlex-7B 永久 KV Pinning 抗遗忘安全带与实验版/发布版延迟对照</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-48">图 19-4</a> 左栏量化展示在总滑窗 $W=2{,}048$、钉住槽数 $S_p=300$ 时，普通 FIFO 队列在约 <code>140–164 s</code> 彻底丢失系统提示，而 KV Pinning 稳锁于安全带；右栏直观对照实验版（<code>70 ms</code>）与发布版（<code>170 ms</code>）相对人类 <code>200 ms</code> 接话线的实时位置。</em></p>
@@ -872,7 +872,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_full-duplex-16step-webrtc-svad.html">← 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a><a href="20_full-duplex-bypass-ssm-frontiers.html">第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

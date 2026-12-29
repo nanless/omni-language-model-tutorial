@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 <title>网站延伸专题：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../../">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="../../research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="../../research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="../../research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="../../research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="../../research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="../../research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -255,7 +255,7 @@ window.MathJax = {
     <div class="content">
       <h1>网站延伸专题：无障碍临床病理、神经脑机语音与生物工业声学</h1>
 <blockquote>
-<p><strong>出版定位声明（不入纸 PDF）</strong>：本页为课程站<strong>独立线上延伸专题</strong>，不编入 <code>dist/</code> 纸版 PDF，浓缩承接跨学科选修精华与 5 幅实证插图。两项通用机制已归口正文——<strong>口吃静默阻塞自适应挂起</strong>见<a href="../../18_full-duplex-16step-webrtc-svad.html#sec-18-4-3">第 18 章 §18.4.3</a>，<strong>Coppock 等（2024）临床设备混杂类内正交去偏审计</strong>见<a href="../../31_eval-principles-anti-shortcuts.html#sec-31-4-1">第 31 章 §31.4.1</a>。零 GPU 核与 9 段 WAV 保存在 <a href="../../../codes/chapters/ch19/chapter19_experiments.py"><code>codes/chapters/ch19/</code></a>（运行 <code>.venv/bin/python scripts/omni_lab.py run E20-01</code> ～ <code>E20-11</code>）。</p>
+<p><strong>出版定位声明（不入纸 PDF）</strong>：本页为课程站<strong>独立线上延伸专题</strong>，不编入 <code>dist/</code> 纸版 PDF，浓缩承接跨学科选修精华与 5 幅实证插图及 3 幅解剖机理矢量图。两项通用机制已归口正文——<strong>口吃静默阻塞自适应挂起</strong>见<a href="../../18_full-duplex-16step-webrtc-svad.html#sec-18-4-3">第 18 章 §18.4.3</a>，<strong>Coppock 等（2024）临床设备混杂类内正交去偏审计</strong>见<a href="../../31_eval-principles-anti-shortcuts.html#sec-31-4-1">第 31 章 §31.4.1</a>。零 GPU 核与 9 段 WAV 保存在 <a href="../../../codes/chapters/ch19/chapter19_experiments.py"><code>codes/chapters/ch19/</code></a>（运行 <code>.venv/bin/python scripts/omni_lab.py run E20-01</code> ～ <code>E20-11</code>）。</p>
 </blockquote>
 <figure id="fig-138" class="book-figure"><a class="figure-original" href="../../../figures/fig138_concept_four_domain_shift_axes.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 EXT-1（原图 138）：打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景" src="../../../figures/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>图 EXT-1（原图 138）：打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景</figcaption></figure>
 <p><em>图 EXT-1 概括语音大模型跨界失效的底层根源：一旦发声主体、传感载体或频带超出“流利成人空气语音 (<code>80 Hz～8 kHz</code>)”假设，前端采样率、端点挂起窗与去混杂门禁必须按目标物理过程重新定制。</em></p>
@@ -265,11 +265,15 @@ window.MathJax = {
 <p>$$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) + F_{1u}(F_{2i}-F_{2a})\Big|, \qquad
 \mathrm{FCR} = \frac{F_{2u} + F_{2a} + F_{1i} + F_{1u}}{F_{2i} + F_{1a}}$$</p>
 <p>式中 $F_{1v}, F_{2v}$ 为元音 $v \in \{a, i, u\}$ 的第一、二共振峰频率（<code>Hz</code>）；舌位向央元音彻底塌缩时 $\mathrm{VSA} \to 0$ 且 $\mathrm{FCR} \to 2.0$。实测健康参考坐标 <code>(730,1090)/(270,2290)/(300,870) Hz</code> 得 <strong><code>VSA = 308,600 Hz²</code></strong>、<strong><code>FCR = 0.838</code></strong>；中重度构音障碍塌缩至 <code>59,700～46,200 Hz²</code>（缩水 <code>80.7%～85.0%</code>），<code>FCR</code> 抬升至 <code>1.342～1.397</code>。</p>
+<figure id="fig-svg_ch20_vocal_tract_vsa" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../../figures/svg/svg_ch20_vocal_tract_vsa.svg" title="点击查看原尺寸图"><img alt="图 EXT-1b（机理矢量图）：口腔矢状剖面共振机理与构音障碍元音空间面积（VSA）向心塌缩" src="../../../figures/svg/svg_ch20_vocal_tract_vsa.svg" /></a><figcaption>图 EXT-1b（机理矢量图）：口腔矢状剖面共振机理与构音障碍元音空间面积（VSA）向心塌缩</figcaption></figure>
+<p><em>图 EXT-1b 解析声门声源与口腔/咽腔滤波器如何共同决定第一、第二共振峰 $(F_1, F_2)$，并对比健康成人与中重度构音障碍 <code>/i, a, u/</code> 元音三角形面积塌缩 <code>85.0%</code> 的几何机理。</em></p>
 <p>面对口吃句中 <code>1.0～2.0 s</code> 喉部静默阻塞，固定 <code>600 ms</code> VAD 误截率高达 <code>75.0%</code>，须按<a href="../../18_full-duplex-16step-webrtc-svad.html#sec-18-4-3">第 18 章 §18.4.3</a>联动句法未完结与不流利事件检测（<code>SEP-28k</code>，<code>arXiv:2102.12394</code>）动态放宽至 <code>2,000 ms</code>（误截压至 <code>4.5%</code>）。临床呼吸与咳嗽筛查（Google HeAR <code>arXiv:2403.02522</code>、OPERA <code>arXiv:2406.16148</code>、UIUC SAP <code>arXiv:2507.22047</code>）严守非诊断合规红线，并强制落实<a href="../../31_eval-principles-anti-shortcuts.html#sec-31-4-1">第 31 章 §31.4.1</a>的说话人/设备/医院三隔离与类内正交去混杂，防止设备捷径制造 <code>0.865 → 0.107</code> 跨院崩塌。</p>
 <figure id="fig-81" class="book-figure"><a class="figure-original" href="../../../figures/fig81_ch18_stutter_vad_and_clinical_confound.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 EXT-2（原图 81）：口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比" src="../../../figures/fig81_ch18_stutter_vad_and_clinical_confound.png" /></a><figcaption>图 EXT-2（原图 81）：口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比</figcaption></figure>
 <hr />
 <h2 id="sec-2">2. 脑机接口 <code>10 ms</code> 实时合成与 <code>SPARC / Sylber 2.0</code> 发音运动学</h2>
 <p>神经语音假体跨越了空气声压与词级缓冲两道门槛：UC Davis 团队（<em>Nature</em>, <code>doi:10.1038/s41586-025-09127-3</code>）在 <code>256</code> 通道皮层内微电极上以 <strong><code>10 ms</code> 帧移因果直出</strong>声码器，首次支持提问升调与实时哼唱；Stanford 团队（<em>Cell</em>, <code>doi:10.1016/j.cell.2025.06.015</code>）实现无声内心言语解码并引入实测准率 <strong><code>&gt; 98%</code></strong> 的密码词隐私解锁门控；UCSF 高密度 <code>ECoG</code> 路线以 <code>80 ms</code> 增量步把首音延迟从整句 <code>3,630 ms</code> 压缩 <code>17.3×</code> 至 <strong><code>210 ms</code></strong>（<code>E20-05</code>）。</p>
+<figure id="fig-svg_ch20_bci_cortex_sensors" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../../figures/svg/svg_ch20_bci_cortex_sensors.svg" title="点击查看原尺寸图"><img alt="图 EXT-2b（机理矢量图）：人脑言语运动皮层分区（6v / 4 / 55b）、五类神经传感器阶梯与 2025 脑机语音双突破" src="../../../figures/svg/svg_ch20_bci_cortex_sensors.svg" /></a><figcaption>图 EXT-2b（机理矢量图）：人脑言语运动皮层分区（6v / 4 / 55b）、五类神经传感器阶梯与 2025 脑机语音双突破</figcaption></figure>
+<p><em>图 EXT-2b 标注左大脑半球言语核心运动皮层（<code>6v / 4 / 55b</code>）与五类神经传感器的侵入性—空间分辨率阶梯，并对照 2025 年 <code>10 ms</code> 实时语调合成与无声内心言语隐私门控双突破。</em></p>
 <p>在空气语音侧，人类舌唇运动受肌肉惯性约束，机械带宽仅 <code>5～15 Hz</code>。<strong>SPARC</strong>（<code>arXiv:2406.12998</code>）通过二阶时间差分（加速度）正则平滑抑制声道反演病态噪声（<code>E20-06</code> 将 RMSE 由 <code>0.759</code> 压至 <code>0.264</code>），把语音反演为 <code>50 Hz / 14</code> 维构音轨迹；<strong>Sylber 2.0</strong>（<code>arXiv:2410.07168</code>、<code>arXiv:2601.22306</code>）再沿音节边界压缩 <code>11.1×</code> 至 <strong><code>4.5 Hz / 54 bps</code></strong>。</p>
 <figure id="fig-139" class="book-figure"><a class="figure-original" href="../../../figures/fig139_concept_neuro_sparc_bioacoustics.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 EXT-3（原图 139）：神经无声语音 ECoG/sEMG 解码、SPARC/Sylber 构音运动学编码与生物工业声学域偏移全景" src="../../../figures/fig139_concept_neuro_sparc_bioacoustics.png" /></a><figcaption>图 EXT-3（原图 139）：神经无声语音 ECoG/sEMG 解码、SPARC/Sylber 构音运动学编码与生物工业声学域偏移全景</figcaption></figure>
 <hr />
@@ -313,12 +317,14 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-svg_ch20_bearing_bpfo_envelope" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" title="点击查看原尺寸图"><img alt="图 EXT-4b（机理矢量图）：滚动轴承外圈故障（BPFO）周期冲击剖面与希尔伯特包络谱诊断链" src="../../../figures/svg/svg_ch20_bearing_bpfo_envelope.svg" /></a><figcaption>图 EXT-4b（机理矢量图）：滚动轴承外圈故障（BPFO）周期冲击剖面与希尔伯特包络谱诊断链</figcaption></figure>
+<p><em>图 EXT-4b 拆解 SKF 6205 驱动端轴承外圈点蚀产生 <code>2–6.5 kHz</code> 高频周期冲击的物理剖面，以及带通加希尔伯特解调精准命中 <code>107.8 Hz</code>（理论 <code>BPFO = 107.3 Hz</code>）并对比 CWRU <code>97.mat</code> 与 <code>135.mat</code> 峰度的完整诊断链。</em></p>
 <figure id="fig-82b" class="book-figure"><a class="figure-original" href="../../../figures/fig82b_ch18_industrial_dcase_shift.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 EXT-5（原图 82b）：DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比" src="../../../figures/fig82b_ch18_industrial_dcase_shift.png" /></a><figcaption>图 EXT-5（原图 82b）：DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比</figcaption></figure>
     </div>
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

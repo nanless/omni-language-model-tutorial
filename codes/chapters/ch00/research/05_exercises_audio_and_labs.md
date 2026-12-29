@@ -5,11 +5,11 @@
 > **初学者四问导读卡**
 >
 > - **什么时候看这篇**：手头只有普通笔记本（无 GPU），想马上动手听出声学崩塌、验证正文公式、完成学生填空实验、跑通 `Omni-Mini` 6 站与 5 座实战营或在浏览器交互实验时看这篇。
-> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py`（`doctor / toy / check / workshop / list / labs / run / audio`）一键调起 18 套单文件微玩具（`toy01..18`）、420 道活跃 CLI 练习（配 38 册独立纯题解与 16 道 `CAP` 大题）、`G01–G40` 独立纯 NumPy 核、6 个隔离极速新题包（约 `179 ms`）、6 站 `Omni-Mini`、162 段随仓 WAV（含 Audio Pack v2）与 120 段共享增益 Opus 真声库、18 枚离线交互工具（含 `sim21`）与 `workshops/01..05/` 5 座实战营（28 项冒烟）。
+> - **看完能解决什么**：学会用统一命令 `scripts/omni_lab.py`（`doctor / toy / check / workshop / list / labs / run / audio`）一键调起 18 套单文件微玩具（`toy01..18`）、420 道活跃 CLI 练习（配 38 册独立纯题解与 16 道 `CAP` 大题）、`G01–G40` 独立纯 NumPy 核、6 个隔离极速新题包（约 `179 ms`）、6 站 `Omni-Mini`、162 段随仓 WAV（含 Audio Pack v2）与 120 段共享增益 Opus 真声库、18 枚离线浏览器 HTML（14 枚活跃工具：6 个综合实验室 + 8 枚微仿真器，加 4 枚融合重定向壳 `sim02/14/18/19`）与 `workshops/01..05/` 5 座实战营（28 项冒烟）。
 > - **10 分钟最小跑通路径**：先执行 `.venv/bin/python scripts/omni_lab.py doctor` 完成 10 秒体检，再运行 `omni_lab.py toy 02` 亲耳听出 RVQ 金属电音，接着双击打开 [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html) 或运行 `omni_lab.py workshop smoke`。
 > - **什么情况可以先跳过**：如果你正在跑云端多卡微调或生产 Serving，可先跳过 §6 的维护者契约与 CI 门禁，等需要查某道具体练习号、跑某套微玩具或试听某章反例时再回查。
 
-> **手册定位（信息截止日期：2026-12-25，v3.0 增量总纲）**。本手册是全书零 GPU 动手生态总入口：覆盖 **18 套单文件可听崩塌微玩具**（[`codes/toys/`](../../../toys/README.md)，`toy01..18`）、**420 道活跃 CLI 练习 + 82 项归档物理 spec = 502 项注册规格**（38 册独立纯题解、16 道统一 `CAP-01..16` 系统设计大题、23 套兼容包 + 6 个隔离极速新题包约 `179 ms`、既有 36 套章级核 + **`G01–G40` 40 个独立纯 NumPy 核**）、**6 站有状态 `Omni-Mini` 微骨架**（`codes/omni_mini/s01..s06`）、**162 段随仓 WAV**（Audio Pack v2 [`assets/audio/v2/`](../../../../assets/audio/v2/README.md) 37 索引 / 23 新建 + 18 段真实母源 + 9 段 LibriVox 切片 + 18 套 112 段对照 WAV）与 **120 段共享增益 Opus 真声库**（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../../../assets/audio/real_bench/MANIFEST_REAL.json)）、**18 枚离线交互浏览器工具（6 个综合实验室 + 12 枚分章微仿真器，含 `sim21`）**，以及 **5 座零 GPU 兼容实战营（28 项冒烟：`6+5+5+6+6`）**（[`workshops/01..05/`](../../../../workshops/README.md)）。
+> **手册定位（信息截止日期：2026-12-25）**。本手册是全书零 GPU 动手生态总入口：覆盖 **18 套单文件可听崩塌微玩具**（[`codes/toys/`](../../../toys/README.md)，`toy01..18`）、**420 道活跃 CLI 练习 + 82 项归档物理 spec = 502 项注册规格**（38 册独立纯题解、16 道统一 `CAP-01..16` 系统设计大题、23 套兼容包 + 6 个隔离极速题包约 `179 ms`、既有 36 套章级核 + **`G01–G40` 40 个独立纯 NumPy 核**）、**6 站有状态 `Omni-Mini` 微骨架**（`codes/omni_mini/s01..s06`）、**162 段随仓 WAV**（Audio Pack v2 [`assets/audio/v2/`](../../../../assets/audio/v2/README.md) 37 索引 / 23 专有教学 WAV + 18 段真实母源 + 9 段 LibriVox 切片 + 18 套 112 段对照 WAV）与 **120 段共享增益 Opus 真声库**（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../../../assets/audio/real_bench/MANIFEST_REAL.json)）、**18 枚离线浏览器 HTML（14 枚活跃工具：6 个综合实验室 + 8 枚微仿真器，加 4 枚融合重定向壳 `sim02/14/18/19`）**，以及 **5 座零 GPU 兼容实战营（28 项冒烟：`6+5+5+6+6`）**（[`workshops/01..05/`](../../../../workshops/README.md)）。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`** 与 **`[C-隔离环境复现配方]`**；全部路径、命令、题号与音频清单均直接核验自本仓库当前代码树及 `schema/counts_ssot.json`、`schema/exercise_registry_v3.json`。
 
@@ -67,7 +67,7 @@ pip install -r requirements.txt
 
 ### 1.3 18 套 Karpathy 式“单文件 ≤ 120 行、可听出崩塌”微玩具（`codes/toys/`）
 
-[`codes/toys/`](../../../toys/README.md) 收录 **18 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验（14 套经典基线 + `v3.0` 新增 `toy15`～`toy18`），即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
+[`codes/toys/`](../../../toys/README.md) 收录 **18 套纯标准库 + NumPy、单文件 ≤ 120 行**的可听崩塌实验（`toy01`～`toy18`），即使单独复制到仓库外也能运行。同组输出 A/B WAV 严格共享 `-18 dBFS` 增益与 15 ms 淡入淡出，并支持 `--in <wav>` 传入你自己的录音，或传 `--student` 直连对应章节 `stubs.py` 学生填空题：
 
 | 编号 | 单文件脚本（`codes/toys/`） | 关联章节 | 可听崩塌 A/B 对照机制 | `--student` 对应题目 |
 | :-: | :--- | :---: | :--- | :---: |
@@ -90,7 +90,7 @@ pip install -r requirements.txt
 | `17` | `toy17_audiosae_sarsteer_defense.py` | `V2 Ch16` / `V4 Ch27` | AudioSAE 残差保持抑制与 SARSteer SVD 零空间正交安全转向 | `G23` |
 | `18` | `toy18_deltanet_rollback_and_transport.py` | `V2 Ch12` / `V3 Ch18,22` | Gated DeltaNet 8 快照回滚（96 MiB/路）与 WebRTC vs TCP 600 ms RTO 黑洞 | `G21` |
 
-> **统一系统设计大题全集（`CAP-01`～`CAP-16`，共 16 题）**：除下方 §2 的 420 道活跃 CLI 练习外，Vol.7 独立合集 [`exercises/capstones.md`](../../../../exercises/capstones.md) 汇总 **16 道跨章综合系统设计大题**（12 道升级继承旧版 `v2.1.0` + 4 道 `v3.0` 新增 `CAP-01/02/07/13`，不占 `E??-??` CLI 编号），覆盖前端时钟分叉、方言流式 ASR、Thinker–Talker 显存、16 步全双工、回滚 Serving、百万小时清洗、在线 RL、纵深安全合规、全栈评测与具身急停，全部附 100 分自评 Rubric 与规范锚点 `#cap-01`～`#cap-16`（详见 [HB-07 §4.3](07_capstone_voice_agent_and_omni_sft.md#sec-4-3) 完整映射表）。
+> **统一系统设计大题全集（`CAP-01`～`CAP-16`，共 16 题）**：除下方 §2 的 420 道活跃 CLI 练习外，Vol.7 独立合集 [`exercises/capstones.md`](../../../../exercises/capstones.md) 汇总 **16 道跨章综合系统设计大题**（不占 `E??-??` CLI 编号），覆盖前端时钟分叉、方言流式 ASR、Thinker–Talker 显存、16 步全双工、回滚 Serving、百万小时清洗、在线 RL、纵深安全合规、全栈评测与具身急停，全部附 100 分自评 Rubric 与规范锚点 `#cap-01`～`#cap-16`（详见 [HB-07 §4.3](07_capstone_voice_agent_and_omni_sft.md#sec-4-3) 完整映射表）。
 
 <a name="sec-1-4"></a>
 
@@ -289,7 +289,7 @@ $$
 > 1. **Audio Pack v2（[`assets/audio/v2/`](../../../../assets/audio/v2/README.md)，[`MANIFEST_V2.json`](../../../../assets/audio/v2/MANIFEST_V2.json)，共索引 37 段 16 kHz PCM16 WAV）**：由 **23 段本目录新建 WAV** 叠加 **14 段只读复用真实公开母源**构成。新建部分包含严格 `3.200 s` 的 Hero Clip 5 段双轨组（`hero/`）与六大教学场景 18 段（`scenes/`：中英反讽对照、同句四情对照、双人全双工立体声分轨、密集擦音干声、车间语音急停、120 BPM 真实打击乐与 `0/+120 ms` 音画同步）。所有条目按 `real_public_archive`（14）、`real_derived_dsp`（4）与 `controlled_tts_demo`（19，如实标示合成来源、不冒充真人录音）三层溯源登记，满足 `-18.0 ± 1.5 dBFS` 共享导出增益与宽松许可白名单。离线校验执行 `.venv/bin/python scripts/build_audio_pack_v2.py --check` 与 `.venv/bin/python scripts/audit_audio_v2.py`。
 > 2. **18 段真实音频母源库（`assets/audio/real_voice/downloaded/`，合计 2,324,312 字节 / 2.22 MiB）**：统一为 16 kHz 单声道 16-bit PCM WAV。其中 **10 段中英文真实人声**（[`speech_sources.json`](../../../../assets/audio/real_voice/downloaded/speech_sources.json)，1.24 MiB）包含 9 段 LibriVox Public Domain Mark 1.0 朗读与 1 段 Wikimedia Commons CC BY 3.0 普通话四声调；**8 段真实非人声母源**（[`scene_sources.json`](../../../../assets/audio/real_voice/downloaded/scene_sources.json)，0.98 MiB）涵盖 ESC-50 / Freesound CC0 雨声与警笛、Wikimedia Commons 餐厅底噪、巴赫钢琴、陶瓷非洲鼓、野生夜莺鸟鸣，以及 CWRU 轴承数据中心公开学术 48 kHz 驱动端健康与外圈故障振动 3:1 抗混叠降采 WAV。全部 18 段文件的完整来源、许可与 SHA-256 逐条登记在 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
 > 3. **9 段独立真人朗读切片（`assets/audio/real_voice/`，合计 693,690 字节 / 0.66 MiB）**：[`MANIFEST.json`](../../../../assets/audio/real_voice/MANIFEST.json) 登记 9 段 LibriVox `sestinas_1808_librivox` 2.4 s 切片（Public Domain Mark 1.0），与 112 段章级对照 WAV、18 段母源及 Audio Pack v2 分开核验（112 + 18 + 9 + 23 = **162 段随仓 WAV**）。
-> 4. **v3.0 新增：120 段共享增益 Opus 真声库（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../../../assets/audio/real_bench/MANIFEST_REAL.json)，合计 2,327,089 字节 / 2.22 MiB）**：面向真实评测、难例剖析与网页听诊室，全库按 **20 个实验组**收纳 **120 段 `48 kHz` `ogg/opus` 音频**（码率 `24–64 kbps`：`24 kbps` 61 段、`32 kbps` 44 段、`48 kbps` 4 段、`64 kbps` 11 段）。格式契约强制锁死 `target_rms_dbfs = -18.0`、`max_peak_linear = 0.85` 与 `shared_export_gain_per_group = true`，确保同组多条件对比不做逐条响度拉平。全部 120 段均逐条登记 12 字段元数据与 SHA-256，源自公域 LibriVox、CC0、CC-BY 与 CWRU 公开学术母源及其确定性 DSP 衍生，零非商传染风险。
+> 4. **120 段共享增益 Opus 真声库（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../../../assets/audio/real_bench/MANIFEST_REAL.json)，合计 2,327,089 字节 / 2.22 MiB）**：面向真实评测、难例剖析与网页听诊室，全库按 **20 个实验组**收纳 **120 段 `48 kHz` `ogg/opus` 音频**（码率 `24–64 kbps`：`24 kbps` 61 段、`32 kbps` 44 段、`48 kbps` 4 段、`64 kbps` 11 段）。格式契约强制锁死 `target_rms_dbfs = -18.0`、`max_peak_linear = 0.85` 与 `shared_export_gain_per_group = true`，确保同组多条件对比不做逐条响度拉平。全部 120 段均逐条登记 12 字段元数据与 SHA-256，源自公域 LibriVox、CC0、CC-BY 与 CWRU 公开学术母源及其确定性 DSP 衍生，零非商传染风险。
 
 除上述已随仓核验的 18 段母源与 9 段切片外，后续若继续按第 15 章（`§15.1.2`）扩展 16 段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响），合入前须同时满足六项准入契约（该计划清单不计入当前实有数量）：
 
@@ -304,9 +304,9 @@ $$
 
 <a name="sec-5"></a>
 
-## 5. 18 枚免安装离线交互浏览器工具（6 个综合实验室 + 12 枚分章微仿真器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
+## 5. 18 枚离线浏览器 HTML（14 枚活跃工具 + 4 枚融合重定向壳）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-`assets/readme/lab/` 目录完整收录 **18 枚**零构建、零 CDN、可双击离线运行的双语交互浏览器工具（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**6 个综合浏览器实验室（`lab01`～`lab06`，见 §5.1）**——含 **1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室**（`lab02`）——以及 §5.3 所列的 **12 枚分章微仿真器（`sim01`、`sim02`、`sim04`、`sim09`、`sim12`、`sim13`、`sim14`、`sim16`、`sim17`、`sim18`、`sim19` 与 v3.0 新增 `sim21`）**。
+`assets/readme/lab/` 目录完整收录 **18 枚**零构建、零 CDN、可双击离线运行的双语离线浏览器 HTML（共用同目录下的 `lab_core.css` 与 `lab_core.js`）：**14 枚活跃交互工具**（**6 个综合浏览器实验室 `lab01`～`lab06`**，含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 视觉实验室 `lab02`，见 §5.1；以及 **8 枚独立活跃分章微仿真器 `sim01`、`sim04`、`sim09`、`sim12`、`sim13`、`sim16`、`sim17`、`sim21`**），外加 **4 枚融合重定向壳（`sim02`→`sim01`、`sim14`→`lab03`、`sim18`→`lab04`、`sim19`→`lab06`）**，见 §5.3。
 
 全部 18 枚交互工具共享四项工程约束：高对比度浅/暗双主题无障碍配色、兼容 `file://` 的 `?lang=zh|en` 与页内双语实时切换、全部 9 枚含音频工具（Lab 1、3、4、5、6 与 Sim-01、02、13、16）禁用自动播放并锁定固定导出增益（附音量安全提示），以及至少一个一键触发的**“关键反例”**开关。在 6 个综合实验室中，**Lab 5** 划分为 **4 个聚焦标签页**逐一拆解音频强化学习四大算法，**Lab 6** 划分为 **`6A / 6B` 2 个聚焦标签页**分别承载第 14 章异构量化显存与第 18 章 FOA 空间声场，避免多算法同屏堆叠造成过载。
 
@@ -376,24 +376,24 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 <a name="sec-5-3"></a>
 
-### 5.3 12 枚分章微仿真器（含 v3.0 新增 `Sim-21`，共 18 枚交互工具，`[A-一手源码核验]`）
+### 5.3 8 枚活跃分章微仿真器与 4 枚融合重定向壳（共 18 枚离线浏览器 HTML，`[A-一手源码核验]`）
 
-除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **12 枚分章微仿真器（共 18 枚交互工具）**。每枚微仿真器均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
+除上述 6 枚综合浏览器实验室外，`assets/readme/lab/` 还内置 **8 枚活跃分章微仿真器**与 **4 枚兼容融合重定向壳**（`sim02/14/18/19`，自动跳转至对应综合实验室或微仿真器的聚焦标签页），合计 **18 枚离线浏览器 HTML**。每枚工具均以纯 HTML/Canvas/JavaScript 零外链离线运行，并支持 `?lang=en` 中英实时切换：
 
 | 编号与文件路径 | 关联章节 | 核心真核互动机制与反例验证 |
 | :--- | :---: | :--- |
 | **Sim-01**<br>[`sim01_math_sampling_stft_rope.html`](../../../../assets/readme/lab/sim01_math_sampling_stft_rope.html) | 第 0 章 / `V1 Ch02` | 实 FFT 奈奎斯特混叠折叠、STFT 窗长时频权衡与二维复平面 RoPE 旋转 |
-| **Sim-02**<br>[`sim02_frontend_mel_rf.html`](../../../../assets/readme/lab/sim02_frontend_mel_rf.html) | 第 2 章 / `V1 Ch02,04` | HTK 与 Slaney 梅尔滤波器组增益斜率对比及因果膨胀一维卷积感受野增长 |
+| **Sim-02（融合重定向壳 → `Sim-01`）**<br>[`sim02_frontend_mel_rf.html`](../../../../assets/readme/lab/sim02_frontend_mel_rf.html) | 第 2 章 / `V1 Ch02,04` | 融合重定向至 `Sim-01` 的 `mel_rf` 标签页：HTK 与 Slaney 梅尔滤波器组增益斜率对比及因果膨胀一维卷积感受野增长 |
 | **Sim-04**<br>[`sim04_ctc_rnnt_lattice.html`](../../../../assets/readme/lab/sim04_ctc_rnnt_lattice.html) | 第 4 章 / `V1 Ch06` | CTC 空白符路径坍缩与二维 RNN-T / TDT 网格动态规划转移 |
 | **Sim-09**<br>[`sim09_data_mix_replay.html`](../../../../assets/readme/lab/sim09_data_mix_replay.html) | 第 11–12 章 / `V4 Ch23–24` | 多域温度混合配比、文本回放抗遗忘常微分方程与长句 DPO 对比 SimPO 符号反转 |
 | **Sim-12**<br>[`sim12_wer_cer_mer_diff.html`](../../../../assets/readme/lab/sim12_wer_cer_mer_diff.html) | 第 15 章 / `V5 Ch31` | 真实 Levenshtein 编辑距离逐词对比，拆解中英混说 WER/CER/MER 归一化陷阱 |
 | **Sim-13**<br>[`sim13_watermark_privacy.html`](../../../../assets/readme/lab/sim13_watermark_privacy.html) | 第 16 章 / `V4 Ch28` | 三代音频水印编解码攻击 BER、McAdams 极点角扭曲与 `2026-12-25` 全球合规清单 |
-| **Sim-14**<br>[`sim14_masked_diffusion_lm.html`](../../../../assets/readme/lab/sim14_masked_diffusion_lm.html) | 第 17 章 / `V6 Ch35` | 吸收态掩码并行解蔽、$1/\tau$ 期望考分拉平与 $\sigma$-VAE 双级香农带检核 |
+| **Sim-14（融合重定向壳 → `Lab 3`）**<br>[`sim14_masked_diffusion_lm.html`](../../../../assets/readme/lab/sim14_masked_diffusion_lm.html) | 第 17 章 / `V6 Ch35` | 融合重定向至 `Lab 3` 的 `mdlm` 标签页：吸收态掩码并行解蔽、$1/\tau$ 期望考分拉平与 $\sigma$-VAE 双级香农带检核 |
 | **Sim-16**<br>[`sim16_av_lipsync_estop.html`](../../../../assets/readme/lab/sim16_av_lipsync_estop.html) | 第 19 章 / `V6 Ch37` | ITU-R BT.1359 口型同步体感窗与具身机器人语音急停制动净空计算器 |
 | **Sim-17**<br>[`sim17_audio_reasoning_sarcasm.html`](../../../../assets/readme/lab/sim17_audio_reasoning_sarcasm.html) | 第 7 章 / `V2 Ch11,15` | 副语言反讽声文融合边界、Audio-CoT 倒置扩展与 SARSteer 推理期干预仿真 |
-| **Sim-18**<br>[`sim18_duplex_timeline_microscope.html`](../../../../assets/readme/lab/sim18_duplex_timeline_microscope.html) | 第 9 章 / `V3 Ch18–19` | 全双工 5 类架构时间轴显微镜：回馈词保流、真实抢话让权与回声自打断逐帧对照 |
-| **Sim-19**<br>[`sim19_serving_rl_step_sandbox.html`](../../../../assets/readme/lab/sim19_serving_rl_step_sandbox.html) | 第 13–14 章 / `V3 Ch22` / `V4 Ch25` | 200 ms 推理延迟预算、三子系统离群值量化与 GRPO 复合裁判沙盒 |
-| **Sim-21**<br>[`sim21_token_packing_mask_formats.html`](../../../../assets/readme/lab/sim21_token_packing_mask_formats.html) | `V4 Ch23–24`（`v3.0` 新增） | `cu_seqlens` 变长打包块对角掩码、`labels=-100` 梯度隔离、Chat Template 与音频张量账本 |
+| **Sim-18（融合重定向壳 → `Lab 4`）**<br>[`sim18_duplex_timeline_microscope.html`](../../../../assets/readme/lab/sim18_duplex_timeline_microscope.html) | 第 9 章 / `V3 Ch18–19` | 融合重定向至 `Lab 4` 的 `microscope` 标签页：全双工 5 类架构时间轴显微镜，对照回馈词保流、真实抢话让权与回声自打断 |
+| **Sim-19（融合重定向壳 → `Lab 6`）**<br>[`sim19_serving_rl_step_sandbox.html`](../../../../assets/readme/lab/sim19_serving_rl_step_sandbox.html) | 第 13–14 章 / `V3 Ch22` / `V4 Ch25` | 融合重定向至 `Lab 6` 的 `serving` 标签页：200 ms 推理延迟预算、三子系统离群值量化与 GRPO 复合裁判沙盒 |
+| **Sim-21**<br>[`sim21_token_packing_mask_formats.html`](../../../../assets/readme/lab/sim21_token_packing_mask_formats.html) | `V4 Ch23–24` | `cu_seqlens` 变长打包块对角掩码、`labels=-100` 梯度隔离、Chat Template 与音频张量账本 |
 
 ---
 

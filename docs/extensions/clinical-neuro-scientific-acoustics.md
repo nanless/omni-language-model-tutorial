@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](clinical-neuro-scientific-acoustics_EN.md)
 
-> **出版定位声明（不入纸 PDF）**：本页为课程站**独立线上延伸专题**，不编入 `dist/` 纸版 PDF，浓缩承接跨学科选修精华与 5 幅实证插图。两项通用机制已归口正文——**口吃静默阻塞自适应挂起**见[第 18 章 §18.4.3](../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4-3)，**Coppock 等（2024）临床设备混杂类内正交去偏审计**见[第 31 章 §31.4.1](../../chapters/31_eval-principles-anti-shortcuts.md#sec-31-4-1)。零 GPU 核与 9 段 WAV 保存在 [`codes/chapters/ch19/`](../../codes/chapters/ch19/chapter19_experiments.py)（运行 `.venv/bin/python scripts/omni_lab.py run E20-01` ～ `E20-11`）。
+> **出版定位声明（不入纸 PDF）**：本页为课程站**独立线上延伸专题**，不编入 `dist/` 纸版 PDF，浓缩承接跨学科选修精华与 5 幅实证插图及 3 幅解剖机理矢量图。两项通用机制已归口正文——**口吃静默阻塞自适应挂起**见[第 18 章 §18.4.3](../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4-3)，**Coppock 等（2024）临床设备混杂类内正交去偏审计**见[第 31 章 §31.4.1](../../chapters/31_eval-principles-anti-shortcuts.md#sec-31-4-1)。零 GPU 核与 9 段 WAV 保存在 [`codes/chapters/ch19/`](../../codes/chapters/ch19/chapter19_experiments.py)（运行 `.venv/bin/python scripts/omni_lab.py run E20-01` ～ `E20-11`）。
 
 ![图 EXT-1（原图 138）：打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景](../../figures/fig138_concept_four_domain_shift_axes.png)
 
@@ -19,6 +19,10 @@ $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) +
 
 式中 $F_{1v}, F_{2v}$ 为元音 $v \in \{a, i, u\}$ 的第一、二共振峰频率（`Hz`）；舌位向央元音彻底塌缩时 $\mathrm{VSA} \to 0$ 且 $\mathrm{FCR} \to 2.0$。实测健康参考坐标 `(730,1090)/(270,2290)/(300,870) Hz` 得 **`VSA = 308,600 Hz²`**、**`FCR = 0.838`**；中重度构音障碍塌缩至 `59,700～46,200 Hz²`（缩水 `80.7%～85.0%`），`FCR` 抬升至 `1.342～1.397`。
 
+![图 EXT-1b（机理矢量图）：口腔矢状剖面共振机理与构音障碍元音空间面积（VSA）向心塌缩](../../figures/svg/svg_ch20_vocal_tract_vsa.svg)
+
+*图 EXT-1b 解析声门声源与口腔/咽腔滤波器如何共同决定第一、第二共振峰 $(F_1, F_2)$，并对比健康成人与中重度构音障碍 `/i, a, u/` 元音三角形面积塌缩 `85.0%` 的几何机理。*
+
 面对口吃句中 `1.0～2.0 s` 喉部静默阻塞，固定 `600 ms` VAD 误截率高达 `75.0%`，须按[第 18 章 §18.4.3](../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4-3)联动句法未完结与不流利事件检测（`SEP-28k`，`arXiv:2102.12394`）动态放宽至 `2,000 ms`（误截压至 `4.5%`）。临床呼吸与咳嗽筛查（Google HeAR `arXiv:2403.02522`、OPERA `arXiv:2406.16148`、UIUC SAP `arXiv:2507.22047`）严守非诊断合规红线，并强制落实[第 31 章 §31.4.1](../../chapters/31_eval-principles-anti-shortcuts.md#sec-31-4-1)的说话人/设备/医院三隔离与类内正交去混杂，防止设备捷径制造 `0.865 → 0.107` 跨院崩塌。
 
 ![图 EXT-2（原图 81）：口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比](../../figures/fig81_ch18_stutter_vad_and_clinical_confound.png)
@@ -28,6 +32,10 @@ $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) +
 ## 2. 脑机接口 `10 ms` 实时合成与 `SPARC / Sylber 2.0` 发音运动学
 
 神经语音假体跨越了空气声压与词级缓冲两道门槛：UC Davis 团队（*Nature*, `doi:10.1038/s41586-025-09127-3`）在 `256` 通道皮层内微电极上以 **`10 ms` 帧移因果直出**声码器，首次支持提问升调与实时哼唱；Stanford 团队（*Cell*, `doi:10.1016/j.cell.2025.06.015`）实现无声内心言语解码并引入实测准率 **`> 98%`** 的密码词隐私解锁门控；UCSF 高密度 `ECoG` 路线以 `80 ms` 增量步把首音延迟从整句 `3,630 ms` 压缩 `17.3×` 至 **`210 ms`**（`E20-05`）。
+
+![图 EXT-2b（机理矢量图）：人脑言语运动皮层分区（6v / 4 / 55b）、五类神经传感器阶梯与 2025 脑机语音双突破](../../figures/svg/svg_ch20_bci_cortex_sensors.svg)
+
+*图 EXT-2b 标注左大脑半球言语核心运动皮层（`6v / 4 / 55b`）与五类神经传感器的侵入性—空间分辨率阶梯，并对照 2025 年 `10 ms` 实时语调合成与无声内心言语隐私门控双突破。*
 
 在空气语音侧，人类舌唇运动受肌肉惯性约束，机械带宽仅 `5～15 Hz`。**SPARC**（`arXiv:2406.12998`）通过二阶时间差分（加速度）正则平滑抑制声道反演病态噪声（`E20-06` 将 RMSE 由 `0.759` 压至 `0.264`），把语音反演为 `50 Hz / 14` 维构音轨迹；**Sylber 2.0**（`arXiv:2410.07168`、`arXiv:2601.22306`）再沿音节边界压缩 `11.1×` 至 **`4.5 Hz / 54 bps`**。
 
@@ -59,5 +67,9 @@ $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos
 | **仓内实测与衍生轴承音频** | [`ind_machine_healthy_real.wav`](../../assets/audio/real_voice/downloaded/ind_machine_healthy_real.wav) / [`ind_machine_fault_real.wav`](../../assets/audio/real_voice/downloaded/ind_machine_fault_real.wav) | 原始峰度由 `2.79` 跃升至 **`6.73`**，RMS 放大 `17.3×`（衍生对照见 `codes/chapters/ch19/audio/ch19_bearing_*.wav`） |
 | **DCASE Task 2 工况适配（`E20-11`）** | `arXiv:2406.07250`、`2506.10097`、`2606.01578` | 安静轴致跨工况 $\mathrm{pAUC}_{0.1}$ 跌至 `0.696`；`16` 样本双中心拉回 **`0.9997`**，双麦抑噪救回 `0.994` |
 | **零 GPU 复现代码包入口** | [`codes/chapters/ch19/chapter19_experiments.py`](../../codes/chapters/ch19/chapter19_experiments.py) | 完整覆盖 `E20-01`～`E20-11`（含 `VSA/FCR`、`SPARC`、`Perch 2.0`、`BPFO` 包络与 `DCASE` 适配） |
+
+![图 EXT-4b（机理矢量图）：滚动轴承外圈故障（BPFO）周期冲击剖面与希尔伯特包络谱诊断链](../../figures/svg/svg_ch20_bearing_bpfo_envelope.svg)
+
+*图 EXT-4b 拆解 SKF 6205 驱动端轴承外圈点蚀产生 `2–6.5 kHz` 高频周期冲击的物理剖面，以及带通加希尔伯特解调精准命中 `107.8 Hz`（理论 `BPFO = 107.3 Hz`）并对比 CWRU `97.mat` 与 `135.mat` 峰度的完整诊断链。*
 
 ![图 EXT-5（原图 82b）：DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比](../../figures/fig82b_ch18_industrial_dcase_shift.png)

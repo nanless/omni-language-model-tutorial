@@ -162,13 +162,13 @@ $$
 为了把长音频评测中的算力约束算清楚，我们可以用连续帧率与二次注意力显存预算式（`[T2]` 工程算账）直接估算不同音频时长在单卡 `1×A800（80 GiB HBM）` 下的 KV Cache 压力：
 
 $$
-N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad M_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_h \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
+N_{\mathrm{tok}} = \lceil f_r \cdot T_{\mathrm{audio}} \rceil, \qquad \mathrm{VRAM}_{\mathrm{KV}} = 2 \cdot L \cdot n_{\mathrm{kv}} \cdot d_k \cdot N_{\mathrm{tok}} \cdot b_{\mathrm{dtype}}
 \tag{33-3}
 $$
 
-其中 $f_r$ 为输入大语言模型主干的有效音频帧率（`Hz`），$T_{\mathrm{audio}}$ 为单条音频时长（`s`），$N_{\mathrm{tok}}$ 为展开后的音频 Token 序列长度，$L$ 为解码器层数，$n_{\mathrm{kv}}$ 为每层 GQA 键值头数，$d_h$ 为单头维度，$b_{\mathrm{dtype}}$ 为每元素字节数（`A800 sm_80` 上 `BF16` 为 `2` 字节）。
+其中 $f_r$ 为输入大语言模型主干的有效音频帧率（`Hz`），$T_{\mathrm{audio}}$ 为单条音频时长（`s`），$N_{\mathrm{tok}}$ 为展开后的音频 Token 序列长度，$L$ 为解码器层数，$n_{\mathrm{kv}}$ 为每层 GQA 键值头数，$d_k$ 为单头维度，$b_{\mathrm{dtype}}$ 为每元素字节数（`A800 sm_80` 上 `BF16` 为 `2` 字节）。
 
-做一组纯口算即可看清长音频为何会爆显存：设 $f_r = 25\ \mathrm{Hz}$，一段 `1 h`（`3,600 s`）录音会产生 $N_{\mathrm{tok}} = 90,000$ 个音频 Token；在 `L = 32` 层、$n_{\mathrm{kv}} = 8$ 头、$d_h = 128$、`BF16`（`2` 字节）的典型 `7B～8B` 主干下，单帧 KV 占用 $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$，`90,000` 帧仅单条请求的 KV Cache 就吃掉约 `11.0 GiB`。一旦将帧率压至 `12.5 Hz` 或采用滑动窗与状态空间压缩，KV 显存立即减半，但同时必须接受 `80 ms` 级时间分辨率对快速敲击计数的天然损耗。
+做一组纯口算即可看清长音频为何会爆显存：设 $f_r = 25\ \mathrm{Hz}$，一段 `1 h`（`3,600 s`）录音会产生 $N_{\mathrm{tok}} = 90,000$ 个音频 Token；在 `L = 32` 层、$n_{\mathrm{kv}} = 8$ 头、$d_k = 128$、`BF16`（`2` 字节）的典型 `7B～8B` 主干下，单帧 KV 占用 $2 \times 32 \times 8 \times 128 \times 2 = 131,072\ \mathrm{B} = 128\ \mathrm{KiB}$，`90,000` 帧仅单条请求的 KV Cache 就吃掉约 `11.0 GiB`。一旦将帧率压至 `12.5 Hz` 或采用滑动窗与状态空间压缩，KV 显存立即减半，但同时必须接受 `80 ms` 级时间分辨率对快速敲击计数的天然损耗。
 
 ![图 33-5：长音频连续帧率下的注意力稀释与位置编码退化机制示意图](../figures/svg/svg_ch07_attn_dilution.svg)
 
@@ -473,7 +473,7 @@ $$
 
 <div id="q-e33-04"></div>
 
-4. **`E33-04`（小时级长音频 KV Cache 显存算账）**：按式 `(33-3)`，在 $L = 32, n_{\mathrm{kv}} = 8, d_h = 128$、`BF16` 条件下，比较 `25 Hz` 与 `12.5 Hz` 两种音频帧率处理一段 `2 h` `BLAB` 录音时的单请求 KV 显存占用，并分析降帧率对 `Q-34` 敲击计数的副作用。
+4. **`E33-04`（小时级长音频 KV Cache 显存算账）**：按式 `(33-3)`，在 $L = 32, n_{\mathrm{kv}} = 8, d_k = 128$、`BF16` 条件下，比较 `25 Hz` 与 `12.5 Hz` 两种音频帧率处理一段 `2 h` `BLAB` 录音时的单请求 KV 显存占用，并分析降帧率对 `Q-34` 敲击计数的副作用。
 
 <div id="q-e33-05"></div>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -221,9 +221,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -451,9 +451,9 @@ $$</p>
 <p><strong>Prompt</strong>: Compute calibrated <code>minDCF</code> at $\beta_{\mathrm{dcf}} = 1.90$ versus symmetric <code>EER</code> on the asymmetric score distribution, extract <code>SPEC-15</code> anti-spoofing metrics, and compare the two operating thresholds in <code>q-e34-03</code>.</p>
 <p id="eq-S34-4" class="equation-anchor">$$
 \beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}} = 1.90, \qquad
-\mathrm{minDCF} = \min_{\tau}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\tau) + P_{\mathrm{fa}}(\tau)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
+\mathrm{minDCF} = \min_{\theta}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\theta) + P_{\mathrm{fa}}(\theta)}{\min(\beta_{\mathrm{dcf}}, 1)} \tag{S34-4}
 $$</p>
-<p>Here, $C_{\mathrm{miss}} = 1$ and $C_{\mathrm{fa}} = 10$ denote single-event bonafide-miss and spoof-accept costs, $\pi_{\mathrm{spf}} = 0.05$ denotes the low spoof prior, $\tau$ denotes the decision threshold, $P_{\mathrm{miss}}(\tau)$ and $P_{\mathrm{fa}}(\tau)$ denote miss and false-accept rates, and the denominator $\min(\beta_{\mathrm{dcf}}, 1) = 1$ normalizes a trivial baseline to <code>1.0</code>.</p>
+<p>Here, $C_{\mathrm{miss}} = 1$ and $C_{\mathrm{fa}} = 10$ denote single-event bonafide-miss and spoof-accept costs, $\pi_{\mathrm{spf}} = 0.05$ denotes the low spoof prior, $\theta$ denotes the decision threshold, $P_{\mathrm{miss}}(\theta)$ and $P_{\mathrm{fa}}(\theta)$ denote miss and false-accept rates, and the denominator $\min(\beta_{\mathrm{dcf}}, 1) = 1$ normalizes a trivial baseline to <code>1.0</code>.</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>Detailed Solution and Numerical Check</summary>
 <ol>
@@ -496,7 +496,7 @@ $$</p>
     <nav class="pager" aria-label="Workbook Pagination"><a href="ex33_benchmarks-tracks-3-5-cases.html">← Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

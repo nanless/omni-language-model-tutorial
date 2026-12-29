@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 4 章 · 现代连续音频编码器主干与跨模态模长校准 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -247,9 +247,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -282,7 +282,7 @@ window.MathJax = {
       <h1>第 4 章 · 现代连续音频编码器主干与跨模态模长校准</h1>
 <blockquote>
 <p><strong>阅读耗时预估</strong>：零基础精读约 <strong>40～50 分钟</strong>；熟悉文本 Transformer 与 Whisper 的工程师按下方差分通道速读约 <strong>18 分钟</strong>。</p>
-<p><strong>LLM 工程师快速差分通道</strong>：如果你已经熟悉大语言模型的主干架构，本章真正拉开连续音频编码器工程差距的只有五个核心机制：① <strong>二维步幅卷积感受野与 <code>Whisper</code> 补零浪费</strong>（§4.1：为何 30 秒固定窗在 2 秒短指令上白烧 <code>93.33%</code> 线性算力与 <code>99.56%</code> 注意力配对）；② <strong><code>Conformer</code> 与 <code>Cache-Aware FastConformer</code> 双环形缓存</strong>（§4.2：为何多层叠加非零右看 $C_R>0$ 会令算法延迟按层数线性膨胀，而双 Ring-Buffer 能做到 $1.55 \times 10^{-15}$ 训推等价）；③ <strong><code>Zipformer</code> 多尺度 U-Net、一次 $QK^\top$ 三用与 <code>BiasNorm</code> / <code>SwooshR</code></strong>（§4.3：用 10 秒口算看懂为何普通 RMSNorm 会把静音底噪暴力拉成元音，而 <code>BiasNorm</code> 保留能量模长）；④ <strong>三代 <code>AuT</code> 动态窗精确分界</strong>（§4.4：从 <code>20M h / 12.5 Hz</code> 到 <code>40M h / 6.25 Hz</code>，单套权重如何靠 $W \in [1\ \mathrm{s}, 8\ \mathrm{s}]$ 块对角 FlashAttention 统一流式与离线）；⑤ <strong>五类跨模态适配器与 Pre-RMSNorm 残差主干模长校准</strong>（§4.5：揭示残差主干主导效应与跨模态梯度尺度失衡的真实几何机理）。</p>
+<p><strong>LLM 工程师快速差分通道</strong>：如果你已经熟悉大语言模型的主干架构，本章真正拉开连续音频编码器工程差距的只有五个核心机制：① <strong>二维步幅卷积感受野与 <code>Whisper</code> 补零浪费</strong>（§4.1：为何 30 秒固定窗在 2 秒短指令上白烧 <code>93.33%</code> 线性算力与 <code>99.56%</code> 注意力配对）；② <strong><code>Conformer</code> 与 <code>Cache-Aware FastConformer</code> 双环形缓存</strong>（§4.2：为何多层叠加非零右看 $C_{\mathrm{right}}>0$ 会令算法延迟按层数线性膨胀，而双 Ring-Buffer 能做到 $1.55 \times 10^{-15}$ 训推等价）；③ <strong><code>Zipformer</code> 多尺度 U-Net、一次 $QK^\top$ 三用与 <code>BiasNorm</code> / <code>SwooshR</code></strong>（§4.3：用 10 秒口算看懂为何普通 RMSNorm 会把静音底噪暴力拉成元音，而 <code>BiasNorm</code> 保留能量模长）；④ <strong>三代 <code>AuT</code> 动态窗精确分界</strong>（§4.4：从 <code>20M h / 12.5 Hz</code> 到 <code>40M h / 6.25 Hz</code>，单套权重如何靠 $W \in [1\ \mathrm{s}, 8\ \mathrm{s}]$ 块对角 FlashAttention 统一流式与离线）；⑤ <strong>五类跨模态适配器与 Pre-RMSNorm 残差主干模长校准</strong>（§4.5：揭示残差主干主导效应与跨模态梯度尺度失衡的真实几何机理）。</p>
 <p><strong>前置与动手入口</strong>：本章承接<a href="02_audio-io-physics-classical-features.html">第 2 章</a>的 STFT/对数梅尔表示与<a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章</a>经 AEC 后双路分叉保护的 A 路洁净声学特征。核心教学内核为 <a href="../codes/kernels/g08_cache_aware_chunk_attn.py"><code>codes/kernels/g08_cache_aware_chunk_attn.py</code></a>，建议配合交互实验室 <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?tab=rf">Sim-01（感受野标签页）</a> 与 <a href="../assets/readme/lab/sim02_frontend_mel_rf.html">Sim-02（梅尔与因果卷积）</a> 实时核验步幅、前瞻与帧率压缩账本。自监督预训练语音表征（WavLM / BEST-RQ / OpenBEATs 等）归口<a href="05_self-supervised-speech-audio-ssl.html">卷一第 5 章</a>，ASR 解码算法（CTC / RNN-T / TDT）归口<a href="06_streaming-asr-core-algorithms.html">卷一第 6 章</a>，全模态多流主干与 TMRoPE 时间轴归口卷二第 12～13 章。</p>
 </blockquote>
 <p>经过第 3 章的前端门控，输入编码器的是一条速率为 <code>100 Hz</code>（每帧 <code>10 ms</code>）、频带为 <code>80</code> 或 <code>128</code> 维的连续对数梅尔特征序列。对一段 <code>10 s</code> 语音而言，它有 <code>1,000</code> 帧；对一场 <code>10 min</code> 会议而言，则高达 <code>60,000</code> 帧。如果直接把 <code>100 Hz</code> 特征灌进几十层自注意力主干或大语言模型，不仅二次注意力矩阵与 KV 缓存瞬间失控，相邻两帧之间高度冗余的元音稳态也会稀释注意力权重。现代连续音频编码器与跨模态适配器的全部架构巧思，可以收束为三个递进工程目标：第一，在入口用步幅卷积精确压缩帧率并守住严格因果前瞻边界；第二，在主干层兼顾局部短时辅音细节与长距语义建模，并实现流式与离线单权重零漂移统一；第三，在出口用合适的跨模态适配器压缩序列长度，并完成面向 Pre-RMSNorm 大语言模型残差主干的模长校准。</p>
@@ -307,9 +307,9 @@ window.MathJax = {
 <td>采样点 / <code>ms</code></td>
 </tr>
 <tr>
-<td>$C_M, C_L, C_R, K_c$</td>
+<td>$C_{\mathrm{chunk}}, C_{\mathrm{left}}, C_{\mathrm{right}}, K_c$</td>
 <td>流式主块大小、左侧缓存帧数、单层右看帧数与深度卷积核宽</td>
-<td>帧，严格分块流式常设 $C_R = 0$</td>
+<td>帧，严格分块流式常设 $C_{\mathrm{right}} = 0$</td>
 </tr>
 <tr>
 <td>$\mathbf{A}, \mathbf{b}, \gamma$</td>
@@ -498,35 +498,35 @@ $$</p>
 <p><strong>流式改造的两处必改死穴</strong>：第一，原版第 (4) 步深度卷积使用对称居中填充，核宽 $K_c = 31$ 时单层就要向未来偷看 <code>15</code> 帧；流式部署必须将其彻底改为<strong>严格因果左填充</strong>（左侧填 $K_c - 1$ 个历史帧或零，右侧填 <code>0</code>），使卷积前瞻恒为零。第二，原版第 (5) 步使用跨时间步求统计量的 <code>BatchNorm</code>，在流式短块与可变长静音输入下会产生严重的训练-推理均值方差漂移，现代流式 FastConformer 普遍将其替换为逐帧独立的 <code>LayerNorm</code> 或无批依赖的 <code>GroupNorm</code>。</p>
 <h3 id="sec-4-2-2">4.2.2 FastConformer 与 G08 Cache-Aware 双环形缓存等价性</h3>
 <p>原版 Conformer 入口仅做 <code>4×</code> 下采样（输出 <code>25 Hz</code>），面对长达数十分钟的会议录音，自注意力显存依然吃紧。<strong>NVIDIA FastConformer</strong>（<code>arXiv:2305.05084</code>，也是 Parakeet-TDT 系列 <code>arXiv:2509.14128</code> 与 NEST 的核心骨架）做了三项外科手术级瘦身：一是将入口改为 <strong>3 层深度可分离二维卷积（<code>8×</code> 下采样）</strong>，直接把 <code>100 Hz</code> 梅尔谱压至 <code>12.5 Hz</code>（每帧 <code>80 ms</code>），令注意力步数减半、配对缩减 <code>4×</code>；二是将下采样通道数收窄至 <code>256</code> 并把 <code>ConvMod</code> 核宽从 <code>31</code> 压至 <code>9</code>，大幅降低端侧访存与缓存尺寸；三是引入<strong>缓存感知分块流式训练（Cache-Aware Streaming，<code>arXiv:2312.17279</code>）</strong>，根治传统滑窗流式 ASR 中最致命的延迟膨胀与重复计算病根。</p>
-<p>理解缓存感知机制，先看清楚分块因果自注意力的精确带状掩码方程。将总长度为 $T$ 的编码器帧序列按固定主块宽度 $C_M$ 切分为连续块，任意查询帧 $i \in \{0, \dots, T-1\}$ 所属块号为 $b = \lfloor i / C_M \rfloor$，它所能看见的键/值位置 $j$ 严格限定在如下区间内：</p>
+<p>理解缓存感知机制，先看清楚分块因果自注意力的精确带状掩码方程。将总长度为 $T$ 的编码器帧序列按固定主块宽度 $C_{\mathrm{chunk}}$ 切分为连续块，任意查询帧 $i \in \{0, \dots, T-1\}$ 所属块号为 $b = \lfloor i / C_{\mathrm{chunk}} \rfloor$，它所能看见的键/值位置 $j$ 严格限定在如下区间内：</p>
 <p id="eq-4-6" class="equation-anchor">$$
-\mathcal{V}(i) = \left\{ j \;\middle|\; \max(0,\; b C_M - C_L) \;\le\; j \;\lt \; \min\!\left(T,\; (b + 1) C_M + C_R\right) \right\}, \qquad
-b = \left\lfloor \frac{i}{C_M} \right\rfloor
+\mathcal{V}(i) = \left\{ j \;\middle|\; \max(0,\; b C_{\mathrm{chunk}} - C_{\mathrm{left}}) \;\le\; j \;\lt \; \min\!\left(T,\; (b + 1) C_{\mathrm{chunk}} + C_{\mathrm{right}}\right) \right\}, \qquad
+b = \left\lfloor \frac{i}{C_{\mathrm{chunk}}} \right\rfloor
 \tag{4-6}
 $$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$C_M$ 为当前同步前向处理的流式主块帧数（块内允许双向互看以保留音节局部消歧）；$C_L$ 为左侧可见的历史上下文缓存帧数；$C_R$ 为块右侧允许额外偷看的未来前瞻帧数。训练期直接用这一带状掩码一次前向整句，并行吃满 GPU 算力。</p>
+<p><strong>符号速译</strong>：$C_{\mathrm{chunk}}$ 为当前同步前向处理的流式主块帧数（块内允许双向互看以保留音节局部消歧）；$C_{\mathrm{left}}$ 为左侧可见的历史上下文缓存帧数；$C_{\mathrm{right}}$ 为块右侧允许额外偷看的未来前瞻帧数。训练期直接用这一带状掩码一次前向整句，并行吃满 GPU 算力。</p>
 </blockquote>
-<p>接下来算清一个常令初学者大吃一惊的<strong>多层右看延迟膨胀定律</strong>：假如你在单层注意力里贪心地放开了一点点右看（$C_R > 0$），每多堆一层编码器，未来依赖就会像多米诺骨牌一样向右滚雪球——为了算出第 $N_{\mathrm{lyr}}$ 层的当前块，第 $N_{\mathrm{lyr}}-1$ 层必须已经算到当前块右侧第 $C_R$ 帧，而为了算出那一帧，第 $N_{\mathrm{lyr}}-2$ 层又必须多算右侧 $C_R$ 帧！因此整网 $N_{\mathrm{lyr}}$ 层叠加后的算法等待下界遵循：</p>
+<p>接下来算清一个常令初学者大吃一惊的<strong>多层右看延迟膨胀定律</strong>：假如你在单层注意力里贪心地放开了一点点右看（$C_{\mathrm{right}} > 0$），每多堆一层编码器，未来依赖就会像多米诺骨牌一样向右滚雪球——为了算出第 $N_{\mathrm{lyr}}$ 层的当前块，第 $N_{\mathrm{lyr}}-1$ 层必须已经算到当前块右侧第 $C_{\mathrm{right}}$ 帧，而为了算出那一帧，第 $N_{\mathrm{lyr}}-2$ 层又必须多算右侧 $C_{\mathrm{right}}$ 帧！因此整网 $N_{\mathrm{lyr}}$ 层叠加后的算法等待下界遵循：</p>
 <p id="eq-4-7" class="equation-anchor">$$
-T_{\mathrm{algo}} = \left(C_M + N_{\mathrm{lyr}}\, C_R\right)\Delta t
+T_{\mathrm{algo}} = \left(C_{\mathrm{chunk}} + N_{\mathrm{lyr}}\, C_{\mathrm{right}}\right)\Delta t
 \tag{4-7}
 $$</p>
 <blockquote>
-<p><strong>符号速译与 15 秒反直觉心算</strong>：$\Delta t$ 为编码器帧步长（FastConformer <code>12.5 Hz</code> 下为 <code>80 ms</code>），$N_{\mathrm{lyr}}$ 为编码器总层数（常见 <code>18</code> 层）。假如每层只放开看似微不足道的 $C_R = 2$ 帧右看，主块取 $C_M = 4$ 帧（<code>320 ms</code>），代入<a class="eq-ref" href="#eq-4-7">式 (4-7)</a> 立刻发现总算法延迟飙升至 $(4 + 18 \times 2) \times 80 = \mathbf{3{,}200\ ms}$（超过 <code>3.2 s</code>，完全丧失实时交互可能）！而只要令每层块间右看 <strong>$C_R = 0$</strong>（仅允许当前块 $C_M$ 内部互相看见，块与块之间零右看），多层叠加项 $N_{\mathrm{lyr}} C_R$ 彻底归零，无论编码器叠 <code>18</code> 层还是 <code>32</code> 层，整网算法延迟都死死锁在单块时长 $C_M \Delta t = \mathbf{320\ ms}$！</p>
+<p><strong>符号速译与 15 秒反直觉心算</strong>：$\Delta t$ 为编码器帧步长（FastConformer <code>12.5 Hz</code> 下为 <code>80 ms</code>），$N_{\mathrm{lyr}}$ 为编码器总层数（常见 <code>18</code> 层）。假如每层只放开看似微不足道的 $C_{\mathrm{right}} = 2$ 帧右看，主块取 $C_{\mathrm{chunk}} = 4$ 帧（<code>320 ms</code>），代入<a class="eq-ref" href="#eq-4-7">式 (4-7)</a> 立刻发现总算法延迟飙升至 $(4 + 18 \times 2) \times 80 = \mathbf{3{,}200\ ms}$（超过 <code>3.2 s</code>，完全丧失实时交互可能）！而只要令每层块间右看 <strong>$C_{\mathrm{right}} = 0$</strong>（仅允许当前块 $C_{\mathrm{chunk}}$ 内部互相看见，块与块之间零右看），多层叠加项 $N_{\mathrm{lyr}} C_{\mathrm{right}}$ 彻底归零，无论编码器叠 <code>18</code> 层还是 <code>32</code> 层，整网算法延迟都死死锁在单块时长 $C_{\mathrm{chunk}} \Delta t = \mathbf{320\ ms}$！</p>
 </blockquote>
 <p>为了在流式推理时逐块推进却不重复计算历史帧，Cache-Aware FastConformer 为每一层维护两块固定容量的<strong>先进先出环形缓存（Dual Ring-Buffers）</strong>，在 NVIDIA NeMo 源码中对应 <code>cache_last_channel</code> 与 <code>cache_last_time</code>（见下方论文原图 <code>PF-94</code>）：</p>
 <ol>
-<li><strong>注意力键值环形缓存（<code>cache_last_channel</code>，容量 $C_L$ 帧）</strong>：保存最近 $C_L$ 帧已计算完毕的历史键/值（或 Pre-LN 隐状态），新块到来时只把当前主块 $C_M$ 帧的查询与 <code>[历史缓存 || 当前块]</code> 做一次点积注意力，算完后<strong>严格仅将当前主块 <code>[start, end)</code> 提交进环形队列</strong>覆盖最老帧（若启用了 $C_R>0$，右看帧只临时借用，绝不提交污染缓存）。</li>
+<li><strong>注意力键值环形缓存（<code>cache_last_channel</code>，容量 $C_{\mathrm{left}}$ 帧）</strong>：保存最近 $C_{\mathrm{left}}$ 帧已计算完毕的历史键/值（或 Pre-LN 隐状态），新块到来时只把当前主块 $C_{\mathrm{chunk}}$ 帧的查询与 <code>[历史缓存 || 当前块]</code> 做一次点积注意力，算完后<strong>严格仅将当前主块 <code>[start, end)</code> 提交进环形队列</strong>覆盖最老帧（若启用了 $C_{\mathrm{right}}>0$，右看帧只临时借用，绝不提交污染缓存）。</li>
 <li><strong>因果深度卷积环形缓存（<code>cache_last_time</code>，容量 $K_c - 1$ 帧）</strong>：全零初始化，保存前 $K_c - 1$ 帧已送入因果 <code>DWConv1D</code> 的历史输入，新块到来时拼在左侧即可完成零边界失真的连续因果卷积，再将本块最后 $K_c - 1$ 帧推入队列。</li>
 </ol>
 <figure id="fig-pf-94" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-94.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 4-PF-94 Cache-Aware Conformer 流式双环形缓存（自注意力缓存与因果卷积缓存）跨块流动原图" src="../figures/papers/tier1/PF-94.png" /></a><figcaption>图 4-PF-94 Cache-Aware Conformer 流式双环形缓存（自注意力缓存与因果卷积缓存）跨块流动原图</figcaption></figure>
 <p><em>图 4-PF-94 采编自原论文（Noroozi et al., <code>arXiv:2312.17279</code>, Fig. 3；许可协议 <code>CC BY 4.0</code>）。橙色方框为跨块持有的固定容量缓存，黑色方框为当前块新激活：下半段自注意力将橙色历史帧与当前块拼接充当 Keys/Values，仅当前块充当 Queries；上半段严格因果深度卷积将橙色卷积缓存拼在当前块左侧，逐帧滑窗产出与离线整句完全一致的输出特征。</em></p>
-<p>运行随仓确定性纯 NumPy 教学内核 <a href="../codes/kernels/g08_cache_aware_chunk_attn.py"><code>codes/kernels/g08_cache_aware_chunk_attn.py</code></a> 的 <code>run_demo()</code>，在非整除序列长度 $T = 29$（检验尾块边界）、$d_{\mathrm{model}}=16$、$H=4$、$C_M = 4$、$C_L = 8$、$K_c = 5$ 上直接比对“整句带状掩码离线前向”与“双环形缓存逐块流式前向”，实测结果精确到双精度浮点机器误差：</p>
+<p>运行随仓确定性纯 NumPy 教学内核 <a href="../codes/kernels/g08_cache_aware_chunk_attn.py"><code>codes/kernels/g08_cache_aware_chunk_attn.py</code></a> 的 <code>run_demo()</code>，在非整除序列长度 $T = 29$（检验尾块边界）、$d_{\mathrm{model}}=16$、$H=4$、$C_{\mathrm{chunk}} = 4$、$C_{\mathrm{left}} = 8$、$K_c = 5$ 上直接比对“整句带状掩码离线前向”与“双环形缓存逐块流式前向”，实测结果精确到双精度浮点机器误差：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（G08 核验工况（） / 掩码非零密度）"><table>
 <thead>
 <tr>
-<th scope="col"><code>G08</code> 核验工况（$T=29, C_M=4, C_L=8, K_c=5$）</th>
+<th scope="col"><code>G08</code> 核验工况（$T=29, C_{\mathrm{chunk}}=4, C_{\mathrm{left}}=8, K_c=5$）</th>
 <th scope="col" style="text-align: right;">掩码非零密度</th>
 <th scope="col">KV / 卷积缓存容量</th>
 <th scope="col" style="text-align: right;">单步最大 KV 窗口</th>
@@ -535,14 +535,14 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<td>零右看严格分块流式（$C_R = 0$）</td>
+<td>零右看严格分块流式（$C_{\mathrm{right}} = 0$）</td>
 <td style="text-align: right;"><code>35.32%</code></td>
 <td><code>8</code> 帧 / <code>4</code> 帧</td>
 <td style="text-align: right;"><code>12</code> 帧</td>
 <td style="text-align: right;"><strong>$1.55 \times 10^{-15}$</strong></td>
 </tr>
 <tr>
-<td>带局部右看分块流式（$C_R = 2$）</td>
+<td>带局部右看分块流式（$C_{\mathrm{right}} = 2$）</td>
 <td style="text-align: right;">—</td>
 <td><code>8</code> 帧 / <code>4</code> 帧</td>
 <td style="text-align: right;"><code>14</code> 帧</td>
@@ -677,14 +677,14 @@ $$</p>
 <blockquote>
 <p><strong>符号速译</strong>：$f_r$ 为编码器主干帧率（第一/二代取 <code>12.5 Hz</code>，第三代取 <code>6.25 Hz</code>）；$W$ 为当前采用的注意力时间窗宽（秒），在训练阶段按批次或样本随机采样于 $[1\ \mathrm{s}, 8\ \mathrm{s}]$；$N_W = W f_r$ 为对应单块内的帧数（<code>6.25 Hz</code> 下对应 <code>6～50</code> 帧，<code>12.5 Hz</code> 下对应 <code>12～100</code> 帧）；$M_W(i, j) = 1$ 表示仅当两帧落在同一个时间块内时允许全双向 FlashAttention 交互，不同时间块之间完全隔离零跨块依赖。</p>
 </blockquote>
-<p>这套设计在工程上同时兑现了三笔红利：第一，<strong>彻底消灭 Whisper 30 秒补零浪费</strong>——无论音频是 <code>1.8 s</code> 短指令还是 <code>40 min</code> 长播客，都按真实长度切块处理，复杂度严格线性于总时长 $O(T \cdot N_W)$，绝不为短句浪费一丁点无效补零算力；第二，<strong>块间零重叠无多层延迟膨胀</strong>——因为块与块之间严格断绝交叉注意力（等价于前文式 <code>4-7</code> 中 $C_R = 0$ 的块间解耦），无论编码器叠到 <code>32</code> 层还是更深，单个块的编码只依赖本块内部帧，端到端流式算法等待死锁在所选窗长 $W$ 本身；第三，<strong>推理期零重训热切换档位</strong>——在实时语音助手场景把窗长切到 $W = 1\ \mathrm{s}$（或配合更细流式切分），保障极快首包吐出；在离线高精转写与多跳音频推理场景把窗长拉满至 $W = 8\ \mathrm{s}$，让编码器在宽阔的 8 秒语境内充分完成声学消歧，全由同一份开源权重无缝承担。</p>
+<p>这套设计在工程上同时兑现了三笔红利：第一，<strong>彻底消灭 Whisper 30 秒补零浪费</strong>——无论音频是 <code>1.8 s</code> 短指令还是 <code>40 min</code> 长播客，都按真实长度切块处理，复杂度严格线性于总时长 $O(T \cdot N_W)$，绝不为短句浪费一丁点无效补零算力；第二，<strong>块间零重叠无多层延迟膨胀</strong>——因为块与块之间严格断绝交叉注意力（等价于前文式 <code>4-7</code> 中 $C_{\mathrm{right}} = 0$ 的块间解耦），无论编码器叠到 <code>32</code> 层还是更深，单个块的编码只依赖本块内部帧，端到端流式算法等待死锁在所选窗长 $W$ 本身；第三，<strong>推理期零重训热切换档位</strong>——在实时语音助手场景把窗长切到 $W = 1\ \mathrm{s}$（或配合更细流式切分），保障极快首包吐出；在离线高精转写与多跳音频推理场景把窗长拉满至 $W = 8\ \mathrm{s}$，让编码器在宽阔的 8 秒语境内充分完成声学消歧，全由同一份开源权重无缝承担。</p>
 <figure id="fig-svg_v3_v1_04_aut_dynamic_window" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v1_04_aut_dynamic_window.svg" title="点击查看原尺寸图"><img alt="图 4-SVG-2 AuT 动态块对角 FlashAttention 窗（W 在 1 s 至 8 s 动态切换）与三代帧率演进示意图" src="../figures/svg/svg_v3_v1_04_aut_dynamic_window.svg" /></a><figcaption>图 4-SVG-2 AuT 动态块对角 FlashAttention 窗（W 在 1 s 至 8 s 动态切换）与三代帧率演进示意图</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-svg_v3_v1_04_aut_dynamic_window">图 4-SVG-2</a> 对比了 Whisper 固定 30 s 满矩阵补零、AuT 在 $W = 1\ \mathrm{s}$ 流式低延迟档位下的细粒度块对角掩码，以及 $W = 8\ \mathrm{s}$ 离线高精档位下的宽块对角掩码，并同步标出三代 AuT 在预训练时长与 <code>12.5 Hz → 6.25 Hz</code> 步数压缩上的代际演进。</em></p>
 <hr />
 <h2 id="sec-4-5">4.5 五类跨模态适配器与 Pre-RMSNorm 残差主干模长校准</h2>
 <p>编码器吐出连续特征序列 $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$ 后，距离真正进入大语言模型还有最后一公里——<strong>跨模态适配器（Projector / Adapter）</strong>。这一步不仅要把声学帧率进一步对齐到 LLM 显存能承受的预算内、把维度从 $d_a$ 映射到 $d_{\mathrm{llm}}$，还必须解决一个在多模态训练早期极易导致对齐停滞的隐蔽几何问题：<strong>面向 Pre-RMSNorm 残差主干的跨模态模长校准</strong>。</p>
 <h3 id="sec-4-5-1">4.5.1 五类跨模态适配器机理与 10 分钟音频 KV 显存总账</h3>
-<p>先算清一笔硬核显存账：假设大语言模型为 32 层、分组查询注意力 $H_{\mathrm{kv}} = 8$、单头维度 $d_h = 128$、BF16 精度（每个 token 占据 $32 \times 2 \times 8 \times 128 \times 2\ \mathrm{B} = 131{,}072\ \mathrm{B} = \mathbf{128\ KiB}$ 的 KV 缓存）。面对一段 <strong><code>10 min</code>（<code>600 s</code>）录音</strong>加上 <code>128</code> 个文本提示 token，若直接把 <code>50 Hz</code> 编码器输出（<code>30,000</code> 步）原样拼进 LLM 前缀，单条样本的主干 KV 缓存就要吃掉 <strong><code>3,766.0 MiB</code></strong>，自注意力配对高达 <code>9.08 × 10⁸</code>。为了压住这座显存与算力大山，工业界演化出五类经典跨模态适配器。</p>
+<p>先算清一笔硬核显存账：假设大语言模型为 32 层、分组查询注意力 $n_{\mathrm{kv}} = 8$、单头维度 $d_k = 128$、BF16 精度（每个 token 占据 $32 \times 2 \times 8 \times 128 \times 2\ \mathrm{B} = 131{,}072\ \mathrm{B} = \mathbf{128\ KiB}$ 的 KV 缓存）。面对一段 <strong><code>10 min</code>（<code>600 s</code>）录音</strong>加上 <code>128</code> 个文本提示 token，若直接把 <code>50 Hz</code> 编码器输出（<code>30,000</code> 步）原样拼进 LLM 前缀，单条样本的主干 KV 缓存就要吃掉 <strong><code>3,766.0 MiB</code></strong>，自注意力配对高达 <code>9.08 × 10⁸</code>。为了压住这座显存与算力大山，工业界演化出五类经典跨模态适配器。</p>
 <figure id="fig-95" class="book-figure"><a class="figure-original" href="../figures/fig95_concept_waveform_to_llm_chain.png" title="点击查看原尺寸图"><img loading="lazy" alt="图95 从原始波形到 LLM token 流的张量形状与速率压缩链" src="../figures/fig95_concept_waveform_to_llm_chain.png" /></a><figcaption>图95 从原始波形到 LLM token 流的张量形状与速率压缩链</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-95">图 95</a> 以 <code>10 s</code>、<code>16 kHz</code> 语音为例追踪六级张量形状变化：原始 <code>160,000</code> 个采样点经 STFT、对数梅尔、<code>50 Hz</code> 编码器与 <code>4×</code> 跨模态投影压缩为 <code>125</code> 步（<code>12.5 Hz</code>），总步数缩减 <code>1,280×</code> 并将自注意力配对开销压低六个数量级。</em></p>
 <p><strong>第一类与第二类 · 固定时钟两剑客：帧堆叠 MLP 与严格因果步幅 Conv1D</strong>。帧堆叠 MLP（如 SLAM-ASR <code>arXiv:2402.08846</code> 取 $r=5$、Voxtral Realtime <code>arXiv:2602.11298</code> 出口取 $r=4$）把连续 $r$ 帧在通道维直接拼接为 $r d_a$ 维，再经两层全连接投到 $d_{\mathrm{llm}}$，零信息丢弃且硬件访存最规则。步幅一维卷积则用宽于步长的局部滑窗（如核宽 $k=5$、步长 $r=4$）平滑过渡相邻帧，避免硬切撕裂短辅音；令左填充 $p_L = k - 1$、右填充 $p_R = 0$ 即可守住严格因果：</p>
@@ -868,8 +868,8 @@ $$</p>
 </tr>
 <tr>
 <td><strong>多层叠加非零右看</strong></td>
-<td>18 层 <code>12.5 Hz</code> 编码器每层仅放开 $C_R=2$ 帧右看，整网算法等待即膨胀至 <code>3,200 ms</code></td>
-<td>流式训练锁死 $C_R=0$，用块内双向 + 双环形缓存实现 $10^{-15}$ 训推等价</td>
+<td>18 层 <code>12.5 Hz</code> 编码器每层仅放开 $C_{\mathrm{right}}=2$ 帧右看，整网算法等待即膨胀至 <code>3,200 ms</code></td>
+<td>流式训练锁死 $C_{\mathrm{right}}=0$，用块内双向 + 双环形缓存实现 $10^{-15}$ 训推等价</td>
 </tr>
 <tr>
 <td><strong>无 BiasNorm 的静音放大</strong></td>
@@ -898,7 +898,7 @@ $$</p>
 <td><strong>超低延迟流式语音识别（ASR）</strong></td>
 <td>Cache-Aware FastConformer / 流式 Zipformer</td>
 <td>直连 CTC / RNN-T / TDT 解码器（<code>12.5～25 Hz</code>）</td>
-<td>$C_R=0$ 双环形缓存锁死单块延迟，无额外 LLM 前缀开销</td>
+<td>$C_{\mathrm{right}}=0$ 双环形缓存锁死单块延迟，无额外 LLM 前缀开销</td>
 </tr>
 <tr>
 <td><strong>实时全模态 Voice Agent</strong></td>
@@ -937,7 +937,7 @@ $$</p>
 <ul>
 <li><a id="q-e04-01"></a><strong>E04-01（★☆☆ · 四级卷积感受野与 Whisper 30 秒补零浪费核算）</strong>：依据<a class="eq-ref" href="#eq-4-1">式 (4-1)</a> 与<a class="eq-ref" href="#eq-4-2">式 (4-2)</a>，手工推导 <code>Qwen3.5-Omni AuT</code> 入口 4 层 <code>(k=3, s=2, d=1)</code> 二维梅尔卷积（<code>16 kHz</code>, $N_{\mathrm{win}}=400, H=160$）的时间累积步长、梅尔视野 $R_{\mathrm{mel}}$、折合原始波形视野 $R_{\mathrm{wav}}$ 与居中填充前瞻帧数；随后按<a class="eq-ref" href="#eq-4-3">式 (4-3)</a> 计算 <code>Whisper</code> 30 秒固定窗在 <code>1.5 s</code> 与 <code>6.0 s</code> 两条语音上的线性算力浪费比与注意力配对浪费比。</li>
 <li><a id="q-e04-02"></a><strong>E04-02（★★☆ · Conformer ConvMod 六步张量形状与因果死穴诊断）</strong>：设输入张量形状为 <code>(B=4, T=125, D=512)</code>，逐一写出 <code>ConvMod</code>（式 <code>4-5</code>）六步运算每一步的输出形状与参数量；解释为何在流式推理中必须把核宽 $K_c=9$ 的 <code>DWConv1D</code> 从对称填充改为左填 <code>8</code>、右填 <code>0</code>，以及为何需用 <code>LayerNorm</code> 替代 <code>BatchNorm</code>。</li>
-<li><a id="q-e04-03"></a><strong>E04-03（★★☆ · G08 多层右看延迟膨胀与双环形缓存机器精度复验）</strong>：依据<a class="eq-ref" href="#eq-4-7">式 (4-7)</a>，计算 <code>24</code> 层 <code>12.5 Hz</code> FastConformer 在主块 $C_M = 4$ 帧条件下，分别取 $C_R = 0$、$C_R = 1$ 与 $C_R = 2$ 时的整网算法等待时长；随后运行 <code>codes/kernels/g08_cache_aware_chunk_attn.py</code> 中的 <code>full_sequence_chunk_block</code> 与 <code>streaming_chunk_block</code>，自选非整除长度 $T=37$ 验证误差低于 <code>1e-12</code>，并故意把右看帧错误提交进 KV 环形缓存，观察流式输出如何立刻偏离离线基准。</li>
+<li><a id="q-e04-03"></a><strong>E04-03（★★☆ · G08 多层右看延迟膨胀与双环形缓存机器精度复验）</strong>：依据<a class="eq-ref" href="#eq-4-7">式 (4-7)</a>，计算 <code>24</code> 层 <code>12.5 Hz</code> FastConformer 在主块 $C_{\mathrm{chunk}} = 4$ 帧条件下，分别取 $C_{\mathrm{right}} = 0$、$C_{\mathrm{right}} = 1$ 与 $C_{\mathrm{right}} = 2$ 时的整网算法等待时长；随后运行 <code>codes/kernels/g08_cache_aware_chunk_attn.py</code> 中的 <code>full_sequence_chunk_block</code> 与 <code>streaming_chunk_block</code>，自选非整除长度 $T=37$ 验证误差低于 <code>1e-12</code>，并故意把右看帧错误提交进 KV 环形缓存，观察流式输出如何立刻偏离离线基准。</li>
 <li><a id="q-e04-04"></a><strong>E04-04（★★☆ · Zipformer BiasNorm 能量保留与 SwooshR 解析值手算）</strong>：依据<a class="eq-ref" href="#eq-4-9">式 (4-9)</a>，设偏置 $\mathbf{b} = [-2, -2], \gamma = 0$，对比静音帧 <code>[0.004, 0.004]</code>、轻声帧 <code>[1, 1]</code> 与强元音帧 <code>[4, 4]</code> 在 <code>RMSNorm</code> 与 <code>BiasNorm</code> 下的输出向量及欧氏模长；再依据<a class="eq-ref" href="#eq-4-10">式 (4-10)</a> 验证 $\operatorname{SwooshR}(0) = 0$，并求导计算 $x \to -\infty$ 与 $x \to +\infty$ 时的渐近斜率。</li>
 <li><a id="q-e04-05"></a><strong>E04-05（★★☆ · AuT 动态块对角掩码算力账与 CIF 水位守恒走查）</strong>：对比一段 <code>10 min</code>（<code>600 s</code>）录音在第三代 <code>6.25 Hz</code> AuT 中分别以 $W = 1\ \mathrm{s}$、$W = 8\ \mathrm{s}$ 块对角窗口与全序列双向注意力的单层注意力配对数差异；随后针对 7 帧 CIF 权重序列 <code>[2, 5, 4, 1, 6, 4, 3]</code>（满杯阈值放大十倍为 <code>10</code>），手工列出每帧累积水位、发放时刻与最终残余水位，并校验总量守恒。</li>
 <li><a id="q-e04-06"></a><strong>E04-06（★★★ · Pre-RMSNorm 残差主干模长校准与梯度倒数律实验设计）</strong>：结合<a class="eq-ref" href="#eq-4-17">式 (4-17)</a> 与<a class="eq-ref" href="#eq-4-18">式 (4-18)</a>，定量说明当冻结 8B LLM 的词嵌入均方根为 $\sigma_{\mathrm{txt}} = 0.035$ 而未校准适配器输出均方根为 <code>0.70</code> 时，浅层残差相对增量与经 Pre-RMSNorm 回传给适配器的梯度分别发生何种倍数畸变；写出三行 PyTorch 风格的末端 <code>RMSNorm + 可学习标量</code> 校准层初始化伪代码，并说明为何“Softmax 数值溢出”不是该现象的真实主因。</li>
@@ -954,7 +954,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="03_front-end-enhancement-aec-kws-vad.html">← 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a><a href="05_self-supervised-speech-audio-ssl.html">第 5 章 · 八类自监督语音与通用音频表征学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

@@ -24,7 +24,7 @@ Both incidents point to one underlying reality: offline supervised fine-tuning (
 | Symbol | Meaning and Engineering Intuition | First Appears |
 |---|---|---|
 | $x = (\mathbf{X}_a, q),\ y_j,\ L_j$ | Prompt combining audio features and query, $j$-th sampled trajectory, and token length $\lvert y_j\rvert$ | §25.1.1 |
-| $\pi_\theta,\ \pi_{\mathrm{old}},\ \pi_{\mathrm{rollout}},\ \pi_{\mathrm{ref}}$ | Active policy, previous snapshot, async inference rollout policy, and frozen reference policy | §25.1.3 |
+| $\pi_\theta,\ \pi_{\mathrm{old}},\ \pi_{\mathrm{beh}},\ \pi_{\mathrm{ref}}$ | Active policy, previous snapshot, async inference behavior (rollout) policy, and frozen reference policy | §25.1.3 |
 | $R(x, y_j),\ b(x),\ \hat{A}_j,\ \mu_R,\ \sigma_R$ | Trajectory scalar return, baseline, group relative advantage, group mean, and population std (`ddof=0`) | §25.1.2 |
 | $\rho_{j,t}(\theta),\ s_j(\theta),\ \varepsilon_{\mathrm{low}},\ \varepsilon_{\mathrm{high}}$ | Token importance ratio, GSPO sequence geometric-mean ratio, and asymmetric clip bounds | §25.1.3 |
 | $k_1,\ k_2,\ k_3,\ \beta_{\mathrm{KL}},\ \operatorname{sg}[\cdot]$ | Schulman KL estimators, KL penalty weight, and stop-gradient operator (`.detach()`) | §25.2.1 |
@@ -499,23 +499,23 @@ With all six optimizer formulas verified, production systems immediately face tw
 Textbook PPO and GRPO diagrams show only two policies—active $\pi_\theta$ and old $\pi_{\mathrm{old}}$—plus frozen reference $\pi_{\mathrm{ref}}$. Real single- or multi-GPU async audio RL stacks (`verl-omni` or `ms-swift` backed by `vLLM / SGLang`) actually run **three distinct probability distributions simultaneously**:
 
 1. **Training Actor $\pi_\theta$**: Executes inside PyTorch + FSDP/DeepSpeed with BF16 kernels and gradient checkpointing to compute backward updates;
-2. **Rollout Engine $\pi_{\mathrm{rollout}}$**: Executes inside `vLLM` or `SGLang` with PagedAttention, fused kernels, or FP8/W4A16 weight quantization to speed up long CoT decoding by `4×–8×`, and in async pipelines may lag training weights by `1`–`2` steps;
+2. **Rollout Engine Behavior Policy $\pi_{\mathrm{beh}}$**: Executes inside `vLLM` or `SGLang` with PagedAttention, fused kernels, or FP8/W4A16 weight quantization to speed up long CoT decoding by `4×–8×`, and in async pipelines may lag training weights by `1`–`2` steps;
 3. **Frozen Reference $\pi_{\mathrm{ref}}$**: Anchored at the SFT checkpoint solely to supply KL reference coordinates.
 
-Handing `vLLM`-generated rollouts to the trainer while mistakenly treating the trainer's recomputed forward pass $\pi_{\mathrm{old}}^{\mathrm{train}}$ as the true sampling distribution introduces systematic bias from kernel mismatches, audio encoder pooling rounding, and async weight lag. Factoring out $\pi_{\mathrm{rollout}}$ explicitly splits the true importance ratio into two factors:
+Handing `vLLM`-generated rollouts to the trainer while mistakenly treating the trainer's recomputed forward pass $\pi_{\mathrm{old}}^{\mathrm{train}}$ as the true sampling distribution introduces systematic bias from kernel mismatches, audio encoder pooling rounding, and async weight lag. Factoring out the behavior (rollout) distribution $\pi_{\mathrm{beh}}$ explicitly splits the true importance ratio into two factors:
 
 $$
 \rho_{j,t}^{\mathrm{full}}(\theta)
-= \frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{rollout}}\!\left(y_{j,t} \mid s_t\right)}
+= \frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{beh}}\!\left(y_{j,t} \mid s_t\right)}
 = \underbrace{\frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Inner\ Policy\ Ratio}}
 \cdot
-\underbrace{\frac{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{rollout}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Engine\ Drift\ Ratio\ }\eta_{\mathrm{drift}}}
+\underbrace{\frac{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{beh}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Staleness\ /\ Drift\ Ratio\ }w_{\mathrm{stale}}}
 \tag{25-17}
 $$
 
-Here, $\pi_{\mathrm{old}}^{\mathrm{train}}$ denotes the training stack's initial forward probability on the batch, $\pi_{\mathrm{rollout}}$ is the exact sampling probability emitted by the inference engine, and $\eta_{\mathrm{drift}}$ measures numerical and version drift between engines.
+Here, $\pi_{\mathrm{old}}^{\mathrm{train}}$ denotes the training stack's initial forward probability on the batch, $\pi_{\mathrm{beh}}$ is the exact behavior (rollout) sampling probability emitted by the inference engine, and $w_{\mathrm{stale}}$ measures numerical and version staleness/drift between engines.
 
-**Three Engineering Rules Against Drift**: First, always return per-token `rollout_logprob` directly from the inference engine and track $\lvert\ln \eta_{\mathrm{drift}}\rvert$ live. Second, on `1×A800 (sm_80)` hosts keep both training and rollout in `BF16` (never emulate FP8); on native-FP8 GPUs, fall back to BF16 rollout or apply Truncated Importance Sampling (clamped to `[0.5, 2.0]`) whenever mean $\lvert\ln \eta_{\mathrm{drift}}\rvert$ exceeds `0.05`. Third, on sparse MoE trunks where batch-size routing micro-differences can flip experts, pair **GSPO sequence ratios** with strict **One-Step Off-Policy** weight sync (at most `1` step lag).
+**Three Engineering Rules Against Drift**: First, always return per-token `rollout_logprob` directly from the inference engine and track $\lvert\ln w_{\mathrm{stale}}\rvert$ live. Second, on `1×A800 (sm_80)` hosts keep both training and rollout in `BF16` (never emulate FP8); on native-FP8 GPUs, fall back to BF16 rollout or apply Truncated Importance Sampling (clamped to `[0.5, 2.0]`) whenever mean $\lvert\ln w_{\mathrm{stale}}\rvert$ exceeds `0.05`. Third, on sparse MoE trunks where batch-size routing micro-differences can flip experts, pair **GSPO sequence ratios** with strict **One-Step Off-Policy** weight sync (at most `1` step lag).
 
 ![Figure 25-8: Log-density distribution compression comparing sequence geometric mean against token log-ratios under MoE routing drift](../figures_en/fig85_appc_grpo_gspo_ratio_variance.png)
 
@@ -594,13 +594,13 @@ Consider a concrete single-GPU configuration: `Qwen2.5-Omni-7B Thinker` (`~8.2B`
 
 $$
 M_{\mathrm{RL}}^{\mathrm{1\times A800}}
-= M_{\mathrm{base+lora}} + M_{\mathrm{kv}} + M_{\mathrm{act}}^{\mathrm{ckpt}} + M_{\mathrm{logits}} + M_{\mathrm{cf}} + M_{\mathrm{alloc}},
+= M_{\mathrm{base+lora}} + \mathrm{VRAM}_{\mathrm{KV}} + M_{\mathrm{act}}^{\mathrm{ckpt}} + M_{\mathrm{logits}} + M_{\mathrm{cf}} + M_{\mathrm{alloc}},
 \qquad
 M_{\mathrm{logits}}^{(1)} = \frac{G \cdot L \cdot V \cdot 4}{2^{30}}\ (\mathrm{GiB})
 \tag{25-18}
 $$
 
-Here, $M_{\mathrm{base+lora}}$ denotes frozen base weights plus LoRA optimizer states, $M_{\mathrm{kv}}$ is rollout KV cache for $G$ trajectories, $M_{\mathrm{act}}^{\mathrm{ckpt}}$ is checkpointed activation memory, $M_{\mathrm{logits}}^{(1)}$ represents one FP32 vocabulary logits tensor ($V = 152{,}064$), $M_{\mathrm{cf}}$ is no-grad counterfactual masking forward memory, and $M_{\mathrm{alloc}}$ covers CUDA context and allocator fragmentation. Itemized binary `GiB` accounting verifies every line:
+Here, $M_{\mathrm{base+lora}}$ denotes frozen base weights plus LoRA optimizer states, $\mathrm{VRAM}_{\mathrm{KV}}$ is rollout KV cache for $G$ trajectories, $M_{\mathrm{act}}^{\mathrm{ckpt}}$ is checkpointed activation memory, $M_{\mathrm{logits}}^{(1)}$ represents one FP32 vocabulary logits tensor ($V = 152{,}064$), $M_{\mathrm{cf}}$ is no-grad counterfactual masking forward memory, and $M_{\mathrm{alloc}}$ covers CUDA context and allocator fragmentation. Itemized binary `GiB` accounting verifies every line:
 
 | VRAM Bucket (Single `1×A800 · 80 GiB · sm_80 BF16`) | Exact Formula and Memory-Saving Lever (Binary `GiB`) | Measured VRAM (`GiB`) |
 |---|---|---:|
@@ -657,7 +657,7 @@ Online RL rarely crashes loudly at 3 a.m.; instead, scalar rewards keep climbing
 | **5. KL Divergence $D_{\mathrm{KL}}$** | Mild rise `< 0.15` | Exponential blow-up or sudden negative dip | Missing `.detach()` on `k3` inside advantage → audit Pattern B1/B2 immediately |
 | **6. Repeat N-Gram Rate** | `< 3%` | Reasoning or speech loops into chanting | Single-metric reward hacking → add repeat penalty, multi-axis judge & mild KL |
 
-**Six Falsifiable Failure Boundaries for Chapter 25**: (1) Relying on `k3` scalar unbiasedness while ignoring its autodiff path yields a `2.02×` forward/reverse gradient gap at $\pi_\theta = [0.9, 0.1]$, and omitting `.detach()` inside advantage subtraction inverts gradient sign. (2) At $p = 0.95, G = 8$, standard GRPO wastes `66.3%` of groups in zero-variance ties and `4×` longer errors dilute per-token penalties `4×`; upgrade to DAPO or Dr. GRPO. (3) In multi-task runs with mismatched reward ranges, removing $1/\sigma_R$ in Dr. GRPO lets large-scale tasks swamp small-scale ones unless normalized externally. (4) Using `0.20` instead of `4e-4` in GSPO on `L = 100` tokens opens sequence drift to $8.3 \times 10^7$, nullifying the trust region. (5) Skipping `rollout_logprob` checks on $\eta_{\mathrm{drift}}$ lets quantization and multi-step async lag compound bias across long chains. (6) Forcing native FP8 on `sm_80` A800 or running ZeRO-3 over conditional Talker branches triggers software slowdowns or cross-rank AllGather deadlocks.
+**Six Falsifiable Failure Boundaries for Chapter 25**: (1) Relying on `k3` scalar unbiasedness while ignoring its autodiff path yields a `2.02×` forward/reverse gradient gap at $\pi_\theta = [0.9, 0.1]$, and omitting `.detach()` inside advantage subtraction inverts gradient sign. (2) At $p = 0.95, G = 8$, standard GRPO wastes `66.3%` of groups in zero-variance ties and `4×` longer errors dilute per-token penalties `4×`; upgrade to DAPO or Dr. GRPO. (3) In multi-task runs with mismatched reward ranges, removing $1/\sigma_R$ in Dr. GRPO lets large-scale tasks swamp small-scale ones unless normalized externally. (4) Using `0.20` instead of `4e-4` in GSPO on `L = 100` tokens opens sequence drift to $8.3 \times 10^7$, nullifying the trust region. (5) Skipping `rollout_logprob` checks on $w_{\mathrm{stale}}$ (staleness/drift ratio) lets quantization and multi-step async lag compound bias across long chains. (6) Forcing native FP8 on `sm_80` A800 or running ZeRO-3 over conditional Talker branches triggers software slowdowns or cross-rank AllGather deadlocks.
 
 <a id="omni-mini-8b"></a>
 
@@ -700,7 +700,7 @@ Online RL rarely crashes loudly at 3 a.m.; instead, scalar rewards keep climbing
 
 <div id="q-e25-06"></div>
 
-6. **`E25-06` (Single-GPU `1×A800` VRAM Scaling and Three-Distribution Drift)**: Recompute Eq. `(25-18)` when doubling group size from `G = 4` to `G = 8` (`L = 2048`), compare peak VRAM with and without Chunked Log-Softmax against the `80 GiB` ceiling, and specify an alert threshold for engine drift $\eta_{\mathrm{drift}}$.
+6. **`E25-06` (Single-GPU `1×A800` VRAM Scaling and Three-Distribution Drift)**: Recompute Eq. `(25-18)` when doubling group size from `G = 4` to `G = 8` (`L = 2048`), compare peak VRAM with and without Chunked Log-Softmax against the `80 GiB` ceiling, and specify an alert threshold for engine staleness/drift ratio $w_{\mathrm{stale}}$.
 
 > **Chapter Handoff → Chapter 26 (Audio Online RL, Part II)**: We now have a critic-free, sign-safe, routing-stable, and memory-verified online RLVR engine for single- and multi-GPU runs. Yet an engine alone cannot tell whether a model truly heard the audio—any gap in reward design lets models guess from text priors or spam tools. Next, [Chapter 26](26_audio-online-rl-domains.md) installs this engine across four Thinker battlefields, uniting a 42-paper taxonomy, counterfactual audio-masking gates (MGRD), and real-audio diagnostic probes to close reward-engineering loopholes.
 

@@ -167,7 +167,7 @@ Direct parsing returns `durations = [0, 1, 2, 3, 4]`, `max_duration_skip = 4` (j
 
 **Type**: T2 Derivation · Config Specimen Audit | **CLI**: `python3 scripts/omni_lab.py run V3-E07-07 --trace`
 
-**Problem**: Inspect [`16_qwen3_asr_1_7b_config.json`](../assets/configs/specimens/16_qwen3_asr_1_7b_config.json) to extract the AuT audio encoder depth and dimensions, Thinker LLM depth and vocabulary size, declared language count, and grouped-query attention ratio $G_{\mathrm{GQA}} = H_q / H_{kv}$.
+**Problem**: Inspect [`16_qwen3_asr_1_7b_config.json`](../assets/configs/specimens/16_qwen3_asr_1_7b_config.json) to extract the AuT audio encoder depth and dimensions, Thinker LLM depth and vocabulary size, declared language count, and grouped-query attention ratio $G_{\mathrm{GQA}} = n_h / n_{\mathrm{kv}}$.
 
 <details><summary>Worked Solution and Numerical Verification</summary>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -249,9 +249,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -459,7 +459,7 @@ window.MathJax = {
 </ol>
 </details>
 <blockquote>
-<p><strong>Layer-4 Live Ecosystem &amp; Minimal Reading Starter Set</strong>: Live commercial pricing, quarterly selection matrices, and sunset calendars reside in <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a>, <a href="../ecosystem/quarterly-selection.md"><code>ecosystem/quarterly-selection.md</code></a>, <a href="../ecosystem/sunset-calendar.md"><code>ecosystem/sunset-calendar.md</code></a>, and the <strong><a href="../site_en/ecosystem.html#tab-wizard">Ecosystem Dashboard</a></strong>. The machine-readable 269-item corpus and benchmark registry lives in <code>schema/datasets_benchmarks_ssot.json</code>, and the four-layer license ledger resides in <strong><a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06</a></strong>. Five-paper starter reading set: <code>HuBERT</code> (<code>2106.07447</code>), <code>FSQ</code> (<code>2309.15505</code>), <code>Mimi / Moshi</code> (<code>2410.00037</code>), <code>Qwen2.5-Omni</code> (<code>2503.20215</code>), and <code>Gander</code> (<code>2609.08977</code>).</p>
+<p><strong>Layer-4 Live Ecosystem &amp; Minimal Reading Starter Set</strong>: Live commercial pricing, quarterly selection matrices, and sunset calendars reside in <a href="../ecosystem/pricing-and-tco_EN.md"><code>ecosystem/pricing-and-tco_EN.md</code></a>, <a href="../ecosystem/quarterly-selection_EN.md"><code>ecosystem/quarterly-selection_EN.md</code></a>, <a href="../ecosystem/sunset-calendar_EN.md"><code>ecosystem/sunset-calendar_EN.md</code></a>, and the <strong><a href="../site_en/ecosystem.html#tab-wizard">Ecosystem Dashboard</a></strong>. The machine-readable 269-item corpus and benchmark registry lives in <code>schema/datasets_benchmarks_ssot.json</code>, and the four-layer license ledger resides in <strong><a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06</a></strong>. Five-paper starter reading set: <code>HuBERT</code> (<code>2106.07447</code>), <code>FSQ</code> (<code>2309.15505</code>), <code>Mimi / Moshi</code> (<code>2410.00037</code>), <code>Qwen2.5-Omni</code> (<code>2503.20215</code>), and <code>Gander</code> (<code>2609.08977</code>).</p>
 </blockquote>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab05_grpo_diffro_alignment.html?embed=1&amp;lang=en&lang=en" data-sim-title="Lab 5 Interactive Micro-Simulator: GRPO/GSPO Zero-Variance Dead Groups and Single-Metric WER Hacking">
   <div class="sim-embed-bar">
@@ -635,7 +635,7 @@ M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\mathrm
 \tag{B-8}
 $$</p>
 <p>Here, $E_{\mathrm{Wh}}$ denotes battery energy in $\mathrm{Wh}$, $\eta_{\mathrm{pmic}}$ is power-conversion efficiency, $P_{\mathrm{sys}}$, $P_{\mathrm{soc}}$, and $P_{\mathrm{radio}}$ are average system floor, local inference, and radio power draws, and $T_{\mathrm{batt}}$ is continuous talk battery life in hours. On the right, $F_{\mathrm{mo}}$ denotes fixed monthly cluster cost, $c_{\mathrm{api}}$ and $c_{\mathrm{self}}$ are commercial API versus self-hosted marginal per-minute costs, and $M^*$ is monthly breakeven traffic.</p>
-<p>Hand comparison: on a flagship phone ($E_{\mathrm{Wh}} = 15.4\ \mathrm{Wh}$, $\eta_{\mathrm{pmic}} = 0.88$), local 3B inference ($1.2 + 3.8 + 0.6 = 5.6\ \mathrm{W}$) yields just <strong><code>2.42 h</code></strong> of talk time, while cloud streaming offload ($1.2 + 0.5 + 1.1 = 2.8\ \mathrm{W}$) doubles endurance to <strong><code>4.84 h</code></strong>. In the cloud, $F_{\mathrm{mo}} = 18{,}000$, $c_{\mathrm{api}} = 0.045$, and $c_{\mathrm{self}} = 0.005$ place breakeven at $M^* = \mathbf{450{,}000\ \mathrm{min/month}}$ (live rates in <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a>).</p>
+<p>Hand comparison: on a flagship phone ($E_{\mathrm{Wh}} = 15.4\ \mathrm{Wh}$, $\eta_{\mathrm{pmic}} = 0.88$), local 3B inference ($1.2 + 3.8 + 0.6 = 5.6\ \mathrm{W}$) yields just <strong><code>2.42 h</code></strong> of talk time, while cloud streaming offload ($1.2 + 0.5 + 1.1 = 2.8\ \mathrm{W}$) doubles endurance to <strong><code>4.84 h</code></strong>. In the cloud, $F_{\mathrm{mo}} = 18{,}000$, $c_{\mathrm{api}} = 0.045$, and $c_{\mathrm{self}} = 0.005$ place breakeven at $M^* = \mathbf{450{,}000\ \mathrm{min/month}}$ (live rates in <a href="../ecosystem/pricing-and-tco_EN.md"><code>ecosystem/pricing-and-tco_EN.md</code></a>).</p>
 <hr />
 <p><a id="sec-39-3"></a></p>
 <h2 id="h2-b-3-eight-production-failure-cheat-s">B.3 Eight Production Failure Cheat Sheets (Symptom → Root Cause → 60-Second Probe → Fix)</h2>
@@ -1395,7 +1395,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="38_appendix-symbols-math.html">← Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

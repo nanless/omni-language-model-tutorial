@@ -96,11 +96,11 @@ $$
 1. **从棚录到野外对抗的三代演进 —— `ASVspoof 2019 (B110)` → `ASVspoof 2021 (B111)` → `ASVspoof 5 (B71)`**：`ASVspoof 2019`（`arXiv:1911.01601`）完成了洁净棚录逻辑接入与物理重放的基础奠基，但已严重饱和；`ASVspoof 2021`（`arXiv:2109.00537`）引入真实电话信道与超 `60` 万条有损编解码重压数据（DF 轨），首次暴露有损压缩会让棚录检测器 EER 暴涨 `5～10×`；**`ASVspoof 5`**（`B71`，`arXiv:2601.03944`，`53` 支参赛队，许可 `[非商红灯]`，商用训练须严格隔离）则把重心推向大规模众包野外录音、对抗样本与编解码混合欺骗，并将**独立最小检测代价（`minDCF`，Track 1）与声纹联合最小串联代价（`min a-DCF`，Track 2）确立为主排名指标**（`[T1]` 核心骨架），明确不再以单一 `EER` 作为主榜标准：
 
 $$
-\beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}}, \qquad \mathrm{minDCF} = \min_{\tau}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\tau) + P_{\mathrm{fa}}(\tau)}{\min(\beta_{\mathrm{dcf}}, 1)}
+\beta_{\mathrm{dcf}} = \frac{C_{\mathrm{miss}}(1 - \pi_{\mathrm{spf}})}{C_{\mathrm{fa}}\,\pi_{\mathrm{spf}}}, \qquad \mathrm{minDCF} = \min_{\theta}\frac{\beta_{\mathrm{dcf}}\,P_{\mathrm{miss}}(\theta) + P_{\mathrm{fa}}(\theta)}{\min(\beta_{\mathrm{dcf}}, 1)}
 \tag{34-3}
 $$
 
-其中 $C_{\mathrm{miss}}$ 为误拒真人代价，$C_{\mathrm{fa}}$ 为误放伪造语音代价，$\pi_{\mathrm{spf}} \in (0, 1)$ 为线上欺骗先验概率，$\beta_{\mathrm{dcf}}$ 为先验与罚金折算后的等效错判权重比，分母 $\min(\beta_{\mathrm{dcf}}, 1)$ 将全拒或全放两类摆烂基线归一化为 `1.0`，$P_{\mathrm{miss}}(\tau)$ 与 $P_{\mathrm{fa}}(\tau)$ 分别为阈值 $\tau$ 下的漏拒真人率与误放假声率。
+其中 $C_{\mathrm{miss}}$ 为误拒真人代价，$C_{\mathrm{fa}}$ 为误放伪造语音代价，$\pi_{\mathrm{spf}} \in (0, 1)$ 为线上欺骗先验概率，$\beta_{\mathrm{dcf}}$ 为先验与罚金折算后的等效错判权重比，分母 $\min(\beta_{\mathrm{dcf}}, 1)$ 将全拒或全放两类摆烂基线归一化为 `1.0`，$P_{\mathrm{miss}}(\theta)$ 与 $P_{\mathrm{fa}}(\theta)$ 分别为阈值 $\theta$ 下的漏拒真人率与误放假声率。
 
 口算验证 `ASVspoof 5` 规范设定（与第 28 章式 `(28-5)` 及 `G37` 内核完全同口径）：取 $C_{\mathrm{miss}} = 1$、$C_{\mathrm{fa}} = 10$、低欺骗先验 $\pi_{\mathrm{spf}} = 0.05$，立刻算得 $\beta_{\mathrm{dcf}} = (1 \times 0.95) / (10 \times 0.05) = \mathbf{1.90}$、分母 $\min(1.90, 1) = 1$；尽管单次误放骗子罚金是误拒真人的 `10` 倍，但 `95%` 流量是合法真人（先验比 `19:1` 压倒代价比），使等效权重 `1.90` 落在 $P_{\mathrm{miss}}$ 上。若某阈值下 $P_{\mathrm{miss}} = 0.04$、$P_{\mathrm{fa}} = 0.05$，则归一化代价 $\mathrm{DCF} = 1.90 \times 0.04 + 0.05 = \mathbf{0.126}$；一旦检测器只在对称 `EER` 点选阈值而不按先验与罚金联合加权，线上整体期望业务损失将被明显扭曲。
 
@@ -369,11 +369,11 @@ $$
 2. **单卡实时并发与 `RTF` 容量核算（`[T2]` 工程算账）**：遵循全书评测红线三，实时率必须按**新增帧移时长（Hop）**归一化，并与单卡显存潮汐利用率联立核算：
 
 $$
-\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{T_{\mathrm{hop}}}, \qquad C_{\max} = \min\!\left(\left\lfloor \frac{\eta_{\mathrm{util}}}{\mathrm{RTF}_{\mathrm{hop}}} \right\rfloor,\;\left\lfloor \frac{V_{\mathrm{total}} - V_{\mathrm{weights}}}{V_{\mathrm{kv+act}}} \right\rfloor\right)
+\mathrm{RTF}_{\mathrm{hop}} = \frac{T_{\mathrm{compute}}}{D_{\mathrm{hop}}}, \qquad C_{\max} = \min\!\left(\left\lfloor \frac{\eta_{\mathrm{util}}}{\mathrm{RTF}_{\mathrm{hop}}} \right\rfloor,\;\left\lfloor \frac{V_{\mathrm{total}} - V_{\mathrm{weights}}}{V_{\mathrm{kv+act}}} \right\rfloor\right)
 \tag{34-7}
 $$
 
-其中 $T_{\mathrm{compute}}$ 为单次增量前向计算耗时，$T_{\mathrm{hop}}$ 为单步新增音频帧移时长（如 `80 ms`），$\eta_{\mathrm{util}} \in (0, 1)$ 为保证尾延迟不雪崩的峰值算力安全利用率（线上实时语音常取 `0.35`～`0.50`），$V_{\mathrm{total}}$ 为单卡可用显存（如 `1×A800` 为 `80 GiB`），$V_{\mathrm{weights}}$ 为模型权重与框架常驻显存，$V_{\mathrm{kv+act}}$ 为单路活跃会话的 KV Cache 与激活缓冲占用。
+其中 $T_{\mathrm{compute}}$ 为单次增量前向计算耗时，$D_{\mathrm{hop}}$ 为单步新增音频帧移时长（如 `80 ms`），$\eta_{\mathrm{util}} \in (0, 1)$ 为保证尾延迟不雪崩的峰值算力安全利用率（线上实时语音常取 `0.35`～`0.50`），$V_{\mathrm{total}}$ 为单卡可用显存（如 `1×A800` 为 `80 GiB`），$V_{\mathrm{weights}}$ 为模型权重与框架常驻显存，$V_{\mathrm{kv+act}}$ 为单路活跃会话的 KV Cache 与激活缓冲占用。
 
 做一组纯口算即可看清容量上限：设某流式模型在 `A800 sm_80 BF16` 下每步处理 `80 ms` 音频耗时 `4 ms`（$\mathrm{RTF}_{\mathrm{hop}} = 0.05$），按 $\eta_{\mathrm{util}} = 0.40$ 计算算力上限为 $\lfloor 0.40 / 0.05 \rfloor = 8$ 路；若权重占 `32 GiB`、每路会话占 `4 GiB`，显存上限为 $\lfloor (80 - 32) / 4 \rfloor = 12$ 路；两项取较小值，单卡安全并发容量锁定为 **`8` 路**，防止把离线批处理吞吐错当线上并发能力。
 
@@ -497,6 +497,6 @@ $$
 
 ## 延伸阅读与核心文献
 
-1. **音频安全、越狱防护与跨模态幻觉**：Peng, Z. et al. (2025), *JALMBench* (`arXiv:2505.17568`); Shen, X. et al. (2024), *VoiceJailbreak* (`arXiv:2405.19103`); Kang, S. et al. (2026), *AudioSafetyBench & AudioGuard* (`arXiv:2604.08867`); Yang, X. et al. (2025), *SACRED-Bench & SALMONN-Guard* (`arXiv:2511.10222`); *AJailBench* (`arXiv:2505.15406`); *Omni-SafetyBench* (`arXiv:2508.07173`); *AudioTrust* (`arXiv:2505.16211`); *AudioJailbreak OTA* (`arXiv:2505.14103`); *Audio-Hallucination POPE* (`arXiv:2406.08402`); *AVHBench* (`arXiv:2410.18325`); *CMM* (`arXiv:2410.12787`); *MISHAP-Bench* (`arXiv:2609.33893`); *SHALLOW* (`arXiv:2510.16567`); *SVHalluc* (`arXiv:2606.02642`).
+1. **音频安全、越狱防护与跨模态幻觉**：Peng, Z. et al. (2025), *JALMBench* (`arXiv:2505.17568`); Shen, X. et al. (2024), *VoiceJailbreak* (`arXiv:2405.19103`); Kang, S. et al. (2026), *AudioSafetyBench & AudioGuard* (`arXiv:2604.08867`); Yang, Y. et al. (2025), *SACRED-Bench & SALMONN-Guard* (`arXiv:2511.10222`); *AJailBench* (`arXiv:2505.15406`); *Omni-SafetyBench* (`arXiv:2508.07173`); *AudioTrust* (`arXiv:2505.16211`); *AudioJailbreak OTA* (`arXiv:2505.14103`); *Audio-Hallucination POPE* (`arXiv:2406.08402`); *AVHBench* (`arXiv:2410.18325`); *CMM* (`arXiv:2410.12787`); *MISHAP-Bench* (`arXiv:2609.33893`); *SHALLOW* (`arXiv:2510.16567`); *SVHalluc* (`arXiv:2606.02642`).
 2. **深度伪造检测、局部篡改定位、主动水印与隐私匿名**：Wang, X. et al. (2024, 2026), *ASVspoof 5* (`arXiv:2408.08739`, `arXiv:2601.03944`); *ASVspoof 2019 & 2021* (`arXiv:1911.01601`, `arXiv:2109.00537`); Zhang, L. et al. (2021, 2022), *PartialSpoof* (`arXiv:2104.02518`, `arXiv:2204.05177`); *In-The-Wild* (`arXiv:2203.16263`); *CodecFake+* (`arXiv:2501.08238`); *DFADD* (`arXiv:2409.08731`); *WildSpoof Challenge* (`arXiv:2508.16858`); *SpoofCeleb* (`arXiv:2409.17285`); *MLAAD* (`arXiv:2401.09512`); *AudioSeal* (`arXiv:2401.17264`); *VoicePrivacy Challenge* (`arXiv:2601.11846`).
 3. **语音合成、零样本克隆、编解码器、增强与统一评测套件**：Anastassiou, P. et al. (2024), *SEED-TTS-Eval* (`arXiv:2406.02430`); Minixhofer, C. et al. (2025), *TTSDS & TTSDS2* (`arXiv:2506.19441`); *CV3-Eval* (`arXiv:2505.17589`); *URGENT Challenge* (`arXiv:2601.13531`); *Codec-SUPERB* (`arXiv:2402.13071`); *VERSA* (`arXiv:2412.17667`); *EmergentTTS-Eval* (`arXiv:2505.23009`); *InstructTTSEval* (`arXiv:2506.16381`); *Audiobox-Aesthetics* (`arXiv:2502.05139`); *Movie Gen Audio & MMAudio* (`arXiv:2410.13720`, `arXiv:2412.15322`); *VoiceMOS* (`arXiv:2203.11389`); *SDX / BSSEval v4* (`arXiv:2407.07275`).

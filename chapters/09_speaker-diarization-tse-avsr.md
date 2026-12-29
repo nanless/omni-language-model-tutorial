@@ -360,6 +360,18 @@ $$
 
 3. **单列非目标说话人拒识测试集并叠加静音门控**：评测不宜只看重叠 `SI-SDRi`，必须考核目标静默段残余抑制比（`> 25～35 dB`）与 ASR 零误唤醒。15 秒整数心算：2 通道特征目标与干扰幅值均为 `10`，开口时 FiLM 施 $1+\boldsymbol{\gamma}=[2,0]$ 得目标 `20`、干扰 `0`；闭嘴时即便分离器泄漏幅值 `2`（仅抑 `14 dB`），叠加平滑闭嘴门控 $g_{\mathrm{gate}}=0.05$ 后残余立压至 `0.1`，达成 **`40 dB`** 深度抑制，彻底杜绝幻觉。在流式工程部署中，块因果 UDiT 还需把延迟预算拆成固定块长与严格因果提交契约（每步仅提交已完成因果注意力计算的帧，历史块 KV 缓存只读复用不回改），并在多麦硬件上遵循“先空域波束初筛、后声纹 PSE 提纯”的级联秩序，避免单通道网络硬扛强远场混响。
 
+**目标说话人提取与跨风格声纹真实基准听诊台（`rb_t9` 共 7 段，统一共享导出增益 `0.591107`，Public Domain Mark 1.0）**。试听前请先调低音量，在完全一致的响度标尺下逐段比对注册声纹、双人/三人鸡尾酒会混音、纯净目标真值、长窗边界切换与跨风格英文说话人对照：
+
+| 音频编号与直链 | 时长 | 真实声学与说话人条件 | 分离与声纹听辨焦点 |
+|---|---:|---|---|
+| [rb_t9_01_tse_enroll_target_zh.ogg](../assets/audio/real_bench/part2/rb_t9_01_tse_enroll_target_zh.ogg) | `3.61 s` | TSE 三联对照①：目标中文女声注册参考声纹 | 锚定纯净目标说话人音色与基频特征 |
+| [rb_t9_02_tse_mixture_2spk_0db.ogg](../assets/audio/real_bench/part2/rb_t9_02_tse_mixture_2spk_0db.ogg) | `4.01 s` | TSE 三联对照②：`0 dB SIR` 双人重叠混音 | 目标女声与干扰男声等能量线性叠加 |
+| [rb_t9_03_tse_clean_target_gt.ogg](../assets/audio/real_bench/part2/rb_t9_03_tse_clean_target_gt.ogg) | `4.01 s` | TSE 三联对照③：严格样本对齐纯净目标真值 | 与 `rb_t9_02` 同相位对齐，作直听与 `SI-SDR` 参考 |
+| [rb_t9_04_tse_mixture_3spk_cafe.ogg](../assets/audio/real_bench/part2/rb_t9_04_tse_mixture_3spk_cafe.ogg) | `4.01 s` | TSE 极限混音：三人鸡尾酒会加咖啡馆底噪 | 目标女声叠两路干扰（`+2/+4 dB SIR`）与 `+12 dB` 餐厅噪 |
+| [rb_t9_05_long_window_boundary_6s.ogg](../assets/audio/real_bench/part2/rb_t9_05_long_window_boundary_6s.ogg) | `6.41 s` | 长窗边界切片：`6.4 s` 流在 `4.4 s` 切换说话人 | 检验流式分块长窗跨边界追踪与防粘连能力 |
+| [rb_t9_06_cross_accent_en_speaker_a.ogg](../assets/audio/real_bench/part2/rb_t9_06_cross_accent_en_speaker_a.ogg) | `4.20 s` | 跨风格英文说话人 A：低沉古典英式朗读（~$122\ \mathrm{Hz}$） | 规整吐字与低基频声纹参照 A |
+| [rb_t9_07_cross_accent_en_speaker_b.ogg](../assets/audio/real_bench/part2/rb_t9_07_cross_accent_en_speaker_b.ogg) | `4.65 s` | 跨风格英文说话人 B：自然停顿美式演说口语 | 含换气与节奏抑扬，配对检验跨口音/跨风格鲁棒性 |
+
 <a name="sec-9-3-3"></a>
 
 ### 9.3.3 零声纹视觉引导 `AV-TSE`：25 fps 时钟网格与四态闭嘴门控

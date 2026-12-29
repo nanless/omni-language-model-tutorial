@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="../">
@@ -242,9 +242,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -366,7 +366,7 @@ with torch.no_grad():
 </blockquote>
 <hr />
 <h2 id="sec-2">2. 核心源码逐行解剖：Split-RVQ、8D FSQ 与轴序桥接（<code>[A-一手源码核验]</code>）</h2>
-<p>跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把 v3.0 <a href="../17_pluggable-speech-output-codecs.html">第 17 章</a>（原 2.0 第 3 章）的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 <strong>Mimi Split-RVQ</strong>，另一套是免码表平坦单流标杆 <strong>NeuCodec / S3 Tokenizer 8D FSQ</strong>。</p>
+<p>跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把<a href="../17_pluggable-speech-output-codecs.html">第 17 章</a>的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 <strong>Mimi Split-RVQ</strong>，另一套是免码表平坦单流标杆 <strong>NeuCodec / S3 Tokenizer 8D FSQ</strong>。</p>
 <h3 id="sec-2-1">2.1 Mimi 因果 SEANet 与 Split-RVQ（<code>kyutai-labs/moshi</code>）</h3>
 <p>在 <a href="https://github.com/kyutai-labs/moshi"><code>kyutai-labs/moshi</code></a> 的 <code>moshi/models/compression.py</code>（<code>MimiModel</code>）与 <code>moshi/quantization/vq.py</code>（<code>SplitResidualVectorQuantizer</code>）中，一段 2.0 s、24 kHz 波形经历五步严格因果变换：</p>
 <pre><code class="language-text">波形 (1, 1, 48000) @ 24 kHz
@@ -1040,7 +1040,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

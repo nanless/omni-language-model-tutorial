@@ -45,8 +45,8 @@ We can state these interface contracts concisely with set notation: text sequenc
 - **Audio Language Model (ALM / LALM)**: Covers general acoustics $\mathcal{A}$ for understanding ($\mathcal{A} \times \mathcal{T} \to \mathcal{T}$, such as Qwen2-Audio and Audio Flamingo 3; see Vol.2 Ch.10–11) or generation ($\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$, such as AudioLM and MusicGen; see Vol.6 Ch.36). Understanding ALMs typically run offline turn by turn.
 - **Speech Language Model (SLM / SpeechLM)**: Focuses on human speech $\mathcal{S}$ while bypassing explicit plain-text relays. Following Arora et al. (`arXiv:2504.08528`) and Cui et al. (`arXiv:2410.03751`), this class covers pure-speech models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice; see Vol.2 Ch.12).
 - **Spoken Dialogue Model (SDM)**: Targets live multi-turn interaction, explicitly modeling pauses, backchannels, and barge-in. **Half-duplex SDMs** alternate listening and speaking (LLaMA-Omni), whereas **full-duplex SDMs** process the user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ simultaneously on one clock (Moshi, PersonaPlex; see Vol.3 Ch.18).
-- **Omni-Modal Language Model (OLM / Omni-MLLM)**: A single architecture that natively ingests at least three modalities (such as $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$) and natively emits at least two (typically streaming text and speech). Open-weight examples include Qwen3/3.5-Omni and MiniCPM-o 4.5 (see Vol.2 Ch.12–13), while closed-API contracts and serving baselines appear in [`HB-04 §1`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-1).
-- **Voice Agent**: A task-completing production system (Negi et al., `arXiv:2609.30798`). Whether driven by cascaded orchestration (LiveKit, Pipecat) or native speech APIs, deployment requires live media transport, echo cancellation, barge-in state machines, external tools $\mathcal{U}_{\mathrm{tool}}$, and history rollback (see Vol.3 Ch.19–20).
+- **Omni-Modal Language Model (OLM / Omni-MLLM)**: A single architecture that natively ingests at least three modalities (such as $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$) and natively emits at least two (typically streaming text and speech). Open-weight examples include Qwen3/3.5-Omni and MiniCPM-o 4.5 (see Vol.2 Ch.12–14), while closed-API contracts and serving baselines appear in [`HB-04 §1`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-1).
+- **Voice Agent**: A task-completing production system (Negi et al., `arXiv:2609.30798`). Whether driven by cascaded orchestration (LiveKit, Pipecat) or native speech APIs, deployment requires live media transport, echo cancellation, barge-in state machines, external tools $\mathcal{U}_{\mathrm{tool}}$, and history rollback (see Vol.3 Ch.21).
 
 | System Class | Input Domain | Output Domain | Interaction Mode | External Tools $\mathcal{U}_{\mathrm{tool}}$ | Representative Systems |
 |---|---|---|---|---|---|
@@ -187,13 +187,13 @@ Here $N = f_r D$ is the sequence length entering self-attention, $d_{\mathrm{mod
 Next, audit **streaming KV-cache VRAM**. Picture a 32-layer causal Transformer as a 32-story filing cabinet: to avoid recomputing past features at every new step, each floor stores a fixed-size index card pair for every past token—a **Key** for retrieval and a **Value** carrying content. With grouped-query attention (GQA), where multiple query heads share fewer KV heads, total KV-cache bytes equal the product of seven factors:
 
 $$
-M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]
+\mathrm{VRAM}_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B n_{\mathrm{kv}} N d_k b_{\mathrm{elem}} \quad [\mathrm{bytes}]
 \tag{1-5}
 $$
 
-Here the factor `2` accounts for storing both Key and Value, $L_{\mathrm{lyr}}$ is decoder layer count, $B$ is concurrent dialogue batch size, $H_{\mathrm{kv}}$ is cached KV heads per layer, $N$ is accumulated context steps, $d_h$ is per-head dimension, and $b_{\mathrm{elem}}$ is bytes per element (`2 B` for FP16/BF16, `1 B` for INT8). Memory $M_{\mathrm{KV}}$ converts strictly in binary powers of `1,024` (`KiB`, `MiB`, `GiB`).
+Here the factor `2` accounts for storing both Key and Value, $L_{\mathrm{lyr}}$ is decoder layer count, $B$ is concurrent dialogue batch size, $n_{\mathrm{kv}}$ is cached KV heads per layer, $N$ is accumulated context steps, $d_k$ is per-head dimension, and $b_{\mathrm{elem}}$ is bytes per element (`2 B` for FP16/BF16, `1 B` for INT8). Memory $\mathrm{VRAM}_{\mathrm{KV}}$ converts strictly in binary powers of `1,024` (`KiB`, `MiB`, `GiB`).
 
-> **Quick Hand Arithmetic (Remember the `128 KiB/token` Rule of Thumb)**: Take a standard 7B–8B FP16 backbone with $L_{\mathrm{lyr}} = 32$, $B = 1$, $H_{\mathrm{kv}} = 8$, $d_h = 128$, and $b_{\mathrm{elem}} = 2\ \mathrm{B}$.
+> **Quick Hand Arithmetic (Remember the `128 KiB/token` Rule of Thumb)**: Take a standard 7B–8B FP16 backbone with $L_{\mathrm{lyr}} = 32$, $B = 1$, $n_{\mathrm{kv}} = 8$, $d_k = 128$, and $b_{\mathrm{elem}} = 2\ \mathrm{B}$.
 >
 > - **Per-step unit cost**: $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB/token}}$ (equivalently, **every 8 tokens cost exactly `1 MiB`**, effortless to multiply mentally);
 > - **10-minute dialogue ledger**: `4 tok/s` text (`2,400` steps) uses only `300.0 MiB`; `12.5 Hz` speech steps (`7,500` steps) use **`937.5 MiB`**; `50 Hz` SSL features (`30,000` steps) use **`3.66 GiB`**; whereas flattened `600 tok/s` EnCodec (`360,000` steps) surges to **`43.95 GiB`**, blowing past a `24 GiB` consumer GPU on KV cache alone;
@@ -248,7 +248,7 @@ The top row of Figure 94 progressively dismantles Paradigm A's dashed red text c
 
 ### 1.3.3 Case-01: Cross-Cutting Walkthrough of Real Speech Across All Six Paradigms
 
-Sending one controlled set of real recordings through all six pipelines exposes their behavioral divergence immediately. Lower your playback volume and audition three matched pairs. First, compare same-text sarcasm [sarcasm_zh_ironic.wav](../assets/audio/v2/scenes/sarcasm_zh_ironic.wav) (`3.14 s`, $f_0 = 139\ \mathrm{Hz}$) against [sarcasm_zh_sincere.wav](../assets/audio/v2/scenes/sarcasm_zh_sincere.wav) (`1.22 s`, $f_0 = 303\ \mathrm{Hz}$). Second, compare same-text emotion [emo_same_text_neutral.wav](../assets/audio/v2/scenes/emo_same_text_neutral.wav) (`3.24 s`) against [emo_same_text_angry.wav](../assets/audio/v2/scenes/emo_same_text_angry.wav) (`2.09 s`). Third, compare progressive cafe noise across [hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) (clean), [hero_cafe_mix_snr10db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav) (`+10 dB`), and [hero_cafe_mix_snr5db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav) (`+5 dB`).
+Sending one controlled set of real recordings through all six pipelines exposes their behavioral divergence immediately. Lower your playback volume and audition three matched pairs. First, compare same-text sarcasm [sarcasm_zh_ironic.wav](../assets/audio/v2/scenes/sarcasm_zh_ironic.wav) (`3.14 s`, $f_0 = 139\ \mathrm{Hz}$) against [sarcasm_zh_sincere.wav](../assets/audio/v2/scenes/sarcasm_zh_sincere.wav) (`1.22 s`, $f_0 = 303\ \mathrm{Hz}$). Second, compare same-text emotion [emo_same_text_neutral.wav](../assets/audio/v2/scenes/emo_same_text_neutral.wav) (`3.24 s`) against [emo_same_text_angry.wav](../assets/audio/v2/scenes/emo_same_text_angry.wav) (`2.09 s`). Third, compare progressive cafe noise across [hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) (clean), [hero_cafe_mix_snr10db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav) (`+10 dB`), and [hero_cafe_mix_snr5db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav) (`+5 dB`). You can also audition our two book-wide bilingual golden anchors (`golden_bundle`, shared export gain `0.961442`): Mandarin dual-speaker continuous reading [golden_zh_multi.ogg](../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg) (`7.21 s`, Public Domain Mark 1.0) and English two-speaker meeting dialogue [golden_en_meeting.ogg](../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg) (`7.21 s`, light reverberation and turn overlap), contrasting multi-talker pacing and paralinguistic fidelity across paradigms.
 
 | Paradigm | Backbone Input | Same-Text Sarcasm and Anger | `+5 dB` Cafe Noise Mid-Sentence Self-Correction | Output and Core Trade-Off |
 |---|---|---|---|---|
@@ -278,43 +278,43 @@ Shipping a speech foundation model onto live calls requires clearing three hard 
 
 ### 1.4.1 Hop-Normalized RTF, the Window-Length Trap, and Causal TTFA
 
-Picture streaming inference as a steady conveyor belt: one new audio chunk arrives every hop interval $T_{\mathrm{hop}}$, and each processing step takes wall-clock time $T_{\mathrm{proc}}$. Whenever processing runs slower than arrival, unfinished frames pile up in the queue without bound. Therefore, the **only valid denominator** for sustainable real-time throughput is the **newly added hop duration $T_{\mathrm{hop}}$**:
+Picture streaming inference as a steady conveyor belt: one new audio chunk arrives every hop interval $D_{\mathrm{hop}}$, and each processing step takes wall-clock time $T_{\mathrm{proc}}$. Whenever processing runs slower than arrival, unfinished frames pile up in the queue without bound. Therefore, the **only valid denominator** for sustainable real-time throughput is the **newly added hop duration $D_{\mathrm{hop}}$**:
 
 $$
 \begin{aligned}
-\mathrm{RTF} &= \frac{T_{\mathrm{proc}}}{T_{\mathrm{hop}}}, \\
-\mathrm{RTFx} &= \frac{1}{\mathrm{RTF}} = \frac{T_{\mathrm{hop}}}{T_{\mathrm{proc}}}
+\mathrm{RTF} &= \frac{T_{\mathrm{proc}}}{D_{\mathrm{hop}}}, \\
+\mathrm{RTFx} &= \frac{1}{\mathrm{RTF}} = \frac{D_{\mathrm{hop}}}{T_{\mathrm{proc}}}
 \end{aligned}
 \tag{1-6}
 $$
 
-Here $T_{\mathrm{hop}} > 0$ is the incremental hop advance between consecutive steps (`ms`), $T_{\mathrm{proc}}$ is wall-clock compute per step (`ms`), $\mathrm{RTF}$ is the Real-Time Factor (sustainable requires $\le 1$, and production multi-stream serving typically targets $\le 0.5$), and $\mathrm{RTFx}$ is real-time throughput speed (must be $\ge 1\times$).
+Here $D_{\mathrm{hop}} > 0$ is the incremental hop advance between consecutive steps (`ms`), $T_{\mathrm{proc}}$ is wall-clock compute per step (`ms`), $\mathrm{RTF}$ is the Real-Time Factor (sustainable requires $\le 1$, and production multi-stream serving typically targets $\le 0.5$), and $\mathrm{RTFx}$ is real-time throughput speed (must be $\ge 1\times$).
 
-The most insidious accounting bug in engineering reports is dividing by the overlapping **analysis window length** $T_{\mathrm{win}}$ to report a bogus $\mathrm{RTF}_{\mathrm{fake}} = T_{\mathrm{proc}} / T_{\mathrm{win}}$. Whenever windows overlap ($T_{\mathrm{win}} > T_{\mathrm{hop}}$), that error systematically understates load and hides unbounded queue backlog:
+The most insidious accounting bug in engineering reports is dividing by the overlapping **analysis window length** $D_{\mathrm{win}}$ to report a bogus $\mathrm{RTF}_{\mathrm{fake}} = T_{\mathrm{proc}} / D_{\mathrm{win}}$. Whenever windows overlap ($D_{\mathrm{win}} > D_{\mathrm{hop}}$), that error systematically understates load and hides unbounded queue backlog:
 
 $$
 \begin{aligned}
-\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} &= \frac{T_{\mathrm{win}}}{T_{\mathrm{hop}}}, \\
+\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} &= \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}, \\
 \Delta_{\mathrm{q}}(D) &= D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right)
 \end{aligned}
 \tag{1-7}
 $$
 
-Here $T_{\mathrm{win}}$ is the analysis window duration, $D$ is continuous streaming duration (`s`), and $\Delta_{\mathrm{q}}(D)$ is the irreducible queue lag accumulated after $D$ seconds of streaming.
+Here $D_{\mathrm{win}}$ is the analysis window duration, $D$ is continuous streaming duration (`s`), and $\Delta_{\mathrm{q}}(D)$ is the irreducible queue lag accumulated after $D$ seconds of streaming.
 
-> **Quick Hand Arithmetic (Window Trap vs. Alternating Step Times)**: Consider a `16 kHz` front-end with $T_{\mathrm{win}} = 25\ \mathrm{ms}$, $T_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Normalized by hop, $\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1$ (cannot keep up), accumulating $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ of lag over `60 s`. Dividing by the `25 ms` window reports a deceptive $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} < 1$, understating load by **`2.5×`**. Conversely, if step compute alternates between `15 ms` and `4 ms`, average load is $\overline{\mathrm{RTF}} = 0.95 \le 1$, so the queue cycles bounded between `0` and `5 ms` without diverging.
+> **Quick Hand Arithmetic (Window Trap vs. Alternating Step Times)**: Consider a `16 kHz` front-end with $D_{\mathrm{win}} = 25\ \mathrm{ms}$, $D_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Normalized by hop, $\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1$ (cannot keep up), accumulating $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ of lag over `60 s`. Dividing by the `25 ms` window reports a deceptive $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} < 1$, understating load by **`2.5×`**. Conversely, if step compute alternates between `15 ms` and `4 ms`, average load is $\overline{\mathrm{RTF}} = 0.95 \le 1$, so the queue cycles bounded between `0` and `5 ms` without diverging.
 
 Streaming claims must also distinguish **`streaming`** from **`strictly causal`** (only zero future lookahead, $N_{\mathrm{look}} = 0$, qualifies as strictly causal). Steady-state algorithmic latency and end-to-end Time-to-First-Audio lower bounds are:
 
 $$
 \begin{aligned}
-L_{\mathrm{alg}} &= (1 + N_{\mathrm{look}})\, T_{\mathrm{hop}}, \\
+L_{\mathrm{alg}} &= (1 + N_{\mathrm{look}})\, D_{\mathrm{hop}}, \\
 L_{\mathrm{TTFA}} &= L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}
 \end{aligned}
 \tag{1-8}
 $$
 
-Here $N_{\mathrm{look}} \ge 0$ is future lookahead frames, $T_{\mathrm{hop}}$ is steady-state hop size, $L_{\mathrm{net}}$ is round-trip network plus jitter buffer, and $L_{\mathrm{alg}}$ and $L_{\mathrm{TTFA}}$ are the algorithmic and end-to-end first-audio latency lower bounds. For a `12.5 Hz` system ($T_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, $L_{\mathrm{net}} = 60\ \mathrm{ms}$), strictly causal TTFA is **`175 ms`**; adding `3` lookahead frames adds `240 ms` and jumps total TTFA to **`415 ms`** (cold-starting frame 0 without zero-padding adds $T_{\mathrm{win}} - T_{\mathrm{hop}}$).
+Here $N_{\mathrm{look}} \ge 0$ is future lookahead frames, $D_{\mathrm{hop}}$ is steady-state hop size, $L_{\mathrm{net}}$ is round-trip network plus jitter buffer, and $L_{\mathrm{alg}}$ and $L_{\mathrm{TTFA}}$ are the algorithmic and end-to-end first-audio latency lower bounds. For a `12.5 Hz` system ($D_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, $L_{\mathrm{net}} = 60\ \mathrm{ms}$), strictly causal TTFA is **`175 ms`**; adding `3` lookahead frames adds `240 ms` and jumps total TTFA to **`415 ms`** (cold-starting frame 0 without zero-padding adds $D_{\mathrm{win}} - D_{\mathrm{hop}}$).
 
 <a name="sec-1-4-2"></a>
 
@@ -438,13 +438,13 @@ Every quantitative claim in this book adheres to an **eight-element reporting co
 
 1. **Never compare raw absolute MOS across different listening panels**: Panelist calibration and playback gear shift absolute MOS by `0.3–0.6` points; compare only within matched blind tests, CMOS, or MUSHRA with confidence intervals.
 2. **Proxy metrics never replace human blind listening**: `UTMOS`, `FAD`, and `Whisper` or audio-LLM judges serve only as screening aids; always distinguish `SIM-o` from `SIM-r` and lock text normalization across systems.
-3. **Separate `streaming`, `strictly causal`, and measured real-time strictly**: Always disclose lookahead frames $N_{\mathrm{look}}$, hardware SKU, concurrent stream count, and **hop-normalized** `RTF` using $T_{\mathrm{hop}}$.
+3. **Separate `streaming`, `strictly causal`, and measured real-time strictly**: Always disclose lookahead frames $N_{\mathrm{look}}$, hardware SKU, concurrent stream count, and **hop-normalized** `RTF` using $D_{\mathrm{hop}}$.
 4. **Run artifact probes unconditionally**: Denoising, quantization, and low-bitrate codecs must be audited for sigh erasure, tonal $f_0$ distortion, and high-frequency fricative smearing.
 
 | Core Metric and Direction | Physical Meaning and Typical Range | Mandatory Cross-Paper Pitfalls |
 |---|---|---|
 | **`WER / CER / MER`** ($\downarrow$, `%`) | Word / character / code-switched error rate; clean `< 2%–4%`, far-field `5%–15%` | Normalizer drift shifts `2–4 pp` (`10+ pp` on numbers/abbreviations); never use space-split `WER` on Chinese |
-| **Hop-Normalized `RTF` / `RTFx`** ($\downarrow$ / $\uparrow$) | $T_{\mathrm{proc}} / T_{\mathrm{hop}}$; sustainable `<= 1.0`, production `<= 0.5` | Dividing by window $T_{\mathrm{win}}$ hides backlog, or omitting $N_{\mathrm{look}} > 0$ |
+| **Hop-Normalized `RTF` / `RTFx`** ($\downarrow$ / $\uparrow$) | $T_{\mathrm{proc}} / D_{\mathrm{hop}}$; sustainable `<= 1.0`, production `<= 0.5` | Dividing by window $D_{\mathrm{win}}$ hides backlog, or omitting $N_{\mathrm{look}} > 0$ |
 | **`MOS / CMOS` vs. `UTMOS`** ($\uparrow$) | Human blind naturalness vs. neural proxy `UTMOS` | Never subtract raw `MOS` across panels; `UTMOS > 4.1` saturates easily |
 | **`SIM-o` vs. `SIM-r`** ($\uparrow$, `[-1, 1]`) | Similarity to original reference (`SIM-o`) vs. vocoded reference (`SIM-r`); `>= 0.70` strong | Codec coloration inflates `SIM-r`; zero-shot cloning must report `SIM-o` |
 
@@ -486,11 +486,11 @@ We now understand why raw waveforms must be compressed out of the tens-of-kilohe
 
 <a id="q-e01-02"></a>
 
-2. **Core Problem 2 (maps to `E01-06` · GQA KV-Cache Budget)**: For a single-stream FP16 (`2 B`) backbone with `32` layers, $H_{\mathrm{kv}} = 8$, and $d_h = 128$, use Equation `(1-5)` and binary units to compute the per-token KV cost, `10 min` memory footprint at `4 tok/s`, `12.5 Hz`, `50 Hz`, and `600 tok/s`, and maximum continuous minutes fitting inside a `24 GiB` pure-KV budget at `12.5 Hz` versus `600 tok/s`.
+2. **Core Problem 2 (maps to `E01-06` · GQA KV-Cache Budget)**: For a single-stream FP16 (`2 B`) backbone with `32` layers, $n_{\mathrm{kv}} = 8$, and $d_k = 128$, use Equation `(1-5)` and binary units to compute the per-token KV cost, `10 min` memory footprint at `4 tok/s`, `12.5 Hz`, `50 Hz`, and `600 tok/s`, and maximum continuous minutes fitting inside a `24 GiB` pure-KV budget at `12.5 Hz` versus `600 tok/s`.
 
 <a id="q-e01-03"></a>
 
-3. **Core Problem 3 (maps to `E01-08` · Hop-Normalized RTF and Window Trap)**: A streaming front-end uses window $T_{\mathrm{win}} = 25\ \mathrm{ms}$, hop $T_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured step time $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Using Equations `(1-6)` and `(1-7)`, compute true $\mathrm{RTF}_{\mathrm{true}}$, erroneous window-divided $\mathrm{RTF}_{\mathrm{fake}}$, the understatement ratio, and `60 s` accumulated backlog; then check whether alternating step times of `15 ms` and `4 ms` diverge.
+3. **Core Problem 3 (maps to `E01-08` · Hop-Normalized RTF and Window Trap)**: A streaming front-end uses window $D_{\mathrm{win}} = 25\ \mathrm{ms}$, hop $D_{\mathrm{hop}} = 10\ \mathrm{ms}$, and measured step time $T_{\mathrm{proc}} = 12\ \mathrm{ms}$. Using Equations `(1-6)` and `(1-7)`, compute true $\mathrm{RTF}_{\mathrm{true}}$, erroneous window-divided $\mathrm{RTF}_{\mathrm{fake}}$, the understatement ratio, and `60 s` accumulated backlog; then check whether alternating step times of `15 ms` and `4 ms` diverge.
 
 <a id="q-e01-04"></a>
 

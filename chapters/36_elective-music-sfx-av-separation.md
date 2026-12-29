@@ -8,6 +8,7 @@
 > 3. **音画同步与 V2A Foley（§36.3）**：物理因果延迟造就的非对称 ITU-R 容忍窗、`Scaled-RoPE` 双表锁相推导与 MMAudio / AudioX / ThinkSound 对比；
 > 4. **原生 JAVG 与 `Meta SAM Audio 464d` 完整解剖（§36.4）**：双塔 `54×` 体量失衡加权、`464d` 通道拼接、`2.5 s` 逐层张量走查、16 步 Midpoint ODE、4 数字证毕 SI-SDR 相移陷阱、混音守恒平分与 `Best-of-8` 拐点。
 >
+> - **双人群分流（`Skip-to-Delta`）**：熟悉流匹配与扩散基础的音频/视频算法工程师可速览 §36.1.1 导语，直奔 `AdaLN-Zero` / `v`-预测与 `REPA`、长曲节拍漂移方差分解、`Scaled-RoPE` 音画锁相与 `Meta SAM Audio 464d` 守恒投影；初学者建议按 §36.1 → §36.4 顺读并同步实跑 `omni_lab.py run E08-YY --trace`。
 > - **代码与生态入口**：本章全部零 GPU 纯 NumPy 验证脚本位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)（直跑 `.venv/bin/python scripts/omni_lab.py run E08-YY --trace`）；全量商用价格与四层许可清册归档于[全景生态看板](../site/ecosystem.html#tab-sota)、[HB-02 §4.5](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md#sec-4-5) 与 [HB-06 §2.1](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-2-1)。
 
 推开录音棚大门，除了人类对话语音，声音世界还有四类截然不同的工程考题：凭一句“暴雨夜玻璃杯摔在瓷砖上”合成覆满 `20 Hz～20 kHz` 的宽带音效；把歌词与风格提示变成 4 分钟主副歌分明、人声与鼓组咬死的完整立体声歌曲；盯着无声画面配出毫秒级贴合的拟音，甚至单步联合生成口型锁死的原声视频；或者像图像抠图一样，凭文本、视觉掩码或时间戳把混音里的单一乐器干净剥离出来。
@@ -121,7 +122,7 @@ $$\begin{aligned}
 | `0.50` | `0.00` | `0.7071 / 0.7071` | `1.00×` | `0.7071×` |
 | `0.95` | `+22.08` | `0.9969 / 0.0785` | `0.08×` | `0.0785×` |
 
-在 $\tau = 0.05$ 处，`v`-预测对高噪声区预测误差的稳健性较 $\epsilon$-预测高出 **`12.75×`**，同时精确反演最大数值误差低至机器精度 `2.22e-16`。
+在 $\tau = 0.05$ 处，`v`-预测对高噪声区预测误差的稳健性较 $\epsilon$-预测高出 **`12.75×`**，同时精确反演最大数值误差达到机器精度级（$< 10^{-12}$）。
 
 虽然 `v`-预测消除了高噪声奇点，单位圆轨迹仍具非零弯曲加速度；将其与卷六第 35 章详述的 **OT-CFM 直线流**并置比较：
 
@@ -329,7 +330,7 @@ $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a}
 \left\langle \mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v t_v\right)\mathbf{q}_{v,t_v},\; \mathbf{R}\!\left(\theta^{(\mathrm{aud})}\,r_a t_a\right)\mathbf{k}_{a,t_a} \right\rangle
 = \mathbf{q}_{v,t_v}^\top\,\mathbf{R}\!\left(\theta^{(\mathrm{vid})}\,r_v (t_a - t_v)\right)\mathbf{k}_{a,t_a} \tag{36-14}$$
 
-式中 $\theta_j^{(\mathrm{vid})}, \theta_j^{(\mathrm{aud})}$ 为第 $j$ 维对的视/音频 RoPE 角频率，$r_v, r_a$ 为潜帧率，$\mathbf{R}(\cdot)$ 为二维旋转矩阵，$\mathbf{q}_{v,t_v}, \mathbf{k}_{a,t_a}$ 为物理时刻 $t_v, t_a$ 的查询与键向量。代回算例：第 `2.0 s` 音频累计角 `50 × 0.96θ = 48θ`，零误差重合！实跑 `E08-11` 对拍：未缩放 RoPE 仅 `1.0 s` 即漂出 `3.0705 rad`，缩放后在 `1.0 s / 3.5 s` 保持机器精度零漂移（`1.78e-15 / 7.11e-15 rad`）。
+式中 $\theta_j^{(\mathrm{vid})}, \theta_j^{(\mathrm{aud})}$ 为第 $j$ 维对的视/音频 RoPE 角频率，$r_v, r_a$ 为潜帧率，$\mathbf{R}(\cdot)$ 为二维旋转矩阵，$\mathbf{q}_{v,t_v}, \mathbf{k}_{a,t_a}$ 为物理时刻 $t_v, t_a$ 的查询与键向量。代回算例：第 `2.0 s` 音频累计角 `50 × 0.96θ = 48θ`，零误差重合！实跑 `E08-11` 对拍：未缩放 RoPE 仅 `1.0 s` 即漂出 `3.0705 rad`，缩放后在 `1.0 s / 3.5 s` 保持机器精度级零漂移（$< 10^{-12}\ \mathrm{rad}$）。
 
 长时流式生成还会遇到 Softmax 归一引发的冗余权重串扰。**OmniForcing**（`arXiv:2603.11647`）在前缀放置零旋转全零值的 **Audio Sink（注意力汇聚槽）**，吸收静默空镜的多余权重——`E08-11` 实测吸走 **`74.08%`** 冗余注意力质量，把串扰输出范数从 `2.0799` 砍至 **`0.5390`**。
 
@@ -478,7 +479,7 @@ $$\tilde{\mathbf{s}}_{\mathrm{tgt}} = \hat{\mathbf{s}}_{\mathrm{tgt}} + \frac{1}
 \implies
 \tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}} \tag{36-19}$$
 
-式中 $\mathbf{e}_{\mathrm{cons}}$ 为混音守恒残差，$\tilde{\mathbf{s}}_{\mathrm{tgt}}, \tilde{\mathbf{s}}_{\mathrm{res}}$ 为投影后的严格守恒双轨。单点 3 秒心算：原混音 `10`，模型输出目标 `6`、残余 `2`，缺口 `+2`；两轨各补 `+1` 变为 `7` 和 `3`，总修改代价 $1^2+1^2=\mathbf{2}$ 严格小于全塞一轨的 `4`。实跑 `E08-14` 将 `9.85%` 守恒误差压至 **`6.71e-17`** 并维持 `+15.61 dB` SI-SDRi（代价是残余轨一半误差回灌目标轨）。
+式中 $\mathbf{e}_{\mathrm{cons}}$ 为混音守恒残差，$\tilde{\mathbf{s}}_{\mathrm{tgt}}, \tilde{\mathbf{s}}_{\mathrm{res}}$ 为投影后的严格守恒双轨。单点 3 秒心算：原混音 `10`，模型输出目标 `6`、残余 `2`，缺口 `+2`；两轨各补 `+1` 变为 `7` 和 `3`，总修改代价 $1^2+1^2=\mathbf{2}$ 严格小于全塞一轨的 `4`。实跑 `E08-14` 将 `9.85%` 守恒误差压至机器精度级（$< 10^{-12}$）并维持 `+15.61 dB` SI-SDRi（代价是残余轨一半误差回灌目标轨）。
 
 最后核算测试期并行采样 $k$ 条候选重排（**Best-of-$k$**）的边际规律。设单次质量标准差为 $\sigma_Q$、裁判与真人听感相关系数为 $\rho \in [0, 1]$，择优期望净增服从次线性极值律（增速仅约 $\sqrt{2\ln k}$）：
 

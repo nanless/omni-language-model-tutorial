@@ -66,7 +66,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/19_embodied-av-avatars-gui-agents.html" data-site-page="19_embodied-av-avatars-gui-agents.html" data-i18n="backCh19">返回第 19 章正文 →</a>
+      <a href="../../../site/37_elective-spatial-arrays-avatars-embodied.html" data-site-page="37_elective-spatial-arrays-avatars-embodied.html" data-i18n="backCh19">返回第 37 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -79,9 +79,9 @@
     <h1 data-i18n="title">ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台</h1>
     <div class="lab-tier-row">
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--a" data-i18n="tierBadge">[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]</span>
-      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch18/core/multiclock_sync.py &amp; gui_and_audiovla.py（历史目录 ch18→Ch19） · Ch19 Eq. (19-1–19-4, 19-19–19-20)</span>
+      <span class="lab-tier-meta" data-i18n="tierMeta">对齐 ch18/core/multiclock_sync.py &amp; gui_and_audiovla.py（历史目录 ch18→Ch37） · Ch37 多时钟同步与安全急停</span>
     </div>
-    <p class="sub" data-i18n="intro">围绕第 19 章“多时钟音频驱动同步接口”构建两套精确交互验证器：Tab 1 滑动 Δ_AV = t_video - t_audio ∈ [-250, +260] ms 实时对照 EBU R37 [-60, +40] ms 与 ITU-R BT.1359-1 [-125, +45] ms 非对称容忍窗，并提供静音安全触发的光声节拍演示；Tab 2 计算具身机器人语音急停的速度-位移轨迹、25→90 Hz 重采样抖动影响与安全净空余量。</p>
+    <p class="sub" data-i18n="intro">围绕第 37 章“多时钟音频驱动同步接口”构建两套精确交互验证器：Tab 1 滑动 Δ_AV = t_video - t_audio ∈ [-250, +260] ms 实时对照 EBU R37 [-60, +40] ms 与 ITU-R BT.1359-1 [-125, +45] ms 非对称容忍窗，并提供静音安全触发的光声节拍演示；Tab 2 计算具身机器人语音急停的速度-位移轨迹、25→90 Hz 重采样抖动影响与安全净空余量。</p>
   </header>
 
   <div class="guide-card" role="region" aria-labelledby="guide-h" id="guideCard">
@@ -715,14 +715,14 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
       syncAria: "ITU-R BT.1359 与 EBU R37 非对称音画同步窗口标尺与光声脉冲时序图",
       estopAria: "具身机器人语音急停速度与位移轨迹及 25 到 90 Hz 重采样对比图",
       backHome: "← 中文课程站",
-      backCh19: "返回第 19 章正文 →",
+      backCh19: "返回第 37 章正文 →",
       themeDark: "暗黑模式",
       themeLight: "暖纸浅色",
       kicker: "全模态与语音语言模型 · Tier A 真数学核微模拟器 Sim-16",
       title: "ITU-R BT.1359 音画同步感知器与具身机器人语音急停阻尼净空台",
       tierBadge: "[Tier A · 真实物理/数学核 · 已与 Python 代码核对拍]",
-      tierMeta: "对齐 ch18/core/multiclock_sync.py & gui_and_audiovla.py（历史目录 ch18→Ch19） · Ch19 Eq. (19-1–19-4, 19-19–19-20)",
-      intro: "围绕第 19 章“多时钟音频驱动同步接口”构建两套精确交互验证器：Tab 1 滑动 Δ_AV = t_video - t_audio ∈ [-250, +260] ms 实时对照 EBU R37 [-60, +40] ms 与 ITU-R BT.1359-1 [-125, +45] ms 非对称容忍窗，并提供静音安全触发的光声节拍演示；Tab 2 计算具身机器人语音急停的速度-位移轨迹、25→90 Hz 重采样抖动影响与安全净空余量。",
+      tierMeta: "对齐 ch18/core/multiclock_sync.py & gui_and_audiovla.py（历史目录 ch18→Ch37） · Ch37 多时钟同步与安全急停",
+      intro: "围绕第 37 章“多时钟音频驱动同步接口”构建两套精确交互验证器：Tab 1 滑动 Δ_AV = t_video - t_audio ∈ [-250, +260] ms 实时对照 EBU R37 [-60, +40] ms 与 ITU-R BT.1359-1 [-125, +45] ms 非对称容忍窗，并提供静音安全触发的光声节拍演示；Tab 2 计算具身机器人语音急停的速度-位移轨迹、25→90 Hz 重采样抖动影响与安全净空余量。",
       guideTitle: "3 步引导探索（非对称音画窗 → 手动触发光声节拍 → 语音急停净空边界）",
       g1h: "感受正负非对称口型容忍窗",
       g1p: "在 Tab 1 对比 -100 ms（声音晚到，仍落 ITU-R BT.1359 安全窗）与 +75 ms（声音早到，违反自然因果直接触发失步告警）。",
@@ -812,14 +812,14 @@ if (typeof window !== "undefined") window.Sim16 = Sim16;
       syncAria: "ITU-R BT.1359 and EBU R37 asymmetric lip-sync tolerance ruler and AV pulse timeline",
       estopAria: "Embodied robot voice E-stop velocity-displacement trajectory and 25 to 90 Hz resampling comparison",
       backHome: "← English Course Site",
-      backCh19: "Back to Chapter 19 →",
+      backCh19: "Back to Chapter 37 →",
       themeDark: "Dark Mode",
       themeLight: "Warm Paper",
       kicker: "Omni-Modal & Speech LM · Tier A Verified Math Micro-Simulator Sim-16",
       title: "ITU-R BT.1359 Lip-Sync Perceptor & Embodied Voice E-Stop Clearance Lab",
       tierBadge: "[Tier A · Real Math/Physics Kernel · Verified Against Python Core]",
-      tierMeta: "Aligned with ch18/core/multiclock_sync.py & gui_and_audiovla.py (legacy dir ch18→Ch19) · Ch19 Eqs. (19-1–19-4, 19-19–19-20)",
-      intro: "Two exact multi-clock synchronization workbenches from Chapter 19: Tab 1 sweeps Δ_AV = t_video - t_audio in [-250, +260] ms against EBU R37 [-60, +40] ms and ITU-R BT.1359-1 [-125, +45] ms windows with a mute-safe user-triggered flash+click demonstrator; Tab 2 computes embodied robot voice E-stop kinematics, 25→90 Hz resampling jitter, and safety clearance margins.",
+      tierMeta: "Aligned with ch18/core/multiclock_sync.py & gui_and_audiovla.py (legacy dir ch18→Ch37) · Ch37 Multi-Clock Sync & E-Stop",
+      intro: "Two exact multi-clock synchronization workbenches from Chapter 37: Tab 1 sweeps Δ_AV = t_video - t_audio in [-250, +260] ms against EBU R37 [-60, +40] ms and ITU-R BT.1359-1 [-125, +45] ms windows with a mute-safe user-triggered flash+click demonstrator; Tab 2 computes embodied robot voice E-stop kinematics, 25→90 Hz resampling jitter, and safety clearance margins.",
       guideTitle: "3-Step Guided Exploration (Asymmetric Window → User-Triggered Flash/Click → E-Stop Clearance)",
       g1h: "Inspect Asymmetric Audio-Lead Sensitivity",
       g1p: "Compare -100 ms (audio lags video, inside ITU-R BT.1359 detectability) vs +75 ms (audio leads video, unnatural causal violation flagged immediately).",

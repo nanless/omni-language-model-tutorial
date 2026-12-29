@@ -251,6 +251,10 @@ An **RNN-Transducer (RNN-T, `arXiv:1211.3711`)** consists of three parts: a **Tr
 
 *Figure 6-SVG-2 contrasts 1D CTC collapse, 2D RNN-T horizontal-blank/vertical-label transitions, and TDT diagonal skips that jump across steady frames.*
 
+![Figure 6-SVG-3: Detailed ASR alignment geometry evolution across 1D CTC blank separation, 2D RNN-T orthogonal steps, and TDT diagonal frame skips](../figures_en/svg/svg_ch04_ctc_rnnt_grid.svg)
+
+*Figure 6-SVG-3 traces concrete paths across all three topologies. The left panel contrasts valid blank-separated `"book"` against collapsed `"bok"` under 1D CTC ($T$ steps), while the center panel shows 2D RNN-T restricted to single horizontal blank or vertical label moves ($T + U$ steps). The right panel shows TDT jointly predicting duration $d$ to leap diagonally across steady vowels and silence, cutting the same alignment from 7 steps down to 3.*
+
 On the 2D $(t, u)$ grid starting at $(1, 0)$, moving right emits `<blank>` and advances time ($t \to t+1$, probability $\varnothing(t, u)$), while moving up emits target token $y_{u+1}$ on the same frame ($u \to u+1$, probability $y(t, u)$). Multiple upward steps per frame lift CTC's $U \le T$ restriction completely. Unlike CTC, **RNN-T's forward variable $\alpha(t, u)$ measures probability arriving at node $(t, u)$ before emitting from it**, so reaching $(T, U)$ still requires one final exit blank $\varnothing(T, U)$:
 
 $$
@@ -512,7 +516,6 @@ Tables 6-1 and 6-2 summarize all four end-to-end paradigms alongside flagship op
 
 > **Handoff to [Chapter 7 · Flagship ASR Architectures and Frontier Evolution](07_flagship-asr-architectures.md)**: We have now built all five core streaming ASR mathematical engines—CTC collapse and dual-track prefix beam search, Bayesian ILME prior subtraction, Pruned RNN-T and TDT frame skipping, and Whisper's 30-second anti-loop seek machine. Next comes the systems question: how do flagship open-source models assemble these algorithms into production checkpoints? Chapter 7 dissects real architectures and `config.json` specs across Whisper, Parakeet-TDT, SenseVoice, Granite-5.0-TurboCTC, FireRedASR2S, Qwen3-ASR, and Voxtral-Realtime, before Chapters 8–9 tackle hotword biasing, forced alignment, text hygiene, simultaneous speech translation, speaker diarization, and target speaker extraction.
 
-<a id="sec-6-6-2"></a>
 <a name="sec-6-6-2"></a>
 
 ### 6.6.2 Hands-On Exercises (E06-01 to E06-06)

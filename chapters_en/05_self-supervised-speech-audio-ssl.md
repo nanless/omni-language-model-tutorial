@@ -162,6 +162,16 @@ $$
 
 **Engineering Failure Boundary**. Although WavLM topped SUPERB across full-stack speech tasks, two hard boundaries remain. First, its 1D speech CNN and speech-cluster labels hit a structural ceiling on polyphonic music and overlapping non-speech soundscapes. Second, operating at `16 kHz` (Nyquist limit `8 kHz`) strips high-frequency fricatives and instrument overtones at entry, so it cannot handle `24–48 kHz` hi-fi acoustic reconstruction alone.
 
+**Multi-Speaker Turn-Taking and Channel-Mismatch Listening Contrasts (`rb_t2`, shared export gain `0.869503`, Public Domain Mark 1.0)**. Lower your playback volume first and audition five real-source clips highlighting the speaker-tracking and channel-invariance cues that WavLM-style full-stack speech encoders must preserve:
+
+| Audio Clip Link | Duration | Real Acoustic and Speaker Condition | Representation Listening Focus |
+|---|---:|---|---|
+| [rb_t2_01.ogg](../assets/audio/real_bench/part1/rb_t2_01.ogg) | `6.81 s` | Two-speaker clean turn-taking dialogue (zero overlap) | Clean timbre separation and turn gaps as the baseline reference |
+| [rb_t2_03.ogg](../assets/audio/real_bench/part1/rb_t2_03.ogg) | `6.61 s` | Three-speaker rapid turn switching (diarization stress) | Dense short turns stressing GRPB cross-frame speaker anchoring |
+| [rb_t2_04.ogg](../assets/audio/real_bench/part1/rb_t2_04.ogg) | `3.77 s` | Same-speaker clean near-field enrollment sample | Clean near-field reference anchor paired with `rb_t2_05` channel shift and `rb_t2_06` impostor probe |
+| [rb_t2_05.ogg](../assets/audio/real_bench/part1/rb_t2_05.ogg) | `4.07 s` | Same-speaker mismatched channel probe (telephony + reverb) | Bandlimiting and reverberation probing channel-invariant features |
+| [rb_t2_06.ogg](../assets/audio/real_bench/part1/rb_t2_06.ogg) | `3.47 s` | Cross-speaker same-gender impostor negative sample (Female B) | Close pitch-range contrast testing shallow-to-mid speaker separation |
+
 ---
 
 <a name="sec-5-3"></a>
@@ -433,7 +443,6 @@ To present all twelve technical fields clearly without cramped horizontal overfl
 
 > **Handoff to Chapter 6**: We have now opened every black box inside the eight self-supervised speech and general-audio families, forging noise-robust `50 Hz` and `25 Hz` auditory representations straight from unlabeled sound. Yet in live captions, voice assistants, and simultaneous translation, continuous vectors alone are not enough: how do we decode `50 Hz` frames into exact, low-latency, monotonic text without hallucinating on long silences or blowing up GPU memory under large vocabularies? Next, [Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines](06_streaming-asr-core-algorithms.md) builds the five workhorse decoding engines from scratch—CTC collapse and prefix beam search, ILME prior subtraction, Pruned RNN-T and TDT frame skipping, and Whisper's 30-second anti-loop seek state machine.
 
-<a id="sec-5-6-2"></a>
 <a name="sec-5-6-2"></a>
 
 ### 5.6.2 Hands-On Exercises (E05-01 to E05-06)

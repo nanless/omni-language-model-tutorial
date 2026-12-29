@@ -1627,7 +1627,7 @@ _METRIC_RULERS: list[dict[str, Any]] = [
         ],
         "redline": "必须锁定同一文本归一化器（如 Whisper Normalizer）；中英混说必须报 MER，不可只报英文 WER。",
         "redline_en": "Lock one identical text normalizer (e.g., Whisper Normalizer); report MER for code-switching rather than English-only WER.",
-        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+        "chapter_url": "31_eval-principles-anti-shortcuts.html",
     },
     {
         "id": "v2v",
@@ -1645,7 +1645,7 @@ _METRIC_RULERS: list[dict[str, Any]] = [
         ],
         "redline": "必须给出 P50/P95/P99 尾延迟与完整链路（含 VAD/EOT + 网络抖动），不能只报单模块首帧时间。",
         "redline_en": "Report P50/P95/P99 tail latency over the full pipeline (including VAD/EOT and network jitter), not single-module TTFT.",
-        "chapter_url": "09_full-duplex-dialogue.html#sec-9-1",
+        "chapter_url": "18_full-duplex-16step-webrtc-svad.html",
     },
     {
         "id": "utmos",
@@ -1663,7 +1663,7 @@ _METRIC_RULERS: list[dict[str, Any]] = [
         ],
         "redline": "红线 1：严禁跨听测面板直接比较绝对 MOS 分；红线 2：UTMOS 等代理分绝不等同真人盲听。",
         "redline_en": "Redline 1: Never compare absolute MOS across different panels; Redline 2: UTMOS proxies never replace human blind listening.",
-        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-2",
+        "chapter_url": "31_eval-principles-anti-shortcuts.html",
     },
     {
         "id": "sim",
@@ -1681,7 +1681,7 @@ _METRIC_RULERS: list[dict[str, Any]] = [
         ],
         "redline": "跨模型比较必须锁定 SIM-o（对比原始参考波形），严禁用 SIM-r（对比编解码重建波形）虚高刷分。",
         "redline_en": "Always compare SIM-o against the raw reference waveform; never report inflated SIM-r against codec-reconstructed audio.",
-        "chapter_url": "15_evaluation-benchmarks-selection.html#sec-15-3",
+        "chapter_url": "31_eval-principles-anti-shortcuts.html",
     },
     {
         "id": "rtf",
@@ -1699,7 +1699,7 @@ _METRIC_RULERS: list[dict[str, Any]] = [
         ],
         "redline": "红线 3：流式 RTF 必须按新增帧移时长 D_hop 归一化，严禁除以重叠窗长 D_win 虚报实时性。",
         "redline_en": "Redline 3: Normalize streaming RTF by new hop duration D_hop, never by overlapping window D_win.",
-        "chapter_url": "14_streaming-serving-edge.html#sec-14-1",
+        "chapter_url": "22_streaming-serving-quant-rollback.html",
     },
     {
         "id": "erle",
@@ -1717,7 +1717,7 @@ _METRIC_RULERS: list[dict[str, Any]] = [
         ],
         "redline": "真机验收必须在扬声器与麦克风共存（免提/蓝牙/会议室混响）场景实测，不可仅靠耳机环境过关。",
         "redline_en": "Validate on real speaker+mic devices (speakerphone, Bluetooth, reverberant rooms), never headphones alone.",
-        "chapter_url": "10_voice-agent-engineering.html#sec-10-3",
+        "chapter_url": "21_voice-agents-frameworks-edge-cases.html",
     },
     {
         "id": "sync",
@@ -1735,7 +1735,7 @@ _METRIC_RULERS: list[dict[str, Any]] = [
         ],
         "redline": "人眼与人耳对音画偏移高度不对称：声音超前 +45 ms 即已出戏，远比滞后敏感。",
         "redline_en": "AV perception is strongly asymmetric: audio leading by +45 ms already feels broken, much tighter than lag.",
-        "chapter_url": "19_embodied-av-avatars-gui-agents.html#sec-19-1",
+        "chapter_url": "37_elective-spatial-arrays-avatars-embodied.html",
     },
 ]
 
@@ -1873,11 +1873,15 @@ def _normalize_lifecycle_entries(
         for tok in norm_tokens:
             key_to_item[(provider.lower(), status, target_date, tok)] = rec
 
-    for entry in _LIFECYCLE_2026_12_25_SUPPLEMENTS:
-        _add(entry, cutoff_date)
-    for entry in snapshot_notices:
-        if isinstance(entry, dict):
+    # Align strictly with reports/snapshots/2026-12.json (27 authoritative notices);
+    # only fall back to curated supplements when snapshot notices are absent.
+    valid_snapshot = [entry for entry in snapshot_notices if isinstance(entry, dict)]
+    if valid_snapshot:
+        for entry in valid_snapshot:
             _add(entry, "snapshot")
+    else:
+        for entry in _LIFECYCLE_2026_12_25_SUPPLEMENTS:
+            _add(entry, cutoff_date)
 
     urgency_rank = {"shutdown": 0, "critical": 1, "warn": 2, "caution": 3, "active": 4}
     items.sort(
@@ -1892,13 +1896,13 @@ def _normalize_lifecycle_entries(
 
 def _clean_sota_matrices(raw_matrices: dict[str, Any]) -> list[dict[str, Any]]:
     meta_map = {
-        "matrix_1_open_asr_leaderboard": ("ASR 语音识别与多语转写", "Ch 04 / Ch 15"),
-        "matrix_2_seed_tts_and_emergent_tts": ("TTS 语音合成与零样本克隆", "Ch 05 / Ch 15"),
-        "matrix_3_neural_codec_reconstruction": ("神经音频 Codec 重建与低码率", "Ch 03 / Ch 15"),
-        "matrix_4_audio_understanding_and_reasoning": ("音频理解与声学推理（MMAU / MMAR）", "Ch 07 / Ch 15"),
-        "matrix_5_full_duplex_and_voice_agent": ("全双工对话与 Voice Agent（Tau / FDB）", "Ch 09–10 / Ch 15"),
-        "matrix_6_omni_modal_and_long_audio": ("全模态理解与长音频（Omni / Video-MME）", "Ch 06 / Ch 15"),
-        "matrix_7_audiogen_v2a_music_sep": ("音乐、音效与音视频联合生成", "Ch 08 / Ch 15"),
+        "matrix_1_open_asr_leaderboard": ("ASR 语音识别与多语转写", "Ch 06–08 / Ch 32"),
+        "matrix_2_seed_tts_and_emergent_tts": ("TTS 语音合成与零样本克隆", "Ch 17 / Ch 35 / Ch 34"),
+        "matrix_3_neural_codec_reconstruction": ("神经音频 Codec 重建与低码率", "Ch 17 / Ch 34"),
+        "matrix_4_audio_understanding_and_reasoning": ("音频理解与声学推理（MMAU / MMAR）", "Ch 10–11 / Ch 15 / Ch 33"),
+        "matrix_5_full_duplex_and_voice_agent": ("全双工对话与 Voice Agent（Tau / FDB）", "Ch 18–21 / Ch 33"),
+        "matrix_6_omni_modal_and_long_audio": ("全模态理解与长音频（Omni / Video-MME）", "Ch 12–15 / Ch 33"),
+        "matrix_7_audiogen_v2a_music_sep": ("音乐、音效与音视频联合生成", "Ch 36 / Ch 32"),
     }
     subtable_labels = {
         "entries": "核心主表",
@@ -2169,7 +2173,7 @@ def parse_hb06_regulations(*, root: Path = ROOT) -> list[dict[str, Any]]:
                 "scope_en": _norm_ws(_CJK_STRIP_RE.sub(" ", scope_en)),
                 "action_zh": action_zh,
                 "action_en": _norm_ws(_CJK_STRIP_RE.sub(" ", action_en)),
-                "chapter_ref": "Ch16 §16.5.3",
+                "chapter_ref": "Ch27–28",
             }
         )
     return records
@@ -2935,13 +2939,13 @@ def parse_ecosystem_bundle_data(
     # Dynamically rebind metric ruler chapter links via manifest chapter_links
     topic_html = chapter_links["by_topic"]
     _ruler_topic_anchor: dict[str, tuple[str, str]] = {
-        "wer": ("evaluation", "#sec-15-3"),
-        "v2v": ("duplex", "#sec-9-1"),
-        "utmos": ("evaluation", "#sec-15-2"),
-        "sim": ("evaluation", "#sec-15-3"),
-        "rtf": ("serving", "#sec-14-1"),
-        "erle": ("agent", "#sec-10-3"),
-        "sync": ("embodied", "#sec-19-1"),
+        "wer": ("evaluation", ""),
+        "v2v": ("duplex", ""),
+        "utmos": ("evaluation", ""),
+        "sim": ("evaluation", ""),
+        "rtf": ("serving", ""),
+        "erle": ("agent", ""),
+        "sync": ("embodied", ""),
     }
     metric_rulers_bound: list[dict[str, Any]] = []
     for ruler in _METRIC_RULERS:
@@ -2951,10 +2955,7 @@ def parse_ecosystem_bundle_data(
             tkey, default_frag = _ruler_topic_anchor[rid]
             target_html = topic_html.get(tkey)
             if target_html:
-                orig_page = str(rc.get("chapter_url") or "").split("#", 1)[0]
-                rc["chapter_url"] = (
-                    f"{target_html}{default_frag}" if target_html == orig_page else target_html
-                )
+                rc["chapter_url"] = f"{target_html}{default_frag}"
         metric_rulers_bound.append(rc)
 
     payload: dict[str, Any] = {
@@ -2971,6 +2972,7 @@ def parse_ecosystem_bundle_data(
             "datasets_benchmarks": len(datasets_benchmarks["items"]),
             "datasets_benchmarks_active": int(datasets_benchmarks["counts"]["active_total"]),
             "api_lifecycle": len(api_lifecycle),
+            "notice_count": len(api_lifecycle),
             "metric_rulers": len(metric_rulers_bound),
             "pricing_tables": 6,
             "streaming_stt": len(commercial_pricing["streaming_stt_usd_per_min"]),

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -804,6 +804,61 @@ $$</p>
 <ol start="3">
 <li><strong>Gate Releases on Non-Target Rejection Tests and Add Silence Gating</strong>: Never judge PSE by overlapped <code>SI-SDRi</code> alone—verify <code>&gt; 25–35 dB</code> non-target suppression and zero ASR false wake-ups. Check the math on two channels with amplitude <code>10</code> each: while speaking, FiLM applies $1+\boldsymbol{\gamma}=[2,0]$ to output <code>20</code> target and <code>0</code> interferer; while silent, even if the separator leaks amplitude <code>2</code> (<code>14 dB</code> suppression), cascading a smooth closed-lip gate $g_{\mathrm{gate}}=0.05$ drives residual leakage down to <code>0.1</code> (<strong><code>40 dB</code></strong> total suppression). In live streaming UDiT deployments, enforce fixed block commit contracts (committing only causally completed frames while reusing past block KV read-only) and cascade "spatial beamforming first, voiceprint PSE second" on multi-mic devices.</li>
 </ol>
+<p><strong>Real-Bench TSE and Cross-Style Speaker Listening Bench (<code>rb_t9</code>, 7 clips, shared export gain <code>0.591107</code>, Public Domain Mark 1.0)</strong>. Lower playback volume first and audition the full matched-gain set covering enrollment, two- and three-talker mixtures, sample-aligned ground truth, long-window speaker transitions, and cross-accent controls:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Audio Clip Link / Duration)"><table>
+<thead>
+<tr>
+<th scope="col">Audio Clip Link</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col">Real Acoustic and Speaker Condition</th>
+<th scope="col">Extraction and Voiceprint Listening Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_01_tse_enroll_target_zh.ogg">rb_t9_01_tse_enroll_target_zh.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_01_tse_enroll_target_zh.ogg" src="../assets/audio/real_bench/part2/rb_t9_01_tse_enroll_target_zh.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.61 s</code></td>
+<td>TSE triplet (1/3): clean Mandarin female enrollment anchor</td>
+<td>Clean target timbre and pitch enrollment cue</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_02_tse_mixture_2spk_0db.ogg">rb_t9_02_tse_mixture_2spk_0db.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_02_tse_mixture_2spk_0db.ogg" src="../assets/audio/real_bench/part2/rb_t9_02_tse_mixture_2spk_0db.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.01 s</code></td>
+<td>TSE triplet (2/3): <code>0 dB SIR</code> two-speaker overlap mixture</td>
+<td>Equal-energy linear mix of target female and male interferer</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_03_tse_clean_target_gt.ogg">rb_t9_03_tse_clean_target_gt.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_03_tse_clean_target_gt.ogg" src="../assets/audio/real_bench/part2/rb_t9_03_tse_clean_target_gt.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.01 s</code></td>
+<td>TSE triplet (3/3): sample-aligned clean target ground truth</td>
+<td>Phase-aligned to <code>rb_t9_02</code> for direct A/B and <code>SI-SDR</code> reference</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_04_tse_mixture_3spk_cafe.ogg">rb_t9_04_tse_mixture_3spk_cafe.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_04_tse_mixture_3spk_cafe.ogg" src="../assets/audio/real_bench/part2/rb_t9_04_tse_mixture_3spk_cafe.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.01 s</code></td>
+<td>TSE stress test: 3-speaker cocktail party + cafe babble</td>
+<td>Target mixed with two talkers (<code>+2/+4 dB SIR</code>) and <code>+12 dB</code> babble</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_05_long_window_boundary_6s.ogg">rb_t9_05_long_window_boundary_6s.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_05_long_window_boundary_6s.ogg" src="../assets/audio/real_bench/part2/rb_t9_05_long_window_boundary_6s.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>6.41 s</code></td>
+<td>Long-window boundary: <code>6.4 s</code> stream shifting speaker at <code>4.4 s</code></td>
+<td>Tests chunked streaming boundary tracking without speaker bleed</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_06_cross_accent_en_speaker_a.ogg">rb_t9_06_cross_accent_en_speaker_a.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_06_cross_accent_en_speaker_a.ogg" src="../assets/audio/real_bench/part2/rb_t9_06_cross_accent_en_speaker_a.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.20 s</code></td>
+<td>Cross-style English speaker A: formal British narration (~$122\ \mathrm{Hz}$)</td>
+<td>Articulated low-pitch speaker control A</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part2/rb_t9_07_cross_accent_en_speaker_b.ogg">rb_t9_07_cross_accent_en_speaker_b.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t9_07_cross_accent_en_speaker_b.ogg" src="../assets/audio/real_bench/part2/rb_t9_07_cross_accent_en_speaker_b.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.65 s</code></td>
+<td>Cross-style English speaker B: conversational US speech with pauses</td>
+<td>Natural breaths and cadence paired with A for accent robustness</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sec-9-3-3">9.3.3 Zero-Enrollment Visually Guided <code>AV-TSE</code>: 25 fps Clock Grid and Four-State Closed-Lip Gating</h3>
 <p>When walk-up visitors have no enrolled voiceprint or two same-gender speakers sit side by side, camera-equipped devices turn to <strong>zero-enrollment visually guided <code>AV-TSE</code></strong> (pioneered by <code>Looking to Listen</code>, <code>arXiv:1804.03619</code>). Strictly causal audio-visual streaming starts from an exact <strong><code>25 fps</code> zero-drift integer clock grid</strong>:</p>
 <p id="eq-9-13" class="equation-anchor">$$
@@ -813,7 +868,7 @@ K_{\mathrm{stft}} = \frac{100\ \mathrm{Hz}}{25\ \mathrm{fps}} = 4\ \mathrm{STFT\
 $$</p>
 <p>Here, $T_v$ is video frame duration, $N_{\mathrm{samp}}$ is exact <code>16 kHz</code> audio samples per frame, and $K_{\mathrm{stft}}$ is the integer alignment ratio against <code>10 ms</code>-hop STFT frames. Unlike <code>30 fps</code> (<code>533.33...</code> fractional samples causing cumulative jitter), <code>25 fps</code> locks audio and video on an exact integer tree.</p>
 <p>A pure-CPU causal front-end couples <strong><code>SCRFD</code></strong> (millisecond face and lip detection), <strong>causal <code>LR-ASD</code></strong> (<code>40 ms</code> active-speaker probability $p_{\mathrm{asd}}$), and a low-latency neural VAD ($p_{\mathrm{vad}}$, filtering silent chewing) to drive a <strong>two-level, four-state closed-lip mute gate</strong>. Keep one strict licensing red line front and center: open research prototypes often wire <strong><code>TEN-VAD</code></strong>, which carries <strong><code>L08</code> non-OSI restrictions explicitly prohibiting terminal/edge-device deployment and prohibiting competition with Agora</strong>. For commercial tablets, in-vehicle head units, or embedded hardware production, <strong>you must replace <code>TEN-VAD</code> with <code>Silero VAD</code> (MIT) or <code>FireRedVAD</code> (Apache-2.0)</strong>.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (State Node / Transition Trigger)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (State Node / Transition Trigger)"><table>
 <thead>
 <tr>
 <th scope="col">State Node</th>
@@ -867,7 +922,7 @@ $$</p>
 <p>When road noise or cafe babble reaches <code>0 dB</code> to <code>-5 dB</code>, or a user whispers without vocal-fold vibration ($f_0 = 0$), microphone spectra alone break down. Fusing <code>25 fps</code> lip imagery directly into the speech recognizer—<strong>Audio-Visual Speech Recognition (AVSR)</strong>—provides the ultimate anti-noise defense.</p>
 <h3 id="sec-9-4-1">9.4.1 Viseme Homophene Ceiling and 25 fps Lip-ROI Diagnostic Specimens</h3>
 <p>Why can pure silent lip-reading never replace sound completely? Articulatory anatomy enforces a <strong>many-to-one viseme collapse</strong>: cameras see outer lip closure and jaw opening, yet cannot see hidden vocal-fold voicing in the larynx or velum nasal coupling behind the teeth (classic deep lip-reading analysis in <code>arXiv:1806.06053</code>). Three homophene groups illustrate this physical ceiling:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Articulation Place / Visible Lip Geometry (Camera Sees))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Articulation Place / Visible Lip Geometry (Camera Sees))"><table>
 <thead>
 <tr>
 <th scope="col">Articulation Place</th>
@@ -907,7 +962,7 @@ $$</p>
 $$</p>
 <p>Here, $\gamma_0$ and $\beta_{\mathrm{snr}}$ set the degradation midpoint and slope. Plugging in $p_{a0}=0.03, p_{\mathrm{vis}}=0.36, \gamma_0=-2\ \mathrm{dB}, \beta_{\mathrm{snr}}=0.30$ shows the synergy: silent lip-reading stalls at <code>36%</code>, yet in heavy noise audio still carries low-frequency voicing while video clearly reveals lip closure—<strong>orthogonal errors cancel</strong>, buying <strong><code>+5.36 dB</code></strong> effective SNR gain at $e^*=0.20$ and cutting <code>0 dB</code> Babble WER by more than half.</p>
 <p>Inspecting three extreme stress cases in <a href="../assets/annotations/specimens/20_avsr_25fps_lip_roi.json"><code>assets/annotations/specimens/20_avsr_25fps_lip_roi.json</code></a> verifies both recovery gains and hijack protection:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Specimen ID and Regime / Acoustic and Sync State)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Specimen ID and Regime / Acoustic and Sync State)"><table>
 <thead>
 <tr>
 <th scope="col">Specimen ID and Regime</th>
@@ -966,7 +1021,7 @@ $$</p>
 <p><strong>Generation 4 · <code>MMS-LLaMA</code> (Yeo et al., ACL 2025)</strong> attacks LLM sequence bloat directly. Standard <code>25–50 Hz</code> streams burn thousands of tokens per minute, crowding context windows and slowing first-token latency. Matching human speech's natural 3–5 syllables/s information rate, <code>MMS-LLaMA</code> introduces an <strong>adaptive speech-rate compressor</strong> merging steady redundant frames down to <strong><code>3.5 tok/s</code></strong> (<strong><code>14.3×</code></strong> shorter than <code>50 Hz</code>, <strong><code>7.1×</code></strong> shorter than <code>25 Hz</code>) before LLM projection—unlocking noisy lip-reading at near-text compute cost. For Mandarin and far-field cabin tests, pair <code>MISP 2022</code> (<code>arXiv:2303.06326</code>) and <code>AISHELL-5</code> (<code>arXiv:2505.23036</code>).</p>
 <figure id="fig-svg_v3_v1_13_avsr_lip_fusion" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_13_avsr_lip_fusion.svg" title="Open full-size figure"><img alt="Figure 9-SVG-3: Four generations of AVSR lip-reading fusion from AV-HuBERT and Auto-AVSR to Whisper-Flamingo and MMS-LLaMA" src="../figures_en/svg/svg_v3_v1_13_avsr_lip_fusion.svg" /></a><figcaption>Figure 9-SVG-3: Four generations of AVSR lip-reading fusion from AV-HuBERT and Auto-AVSR to Whisper-Flamingo and MMS-LLaMA</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-svg_v3_v1_13_avsr_lip_fusion">Figure 9-SVG-3</a> charts four AVSR eras atop the <code>25 fps</code> (<code>640</code> samples/frame) base—from masked pretraining and pseudo-label scale through zero-init $\tanh(\alpha_g)$ gating to <code>3.5 tok/s</code> LLM bridging.</em></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (AVSR Generation and Model / Core Paradigm)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (AVSR Generation and Model / Core Paradigm)"><table>
 <thead>
 <tr>
 <th scope="col">AVSR Generation and Model</th>
@@ -1020,7 +1075,7 @@ $$</p>
                                                       research TEN-VAD carries L08 edge-deployment ban)
                                                       +-- Same-second overlap --&gt; Cascade causal TF-GridNet / MossFormer2
 </code></pre>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Business Scenario / Recommended Primary Stack)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Business Scenario / Recommended Primary Stack)"><table>
 <thead>
 <tr>
 <th scope="col">Business Scenario</th>
@@ -1058,7 +1113,7 @@ $$</p>
 </table></div>
 <p>Audit four cross-layer rules before shipping. First, inspect code, weights, and extra clauses separately: <code>Streaming Sortformer v2/v2.1</code>, <code>ReDimNet2</code>, <code>Silero VAD</code> (MIT), and <code>FireRedVAD</code> (Apache-2.0) are commercially clean; parts of <code>DiariZen</code> and <code>MossFormer2</code> carry non-commercial terms; and <strong><code>TEN-VAD</code> carries <code>L08</code> non-OSI restrictions explicitly prohibiting terminal/edge-device deployment and competing with Agora</strong>, making <code>Silero VAD</code> or <code>FireRedVAD</code> mandatory for commercial hardware. Second, normalize streaming <code>RTF</code> strictly by <strong>new hop duration</strong> with exact hardware SKU and concurrency. Third, sum buffer latency across array, PSE, and AVSR so AV offset stays inside perception bounds. Fourth, whenever mics, rooms, or codecs change, immediately recalibrate <code>AS-Norm</code> cohorts and <code>actDCF</code> thresholds on an independent <code>dev</code> set.</p>
 <h3 id="sec-9-5-2">9.5.2 Master Summary of Falsifiable Failure Boundaries</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Core Mechanism / One-Line Falsifiable Failure Boundary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Core Mechanism / One-Line Falsifiable Failure Boundary)"><table>
 <thead>
 <tr>
 <th scope="col">Core Mechanism</th>
@@ -1184,7 +1239,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_asr-engineering-alignment-and-st.html">← Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

@@ -93,7 +93,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/13_audio-reinforcement-learning.html" data-site-page="13_audio-reinforcement-learning.html" data-i18n="backCh11">返回第 13 章正文 →</a>
+      <a href="../../../site/25_audio-online-rl-optimizers.html" data-site-page="25_audio-online-rl-optimizers.html" data-i18n="backCh11">返回第 25 章正文 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" class="btn-subtle" aria-pressed="false" data-i18n="themeDark">暗黑模式</button>
@@ -108,7 +108,7 @@
       <span id="tierBadge" class="lab-tier-badge lab-tier-badge--b" data-i18n="tierBadge">[现象学教学模型 · 基于显式假设，非真实模型实测]</span>
       <span class="lab-tier-meta" data-i18n="tierMeta">Tab 2–4 为精确解析/蒙特卡洛公式（GRPO/GSPO/DiffRO）；Tab 1 为显式解析代理曲线</span>
     </div>
-    <p class="sub" data-i18n="intro">关联第 13 章与附录 C（§23.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。</p>
+    <p class="sub" data-i18n="intro">关联第 25–26 章与附录 C。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。</p>
   </header>
 
   <!-- 3-Step Guided Discovery Card -->
@@ -228,7 +228,7 @@
 
     <!-- Collapsible Bonus Extension: DuplexPO Critical-Window Mask -->
     <details id="duplexDetails">
-      <summary data-i18n="dupSum">进阶实验 · DuplexPO 窗口掩码能隔离哪些更新？（§13.3.1）</summary>
+      <summary data-i18n="dupSum">进阶实验 · DuplexPO 窗口掩码能隔离哪些更新？（Ch26）</summary>
       <div class="ext-grid">
         <div>
           <div class="slider-block" style="margin-top:.3rem">
@@ -544,7 +544,7 @@
   </section>
 
   <details>
-    <summary data-i18n="mathSum">展开查看第 13 章 &amp; 附录 C（§23.1）全部核心公式与数学校验口径</summary>
+    <summary data-i18n="mathSum">展开查看第 25–26 章 &amp; 附录 C 全部核心公式与数学校验口径</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
   </details>
 </main>
@@ -1177,10 +1177,10 @@ const Lab5 = (function () {
       gspoAria: "GSPO 序列级几何均值与 GRPO Token 尖峰及对数密度直方图",
       diffroAria: "DiffRO 纯软与直通 ST 温度偏差方差曲线",
       backHome: "← 中文课程站",
-      backCh11: "返回第 13 章正文 →",
+      backCh11: "返回第 25 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 05",
       title: "音频强化学习中的韵律、组内优势与梯度方差",
-      intro: "关联第 13 章与附录 C（§23.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。",
+      intro: "关联第 25–26 章与附录 C。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。",
       guideTitle: "🧭 新手 3 步探索指南（先听现象 → 再动滑块 → 推广到大模型）",
       g1Head: "点这里 · 先用耳朵听反差",
       g1Body: "在默认 Tab 1 点击下方“自然表现力参考音”听完，再点“反例 B”听关闭韵律护栏后语音如何退化成 142 Hz 机器人平调。",
@@ -1214,7 +1214,7 @@ const Lab5 = (function () {
       gDrawl: "合成器随拖腔量增大逐渐压平音调，u_d 达 1.75 时锁定在 142 Hz。",
       mMosBar: "模拟自然度",
       capPareto: "(1a) 模拟 WER 与自然度 S（式 13-7）及 (1b) 合成音高轨迹",
-      dupSum: "进阶实验 · DuplexPO 窗口掩码能隔离哪些更新？（§13.3.1）",
+      dupSum: "进阶实验 · DuplexPO 窗口掩码能隔离哪些更新？（Ch26）",
       lblFcdr: "示例中的时机奖励权重 λ",
       maskLbl: "仅让关键窗内的位置直接贡献策略损失",
       kFcdr: "模拟推理分",
@@ -1264,7 +1264,7 @@ const Lab5 = (function () {
       gBias: "偏差↓越准、余弦↑越接近 1.0 表示更新方向几乎不跑偏。",
       mDiffBar: "RF 方差占两者之和",
       capDiffro: "(4a) 纯软 vs 直通 ST 梯度方差与 L₂ 偏差扫描（图 57a）与 (4b) 相对 REINFORCE 方差压缩倍率（图 57b）",
-      mathSum: "展开查看第 13 章 & 附录 C（§23.1）全部核心公式与数学校验口径",
+      mathSum: "展开查看第 25–26 章 & 附录 C 全部核心公式与数学校验口径",
       tg01: "0.1 (爆抖)",
       tg10: "1.0 (默认)",
       tg30: "3.0 (高偏)"
@@ -1310,10 +1310,10 @@ const Lab5 = (function () {
       gspoAria: "GSPO sequence geometric mean vs GRPO token spikes and log-density histogram",
       diffroAria: "DiffRO pure-soft vs straight-through temperature bias-variance curves",
       backHome: "← English Site",
-      backCh11: "Chapter 13 Text →",
+      backCh11: "Chapter 25 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 05",
       title: "Prosody, group advantages and gradient variance in audio RL",
-      intro: "Linked to Chapter 13 & Appendix C (§23.1). Organized into 4 focused tabs: hear WER Reward Hacking first, then explore GRPO's zero-variance U-wall, independent-flip GSPO MoE stability, and DiffRO's Pure-Soft vs. Straight-Through (ST) variance physics.",
+      intro: "Linked to Chapters 25–26 & Appendix C. Organized into 4 focused tabs: hear WER Reward Hacking first, then explore GRPO's zero-variance U-wall, independent-flip GSPO MoE stability, and DiffRO's Pure-Soft vs. Straight-Through (ST) variance physics.",
       guideTitle: "🧭 3-Step Guided Discovery (Hear First → Break with Sliders → Scale to Production LLMs)",
       g1Head: "Click Here · Hear the Contrast First",
       g1Body: "In Tab 1, play 'Natural Expressive Reference', then click Counterexample B to hear prosody flatten into a 142 Hz robotic monotone.",
@@ -1347,7 +1347,7 @@ const Lab5 = (function () {
       gDrawl: "As drawl increases, the synthesizer flattens pitch. At u_d ≥ 1.75 it uses 142 Hz throughout.",
       mMosBar: "Simulated score",
       capPareto: "(1a) Simulated WER and naturalness S (Eq. 13-7) and (1b) synthesized pitch",
-      dupSum: "Extension · Which updates does the DuplexPO window mask isolate? (§13.3.1)",
+      dupSum: "Extension · Which updates does the DuplexPO window mask isolate? (Ch26)",
       lblFcdr: "Timing reward weight λ in the example",
       maskLbl: "Include only positions inside the critical window in the policy surrogate",
       kFcdr: "Simulated reasoning",
@@ -1376,7 +1376,7 @@ const Lab5 = (function () {
       btnGspo: "Sequence-level GSPO (ε=4e-4)",
       lblSeqLen: "Sequence length L (watch the mean log ratio)",
       lblJit: "Simulated routing jump probability p_flip",
-      hintJit: "Ch. 13 E13-03 uses L=128, p_flip=10%; Appendix C Fig. 85 uses L=64, p_flip=15%.",
+      hintJit: "Ch. 25 GSPO baseline uses L=128, p_flip=10%; Appendix C Fig. 85 uses L=64, p_flip=15%.",
       kStdRed: "Simulated SD ratio",
       gStdRed: "The token ratio SD is the baseline. In the default sample, Std(r_t)/Std(s_i) is about 31.3. Another sample can give a different value.",
       kMaxSpike: "Sample maximum ratio",
@@ -1397,7 +1397,7 @@ const Lab5 = (function () {
       gBias: "Lower bias = more faithful; cosine near 1.0 = accurate update direction.",
       mDiffBar: "RF share of summed variances",
       capDiffro: "(4a) Pure-Soft vs. ST Gradient Variance & L₂ Bias (Fig. 57a) & (4b) Variance Reduction vs. REINFORCE (Fig. 57b)",
-      mathSum: "Expand Exact Ch. 13 & Appendix C (§23.1) Equations & Numerical Contracts",
+      mathSum: "Expand Exact Ch. 25–26 & Appendix C Equations & Numerical Contracts",
       tg01: "0.1 (Noisy)",
       tg10: "1.0 (Default)",
       tg30: "3.0 (Biased)"
@@ -1432,7 +1432,7 @@ const Lab5 = (function () {
         path: "前向流匹配损失直接加权（无需反向 SDE 与精确轨迹似然）",
         reward: "正/负样本隐式权重（兼容 1–2 步少步推理与黑盒奖励）",
         anchor: "避开多步反向 SDE 数值误差与高显存开销；若正负样本分界噪声过大，隐式梯度会退化",
-        detail: "DiffusionNFT（Negative-Aware Fine-Tuning）绕开反向采样链的精确对数似然计算，直接在流匹配前向速度预测目标上引入正/负反馈隐式加权，天然兼容确定性高阶 ODE 求解器与 2-NFE 少步蒸馏流水线（如 Ch5/Ch14 少步声学生成）。"
+        detail: "DiffusionNFT（Negative-Aware Fine-Tuning）绕开反向采样链的精确对数似然计算，直接在流匹配前向速度预测目标上引入正/负反馈隐式加权，天然兼容确定性高阶 ODE 求解器与 2-NFE 少步蒸馏流水线（如 Ch22/Ch35 少步声学生成）。"
       },
       en: {
         name: "DiffusionNFT",

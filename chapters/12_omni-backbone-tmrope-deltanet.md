@@ -25,7 +25,7 @@
 |---|---|---|
 | $f_{\mathrm{mel}},\ s_{\mathrm{enc}},\ s_{\mathrm{adp}},\ f_r$ | 梅尔前端帧率、编码器步幅、适配器步幅与进入主干的等效帧率 | §12.1.1 |
 | $V_{\mathrm{txt}},\ Q,\ V_a,\ \Omega_m$ | 文本 BBPE 词表大小、音频码本层数、单码本词表大小与模态 $m$ 允许输出域 | §12.2.1 |
-| $L_{\mathrm{lyr}},\ H_{\mathrm{kv}},\ d_k,\ b$ | 主干总层数、每层 KV 头数、单注意力头维度与单元素字节数 | §12.2.3 |
+| $L_{\mathrm{lyr}},\ n_{\mathrm{kv}},\ d_k,\ b$ | 主干总层数、每层 KV 头数、单注意力头维度与单元素字节数 | §12.2.3 |
 | $\theta_{\mathrm{base}},\ \omega_j,\ \lambda_j^{\mathrm{sec}},\ \Delta t_{\mathrm{tick}}$ | RoPE 基频（生产常用 $10^6$）、第 $j$ 通道角频率、物理波长与统一挂钟步长 | §12.3.1 |
 | $(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}}),\ \mathcal{J}_T$ | 3D TMRoPE 墙钟与图像高宽三维坐标、分配给时间轴的旋转通道下标集 | §12.3.2 |
 | $E,\ k,\ f_e^{(m)},\ P_e^{(m)},\ \lambda_m$ | MoE 专家总数、激活专家数、模态 $m$ 在专家 $e$ 上的分派比、平均路由概率与权重 | §12.4.2 |
@@ -188,10 +188,10 @@ $$
 在核算实时通话显存前，先破除一个几乎所有初学者都会算错的真实配置陷阱——**分组查询注意力（GQA）与 Q 投影解耦升维**。标准多头注意力（MHA）中每个查询头都独享一组键（K）和值（V），显存开销极大；GQA（Ainslie et al., EMNLP 2023）让多个查询头共享同一组 KV 头（例如 `32` 个查询头共享 `4` 组 KV 头，KV 显存直降 `8×`）。更隐蔽的是，像 `Qwen3-Omni-30B-A3B` 的真实 `config.json` 中，`hidden_size = 2048`，可 `num_attention_heads = 32`、`head_dim = 128`（`32 × 128 = 4096 ≠ 2048`），`num_key_value_heads = 4`！如果误用 `hidden_size / num_attention_heads = 64` 去估算显存，算出的结果会直接少一半。单 Token 的全主干 KV Cache 字节数必须严格按真实 KV 头数与头维度计算：
 
 $$
-m_{\mathrm{kv}}^{\mathrm{tok}} = 2 \cdot L_{\mathrm{lyr}} \cdot H_{\mathrm{kv}} \cdot d_k \cdot b \tag{12-6}
+m_{\mathrm{kv}}^{\mathrm{tok}} = 2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_k \cdot b \tag{12-6}
 $$
 
-式中系数 `2` 对应 K 和 V 两份缓存，$L_{\mathrm{lyr}}$ 为主干总层数，$H_{\mathrm{kv}}$ 为每层 KV 头数，$d_k$ 为单注意力头维度（不可凭 `hidden_size` 盲除推导），$b$ 为单元素字节数（BF16 为 `2 B`）。代入 `48` 层、`H_kv = 4`、`d_k = 128`、`b = 2 B`，每新增 1 个 Token 恰好消耗 `2 × 48 × 4 × 128 × 2 = 98,304 B =` **`96 KiB`**。
+式中系数 `2` 对应 K 和 V 两份缓存，$L_{\mathrm{lyr}}$ 为主干总层数，$n_{\mathrm{kv}}$ 为每层 KV 头数，$d_k$ 为单注意力头维度（不可凭 `hidden_size` 盲除推导），$b$ 为单元素字节数（BF16 为 `2 B`）。代入 `48` 层、`n_kv = 4`、`d_k = 128`、`b = 2 B`，每新增 1 个 Token 恰好消耗 `2 × 48 × 4 × 128 × 2 = 98,304 B =` **`96 KiB`**。
 
 由此可直接核算 10 分钟（`600 s`）连续通话的显存悬崖：纯音频 `12.5 Hz` 共 `7,500` Token，KV 仅占 `7,500 × 96 KiB ≈` **`703.1 MiB`**；一旦叠加 `2 fps` 视频（每帧 `256` 视觉 Token，每秒 `+512 tok/s`，10 分钟增 `307,200` Token），总 KV 暴涨至 `314,700 × 96 KiB ≈` **`28.81 GiB`**（放大约 **`42×`**），单路即可逼近中端显卡显存上限。工程上通常执行**非对称视觉 KV 驱逐协议**：永久锁死 System Prompt KV 页，对早于最近 `30 s` 的历史视觉帧做空间抽稀或驱逐，同时高优先级保留音频与文本语义锚点页。
 
@@ -236,6 +236,10 @@ $$
 式中 $\theta_{\mathrm{base}}$ 为旋转基频（长上下文生产模型常用 $10^6$，早年短上下文模型常用 $10^4$），$d_k$ 为单注意力头维度，$\omega_j$ 为第 $j$ 对通道的旋转角频率（弧度/步），$\mathbf{q}_j, \mathbf{k}_j \in \mathbb{R}^2$ 为第 $j$ 对二维子向量。
 
 **10 秒纯整数心算检验**：取单对通道角速度 $\omega = \pi/2$（每走 1 步转 $90^\circ$），$\mathbf{q} = [1, 0]^\top, \mathbf{k} = [1, 0]^\top$。若两词分别在 $m = 1, n = 2$，转后变为 $[0, 1]^\top$ 与 $[-1, 0]^\top$，点积为 `0`；若把整句话同时往后平移 100 步到 $m = 101, n = 102$，它们依然相差 $n - m = 1$ 步（夹角 $90^\circ$），点积严格不变仍为 `0`。
+
+![图 12-SVG-1：1D RoPE 二维钟表指针刚性旋转、相对夹角守恒与快/中/慢多频段指针分工](../figures/svg/svg_ch00_rope_clock.svg)
+
+*图 12-SVG-1 直观呈现 1D RoPE 的多表盘直觉：上排对比句首 `(m = 2, n = 3)` 与整体平移 100 帧后的 `(m = 102, n = 103)`，整张表盘刚性旋转 $180^\circ$ 而两针相对夹角 $\Delta\phi$ 与点积严格恒等；下排展示快、中、慢三档旋转指针如何分工覆盖毫秒级辅音、整句韵律到分钟级长程对话。*
 
 可一旦音频和视频同时进场，这根 1D 时钟立刻遭遇双重崩坏：第一，**跨模态时间撕裂**——第 `1.0 s` 的画面拆成 `256` 个图像块，而同期 `12.5 Hz` 音频只有 `12` 个时间片，按 1D 序号排队时，画面左上角与同期声音在序号轴上相距数百格，模型无法直观判断“这声敲杯子恰好发生在画面中勺子碰到杯壁的那一帧”；第二，**二维画面空间压扁**——把图像按行光栅扫成一维直线，垂直相邻的上下两行像素在 1D 距离上凭空隔开一整行宽度，破坏了图像天然的二维空间邻接。因此，全模态主干必须把位置坐标扩展为物理墙钟与图像高宽三维向量 **$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$**。
 
@@ -314,10 +318,7 @@ $$
 
 *图 103 从三维立方体视角呈现音频对角轨迹、视频二维切面以及多轮推进如何沿主对角线跳过整块历史包络盒，防止跨轮坐标碰撞。*
 
-<details data-pdf-mode="open-compact">
-<summary>[数学深潜] 3D TMRoPE 正交保持、三维相对平移不变性与一维精确退化证明（式 12-12）</summary>
-
-按通道分配集合 $\mathcal{J}_T, \mathcal{J}_H, \mathcal{J}_W$ 将旋转矩阵写成 $d_k \times d_k$ 分块对角正交矩阵 $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$，其中每个 $2 \times 2$ 对角块均为二维旋转矩阵 $\mathbf{R}_2(p_{a(j)}\omega_j)$（$a(j) \in \{T, H, W\}$）。于是立即满足：
+**3D TMRoPE 正交保持、三维相对平移不变性与一维精确退化证明（式 12-12）**：按通道分配集合 $\mathcal{J}_T, \mathcal{J}_H, \mathcal{J}_W$ 将旋转矩阵写成 $d_k \times d_k$ 分块对角正交矩阵 $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$，其中每个 $2 \times 2$ 对角块均为二维旋转矩阵 $\mathbf{R}_2(p_{a(j)}\omega_j)$（$a(j) \in \{T, H, W\}$）。于是立即满足：
 
 $$
 \begin{aligned}
@@ -328,9 +329,7 @@ $$
 \end{aligned} \tag{12-12}
 $$
 
-当纯音频或纯文本满足 $p_{q,T} = p_{q,H} = p_{q,W} = p_q$ 且 $p_{k,T} = p_{k,H} = p_{k,W} = p_k$ 时，三组索引并集恰好重构全集合 $\{0, \dots, d_k/2 - 1\}$，内积与标准 1D RoPE 逐比特一致。在 `G19` 零 GPU 内核的 `float64` 实测中，正交性误差、任意三维平移 $\boldsymbol{\delta} = (120, 7, -3)$ 不变误差以及纯音频 1D 退化误差均达到机器浮点精度量级（完整长程余弦衰减谱证明见《卷七》附录 C）。
-
-</details>
+其中 $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})$ 为分块对角三维旋转矩阵，$\boldsymbol{\delta}$ 为任意三维平移向量。当纯音频或纯文本满足 $p_{q,T} = p_{q,H} = p_{q,W} = p_q$ 且 $p_{k,T} = p_{k,H} = p_{k,W} = p_k$ 时，三组索引并集恰好重构全集合 $\{0, \dots, d_k/2 - 1\}$，内积与标准 1D RoPE 逐比特一致。在 `G19` 零 GPU 内核的 `float64` 实测中，正交性误差、任意三维平移 $\boldsymbol{\delta} = (120, 7, -3)$ 不变误差以及纯音频 1D 退化误差均达到机器浮点精度量级（完整长程余弦衰减谱证明见《卷七》附录 C）。
 
 三维坐标把声、画、文严丝合缝地钉在了同一根物理时间轴上，可一旦我们把这三路对齐好的 Token 一起送进同一个稠密 Transformer 主干联合训练，开头提到的第二笔账单便会立刻爆发：纯文本的数学与指令遵循能力出现断崖式塌方（语音税）。为什么会这样，又该如何用稀疏专家网络与架构隔离彻底治愈？
 
@@ -485,13 +484,13 @@ $$
 \begin{aligned}
 M_{\mathrm{delta}}^{\mathrm{live}} &= L_{\mathrm{lin}} \cdot H_{\mathrm{lin}} \cdot d_v \cdot d_k \cdot b_{\mathrm{state}}, \qquad
 M_{\mathrm{delta}}^{\mathrm{snap}} = N_{\mathrm{snap}} \cdot M_{\mathrm{delta}}^{\mathrm{live}}, \\
-M_{\mathrm{hyb}}^{\mathrm{total}}(S) &= \underbrace{2 L_{\mathrm{gqa}} H_{\mathrm{kv}} S d_k b}_{\text{25\% full GQA KV}} + \underbrace{M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{75\% linear active state}} + \underbrace{(N_{\mathrm{snap}} - 1)\,M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{rollback ring buffer (optional)}}
+M_{\mathrm{hyb}}^{\mathrm{total}}(S) &= \underbrace{2 L_{\mathrm{gqa}} n_{\mathrm{kv}} S d_k b}_{\text{25\% full GQA KV}} + \underbrace{M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{75\% linear active state}} + \underbrace{(N_{\mathrm{snap}} - 1)\,M_{\mathrm{delta}}^{\mathrm{live}}}_{\text{rollback ring buffer (optional)}}
 \end{aligned} \tag{12-17}
 $$
 
 式中 $L_{\mathrm{lin}}, L_{\mathrm{gqa}}$ 分别为混合主干中线性层与全注意力层的层数（`3:1` 满足 $L_{\mathrm{lin}} = 3 L_{\mathrm{gqa}}$），$H_{\mathrm{lin}}$ 为线性注意力头数，$d_v, d_k$ 为单头值与键维度，$b_{\mathrm{state}}$ 为状态精度字节数（BF16/FP16 取 `2 B`，FP32 取 `4 B`），$N_{\mathrm{snap}}$ 为环形快照总份数（含当前态共 `8` 份），$S$ 为累计序列长度。
 
-**精准维度假设与 1 小时音视频对账表**：下表统一以标准 **32 层 `3:1` 混合主干**（`24` 层 Gated DeltaNet + `8` 层全精度 GQA）为全书唯一基准；其中线性层配置 $H_{\mathrm{lin}} = 16, d_k = d_v = 128$（BF16 `2 B`），全注意力层配置 $H_{\mathrm{kv}} = 4, d_k = 128$（BF16 `2 B`，单层 GQA `2 KiB/tok`），表末另附 48 层 `256k` 窗口对照：
+**精准维度假设与 1 小时音视频对账表**：下表统一以标准 **32 层 `3:1` 混合主干**（`24` 层 Gated DeltaNet + `8` 层全精度 GQA）为全书唯一基准；其中线性层配置 $H_{\mathrm{lin}} = 16, d_k = d_v = 128$（BF16 `2 B`），全注意力层配置 $n_{\mathrm{kv}} = 4, d_k = 128$（BF16 `2 B`，单层 GQA `2 KiB/tok`），表末另附 48 层 `256k` 窗口对照：
 
 | 计算项与工况（精确公式核算，证据等级 `[参数估算]`） | 32 层全 GQA（基线） | 32 层 `3:1` 混合（仅活跃态） | 32 层 `3:1` 混合（含 `8` 份打断快照） | 显存节省与关键读数 |
 |---|---:|---:|---:|---|
@@ -508,10 +507,7 @@ $$
 
 *图 152 与图 22 从单层状态机制到 8 路并发长对话曲线形成闭环：在 `3:1` 混合骨架下，线性层把总状态斜率削减四分之三，使 8 路并发跑满 60 分钟仍稳落单卡安全线内。*
 
-<details data-pdf-mode="open-compact">
-<summary>[数学深潜] Tier 3：Gated DeltaNet 分块并行化（Chunkwise WY 表示）矩阵推导（式 12-18，对拍 G21）</summary>
-
-按式 `(12-15)` 逐步递推在推理期只需 $O(1)$ 内存，但在训练与长音频 Prefill 期如果串行跑几万步，GPU 的 Tensor Core 矩阵乘法单元会被彻底闲置。Yang et al.（ICLR 2025，`arXiv:2412.06464`）借助数值线性代数中的 **WY 广义豪斯霍尔德表示**，将长度为 $T$ 的序列切分为块长 $C$（工程常用 $C = 64$）的若干块，使块内运算完全化作高吞吐矩阵乘法（GEMM），而仅在块边界传递定长状态 $\mathbf{S}_{\mathrm{start}}$。
+**Gated DeltaNet 分块并行化（Chunkwise WY 表示）矩阵推导（式 12-18，对拍 `G21`）**：按式 `(12-15)` 逐步递推在推理期只需 $O(1)$ 内存，但在训练与长音频 Prefill 期如果串行跑几万步，GPU 的 Tensor Core 矩阵乘法单元会被彻底闲置。Yang et al.（ICLR 2025，`arXiv:2412.06464`）借助数值线性代数中的 **WY 广义豪斯霍尔德表示**，将长度为 $T$ 的序列切分为块长 $C$（工程常用 $C = 64$）的若干块，使块内运算完全化作高吞吐矩阵乘法（GEMM），而仅在块边界传递定长状态 $\mathbf{S}_{\mathrm{start}}$。
 
 在单个长度为 $c \le C$ 的块内（局部步索引 $t = 1, \dots, c$），先在对数空间定义累积衰减 $\gamma_t = \prod_{j=1}^t \alpha_j = \exp\bigl(\sum_{j=1}^t \ln \alpha_j\bigr)$（避免长块连乘下溢），将块内每步的定向纠错项 $\mathbf{u}_t^{\mathrm{eff}} = \beta_t \bigl(\mathbf{v}_t - \alpha_t \mathbf{S}_{t-1}\mathbf{k}_t\bigr)$ 展开并回代块起点状态 $\mathbf{S}_0 = \mathbf{S}_{\mathrm{start}}$，可发现 $\mathbf{u}_t^{\mathrm{eff}}$ 满足一组**单位下三角线性方程组**：
 
@@ -529,8 +525,6 @@ $$
 式中 $\mathbf{A} \in \mathbb{R}^{c \times c}$ 为对角线全为 `1` 的单位下三角阵（保证永远可逆且可用并行前代快速求逆），$\mathbf{W} \in \mathbb{R}^{c \times d_k}$ 与 $\mathbf{U} \in \mathbb{R}^{c \times d_v}$ 为**与历史状态 $\mathbf{S}_{\mathrm{start}}$ 无关的纯块内 WY 因子**（所有块可 100% 并行预计算），$\mathbf{M}_{\mathrm{dec}}$ 为下三角衰减掩码矩阵（满足 $j \le t$ 时取 $\gamma_t / \gamma_j$，其余为 `0`），$\mathbf{O} \in \mathbb{R}^{c \times d_v}$ 为整块并行输出矩阵，$\mathbf{S}_{\mathrm{end}}$ 为传入下一块的块尾状态。
 
 实跑 [`codes/kernels/g21_gated_deltanet_wy.py`](../codes/kernels/g21_gated_deltanet_wy.py) 在长度 $T = 40$、块长 $C = 8$、$d_k = 16, d_v = 12$ 的随机序列上交叉对拍逐步递推与 WY 分块并行：两者所有步输出 $\mathbf{O}$ 与终态 $\mathbf{S}_T$ 的数值完全等价（误差处于 IEEE-754 双精度舍入极限内）；任意块长 $C$ 的完整数学归纳证明归档于《卷七》附录 C。
-
-</details>
 
 > **失效边界**：Gated DeltaNet 的定长压缩高度依赖遗忘门 $\alpha_t$，高冗余视频刷屏或突发打断会带来“长尾指令稀释”与“无快照无法回滚”两类故障——前者靠 `3:1` 全精度 GQA 锚点层保障精确检索，后者靠每 `500 ms` 留 `8` 份环形快照（`96 MiB/路`）与卷三 5 步回滚协议闭合。
 
@@ -575,7 +569,7 @@ $$
 | **超高步幅前端（`≤ 6.25 Hz`）** | `160 ms` 步宽下快于 `100 ms` 的连敲脉冲粘连数错 | 常规保 `12.5 Hz`，快脉冲接按需 `100 Hz` 局部回听 |
 | **无校验 `masked_scatter`** | 占位符更名致 `audio_mask.sum()==0` 静默变聋 | 入口强断言 `audio_mask.sum() == audio_embeds.shape[0]` |
 | **双向 Prefix-LM 主干掩码** | 流式新块到达令历史 KV 全部作废重算 | 主干坚持严格下三角因果掩码，双向仅限编码器窗内 |
-| **按 `hidden_size` 盲算 KV** | `head_dim=128` 解耦升维令盲除估算显存少一半 | 严格按 `2 × L_lyr × H_kv × d_k × b` 核算单价 |
+| **按 `hidden_size` 盲算 KV** | `head_dim=128` 解耦升维令 `hidden_size / n_h` 盲除估算显存少一半 | 严格按 `2 × L_lyr × n_kv × d_k × b` 核算单价 |
 | **连续分块 `[16, 24, 24]` TMRoPE** | $\theta_{\mathrm{base}}=10^6, 40\ \mathrm{ms}$ 下时间轴最慢仅 `6.40 s` | 切换交错 `[24, 20, 20]` 扩至 `108.19～112.52 h` |
 | **多轮只取 `max(t_clk) + 1`** | `0.4 s` `16×16` 短视频下轮起点 `6` 撞入画面中央 | 强制三轴联合取最大：`1 + max(t_clk, h_pos, w_pos)` |
 | **全局单一 MoE 均衡损** | `90:10` 视文流全局损 `1.026` 掩盖文本 `3.60` 坍塌 | 采用分模态专属路由或无辅助损失动态偏置 |
@@ -631,7 +625,7 @@ $$
 
 <div id="q-e12-03"></div>
 
-3. **`E12-03`（`head_dim` 陷阱与 10 分钟 KV 账）**：对 48 层、`hidden_size=2048`、`H_kv=4`、`head_dim=128`（BF16）主干，核算 10 分钟纯音（`12.5 Hz`）与叠 `2 fps × 256` 视频的 KV 总量，并算盲除 `hidden_size/32` 的偏差。
+3. **`E12-03`（`head_dim` 陷阱与 10 分钟 KV 账）**：对 48 层、`hidden_size=2048`、`n_kv=4`、`head_dim=128`（BF16）主干，核算 10 分钟纯音（`12.5 Hz`）与叠 `2 fps × 256` 视频的 KV 总量，并算盲除 `hidden_size/32` 的偏差。
 
 <div id="q-e12-04"></div>
 

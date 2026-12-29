@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 25 章 · 音频在线强化学习（上）：策略梯度直觉、KL 估计器与六大 RLVR 优化器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -250,9 +250,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -318,8 +318,8 @@ window.MathJax = {
 <td>§25.1.1</td>
 </tr>
 <tr>
-<td>$\pi_\theta,\ \pi_{\mathrm{old}},\ \pi_{\mathrm{rollout}},\ \pi_{\mathrm{ref}}$</td>
-<td>当前待更新策略、旧快照策略、异步推理引擎采样策略与冻结参考策略</td>
+<td>$\pi_\theta,\ \pi_{\mathrm{old}},\ \pi_{\mathrm{beh}},\ \pi_{\mathrm{ref}}$</td>
+<td>当前待更新策略、旧快照策略、异步推理引擎行为采样策略（Rollout）与冻结参考策略</td>
 <td>§25.1.3</td>
 </tr>
 <tr>
@@ -725,20 +725,20 @@ $$</p>
 <p>教科书式的 PPO/GRPO 公式里通常只写两个策略：当前更新策略 $\pi_\theta$ 和旧策略 $\pi_{\mathrm{old}}$（再加一个冻结的参考策略 $\pi_{\mathrm{ref}}$）。但在真实的多卡或单卡异步音频 RL 系统（如 <code>verl-omni</code>、<code>ms-swift</code> 接入 <code>vLLM / SGLang</code>）中，实际同时存在着<strong>三个彼此不同的概率分布</strong>：</p>
 <ol>
 <li><strong>训练侧 Actor 分布 $\pi_\theta$</strong>：运行在 PyTorch + FSDP/DeepSpeed 侧，采用 BF16 精确算子与梯度检查点，负责反向传播更新权重；</li>
-<li><strong>采样侧 Rollout 引擎分布 $\pi_{\mathrm{rollout}}$</strong>：运行在 <code>vLLM</code> 或 <code>SGLang</code> 侧，为了把长思维链采样提速 <code>4×–8×</code>，往往启用了 PagedAttention、自定义融合核、甚至 FP8/W4A16 权重量化，而且在异步流水线里可能落后训练权重 <code>1</code> 到 <code>2</code> 个更新步；</li>
+<li><strong>采样侧 Rollout 引擎行为分布 $\pi_{\mathrm{beh}}$</strong>：运行在 <code>vLLM</code> 或 <code>SGLang</code> 侧，为了把长思维链采样提速 <code>4×–8×</code>，往往启用了 PagedAttention、自定义融合核、甚至 FP8/W4A16 权重量化，而且在异步流水线里可能落后训练权重 <code>1</code> 到 <code>2</code> 个更新步；</li>
 <li><strong>冻结参考分布 $\pi_{\mathrm{ref}}$</strong>：固定在 SFT 终点权重，只负责提供 KL 锚定坐标。</li>
 </ol>
-<p>如果你把 <code>vLLM</code> 采样出来的轨迹直接交给训练侧，却错误地把训练侧前向重算出的 $\pi_{\mathrm{old}}^{\mathrm{train}}$ 当成真实采样分布，两者之间的数值错配（尤其是 FP8 采样与 BF16 训练的核差异、音频编码器池化舍入差异，以及异步滞后步数）就会把重要性采样变成有偏估计。将真实采样分布 $\pi_{\mathrm{rollout}}$ 显式拆开，完整的重要性比率应当写作两项之积：</p>
+<p>如果你把 <code>vLLM</code> 采样出来的轨迹直接交给训练侧，却错误地把训练侧前向重算出的 $\pi_{\mathrm{old}}^{\mathrm{train}}$ 当成真实采样分布，两者之间的数值错配（尤其是 FP8 采样与 BF16 训练的核差异、音频编码器池化舍入差异，以及异步滞后步数）就会把重要性采样变成有偏估计。将真实采样行为分布 $\pi_{\mathrm{beh}}$ 显式拆开，完整的重要性比率应当写作两项之积：</p>
 <p id="eq-25-17" class="equation-anchor">$$
 \rho_{j,t}^{\mathrm{full}}(\theta)
-= \frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{rollout}}\!\left(y_{j,t} \mid s_t\right)}
+= \frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{beh}}\!\left(y_{j,t} \mid s_t\right)}
 = \underbrace{\frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Inner\ Policy\ Ratio}}
 \cdot
-\underbrace{\frac{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{rollout}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Engine\ Drift\ Ratio\ }\eta_{\mathrm{drift}}}
+\underbrace{\frac{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{beh}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Staleness\ /\ Drift\ Ratio\ }w_{\mathrm{stale}}}
 \tag{25-17}
 $$</p>
-<p>式中 $\pi_{\mathrm{old}}^{\mathrm{train}}$ 为训练框架在同一批轨迹上的首次前向概率，$\pi_{\mathrm{rollout}}$ 为推理引擎生成该 Token 时记录的真实采样概率，$\eta_{\mathrm{drift}}$ 度量推理引擎与训练引擎之间的数值和版本漂移。</p>
-<p><strong>工程排雷三条铁律</strong>：第一，推理引擎必须在采样时一并返回每个生成 Token 的真实 <code>rollout_logprob</code>，线上持续监控 $\lvert\ln \eta_{\mathrm{drift}}\rvert$；第二，在 <code>1×A800（sm_80）</code> 宿主机上统一保持训练与采样双侧 <code>BF16</code>（避免无原生 FP8 指令的软件模拟错位），在支持原生 FP8 的卡上若开启 FP8 采样，一旦观测到 $\lvert\ln \eta_{\mathrm{drift}}\rvert$ 均值突破 <code>0.05</code> 或触发大面积裁剪，应立刻切回 BF16 采样或采用截断离策比率校正（Truncated Importance Sampling，上截断至 <code>[0.5, 2.0]</code>）；第三，在稀疏 MoE 主干上，由于同一输入在不同 Batch Size 下可能因并行路由微差跳到不同专家，强烈建议开启 <strong>GSPO 序列级比率</strong>吸收单步路由抖动，并将异步权重同步滞后严格控制在 <strong>One-Step Off-Policy（最大滞后 <code>1</code> 步）</strong> 以内。</p>
+<p>式中 $\pi_{\mathrm{old}}^{\mathrm{train}}$ 为训练框架在同一批轨迹上的首次前向概率，$\pi_{\mathrm{beh}}$ 为推理引擎生成该 Token 时记录的真实行为采样概率（Rollout 分布），$w_{\mathrm{stale}}$ 度量推理引擎与训练引擎之间的数值和版本漂移。</p>
+<p><strong>工程排雷三条铁律</strong>：第一，推理引擎必须在采样时一并返回每个生成 Token 的真实 <code>rollout_logprob</code>，线上持续监控 $\lvert\ln w_{\mathrm{stale}}\rvert$；第二，在 <code>1×A800（sm_80）</code> 宿主机上统一保持训练与采样双侧 <code>BF16</code>（避免无原生 FP8 指令的软件模拟错位），在支持原生 FP8 的卡上若开启 FP8 采样，一旦观测到 $\lvert\ln w_{\mathrm{stale}}\rvert$ 均值突破 <code>0.05</code> 或触发大面积裁剪，应立刻切回 BF16 采样或采用截断离策比率校正（Truncated Importance Sampling，上截断至 <code>[0.5, 2.0]</code>）；第三，在稀疏 MoE 主干上，由于同一输入在不同 Batch Size 下可能因并行路由微差跳到不同专家，强烈建议开启 <strong>GSPO 序列级比率</strong>吸收单步路由抖动，并将异步权重同步滞后严格控制在 <strong>One-Step Off-Policy（最大滞后 <code>1</code> 步）</strong> 以内。</p>
 <figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures/fig85_appc_grpo_gspo_ratio_variance.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 25-8：序列级几何平均与 Token 级对数比率在 MoE 路由漂移下的分布压缩对照" src="../figures/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>图 25-8：序列级几何平均与 Token 级对数比率在 MoE 路由漂移下的分布压缩对照</figcaption></figure>
 <p><em><a class="fig-ref" href="#fig-85">图 25-8</a> 对数密度直方图验证了 GSPO 在长序列（$L = 64$，跳变率 <code>15%</code>）下对离策与路由长尾尖峰的强力压制：逐 Token 比率拖出数十倍重尾，序列级几何平均则紧密收束于 <code>1.0</code> 附近。</em></p>
 <h3 id="sec-25-5-2">25.5.2 奖励投机（Reward Hacking）解剖与 <code>toy09</code> 10 秒实听防线</h3>
@@ -817,12 +817,12 @@ $$</p>
 <p>我们以一套标准单卡在线 RL 配置为例进行拆账：采用 <code>Qwen2.5-Omni-7B Thinker</code>（含音频编码器约 <code>8.2B</code> 参数）、组大小 <code>G = 4</code>、序列长 <code>L = 2,048</code>、全 7 线性层 LoRA <code>r = 32</code>（约 <code>80.74M</code> 可训参数），并开启激活重计算与 <code>ENABLE_AUDIO_OUTPUT=0</code>。其峰值显存可清晰拆为四笔核心账（另计反事实前向与分配器余量）：</p>
 <p id="eq-25-18" class="equation-anchor">$$
 M_{\mathrm{RL}}^{\mathrm{1\times A800}}
-= M_{\mathrm{base+lora}} + M_{\mathrm{kv}} + M_{\mathrm{act}}^{\mathrm{ckpt}} + M_{\mathrm{logits}} + M_{\mathrm{cf}} + M_{\mathrm{alloc}},
+= M_{\mathrm{base+lora}} + \mathrm{VRAM}_{\mathrm{KV}} + M_{\mathrm{act}}^{\mathrm{ckpt}} + M_{\mathrm{logits}} + M_{\mathrm{cf}} + M_{\mathrm{alloc}},
 \qquad
 M_{\mathrm{logits}}^{(1)} = \frac{G \cdot L \cdot V \cdot 4}{2^{30}}\ (\mathrm{GiB})
 \tag{25-18}
 $$</p>
-<p>式中 $M_{\mathrm{base+lora}}$ 为冻结基座与 LoRA 优化器状态之和，$M_{\mathrm{kv}}$ 为 Rollout 阶段 $G$ 条轨迹的 KV 缓存，$M_{\mathrm{act}}^{\mathrm{ckpt}}$ 为开启梯度检查点后的重算激活，$M_{\mathrm{logits}}^{(1)}$ 为单份 FP32 词表 Logits 张量（词表大小 $V = 152{,}064$），$M_{\mathrm{cf}}$ 为无梯度反事实遮音前向显存，$M_{\mathrm{alloc}}$ 为 CUDA 上下文与分配器碎片余量。逐笔手算核对如下：</p>
+<p>式中 $M_{\mathrm{base+lora}}$ 为冻结基座与 LoRA 优化器状态之和，$\mathrm{VRAM}_{\mathrm{KV}}$ 为 Rollout 阶段 $G$ 条轨迹的 KV 缓存，$M_{\mathrm{act}}^{\mathrm{ckpt}}$ 为开启梯度检查点后的重算激活，$M_{\mathrm{logits}}^{(1)}$ 为单份 FP32 词表 Logits 张量（词表大小 $V = 152{,}064$），$M_{\mathrm{cf}}$ 为无梯度反事实遮音前向显存，$M_{\mathrm{alloc}}$ 为 CUDA 上下文与分配器碎片余量。逐笔手算核对如下：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（显存科目（单卡 1×A800 · 80 GiB · sm_80 BF16） / 精确算式与省显存核心手段（二进制 GiB））"><table>
 <thead>
 <tr>
@@ -939,7 +939,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>本章六条可证伪失效边界总账</strong>：① 仅看 <code>k3</code> 标量期望无偏而忽略自动微分路径，在 $\pi_\theta = [0.9, 0.1]$ 处会产生 <code>2.02×</code> 的前后向梯度偏差，未加 <code>.detach()</code> 扣入优势更会反转符号；② $p = 0.95, G = 8$ 时标准 GRPO 有 <code>66.3%</code> 组零方差空转，且错答拉长 <code>4×</code> 令单词罚轻 <code>4×</code>，须切 DAPO / Dr. GRPO；③ 多任务混训奖励量纲悬殊时，Dr. GRPO 去掉 $1/\sigma_R$ 会令大量纲任务压倒小量纲任务，须先统一外层量纲；④ GSPO 裁剪窗若在 <code>L = 100</code> 句上误用 <code>0.20</code> 而非 <code>4e-4</code>，整句允许偏移膨胀至 $8.3 \times 10^7$ 失去信任域保护；⑤ 推理引擎量化与多步异步滞后若未记录 <code>rollout_logprob</code> 校验 $\eta_{\mathrm{drift}}$，会在长思维链上放大离策偏差；⑥ 在 <code>sm_80</code> A800 上强启原生 FP8 或在多卡联训 Talker 时盲开 ZeRO-3，分别会触发算力降级或跨卡 AllGather 死锁。</p>
+<p><strong>本章六条可证伪失效边界总账</strong>：① 仅看 <code>k3</code> 标量期望无偏而忽略自动微分路径，在 $\pi_\theta = [0.9, 0.1]$ 处会产生 <code>2.02×</code> 的前后向梯度偏差，未加 <code>.detach()</code> 扣入优势更会反转符号；② $p = 0.95, G = 8$ 时标准 GRPO 有 <code>66.3%</code> 组零方差空转，且错答拉长 <code>4×</code> 令单词罚轻 <code>4×</code>，须切 DAPO / Dr. GRPO；③ 多任务混训奖励量纲悬殊时，Dr. GRPO 去掉 $1/\sigma_R$ 会令大量纲任务压倒小量纲任务，须先统一外层量纲；④ GSPO 裁剪窗若在 <code>L = 100</code> 句上误用 <code>0.20</code> 而非 <code>4e-4</code>，整句允许偏移膨胀至 $8.3 \times 10^7$ 失去信任域保护；⑤ 推理引擎量化与多步异步滞后若未记录 <code>rollout_logprob</code> 校验 $w_{\mathrm{stale}}$（离策漂移比率），会在长思维链上放大离策偏差；⑥ 在 <code>sm_80</code> A800 上强启原生 FP8 或在多卡联训 Talker 时盲开 ZeRO-3，分别会触发算力降级或跨卡 AllGather 死锁。</p>
 <p><a id="omni-mini-8b"></a></p>
 <blockquote>
 <p><strong>动手实跑与独立习题册衔接（<code>E25-01</code> ～ <code>E25-06</code>）</strong></p>
@@ -982,7 +982,7 @@ $$</p>
 <div id="q-e25-06"></div>
 
 <ol start="6">
-<li><strong><code>E25-06</code>（单卡 <code>1×A800</code> 在线 RL 显存核算与三分布漂移）</strong>：使用<a class="eq-ref" href="#eq-25-18">式 (25-18)</a> 重新核算当组大小从 <code>G = 4</code> 翻倍至 <code>G = 8</code>（保持 <code>L = 2048</code>）时，未开启与开启 Chunked Log-Softmax 两种配置下的单卡峰值显存是否仍在 <code>80 GiB</code> 安全区内，并设计针对三分布离策漂移 $\eta_{\mathrm{drift}}$ 的告警阈值。</li>
+<li><strong><code>E25-06</code>（单卡 <code>1×A800</code> 在线 RL 显存核算与三分布漂移）</strong>：使用<a class="eq-ref" href="#eq-25-18">式 (25-18)</a> 重新核算当组大小从 <code>G = 4</code> 翻倍至 <code>G = 8</code>（保持 <code>L = 2048</code>）时，未开启与开启 Chunked Log-Softmax 两种配置下的单卡峰值显存是否仍在 <code>80 GiB</code> 安全区内，并设计针对三分布离策漂移比率 $w_{\mathrm{stale}}$ 的告警阈值。</li>
 </ol>
 <blockquote>
 <p><strong>跨章接力棒 → 第 26 章（音频在线强化学习下篇）</strong>：至此，我们已经在单卡与多卡上搭好了一台无价值网络、防方向反转、抗路由尖峰且显存可控的在线 RLVR 引擎。但引擎本身并不知道“怎样才算真正听懂了声音”——只要奖励函数留下一丝缝隙，模型立刻就能闭眼靠文字猜题或滥调外部工具。下一章（<a href="26_audio-online-rl-domains.html">第 26 章</a>）将把这套引擎正式装进 Thinker 四大战场，用 42 篇文献脉络、反事实遮音双门控（MGRD）与真实音频听诊解决奖励工程与防作弊难题。</p>
@@ -998,7 +998,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="24_multimodal-sft-offline-preference.html">← 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a><a href="26_audio-online-rl-domains.html">第 26 章 · 音频在线强化学习（下）：Thinker 四大战场、反事实防作弊与可微奖励边界 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

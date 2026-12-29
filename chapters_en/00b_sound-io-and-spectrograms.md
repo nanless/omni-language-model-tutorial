@@ -4,7 +4,7 @@
 
 > **Reading Pace**: 25 min close reading · 10 min listening (`12` real-source clips) · 10 min interactive check
 >
-> **Zero-Complex-Math Promise**: This chapter uses zero complex exponentials and zero Fourier integrals. Every concept rests on physical intuition, clean Python array habits, and visual spectrogram cues. Formal time-frequency and resampling derivations wait on demand in `Vol.1 Ch02`.
+> **Zero-Complex-Math Promise & Skip-to-Delta**: This chapter uses zero complex exponentials and zero Fourier integrals. Every concept rests on physical intuition, clean Python array habits, and visual spectrogram cues, with formal derivations waiting on demand in `Vol.1 Ch02`. If you already handle routine audio I/O and spectrogram inspection, jump straight to Section 4's twelve real-source listening contrasts and Section 6's six-point failure checklist.
 
 Half of the bugs that ruin speech-AI prototypes never happen inside the neural network at all. They happen in the ten lines of code that read a `.wav` or `.ogg` file off disk, reshape its channel axis, resample its clock, or scale its amplitude. Feeding `48 kHz` audio into a `16 kHz` model turns speech into slow-motion distortion; handing an `(N, C)` array to a `(C, N)` loader silently scrambles stereo channels; leaving `int16` unscaled blows activations into `NaN`.
 
@@ -171,7 +171,7 @@ Try a ten-minute blind drill: **hide the right column first**, lower your volume
 | [`rb_t0_11.ogg`](../assets/audio/real_bench/part1/rb_t0_11.ogg) | `4.59 s` | **Slow speaking rate English reading** (LibriVox, Public Domain) | Long vowel holds and generous pauses, exposing premature silence cutoffs |
 | [`rb_t0_12.ogg`](../assets/audio/real_bench/part1/rb_t0_12.ogg) | `4.45 s` | **Mandarin four tones (`mā, má, mǎ, mà`) pitch contour** (CC BY 3.0) | High-level, rising, dipping, and steep falling pitch trajectories |
 
-### Four Focused A/B Listening Drills
+**Four Focused A/B Listening Drills**
 
 1. **Clean Bandlimiting vs. Aliasing (`rb_t0_01 -> 02 -> 03`)**: `rb_t0_02` merely loses sparkle above `4 kHz`, whereas `rb_t0_03` injects harsh metallic chirps—training your ear to spot missing anti-alias filters in one second.
 2. **Quantization Hiss vs. Hard Clipping (`rb_t0_01 -> 04 -> 08`)**: Quantization hiss (`rb_t0_04`) stands out during **quiet** tails, whereas hard clipping (`rb_t0_08`) explodes during **loud** peaks.
@@ -237,7 +237,7 @@ Before retraining a model or blaming a checkpoint when audio accuracy suddenly d
 | **5. DC offset or long silence** | Faint edit clicks, silence hallucinations, or dead-flat line | Bright `0 Hz` bottom line or multi-second flat margins (`rb_t0_09`) | Check `abs(mean(x)) > 1e-3` and low-RMS silence share | Subtract mean (`x -= x.mean()`); trim long dead margins |
 | **6. Window, feature, or seam mismatch** | Blurry attacks, rhythmic *"tick, tick"* seams, or watery highs | Smeared vertical bursts, periodic seam needles, or empty Mel bins | Verify `25 ms / 10 ms` framing, Mel config (`Vol.1 Ch02`), and seam jump | Match upstream front-end settings and use `50%` overlapping cross-fade smoothing |
 
-### Runnable 18-Line Pre-Flight Audit Script
+**Runnable 18-Line Pre-Flight Audit Script**
 
 Keep this pure-NumPy checker handy whenever you ingest a new dataset or debug a flaky voice endpoint:
 

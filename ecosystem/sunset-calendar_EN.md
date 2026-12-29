@@ -2,7 +2,7 @@
 
 🌐 [简体中文](sunset-calendar.md) ｜ **English**
 
-> **Layer-4 Ecosystem Notice**: Data snapshot as of `2026-12-25` · Online and repository publication only, excluded from printed PDF volumes · All `27` API lifecycle notices are single-sourced from the `api_lifecycle_notices` ledger in [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
+> **Layer-4 Ecosystem Notice**: Data snapshot as of `2026-12-25` · Online and repository publication only, excluded from printed PDF volumes · Corresponding to the `27` API lifecycle notices registered under `api_lifecycle_notices` in [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json), the tables below expand multi-milestone entries by effective, price-hike, and sunset window into `28` rows.
 
 ## Urgent Action Summary (90-Day Red Alert)
 

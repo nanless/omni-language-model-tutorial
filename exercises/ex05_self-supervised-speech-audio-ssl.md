@@ -160,7 +160,7 @@ $$
 - **题型 / 难度**：长音频系统算账（`T4` 系统）
 - **复现命令**：`python3 scripts/omni_lab.py run E02-16 --trace`
 
-**题干**：`10 min`（`600 s`）语音经 `50 Hz` SSL 编码器输出原始帧流，配 $L_{\mathrm{txt}} = 128$ 文本 token 送入 `32` 层、$H_{\mathrm{kv}} = 8$、$d_h = 128$、FP16（单 token KV 显存 `128 KiB = 0.125 MiB`）大语言模型主干。核算原始 `50 Hz`、`4×` MLP（`12.5 Hz`）、窗口 Q-Former（`W=17, N_q=1`）及门控交叉注意力（`12.5 Hz` 外置）的音频 token 数、注意力缩减倍率与自注意力 KV 缓存显存（`MiB`）。
+**题干**：`10 min`（`600 s`）语音经 `50 Hz` SSL 编码器输出原始帧流，配 $L_{\mathrm{txt}} = 128$ 文本 token 送入 `32` 层、$n_{\mathrm{kv}} = 8$、$d_k = 128$、FP16（单 token KV 显存 `128 KiB = 0.125 MiB`）大语言模型主干。核算原始 `50 Hz`、`4×` MLP（`12.5 Hz`）、窗口 Q-Former（`W=17, N_q=1`）及门控交叉注意力（`12.5 Hz` 外置）的音频 token 数、注意力缩减倍率与自注意力 KV 缓存显存（`MiB`）。
 
 <details><summary>展开参考解答与数值验算</summary>
 

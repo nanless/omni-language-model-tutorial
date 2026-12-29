@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -246,9 +246,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -441,7 +441,7 @@ $$</p>
 <p><em><a class="fig-ref" href="#fig-162">图 162</a> 展示了强语音增强在低信噪比区间的真实代价：当输入信噪比跌破 <code>0 dB</code> 时，试图凭空补全缺失频谱的生成式增强会迅速触发音素幻觉，提醒工程团队在前端降噪时必须把控抑噪深度与失真边界。</em></p>
 <hr />
 <h2 id="sec-3-2">3.2 现代神经增强与“AEC 后双路分叉”系统契约</h2>
-<p>过去十年间，深度神经网络将单通道语音增强的主观听感与信噪比提升推上了前所未有的高度。但当工程团队把最强的语音增强模型直接串联到语音识别（ASR）或全模态语音大模型前端时，却频频遇到“人耳听着更干净，机器识别率反而更差”的怪象。要解开这一悖论，需要跳出单个降噪模块的视野，从整机系统契约的高度重新设计声学前端。</p>
+<p>过去十年间，深度神经网络大幅提升了单通道语音增强的主观听感与信噪比。但当工程团队把最强的语音增强模型直接串联到语音识别（ASR）或全模态语音大模型前端时，却频频遇到“人耳听着更干净，机器识别率反而更差”的怪象。要解开这一悖论，需要跳出单个降噪模块的视野，从整机系统契约的高度重新设计声学前端。</p>
 <h3 id="sec-3-2-1">3.2.1 六步问题驱动：从单路降噪失真到 AEC 后双路分叉契约</h3>
 <p>工业语音交互架构演化至现代<strong>AEC 后双路分叉</strong>范式，背后有六步环环相扣的工程因果链：</p>
 <p>第一步是<strong>现场异常现象</strong>：在早期级联语音助手中，团队把高 PESQ / DNSMOS 得分的单通道神经降噪模型（SE）无脑插在麦克风与 ASR 之间，却发现在中高信噪比或轻噪场景下，经过降噪的音频反而让 ASR 词错率上升，且全模态模型对敲门声、笑声、警笛声的召回率断崖式下跌。</p>
@@ -990,7 +990,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="02_audio-io-physics-classical-features.html">← 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a><a href="04_continuous-audio-encoders-alignment.html">第 4 章 · 现代连续音频编码器主干与跨模态模长校准 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

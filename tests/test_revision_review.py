@@ -117,6 +117,10 @@ class IndependentCases(TestCase):
                     self.assertAlmostEqual(got, expected, places=9)
                 elif isinstance(expected, (bool, str)) or isinstance(got, (bool, str)):
                     self.assertEqual(got, expected)
+                elif isinstance(expected, (list, tuple)) and isinstance(got, (list, tuple)):
+                    self.assertEqual(len(got), len(expected))
+                    for g_item, e_item in zip(got, expected):
+                        self.assertAlmostEqual(g_item, e_item, delta=atol)
                 elif atol == 0.0:
                     self.assertEqual(got, expected)
                 else:

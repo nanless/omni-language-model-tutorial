@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cc703185b466">
+<meta name="tutorial-source-digest" content="005410f94709">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷） · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -250,9 +250,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
 </li>
@@ -344,7 +344,7 @@ window.MathJax = {
 <p><a name="sec-c-1-1"></a></p>
 <h3 id="h3-c-1-1-策略梯度最优基线-ppo-不对称截断与-dpo-simpo-">C.1.1 策略梯度最优基线、PPO 不对称截断与 DPO/SimPO 配分消元</h3>
 <p>离散音频 Token 采样不可微，而自然度、声学推理答案与打断时机只在整句结束后给出标量奖励 $r(x,y)$。策略梯度借助对数似然得分恒等式求导，离线偏好利用吉布斯最优解消去配分函数，DiffRO 则借 Gumbel-Softmax 连续松弛反传梯度。</p>
-<p><strong>二动作最优基线口算锚点</strong>：设二动作策略 $\boldsymbol{\pi} = [\frac{4}{5}, \frac{1}{5}]^\top$、奖励 $\mathbf{r} = [2, 1]^\top$。得分向量 $\mathbf{s}_0 = [\frac{1}{5}, -\frac{1}{5}]^\top$、$\mathbf{s}_1 = [-\frac{4}{5}, \frac{4}{5}]^\top$ 的平方范数比为 $16:1$，按得分平方范数加权得最优基线 $b^* = \frac{\frac{4}{5}\cdot 2\cdot 1 + \frac{1}{5}\cdot 1\cdot 16}{\frac{4}{5}\cdot 1 + \frac{1}{5}\cdot 16} = \mathbf{\frac{6}{5}}$（低于均值基线 <code>1.8</code>）。代入验算，两分支梯度同为 $[\frac{4}{25}, -\frac{4}{25}]^\top$，方差精确归零；<code>verify_gate3.py</code> 四动作复现将迹方差由 <code>0.3506</code> 经均值基线 <code>0.1623</code> 压至 <code>0.1442</code>（期望偏差 <code>8.33e-17</code>）。</p>
+<p><strong>二动作最优基线口算锚点</strong>：设二动作策略 $\boldsymbol{\pi} = [\frac{4}{5}, \frac{1}{5}]^\top$、奖励 $\mathbf{r} = [2, 1]^\top$。得分向量 $\mathbf{s}_0 = [\frac{1}{5}, -\frac{1}{5}]^\top$、$\mathbf{s}_1 = [-\frac{4}{5}, \frac{4}{5}]^\top$ 的平方范数比为 $16:1$，按得分平方范数加权得最优基线 $b^* = \frac{\frac{4}{5}\cdot 2\cdot 1 + \frac{1}{5}\cdot 1\cdot 16}{\frac{4}{5}\cdot 1 + \frac{1}{5}\cdot 16} = \mathbf{\frac{6}{5}}$（低于均值基线 <code>1.8</code>）。代入验算，两分支梯度同为 $[\frac{4}{25}, -\frac{4}{25}]^\top$，方差精确归零；<code>verify_gate3.py</code> 四动作复现将迹方差由 <code>0.3506</code> 经均值基线 <code>0.1623</code> 压至 <code>0.1442</code>（期望偏差 $\lt  10^{-12}$，双精度浮点机器零）。</p>
 <p><strong>前置推导——REINFORCE 得分恒等式与无偏基线引理（式 C-1）</strong>：设 $\pi_\theta(y\mid x)>0$ 对 $\theta$ 可微且满足控制收敛条件，由 $\nabla_\theta\pi_\theta=\pi_\theta\nabla_\theta\ln\pi_\theta$ 及常数基线 $b(x)$ 概率和导数为零得：</p>
 <p id="eq-C-1" class="equation-anchor">$$\begin{aligned}
 \nabla_\theta J(\theta)
@@ -510,7 +510,7 @@ u = \ln \rho_{\mathrm{ref}} &\implies \widehat{D}_{\mathrm{KL}}^{(k_3)}(\rho_{\m
 </table></div>
 <p>组相对优势 $\hat{A}_j=(r_j-\mu_R)/(\sigma_R+\delta)$ 满足组内零和恒等式，并在全平局组退化为零梯度：</p>
 <p id="eq-C-14" class="equation-anchor">$$\sum_{j=1}^{G}\hat{A}_j = \frac{\sum_{j=1}^G(r_j - \mu_R)}{\sigma_R + \delta} = 0, \qquad \bigl(\forall j,\, r_j = r_0\bigr) \implies \hat{A}_j \equiv 0 \tag{C-14}$$</p>
-<p>式中：$G$ 为组采样数，$\mu_R,\sigma_R$ 为组奖励均值与标准差，$\delta>0$ 为防零除微常；<code>verify_gate3.py</code> 复验组和误差 <code>1.11e-16</code>、平局最大绝对值 <code>0.0</code>。冻结 Token 奖励仍可能偏离真实波形听感，上线须同步监控 $k_3$ KL 与真人盲听。</p>
+<p>式中：$G$ 为组采样数，$\mu_R,\sigma_R$ 为组奖励均值与标准差，$\delta>0$ 为防零除微常；<code>verify_gate3.py</code> 复验组和误差 $\lt  10^{-12}$（双精度浮点机器零）、平局最大绝对值 <code>0.0</code>。冻结 Token 奖励仍可能偏离真实波形听感，上线须同步监控 $k_3$ KL 与真人盲听。</p>
 <hr />
 <p><a name="sec-c-2"></a></p>
 <h2 id="h2-c-2-吸收态离散扩散-elbo-vrpo-对偶方差与-ot-cfm-双">C.2 吸收态离散扩散 ELBO、VRPO 对偶方差与 OT-CFM 双峰二阶收敛</h2>
@@ -522,7 +522,7 @@ u = \ln \rho_{\mathrm{ref}} &\implies \widehat{D}_{\mathrm{KL}}^{(k_3)}(\rho_{\m
 \mathbf{P}(\Lambda = \ln 2) = \begin{bmatrix} 0.5 & 0 & 0.5 \\ 0 & 0.5 & 0.5 \\ 0 & 0 & 1.0 \end{bmatrix} \tag{C-15}$$</p>
 <p>式中：$\mathbf{Q}_{\mathrm{abs}}$ 行和为零且满足 $\mathbf{Q}_{\mathrm{abs}}^k=(-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$（$k\ge 1$），$\mathbf{e}_{\mathrm{M}}$ 为吸收态独热向量。因不同时刻速率阵彼此可交换，代入泰勒级数导出不含矩阵求逆的精确闭式转移阵：</p>
 <p id="eq-C-16" class="equation-anchor">$$\mathbf{P}(\tau_{\mathrm{mask}}) = \mathbf{I} - \left(\sum_{k=1}^{\infty}\frac{(-\Lambda(\tau_{\mathrm{mask}}))^k}{k!}\right)\mathbf{Q}_{\mathrm{abs}} = \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\mathbf{I} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top \tag{C-16}$$</p>
-<p>式中：$\Lambda(\tau_{\mathrm{mask}})=\int_0^{\tau_{\mathrm{mask}}}\sigma(u)\,\mathrm{d}u$ 为累积掩码强度，$\bar{\alpha}_{\tau_{\mathrm{mask}}}=e^{-\Lambda(\tau_{\mathrm{mask}})}\in[0,1]$ 为洁净存活概率；<code>verify_gate3.py</code> 在 $V=4,\Lambda=0.75$ 上与缩放平方矩阵指数吻合至 <code>2.22e-16</code>。</p>
+<p>式中：$\Lambda(\tau_{\mathrm{mask}})=\int_0^{\tau_{\mathrm{mask}}}\sigma(u)\,\mathrm{d}u$ 为累积掩码强度，$\bar{\alpha}_{\tau_{\mathrm{mask}}}=e^{-\Lambda(\tau_{\mathrm{mask}})}\in[0,1]$ 为洁净存活概率；<code>verify_gate3.py</code> 在 $V=4,\Lambda=0.75$ 上与缩放平方矩阵指数吻合至机器精度级（$\lt  10^{-12}$）。</p>
 <p><strong>前置推导——离散单步后验与单位置逆向 KL 化简（式 C-17）</strong>：将 $[0,1]$ 均分 $N$ 步（$\delta=1/N$），洁净态逆向 KL 为零；仅当 $x_k=\mathrm{[M]}$ 时，由单步存活比 $\bar{\alpha}_k/\bar{\alpha}_{k-1}$ 套用贝叶斯公式得单步后验，再将逆向模型 $p_\theta$ 中的独热 $\mathbf{e}_{x_0}$ 替换为预测分布 $\hat{\mathbf{p}}_\theta(\cdot\mid\mathbf{x}_k)$（掩码位对数比为零），单位置 KL 精确化简为：</p>
 <p id="eq-C-17" class="equation-anchor">$$\begin{aligned}
 q(x_{k-1} \mid x_k = \mathrm{[M]},\, x_0) &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\mathbf{e}_{x_0} + \frac{1 - \bar{\alpha}_{k-1}}{1 - \bar{\alpha}_k}\,\mathbf{e}_{\mathrm{M}}, \\
@@ -535,23 +535,23 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 <p>式中：$\mathcal{L}_{\mathrm{NELBO}}(\theta)$ 为负对数似然上界，${\bar{\alpha}}'_{\tau_{\mathrm{mask}}}$ 为存活率导数，$\mathbb{I}[x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}]$ 为掩码指示变量。线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下，外层发散权重 $1/\tau_{\mathrm{mask}}$ 与边缘掩码概率 $\tau_{\mathrm{mask}}$ 在期望意义下精确相消为 <code>1</code>，单 Token 交叉熵 $0.40+1.20\tau_{\mathrm{mask}}$ 解析积分等于 <strong><code>1.0000 nats</code></strong>（500 步离散和误差 <code>0.0012</code>）。</p>
 <p><a name="sec-c-2-2"></a></p>
 <h3 id="h3-c-2-2-定理-c-n4-vrpo-对偶采样-elbo-方差缩减与琴生">C.2.2 定理 C-N4：VRPO 对偶采样 ELBO 方差缩减与琴生偏差收敛率</h3>
-<p><strong>问题根源</strong>（承接 <a href="35_elective-modern-acoustic-generation.html#sec-35-4-3">第 35 章 §35.4.3</a>）：为与第 35 章 §35.4.3 记法对接，本节令离散掩码时间 $\tau_{\mathrm{rev}} \equiv \tau_{\mathrm{mask}} \in [\varepsilon_\tau, 1]$。离散扩散缺少自回归精确似然，LLaDA 1.5（<code>arXiv:2505.19223</code>）与 DIFFA-2（<code>arXiv:2601.23161</code>）用蒙特卡洛 ELBO 估计胜负边距 $\hat{\Delta}$。因 DPO 损失 $f(z)=-\ln\operatorname{sigmoid}(z)$ 严格下凸，估计方差会借琴生不等式吹胖期望损失；同时采样时间须截断至 $[\varepsilon_\tau, 1]$（典型 <code>0.02</code>）防 $1/\tau_{\mathrm{rev}}$ 二阶矩发散。</p>
-<p><strong>命题（定理 C-N4）</strong>：记单次 ELBO 估计 $Z(\tau_{\mathrm{rev}}, \mathbf{u})$ 具条件均值 $\mu(\tau_{\mathrm{rev}})$ 与条件方差 $v(\tau_{\mathrm{rev}})$，固定总前向预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$（$N_{\mathrm{mc}}$ 为偶数）。</p>
+<p><strong>问题根源</strong>（承接 <a href="35_elective-modern-acoustic-generation.html#sec-35-4-3">第 35 章 §35.4.3</a>）：离散扩散缺少自回归精确似然，LLaDA 1.5（<code>arXiv:2505.19223</code>）与 DIFFA-2（<code>arXiv:2601.23161</code>）用蒙特卡洛 ELBO 估计胜负边距 $\hat{\Delta}$。因 DPO 损失 $f(z)=-\ln\operatorname{sigmoid}(z)$ 严格下凸，估计方差会借琴生不等式吹胖期望损失；同时离散掩码采样时间须截断至 $\tau_{\mathrm{mask}} \in [\varepsilon_\tau, 1]$（典型 <code>0.02</code>）防 $1/\tau_{\mathrm{mask}}$ 二阶矩发散。</p>
+<p><strong>命题（定理 C-N4）</strong>：记单次 ELBO 估计 $Z(\tau_{\mathrm{mask}}, \mathbf{u})$ 具条件均值 $\mu(\tau_{\mathrm{mask}})$ 与条件方差 $v(\tau_{\mathrm{mask}})$，固定总前向预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{mask}}}\,n_{\mathrm{mask}}$（$N_{\mathrm{mc}}$ 为偶数）。</p>
 <ol>
-<li><strong>全方差最优预算分配（$n_{\mathrm{mask}}=1$）</strong>：按全方差公式展开分组均值 $\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}$ 的方差：</li>
+<li><strong>全方差最优预算分配（$n_{\mathrm{mask}}=1$）</strong>：按全方差公式展开分组均值 $\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}$ 的方差：</li>
 </ol>
-<p id="eq-C-19" class="equation-anchor">$$\operatorname{Var}\!\left(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\right) = \frac{\operatorname{Var}_{\tau_{\mathrm{rev}}}\!\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\!\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{C-19}$$</p>
-<p>式中：第二项在固定预算 $N_{\mathrm{mc}}$ 下恒定，第一项随 $n_{\tau_{\mathrm{rev}}}$ 严格递减；故最优解唯一落在 $n_{\mathrm{mask}}=1,\ n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}$，将全部前向预算铺向互异时间步。</p>
+<p id="eq-C-19" class="equation-anchor">$$\operatorname{Var}\!\left(\bar{Z}_{n_{\tau_{\mathrm{mask}}}, n_{\mathrm{mask}}}\right) = \frac{\operatorname{Var}_{\tau_{\mathrm{mask}}}\!\bigl(\mu(\tau_{\mathrm{mask}})\bigr)}{n_{\tau_{\mathrm{mask}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{mask}}}\!\bigl[v(\tau_{\mathrm{mask}})\bigr]}{N_{\mathrm{mc}}} \tag{C-19}$$</p>
+<p>式中：第二项在固定预算 $N_{\mathrm{mc}}$ 下恒定，第一项随 $n_{\tau_{\mathrm{mask}}}$ 严格递减；故最优解唯一落在 $n_{\mathrm{mask}}=1,\ n_{\tau_{\mathrm{mask}}}=N_{\mathrm{mc}}$，将全部前向预算铺向互异时间步。</p>
 <ol start="2">
-<li><strong>反向镜像时间 $\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$ 负协方差定理</strong>：设 $\tau_{\mathrm{rev}} \sim \mathcal{U}[\varepsilon_\tau, 1]$，镜像时间 $\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$ 具有完全相同的边缘分布 $\mathcal{U}[\varepsilon_\tau, 1]$（保证严格无偏）。对任意单调函数 $h(\tau_{\mathrm{rev}})$，任取独立同分布复制变量 $U, V \sim \mathcal{U}[\varepsilon_\tau, 1]$，因 $h(U)-h(V)$ 与 $h(1+\varepsilon_\tau-U)-h(1+\varepsilon_\tau-V)$ 恒异号或为零，展开积的期望得切比雪夫单调负协方差定理：</li>
+<li><strong>反向镜像时间 $\tau'_{\mathrm{mask}} = 1 + \varepsilon_\tau - \tau_{\mathrm{mask}}$ 负协方差定理</strong>：设 $\tau_{\mathrm{mask}} \sim \mathcal{U}[\varepsilon_\tau, 1]$，镜像时间 $\tau'_{\mathrm{mask}} = 1 + \varepsilon_\tau - \tau_{\mathrm{mask}}$ 具有完全相同的边缘分布 $\mathcal{U}[\varepsilon_\tau, 1]$（保证严格无偏）。对任意单调函数 $h(\tau_{\mathrm{mask}})$，任取独立同分布复制变量 $U, V \sim \mathcal{U}[\varepsilon_\tau, 1]$，因 $h(U)-h(V)$ 与 $h(1+\varepsilon_\tau-U)-h(1+\varepsilon_\tau-V)$ 恒异号或为零，展开积的期望得切比雪夫单调负协方差定理：</li>
 </ol>
 <p id="eq-C-20" class="equation-anchor">$$\begin{aligned}
 0 &\ge \mathbb{E}\!\Bigl[\bigl(h(U) - h(V)\bigr)\bigl(h(1+\varepsilon_\tau - U) - h(1+\varepsilon_\tau - V)\bigr)\Bigr] \\
-&= 2\,\operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \implies \operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \le 0.
+&= 2\,\operatorname{Cov}\!\bigl(h(\tau_{\mathrm{mask}}),\, h(\tau'_{\mathrm{mask}})\bigr) \implies \operatorname{Cov}\!\bigl(h(\tau_{\mathrm{mask}}),\, h(\tau'_{\mathrm{mask}})\bigr) \le 0.
 \end{aligned} \tag{C-20}$$</p>
 <p>式中：当 $h$ 在 $[\varepsilon_\tau, 1]$ 上严格单调且非几乎处处常数时，严格有 $\operatorname{Cov}\lt 0$（相关系数 $\rho\lt 0$）；线性函数取等 $\rho=-1$，方差归零。</p>
 <ol start="3">
-<li><strong>对偶均值方差缩减闭式解</strong>：对单对估计 $\hat{L}_{\mathrm{anti}}^{(1)}=\frac{1}{2}(h(\tau_{\mathrm{rev}})+h(\tau'_{\mathrm{rev}}))$ 及 $N_{\mathrm{mc}}/2$ 对总平均 $\hat{L}_{\mathrm{anti}}$（偏好差 $h=g_w-g_l$ 同步共享时间与互补掩码 $\mathbf{1}-\mathbf{u}$）：</li>
+<li><strong>对偶均值方差缩减闭式解</strong>：对单对估计 $\hat{L}_{\mathrm{anti}}^{(1)}=\frac{1}{2}(h(\tau_{\mathrm{mask}})+h(\tau'_{\mathrm{mask}}))$ 及 $N_{\mathrm{mc}}/2$ 对总平均 $\hat{L}_{\mathrm{anti}}$（偏好差 $h=g_w-g_l$ 同步共享时间与互补掩码 $\mathbf{1}-\mathbf{u}$）：</li>
 </ol>
 <p id="eq-C-21" class="equation-anchor">$$\begin{aligned}
 \operatorname{Var}\!\left(\hat{L}_{\mathrm{anti}}^{(1)}\right) &= \frac{1 + \rho}{2}\,\operatorname{Var}(h) \lt  \frac{1}{2}\operatorname{Var}(h), \qquad
@@ -568,8 +568,8 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 <thead>
 <tr>
 <th scope="col">采样策略（$K=2$，真值 <code>+0.40</code>）</th>
-<th scope="col">胜例时刻 $\tau_{\mathrm{rev}}^{(w)}$</th>
-<th scope="col">负例时刻 $\tau_{\mathrm{rev}}^{(l)}$</th>
+<th scope="col">胜例时刻 $\tau_{\mathrm{mask}}^{(w)}$</th>
+<th scope="col">负例时刻 $\tau_{\mathrm{mask}}^{(l)}$</th>
 <th scope="col">估计边际 $\widehat{\Delta}$</th>
 <th scope="col">相对真值误差</th>
 </tr>
@@ -603,7 +603,7 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 <p><strong>双图导读</strong>：图 C-2 展示反幂等生成元与对偶对称相消；图 C-3 直观刻画琴生凸碗弦高如何随方差线性塌缩。</p>
 <p>此外，在并行解蔽集合 $\mathcal{U}$ 上，真实联合后验到真实边际乘积的 KL 精确等于条件总相关：</p>
 <p id="eq-C-23" class="equation-anchor">$$D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right) = \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) = \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}\right) \ge 0 \tag{C-23}$$</p>
-<p>式中：$\mathcal{I}(\cdot)$ 为条件总相关，$H(\cdot)$ 为香农熵；$|\mathcal{U}|=1$ 时总相关归零。<strong>VRPO 失效边界</strong>：若 $h(\tau_{\mathrm{rev}})$ 关于中点偶对称（如 $(\tau_{\mathrm{rev}}-0.5)^2$），镜像取值恒等令 $\rho=+1$，方差反倍增为 <code>2×</code>，上线须先检实测 $\rho\lt 0$。</p>
+<p>式中：$\mathcal{I}(\cdot)$ 为条件总相关，$H(\cdot)$ 为香农熵；$|\mathcal{U}|=1$ 时总相关归零。<strong>VRPO 失效边界</strong>：若 $h(\tau_{\mathrm{mask}})$ 关于中点偶对称（如 $(\tau_{\mathrm{mask}}-0.5)^2$），镜像取值恒等令 $\rho=+1$，方差反倍增为 <code>2×</code>，上线须先检实测 $\rho\lt 0$。</p>
 <p><a name="sec-c-2-3"></a></p>
 <h3 id="h3-c-2-3-定理-c-n6-1d-对称双峰-ot-cfm-边缘速度闭式解">C.2.3 定理 C-N6：1D 对称双峰 OT-CFM 边缘速度闭式解与二阶 Heun 误差界</h3>
 <p><strong>几何直觉</strong>（承接 <a href="35_elective-modern-acoustic-generation.html#sec-35-2-1">第 35 章 §35.2.1–§35.2.2</a> 与 <code>G39</code>）：每条条件路径 $x_\tau=(1-\tau)x_0+\tau x_1$ 严格笔直，但推理粒子须服从所有路过 $(x,\tau)$ 路径速度的后验加权平均，因而双峰目标必然呈现“路口急弯、后期笔直”的流场结构。</p>
@@ -668,7 +668,7 @@ e_{k+1}^{\mathrm{Heun}} &= h^3\left(\frac{1}{6}\,f_x(f_\tau + f_x f) - \frac{1}{
 = \bigl\langle \mathbf{q},\; \mathbf{R}_{\mathrm{3D}}(\mathbf{p}_k - \mathbf{p}_q)\mathbf{k} \bigr\rangle, \\
 t_0^{(r+1)} &= 1 + \max_{(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}}) \in \mathcal{P}^{(r)}} \max\bigl(t_{\mathrm{clk}},\; h_{\mathrm{pos}},\; w_{\mathrm{pos}}\bigr).
 \end{aligned} \tag{C-30}$$</p>
-<p>式中：纯音频取对角坐标 $(t_{\mathrm{clk}},t_{\mathrm{clk}},t_{\mathrm{clk}})$ 时三轴索引合并覆盖全 64 通道，严格退化为满容量 1D RoPE（<code>G19</code> 退化误差精确为 <code>0.0</code>，正交误差 <code>2.22e-16</code>，平移误差 <code>5.33e-15</code>）；故 <code>6.40 s</code> 仅限制跨模态视听对齐，不限制纯音频。<strong>失效边界</strong>：超长流在 FP16 下计算 $t_{\mathrm{clk}}\cdot\omega_j$ 会因三角取模舍入漂移，位置旋转算子须全程保持 FP32。</p>
+<p>式中：纯音频取对角坐标 $(t_{\mathrm{clk}},t_{\mathrm{clk}},t_{\mathrm{clk}})$ 时三轴索引合并覆盖全 64 通道，严格退化为满容量 1D RoPE（<code>G19</code> 退化误差精确为 <code>0.0</code>，正交误差与平移误差均 $\lt  10^{-12}$，达双精度浮点机器零）；故 <code>6.40 s</code> 仅限制跨模态视听对齐，不限制纯音频。<strong>失效边界</strong>：超长流在 FP16 下计算 $t_{\mathrm{clk}}\cdot\omega_j$ 会因三角取模舍入漂移，位置旋转算子须全程保持 FP32。</p>
 <figure id="fig-svg_v3_v2_05_tmrope_3d_interleaved" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_05_tmrope_3d_interleaved.svg" title="点击查看原尺寸图"><img alt="图 C-4：3D 交错 TMRoPE 通道分配、6.40 秒截断与 112.52 小时波长谱对照" src="../figures/svg/svg_v3_v2_05_tmrope_3d_interleaved.svg" /></a><figcaption>图 C-4：3D 交错 TMRoPE 通道分配、6.40 秒截断与 112.52 小时波长谱对照</figcaption></figure>
 <p><strong>读图 C-4</strong>：连续分块把时间轴锁在高频前端（<code>6.40 s</code>），交错发牌将时间通道延伸至 <code>j = 63</code>（<code>108.19～112.52 h</code>），同时为图像空间网格保留充裕波长。</p>
 <p><a name="sec-c-3-2"></a></p>
@@ -699,7 +699,7 @@ A_{t,j} &= \delta_{t,j} + \mathbb{I}[j \lt  t]\,\beta_t\,\frac{\gamma_t}{\gamma_
 \mathbf{O} = \operatorname{diag}(\boldsymbol{\gamma})\mathbf{Q}\mathbf{S}_{\mathrm{start}}^\top + \bigl(\mathbf{M}_{\mathrm{dec}} \odot (\mathbf{Q}\mathbf{K}^\top)\bigr)\mathbf{U}_{\mathrm{eff}}, \\
 \mathbf{S}_{\mathrm{end}} &= \gamma_c\,\mathbf{S}_{\mathrm{start}} + \Bigl(\operatorname{diag}\!\bigl(\gamma_c / \boldsymbol{\gamma}\bigr)\mathbf{U}_{\mathrm{eff}}\Bigr)^\top \mathbf{K}.
 \end{aligned} \tag{C-34}$$</p>
-<p>式中：$\mathbf{M}_{\mathrm{dec}}$ 为下三角衰减掩码（$j\le t$ 取 $\gamma_t/\gamma_j$，其余为 <code>0</code>），全过程无近似，块并行与步级递推代数严格恒等。<strong>手算与 <code>G21</code> 对拍</strong>：斜向单位键 $\mathbf{S}_0=[10,0],\ \mathbf{k}=[0.6,0.8]^\top,\ v=10,\ \alpha=\beta=1$ 得 $\mathbf{S}_1=[12.4,3.2]$ 且回读 $\mathbf{S}_1\mathbf{k}=10.0$；<code>G21</code> 交叉比对输出最大误差 <strong><code>1.33e-15</code></strong>、终态最大误差 <strong><code>2.22e-16</code></strong>。</p>
+<p>式中：$\mathbf{M}_{\mathrm{dec}}$ 为下三角衰减掩码（$j\le t$ 取 $\gamma_t/\gamma_j$，其余为 <code>0</code>），全过程无近似，块并行与步级递推代数严格恒等。<strong>手算与 <code>G21</code> 对拍</strong>：斜向单位键 $\mathbf{S}_0=[10,0],\ \mathbf{k}=[0.6,0.8]^\top,\ v=10,\ \alpha=\beta=1$ 得 $\mathbf{S}_1=[12.4,3.2]$ 且回读 $\mathbf{S}_1\mathbf{k}=10.0$；<code>G21</code> 交叉比对输出最大误差与终态最大误差均 $\lt  10^{-12}$（双精度浮点机器零）。</p>
 <figure id="fig-svg_ch06_gated_deltanet" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch06_gated_deltanet.svg" title="点击查看原尺寸图"><img alt="图 C-5：Gated DeltaNet 定长白板原地覆写与 3:1 混合层叠拓扑" src="../figures/svg/svg_ch06_gated_deltanet.svg" /></a><figcaption>图 C-5：Gated DeltaNet 定长白板原地覆写与 3:1 混合层叠拓扑</figcaption></figure>
 <p><strong>读图 C-5</strong>：单层内经 WY 因子化作 GEMM 矩阵乘，层间按 <code>3:1</code> 穿插全精度 GQA 弥补 $d_k$ 维正交容量天花板。<strong>失效边界</strong>：$\gamma_t\to 0^+$ 时直接作商 $\gamma_t/\gamma_j$ 易下溢，须在对数空间累加 $\ln\gamma_t=\sum_{j=1}^t\ln\alpha_j$ 并以 $\exp(\ln\gamma_t-\ln\gamma_j)$ 计算。</p>
 <p><a name="sec-c-3-3"></a></p>
@@ -726,7 +726,7 @@ A_{t,j} &= \delta_{t,j} + \mathbb{I}[j \lt  t]\,\beta_t\,\frac{\gamma_t}{\gamma_
 <li><strong>秩退化边界与夹角正弦条件数界</strong>：记 $\mathbf{v}_{\mathrm{ref}}$ 与 $\mathcal{S}_{\mathrm{safe}}$ 主夹角为 $\theta_{\mathrm{sub}}\in[0,\pi/2]$，保留范数比恰为 $\sin\theta_{\mathrm{sub}}=\|\mathbf{P}_\perp\mathbf{v}_{\mathrm{ref}}\|_2/\|\mathbf{v}_{\mathrm{ref}}\|_2$。对单位化映射求一阶微扰界（校准采样扰动 $\boldsymbol{\delta}_v$）：</li>
 </ol>
 <p id="eq-C-38" class="equation-anchor">$$\operatorname{rank}(\mathbf{P}_\perp) = d - r, \qquad \bigl\|\Delta\mathbf{v}_\perp\bigr\|_2 \le \frac{2\,\|\mathbf{P}_\perp \boldsymbol{\delta}_v\|_2}{\|\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}\|_2} \le \frac{2}{\sin\theta_{\mathrm{sub}}}\cdot\frac{\|\boldsymbol{\delta}_v\|_2}{\|\mathbf{v}_{\mathrm{ref}}\|_2} \tag{C-38}$$</p>
-<p>式中：当 $r=d$ 时 $\mathbf{P}_\perp=\mathbf{0}$，零漂移解空间塌缩为 $\{\mathbf{0}\}$；当 $r=0$ 时 $\mathbf{P}_\perp=\mathbf{I}_d$ 退化为朴素无保护转向；若 $\sin\theta_{\mathrm{sub}}\lt 0.1$，单位化将微扰放大逾 <code>20×</code> 且几乎抹除安全拦截力。<strong>手算与 <code>G23</code> 复现</strong>：取 $\mathbf{Q}_{\mathrm{safe}}=[1,0,0]^\top,\ \mathbf{v}_{\mathrm{ref}}=[0.8,0.6,0]^\top$ 得 $\sin\theta_{\mathrm{sub}}=0.6,\ \mathbf{v}_\perp=[0,1,0]^\top$；<code>G23</code> 高维算例（$d=64,r=12$）实测正交误差 <code>4.56e-17</code>、良性漂移 <code>4.97e-16</code>。</p>
+<p>式中：当 $r=d$ 时 $\mathbf{P}_\perp=\mathbf{0}$，零漂移解空间塌缩为 $\{\mathbf{0}\}$；当 $r=0$ 时 $\mathbf{P}_\perp=\mathbf{I}_d$ 退化为朴素无保护转向；若 $\sin\theta_{\mathrm{sub}}\lt 0.1$，单位化将微扰放大逾 <code>20×</code> 且几乎抹除安全拦截力。<strong>手算与 <code>G23</code> 复现</strong>：取 $\mathbf{Q}_{\mathrm{safe}}=[1,0,0]^\top,\ \mathbf{v}_{\mathrm{ref}}=[0.8,0.6,0]^\top$ 得 $\sin\theta_{\mathrm{sub}}=0.6,\ \mathbf{v}_\perp=[0,1,0]^\top$；<code>G23</code> 高维算例（$d=64,r=12$）实测正交误差与良性漂移均 $\lt  10^{-12}$（双精度浮点机器零）。</p>
 <figure id="fig-svg_v3_v2_10_audiosae_sarsteer_4steps" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" title="点击查看原尺寸图"><img alt="图 C-6：AudioSAE 与 SARSteer 正交安全转向四步免重训前向 Hook 手术闭环" src="../figures/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" /></a><figcaption>图 C-6：AudioSAE 与 SARSteer 正交安全转向四步免重训前向 Hook 手术闭环</figcaption></figure>
 <p><strong>读图 C-6</strong>：从探针初筛、因果修补定层、SVD 提取 $\mathbf{Q}_{\mathrm{safe}}$ 到前向 Hook 注入 $\mathbf{v}_\perp$ 并过四维双向回归门禁。<strong>失效边界</strong>：若实测 $\sin\theta_{\mathrm{sub}}\lt 0.1$，说明目标层尚未线性解耦良性紧急语气与恶意意图，须换至更高层因果枢纽或收紧秩 $r$。</p>
 <hr />
@@ -791,7 +791,7 @@ D_g\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\bigl(\mathrm{SIM\text{-}r} - \math
 \mathbf{b}_{\mathrm{FOA}}(k,\ell) &= \begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X \end{bmatrix} = \begin{bmatrix} 1 \\ u_y \\ u_z \\ u_x \end{bmatrix} S(k,\ell), \\
 \vec{I}_a(k,\ell) &= \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\,\vec{V}\right\}, \qquad E(k,\ell) = \frac{1}{2}\!\left(\lvert W_{\mathrm{FOA}}\rvert^2 + \|\vec{V}\|_2^2\right), \qquad \psi = 1 - \frac{\|\mathbb{E}[\vec{I}_a]\|_2}{\mathbb{E}[E]} \in [0, 1].
 \end{aligned} \tag{C-47}$$</p>
-<p>式中：$W_{\mathrm{FOA}}$ 为零阶全向声压，$\vec{V}=[X,Y,Z]^\top$ 为一阶三轴振速，$S(k,\ell)$ 为声源 STFT 复包络；由 AM-GM 不等式恒有 $\|\vec{I}_a\|_2\le E$，自由场 $\psi=0$、扩散场 $\psi=1$（<code>verify_gate3.py</code> 实测 DOA 误差 <code>3.55e-15 deg</code>）。</p>
+<p>式中：$W_{\mathrm{FOA}}$ 为零阶全向声压，$\vec{V}=[X,Y,Z]^\top$ 为一阶三轴振速，$S(k,\ell)$ 为声源 STFT 复包络；由 AM-GM 不等式恒有 $\|\vec{I}_a\|_2\le E$，自由场 $\psi=0$、扩散场 $\psi=1$（<code>verify_gate3.py</code> 实测 DOA 误差 $\lt  10^{-12}\ \mathrm{deg}$）。</p>
 <p><a name="sec-c-5-2"></a></p>
 <h3 id="h3-c-5-2-mathrm-so-3-旋转协变-一阶-高阶-wigner-">C.5.2 $\mathrm{SO}(3)$ 旋转协变、一阶/高阶 Wigner-D 球谐旋转群与 FuMa 变换</h3>
 <p>听者旋转头部 $\mathbf{R}\in\mathrm{SO}(3)$ 时，实球谐基按阶数 $n=0,1,2,\dots$ 分裂为正交的 $(2n+1)$ 维不变子空间，三维旋转仅在同阶内正交混合、零跨阶串扰。<strong>绕 $+z$ 轴逆时针 $90^\circ$ 口算</strong>：正前声源 $\mathbf{b}_{\mathrm{AmbiX}}=[1,0,0,1]^\top$ 旋为正左 $\mathbf{b}'_{\mathrm{AmbiX}}=[1,1,0,0]^\top$，零阶 $W_{\mathrm{FOA}}=1$ 不变，偶极由 $X=1$ 旋至 $Y=1$，总能 $E=1$ 守恒。</p>
@@ -805,7 +805,7 @@ D_g\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\bigl(\mathrm{SIM\text{-}r} - \math
 \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) = \mathbf{I}_4, \qquad
 \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2\mathbf{R}_1) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1).
 \end{aligned} \tag{C-49}$$</p>
-<p>式中：$\mathbf{D}^{(1)}(\mathbf{R})$ 为实球谐 1 阶 Wigner-D 阵；第二行同时证毕通道协变、总声能守恒、群同态律及逆旋转等于转置（<code>verify_gate3.py</code> 实测正交、等变与范数误差均 <code>&lt; 5e-16</code>）。</p>
+<p>式中：$\mathbf{D}^{(1)}(\mathbf{R})$ 为实球谐 1 阶 Wigner-D 阵；第二行同时证毕通道协变、总声能守恒、群同态律及逆旋转等于转置（<code>verify_gate3.py</code> 实测正交、等变与范数误差均 $\lt  10^{-12}$，达双精度浮点机器零）。</p>
 <p>对 $N$ 阶高阶全景声（HOA）全部 $(N+1)^2$ 个 ACN/SN3D 通道，总旋转算子呈严格块对角形式；传统 FuMa（$[W_{\mathrm{FOA}}/\sqrt{2}, X, Y, Z]^\top$）转 AmbiX 只需左乘 $4\times 4$ 稀疏阵 $\mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}$：</p>
 <p id="eq-C-50" class="equation-anchor">$$\begin{aligned}
 \mathbf{D}_{\mathrm{HOA}}(\mathbf{R}) &= \operatorname{blkdiag}\!\left(1,\; \mathbf{D}^{(1)}(\mathbf{R}),\; \mathbf{D}^{(2)}(\mathbf{R}),\; \dots,\; \mathbf{D}^{(N)}(\mathbf{R})\right), \\
@@ -837,7 +837,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 \end{bmatrix}, \\
 S(t) &= \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm{sys}}(u)\bigr)\,\mathrm{d}u\right), \qquad P(\text{sys wins}) = \int_0^{\infty} \lambda_{\mathrm{sys}}(t)\,S(t)\,\mathrm{d}t.
 \end{aligned} \tag{C-52}$$</p>
-<p>式中：四态生成元（单位 $\mathrm{s}^{-1}$）收敛至唯一平稳分布 <strong><code>[0.2912, 0.3606, 0.2629, 0.0853]</code></strong>（双讲 <code>8.53%</code>，概率守恒与半群误差 <code>&lt; 2e-15</code>）；常速率例 $\lambda_{\mathrm{usr}}=1.2,\ \lambda_{\mathrm{sys}}=2.8\ \mathrm{s}^{-1}$ 给出 <code>250 ms</code> 沉默存活 <code>0.3679</code>、总接管率 <code>0.7000</code> 与窗内接管率 <code>0.4425</code>。</p>
+<p>式中：四态生成元（单位 $\mathrm{s}^{-1}$）收敛至唯一平稳分布 <strong><code>[0.2912, 0.3606, 0.2629, 0.0853]</code></strong>（双讲 <code>8.53%</code>，概率守恒与半群误差均 $\lt  10^{-12}$，达双精度浮点机器零）；常速率例 $\lambda_{\mathrm{usr}}=1.2,\ \lambda_{\mathrm{sys}}=2.8\ \mathrm{s}^{-1}$ 给出 <code>250 ms</code> 沉默存活 <code>0.3679</code>、总接管率 <code>0.7000</code> 与窗内接管率 <code>0.4425</code>。</p>
 <figure id="fig-86" class="book-figure"><a class="figure-original" href="../figures/fig86_appc_ctmc_gg1_tail_latency.png" title="点击查看原尺寸图"><img loading="lazy" alt="图86 G/G/1 Kingman 重载尾延迟发散曲线与四态轮次 CTMC 概率演化" src="../figures/fig86_appc_ctmc_gg1_tail_latency.png" /></a><figcaption>图86 G/G/1 Kingman 重载尾延迟发散曲线与四态轮次 CTMC 概率演化</figcaption></figure>
 <p><strong>读<a class="fig-ref" href="#fig-86">图 86</a></strong>：左图 <code>(a)</code> 示出 $\rho_{\mathrm{util}}>0.80$ 雪崩区（<code>19.0×</code>）与定长减半收益；右图 <code>(b)</code> 叠加四态 CTMC 演化与沉默存活曲线。</p>
 <p><strong>扩展推导——非齐次 Weibull 停顿风险与 Fenton–Wilkinson 尾延迟卷积（式 C-53）</strong>：采用形状 $k>1$、尺度 $\eta>0$ 的 Weibull 风险率刻画“短换气不接管、长停顿果断接管”；对串联 $M_{\mathrm{hop}}$ 阶段对数正态延迟 $L_m\sim\mathrm{LogNormal}(\mu_m,\sigma_m^2)$，Fenton–Wilkinson 矩匹配速算端到端 $p95$（$z_{0.95}\approx 1.6449$）：</p>
@@ -974,14 +974,14 @@ M_1 &= \sum_{m=1}^{M_{\mathrm{hop}}} e^{\mu_m + \sigma_m^2 / 2}, \qquad V_{\math
 <tr>
 <td><strong>§C.3.2 · <code>C-N2</code></strong></td>
 <td>Gated DeltaNet 广义 Householder 谱界与 WY 等价</td>
-<td>斜键回读 <code>10.0</code>；WY 输出差 <code>1.33e-15</code>、终态差 <code>2.22e-16</code></td>
+<td>斜键回读 <code>10.0</code>；WY 输出与终态差均 $\lt  10^{-12}$（双精度）</td>
 <td>$\beta_t=1$ 净擦除；$\beta_t=2$ Householder 反射</td>
 <td>Ch 12</td>
 </tr>
 <tr>
 <td><strong>§C.3.3 · <code>C-N5</code></strong></td>
 <td>SARSteer SVD 正交投影零良性漂移与秩边界</td>
-<td>3D 得 <code>[0, 1, 0]</code>；$d=64,r=12$ 正交误差 <code>4.56e-17</code>、漂移 <code>4.97e-16</code></td>
+<td>3D 得 <code>[0, 1, 0]</code>；$d=64,r=12$ 正交与漂移均 $\lt  10^{-12}$（双精度）</td>
 <td>$r=0$ 回归朴素转向；$r=d$ 时 $\mathbf{P}_\perp=\mathbf{0}$</td>
 <td>Ch 16</td>
 </tr>
@@ -995,7 +995,7 @@ M_1 &= \sum_{m=1}^{M_{\mathrm{hop}}} e^{\mu_m + \sigma_m^2 / 2}, \qquad V_{\math
 <tr>
 <td><strong>§C.5 空间与旋转</strong></td>
 <td>FOA 有功声强、Wigner-D $\mathrm{SO}(3)$ 与高阶 HOA</td>
-<td>DOA 误差 <code>3.55e-15 deg</code>；自由/扩散场 $\psi=0/1$；旋转误差 <code>&lt; 5e-16</code></td>
+<td>DOA 误差 $\lt  10^{-12}\ \mathrm{deg}$；自由/扩散场 $\psi=0/1$；旋转误差 $\lt  10^{-12}$（双精度）</td>
 <td>单声道下混声强归零、$\psi=1$</td>
 <td>Ch 37</td>
 </tr>
@@ -1019,7 +1019,7 @@ M_1 &= \sum_{m=1}^{M_{\mathrm{hop}}} e^{\mu_m + \sigma_m^2 / 2}, \qquad V_{\math
 </ol>
 <p><a id="q-e38-02"></a></p>
 <ol start="2">
-<li><strong><code>E38-02</code>（吸收态 ELBO、VRPO 琴生收敛与双峰 OT-CFM · §C.2 / <code>C-N4</code> / <code>C-N6</code>）</strong>：（1）在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下，依据<a class="eq-ref" href="#eq-C-18">式 (C-18)</a> 证明发散权重 $1/\tau_{\mathrm{mask}}$ 为何不致积分发散；（2）构造关于 $\tau_{\mathrm{rev}}=0.5$ 偶对称函数验证对偶采样 $\rho=+1$ 方差翻倍；（3）对 $\mu=\pm 2,\ \sigma_0=1,\ \sigma_1=0$，按<a class="eq-ref" href="#eq-C-24">式 (C-24)</a> 算 $(\tau=0.5, x=0.5)$ 处边缘速度，并证 $x'(\tau)=2\tau$ 上单步 Heun 误差为零。解答见 <a href="ex38_appendix-advanced-math.html#e38-02"><code>E38-02</code></a>。</li>
+<li><strong><code>E38-02</code>（吸收态 ELBO、VRPO 琴生收敛与双峰 OT-CFM · §C.2 / <code>C-N4</code> / <code>C-N6</code>）</strong>：（1）在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下，依据<a class="eq-ref" href="#eq-C-18">式 (C-18)</a> 证明发散权重 $1/\tau_{\mathrm{mask}}$ 为何不致积分发散；（2）构造关于 $\tau_{\mathrm{mask}}=0.5$ 偶对称函数验证对偶采样 $\rho=+1$ 方差翻倍；（3）对 $\mu=\pm 2,\ \sigma_0=1,\ \sigma_1=0$，按<a class="eq-ref" href="#eq-C-24">式 (C-24)</a> 算 $(\tau=0.5, x=0.5)$ 处边缘速度，并证 $x'(\tau)=2\tau$ 上单步 Heun 误差为零。解答见 <a href="ex38_appendix-advanced-math.html#e38-02"><code>E38-02</code></a>。</li>
 </ol>
 <p><a id="q-e38-03"></a></p>
 <ol start="3">
@@ -1041,7 +1041,7 @@ M_1 &= \sum_{m=1}^{M_{\mathrm{hop}}} e^{\mu_m + \sigma_m^2 / 2}, \qquad V_{\math
     <nav class="pager" aria-label="章节翻页"><a href="39_appendix-triage-and-review.html">← 附录 B · 全栈排障总览、8 类生产崩溃速查与 30 问音频大模型评审清单</a><span></span></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>005410f94709</code></div>
     </footer>
   </main>
   </div>

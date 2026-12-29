@@ -182,20 +182,20 @@ Because $p'_{\mathrm{ideal}}(L) = \frac{\Delta p_{\mathrm{reason}}}{L_0} e^{-L/L
 
 ### 15.2.2 Physically Symmetric RoPE Decay Kernel and Periodic Re-Injection (`G22` Verified)
 
-Eq. `(15-2)` captures dilution through lumped parameters, but inside a real Transformer decoder, positional decay comes directly from cosine interference across RoPE frequency pairs. For head dimension $d_h$ and RoPE base $B_{\mathrm{rope}}$, assuming zero-mean unit-variance query and key components, the expected inner-product kernel at relative offset $\Delta = p_q - p_k$ is strictly **even-symmetric**:
+Eq. `(15-2)` captures dilution through lumped parameters, but inside a real Transformer decoder, positional decay comes directly from cosine interference across RoPE frequency pairs. For head dimension $d_k$ and RoPE base $\theta_{\mathrm{base}}$, assuming zero-mean unit-variance query and key components, the expected inner-product kernel at relative offset $\Delta = p_q - p_k$ is strictly **even-symmetric**:
 
 $$
-\theta_j = B_{\mathrm{rope}}^{-2j/d_h}, \qquad
-K_{\mathrm{rope}}(\Delta) = \frac{2}{d_h}\sum_{j=0}^{d_h/2 - 1} \cos(\Delta\,\theta_j), \qquad
+\theta_j = \theta_{\mathrm{base}}^{-2j/d_k}, \qquad
+K_{\mathrm{rope}}(\Delta) = \frac{2}{d_k}\sum_{j=0}^{d_k/2 - 1} \cos(\Delta\,\theta_j), \qquad
 K_{\mathrm{rope}}(\Delta) \equiv K_{\mathrm{rope}}(-\Delta)
 \tag{15-4}
 $$
 
-Here, $\theta_j$ is the angular frequency of rotation pair $j \in \{0, \dots, d_h/2 - 1\}$, $\Delta$ is query-to-key relative distance, and $K_{\mathrm{rope}}(\Delta)$ is the expected inner-product kernel. Because $\cos(\cdot)$ is an exact even function, the kernel exhibits exact left-right symmetry (kernel `G22` verifies symmetry error `0.0`), peaks at `1.0` for $\Delta = 0$, and attenuates through high-frequency phase dispersion as $\lvert\Delta\rvert$ grows, leaving distant audio keys far weaker than adjacent thinking tokens.
+Here, $\theta_j$ is the angular frequency of rotation pair $j \in \{0, \dots, d_k/2 - 1\}$, $\Delta$ is query-to-key relative distance, and $K_{\mathrm{rope}}(\Delta)$ is the expected inner-product kernel. Because $\cos(\cdot)$ is an exact even function, the kernel exhibits exact left-right symmetry (kernel `G22` verifies symmetry error `0.0`), peaks at `1.0` for $\Delta = 0$, and attenuates through high-frequency phase dispersion as $\lvert\Delta\rvert$ grows, leaving distant audio keys far weaker than adjacent thinking tokens.
 
 **The most direct physical countermeasure is Periodic Audio Anchor Re-injection**: every $W_{\mathrm{ref}}$ thinking tokens, the system appends $m_r$ compressed audio summary anchors at the current position to reset their RoPE distance, optionally paired with a modest audio logit bias $b_{\mathrm{aud}} > 0$. We cross-check this mechanism with two complementary models:
 
-**Model 1 · Exact Cosine RoPE Kernel Simulation (matches [`codes/kernels/g22_rope_decay_reinject.py`](../codes/kernels/g22_rope_decay_reinject.py))**: Set audio prefix $N_a = 32$, head dimension $d_h = 128$, $B_{\mathrm{rope}} = 10^4$, dot-product scale `4.0`, re-injection period $W_{\mathrm{ref}} = 64$, anchors per cycle $m_r = 8$, and bias $b_{\mathrm{aud}} = 1.2$. Running `.venv/bin/python codes/kernels/g22_rope_decay_reinject.py` produces the exact step-by-step table:
+**Model 1 · Exact Cosine RoPE Kernel Simulation (matches [`codes/kernels/g22_rope_decay_reinject.py`](../codes/kernels/g22_rope_decay_reinject.py))**: Set audio prefix $N_a = 32$, head dimension $d_k = 128$, $\theta_{\mathrm{base}} = 10^4$, dot-product scale `4.0`, re-injection period $W_{\mathrm{ref}} = 64$, anchors per cycle $m_r = 8$, and bias $b_{\mathrm{aud}} = 1.2$. Running `.venv/bin/python codes/kernels/g22_rope_decay_reinject.py` produces the exact step-by-step table:
 
 | Thinking Length $k$ | Baseline (No Re-inject) | Periodic Re-inject Only ($b_{\mathrm{aud}}=0$) | Re-inject + Audio Bias ($b_{\mathrm{aud}}=1.2$) | Gain vs. Baseline |
 |---:|---:|---:|---:|---:|
@@ -513,6 +513,13 @@ Every mechanism above must hold up on real waveforms. Using the bundled `rb_t5` 
 | **Case 4 · Rapid Ceramic-Drum Hit Counting** | [`rb_t5_07_multihop_count_3hits.ogg`](../assets/audio/real_bench/part2/rb_t5_07_multihop_count_3hits.ogg)<br>[`rb_t5_08_multihop_count_5hits.ogg`](../assets/audio/real_bench/part2/rb_t5_08_multihop_count_5hits.ogg) | Mono `4.21 s`<br>Mono `4.21 s` | Real CC0 ceramic African drum struck **`3` times** vs. **`5` times** over `-18 dB` light cafe noise |
 | **Case 5 · Multi-Source Causal Scene Deduction** | [`rb_t5_09_scene_speech_cafe_causal.ogg`](../assets/audio/real_bench/part2/rb_t5_09_scene_speech_cafe_causal.ogg) | Mono `4.51 s` | Real Mandarin speech mixed with **`+7 dB` SNR cafe chatter** and **`+15 dB` SNR Bach piano** |
 | **Case 6 · Industrial Bearing-Fault Onset Pinpointing** | [`rb_t5_10_scene_industrial_fault_vs_speech.ogg`](../assets/audio/real_bench/part2/rb_t5_10_scene_industrial_fault_vs_speech.ogg) | Mono `4.51 s` | English speech over CWRU healthy bearing that switches at **`2.25 s`** to outer-race fault impulses |
+
+Complementing `rb_t5`, the bundled `rb_add_01` tonal-dialect pair (`2` `.ogg` Opus clips under `assets/audio/real_bench/part1/`, shared export gain `1.011648`, LibriVox Public Domain Mark 1.0) tests fine-grained phonological reasoning between 4-tone Mandarin and 6-tone / checked-coda Cantonese:
+
+| Supplementary Tonal Probe | Bundled Real Audio (Shared Gain `1.011648`) | Channels / Duration | Exact Acoustic Setup and Diagnostic Focus |
+|---|---|---:|---|
+| **Tonal Probe A · Mandarin Reference** | [`rb_add_01_01.ogg`](../assets/audio/real_bench/part1/rb_add_01_01.ogg) | Mono `3.77 s` | Standard Mandarin 4-tone reading baseline (Lu Xun, *Wandering*, Ch. 01) |
+| **Tonal Probe B · Cantonese Contrast** | [`rb_add_01_02.ogg`](../assets/audio/real_bench/part1/rb_add_01_02.ogg) | Mono `4.61 s` | Real Cantonese dictionary reading contrast (6-tone contour and `-p/-t/-k` checked codas) |
 
 **Case 1 (Static Binaural Localization: `rb_t5_01` vs. `rb_t5_02`)**: Query: "Is the speaker to the listener's left or right?" Most loaders start with `wav = wav.mean(dim=0)`, downmixing stereo to mono on line one. That single operation erases interaural time difference (ITD) and level difference (ILD), making `-48°` and `+48°` physically identical so any `<think>` chain collapses to `50%` guessing. Proper processing preserves stereo or supplies explicit cross-correlation lag and high-band ILD: Hop 1 logs `ILD < 0` (stronger, earlier left ear), and Hop 2 classifies `rb_t5_01` as front-left and `rb_t5_02` as front-right.
 

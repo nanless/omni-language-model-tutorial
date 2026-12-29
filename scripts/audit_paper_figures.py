@@ -144,11 +144,16 @@ ALLOWED_SVG_XMLNS_PREFIXES = (
     "http://ns.adobe.com/",
 )
 
-# Markdown image & HTML <img> extraction (skipping fenced code blocks)
+# Markdown image, link & HTML <img>/<a> extraction (skipping fenced code blocks)
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(\s*(?P<target>[^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\s*\)")
+MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(\s*(?P<target>[^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\s*\)")
 HTML_IMG_SRC_RE = re.compile(
     r"<\s*img\b[^>]*\bsrc\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s>]+))",
+    re.IGNORECASE,
+)
+HTML_A_HREF_RE = re.compile(
+    r"<\s*a\b[^>]*\bhref\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s>]+))",
     re.IGNORECASE,
 )
 
@@ -447,6 +452,97 @@ def _check_tier2_pdf_exclusion(
     return files_scanned
 
 
+def _check_positive_chapter_coverage(
+    root: Path,
+    tier1_files: dict[str, str],
+    tier2_files: dict[str, str],
+    errors: list[str],
+) -> dict[str, int]:
+    """In --strict mode, require every Tier-1 figure to be embedded and every Tier-2
+    figure to be linked/referenced in both chapters/*.md and chapters_en/*.md (0 orphans).
+
+    Skips gracefully on minimal synthetic figure-only test roots without chapters dirs.
+    """
+    is_main_repo = root.resolve() == ROOT.resolve()
+    zh_dir = root / "chapters"
+    en_dir = root / "chapters_en"
+    check_dirs: list[tuple[str, Path]] = []
+    if is_main_repo or zh_dir.is_dir():
+        check_dirs.append(("chapters", zh_dir))
+    if is_main_repo or en_dir.is_dir():
+        check_dirs.append(("chapters_en", en_dir))
+    if not check_dirs:
+        return {"coverage_dirs_checked": 0, "tier1_orphans": 0, "tier2_orphans": 0}
+
+    tier1_orphans = 0
+    tier2_orphans = 0
+    for label, ch_dir in check_dirs:
+        embedded: set[str] = set()
+        linked: set[str] = set()
+        if not ch_dir.is_dir():
+            errors.append(f"[coverage] Missing required directory for --strict check: {label}/")
+            continue
+        for md_path in sorted(ch_dir.glob("*.md")):
+            try:
+                lines = md_path.read_text(encoding="utf-8").splitlines()
+            except OSError as exc:
+                errors.append(f"[coverage] Failed to read {label}/{md_path.name}: {exc}")
+                continue
+            in_fence = False
+            fence_char = ""
+            fence_len = 0
+            for line in lines:
+                fm = FENCE_RE.match(line)
+                if fm:
+                    marker = fm.group(1)
+                    if not in_fence:
+                        in_fence = True
+                        fence_char = marker[0]
+                        fence_len = len(marker)
+                    elif marker[0] == fence_char and len(marker) >= fence_len:
+                        in_fence = False
+                    continue
+                if in_fence:
+                    continue
+                for m in MD_IMAGE_RE.finditer(line):
+                    tgt = m.group("target").split("#", 1)[0].split("?", 1)[0]
+                    if "figures/papers/" in tgt:
+                        embedded.add(Path(tgt).name)
+                for m in HTML_IMG_SRC_RE.finditer(line):
+                    src = (m.group(1) or m.group(2) or m.group(3) or "").split("#", 1)[0].split("?", 1)[0]
+                    if "figures/papers/" in src:
+                        embedded.add(Path(src).name)
+                for m in MD_LINK_RE.finditer(line):
+                    tgt = m.group("target").split("#", 1)[0].split("?", 1)[0]
+                    if "figures/papers/" in tgt:
+                        linked.add(Path(tgt).name)
+                for m in HTML_A_HREF_RE.finditer(line):
+                    href = (m.group(1) or m.group(2) or m.group(3) or "").split("#", 1)[0].split("?", 1)[0]
+                    if "figures/papers/" in href:
+                        linked.add(Path(href).name)
+
+        for basename, fig_id in sorted(tier1_files.items(), key=lambda kv: kv[1]):
+            if basename not in embedded:
+                tier1_orphans += 1
+                errors.append(
+                    f"[coverage] {fig_id} ({basename}): Tier-1 paper figure is not embedded "
+                    f"as a Markdown image in {label}/*.md (0 orphans allowed in --strict)."
+                )
+        for basename, fig_id in sorted(tier2_files.items(), key=lambda kv: kv[1]):
+            if basename not in linked:
+                tier2_orphans += 1
+                errors.append(
+                    f"[coverage] {fig_id} ({basename}): Tier-2 paper figure is not linked/referenced "
+                    f"in {label}/*.md (0 orphans allowed in --strict)."
+                )
+
+    return {
+        "coverage_dirs_checked": len(check_dirs),
+        "tier1_orphans": tier1_orphans,
+        "tier2_orphans": tier2_orphans,
+    }
+
+
 def run_audit(
     root: Path = ROOT,
     *,
@@ -503,6 +599,7 @@ def run_audit(
 
     seen_ids: set[str] = set()
     registered_paths: set[Path] = set()
+    tier1_files: dict[str, str] = {}
     tier2_files: dict[str, str] = {}
     tier1_count = 0
     tier2_count = 0
@@ -573,7 +670,9 @@ def run_audit(
             )
             continue
 
-        if tier == 2:
+        if tier == 1:
+            tier1_files[file_path.name] = fig_id
+        elif tier == 2:
             tier2_files[file_path.name] = fig_id
 
         if file_path.is_symlink():
@@ -676,6 +775,13 @@ def run_audit(
     # 6. Tier-2 PDF exclusion guard across chapters{,_en}/*.md
     chapters_scanned = _check_tier2_pdf_exclusion(root, tier2_files, errors)
 
+    # 7. Positive ZH/EN chapter citation coverage in --strict mode (0 orphans)
+    coverage_stats = (
+        _check_positive_chapter_coverage(root, tier1_files, tier2_files, errors)
+        if strict
+        else {"coverage_dirs_checked": 0, "tier1_orphans": 0, "tier2_orphans": 0}
+    )
+
     summary = {
         "status": "checked",
         "strict": strict,
@@ -684,6 +790,7 @@ def run_audit(
         "tier2": tier2_count,
         "svgs": svg_count,
         "chapters_scanned_for_tier2": chapters_scanned,
+        **coverage_stats,
         "error_count": len(errors),
     }
     return errors, summary

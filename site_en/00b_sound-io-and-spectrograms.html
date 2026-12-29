@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -64,11 +64,9 @@ window.MathJax = {
 <li><a href="#sec-2">2. Audio I/O Conventions and the Shape Trap</a></li>
 <li><a href="#sec-3">3. dBFS and SNR Loudness Intuition: Why Audio Comparisons Need Shared Gain</a></li>
 <li><a href="#sec-4">4. Twelve Real-Source Listening Contrasts</a></li>
-<li><a href="#h3-four-focused-a-b-listening-drills">Four Focused A/B Listening Drills</a></li>
 <li><a href="#sec-5">5. Spectrogram Reading and Four Visual Fingerprints</a></li>
 <li><a href="#h3-interactive-check-sim-01-and-toy-01-">Interactive Check: Sim-01 and toy 01 --break</a></li>
 <li><a href="#sec-6">6. One-Page Reference: Six Common Audio Failure Checks</a></li>
-<li><a href="#h3-runnable-18-line-pre-flight-audit-sc">Runnable 18-Line Pre-Flight Audit Script</a></li>
 </ul>
 </li>
 <li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
@@ -234,9 +232,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -269,7 +267,7 @@ window.MathJax = {
       <h1>Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</h1>
 <blockquote>
 <p><strong>Reading Pace</strong>: 25 min close reading · 10 min listening (<code>12</code> real-source clips) · 10 min interactive check</p>
-<p><strong>Zero-Complex-Math Promise</strong>: This chapter uses zero complex exponentials and zero Fourier integrals. Every concept rests on physical intuition, clean Python array habits, and visual spectrogram cues. Formal time-frequency and resampling derivations wait on demand in <code>Vol.1 Ch02</code>.</p>
+<p><strong>Zero-Complex-Math Promise &amp; Skip-to-Delta</strong>: This chapter uses zero complex exponentials and zero Fourier integrals. Every concept rests on physical intuition, clean Python array habits, and visual spectrogram cues, with formal derivations waiting on demand in <code>Vol.1 Ch02</code>. If you already handle routine audio I/O and spectrogram inspection, jump straight to Section 4's twelve real-source listening contrasts and Section 6's six-point failure checklist.</p>
 </blockquote>
 <p>Half of the bugs that ruin speech-AI prototypes never happen inside the neural network at all. They happen in the ten lines of code that read a <code>.wav</code> or <code>.ogg</code> file off disk, reshape its channel axis, resample its clock, or scale its amplitude. Feeding <code>48 kHz</code> audio into a <code>16 kHz</code> model turns speech into slow-motion distortion; handing an <code>(N, C)</code> array to a <code>(C, N)</code> loader silently scrambles stereo channels; leaving <code>int16</code> unscaled blows activations into <code>NaN</code>.</p>
 <p>This chapter builds three habits you can use immediately: first, understand sampling rate, bit depth, <code>dBFS</code>, <code>SNR</code>, and <code>(N, C)</code> vs. <code>(C, N)</code> arrays without confusion; second, train your ears on twelve gain-matched real-source contrasts; third, recognize four visual fingerprints on any speech spectrogram and keep a one-page six-point checklist beside your editor.</p>
@@ -523,7 +521,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-four-focused-a-b-listening-drills">Four Focused A/B Listening Drills</h3>
+<p><strong>Four Focused A/B Listening Drills</strong></p>
 <ol>
 <li><strong>Clean Bandlimiting vs. Aliasing (<code>rb_t0_01 -&gt; 02 -&gt; 03</code>)</strong>: <code>rb_t0_02</code> merely loses sparkle above <code>4 kHz</code>, whereas <code>rb_t0_03</code> injects harsh metallic chirps—training your ear to spot missing anti-alias filters in one second.</li>
 <li><strong>Quantization Hiss vs. Hard Clipping (<code>rb_t0_01 -&gt; 04 -&gt; 08</code>)</strong>: Quantization hiss (<code>rb_t0_04</code>) stands out during <strong>quiet</strong> tails, whereas hard clipping (<code>rb_t0_08</code>) explodes during <strong>loud</strong> peaks.</li>
@@ -617,7 +615,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="h3-runnable-18-line-pre-flight-audit-sc">Runnable 18-Line Pre-Flight Audit Script</h3>
+<p><strong>Runnable 18-Line Pre-Flight Audit Script</strong></p>
 <p>Keep this pure-NumPy checker handy whenever you ingest a new dataset or debug a flaky voice endpoint:</p>
 <pre><code class="language-python">import wave, numpy as np
 
@@ -651,7 +649,7 @@ def audit_wav_six_checks(path: str, expected_sr: int = 16000) -&gt; dict[str, ob
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

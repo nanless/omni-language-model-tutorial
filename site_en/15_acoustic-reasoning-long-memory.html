@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -249,9 +249,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -471,16 +471,16 @@ $$</p>
 <p>Because $p'_{\mathrm{ideal}}(L) = \frac{\Delta p_{\mathrm{reason}}}{L_0} e^{-L/L_0} > 0$ decays exponentially with $L$, while $g'(L) \lt  0$ and the gap $p_{\mathrm{ideal}}(L) - p_{\mathrm{surr}} > 0$ widens monotonically, the two terms balance at a unique stationary point $L^*$. In the short regime ($L \lt  L^*$), the first term dominates; in the long regime ($L > L^*$), the negative second term drives accuracy down toward $p_{\mathrm{surr}} = 0.42$. Once re-injection or counterfactual grounding locks $g(L) \ge g_{\mathrm{floor}} = 0.78$, we have $g'(L) = 0$ and accuracy rises monotonically toward $0.78 \times 0.92 + 0.22 \times 0.42 = 0.810$.</p>
 </details>
 <h3 id="sec-15-2-2">15.2.2 Physically Symmetric RoPE Decay Kernel and Periodic Re-Injection (<code>G22</code> Verified)</h3>
-<p><a class="eq-ref" href="#eq-15-2">Eq. (15-2)</a> captures dilution through lumped parameters, but inside a real Transformer decoder, positional decay comes directly from cosine interference across RoPE frequency pairs. For head dimension $d_h$ and RoPE base $B_{\mathrm{rope}}$, assuming zero-mean unit-variance query and key components, the expected inner-product kernel at relative offset $\Delta = p_q - p_k$ is strictly <strong>even-symmetric</strong>:</p>
+<p><a class="eq-ref" href="#eq-15-2">Eq. (15-2)</a> captures dilution through lumped parameters, but inside a real Transformer decoder, positional decay comes directly from cosine interference across RoPE frequency pairs. For head dimension $d_k$ and RoPE base $\theta_{\mathrm{base}}$, assuming zero-mean unit-variance query and key components, the expected inner-product kernel at relative offset $\Delta = p_q - p_k$ is strictly <strong>even-symmetric</strong>:</p>
 <p id="eq-15-4" class="equation-anchor">$$
-\theta_j = B_{\mathrm{rope}}^{-2j/d_h}, \qquad
-K_{\mathrm{rope}}(\Delta) = \frac{2}{d_h}\sum_{j=0}^{d_h/2 - 1} \cos(\Delta\,\theta_j), \qquad
+\theta_j = \theta_{\mathrm{base}}^{-2j/d_k}, \qquad
+K_{\mathrm{rope}}(\Delta) = \frac{2}{d_k}\sum_{j=0}^{d_k/2 - 1} \cos(\Delta\,\theta_j), \qquad
 K_{\mathrm{rope}}(\Delta) \equiv K_{\mathrm{rope}}(-\Delta)
 \tag{15-4}
 $$</p>
-<p>Here, $\theta_j$ is the angular frequency of rotation pair $j \in \{0, \dots, d_h/2 - 1\}$, $\Delta$ is query-to-key relative distance, and $K_{\mathrm{rope}}(\Delta)$ is the expected inner-product kernel. Because $\cos(\cdot)$ is an exact even function, the kernel exhibits exact left-right symmetry (kernel <code>G22</code> verifies symmetry error <code>0.0</code>), peaks at <code>1.0</code> for $\Delta = 0$, and attenuates through high-frequency phase dispersion as $\lvert\Delta\rvert$ grows, leaving distant audio keys far weaker than adjacent thinking tokens.</p>
+<p>Here, $\theta_j$ is the angular frequency of rotation pair $j \in \{0, \dots, d_k/2 - 1\}$, $\Delta$ is query-to-key relative distance, and $K_{\mathrm{rope}}(\Delta)$ is the expected inner-product kernel. Because $\cos(\cdot)$ is an exact even function, the kernel exhibits exact left-right symmetry (kernel <code>G22</code> verifies symmetry error <code>0.0</code>), peaks at <code>1.0</code> for $\Delta = 0$, and attenuates through high-frequency phase dispersion as $\lvert\Delta\rvert$ grows, leaving distant audio keys far weaker than adjacent thinking tokens.</p>
 <p><strong>The most direct physical countermeasure is Periodic Audio Anchor Re-injection</strong>: every $W_{\mathrm{ref}}$ thinking tokens, the system appends $m_r$ compressed audio summary anchors at the current position to reset their RoPE distance, optionally paired with a modest audio logit bias $b_{\mathrm{aud}} > 0$. We cross-check this mechanism with two complementary models:</p>
-<p><strong>Model 1 · Exact Cosine RoPE Kernel Simulation (matches <a href="../codes/kernels/g22_rope_decay_reinject.py"><code>codes/kernels/g22_rope_decay_reinject.py</code></a>)</strong>: Set audio prefix $N_a = 32$, head dimension $d_h = 128$, $B_{\mathrm{rope}} = 10^4$, dot-product scale <code>4.0</code>, re-injection period $W_{\mathrm{ref}} = 64$, anchors per cycle $m_r = 8$, and bias $b_{\mathrm{aud}} = 1.2$. Running <code>.venv/bin/python codes/kernels/g22_rope_decay_reinject.py</code> produces the exact step-by-step table:</p>
+<p><strong>Model 1 · Exact Cosine RoPE Kernel Simulation (matches <a href="../codes/kernels/g22_rope_decay_reinject.py"><code>codes/kernels/g22_rope_decay_reinject.py</code></a>)</strong>: Set audio prefix $N_a = 32$, head dimension $d_k = 128$, $\theta_{\mathrm{base}} = 10^4$, dot-product scale <code>4.0</code>, re-injection period $W_{\mathrm{ref}} = 64$, anchors per cycle $m_r = 8$, and bias $b_{\mathrm{aud}} = 1.2$. Running <code>.venv/bin/python codes/kernels/g22_rope_decay_reinject.py</code> produces the exact step-by-step table:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Thinking Length / Baseline (No Re-inject))"><table>
 <thead>
 <tr>
@@ -891,6 +891,31 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p>Complementing <code>rb_t5</code>, the bundled <code>rb_add_01</code> tonal-dialect pair (<code>2</code> <code>.ogg</code> Opus clips under <code>assets/audio/real_bench/part1/</code>, shared export gain <code>1.011648</code>, LibriVox Public Domain Mark 1.0) tests fine-grained phonological reasoning between 4-tone Mandarin and 6-tone / checked-coda Cantonese:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Supplementary Tonal Probe / Bundled Real Audio (Shared Gain 1.011648))"><table>
+<thead>
+<tr>
+<th scope="col">Supplementary Tonal Probe</th>
+<th scope="col">Bundled Real Audio (Shared Gain <code>1.011648</code>)</th>
+<th scope="col" style="text-align: right;">Channels / Duration</th>
+<th scope="col">Exact Acoustic Setup and Diagnostic Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tonal Probe A · Mandarin Reference</strong></td>
+<td><a href="../assets/audio/real_bench/part1/rb_add_01_01.ogg"><code>rb_add_01_01.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_01_01.ogg" src="../assets/audio/real_bench/part1/rb_add_01_01.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;">Mono <code>3.77 s</code></td>
+<td>Standard Mandarin 4-tone reading baseline (Lu Xun, <em>Wandering</em>, Ch. 01)</td>
+</tr>
+<tr>
+<td><strong>Tonal Probe B · Cantonese Contrast</strong></td>
+<td><a href="../assets/audio/real_bench/part1/rb_add_01_02.ogg"><code>rb_add_01_02.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_add_01_02.ogg" src="../assets/audio/real_bench/part1/rb_add_01_02.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;">Mono <code>4.61 s</code></td>
+<td>Real Cantonese dictionary reading contrast (6-tone contour and <code>-p/-t/-k</code> checked codas)</td>
+</tr>
+</tbody>
+</table></div>
 <p><strong>Case 1 (Static Binaural Localization: <code>rb_t5_01</code> vs. <code>rb_t5_02</code>)</strong>: Query: "Is the speaker to the listener's left or right?" Most loaders start with <code>wav = wav.mean(dim=0)</code>, downmixing stereo to mono on line one. That single operation erases interaural time difference (ITD) and level difference (ILD), making <code>-48°</code> and <code>+48°</code> physically identical so any <code>&lt;think&gt;</code> chain collapses to <code>50%</code> guessing. Proper processing preserves stereo or supplies explicit cross-correlation lag and high-band ILD: Hop 1 logs <code>ILD &lt; 0</code> (stronger, earlier left ear), and Hop 2 classifies <code>rb_t5_01</code> as front-left and <code>rb_t5_02</code> as front-right.</p>
 <p><strong>Case 2 (Dynamic Trajectory and Bilingual Space: <code>rb_t5_03</code> and <code>rb_t5_04</code>)</strong>: Queries ask whether the siren travels left-to-right in <code>rb_t5_03</code> and which side speaks Mandarin in <code>rb_t5_04</code>. Both combine spatial tracking with multi-hop binding. For <code>rb_t5_03</code>, tracking left/right energy centroids across <code>[0.0–1.5 s]</code>, <code>[1.5–3.0 s]</code>, and <code>[3.0–4.4 s]</code> confirms continuous sweep from <code>-65°</code> to <code>+65°</code>. For <code>rb_t5_04</code>, spatial channel decoupling prevents English-Mandarin word blending: Hop 1 anchors left-channel English female speech and right-channel Mandarin male speech, letting Hop 2 answer "right side."</p>
 <p><strong>Case 3 (Counterfactual Event-Order Swap: <code>rb_t5_05</code> vs. <code>rb_t5_06</code>)</strong>: Both clips share the exact same three real sounds in reversed order; the query asks whether the siren starts before or after rain. Global average pooling gives both clips near-<code>1.0</code> cosine similarity, while text priors favor "birds, then rain, then siren." Proper <code>&lt;think&gt;</code> lists <code>[nightingale → rain → siren]</code> on <code>rb_t5_05</code> ("after rain"), flips immediately to "before rain" on <code>rb_t5_06</code>, and locks onset boundaries via <code>verify_timestamp</code>, passing §15.3.4's counterfactual consistency check.</p>
@@ -922,7 +947,7 @@ $$</p>
 </ol>
 </blockquote>
 <h3 id="sec-15-6-3">15.6.3 Falsifiable Failure Boundaries Across Chapter Mechanisms</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Core Mechanism / One-Sentence Falsifiable Failure Boundary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Core Mechanism / One-Sentence Falsifiable Failure Boundary)"><table>
 <thead>
 <tr>
 <th scope="col">Core Mechanism</th>
@@ -1021,7 +1046,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_omni-thinker-architectures-part2.html">← Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

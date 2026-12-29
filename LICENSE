@@ -5,32 +5,42 @@ Original materials in this repository are made available under a dual-license
 model according to content type:
 
 1. Original Software, Numerical Cores, Scripts, and Tests
-   - Scope: Original Python, JavaScript, CSS, HTML templates, and CI scripts
-     under `codes/`, `scripts/`, `tests/`, `.github/`, and `assets/readme/lab/`
+   - Scope: Original Python, JavaScript, CSS, HTML templates, schemas, and CI
+     scripts under `codes/`, `scripts/`, `tests/`, `workshops/`, `schema/`,
+     `assets/annotations/specimens/`, `.github/`, and `assets/readme/lab/`
      (excluding third-party files and datasets listed in Section 3 below).
    - License: MIT License (full text below).
 
-2. Original Textbook Prose, Research Manuals, and Pedagogical Figures
+2. Original Textbook Prose, Exercise Workbooks, Research Manuals, and Pedagogical Figures
    - Scope: Original Chinese and English chapters (`chapters/`, `chapters_en/`),
-     upstream research & engineering manuals (`codes/chapters/ch00/research/`,
-     `codes/chapters/ch00/research_en/`), generated pedagogical figures and
-     diagrams (`figures/`, `figures_en/`, `assets/readme/*.svg`), compiled HTML
+     standalone exercise workbooks and capstones (`exercises/`, `exercises_en/`),
+     Layer-4 ecosystem boards (`ecosystem/`), upstream research & engineering
+     manuals (`codes/chapters/ch00/research/`, `codes/chapters/ch00/research_en/`),
+     generated pedagogical figures and diagrams (`figures/` (excluding
+     `figures/papers/`), `figures_en/`, `assets/readme/*.svg`), compiled HTML
      course editions (`site/`, `site_en/`, `assets/readme/course-intro*.html`),
      compiled A4 monograph PDFs (`dist/*.pdf`), companion documentation,
      evidence ledgers, and workspace skill guides (`docs/`, `reports/`,
      `.agents/skills/`), and repository notices (`README*.md`, `AGENTS*.md`,
-     `codes/chapters/ch00/COVERAGE*.md`, `THIRD_PARTY.md`, `codes/chapters/ch00/THIRD_PARTY*.md`).
+     `codes/chapters/ch00/COVERAGE*.md`, `THIRD_PARTY.md`,
+     `codes/chapters/ch00/THIRD_PARTY*.md`).
    - License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
      International (CC BY-NC-SA 4.0). See `LICENSE-DOCS` for the full legal
      code and summary, or visit:
      https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-3. Third-Party Code, Fonts, and Public Acoustic Datasets (Not Relicensed)
-   Third-party components and public acoustic recordings included or referenced
-   in this repository retain their respective original licenses and terms:
+3. Third-Party Code, Fonts, Figures, Config Specimens, and Public Acoustic Datasets (Not Relicensed)
+   Third-party components, paper figures, model configuration specimens, and
+   public acoustic recordings included or referenced in this repository retain
+   their respective original licenses and terms and are never relicensed:
    - `scripts/vendor/mathjax-3.2.2/` (MathJax 3.2.2 and Speech Rule Engine
      4.0.6): Apache License 2.0 — see `scripts/vendor/mathjax-3.2.2/LICENSE`
      and `scripts/vendor/mathjax-3.2.2/SRE-LICENSE`.
+   - `figures/papers/`: 87 compliant third-party paper and official repository
+     figures (54 Tier-1 + 33 Tier-2, including 2 native SVGs); see
+     `figures/papers/MANIFEST.json` and `THIRD_PARTY.md` for exact provenance,
+     attribution, and original licenses (`CC BY-SA 4.0` bitmaps remain
+     pixel-unmodified; `CC BY-NC-SA 4.0` entries are explicitly isolated).
    - `assets/audio/real_voice/`: see `assets/audio/real_voice/MANIFEST.json` for
      the source and attribution of each excerpt (Public Domain Mark 1.0). See
      `THIRD_PARTY.md` for the full inventory.
@@ -43,6 +53,21 @@ model according to content type:
      terms, which include Public Domain Mark 1.0, CC0 1.0, CC BY 3.0, and
      Case Western Reserve University (CWRU) Bearing Data Center public
      academic research dataset terms.
+   - `assets/audio/real_bench/`: 120 shared-gain Ogg Opus benchmark clips across
+     20 groups derived strictly from Public Domain Mark 1.0, CC0 1.0, CC BY 3.0,
+     CC BY 4.0, and CWRU public academic dataset archives; see
+     `assets/audio/real_bench/MANIFEST_REAL.json` and `THIRD_PARTY.md` for exact
+     provenance and original licenses.
+   - `assets/audio/v2/`: 4 `real_derived_dsp` clips derived from public-domain
+     and CC0 1.0 real master recordings (plus 14 reused `real_public_archive`
+     references) retain their respective original Public Domain / CC0 1.0 terms;
+     see `assets/audio/v2/MANIFEST_V2.json` and `THIRD_PARTY.md` (the remaining
+     19 offline `controlled_tts_demo` teaching tracks are original MIT-licensed
+     assets).
+   - `assets/configs/specimens/`: 20 groups (25 files) of non-gated open-weight
+     model configuration specimens; see
+     `assets/configs/specimens/CONFIGS_MANIFEST.json` and `THIRD_PARTY.md` for
+     upstream repository SHAs and four-layer original license terms.
    - Ignored local upstream source checkouts under
      `codes/chapters/ch00/upstream/_downloads/` are never redistributed by this
      repository and remain governed solely by each upstream project's license

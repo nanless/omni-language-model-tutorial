@@ -304,11 +304,29 @@ G7_EOL_API_RE = re.compile(
 )
 G7_EOL_EXEMPT_ROW_RE = re.compile(
     r"(?:已停服|硬停服|停服警示|历史归档|已退役|停止服务|下线通知|"
-    r"permanently\s+shut\s*down|discontinued|deprecated|shutdown|eol|historical\s+archive)",
+    r"permanently\s+shut\s*down|discontinued|deprecated|shutdown|sunset|eol|historical\s+archive)",
     re.IGNORECASE,
 )
 DETAILS_OPEN_RE = re.compile(r"<details\b", re.IGNORECASE)
 DETAILS_CLOSE_RE = re.compile(r"</details>", re.IGNORECASE)
+
+# P3 retired legacy notation forbidden in non-Appendix-A math spans.
+P3_RETIRED_SYMBOL_RE = re.compile(
+    r"(?<!\\)(?<![A-Za-z0-9_])"
+    r"(?:"
+    r"H_\{\\mathrm\{kv\}\}|H_\\mathrm\{kv\}"
+    r"|H_q(?![A-Za-z0-9])|H_\{q\}"
+    r"|d_h(?![A-Za-z0-9])|d_\{h\}"
+    r"|M_\{\\mathrm\{KV\}\}|M_\{\\mathrm\{kv\}\}|M_\\mathrm\{KV\}|M_\\mathrm\{kv\}"
+    r"|B_\{\\mathrm\{rope\}\}|B_\\mathrm\{rope\}"
+    r"|T_\{\\mathrm\{hop\}\}|T_\\mathrm\{hop\}"
+    r"|T_\{\\mathrm\{win\}\}|T_\\mathrm\{win\}"
+    r"|C_L(?![A-Za-z0-9])|C_\{L\}"
+    r"|C_M(?![A-Za-z0-9])|C_\{M\}"
+    r"|C_R(?![A-Za-z0-9])|C_\{R\}"
+    r")"
+)
+P3_APPENDIX_A_FILENAMES = frozenset({"38_appendix-symbols-math.md", "20_appendix-symbols-math.md"})
 
 
 def _coerce_positive_int(val: object, name: str) -> int:
@@ -887,6 +905,49 @@ def _check_fragment_outline_wall(
     _flush_bullet_runs()
 
 
+def _check_details_equation_tags(no_fences: str, display_path: str, report: FileReport) -> None:
+    """Hard error: forbid numbered equations (\\tag{...}) inside <details>...</details> blocks."""
+    lines = no_fences.splitlines()
+    in_details = _mask_details_blocks_lines(lines)
+    for idx, line in enumerate(lines):
+        if not in_details[idx]:
+            continue
+        masked_line = _mask_inline_code_preserve_offsets(line)
+        for m in TEX_TAG_RE.finditer(masked_line):
+            report.hard_fails.append(
+                Finding(
+                    display_path,
+                    idx + 1,
+                    "details_numbered_equation_tag",
+                    f"Numbered equation \\tag{{{m.group(1).strip()}}} forbidden inside <details> collapsible block",
+                )
+            )
+
+
+def _check_p3_retired_symbols(body: str, display_path: str, report: FileReport) -> None:
+    """Hard error: forbid P3 retired legacy symbols in non-Appendix-A math spans."""
+    if not _is_pdf_compiled_doc(display_path):
+        return
+    if Path(display_path).name in P3_APPENDIX_A_FILENAMES:
+        return
+    for line_no, math_inner in _iter_math_spans(body):
+        seen_on_span: set[str] = set()
+        for m in P3_RETIRED_SYMBOL_RE.finditer(math_inner):
+            sym = m.group(0)
+            if sym in seen_on_span:
+                continue
+            seen_on_span.add(sym)
+            report.hard_fails.append(
+                Finding(
+                    display_path,
+                    line_no,
+                    "p3_retired_symbol",
+                    f"Retired P3 symbol {sym!r} in math (replace with Appendix A canonical notation): "
+                    f"{_compact_snippet(math_inner, 60)}",
+                )
+            )
+
+
 def _check_exercise_tag_namespace(
     no_fences: str,
     display_path: str,
@@ -1361,6 +1422,8 @@ def lint_text(
             )
 
     _check_global_notation_rules(body, display_path, report)
+    _check_p3_retired_symbols(body, display_path, report)
+    _check_details_equation_tags(no_fences, display_path, report)
     _check_forbidden_zh_terms(no_fences, display_path, report, english=english)
     _check_hardcoded_pdf_page_counts(body, display_path, report)
     _check_table_bare_pipes(no_fences, display_path, report)

@@ -151,8 +151,8 @@ $$
 |---|---|---|---|
 | `GCC-PHAT`（$x_2[n]=x_1[n-2]$） | $k_{\mathrm{lag}} = +2$ | `gcc_phat_k_lag = 2` | 互谱 $X_2 X_1^*$ 符号精确对齐 |
 | 2 麦半波长 `MVDR` 权重与零陷 | $\mathbf{w}=[0.5, 0.5]^\top$，目标 `1`、干扰 `0` | `w=[0.5, 0.5]`，`resp_s=1.0`，`abs(resp_i)=0.0` | 无失真约束与端射零陷双闭合 |
-| FOA `SO(3)` 旋转能量守恒 | 总误差 `0`、帧误差 `0` | `total_err = 0.0`，`max_frame_err = 3.55e-15` | 满足机器零精度（`< 1e-12`） |
-| FOA 主动声强矢量等变性 | $\|\mathbf{I}' - \mathbf{R}\mathbf{I}\|_\infty = 0$ | `intensity_equivariance_err = 1.04e-17` | 任意转头零失真锁世界方位 |
+| FOA `SO(3)` 旋转能量守恒 | 总误差 `0`、帧误差 `0` | `total_err = 0.0`，`max_frame_err` $< 10^{-12}$（双精度机器精度） | 满足机器零精度（$< 10^{-12}$） |
+| FOA 主动声强矢量等变性 | $\|\mathbf{I}' - \mathbf{R}\mathbf{I}\|_\infty = 0$ | `intensity_equivariance_err` $< 10^{-12}$（双精度机器精度） | 任意转头零失真锁世界方位 |
 
 ---
 

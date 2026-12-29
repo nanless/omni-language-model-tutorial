@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="98449d552c81">
+<meta name="tutorial-source-digest" content="253cf6ca229e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
@@ -248,9 +248,9 @@ window.MathJax = {
 </li>
 <li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
 </li>
-<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools &amp; 5 Workshops</a>
 </li>
-<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 278-Repo Licenses</a>
 </li>
 <li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
@@ -297,7 +297,7 @@ window.MathJax = {
 <ul>
 <li><strong>Distinguishing the Four "First-X" Latencies</strong>: <code>TTFT</code> marks when the LLM emits its first text token; <code>TTFB</code> marks the first TTS byte (excluding any pre-flushed 44-byte WAV header); <code>TTFA</code> marks the first playable server PCM audio frame; <code>V2V</code> (or <code>TTFP</code>) measures end-to-end physical time from user silence to ear-audible first audio, including network RTT and playback buffering.</li>
 <li><strong>Concurrency and Tail-Latency Reporting</strong>: Always pair <code>P50 / P95 / P99</code> latency with concurrency $C$. Never sum per-hop medians to claim an end-to-end SLA, and never substitute server log timestamps for edge stereo-clocked physical recordings.</li>
-<li><strong>Licensing and Pricing Boundaries</strong>: Open-source frameworks require a four-layer license check across code, weights, data, and non-compete riders. Commercial API rates and GPU rentals decay quarterly; this chapter derives permanent algebraic cost laws, while live pricing resides in Layer-4 <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a>.</li>
+<li><strong>Licensing and Pricing Boundaries</strong>: Open-source frameworks require a four-layer license check across code, weights, data, and non-compete riders. Commercial API rates and GPU rentals decay quarterly; this chapter derives permanent algebraic cost laws, while live pricing resides in Layer-4 <a href="../ecosystem/pricing-and-tco_EN.md"><code>ecosystem/pricing-and-tco_EN.md</code></a>.</li>
 </ul>
 </blockquote>
 <h3 id="h3-core-chapter-notation-quick-referenc">Core Chapter Notation Quick Reference</h3>
@@ -779,7 +779,7 @@ $$</p>
 </table></div>
 <hr />
 <h2 id="sec-21-4">21.4 Six Cloud Voice-Gateway Primitives and a Permanent Algebraic TCO Model</h2>
-<p>Commercial voice API schemas, active model IDs, and per-minute price sheets shift every quarter. Respecting four-layer half-life isolation so core chapters stay durable, this section <strong>avoids hard-coding transient vendor pricing or short-lived API model strings</strong>. Instead, it distills the <strong>six durable protocol primitives</strong> shared by all cloud bidirectional voice gateways and establishes a <strong>permanent algebraic TCO model</strong> into which you can plug any quarter's live rates. Concrete JSON payloads for OpenAI Realtime GA and Gemini Live live in Layer-2 <a href="research/04_serving_edge_and_voice_agents.html#sec-1-4">HB-04</a>, while live pricing, GPU rentals, and <code>10 / 100 / 1,000</code>-stream spreadsheets live in Layer-4 <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a> and <a href="../ecosystem/sunset-calendar.md"><code>ecosystem/sunset-calendar.md</code></a>.</p>
+<p>Commercial voice API schemas, active model IDs, and per-minute price sheets shift every quarter. Respecting four-layer half-life isolation so core chapters stay durable, this section <strong>avoids hard-coding transient vendor pricing or short-lived API model strings</strong>. Instead, it distills the <strong>six durable protocol primitives</strong> shared by all cloud bidirectional voice gateways and establishes a <strong>permanent algebraic TCO model</strong> into which you can plug any quarter's live rates. Concrete JSON payloads for OpenAI Realtime GA and Gemini Live live in Layer-2 <a href="research/04_serving_edge_and_voice_agents.html#sec-1-4">HB-04</a>, while live pricing, GPU rentals, and <code>10 / 100 / 1,000</code>-stream spreadsheets live in Layer-4 <a href="../ecosystem/pricing-and-tco_EN.md"><code>ecosystem/pricing-and-tco_EN.md</code></a> and <a href="../ecosystem/sunset-calendar_EN.md"><code>ecosystem/sunset-calendar_EN.md</code></a>.</p>
 <h3 id="sec-21-4-1">21.4.1 Six Durable Primitives of Bidirectional Cloud Voice Gateways</h3>
 <p>No matter which cloud provider backs the realtime socket, every client gateway drives the exact same <strong>six-primitive state machine</strong>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Abstract Primitive / Direction)"><table>
@@ -862,7 +862,7 @@ $$</p>
     Here, $c_{\mathrm{trans}}$ denotes transport and TURN relay cost per minute, and $M^*$ represents the monthly call volume where self-hosting breaks even with cloud APIs. Whenever $c_{\mathrm{API}} \le c_{\mathrm{comp}} + c_{\mathrm{trans}}$—such as an unquantized FP16 full-duplex model holding only <code>4–5</code> calls per GPU—the denominator turns non-positive ($M^* = +\infty$), creating a <strong>structural loss floor</strong> where scaling volume only deepens losses. Only heterogeneous pool separation (light GPUs for ASR/TTS plus quantized large-VRAM GPUs for Thinker) lifts $K_{\max}(\mathrm{SLA})$ by an order of magnitude so volume beyond $M^*$ unlocks real savings.</li>
 </ol>
 <figure id="fig-52" class="book-figure"><a class="figure-original" href="../figures_en/fig52_ch10_quadratic_billing_curves.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-9: Dimensionless billing curve shapes across dialogue turns — uncached O(K²) climb vs high-hit cached near-linear slope vs flat per-second billing" src="../figures_en/fig52_ch10_quadratic_billing_curves.png" /></a><figcaption>Figure 21-9: Dimensionless billing curve shapes across dialogue turns — uncached O(K²) climb vs high-hit cached near-linear slope vs flat per-second billing</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-52">Figure 21-9</a> visualizes how three billing models diverge across turns: cache-busted audio climbs quadratically, high-hit prefix caching with sliding caps flattens the slope, and per-second billing stays turn-invariant. Plug current API rates and GPU rentals into Layer-4 <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a> or Lab 4 below to compute live <code>10 / 100 / 1,000</code>-stream budgets.</em></p>
+<p><em><a class="fig-ref" href="#fig-52">Figure 21-9</a> visualizes how three billing models diverge across turns: cache-busted audio climbs quadratically, high-hit prefix caching with sliding caps flattens the slope, and per-second billing stays turn-invariant. Plug current API rates and GPU rentals into Layer-4 <a href="../ecosystem/pricing-and-tco_EN.md"><code>ecosystem/pricing-and-tco_EN.md</code></a> or Lab 4 below to compute live <code>10 / 100 / 1,000</code>-stream budgets.</em></p>
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;lang=en&lang=en" data-sim-title="Lab 4 Interactive Micro-Simulator: Voice Agent Three-Track TCO Calculator and Dual-GPU HA Breakeven">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
@@ -1004,7 +1004,7 @@ $$</p>
 <tr>
 <td><strong>Self-Hosting Below Breakeven $M^*$</strong></td>
 <td>Diurnal $U_{\mathrm{eff}} \approx 35\%$ and dual-GPU HA floor make low-volume self-hosting pricier than APIs</td>
-<td>Start on hosted APIs; migrate to heterogeneous self-hosted pools past $M^*$ (see <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a>)</td>
+<td>Start on hosted APIs; migrate to heterogeneous self-hosted pools past $M^*$ (see <a href="../ecosystem/pricing-and-tco_EN.md"><code>ecosystem/pricing-and-tco_EN.md</code></a>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1070,7 +1070,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_full-duplex-bypass-ssm-frontiers.html">← Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>253cf6ca229e</code></div>
     </footer>
   </main>
   </div>

@@ -756,7 +756,7 @@
   <nav class="top-nav" id="topNav" aria-label="课程导航" data-aria-zh="课程导航" data-aria-en="Course Navigation">
     <div class="top-nav-group">
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 返回中文课程站</a>
-      <a href="../../../site/00_math-foundations.html" data-site-page="00_math-foundations.html" data-i18n="backCh0">返回第 0 章：数学与信号底座 →</a>
+      <a href="../../../site/00b_sound-io-and-spectrograms.html" data-site-page="00b_sound-io-and-spectrograms.html" data-i18n="backCh0">返回导引卷 0b：声音物理与语谱图 →</a>
     </div>
     <div class="top-nav-group">
       <button id="themeBtn" type="button" aria-pressed="false">切换暗黑模式</button>
@@ -768,7 +768,7 @@
   <header class="hero">
     <div class="badge-row">
       <span class="tier-badge" id="tierBadge" data-i18n="tierBadge">[Tier A · 真实数学/信号处理核]</span>
-      <p class="kicker" data-i18n="kicker">Ch00 交互式真核微模拟器 · Sim-01</p>
+      <p class="kicker" data-i18n="kicker">Vol.0 / Ch02 交互式真核微模拟器 · Sim-01</p>
     </div>
     <h1 data-i18n="heroTitle">采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转</h1>
     <p class="sub hero-sub-full" id="heroSub">
@@ -833,7 +833,7 @@
         <div class="ctrl-card">
           <h3 data-i18n="presetAH">教学预设（一键直达关键现象）</h3>
           <div class="preset-row">
-            <button id="presetACh00" type="button" class="btn-warm" data-i18n="presetACh00">Ch00 手算混叠 (6.5k @ 8k)</button>
+            <button id="presetACh00" type="button" class="btn-warm" data-i18n="presetACh00">Vol.0b 手算混叠 (6.5k @ 8k)</button>
             <button id="presetASafe" type="button" class="btn-ok" data-i18n="presetASafe">安全语音 (1.5k @ 16k, 16-bit)</button>
             <button id="presetANyq" type="button" data-i18n="presetANyq">奈奎斯特死角 (4k @ 8k)</button>
             <button id="presetAQuant" type="button" data-i18n="presetAQuant">粗糙 3-bit 噪底 (1.5k @ 16k)</button>
@@ -1062,7 +1062,7 @@
           </div>
           <input id="sliderTheta" type="range" min="0.05" max="1.60" step="0.0001" value="1.5708">
           <div class="preset-row">
-            <button id="presetCAnchor" type="button" class="btn-ok" data-i18n="presetCAnchor">Ch00 锚点 θ = π/2</button>
+            <button id="presetCAnchor" type="button" class="btn-ok" data-i18n="presetCAnchor">Ch12 锚点 θ = π/2</button>
             <button id="presetCFast" type="button" data-i18n="presetCFast">秒针 θ = 1.00</button>
             <button id="presetCMid" type="button" data-i18n="presetCMid">中频 θ = 0.30</button>
             <button id="presetCSlow" type="button" data-i18n="presetCSlow">时针 θ = 0.05</button>
@@ -1079,7 +1079,7 @@
             <button id="btnSwapMN" type="button" class="btn-warm" data-i18n="btnSwapMN">互换 m ↔ n（反序翻号）</button>
           </div>
           <div class="preset-row" style="margin-top:0.5rem;">
-            <button id="btnVecAnchor" type="button" aria-pressed="true" data-i18n="btnVecAnchor">Ch00 手算向量 q=[2,0], k=[0,3]</button>
+            <button id="btnVecAnchor" type="button" aria-pressed="true" data-i18n="btnVecAnchor">Ch12 手算向量 q=[2,0], k=[0,3]</button>
             <button id="btnVecGeneral" type="button" aria-pressed="false" data-i18n="btnVecGeneral">一般向量 q=[1.8,0.9], k=[1.2,1.6]</button>
           </div>
         </div>
@@ -1144,7 +1144,7 @@
     <div class="mod-head">
       <div class="mod-head-main">
         <h2 id="modMelRf-h"><span class="mod-tag" data-i18n="mrf_modTag">模块 D · 原 Sim-02</span><span data-i18n="mrf_modTitle">HTK vs Slaney 梅尔滤波器组与因果扩张卷积感受野实验室</span></h2>
-        <p class="sub" data-i18n="mrf_modSub">精确复刻第 2 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。</p>
+        <p class="sub" data-i18n="mrf_modSub">精确复刻第 2/4 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。</p>
       </div>
       <button id="resetMelRfBtn" type="button" class="btn-subtle" data-i18n="mrf_btnReset">复位模块 D</button>
     </div>
@@ -1464,7 +1464,7 @@
   </section>
 
   <footer class="page-footer">
-    <span data-i18n="footerLeft">Sim-01 · 对应第 0 章 §0.1.1（采样混叠）、§0.1.2（均匀 PCM SQNR）、§0.2.1（STFT 窗长权衡）、§0.2.5（1D RoPE）</span>
+    <span data-i18n="footerLeft">Sim-01 · 对应导引卷 0b / 第 2 章（采样混叠、均匀 PCM SQNR、STFT 窗长权衡）与第 12 章（1D RoPE）</span>
     <span><span data-i18n="footerRightPre">Tier A 真实核 · 零 CDN 离线可运行 · 支持 </span><code>?embed=1</code><span data-i18n="footerRightPost"> 与暗黑模式</span></span>
   </footer>
 </main>
@@ -2107,14 +2107,14 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       winSizeAria: "快捷选择窗长",
       winTypeAria: "选择窗函数",
       backHome: "← 返回中文课程站",
-      backCh0: "返回第 0 章：数学与信号底座 →",
+      backCh0: "返回导引卷 0b：声音物理与语谱图 →",
       themeToDark: "切换暗黑模式",
       themeToLight: "切换暖纸模式",
       embedDark: "暗黑",
       embedLight: "暖纸",
       resetAll: "全部复位",
       tierBadge: "[Tier A · 真实数学/信号处理核]",
-      kicker: "Ch00 交互式真核微模拟器 · Sim-01",
+      kicker: "Vol.0 / Ch02 交互式真核微模拟器 · Sim-01",
       heroTitle: "采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转",
       heroSubPre: "本页零外部依赖、离线运行。所有曲线与热力图均由真实 Cooley-Tukey Radix-2 FFT、均匀量化器、周期 Hann STFT 与正交旋转矩阵实时算得，参数口径严格对齐 ",
       heroSubPost: "。",
@@ -2125,7 +2125,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       tabMelRf: "D · 梅尔滤波与卷积感受野",
       mrf_modTag: "模块 D · 原 Sim-02",
       mrf_modTitle: "HTK vs Slaney 梅尔滤波器组与因果扩张卷积感受野实验室",
-      mrf_modSub: "精确复刻第 2 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。",
+      mrf_modSub: "精确复刻第 2/4 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。",
       mrf_btnReset: "复位模块 D",
       mrf_tabMel: "子页 1 · HTK vs Slaney 梅尔滤波器组",
       mrf_tabRf: "子页 2 · 因果扩张卷积感受野与步长",
@@ -2205,7 +2205,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       lblBits: "均匀量化位深",
       hintBits: "2 ～ 16 bit。实时对真实采样序列做对称均匀量化，并直接送入 1024 点 Radix-2 FFT。",
       presetAH: "教学预设（一键直达关键现象）",
-      presetACh00: "Ch00 手算混叠 (6.5k @ 8k)",
+      presetACh00: "Vol.0b 手算混叠 (6.5k @ 8k)",
       presetASafe: "安全语音 (1.5k @ 16k, 16-bit)",
       presetANyq: "奈奎斯特死角 (4k @ 8k)",
       presetAQuant: "粗糙 3-bit 噪底 (1.5k @ 16k)",
@@ -2270,7 +2270,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       hintN: "旋转角 nθ_k。滑动 m 或 n 观察两根箭头张角如何变化。",
       lblTheta: "角速度",
       lblThetaUnit: "（rad / token）",
-      presetCAnchor: "Ch00 锚点 θ = π/2",
+      presetCAnchor: "Ch12 锚点 θ = π/2",
       presetCFast: "秒针 θ = 1.00",
       presetCMid: "中频 θ = 0.30",
       presetCSlow: "时针 θ = 0.05",
@@ -2280,7 +2280,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       btnShift10: "同步平移 +10 步",
       btnShift50: "同步平移 +50 步",
       btnSwapMN: "互换 m ↔ n（反序翻号）",
-      btnVecAnchor: "Ch00 手算向量 q=[2,0], k=[0,3]",
+      btnVecAnchor: "Ch12 手算向量 q=[2,0], k=[0,3]",
       btnVecGeneral: "一般向量 q=[1.8,0.9], k=[1.2,1.6]",
       kpiRelDeltaLbl: "相对位移 m − n",
       kpiDotDirectLbl: "直接内积",
@@ -2292,7 +2292,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       legDotCurve: "内积曲线",
       legCurDelta: "当前 (m−n)",
       ariaCCurve: "RoPE 内积随相对位移变化曲线",
-      footerLeft: "Sim-01 · 对应第 0 章 §0.1.1（采样混叠）、§0.1.2（均匀 PCM SQNR）、§0.2.1（STFT 窗长权衡）、§0.2.5（1D RoPE）",
+      footerLeft: "Sim-01 · 对应导引卷 0b / 第 2 章（采样混叠、均匀 PCM SQNR、STFT 窗长权衡）与第 12 章（1D RoPE）",
       footerRightPre: "Tier A 真实核 · 零 CDN 离线可运行 · 支持 ",
       footerRightPost: " 与暗黑模式"
     },
@@ -2304,14 +2304,14 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       winSizeAria: "Quick window length selection",
       winTypeAria: "Window function selection",
       backHome: "← Back to English Course Site",
-      backCh0: "Back to Chapter 0: Math & Signal Foundations →",
+      backCh0: "Back to Vol.0b: Sound Physics & Spectrograms →",
       themeToDark: "Dark Mode",
       themeToLight: "Warm Paper Mode",
       embedDark: "Dark",
       embedLight: "Light",
       resetAll: "Reset All",
       tierBadge: "[Tier A · True Math & DSP Kernel]",
-      kicker: "Ch00 Interactive True-Kernel Micro-Simulator · Sim-01",
+      kicker: "Vol.0 / Ch02 Interactive True-Kernel Micro-Simulator · Sim-01",
       heroTitle: "Nyquist Aliasing FFT, STFT Window Trade-off & RoPE Complex Rotation",
       heroSubPre: "Zero external dependencies, fully offline. Every curve and spectrogram is computed live via Cooley-Tukey Radix-2 FFT, mid-rise uniform quantization, periodic Hann STFT, and orthogonal rotation matrices aligned with ",
       heroSubPost: ".",
@@ -2322,7 +2322,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       tabMelRf: "D · Mel Filterbank & Conv RF",
       mrf_modTag: "Module D · Ex-Sim-02",
       mrf_modTitle: "HTK vs Slaney Mel Filterbank & Causal Dilated Conv RF Lab",
-      mrf_modSub: "Exact browser implementation of two Chapter 2 front-end math kernels: (1) HTK unit-peak vs Slaney area-normalized triangular Mel filterbanks and white-noise spectral tilt; (2) multi-layer Conv1D (causal / centered / valid + dilation) cumulative stride, exact receptive field, waveform-sample conversion, and right-side algorithmic lookahead.",
+      mrf_modSub: "Exact browser implementation of two Chapters 2 & 4 front-end math kernels: (1) HTK unit-peak vs Slaney area-normalized triangular Mel filterbanks and white-noise spectral tilt; (2) multi-layer Conv1D (causal / centered / valid + dilation) cumulative stride, exact receptive field, waveform-sample conversion, and right-side algorithmic lookahead.",
       mrf_btnReset: "Reset Module D",
       mrf_tabMel: "Sub-Tab 1 · HTK vs Slaney Mel Filterbank",
       mrf_tabRf: "Sub-Tab 2 · Causal Dilated Conv RF & Stride",
@@ -2402,7 +2402,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       lblBits: "Uniform quantization bit depth",
       hintBits: "2 to 16 bits. Applies live mid-rise uniform quantization to real samples before a 1024-point Radix-2 FFT.",
       presetAH: "Guided Presets (One-Click Phenomena)",
-      presetACh00: "Ch00 Worked Alias (6.5k @ 8k)",
+      presetACh00: "Vol.0b Worked Alias (6.5k @ 8k)",
       presetASafe: "Safe Speech (1.5k @ 16k, 16-bit)",
       presetANyq: "Nyquist Null (4k @ 8k)",
       presetAQuant: "Coarse 3-bit Floor (1.5k @ 16k)",
@@ -2467,7 +2467,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       hintN: "Rotation angle nθ_k. Drag m or n to inspect the angle between both arrows.",
       lblTheta: "Angular rate",
       lblThetaUnit: " (rad / token)",
-      presetCAnchor: "Ch00 Anchor θ = π/2",
+      presetCAnchor: "Ch12 Anchor θ = π/2",
       presetCFast: "Fast Hand θ = 1.00",
       presetCMid: "Mid Freq θ = 0.30",
       presetCSlow: "Slow Hand θ = 0.05",
@@ -2477,7 +2477,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       btnShift10: "Shift Both +10",
       btnShift50: "Shift Both +50",
       btnSwapMN: "Swap m ↔ n (Reverse Sign)",
-      btnVecAnchor: "Ch00 Hand Vectors q=[2,0], k=[0,3]",
+      btnVecAnchor: "Ch12 Hand Vectors q=[2,0], k=[0,3]",
       btnVecGeneral: "General Vectors q=[1.8,0.9], k=[1.2,1.6]",
       kpiRelDeltaLbl: "Relative Offset m − n",
       kpiDotDirectLbl: "Direct Dot",
@@ -2489,7 +2489,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       legDotCurve: "Inner-product curve",
       legCurDelta: "Current (m−n)",
       ariaCCurve: "RoPE inner product versus relative offset curve",
-      footerLeft: "Sim-01 · Covers Ch 0 §0.1.1 (Nyquist Aliasing), §0.1.2 (Uniform PCM SQNR), §0.2.1 (STFT Trade-off), §0.2.5 (1D RoPE)",
+      footerLeft: "Sim-01 · Covers Vol.0b / Ch 2 (Nyquist Aliasing, Uniform PCM SQNR, STFT Trade-off) & Ch 12 (1D RoPE)",
       footerRightPre: "Tier A True Kernel · Zero-CDN Offline · Supports ",
       footerRightPost: " & Dark Mode"
     }

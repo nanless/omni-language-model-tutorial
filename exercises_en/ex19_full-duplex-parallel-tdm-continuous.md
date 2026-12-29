@@ -80,7 +80,7 @@ Algorithmic latency equals `160.0 ms` for $\Delta_a = 1$ and `240.0 ms` for $\De
 
 **Type & Difficulty**: `[T4 Advanced · Zero-GPU Simulation]` | **CLI Repro**: `python3 scripts/omni_lab.py run E09-11 --trace` (maps to `§19.2.1`).
 
-With sliding window $W = 64$, system prefix $S_p = 16$, and $d_h = 32$ (seed `911`), compare FIFO eviction against permanent KV pinning at steps $t \in \{24, 63, 80, 239\}$ using prompt attention mass and persona cosine similarity.
+With sliding window $W = 64$, system prefix $S_p = 16$, and $d_k = 32$ (seed `911`), compare FIFO eviction against permanent KV pinning at steps $t \in \{24, 63, 80, 239\}$ using prompt attention mass and persona cosine similarity.
 
 <details><summary>Detailed Solution and Verified Numerical Check</summary>
 
